@@ -1,0 +1,19 @@
+.DS_Store
+**/.DS_Store
+
+# Local-only scratch/generated helpers
+tmp/
+**/tmp/
+
+# Secrets and local environments
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+node_modules/
+
+# Runtime/cache artifacts
+__pycache__/
+*.pyc
+*.log
