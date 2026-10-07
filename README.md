@@ -22,10 +22,11 @@ Phase hiện tại đang tập trung vào data foundation: giữ source facts BT
 │   └── data/                    # Note thiết kế dataset và kế hoạch mô phỏng 120 sessions
 ├── scripts/                     # Scripts cho data generation, ASR, eval, automation
 └── src/
-    ├── config/                  # Env/model/provider config
-    ├── generation/              # Entry points để sinh thử/sinh batch sau này
-    ├── llm/                     # Provider interface + OpenAI/Gemini adapters
-    └── simulator/               # Context loader + C/A simulator actors
+    └── telesale_agent/
+        ├── config/              # Env/model/provider config
+        ├── generation/          # Entry points để sinh thử/sinh batch sau này
+        ├── llm/                 # Provider interface + OpenAI/Gemini adapters
+        └── simulator/           # Context loader + C/A simulator actors
 ```
 
 ## Current focus
@@ -38,11 +39,26 @@ File này là planning sheet cho business journey/session plan. Mỗi row là m�
 
 Simulator scaffold hiện tại:
 
-- `src/llm/types.ts`: interface chung để đảo ngược phụ thuộc provider.
-- `src/llm/providers/`: adapter mẫu cho OpenAI và Gemini.
-- `src/simulator/`: load context BTC facts và inject vào actor C/A.
-- `src/generation/sampleRun.ts`: sample runner sinh thử một lượt C rồi A.
+- `src/telesale_agent/llm/types.py`: interface chung để đảo ngược phụ thuộc provider.
+- `src/telesale_agent/llm/providers/`: adapter mẫu cho OpenAI và Gemini.
+- `src/telesale_agent/simulator/`: load context BTC facts và inject vào actor C/A.
+- `src/telesale_agent/generation/sample_run.py`: sample runner sinh thử một lượt C rồi A.
 - `.env.example`: template config provider/model/key.
+
+Chạy thử prompt/context mà chưa cần API key:
+
+```bash
+PYTHONPATH=src python3 -m telesale_agent.generation.sample_run --session S001 --dry-run
+```
+
+Sau khi tạo virtualenv và cài dependencies:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+PYTHONPATH=src python3 -m telesale_agent.generation.sample_run --session S001
+```
 
 ## Notes
 

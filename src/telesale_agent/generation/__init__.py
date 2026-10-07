@@ -1,0 +1,2 @@
+"""Generation entry points."""
+

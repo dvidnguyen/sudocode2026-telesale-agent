@@ -28,22 +28,30 @@ Context loader từ BTC source facts + customer_journey.csv
 
 ## Files chính
 
-- `src/config/env.ts`: đọc `.env`.
-- `src/config/llm.config.ts`: model, temperature, max tokens, provider sequence.
-- `src/llm/types.ts`: interface chung `LLMClient`.
-- `src/llm/providers/openai.provider.ts`: OpenAI adapter.
-- `src/llm/providers/gemini.provider.ts`: Gemini adapter.
-- `src/simulator/contextLoader.ts`: load customer journey + CRM + persona + catalog facts.
-- `src/simulator/promptBuilder.ts`: inject context vào prompt cho C/A.
-- `src/simulator/actors.ts`: actor sinh lượt nói tiếp theo.
-- `src/simulator/providerRotation.ts`: round-robin provider theo role.
-- `src/generation/sampleRun.ts`: sample sinh thử lượt C rồi A cho một session.
+- `src/telesale_agent/config/env.py`: đọc `.env`.
+- `src/telesale_agent/config/llm_config.py`: model, temperature, max tokens, provider sequence.
+- `src/telesale_agent/llm/types.py`: interface chung `LLMClient`.
+- `src/telesale_agent/llm/providers/openai_provider.py`: OpenAI adapter.
+- `src/telesale_agent/llm/providers/gemini_provider.py`: Gemini adapter.
+- `src/telesale_agent/simulator/context_loader.py`: load customer journey + CRM + persona + catalog facts.
+- `src/telesale_agent/simulator/prompt_builder.py`: inject context vào prompt cho C/A.
+- `src/telesale_agent/simulator/actors.py`: actor sinh lượt nói tiếp theo.
+- `src/telesale_agent/simulator/provider_rotation.py`: round-robin provider theo role.
+- `src/telesale_agent/generation/sample_run.py`: sample sinh thử lượt C rồi A cho một session.
 
 ## Chạy thử sau khi thêm key
 
 ```bash
-npm install
-npm run sim:sample -- --session S001
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+PYTHONPATH=src python3 -m telesale_agent.generation.sample_run --session S001
+```
+
+Chạy dry-run để kiểm context/prompt mà không gọi API:
+
+```bash
+PYTHONPATH=src python3 -m telesale_agent.generation.sample_run --session S001 --dry-run
 ```
 
 `.env` là file local để điền key thật. `.env.example` là template được commit.
