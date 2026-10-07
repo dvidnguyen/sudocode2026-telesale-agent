@@ -21,7 +21,11 @@ Phase hiện tại đang tập trung vào data foundation: giữ source facts BT
 ├── docs/
 │   └── data/                    # Note thiết kế dataset và kế hoạch mô phỏng 120 sessions
 ├── scripts/                     # Scripts cho data generation, ASR, eval, automation
-└── src/                         # Source code hệ thống agent sau này
+└── src/
+    ├── config/                  # Env/model/provider config
+    ├── generation/              # Entry points để sinh thử/sinh batch sau này
+    ├── llm/                     # Provider interface + OpenAI/Gemini adapters
+    └── simulator/               # Context loader + C/A simulator actors
 ```
 
 ## Current focus
@@ -31,6 +35,14 @@ File chính hiện tại:
 - `BTC-Data-Vong1-TEAMS/data/customer_journey.csv`
 
 File này là planning sheet cho business journey/session plan. Mỗi row là một planned session, chưa phải transcript cuối cùng. Nó giúp kiểm soát coverage trước khi sinh hội thoại thật: customer, persona, journey, channel, SKU, session role, story beats và audio coverage.
+
+Simulator scaffold hiện tại:
+
+- `src/llm/types.ts`: interface chung để đảo ngược phụ thuộc provider.
+- `src/llm/providers/`: adapter mẫu cho OpenAI và Gemini.
+- `src/simulator/`: load context BTC facts và inject vào actor C/A.
+- `src/generation/sampleRun.ts`: sample runner sinh thử một lượt C rồi A.
+- `.env.example`: template config provider/model/key.
 
 ## Notes
 
