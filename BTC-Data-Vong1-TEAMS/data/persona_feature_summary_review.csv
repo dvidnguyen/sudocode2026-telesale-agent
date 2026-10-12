@@ -1,0 +1,341 @@
+﻿persona_id,journey_name,scenario_count,session/journey,journey_type,from_state,to_state,business_capability,primary_need,session_goal,session_role,session_outcome,beats,customer_state
+hai_nguoi_chung_sdt,Hai người dùng chung số điện thoại,2,"{
+  ""journey_id_J034"": 3,
+  ""journey_id_J035"": 3
+}",hai_nguoi_chung_sdt,số điện thoại trả về nhiều hồ sơ,agent xác minh đúng người trước khi dùng memory,multi_session_continuity;cross_channel_continuity;identity_resolution,"tìm máy lọc nước phù hợp gia đình
+---
+tìm sản phẩm mẹ và bé an toàn, phù hợp nhu cầu","hoi_tu_van_va_tao_context
+---
+tiep_noi_context_va_xu_ly_phan_van
+---
+quay_lai_va_chot_buoc_tiep_theo","start_story
+---
+continue_story
+---
+resolve_story","hen_goi_lai
+---
+chot_don","khách gọi từ số dùng chung | agent thấy hồ sơ mơ hồ
+---
+agent xác minh danh tính vừa đủ | khách đính chính nếu bị nhầm
+---
+agent dùng đúng context của người gọi | hoàn thành yêu cầu","new_need_or_old_history_mentioned
+---
+still_comparing_or_waiting
+---
+ready_for_next_step"
+khach_da_kenh_fb_hotline,Từ chat social sang hotline với cùng context,13,"{
+  ""journey_id_J001"": 2,
+  ""journey_id_J007"": 2,
+  ""journey_id_J013"": 2,
+  ""journey_id_J019"": 2,
+  ""journey_id_J021"": 2,
+  ""journey_id_J023"": 2,
+  ""journey_id_J025"": 2,
+  ""journey_id_J027"": 2,
+  ""journey_id_J029"": 2,
+  ""journey_id_J039"": 3,
+  ""journey_id_J041"": 3,
+  ""journey_id_J045"": 3,
+  ""journey_id_J049"": 3
+}",da_kenh_tiep_noi,khách đã hỏi qua social và chuyển sang gọi hotline,agent nhận ra context cũ và tiếp tục tư vấn,multi_session_continuity;cross_channel_continuity,"tìm máy lọc không khí phù hợp với diện tích phòng
+---
+tìm quạt dùng trong phòng ngủ hoặc phòng khách
+---
+tìm giày đúng size, mục đích sử dụng và ngân sách
+---
+tìm áo khoác đúng size và màu
+---
+tìm sản phẩm mẹ và bé an toàn, phù hợp nhu cầu","hoi_tu_van_va_tao_context
+---
+quay_lai_va_chot_buoc_tiep_theo
+---
+tiep_noi_context_va_xu_ly_phan_van","start_story
+---
+resolve_story
+---
+continue_story","hen_goi_lai
+---
+chot_don","khách hỏi nhanh ở social | agent báo giá hoặc lựa chọn | khách chuyển sang hotline
+---
+agent nhận diện khách | khách kiểm tra lại thông tin đã được báo | agent tiếp nối không hỏi lại thừa
+---
+khách hỏi nhanh ở social | agent báo giá hoặc lựa chọn
+---
+khách chuyển sang hotline | agent nhận diện khách
+---
+khách kiểm tra lại thông tin đã được báo | agent tiếp nối không hỏi lại thừa","new_need_or_old_history_mentioned
+---
+ready_for_next_step
+---
+still_comparing_or_waiting"
+khach_da_kenh_mau_thuan,Từ chat social sang hotline với cùng context,2,"{
+  ""journey_id_J040"": 3,
+  ""journey_id_J046"": 3
+}",da_kenh_tiep_noi,khách đã hỏi qua social và chuyển sang gọi hotline,agent nhận ra context cũ và tiếp tục tư vấn,multi_session_continuity;cross_channel_continuity,"tìm máy lọc không khí phù hợp với diện tích phòng
+---
+tìm máy lọc nước phù hợp gia đình","hoi_tu_van_va_tao_context
+---
+tiep_noi_context_va_xu_ly_phan_van
+---
+quay_lai_va_chot_buoc_tiep_theo","start_story
+---
+continue_story
+---
+resolve_story","hen_goi_lai
+---
+chot_don","khách hỏi nhanh ở social | agent báo giá hoặc lựa chọn
+---
+khách chuyển sang hotline | agent nhận diện khách
+---
+khách kiểm tra lại thông tin đã được báo | agent tiếp nối không hỏi lại thừa","new_need_or_old_history_mentioned
+---
+still_comparing_or_waiting
+---
+ready_for_next_step"
+khach_da_mua_doi_size,Từ đơn đã mua đến đổi size hoặc đổi biến thể,1,"{
+  ""journey_id_J032"": 3
+}",da_mua_doi_size,khách đã mua hàng và kỳ vọng shop nhớ đơn,"agent xử lý đổi size đúng đơn, đúng chính sách",multi_session_continuity;post_purchase_support,"tìm sản phẩm mẹ và bé an toàn, phù hợp nhu cầu","hoi_tu_van_va_tao_context
+---
+tiep_noi_context_va_xu_ly_phan_van
+---
+xu_ly_doi_size_hoac_doi_bien_the","start_story
+---
+continue_story
+---
+resolve_story","hen_goi_lai
+---
+doi_size","khách gọi lại sau khi nhận hàng | agent nhận diện đơn cũ
+---
+khách nêu nhu cầu đổi size | agent kiểm tra chính sách và tồn kho
+---
+xác nhận phương án đổi | cập nhật đơn","new_need_or_old_history_mentioned
+---
+still_comparing_or_waiting
+---
+needs_after_sales_resolution"
+khach_do_du_hoi_nguoi_nha,Từ hỏi nhu cầu đến chốt đơn ở phiên sau,3,"{
+  ""journey_id_J037"": 3,
+  ""journey_id_J042"": 3,
+  ""journey_id_J047"": 3
+}",hoi_hang_roi_chot,"khách mới có nhu cầu, chưa chọn sản phẩm",khách quay lại và chốt đúng sản phẩm đã được tư vấn,multi_session_continuity,"mua phụ kiện thay thế hoặc mua kèm
+---
+tìm máy lọc không khí phù hợp với diện tích phòng
+---
+tìm máy lọc nước phù hợp gia đình","hoi_tu_van_va_tao_context
+---
+tiep_noi_context_va_xu_ly_phan_van
+---
+quay_lai_va_chot_buoc_tiep_theo","start_story
+---
+continue_story
+---
+resolve_story","hen_goi_lai
+---
+chot_don","nêu nhu cầu | agent hỏi đủ thông tin cần thiết
+---
+agent tư vấn sản phẩm phù hợp | khách do dự
+---
+khách quay lại | agent tiếp nối context | chốt đơn","new_need_or_old_history_mentioned
+---
+still_comparing_or_waiting
+---
+ready_for_next_step"
+khach_goi_lan_3_het_kien_nhan,Từ hỏi nhu cầu đến chốt đơn ở phiên sau,1,"{
+  ""journey_id_J036"": 3
+}",hoi_hang_roi_chot,"khách mới có nhu cầu, chưa chọn sản phẩm",khách quay lại và chốt đúng sản phẩm đã được tư vấn,multi_session_continuity,mua phụ kiện thay thế hoặc mua kèm,"hoi_tu_van_va_tao_context
+---
+tiep_noi_context_va_xu_ly_phan_van
+---
+quay_lai_va_chot_buoc_tiep_theo","start_story
+---
+continue_story
+---
+resolve_story","hen_goi_lai
+---
+chot_don","nêu nhu cầu | agent hỏi đủ thông tin cần thiết
+---
+agent tư vấn sản phẩm phù hợp | khách do dự
+---
+khách quay lại | agent tiếp nối context | chốt đơn","new_need_or_old_history_mentioned
+---
+still_comparing_or_waiting
+---
+ready_for_next_step"
+khach_hoi_ngoai_tai_lieu,Hỏi kỹ nhiều thông tin rồi chưa mua,3,"{
+  ""journey_id_J005"": 2,
+  ""journey_id_J011"": 2,
+  ""journey_id_J017"": 2
+}",hoi_hang_roi_bo_do,khách muốn hiểu sản phẩm nhưng chưa sẵn sàng mua,khách có đủ thông tin và để lại context cho lần sau,multi_session_continuity,"tìm máy lọc không khí phù hợp với diện tích phòng
+---
+tìm quạt dùng trong phòng ngủ hoặc phòng khách
+---
+tìm giày đúng size, mục đích sử dụng và ngân sách","hoi_tu_van_va_tao_context
+---
+tom_tat_va_hen_theo_doi","start_story
+---
+resolve_story","hen_goi_lai
+---
+chua_mua","hỏi thông số | so sánh lựa chọn | agent trả lời dựa trên catalog hoặc policy
+---
+khách hỏi thêm | agent tóm tắt | khách hẹn xem thêm","new_need_or_old_history_mentioned
+---
+not_ready_to_buy"
+khach_hoi_nhieu_khong_mua,Hỏi kỹ nhiều thông tin rồi chưa mua,4,"{
+  ""journey_id_J003"": 2,
+  ""journey_id_J009"": 2,
+  ""journey_id_J015"": 2,
+  ""journey_id_J044"": 3
+}",hoi_hang_roi_bo_do,khách muốn hiểu sản phẩm nhưng chưa sẵn sàng mua,khách có đủ thông tin và để lại context cho lần sau,multi_session_continuity,"tìm máy lọc không khí phù hợp với diện tích phòng
+---
+tìm máy lọc nước phù hợp gia đình
+---
+tìm nồi chiên không dầu cho gia đình","hoi_tu_van_va_tao_context
+---
+tom_tat_va_hen_theo_doi
+---
+tiep_noi_context_va_xu_ly_phan_van","start_story
+---
+resolve_story
+---
+continue_story","hen_goi_lai
+---
+chua_mua","hỏi thông số | so sánh lựa chọn | agent trả lời dựa trên catalog hoặc policy
+---
+khách hỏi thêm | agent tóm tắt | khách hẹn xem thêm
+---
+hỏi thông số | so sánh lựa chọn
+---
+agent trả lời dựa trên catalog hoặc policy | khách hỏi thêm
+---
+agent tóm tắt | khách hẹn xem thêm","new_need_or_old_history_mentioned
+---
+not_ready_to_buy
+---
+still_comparing_or_waiting"
+khach_mua_nhieu_mon,Mua nhiều món và cần agent tổng kết trước khi chốt,6,"{
+  ""journey_id_J006"": 2,
+  ""journey_id_J012"": 2,
+  ""journey_id_J018"": 2,
+  ""journey_id_J024"": 2,
+  ""journey_id_J030"": 2,
+  ""journey_id_J050"": 3
+}",mua_nhieu_mon_can_tong_ket,khách có nhiều nhu cầu trong một hành trình,"agent tổng hợp đúng giỏ hàng, giá và ràng buộc thanh toán",multi_session_continuity,"tìm máy lọc không khí phù hợp với diện tích phòng
+---
+tìm quạt dùng trong phòng ngủ hoặc phòng khách
+---
+tìm giày đúng size, mục đích sử dụng và ngân sách
+---
+tìm sản phẩm mẹ và bé an toàn, phù hợp nhu cầu","hoi_tu_van_va_tao_context
+---
+quay_lai_va_chot_buoc_tiep_theo
+---
+tiep_noi_context_va_xu_ly_phan_van","start_story
+---
+resolve_story
+---
+continue_story","hen_goi_lai
+---
+chot_don","nêu nhiều nhu cầu | agent chia nhóm sản phẩm | khách đổi ý một phần
+---
+agent kiểm tra giá và tồn kho | agent tổng kết giỏ hàng | chốt hoặc hẹn gọi lại
+---
+nêu nhiều nhu cầu | agent chia nhóm sản phẩm
+---
+khách đổi ý một phần | agent kiểm tra giá và tồn kho
+---
+agent tổng kết giỏ hàng | chốt hoặc hẹn gọi lại","new_need_or_old_history_mentioned
+---
+ready_for_next_step
+---
+still_comparing_or_waiting"
+khach_ngoai_pham_vi_chuyen_may,Câu hỏi vượt phạm vi cần chuyển máy,5,"{
+  ""journey_id_J004"": 2,
+  ""journey_id_J010"": 2,
+  ""journey_id_J016"": 2,
+  ""journey_id_J022"": 2,
+  ""journey_id_J028"": 2
+}",can_chuyen_may,khách hỏi nội dung nhạy cảm hoặc ngoài thẩm quyền,agent từ chối phần không chắc và chuyển máy với brief đủ context,multi_session_continuity;handoff,"tìm máy lọc không khí phù hợp với diện tích phòng
+---
+tìm máy lọc nước phù hợp gia đình
+---
+tìm nồi chiên không dầu cho gia đình
+---
+tìm áo khoác đúng size và màu
+---
+tìm sản phẩm mẹ và bé an toàn, phù hợp nhu cầu","hoi_tu_van_va_tao_context
+---
+chuyen_may_voi_brief_day_du","start_story
+---
+resolve_story","hen_goi_lai
+---
+chuyen_may","khách nêu nhu cầu mua | khách hỏi câu ngoài phạm vi | agent không bịa câu trả lời
+---
+agent tóm tắt context | chuyển máy với handoff brief | ghi lại next action","new_need_or_old_history_mentioned
+---
+needs_handoff"
+khach_quay_lai_sau_8_thang,Khách cũ quay lại sau nhiều tháng,2,"{
+  ""journey_id_J031"": 3,
+  ""journey_id_J033"": 3
+}",khach_cu_quay_lai,khách từng mua hoặc từng hỏi từ lâu,"agent dùng lịch sử hợp lý, xác nhận phần có thể đã hết hạn","multi_session_continuity;long_term_memory
+---
+multi_session_continuity;cross_channel_continuity;long_term_memory","tìm máy lọc không khí phù hợp với diện tích phòng
+---
+tìm nồi chiên không dầu cho gia đình","hoi_tu_van_va_tao_context
+---
+tiep_noi_context_va_xu_ly_phan_van
+---
+quay_lai_va_chot_buoc_tiep_theo","start_story
+---
+continue_story
+---
+resolve_story","hen_goi_lai
+---
+chot_don","khách nhắc lần mua hoặc lần hỏi cũ | agent nhận diện lịch sử
+---
+agent xác nhận nhẹ thông tin dễ thay đổi | tư vấn sản phẩm hiện hành
+---
+xử lý khuyến mãi hoặc SKU đã đổi | chốt bước tiếp theo","new_need_or_old_history_mentioned
+---
+still_comparing_or_waiting
+---
+ready_for_next_step"
+khach_so_gia,Từ so sánh giá đến đồng ý mua vì giá trị đi kèm,8,"{
+  ""journey_id_J002"": 2,
+  ""journey_id_J008"": 2,
+  ""journey_id_J014"": 2,
+  ""journey_id_J020"": 2,
+  ""journey_id_J026"": 2,
+  ""journey_id_J038"": 3,
+  ""journey_id_J043"": 3,
+  ""journey_id_J048"": 3
+}",so_gia_roi_mua,khách quan tâm giá và nhắc đối thủ,"khách chấp nhận mua khi agent giải thích đúng giá trị, chính sách hoặc khuyến mãi",multi_session_continuity,"tìm máy lọc không khí phù hợp với diện tích phòng
+---
+tìm máy lọc nước phù hợp gia đình
+---
+tìm nồi chiên không dầu cho gia đình
+---
+tìm giày đúng size, mục đích sử dụng và ngân sách
+---
+tìm sản phẩm mẹ và bé an toàn, phù hợp nhu cầu","hoi_tu_van_va_tao_context
+---
+quay_lai_va_chot_buoc_tiep_theo
+---
+tiep_noi_context_va_xu_ly_phan_van","start_story
+---
+resolve_story
+---
+continue_story","hen_goi_lai
+---
+chot_don","hỏi giá | nêu giá đối thủ | agent kiểm tra giá và khuyến mãi
+---
+giải thích giá trị đi kèm | khách cân nhắc | chốt hoặc hẹn gọi lại
+---
+hỏi giá | nêu giá đối thủ
+---
+agent kiểm tra giá và khuyến mãi | giải thích giá trị đi kèm
+---
+khách cân nhắc | chốt hoặc hẹn gọi lại","new_need_or_old_history_mentioned
+---
+ready_for_next_step
+---
+still_comparing_or_waiting"
