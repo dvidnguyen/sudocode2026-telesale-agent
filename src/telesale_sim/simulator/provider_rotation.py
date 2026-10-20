@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from telesale_agent.config.llm_config import LLMRole
-from telesale_agent.llm.types import LLMClient
+from telesale_sim.config.llm_config import LLMRole
+from telesale_sim.llm.types import LLMClient
 
 
 class RoleProviderRotator:

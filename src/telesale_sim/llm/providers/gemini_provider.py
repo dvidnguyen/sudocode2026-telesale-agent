@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from telesale_agent.config.env import required_env
-from telesale_agent.config.llm_config import ProviderConfig
-from telesale_agent.llm.types import GenerateTextRequest, GenerateTextResult, LLMMessage
+from telesale_sim.config.env import required_env
+from telesale_sim.config.llm_config import ProviderConfig
+from telesale_sim.llm.types import GenerateTextRequest, GenerateTextResult, LLMMessage
 
 
 class GeminiProvider:
@@ -28,7 +28,7 @@ class GeminiProvider:
             contents=_to_gemini_contents(request.messages),
             config=types.GenerateContentConfig(
                 system_instruction=_to_gemini_system_instruction(request.messages),
-                temperature=request.temperature or self.config.temperature,
+                temperature=_temperature(request, self.config),
                 max_output_tokens=request.max_output_tokens or self.config.max_output_tokens,
             ),
         )
@@ -58,3 +58,7 @@ def _to_gemini_contents(messages: list[LLMMessage]) -> str:
     if conversational:
         return "\n\n".join(conversational)
     return "Generate the next simulator turn from the system instruction."
+
+
+def _temperature(request: GenerateTextRequest, config: ProviderConfig) -> float | None:
+    return request.temperature if request.temperature is not None else config.temperature

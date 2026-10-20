@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal, Protocol
 
-from telesale_agent.config.llm_config import LLMRole, ProviderName
+from telesale_sim.config.llm_config import LLMRole, ProviderName
 
 MessageRole = Literal["system", "developer", "user", "assistant"]
 

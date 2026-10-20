@@ -9,8 +9,6 @@ Monorepo chia theo module. Chưa chọn tech stack, vai trò và input/output t�
 ```
 apps/            Lớp ngoài: nhận request, hiển thị. Mỏng, không chứa logic AI
   api/           Backend: nhận event/call, session, streaming, gọi core
-  console/       UI: màn hình agent/demo, call brief, trace
-  worker/        Job nền: memory consolidation, ingest RAG, batch eval
 core/            AI core, không biết HTTP/UI
   harness/       Router, orchestrator, step loop, state
   memory/        Working / episodic / semantic + consolidation
@@ -52,7 +50,7 @@ tests/
 | Huy | `core/harness`, `core/tools`, `core/briefs`, `apps/api` |
 | Thy | `core/rag`, phần RAG trong `eval/` |
 | _(điền tên)_ | `core/memory`, `mcp-servers/mcp-memory`, `simulator/`, `data/`, `eval/` multi-session |
-| Chung | `contracts/`, `core/guardrails`, `core/llm`, `apps/console`, `apps/worker`, `infra/` |
+| Chung | `contracts/`, `core/guardrails`, `core/llm`, `infra/` |
 
 ## Mốc
 

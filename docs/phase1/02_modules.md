@@ -11,7 +11,7 @@ Vai trò, owner, input/output của từng folder.
 - **Input:** `call_event`, `session_context`
 - **Output:** câu trả lời của agent, `trace_log`, các tool call đã chạy
 - **Phụ thuộc (qua interface):** memory, rag, tools, guardrails, briefs, llm
-- **Mock:** harness giả trả câu cố định, để api/console dev trước
+- **Mock:** harness giả trả câu cố định, để api dev trước
 
 ## core/memory
 
@@ -80,17 +80,7 @@ Lớp chung cho các LLM provider: gọi, retry, timeout, đo TTFT/latency. Base
 
 Backend: nhận event/call, quản lý session, stream câu trả lời, gọi `core/harness`. Không chứa logic AI.
 
-## apps/console
-
-**Owner:** chung (làm sau CN)
-
-UI demo: hội thoại, call brief, memory đang dùng, trace từng step.
-
-## apps/worker
-
-**Owner:** chung
-
-Job nền: memory consolidation sau cuộc gọi, ingest/re-index RAG, chạy batch eval.
+Chưa có folder UI và worker: thêm khi cần. Job nền tạm để ở module sở hữu: consolidation ở `core/memory`, ingest/re-index ở `core/rag`, batch eval ở `eval/runners/`.
 
 ## mcp-servers
 
