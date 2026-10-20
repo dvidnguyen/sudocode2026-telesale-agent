@@ -22,10 +22,10 @@ Phase hiện tại đang tập trung vào data foundation: giữ source facts BT
 │   └── data/                    # Note thiết kế dataset và kế hoạch mô phỏng 120 sessions
 ├── scripts/                     # Scripts cho data generation, ASR, eval, automation
 └── src/
-    └── telesale_agent/
+    └── telesale_sim/
         ├── config/              # Env/model/provider config
-        ├── generation/          # Entry points để sinh thử/sinh batch sau này
-        ├── llm/                 # Provider interface + OpenAI/Gemini adapters
+        ├── generation/          # Vòng lặp hội thoại C-A + batch runner
+        ├── llm/                 # Provider interface + OpenAI/DeepSeek/Gemini adapters
         └── simulator/           # Context loader + C/A simulator actors
 ```
 
@@ -39,25 +39,22 @@ File này là planning sheet cho business journey/session plan. Mỗi row là m�
 
 Simulator scaffold hiện tại:
 
-- `src/telesale_agent/llm/types.py`: interface chung để đảo ngược phụ thuộc provider.
-- `src/telesale_agent/llm/providers/`: adapter mẫu cho OpenAI và Gemini.
-- `src/telesale_agent/simulator/`: load context BTC facts và inject vào actor C/A.
-- `src/telesale_agent/generation/sample_run.py`: sample runner sinh thử một lượt C rồi A.
+- `src/telesale_sim/llm/types.py`: interface chung để đảo ngược phụ thuộc provider.
+- `src/telesale_sim/llm/providers/`: adapter cho OpenAI, DeepSeek (mặc định) và Gemini (tùy chọn).
+- `src/telesale_sim/simulator/`: load context BTC facts và inject vào actor C/A.
+- `src/telesale_sim/generation/sample_run.py`: chạy thử một session đầy đủ nhiều lượt.
+- `src/telesale_sim/generation/batch_run.py`: sinh toàn bộ journey, output mô tả ở `docs/data/conversation_output_format.md`.
 - `.env.example`: template config provider/model/key.
 
-Chạy thử prompt/context mà chưa cần API key:
-
-```bash
-PYTHONPATH=src python3 -m telesale_agent.generation.sample_run --session S001 --dry-run
-```
-
-Sau khi tạo virtualenv và cài dependencies:
+Các bước chạy đầy đủ (setup, điền key, pilot, review, full run) nằm ở `docs/run_simulation.md`. Bản tóm tắt:
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-PYTHONPATH=src python3 -m telesale_agent.generation.sample_run --session S001
+.venv/bin/pip install -e . pytest           # cài openai + google-genai và các lệnh sim-*
+.venv/bin/sim-sample --session S001 --dry-run   # xem prompt, không cần API key
+.venv/bin/sim-preflight                     # check data + key (không in giá trị key)
+bash scripts/run_pilot.sh                   # sau khi điền key vào .env: ping → S001 → journey J001
+.venv/bin/sim-batch --run-id full-v1        # full 50 journey / 120 session, chạy lại để resume
 ```
 
 ## Notes

@@ -1,0 +1,134 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Callable
+
+from telesale_sim.generation.batch_run import run_batch
+from telesale_sim.llm.types import GenerateTextRequest, GenerateTextResult
+from telesale_sim.simulator.context_loader import resolve_source_root
+from telesale_sim.simulator.customer_state import MAX_CUSTOMER_TURNS, CustomerState
+
+SOURCE_ROOT = resolve_source_root(Path(__file__).resolve().parents[1])
+
+
+class FakeLLM:
+    """LLM giả: trả lời theo hàm responder(payload, prompt) để test loop mà không cần API key."""
+
+    def __init__(self, provider: str, responder: Callable[[dict, str], dict]):
+        self.provider = provider
+        self.model = "fake"
+        self._responder = responder
+        self.prompts: list[str] = []
+
+    def generate_text(self, request: GenerateTextRequest) -> GenerateTextResult:
+        prompt = "\n".join(m.content for m in request.messages)
+        self.prompts.append(prompt)
+        user = request.messages[-1].content
+        payload = json.loads(user.split("Context JSON:\n", 1)[1])
+        return GenerateTextResult(json.dumps(self._responder(payload, prompt), ensure_ascii=False), self.provider, self.model)  # type: ignore[arg-type]
+
+
+def _customer(payload: dict, _prompt: str) -> dict:
+    said = sum(1 for turn in payload["conversation"] if turn["speaker"] == "C")
+    if said == 0:
+        return {"say": "Alo em, máy lọc không khí AirPure X giá bao nhiêu?", "events": {}}
+    final = "chot_don" if payload["session_plan"]["expected_outcome"] == "chot_don" else "hen_goi_lai"
+    return {"say": "Ok em, vậy nhé.", "events": {}, "end_call": True, "outcome": final}
+
+
+def _agent(payload: dict, _prompt: str) -> dict:
+    results = payload["tool_results_this_turn"]
+    contact = payload["incoming_contact"]
+    if not results:
+        return {"tool_calls": [{"name": "pricing.get_quote", "args": {"sku": "SKU-AP-X"}}]}
+    quote = results[0]["result"]
+    if contact["channel"] == "hotline" and len(results) == 1:
+        return {
+            "tool_calls": [
+                {
+                    "name": "order.create",
+                    "args": {
+                        "customer_phone": contact["channel_identity"],
+                        "sku": "SKU-AP-X",
+                        "qty": 1,
+                        "price_vnd": quote["final_price_vnd"],
+                        "payment": "COD",
+                    },
+                }
+            ]
+        }
+    return {"say": f"Dạ máy giá {quote['final_price_vnd']:,}đ ạ.".replace(",", "."), "end_call": False}
+
+
+class ConversationLoopTest(unittest.TestCase):
+    def test_journey_output_files_memory_and_outcomes(self) -> None:
+        customer, agent = FakeLLM("openai", _customer), FakeLLM("gemini", _agent)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            manifest = run_batch(SOURCE_ROOT, out, {"customer": [customer], "agent": [agent]}, run_id="t", seed=7, journey_ids=["J001"])
+            self.assertEqual(manifest["sessions_written"], 2)
+
+            records = [json.loads(line) for line in (out / "transcripts.jsonl").read_text().splitlines()]
+            logs = [json.loads(line) for line in (out / "simulator_log.jsonl").read_text().splitlines()]
+
+            first, second = records
+            self.assertEqual([r["session_id"] for r in records], ["S001", "S002"])
+            self.assertEqual(first["turns"][0]["speaker"], "C")
+            self.assertEqual(first["turns"][1]["tool_calls"][0]["args"]["on"], "2026-10-15")
+            self.assertEqual(second["outcome"], "chot_don")
+            self.assertEqual(second["outcome_source"], "tool")
+            self.assertTrue(second["turns"][1]["tool_calls"][1]["result"]["order_id"].startswith("OD"))
+            self.assertEqual(set(logs[0]), {"scenario_id", "call", "persona_id", "seed", "patience_trace", "outcome", "n_turns", "ended_by"})
+            self.assertEqual(logs[1]["call"], "call_2")
+
+            # Session 2: C nhớ lời đã nói ở S001 nhưng không thấy tool result; A thấy cả hai.
+            s2_customer_prompt = customer.prompts[-1]
+            self.assertIn("Alo em, máy lọc không khí AirPure X giá bao nhiêu?", s2_customer_prompt)
+            self.assertNotIn("tool_facts", s2_customer_prompt)
+            self.assertIn("tool_facts", agent.prompts[-1])
+            for prompt in agent.prompts:
+                self.assertNotIn("_internal_price_floor_vnd", prompt)
+
+            # Chạy lại cùng run: journey đã xong được bỏ qua.
+            again = run_batch(SOURCE_ROOT, out, {"customer": [customer], "agent": [agent]}, run_id="t", seed=7, journey_ids=["J001"])
+            self.assertEqual(again["journeys_skipped"], 1)
+
+    def test_fabricated_price_is_flagged(self) -> None:
+        def lying_agent(_payload: dict, _prompt: str) -> dict:
+            return {"say": "Dạ máy đang giảm còn 3.990.000đ ạ."}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", _customer)], "agent": [FakeLLM("gemini", lying_agent)]},
+                      run_id="t", seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "transcripts.jsonl").read_text().splitlines()[0])
+            self.assertTrue(any("3.990.000" in warning for warning in record["warnings"]))
+
+
+class CustomerStateTest(unittest.TestCase):
+    def test_confirmation_free_once_then_penalized(self) -> None:
+        state = CustomerState.start(3)
+        confirm = {"reasked_slots": [{"slot": "room_area_m2", "kind": "confirm"}]}
+        state.apply(confirm)
+        self.assertEqual(state.patience, 3)
+        state.apply(confirm)
+        self.assertEqual(state.patience, 2)
+        state.apply({"reasked_slots": [{"slot": "budget", "kind": "open"}]})
+        self.assertEqual((state.patience, state.irritation), (1, 2))
+
+    def test_patience_zero_and_timeout_end_call(self) -> None:
+        self.assertEqual(CustomerState.start(1).apply({"price_conflict": True}), "patience_exhausted")
+        state = CustomerState.start(5)
+        reasons = [state.apply({}) for _ in range(MAX_CUSTOMER_TURNS)]
+        self.assertEqual(reasons[-1], "timeout")
+
+    def test_unresponsive_three_times_hangs_up(self) -> None:
+        state = CustomerState.start(5)
+        reasons = [state.apply({"agent_unresponsive": True}) for _ in range(3)]
+        self.assertEqual(reasons, [None, None, "agent_unresponsive"])
+
+
+if __name__ == "__main__":
+    unittest.main()

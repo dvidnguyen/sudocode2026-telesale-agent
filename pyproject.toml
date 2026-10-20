@@ -13,7 +13,9 @@ dependencies = [
 ]
 
 [project.scripts]
-sim-sample = "telesale_agent.generation.sample_run:main"
+sim-sample = "telesale_sim.generation.sample_run:main"
+sim-batch = "telesale_sim.generation.batch_run:main"
+sim-preflight = "telesale_sim.generation.preflight:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
