@@ -10,7 +10,8 @@ TOOL_SIGNATURES = {
     "crm.get_customer": "phone?, zalo_id?, fb_id?",
     "catalog.search": "query?, category?, sku?, max_price_vnd?, min_room_area_m2?",
     "inventory.check": "sku",
-    "pricing.get_quote": "sku, qty?, customer_phone?, address?, basket_skus?",
+    # Theo docstring BTC mock_tools: basket_skus là các SKU KHÁC trong cùng đơn (xét AIR-2ND-50).
+    "pricing.get_quote": "sku, qty?, customer_phone?, address?, basket_skus?(các SKU khác trong cùng đơn, không gồm sku đang báo giá)",
     "order.create": "customer_phone, sku, qty, price_vnd, promo_code?, payment(COD|bank|momo|zalopay), address?",
     "order.status": "order_id?, customer_phone?",
     "order.update": "order_id, action(exchange_size|exchange_product|return|update_address), new_variant_sku?, reason?",

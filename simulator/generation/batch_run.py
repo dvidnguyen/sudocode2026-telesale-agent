@@ -15,10 +15,10 @@ from simulator.agent_tools import reset_tool_state
 from simulator.context_loader import (
     build_simulation_context,
     journey_path,
+    load_mock_tools,
     read_customer_journey,
     resolve_source_root,
 )
-from simulator.source_facts import load_mock_tools
 from simulator.types import SessionPlan, SessionResult, SimulationContext
 
 DEFAULT_OUT_DIR = "data/dev"  # tương đối với SIM_DATA_ROOT
@@ -80,7 +80,7 @@ def run_batch(
             records: list[tuple[dict[str, object], dict[str, object]]] = []
             try:
                 for session in journeys[journey_id]:
-                    context = build_simulation_context(session, sessions, source_root)
+                    context = build_simulation_context(session, source_root)
                     index = order[session["session_id"]]
                     customer_llm = provider_for_session(pools["customer"], index)
                     agent_llm = provider_for_session(pools["agent"], index)

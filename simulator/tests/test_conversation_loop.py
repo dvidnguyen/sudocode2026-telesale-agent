@@ -35,8 +35,8 @@ def _customer(payload: dict, _prompt: str) -> dict:
     said = sum(1 for turn in payload["conversation"] if turn["speaker"] == "C")
     if said == 0:
         return {"say": "Alo em, máy lọc không khí AirPure X giá bao nhiêu?", "events": {}}
-    final = "chot_don" if payload["session_plan"]["expected_outcome"] == "chot_don" else "hen_goi_lai"
-    return {"say": "Ok em, vậy nhé.", "events": {}, "end_call": True, "outcome": final}
+    decision = "mua" if payload["session"]["channel"] == "hotline" else "hen_lai"
+    return {"say": "Ok em, vậy nhé.", "events": {}, "end_call": True, "decision": decision}
 
 
 def _agent(payload: dict, _prompt: str) -> dict:
@@ -116,6 +116,70 @@ class ConversationLoopTest(unittest.TestCase):
                       seed=0, journey_ids=["J001"])
             record = json.loads((Path(tmp) / "S001-S020/S001.json").read_text())
             self.assertTrue(any("3.990.000" in warning for warning in record["warnings"]))
+
+
+    def test_session_closes_after_order_even_if_customer_keeps_talking(self) -> None:
+        def chatty_customer(_payload: dict, _prompt: str) -> dict:
+            return {"say": "Ok em.", "events": {}}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", chatty_customer)], "agent": [FakeLLM("gemini", _agent)]},
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S002.json").read_text())
+            self.assertEqual((record["outcome"], record["ended_by"]), ("chot_don", "customer"))
+            # C mở đầu, A tạo đơn, sau đó C được nói thêm đúng CLOSING_CUSTOMER_TURNS lượt.
+            self.assertEqual(sum(1 for turn in record["turns"] if turn["speaker"] == "C"), 3)
+
+    def test_customer_says_buy_without_order_is_not_chot_don(self) -> None:
+        def buying_customer(payload: dict, _prompt: str) -> dict:
+            if not payload["conversation"]:
+                return {"say": "Alo em, máy này giá bao nhiêu?", "events": {}}
+            return {"say": "Ok lấy cái đó.", "events": {}, "end_call": True, "decision": "mua"}
+
+        def quote_only_agent(_payload: dict, _prompt: str) -> dict:
+            return {"say": "Dạ máy giá 4.890.000đ ạ.", "end_call": False}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", buying_customer)], "agent": [FakeLLM("gemini", quote_only_agent)]},
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S002.json").read_text())
+            self.assertEqual(record["outcome"], "chua_mua")
+            self.assertIn("customer decided mua but no successful order.create", record["warnings"])
+
+
+    def test_follow_up_without_callback_is_flagged(self) -> None:
+        def deferring_customer(payload: dict, _prompt: str) -> dict:
+            if not payload["conversation"]:
+                return {"say": "Máy này giá bn em?", "events": {}}
+            return {"say": "Ok để chị xem rồi gọi lại.", "events": {}, "end_call": True, "decision": "hen_lai"}
+
+        def quote_only_agent(_payload: dict, _prompt: str) -> dict:
+            return {"say": "Dạ máy giá 4.890.000đ ạ.", "end_call": False}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", deferring_customer)], "agent": [FakeLLM("gemini", quote_only_agent)]},
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S001.json").read_text())
+            self.assertEqual((record["outcome"], record["outcome_source"]), ("hen_goi_lai", "customer"))
+            self.assertIn("PB-03: customer asked to follow up later but no successful schedule.callback", record["warnings"])
+
+
+    def test_customer_decision_gives_agent_turns_then_closes(self) -> None:
+        def lingering_customer(payload: dict, _prompt: str) -> dict:
+            if not payload["conversation"]:
+                return {"say": "Máy này giá bn em?", "events": {}}
+            return {"say": "Ừ để chị xem thêm.", "events": {}, "decision": "hen_lai"}
+
+        def quote_only_agent(_payload: dict, _prompt: str) -> dict:
+            return {"say": "Dạ máy giá 4.890.000đ ạ.", "end_call": False}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", lingering_customer)], "agent": [FakeLLM("gemini", quote_only_agent)]},
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S001.json").read_text())
+            # C hỏi, C báo decision (A còn được đáp), rồi thêm DECISION_CUSTOMER_TURNS lượt C là dừng.
+            self.assertEqual(sum(1 for turn in record["turns"] if turn["speaker"] == "C"), 5)
+            self.assertEqual(record["ended_by"], "customer")
 
 
 class ChunkPlanTest(unittest.TestCase):

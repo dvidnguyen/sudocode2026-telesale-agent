@@ -22,7 +22,7 @@ def validate_all() -> dict[str, object]:
 
     for session in sessions:
         try:
-            context = build_simulation_context(session, sessions, source_root)
+            context = build_simulation_context(session, source_root)
         except FactValidationError as exc:
             errors[exc.session_id] = exc.issues
             continue

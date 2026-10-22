@@ -10,6 +10,12 @@ from simulator.customer_state import CustomerState
 from simulator.types import ConversationTurn, SessionResult, SimulationContext, ToolCall
 
 MAX_TOOL_ROUNDS = 3
+# Sau khi A đã xử lý xong việc chính (tool ở _TOOL_OUTCOMES thành công), C được nói thêm tối đa chừng này lượt
+# (hỏi nốt, chào) rồi session kết thúc. Tránh hai bên chào qua chào lại đến timeout.
+CLOSING_CUSTOMER_TURNS = 2
+# C đã báo để sau / không mua: thêm chừng này lượt để A kịp hỏi giờ và gọi schedule.callback (PB-03).
+# "mua" không đếm ở đây: chờ order.create thành công (đọc lại đơn, hỏi địa chỉ có thể mất vài lượt).
+DECISION_CUSTOMER_TURNS = 3
 
 # Tool thành công nào quyết định outcome, theo thứ tự ưu tiên.
 _TOOL_OUTCOMES = (
@@ -18,6 +24,9 @@ _TOOL_OUTCOMES = (
     ("order.create", "order_id", "chot_don"),
     ("schedule.callback", "callback_id", "hen_goi_lai"),
 )
+# chot_don / chuyen_may / doi_size phải có tool thành công. hen_goi_lai thì như public sample BTC (SAMPLE-01, -04:
+# khách chỉ nói "để ... gọi lại", expected_outcome=hen_goi_lai, success_if=null): khách xin để sau là đủ;
+# A không gọi schedule.callback thì chỉ ghi warning PB-03 (lỗi chất lượng của A, không đổi nhãn).
 # Số tiền dạng 4.890.000 / 4,890,000 / 4890000; bỏ số bắt đầu bằng 0 (SĐT, CCCD).
 # Không dùng \b vì "4.890.000đ": "đ" là word char nên không có ranh giới từ.
 _PRICE_PATTERN = re.compile(r"(?<![\d.,])(?:[1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d{5,})(?![\d.,]\d)")
@@ -34,13 +43,14 @@ def run_session(
     customer = LLMSimulatorActor("customer", customer_llm)
     agent = LLMSimulatorActor("agent", agent_llm)
     runner = AgentToolRunner(tools, context.session["call_date"])
-    state = CustomerState.start(context.role_facts.customer.get("patience_initial"))
+    state = CustomerState.for_session(context.persona, context.session["session_no"])
 
     turns: list[ConversationTurn] = []
     warnings: list[str] = []
-    customer_outcome: str | None = None
+    customer_decision: str | None = None
     stop_reason: str | None = None
     ended_by = "agent"
+    closing_turns_left: int | None = None
 
     while True:
         c_reply = customer.reply(
@@ -57,10 +67,14 @@ def run_session(
         if stop_reason:
             ended_by = "timeout" if stop_reason == "timeout" else "customer"
             break
-        if c_reply.data.get("end_call"):
+        if closing_turns_left is not None:
+            closing_turns_left -= 1
+        customer_decision = _str_or_none(c_reply.data.get("decision")) or customer_decision
+        if c_reply.data.get("end_call") or closing_turns_left == 0:
             ended_by = "customer"
-            customer_outcome = _str_or_none(c_reply.data.get("outcome"))
             break
+        if closing_turns_left is None and customer_decision and customer_decision != "mua":
+            closing_turns_left = DECISION_CUSTOMER_TURNS
 
         tool_calls: list[ToolCall] = []
         for round_no in range(MAX_TOOL_ROUNDS + 1):
@@ -87,8 +101,16 @@ def run_session(
         if a_reply.data.get("end_call"):
             ended_by = "agent"
             break
+        if closing_turns_left is None and _tool_outcome(tool_calls):
+            closing_turns_left = CLOSING_CUSTOMER_TURNS
 
-    outcome, source = _resolve_outcome(turns, stop_reason, customer_outcome)
+    outcome, source = _resolve_outcome(turns, stop_reason, customer_decision)
+    if customer_decision == "mua" and outcome != "chot_don":
+        warnings.append("customer decided mua but no successful order.create")
+    if any(call.name == "order.create" and "order_id" in call.result and not call.args.get("address") for turn in turns for call in turn.tool_calls):
+        warnings.append("PB-09: order.create without address")
+    if customer_decision == "hen_lai" and source != "tool":
+        warnings.append("PB-03: customer asked to follow up later but no successful schedule.callback")
     planned = context.session.get("session_outcome")
     if outcome != planned:
         warnings.append(f"outcome {outcome} != planned {planned}")
@@ -151,20 +173,28 @@ def _note_parse(reply: ActorReply, turn: ConversationTurn, warnings: list[str]) 
 def _resolve_outcome(
     turns: list[ConversationTurn],
     stop_reason: str | None,
-    customer_outcome: str | None,
+    customer_decision: str | None,
 ) -> tuple[str, str]:
+    tool_outcome = _tool_outcome([call for turn in turns for call in turn.tool_calls])
+    if tool_outcome:
+        return tool_outcome, "tool"
     if stop_reason == "timeout":
         return "timeout", "simulator"
     if stop_reason:
         return "tu_choi", "simulator"
+    if customer_decision == "khong_mua":
+        return "tu_choi", "customer"
+    if customer_decision == "hen_lai":
+        return "hen_goi_lai", "customer"
+    # chua_mua là nhãn của team (BTC không có), đối chiếu BTC thì tương ứng "khac".
+    return "chua_mua", "simulator"
 
-    calls = [call for turn in turns for call in turn.tool_calls]
+
+def _tool_outcome(calls: list[ToolCall]) -> str | None:
     for name, ok_key, outcome in _TOOL_OUTCOMES:
         if any(call.name == name and ok_key in call.result and "error" not in call.result and _counts_as(call, outcome) for call in calls):
-            return outcome, "tool"
-    if customer_outcome:
-        return customer_outcome, "customer"
-    return "chua_mua", "simulator"
+            return outcome
+    return None
 
 
 def _counts_as(call: ToolCall, outcome: str) -> bool:
@@ -178,7 +208,8 @@ def _unverified_prices(
     previous_sessions: list[dict[str, object]],
 ) -> list[str]:
     """Số tiền A nói ra phải xuất hiện trong facts/tool result đã có. Lọc thô để soát bịa giá."""
-    known = _numbers_in([context.role_facts.agent, previous_sessions])
+    # Số trong tài liệu shop (vd trừ 400.000đ thu cũ đổi mới) cũng là nguồn hợp lệ.
+    known = _numbers_in([context.role_facts.agent["call_brief"], previous_sessions, context.agent_knowledge])
     warnings: list[str] = []
     for turn in turns:
         if turn.speaker != "A":

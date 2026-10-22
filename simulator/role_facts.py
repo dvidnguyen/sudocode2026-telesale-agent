@@ -97,7 +97,6 @@ def build_role_facts(
     session: SessionPlan,
     facts: dict[str, object],
     crm_customer: dict[str, object],
-    persona: dict[str, object],
     tools: ModuleType,
 ) -> RoleFacts:
     """Tách facts theo vai. Raise FactValidationError nếu facts lệch catalog/CRM."""
@@ -107,7 +106,6 @@ def build_role_facts(
 
     seed_sessions = _pick(crm_customer.get("sessions", []), "session_id", facts.get("seed_history_session_ids", []))
     seed_orders = _pick(crm_customer.get("orders", []), "order_id", facts.get("seed_order_ids", []))
-    patience = persona.get("patience_initial", {})
 
     # C chỉ biết những gì khách tự biết: bản thân, nhu cầu, sản phẩm đang quan tâm (tên),
     # size/màu muốn mua và lịch sử của chính mình. Không có giá, tồn kho, spec catalog.
@@ -119,8 +117,9 @@ def build_role_facts(
         "channel_identity": session["channel_identity"],
         "call_date": session["call_date"],
         "primary_need": session["primary_need"],
+        # Hoàn cảnh, thông tin riêng và ý định hôm nay của khách (cột customer_goal, giống customer_goal của BTC).
+        "customer_goal": session.get("customer_goal", ""),
         "product_interest": facts["product_name"],
-        "patience_initial": patience.get(f"call_{session['session_no']}") if isinstance(patience, dict) else None,
         "own_past_sessions": seed_sessions,
         "own_past_orders": seed_orders,
         # Journey final chưa có fact riêng theo session (budget, blocker, giá đã được báo...).
@@ -130,23 +129,20 @@ def build_role_facts(
         customer_facts["desired_variant"] = {"size": facts["size"], "color": facts["color"]}
 
     product = tools._BY_SKU[facts["target_sku"]]
+    # target_product / variant: sự thật theo kế hoạch, chỉ code dùng để soát (A không thấy, phải tự tra tool).
+    # call_brief: thứ hệ thống thật có khi nhận cuộc gọi = tra CRM theo định danh của kênh (BTC call_brief.schema).
     agent_facts: dict[str, object] = {
         "call_date": session["call_date"],
+        "call_brief": call_brief(session, tools),
         "target_product": {
             "sku": product["sku"],
             "name": product["name"],
             "category": product["category"],
             "list_price_vnd": product["list_price_vnd"],
-            "attributes": {key: facts[key] for key in sorted(_PRODUCT_ATTRIBUTE_KEYS & set(facts))},
+            # Đủ thuộc tính catalog (features, child_safe_lock, stages...), không chỉ các key có trong generation_facts:
+            # thiếu thì A tự đoán thông số (vd nói Mini dùng HEPA H13 trong khi catalog ghi H11).
+            "attributes": dict(product["attributes"]),
             "stock_on_call_date": tools.inventory_check(product["sku"], on=session["call_date"]),
-        },
-        "crm": {
-            "customer_id": crm_customer["customer_id"],
-            "name": crm_customer["name"],
-            "honorific": crm_customer["honorific"],
-            "region": crm_customer["region"],
-            "seed_sessions": seed_sessions,
-            "seed_orders": seed_orders,
         },
     }
     if "variant_sku" in facts:
@@ -159,6 +155,15 @@ def build_role_facts(
         }
 
     return RoleFacts(customer=customer_facts, agent=agent_facts)
+
+
+_IDENTITY_ARG = {"hotline": "phone", "chat_fanpage": "fb_id", "zalo_oa": "zalo_id"}
+
+
+def call_brief(session: SessionPlan, tools: ModuleType) -> dict[str, object]:
+    """Tra CRM bằng định danh kênh như hệ thống thật. Số dùng chung trả `ambiguous` để A tự xác nhận danh tính."""
+    arg = _IDENTITY_ARG.get(session["channel"], "phone")
+    return tools.crm_get_customer(**{arg: session["channel_identity"]})
 
 
 def planning_warnings(session: SessionPlan, role_facts: RoleFacts) -> list[str]:

@@ -24,7 +24,6 @@ class ConversationTurn:
     # A: các tool đã gọi trước khi nói câu này. C: sự kiện mà simulator dùng để trừ kiên nhẫn.
     tool_calls: tuple[ToolCall, ...] = ()
     events: dict[str, object] | None = None
-    spoken_text: str | None = None
 
 
 SessionPlan = dict[str, str]
@@ -39,13 +38,14 @@ class RoleFacts:
 @dataclass(frozen=True)
 class SimulationContext:
     session: SessionPlan
-    journey_sessions: list[SessionPlan]
     generation_facts: dict[str, object]
     role_facts: RoleFacts
-    customer: dict[str, object]
     persona: dict[str, object]
     product: dict[str, object]
-    source_facts: dict[str, object]
+    # Hồ sơ nhập vai của C (data/persona_profiles.json): tính cách, cách nói, câu mẫu, giọng vùng.
+    profile: dict[str, object] = field(default_factory=dict)
+    # Playbook + policy + FAQ + spec của BTC, chỉ đưa cho A.
+    agent_knowledge: str = ""
 
 
 @dataclass

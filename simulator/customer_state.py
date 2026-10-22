@@ -22,13 +22,28 @@ class CustomerState:
         patience = patience_initial if isinstance(patience_initial, int) else DEFAULT_PATIENCE
         return cls(patience=patience, patience_trace=[patience])
 
+    @classmethod
+    def for_session(cls, persona: dict[str, object], session_no: object) -> "CustomerState":
+        # Kiên nhẫn ban đầu theo persona và thứ tự cuộc (call_1, call_2, call_3). Chỉ code dùng, C không thấy số.
+        by_call = persona.get("patience_initial")
+        return cls.start(by_call.get(f"call_{session_no}") if isinstance(by_call, dict) else None)
+
     def snapshot(self) -> dict[str, object]:
         return {
             "patience": self.patience,
             "irritation": self.irritation,
             "customer_turns": self.customer_turns,
             "max_customer_turns": MAX_CUSTOMER_TURNS,
+            "mood": self.mood(),
         }
+
+    def mood(self) -> str:
+        """Tâm trạng hiện tại bằng lời để đưa cho C, thay cho con số patience."""
+        if self.patience <= 1:
+            return "Bạn sắp hết kiên nhẫn: nếu nhân viên lại hỏi lại điều đã nói hoặc báo giá khác thì bạn bỏ đi ('thôi để xem lại')."
+        if self.irritation > 0:
+            return "Bạn hơi bực vì bị hỏi lại điều đã nói."
+        return "Bình thường."
 
     def apply(self, events: dict[str, object]) -> str | None:
         """Áp quy tắc 1, 2, 3, 6, 8. Trả về lý do kết thúc nếu cuộc gọi phải dừng."""

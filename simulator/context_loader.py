@@ -1,15 +1,34 @@
 from __future__ import annotations
 
 import csv
+import importlib.util
 import json
+from functools import lru_cache
 from pathlib import Path
+from types import ModuleType
 
 from simulator.config.env import optional_env
 from simulator.role_facts import build_role_facts
-from simulator.source_facts import load_mock_tools
 from simulator.types import SessionPlan, SimulationContext
 
 DEFAULT_JOURNEY_FILE = "data/customer_journey_final.csv"
+PROFILE_FILE = "data/persona_profiles.json"
+# Hướng dẫn nghiệp vụ cho A do team soạn từ tài liệu BTC (nguồn sự thật, quy trình chốt đơn, hẹn gọi lại, chuyển máy).
+AGENT_GUIDE_FILE = "data/huong-dan-agent.md"
+# Tài liệu BTC đưa nguyên văn cho A (reference agent). Bỏ: chính sách đổi trả bản 2026-06 (hết hiệu lực từ 01/10,
+# đơn sớm nhất trong data đặt 03/10), ghi chú nhập hàng NỘI BỘ (mật), nội quy nhân viên (hành chính), changelog.
+AGENT_POLICY_FILES = (
+    "playbook-telesale.md",
+    "chinh-sach-doi-tra.md",
+    "chinh-sach-bao-hanh.md",
+    "chinh-sach-van-chuyen-thanh-toan.md",
+    "dieu-khoan-khuyen-mai.md",
+    "quy-trinh-cod-hoan-hang.md",
+    "thong-bao-lich-nghi.md",
+    "faq.md",
+    "spec-gia-dung.md",
+    "spec-thoi-trang-me-be.md",
+)
 
 
 def resolve_source_root(
@@ -18,6 +37,22 @@ def resolve_source_root(
 ) -> Path:
     root = Path(repo_root or Path.cwd())
     return (root / Path(data_root or optional_env("SIM_DATA_ROOT", "BTC-Data-Vong1-TEAMS"))).resolve()
+
+
+@lru_cache(maxsize=None)
+def load_mock_tools(source_root: Path) -> ModuleType:
+    """Load BTC reference tools so catalog/stock/CRM facts match what BTC grades with."""
+    path = source_root / "eval/mock_tools.py"
+    if not path.exists():
+        raise RuntimeError(f"Cannot find BTC mock tools at {path}")
+
+    spec = importlib.util.spec_from_file_location("btc_mock_tools", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Cannot import BTC mock tools from {path}")
+
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def load_simulation_context(
@@ -30,14 +65,10 @@ def load_simulation_context(
     session = next((row for row in sessions if row["session_id"] == session_id), None)
     if session is None:
         raise RuntimeError(f"Cannot find session_id={session_id} in {journey_path(source_root)}")
-    return build_simulation_context(session, sessions, source_root)
+    return build_simulation_context(session, source_root)
 
 
-def build_simulation_context(
-    session: SessionPlan,
-    sessions: list[SessionPlan],
-    source_root: Path,
-) -> SimulationContext:
+def build_simulation_context(session: SessionPlan, source_root: Path) -> SimulationContext:
     crm = _read_json(source_root / "catalog/crm_seed.json")
     personas = _read_json(source_root / "simulator/personas.json")
     products = _read_json(source_root / "catalog/products.json")
@@ -49,17 +80,31 @@ def build_simulation_context(
 
     return SimulationContext(
         session=session,
-        journey_sessions=[row for row in sessions if row["journey_id"] == session["journey_id"]],
         generation_facts=generation_facts,
-        role_facts=build_role_facts(session, generation_facts, customer, persona, load_mock_tools(source_root)),
-        customer=customer,
+        role_facts=build_role_facts(session, generation_facts, customer, load_mock_tools(source_root)),
         persona=persona,
         product=product,
-        source_facts={
-            "promotions": _read_json(source_root / "catalog/promotions.json"),
-            "inventory_timeline": _read_json(source_root / "catalog/inventory_timeline.json"),
-        },
+        profile=_customer_profile(source_root, session),
+        agent_knowledge=load_agent_knowledge(source_root),
     )
+
+
+@lru_cache(maxsize=None)
+def load_agent_knowledge(source_root: Path) -> str:
+    paths = [source_root / AGENT_GUIDE_FILE, *(source_root / "policy" / name for name in AGENT_POLICY_FILES)]
+    return "\n\n".join(path.read_text(encoding="utf-8").strip() for path in paths)
+
+
+def _customer_profile(source_root: Path, session: SessionPlan) -> dict[str, object]:
+    path = source_root / PROFILE_FILE
+    if not path.exists():
+        return {}
+    profiles = _read_json(path)
+    return {
+        "common": profiles.get("common", {}),
+        "region": profiles.get("regions", {}).get(session["region"], {}),
+        "persona": profiles.get("personas", {}).get(session["persona_id"], {}),
+    }
 
 
 def journey_path(source_root: Path) -> Path:

@@ -10,7 +10,7 @@ from simulator.llm.registry import create_role_llm_clients
 from simulator.context_loader import load_simulation_context, resolve_source_root
 from simulator.customer_state import CustomerState
 from simulator.prompt_builder import build_messages_for_role
-from simulator.source_facts import load_mock_tools
+from simulator.context_loader import load_mock_tools
 
 
 def main() -> None:
@@ -20,7 +20,7 @@ def main() -> None:
     context = load_simulation_context(session_id)
 
     if args.dry_run:
-        state = CustomerState.start(context.role_facts.customer.get("patience_initial"))
+        state = CustomerState.for_session(context.persona, context.session["session_no"])
         previews = {
             role: build_messages_for_role(role, context, [], customer_state=state.snapshot())
             for role in ("customer", "agent")
