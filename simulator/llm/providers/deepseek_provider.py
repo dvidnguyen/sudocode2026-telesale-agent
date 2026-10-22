@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from telesale_sim.config.env import optional_env, required_env
-from telesale_sim.config.llm_config import ProviderConfig
-from telesale_sim.llm.types import GenerateTextRequest, GenerateTextResult, LLMMessage
+from simulator.config.env import optional_env, required_env
+from simulator.config.llm_config import ProviderConfig
+from simulator.llm.types import GenerateTextRequest, GenerateTextResult, LLMMessage
 
 DEFAULT_BASE_URL = "https://api.deepseek.com"
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from types import ModuleType
 
-from telesale_sim.simulator.types import RoleFacts, SessionPlan
+from simulator.types import RoleFacts, SessionPlan
 
 # Mọi field trong generation_facts_json phải thuộc một trong hai nhóm này.
 # Field lạ sẽ bị validator báo lỗi để không lọt sang prompt sai vai.

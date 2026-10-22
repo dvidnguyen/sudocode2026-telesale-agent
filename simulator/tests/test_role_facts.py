@@ -3,17 +3,17 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from telesale_sim.simulator.context_loader import (
+from simulator.context_loader import (
     build_simulation_context,
     read_customer_journey,
     resolve_source_root,
 )
-from telesale_sim.simulator.prompt_builder import build_messages_for_role
-from telesale_sim.simulator.role_facts import FactValidationError, validate_generation_facts
-from telesale_sim.simulator.source_facts import load_mock_tools
-from telesale_sim.simulator.validate_facts import validate_all
+from simulator.prompt_builder import build_messages_for_role
+from simulator.role_facts import FactValidationError, validate_generation_facts
+from simulator.source_facts import load_mock_tools
+from simulator.validate_facts import validate_all
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 SOURCE_ROOT = resolve_source_root(REPO_ROOT)
 SESSIONS = read_customer_journey(SOURCE_ROOT)
 TOOLS = load_mock_tools(SOURCE_ROOT)

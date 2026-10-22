@@ -4,9 +4,9 @@ import os
 from dataclasses import dataclass
 from typing import Literal
 
-from telesale_sim.config.env import int_env, list_env, number_env, optional_env
+from simulator.config.env import int_env, list_env, number_env, optional_env
 
-ProviderName = Literal["openai", "deepseek", "gemini"]
+ProviderName = Literal["openai", "deepseek"]
 LLMRole = Literal["customer", "agent"]
 
 
@@ -36,13 +36,6 @@ def get_provider_config(provider: ProviderName) -> ProviderConfig:
             temperature=_optional_temperature("DEEPSEEK_TEMPERATURE", 0.1),
             max_output_tokens=int_env("DEEPSEEK_MAX_OUTPUT_TOKENS", 2000),
         ),
-        "gemini": ProviderConfig(
-            provider="gemini",
-            api_key_env="GEMINI_API_KEY",
-            model=optional_env("GEMINI_MODEL", "gemini-3.8-flash"),
-            temperature=_optional_temperature("GEMINI_TEMPERATURE", 0.1),
-            max_output_tokens=int_env("GEMINI_MAX_OUTPUT_TOKENS", 2000),
-        ),
     }
     return configs[provider]
 
@@ -63,10 +56,10 @@ def get_role_provider_sequence(role: LLMRole) -> list[ProviderName]:
     fallback: list[str] = ["openai", "deepseek"] if role == "customer" else ["deepseek", "openai"]
     providers = list_env(env_name, fallback)
 
-    unsupported = [provider for provider in providers if provider not in {"openai", "deepseek", "gemini"}]
+    unsupported = [provider for provider in providers if provider not in {"openai", "deepseek"}]
     if unsupported:
         raise RuntimeError(
-            f"Unsupported provider(s) in {env_name}: {unsupported}. Expected openai, deepseek or gemini."
+            f"Unsupported provider(s) in {env_name}: {unsupported}. Expected openai or deepseek."
         )
 
     return providers  # type: ignore[return-value]

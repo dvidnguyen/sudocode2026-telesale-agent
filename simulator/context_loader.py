@@ -4,10 +4,10 @@ import csv
 import json
 from pathlib import Path
 
-from telesale_sim.config.env import optional_env
-from telesale_sim.simulator.role_facts import build_role_facts
-from telesale_sim.simulator.source_facts import load_mock_tools
-from telesale_sim.simulator.types import SessionPlan, SimulationContext
+from simulator.config.env import optional_env
+from simulator.role_facts import build_role_facts
+from simulator.source_facts import load_mock_tools
+from simulator.types import SessionPlan, SimulationContext
 
 DEFAULT_JOURNEY_FILE = "data/customer_journey_final.csv"
 

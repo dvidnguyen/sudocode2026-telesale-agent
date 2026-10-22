@@ -3,14 +3,14 @@ from __future__ import annotations
 import argparse
 import json
 
-from telesale_sim.config.env import load_env_file, optional_env
-from telesale_sim.generation.batch_run import transcript_record
-from telesale_sim.generation.conversation_loop import run_session
-from telesale_sim.llm.registry import create_role_llm_clients
-from telesale_sim.simulator.context_loader import load_simulation_context, resolve_source_root
-from telesale_sim.simulator.customer_state import CustomerState
-from telesale_sim.simulator.prompt_builder import build_messages_for_role
-from telesale_sim.simulator.source_facts import load_mock_tools
+from simulator.config.env import load_env_file, optional_env
+from simulator.generation.batch_run import transcript_record
+from simulator.generation.conversation_loop import run_session
+from simulator.llm.registry import create_role_llm_clients
+from simulator.context_loader import load_simulation_context, resolve_source_root
+from simulator.customer_state import CustomerState
+from simulator.prompt_builder import build_messages_for_role
+from simulator.source_facts import load_mock_tools
 
 
 def main() -> None:

@@ -3,7 +3,7 @@ from __future__ import annotations
 import inspect
 from types import ModuleType
 
-from telesale_sim.simulator.types import ToolCall
+from simulator.types import ToolCall
 
 # Tên tool + tham số giữ đúng schemas/tools.schema.json để transcript map được sang trace/scenario.
 TOOL_SIGNATURES = {

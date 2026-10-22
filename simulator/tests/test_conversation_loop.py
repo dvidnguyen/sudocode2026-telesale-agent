@@ -6,12 +6,12 @@ import unittest
 from pathlib import Path
 from typing import Callable
 
-from telesale_sim.generation.batch_run import run_batch
-from telesale_sim.llm.types import GenerateTextRequest, GenerateTextResult
-from telesale_sim.simulator.context_loader import resolve_source_root
-from telesale_sim.simulator.customer_state import MAX_CUSTOMER_TURNS, CustomerState
+from simulator.generation.batch_run import run_batch
+from simulator.llm.types import GenerateTextRequest, GenerateTextResult
+from simulator.context_loader import resolve_source_root
+from simulator.customer_state import MAX_CUSTOMER_TURNS, CustomerState
 
-SOURCE_ROOT = resolve_source_root(Path(__file__).resolve().parents[1])
+SOURCE_ROOT = resolve_source_root(Path(__file__).resolve().parents[2])
 
 
 class FakeLLM:

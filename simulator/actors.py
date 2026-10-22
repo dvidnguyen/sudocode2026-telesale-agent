@@ -4,10 +4,10 @@ import json
 import re
 from dataclasses import dataclass
 
-from telesale_sim.config.llm_config import LLMRole
-from telesale_sim.llm.types import GenerateTextRequest, LLMClient, LLMMessage
-from telesale_sim.simulator.prompt_builder import build_messages_for_role
-from telesale_sim.simulator.types import SimulationContext
+from simulator.config.llm_config import LLMRole
+from simulator.llm.types import GenerateTextRequest, LLMClient, LLMMessage
+from simulator.prompt_builder import build_messages_for_role
+from simulator.types import SimulationContext
 
 JSON_RETRIES = 1
 

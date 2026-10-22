@@ -4,14 +4,14 @@ import argparse
 import json
 import sys
 
-from telesale_sim.config.env import load_env_file
-from telesale_sim.simulator.context_loader import (
+from simulator.config.env import load_env_file
+from simulator.context_loader import (
     build_simulation_context,
     journey_path,
     read_customer_journey,
     resolve_source_root,
 )
-from telesale_sim.simulator.role_facts import FactValidationError, planning_warnings
+from simulator.role_facts import FactValidationError, planning_warnings
 
 
 def validate_all() -> dict[str, object]:

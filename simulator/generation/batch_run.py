@@ -6,20 +6,20 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from telesale_sim.config.env import load_env_file
-from telesale_sim.generation.conversation_loop import run_session, session_memory
-from telesale_sim.llm.registry import create_role_llm_clients
-from telesale_sim.llm.types import LLMClient
-from telesale_sim.simulator.agent_tools import reset_tool_state
-from telesale_sim.simulator.context_loader import (
+from simulator.config.env import load_env_file
+from simulator.generation.conversation_loop import run_session, session_memory
+from simulator.llm.registry import create_role_llm_clients
+from simulator.llm.types import LLMClient
+from simulator.agent_tools import reset_tool_state
+from simulator.context_loader import (
     build_simulation_context,
     journey_path,
     read_customer_journey,
     resolve_source_root,
 )
-from telesale_sim.simulator.provider_rotation import RoleProviderRotator
-from telesale_sim.simulator.source_facts import load_mock_tools
-from telesale_sim.simulator.types import SessionPlan, SessionResult, SimulationContext
+from simulator.provider_rotation import RoleProviderRotator
+from simulator.source_facts import load_mock_tools
+from simulator.types import SessionPlan, SessionResult, SimulationContext
 
 TRANSCRIPTS_FILE = "transcripts.jsonl"
 SIMULATOR_LOG_FILE = "simulator_log.jsonl"

@@ -6,7 +6,7 @@ import os
 import unittest
 from unittest import mock
 
-from telesale_sim.generation.preflight import _check_providers
+from simulator.generation.preflight import _check_providers
 
 ENV = {
     "SIM_CUSTOMER_PROVIDER_SEQUENCE": "openai,deepseek",

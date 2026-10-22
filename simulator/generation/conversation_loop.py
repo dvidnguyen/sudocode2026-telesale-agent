@@ -3,11 +3,11 @@ from __future__ import annotations
 import re
 from types import ModuleType
 
-from telesale_sim.llm.types import LLMClient
-from telesale_sim.simulator.actors import ActorReply, LLMSimulatorActor, cleanup_turn_text
-from telesale_sim.simulator.agent_tools import AgentToolRunner
-from telesale_sim.simulator.customer_state import CustomerState
-from telesale_sim.simulator.types import ConversationTurn, SessionResult, SimulationContext, ToolCall
+from simulator.llm.types import LLMClient
+from simulator.actors import ActorReply, LLMSimulatorActor, cleanup_turn_text
+from simulator.agent_tools import AgentToolRunner
+from simulator.customer_state import CustomerState
+from simulator.types import ConversationTurn, SessionResult, SimulationContext, ToolCall
 
 MAX_TOOL_ROUNDS = 3
 

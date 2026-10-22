@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import unittest
 
-from telesale_sim.llm.providers.deepseek_provider import _to_chat_messages
-from telesale_sim.llm.providers.openai_provider import _to_openai_input
-from telesale_sim.llm.types import LLMMessage
+from simulator.llm.providers.deepseek_provider import _to_chat_messages
+from simulator.llm.providers.openai_provider import _to_openai_input
+from simulator.llm.types import LLMMessage
 
 MESSAGES = [
     LLMMessage("system", "s"),

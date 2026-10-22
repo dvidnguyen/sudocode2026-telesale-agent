@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import json
 
-from telesale_sim.config.llm_config import LLMRole
-from telesale_sim.llm.types import LLMMessage
-from telesale_sim.simulator.agent_tools import TOOL_SIGNATURES
-from telesale_sim.simulator.types import ConversationTurn, SimulationContext, ToolCall
+from simulator.config.llm_config import LLMRole
+from simulator.llm.types import LLMMessage
+from simulator.agent_tools import TOOL_SIGNATURES
+from simulator.types import ConversationTurn, SimulationContext, ToolCall
 
 CUSTOMER_OUTPUT_FORMAT = """Trả về DUY NHẤT một JSON object, không markdown:
 {

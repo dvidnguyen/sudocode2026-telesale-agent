@@ -5,12 +5,12 @@ import json
 import os
 import sys
 
-from telesale_sim.config.env import load_env_file
-from telesale_sim.config.llm_config import ProviderName, get_provider_config, get_role_provider_sequence
-from telesale_sim.llm.registry import create_llm_client
-from telesale_sim.llm.types import GenerateTextRequest, LLMMessage
-from telesale_sim.simulator.context_loader import journey_path, read_customer_journey, resolve_source_root
-from telesale_sim.simulator.source_facts import load_mock_tools
+from simulator.config.env import load_env_file
+from simulator.config.llm_config import ProviderName, get_provider_config, get_role_provider_sequence
+from simulator.llm.registry import create_llm_client
+from simulator.llm.types import GenerateTextRequest, LLMMessage
+from simulator.context_loader import journey_path, read_customer_journey, resolve_source_root
+from simulator.source_facts import load_mock_tools
 
 PING_MESSAGES = [
     LLMMessage("system", "Bạn là health check. Trả về DUY NHẤT JSON, không markdown."),
