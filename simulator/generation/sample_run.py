@@ -47,7 +47,8 @@ def main() -> None:
     customer_llm = create_role_llm_clients("customer")[0]
     agent_llm = create_role_llm_clients("agent")[0]
     result = run_session(context, customer_llm, agent_llm, load_mock_tools(resolve_source_root()), [])
-    print(json.dumps(transcript_record("sample", context, result, customer_llm, agent_llm), ensure_ascii=False, indent=2))
+    record = {**transcript_record(context, result), "providers": {"customer": customer_llm.model, "agent": agent_llm.model}}
+    print(json.dumps(record, ensure_ascii=False, indent=2))
 
 
 def _parse_args() -> argparse.Namespace:

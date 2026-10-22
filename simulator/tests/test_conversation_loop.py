@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from typing import Callable
 
-from simulator.generation.batch_run import run_batch
+from simulator.generation.batch_run import plan_chunks, run_batch
 from simulator.llm.types import GenerateTextRequest, GenerateTextResult
 from simulator.context_loader import resolve_source_root
 from simulator.customer_state import MAX_CUSTOMER_TURNS, CustomerState
@@ -68,11 +68,22 @@ class ConversationLoopTest(unittest.TestCase):
         customer, agent = FakeLLM("openai", _customer), FakeLLM("gemini", _agent)
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            manifest = run_batch(SOURCE_ROOT, out, {"customer": [customer], "agent": [agent]}, run_id="t", seed=7, journey_ids=["J001"])
+            manifest = run_batch(SOURCE_ROOT, out, {"customer": [customer], "agent": [agent]}, seed=7, journey_ids=["J001"])
             self.assertEqual(manifest["sessions_written"], 2)
 
-            records = [json.loads(line) for line in (out / "transcripts.jsonl").read_text().splitlines()]
-            logs = [json.loads(line) for line in (out / "simulator_log.jsonl").read_text().splitlines()]
+            summary = [json.loads(line) for line in (out / "S001-S020.jsonl").read_text().splitlines()]
+            self.assertEqual([s["file"] for s in summary], ["S001-S020/S001.json", "S001-S020/S002.json"])
+            self.assertNotIn("turns", summary[0])
+            records = [json.loads((out / s["file"]).read_text()) for s in summary]
+            logs = [record["simulator_log"] for record in records]
+            run_log = [json.loads(line) for line in (out / "logs/run_log.jsonl").read_text().splitlines()]
+            self.assertNotIn("providers", records[0])
+            self.assertEqual([r["session_id"] for r in run_log], ["S001", "S002"])
+            self.assertEqual(run_log[0]["providers"], {"customer": "openai/fake", "agent": "gemini/fake"})
+            self.assertEqual(run_log[0]["chunk"], "S001-S020")
+            index = json.loads((out / "index.json").read_text())
+            self.assertEqual(index["chunks"][0]["sessions_written"], 2)
+            self.assertEqual(index["chunks"][0]["status"], "partial")
 
             first, second = records
             self.assertEqual([r["session_id"] for r in records], ["S001", "S002"])
@@ -93,7 +104,7 @@ class ConversationLoopTest(unittest.TestCase):
                 self.assertNotIn("_internal_price_floor_vnd", prompt)
 
             # Chạy lại cùng run: journey đã xong được bỏ qua.
-            again = run_batch(SOURCE_ROOT, out, {"customer": [customer], "agent": [agent]}, run_id="t", seed=7, journey_ids=["J001"])
+            again = run_batch(SOURCE_ROOT, out, {"customer": [customer], "agent": [agent]}, seed=7, journey_ids=["J001"])
             self.assertEqual(again["journeys_skipped"], 1)
 
     def test_fabricated_price_is_flagged(self) -> None:
@@ -102,9 +113,31 @@ class ConversationLoopTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", _customer)], "agent": [FakeLLM("gemini", lying_agent)]},
-                      run_id="t", seed=0, journey_ids=["J001"])
-            record = json.loads((Path(tmp) / "transcripts.jsonl").read_text().splitlines()[0])
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S001.json").read_text())
             self.assertTrue(any("3.990.000" in warning for warning in record["warnings"]))
+
+
+class ChunkPlanTest(unittest.TestCase):
+    def test_chunks_follow_journey_boundaries(self) -> None:
+        sessions = [
+            {"session_id": f"S{i:03d}", "journey_id": f"J{j:03d}", "session_no": str(n)}
+            for i, (j, n) in enumerate(((j, n) for j in range(1, 13) for n in range(1, 4 if j > 5 else 3)), start=1)
+        ]
+        # J001-J005: 2 session (S001-S010); J006-J012: 3 session (S011-S031).
+        chunks = plan_chunks(sessions, size=10)  # type: ignore[arg-type]
+        self.assertEqual([c["name"] for c in chunks], ["S001-S010", "S011-S022", "S023-S031"])
+        self.assertEqual(chunks[1]["journey_ids"], ["J006", "J007", "J008", "J009"])  # 9 < 10 nên lấy thêm J009: +2
+        self.assertEqual(sum(len(c["session_ids"]) for c in chunks), len(sessions))
+
+    def test_real_journey_file_chunks(self) -> None:
+        from simulator.context_loader import read_customer_journey
+
+        chunks = plan_chunks(read_customer_journey(SOURCE_ROOT))
+        self.assertEqual(
+            [c["name"] for c in chunks],
+            ["S001-S020", "S021-S040", "S041-S060", "S061-S081", "S082-S102", "S103-S120"],
+        )
 
 
 class CustomerStateTest(unittest.TestCase):
