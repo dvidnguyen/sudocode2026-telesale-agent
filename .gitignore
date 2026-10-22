@@ -26,3 +26,5 @@ build/
 
 # Simulator outputs (pilot + batch runs)
 outputs/
+
+docker-data/
