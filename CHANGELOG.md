@@ -17,8 +17,42 @@
 - `docs/run_simulation.md`: runbook từ setup môi trường đến pilot, checklist review và full run 120 session.
 
 ### Changed
+- Đổi package `telesale_sim` (ở `src/`) thành package `simulator` ở thư mục `simulator/`: bỏ tầng `src/telesale_sim/simulator/`, các module (context_loader, prompt_builder, actors…) nằm thẳng trong `simulator/`; import đổi thành `simulator.*`. Test chuyển vào `simulator/tests/` (`pytest` tự tìm qua `testpaths`). Cần chạy lại `pip install -e .`.
+- Gộp `provider_rotation.py` vào `generation/batch_run.py` và `source_facts.py` (`load_mock_tools`) vào `simulator/context_loader.py`.
+- Bỏ field không dùng: `ConversationTurn.spoken_text`, `SimulationContext.journey_sessions` / `customer` / `source_facts`, tham số `persona` của `build_role_facts`, tham số `sessions` của `build_simulation_context`.
+
+### Removed
+- Gộp tài liệu simulator thành 2 file trong `docs/simulator/`: `run_120_conversations.md` (đầu vào, setup, chạy, output, review) và `injection.md` (mỗi phía nhận gì). Xóa `docs/run_simulation.md`, `docs/simulator_injection.md`, `docs/generation_simulator_scaffold.md`, `docs/data/conversation_output_format.md`, `docs/data/120_conversation_simulation_plan.md`.
+- Gemini provider (`gemini_provider.py`, config `GEMINI_*`, dependency `google-genai`).
+- `scripts/.gitkeep`, `simulator/.gitkeep`.
+
+### Changed (prompt)
+- A như agent thật khi đang serve: prompt A bỏ `session_plan` (journey_name, beats) và `target_product`/variant (giá, thông số, tồn kho của sản phẩm khách sắp hỏi); thay CRM lấy theo `customer_id` bằng Call Brief = `crm.get_customer` tra theo định danh kênh (SĐT / fb_id / zalo_id), nên số dùng chung trả `ambiguous` và A phải tự xác nhận danh tính. `target_product` vẫn giữ trong code để soát. Bộ soát số tiền chỉ coi số trong Call Brief, memory, tài liệu và tool result là có nguồn.
+- `huong-dan-agent.md` thêm HD-00 (tình huống → tool), HD-05 (nhận diện khách, Call Brief, số dùng chung), HD-06 (mua nhiều món, tổng kết giỏ), HD-07 (sau bán); sửa HD-02: địa chỉ đã có trong lịch sử thì hỏi xác nhận, không hỏi mở.
+- Sửa lỗi đầu vào: `agent_facts.target_product.attributes` lấy đủ thuộc tính catalog (trước đó chỉ giữ key có trong `generation_facts_json`, mất `features`/`child_safe_lock`, nên A đoán Mini dùng HEPA H13 thay vì H11).
+- Thêm `BTC-Data-Vong1-TEAMS/data/huong-dan-agent.md` (team soạn, trích nguồn BTC): HD-01 nguồn sự thật cho giá/tồn kho/thông số, HD-02 quy trình chốt đơn (đủ địa chỉ + đọc lại rồi mới `order.create`), HD-03 khách xin để sau, HD-04 khi nào chuyển máy. Nạp đầu tiên trong KB của A; các luật playbook viết cứng trong `prompt_builder.py` được bỏ, thay bằng một dòng trỏ sang KB.
+- Warning `PB-09: order.create without address` khi A tạo đơn thiếu địa chỉ.
+- A: khách đã xác nhận đơn thì lượt sau phải gọi `order.create` (pilot có lượt A hứa "em lên đơn ngay" 4 lần mà không gọi tool). Bộ soát số tiền coi số trong tài liệu shop là hợp lệ.
+- C báo `decision` ngay khi đã quyết (không đợi `end_call`) và nói "để sau" thì chờ A đáp một lượt, để A kịp hẹn lịch theo PB-03; từ lúc có `decision`, C được nói thêm tối đa `CLOSING_CUSTOMER_TURNS` lượt rồi session kết thúc. Persona `khach_hoi_nhieu_khong_mua` hỏi khoảng 4–6 điều rồi thôi (trước đó hỏi tới timeout).
+- A nhận nguyên văn tài liệu shop BTC (playbook, đổi trả 10/2026, bảo hành, vận chuyển, khuyến mãi, COD, lịch nghỉ, FAQ, spec; ~8,6K token, đặt cố định trước context để cache) và luật playbook: hẹn gọi lại phải `schedule.callback` (PB-03), câu hỏi chính sách tự trả lời không chuyển máy, chỉ handoff khi y tế/an toàn (PB-06), đọc lại đơn trước `order.create` (PB-09). Không đưa tài liệu NỘI BỘ, bản đổi trả hết hiệu lực, nội quy nhân viên.
+- Nhãn outcome: `chot_don` / `chuyen_may` / `doi_size` phải có tool thành công; `hen_goi_lai` từ `schedule.callback` hoặc khách xin để sau (`decision = hen_lai`, như public sample BTC SAMPLE-01/04 có `success_if = null`). Khách xin để sau mà A không `schedule.callback` thì ghi warning PB-03.
+- Mô tả tool cho A ghi rõ `basket_skus` là các SKU khác trong cùng đơn (theo docstring BTC `mock_tools`). Trước đó A truyền chính SKU đang báo giá, nên bị áp nhầm AIR-2ND-50 (giảm 50%) rồi `order.create` báo `price_mismatch`.
+- Thêm cột `customer_goal` vào `data/customer_journey_final.csv` cho cả 120 session: hoàn cảnh, thông tin riêng của khách (diện tích phòng, số người, địa chỉ giao giả, cách trả tiền) và ý định hôm nay viết bằng lời, không dùng nhãn outcome. Prompt C điền `{goal}` của persona BTC bằng cột này; A không thấy cột này.
+- Customer simulator không còn biết trước đích đến: prompt C bỏ `expected_outcome`, `customer_state`, `session_count`, con số patience và beat của agent/kết cục (chỉ giữ beat của khách, viết lại ngôi thứ nhất qua `CUSTOMER_BEATS`). `session_outcome` chỉ còn dùng ở code để đối chiếu sau session. Có test quét cả 120 session để chặn rò rỉ.
+- C nhập vai người thật: thêm `BTC-Data-Vong1-TEAMS/data/persona_profiles.json` (tính cách, cách nói, câu mẫu theo persona, giọng theo vùng; câu mẫu ghi rõ nguồn public_sample hay team soạn), nạp kèm prompt persona gốc của BTC. Facts và lịch sử CRM viết thành câu thay cho JSON, patience đổi thành `tam_trang` bằng lời.
+- C báo `decision` (mua / hen_lai / xem_them / khong_mua) thay cho nhãn outcome. `chot_don` chỉ tính khi có `order.create` thành công; khách nói mua mà không có đơn thì ghi warning.
+- Agent prompt thêm luật giọng nói: câu ngắn, không gạch đầu dòng, mỗi lượt hỏi tối đa 1 câu. Agent xưng "em", gọi khách theo honorific CRM; chưa chắc người nói (số dùng chung) thì gọi "anh/chị"/"mình".
+- Câu mẫu và ràng buộc của C dùng `{xung}` thay cho "chị"/"anh" cứng; câu gắn giới tính ("ông xã", "chị là con gái") viết lại trung tính.
+- Sau khi A gọi tool chốt việc thành công (order.create, handoff.transfer, schedule.callback, order.update đổi hàng), C được nói thêm tối đa `CLOSING_CUSTOMER_TURNS = 2` lượt rồi session kết thúc, tránh chào qua chào lại tới timeout.
+- `batch_run` ghi thẳng vào `BTC-Data-Vong1-TEAMS/data/dev/`, chia chunk ~20 session theo journey (không cắt journey, phần dư dồn vào chunk trước): `index.json` + `S001-S020.jsonl` … `S103-S120.jsonl`. Mỗi dòng gộp transcript và `simulator_log` (field BTC); bỏ `--run-id`, `--limit`, `transcripts.jsonl`, `simulator_log.jsonl`, `manifest.json`; thêm `--chunks`, `--plan-only`.
+- Mỗi session một file `data/dev/<chunk>/<session_id>.json`; `<chunk>.jsonl` chỉ còn danh sách tóm tắt (outcome, n_turns, n_warnings, đường dẫn file).
+- Sinh lại toàn bộ 120 session bằng `gpt-5.4-mini` + DeepSeek, temperature 0.3 (bỏ chunk S001-S020 cũ sinh bằng `gpt-6-luna`).
+- Bỏ field `providers` khỏi file session và `index.json`; provider/model từng session ghi ở `data/dev/logs/run_log.jsonl` (proof), lỗi ở `data/dev/logs/errors.jsonl`.
+- Provider xoay theo thứ tự session trong journey file (`provider_for_session`) thay cho `RoleProviderRotator`, để chạy từng chunk hay cả lượt đều ra cùng provider.
+- `scripts/run_pilot.sh` chỉ còn preflight + 1 session, ghi ra thư mục tạm.
+- 20 session đã sinh của J001–J010 (run `v1`) chuyển sang `data/dev/S001-S020.jsonl`; xóa `outputs/`.
 - Bỏ `apps/console` và `apps/worker` (chưa dùng); job nền tạm để ở `core/memory`, `core/rag`, `eval/runners/`.
-- Không gửi temperature cho OpenAI và DeepSeek (`*_TEMPERATURE=` để trống): `gpt-6-luna` trả 400 khi nhận tham số này.
+- OpenAI đổi `gpt-6-luna` → `gpt-5.4-mini` để đặt được temperature (dòng GPT-6 trả 400 với mọi giá trị). Cả OpenAI và DeepSeek dùng temperature 0.3 theo khuyến nghị BTC (`simulator/customer_simulator_spec.md:3`). `logs/run_log.jsonl` ghi thêm temperature từng vai.
 - `.gitignore` bỏ qua `outputs/`; README trỏ sang runbook và dùng `.venv/bin/sim-*` thay cho `PYTHONPATH=src`.
 - Default providers are OpenAI (`gpt-6-luna`) + DeepSeek (`deepseek-v4-flash`, new `DeepSeekProvider`); Gemini stays optional. Temperature 0.1 for all providers.
 - OpenAI adapter sends assistant turns as `output_text` (needed for the JSON retry turn).
