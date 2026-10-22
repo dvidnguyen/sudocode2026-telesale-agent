@@ -25,15 +25,15 @@ def get_provider_config(provider: ProviderName) -> ProviderConfig:
         "openai": ProviderConfig(
             provider="openai",
             api_key_env="OPENAI_API_KEY",
-            model=optional_env("OPENAI_MODEL", "gpt-6-luna"),
-            temperature=_optional_temperature("OPENAI_TEMPERATURE", 0.1),
+            model=optional_env("OPENAI_MODEL", "gpt-5.4-mini"),
+            temperature=_optional_temperature("OPENAI_TEMPERATURE", 0.3),
             max_output_tokens=int_env("OPENAI_MAX_OUTPUT_TOKENS", 2000),
         ),
         "deepseek": ProviderConfig(
             provider="deepseek",
             api_key_env="DEEPSEEK_API_KEY",
             model=optional_env("DEEPSEEK_MODEL", "deepseek-v4-flash"),
-            temperature=_optional_temperature("DEEPSEEK_TEMPERATURE", 0.1),
+            temperature=_optional_temperature("DEEPSEEK_TEMPERATURE", 0.3),
             max_output_tokens=int_env("DEEPSEEK_MAX_OUTPUT_TOKENS", 2000),
         ),
     }
