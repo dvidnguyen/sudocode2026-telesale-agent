@@ -18,7 +18,7 @@ File này ghi lại các lưu ý từ BTC/Q&A/mentor để định hướng vi�
 
 ## 2. M1 checklist
 
-Những điểm M1 cần làm đúng trước khi nghĩ tới M2:
+Những điểm M1 cần làm đúng trước khi  đến M2:
 
 - Sinh dataset hội thoại riêng dựa trên source facts chung.
 - Có ít nhất 120 transcript conversations.

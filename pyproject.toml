@@ -8,12 +8,18 @@ version = "0.1.0"
 description = "Telesale agent simulator and generation harness for SUDO CODE 2026."
 requires-python = ">=3.11"
 dependencies = [
-  "google-genai>=1.52.0",
   "openai>=2.0.0"
 ]
 
 [project.scripts]
-sim-sample = "telesale_agent.generation.sample_run:main"
+sim-sample = "simulator.generation.sample_run:main"
+sim-batch = "simulator.generation.batch_run:main"
+sim-preflight = "simulator.generation.preflight:main"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["."]
+include = ["simulator", "simulator.*"]
+exclude = ["simulator.tests*"]
+
+[tool.pytest.ini_options]
+testpaths = ["simulator/tests"]
