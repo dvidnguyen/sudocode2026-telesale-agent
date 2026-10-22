@@ -20,7 +20,7 @@ core/            AI core, không biết HTTP/UI
 contracts/       Schema dùng chung giữa các module (xem `03_contracts.md`)
 mcp-servers/     Bọc core thành MCP server: mcp-memory, mcp-commerce
 eval/            Test set, baseline_no_memory, runner, report
-simulator/       Sinh hội thoại C-A (code hiện ở `src/telesale_sim`)
+simulator/       Sinh hội thoại C-A (package `simulator/`)
 data/            Fixtures (data BTC hiện ở `BTC-Data-Vong1-TEAMS/`, read-only)
 infra/           Container, env template, deploy
 docs/            Architecture, ADR, runbook

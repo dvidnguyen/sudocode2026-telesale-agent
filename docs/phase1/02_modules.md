@@ -103,7 +103,7 @@ Bọc module core thành MCP server (đề yêu cầu ≥2 server, có `mcp-memo
 
 **Owner:** _(điền tên)_
 
-Sinh hội thoại C-A để làm dataset/test set. Code hiện ở `src/telesale_sim` (tests ở `tests/`), sẽ chuyển vào đây.
+Sinh hội thoại C-A để làm dataset/test set. Code ở `simulator/` (tests ở `simulator/tests/`).
 
 ## data
 
