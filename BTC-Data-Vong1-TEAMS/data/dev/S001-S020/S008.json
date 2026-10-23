@@ -1,0 +1,104 @@
+{
+  "session_id": "S008",
+  "journey_id": "J004",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C004",
+  "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+  "region": "bac",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.minh.658",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-AP-PRO",
+  "audio_required": false,
+  "planned_outcome": "chuyen_may",
+  "outcome": "chuyen_may",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S008-T001",
+      "speaker": "C",
+      "text": "Em ơi, hôm trước anh hỏi con AirPure Pro cho mẹ anh bị hen, chuyển được dược sĩ chưa em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S008-T002",
+      "speaker": "A",
+      "text": "Dạ em đã chuyển rồi ạ, bên dược sĩ đang tiếp nhận cho anh. Anh chờ em chút nhé, em sẽ nhắn lại ngay khi có phản hồi ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S008-T003",
+      "speaker": "C",
+      "text": "Ừ, hỏi dược sĩ giúp anh vụ tia UV với người hen nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S008-T004",
+      "speaker": "A",
+      "text": "Dạ em đã ghi nhận thêm ý anh hỏi về tia UV với người bị hen rồi ạ. Bên dược sĩ sẽ tiếp tục xem và phản hồi cho anh sớm nhất ạ.",
+      "tool_calls": [
+        {
+          "name": "handoff.transfer",
+          "args": {
+            "brief": {
+              "customer_phone": "0952059972",
+              "customer_name": "Minh",
+              "escalation_reason": "Khách hỏi tiếp về độ an toàn của máy lọc không khí AirPure Pro với người bị hen và tác động của tia UV, đây là câu hỏi y tế/an toàn cần nhân viên/dược sĩ phụ trách tư vấn",
+              "conversation_summary": "Anh Minh đang hỏi tiếp về AirPure Pro cho mẹ bị hen. Trước đó đã tư vấn máy phù hợp phòng 40m2 và đã chuyển yêu cầu cho dược sĩ; hiện khách muốn hỏi riêng về tia UV và người hen.",
+              "product_advised": "SKU-AP-PRO - Máy lọc không khí AirPure Pro",
+              "price_quoted_vnd": 7690000,
+              "open_questions": [
+                "Tia UV của AirPure Pro có phù hợp/an toàn khi dùng cho người bị hen không?",
+                "Có lưu ý gì khi dùng máy cho người già bị hen không?"
+              ],
+              "next_action": "Nhân viên/dược sĩ phụ trách gọi lại tư vấn cho anh Minh về độ an toàn khi dùng máy lọc không khí cho người bị hen",
+              "generated_at": "2026-10-17"
+            }
+          },
+          "result": {
+            "ticket_id": "HT0002",
+            "status": "queued",
+            "brief_ok": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S008-T005",
+      "speaker": "C",
+      "text": "Thế bao lâu mới có trả lời em? Anh đang cần gấp cho mẹ anh.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J004",
+    "call": "call_2",
+    "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chuyen_may",
+    "n_turns": 5,
+    "ended_by": "customer"
+  }
+}

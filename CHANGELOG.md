@@ -27,6 +27,9 @@
 - `scripts/.gitkeep`, `simulator/.gitkeep`.
 
 ### Changed (prompt)
+- C nói đúng vai người mua: không "ạ/dạ/vâng" với nhân viên, không tự giới thiệu tên, không dùng từ của người bán ("sp"); bỏ "ạ/vâng/dạ" khỏi giọng vùng. Sau tool chốt việc C chỉ còn 1 lượt chào (trước đó chào lặp).
+- `customer_goal`: phiên 1 của 5 journey cần chuyển máy không hỏi câu y tế (A chuyển máy ngay theo PB-06, lệch plan); bỏ điều kiện "phí lắp đặt" vì tài liệu BTC không có thông tin này; session `chua_mua` có câu kết "hỏi xong thì để xem thêm" (trước đó hỏi tới timeout).
+- HD-01: đã nói "chưa có thông tin" mà khách hỏi lại thì không lặp nguyên câu, hẹn thời điểm cụ thể bằng `schedule.callback`.
 - A như agent thật khi đang serve: prompt A bỏ `session_plan` (journey_name, beats) và `target_product`/variant (giá, thông số, tồn kho của sản phẩm khách sắp hỏi); thay CRM lấy theo `customer_id` bằng Call Brief = `crm.get_customer` tra theo định danh kênh (SĐT / fb_id / zalo_id), nên số dùng chung trả `ambiguous` và A phải tự xác nhận danh tính. `target_product` vẫn giữ trong code để soát. Bộ soát số tiền chỉ coi số trong Call Brief, memory, tài liệu và tool result là có nguồn.
 - `huong-dan-agent.md` thêm HD-00 (tình huống → tool), HD-05 (nhận diện khách, Call Brief, số dùng chung), HD-06 (mua nhiều món, tổng kết giỏ), HD-07 (sau bán); sửa HD-02: địa chỉ đã có trong lịch sử thì hỏi xác nhận, không hỏi mở.
 - Sửa lỗi đầu vào: `agent_facts.target_product.attributes` lấy đủ thuộc tính catalog (trước đó chỉ giữ key có trong `generation_facts_json`, mất `features`/`child_safe_lock`, nên A đoán Mini dùng HEPA H13 thay vì H11).
