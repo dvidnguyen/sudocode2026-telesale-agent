@@ -1,0 +1,244 @@
+{
+  "session_id": "S045",
+  "journey_id": "J023",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C023",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "bac",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_thu55",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-MB-PUMP1",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 13,
+  "turns": [
+    {
+      "turn_id": "S045-T001",
+      "speaker": "C",
+      "text": "Em ơi máy hút sữa điện đôi Spectra S1 còn hàng ko, bảo hành bn thế?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S045-T002",
+      "speaker": "A",
+      "text": "Dạ chị Thu ơi, máy hút sữa điện đôi Spectra S1 bên em còn hàng ạ, bảo hành 12 tháng. Chị cần em tư vấn thêm gì không ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Spectra S1 máy hút sữa"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-PUMP1",
+                "name": "Máy hút sữa điện đôi Spectra S1",
+                "category": "me-be",
+                "list_price_vnd": 4290000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "in_stock": true,
+            "qty": 6
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S045-T003",
+      "speaker": "C",
+      "text": "giá bn em",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S045-T004",
+      "speaker": "A",
+      "text": "Dạ Spectra S1 giá 4.290.000đ ạ, đơn mẹ & bé được miễn phí vận chuyển luôn. Chị muốn em lên đơn không ạ?",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "customer_phone": "0976158464",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "list_price_vnd": 4290000,
+            "final_price_vnd": 4290000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "PUMP-GIFT"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S045-T005",
+      "speaker": "C",
+      "text": "ok em lên đơn cho chị",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S045-T006",
+      "speaker": "A",
+      "text": "Dạ chị cho em xin địa chỉ giao hàng đầy đủ (số nhà, đường, phường/quận, tỉnh/thành) để em lên đơn ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S045-T007",
+      "speaker": "C",
+      "text": "chị ở 20 Láng Hạ, Đống Đa, Hà Nội nhé",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S045-T008",
+      "speaker": "A",
+      "text": "Dạ chị cho em hỏi chị muốn thanh toán khi nhận hàng hay chuyển khoản ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S045-T009",
+      "speaker": "C",
+      "text": "cod em",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S045-T010",
+      "speaker": "A",
+      "text": "Dạ em đọc lại đơn ạ: 1 máy hút sữa điện đôi Spectra S1, giá 4.290.000đ, giao về 20 Láng Hạ, Đống Đa, Hà Nội, thanh toán khi nhận hàng. Dự kiến giao 16–17/10, chị xác nhận giúp em nhé ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S045-T011",
+      "speaker": "C",
+      "text": "ok em chốt giúp chị nhé",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "hình thức thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S045-T012",
+      "speaker": "A",
+      "text": "Dạ em lên đơn rồi ạ, mã đơn OD600007, dự kiến giao 17/10 ạ. Vì đơn COD trên 2 triệu nên shop sẽ gọi xác nhận trước khi giao, chị chú ý nghe máy giúp em nhé ạ.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0976158464",
+            "sku": "SKU-MB-PUMP1",
+            "qty": 1,
+            "price_vnd": 4290000,
+            "payment": "COD",
+            "address": "20 Láng Hạ, Đống Đa, Hà Nội",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "order_id": "OD600007",
+            "status": "created",
+            "total_vnd": 4290000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-17"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S045-T013",
+      "speaker": "C",
+      "text": "ok em",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "outcome chot_don != planned hen_goi_lai"
+  ],
+  "simulator_log": {
+    "scenario_id": "J023",
+    "call": "call_1",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chot_don",
+    "n_turns": 13,
+    "ended_by": "customer"
+  }
+}

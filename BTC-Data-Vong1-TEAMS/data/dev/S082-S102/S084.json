@@ -1,0 +1,195 @@
+{
+  "session_id": "S084",
+  "journey_id": "J038",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C038",
+  "persona_id": "khach_so_gia",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0932448452",
+  "call_date": "2026-10-22",
+  "target_sku": "SKU-MB-BAG",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 11,
+  "turns": [
+    {
+      "turn_id": "S084-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị có lấy túi trữ sữa Sunmum 50 túi rồi đó. Giờ chị lấy 3 hộp, bên em có freeship hay tặng gì không?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S084-T002",
+      "speaker": "A",
+      "text": "Dạ chị Diệp, 3 hộp này em kiểm tra giá và ưu đãi lại cho chị ngay ạ. Chị cho em xin xác nhận vẫn giao về 45 Nguyễn Tất Thành, phường Thanh Khê, Đà Nẵng đúng không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S084-T003",
+      "speaker": "C",
+      "text": "Không, giờ chị giao về 8 Ông Ích Khiêm, Thanh Khê nha. Mà 3 hộp có được freeship hay tặng gì không em?",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S084-T004",
+      "speaker": "A",
+      "text": "Dạ chị Diệp, 3 hộp này hiện chưa được freeship ạ, phí ship vẫn tính theo đơn hàng. Hiện em chưa thấy quà tặng kèm cho túi này ạ.",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-BAG",
+            "qty": 3,
+            "customer_phone": "0932448452",
+            "address": "8 Ông Ích Khiêm, Thanh Khê, Đà Nẵng",
+            "basket_skus": [],
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-MB-BAG",
+            "list_price_vnd": 119000,
+            "final_price_vnd": 119000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "reason": "min_order"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S084-T005",
+      "speaker": "C",
+      "text": "3 hộp mà không bớt chi hả em? Chỗ khác người ta bán 99 nghìn một hộp đó.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S084-T006",
+      "speaker": "A",
+      "text": "Dạ chị Diệp, em xin phép giữ đúng giá theo chương trình hiện hành ạ. 3 hộp này chưa có freeship hay quà tặng kèm, và em không tự bớt giá ngoài chính sách được ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S084-T007",
+      "speaker": "C",
+      "text": "Thôi được, lên đơn 3 hộp cho chị, COD nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S084-T008",
+      "speaker": "A",
+      "text": "Dạ chị Diệp, em đọc lại đơn ạ: 3 hộp túi trữ sữa Sunmum 50 túi, giá 119.000đ/hộp, tổng 357.000đ, thanh toán COD, giao về 8 Ông Ích Khiêm, Thanh Khê, Đà Nẵng. Hiện đơn này chưa có freeship hay quà tặng kèm ạ. Chị xác nhận giúp em để em lên đơn nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S084-T009",
+      "speaker": "C",
+      "text": "Ừ đúng rồi, lên đơn đi em.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S084-T010",
+      "speaker": "A",
+      "text": "Dạ chị Diệp, em lên đơn xong rồi ạ, mã đơn OD600023. Tổng 357.000đ, dự kiến giao ngày 24/10, shipper sẽ gọi trước khi giao ạ.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0932448452",
+            "sku": "SKU-MB-BAG",
+            "qty": 3,
+            "price_vnd": 119000,
+            "payment": "COD",
+            "address": "8 Ông Ích Khiêm, Thanh Khê, Đà Nẵng",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "order_id": "OD600023",
+            "status": "created",
+            "total_vnd": 357000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S084-T011",
+      "speaker": "C",
+      "text": "Ok em, vậy chị chờ hàng ngày 24 nha. Cảm ơn em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "S084-T008: amount 357.000 not found in facts/tool results"
+  ],
+  "simulator_log": {
+    "scenario_id": "J038",
+    "call": "call_3",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1
+    ],
+    "outcome": "chot_don",
+    "n_turns": 11,
+    "ended_by": "customer"
+  }
+}

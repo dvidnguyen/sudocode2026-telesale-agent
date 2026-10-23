@@ -1,0 +1,180 @@
+{
+  "session_id": "S117",
+  "journey_id": "J049",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C049",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "nam",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_trung61",
+  "call_date": "2026-10-22",
+  "target_sku": "SKU-FAN-DC1",
+  "audio_required": false,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S117-T001",
+      "speaker": "C",
+      "text": "Alo em, anh hỏi lại cái F-409 còn đúng thông tin hôm trước hông?",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "thông tin quạt Panasonic F-409",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S117-T002",
+      "speaker": "A",
+      "text": "Dạ chào anh Trung, quạt Panasonic F-409 vẫn như hôm trước ạ: có remote, hẹn giờ tắt 8 giờ, giá 2.450.000đ và được miễn phí vận chuyển. Bên em vẫn còn hàng. Anh muốn em lên đơn luôn không ạ?",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "customer_phone": "0928144976",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "list_price_vnd": 2450000,
+            "final_price_vnd": 2450000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "in_stock": true,
+            "qty": 30
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S117-T003",
+      "speaker": "C",
+      "text": "ok em, lên đơn cho anh nha",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S117-T004",
+      "speaker": "A",
+      "text": "Dạ em cảm ơn anh. Anh cho em xin địa chỉ giao hàng đầy đủ (số nhà, đường, phường/quận, tỉnh/thành) để em lên đơn ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S117-T005",
+      "speaker": "C",
+      "text": "72 Nguyễn Đình Chiểu, phường Đa Kao, quận 1, TP.HCM nha em",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S117-T006",
+      "speaker": "A",
+      "text": "Dạ em đọc lại đơn ạ: 1 quạt Panasonic F-409, giá 2.450.000đ, miễn phí vận chuyển, giao về 72 Nguyễn Đình Chiểu, phường Đa Kao, quận 1, TP.HCM, dự kiến 1–2 ngày làm việc. Anh thanh toán khi nhận hàng hay chuyển khoản ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S117-T007",
+      "speaker": "C",
+      "text": "thu tien khi nhan hang nha em",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S117-T008",
+      "speaker": "A",
+      "text": "Dạ em lên đơn rồi ạ, mã đơn OD600030, dự kiến giao 24/10. Vì đơn trên 2 triệu nên shop sẽ gọi xác nhận trước khi giao anh nhé.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0928144976",
+            "sku": "SKU-FAN-DC1",
+            "qty": 1,
+            "price_vnd": 2450000,
+            "payment": "COD",
+            "address": "72 Nguyễn Đình Chiểu, phường Đa Kao, quận 1, TP.HCM",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "order_id": "OD600030",
+            "status": "created",
+            "total_vnd": 2450000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S117-T009",
+      "speaker": "C",
+      "text": "ok em",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J049",
+    "call": "call_3",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "outcome": "chot_don",
+    "n_turns": 9,
+    "ended_by": "customer"
+  }
+}

@@ -2,7 +2,7 @@
   "journey_file": "data/customer_journey_final.csv",
   "chunk_size": 20,
   "seed": 0,
-  "updated_at": "2026-10-23T04:45:39+00:00",
+  "updated_at": "2026-10-23T10:08:22+00:00",
   "chunks": [
     {
       "name": "S001-S020",
@@ -83,8 +83,8 @@
         "S039",
         "S040"
       ],
-      "sessions_written": 0,
-      "status": "todo"
+      "sessions_written": 20,
+      "status": "done"
     },
     {
       "name": "S041-S060",
@@ -124,8 +124,8 @@
         "S059",
         "S060"
       ],
-      "sessions_written": 0,
-      "status": "todo"
+      "sessions_written": 20,
+      "status": "done"
     },
     {
       "name": "S061-S081",
@@ -163,8 +163,8 @@
         "S080",
         "S081"
       ],
-      "sessions_written": 0,
-      "status": "todo"
+      "sessions_written": 21,
+      "status": "done"
     },
     {
       "name": "S082-S102",
@@ -202,8 +202,8 @@
         "S101",
         "S102"
       ],
-      "sessions_written": 0,
-      "status": "todo"
+      "sessions_written": 21,
+      "status": "done"
     },
     {
       "name": "S103-S120",
@@ -237,8 +237,8 @@
         "S119",
         "S120"
       ],
-      "sessions_written": 0,
-      "status": "todo"
+      "sessions_written": 18,
+      "status": "done"
     }
   ]
 }

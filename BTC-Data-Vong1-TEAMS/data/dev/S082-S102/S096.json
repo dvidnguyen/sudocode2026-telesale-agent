@@ -1,0 +1,182 @@
+{
+  "session_id": "S096",
+  "journey_id": "J042",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C042",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0932157116",
+  "call_date": "2026-10-22",
+  "target_sku": "SKU-AP-PRO",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S096-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị có hỏi cái máy lọc không khí AirPure Pro đó, ông xã chị đồng ý rồi em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S096-T002",
+      "speaker": "A",
+      "text": "Dạ chị Nga, em mừng là anh nhà mình đồng ý rồi ạ. Em báo chị giá cuối và chốt đơn luôn nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S096-T003",
+      "speaker": "C",
+      "text": "Ừ em, báo giá cuối cho chị nghe rồi chốt luôn.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S096-T004",
+      "speaker": "A",
+      "text": "Dạ chị Nga, giá cuối AirPure Pro hôm nay là 7.690.000đ, đã gồm freeship và miễn phí thu hộ COD ạ. Em đọc lại đơn: 1 máy AirPure Pro, giao về địa chỉ cũ của chị, thanh toán COD, dự kiến giao theo khu vực ạ. Chị xác nhận giúp em địa chỉ nhận hàng vẫn như trước đúng không ạ?",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "qty": 1,
+            "customer_phone": "0932157116",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "list_price_vnd": 7990000,
+            "final_price_vnd": 7690000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "AIR-OCT",
+                "type": "fixed",
+                "discount_vnd": 300000
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S096-T005",
+      "speaker": "C",
+      "text": "Hôm trước chị đâu có cho địa chỉ đâu em, 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng nha. Chị trả tiền khi nhận hàng.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S096-T006",
+      "speaker": "A",
+      "text": "Dạ em cảm ơn chị Nga, em xác nhận giao về 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng ạ. Em chốt đơn AirPure Pro 1 máy, giá cuối 7.690.000đ, thanh toán COD, dự kiến giao nội thành Đà Nẵng 1–2 ngày làm việc ạ. Chị xác nhận giúp em địa chỉ này đúng rồi nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S096-T007",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, 66 Trần Phú đó. Lên đơn giúp chị đi.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ nhận hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S096-T008",
+      "speaker": "A",
+      "text": "Dạ em lên đơn xong rồi chị Nga ạ, mã đơn của mình là OD600026. Tổng tiền 7.690.000đ, dự kiến giao ngày 24/10/2026; đơn COD trên 2 triệu nên bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0932157116",
+            "sku": "SKU-AP-PRO",
+            "qty": 1,
+            "price_vnd": 7690000,
+            "payment": "COD",
+            "address": "66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "order_id": "OD600026",
+            "status": "created",
+            "total_vnd": 7690000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S096-T009",
+      "speaker": "C",
+      "text": "Ừ vậy là được rồi, cảm ơn em nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J042",
+    "call": "call_3",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "outcome": "chot_don",
+    "n_turns": 9,
+    "ended_by": "customer"
+  }
+}
