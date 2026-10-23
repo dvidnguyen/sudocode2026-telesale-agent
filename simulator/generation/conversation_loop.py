@@ -10,9 +10,9 @@ from simulator.customer_state import CustomerState
 from simulator.types import ConversationTurn, SessionResult, SimulationContext, ToolCall
 
 MAX_TOOL_ROUNDS = 3
-# Sau khi A đã xử lý xong việc chính (tool ở _TOOL_OUTCOMES thành công), C được nói thêm tối đa chừng này lượt
-# (hỏi nốt, chào) rồi session kết thúc. Tránh hai bên chào qua chào lại đến timeout.
-CLOSING_CUSTOMER_TURNS = 2
+# Sau khi A đã xử lý xong việc chính (tool ở _TOOL_OUTCOMES thành công), C được nói thêm chừng này lượt (chào)
+# rồi session kết thúc. Để 2 thì C hay chào lặp ("ok em, mai nhắn chị nhé" hai lần).
+CLOSING_CUSTOMER_TURNS = 1
 # C đã báo để sau / không mua: thêm chừng này lượt để A kịp hỏi giờ và gọi schedule.callback (PB-03).
 # "mua" không đếm ở đây: chờ order.create thành công (đọc lại đơn, hỏi địa chỉ có thể mất vài lượt).
 DECISION_CUSTOMER_TURNS = 3
@@ -101,8 +101,9 @@ def run_session(
         if a_reply.data.get("end_call"):
             ended_by = "agent"
             break
-        if closing_turns_left is None and _tool_outcome(tool_calls):
-            closing_turns_left = CLOSING_CUSTOMER_TURNS
+        if _tool_outcome(tool_calls):
+            # Tool chốt việc rút ngắn cả cửa sổ đang mở từ decision của C.
+            closing_turns_left = min(closing_turns_left or CLOSING_CUSTOMER_TURNS, CLOSING_CUSTOMER_TURNS)
 
     outcome, source = _resolve_outcome(turns, stop_reason, customer_decision)
     if customer_decision == "mua" and outcome != "chot_don":

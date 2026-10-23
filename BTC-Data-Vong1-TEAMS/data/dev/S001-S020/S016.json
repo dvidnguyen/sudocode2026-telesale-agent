@@ -1,0 +1,155 @@
+{
+  "session_id": "S016",
+  "journey_id": "J008",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C008",
+  "persona_id": "khach_so_gia",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0975475177",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-WF-RO9",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 11,
+  "turns": [
+    {
+      "turn_id": "S016-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh có hỏi cái máy lọc nước RO Karofi 9 lõi đó, giờ bên em tính sao?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S016-T002",
+      "speaker": "A",
+      "text": "Dạ em chào anh Long ạ, máy RO Karofi 9 lõi bên em hiện giá 5.990.000đ, đang còn hàng. Anh muốn em giữ đơn hay em báo thêm mẫu rẻ hơn để anh so sánh ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S016-T003",
+      "speaker": "C",
+      "text": "Chỗ khác anh hỏi có 5,5 triệu à, bên em bớt chút đi chứ?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S016-T004",
+      "speaker": "A",
+      "text": "Dạ em hiểu anh đang cân nhắc ạ. Giá hiện tại của máy RO Karofi 9 lõi bên em là 5.990.000đ, đã gồm miễn phí giao hàng và miễn phí thu hộ khi nhận ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S016-T005",
+      "speaker": "C",
+      "text": "5,5 triệu bên kia còn tặng thêm đồ. Bên em hông bớt thì bảo hành với đổi trả sao em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S016-T006",
+      "speaker": "A",
+      "text": "Dạ anh, máy này bảo hành thân máy 36 tháng ạ. Nếu có lỗi kỹ thuật từ nhà sản xuất thì trong 30 ngày đầu bên em đổi mới 1-1, còn đổi trả thông thường trong 7 ngày nếu sản phẩm còn nguyên tem hộp và chưa qua sử dụng ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S016-T007",
+      "speaker": "C",
+      "text": "Hảo, bảo hành vầy cũng được. Vậy lên đơn cho anh 1 máy đi, giao về 56 Phan Văn Trị, phường 10, Gò Vấp nha, anh trả tiền khi nhận hàng.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S016-T008",
+      "speaker": "A",
+      "text": "Dạ em đọc lại đơn anh Long ạ: 1 máy lọc nước RO Karofi 9 lõi, giá 5.990.000đ, giao về 56 Phan Văn Trị, phường 10, Gò Vấp, thanh toán COD. Anh xác nhận giúp em địa chỉ này đúng rồi mình lên đơn nhé ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S016-T009",
+      "speaker": "C",
+      "text": "Đúng rồi em, lên đơn đi.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S016-T010",
+      "speaker": "A",
+      "text": "Dạ em lên đơn xong rồi anh Long ạ, mã đơn của anh là OD600004. Tổng tiền 5.990.000đ, dự kiến giao ngày 22/10/2026; đơn COD trên 2 triệu nên bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0975475177",
+            "sku": "SKU-WF-RO9",
+            "qty": 1,
+            "price_vnd": 5990000,
+            "payment": "COD",
+            "address": "56 Phan Văn Trị, phường 10, Gò Vấp",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "order_id": "OD600004",
+            "status": "created",
+            "total_vnd": 5990000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S016-T011",
+      "speaker": "C",
+      "text": "Ok em, vậy nghe. Chào em nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J008",
+    "call": "call_2",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 11,
+    "ended_by": "customer"
+  }
+}

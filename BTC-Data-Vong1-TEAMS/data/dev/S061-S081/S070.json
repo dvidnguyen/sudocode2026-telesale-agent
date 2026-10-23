@@ -1,0 +1,214 @@
+{
+  "session_id": "S070",
+  "journey_id": "J034",
+  "session_no": 1,
+  "session_count": 3,
+  "customer_id": "C034",
+  "persona_id": "hai_nguoi_chung_sdt",
+  "region": "trung",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.hải.186",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-WF-RO9",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 19,
+  "turns": [
+    {
+      "turn_id": "S070-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước cô có hỏi cái máy lọc Karofi 9 lõi đó, giờ cô hỏi thêm chút nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S070-T002",
+      "speaker": "A",
+      "text": "Dạ cô Loan, em nhớ mình đang xem máy lọc nước RO Karofi 9 lõi ạ. Cô cứ hỏi thêm, em hỗ trợ ngay ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S070-T003",
+      "speaker": "C",
+      "text": "Ừ, cái máy đó bảo hành bao lâu em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S070-T004",
+      "speaker": "A",
+      "text": "Dạ cô, máy lọc nước RO Karofi bên em bảo hành 36 tháng phần thân máy ạ. Lõi lọc thì không bảo hành, em nói thêm để cô mình tiện cân nhắc ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S070-T005",
+      "speaker": "C",
+      "text": "Vậy thay lõi thì sao em, bao lâu thay một lần?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S070-T006",
+      "speaker": "A",
+      "text": "Dạ cô, lõi 1–3 mình thường thay khoảng 6–9 tháng ạ. Nếu nhà mình dùng nước giếng khoan thì chu kỳ lõi 1–3 còn khoảng 3–6 tháng ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S070-T007",
+      "speaker": "C",
+      "text": "Vậy lúc thay lõi có kỹ thuật tới nhà mình làm không em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S070-T008",
+      "speaker": "A",
+      "text": "Dạ cô, bên em có hỗ trợ mang máy đến trung tâm bảo hành hãng hoặc gửi về shop để shop hỗ trợ chuyển hãng ạ. Khi cần thay lõi thì mình có thể đặt lõi và nhờ kỹ thuật hỗ trợ lắp theo quy trình của hãng ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S070-T009",
+      "speaker": "C",
+      "text": "Ý cô là thay lõi tại nhà có kỹ thuật tới làm ko, hay phải mang máy đi?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S070-T010",
+      "speaker": "A",
+      "text": "Dạ cô, với máy lọc nước thì bên em chưa có thông tin dịch vụ kỹ thuật tới tận nhà thay lõi ạ. Nếu cô muốn, em có thể hỗ trợ ghi nhận để bên em phản hồi lại cách thay phù hợp cho mình ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S070-T011",
+      "speaker": "C",
+      "text": "Vậy lõi tới kỳ thì cô tự thay được ko em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S070-T012",
+      "speaker": "A",
+      "text": "Dạ cô, lõi tới kỳ thì mình có thể tự thay nếu cô thấy tiện ạ. Nếu cô muốn, em có thể hướng dẫn cô cách đặt lõi đúng mã cho máy này ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S070-T013",
+      "speaker": "C",
+      "text": "Cô lớn tuổi rồi, tự thay lõi có dễ ko em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S070-T014",
+      "speaker": "A",
+      "text": "Dạ cô, với máy lọc nước thì em chưa có thông tin hướng dẫn mức độ dễ hay khó khi tự thay lõi ạ. Nếu cô muốn, em có thể ghi nhận để bên em phản hồi lại cách thay phù hợp cho mình ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S070-T015",
+      "speaker": "C",
+      "text": "Vậy cô biết nhờ ai, em hỏi lại rồi trả lời cô sau nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": true
+      }
+    },
+    {
+      "turn_id": "S070-T016",
+      "speaker": "A",
+      "text": "Dạ cô, em ghi nhận để bên em phản hồi lại cách thay lõi phù hợp cho mình ạ. Cô cho em xin khung giờ tiện nghe máy để em gọi lại nhé ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S070-T017",
+      "speaker": "C",
+      "text": "Sáng mai khoảng 9 giờ cô rảnh, em gọi lại nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S070-T018",
+      "speaker": "A",
+      "text": "Dạ cô Loan, em đã ghi lịch gọi lại sáng mai lúc 9 giờ ạ. Em sẽ liên hệ lại đúng khung giờ đó để phản hồi cô về cách thay lõi ạ.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0958421083",
+            "callback_at": "2026-10-16T09:00",
+            "note": "Khách hỏi cách thay lõi máy lọc nước Karofi 9 lõi, muốn được phản hồi lại sau."
+          },
+          "result": {
+            "callback_id": "CB0017",
+            "customer_phone": "0958421083",
+            "callback_at": "2026-10-16T09:00",
+            "moved_from": null,
+            "note": "Khách hỏi cách thay lõi máy lọc nước Karofi 9 lõi, muốn được phản hồi lại sau."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S070-T019",
+      "speaker": "C",
+      "text": "Ừ, vậy sáng mai em gọi lại nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J034",
+    "call": "call_1",
+    "persona_id": "hai_nguoi_chung_sdt",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 19,
+    "ended_by": "customer"
+  }
+}

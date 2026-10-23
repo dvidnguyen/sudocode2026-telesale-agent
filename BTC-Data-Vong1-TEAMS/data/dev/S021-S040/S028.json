@@ -1,0 +1,231 @@
+{
+  "session_id": "S028",
+  "journey_id": "J014",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C014",
+  "persona_id": "khach_so_gia",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0925877188",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-AF-4L",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 15,
+  "turns": [
+    {
+      "turn_id": "S028-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh có hỏi cái nồi chiên Lock&Lock 4L đó. Giờ giá sao, có giảm hay tặng gì chưa em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S028-T002",
+      "speaker": "A",
+      "text": "Dạ anh Huy, mẫu Lock&Lock 4L hôm nay vẫn 1.890.000đ ạ, chưa có giảm thêm. Hiện còn 2 chiếc và chưa có quà tặng kèm ạ. Nếu anh muốn, em đọc lại luôn cách nhận hàng cho anh ạ?",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-4L",
+            "customer_phone": "0925877188",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AF-4L",
+            "list_price_vnd": 1890000,
+            "final_price_vnd": 1890000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-4L",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AF-4L",
+            "in_stock": true,
+            "qty": 2
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S028-T003",
+      "speaker": "C",
+      "text": "Vẫn giá đó hả. Chỗ khác anh thấy 1 triệu 650, bên em bớt được chút nào không?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S028-T004",
+      "speaker": "A",
+      "text": "Dạ anh Huy, giá hôm nay vẫn 1.890.000đ ạ, em chưa bớt thêm được. Mẫu này hiện chưa có quà tặng kèm, chỉ có COD 0đ ạ. Nếu anh muốn em giữ đơn, em xin địa chỉ nhận hàng của anh ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S028-T005",
+      "speaker": "C",
+      "text": "Bớt không được thì bảo hành với đổi trả sao em? Có gì bù thêm cho anh không?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S028-T006",
+      "speaker": "A",
+      "text": "Dạ anh Huy, mẫu này bảo hành chính hãng 12 tháng ạ. Nếu anh nhận rồi mà sản phẩm có lỗi kỹ thuật hoặc cần đổi trả thì em hỗ trợ theo chính sách của shop, còn quà tặng thì hiện mẫu này chưa có ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S028-T007",
+      "speaker": "C",
+      "text": "Đổi trả thì trong bao nhiêu ngày em? Nói rõ chút anh mới tính.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S028-T008",
+      "speaker": "A",
+      "text": "Dạ anh Huy, đổi hoặc trả trong 7 ngày từ lúc anh nhận hàng ạ. Nếu sản phẩm có lỗi kỹ thuật do nhà sản xuất thì mình được hỗ trợ theo chính sách bảo hành 12 tháng. Anh muốn em nói tiếp điều kiện đổi trả cụ thể không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S028-T009",
+      "speaker": "C",
+      "text": "7 ngày đó lỗi kỹ thuật hay anh không thích cũng đổi được em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S028-T010",
+      "speaker": "A",
+      "text": "Dạ anh Huy, nếu mình đổi hoặc trả trong 7 ngày thì sản phẩm cần còn nguyên tem nhãn, hộp và chưa qua sử dụng ạ. Nếu anh muốn, em nói luôn trường hợp nào không áp dụng đổi trả cho anh ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S028-T011",
+      "speaker": "C",
+      "text": "Ừ thôi được, vậy lấy cho anh một cái. Giao về 21 Hùng Vương, phường Phú Nhuận, TP. Huế, anh trả tiền khi nhận hàng.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S028-T012",
+      "speaker": "A",
+      "text": "Dạ anh Huy, em đọc lại đơn nhé: 1 nồi chiên không dầu Lock&Lock 4L, giá 1.890.000đ, giao về 21 Hùng Vương, phường Phú Nhuận, TP. Huế, thanh toán COD ạ. Anh xác nhận giúp em đúng thông tin này nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S028-T013",
+      "speaker": "C",
+      "text": "Ừ đúng rồi, lên đơn đi em.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "thông tin đơn hàng (sản phẩm, giá, địa chỉ, COD)",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S028-T014",
+      "speaker": "A",
+      "text": "Dạ em đã lên đơn cho anh rồi ạ, mã đơn OD600003. Dự kiến giao ngày 22/10/2026, anh nhận hàng rồi thanh toán COD giúp em nhé ạ.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0925877188",
+            "sku": "SKU-AF-4L",
+            "qty": 1,
+            "price_vnd": 1890000,
+            "payment": "COD",
+            "address": "21 Hùng Vương, phường Phú Nhuận, TP. Huế",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "order_id": "OD600003",
+            "status": "created",
+            "total_vnd": 1890000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S028-T015",
+      "speaker": "C",
+      "text": "Ok em, vậy là xong rồi. Cảm ơn em nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J014",
+    "call": "call_2",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 15,
+    "ended_by": "customer"
+  }
+}

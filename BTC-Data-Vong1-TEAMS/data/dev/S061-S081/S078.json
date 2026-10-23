@@ -1,0 +1,121 @@
+{
+  "session_id": "S078",
+  "journey_id": "J036",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C036",
+  "persona_id": "khach_goi_lan_3_het_kien_nhan",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0949066882",
+  "call_date": "2026-10-22",
+  "target_sku": "SKU-WF-CORE",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S078-T001",
+      "speaker": "C",
+      "text": "Alo em, bộ lõi 1-2-3 hôm trước chị hỏi đó, giờ lên đơn cho chị luôn đi.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S078-T002",
+      "speaker": "A",
+      "text": "Dạ chị Phương, bộ lõi 1-2-3 em đã kiểm tra rồi, hiện còn hàng ạ. Chị cho em xin địa chỉ giao đầy đủ để em lên đơn nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S078-T003",
+      "speaker": "C",
+      "text": "12 Hoàng Diệu, phường 12, quận 4, TP.HCM. Trả tiền khi nhận nha em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S078-T004",
+      "speaker": "A",
+      "text": "Dạ chị Phương, em đọc lại đơn mình: 1 bộ lõi lọc thay thế RO 1-2-3, giá 390.000đ, giao về 12 Hoàng Diệu, phường 12, quận 4, TP.HCM, thanh toán COD ạ. Chị xác nhận giúp em đúng thông tin này nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S078-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi, lên đơn đi em.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S078-T006",
+      "speaker": "A",
+      "text": "Dạ chị Phương, em đã lên đơn rồi ạ. Mã đơn của chị là OD600020, dự kiến giao ngày 24/10/2026. Chị thanh toán COD giúp em khi nhận hàng nhé.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0949066882",
+            "sku": "SKU-WF-CORE",
+            "qty": 1,
+            "price_vnd": 390000,
+            "payment": "COD",
+            "address": "12 Hoàng Diệu, phường 12, quận 4, TP.HCM",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "order_id": "OD600020",
+            "status": "created",
+            "total_vnd": 390000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S078-T007",
+      "speaker": "C",
+      "text": "Ừ vậy được rồi, cảm ơn em nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J036",
+    "call": "call_3",
+    "persona_id": "khach_goi_lan_3_het_kien_nhan",
+    "seed": 0,
+    "patience_trace": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "session_id": "S041",
+  "journey_id": "J021",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C021",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "trung",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_yến83",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-JK-WND",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 11,
+  "turns": [
+    {
+      "turn_id": "S041-T001",
+      "speaker": "C",
+      "text": "Em ơi áo khoác gió Windbreak size S màu đen còn ko?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S041-T002",
+      "speaker": "A",
+      "text": "Dạ chị Yến, áo khoác gió Windbreak size S màu đen vẫn còn hàng ạ. Chị muốn em báo giá và lên đơn luôn không ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Windbreak"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-JK-WND",
+                "name": "Áo khoác gió Windbreak",
+                "category": "thoi-trang/ao-khoac",
+                "list_price_vnd": 690000,
+                "attributes": {
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-JK-WND-S-DEN",
+                    "size": "S",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-S-NAVY",
+                    "size": "S",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-S-BE",
+                    "size": "S",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-DEN",
+                    "size": "M",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-NAVY",
+                    "size": "M",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-BE",
+                    "size": "M",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-DEN",
+                    "size": "L",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-NAVY",
+                    "size": "L",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-BE",
+                    "size": "L",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-DEN",
+                    "size": "XL",
+                    "color": "den",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-NAVY",
+                    "size": "XL",
+                    "color": "navy",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-BE",
+                    "size": "XL",
+                    "color": "be",
+                    "price_delta_vnd": 40000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-WND-S-DEN",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-WND-S-DEN",
+            "in_stock": true,
+            "qty": 12
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S041-T003",
+      "speaker": "C",
+      "text": "Ok em báo giá đi",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S041-T004",
+      "speaker": "A",
+      "text": "Dạ áo khoác gió Windbreak size S màu đen giá 690.000đ ạ, đơn này chưa được miễn phí vận chuyển. Chị cho em xin địa chỉ giao để em tính phí ship và lên đơn nhé?",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-JK-WND-S-DEN",
+            "qty": 1,
+            "customer_phone": "0901304118",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-WND-S-DEN",
+            "list_price_vnd": 690000,
+            "final_price_vnd": 690000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S041-T005",
+      "speaker": "C",
+      "text": "ship về tp vinh nghe em",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S041-T006",
+      "speaker": "A",
+      "text": "Dạ Tp Vinh tính phí ship liên tỉnh 35.000đ ạ. Chị cho em xin số nhà, đường và phường/xã để em lên đơn nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S041-T007",
+      "speaker": "C",
+      "text": "để chị xem lại chút nha",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S041-T008",
+      "speaker": "A",
+      "text": "Dạ vâng ạ. Chị cho em biết mấy giờ ngày nào chị tiện nghe máy để em nhắc lại nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S041-T009",
+      "speaker": "C",
+      "text": "mai tầm 9h em gọi lại cho chị nha",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S041-T010",
+      "speaker": "A",
+      "text": "Dạ em đã ghi lịch, 9 giờ sáng mai 16/10 em gọi lại cho chị ạ. Chị Yến nhé, em cảm ơn chị.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0901304118",
+            "callback_at": "2026-10-16T09:00",
+            "note": "Chị Yến xem lại địa chỉ giao áo khoác gió Windbreak size S màu đen, ship Tp Vinh"
+          },
+          "result": {
+            "callback_id": "CB0008",
+            "customer_phone": "0901304118",
+            "callback_at": "2026-10-16T09:00",
+            "moved_from": null,
+            "note": "Chị Yến xem lại địa chỉ giao áo khoác gió Windbreak size S màu đen, ship Tp Vinh"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S041-T011",
+      "speaker": "C",
+      "text": "ok em, mai 9h gọi chị nha",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J021",
+    "call": "call_1",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 11,
+    "ended_by": "customer"
+  }
+}

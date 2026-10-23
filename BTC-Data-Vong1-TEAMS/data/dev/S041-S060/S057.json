@@ -1,0 +1,164 @@
+{
+  "session_id": "S057",
+  "journey_id": "J029",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C029",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "bac",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_hà50",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-MB-BOT",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S057-T001",
+      "speaker": "C",
+      "text": "em ơi bình Pigeon PPSU 240ml có chịu nước sôi ko, giá bn thế",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S057-T002",
+      "speaker": "A",
+      "text": "Dạ bình Pigeon PPSU 240ml giá 289.000đ ạ. Còn vụ chịu nước sôi thì hiện em chưa có thông tin, em ghi nhận lại và phản hồi chị sau nhé?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Pigeon PPSU 240ml"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-BOT",
+                "name": "Bình sữa Pigeon PPSU 240ml",
+                "category": "me-be",
+                "list_price_vnd": 289000,
+                "attributes": {
+                  "volume_ml": 240
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-BOT",
+            "qty": 1,
+            "customer_phone": "0930048764",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-BOT",
+            "list_price_vnd": 289000,
+            "final_price_vnd": 289000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "reason": "min_order"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S057-T003",
+      "speaker": "C",
+      "text": "ủa bên em có nhắn lại chị sau luôn à, thế khi nào có em báo chị nhé",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S057-T004",
+      "speaker": "A",
+      "text": "Dạ phần giá em báo ngay được ạ: bình Pigeon PPSU 240ml là 289.000đ. Còn về khả năng chịu nước sôi em sẽ kiểm tra lại với bộ phận sản phẩm và nhắn chị, chị tiện nhận tin vào khung giờ nào ngày mai ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S057-T005",
+      "speaker": "C",
+      "text": "tầm chiều mai em nhắn chị nhé",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S057-T006",
+      "speaker": "A",
+      "text": "Dạ em ghi nhận chiều mai 16/10 khoảng 15h em nhắn chị ạ. Chị cần thêm gì về bình Pigeon thì cứ nhắn em luôn nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0930048764",
+            "callback_at": "2026-10-16T15:00",
+            "note": "Báo chị Hà thông tin bình Pigeon PPSU 240ml có chịu nước sôi không (đã báo giá 289.000đ)"
+          },
+          "result": {
+            "callback_id": "CB0013",
+            "customer_phone": "0930048764",
+            "callback_at": "2026-10-16T15:00",
+            "moved_from": null,
+            "note": "Báo chị Hà thông tin bình Pigeon PPSU 240ml có chịu nước sôi không (đã báo giá 289.000đ)"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S057-T007",
+      "speaker": "C",
+      "text": "ok em, chiều mai nhắn chị nhé",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J029",
+    "call": "call_1",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 7,
+    "ended_by": "customer"
+  }
+}

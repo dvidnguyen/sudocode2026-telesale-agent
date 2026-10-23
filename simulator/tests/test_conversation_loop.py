@@ -128,7 +128,7 @@ class ConversationLoopTest(unittest.TestCase):
             record = json.loads((Path(tmp) / "S001-S020/S002.json").read_text())
             self.assertEqual((record["outcome"], record["ended_by"]), ("chot_don", "customer"))
             # C mở đầu, A tạo đơn, sau đó C được nói thêm đúng CLOSING_CUSTOMER_TURNS lượt.
-            self.assertEqual(sum(1 for turn in record["turns"] if turn["speaker"] == "C"), 3)
+            self.assertEqual(sum(1 for turn in record["turns"] if turn["speaker"] == "C"), 2)
 
     def test_customer_says_buy_without_order_is_not_chot_don(self) -> None:
         def buying_customer(payload: dict, _prompt: str) -> dict:
@@ -180,6 +180,29 @@ class ConversationLoopTest(unittest.TestCase):
             # C hỏi, C báo decision (A còn được đáp), rồi thêm DECISION_CUSTOMER_TURNS lượt C là dừng.
             self.assertEqual(sum(1 for turn in record["turns"] if turn["speaker"] == "C"), 5)
             self.assertEqual(record["ended_by"], "customer")
+
+
+    def test_callback_after_customer_decision_closes_after_one_turn(self) -> None:
+        def deferring_customer(payload: dict, _prompt: str) -> dict:
+            if not payload["conversation"]:
+                return {"say": "Máy này giá bn em?", "events": {}}
+            return {"say": "Ừ để chị xem thêm, mai gọi chị nhé.", "events": {}, "decision": "hen_lai"}
+
+        def callback_agent(payload: dict, _prompt: str) -> dict:
+            said = sum(1 for turn in payload["conversation"] if turn["speaker"] == "A")
+            if said == 1 and not payload["tool_results_this_turn"]:
+                contact = payload["incoming_contact"]
+                return {"tool_calls": [{"name": "schedule.callback",
+                                        "args": {"customer_phone": contact["channel_identity"], "callback_at": "2026-10-16T15:00"}}]}
+            return {"say": "Dạ em ghi lịch rồi ạ.", "end_call": False}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", deferring_customer)], "agent": [FakeLLM("gemini", callback_agent)]},
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S001.json").read_text())
+            # C hỏi, C xin để sau, A hẹn lịch, C chào một lần là dừng (không đợi hết DECISION_CUSTOMER_TURNS).
+            self.assertEqual(record["outcome"], "hen_goi_lai")
+            self.assertEqual(sum(1 for turn in record["turns"] if turn["speaker"] == "C"), 3)
 
 
 class ChunkPlanTest(unittest.TestCase):

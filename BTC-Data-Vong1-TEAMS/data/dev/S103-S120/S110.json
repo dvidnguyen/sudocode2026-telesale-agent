@@ -1,0 +1,129 @@
+{
+  "session_id": "S110",
+  "journey_id": "J047",
+  "session_no": 2,
+  "session_count": 3,
+  "customer_id": "C047",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "bac",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_đạt52",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-WF-RO10",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S110-T001",
+      "speaker": "C",
+      "text": "Em ơi, vợ anh đang hỏi chi phí thay lõi mỗi năm con RO Kangaroo 10 lõi này hết bao nhiêu?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S110-T002",
+      "speaker": "A",
+      "text": "Dạ anh Đạt, chi phí thay lõi mỗi năm của máy này hiện em chưa có con số cụ thể để báo ngay ạ. Em có thể kiểm tra rồi nhắn anh qua Zalo, anh tiện không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S110-T003",
+      "speaker": "C",
+      "text": "Ừ em kiểm tra rồi nhắn anh nhé, vợ anh đang hỏi nên có gì báo sớm giúp anh.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S110-T004",
+      "speaker": "A",
+      "text": "Dạ anh Đạt, em ghi nhận rồi ạ. Em sẽ kiểm tra và nhắn anh qua Zalo sớm nhất nhé.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S110-T005",
+      "speaker": "C",
+      "text": "Thế còn độ ồn hôm trước em bảo kiểm tra, có chưa em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S110-T006",
+      "speaker": "A",
+      "text": "Dạ anh Đạt, hiện em chưa có thông tin độ ồn cụ thể của máy này để báo ngay ạ. Em kiểm tra lại rồi nhắn anh qua Zalo sớm nhất nhé.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S110-T007",
+      "speaker": "C",
+      "text": "Hôm trước em hẹn chiều 16 nhắn anh mà có thấy gì đâu. Vợ anh đang chờ, em hỏi giúp anh cả hai cái đấy nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S110-T008",
+      "speaker": "A",
+      "text": "Dạ em xin lỗi anh Đạt, lịch nhắn hôm qua bị trễ ạ. Em đã ghi lại lịch nhắn anh lúc 15h hôm nay rồi, và em sẽ kiểm tra tiếp cả độ ồn lẫn chi phí thay lõi cho anh ạ.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0963279264",
+            "callback_at": "2026-10-17T15:00",
+            "note": "Nhắc lại khách đang chờ thông tin độ ồn và chi phí thay lõi máy RO Kangaroo 10 lõi (SKU-WF-RO10); lịch cũ 2026-10-16T15:00 đã bị dời do chưa phản hồi kịp"
+          },
+          "result": {
+            "callback_id": "CB0029",
+            "customer_phone": "0963279264",
+            "callback_at": "2026-10-17T15:00",
+            "moved_from": null,
+            "note": "Nhắc lại khách đang chờ thông tin độ ồn và chi phí thay lõi máy RO Kangaroo 10 lõi (SKU-WF-RO10); lịch cũ 2026-10-16T15:00 đã bị dời do chưa phản hồi kịp"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S110-T009",
+      "speaker": "C",
+      "text": "Ừ 3h em nhắn anh nhé. Em ước lượng giúp anh tầm bao nhiêu một năm cũng được, để anh còn nói với vợ.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J047",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 9,
+    "ended_by": "customer"
+  }
+}
