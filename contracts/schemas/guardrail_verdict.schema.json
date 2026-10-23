@@ -1,0 +1,27 @@
+{
+  "properties": {
+    "action": {
+      "enum": [
+        "pass",
+        "rewrite",
+        "block"
+      ],
+      "title": "Action",
+      "type": "string"
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+    }
+  },
+  "required": [
+    "action"
+  ],
+  "title": "GuardrailVerdict",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Internal v0.1 draft for team review; does not replace a BTC schema."
+}

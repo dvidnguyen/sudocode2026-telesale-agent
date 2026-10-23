@@ -1,0 +1,90 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "request_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "session_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Session Id",
+      "type": "string"
+    },
+    "channel": {
+      "default": "hotline",
+      "enum": [
+        "hotline",
+        "chat_fanpage",
+        "zalo_oa",
+        "web_chat",
+        "other"
+      ],
+      "title": "Channel",
+      "type": "string"
+    },
+    "channel_identity": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Channel Identity",
+      "type": "string"
+    },
+    "call_date": {
+      "default": "2026-10-15",
+      "format": "date",
+      "title": "Call Date",
+      "type": "string"
+    },
+    "text": {
+      "maxLength": 12000,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+    },
+    "config": {
+      "default": "full",
+      "enum": [
+        "full",
+        "baseline_no_memory"
+      ],
+      "title": "Config",
+      "type": "string"
+    },
+    "scenario_id": {
+      "default": "interactive",
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "call": {
+      "default": "call_1",
+      "enum": [
+        "call_1",
+        "call_2",
+        "call_3"
+      ],
+      "title": "Call",
+      "type": "string"
+    },
+    "input_mode": {
+      "default": "clean",
+      "enum": [
+        "clean",
+        "asr_transcript",
+        "chat_teencode"
+      ],
+      "title": "Input Mode",
+      "type": "string"
+    }
+  },
+  "required": [
+    "session_id",
+    "channel_identity",
+    "text"
+  ],
+  "title": "ChatRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Internal v0.1 draft for team review; does not replace a BTC schema."
+}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-23
+
+- Added Huy harness MVP: explicit LangGraph workflow, LangChain Gemini adapter, fake model for offline tests.
+- Added real local MCP commerce server wrapping unmodified BTC functions and a separate memory mock server.
+- Added FastAPI JSON/SSE API, CLI, public-scenario runner, rule-based normalization/guardrails and BTC trace validation.
+- Added draft internal integration contracts, runbook and automated integration tests.
+- Memory/RAG remain mocks; buffered answers are delivered after output checks. Live Gemini evaluation was quota-limited.
+
 ## [Unreleased]
 
 ### Added

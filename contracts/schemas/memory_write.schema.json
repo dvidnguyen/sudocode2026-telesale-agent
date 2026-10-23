@@ -1,0 +1,66 @@
+{
+  "properties": {
+    "key": {
+      "title": "Key",
+      "type": "string"
+    },
+    "value": {
+      "default": null,
+      "title": "Value"
+    },
+    "op": {
+      "enum": [
+        "set",
+        "supersede",
+        "delete"
+      ],
+      "title": "Op",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "customer_id": {
+      "title": "Customer Id",
+      "type": "string"
+    },
+    "source_kind": {
+      "default": "customer",
+      "enum": [
+        "customer",
+        "tool",
+        "agent",
+        "seed"
+      ],
+      "title": "Source Kind",
+      "type": "string"
+    },
+    "layer": {
+      "default": "working",
+      "enum": [
+        "working",
+        "episodic",
+        "semantic"
+      ],
+      "title": "Layer",
+      "type": "string"
+    },
+    "on": {
+      "format": "date",
+      "title": "On",
+      "type": "string"
+    }
+  },
+  "required": [
+    "key",
+    "op",
+    "source",
+    "customer_id",
+    "on"
+  ],
+  "title": "MemoryWrite",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Internal v0.1 draft for team review; does not replace a BTC schema."
+}

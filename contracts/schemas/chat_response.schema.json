@@ -1,0 +1,53 @@
+{
+  "properties": {
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "answer": {
+      "title": "Answer",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "fallback"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "call_brief": {
+      "additionalProperties": true,
+      "title": "Call Brief",
+      "type": "object"
+    },
+    "trace_id": {
+      "title": "Trace Id",
+      "type": "string"
+    },
+    "latency": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Latency",
+      "type": "object"
+    }
+  },
+  "required": [
+    "request_id",
+    "session_id",
+    "answer",
+    "status",
+    "call_brief",
+    "trace_id",
+    "latency"
+  ],
+  "title": "ChatResponse",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Internal v0.1 draft for team review; does not replace a BTC schema."
+}

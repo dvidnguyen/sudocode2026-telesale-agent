@@ -1,5 +1,20 @@
 # sudocode2026-telesale-agent
 
+## Harness MVP của Huy (2026-10-23)
+
+Đã có LangGraph pipeline, LangChain Gemini adapter, hai MCP stdio server (commerce BTC + memory mock),
+RAG mock, FastAPI JSON/SSE, CLI và runner public scenarios. Hướng dẫn: [docs/runbook/harness-mvp.md](docs/runbook/harness-mvp.md).
+
+```powershell
+uv pip install --python .venv/Scripts/python.exe -e '.[dev]'
+$env:PYTHONUTF8='1'
+.venv/Scripts/python.exe -m pytest -q
+.venv/Scripts/python.exe -m apps.cli --provider fake --text 'Giá SKU-AP-X bao nhiêu?'
+```
+
+Memory/RAG vẫn là mock; SSE báo tiến trình, câu trả lời được giữ lại tới khi guardrail duyệt.
+Số đo Gemini ban đầu bị giới hạn quota, chưa chứng minh đạt các KPI BTC.
+
 Repo này dùng để phát triển hệ thống telesale / call center agent cho bài SUDO CODE 2026 vòng 1.
 
 Mục tiêu dài hạn là xây dựng một hệ thống agent có memory đa phiên, tool calling, retrieval/policy grounding, ASR local cho audio, trace output đúng schema, và evaluation harness theo format BTC.
