@@ -2,14 +2,15 @@
 
 ## Harness MVP của Huy (2026-10-23)
 
-Đã có LangGraph pipeline, LangChain Gemini adapter, hai MCP stdio server (commerce BTC + memory mock),
-RAG mock, FastAPI JSON/SSE, CLI và runner public scenarios. Hướng dẫn: [docs/runbook/harness-mvp.md](docs/runbook/harness-mvp.md).
+Phần của Huy được gom trong [AgentHarness/](AgentHarness/README.md): LangGraph pipeline,
+LangChain adapters cho Gemini/gateway tương thích OpenAI, hai MCP stdio server (commerce BTC + memory mock),
+RAG mock, FastAPI JSON/SSE, CLI và runner public scenarios.
 
 ```powershell
 uv pip install --python .venv/Scripts/python.exe -e '.[dev]'
 $env:PYTHONUTF8='1'
 .venv/Scripts/python.exe -m pytest -q
-.venv/Scripts/python.exe -m apps.cli --provider fake --text 'Giá SKU-AP-X bao nhiêu?'
+.venv/Scripts/python.exe -m AgentHarness --provider fake --text 'Giá SKU-AP-X bao nhiêu?'
 ```
 
 Memory/RAG vẫn là mock; SSE báo tiến trình, câu trả lời được giữ lại tới khi guardrail duyệt.

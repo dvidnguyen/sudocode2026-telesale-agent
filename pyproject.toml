@@ -11,6 +11,7 @@ dependencies = [
   "openai>=2.0.0",
   "langchain-core>=1.0,<2",
   "langchain-google-genai>=4,<5",
+  "langchain-openai>=1,<2",
   "langgraph>=1.0,<2",
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",
@@ -27,17 +28,17 @@ dev = ["pytest>=8", "pytest-asyncio>=0.25"]
 sim-sample = "simulator.generation.sample_run:main"
 sim-batch = "simulator.generation.batch_run:main"
 sim-preflight = "simulator.generation.preflight:main"
-harness-chat = "apps.cli:main"
-harness-api = "apps.api.main:main"
+harness-chat = "AgentHarness.apps.cli:main"
+harness-api = "AgentHarness.apps.api.main:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["simulator", "simulator.*", "core*", "contracts*", "apps*"]
+include = ["simulator", "simulator.*", "AgentHarness", "AgentHarness.*"]
 exclude = ["simulator.tests*"]
 
 [tool.pytest.ini_options]
-testpaths = ["simulator/tests", "tests"]
+testpaths = ["simulator/tests", "AgentHarness/tests"]
 asyncio_mode = "auto"
 
 [tool.setuptools.package-data]
-contracts = ["schemas/*.json"]
+"AgentHarness.contracts" = ["schemas/*.json"]

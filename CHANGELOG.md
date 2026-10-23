@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-23 — AgentHarness grouping and alternate provider
+
+- Grouped Huy's API/CLI, core modules, contracts, mocks, tests and docs in `AgentHarness/`.
+- Added an OpenAI-compatible LangChain provider for a configurable gateway, with isolated `HARNESS_OPENAI_*` settings.
+- Preserved BTC data, simulator, shared BTC contract copies and root `run_eval.py` compatibility entry point.
+
 ## 2026-10-23
 
 - Added Huy harness MVP: explicit LangGraph workflow, LangChain Gemini adapter, fake model for offline tests.
