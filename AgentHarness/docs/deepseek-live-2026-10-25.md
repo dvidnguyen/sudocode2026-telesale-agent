@@ -35,6 +35,6 @@ Nếu API cũ đang chạy thì khởi động lại để nạp provider mới;
 
 ## Phạm vi
 
-LLM trong các lượt trên là DeepSeek thật. Memory/RAG vẫn mock, commerce vẫn BTC mock tools. Bốn lỗi nghiệp vụ trong lượt review trước chưa sửa trong thay đổi provider này; cần xử lý trước khi cho phép tạo đơn hoặc callback thật.
+LLM trong các lượt trên là DeepSeek thật. Memory/RAG vẫn mock, commerce vẫn BTC mock tools. Tại thời điểm smoke test, bốn lỗi review còn tồn tại. Cleanup sau đó đã sửa và thêm regression tests cho cả bốn; chưa chạy lại benchmark model thật sau cleanup.
 
 Offline suite sau thêm provider: 61 tests + 128 subtests đạt. Test provider dùng HTTP fixture để kiểm endpoint, alias key, thinking disabled, streaming và tool schema mà không gọi mạng trong suite.

@@ -8,6 +8,10 @@ Source dùng module trực tiếp, không còn các tầng `core/*/interface/imp
 
 `build_graph()` trả graph đã compile; không cần lớp HarnessGraph bọc thêm. Mọi provider, kể cả fake cho test, đều có `.client`, nên service không cần nhánh đặc biệt nhận diện fake model. Ba Protocol nhỏ cho memory/RAG/tools nằm chung trong `contracts/models.py` để ghép team; đã bỏ Protocol LLM không dùng.
 
+`normalization.py` chỉ chuẩn hoá văn bản. `guardrails.py` kiểm PII, hành động và claims theo evidence, không làm ITN. `briefs.py` dựng brief qua các hàm riêng cho facts, lịch sử và sản phẩm. `service.py` giữ luồng `chat()` ngắn: đọc cache → chạy graph → tạo response → cache kết quả → ghi log → trả lời.
+
+Cleanup mới nhất có 72 tests + 128 subtests đạt. Đã thêm regression cho bốn lỗi review: từ chối tạo đơn, claims trong câu hỏi, recovery memory có timeout, và logging lỗi không làm request chạy lại. Brief cũng gộp session trùng ID và chọn phiên gần nhất theo ngày.
+
 ## Đọc source theo thứ tự này
 
 1. `apps/bootstrap.py`: chọn Gemini/gateway/fake, tạo commerce và memory/RAG.
@@ -83,6 +87,8 @@ Tool schema cấp cho model không chứa identity, ngày nghiệp vụ hoặc `
 Tối đa ba vòng tool, sau đó model vẫn có một lần tổng hợp không cấp tools. Nếu model vẫn yêu cầu tool thì fallback; không thực thi vòng thứ tư.
 
 Tác vụ ghi được serialize; các tool calls giống nhau trong cùng request được deduplicate. Deadline không replay graph/tools. Kết quả tool đã hoàn thành trước timeout được giữ trong trace. Lỗi memory được báo fallback thay vì trả ok im lặng.
+
+Sau graph timeout, bước ghi memory fallback có timeout riêng tối đa 100 ms (hoặc bằng deadline nếu deadline nhỏ hơn). Checkpoint recovery hiện dùng InMemorySaver. Response được cache trước ghi trace/diagnostics; lỗi file I/O phát warning, không thực thi lại nghiệp vụ. Luật xác nhận đơn từ chối phủ định và câu trả lời có điều kiện; handoff được ưu tiên hơn proposal đang chờ.
 
 SSE chỉ phát stage/brief trước khi duyệt; chỉ gửi answer sau guardrail. `provider_first_token_ms` đo bằng callback nếu provider phát token, có thể null. TTFT của answer đã duyệt gồm cả thời gian kiểm guardrail.
 

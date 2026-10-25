@@ -15,7 +15,8 @@ AgentHarness/
   tools/         BTC tools và kiểm tra nghiệp vụ trước khi gọi
   memory/        Memory mock, để ghép module của team sau
   rag/           RAG mock, để ghép module của team sau
-  guardrails.py  Chuẩn hoá, che PII, kiểm câu trả lời
+  normalization.py  Chuẩn hoá teencode, tiền, SĐT và ngày
+  guardrails.py  Che PII và kiểm câu trả lời theo evidence
   briefs.py      Dựng Call Brief
   contracts/     Kiểu dữ liệu và schema để ghép module
   tests/         Test pipeline, API, LangChain tools và provider adapter

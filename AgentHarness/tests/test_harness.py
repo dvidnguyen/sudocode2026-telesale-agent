@@ -12,10 +12,10 @@ from AgentHarness.guardrails import (
     check_output,
     extract_claims,
     extract_questions,
-    normalize,
     redact,
 )
 from AgentHarness.llm.fake import FakeLLM
+from AgentHarness.normalization import normalize
 
 
 @pytest.fixture(autouse=True)

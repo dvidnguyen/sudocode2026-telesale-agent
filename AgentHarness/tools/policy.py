@@ -12,6 +12,19 @@ from AgentHarness.graph.utils import conversation, now
 from AgentHarness.tools.capabilities import allowed_tools
 
 SIDE_EFFECTS = {"order.create", "order.update", "schedule.callback", "handoff.transfer"}
+ORDER_DECLINED = re.compile(
+    r"\b(?:không|chưa)\s+(?:đồng ý|xác nhận|mua|chốt)|đừng\s+(?:tạo|lên|đặt)|(?:hủy|huỷ)\s+đơn",
+    re.I,
+)
+
+
+def confirms_order(text: str) -> bool:
+    """A refusal or conditional response is not permission to create an order."""
+    if ORDER_DECLINED.search(text) or re.search(
+        r"\b(?:nhưng|nếu|khoan|chờ)\b|trước khi|sau khi", text, re.I
+    ):
+        return False
+    return bool(re.search(r"\b(?:đồng ý|đúng rồi|xác nhận|ok|ừ|vâng)\b", text, re.I))
 
 
 class ToolExecutor:
@@ -143,6 +156,9 @@ class ToolExecutor:
             return {"error": "brief_invalid"}, args
 
     def _confirm_order(self, args, state, ctx):
+        if ORDER_DECLINED.search(state["text"]):
+            ctx.session.proposal = None
+            return {"error": "customer_declined_order"}, args
         required = ("sku", "qty", "price_vnd", "address", "payment")
         if any(args.get(k) in (None, "") for k in required):
             return {
@@ -156,11 +172,7 @@ class ToolExecutor:
         if not known_address and args["address"] != previous_proposal.get("address"):
             return {"error": "address_not_supplied_by_customer"}, args
         proposal = ctx.session.proposal
-        confirmed = bool(
-            re.search(
-                r"\b(?:đồng ý|đúng rồi|xác nhận|ok|ừ|vâng)\b", state["text"], re.I
-            )
-        )
+        confirmed = confirms_order(state["text"])
         same = proposal and all(
             args.get(k) == proposal["args"].get(k) for k in required
         )

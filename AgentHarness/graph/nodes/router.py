@@ -4,6 +4,7 @@ import re
 
 from AgentHarness.graph.context import TurnContext
 from AgentHarness.graph.state import HarnessState
+from AgentHarness.tools.policy import confirms_order
 
 RULES = (
     ("handoff", r"thuốc|y tế|tiểu đường|dược sĩ|người thật|gặp nhân viên"),
@@ -17,17 +18,10 @@ RULES = (
 
 
 async def router(state: HarnessState, ctx: TurnContext):
-    if ctx.session.proposal and re.search(
-        r"\b(?:đồng ý|đúng rồi|xác nhận|ok|ừ|vâng)\b", state["text"], re.I
-    ):
-        return {"route": "order"}
-    return {
-        "route": next(
-            (
-                name
-                for name, pattern in RULES
-                if re.search(pattern, state["text"], re.I)
-            ),
-            "unknown",
-        )
-    }
+    route = next(
+        (name for name, pattern in RULES if re.search(pattern, state["text"], re.I)),
+        "unknown",
+    )
+    if route != "handoff" and ctx.session.proposal and confirms_order(state["text"]):
+        route = "order"
+    return {"route": route}

@@ -2,8 +2,8 @@
 
 from AgentHarness.graph.context import TurnContext
 from AgentHarness.graph.state import HarnessState
-from AgentHarness.guardrails import normalize as normalize_text
 from AgentHarness.guardrails import redact
+from AgentHarness.normalization import normalize as normalize_text
 
 
 async def normalize(state: HarnessState, ctx: TurnContext):
