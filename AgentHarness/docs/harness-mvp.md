@@ -27,7 +27,7 @@ $env:GEMINI_MODEL='gemini-3.1-flash-lite'
 .venv/Scripts/python.exe -m AgentHarness.apps.cli --provider gemini
 ```
 
-The CLI automatically starts both real MCP stdio processes. Fake mode makes no provider request.
+The CLI calls BTC functions through local LangChain StructuredTools and uses a service-scoped memory mock. No MCP subprocess is started. Fake mode makes no provider request.
 Default customer for the CLI is a public BTC fixture. Use `--identity`, `--channel`, `--date`,
 `--session`, `--config`, `--out-dir` to change context. `/quit` closes an interactive session.
 

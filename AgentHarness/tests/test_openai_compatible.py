@@ -5,7 +5,7 @@ import pytest
 from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 
-from AgentHarness.core.llm.impl import openai_compatible
+from AgentHarness.llm import openai_compatible
 
 
 @pytest.mark.asyncio
@@ -26,17 +26,72 @@ async def test_gateway_request_and_streamed_tool_calls(monkeypatch, with_tools):
         delta = {"role": "assistant", "content": "OK"}
         if with_tools:
             assert body["tools"][0]["function"]["name"] == "pricing__get_quote"
-            delta = {"role": "assistant", "tool_calls": [{"index": 0, "id": "call-test", "type": "function", "function": {"name": "pricing__get_quote", "arguments": '{"sku":"SKU-AP-X"}'}}]}
-        chunks = [{"id": "chat-test", "object": "chat.completion.chunk", "created": 1, "model": "provider/custom-model", "choices": [{"index": 0, "delta": delta, "finish_reason": None}]}, {"id": "chat-test", "object": "chat.completion.chunk", "created": 1, "model": "provider/custom-model", "choices": [{"index": 0, "delta": {}, "finish_reason": "tool_calls" if with_tools else "stop"}]}]
-        data = "".join("data: " + json.dumps(c) + "\n\n" for c in chunks) + "data: [DONE]\n\n"
-        return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=data)
+            delta = {
+                "role": "assistant",
+                "tool_calls": [
+                    {
+                        "index": 0,
+                        "id": "call-test",
+                        "type": "function",
+                        "function": {
+                            "name": "pricing__get_quote",
+                            "arguments": '{"sku":"SKU-AP-X"}',
+                        },
+                    }
+                ],
+            }
+        chunks = [
+            {
+                "id": "chat-test",
+                "object": "chat.completion.chunk",
+                "created": 1,
+                "model": "provider/custom-model",
+                "choices": [{"index": 0, "delta": delta, "finish_reason": None}],
+            },
+            {
+                "id": "chat-test",
+                "object": "chat.completion.chunk",
+                "created": 1,
+                "model": "provider/custom-model",
+                "choices": [
+                    {
+                        "index": 0,
+                        "delta": {},
+                        "finish_reason": "tool_calls" if with_tools else "stop",
+                    }
+                ],
+            },
+        ]
+        data = (
+            "".join("data: " + json.dumps(c) + "\n\n" for c in chunks)
+            + "data: [DONE]\n\n"
+        )
+        return httpx.Response(
+            200, headers={"content-type": "text/event-stream"}, content=data
+        )
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+
         def factory(**kwargs):
             return ChatOpenAI(http_async_client=client, **kwargs)
+
         monkeypatch.setattr(openai_compatible, "ChatOpenAI", factory)
         llm = openai_compatible.OpenAICompatibleLLM()
-        tools = [{"name": "pricing__get_quote", "description": "Pricing", "parameters": {"type": "object", "properties": {"sku": {"type": "string"}}, "required": ["sku"]}}] if with_tools else []
+        tools = (
+            [
+                {
+                    "name": "pricing__get_quote",
+                    "description": "Pricing",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {"sku": {"type": "string"}},
+                        "required": ["sku"],
+                    },
+                }
+            ]
+            if with_tools
+            else []
+        )
         result = await llm.reply([HumanMessage(content="Hello")], tools)
         if with_tools:
             assert result.tool_calls[0]["args"] == {"sku": "SKU-AP-X"}

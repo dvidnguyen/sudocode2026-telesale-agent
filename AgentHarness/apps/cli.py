@@ -4,8 +4,8 @@ import json
 import sys
 from uuid import uuid4
 
-from AgentHarness.core.harness.interface import ChatRequest
 from AgentHarness.apps.bootstrap import create_service
+from AgentHarness.contracts.models import ChatRequest
 
 
 async def run(args):
@@ -30,8 +30,8 @@ async def run(args):
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="Harness demo through real local MCP servers")
-    parser.add_argument("--provider", choices=["fake", "gemini", "openai"], default=None, help="Defaults to HARNESS_PROVIDER or fake")
+    parser = argparse.ArgumentParser(description="LangGraph harness with LangChain agent and local BTC tools")
+    parser.add_argument("--provider", choices=["fake", "gemini", "openai", "deepseek"], default=None, help="Defaults to HARNESS_PROVIDER or fake")
     parser.add_argument("--session", default=str(uuid4()))
     parser.add_argument("--identity", default="0984726714")
     parser.add_argument("--channel", default="hotline")

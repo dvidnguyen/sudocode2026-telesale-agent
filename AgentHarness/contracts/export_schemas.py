@@ -2,7 +2,15 @@
 import json
 from pathlib import Path
 
-from AgentHarness.contracts.models import ChatRequest, ChatResponse, GuardrailVerdict, MemoryRead, MemoryWrite, RetrieveRequest, RetrieveResult
+from AgentHarness.contracts.models import (
+    ChatRequest,
+    ChatResponse,
+    GuardrailVerdict,
+    MemoryRead,
+    MemoryWrite,
+    RetrieveRequest,
+    RetrieveResult,
+)
 
 
 def main():

@@ -2,15 +2,14 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from AgentHarness.core.harness.interface import ChatRequest, ChatResponse, RequestConflict
 from AgentHarness.apps.bootstrap import create_service
+from AgentHarness.contracts.models import ChatRequest, ChatResponse, RequestConflict
 
 
 def create_app(provider=None, output_dir="outputs/harness", service=None):

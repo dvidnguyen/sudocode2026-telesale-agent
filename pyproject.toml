@@ -9,13 +9,13 @@ description = "Telesale agent simulator and generation harness for SUDO CODE 202
 requires-python = ">=3.11"
 dependencies = [
   "openai>=2.0.0",
+  "langchain>=1.4.7,<1.5",
   "langchain-core>=1.0,<2",
   "langchain-google-genai>=4,<5",
   "langchain-openai>=1,<2",
   "langgraph>=1.0,<2",
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",
-  "mcp>=1.20,<2",
   "jsonschema>=4.23,<5",
   "httpx>=0.27,<1",
   "python-dotenv>=1,<2"

@@ -4,7 +4,6 @@ from datetime import date
 from typing import Any, Literal, Protocol
 from uuid import uuid4
 
-from langchain_core.messages import AIMessage, BaseMessage
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -49,11 +48,6 @@ class RagPort(Protocol):
 class ToolPort(Protocol):
     async def list_tools(self) -> list[dict]: ...
     async def call(self, name: str, args: dict) -> dict: ...
-
-
-class LLMPort(Protocol):
-    model: str
-    async def reply(self, messages: list[BaseMessage], tools: list[dict]) -> AIMessage: ...
 
 
 class GuardrailVerdict(BaseModel):

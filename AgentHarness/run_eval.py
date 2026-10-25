@@ -11,9 +11,9 @@ from datetime import date, timedelta
 from pathlib import Path
 from time import perf_counter
 
-from AgentHarness.contracts.models import ChatRequest
 from AgentHarness.apps.bootstrap import create_service
-from AgentHarness.core.guardrails.interface import clean
+from AgentHarness.contracts.models import ChatRequest
+from AgentHarness.guardrails import clean
 
 
 async def run(args):
@@ -76,7 +76,7 @@ def main():
     parser.add_argument("--scenarios", required=True)
     parser.add_argument("--config", choices=["full", "baseline_no_memory"], required=True)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--provider", choices=["fake", "gemini", "openai"], default=None)
+    parser.add_argument("--provider", choices=["fake", "gemini", "openai", "deepseek"], default=None)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--turn-delay", type=float, default=0, help="Seconds between customer turns for quota-limited Gemini keys")
     asyncio.run(run(parser.parse_args()))

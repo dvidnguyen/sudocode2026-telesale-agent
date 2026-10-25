@@ -1,17 +1,24 @@
 # AgentHarness — phần của Huy
 
-[Báo cáo test full mới nhất (23/10/2026)](docs/full-test-report-2026-10-23.md): 41 test + 128 subtest qua;
-đã chạy đủ public scenarios offline/live cho full và baseline, kèm số liệu và lỗi còn lại.
+[Báo cáo refactor mới nhất (25/10/2026)](docs/refactor-report-2026-10-25.md): graph tách từng node, vòng agent dùng `create_agent`, kèm kết quả test và giới hạn.
 
-Harness telesale dùng LangChain + LangGraph, Gemini hoặc gateway tương thích OpenAI.
-Memory/RAG hiện là mock; commerce dùng nguyên tool BTC qua MCP stdio.
+Harness telesale dùng LangChain + LangGraph, hiện cấu hình DeepSeek thật.
+Memory/RAG hiện là mock; commerce dùng nguyên tool BTC qua LangChain `StructuredTool`, gọi Python trực tiếp trong process. Không khởi động MCP server.
 
 ```text
 AgentHarness/
   apps/          API FastAPI, CLI, composition root
-  core/          Graph, guardrails, briefs, LLM adapters, tools, memory/RAG mocks
+  service.py     Session, idempotency, deadline và graph I/O
+  graph/         Builder, state, context, routing và create_agent
+    nodes/       Mỗi bước xử lý trong một file riêng
+  llm/           DeepSeek, Gemini, gateway và fake model cho test
+  tools/         BTC tools và kiểm tra nghiệp vụ trước khi gọi
+  memory/        Memory mock, để ghép module của team sau
+  rag/           RAG mock, để ghép module của team sau
+  guardrails.py  Chuẩn hoá, che PII, kiểm câu trả lời
+  briefs.py      Dựng Call Brief
   contracts/     Kiểu dữ liệu và schema để ghép module
-  tests/         Test pipeline, API, MCP và provider adapter
+  tests/         Test pipeline, API, LangChain tools và provider adapter
   docs/          Kiến trúc, hướng dẫn chạy, kết quả kiểm chứng
   run_eval.py    Runner scenario BTC
   .env.example   Cấu hình riêng cho harness
@@ -33,6 +40,10 @@ $env:PYTHONUTF8='1'
 # Gemini
 .venv/Scripts/python.exe -m AgentHarness --provider gemini
 
+# DeepSeek chính thức; đọc DeepseekKey từ .env ở repo root
+.venv/Scripts/python.exe -m AgentHarness --provider deepseek --preflight
+.venv/Scripts/python.exe -m AgentHarness --provider deepseek
+
 # API JSON/SSE: localhost:8000, tài liệu /docs
 $env:HARNESS_PROVIDER='openai'
 .venv/Scripts/python.exe -m AgentHarness.apps.api.main
@@ -45,8 +56,15 @@ $env:HARNESS_PROVIDER='openai'
 Provider được chọn tường minh; không tự đổi model giữa một lượt hay một lần đánh giá.
 Model của gateway là tên định tuyến do nhà cung cấp công bố; không xác minh danh tính model phía sau.
 
+DeepSeek dùng endpoint chính thức `https://api.deepseek.com`, mặc định `deepseek-flash`, tắt thinking.
+Đổi model bằng `DEEPSEEK_MODEL`. `DEEPSEEK_API_KEY` được ưu tiên hơn alias `DeepseekKey`.
+[Kết quả smoke test DeepSeek thật ngày 25/10/2026](docs/deepseek-live-2026-10-25.md).
+
 BTC data và simulator được giữ ở ngoài folder này. Dependency/package config nằm trong `pyproject.toml` chung.
 `run_eval.py` ở repo root chỉ là entry point tương thích BTC, gọi implementation trong folder này.
+
+Đọc từ `graph/builder.py`, tiếp theo `graph/agent.py`, rồi từng file trong `graph/nodes/`.
+Source đã bỏ tầng `core/*/interface/impl/mock` và các imports tương thích cũ. Import trực tiếp module cần dùng.
 
 [Runbook chi tiết](docs/harness-mvp.md) · [Kiến trúc](docs/architecture.md) · [Kiểm chứng ban đầu](docs/harness-verification-2026-10-23.md)
 
