@@ -2,8 +2,10 @@
 
 from time import perf_counter
 
+from langchain.agents.middleware.types import ExtendedModelResponse, ModelResponse
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import AIMessage
+from langgraph.types import Command
 
 from AgentHarness.graph.observability import timed_stage
 from AgentHarness.graph.utils import text_content
@@ -16,10 +18,16 @@ class FirstTokenTiming(BaseCallbackHandler):
         self.ctx, self.started = ctx, perf_counter()
 
     def on_llm_new_token(self, token, **kwargs):
-        if token and self.ctx.provider_first_token_ms is None:
+        chunk = kwargs.get("chunk")
+        chunk = getattr(chunk, "message", chunk)
+        has_content = token or getattr(chunk, "tool_call_chunks", None)
+        if has_content and self.ctx.provider_first_token_ms is None:
             self.ctx.provider_first_token_ms = int(
                 (perf_counter() - self.started) * 1000
             )
+
+    def on_chat_model_start(self, serialized, messages, **kwargs):
+        self.started = perf_counter()
 
 
 async def generate_answer(request, handler):
@@ -30,19 +38,21 @@ async def generate_answer(request, handler):
             tool for tool in request.tools if tool.name.replace("__", ".") in allowed
         ]
     )
-    limited = ctx.tool_rounds >= ctx.deps.max_rounds
+    limited = request.state.get("tool_rounds", 0) >= ctx.deps.max_rounds
     if limited:
         request = request.override(tools=[])
-    ctx.model_calls += 1
     async with timed_stage(ctx, "generate_answer"):
         response = await handler(request)
     cleaned = []
+    pii = request.state.get("draft_had_pii", False)
+    errors = []
+    rounds = request.state.get("tool_rounds", 0)
     for message in response.result:
         if not isinstance(message, AIMessage):
             cleaned.append(message)
             continue
         raw = text_content(message.content)
-        ctx.draft_had_pii |= redact(raw) != raw
+        pii |= redact(raw) != raw
         # model_copy retains IDs, usage, provider fields and structured content.
         safe = message.model_copy(
             update={
@@ -51,13 +61,18 @@ async def generate_answer(request, handler):
             }
         )
         if safe.tool_calls and limited:
-            ctx.agent_errors.append("tool_round_limit")
+            errors.append("tool_round_limit")
             safe = safe.model_copy(
                 update={"content": FALLBACK, "tool_calls": [], "additional_kwargs": {}}
             )
         elif safe.tool_calls:
-            ctx.tool_rounds += 1
+            rounds += 1
         cleaned.append(safe)
-    return type(response)(
-        result=cleaned, structured_response=response.structured_response
+    return ExtendedModelResponse(
+        model_response=ModelResponse(
+            result=cleaned, structured_response=response.structured_response
+        ),
+        command=Command(
+            update={"tool_rounds": rounds, "draft_had_pii": pii, "errors": errors}
+        ),
     )

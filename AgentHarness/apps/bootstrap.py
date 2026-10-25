@@ -22,7 +22,14 @@ Truyền các thành phần vào HarnessService.
 
 @asynccontextmanager
 async def create_service(
-    provider=None, output_dir="outputs/harness", llm=None, deadline=None
+    provider=None,
+    output_dir="outputs/harness",
+    llm=None,
+    deadline=None,
+    *,
+    tools=None,
+    memory=None,
+    rag=None,
 ):
     load_dotenv(ROOT / "AgentHarness/.env", override=False)
     load_dotenv(ROOT / ".env", override=False)
@@ -50,9 +57,9 @@ async def create_service(
             )
     service = HarnessService(
         llm,
-        LocalCommerceTools(),
-        MockMemory(),
-        MockRag(),
+        LocalCommerceTools() if tools is None else tools,
+        MockMemory() if memory is None else memory,
+        MockRag() if rag is None else rag,
         output_dir=output_dir,
         deadline=deadline or float(os.getenv("HARNESS_DEADLINE_SECONDS", "30")),
     )

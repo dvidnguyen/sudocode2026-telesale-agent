@@ -8,6 +8,7 @@ from AgentHarness.graph.context import TurnContext
 from AgentHarness.graph.state import HarnessState
 from AgentHarness.graph.utils import conversation
 from AgentHarness.guardrails import extract_claims
+from AgentHarness.memory.models import MemoryWrite, MemoryWriteResult
 
 
 def infer_customer_facts(text: str) -> dict:
@@ -74,6 +75,9 @@ async def write_memory(state: HarnessState, ctx: TurnContext):
                 "layer": "working",
             }
         )
+    writes = [
+        MemoryWrite.model_validate(write).model_dump(mode="json") for write in writes
+    ]
     approved = AIMessage(content=state["answer"], id=ctx.request.request_id + ":answer")
     history = conversation(state["messages"]) + [
         {"role": "assistant", "content": state["answer"]}
@@ -87,8 +91,10 @@ async def write_memory(state: HarnessState, ctx: TurnContext):
             metadata={
                 "on": ctx.request.call_date.isoformat(),
                 "channel": ctx.request.channel,
+                "request_id": ctx.request.request_id,
             },
         )
         if result.get("error"):
             raise RuntimeError("memory_write_failed")
+        MemoryWriteResult.model_validate(result)
     return {"writes": ctx.safe(writes), "messages": [approved]}

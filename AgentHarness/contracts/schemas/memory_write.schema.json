@@ -1,6 +1,8 @@
 {
+  "additionalProperties": false,
   "properties": {
     "key": {
+      "minLength": 1,
       "title": "Key",
       "type": "string"
     },
@@ -25,6 +27,47 @@
       "title": "Customer Id",
       "type": "string"
     },
+    "source_session_id": {
+      "title": "Source Session Id",
+      "type": "string"
+    },
+    "event_id": {
+      "default": "",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "sequence": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "occurred_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Occurred At"
+    },
+    "on": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "On"
+    },
     "source_kind": {
       "default": "customer",
       "enum": [
@@ -45,11 +88,6 @@
       ],
       "title": "Layer",
       "type": "string"
-    },
-    "on": {
-      "format": "date",
-      "title": "On",
-      "type": "string"
     }
   },
   "required": [
@@ -57,7 +95,7 @@
     "op",
     "source",
     "customer_id",
-    "on"
+    "source_session_id"
   ],
   "title": "MemoryWrite",
   "type": "object",

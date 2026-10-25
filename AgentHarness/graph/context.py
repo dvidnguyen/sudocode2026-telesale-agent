@@ -10,8 +10,10 @@ from typing import TYPE_CHECKING, Awaitable, Callable
 from langchain_core.language_models import BaseChatModel
 from langgraph.graph.state import CompiledStateGraph
 
-from AgentHarness.contracts.models import ChatRequest, MemoryPort, RagPort, ToolPort
+from AgentHarness.contracts.models import ChatRequest, ToolPort
 from AgentHarness.guardrails import clean
+from AgentHarness.memory.models import MemoryPort
+from AgentHarness.rag.models import RagPort
 
 if TYPE_CHECKING:
     from AgentHarness.tools.policy import ToolExecutor
@@ -59,12 +61,9 @@ class TurnContext:
     provider_first_token_ms: int | None = None
     stages: list[str] = field(default_factory=list)
     timings: dict[str, int] = field(default_factory=dict)
-    evidence: list[dict] = field(default_factory=list)
-    agent_errors: list[str] = field(default_factory=list)
-    rag_result: dict = field(default_factory=lambda: {"chunks": [], "abstained": True})
-    tool_rounds: int = 0
-    model_calls: int = 0
-    draft_had_pii: bool = False
+    recovery_snapshot: dict = field(default_factory=dict)
+    # Cancellation audit only; normal business state is owned by AgentTurnState.
+    completed_tools: list[dict] = field(default_factory=list)
     tool_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     @property

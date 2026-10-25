@@ -223,6 +223,11 @@ async def test_shared_phone_no_private_history(tmp_path):
         assert "xác nhận tên" in result.answer
         assert result.call_brief["ambiguous"]
         assert not result.call_brief["profile_facts"]
+        state = await svc.graph.aget_state({"configurable": {"thread_id": "shared"}})
+        assert all(
+            "orders" not in candidate and "sessions" not in candidate
+            for candidate in state.values["customer"]["candidates"]
+        )
 
 
 @pytest.mark.asyncio

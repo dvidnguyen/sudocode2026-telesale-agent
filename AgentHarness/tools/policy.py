@@ -16,6 +16,10 @@ ORDER_DECLINED = re.compile(
     r"\b(?:không|chưa)\s+(?:đồng ý|xác nhận|mua|chốt)|đừng\s+(?:tạo|lên|đặt)|(?:hủy|huỷ)\s+đơn",
     re.I,
 )
+CONTACT_DECLINED = re.compile(
+    r"(?:đừng|khỏi|ngừng|dừng|không\s+(?:muốn|cần)?)\s*(?:(?:shop|em|bạn)\s+)?(?:gọi|liên hệ)|(?:hủy|huỷ)\s+(?:lịch|cuộc gọi)",
+    re.I,
+)
 
 
 def confirms_order(text: str) -> bool:
@@ -30,6 +34,20 @@ def confirms_order(text: str) -> bool:
 class ToolExecutor:
     def __init__(self, tools):
         self.tools = tools
+        self.created_orders: dict[str, set[str]] = {}
+
+    async def _customer_orders(self, state, ctx):
+        result = await self.tools.call("order.status", {"customer_phone": ctx.phone})
+        orders = result.get("orders", [])
+        if ctx.session.confirmed_customer is not None:
+            # Shared-phone ownership comes from the selected CRM customer,
+            # not all records returned by the reference phone lookup.
+            permitted = {
+                order["order_id"] for order in state["customer"].get("orders", [])
+            }
+            permitted |= self.created_orders.get(ctx.customer_id, set())
+            orders = [order for order in orders if order["order_id"] in permitted]
+        return orders
 
     async def execute(self, name, arguments, state, ctx):
         args = ctx.restore(copy.deepcopy(arguments))
@@ -65,12 +83,20 @@ class ToolExecutor:
             rejection = self._validate_callback(args, state, ctx)
             if rejection is not None:
                 return rejection
-        if name in ("order.update", "order.status") and args.get("order_id"):
-            owned = await self.tools.call("order.status", {"customer_phone": ctx.phone})
-            if args["order_id"] not in {
-                o.get("order_id") for o in owned.get("orders", [])
+        if name in ("order.update", "order.status"):
+            orders = await self._customer_orders(state, ctx)
+            if args.get("order_id") and args["order_id"] not in {
+                order["order_id"] for order in orders
             }:
                 return {"error": "order_not_owned"}, args
+            if name == "order.status":
+                if args.get("order_id"):
+                    orders = [
+                        order
+                        for order in orders
+                        if order["order_id"] == args["order_id"]
+                    ]
+                return {"orders": orders}, args
         if name == "handoff.transfer":
             rejection = self._prepare_handoff(args, state, ctx)
             if rejection is not None:
@@ -105,10 +131,15 @@ class ToolExecutor:
             ctx.session.uncertain_action = ""
             actions[signature] = result
         if name == "order.create" and result.get("order_id"):
+            self.created_orders.setdefault(ctx.customer_id, set()).add(
+                result["order_id"]
+            )
             ctx.session.proposal = None
         return result, args
 
     def _validate_callback(self, args, state, ctx):
+        if CONTACT_DECLINED.search(state["text"]):
+            return {"error": "customer_declined_contact"}, args
         requested = args.get("callback_at", "")
         try:
             from datetime import datetime

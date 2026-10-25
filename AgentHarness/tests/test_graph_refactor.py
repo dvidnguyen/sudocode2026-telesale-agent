@@ -141,9 +141,24 @@ async def test_restricted_rag_text_never_reaches_model(tmp_path):
         async def retrieve(query, on):
             return {
                 "chunks": [
-                    {"text": "RESTRICTED_SENTINEL", "restricted": True},
-                    {"text": "EXPIRED_SENTINEL", "outdated": True},
-                ]
+                    {
+                        "chunk_id": "r",
+                        "text": "RESTRICTED_SENTINEL",
+                        "restricted": True,
+                        "source": "fixture",
+                        "version": "1",
+                        "valid_from": "2026-01-01",
+                    },
+                    {
+                        "chunk_id": "e",
+                        "text": "EXPIRED_SENTINEL",
+                        "outdated": True,
+                        "source": "fixture",
+                        "version": "1",
+                        "valid_from": "2026-01-01",
+                    },
+                ],
+                "abstained": False,
             }
 
         service.rag.retrieve = retrieve

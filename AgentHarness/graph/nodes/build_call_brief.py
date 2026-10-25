@@ -5,6 +5,7 @@ from time import perf_counter
 from AgentHarness.briefs import build_brief
 from AgentHarness.graph.context import TurnContext
 from AgentHarness.graph.state import HarnessState
+from AgentHarness.memory.models import MemoryResult
 
 
 async def build_call_brief(state: HarnessState, ctx: TurnContext):
@@ -18,6 +19,7 @@ async def build_call_brief(state: HarnessState, ctx: TurnContext):
         )
         if memory.get("error"):
             raise RuntimeError("memory_read_failed")
+        memory = MemoryResult.model_validate(memory).model_dump(mode="json")
     # CRM seed_history is allowed input history, not evaluator labels.
     memory = ctx.safe(memory)
     address = memory.get("facts", {}).get("address")

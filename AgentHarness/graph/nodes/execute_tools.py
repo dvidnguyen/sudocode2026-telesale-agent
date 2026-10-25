@@ -1,12 +1,16 @@
 """LangChain tools executed by create_agent's ToolNode, with hidden runtime."""
 
 import copy
+import json
 
 from langchain.tools import ToolRuntime
+from langchain_core.messages import ToolMessage
 from langchain_core.tools import StructuredTool
+from langgraph.types import Command
 
 from AgentHarness.graph.context import AgentContext
 from AgentHarness.graph.observability import timed_stage
+from AgentHarness.rag.models import RetrieveResult
 
 
 def tool_handler(canonical_name):
@@ -20,28 +24,49 @@ def tool_handler(canonical_name):
                     arguments["query"], ctx.request.call_date.isoformat()
                 )
                 # Restricted/expired text must not be shown to the model either.
-                chunks = [
-                    c
-                    for c in result.get("chunks", [])
-                    if not c.get("outdated") and not c.get("restricted")
-                ]
-                result = {**result, "chunks": chunks, "abstained": not chunks}
-                ctx.rag_result["chunks"].extend(ctx.safe(chunks))
-                ctx.rag_result["abstained"] = not ctx.rag_result["chunks"]
-                return ctx.safe(result)
+                result = RetrieveResult.model_validate(result).usable(
+                    ctx.request.call_date
+                )
+                payload = ctx.safe(result.model_dump(mode="json"))
+                return Command(
+                    update={
+                        "rag_chunks": payload["chunks"],
+                        "messages": [
+                            ToolMessage(
+                                content=json.dumps(payload, ensure_ascii=False),
+                                tool_call_id=runtime.tool_call_id,
+                            ),
+                        ],
+                    }
+                )
             result, args = await ctx.deps.executor.execute(
                 canonical_name, arguments, state, ctx
             )
             safe_result = ctx.safe(result)
-            ctx.evidence.append(
-                {"name": canonical_name, "args": ctx.safe(args), "result": safe_result}
+            evidence = {
+                "name": canonical_name,
+                "args": ctx.safe(args),
+                "result": safe_result,
+            }
+            # Record synchronously before the batch commits. A stream event alone
+            # can be lost if cancellation happens before its consumer reads it.
+            ctx.completed_tools.append(evidence)
+            return Command(
+                update={
+                    "evidence": [evidence],
+                    "messages": [
+                        ToolMessage(
+                            content=json.dumps(safe_result, ensure_ascii=False),
+                            tool_call_id=runtime.tool_call_id,
+                        ),
+                    ],
+                }
             )
-            return safe_result
 
     return execute_tools
 
 
-async def build_agent_tools(commerce): # bọc handler + thêm RAG
+async def build_agent_tools(commerce):  # bọc handler + thêm RAG
     """Provider aliases are confined here. Trace always uses canonical BTC names."""
     specs = await commerce.list_tools()
     specs.append(

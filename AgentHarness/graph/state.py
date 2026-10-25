@@ -1,7 +1,9 @@
 """Only sanitized, serializable business data belongs in checkpoint state."""
 
-from typing import Literal, TypedDict
+from operator import add
+from typing import Annotated, Literal, TypedDict
 
+from langchain.agents import AgentState
 from langgraph.graph import MessagesState
 
 
@@ -9,6 +11,17 @@ class Evidence(TypedDict):
     name: str
     args: dict
     result: dict
+
+
+class AgentTurnState(AgentState, total=False):
+    """LangChain owns updates; parallel tools append through reducers."""
+
+    evidence: Annotated[list[Evidence], add]
+    rag_chunks: Annotated[list[dict], add]
+    errors: Annotated[list[str], add]
+    tool_rounds: int
+    model_calls: int
+    draft_had_pii: bool
 
 
 class HarnessState(MessagesState, total=False):
@@ -30,6 +43,8 @@ class HarnessState(MessagesState, total=False):
     writes: list[dict]
     errors: list[str]
     trace: dict
+    tool_rounds: int
+    model_calls: int
 
 
 def new_turn(request_id: str, session_id: str) -> HarnessState:
@@ -53,4 +68,6 @@ def new_turn(request_id: str, session_id: str) -> HarnessState:
         writes=[],
         errors=[],
         trace={},
+        tool_rounds=0,
+        model_calls=0,
     )

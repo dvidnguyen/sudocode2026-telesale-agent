@@ -6,6 +6,7 @@ import asyncio
 import importlib.util
 import inspect
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -16,10 +17,17 @@ from pydantic import ValidationError, create_model
 ROOT = Path(__file__).resolve().parents[2]
 
 
-BTC = ROOT / "BTC-Data-Vong1-TEAMS"
+def btc_data_dir() -> Path:
+    """Resolve at construction time, after bootstrap has loaded .env."""
+    return Path(os.getenv("BTC_DATA_DIR", str(ROOT / "BTC-Data-Vong1-TEAMS"))).resolve()
 
 
 def load_btc():
+    BTC = btc_data_dir()
+    if not (BTC / "eval/mock_tools.py").is_file():
+        raise FileNotFoundError(
+            "BTC reference data missing; set BTC_DATA_DIR to BTC-Data-Vong1-TEAMS"
+        )
     spec = importlib.util.spec_from_file_location(
         "btc_reference_tools", BTC / "eval/mock_tools.py"
     )
@@ -125,7 +133,9 @@ class LocalCommerceTools:
         self.lock = asyncio.Lock()
         self.tools: dict[str, StructuredTool] = {}
         schema = json.loads(
-            (BTC / "schemas/handoff_brief.schema.json").read_text(encoding="utf-8")
+            (btc_data_dir() / "schemas/handoff_brief.schema.json").read_text(
+                encoding="utf-8"
+            )
         )
         for name, (function, arguments) in build_registry(self.module).items():
             invoke = _validated_call(function, arguments, name, schema)

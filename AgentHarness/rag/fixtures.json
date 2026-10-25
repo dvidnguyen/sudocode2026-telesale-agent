@@ -1,0 +1,6 @@
+[
+  {"pattern":"đổi|trả|size|chính sách","chunk_id":"MOCK-DT-03","text":"Đổi size lần đầu miễn phí trong 7 ngày nếu còn nguyên tem, chưa sử dụng.","source":"fixture://policy/chinh-sach-doi-tra.md","version":"2026-10","valid_from":"2026-10-01"},
+  {"pattern":"bảo hành","chunk_id":"MOCK-BH-01","text":"Thời gian bảo hành tuỳ sản phẩm; cần tra đúng sản phẩm trước khi xác nhận.","source":"fixture://policy/chinh-sach-bao-hanh.md","version":"2026-10","valid_from":"2026-10-01"},
+  {"pattern":"ship|giao|COD|thanh toán","chunk_id":"MOCK-VC-03","text":"Đơn không quá 10 triệu có thể thanh toán COD. Thời gian giao phụ thuộc khu vực, ngày nghỉ và kết quả tạo đơn.","source":"fixture://policy/van-chuyen.md","version":"2026-10","valid_from":"2026-10-01"},
+  {"pattern":"khuyến mãi|giảm","chunk_id":"MOCK-KM-04","text":"Chỉ áp dụng chương trình còn hiệu lực và đủ điều kiện; tra pricing.get_quote để xác nhận giá cuối.","source":"fixture://policy/khuyen-mai.md","version":"2026-10","valid_from":"2026-10-01"}
+]

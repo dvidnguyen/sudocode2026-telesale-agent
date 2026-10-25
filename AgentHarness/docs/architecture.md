@@ -6,11 +6,11 @@ Cập nhật 25/10/2026. Code refactor đã chạy; memory và RAG vẫn là moc
 
 Source dùng module trực tiếp, không còn các tầng `core/*/interface/impl/mock` hoặc file chỉ re-export. `llm/` chứa provider config. Ba folder ngang hàng `tools/`, `memory/`, `rag/` tách phần nghiệp vụ để ghép team; implementation hiện tại là `tools/btc.py`, `memory/mock.py`, `rag/mock.py`. `guardrails.py` và `briefs.py` chứa các hàm xử lý chung. Mỗi node vẫn giữ file riêng theo yêu cầu.
 
-`build_graph()` trả graph đã compile; không cần lớp HarnessGraph bọc thêm. Mọi provider, kể cả fake cho test, đều có `.client`, nên service không cần nhánh đặc biệt nhận diện fake model. Ba Protocol nhỏ cho memory/RAG/tools nằm chung trong `contracts/models.py` để ghép team; đã bỏ Protocol LLM không dùng.
+`build_graph()` trả graph đã compile; không cần lớp HarnessGraph bọc thêm. Mọi provider, kể cả fake cho test, đều có `.client`, nên service không cần nhánh đặc biệt nhận diện fake model. Memory/RAG sở hữu model và Protocol trong `memory/models.py`, `rag/models.py`; ToolPort và API models ở `contracts/models.py`. [Public API và hướng dẫn ghép module](modules.md).
 
 `normalization.py` chỉ chuẩn hoá văn bản. `guardrails.py` kiểm PII, hành động và claims theo evidence, không làm ITN. `briefs.py` dựng brief qua các hàm riêng cho facts, lịch sử và sản phẩm. `service.py` giữ luồng `chat()` ngắn: đọc cache → chạy graph → tạo response → cache kết quả → ghi log → trả lời.
 
-Cleanup mới nhất có 72 tests + 128 subtests đạt. Đã thêm regression cho bốn lỗi review: từ chối tạo đơn, claims trong câu hỏi, recovery memory có timeout, và logging lỗi không làm request chạy lại. Brief cũng gộp session trùng ID và chọn phiên gần nhất theo ngày.
+Kiểm chứng mới nhất có 86 tests + 128 subtests đạt. Các regression bao phủ lỗi review trước, memory event ordering, ngày hiệu lực RAG, quyền đơn hàng theo khách chung SĐT, callback opt-out và token đầu của tool call.
 
 ## Đọc source theo thứ tự này
 
@@ -76,6 +76,7 @@ Không có vòng `while` agent tự viết hoặc một node generate chỉ chuy
 - Memory xuyên phiên qua MemoryPort riêng. Baseline tắt phần này nhưng giữ checkpoint trong phiên.
 - `SessionRuntime` chỉ giữ binding, vault, proposal, xác minh khách và action idempotency; không chứa history messages.
 - Context inject model, tools, memory, RAG và executor; không truyền toàn bộ service vào các node.
+- Agent dùng `AgentTurnState`, reducer và `Command` cho evidence/RAG/counters. Native state stream cung cấp tiến độ. Runtime chỉ giữ completion journal đã che PII cho recovery khi batch bị huỷ trước lúc ToolNode commit; journal không làm nguồn dữ liệu của lượt chạy bình thường.
 - InMemorySaver và MockMemory đều mất dữ liệu khi process khởi động lại.
 
 ## Tools và lỗi

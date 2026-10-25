@@ -1,0 +1,188 @@
+{
+  "$defs": {
+    "MemorySession": {
+      "properties": {
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "writes": {
+          "items": {
+            "$ref": "#/$defs/MemoryWrite"
+          },
+          "title": "Writes",
+          "type": "array"
+        },
+        "messages": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Messages",
+          "type": "array"
+        },
+        "ended": {
+          "default": false,
+          "title": "Ended",
+          "type": "boolean"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date"
+        },
+        "channel": {
+          "default": "hotline",
+          "title": "Channel",
+          "type": "string"
+        },
+        "summary": {
+          "default": "Lịch sử từ bộ nhớ mock",
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "title": "MemorySession",
+      "type": "object"
+    },
+    "MemoryWrite": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "value": {
+          "default": null,
+          "title": "Value"
+        },
+        "op": {
+          "enum": [
+            "set",
+            "supersede",
+            "delete"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "customer_id": {
+          "title": "Customer Id",
+          "type": "string"
+        },
+        "source_session_id": {
+          "title": "Source Session Id",
+          "type": "string"
+        },
+        "event_id": {
+          "default": "",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "sequence": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "occurred_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Occurred At"
+        },
+        "on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "On"
+        },
+        "source_kind": {
+          "default": "customer",
+          "enum": [
+            "customer",
+            "tool",
+            "agent",
+            "seed"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "layer": {
+          "default": "working",
+          "enum": [
+            "working",
+            "episodic",
+            "semantic"
+          ],
+          "title": "Layer",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "op",
+        "source",
+        "customer_id",
+        "source_session_id"
+      ],
+      "title": "MemoryWrite",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "additionalProperties": {
+        "$ref": "#/$defs/MemoryWrite"
+      },
+      "title": "Facts",
+      "type": "object"
+    },
+    "sessions": {
+      "items": {
+        "$ref": "#/$defs/MemorySession"
+      },
+      "title": "Sessions",
+      "type": "array"
+    },
+    "mock": {
+      "default": false,
+      "title": "Mock",
+      "type": "boolean"
+    }
+  },
+  "title": "MemoryResult",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Internal v0.1 draft for team review; does not replace a BTC schema."
+}

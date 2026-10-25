@@ -39,6 +39,19 @@ async def identify_customer(state: HarnessState, ctx: TurnContext):
             if len(matches) == 1:
                 customer = {**matches[0], "phone": ctx.phone, "ambiguous": False}
                 ctx.session.confirmed_customer = customer
+        if customer.get("ambiguous"):
+            # Candidate names are sufficient for the clarification question;
+            # private histories enter graph state only after selecting a customer.
+            customer = {
+                **customer,
+                "candidates": [
+                    {
+                        key: candidate[key]
+                        for key in ("customer_id", "name", "honorific")
+                    }
+                    for candidate in customer.get("candidates", [])
+                ],
+            }
     ctx.customer_id = (
         customer.get("customer_id")
         or "contact-" + hashlib.sha256(req.channel_identity.encode()).hexdigest()[:20]

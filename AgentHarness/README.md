@@ -1,6 +1,6 @@
 # AgentHarness — phần của Huy
 
-[Báo cáo refactor mới nhất (25/10/2026)](docs/refactor-report-2026-10-25.md): graph tách từng node, vòng agent dùng `create_agent`, kèm kết quả test và giới hạn.
+[Đóng gói và ghép module (25/10/2026)](docs/modules.md): public API, module contracts, state theo LangGraph, cách build/cài và kết quả kiểm chứng mới nhất.
 
 Harness telesale dùng LangChain + LangGraph, hiện cấu hình DeepSeek thật.
 Memory/RAG hiện là mock; commerce dùng nguyên tool BTC qua LangChain `StructuredTool`, gọi Python trực tiếp trong process. Không khởi động MCP server.
@@ -13,8 +13,8 @@ AgentHarness/
     nodes/       Mỗi bước xử lý trong một file riêng
   llm/           DeepSeek, Gemini, gateway và fake model cho test
   tools/         BTC tools và kiểm tra nghiệp vụ trước khi gọi
-  memory/        Memory mock, để ghép module của team sau
-  rag/           RAG mock, để ghép module của team sau
+  memory/        models.py: contract; mock.py: ordered/idempotent memory mock
+  rag/           models.py: contract; mock.py + fixtures.json: RAG mock có hiệu lực
   normalization.py  Chuẩn hoá teencode, tiền, SĐT và ngày
   guardrails.py  Che PII và kiểm câu trả lời theo evidence
   briefs.py      Dựng Call Brief

@@ -1,22 +1,45 @@
 {
   "$defs": {
     "RetrievedChunk": {
+      "additionalProperties": false,
       "properties": {
         "chunk_id": {
+          "minLength": 1,
           "title": "Chunk Id",
           "type": "string"
         },
         "text": {
+          "minLength": 1,
           "title": "Text",
           "type": "string"
         },
         "source": {
+          "minLength": 1,
           "title": "Source",
           "type": "string"
         },
         "version": {
+          "minLength": 1,
           "title": "Version",
           "type": "string"
+        },
+        "valid_from": {
+          "format": "date",
+          "title": "Valid From",
+          "type": "string"
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To"
         },
         "restricted": {
           "default": false,
@@ -33,12 +56,14 @@
         "chunk_id",
         "text",
         "source",
-        "version"
+        "version",
+        "valid_from"
       ],
       "title": "RetrievedChunk",
       "type": "object"
     }
   },
+  "additionalProperties": false,
   "properties": {
     "chunks": {
       "items": {
@@ -51,10 +76,35 @@
       "title": "Abstained",
       "type": "boolean"
     },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason"
+    },
     "mock": {
       "default": false,
       "title": "Mock",
       "type": "boolean"
+    },
+    "on": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "On"
     }
   },
   "required": [

@@ -29,6 +29,7 @@ from AgentHarness.graph.prompts import PROMPT_VERSION
 from AgentHarness.graph.state import HarnessState, new_turn
 from AgentHarness.graph.utils import now
 from AgentHarness.guardrails import FALLBACK, clean, redact
+from AgentHarness.memory.models import MemoryEndResult
 from AgentHarness.tools.policy import ToolExecutor
 
 RECOVERY_MEMORY_TIMEOUT_SECONDS = 0.1
@@ -175,9 +176,16 @@ class HarnessService:
             errors=state.get("errors", []) + ["turn_failed:" + type(exc).__name__],
         )
         state["tool_calls"] = list(state.get("tool_calls", []))
-        for evidence in ctx.evidence:
+        for evidence in [
+            *ctx.recovery_snapshot.get("tool_calls", []),
+            *ctx.completed_tools,
+        ]:
             if evidence not in state["tool_calls"]:
                 state["tool_calls"].append(evidence)
+        for key in ("rag", "tool_rounds", "model_calls"):
+            if key in ctx.recovery_snapshot:
+                state[key] = ctx.recovery_snapshot[key]
+        state["errors"].extend(ctx.recovery_snapshot.get("errors", []))
         ctx.customer_id = ctx.customer_id or "unresolved"
         try:
             validate_btc(state["call_brief"], "call_brief.schema.json")
@@ -236,8 +244,8 @@ class HarnessService:
             "guardrails": state["verdicts"],
             "errors": list(state["errors"]),
             "provider_first_token_ms": ctx.provider_first_token_ms,
-            "model_calls": ctx.model_calls,
-            "tool_rounds": ctx.tool_rounds,
+            "model_calls": state.get("model_calls", 0),
+            "tool_rounds": state.get("tool_rounds", 0),
             "stream_mode": "buffered_guarded",
             "generated_at": now(),
         }
@@ -262,5 +270,8 @@ class HarnessService:
             if session_id not in self.sessions:
                 return {"ok": False, "error": "unknown_session"}
             result = await self.memory.end_session(session_id)
+            if result.get("error"):
+                return result
+            receipt = MemoryEndResult.model_validate(result)
             self.closed_sessions.add(session_id)
-            return result
+            return receipt.model_dump(mode="json")
