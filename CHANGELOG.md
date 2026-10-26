@@ -5,6 +5,7 @@
 ### Added
 - `core/memory/config.py`: `MemoryConfig` (`MEMORY_DB_PATH`, `MEMORY_HISTORY_TURNS`) và `FACT_TTL_DAYS`, whitelist key profile kèm TTL từng key.
 - `core/memory/db.py`: một file SQLite, 4 bảng `customer_identities`, `chat_log`, `profile_facts` (giữ lịch sử qua `superseded_by`), `episodes`; id của `chat_log` và `profile_facts` là UUIDv7 (`new_id()`, tăng dần theo thời gian); `connect()` idempotent. Test ở `core/memory/tests/`.
+- CI (`.github/workflows/ci.yml`): mỗi PR và push lên `main` chạy install + import entry point, `ruff check`, gitleaks. `pr-title.yml` bắt tiêu đề PR theo conventional commits (squash merge dùng tiêu đề làm commit message). Cấu hình `[tool.ruff]` trong `pyproject.toml`, bỏ qua `BTC-Data-Vong1-TEAMS/`. Chưa chạy `pytest` và `ruff format --check` trong CI.
 - Khung monorepo: `apps/`, `core/` (harness, memory, rag, guardrails, tools, briefs, llm), `contracts/`, `mcp-servers/`, `eval/`, `simulator/`, `data/`, `infra/`.
 - `docs/phase1/`: cấu trúc dự án, vai trò từng module, danh sách contract v0.1 draft.
 - Copy schema BTC vào `contracts/schemas/`.

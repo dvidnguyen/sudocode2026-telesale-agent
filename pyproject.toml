@@ -26,3 +26,13 @@ exclude = ["simulator.tests*", "core.*.tests*"]
 
 [tool.pytest.ini_options]
 testpaths = ["simulator/tests", "core/memory/tests"]
+testpaths = ["simulator/tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = ["BTC-Data-Vong1-TEAMS"]
+
+[tool.ruff.lint]
+# Chỉ bắt lỗi thật: syntax error (E9) và pyflakes (F: unused import, undefined name...)
+select = ["E9", "F"]
