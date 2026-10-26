@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  # gitleaks-action gọi API lấy danh sách commit của PR
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # gitleaks cần lịch sử commit để quét
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . "ruff==0.16.8"
+
+      - name: Import entry points
+        run: python -c "import simulator.generation.batch_run, simulator.generation.preflight, simulator.generation.sample_run"
+
+      - name: Lint
+        run: ruff check --output-format=github .
+
+      # TODO: thêm `ruff format --check .` sau khi format cả repo (PR `style: apply ruff format`)
+
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
