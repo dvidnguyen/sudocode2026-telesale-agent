@@ -62,7 +62,7 @@ Outcome kế hoạch: `hen_goi_lai` 70, `chot_don` 37, `chua_mua` 7, `chuyen_may
 
 | File | Vai trò |
 |---|---|
-| `simulator/config/` | đọc `.env`, model, temperature, thứ tự provider |
+| `config/` (root, dùng chung) | đọc `.env`, model, temperature, thứ tự provider |
 | `simulator/llm/` | interface `LLMClient`, adapter OpenAI (Responses API) và DeepSeek (Chat Completions) |
 | `simulator/context_loader.py` | đọc journey, CRM, persona, profile, KB của A, `mock_tools` |
 | `simulator/role_facts.py` | validate facts, tách facts của C, Call Brief của A |

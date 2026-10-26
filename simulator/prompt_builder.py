@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from simulator.config.llm_config import LLMRole
+from config.llm_config import LLMRole
 from simulator.llm.types import LLMMessage
 from simulator.agent_tools import TOOL_SIGNATURES
 from simulator.types import ConversationTurn, SimulationContext, ToolCall

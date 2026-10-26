@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from simulator.config.llm_config import (
+from config.llm_config import (
     LLMRole,
     ProviderName,
     get_provider_config,

@@ -18,16 +18,31 @@ jobs:
         with:
           types: |
             feat
+            Feat
             fix
+            Fix
             docs
+            Docs
             style
+            Style
             refactor
+            Refactor
             perf
+            Perf
             test
+            Test
             build
+            Build
             ci
+            Ci
             chore
+            Chore
             revert
+            Revert
             config
+            Config
             data
+            Data
           requireScope: false
+          headerPattern: '^(\w*)(?:\(([\w$.\-*/ ]*)\))?(?::|\/)\s?(.*)$'
+          headerPatternCorrespondence: type, scope, subject

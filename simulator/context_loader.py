@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from types import ModuleType
 
-from simulator.config.env import optional_env
+from config.env import optional_env
 from simulator.role_facts import build_role_facts
 from simulator.types import SessionPlan, SimulationContext
 

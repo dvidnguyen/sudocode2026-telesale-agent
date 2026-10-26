@@ -27,4 +27,9 @@ build/
 # Simulator outputs (pilot + batch runs)
 outputs/
 
+
+# Memory DB (core/memory) — tạo lại được, không commit
+data/*.db
+data/*.db-*
 docker-data/
+

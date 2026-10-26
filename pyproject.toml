@@ -16,12 +16,16 @@ sim-sample = "simulator.generation.sample_run:main"
 sim-batch = "simulator.generation.batch_run:main"
 sim-preflight = "simulator.generation.preflight:main"
 
+[tool.setuptools]
+py-modules = ["app"]
+
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["simulator", "simulator.*"]
-exclude = ["simulator.tests*"]
+include = ["config", "config.*", "core", "core.*", "gateway", "gateway.*", "simulator", "simulator.*"]
+exclude = ["simulator.tests*", "core.*.tests*"]
 
 [tool.pytest.ini_options]
+testpaths = ["simulator/tests", "core/memory/tests"]
 testpaths = ["simulator/tests"]
 
 [tool.ruff]

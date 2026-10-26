@@ -14,11 +14,11 @@ Schema dùng chung giữa các module. Đây là chỗ duy nhất cả team ph�
 
 | Contract | Nguồn | Producer → Consumer | Trạng thái |
 |---|---|---|---|
-| `call_event` | nội bộ | apps/api → harness | cần viết |
+| `call_event` | nội bộ | gateway → harness | cần viết |
 | `session_context` | nội bộ | harness ↔ memory, briefs | cần viết |
 | `tool_call` / `tool_result` | BTC `schemas/tools.schema.json` | harness → tools | đã copy |
 | `trace_log` | BTC `schemas/trace_log.schema.json` | harness → eval | đã copy |
-| `call_brief` | BTC `schemas/call_brief.schema.json` | briefs → harness, api | đã copy |
+| `call_brief` | BTC `schemas/call_brief.schema.json` | briefs → harness, gateway | đã copy |
 | `handoff_brief` | BTC `schemas/handoff_brief.schema.json` | briefs → tools (`handoff.transfer`) | đã copy |
 | `retrieve_request` / `retrieve_result` | nội bộ | harness → rag | cần viết |
 | `memory_read` / `memory_write` | nội bộ | harness → memory (qua mcp-memory) | cần viết |
