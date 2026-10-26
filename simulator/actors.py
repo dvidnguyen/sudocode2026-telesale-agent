@@ -4,7 +4,7 @@ import json
 import re
 from dataclasses import dataclass
 
-from simulator.config.llm_config import LLMRole
+from config.llm_config import LLMRole
 from simulator.llm.types import GenerateTextRequest, LLMClient, LLMMessage
 from simulator.prompt_builder import build_messages_for_role
 from simulator.types import SimulationContext

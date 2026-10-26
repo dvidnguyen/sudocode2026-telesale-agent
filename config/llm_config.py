@@ -4,7 +4,7 @@ import os
 from dataclasses import dataclass
 from typing import Literal
 
-from simulator.config.env import int_env, list_env, number_env, optional_env
+from config.env import int_env, list_env, number_env, optional_env
 
 ProviderName = Literal["openai", "deepseek"]
 LLMRole = Literal["customer", "agent"]

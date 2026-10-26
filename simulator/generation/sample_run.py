@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from simulator.config.env import load_env_file, optional_env
+from config.env import load_env_file, optional_env
 from simulator.generation.batch_run import transcript_record
 from simulator.generation.conversation_loop import run_session
 from simulator.llm.registry import create_role_llm_clients

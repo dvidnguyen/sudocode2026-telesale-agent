@@ -7,8 +7,9 @@ Monorepo chia theo module. Chưa chọn tech stack, vai trò và input/output t�
 ## Cấu trúc
 
 ```
-apps/            Lớp ngoài: nhận request, hiển thị. Mỏng, không chứa logic AI
-  api/           Backend: nhận event/call, session, streaming, gọi core
+app.py           Wiring: lắp config → db → memory → tools → llm thành `CallAgent`
+config/          Đọc `.env`, cấu hình LLM provider, dùng chung cho mọi module
+gateway/         Cửa vào: nhận event/call, session, streaming, chỉ gọi `app.CallAgent`. Không chứa logic AI
 core/            AI core, không biết HTTP/UI
   harness/       Router, orchestrator, step loop, state
   memory/        Working / episodic / semantic + consolidation
@@ -39,7 +40,7 @@ tests/
 ## Luật phụ thuộc
 
 1. `core/*` chỉ import `contracts/` và `interface/` của module khác, không import `impl/` của nhau.
-2. `apps/*`, `mcp-servers/*`, `eval/*` gọi `core/` qua `interface/`.
+2. `gateway/`, `mcp-servers/*`, `eval/*` gọi `core/` qua `interface/`.
 3. Không module nào được gọi thẳng `data/btc/` ngoài `core/tools`, `core/rag`, `eval/`, `simulator/`.
 4. Đổi `contracts/` là đổi chung: cần cả team đồng ý và bump version trong `docs/phase1/03_contracts.md`.
 
@@ -47,7 +48,7 @@ tests/
 
 | Người | Folder chính |
 |---|---|
-| Huy | `core/harness`, `core/tools`, `core/briefs`, `apps/api` |
+| Huy | `core/harness`, `core/tools`, `core/briefs`, `gateway/` |
 | Thy | `core/rag`, phần RAG trong `eval/` |
 | _(điền tên)_ | `core/memory`, `mcp-servers/mcp-memory`, `simulator/`, `data/`, `eval/` multi-session |
 | Chung | `contracts/`, `core/guardrails`, `core/llm`, `infra/` |

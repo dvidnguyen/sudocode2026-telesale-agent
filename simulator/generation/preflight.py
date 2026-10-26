@@ -5,8 +5,8 @@ import json
 import os
 import sys
 
-from simulator.config.env import load_env_file
-from simulator.config.llm_config import ProviderName, get_provider_config, get_role_provider_sequence
+from config.env import load_env_file
+from config.llm_config import ProviderName, get_provider_config, get_role_provider_sequence
 from simulator.llm.registry import create_llm_client
 from simulator.llm.types import GenerateTextRequest, LLMMessage
 from simulator.context_loader import journey_path, read_customer_journey, resolve_source_root

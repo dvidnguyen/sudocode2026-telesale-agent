@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from simulator.config.env import load_env_file
+from config.env import load_env_file
 from simulator.context_loader import (
     build_simulation_context,
     journey_path,

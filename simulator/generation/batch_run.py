@@ -7,7 +7,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from simulator.config.env import load_env_file
+from config.env import load_env_file
 from simulator.generation.conversation_loop import run_session, session_memory
 from simulator.llm.registry import create_role_llm_clients
 from simulator.llm.types import LLMClient
