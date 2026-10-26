@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  # gitleaks-action gọi API lấy danh sách commit của PR
+  pull-requests: read
 
 concurrency:
   group: ci-${{ github.ref }}
