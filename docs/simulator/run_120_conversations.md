@@ -60,21 +60,23 @@ Outcome kế hoạch: `hen_goi_lai` 70, `chot_don` 37, `chua_mua` 7, `chuyen_may
 
 ## 3. Code
 
+Package `simulator` nằm trong `BTC-Data-Vong1-TEAMS/simulator/`, cạnh `personas.json` và spec của BTC; import vẫn là `simulator.*`.
+
 | File | Vai trò |
 |---|---|
 | `config/` (root, dùng chung) | đọc `.env`, model, temperature, thứ tự provider |
-| `simulator/llm/` | interface `LLMClient`, adapter OpenAI (Responses API) và DeepSeek (Chat Completions) |
-| `simulator/context_loader.py` | đọc journey, CRM, persona, profile, KB của A, `mock_tools` |
-| `simulator/role_facts.py` | validate facts, tách facts của C, Call Brief của A |
-| `simulator/prompt_builder.py` | dựng prompt C và A mỗi lượt |
-| `simulator/actors.py` | gọi LLM, parse JSON, retry 1 lần |
-| `simulator/customer_state.py` | patience, tâm trạng, quy tắc kết thúc của BTC |
-| `simulator/agent_tools.py` | chạy tool của A trên BTC `mock_tools` (gắn `on = call_date`, lọc field nội bộ) |
-| `simulator/generation/conversation_loop.py` | vòng lặp 1 session, outcome, warning |
-| `simulator/generation/batch_run.py` | chia chunk, chạy journey, xoay provider, ghi output (`sim-batch`) |
-| `simulator/generation/sample_run.py` | chạy thử 1 session hoặc `--dry-run` xem prompt (`sim-sample`) |
-| `simulator/generation/preflight.py` | kiểm tra data, key, ping provider (`sim-preflight`) |
-| `simulator/tests/` | test bằng LLM giả, không cần key |
+| `BTC-Data-Vong1-TEAMS/simulator/llm/` | interface `LLMClient`, adapter OpenAI (Responses API) và DeepSeek (Chat Completions) |
+| `BTC-Data-Vong1-TEAMS/simulator/context_loader.py` | đọc journey, CRM, persona, profile, KB của A, `mock_tools` |
+| `BTC-Data-Vong1-TEAMS/simulator/role_facts.py` | validate facts, tách facts của C, Call Brief của A |
+| `BTC-Data-Vong1-TEAMS/simulator/prompt_builder.py` | dựng prompt C và A mỗi lượt |
+| `BTC-Data-Vong1-TEAMS/simulator/actors.py` | gọi LLM, parse JSON, retry 1 lần |
+| `BTC-Data-Vong1-TEAMS/simulator/customer_state.py` | patience, tâm trạng, quy tắc kết thúc của BTC |
+| `BTC-Data-Vong1-TEAMS/simulator/agent_tools.py` | chạy tool của A trên BTC `mock_tools` (gắn `on = call_date`, lọc field nội bộ) |
+| `BTC-Data-Vong1-TEAMS/simulator/generation/conversation_loop.py` | vòng lặp 1 session, outcome, warning |
+| `BTC-Data-Vong1-TEAMS/simulator/generation/batch_run.py` | chia chunk, chạy journey, xoay provider, ghi output (`sim-batch`) |
+| `BTC-Data-Vong1-TEAMS/simulator/generation/sample_run.py` | chạy thử 1 session hoặc `--dry-run` xem prompt (`sim-sample`) |
+| `BTC-Data-Vong1-TEAMS/simulator/generation/preflight.py` | kiểm tra data, key, ping provider (`sim-preflight`) |
+| `BTC-Data-Vong1-TEAMS/simulator/tests/` | test bằng LLM giả, không cần key |
 
 ## 4. Setup
 
