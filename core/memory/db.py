@@ -1,8 +1,8 @@
-"""Một file SQLite giữ toàn bộ memory. Mở bằng tay: sqlite3 data/memory.db '.tables'
+"""One SQLite file holds all memory: data/memory.db
 
-Ngày lưu dạng TEXT YYYY-MM-DD, luôn là ngày của cuộc gọi (`on`), không phải giờ máy.
-Id do mình sinh là UUID (`new_id()`), lưu TEXT vì SQLite không có kiểu UUID. customer_id và
-session_id giữ nguyên mã của BTC (C001, S001...) để khớp CRM và kịch bản.
+Dates are TEXT YYYY-MM-DD, always the call date (`on`), never wall-clock time.
+Ids are UUIDv7 (`new_id()`), stored as TEXT since SQLite has no UUID type.
+customer_id and session_id keep BTC codes (C001, S001...) to match CRM and scenarios.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import uuid
 from pathlib import Path
 
 SCHEMA = """
--- Định danh theo kênh → khách. Không UNIQUE(kind, value): 2 người có thể dùng chung một SĐT.
+-- Channel identity → customer. No UNIQUE(kind, value): two people can share one phone.
 CREATE TABLE IF NOT EXISTS customer_identities (
     customer_id TEXT NOT NULL,
     kind TEXT NOT NULL,            -- 'phone' | 'zalo_id' | 'fb_id'
@@ -22,50 +22,68 @@ CREATE TABLE IF NOT EXISTS customer_identities (
     UNIQUE (kind, value, customer_id)
 );
 
--- Log thô từng lượt, ghi ngay trong cuộc gọi. Consolidation đọc các dòng consolidated = 0.
+-- Raw chat log, one row per turn (like BTC trace). Written after each turn.
+-- Consolidation at end of call reads rows with consolidated = 0.
 CREATE TABLE IF NOT EXISTS chat_log (
-    id TEXT PRIMARY KEY NOT NULL,  -- UUID; SQLite cho TEXT PRIMARY KEY nhận NULL nếu thiếu NOT NULL
+    id TEXT PRIMARY KEY NOT NULL,  -- UUIDv7
     session_id TEXT NOT NULL,
-    customer_id TEXT,              -- NULL khi chưa xác định được khách (SĐT chung)
-    turn INTEGER NOT NULL,
-    role TEXT NOT NULL,            -- 'customer' | 'agent'
-    content TEXT NOT NULL,         -- đã mask PII
+    customer_id TEXT,              -- NULL until customer is identified
+    channel TEXT NOT NULL,         -- 'hotline' | 'zalo_oa' | 'chat_fanpage'
     call_date TEXT NOT NULL,
-    consolidated INTEGER NOT NULL DEFAULT 0
+    turn INTEGER NOT NULL,         -- starts at 1, like BTC trace
+    customer_text TEXT NOT NULL,   -- PII masked
+    agent_text TEXT NOT NULL,      -- '' if not answered yet
+    tool_calls TEXT NOT NULL DEFAULT '[]',  -- JSON [{name, args, result}], internal `_...` fields stripped
+    consolidated INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (session_id, turn)
 );
-CREATE INDEX IF NOT EXISTS idx_chat_session ON chat_log (session_id, turn);
 
--- Semantic / profile: fact bền về khách. Không UPDATE đè: giá trị mới là dòng mới,
--- dòng cũ trỏ superseded_by sang nó, nên vẫn còn lịch sử cho timeline bộ nhớ.
+-- Profile: durable facts about the customer. UPDATE: new value = new row,
+-- old row points superseded_by to it, so history is kept.
 CREATE TABLE IF NOT EXISTS profile_facts (
-    id TEXT PRIMARY KEY NOT NULL,  -- UUID; SQLite cho TEXT PRIMARY KEY nhận NULL nếu thiếu NOT NULL
+    id TEXT PRIMARY KEY NOT NULL,  -- UUIDv7; NOT NULL since SQLite TEXT PRIMARY KEY allows NULL
     customer_id TEXT NOT NULL,
-    key TEXT NOT NULL,             -- chỉ key có trong MemoryConfig.ttl_days
-    value TEXT NOT NULL,           -- đã mask PII
+    key TEXT NOT NULL,             -- only keys in MemoryConfig.ttl_days; TTL looked up from config on read
+    value TEXT NOT NULL,           -- PII masked
     observed_at TEXT NOT NULL,
-    ttl_days INTEGER,              -- NULL = không hết hạn
     source_session_id TEXT,
     superseded_by TEXT REFERENCES profile_facts (id) ON DELETE SET NULL
 );
 CREATE INDEX IF NOT EXISTS idx_facts_customer ON profile_facts (customer_id, key);
 
--- Episodic: mỗi cuộc gọi một dòng, viết lúc kết thúc cuộc gọi.
+-- Episodic: one row per call. Created at call start, summary/outcome filled at call end.
 CREATE TABLE IF NOT EXISTS episodes (
     session_id TEXT PRIMARY KEY,
     customer_id TEXT NOT NULL,
-    channel TEXT,                  -- 'hotline' | 'zalo' | 'fb' ...
+    channel TEXT NOT NULL,
     call_date TEXT NOT NULL,
-    summary TEXT NOT NULL,
-    open_items TEXT NOT NULL DEFAULT '[]',  -- JSON: giá đã báo, SKU đang cân nhắc, hẹn gọi lại
-    outcome TEXT                   -- 'chot_don' | 'hen_goi_lai' | 'chuyen_may' | 'tu_choi'
+    summary TEXT,                  -- NULL until consolidated
+    outcome TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_episodes_customer ON episodes (customer_id, call_date);
+
+-- What happened during a call, append-only. Tool events written in-turn,
+-- LLM events written at call end.
+CREATE TABLE IF NOT EXISTS episode_events (
+    id TEXT PRIMARY KEY NOT NULL,  -- UUIDv7
+    session_id TEXT NOT NULL REFERENCES episodes (session_id) ON DELETE CASCADE,
+    customer_id TEXT,
+    channel TEXT NOT NULL,
+    call_date TEXT NOT NULL,
+    turn INTEGER,
+    type TEXT NOT NULL,
+    payload TEXT NOT NULL DEFAULT '{}',
+    source TEXT NOT NULL,          -- 'tool' | 'llm' | 'crm_seed'
+    ref_event_id TEXT REFERENCES episode_events (id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_events_customer ON episode_events (customer_id, type);
+CREATE INDEX IF NOT EXISTS idx_events_session ON episode_events (session_id, turn);
 """
 
 
 def _uuid7_fallback() -> uuid.UUID:
-    """UUIDv7 theo RFC 9562 cho Python < 3.14: 48 bit mili giây Unix + 74 bit ngẫu nhiên.
-    Hai id trong cùng một mili giây không đảm bảo tăng dần (bản 3.14 có counter nên đảm bảo)."""
+    """UUIDv7 per RFC 9562 for Python < 3.14: 48-bit Unix ms + 74 random bits.
+    Not monotonic within the same ms (3.14's uuid7 has a counter, so it is)."""
     value = (time.time_ns() // 1_000_000) << 80 | int.from_bytes(os.urandom(10), "big")
     value = (value & ~(0xF << 76)) | (0x7 << 76)  # version 7
     value = (value & ~(0x3 << 62)) | (0x2 << 62)  # variant RFC 9562
@@ -73,18 +91,17 @@ def _uuid7_fallback() -> uuid.UUID:
 
 
 def new_id() -> str:
-    """UUIDv7 cho chat_log.id và profile_facts.id: phần đầu là thời gian nên id sinh sau
-    lớn hơn, ORDER BY id ra đúng thứ tự ghi. Thứ tự lượt trong một cuộc vẫn lấy theo chat_log.turn."""
+    """UUIDv7: time prefix, so ORDER BY id = insert order. Turn order within a call still uses chat_log.turn."""
     return str(uuid.uuid7() if hasattr(uuid, "uuid7") else _uuid7_fallback())
 
 
 def connect(path: Path | str) -> sqlite3.Connection:
-    """Mở (hoặc tạo) DB và đảm bảo đủ bảng. Gọi nhiều lần trên cùng file vẫn an toàn."""
+    """Open (or create) the DB and ensure all tables exist. Safe to call repeatedly."""
     if str(path) != ":memory:":
         Path(path).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
-    conn.row_factory = sqlite3.Row  # đọc row như dict: row["value"]
-    conn.execute("PRAGMA foreign_keys = ON")  # SQLite mặc định tắt
-    conn.execute("PRAGMA busy_timeout = 3000")  # chờ thay vì báo "database is locked"
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 3000")
     conn.executescript(SCHEMA)
     return conn

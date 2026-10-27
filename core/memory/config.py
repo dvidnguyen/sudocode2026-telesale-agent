@@ -9,7 +9,7 @@ from config.env import int_env, optional_env
 
 # Key profile được phép lưu và số ngày còn hiệu lực (None = không hết hạn).
 # Nguồn: slot `must_not_ask` trong kịch bản BTC và ca TTL địa chỉ (DIEU-CHINH-DE.md).
-# Thứ thuộc về một cuộc gọi (giá đã báo, sản phẩm đã tư vấn) nằm ở episodes.open_items, không ở đây.
+# Thứ thuộc về một cuộc gọi (giá đã báo, sản phẩm đã tư vấn) là event trong episode_events, không ở đây.
 FACT_TTL_DAYS: dict[str, int | None] = {
     "honorific": None,  # khách sửa cách xưng hô ("gọi em là anh") thì giữ luôn
     "address": 180,  # khách quay lại sau 8 tháng phải hỏi lại địa chỉ
