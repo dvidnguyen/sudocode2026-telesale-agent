@@ -5,6 +5,7 @@
 ### Added
 - `core/memory/config.py`: `MemoryConfig` (`MEMORY_DB_PATH`, `MEMORY_HISTORY_TURNS`) và `FACT_TTL_DAYS`, whitelist key profile kèm TTL từng key.
 - `core/memory/db.py`: một file SQLite, các bảng `customer_identities`, `chat_log` (mỗi lượt một dòng như trace BTC), `profile_facts` (giữ lịch sử qua `superseded_by`, TTL tra từ config), `episodes` (mở đầu cuộc, `summary` điền cuối cuộc) và `episode_events` (từng việc xảy ra trong cuộc, chỉ thêm không sửa); id là UUIDv7 (`new_id()`); `connect()` idempotent. Test ở `core/memory/tests/`.
+- `ProfileStore` (`set` / `current` / `history` / `forget`): chỉ nhận key trong whitelist, giá trị mới supersede giá trị cũ, `current` đánh dấu `stale` theo TTL và ẩn fact ghi sau ngày gọi. `EpisodeStore` (`open` / `close` / `add_event` / `recent` / `events` / `session_events` / `open_items` / `forget`): validate channel, outcome, event type, source theo `config.py`; event đóng (`blocker_resolved`, `question_answered`) phải trỏ đúng loại event của cùng khách; tự bỏ field `_...` trong payload.
 - Khung monorepo: `apps/`, `core/` (harness, memory, rag, guardrails, tools, briefs, llm), `contracts/`, `mcp-servers/`, `eval/`, `simulator/`, `data/`, `infra/`.
 - `docs/phase1/`: cấu trúc dự án, vai trò từng module, danh sách contract v0.1 draft.
 - Copy schema BTC vào `contracts/schemas/`.

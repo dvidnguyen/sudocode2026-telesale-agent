@@ -21,6 +21,31 @@ FACT_TTL_DAYS: dict[str, int | None] = {
     "budget_vnd": 30,  # ngân sách gắn với một lần mua
 }
 
+# Enums from BTC contracts (handoff_brief / call_brief schemas).
+CHANNELS = ("hotline", "zalo_oa", "chat_fanpage", "web_chat", "other")
+OUTCOMES = ("hen_goi_lai", "chot_don", "tu_choi", "chuyen_may", "khac")
+
+# Episode event whitelist. Anything else is rejected on write.
+EVENT_TYPES = (
+    "product_advised",
+    "price_quoted",
+    "competitor_price",
+    "blocker_raised",
+    "blocker_resolved",
+    "question_open",
+    "question_answered",
+    "fact_stated",
+    "callback_scheduled",
+    "order_created",
+    "order_updated",
+    "handoff",
+    "identity_confirmed",
+    "data_deletion_requested",
+)
+EVENT_SOURCES = ("tool", "llm", "crm_seed")
+# Closing event → the event type it must reference via ref_event_id.
+CLOSES = {"blocker_resolved": "blocker_raised", "question_answered": "question_open"}
+
 
 @dataclass(frozen=True)
 class MemoryConfig:
