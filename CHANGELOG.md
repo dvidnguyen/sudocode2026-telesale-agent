@@ -5,7 +5,7 @@
 ### Added
 - `core/memory/config.py`: `MemoryConfig` (`MEMORY_DB_PATH`, `MEMORY_HISTORY_TURNS`) và `FACT_TTL_DAYS`, whitelist key profile kèm TTL từng key.
 - `core/memory/db.py`: một file SQLite, 4 bảng `customer_identities`, `chat_log`, `profile_facts` (giữ lịch sử qua `superseded_by`), `episodes`; id của `chat_log` và `profile_facts` là UUIDv7 (`new_id()`, tăng dần theo thời gian); `connect()` idempotent. Test ở `core/memory/tests/`.
-- CI (`.github/workflows/ci.yml`): mỗi PR và push lên `main` chạy install + import entry point, `ruff check`, gitleaks. `pr-title.yml` bắt tiêu đề PR theo conventional commits (squash merge dùng tiêu đề làm commit message). Cấu hình `[tool.ruff]` trong `pyproject.toml`, bỏ qua `BTC-Data-Vong1-TEAMS/`. Chưa chạy `pytest` và `ruff format --check` trong CI.
+- CI (`.github/workflows/ci.yml`): mỗi PR và push lên `main` chạy install + import entry point, `ruff check`, gitleaks. `pr-title.yml` bắt tiêu đề PR theo conventional commits (squash merge dùng tiêu đề làm commit message). Cấu hình `[tool.ruff]` trong `pyproject.toml`, bỏ qua data của BTC trong `BTC-Data-Vong1-TEAMS/`. Chưa chạy `pytest` và `ruff format --check` trong CI.
 - Khung monorepo: `apps/`, `core/` (harness, memory, rag, guardrails, tools, briefs, llm), `contracts/`, `mcp-servers/`, `eval/`, `simulator/`, `data/`, `infra/`.
 - `docs/phase1/`: cấu trúc dự án, vai trò từng module, danh sách contract v0.1 draft.
 - Copy schema BTC vào `contracts/schemas/`.
@@ -20,6 +20,7 @@
 - `docs/run_simulation.md`: runbook từ setup môi trường đến pilot, checklist review và full run 120 session.
 
 ### Changed
+- Chuyển package `simulator/` ở root vào `BTC-Data-Vong1-TEAMS/simulator/` (cạnh `personas.json` và spec của BTC). Import vẫn là `simulator.*`, các lệnh `sim-*` giữ nguyên; `pyproject.toml` tìm package ở cả `.` và `BTC-Data-Vong1-TEAMS`. Test chuyển theo, `testpaths` và ruff cập nhật (vẫn lint `BTC-Data-Vong1-TEAMS/simulator/`, bỏ qua phần còn lại của BTC). Sau khi pull: xóa thư mục `simulator/` còn sót ở root (git để lại `__pycache__/`, nó che package mới và làm `pytest` lỗi `No module named simulator.generation...`), rồi chạy lại `pip install -e .`.
 - Thay `apps/api/` bằng `gateway/` ở root. Thêm `app.py` (class `CallAgent`): chỗ duy nhất lắp config → db → memory → tools → llm, gateway chỉ gọi `start_call` / `respond` / `end_call`. `memory_enabled=False` dùng cho config `baseline_no_memory`. Phần memory/tools/loop còn để TODO.
 - Chuyển `simulator/config/` (`env.py`, `llm_config.py`) ra package `config/` ở root để `simulator` và `core/*` dùng chung; import đổi từ `simulator.config.*` thành `config.*`. Module nào cần config riêng thì tự viết và override. Cần chạy lại `pip install -e .`.
 - Đổi package `telesale_sim` (ở `src/`) thành package `simulator` ở thư mục `simulator/`: bỏ tầng `src/telesale_sim/simulator/`, các module (context_loader, prompt_builder, actors…) nằm thẳng trong `simulator/`; import đổi thành `simulator.*`. Test chuyển vào `simulator/tests/` (`pytest` tự tìm qua `testpaths`). Cần chạy lại `pip install -e .`.

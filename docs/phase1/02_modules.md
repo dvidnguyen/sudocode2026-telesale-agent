@@ -103,7 +103,7 @@ Bọc module core thành MCP server (đề yêu cầu ≥2 server, có `mcp-memo
 
 **Owner:** _(điền tên)_
 
-Sinh hội thoại C-A để làm dataset/test set. Code ở `simulator/` (tests ở `simulator/tests/`).
+Sinh hội thoại C-A để làm dataset/test set. Code ở `BTC-Data-Vong1-TEAMS/simulator/` (tests ở `BTC-Data-Vong1-TEAMS/simulator/tests/`), import vẫn là `simulator.*`.
 
 ## data
 

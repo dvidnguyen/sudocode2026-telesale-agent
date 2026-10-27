@@ -13,7 +13,7 @@ from simulator.prompt_builder import build_messages_for_role
 from simulator.role_facts import FactValidationError, validate_generation_facts
 from simulator.validate_facts import validate_all
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 SOURCE_ROOT = resolve_source_root(REPO_ROOT)
 SESSIONS = read_customer_journey(SOURCE_ROOT)
 TOOLS = load_mock_tools(SOURCE_ROOT)
