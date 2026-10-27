@@ -31,6 +31,9 @@
 - Gemini provider (`gemini_provider.py`, config `GEMINI_*`, dependency `google-genai`).
 - `scripts/.gitkeep`, `simulator/.gitkeep`.
 
+### Fixed
+- `pyproject.toml` có 2 key `testpaths` sau khi merge #5 (TOML không hợp lệ, `pip install -e .` lỗi, CI trên `main` fail ở bước Install). Giữ một key.
+
 ### Changed (prompt)
 - C nói đúng vai người mua: không "ạ/dạ/vâng" với nhân viên, không tự giới thiệu tên, không dùng từ của người bán ("sp"); bỏ "ạ/vâng/dạ" khỏi giọng vùng. Sau tool chốt việc C chỉ còn 1 lượt chào (trước đó chào lặp).
 - `customer_goal`: phiên 1 của 5 journey cần chuyển máy không hỏi câu y tế (A chuyển máy ngay theo PB-06, lệch plan); bỏ điều kiện "phí lắp đặt" vì tài liệu BTC không có thông tin này; session `chua_mua` có câu kết "hỏi xong thì để xem thêm" (trước đó hỏi tới timeout).
