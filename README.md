@@ -16,18 +16,16 @@ Phase hiện tại đang tập trung vào data foundation: giữ source facts BT
 │   ├── eval/                    # Mock tools, reference eval, rubric
 │   ├── policy/                  # Policy/FAQ/playbook dùng làm nguồn tri thức
 │   ├── schemas/                 # Contract cho tools, trace log, scenario format
-│   ├── simulator/               # Persona và customer simulator spec
+│   ├── simulator/               # Persona + customer simulator spec (BTC) và package Python `simulator` của team
+│   │   ├── generation/          # Vòng lặp hội thoại C-A + batch runner + preflight + sample run
+│   │   ├── llm/                 # Provider interface + OpenAI/DeepSeek adapters
+│   │   ├── *.py                 # Context loader, prompt C/A, actors, patience, tool runner, facts
+│   │   └── tests/               # Unit test (pytest)
 │   └── test_set/public_sample/  # 7 public samples để hiểu format hidden test
 ├── docs/
 │   ├── data/                    # Ghi chú BTC/Q&A cho việc chuẩn bị dataset
 │   └── simulator/               # Cách sinh 120 conversation + mỗi phía C/A nhận gì
-├── scripts/                     # run_pilot.sh: ping provider + chạy thử 1 session
-└── simulator/                   # Package Python `simulator` (cài bằng pip install -e .)
-    ├── config/                  # Env/model/provider config
-    ├── generation/              # Vòng lặp hội thoại C-A + batch runner + preflight + sample run
-    ├── llm/                     # Provider interface + OpenAI/DeepSeek adapters
-    ├── *.py                     # Context loader, prompt C/A, actors, patience, tool runner, facts
-    └── tests/                   # Unit test (pytest)
+└── scripts/                     # run_pilot.sh: ping provider + chạy thử 1 session
 ```
 
 ## Current focus
@@ -37,7 +35,7 @@ File chính hiện tại:
 - `BTC-Data-Vong1-TEAMS/data/customer_journey_final.csv`: planning sheet 120 session / 50 journey (chưa phải transcript), có cột `customer_goal` cho từng session.
 - `BTC-Data-Vong1-TEAMS/data/persona_profiles.json`: tính cách, cách nói, câu mẫu cho khách (C).
 - `BTC-Data-Vong1-TEAMS/data/huong-dan-agent.md`: KB nghiệp vụ cho nhân viên mẫu (A).
-- `simulator/`: package sinh hội thoại C-A; output vào `BTC-Data-Vong1-TEAMS/data/dev/`.
+- `BTC-Data-Vong1-TEAMS/simulator/`: package `simulator` sinh hội thoại C-A (import vẫn là `simulator.*`, cài bằng `pip install -e .`); output vào `BTC-Data-Vong1-TEAMS/data/dev/`.
 
 Tài liệu simulator:
 

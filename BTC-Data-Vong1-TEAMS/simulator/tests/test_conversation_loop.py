@@ -11,7 +11,7 @@ from simulator.llm.types import GenerateTextRequest, GenerateTextResult
 from simulator.context_loader import resolve_source_root
 from simulator.customer_state import MAX_CUSTOMER_TURNS, CustomerState
 
-SOURCE_ROOT = resolve_source_root(Path(__file__).resolve().parents[2])
+SOURCE_ROOT = resolve_source_root(Path(__file__).resolve().parents[3])
 
 
 class FakeLLM:

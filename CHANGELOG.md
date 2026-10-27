@@ -6,6 +6,8 @@
 - `core/memory/config.py`: `MemoryConfig` (`MEMORY_DB_PATH`, `MEMORY_HISTORY_TURNS`) và `FACT_TTL_DAYS`, whitelist key profile kèm TTL từng key.
 - `core/memory/db.py`: một file SQLite, các bảng `customer_identities`, `chat_log` (mỗi lượt một dòng như trace BTC), `profile_facts` (giữ lịch sử qua `superseded_by`, TTL tra từ config), `episodes` (mở đầu cuộc, `summary` điền cuối cuộc) và `episode_events` (từng việc xảy ra trong cuộc, chỉ thêm không sửa); id là UUIDv7 (`new_id()`); `connect()` idempotent. Test ở `core/memory/tests/`.
 - `ProfileStore` (`set` / `current` / `history` / `forget`): chỉ nhận key trong whitelist, giá trị mới supersede giá trị cũ, `current` đánh dấu `stale` theo TTL và ẩn fact ghi sau ngày gọi. `EpisodeStore` (`open` / `close` / `add_event` / `recent` / `events` / `session_events` / `open_items` / `forget`): validate channel, outcome, event type, source theo `config.py`; event đóng (`blocker_resolved`, `question_answered`) phải trỏ đúng loại event của cùng khách; tự bỏ field `_...` trong payload.
+- `core/memory/db.py`: một file SQLite, 4 bảng `customer_identities`, `chat_log`, `profile_facts` (giữ lịch sử qua `superseded_by`), `episodes`; id của `chat_log` và `profile_facts` là UUIDv7 (`new_id()`, tăng dần theo thời gian); `connect()` idempotent. Test ở `core/memory/tests/`.
+- CI (`.github/workflows/ci.yml`): mỗi PR và push lên `main` chạy install + import entry point, `ruff check`, gitleaks. `pr-title.yml` bắt tiêu đề PR theo conventional commits (squash merge dùng tiêu đề làm commit message). Cấu hình `[tool.ruff]` trong `pyproject.toml`, bỏ qua data của BTC trong `BTC-Data-Vong1-TEAMS/`. Chưa chạy `pytest` và `ruff format --check` trong CI.
 - Khung monorepo: `apps/`, `core/` (harness, memory, rag, guardrails, tools, briefs, llm), `contracts/`, `mcp-servers/`, `eval/`, `simulator/`, `data/`, `infra/`.
 - `docs/phase1/`: cấu trúc dự án, vai trò từng module, danh sách contract v0.1 draft.
 - Copy schema BTC vào `contracts/schemas/`.
@@ -20,6 +22,7 @@
 - `docs/run_simulation.md`: runbook từ setup môi trường đến pilot, checklist review và full run 120 session.
 
 ### Changed
+- Chuyển package `simulator/` ở root vào `BTC-Data-Vong1-TEAMS/simulator/` (cạnh `personas.json` và spec của BTC). Import vẫn là `simulator.*`, các lệnh `sim-*` giữ nguyên; `pyproject.toml` tìm package ở cả `.` và `BTC-Data-Vong1-TEAMS`. Test chuyển theo, `testpaths` và ruff cập nhật (vẫn lint `BTC-Data-Vong1-TEAMS/simulator/`, bỏ qua phần còn lại của BTC). Sau khi pull: xóa thư mục `simulator/` còn sót ở root (git để lại `__pycache__/`, nó che package mới và làm `pytest` lỗi `No module named simulator.generation...`), rồi chạy lại `pip install -e .`.
 - Thay `apps/api/` bằng `gateway/` ở root. Thêm `app.py` (class `CallAgent`): chỗ duy nhất lắp config → db → memory → tools → llm, gateway chỉ gọi `start_call` / `respond` / `end_call`. `memory_enabled=False` dùng cho config `baseline_no_memory`. Phần memory/tools/loop còn để TODO.
 - Chuyển `simulator/config/` (`env.py`, `llm_config.py`) ra package `config/` ở root để `simulator` và `core/*` dùng chung; import đổi từ `simulator.config.*` thành `config.*`. Module nào cần config riêng thì tự viết và override. Cần chạy lại `pip install -e .`.
 - Đổi package `telesale_sim` (ở `src/`) thành package `simulator` ở thư mục `simulator/`: bỏ tầng `src/telesale_sim/simulator/`, các module (context_loader, prompt_builder, actors…) nằm thẳng trong `simulator/`; import đổi thành `simulator.*`. Test chuyển vào `simulator/tests/` (`pytest` tự tìm qua `testpaths`). Cần chạy lại `pip install -e .`.
@@ -30,6 +33,9 @@
 - Gộp tài liệu simulator thành 2 file trong `docs/simulator/`: `run_120_conversations.md` (đầu vào, setup, chạy, output, review) và `injection.md` (mỗi phía nhận gì). Xóa `docs/run_simulation.md`, `docs/simulator_injection.md`, `docs/generation_simulator_scaffold.md`, `docs/data/conversation_output_format.md`, `docs/data/120_conversation_simulation_plan.md`.
 - Gemini provider (`gemini_provider.py`, config `GEMINI_*`, dependency `google-genai`).
 - `scripts/.gitkeep`, `simulator/.gitkeep`.
+
+### Fixed
+- `pyproject.toml` có 2 key `testpaths` sau khi merge #5 (TOML không hợp lệ, `pip install -e .` lỗi, CI trên `main` fail ở bước Install). Giữ một key.
 
 ### Changed (prompt)
 - C nói đúng vai người mua: không "ạ/dạ/vâng" với nhân viên, không tự giới thiệu tên, không dùng từ của người bán ("sp"); bỏ "ạ/vâng/dạ" khỏi giọng vùng. Sau tool chốt việc C chỉ còn 1 lượt chào (trước đó chào lặp).
