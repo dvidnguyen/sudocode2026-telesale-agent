@@ -31,10 +31,13 @@ sim-preflight = "simulator.generation.preflight:main"
 harness-chat = "AgentHarness.apps.cli:main"
 harness-api = "AgentHarness.apps.api.main:main"
 
+[tool.setuptools]
+include-package-data = false
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["simulator", "simulator.*", "AgentHarness", "AgentHarness.*"]
-exclude = ["simulator.tests*"]
+exclude = ["simulator.tests*", "AgentHarness.tests*"]
 
 [tool.pytest.ini_options]
 testpaths = ["simulator/tests", "AgentHarness/tests"]
@@ -42,3 +45,4 @@ asyncio_mode = "auto"
 
 [tool.setuptools.package-data]
 "AgentHarness.contracts" = ["schemas/*.json"]
+"AgentHarness.rag" = ["fixtures.json"]
