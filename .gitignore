@@ -26,3 +26,6 @@ build/
 
 # Simulator outputs (pilot + batch runs)
 outputs/
+
+# Local LangGraph checkpoint database
+AgentHarness/data/*.sqlite
