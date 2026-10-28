@@ -12,6 +12,7 @@ from langgraph.graph.message import add_messages
 
 from AgentHarness.agent import build_agent
 from AgentHarness.guardrails import check_output, mask_input
+from AgentHarness.memory import long_term_memory
 from AgentHarness.normalize import normalize
 from AgentHarness.tools import build_tools
 from AgentHarness.trace import make_trace
@@ -52,17 +53,20 @@ def identify_customer_node(state: HarnessState) -> dict:
     return {
         "customer": {
             "channel": request.get("channel", "unknown"),
-            "identity": request.get("channel_identity", "unknown"),
+            "identity": request.get("customer_id")
+            or request.get("channel_identity", "unknown"),
         }
     }
 
 
 def call_brief_node(state: HarnessState) -> dict:
     """Tạo Call Brief mock."""
+    profile = long_term_memory.read(state["customer"]["identity"])
     return {
         "call_brief": {
             "is_returning": len(state.get("messages", [])) > 0,
             "previous_messages": len(state.get("messages", [])),
+            "profile": profile,
             "summary": "Mock Call Brief cho MVP",
         }
     }
@@ -97,6 +101,7 @@ def agent_node(state: HarnessState) -> dict:
                     "role": "system",
                     "content": f"Route hiện tại: {state['route']}. Call Brief: {state['call_brief']}",
                 },
+                *state.get("messages", []),
                 {"role": "user", "content": state["safe_text"]},
             ]
         }

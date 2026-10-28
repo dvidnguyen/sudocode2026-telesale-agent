@@ -45,10 +45,14 @@ def retrieve(query: str) -> list[dict]:
 def build_rag_tool() -> StructuredTool:
     """Tạo LangChain tool cho RAG mock."""
 
-    async def rag_retrieve(query: str) -> str:
+    def invoke(query: str) -> str:
         return json.dumps(retrieve(query), ensure_ascii=False)
 
+    async def rag_retrieve(query: str) -> str:
+        return invoke(query)
+
     return StructuredTool.from_function(
+        func=invoke,
         coroutine=rag_retrieve,
         name="rag_retrieve",
         description="Tra cứu policy mock về COD, đổi trả và bảo hành.",

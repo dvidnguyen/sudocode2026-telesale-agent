@@ -25,7 +25,6 @@ Quy tắc:
 
 def build_model() -> BaseChatModel:
     """Tạo ChatOpenAI client cho DeepSeek."""
-
     root = Path(__file__).resolve().parents[1]
     load_dotenv(root / ".env")
     load_dotenv(root / "AgentHarness" / ".env")

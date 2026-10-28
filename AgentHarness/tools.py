@@ -9,6 +9,8 @@ from pathlib import Path
 
 from langchain_core.tools import StructuredTool
 
+from AgentHarness.rag import build_rag_tool
+
 
 def load_btc_reference():
     """Nạp module tools gốc của BTC."""
@@ -62,4 +64,5 @@ def build_tools() -> list[StructuredTool]:
                 description=f"BTC tool: {canonical_name}",
             )
         )
+    tools.append(build_rag_tool())
     return tools
