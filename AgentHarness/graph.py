@@ -50,11 +50,17 @@ def input_guardrail_node(state: HarnessState) -> dict:
 def identify_customer_node(state: HarnessState) -> dict:
     """Nhận diện khách từ channel metadata."""
     request = state["request"]
+    phone = request.get("phone", "")
+    profile = long_term_memory.find_by_phone(phone) if phone else None
     return {
         "customer": {
             "channel": request.get("channel", "unknown"),
-            "identity": request.get("customer_id")
+            "identity": profile["customer_id"]
+            if profile
+            else request.get("customer_id")
             or request.get("channel_identity", "unknown"),
+            "phone": phone,
+            "found": bool(profile),
         }
     }
 
@@ -94,12 +100,22 @@ def agent_node(state: HarnessState) -> dict:
     global _agent
     if _agent is None:
         _agent = build_agent(tools=build_tools())
+    profile = state["call_brief"].get("profile", {})
+    identity_hint = (
+        f"Đã nhận diện khách: tên {profile.get('name')}, xưng hô {profile.get('honorific')}. "
+        "Nếu khách chào hỏi, phải chào đúng tên và tiếp tục context cũ."
+        if profile.get("name")
+        else "Chưa nhận diện được profile khách hàng."
+    )
     result = _agent.invoke(
         {
             "messages": [
                 {
                     "role": "system",
-                    "content": f"Route hiện tại: {state['route']}. Call Brief: {state['call_brief']}",
+                    "content": (
+                        f"Route hiện tại: {state['route']}. "
+                        f"Call Brief: {state['call_brief']}. {identity_hint}"
+                    ),
                 },
                 *state.get("messages", []),
                 {"role": "user", "content": state["safe_text"]},

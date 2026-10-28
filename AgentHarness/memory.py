@@ -6,6 +6,7 @@ from datetime import date
 SEED_MEMORY: dict[str, dict] = {
     "customer-hoa": {
         "customer_id": "customer-hoa",
+        "phone": "0918924918",
         "name": "Hoa",
         "honorific": "chị",
         "facts": {
@@ -39,6 +40,14 @@ class MockLongTermMemory:
                 },
             )
         )
+
+    def find_by_phone(self, phone: str) -> dict | None:
+        """Tìm profile theo số điện thoại."""
+
+        for profile in self._data.values():
+            if profile.get("phone") == phone:
+                return deepcopy(profile)
+        return None
 
     def write(self, customer_id: str, key: str, value) -> dict:
         """Ghi một fact vào profile khách hàng."""

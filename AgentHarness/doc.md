@@ -139,3 +139,61 @@ Agent nhận các tools từ `tools.py`. Khi cần dữ liệu nghiệp vụ, ag
 - CRM và Call Brief hiện là bản mô phỏng đơn giản.
 - Guardrail hiện chỉ kiểm tra PII cơ bản.
 - Chưa có API HTTP.
+
+## Cách chạy demo
+
+Chạy CLI từ thư mục gốc:
+
+```powershell
+.venv/Scripts/python.exe AgentHarness/app.py --phone 0918924918
+```
+
+`--phone` mô phỏng số điện thoại được gửi kèm trong metadata của kênh chat.
+
+Sau đó thử:
+
+```text
+Bạn: hi
+Bạn: Bạn còn nhớ ngân sách của tôi không?
+Bạn: Giá SKU-AP-X bao nhiêu?
+Bạn: /quit
+```
+
+Với số `0918924918`, agent nhận diện profile mock của khách Hoa và có thể dùng lại các fact đã có.
+
+Để kiểm tra lại một session đã chạy, dùng lại session ID được in ở đầu chương trình:
+
+```powershell
+.venv/Scripts/python.exe AgentHarness/app.py `
+  --phone 0918924918 `
+  --session-id "SESSION_ID_CU"
+```
+
+## Dữ liệu mock nằm ở đâu
+
+Profile long term mock nằm trong `memory.py`, biến `SEED_MEMORY`.
+
+```text
+customer-hoa
+phone: 0918924918
+name: Hoa
+budget_vnd: 5000000
+room_area_m2: 25
+product_advised: SKU-AP-X
+```
+
+Policy RAG mock nằm trong `rag.py`, biến `POLICIES`. Hiện có policy về COD, đổi trả và bảo hành.
+
+Tools BTC được nạp từ file gốc:
+
+```text
+BTC-Data-Vong1-TEAMS/eval/mock_tools.py
+```
+
+Short term memory không nằm trong `memory.py`. LangGraph lưu lịch sử messages vào:
+
+```text
+AgentHarness/data/short_term_memory.sqlite
+```
+
+Trong CLI, `session_id` được dùng làm `thread_id`. Cùng thread ID thì đọc lại được lịch sử hội thoại. `--phone` dùng để tìm profile long term mock theo metadata.

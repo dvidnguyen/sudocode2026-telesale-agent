@@ -12,8 +12,10 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     args = argparse.ArgumentParser()
     args.add_argument("--customer-id", default="")
+    args.add_argument("--phone", default="")
+    args.add_argument("--session-id", default="")
     options = args.parse_args()
-    session_id = str(uuid4())
+    session_id = options.session_id or str(uuid4())
     print(f"Session: {session_id}")
     print("Nhập /quit để thoát.")
     while True:
@@ -29,6 +31,7 @@ def main() -> None:
                     "channel": "cli",
                     "channel_identity": "local",
                     "customer_id": options.customer_id,
+                    "phone": options.phone,
                     "text": text,
                 }
             },
