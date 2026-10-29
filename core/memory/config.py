@@ -9,7 +9,7 @@ from config.env import int_env, optional_env
 
 # Key profile được phép lưu và số ngày còn hiệu lực (None = không hết hạn).
 # Nguồn: slot `must_not_ask` trong kịch bản BTC và ca TTL địa chỉ (DIEU-CHINH-DE.md).
-# Thứ thuộc về một cuộc gọi (giá đã báo, sản phẩm đã tư vấn) nằm ở episodes.open_items, không ở đây.
+# Thứ thuộc về một cuộc gọi (giá đã báo, sản phẩm đã tư vấn) là event trong episode_events, không ở đây.
 FACT_TTL_DAYS: dict[str, int | None] = {
     "honorific": None,  # khách sửa cách xưng hô ("gọi em là anh") thì giữ luôn
     "address": 180,  # khách quay lại sau 8 tháng phải hỏi lại địa chỉ
@@ -20,6 +20,31 @@ FACT_TTL_DAYS: dict[str, int | None] = {
     "preferred_color": 90,
     "budget_vnd": 30,  # ngân sách gắn với một lần mua
 }
+
+# Enums from BTC contracts (handoff_brief / call_brief schemas).
+CHANNELS = ("hotline", "zalo_oa", "chat_fanpage", "web_chat", "other")
+OUTCOMES = ("hen_goi_lai", "chot_don", "tu_choi", "chuyen_may", "khac")
+
+# Episode event whitelist. Anything else is rejected on write.
+EVENT_TYPES = (
+    "product_advised",
+    "price_quoted",
+    "competitor_price",
+    "blocker_raised",
+    "blocker_resolved",
+    "question_open",
+    "question_answered",
+    "fact_stated",
+    "callback_scheduled",
+    "order_created",
+    "order_updated",
+    "handoff",
+    "identity_confirmed",
+    "data_deletion_requested",
+)
+EVENT_SOURCES = ("tool", "llm", "crm_seed")
+# Closing event → the event type it must reference via ref_event_id.
+CLOSES = {"blocker_resolved": "blocker_raised", "question_answered": "question_open"}
 
 
 @dataclass(frozen=True)

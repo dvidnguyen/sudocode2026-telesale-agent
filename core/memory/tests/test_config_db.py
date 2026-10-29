@@ -70,3 +70,27 @@ def test_uuid7_fallback_for_python_before_3_14():
     assert str(first) < str(second)
     if hasattr(uuid, "uuid7"):  # cùng bố cục bit với bản chuẩn: 48 bit đầu là mili giây
         assert abs((uuid.uuid7().int >> 80) - (second.int >> 80)) < 1000
+
+
+def test_chat_log_one_row_per_turn_like_btc_trace():
+    conn = connect(":memory:")
+    sql = ("INSERT INTO chat_log (id, session_id, channel, call_date, turn, customer_text, agent_text) "
+           "VALUES (?, 'S001', 'hotline', '2026-10-15', 1, ?, '')")
+    conn.execute(sql, (new_id(), "Alo, chị hỏi máy lọc không khí phòng 25 mét vuông."))
+    row = conn.execute("SELECT tool_calls, consolidated FROM chat_log").fetchone()
+    assert (row["tool_calls"], row["consolidated"]) == ("[]", 0)
+    with pytest.raises(sqlite3.IntegrityError):  # cùng session, cùng turn → trùng
+        conn.execute(sql, (new_id(), "ghi lại lượt 1"))
+
+
+def test_episode_open_then_events_then_delete_cascades():
+    conn = connect(":memory:")
+    conn.execute("INSERT INTO episodes (session_id, customer_id, channel, call_date) "
+                 "VALUES ('S001', 'C001', 'hotline', '2026-10-15')")  # summary còn NULL
+    event = ("INSERT INTO episode_events (id, session_id, customer_id, channel, call_date, turn, type, payload, source) "
+             "VALUES (?, ?, 'C001', 'hotline', '2026-10-15', 3, 'price_quoted', ?, 'tool')")
+    conn.execute(event, (new_id(), "S001", '{"sku": "SKU-AP-X", "price_vnd": 4290000}'))
+    with pytest.raises(sqlite3.IntegrityError):  # event phải thuộc một cuộc gọi đã mở
+        conn.execute(event, (new_id(), "S999", "{}"))
+    conn.execute("DELETE FROM episodes WHERE customer_id = 'C001'")  # khách yêu cầu xoá dữ liệu
+    assert conn.execute("SELECT COUNT(*) FROM episode_events").fetchone()[0] == 0
