@@ -1,5 +1,9 @@
 # Phase 1: Cấu trúc dự án
 
+**Cập nhật 2026-10-23:** MVP harness của Huy hiện nằm trong `AgentHarness/` (API, core,
+contracts draft, mocks và tests). Cây bên dưới là thiết kế chia module ban đầu để tham chiếu khi ghép team.
+Xem `AgentHarness/README.md` để chạy implementation hiện tại.
+
 
 Telesale call-center agent có memory nhiều session (SUDO CODE 2026, Vòng 1).
 Monorepo chia theo module. Chưa chọn tech stack, vai trò và input/output từng folder xem `02_modules.md`, contract xem `03_contracts.md`.
