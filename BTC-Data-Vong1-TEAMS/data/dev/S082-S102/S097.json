@@ -1,0 +1,211 @@
+{
+  "session_id": "S097",
+  "journey_id": "J043",
+  "session_no": 1,
+  "session_count": 3,
+  "customer_id": "C043",
+  "persona_id": "khach_so_gia",
+  "region": "trung",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.tiến.352",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-XM-4L",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "chua_mua",
+  "outcome_source": "simulator",
+  "ended_by": "agent",
+  "n_turns": 14,
+  "turns": [
+    {
+      "turn_id": "S097-T001",
+      "speaker": "C",
+      "text": "Em báo giá con Xiaomi Smart 4 Lite cho anh với, phòng 35m2 dùng ổn ko? Chỗ khác anh thấy tầm 2,7tr mà sao bên em đắt hơn vậy?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S097-T002",
+      "speaker": "A",
+      "text": "Dạ Xiaomi Smart 4 Lite giá 2.990.000đ ạ, phòng 35m² dùng thoải mái vì máy lọc tới 43m². Giá bên em đã gồm bảo hành 24 tháng, hàng chính hãng và miễn phí vận chuyển, anh cần em tư vấn thêm gì không ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "sku": "SKU-XM-4L"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-XM-4L",
+                "name": "Máy lọc không khí Xiaomi Smart 4 Lite",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 2990000,
+                "attributes": {
+                  "room_area_m2": 43,
+                  "features": "HEPA, app Mi Home",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "customer_phone": "0994157718",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "list_price_vnd": 2990000,
+            "final_price_vnd": 2990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S097-T003",
+      "speaker": "C",
+      "text": "Sao bên em đắt hơn chỗ kia vậy, có giảm thêm ko em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S097-T004",
+      "speaker": "A",
+      "text": "Dạ 2.990.000đ là giá cuối sau khuyến mãi hiện hành rồi ạ, em không giảm thêm ngoài chương trình được. Bên em miễn phí vận chuyển toàn quốc, bảo hành 24 tháng, hàng chính hãng, anh lấy em lên đơn luôn nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S097-T005",
+      "speaker": "C",
+      "text": "Chương trình gì vậy em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S097-T006",
+      "speaker": "A",
+      "text": "Dạ hiện máy này chưa có chương trình giảm giá, chỉ đang áp miễn phí vận chuyển toàn quốc và miễn phí thu hộ khi nhận hàng thôi ạ. Nhưng nếu anh lấy từ 2 máy trở lên thì máy thứ hai được giảm 50% ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S097-T007",
+      "speaker": "C",
+      "text": "Anh lấy 1 cái thôi, có bớt thêm chút nữa ko em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S097-T008",
+      "speaker": "A",
+      "text": "Dạ em xin lỗi anh, 2.990.000đ là giá cuối sau khuyến mãi hiện hành rồi ạ, em không giảm thêm ngoài chương trình được. Anh yên tâm là giá đã gồm miễn phí vận chuyển và bảo hành chính hãng 24 tháng, anh chốt giúp em nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S097-T009",
+      "speaker": "C",
+      "text": "Thôi để anh xem thêm đã, khi nào tính xong anh nhắn lại.",
+      "events": {
+        "reasked_slots": []
+      }
+    },
+    {
+      "turn_id": "S097-T010",
+      "speaker": "A",
+      "text": "Dạ vâng anh, anh dự định xem xong khoảng ngày nào thì em gọi lại trao đổi cho tiện ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S097-T011",
+      "speaker": "C",
+      "text": "Để anh xem thêm đã, khi nào anh rảnh anh nhắn lại.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S097-T012",
+      "speaker": "A",
+      "text": "Dạ vâng anh, em ghi nhận rồi ạ, khi nào anh cần anh nhắn lại cho em là được. Chúc anh một ngày tốt lành ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S097-T013",
+      "speaker": "C",
+      "text": "Ok em, để anh xem thêm đã.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S097-T014",
+      "speaker": "A",
+      "text": "Dạ vâng anh, anh cứ xem thoải mái ạ. Khi nào cần anh nhắn cho em là em hỗ trợ ngay ạ.",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "outcome chua_mua != planned hen_goi_lai"
+  ],
+  "simulator_log": {
+    "scenario_id": "J043",
+    "call": "call_1",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chua_mua",
+    "n_turns": 14,
+    "ended_by": "agent"
+  }
+}

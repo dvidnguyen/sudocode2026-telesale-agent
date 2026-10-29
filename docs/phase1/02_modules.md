@@ -74,11 +74,11 @@ Lớp chung cho các LLM provider: gọi, retry, timeout, đo TTFT/latency. Base
 - **Output:** `llm_result` (text/stream, usage, latency)
 - **Mock:** trả text cố định, không gọi mạng
 
-## apps/api
+## gateway
 
 **Owner:** Huy
 
-Backend: nhận event/call, quản lý session, stream câu trả lời, gọi `core/harness`. Không chứa logic AI.
+Cửa vào: nhận event/call, quản lý session, stream câu trả lời, chỉ gọi `app.CallAgent` (`start_call` → `respond` → `end_call`). Không chứa logic AI.
 
 Chưa có folder UI và worker: thêm khi cần. Job nền tạm để ở module sở hữu: consolidation ở `core/memory`, ingest/re-index ở `core/rag`, batch eval ở `eval/runners/`.
 
@@ -103,7 +103,7 @@ Bọc module core thành MCP server (đề yêu cầu ≥2 server, có `mcp-memo
 
 **Owner:** _(điền tên)_
 
-Sinh hội thoại C-A để làm dataset/test set. Code ở `simulator/` (tests ở `simulator/tests/`).
+Sinh hội thoại C-A để làm dataset/test set. Code ở `BTC-Data-Vong1-TEAMS/simulator/` (tests ở `BTC-Data-Vong1-TEAMS/simulator/tests/`), import vẫn là `simulator.*`.
 
 ## data
 

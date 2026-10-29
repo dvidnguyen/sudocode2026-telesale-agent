@@ -35,15 +35,40 @@ harness-api = "AgentHarness.apps.api.main:main"
 [tool.setuptools]
 include-package-data = false
 
+[tool.setuptools]
+py-modules = ["app"]
+
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["simulator", "simulator.*", "AgentHarness", "AgentHarness.*"]
-exclude = ["simulator.tests*", "AgentHarness.tests*"]
+
+where = [".", "BTC-Data-Vong1-TEAMS"]
+include = ["config", "config.*", "core", "core.*", "gateway", "gateway.*", "simulator", "simulator.*" "AgentHarness", "AgentHarness.*"]
+exclude = ["core.*.tests*","simulator.tests*", "AgentHarness.tests*"]
 
 [tool.pytest.ini_options]
-testpaths = ["simulator/tests", "AgentHarness/tests"]
+testpaths = ["BTC-Data-Vong1-TEAMS/simulator/tests", "core/memory/tests", "AgentHarness/tests"] 
 asyncio_mode = "auto"
 
 [tool.setuptools.package-data]
 "AgentHarness.contracts" = ["schemas/*.json"]
 "AgentHarness.rag" = ["fixtures.json"]
+
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+# Bỏ qua data/code của BTC, vẫn lint BTC-Data-Vong1-TEAMS/simulator (code của team)
+extend-exclude = [
+  "BTC-Data-Vong1-TEAMS/asr",
+  "BTC-Data-Vong1-TEAMS/catalog",
+  "BTC-Data-Vong1-TEAMS/data",
+  "BTC-Data-Vong1-TEAMS/eval",
+  "BTC-Data-Vong1-TEAMS/policy",
+  "BTC-Data-Vong1-TEAMS/rag",
+  "BTC-Data-Vong1-TEAMS/schemas",
+  "BTC-Data-Vong1-TEAMS/test_set",
+  "BTC-Data-Vong1-TEAMS/tmp",
+]
+
+[tool.ruff.lint]
+# Chỉ bắt lỗi thật: syntax error (E9) và pyflakes (F: unused import, undefined name...)
+select = ["E9", "F"]

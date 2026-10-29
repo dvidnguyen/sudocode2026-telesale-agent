@@ -1,0 +1,204 @@
+{
+  "session_id": "S003",
+  "journey_id": "J002",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C002",
+  "persona_id": "khach_so_gia",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0936270107",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-AP-Y",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 10,
+  "turns": [
+    {
+      "turn_id": "S003-T001",
+      "speaker": "C",
+      "text": "Alo em, cái máy lọc không khí AirPure Y phòng 25m2 bên em giá sao vậy? Chỗ khác anh thấy có 4tr8 mà.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S003-T002",
+      "speaker": "A",
+      "text": "Dạ AirPure Y giá 5.200.000đ anh ạ, máy lọc cho phòng tới 30m² nên 25m² là thoải mái. Giá đã gồm bảo hành 24 tháng, tặng kèm màng lọc thay thế và miễn phí giao hàng. Còn giá bên khác thì em không so sánh được, anh thông cảm giúp em ạ.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "sku": "SKU-AP-Y"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-Y",
+                "name": "Máy lọc không khí AirPure Y",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 5200000,
+                "attributes": {
+                  "room_area_m2": 30,
+                  "features": "HEPA H13 + than hoạt tính, app điều khiển",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "qty": 1,
+            "customer_phone": "0936270107",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "list_price_vnd": 5200000,
+            "final_price_vnd": 5200000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "GIFT-FILTER",
+                "type": "gift",
+                "discount_vnd": 0,
+                "gift_sku": "SKU-AP-FLT-X"
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S003-T003",
+      "speaker": "C",
+      "text": "Vậy có giảm thêm hông em, hay tặng gì nữa không?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S003-T004",
+      "speaker": "A",
+      "text": "Dạ giá 5.200.000đ là giá đã áp chương trình tốt nhất hiện tại rồi anh ạ, kèm tặng màng lọc thay thế và miễn phí giao hàng, bảo hành 24 tháng. Em không được tự giảm thêm ngoài chương trình. Nếu anh lấy từ 3 máy trở lên thì em xin phép chuyển quản lý xem xét và báo lại trong ngày, anh thấy sao ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S003-T005",
+      "speaker": "C",
+      "text": "3 máy thì anh không lấy đâu, có chương trình gì cho 1 cái không em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S003-T006",
+      "speaker": "A",
+      "text": "Dạ với 1 máy thì chương trình đang áp cho anh là tặng kèm màng lọc thay thế, miễn phí giao hàng và miễn phí thu hộ khi nhận, giá 5.200.000đ ạ. Hiện chưa có chương trình giảm thêm cho 1 máy, em không được tự giảm ngoài chương trình. Anh muốn em kiểm tra hàng và lên đơn luôn không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S003-T007",
+      "speaker": "C",
+      "text": "Ok em, để anh coi thêm rồi tính.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S003-T008",
+      "speaker": "A",
+      "text": "Dạ vâng anh, em để anh xem thêm ạ. Anh tiện nghe máy lại vào ngày nào và khoảng giờ nào để em gọi lại nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S003-T009",
+      "speaker": "C",
+      "text": "Chiều mai sau 3h em gọi lại cho anh nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S003-T010",
+      "speaker": "A",
+      "text": "Dạ em cảm ơn anh, khoảng sau 15h chiều mai 16/10 em sẽ gọi lại cho anh ạ. Anh cân nhắc thêm, có gì cần hỏi trước thì anh cứ gọi hotline nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0936270107",
+            "callback_at": "2026-10-16T15:00",
+            "note": "Anh Tuấn xem thêm về AirPure Y (giá 5.200.000đ, tặng màng lọc, freeship); hẹn gọi lại chiều 16/10 sau 15h"
+          },
+          "result": {
+            "callback_id": "CB0002",
+            "customer_phone": "0936270107",
+            "callback_at": "2026-10-16T15:00",
+            "moved_from": null,
+            "note": "Anh Tuấn xem thêm về AirPure Y (giá 5.200.000đ, tặng màng lọc, freeship); hẹn gọi lại chiều 16/10 sau 15h"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J002",
+    "call": "call_1",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 10,
+    "ended_by": "agent"
+  }
+}

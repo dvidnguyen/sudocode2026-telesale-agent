@@ -19,7 +19,7 @@ format JSON) và `user` (Context JSON). Hồ sơ viết thành câu, không dán
 | Bạn là ai | tên, xưng hô, vùng, kênh, ngày, số/tài khoản; đơn cũ và lần liên hệ cũ (bỏ nhãn outcome cũ) | CRM + journey |
 | Bạn cần gì | `primary_need`, tên sản phẩm đang để ý (không có giá), size/màu nếu có | journey + `generation_facts_json` |
 | Tính cách | tính cách theo persona | `data/persona_profiles.json` → `personas.<id>.tinh_cach` |
-| Cách nói | luật chung (1 ý/lượt, không nhắc lại lời A, không tóm tắt), theo kênh (hotline / chat teencode), giọng vùng, giọng persona | `persona_profiles.json` → `common`, `regions.<region>`, `personas.<id>.cach_noi` |
+| Cách nói | luật chung (vai người mua: không "ạ/dạ/vâng" với nhân viên, không tự giới thiệu tên, không dùng từ của người bán; 1 ý/lượt, không nhắc lại lời A, không tóm tắt), theo kênh (hotline / chat teencode), giọng vùng, giọng persona | `persona_profiles.json` → `common`, `regions.<region>`, `personas.<id>.cach_noi` |
 | Câu mẫu | câu học giọng, ghi nguồn public_sample hay team soạn; `{xung}` thay bằng honorific CRM | `persona_profiles.json` |
 | Vai BTC | `system_prompt` của persona, giữ nguyên văn: `{goal}` = `customer_goal`, `{facts}` = một câu tên + sản phẩm, `{turn_outline}` = chỉ beat của khách viết lại ngôi thứ nhất (`CUSTOMER_BEATS`) | `simulator/personas.json` + journey |
 | Ràng buộc | không bịa giá/tồn kho/KM/policy/SKU; không có thông tin thì "không rõ" (quy tắc 7 BTC); không biết trước kết cục; nói "để sau" thì chờ A đáp | code |
@@ -120,7 +120,7 @@ C luôn nói trước. Dừng khi:
 - patience về 0 (bị hỏi lại điều đã nói, A báo giá lệch không giải thích) hoặc A không trả lời/lạc đề 3 lượt liên tiếp;
 - C đã nói 12 lượt (`timeout`);
 - sau khi A gọi tool chốt việc thành công (`order.create`, `handoff.transfer`, `schedule.callback`, `order.update` đổi hàng),
-  C được nói thêm tối đa 2 lượt;
+  C được nói thêm 1 lượt (chào);
 - sau khi C báo `decision` (trừ `mua`), C được nói thêm tối đa 3 lượt để A kịp hẹn lịch. `mua` thì chờ `order.create`.
 
 ## 5. Outcome và warning

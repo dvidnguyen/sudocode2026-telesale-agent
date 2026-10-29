@@ -1,0 +1,48 @@
+name: pr-title
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    steps:
+      # Squash merge lấy tiêu đề PR làm commit message trên main
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            Feat
+            fix
+            Fix
+            docs
+            Docs
+            style
+            Style
+            refactor
+            Refactor
+            perf
+            Perf
+            test
+            Test
+            build
+            Build
+            ci
+            Ci
+            chore
+            Chore
+            revert
+            Revert
+            config
+            Config
+            data
+            Data
+          requireScope: false
+          headerPattern: '^(\w*)(?:\(([\w$.\-*/ ]*)\))?(?::|\/)\s?(.*)$'
+          headerPatternCorrespondence: type, scope, subject

@@ -1,0 +1,185 @@
+{
+  "session_id": "S027",
+  "journey_id": "J014",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C014",
+  "persona_id": "khach_so_gia",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0925877188",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-AF-4L",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "chua_mua",
+  "outcome_source": "simulator",
+  "ended_by": "agent",
+  "n_turns": 10,
+  "turns": [
+    {
+      "turn_id": "S027-T001",
+      "speaker": "C",
+      "text": "Alo em, nồi chiên không dầu Lock&Lock 4L bên em giá sao, có giảm gì không? Chỗ khác anh thấy khoảng 1 triệu 650 rồi.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S027-T002",
+      "speaker": "A",
+      "text": "Dạ anh, nồi chiên không dầu Lock&Lock 4L bên em đang là 1.890.000đ ạ, hiện chưa có chương trình giảm thêm, chỉ được miễn phí thu hộ khi nhận hàng. Máy bảo hành chính hãng 12 tháng, em không so sánh giá bên khác được. Anh dự định lấy về dùng cho nhà mấy người để em tư vấn thêm ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "nồi chiên không dầu Lock&Lock 4L"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AF-4L",
+                "name": "Nồi chiên không dầu Lock&Lock 4L",
+                "category": "gia-dung/noi-chien",
+                "list_price_vnd": 1890000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-4L",
+            "customer_phone": "0925877188",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AF-4L",
+            "list_price_vnd": 1890000,
+            "final_price_vnd": 1890000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S027-T003",
+      "speaker": "C",
+      "text": "Nhà anh 3 người, mà bên em không giảm thêm thì có tặng gì kèm không?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S027-T004",
+      "speaker": "A",
+      "text": "Dạ mẫu này hiện chưa có quà tặng kèm anh ạ, chỉ được miễn phí thu hộ khi nhận hàng, bảo hành chính hãng 12 tháng. Nhà 3 người dùng nồi 4L là vừa ạ, anh lấy một chiếc luôn hôm nay không ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-4L",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AF-4L",
+            "in_stock": true,
+            "qty": 2
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S027-T005",
+      "speaker": "C",
+      "text": "Thế còn bớt thêm chút nào nữa không em, không thì anh tính lại đã.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S027-T006",
+      "speaker": "A",
+      "text": "Dạ em xin lỗi anh, 1.890.000đ đã là giá cuối sau khuyến mãi hôm nay nên em không bớt thêm được ạ, mong anh thông cảm. Anh cứ xem lại rồi quyết định, em gọi lại vào ngày nào thì tiện cho anh ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S027-T007",
+      "speaker": "C",
+      "text": "Để anh xem thêm đã, khi nào anh cần anh gọi lại.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S027-T008",
+      "speaker": "A",
+      "text": "Dạ vâng anh, em ghi nhận để anh xem thêm ạ. Anh cần thì cứ gọi hotline, em kiểm tra lại giá và tồn kho tại thời điểm đó rồi báo anh ngay. Em chúc anh buổi tối vui vẻ ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S027-T009",
+      "speaker": "C",
+      "text": "Ok em, để anh xem thêm đã.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S027-T010",
+      "speaker": "A",
+      "text": "Dạ vâng anh, em không làm phiền nữa ạ. Khi nào anh cần, anh gọi hotline là em kiểm tra lại giá và tồn kho rồi báo anh ngay. Em chúc anh buổi tối vui vẻ ạ.",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "outcome chua_mua != planned hen_goi_lai"
+  ],
+  "simulator_log": {
+    "scenario_id": "J014",
+    "call": "call_1",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chua_mua",
+    "n_turns": 10,
+    "ended_by": "agent"
+  }
+}

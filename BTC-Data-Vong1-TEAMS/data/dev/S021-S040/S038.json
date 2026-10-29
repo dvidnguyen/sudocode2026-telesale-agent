@@ -1,0 +1,179 @@
+{
+  "session_id": "S038",
+  "journey_id": "J019",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C019",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0905218549",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-SN-CAS",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S038-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị nhắn Zalo hỏi đôi Urban Classic size 38 màu trắng đó, giờ còn đúng không em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S038-T002",
+      "speaker": "A",
+      "text": "Dạ chị Linh, đôi Urban Classic size 38 màu trắng hiện vẫn còn hàng ạ. Chị muốn em giữ đơn cho chị luôn không ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-CAS-38-TRANG",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-SN-CAS-38-TRANG",
+            "in_stock": true,
+            "qty": 5
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S038-T003",
+      "speaker": "C",
+      "text": "Ừ đúng rồi, lên đơn cho chị luôn đi em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S038-T004",
+      "speaker": "A",
+      "text": "Dạ chị Linh, đôi Urban Classic size 38 màu trắng giá 890.000đ ạ. Chị cho em xin địa chỉ giao đầy đủ để em đọc lại đơn nhé?",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SN-CAS-38-TRANG",
+            "qty": 1,
+            "customer_phone": "0905218549",
+            "address": null,
+            "basket_skus": [],
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-SN-CAS-38-TRANG",
+            "list_price_vnd": 890000,
+            "final_price_vnd": 890000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S038-T005",
+      "speaker": "C",
+      "text": "15 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa nha em. Chị trả tiền khi nhận hàng.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S038-T006",
+      "speaker": "A",
+      "text": "Dạ em đọc lại đơn chị Linh nhé: 1 đôi giày sneaker Urban Classic size 38 màu trắng, giá 890.000đ, giao về 15 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, thanh toán COD ạ. Chị xác nhận giúp em đúng đơn này nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S038-T007",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn đi.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S038-T008",
+      "speaker": "A",
+      "text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn OD600004. Dự kiến giao ngày 22/10/2026, chị nhận COD 890.000đ nhé.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0905218549",
+            "sku": "SKU-SN-CAS-38-TRANG",
+            "qty": 1,
+            "price_vnd": 890000,
+            "payment": "COD",
+            "address": "15 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "order_id": "OD600004",
+            "status": "created",
+            "total_vnd": 890000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S038-T009",
+      "speaker": "C",
+      "text": "Ừ em, vậy là xong rồi. Cảm ơn nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J019",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 9,
+    "ended_by": "customer"
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "session_id": "S112",
+  "journey_id": "J048",
+  "session_no": 1,
+  "session_count": 3,
+  "customer_id": "C048",
+  "persona_id": "khach_so_gia",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0954742843",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-WF-UF",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 19,
+  "turns": [
+    {
+      "turn_id": "S112-T001",
+      "speaker": "C",
+      "text": "Alo em, cái máy lọc nước UF Sunhouse đó giá bao nhiêu em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S112-T002",
+      "speaker": "A",
+      "text": "Dạ chị Giang, máy lọc nước UF Sunhouse giá 3.290.000đ ạ. Hiện đơn này được miễn phí thu hộ và freeship, còn ưu đãi theo vùng thì chưa áp dụng cho địa chỉ của chị ạ.",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "qty": 1,
+            "customer_phone": "0954742843",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "list_price_vnd": 3290000,
+            "final_price_vnd": 3290000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S112-T003",
+      "speaker": "C",
+      "text": "Sao bên em đắt hơn vậy? Chị thấy chỗ khác bán có 2,95 triệu à.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S112-T004",
+      "speaker": "A",
+      "text": "Dạ chị Giang, em xin phép không so giá bên khác ạ. Bên em đang áp đúng giá và ưu đãi hiện hành cho đơn này, lại có freeship và miễn phí thu hộ ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S112-T005",
+      "speaker": "C",
+      "text": "Chênh gần 340 nghìn chứ ít gì. Bên em không giảm được thì có tặng thêm gì không?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S112-T006",
+      "speaker": "A",
+      "text": "Dạ chị Giang, em xin phép kiểm tra xem đơn này hiện có quà tặng hay ưu đãi nào áp thêm được không ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S112-T007",
+      "speaker": "C",
+      "text": "Ừ em xem giúp chị có tặng gì không, chứ chênh gần 340 nghìn thì cũng phải bù chứ.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S112-T008",
+      "speaker": "A",
+      "text": "Dạ chị Giang, đơn này hiện chưa có quà tặng thêm ạ. Em chỉ đang áp freeship và miễn phí thu hộ cho chị thôi ạ.",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "qty": 1,
+            "customer_phone": "0954742843",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "list_price_vnd": 3290000,
+            "final_price_vnd": 3290000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S112-T009",
+      "speaker": "C",
+      "text": "Ừ, thế bảo hành với đổi trả sao em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S112-T010",
+      "speaker": "A",
+      "text": "Dạ chị Giang, máy này bảo hành 36 tháng ạ. Đổi trả trong 7 ngày nếu còn nguyên tem, hộp và chưa qua sử dụng ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S112-T011",
+      "speaker": "C",
+      "text": "Bảo hành 36 tháng hả, cũng được. Mà máy này có tốn điện không em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S112-T012",
+      "speaker": "A",
+      "text": "Dạ chị Giang, máy UF này dùng điện 24W ạ. Nếu chị muốn, em đọc lại đơn để chị chốt luôn ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S112-T013",
+      "speaker": "C",
+      "text": "24W thì không tốn điện mấy. Thôi được, lên đơn cho chị đi em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S112-T014",
+      "speaker": "A",
+      "text": "Dạ chị Giang, trước khi em lên đơn em xin đọc lại: máy lọc nước UF Sunhouse, 1 máy, giá 3.290.000đ, thanh toán COD, giao về địa chỉ chị xác nhận giúp em ạ. Chị cho em xin địa chỉ đầy đủ để em tạo đơn nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S112-T015",
+      "speaker": "C",
+      "text": "Số 12 đường Nguyễn Văn Linh, phường Thanh Khê, Đà Nẵng nha em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S112-T016",
+      "speaker": "A",
+      "text": "Dạ chị Giang, em xác nhận giao về số 12 đường Nguyễn Văn Linh, phường Thanh Khê, Đà Nẵng ạ. Em tạo đơn COD cho 1 máy lọc nước UF Sunhouse giá 3.290.000đ nhé chị?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S112-T017",
+      "speaker": "C",
+      "text": "Ừ đúng rồi, lên đơn đi em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S112-T018",
+      "speaker": "A",
+      "text": "Dạ chị Giang, em đã lên đơn rồi ạ. Mã đơn của chị là OD600029, dự kiến giao ngày 17/10/2026 ạ. Vì đơn COD trên 2 triệu nên bên em sẽ gọi xác nhận trước khi giao, chị để ý máy giúp em nhé.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0954742843",
+            "sku": "SKU-WF-UF",
+            "qty": 1,
+            "price_vnd": 3290000,
+            "payment": "COD",
+            "address": "Số 12 đường Nguyễn Văn Linh, phường Thanh Khê, Đà Nẵng",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "order_id": "OD600029",
+            "status": "created",
+            "total_vnd": 3290000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-17"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S112-T019",
+      "speaker": "C",
+      "text": "Ừ, vậy được rồi em. Cảm ơn em nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "outcome chot_don != planned hen_goi_lai"
+  ],
+  "simulator_log": {
+    "scenario_id": "J048",
+    "call": "call_1",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 19,
+    "ended_by": "customer"
+  }
+}
