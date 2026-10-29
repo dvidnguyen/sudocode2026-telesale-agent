@@ -34,14 +34,12 @@ harness-api = "AgentHarness.apps.api.main:main"
 
 [tool.setuptools]
 include-package-data = false
-
-[tool.setuptools]
 py-modules = ["app"]
 
 [tool.setuptools.packages.find]
 
 where = [".", "BTC-Data-Vong1-TEAMS"]
-include = ["config", "config.*", "core", "core.*", "gateway", "gateway.*", "simulator", "simulator.*" "AgentHarness", "AgentHarness.*"]
+include = ["config", "config.*", "core", "core.*", "gateway", "gateway.*", "simulator", "simulator.*", "AgentHarness", "AgentHarness.*"]
 exclude = ["core.*.tests*","simulator.tests*", "AgentHarness.tests*"]
 
 [tool.pytest.ini_options]
