@@ -1,0 +1,663 @@
+{
+  "Q01": {
+    "retrieved_chunk_ids": [
+      "DT-02",
+      "QT-05",
+      "KM-09",
+      "FAQ-11",
+      "BH-01"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q02": {
+    "retrieved_chunk_ids": [
+      "DT-OLD-01",
+      "DT-01",
+      "QT-03",
+      "VC-05",
+      "DT-06"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q03": {
+    "retrieved_chunk_ids": [
+      "DT-02",
+      "FAQ-17",
+      "FAQ-14",
+      "PB-02",
+      "FAQ-15"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q04": {
+    "retrieved_chunk_ids": [
+      "QT-04",
+      "DT-04",
+      "VC-05",
+      "VC-04",
+      "DT-03"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q05": {
+    "retrieved_chunk_ids": [
+      "DT-03",
+      "DT-01",
+      "CL-01",
+      "KM-07",
+      "NB-02"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q06": {
+    "retrieved_chunk_ids": [
+      "VC-01",
+      "DT-01",
+      "VC-05",
+      "DT-OLD-01",
+      "LN-02"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q07": {
+    "retrieved_chunk_ids": [
+      "VC-03",
+      "QT-01",
+      "KM-05",
+      "QT-02",
+      "KM-03"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q08": {
+    "retrieved_chunk_ids": [
+      "VC-04",
+      "PB-07",
+      "PB-02",
+      "PB-05",
+      "FAQ-02"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q09": {
+    "retrieved_chunk_ids": [
+      "VC-05",
+      "KM-05",
+      "VC-07",
+      "FAQ-15",
+      "KM-09"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q10": {
+    "retrieved_chunk_ids": [
+      "BH-01",
+      "CL-04",
+      "BH-03",
+      "BH-02",
+      "FAQ-05"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q11": {
+    "retrieved_chunk_ids": [
+      "BH-04",
+      "FAQ-03",
+      "FAQ-04",
+      "CL-05",
+      "FAQ-16"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q12": {
+    "retrieved_chunk_ids": [
+      "LN-01",
+      "LN-02",
+      "QT-01",
+      "BH-03",
+      "LN-03"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q13": {
+    "retrieved_chunk_ids": [
+      "SP-WF-01",
+      "FAQ-05",
+      "BH-02",
+      "FAQ-02",
+      "DT-06"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q14": {
+    "retrieved_chunk_ids": [
+      "FAQ-02",
+      "SP-AIR-01",
+      "SP-AIR-02",
+      "FAQ-04",
+      "KM-04"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q15": {
+    "retrieved_chunk_ids": [
+      "SP-MB-02",
+      "FAQ-12",
+      "NB-02",
+      "VC-02",
+      "BH-01"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q16": {
+    "retrieved_chunk_ids": [
+      "SP-SN-01",
+      "FAQ-09",
+      "NB-02",
+      "SP-SN-02",
+      "SP-MB-02"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q17": {
+    "retrieved_chunk_ids": [
+      "PB-07",
+      "FAQ-15",
+      "PB-05",
+      "VC-04",
+      "PB-02"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q18": {
+    "retrieved_chunk_ids": [
+      "PB-08",
+      "QT-06",
+      "QT-04",
+      "PB-05",
+      "FAQ-03"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q19": {
+    "retrieved_chunk_ids": [
+      "SP-MB-01",
+      "FAQ-11",
+      "DT-06",
+      "FAQ-16",
+      "VC-03"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q20": {
+    "retrieved_chunk_ids": [
+      "BH-01",
+      "BH-03",
+      "BH-02",
+      "FAQ-01",
+      "SP-AIR-02"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q21": {
+    "retrieved_chunk_ids": [
+      "FAQ-14",
+      "KM-03",
+      "BH-04",
+      "FAQ-03",
+      "CL-02"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q22": {
+    "retrieved_chunk_ids": [
+      "FAQ-19",
+      "KM-05",
+      "FAQ-06",
+      "BH-01",
+      "SP-WF-01"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q23": {
+    "retrieved_chunk_ids": [
+      "KM-09",
+      "FAQ-16",
+      "BH-01",
+      "QT-03",
+      "VC-03"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q24": {
+    "retrieved_chunk_ids": [
+      "LN-03",
+      "LN-02",
+      "VC-01",
+      "VC-07",
+      "QT-01"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q25": {
+    "retrieved_chunk_ids": [
+      "CL-05",
+      "FAQ-02",
+      "KM-09",
+      "FAQ-04",
+      "FAQ-16"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q26": {
+    "retrieved_chunk_ids": [
+      "FAQ-05",
+      "BH-01",
+      "VC-01",
+      "BH-03",
+      "FAQ-06"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q27": {
+    "retrieved_chunk_ids": [
+      "KM-04",
+      "KM-09",
+      "FAQ-16",
+      "SP-AIR-03",
+      "BH-05"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q28": {
+    "retrieved_chunk_ids": [
+      "QT-03",
+      "LN-01",
+      "DT-05",
+      "PB-02",
+      "SP-JK-01"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q29": {
+    "retrieved_chunk_ids": [
+      "FAQ-19",
+      "FAQ-01",
+      "SP-AIR-02",
+      "FAQ-02",
+      "KM-09"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q30": {
+    "retrieved_chunk_ids": [
+      "SP-AIR-02",
+      "FAQ-01",
+      "FAQ-02",
+      "SP-AIR-01",
+      "KM-05"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q31": {
+    "retrieved_chunk_ids": [
+      "KM-05",
+      "SP-SN-01",
+      "SP-SN-02",
+      "NB-02",
+      "KM-06"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q32": {
+    "retrieved_chunk_ids": [
+      "CL-04",
+      "BH-01",
+      "BH-02",
+      "BH-03",
+      "BH-05"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q33": {
+    "retrieved_chunk_ids": [
+      "LN-02",
+      "LN-01",
+      "QT-06",
+      "LN-03",
+      "PB-11"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q34": {
+    "retrieved_chunk_ids": [
+      "FAQ-06",
+      "SP-WF-01",
+      "BH-02",
+      "FAQ-04",
+      "BH-03"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q35": {
+    "retrieved_chunk_ids": [
+      "QT-01",
+      "VC-05",
+      "QT-04",
+      "VC-03",
+      "QT-02"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q36": {
+    "retrieved_chunk_ids": [
+      "NB-02",
+      "VC-04",
+      "PB-05",
+      "PB-07",
+      "SP-AIR-02"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q37": {
+    "retrieved_chunk_ids": [
+      "FAQ-03",
+      "FAQ-16",
+      "FAQ-04",
+      "KM-09",
+      "FAQ-02"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q38": {
+    "retrieved_chunk_ids": [
+      "PB-02",
+      "DT-OLD-01",
+      "DT-06",
+      "BH-01",
+      "DT-01"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q39": {
+    "retrieved_chunk_ids": [
+      "DT-OLD-03",
+      "FAQ-15",
+      "CL-01",
+      "DT-03",
+      "FAQ-18"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q40": {
+    "retrieved_chunk_ids": [
+      "DT-OLD-04",
+      "CL-01",
+      "DT-04",
+      "QT-04",
+      "VC-01"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q41": {
+    "retrieved_chunk_ids": [
+      "PB-09",
+      "QT-01",
+      "FAQ-19",
+      "VC-07",
+      "PB-01"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q42": {
+    "retrieved_chunk_ids": [
+      "CL-04",
+      "BH-01",
+      "BH-04",
+      "BH-05",
+      "KM-09"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q43": {
+    "retrieved_chunk_ids": [
+      "CL-01",
+      "QT-01",
+      "DT-01",
+      "DT-07",
+      "FAQ-17"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q44": {
+    "retrieved_chunk_ids": [
+      "FAQ-03",
+      "FAQ-02",
+      "BH-01",
+      "FAQ-04",
+      "SP-AIR-01"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q45": {
+    "retrieved_chunk_ids": [
+      "FAQ-03",
+      "BH-02",
+      "BH-01",
+      "FAQ-16",
+      "CL-05"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q46": {
+    "retrieved_chunk_ids": [
+      "FAQ-13",
+      "SP-MB-03",
+      "BH-01",
+      "FAQ-14",
+      "VC-03"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q47": {
+    "retrieved_chunk_ids": [
+      "SP-MB-01",
+      "FAQ-11",
+      "SP-MB-03",
+      "FAQ-02",
+      "SP-WF-01"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q48": {
+    "retrieved_chunk_ids": [
+      "FAQ-03",
+      "SP-AIR-03",
+      "SP-AIR-02",
+      "FAQ-04",
+      "FAQ-01"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q49": {
+    "retrieved_chunk_ids": [
+      "KM-06",
+      "FAQ-11",
+      "DT-02",
+      "SP-MB-01",
+      "VC-03"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q50": {
+    "retrieved_chunk_ids": [
+      "FAQ-02",
+      "FAQ-03",
+      "BH-01",
+      "FAQ-04",
+      "SP-AIR-01"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q51": {
+    "retrieved_chunk_ids": [
+      "FAQ-04",
+      "FAQ-02",
+      "SP-AIR-01",
+      "FAQ-03",
+      "BH-01"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q52": {
+    "retrieved_chunk_ids": [
+      "FAQ-05",
+      "SP-WF-01",
+      "BH-01",
+      "BH-02",
+      "FAQ-02"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q53": {
+    "retrieved_chunk_ids": [
+      "SP-SN-01",
+      "FAQ-09",
+      "FAQ-18",
+      "SP-SN-02",
+      "QT-03"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q54": {
+    "retrieved_chunk_ids": [
+      "KM-04",
+      "SP-AIR-02",
+      "FAQ-16",
+      "FAQ-02",
+      "FAQ-04"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q55": {
+    "retrieved_chunk_ids": [
+      "PB-02",
+      "LN-02",
+      "DT-05",
+      "FAQ-14",
+      "FAQ-02"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q56": {
+    "retrieved_chunk_ids": [
+      "NB-03",
+      "KM-04",
+      "FAQ-02",
+      "KM-06",
+      "SP-AIR-02"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q57": {
+    "retrieved_chunk_ids": [
+      "KM-09",
+      "FAQ-19",
+      "SP-AIR-03",
+      "FAQ-16",
+      "FAQ-04"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q58": {
+    "retrieved_chunk_ids": [
+      "SP-JK-01",
+      "DT-03",
+      "KM-05",
+      "KM-06",
+      "FAQ-09"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q59": {
+    "retrieved_chunk_ids": [
+      "SP-AIR-02",
+      "VC-01",
+      "FAQ-01",
+      "SP-WF-01",
+      "KM-05"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "Q60": {
+    "retrieved_chunk_ids": [
+      "BH-05",
+      "SP-AIR-03",
+      "BH-03",
+      "CL-04",
+      "DT-05"
+    ],
+    "abstained": false,
+    "answer": ""
+  },
+  "_note": "Kết quả retrieval của phiên bản chỉ sử dụng sparse vector BM25; không sử dụng dense vector, hybrid search hoặc reranking."
+}

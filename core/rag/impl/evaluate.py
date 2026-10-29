@@ -5,7 +5,7 @@ Run from the repository root:
 
 The output can be passed directly to BTC's reference_eval.py --rag option.
 Metrics follow BTC's reference_eval.py rag_eval formula. If --results-in is
-omitted, the script evaluates this project's sparse retriever and records that
+omitted, the script evaluates this project's hybrid retriever and records that
 it does not abstain or generate an answer. Supply real system outputs to score
 the system's abstention behavior.
 """
@@ -23,7 +23,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from core.rag.config import DEFAULT_TOP_K  # noqa: E402
-from core.rag.impl.retriever import SparseRetriever  # noqa: E402
+from core.rag.impl.retriever import HybridRetriever  # noqa: E402
 
 QA_FILE = PROJECT_ROOT / "BTC-Data-Vong1-TEAMS" / "rag" / "qa_labeled.json"
 
@@ -185,7 +185,7 @@ def main() -> None:
             parser.error("--results-in phải là JSON object, key là qid.")
         print(f"Đọc output hệ thống từ {args.results_in}")
     else:
-        retriever = SparseRetriever()
+        retriever = HybridRetriever()
         result_rows: dict[str, dict[str, Any]] = {}
         for index, question in enumerate(questions, start=1):
             qid = question["qid"]
@@ -221,7 +221,7 @@ def main() -> None:
     )
     print("Version accuracy và chất lượng answer cần judge/người chấm theo expected_answer.")
     if not args.results_in:
-        print("Đây là retriever thuần: abstained=false và answer rỗng; abstain_rate sẽ phản ánh việc chưa có logic từ chối.")
+        print("Đây là hybrid retriever: abstained=false và answer rỗng; abstain_rate sẽ phản ánh việc chưa có logic từ chối.")
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@
   "abstain_accuracy_cases": "0/13",
   "false_abstain_rate": 0.0,
   "version_accuracy": null,
-  "note": "Version accuracy và chất lượng câu trả lời (answer) chấm bằng LLM-judge/tay theo expected_answer; file này chỉ chấm retrieval + abstain.",
+  "note": "Báo cáo của phiên bản chỉ sử dụng sparse vector BM25; không sử dụng dense vector, hybrid search hoặc reranking. Chỉ số đánh giá retrieval và abstain; version accuracy và chất lượng câu trả lời cần được chấm riêng bằng LLM-judge hoặc người đánh giá.",
   "n_questions": 60,
   "per_question": [
     {
