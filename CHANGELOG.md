@@ -17,6 +17,12 @@
 ## [Unreleased]
 
 ### Added
+- `core/loop/`: harness LangGraph tối thiểu, async, vòng `agent ↔ tools`. Chưa có normalize, PII, nhận diện khách, Call Brief, guardrail. Chạy thử bằng `python -m core.loop --on YYYY-MM-DD`.
+  - `tools.py` bọc 9 tool trong `mock_tools.py` của BTC (logic giữ nguyên), khai báo kiểu và mô tả cho từng tham số theo `tools.schema.json` (enum `payment`/`action`, `HandoffBrief` theo `handoff_brief.schema.json`). `on` không cho LLM điền mà lấy từ `LoopContext.on` qua `ToolRuntime`. Exception trong hàm BTC (vd `callback_at` không phải ISO) trả `{"error": "tool_failed"}` thay vì làm sập graph.
+  - Short-term memory dùng `AsyncPostgresSaver` trên `AsyncConnectionPool` (`HARNESS_POSTGRES_URI`, `HARNESS_POSTGRES_POOL_SIZE`). Long-term memory dùng SQLite của `core/memory`, truyền vào qua `LoopContext.long_term`. Trên Windows, CLI chạy `SelectorEventLoop` vì psycopg async không chạy được trên Proactor.
+  - Thêm dependency `langgraph-checkpoint-postgres`, `psycopg[binary,pool]`.
+- `docker-compose.yml`: `postgres:17-alpine` cho short-term memory (có healthcheck, volume), `sqlite-web` để xem `data/memory.db` ở http://localhost:8081.
+- `scripts/install.sh [--no-db] [--test]`: tạo `.venv` (dùng uv nếu có), cài `-e '.[dev]'`, tạo `.env` từ `.env.example` nếu chưa có (không ghi đè, chỉ cảnh báo biến thiếu), khởi tạo SQLite, `docker compose up -d --wait`, rồi tạo bảng checkpoint Postgres.
 - `core/memory/config.py`: `MemoryConfig` (`MEMORY_DB_PATH`, `MEMORY_HISTORY_TURNS`) và `FACT_TTL_DAYS`, whitelist key profile kèm TTL từng key.
 - `core/memory/db.py`: một file SQLite, các bảng `customer_identities`, `chat_log` (mỗi lượt một dòng như trace BTC), `profile_facts` (giữ lịch sử qua `superseded_by`, TTL tra từ config), `episodes` (mở đầu cuộc, `summary` điền cuối cuộc) và `episode_events` (từng việc xảy ra trong cuộc, chỉ thêm không sửa); id là UUIDv7 (`new_id()`); `connect()` idempotent. Test ở `core/memory/tests/`.
 - `ProfileStore` (`set` / `current` / `history` / `forget`): chỉ nhận key trong whitelist, giá trị mới supersede giá trị cũ, `current` đánh dấu `stale` theo TTL và ẩn fact ghi sau ngày gọi. `EpisodeStore` (`open` / `close` / `add_event` / `recent` / `events` / `session_events` / `open_items` / `forget`): validate channel, outcome, event type, source theo `config.py`; event đóng (`blocker_resolved`, `question_answered`) phải trỏ đúng loại event của cùng khách; tự bỏ field `_...` trong payload.
