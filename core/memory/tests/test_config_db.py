@@ -77,11 +77,11 @@ def test_ids_increase_in_insert_order():
 
 def test_uuid7_fallback_for_python_before_3_14():
     first = _uuid7_fallback()
-    time.sleep(0.002)  # bản tự viết chỉ tăng dần giữa các mili giây khác nhau
+    time.sleep(0.002)  # fallback is only monotonic across milliseconds
     second = _uuid7_fallback()
     assert first.version == 7 and first.variant == uuid.RFC_4122
     assert str(first) < str(second)
-    if hasattr(uuid, "uuid7"):  # cùng bố cục bit với bản chuẩn: 48 bit đầu là mili giây
+    if hasattr(uuid, "uuid7"):  # same bit layout as stdlib: first 48 bits are ms
         assert abs((uuid.uuid7().int >> 80) - (second.int >> 80)) < 1000
 
 
@@ -91,17 +91,17 @@ async def test_chat_log_one_row_per_turn_like_btc_trace(pool):
     await execute(pool, sql, (new_id(), "Alo, chị hỏi máy lọc không khí phòng 25 mét vuông."))
     (row,) = await fetch(pool, "SELECT tool_calls, consolidated FROM chat_log")
     assert (row["tool_calls"], row["consolidated"]) == ([], False)
-    with pytest.raises(psycopg.errors.UniqueViolation):  # cùng session, cùng turn → trùng
+    with pytest.raises(psycopg.errors.UniqueViolation):  # same session + turn → duplicate
         await execute(pool, sql, (new_id(), "ghi lại lượt 1"))
 
 
 async def test_episode_open_then_events_then_delete_cascades(pool):
     await execute(pool, "INSERT INTO episodes (session_id, customer_id, channel, call_date) "
-                        "VALUES ('S001', 'C001', 'hotline', '2026-10-15')")  # summary còn NULL
+                        "VALUES ('S001', 'C001', 'hotline', '2026-10-15')")  # summary still NULL
     event = ("INSERT INTO episode_events (id, session_id, customer_id, channel, call_date, turn, type, payload, source) "
              "VALUES (%s, %s, 'C001', 'hotline', '2026-10-15', 3, 'price_quoted', %s, 'tool')")
     await execute(pool, event, (new_id(), "S001", '{"sku": "SKU-AP-X", "price_vnd": 4290000}'))
-    with pytest.raises(psycopg.errors.ForeignKeyViolation):  # event phải thuộc một cuộc gọi đã mở
+    with pytest.raises(psycopg.errors.ForeignKeyViolation):  # event must belong to an opened call
         await execute(pool, event, (new_id(), "S999", "{}"))
-    await execute(pool, "DELETE FROM episodes WHERE customer_id = 'C001'")  # khách yêu cầu xoá dữ liệu
+    await execute(pool, "DELETE FROM episodes WHERE customer_id = 'C001'")  # customer data deletion
     assert (await fetch(pool, "SELECT COUNT(*) AS n FROM episode_events"))[0]["n"] == 0

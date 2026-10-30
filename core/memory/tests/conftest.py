@@ -1,6 +1,6 @@
-"""Test memory chạy trên Postgres thật (`docker compose up -d`), mỗi test một schema riêng rồi xoá.
+"""Async `pool` fixture: real Postgres, one throwaway schema per test.
 
-Không có `HARNESS_POSTGRES_URI` hoặc không kết nối được thì skip, không fail.
+Tests skip when `HARNESS_POSTGRES_URI` is unset or Postgres is unreachable.
 """
 
 from __future__ import annotations
@@ -19,12 +19,12 @@ async def pool():
     load_env_file()
     uri = optional_env("HARNESS_POSTGRES_URI", "")
     if not uri:
-        pytest.skip("chưa có HARNESS_POSTGRES_URI")
+        pytest.skip("HARNESS_POSTGRES_URI not set")
     schema = f"test_{uuid.uuid4().hex[:12]}"
     try:
         admin = await psycopg.AsyncConnection.connect(uri, autocommit=True, connect_timeout=3)
     except psycopg.OperationalError as exc:
-        pytest.skip(f"không kết nối được Postgres: {exc}")
+        pytest.skip(f"cannot connect to Postgres: {exc}")
     await admin.execute(f"CREATE SCHEMA {schema}")
     sep = "&" if "?" in uri else "?"
     try:

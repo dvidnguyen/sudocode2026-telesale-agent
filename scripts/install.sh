@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Cài môi trường harness + bật Postgres cho short-term và long-term memory.
-# Dùng: bash scripts/install.sh [--no-db] [--test]
-#   --no-db  chỉ cài Python, không đụng Docker
-#   --test   chạy pytest sau khi cài
-# Chạy lại nhiều lần vẫn an toàn: không ghi đè .env, không xoá dữ liệu DB.
+# Set up the harness env and start Postgres for short-term + long-term memory.
+# Usage: bash scripts/install.sh [--no-db] [--test]
+#   --no-db  Python only, skip Docker
+#   --test   run pytest after install
+# Idempotent: never overwrites .env or deletes DB data.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -18,7 +18,7 @@ for arg in "$@"; do
   esac
 done
 
-# Git Bash trên Windows để python trong .venv/Scripts, macOS/Linux trong .venv/bin.
+# Python path: .venv/Scripts on Windows (Git Bash), .venv/bin on macOS/Linux.
 venv_python() {
   if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo .venv/Scripts/python.exe; fi
 }
@@ -45,7 +45,7 @@ if [ ! -f .env ]; then
   cp .env.example .env
   echo "Đã tạo .env từ .env.example. Điền key (DEEPSEEK_API_KEY...) trước khi chạy agent."
 fi
-# Chỉ kiểm tra tên biến có mặt, không in giá trị.
+# Checks variable names only; never prints values.
 for name in HARNESS_POSTGRES_URI DEEPSEEK_API_KEY; do
   grep -qE "^${name}=.+" .env || echo "Cảnh báo: .env chưa có giá trị cho ${name} (xem .env.example)"
 done
@@ -54,7 +54,7 @@ if [ "$WITH_DB" = 1 ]; then
   echo "== 3/4 Docker: postgres"
   command -v docker >/dev/null 2>&1 || { echo "Chưa cài Docker" >&2; exit 1; }
   docker info >/dev/null 2>&1 || { echo "Docker daemon chưa chạy (mở Docker Desktop rồi chạy lại)" >&2; exit 1; }
-  # --remove-orphans: dọn container sqlite-web của bản cũ nếu còn.
+  # --remove-orphans: removes the old sqlite-web container if present.
   docker compose up -d --wait --remove-orphans
 
   echo "== 4/4 Tạo bảng short-term (checkpoint) + long-term (core/memory)"

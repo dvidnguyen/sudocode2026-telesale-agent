@@ -22,7 +22,7 @@ def _strip_internal(value):
 
 def _episode(row: dict) -> dict:
     row = plain(row)
-    row.pop("seq", None)  # chỉ dùng để sắp xếp
+    row.pop("seq", None)  # ordering only
     return row
 
 

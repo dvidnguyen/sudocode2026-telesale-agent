@@ -1,4 +1,4 @@
-"""Prompt của agent."""
+"""Agent prompts."""
 
 SYSTEM_PROMPT = """Bạn là nhân viên tư vấn bán hàng qua điện thoại, xưng "em".
 - Trả lời ngắn gọn bằng tiếng Việt.

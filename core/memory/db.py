@@ -1,9 +1,7 @@
-"""Long-term memory nằm trong Postgres, dùng chung DB và pool với short-term (LangGraph checkpointer).
+"""Long-term memory schema and connection pool (Postgres, shared with the LangGraph checkpointer).
 
-Ngày lưu kiểu DATE, luôn là ngày của cuộc gọi (`on`), không phải giờ máy; ra khỏi store thì đổi
-lại thành chuỗi YYYY-MM-DD (`plain()`), nên API không đổi so với bản SQLite.
-Id là UUIDv7 (`new_id()`), lưu TEXT để store trả về str và ORDER BY id ra đúng thứ tự ghi.
-customer_id và session_id giữ nguyên mã của BTC (C001, S001...) để khớp CRM và kịch bản.
+Dates are DATE columns holding the call date (`on`); `plain()` returns them as YYYY-MM-DD strings.
+Ids are UUIDv7 strings (`new_id()`). customer_id / session_id are BTC codes (C001, S001...).
 """
 
 from __future__ import annotations
@@ -19,7 +17,7 @@ from psycopg_pool import AsyncConnectionPool
 from core.memory.config import MemoryConfig
 
 SCHEMA = """
--- Định danh theo kênh → khách. Không UNIQUE(kind, value): 2 người có thể dùng chung một SĐT.
+-- Channel identity → customer. No UNIQUE(kind, value): two people can share one phone.
 CREATE TABLE IF NOT EXISTS customer_identities (
     customer_id TEXT NOT NULL,
     kind TEXT NOT NULL,            -- 'phone' | 'zalo_id' | 'fb_id'
@@ -27,46 +25,48 @@ CREATE TABLE IF NOT EXISTS customer_identities (
     UNIQUE (kind, value, customer_id)
 );
 
--- Log thô từng lượt (như trace BTC), ghi sau mỗi lượt. Consolidation cuối cuộc đọc các dòng consolidated = false.
+-- Raw chat log, one row per turn (like BTC trace). Written after each turn.
+-- Consolidation at end of call reads rows with consolidated = false.
 CREATE TABLE IF NOT EXISTS chat_log (
     id TEXT PRIMARY KEY,           -- UUIDv7
     session_id TEXT NOT NULL,
-    customer_id TEXT,              -- NULL khi chưa xác định được khách
+    customer_id TEXT,              -- NULL until customer is identified
     channel TEXT NOT NULL,         -- 'hotline' | 'zalo_oa' | 'chat_fanpage'
     call_date DATE NOT NULL,
-    turn INTEGER NOT NULL,         -- bắt đầu từ 1, như trace BTC
-    customer_text TEXT NOT NULL,   -- đã mask PII
-    agent_text TEXT NOT NULL,      -- '' nếu chưa trả lời
-    tool_calls JSONB NOT NULL DEFAULT '[]',  -- [{name, args, result}], đã bỏ field nội bộ `_...`
+    turn INTEGER NOT NULL,         -- starts at 1, like BTC trace
+    customer_text TEXT NOT NULL,   -- PII masked
+    agent_text TEXT NOT NULL,      -- '' if not answered yet
+    tool_calls JSONB NOT NULL DEFAULT '[]',  -- [{name, args, result}], internal `_...` fields stripped
     consolidated BOOLEAN NOT NULL DEFAULT FALSE,
     UNIQUE (session_id, turn)
 );
 
--- Profile: fact bền về khách. Không UPDATE đè: giá trị mới là dòng mới, dòng cũ trỏ superseded_by sang nó.
+-- Profile: durable facts about the customer. New value = new row, old row points superseded_by to it.
 CREATE TABLE IF NOT EXISTS profile_facts (
     id TEXT PRIMARY KEY,           -- UUIDv7
     customer_id TEXT NOT NULL,
-    key TEXT NOT NULL,             -- chỉ key có trong MemoryConfig.ttl_days; TTL tra từ config lúc đọc
-    value TEXT NOT NULL,           -- đã mask PII
+    key TEXT NOT NULL,             -- only keys in MemoryConfig.ttl_days; TTL looked up from config on read
+    value TEXT NOT NULL,           -- PII masked
     observed_at DATE NOT NULL,
     source_session_id TEXT,
     superseded_by TEXT REFERENCES profile_facts (id) ON DELETE SET NULL
 );
 CREATE INDEX IF NOT EXISTS idx_facts_customer ON profile_facts (customer_id, key);
 
--- Episodic: mỗi cuộc gọi một dòng. Tạo lúc mở cuộc, summary/outcome điền lúc kết thúc.
+-- Episodic: one row per call. Created at call start, summary/outcome filled at call end.
 CREATE TABLE IF NOT EXISTS episodes (
     session_id TEXT PRIMARY KEY,
     customer_id TEXT NOT NULL,
     channel TEXT NOT NULL,
     call_date DATE NOT NULL,
-    summary TEXT,                  -- NULL tới khi consolidate
+    summary TEXT,                  -- NULL until consolidated
     outcome TEXT,
-    seq BIGINT GENERATED ALWAYS AS IDENTITY  -- thứ tự mở cuộc, phân định 2 cuộc cùng ngày
+    seq BIGINT GENERATED ALWAYS AS IDENTITY  -- open order; orders calls on the same day
 );
 CREATE INDEX IF NOT EXISTS idx_episodes_customer ON episodes (customer_id, call_date);
 
--- Việc xảy ra trong cuộc, chỉ thêm không sửa. Event tool ghi trong lượt, event LLM ghi cuối cuộc.
+-- What happened during a call, append-only. Tool events written in-turn,
+-- LLM events written at call end.
 CREATE TABLE IF NOT EXISTS episode_events (
     id TEXT PRIMARY KEY,           -- UUIDv7
     session_id TEXT NOT NULL REFERENCES episodes (session_id) ON DELETE CASCADE,
@@ -85,8 +85,8 @@ CREATE INDEX IF NOT EXISTS idx_events_session ON episode_events (session_id, tur
 
 
 def _uuid7_fallback() -> uuid.UUID:
-    """UUIDv7 theo RFC 9562 cho Python < 3.14: 48 bit mili giây Unix + 74 bit ngẫu nhiên.
-    Hai id trong cùng một mili giây không đảm bảo tăng dần (bản 3.14 có counter nên đảm bảo)."""
+    """UUIDv7 per RFC 9562 for Python < 3.14: 48-bit Unix ms + 74 random bits.
+    Not monotonic within the same ms (3.14's uuid7 has a counter, so it is)."""
     value = (time.time_ns() // 1_000_000) << 80 | int.from_bytes(os.urandom(10), "big")
     value = (value & ~(0xF << 76)) | (0x7 << 76)  # version 7
     value = (value & ~(0x3 << 62)) | (0x2 << 62)  # variant RFC 9562
@@ -94,20 +94,19 @@ def _uuid7_fallback() -> uuid.UUID:
 
 
 def new_id() -> str:
-    """UUIDv7: phần đầu là thời gian nên ORDER BY id = thứ tự ghi. Thứ tự lượt vẫn lấy theo chat_log.turn."""
+    """UUIDv7: time prefix, so ORDER BY id = insert order. Turn order within a call still uses chat_log.turn."""
     return str(uuid.uuid7() if hasattr(uuid, "uuid7") else _uuid7_fallback())
 
 
 def plain(row: dict) -> dict:
-    """Row Postgres → dict như bản SQLite: DATE thành chuỗi YYYY-MM-DD."""
+    """Postgres row → dict with DATE values as YYYY-MM-DD strings."""
     return {k: v.isoformat() if isinstance(v, date) else v for k, v in row.items()}
 
 
 def open_pool(config: MemoryConfig | None = None, uri: str | None = None) -> AsyncConnectionPool:
-    """Pool chưa mở, dùng `async with open_pool() as pool:`. Cùng pool cho checkpointer và memory.
+    """Unopened pool shared by the checkpointer and long-term memory (opened with `async with`).
 
-    Ba tham số connection LangGraph checkpointer yêu cầu: setup() cần autocommit, saver đọc row
-    dạng dict, prepare_threshold=0 tránh lỗi prepared statement khi đi qua pgbouncer.
+    Connection kwargs required by the LangGraph checkpointer: autocommit, dict rows, prepare_threshold=0.
     """
     config = config or MemoryConfig()
     uri = uri or config.postgres_uri
@@ -122,7 +121,7 @@ def open_pool(config: MemoryConfig | None = None, uri: str | None = None) -> Asy
 
 
 async def init_schema(pool: AsyncConnectionPool) -> None:
-    """Tạo bảng nếu chưa có. Gọi nhiều lần vẫn an toàn."""
+    """Create tables if missing. Safe to call repeatedly."""
     async with pool.connection() as conn:
-        # Nhiều câu lệnh trong một lần execute phải tắt prepared statement.
+        # Multi-statement execute needs prepare=False.
         await conn.execute(SCHEMA, prepare=False)

@@ -25,7 +25,7 @@ class ProfileStore:
             raise ValueError("empty profile value")
 
         async with self.pool.connection() as conn, conn.transaction():
-            # Khoá theo (khách, key) tới hết transaction: 2 phiên ghi cùng lúc không tạo ra 2 giá trị hiện hành.
+            # Lock (customer, key) until commit: one current value per key under concurrent writes.
             await conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"{customer_id}:{key}",))
             cur = await conn.execute(
                 "SELECT id, value FROM profile_facts WHERE customer_id=%s AND key=%s AND superseded_by IS NULL",

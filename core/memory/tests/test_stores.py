@@ -5,7 +5,7 @@ import pytest
 from core.memory.episodic.store import EpisodeStore
 from core.memory.profile.store import ProfileStore
 
-# Fixture `pool` (Postgres, schema riêng mỗi test) ở conftest.py.
+# `pool` fixture (Postgres, one schema per test) is in conftest.py.
 
 
 # --- profile ---

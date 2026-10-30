@@ -15,7 +15,7 @@ class ProviderConfig:
     provider: ProviderName
     api_key_env: str
     model: str
-    # None = không gửi temperature (bắt buộc với model reasoning như gpt-5).
+    # None = temperature not sent (required for reasoning models such as gpt-5).
     temperature: float | None
     max_output_tokens: int
 
@@ -41,7 +41,7 @@ def get_provider_config(provider: ProviderName) -> ProviderConfig:
 
 
 def _optional_temperature(name: str, default: float) -> float | None:
-    # Biến có mặt nhưng để trống (OPENAI_TEMPERATURE=) nghĩa là không gửi temperature cho provider.
+    # Variable present but empty (OPENAI_TEMPERATURE=) = temperature not sent.
     if name in os.environ and not os.environ[name].strip():
         return None
     return number_env(name, default)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Smoke test trước khi sinh dataset: preflight (ping provider) -> 1 session đơn, không có memory.
-# Output chỉ ghi ra thư mục tạm, không đụng tới data/dev.
-# Dùng: bash scripts/run_pilot.sh [SESSION_ID]   (mặc định S001)
+# Smoke test before generating the dataset: preflight (ping provider) -> one single session, no memory.
+# Writes only to a temp dir, never data/dev.
+# Usage: bash scripts/run_pilot.sh [SESSION_ID]   (default S001)
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

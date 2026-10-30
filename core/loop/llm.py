@@ -1,4 +1,4 @@
-"""Model cho node agent."""
+"""Chat model for the agent node."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from config.llm_config import get_provider_config
 
 
 def build_model() -> BaseChatModel:
-    """DeepSeek qua API tương thích OpenAI, cấu hình như simulator (`DEEPSEEK_*` trong .env)."""
+    """DeepSeek via the OpenAI-compatible API (`DEEPSEEK_*` in .env)."""
     load_env_file()
     cfg = get_provider_config("deepseek")
     return ChatOpenAI(
