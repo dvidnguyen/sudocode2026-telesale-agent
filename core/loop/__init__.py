@@ -1,10 +1,11 @@
-"""Harness loop (LangGraph): agent ↔ BTC tools, short-term + long-term memory trên Postgres.
+"""LangGraph call loop: agent ⇄ BTC tools, short-term + long-term memory on Postgres.
 
-- `graph.py`    chỉ nối node và cạnh (`build_graph`)
-- `nodes.py`    các node (`make_agent`)
+- `graph.py`    graph wiring: nodes, edges, checkpointer (`build_graph`)
+- `nodes.py`    graph nodes (`make_agent`)
 - `prompts.py`  system prompt
-- `llm.py`      model cho agent (`build_model`)
-- `tools.py`    9 tool BTC đã bọc (`build_tools`)
-- `context.py`  `LoopContext`: tham số của cuộc gọi (`on`, `memory`), không lưu checkpoint
-- `stores.py`   `open_stores()`: một pool Postgres cho checkpointer + long-term
+- `llm.py`      chat model for the agent (`build_model`)
+- `tools.py`    the 9 wrapped BTC tools (`build_tools`)
+- `state.py`    `CallState`: short-term state (`messages`, `on`, `identity`), checkpointed
+- `context.py`  `LoopContext`: per-call dependencies (`long_term_memory`), not checkpointed
+- `stores.py`   `open_stores()`: one Postgres pool for the checkpointer + long-term memory
 """

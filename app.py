@@ -1,52 +1,58 @@
-"""Wiring: lắp một CallAgent từ các phần. Gateway chỉ gọi start_call → respond → end_call.
+"""Composition root of the call agent.
 
-Thứ tự lắp: config → db → memory → tools → llm. Muốn hiểu hệ thống thì đọc file này trước.
-`pool` và `llm` truyền từ ngoài vào được: eval dùng Postgres schema riêng và LLM giả mà không cần mock riêng.
+Responsibility: assemble `CallAgent` from `Stores` (checkpointer + long-term memory), the graph
+(model + tools) and the runtime context, and expose the call lifecycle used by every gateway:
+`start_call` → `respond` (per turn) → `end_call`.
+
+State: all per-call data lives in the graph state, checkpointed per `thread_id` (= session_id).
+Config: `memory_enabled=False` = `baseline_no_memory` (same graph, long-term memory set to None).
+Injectable: `model`, `tools` (tests use a fake model).
+Status: Call Brief (`start_call`) and consolidation (`end_call`) are TODO.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from collections.abc import Sequence
 
-from psycopg_pool import AsyncConnectionPool
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import HumanMessage
+from langchain_core.tools import BaseTool
+from langgraph.graph import START
 
-from config.env import load_env_file
-
-
-@dataclass
-class CallState:
-    """Working memory của một cuộc gọi: sống trong RAM, hết cuộc gọi thì bỏ."""
-
-    session_id: str
-    identity: dict  # {"phone": ...} | {"zalo_id": ...} | {"fb_id": ...}
-    on: str  # YYYY-MM-DD, ngày của cuộc gọi. Mọi tool và TTL tính theo ngày này.
-    history: list[dict] = field(default_factory=list)
+from core.loop.context import LoopContext
+from core.loop.graph import build_graph
+from core.loop.stores import Stores
 
 
 class CallAgent:
-    def __init__(self, pool: AsyncConnectionPool | None = None, llm=None, memory_enabled: bool = True):
-        load_env_file()
-        # False = config baseline_no_memory của đề: cùng code, chỉ bỏ đọc/ghi memory.
-        self.memory_enabled = memory_enabled
-        self.pool = pool  # TODO(B2): pool or open_pool() (core.memory.db)
-        self.llm = llm  # TODO: llm or create_llm_client(...)
-        # TODO(B3): self.memory = Memory(self.pool)
-        self.calls: dict[str, CallState] = {}
+    def __init__(
+        self,
+        stores: Stores,
+        model: BaseChatModel | None = None,
+        tools: Sequence[BaseTool] | None = None,
+        memory_enabled: bool = True,
+    ):
+        self.graph = build_graph(model=model, tools=tools, checkpointer=stores.checkpointer)
+        # baseline_no_memory: no long-term memory in the context; graph and state are unchanged.
+        self.context = LoopContext(long_term_memory=stores.long_term_memory if memory_enabled else None)
 
-    def start_call(self, session_id: str, identity: dict, on: str) -> dict:
-        """Khách gọi tới: mở working memory và trả Call Brief."""
-        self.calls[session_id] = CallState(session_id, identity, on)
-        # TODO(B5): build_brief(identity, on) khi memory_enabled, đo call_brief_latency_ms
+    @staticmethod
+    def _config(session_id: str) -> dict:
+        return {"configurable": {"thread_id": session_id}}
+
+    async def start_call(self, session_id: str, identity: dict, on: str) -> dict:
+        """Open a call: store `on` + `identity` in the call state. Returns the Call Brief (empty until B5)."""
+        await self.graph.aupdate_state(self._config(session_id), {"on": on, "identity": identity}, as_node=START)
+        # TODO(B5): build_brief(identity, on) when long-term memory is enabled; measure call_brief_latency_ms
         return {}
 
-    def respond(self, session_id: str, text: str) -> str:
-        """Một lượt: thêm câu khách vào history → loop LLM ↔ tools → ghi chat_log."""
-        call = self.calls[session_id]
-        call.history.append({"role": "user", "content": text})
-        # TODO: loop LLM ↔ tools (truyền `on=call.on`), ghi chat_log theo từng lượt
-        raise NotImplementedError
+    async def respond(self, session_id: str, text: str) -> str:
+        """Run one turn (customer text → agent ⇄ tools) and return the agent reply."""
+        result = await self.graph.ainvoke(
+            {"messages": [HumanMessage(text)]}, self._config(session_id), context=self.context
+        )
+        return result["messages"][-1].content
 
-    def end_call(self, session_id: str) -> None:
-        """Hết cuộc gọi: bỏ working memory, distill vào profile và episodes."""
-        self.calls.pop(session_id)
-        # TODO(B4): consolidate(...) khi memory_enabled
+    async def end_call(self, session_id: str) -> None:
+        """Close a call. The call state is kept in the checkpoint."""
+        # TODO(B4): consolidate(session_id) into profile and episodes when long-term memory is enabled

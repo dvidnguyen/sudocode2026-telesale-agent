@@ -2,37 +2,28 @@ from __future__ import annotations
 
 import json
 
-import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
-from core.loop.context import LoopContext
 from core.loop.graph import build_graph
 from core.loop.tools import build_tools
 
 
 class FakeToolModel(GenericFakeChatModel):
-    """Model giả trả lần lượt các message cho sẵn; bind_tools không làm gì."""
+    """Fake model returning the given messages in order; bind_tools is a no-op."""
 
     def bind_tools(self, tools, **kwargs):
         return self
-
-
-@pytest.fixture
-def context():
-    return LoopContext(on="2026-10-15")  # các test này chỉ kiểm tra tool, không cần long-term
 
 
 def tool_call(name: str, args: dict) -> AIMessage:
     return AIMessage("", tool_calls=[{"name": name, "args": args, "id": "c1"}])
 
 
-async def run_one_tool(context, name: str, args: dict) -> dict:
+async def run_one_tool(name: str, args: dict, on: str = "2026-10-15") -> dict:
     model = FakeToolModel(messages=iter([tool_call(name, args), AIMessage("xong")]))
-    result = await build_graph(model=model).ainvoke(
-        {"messages": [{"role": "user", "content": "hi"}]}, context=context
-    )
+    result = await build_graph(model=model).ainvoke({"messages": [{"role": "user", "content": "hi"}], "on": on})
     return json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)
 
 
@@ -50,38 +41,37 @@ def test_tool_schemas_match_btc_and_hide_on():
     assert order["properties"]["payment"]["enum"] == ["COD", "bank", "momo", "zalopay"]
 
 
-async def test_on_comes_from_context(context):
-    # Size 41 đen hết hàng từ 2026-10-17 (inventory_timeline.json).
-    assert (await run_one_tool(context, "inventory__check", {"sku": "SKU-SN-RUN2-41-DEN"}))["in_stock"]
-    context.on = "2026-10-17"
-    later = await run_one_tool(context, "inventory__check", {"sku": "sku-sn-run2-41-den"})
+async def test_on_comes_from_state():
+    # Size 41 black is out of stock from 2026-10-17 (inventory_timeline.json).
+    assert (await run_one_tool("inventory__check", {"sku": "SKU-SN-RUN2-41-DEN"}))["in_stock"]
+    later = await run_one_tool("inventory__check", {"sku": "sku-sn-run2-41-den"}, on="2026-10-17")
     assert later["in_stock"] is False and later["restock_expected"] == "2026-10-24"
 
 
-async def test_btc_exception_becomes_error_not_crash(context):
+async def test_btc_exception_becomes_error_not_crash():
     result = await run_one_tool(
-        context, "schedule__callback", {"customer_phone": "0984726714", "callback_at": "chiều mai 3h"}
+        "schedule__callback", {"customer_phone": "0984726714", "callback_at": "chiều mai 3h"}
     )
     assert result["error"] == "tool_failed"
 
 
-async def test_quote_hides_internal_fields(context):
-    result = await run_one_tool(context, "pricing__get_quote", {"sku": "SKU-AP-Y"})
+async def test_quote_hides_internal_fields():
+    result = await run_one_tool("pricing__get_quote", {"sku": "SKU-AP-Y"})
     assert result["final_price_vnd"] == 5200000
     assert not any(key.startswith("_") for key in result)
 
 
-async def test_handoff_brief_is_valid_for_btc(context):
+async def test_handoff_brief_is_valid_for_btc():
     brief = {
         "customer_phone": "0984726714", "customer_name": "Hoa", "escalation_reason": "cau_hoi_y_te",
         "conversation_summary": "Khách hỏi máy lọc cho phòng 25m2, hỏi thêm về bệnh hen của con.",
         "product_advised": "SKU-AP-Y", "price_quoted_vnd": 5200000,
         "open_questions": ["Bé bị hen dùng được không"], "next_action": "Tư vấn y tế rồi chốt đơn",
     }
-    assert (await run_one_tool(context, "handoff__transfer", {"brief": brief}))["brief_ok"] is True
+    assert (await run_one_tool("handoff__transfer", {"brief": brief}))["brief_ok"] is True
 
 
-async def test_graph_runs_tool_then_answers_and_keeps_history(context):
+async def test_graph_runs_tool_then_answers_and_keeps_history():
     model = FakeToolModel(messages=iter([
         tool_call("inventory__check", {"sku": "SKU-AP-X"}),
         AIMessage("Dạ máy còn hàng ạ."),
@@ -90,10 +80,11 @@ async def test_graph_runs_tool_then_answers_and_keeps_history(context):
     graph = build_graph(model=model, checkpointer=InMemorySaver())
     config = {"configurable": {"thread_id": "S001"}}
 
-    first = await graph.ainvoke({"messages": [{"role": "user", "content": "Còn hàng không em?"}]},
-                                config, context=context)
+    first = await graph.ainvoke(
+        {"messages": [{"role": "user", "content": "Còn hàng không em?"}], "on": "2026-10-15"}, config
+    )
     assert first["messages"][-1].content == "Dạ máy còn hàng ạ."
 
-    second = await graph.ainvoke({"messages": [{"role": "user", "content": "Nhớ chị không?"}]},
-                                 config, context=context)
-    assert len(second["messages"]) == len(first["messages"]) + 2  # lịch sử cũ vẫn còn
+    second = await graph.ainvoke({"messages": [{"role": "user", "content": "Nhớ chị không?"}]}, config)
+    assert len(second["messages"]) == len(first["messages"]) + 2  # previous history kept
+    assert second["on"] == "2026-10-15"  # state kept across turns
