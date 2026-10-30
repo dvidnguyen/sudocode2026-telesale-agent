@@ -1,13 +1,14 @@
 """Wiring: lắp một CallAgent từ các phần. Gateway chỉ gọi start_call → respond → end_call.
 
 Thứ tự lắp: config → db → memory → tools → llm. Muốn hiểu hệ thống thì đọc file này trước.
-`conn` và `llm` truyền từ ngoài vào được: eval dùng DB ":memory:" và LLM giả mà không cần mock riêng.
+`pool` và `llm` truyền từ ngoài vào được: eval dùng Postgres schema riêng và LLM giả mà không cần mock riêng.
 """
 
 from __future__ import annotations
 
-import sqlite3
 from dataclasses import dataclass, field
+
+from psycopg_pool import AsyncConnectionPool
 
 from config.env import load_env_file
 
@@ -23,13 +24,13 @@ class CallState:
 
 
 class CallAgent:
-    def __init__(self, conn: sqlite3.Connection | None = None, llm=None, memory_enabled: bool = True):
+    def __init__(self, pool: AsyncConnectionPool | None = None, llm=None, memory_enabled: bool = True):
         load_env_file()
         # False = config baseline_no_memory của đề: cùng code, chỉ bỏ đọc/ghi memory.
         self.memory_enabled = memory_enabled
-        self.conn = conn  # TODO(B2): conn or connect(MemoryConfig().db_path)
+        self.pool = pool  # TODO(B2): pool or open_pool() (core.memory.db)
         self.llm = llm  # TODO: llm or create_llm_client(...)
-        # TODO(B3): self.profile = ProfileStore(self.conn); self.episodes = EpisodeStore(self.conn)
+        # TODO(B3): self.memory = Memory(self.pool)
         self.calls: dict[str, CallState] = {}
 
     def start_call(self, session_id: str, identity: dict, on: str) -> dict:

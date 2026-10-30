@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from pathlib import Path
 
 from config.env import int_env, optional_env
 
@@ -50,7 +49,9 @@ CLOSES = {"blocker_resolved": "blocker_raised", "question_answered": "question_o
 @dataclass(frozen=True)
 class MemoryConfig:
     # default_factory đọc env mỗi lần tạo MemoryConfig(), nên test đổi env được sau khi import.
-    db_path: Path = field(default_factory=lambda: Path(optional_env("MEMORY_DB_PATH", "data/memory.db")))
+    # Long-term dùng chung Postgres với short-term (checkpointer). Rỗng thì open_pool() báo lỗi.
+    postgres_uri: str = field(default_factory=lambda: optional_env("HARNESS_POSTGRES_URI", ""))
+    pool_size: int = field(default_factory=lambda: int_env("HARNESS_POSTGRES_POOL_SIZE", 10))
     # Số lượt gần nhất đưa vào prompt. Cuộc dài nhất trong đề là 16 lượt nên 16 vẫn giữ trọn một cuộc.
     history_turns: int = field(default_factory=lambda: int_env("MEMORY_HISTORY_TURNS", 16))
     # Bản copy riêng cho mỗi instance: test sửa không làm hỏng hằng số gốc.
