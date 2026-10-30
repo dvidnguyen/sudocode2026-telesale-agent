@@ -8,9 +8,8 @@ from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 from core.loop.graph import build_graph
-from core.loop.memory import LoopContext, long_term_store
+from core.loop.memory import LoopContext
 from core.loop.tools import build_tools
-from core.memory.config import MemoryConfig
 
 
 class FakeToolModel(GenericFakeChatModel):
@@ -21,10 +20,8 @@ class FakeToolModel(GenericFakeChatModel):
 
 
 @pytest.fixture
-def context(tmp_path):
-    conn = long_term_store(MemoryConfig(db_path=tmp_path / "memory.db"))
-    yield LoopContext(long_term=conn, on="2026-10-15")
-    conn.close()
+def context():
+    return LoopContext(on="2026-10-15")  # các test này chỉ kiểm tra tool, không cần long-term
 
 
 def tool_call(name: str, args: dict) -> AIMessage:

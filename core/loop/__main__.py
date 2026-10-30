@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from config.env import load_env_file
 from core.loop.graph import build_graph
-from core.loop.memory import LoopContext, long_term_store, short_term_checkpointer
+from core.loop.memory import LoopContext, open_stores
 
 
 async def main() -> None:
@@ -24,9 +24,9 @@ async def main() -> None:
     load_env_file()
     print(f"Session: {session_id}\nNhập /quit để thoát.")
 
-    context = LoopContext(long_term=long_term_store(), on=args.on)
-    async with short_term_checkpointer() as checkpointer:
-        graph = build_graph(checkpointer=checkpointer)
+    async with open_stores() as stores:
+        context = LoopContext(on=args.on, memory=stores.memory)
+        graph = build_graph(checkpointer=stores.checkpointer)
         config = {"configurable": {"thread_id": session_id}}
         while (text := input("Khách: ").strip()) != "/quit":
             if not text:
