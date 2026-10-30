@@ -61,7 +61,7 @@ if [ "$WITH_DB" = 1 ]; then
   "$PY" -c "
 import asyncio, sys
 from config.env import load_env_file
-from core.loop.memory import open_stores
+from core.loop.stores import open_stores
 load_env_file()
 async def main():
     async with open_stores():

@@ -1,7 +1,7 @@
-"""Memory của graph. Cả hai tầng nằm trong một Postgres, dùng chung một connection pool.
+"""Mở memory của graph. Cả hai tầng nằm trong một Postgres, dùng chung một connection pool.
 
 - Short-term: LangGraph checkpointer, lưu state (`messages`) theo `thread_id` = session_id.
-- Long-term: `core.memory.Memory` (profile, episodes...), truyền vào node qua runtime context.
+- Long-term: `core.memory.Memory` (profile, episodes...), truyền vào node qua `LoopContext`.
 """
 
 from __future__ import annotations
@@ -15,14 +15,6 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from core.memory import Memory
 from core.memory.config import MemoryConfig
 from core.memory.db import init_schema, open_pool
-
-
-@dataclass
-class LoopContext:
-    """Runtime context của một cuộc gọi: sống ngoài state, không lưu vào checkpoint."""
-
-    on: str  # YYYY-MM-DD, ngày của cuộc gọi. Tool BTC nhận `on` từ đây, không để LLM điền.
-    memory: Memory | None = None  # None = cấu hình baseline_no_memory
 
 
 @dataclass

@@ -11,8 +11,9 @@ import sys
 from uuid import uuid4
 
 from config.env import load_env_file
+from core.loop.context import LoopContext
 from core.loop.graph import build_graph
-from core.loop.memory import LoopContext, open_stores
+from core.loop.stores import open_stores
 
 
 async def main() -> None:

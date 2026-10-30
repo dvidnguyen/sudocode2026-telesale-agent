@@ -7,8 +7,8 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
+from core.loop.context import LoopContext
 from core.loop.graph import build_graph
-from core.loop.memory import LoopContext
 from core.loop.tools import build_tools
 
 

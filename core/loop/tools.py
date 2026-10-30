@@ -21,7 +21,7 @@ from langchain_core.tools import BaseTool, tool
 from pydantic import BaseModel, Field
 
 from config.env import optional_env
-from core.loop.memory import LoopContext
+from core.loop.context import LoopContext
 
 ROOT = Path(__file__).resolve().parents[2]
 
