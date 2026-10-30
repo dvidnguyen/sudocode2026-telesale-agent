@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cài môi trường harness + bật DB short-term (Postgres) và long-term (SQLite).
+# Cài môi trường harness + bật Postgres cho short-term và long-term memory.
 # Dùng: bash scripts/install.sh [--no-db] [--test]
 #   --no-db  chỉ cài Python, không đụng Docker
 #   --test   chạy pytest sau khi cài
@@ -23,7 +23,7 @@ venv_python() {
   if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo .venv/Scripts/python.exe; fi
 }
 
-echo "== 1/5 Python venv"
+echo "== 1/4 Python venv"
 if command -v uv >/dev/null 2>&1; then
   [ -d .venv ] || uv venv .venv --python ">=3.11"
   PY="$(venv_python)"
@@ -40,7 +40,7 @@ else
   "$PY" -m pip install -e '.[dev]'
 fi
 
-echo "== 2/5 .env"
+echo "== 2/4 .env"
 if [ ! -f .env ]; then
   cp .env.example .env
   echo "Đã tạo .env từ .env.example. Điền key (DEEPSEEK_API_KEY...) trước khi chạy agent."
@@ -50,30 +50,25 @@ for name in HARNESS_POSTGRES_URI DEEPSEEK_API_KEY; do
   grep -qE "^${name}=.+" .env || echo "Cảnh báo: .env chưa có giá trị cho ${name} (xem .env.example)"
 done
 
-echo "== 3/5 Long-term memory (SQLite)"
-"$PY" -c "from config.env import load_env_file; load_env_file()
-from core.loop.memory import long_term_store
-from core.memory.config import MemoryConfig
-long_term_store().close(); print('OK:', MemoryConfig().db_path)"
-
 if [ "$WITH_DB" = 1 ]; then
-  echo "== 4/5 Docker: postgres + sqlite-web"
+  echo "== 3/4 Docker: postgres"
   command -v docker >/dev/null 2>&1 || { echo "Chưa cài Docker" >&2; exit 1; }
   docker info >/dev/null 2>&1 || { echo "Docker daemon chưa chạy (mở Docker Desktop rồi chạy lại)" >&2; exit 1; }
-  docker compose up -d --wait
+  # --remove-orphans: dọn container sqlite-web của bản cũ nếu còn.
+  docker compose up -d --wait --remove-orphans
 
-  echo "== 5/5 Short-term memory (Postgres checkpointer)"
+  echo "== 4/4 Tạo bảng short-term (checkpoint) + long-term (core/memory)"
   "$PY" -c "
 import asyncio, sys
 from config.env import load_env_file
-from core.loop.memory import short_term_checkpointer
+from core.loop.memory import open_stores
 load_env_file()
 async def main():
-    async with short_term_checkpointer():
-        print('OK: bảng checkpoint đã sẵn sàng')
+    async with open_stores():
+        print('OK: Postgres đã sẵn sàng (checkpoint + long-term memory)')
 asyncio.run(main(), loop_factory=asyncio.SelectorEventLoop if sys.platform == 'win32' else None)"
 else
-  echo "== 4-5/5 Bỏ qua Docker (--no-db)"
+  echo "== 3-4/4 Bỏ qua Docker (--no-db)"
 fi
 
 if [ "$WITH_TEST" = 1 ]; then
