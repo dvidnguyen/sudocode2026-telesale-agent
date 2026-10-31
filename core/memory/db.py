@@ -1,17 +1,20 @@
-"""One SQLite file holds all memory: data/memory.db
+"""Long-term memory schema and connection pool (Postgres, shared with the LangGraph checkpointer).
 
-Dates are TEXT YYYY-MM-DD, always the call date (`on`), never wall-clock time.
-Ids are UUIDv7 (`new_id()`), stored as TEXT since SQLite has no UUID type.
-customer_id and session_id keep BTC codes (C001, S001...) to match CRM and scenarios.
+Dates are DATE columns holding the call date (`on`); `plain()` returns them as YYYY-MM-DD strings.
+Ids are UUIDv7 strings (`new_id()`). customer_id / session_id are BTC codes (C001, S001...).
 """
 
 from __future__ import annotations
 
 import os
-import sqlite3
 import time
 import uuid
-from pathlib import Path
+from datetime import date
+
+from psycopg.rows import dict_row
+from psycopg_pool import AsyncConnectionPool
+
+from core.memory.config import MemoryConfig
 
 SCHEMA = """
 -- Channel identity → customer. No UNIQUE(kind, value): two people can share one phone.
@@ -23,29 +26,28 @@ CREATE TABLE IF NOT EXISTS customer_identities (
 );
 
 -- Raw chat log, one row per turn (like BTC trace). Written after each turn.
--- Consolidation at end of call reads rows with consolidated = 0.
+-- Consolidation at end of call reads rows with consolidated = false.
 CREATE TABLE IF NOT EXISTS chat_log (
-    id TEXT PRIMARY KEY NOT NULL,  -- UUIDv7
+    id TEXT PRIMARY KEY,           -- UUIDv7
     session_id TEXT NOT NULL,
     customer_id TEXT,              -- NULL until customer is identified
     channel TEXT NOT NULL,         -- 'hotline' | 'zalo_oa' | 'chat_fanpage'
-    call_date TEXT NOT NULL,
+    call_date DATE NOT NULL,
     turn INTEGER NOT NULL,         -- starts at 1, like BTC trace
     customer_text TEXT NOT NULL,   -- PII masked
     agent_text TEXT NOT NULL,      -- '' if not answered yet
-    tool_calls TEXT NOT NULL DEFAULT '[]',  -- JSON [{name, args, result}], internal `_...` fields stripped
-    consolidated INTEGER NOT NULL DEFAULT 0,
+    tool_calls JSONB NOT NULL DEFAULT '[]',  -- [{name, args, result}], internal `_...` fields stripped
+    consolidated BOOLEAN NOT NULL DEFAULT FALSE,
     UNIQUE (session_id, turn)
 );
 
--- Profile: durable facts about the customer. UPDATE: new value = new row,
--- old row points superseded_by to it, so history is kept.
+-- Profile: durable facts about the customer. New value = new row, old row points superseded_by to it.
 CREATE TABLE IF NOT EXISTS profile_facts (
-    id TEXT PRIMARY KEY NOT NULL,  -- UUIDv7; NOT NULL since SQLite TEXT PRIMARY KEY allows NULL
+    id TEXT PRIMARY KEY,           -- UUIDv7
     customer_id TEXT NOT NULL,
     key TEXT NOT NULL,             -- only keys in MemoryConfig.ttl_days; TTL looked up from config on read
     value TEXT NOT NULL,           -- PII masked
-    observed_at TEXT NOT NULL,
+    observed_at DATE NOT NULL,
     source_session_id TEXT,
     superseded_by TEXT REFERENCES profile_facts (id) ON DELETE SET NULL
 );
@@ -56,23 +58,24 @@ CREATE TABLE IF NOT EXISTS episodes (
     session_id TEXT PRIMARY KEY,
     customer_id TEXT NOT NULL,
     channel TEXT NOT NULL,
-    call_date TEXT NOT NULL,
+    call_date DATE NOT NULL,
     summary TEXT,                  -- NULL until consolidated
-    outcome TEXT
+    outcome TEXT,
+    seq BIGINT GENERATED ALWAYS AS IDENTITY  -- open order; orders calls on the same day
 );
 CREATE INDEX IF NOT EXISTS idx_episodes_customer ON episodes (customer_id, call_date);
 
 -- What happened during a call, append-only. Tool events written in-turn,
 -- LLM events written at call end.
 CREATE TABLE IF NOT EXISTS episode_events (
-    id TEXT PRIMARY KEY NOT NULL,  -- UUIDv7
+    id TEXT PRIMARY KEY,           -- UUIDv7
     session_id TEXT NOT NULL REFERENCES episodes (session_id) ON DELETE CASCADE,
     customer_id TEXT,
     channel TEXT NOT NULL,
-    call_date TEXT NOT NULL,
+    call_date DATE NOT NULL,
     turn INTEGER,
     type TEXT NOT NULL,
-    payload TEXT NOT NULL DEFAULT '{}',
+    payload JSONB NOT NULL DEFAULT '{}',
     source TEXT NOT NULL,          -- 'tool' | 'llm' | 'crm_seed'
     ref_event_id TEXT REFERENCES episode_events (id) ON DELETE CASCADE
 );
@@ -95,13 +98,30 @@ def new_id() -> str:
     return str(uuid.uuid7() if hasattr(uuid, "uuid7") else _uuid7_fallback())
 
 
-def connect(path: Path | str) -> sqlite3.Connection:
-    """Open (or create) the DB and ensure all tables exist. Safe to call repeatedly."""
-    if str(path) != ":memory:":
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    conn.execute("PRAGMA busy_timeout = 3000")
-    conn.executescript(SCHEMA)
-    return conn
+def plain(row: dict) -> dict:
+    """Postgres row → dict with DATE values as YYYY-MM-DD strings."""
+    return {k: v.isoformat() if isinstance(v, date) else v for k, v in row.items()}
+
+
+def open_pool(config: MemoryConfig | None = None, uri: str | None = None) -> AsyncConnectionPool:
+    """Unopened pool shared by the checkpointer and long-term memory (opened with `async with`).
+
+    Connection kwargs required by the LangGraph checkpointer: autocommit, dict rows, prepare_threshold=0.
+    """
+    config = config or MemoryConfig()
+    uri = uri or config.postgres_uri
+    if not uri:
+        raise RuntimeError("Missing required env var: HARNESS_POSTGRES_URI")
+    return AsyncConnectionPool(
+        uri,
+        max_size=config.pool_size,
+        open=False,
+        kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+    )
+
+
+async def init_schema(pool: AsyncConnectionPool) -> None:
+    """Create tables if missing. Safe to call repeatedly."""
+    async with pool.connection() as conn:
+        # Multi-statement execute needs prepare=False.
+        await conn.execute(SCHEMA, prepare=False)

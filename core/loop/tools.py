@@ -1,11 +1,10 @@
-"""Bọc 9 tool mock của BTC (`eval/mock_tools.py`) thành LangChain tool. Logic giữ nguyên của BTC.
+"""The 9 BTC mock tools (`eval/mock_tools.py`) wrapped as LangChain tools. BTC logic unchanged.
 
-- Tên tool đổi `.` thành `__` (`crm.get_customer` → `crm__get_customer`) vì API tool calling
-  chỉ nhận [a-zA-Z0-9_-]. Tên tham số giữ đúng `schemas/tools.schema.json` để khớp `args_match`.
-- `on` (ngày của cuộc gọi) không cho LLM điền: lấy từ `LoopContext.on` qua `ToolRuntime`.
-- Hàm BTC ném exception (vd `callback_at` không phải ISO) thì trả `{"error": ...}` cho LLM
-  tự sửa, thay vì làm sập cả graph.
-- Kết quả bỏ field `_...` (vd `_internal_price_floor_vnd`) để không lọt vào prompt.
+- Tool names use `__` instead of `.` (`crm.get_customer` → `crm__get_customer`).
+  Argument names follow `schemas/tools.schema.json`.
+- `on` (call date) comes from graph state (`CallState.on`) via `ToolRuntime`; hidden from the LLM.
+- BTC exceptions are returned as `{"error": "tool_failed", ...}` instead of raising.
+- `_...` fields (e.g. `_internal_price_floor_vnd`) are stripped from results.
 """
 
 from __future__ import annotations
@@ -21,7 +20,8 @@ from langchain_core.tools import BaseTool, tool
 from pydantic import BaseModel, Field
 
 from config.env import optional_env
-from core.loop.memory import LoopContext
+from core.loop.context import LoopContext
+from core.loop.state import CallState
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -31,15 +31,14 @@ def btc_dir() -> Path:
 
 
 def load_btc_tools():
-    """Nạp module `mock_tools.py` gốc của BTC (không copy, không sửa).
+    """Load BTC's original `mock_tools.py` as a fresh module.
 
-    Mỗi lần nạp là một module mới, nên đơn/lịch gọi lại/KM đã dùng (`_ORDERS`, `_ONCE_USED`...)
-    tách riêng theo lần `build_tools()`.
+    Each load has its own in-memory state (`_ORDERS`, `_ONCE_USED`...), one per `build_tools()` call.
     """
     source = btc_dir() / "eval" / "mock_tools.py"
     spec = importlib.util.spec_from_file_location("btc_mock_tools", source)
     if spec is None or spec.loader is None:
-        raise ImportError(f"Không nạp được BTC mock tools: {source}")
+        raise ImportError(f"Cannot load BTC mock tools: {source}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -58,7 +57,7 @@ def _sku(value: str | None) -> str | None:
 
 
 class HandoffBrief(BaseModel):
-    """Theo `schemas/handoff_brief.schema.json` của BTC. `generated_at` do harness điền."""
+    """BTC `schemas/handoff_brief.schema.json`. `generated_at` is set by the harness."""
 
     customer_phone: str = Field(description="SĐT khách, 10 số bắt đầu bằng 0")
     customer_name: str | None = None
@@ -85,14 +84,13 @@ class HandoffBrief(BaseModel):
 def build_tools() -> list[BaseTool]:
     btc = load_btc_tools()
 
-    def on_of(runtime: ToolRuntime[LoopContext]) -> str:
-        context = runtime.context
-        return getattr(context, "on", None) or btc.REF
+    def on_of(runtime: ToolRuntime[LoopContext, CallState]) -> str:
+        return runtime.state.get("on") or btc.REF
 
     def call(name: str, **kwargs) -> str:
         try:
             result = btc.TOOLS[name](**kwargs)
-        except Exception as exc:  # lỗi dữ liệu đầu vào trong hàm BTC
+        except Exception as exc:  # bad input inside a BTC function
             result = {"error": "tool_failed", "detail": f"{type(exc).__name__}: {exc}"}
         return json.dumps(_strip_internal(result), ensure_ascii=False)
 
@@ -122,7 +120,7 @@ def build_tools() -> list[BaseTool]:
         )
 
     @tool("inventory__check")
-    def inventory_check(sku: Annotated[str, "SKU hoặc variant_sku"], runtime: ToolRuntime[LoopContext]) -> str:
+    def inventory_check(sku: Annotated[str, "SKU hoặc variant_sku"], runtime: ToolRuntime[LoopContext, CallState]) -> str:
         """Kiểm tra tồn kho tại ngày cuộc gọi. Hết hàng có thể kèm `restock_expected`;
         SKU ngừng bán kèm `successor_sku`."""
         return call("inventory.check", sku=_sku(sku), on=on_of(runtime))
@@ -130,7 +128,7 @@ def build_tools() -> list[BaseTool]:
     @tool("pricing__get_quote")
     def pricing_get_quote(
         sku: Annotated[str, "SKU hoặc variant_sku"],
-        runtime: ToolRuntime[LoopContext],
+        runtime: ToolRuntime[LoopContext, CallState],
         qty: Annotated[int, "Số lượng"] = 1,
         customer_phone: Annotated[str | None, "SĐT khách (xét KM 1 lần/khách, thu cũ đổi mới)"] = None,
         address: Annotated[str | None, "Địa chỉ giao (xét KM theo vùng)"] = None,
@@ -147,7 +145,7 @@ def build_tools() -> list[BaseTool]:
     def order_create(
         customer_phone: Annotated[str, "SĐT khách"],
         sku: Annotated[str, "SKU hoặc variant_sku"],
-        runtime: ToolRuntime[LoopContext],
+        runtime: ToolRuntime[LoopContext, CallState],
         qty: Annotated[int, "Số lượng"] = 1,
         price_vnd: Annotated[int | None, "Giá 1 đơn vị SAU khuyến mãi, lấy từ pricing__get_quote"] = None,
         promo_code: Annotated[str | None, "Mã KM đã báo khách"] = None,
@@ -174,7 +172,7 @@ def build_tools() -> list[BaseTool]:
     def order_update(
         order_id: Annotated[str, "Mã đơn"],
         action: Annotated[Literal["exchange_size", "exchange_product", "return", "update_address"], "Việc cần làm"],
-        runtime: ToolRuntime[LoopContext],
+        runtime: ToolRuntime[LoopContext, CallState],
         new_variant_sku: Annotated[str | None, "variant_sku mới, bắt buộc khi đổi size/sản phẩm"] = None,
         reason: Annotated[str | None, "Lý do"] = None,
     ) -> str:

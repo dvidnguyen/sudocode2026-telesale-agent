@@ -17,6 +17,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           types: |
+            fea
+            Fea
             feat
             Feat
             fix

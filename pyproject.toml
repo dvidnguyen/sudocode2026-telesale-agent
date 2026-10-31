@@ -31,7 +31,7 @@ dev = ["pytest>=8", "pytest-asyncio>=0.25"]
 sim-sample = "simulator.generation.sample_run:main"
 sim-batch = "simulator.generation.batch_run:main"
 sim-preflight = "simulator.generation.preflight:main"
-harness-chat = "AgentHarness.apps.cli:main"
+harness-chat = "gateway.cli:main"
 harness-api = "AgentHarness.apps.api.main:main"
 
 [tool.setuptools]
@@ -45,7 +45,7 @@ include = ["config", "config.*", "core", "core.*", "gateway", "gateway.*", "simu
 exclude = ["core.*.tests*","simulator.tests*", "AgentHarness.tests*"]
 
 [tool.pytest.ini_options]
-testpaths = ["BTC-Data-Vong1-TEAMS/simulator/tests", "core/memory/tests", "core/loop/tests"] 
+testpaths = ["BTC-Data-Vong1-TEAMS/simulator/tests", "core/memory/tests", "core/loop/tests", "tests"] 
 asyncio_mode = "auto"
 
 [tool.setuptools.package-data]
@@ -56,7 +56,7 @@ asyncio_mode = "auto"
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-# Bỏ qua data/code của BTC, vẫn lint BTC-Data-Vong1-TEAMS/simulator (code của team)
+# Skip BTC data/code; still lint BTC-Data-Vong1-TEAMS/simulator (team code)
 extend-exclude = [
   "BTC-Data-Vong1-TEAMS/asr",
   "BTC-Data-Vong1-TEAMS/catalog",
@@ -70,5 +70,5 @@ extend-exclude = [
 ]
 
 [tool.ruff.lint]
-# Chỉ bắt lỗi thật: syntax error (E9) và pyflakes (F: unused import, undefined name...)
+# Real errors only: syntax errors (E9) and pyflakes (F: unused import, undefined name...)
 select = ["E9", "F"]

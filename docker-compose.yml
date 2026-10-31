@@ -1,11 +1,10 @@
-# DB cho harness (core/loop). Chạy: docker compose up -d
+# Harness DB (core/loop). Run: docker compose up -d
 #
-# - postgres:    short-term memory (LangGraph checkpointer, state theo thread_id).
-# - sqlite-web:  xem long-term memory. SQLite là file `data/memory.db` do app Python mở trực tiếp,
-#                không cần server; container này chỉ mount file đó để xem bảng ở http://localhost:8081.
+# postgres holds short-term memory (LangGraph checkpointer, state per thread_id)
+# and long-term memory (core/memory: profile_facts, episodes, episode_events...).
 #
-# Biến lấy từ .env (compose tự đọc), không có thì dùng mặc định bên dưới.
-# HARNESS_POSTGRES_URI trong .env phải khớp user/password/db/port ở đây.
+# Values come from .env (read by compose), with the defaults below as fallback.
+# HARNESS_POSTGRES_URI in .env must match user/password/db/port here.
 
 services:
   postgres:
@@ -25,18 +24,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-
-  sqlite-web:
-    image: coleifer/sqlite-web:latest
-    platform: linux/amd64  # image chỉ có bản amd64; Mac M-series chạy qua giả lập
-    container_name: telesale-sqlite-web
-    restart: unless-stopped
-    environment:
-      SQLITE_DATABASE: memory.db
-    ports:
-      - "${SQLITE_WEB_PORT:-8081}:8080"
-    volumes:
-      - ./data:/data
 
 volumes:
   postgres_data:

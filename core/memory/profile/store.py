@@ -2,19 +2,20 @@
 
 from __future__ import annotations
 
-import sqlite3
 from datetime import date
 
+from psycopg_pool import AsyncConnectionPool
+
 from core.memory.config import MemoryConfig
-from core.memory.db import new_id
+from core.memory.db import new_id, plain
 
 
 class ProfileStore:
-    def __init__(self, conn: sqlite3.Connection, config: MemoryConfig | None = None):
-        self.conn = conn
+    def __init__(self, pool: AsyncConnectionPool, config: MemoryConfig | None = None):
+        self.pool = pool
         self.config = config or MemoryConfig()
 
-    def set(self, customer_id: str, key: str, value: str, on: str, session_id: str | None = None) -> str:
+    async def set(self, customer_id: str, key: str, value: str, on: str, session_id: str | None = None) -> str:
         """Write a fact. Same value = no-op; new value = new row, old row superseded. Returns current id."""
         if not self.config.is_allowed_key(key):
             raise ValueError(f"profile key not allowed: {key}")
@@ -23,56 +24,62 @@ class ProfileStore:
         if not value:
             raise ValueError("empty profile value")
 
-        old = self.conn.execute(
-            "SELECT id, value FROM profile_facts WHERE customer_id=? AND key=? AND superseded_by IS NULL",
-            (customer_id, key),
-        ).fetchone()
-        if old is not None and old["value"] == value:
-            return old["id"]
+        async with self.pool.connection() as conn, conn.transaction():
+            # Lock (customer, key) until commit: one current value per key under concurrent writes.
+            await conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"{customer_id}:{key}",))
+            cur = await conn.execute(
+                "SELECT id, value FROM profile_facts WHERE customer_id=%s AND key=%s AND superseded_by IS NULL",
+                (customer_id, key),
+            )
+            old = await cur.fetchone()
+            if old is not None and old["value"] == value:
+                return old["id"]
 
-        fact_id = new_id()
-        with self.conn:
-            self.conn.execute(
+            fact_id = new_id()
+            await conn.execute(
                 "INSERT INTO profile_facts (id, customer_id, key, value, observed_at, source_session_id)"
-                " VALUES (?, ?, ?, ?, ?, ?)",
+                " VALUES (%s, %s, %s, %s, %s, %s)",
                 (fact_id, customer_id, key, value, on, session_id),
             )
             if old is not None:
-                self.conn.execute("UPDATE profile_facts SET superseded_by=? WHERE id=?", (fact_id, old["id"]))
+                await conn.execute("UPDATE profile_facts SET superseded_by=%s WHERE id=%s", (fact_id, old["id"]))
         return fact_id
 
-    def current(self, customer_id: str, on: str) -> list[dict]:
+    async def current(self, customer_id: str, on: str) -> list[dict]:
         """Current facts as of `on`, each with age_days and stale (past TTL → ask again)."""
         today = date.fromisoformat(on)
-        rows = self.conn.execute(
-            "SELECT * FROM profile_facts WHERE customer_id=? AND superseded_by IS NULL AND observed_at<=?"
-            " ORDER BY key",
-            (customer_id, on),
-        ).fetchall()
+        async with self.pool.connection() as conn:
+            cur = await conn.execute(
+                "SELECT * FROM profile_facts WHERE customer_id=%s AND superseded_by IS NULL AND observed_at<=%s"
+                " ORDER BY key",
+                (customer_id, on),
+            )
+            rows = await cur.fetchall()
         facts = []
         for row in rows:
             if not self.config.is_allowed_key(row["key"]):
                 continue
             ttl = self.config.ttl_days[row["key"]]
-            age = (today - date.fromisoformat(row["observed_at"])).days
-            facts.append({**dict(row), "age_days": age, "stale": ttl is not None and age > ttl})
+            age = (today - row["observed_at"]).days
+            facts.append({**plain(row), "age_days": age, "stale": ttl is not None and age > ttl})
         return facts
 
-    def history(self, customer_id: str, key: str) -> list[dict]:
+    async def history(self, customer_id: str, key: str) -> list[dict]:
         """All values of one key, oldest first."""
-        rows = self.conn.execute(
-            "SELECT * FROM profile_facts WHERE customer_id=? AND key=? ORDER BY observed_at, id",
-            (customer_id, key),
-        ).fetchall()
-        return [dict(r) for r in rows]
+        async with self.pool.connection() as conn:
+            cur = await conn.execute(
+                "SELECT * FROM profile_facts WHERE customer_id=%s AND key=%s ORDER BY observed_at, id",
+                (customer_id, key),
+            )
+            return [plain(r) for r in await cur.fetchall()]
 
-    def forget(self, customer_id: str, key: str | None = None) -> int:
+    async def forget(self, customer_id: str, key: str | None = None) -> int:
         """Delete one key or all facts of a customer (data deletion request)."""
-        with self.conn:
+        async with self.pool.connection() as conn:
             if key is None:
-                cur = self.conn.execute("DELETE FROM profile_facts WHERE customer_id=?", (customer_id,))
+                cur = await conn.execute("DELETE FROM profile_facts WHERE customer_id=%s", (customer_id,))
             else:
-                cur = self.conn.execute(
-                    "DELETE FROM profile_facts WHERE customer_id=? AND key=?", (customer_id, key)
+                cur = await conn.execute(
+                    "DELETE FROM profile_facts WHERE customer_id=%s AND key=%s", (customer_id, key)
                 )
-        return cur.rowcount
+            return cur.rowcount

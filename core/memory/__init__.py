@@ -1,21 +1,21 @@
-""" Memory layer with 3 layer 
+"""Long-term memory: what is remembered about a customer across calls.
 
-    Working short-term memory (state) 
-    Episodic dated events: what happened, and when.
-    Profile Facts  what is durably true
+- Profile (`profile/`): durable facts; a new value supersedes the old one; TTL per key.
+- Episodic (`episodic/`): one row per call plus dated events (what happened, when).
+
+Short-term (per-call state) is the LangGraph checkpointer in `core/loop`; both share one Postgres pool.
 """
 
-import sqlite3
-
 from openai import OpenAI
+from psycopg_pool import AsyncConnectionPool
 
 from core.memory.episodic.store import EpisodeStore
 from core.memory.profile.store import ProfileStore
 
 
-class Memory:
-    def __init__(self, conn: sqlite3.Connection, client: OpenAI):
-        self.conn = conn
-        self.client = client
-        self.profile = ProfileStore(conn)
-        self.episodes = EpisodeStore(conn)
+class LongTermMemory:
+    def __init__(self, pool: AsyncConnectionPool, client: OpenAI | None = None):
+        self.pool = pool
+        self.client = client  # LLM client for consolidation (not used yet)
+        self.profile = ProfileStore(pool)
+        self.episodes = EpisodeStore(pool)
