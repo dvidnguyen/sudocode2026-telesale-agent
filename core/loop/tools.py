@@ -5,6 +5,7 @@
 - `on` (call date) comes from graph state (`CallState.on`) via `ToolRuntime`; hidden from the LLM.
 - BTC exceptions are returned as `{"error": "tool_failed", ...}` instead of raising.
 - `_...` fields (e.g. `_internal_price_floor_vnd`) are stripped from results.
+- `crm__get_customer` on a shared phone returns candidate names only, never their history or orders.
 """
 
 from __future__ import annotations
@@ -81,18 +82,24 @@ class HandoffBrief(BaseModel):
     next_action: str = Field(description="Người nhận nên làm gì ngay")
 
 
-def build_tools() -> list[BaseTool]:
-    btc = load_btc_tools()
+def build_tools(btc=None) -> list[BaseTool]:
+    """`btc` = a loaded BTC mock module; share it with the identify node so both see the same CRM."""
+    btc = btc or load_btc_tools()
 
     def on_of(runtime: ToolRuntime[LoopContext, CallState]) -> str:
         return runtime.state.get("on") or btc.REF
 
-    def call(name: str, **kwargs) -> str:
+    def run(name: str, **kwargs) -> dict:
         try:
-            result = btc.TOOLS[name](**kwargs)
+            return btc.TOOLS[name](**kwargs)
         except Exception as exc:  # bad input inside a BTC function
-            result = {"error": "tool_failed", "detail": f"{type(exc).__name__}: {exc}"}
+            return {"error": "tool_failed", "detail": f"{type(exc).__name__}: {exc}"}
+
+    def dump(result: dict) -> str:
         return json.dumps(_strip_internal(result), ensure_ascii=False)
+
+    def call(name: str, **kwargs) -> str:
+        return dump(run(name, **kwargs))
 
     @tool("crm__get_customer")
     def crm_get_customer(
@@ -102,7 +109,11 @@ def build_tools() -> list[BaseTool]:
     ) -> str:
         """Tra khách theo SĐT hoặc định danh kênh. Trả về customer + đơn và phiên cũ.
         `ambiguous=true` khi SĐT thuộc ≥2 hồ sơ: phải hỏi xác nhận danh tính."""
-        return call("crm.get_customer", phone=phone, zalo_id=zalo_id, fb_id=fb_id)
+        result = run("crm.get_customer", phone=phone, zalo_id=zalo_id, fb_id=fb_id)
+        if result.get("ambiguous"):
+            names = [{"name": c["name"], "honorific": c["honorific"]} for c in result["candidates"]]
+            result = {"found": True, "ambiguous": True, "candidates": names}
+        return dump(result)
 
     @tool("catalog__search")
     def catalog_search(

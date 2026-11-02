@@ -22,7 +22,8 @@ async def run(args: argparse.Namespace) -> None:
 
     async with open_stores() as stores:
         agent = CallAgent(stores)
-        await agent.start_call(session_id, {"phone": args.phone} if args.phone else {}, args.on)
+        identity = {k: v for k, v in (("phone", args.phone), ("zalo_id", args.zalo_id), ("fb_id", args.fb_id)) if v}
+        await agent.start_call(session_id, identity, args.on)
         try:
             while (text := input("Khách: ").strip()) != "/quit":
                 if text:
@@ -35,7 +36,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--session-id", default="")
     parser.add_argument("--on", default="2026-10-15", help="Call date; defaults to BTC reference_date")
-    parser.add_argument("--phone", default="", help="Customer phone (call identity)")
+    parser.add_argument("--phone", default="", help="Caller phone (hotline caller ID)")
+    parser.add_argument("--zalo-id", default="", help="Zalo ID (Zalo OA chat)")
+    parser.add_argument("--fb-id", default="", help="Facebook ID (Fanpage chat)")
     # psycopg async does not run on ProactorEventLoop (Windows default).
     asyncio.run(run(parser.parse_args()), loop_factory=asyncio.SelectorEventLoop if sys.platform == "win32" else None)
 

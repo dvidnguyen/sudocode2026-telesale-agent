@@ -5,6 +5,7 @@ import json
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
+from pydantic import Field
 
 from app import CallAgent
 from core.loop.stores import Stores
@@ -43,3 +44,55 @@ def test_baseline_no_memory_drops_long_term():
     stores = Stores(checkpointer=InMemorySaver(), long_term_memory=object())
     assert CallAgent(stores, model=FakeToolModel(messages=iter([])), memory_enabled=False).context.long_term_memory is None
     assert CallAgent(stores, model=FakeToolModel(messages=iter([]))).context.long_term_memory is not None
+
+
+class RecordingModel(FakeToolModel):
+    """Fake model that also records the messages it receives."""
+
+    seen: list = Field(default_factory=list)
+
+    async def ainvoke(self, input, config=None, **kwargs):
+        self.seen.append(input)
+        return await super().ainvoke(input, config, **kwargs)
+
+
+def system_prompt(model: RecordingModel, call: int = -1) -> str:
+    return model.seen[call][0].content
+
+
+async def test_start_call_identifies_customer_and_prompt_uses_name():
+    model = RecordingModel(messages=iter([AIMessage("Dạ em chào chị Hoa ạ.")]))
+    agent = CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model)
+
+    await agent.start_call("S001", {"phone": "0984726714"}, "2026-10-15")
+    customer = (await agent.graph.aget_state({"configurable": {"thread_id": "S001"}})).values["customer"]
+    assert (customer["status"], customer["customer_id"]) == ("known", "C001")
+
+    await agent.respond("S001", "alo shop ơi")
+    prompt = system_prompt(model)
+    assert "chị Hoa" in prompt and "0984726714" in prompt  # phone known → agent does not need to ask
+
+
+async def test_phone_typed_in_chat_identifies_before_agent_answers():
+    model = RecordingModel(messages=iter([AIMessage("Dạ em hỏi chị ạ."), AIMessage("Dạ em cảm ơn chị Hạnh.")]))
+    agent = CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model)
+    config = {"configurable": {"thread_id": "S004"}}
+
+    await agent.start_call("S004", {"fb_id": "fb.hạnh.274"}, "2026-10-15")  # SAMPLE-04: not in CRM
+    await agent.respond("S004", "shop oi giay RunLite 2 Pro gia bn v")
+    assert "Khách mới" in system_prompt(model)
+
+    await agent.respond("S004", "sdt minh 0994893949 de minh goi hotline sau nhe")
+    customer = (await agent.graph.aget_state(config)).values["customer"]
+    assert (customer["status"], customer["customer_id"]) == ("known", "C017")
+    assert "chị Hạnh" in system_prompt(model)  # same turn: identify ran before the agent
+
+
+async def test_shared_phone_prompt_asks_one_question_without_history():
+    model = RecordingModel(messages=iter([AIMessage("Dạ cho em hỏi mình là cô Loan hay chị Dung ạ?")]))
+    agent = CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model)
+    await agent.start_call("S034", {"phone": "0958421083"}, "2026-10-15")
+    await agent.respond("S034", "alo em ơi")
+    prompt = system_prompt(model)
+    assert "mình là cô Loan hay chị Dung" in prompt
+    assert "Cần Thơ" not in prompt and "Karofi" not in prompt  # C034's old session stays out of the prompt
