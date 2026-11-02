@@ -88,3 +88,9 @@ async def test_graph_runs_tool_then_answers_and_keeps_history():
     second = await graph.ainvoke({"messages": [{"role": "user", "content": "Nhớ chị không?"}]}, config)
     assert len(second["messages"]) == len(first["messages"]) + 2  # previous history kept
     assert second["on"] == "2026-10-15"  # state kept across turns
+
+
+async def test_crm_tool_hides_candidate_history_on_shared_phone():
+    result = await run_one_tool("crm__get_customer", {"phone": "0958421083"})
+    assert result["ambiguous"] is True
+    assert result["candidates"] == [{"name": "Loan", "honorific": "cô"}, {"name": "Dung", "honorific": "chị"}]
