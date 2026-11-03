@@ -1,11 +1,11 @@
 """Evaluate policy retrieval against BTC's labeled RAG questions.
 
 Run from the repository root:
-    python -m core.rag.impl.evaluate --out rag_results.json
+    python -m core.rag_hybric.impl.evaluate --out rag_results.json
 
 The output can be passed directly to BTC's reference_eval.py --rag option.
 Metrics follow BTC's reference_eval.py rag_eval formula. If --results-in is
-omitted, the script evaluates this project's sparse retriever and records that
+omitted, the script evaluates this project's hybrid retriever and records that
 it does not abstain or generate an answer. Supply real system outputs to score
 the system's abstention behavior.
 """
@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from time import perf_counter
 from pathlib import Path
 from typing import Any
 
@@ -22,10 +23,42 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from core.rag.config import DEFAULT_TOP_K  # noqa: E402
-from core.rag.impl.retriever import SparseRetriever  # noqa: E402
+from core.rag_hybric.config import (  # noqa: E402
+    DEFAULT_TOP_K,
+    DENSE_MAX_SEQ_LENGTH,
+    DENSE_MODEL_NAME,
+    EVALUATION_REPORT_FILE,
+    RETRIEVAL_CANDIDATE_LIMIT,
+)
+from core.rag_hybric.impl.retriever import HybridRetriever  # noqa: E402
 
 QA_FILE = PROJECT_ROOT / "BTC-Data-Vong1-TEAMS" / "rag" / "qa_labeled.json"
+OFFLINE_STAGES = ("ingestion_ms", "chunking_ms", "embedding_ms", "indexing_ms")
+
+
+def load_offline_efficiency() -> dict[str, Any]:
+    if not EVALUATION_REPORT_FILE.exists():
+        return {
+            **{stage: None for stage in OFFLINE_STAGES},
+            "total_ms": None,
+            "unit": "ms",
+            "complete": False,
+        }
+
+    previous_report = json.loads(EVALUATION_REPORT_FILE.read_text(encoding="utf-8"))
+    if not isinstance(previous_report, dict):
+        raise ValueError(
+            f"Evaluation report must contain a JSON object: {EVALUATION_REPORT_FILE}"
+        )
+    metrics = previous_report.get("offline_efficiency")
+    if not isinstance(metrics, dict):
+        return {
+            **{stage: None for stage in OFFLINE_STAGES},
+            "total_ms": None,
+            "unit": "ms",
+            "complete": False,
+        }
+    return metrics
 
 
 def load_questions(path: Path) -> list[dict[str, Any]]:
@@ -59,6 +92,8 @@ def evaluate_retrieval(
             "abstained": bool(result.get("abstained", False)),
             "answer": result.get("answer", ""),
             "expected_answer": question.get("expected_answer"),
+            "retrieval_time_ms": result.get("retrieval_time_ms"),
+            "retrieval_stages": result.get("retrieval_stages"),
         }
         for k in (3, 5):
             top_ids = set(found[:k])
@@ -154,6 +189,21 @@ def evaluate_retrieval(
     )
     report["n_questions"] = len(questions)
     report["per_question"] = per_question
+    report["retrieval_config"] = {
+        "bm25_candidate_limit": RETRIEVAL_CANDIDATE_LIMIT,
+        "dense_candidate_limit": RETRIEVAL_CANDIDATE_LIMIT,
+        "final_top_k": None,
+        "ranking": "Qdrant Fusion.RRF; no MiniLM reranking",
+        "dense_model": DENSE_MODEL_NAME,
+        "dense_max_seq_length": DENSE_MAX_SEQ_LENGTH,
+        "bm25_tokenizer": "PyVi ViTokenizer",
+        "retrieval_time_scope": (
+            "Measured from immediately before calling retrieve(query, top_k) until its "
+            "result list is returned. Includes query preprocessing/encoding, Qdrant search, "
+            "and result construction; excludes model/client initialization, offline work, "
+            "warm-up, evaluator diagnostics, and answer generation."
+        ),
+    }
     return report
 
 
@@ -185,19 +235,37 @@ def main() -> None:
             parser.error("--results-in phải là JSON object, key là qid.")
         print(f"Đọc output hệ thống từ {args.results_in}")
     else:
-        retriever = SparseRetriever()
+        retriever = HybridRetriever()
+        if questions:
+            warmup_question = questions[0]["question"]
+            retriever.retrieve(warmup_question, top_k=args.top_k)
         result_rows: dict[str, dict[str, Any]] = {}
         for index, question in enumerate(questions, start=1):
             qid = question["qid"]
+            started_at = perf_counter()
             retrieved = retriever.retrieve(question["question"], top_k=args.top_k)
+            retrieval_time_ms = round((perf_counter() - started_at) * 1000, 3)
             result_rows[qid] = {
                 "retrieved_chunk_ids": [item["chunk_id"] for item in retrieved],
                 # Current implementation has retrieval only; it has no abstention
                 # decision or generated answer to score.
                 "abstained": False,
                 "answer": "",
+                "retrieval_time_ms": retrieval_time_ms,
             }
             print(f"[{index}/{len(questions)}] {qid}: {len(retrieved)} kết quả")
+        for question in questions:
+            qid = question["qid"]
+            branches = retriever.debug_branch_results(question["question"])
+            result_rows[qid]["retrieval_stages"] = {
+                "bm25_candidate_chunk_ids": [
+                    item["chunk_id"] for item in branches["bm25"]
+                ],
+                "dense_candidate_chunk_ids": [
+                    item["chunk_id"] for item in branches["dense"]
+                ],
+                "rrf_top_k_chunk_ids": result_rows[qid]["retrieved_chunk_ids"],
+            }
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(
@@ -206,6 +274,26 @@ def main() -> None:
     )
 
     report = evaluate_retrieval(questions, result_rows)
+    report = {
+        "offline_efficiency": load_offline_efficiency(),
+        **report,
+    }
+    report["retrieval_config"]["final_top_k"] = args.top_k if not args.results_in else None
+    report["retrieval_config"]["warmup_queries_excluded"] = (
+        0 if args.results_in else int(bool(questions))
+    )
+    if args.results_in:
+        report["retrieval_config"]["retrieval_time_scope"] = (
+            "Inherited from input results; timing scope is not verified"
+        )
+    timed_rows = [
+        row for row in result_rows.values()
+        if isinstance(row.get("retrieval_time_ms"), (int, float))
+    ]
+    report["mean_retrieval_time_ms"] = round(
+        sum(row["retrieval_time_ms"] for row in timed_rows) / len(timed_rows), 3
+    ) if timed_rows else None
+    report["mean_online_efficiency_ms"] = report["mean_retrieval_time_ms"]
     args.report_out.parent.mkdir(parents=True, exist_ok=True)
     args.report_out.write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
@@ -221,7 +309,7 @@ def main() -> None:
     )
     print("Version accuracy và chất lượng answer cần judge/người chấm theo expected_answer.")
     if not args.results_in:
-        print("Đây là retriever thuần: abstained=false và answer rỗng; abstain_rate sẽ phản ánh việc chưa có logic từ chối.")
+        print("Đây là hybrid retriever: abstained=false và answer rỗng; abstain_rate sẽ phản ánh việc chưa có logic từ chối.")
 
 
 if __name__ == "__main__":

@@ -1,22 +1,33 @@
 ﻿
 import re
 import json
+from time import perf_counter
 from pathlib import Path
 
-from core.rag.config import PROJECT_ROOT
-POLICY_DIR = PROJECT_ROOT / "BTC-Data-Vong1-TEAMS" / "policy"
-OUTPUT_FILE = PROJECT_ROOT / "core" / "rag" / "impl" / "chunks.jsonl"
+from core.rag_hybric.config import EVALUATION_REPORT_FILE, PROJECT_ROOT
 
-# Chá»‰ nháº­n ID chunk theo Ä‘á»‹nh dáº¡ng chuáº©n [XX-nn].
+POLICY_DIR = PROJECT_ROOT / "BTC-Data-Vong1-TEAMS" / "policy"
+OUTPUT_FILE = PROJECT_ROOT / "core" / "rag_hybric" / "impl" / "chunks.jsonl"
+
 CHUNK_HEADER = re.compile(
     r"^##\s+(\[[A-Za-z0-9]+(?:[-A-Za-z0-9]+)*-\d+\])(?:\s+(.*))?$"
 )
 
 
-def parse_markdown(file_path: Path) -> list[dict]:
-    """Äá»c má»™t file Markdown vÃ  tÃ¡ch theo ID chunk chuáº©n."""
+def parse_markdown(file_path: Path) -> tuple[list[dict], float, float]:
+    """Đọc một file Markdown và tách theo ID chunk chuẩn."""
+    ingestion_started_at = perf_counter()
     content = file_path.read_text(encoding="utf-8")
+    ingestion_duration_ms = (perf_counter() - ingestion_started_at) * 1000
+    chunking_started_at = perf_counter()
     lines = content.splitlines()
+    first_chunk_index = next(
+        (index for index, line in enumerate(lines) if CHUNK_HEADER.match(line.strip())),
+        len(lines),
+    )
+    source_note = re.sub(
+        r"(?m)^\s*#+[ \t]*", "", "\n".join(lines[:first_chunk_index])
+    ).strip()
 
     chunks = []
     current_id = None
@@ -34,6 +45,7 @@ def parse_markdown(file_path: Path) -> list[dict]:
         chunks.append({
             "chunk_id": current_id,
             "source_file": file_path.name,
+            "source_note": source_note,
             "title": current_title,
             "text": text,
         })
@@ -50,10 +62,8 @@ def parse_markdown(file_path: Path) -> list[dict]:
             current_lines = []
         elif current_id is not None:
             current_lines.append(line)
-
     save_chunk()
-    return chunks
-
+    return chunks, ingestion_duration_ms, (perf_counter() - chunking_started_at) * 1000
 
 def main():
     if not POLICY_DIR.exists():
@@ -63,20 +73,23 @@ def main():
 
     files = sorted(POLICY_DIR.glob("*.md"))
     if not files:
-        raise RuntimeError("KhÃ´ng tÃ¬m tháº¥y file Markdown trong policy.")
+        raise RuntimeError("Không tìm thấy file Markdown trong policy.")
 
     all_chunks = []
     files_without_chunks = []
+    ingestion_ms = 0.0
+    chunking_ms = 0.0
 
     for file_path in files:
-        chunks = parse_markdown(file_path)
+        chunks, file_ingestion_ms, file_chunking_ms = parse_markdown(file_path)
+        ingestion_ms += file_ingestion_ms
+        chunking_ms += file_chunking_ms
 
         if not chunks:
             files_without_chunks.append(file_path.name)
 
         all_chunks.extend(chunks)
 
-    # Kiá»ƒm tra ID bá»‹ trÃ¹ng giá»¯a cÃ¡c chunk.
     ids = [chunk["chunk_id"] for chunk in all_chunks]
     duplicate_ids = sorted({
         chunk_id for chunk_id in ids
@@ -85,9 +98,26 @@ def main():
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
 
+    write_started_at = perf_counter()
     with OUTPUT_FILE.open("w", encoding="utf-8") as f:
         for chunk in all_chunks:
             f.write(json.dumps(chunk, ensure_ascii=False) + "\n")
+    ingestion_ms += (perf_counter() - write_started_at) * 1000
+
+    offline_efficiency = {
+        "ingestion_ms": round(ingestion_ms, 3),
+        "chunking_ms": round(chunking_ms, 3),
+        "embedding_ms": None,
+        "indexing_ms": None,
+        "total_ms": None,
+        "unit": "ms",
+        "complete": False,
+    }
+    EVALUATION_REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    EVALUATION_REPORT_FILE.write_text(
+        json.dumps({"offline_efficiency": offline_efficiency}, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
     print(f"So file Markdown: {len(files)}")
     print(f"So chunk tim duoc: {len(all_chunks)}")
@@ -115,6 +145,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
