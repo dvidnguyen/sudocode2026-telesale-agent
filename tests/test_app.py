@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
@@ -8,6 +9,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import Field
 
 from app import CallAgent
+from core.identity.decide import Answer, FakeDecider
 from core.loop.stores import Stores
 
 
@@ -24,7 +26,7 @@ async def test_call_state_lives_in_checkpoint_not_ram():
         AIMessage("Dạ size 41 đen tạm hết ạ."),
         AIMessage("Dạ vâng ạ."),
     ]))
-    agent = CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model)
+    agent = make_agent(model)
     config = {"configurable": {"thread_id": "S001"}}
 
     await agent.start_call("S001", {"phone": "0984726714"}, "2026-10-17")
@@ -42,8 +44,9 @@ async def test_call_state_lives_in_checkpoint_not_ram():
 
 def test_baseline_no_memory_drops_long_term():
     stores = Stores(checkpointer=InMemorySaver(), long_term_memory=object())
-    assert CallAgent(stores, model=FakeToolModel(messages=iter([])), memory_enabled=False).context.long_term_memory is None
-    assert CallAgent(stores, model=FakeToolModel(messages=iter([]))).context.long_term_memory is not None
+    model = FakeToolModel(messages=iter([]))
+    assert CallAgent(stores, model=model, memory_enabled=False, decider=FakeDecider()).context.long_term_memory is None
+    assert CallAgent(stores, model=model, decider=FakeDecider()).context.long_term_memory is not None
 
 
 class RecordingModel(FakeToolModel):
@@ -60,9 +63,14 @@ def system_prompt(model: RecordingModel, call: int = -1) -> str:
     return model.seen[call][0].content
 
 
+def make_agent(model, answers=None) -> CallAgent:
+    return CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                     decider=FakeDecider(answers or {}))
+
+
 async def test_start_call_identifies_customer_and_prompt_uses_name():
     model = RecordingModel(messages=iter([AIMessage("Dạ em chào chị Hoa ạ.")]))
-    agent = CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model)
+    agent = make_agent(model)
 
     await agent.start_call("S001", {"phone": "0984726714"}, "2026-10-15")
     customer = (await agent.graph.aget_state({"configurable": {"thread_id": "S001"}})).values["customer"]
@@ -75,7 +83,7 @@ async def test_start_call_identifies_customer_and_prompt_uses_name():
 
 async def test_phone_typed_in_chat_identifies_before_agent_answers():
     model = RecordingModel(messages=iter([AIMessage("Dạ em hỏi chị ạ."), AIMessage("Dạ em cảm ơn chị Hạnh.")]))
-    agent = CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model)
+    agent = make_agent(model, {"phone_owner": Answer("self", 0.9)})
     config = {"configurable": {"thread_id": "S004"}}
 
     await agent.start_call("S004", {"fb_id": "fb.hạnh.274"}, "2026-10-15")  # SAMPLE-04: not in CRM
@@ -88,11 +96,87 @@ async def test_phone_typed_in_chat_identifies_before_agent_answers():
     assert "chị Hạnh" in system_prompt(model)  # same turn: identify ran before the agent
 
 
-async def test_shared_phone_prompt_asks_one_question_without_history():
-    model = RecordingModel(messages=iter([AIMessage("Dạ cho em hỏi mình là cô Loan hay chị Dung ạ?")]))
-    agent = CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model)
+async def test_shared_phone_asks_once_without_history():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ cho em hỏi mình là cô Loan hay chị Dung ạ?"), AIMessage("Dạ máy còn khuyến mãi ạ."),
+    ]))
+    agent = make_agent(model)
     await agent.start_call("S034", {"phone": "0958421083"}, "2026-10-15")
     await agent.respond("S034", "alo em ơi")
     prompt = system_prompt(model)
     assert "mình là cô Loan hay chị Dung" in prompt
     assert "Cần Thơ" not in prompt and "Karofi" not in prompt  # C034's old session stays out of the prompt
+
+    await agent.respond("S034", "ừ em, giờ còn khuyến mãi không")  # unclear answer
+    prompt = system_prompt(model)
+    assert "không hỏi lại" in prompt and "mình là cô Loan hay chị Dung" not in prompt
+
+
+async def test_start_call_on_existing_session_keeps_identity():
+    model = RecordingModel(messages=iter([AIMessage("Dạ cho em hỏi mình là cô Loan hay chị Dung ạ?")]))
+    agent = make_agent(model)
+    config = {"configurable": {"thread_id": "S034"}}
+    await agent.start_call("S034", {"phone": "0958421083"}, "2026-10-15")
+    await agent.respond("S034", "alo em ơi")
+    before = (await agent.graph.aget_state(config)).values["customer"]
+
+    await agent.start_call("S034", {"phone": "0958421083"}, "2026-10-15")  # CLI rerun with the same --session-id
+    assert (await agent.graph.aget_state(config)).values["customer"] == before
+
+
+async def test_conflicting_identities_ask_without_shared_phone_wording():
+    model = RecordingModel(messages=iter([AIMessage("Dạ cho em hỏi mình là chị Hoa, cô Loan hay chị Dung ạ?")]))
+    agent = make_agent(model)
+    await agent.start_call("S100", {"phone": "0958421083", "zalo_id": "zalo_hoa73"}, "2026-10-15")
+    await agent.respond("S100", "alo em ơi")
+    prompt = system_prompt(model)
+    assert "khớp với nhiều hồ sơ khác nhau" in prompt and "chị Hoa, cô Loan, chị Dung hay ai khác" in prompt
+    assert "cùng dùng" not in prompt
+
+
+class SlowDecider(FakeDecider):
+    """FakeDecider that yields first, so the agent draft starts before identification ends."""
+
+    async def ask(self, situation, questions):
+        await asyncio.sleep(0.01)
+        return await super().ask(situation, questions)
+
+
+def slow_agent(model, answers) -> CallAgent:
+    return CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                     decider=SlowDecider(answers))
+
+
+async def test_draft_is_kept_when_the_customer_block_does_not_change():
+    model = RecordingModel(messages=iter([AIMessage("Dạ em chào chị Hoa ạ.")]))
+    agent = slow_agent(model, {})
+    await agent.start_call("S001", {"phone": "0984726714"}, "2026-10-15")
+    assert await agent.respond("S001", "alo em") == "Dạ em chào chị Hoa ạ."
+    assert len(model.seen) == 1
+
+
+async def test_draft_is_redone_and_tools_see_the_new_customer_when_identity_changes():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ chị Hoa ơi lần trước chị hỏi máy lọc ạ."),  # draft, dropped
+        AIMessage("", tool_calls=[{"name": "crm__get_customer", "args": {"phone": "0984726714"}, "id": "c1"}]),
+        AIMessage("Dạ em xin lỗi mình ạ, cho em xin tên mình ạ?"),
+    ]))
+    agent = slow_agent(model, {"denies_owner": Answer("yes", 0.9)})
+    await agent.start_call("S001", {"phone": "0984726714"}, "2026-10-15")
+    assert await agent.respond("S001", "không phải đâu em, nhầm người rồi") == "Dạ em xin lỗi mình ạ, cho em xin tên mình ạ?"
+    assert "có thể không phải chị Hoa" not in system_prompt(model, 0)
+    assert "có thể không phải chị Hoa" in system_prompt(model, 1)
+    state = (await agent.graph.aget_state({"configurable": {"thread_id": "S001"}})).values
+    tool = json.loads(next(m for m in state["messages"] if isinstance(m, ToolMessage)).content)
+    assert state["customer"]["status"] == "mismatch" and tool == {"found": True, "ambiguous": False, "name": "Hoa", "honorific": "chị"}
+
+
+async def test_agent_that_did_not_ask_is_told_to_ask_again():
+    model = RecordingModel(messages=iter([AIMessage("Dạ mẫu này còn hàng ạ."), AIMessage("draft"), AIMessage("Dạ cho em hỏi…")]))
+    agent = slow_agent(model, {"agent_asked_who": Answer("yes", 0.1)})
+    await agent.start_call("S034", {"phone": "0958421083"}, "2026-10-15")
+    await agent.respond("S034", "còn máy lọc không em")
+    await agent.respond("S034", "ok em")
+    assert "mình là cô Loan hay chị Dung" in system_prompt(model)
+    customer = (await agent.graph.aget_state({"configurable": {"thread_id": "S034"}})).values["customer"]
+    assert (customer["asked"], customer["ask_turn"], customer["evidence"][-1]["effect"]) == (False, 2, "not_asked")

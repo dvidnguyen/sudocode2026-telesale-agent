@@ -1,7 +1,7 @@
 """LangGraph call loop: agent ⇄ BTC tools, short-term + long-term memory on Postgres.
 
 - `graph.py`    graph wiring: nodes, edges, checkpointer (`build_graph`)
-- `nodes.py`    graph nodes (`make_identify`, `make_agent`)
+- `nodes.py`    graph nodes (`make_turn`, `make_agent`)
 - `prompts.py`  system prompt
 - `llm.py`      chat model for the agent (`build_model`)
 - `tools.py`    the 9 wrapped BTC tools (`build_tools`)

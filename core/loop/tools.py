@@ -5,7 +5,10 @@
 - `on` (call date) comes from graph state (`CallState.on`) via `ToolRuntime`; hidden from the LLM.
 - BTC exceptions are returned as `{"error": "tool_failed", ...}` instead of raising.
 - `_...` fields (e.g. `_internal_price_floor_vnd`) are stripped from results.
-- `crm__get_customer` on a shared phone returns candidate names only, never their history or orders.
+- `crm__get_customer` returns full data only for the customer identified in `state.customer` (status known,
+  verified); otherwise names and honorifics only (unverified, shared phone, mismatch, unknown).
+- `order__status` returns full orders only for orders of that known, verified customer; other orders keep
+  `order_id` + `status`.
 """
 
 from __future__ import annotations
@@ -57,6 +60,11 @@ def _sku(value: str | None) -> str | None:
     return value.strip().upper() if isinstance(value, str) else value
 
 
+def _full_access(customer: dict) -> bool:
+    """Known and verified: tools may return that customer's orders and history."""
+    return customer.get("status") == "known" and customer.get("verified", True)
+
+
 class HandoffBrief(BaseModel):
     """BTC `schemas/handoff_brief.schema.json`. `generated_at` is set by the harness."""
 
@@ -103,6 +111,7 @@ def build_tools(btc=None) -> list[BaseTool]:
 
     @tool("crm__get_customer")
     def crm_get_customer(
+        runtime: ToolRuntime[LoopContext, CallState],
         phone: Annotated[str | None, "SĐT khách"] = None,
         zalo_id: Annotated[str | None, "Zalo ID"] = None,
         fb_id: Annotated[str | None, "Facebook ID"] = None,
@@ -110,9 +119,14 @@ def build_tools(btc=None) -> list[BaseTool]:
         """Tra khách theo SĐT hoặc định danh kênh. Trả về customer + đơn và phiên cũ.
         `ambiguous=true` khi SĐT thuộc ≥2 hồ sơ: phải hỏi xác nhận danh tính."""
         result = run("crm.get_customer", phone=phone, zalo_id=zalo_id, fb_id=fb_id)
+        current = runtime.state.get("customer") or {}
         if result.get("ambiguous"):
             names = [{"name": c["name"], "honorific": c["honorific"]} for c in result["candidates"]]
             result = {"found": True, "ambiguous": True, "candidates": names}
+        elif result.get("found") and not (
+            _full_access(current) and current.get("customer_id") == result["customer_id"]
+        ):
+            result = {"found": True, "ambiguous": False, "name": result["name"], "honorific": result["honorific"]}
         return dump(result)
 
     @tool("catalog__search")
@@ -173,11 +187,19 @@ def build_tools(btc=None) -> list[BaseTool]:
 
     @tool("order__status")
     def order_status(
+        runtime: ToolRuntime[LoopContext, CallState],
         order_id: Annotated[str | None, "Mã đơn"] = None,
         customer_phone: Annotated[str | None, "SĐT khách"] = None,
     ) -> str:
         """Tra đơn theo mã đơn hoặc SĐT (gồm đơn cũ trong CRM và đơn vừa tạo)."""
-        return call("order.status", order_id=order_id, customer_phone=customer_phone)
+        result = run("order.status", order_id=order_id, customer_phone=customer_phone)
+        current = runtime.state.get("customer") or {}
+        mine = set()
+        if _full_access(current) and current.get("phone"):
+            mine = {o["order_id"] for o in run("order.status", customer_phone=current["phone"]).get("orders", [])}
+        result["orders"] = [o if o.get("order_id") in mine else {"order_id": o.get("order_id"), "status": o.get("status")}
+                            for o in result.get("orders", [])]
+        return dump(result)
 
     @tool("order__update")
     def order_update(
