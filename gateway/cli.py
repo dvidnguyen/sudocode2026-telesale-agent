@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from app import CallAgent
 from config.env import load_env_file
+from core.loop.knowledge import RETRIEVERS, QdrantRetriever
 from core.loop.stores import open_stores
 
 
@@ -20,8 +21,16 @@ async def run(args: argparse.Namespace) -> None:
     load_env_file()
     print(f"Session: {session_id}\nNhập /quit để thoát.")
 
+    retriever = None
+    if args.rag != "none":
+        retriever = QdrantRetriever.named(args.rag)
+        try:
+            retriever.warm_up()  # BGE-M3 load takes seconds; do it before the call starts
+        except Exception as exc:  # missing deps, Qdrant down, no index
+            print(f"!!! RAG TẮT ({args.rag}): {type(exc).__name__}: {exc}\n!!! Agent chạy không có tài liệu chính sách.")
+            retriever = None
     async with open_stores() as stores:
-        agent = CallAgent(stores)
+        agent = CallAgent(stores, retriever=retriever)
         identity = {k: v for k, v in (("phone", args.phone), ("zalo_id", args.zalo_id), ("fb_id", args.fb_id)) if v}
         await agent.start_call(session_id, identity, args.on)
         try:
@@ -39,6 +48,8 @@ def main() -> None:
     parser.add_argument("--phone", default="", help="Caller phone (hotline caller ID)")
     parser.add_argument("--zalo-id", default="", help="Zalo ID (Zalo OA chat)")
     parser.add_argument("--fb-id", default="", help="Facebook ID (Fanpage chat)")
+    parser.add_argument("--rag", choices=[*sorted(RETRIEVERS), "none"], default="sparse_colbert",
+                        help="Policy RAG variant (needs Qdrant + index); none = off")
     # psycopg async does not run on ProactorEventLoop (Windows default).
     asyncio.run(run(parser.parse_args()), loop_factory=asyncio.SelectorEventLoop if sys.platform == "win32" else None)
 

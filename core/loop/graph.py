@@ -1,12 +1,13 @@
 """Graph wiring for one call: nodes, edges and checkpointer. No business logic here.
 
-    START → turn ─(tool_calls)→ tools → agent ─(tool_calls)→ tools ... ─(no tool_calls)→ END
+    START → [retrieve] → turn ─(tool_calls)→ tools → agent ─(tool_calls)→ tools ... ─(no tool_calls)→ END
 
+`retrieve` (only when a `retriever` is given) puts policy docs for the turn in `docs`;
 `turn` identifies the speaker while drafting the first reply of the turn; `agent` answers after tool results.
 
 Schemas: state = `CallState` (checkpointed); runtime context = `LoopContext` (not checkpointed).
-Injectable: `model`, `tools`, `checkpointer`, `crm`, `decider` (defaults: DeepSeek, the 9 BTC tools,
-no persistence, BTC `crm.get_customer`, `LLMDecider` on DeepSeek).
+Injectable: `model`, `tools`, `checkpointer`, `crm`, `decider`, `retriever` (defaults: DeepSeek, the 9 BTC
+tools, no persistence, BTC `crm.get_customer`, `LLMDecider` on DeepSeek, no RAG).
 Agent model calls are retried (`AGENT_ATTEMPTS`): the provider sometimes returns 5xx or an empty response.
 Not in the graph yet: normalization, PII masking, Call Brief, guardrails.
 """
@@ -24,8 +25,9 @@ from langgraph.types import Checkpointer
 from core.identity.decide import Decider, LLMDecider
 from core.identity.model import CrmLookup
 from core.loop.context import LoopContext
+from core.loop.knowledge import Retriever
 from core.loop.llm import build_model
-from core.loop.nodes import make_agent, make_turn
+from core.loop.nodes import make_agent, make_retrieve, make_turn
 from core.loop.state import CallState
 from core.loop.tools import build_tools, load_btc_tools
 
@@ -38,6 +40,7 @@ def build_graph(
     checkpointer: Checkpointer = None,
     crm: CrmLookup | None = None,
     decider: Decider | None = None,
+    retriever: Retriever | None = None,
 ):
     btc = load_btc_tools() if tools is None or crm is None else None
     tools = list(tools) if tools is not None else build_tools(btc)
@@ -49,7 +52,12 @@ def build_graph(
     builder.add_node("turn", make_turn(llm, crm, decider))
     builder.add_node("agent", make_agent(llm))
     builder.add_node("tools", ToolNode(tools))
-    builder.add_edge(START, "turn")
+    if retriever:
+        builder.add_node("retrieve", make_retrieve(retriever))
+        builder.add_edge(START, "retrieve")
+        builder.add_edge("retrieve", "turn")
+    else:
+        builder.add_edge(START, "turn")
     builder.add_conditional_edges("turn", tools_condition)
     builder.add_conditional_edges("agent", tools_condition)
     builder.add_edge("tools", "agent")

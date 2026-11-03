@@ -13,3 +13,4 @@ class CallState(MessagesState):
     identity: dict  # {"phone": ...} | {"zalo_id": ...} | {"fb_id": ...}
     customer: Customer  # who is speaking: known | ambiguous | unknown | mismatch
     slots: dict  # facts collected in this call, e.g. {"delivery_phone": ...}
+    docs: list[dict]  # policy docs retrieved for the current turn (RAG on only)
