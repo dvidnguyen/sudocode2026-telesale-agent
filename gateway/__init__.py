@@ -1,5 +1,4 @@
-"""Cửa vào của agent: API, CLI, runner eval... Mỏng, không chứa logic AI.
+"""Entry points (CLI, API, eval runner): thin adapters with no AI logic.
 
-Mọi gateway chỉ gọi `app.CallAgent` (start_call → respond → end_call), nên hành vi
-giống nhau dù khách vào từ kênh nào.
+Each gateway drives `app.CallAgent` through start_call → respond → end_call, so all channels behave alike.
 """

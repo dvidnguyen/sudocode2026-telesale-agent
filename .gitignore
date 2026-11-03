@@ -30,8 +30,5 @@ outputs/
 # Local LangGraph checkpoint database
 AgentHarness/data/*.sqlite
 
-# Memory DB (core/memory) — tạo lại được, không commit
-data/*.db
-data/*.db-*
 docker-data/
 
