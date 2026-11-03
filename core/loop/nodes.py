@@ -2,41 +2,71 @@
 
 from __future__ import annotations
 
+import asyncio
+
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 
 from core.identity import identify_turn
-from core.identity.model import CrmLookup
+from core.identity.decide import Decider
+from core.identity.evidence import mark_asked
+from core.identity.model import CrmLookup, Customer
 from core.loop.prompts import SYSTEM_PROMPT, customer_block
 from core.loop.state import CallState
 
 
-def make_identify(crm: CrmLookup):
-    """Identify node: update `customer` from the latest customer turn before the agent answers."""
+def _prompt(customer: Customer | None, messages: list[BaseMessage]) -> list[BaseMessage]:
+    """System prompt + customer block + full history."""
+    system = "\n".join(p for p in (SYSTEM_PROMPT, customer_block(customer)) if p)
+    return [SystemMessage(system), *messages]
 
-    async def identify(state: CallState) -> dict:
+
+def _drop(task: asyncio.Task) -> None:
+    """Cancel a draft that is no longer needed, without an unretrieved-exception warning."""
+    task.cancel()
+    task.add_done_callback(lambda t: t.cancelled() or t.exception())
+
+
+def make_turn(llm: BaseChatModel, crm: CrmLookup, decider: Decider):
+    """Turn node: identify the speaker while the agent drafts a reply (docs/architecture/identity.md §6.5).
+
+    The draft uses the customer block before identification; if identification changes that block,
+    the draft is dropped and the reply is generated again. Returns the reply and the new customer together.
+    """
+
+    async def turn(state: CallState) -> dict:
         customer = state.get("customer")
         messages = state["messages"]
         if not customer or not messages or not isinstance(messages[-1], HumanMessage):
-            return {}
-        spoken = any(isinstance(m, AIMessage) and m.content for m in messages[:-1])
-        updated, slots = identify_turn(customer, messages[-1].text, crm, agent_has_spoken=spoken)
-        update = {}
+            return {"messages": [await llm.ainvoke(_prompt(customer, messages))]}
+        n = sum(isinstance(m, HumanMessage) for m in messages)
+        agent_asked = next((m.text for m in reversed(messages[:-1]) if isinstance(m, AIMessage) and m.text), "")
+        assumed = mark_asked(customer, n)
+        draft = asyncio.create_task(llm.ainvoke(_prompt(assumed, messages)))
+        try:
+            updated, slots = await identify_turn(customer, messages[-1].text, agent_asked, crm, decider, turn=n)
+        except BaseException:
+            _drop(draft)
+            raise
+        if customer_block(updated) == customer_block(assumed):
+            reply = await draft
+        else:
+            _drop(draft)
+            reply = await llm.ainvoke(_prompt(updated, messages))
+        update: dict = {"messages": [reply]}
         if updated != customer:
             update["customer"] = updated
         if slots:
             update["slots"] = {**state.get("slots", {}), **slots}
         return update
 
-    return identify
+    return turn
 
 
 def make_agent(llm: BaseChatModel):
-    """Agent node: system prompt + customer block + full history → LLM with tools bound."""
+    """Agent node (after tool results): system prompt + customer block + full history → LLM with tools bound."""
 
     async def agent(state: CallState) -> dict:
-        system = "\n".join(p for p in (SYSTEM_PROMPT, customer_block(state.get("customer"))) if p)
-        reply = await llm.ainvoke([SystemMessage(system), *state["messages"]])
-        return {"messages": [reply]}
+        return {"messages": [await llm.ainvoke(_prompt(state.get("customer"), state["messages"]))]}
 
     return agent

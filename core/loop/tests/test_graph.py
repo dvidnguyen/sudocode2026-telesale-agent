@@ -6,6 +6,7 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
+from core.identity.decide import FakeDecider
 from core.loop.graph import build_graph
 from core.loop.tools import build_tools
 
@@ -21,9 +22,12 @@ def tool_call(name: str, args: dict) -> AIMessage:
     return AIMessage("", tool_calls=[{"name": name, "args": args, "id": "c1"}])
 
 
-async def run_one_tool(name: str, args: dict, on: str = "2026-10-15") -> dict:
+async def run_one_tool(name: str, args: dict, on: str = "2026-10-15", customer: dict | None = None) -> dict:
     model = FakeToolModel(messages=iter([tool_call(name, args), AIMessage("xong")]))
-    result = await build_graph(model=model).ainvoke({"messages": [{"role": "user", "content": "hi"}], "on": on})
+    state = {"messages": [{"role": "user", "content": "hi"}], "on": on}
+    if customer:
+        state["customer"] = customer
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
     return json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)
 
 
@@ -77,7 +81,7 @@ async def test_graph_runs_tool_then_answers_and_keeps_history():
         AIMessage("Dạ máy còn hàng ạ."),
         AIMessage("Dạ em nhớ ạ."),
     ]))
-    graph = build_graph(model=model, checkpointer=InMemorySaver())
+    graph = build_graph(model=model, checkpointer=InMemorySaver(), decider=FakeDecider())
     config = {"configurable": {"thread_id": "S001"}}
 
     first = await graph.ainvoke(
@@ -90,7 +94,59 @@ async def test_graph_runs_tool_then_answers_and_keeps_history():
     assert second["on"] == "2026-10-15"  # state kept across turns
 
 
+class FlakyModel(FakeToolModel):
+    """Fails `fails` times like a provider returning an empty response, then answers."""
+
+    fails: int = 1
+
+    async def _agenerate(self, *args, **kwargs):
+        if self.fails:
+            self.fails -= 1
+            raise ValueError("Unexpected response type from OpenAI-compatible endpoint")
+        return await super()._agenerate(*args, **kwargs)
+
+
+async def test_agent_model_call_is_retried():
+    model = FlakyModel(messages=iter([AIMessage("Dạ em nghe ạ.")]))
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(
+        {"messages": [{"role": "user", "content": "alo"}], "on": "2026-10-15"}
+    )
+    assert result["messages"][-1].content == "Dạ em nghe ạ."
+
+
 async def test_crm_tool_hides_candidate_history_on_shared_phone():
     result = await run_one_tool("crm__get_customer", {"phone": "0958421083"})
     assert result["ambiguous"] is True
     assert result["candidates"] == [{"name": "Loan", "honorific": "cô"}, {"name": "Dung", "honorific": "chị"}]
+
+
+async def test_h8_crm_tool_gives_full_data_only_for_the_identified_customer():
+    hoa = {"status": "known", "customer_id": "C001", "name": "Hoa", "honorific": "chị"}
+    full = await run_one_tool("crm__get_customer", {"phone": "0984726714"}, customer=hoa)
+    assert full["customer_id"] == "C001" and "orders" in full
+
+    stranger = {**hoa, "status": "mismatch", "candidates": [{"customer_id": "C001", "name": "Hoa", "honorific": "chị"}]}
+    short = await run_one_tool("crm__get_customer", {"phone": "0984726714"}, customer=stranger)
+    assert short == {"found": True, "ambiguous": False, "name": "Hoa", "honorific": "chị"}
+
+    unverified = {**hoa, "verified": False}  # customer typed the phone: may be someone else
+    short = await run_one_tool("crm__get_customer", {"phone": "0984726714"}, customer=unverified)
+    assert short == {"found": True, "ambiguous": False, "name": "Hoa", "honorific": "chị"}
+
+
+async def test_h20_order_status_full_only_for_the_known_customers_own_orders():
+    owner = {"status": "known", "customer_id": "C031", "name": "X", "honorific": "anh", "phone": "0985003703"}
+    full = await run_one_tool("order__status", {"customer_phone": "0985003703"}, customer=owner)
+    assert full["orders"][0]["sku"] == "SKU-AP-X-2024"
+
+    hoa = {"status": "known", "customer_id": "C001", "name": "Hoa", "honorific": "chị", "phone": "0984726714"}
+    other = await run_one_tool("order__status", {"order_id": "OD188213"}, customer=hoa)  # C031's order
+    assert other["orders"] == [{"order_id": "OD188213", "status": "delivered"}]
+
+    stranger = {**owner, "status": "mismatch", "candidates": [{"customer_id": "C031", "name": "X", "honorific": "anh"}]}
+    short = await run_one_tool("order__status", {"customer_phone": "0985003703"}, customer=stranger)
+    assert short["orders"] and all(set(o) == {"order_id", "status"} for o in short["orders"])
+
+    unverified = {**owner, "verified": False}
+    short = await run_one_tool("order__status", {"customer_phone": "0985003703"}, customer=unverified)
+    assert short["orders"] and all(set(o) == {"order_id", "status"} for o in short["orders"])

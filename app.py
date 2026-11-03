@@ -7,7 +7,7 @@ Responsibility: assemble `CallAgent` from `Stores` (checkpointer + long-term mem
 State: all per-call data lives in the graph state, checkpointed per `thread_id` (= session_id).
 Config: `memory_enabled=False` = `baseline_no_memory` (same graph, long-term memory set to None).
 Identity: `start_call` resolves who is calling (CRM, no LLM); the graph re-checks every turn.
-Injectable: `model`, `tools` (tests use a fake model).
+Injectable: `model`, `tools`, `decider` (tests use a fake model and `FakeDecider`).
 Status: Call Brief (`start_call`) and consolidation (`end_call`) are TODO.
 """
 
@@ -21,6 +21,7 @@ from langchain_core.tools import BaseTool
 from langgraph.graph import START
 
 from core.identity import resolve
+from core.identity.decide import Decider
 from core.loop.context import LoopContext
 from core.loop.graph import build_graph
 from core.loop.stores import Stores
@@ -34,11 +35,14 @@ class CallAgent:
         model: BaseChatModel | None = None,
         tools: Sequence[BaseTool] | None = None,
         memory_enabled: bool = True,
+        decider: Decider | None = None,
     ):
         btc = load_btc_tools()  # one mock module: tools and identification see the same CRM and orders
         self.crm = btc.crm_get_customer
         tools = list(tools) if tools is not None else build_tools(btc)
-        self.graph = build_graph(model=model, tools=tools, checkpointer=stores.checkpointer, crm=self.crm)
+        self.graph = build_graph(
+            model=model, tools=tools, checkpointer=stores.checkpointer, crm=self.crm, decider=decider
+        )
         # baseline_no_memory: no long-term memory in the context; graph and state are unchanged.
         self.context = LoopContext(long_term_memory=stores.long_term_memory if memory_enabled else None)
 
@@ -49,11 +53,14 @@ class CallAgent:
     async def start_call(self, session_id: str, identity: dict, on: str) -> dict:
         """Open a call: resolve the customer, store `on` + `identity` + `customer` in the call state.
 
-        Returns the Call Brief (empty until B5).
+        Returns the Call Brief (empty until B5). A session that already has a customer is continued as is.
         """
+        config = self._config(session_id)
+        if (await self.graph.aget_state(config)).values.get("customer"):
+            return {}
         customer = resolve(identity, self.crm)
         values = {"on": on, "identity": identity, "customer": customer, "slots": {}}
-        await self.graph.aupdate_state(self._config(session_id), values, as_node=START)
+        await self.graph.aupdate_state(config, values, as_node=START)
         # TODO(B5): build_brief(identity, on) when long-term memory is enabled; measure call_brief_latency_ms
         return {}
 
