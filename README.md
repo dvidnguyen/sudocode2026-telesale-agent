@@ -1,77 +1,77 @@
 # sudocode2026-telesale-agent
 
-## Harness MVP của Huy (2026-10-23)
+Telesale / call-center agent có memory đa phiên cho SUDO CODE 2026 vòng 1: nhận diện khách, nhớ qua nhiều cuộc gọi, gọi tool BTC, bám policy (RAG), xuất trace đúng schema BTC. Repo gồm hai phần: **agent** (code ở root) và **data simulator** (sinh 120 hội thoại C-A, nằm trong `BTC-Data-Vong1-TEAMS/`).
 
-Phần của Huy được gom trong [AgentHarness/](AgentHarness/README.md): LangGraph pipeline,
-LangChain adapters cho Gemini/gateway tương thích OpenAI, hai MCP stdio server (commerce BTC + memory mock),
-RAG mock, FastAPI JSON/SSE, CLI và runner public scenarios.
-
-```powershell
-uv pip install --python .venv/Scripts/python.exe -e '.[dev]'
-$env:PYTHONUTF8='1'
-.venv/Scripts/python.exe -m pytest -q
-.venv/Scripts/python.exe -m AgentHarness --provider fake --text 'Giá SKU-AP-X bao nhiêu?'
-```
-
-Memory/RAG vẫn là mock; SSE báo tiến trình, câu trả lời được giữ lại tới khi guardrail duyệt.
-Số đo Gemini ban đầu bị giới hạn quota, chưa chứng minh đạt các KPI BTC.
-
-Repo này dùng để phát triển hệ thống telesale / call center agent cho bài SUDO CODE 2026 vòng 1.
-
-Mục tiêu dài hạn là xây dựng một hệ thống agent có memory đa phiên, tool calling, retrieval/policy grounding, ASR local cho audio, trace output đúng schema, và evaluation harness theo format BTC.
-
-Phase hiện tại đang tập trung vào data foundation: giữ source facts BTC cấp, note thiết kế dataset, và bảng customer journey để chuẩn bị sinh 120 sessions cho M1. Phần transcript generation, audio/TTS, ASR hypotheses, agent implementation và eval runner sẽ được thêm sau.
-
-## Repo layout
+## Repo map (đọc phần này để hiểu cấu trúc)
 
 ```text
-.
-├── BTC-Data-Vong1-TEAMS/        # Gói dữ liệu, schema, policy, eval public do BTC cung cấp
-│   ├── catalog/                 # CRM seed, product catalog, promotion, inventory timeline
-│   ├── data/                    # Data team tự chuẩn bị dựa trên source facts
-│   ├── eval/                    # Mock tools, reference eval, rubric
-│   ├── policy/                  # Policy/FAQ/playbook dùng làm nguồn tri thức
-│   ├── schemas/                 # Contract cho tools, trace log, scenario format
-│   ├── simulator/               # Persona + customer simulator spec (BTC) và package Python `simulator` của team
-│   │   ├── generation/          # Vòng lặp hội thoại C-A + batch runner + preflight + sample run
-│   │   ├── llm/                 # Provider interface + OpenAI/DeepSeek adapters
-│   │   ├── *.py                 # Context loader, prompt C/A, actors, patience, tool runner, facts
-│   │   └── tests/               # Unit test (pytest)
-│   └── test_set/public_sample/  # 7 public samples để hiểu format hidden test
-├── docs/
-│   ├── data/                    # Ghi chú BTC/Q&A cho việc chuẩn bị dataset
-│   └── simulator/               # Cách sinh 120 conversation + mỗi phía C/A nhận gì
-└── scripts/                     # run_pilot.sh: ping provider + chạy thử 1 session
+app.py              Composition root: lắp stores + graph + tools thành `CallAgent` (start_call → respond → end_call)
+gateway/            Cổng vào (CLI, API, eval runner): adapter mỏng, không có logic AI
+config/             Đọc .env, cấu hình LLM provider (dùng chung mọi module)
+core/               Logic agent
+├── loop/           LangGraph call loop: nodes, graph, prompts, tools (9 tool BTC), state; short-term = Postgres checkpointer
+├── identity/       "Khách là ai": resolve lúc start_call + evidence mỗi lượt, decider (LLM/Fake), bench
+├── memory/         Long-term memory trên Postgres: profile (fact + TTL) và episodic (1 row/cuộc gọi + event)
+└── rag/            Retrieval policy (Qdrant sparse BM25); code ở impl/, interface/ và mock/ còn trống
+contracts/schemas/  Schema dùng chung: call_brief, handoff_brief, tools, trace_log
+eval/               Harness đánh giá: testsets/ (hard, multi_session), reports/ (kết quả RAG); runners/ chưa có code
+tests/              Test cấp app (test_app.py); test của từng module nằm cạnh module (core/*/tests)
+scripts/            install.sh (venv + Postgres), run_pilot.sh (ping provider + chạy thử 1 session simulator)
+docker-compose.yml  Postgres 17 cho short-term + long-term memory
+docs/               Tài liệu (xem bên dưới)
+BTC-Data-Vong1-TEAMS/  Gói của BTC + simulator (xem bên dưới)
+AgentHarness/       MVP cũ của Huy (LangGraph + MCP mock + FastAPI), vẫn được `run_eval.py` và `harness-api` dùng
+run_eval.py         Entry point BTC yêu cầu; chuyển sang AgentHarness.run_eval
 ```
 
-## Current focus
+### `BTC-Data-Vong1-TEAMS/` (nguồn dữ kiện, không tự ý sửa file BTC)
 
-File chính hiện tại:
+```text
+catalog/    CRM seed, sản phẩm, khuyến mãi, tồn kho theo ngày
+policy/     Policy, FAQ, playbook telesale (nguồn cho RAG)
+schemas/    Schema BTC gốc (bản dùng chung ở contracts/schemas/)
+eval/       Mock tools, reference eval, rubric LLM judge
+test_set/   public_sample: 7 mẫu để hiểu format hidden test
+data/       Journey 120 session (customer_journey_final.csv), persona, KB nhân viên mẫu; dev/ = hội thoại đã sinh theo chunk (S001-S020, ...)
+simulator/  Package Python `simulator`: sinh hội thoại C-A (generation/ vòng lặp + batch, llm/ provider OpenAI/DeepSeek, tests/)
+```
 
-- `BTC-Data-Vong1-TEAMS/data/customer_journey_final.csv`: planning sheet 120 session / 50 journey (chưa phải transcript), có cột `customer_goal` cho từng session.
-- `BTC-Data-Vong1-TEAMS/data/persona_profiles.json`: tính cách, cách nói, câu mẫu cho khách (C).
-- `BTC-Data-Vong1-TEAMS/data/huong-dan-agent.md`: KB nghiệp vụ cho nhân viên mẫu (A).
-- `BTC-Data-Vong1-TEAMS/simulator/`: package `simulator` sinh hội thoại C-A (import vẫn là `simulator.*`, cài bằng `pip install -e .`); output vào `BTC-Data-Vong1-TEAMS/data/dev/`.
+### `docs/`
 
-Tài liệu simulator:
+```text
+architecture/   Thiết kế hiện hành: identity.md (+ sơ đồ, bench), ảnh tổng quan, multi-level memory
+simulator/      run_120_conversations.md (cách chạy), injection.md (mỗi phía C/A nhận gì)
+data/           Ghi chú chuẩn bị dataset
+adr/            Quyết định kiến trúc (0001 monorepo)
+phase1/         Thiết kế ban đầu (cũ, có thể lệch code hiện tại)
+REPO_GUIDE.md   Mô tả cũ, còn nhắc src/telesale_sim, apps/, mcp-servers/ không còn tồn tại
+```
 
-- `docs/simulator/run_120_conversations.md`: dữ liệu đầu vào, setup, cách chạy theo chunk, output, checklist review.
-- `docs/simulator/injection.md`: mỗi phía (C, A) nhận thông tin gì, cố ý không đưa gì, outcome và warning.
+## Trạng thái
 
-Bản tóm tắt cách chạy:
+- **Đang làm:** `core/identity` (v2 với `LLMDecider`, chưa gắn Jev), `core/loop`, `core/memory`.
+- **TODO:** Call Brief ở `start_call`, consolidate memory ở `end_call` (xem docstring `app.py`); RAG chưa nối vào loop.
+- **Cũ/trùng:** `AgentHarness/` (mock memory/RAG), `docs/phase1/`, `docs/REPO_GUIDE.md`.
+
+## Chạy nhanh
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -e . pytest           # cài openai và các lệnh sim-*
-.venv/bin/sim-sample --session S001 --dry-run   # xem prompt, không cần API key
-.venv/bin/sim-preflight                     # check data + key (không in giá trị key)
-bash scripts/run_pilot.sh                   # sau khi điền key vào .env: ping → 1 session thử (ghi ra thư mục tạm)
-.venv/bin/sim-batch --plan-only             # scan journey file → data/dev/index.json (6 chunk)
-.venv/bin/sim-batch                         # sinh các chunk còn thiếu vào data/dev, chạy lại để resume
+bash scripts/install.sh              # venv + Postgres (--no-db bỏ Docker, --test chạy pytest)
+.venv/bin/pytest -q                  # test
+.venv/bin/harness-chat               # CLI chat với CallAgent (cần Postgres + .env)
 ```
 
-## Notes
+Simulator sinh dữ liệu:
 
-- Source facts phải bám theo folder `BTC-Data-Vong1-TEAMS/catalog/`, `BTC-Data-Vong1-TEAMS/policy/`, `BTC-Data-Vong1-TEAMS/simulator/`, và `BTC-Data-Vong1-TEAMS/schemas/`.
-- Không đưa answer key hoặc eval-only labels trực tiếp vào customer journey sheet.
-- Local-only files, temporary generation scripts, logs, `.env`, và cache không nên push lên GitHub.
+```bash
+.venv/bin/sim-sample --session S001 --dry-run   # xem prompt, không cần API key
+.venv/bin/sim-preflight                         # check data + key
+.venv/bin/sim-batch --plan-only                 # lập kế hoạch chunk → data/dev/index.json
+.venv/bin/sim-batch                             # sinh chunk còn thiếu, chạy lại để resume
+```
+
+## Quy ước
+
+- Source facts bám `catalog/`, `policy/`, `simulator/`, `schemas/` của BTC; không đưa answer key/eval label vào journey sheet.
+- Không commit `.env`, log, cache, file sinh tạm.
+- Cập nhật bảng "Repo map" khi thêm/đổi thư mục cấp 1-2.
