@@ -16,6 +16,9 @@
 
 ## [Unreleased]
 
+### Removed
+- Xoá `AgentHarness/` (MVP cũ, không còn dùng) và entry `harness-api` trong `pyproject.toml`. `run_eval.py` vẫn giữ vì BTC yêu cầu, nhưng còn import module đã xoá.
+
 ### Changed
 - README viết lại: bảng các phần trong repo kèm công dụng, cài đặt (uv, gói RAG tối thiểu, Postgres qua `docker-compose.yml`, Qdrant + index), chạy `harness-chat` theo từng ca (khách quen, có lịch sử, chung SĐT, Zalo/FB, khách mới), và lưu ý về `run_eval.py`, `scripts/install.sh`, `requirements.txt` đang lỗi.
 - Đổi tên, chuyển chỗ: `core/loop/stores.py` → `core/memory/connect.py` (`Stores` → `MemoryDB`, `open_stores()` → `open_db()`). File này chỉ mở pool Postgres, tạo bảng, rồi trả checkpointer (short-term) và `LongTermMemory`; không thuộc vòng lặp agent. `LoopContext` → `CallContext` cho cùng bộ tên với `CallState` / `CallAgent`. Không đổi hành vi.

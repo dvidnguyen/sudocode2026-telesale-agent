@@ -21,7 +21,6 @@ Một cuộc gọi đi qua `CallAgent` (`app.py`) theo 3 bước: `start_call` �
 | `docs/architecture/` | Thiết kế hiện hành: `harness-graph.md`, `identity.md`, `rag.md` |
 | `eval/` | Báo cáo đánh giá RAG |
 | `tests/`, `core/*/tests/` | Test cấp app và test của từng module |
-| `AgentHarness/` | MVP cũ, không còn dùng (`run_eval.py` vẫn trỏ vào đây, xem Lưu ý) |
 
 ## Cài đặt
 
@@ -86,7 +85,7 @@ Simulator sinh dữ liệu: xem `docs/simulator/run_120_conversations.md` (`sim-
 
 ## Lưu ý (2026-11-06)
 
-- `run_eval.py` (entry point BTC yêu cầu) và `harness-api` còn trỏ vào `AgentHarness`, hiện bị lỗi `ModuleNotFoundError`.
+- `run_eval.py` (entry point BTC yêu cầu) còn import `AgentHarness`, package này đã xoá nên chạy sẽ lỗi `ModuleNotFoundError`. Cần viết lại trên `CallAgent`.
 - `scripts/install.sh` đang lỗi. `docker compose up` không có `-f` sẽ chọn `compose.yaml` (Qdrant) thay vì Postgres, và bước tạo bảng còn import `core.loop.stores` (đã đổi thành `core.memory.connect`). Hãy cài theo các bước ở trên.
 - `requirements.txt` không cài được (`fsspec` xung đột với `FlagEmbedding`). Bước 2 ở trên chỉ cài những gói RAG thật sự cần.
 

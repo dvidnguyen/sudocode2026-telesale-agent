@@ -32,7 +32,6 @@ sim-sample = "simulator.generation.sample_run:main"
 sim-batch = "simulator.generation.batch_run:main"
 sim-preflight = "simulator.generation.preflight:main"
 harness-chat = "gateway.cli:main"
-harness-api = "AgentHarness.apps.api.main:main"
 
 [tool.setuptools]
 include-package-data = false
@@ -41,17 +40,12 @@ py-modules = ["app"]
 [tool.setuptools.packages.find]
 
 where = [".", "BTC-Data-Vong1-TEAMS"]
-include = ["config", "config.*", "core", "core.*", "gateway", "gateway.*", "simulator", "simulator.*", "AgentHarness", "AgentHarness.*"]
-exclude = ["core.*.tests*","simulator.tests*", "AgentHarness.tests*"]
+include = ["config", "config.*", "core", "core.*", "gateway", "gateway.*", "simulator", "simulator.*"]
+exclude = ["core.*.tests*","simulator.tests*"]
 
 [tool.pytest.ini_options]
 testpaths = ["BTC-Data-Vong1-TEAMS/simulator/tests", "core/memory/tests", "core/loop/tests", "core/identity/tests", "tests"] 
 asyncio_mode = "auto"
-
-[tool.setuptools.package-data]
-"AgentHarness.contracts" = ["schemas/*.json"]
-"AgentHarness.rag" = ["fixtures.json"]
-
 
 [tool.ruff]
 target-version = "py311"
