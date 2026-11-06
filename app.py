@@ -15,25 +15,29 @@ no RAG by default).
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Sequence
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage
 from langchain_core.tools import BaseTool
 from langgraph.graph import START
 
 from core.identity import resolve
 from core.identity.decide import Decider
+from core.loop import guard
 from core.loop.context import CallContext
 from core.loop.graph import build_graph
 from core.loop.knowledge import Retriever
 from core.loop.llm import build_model
+from core.loop.nodes import is_fallback
 from core.memory.connect import MemoryDB
 from core.loop.tools import build_tools, load_btc_tools
 from core.memory.brief import build_brief
 from core.memory.consolidate import channel_of, consolidate
 
+log = logging.getLogger(__name__)
 
 class CallAgent:
     def __init__(
@@ -84,11 +88,31 @@ class CallAgent:
         return brief
 
     async def respond(self, session_id: str, text: str) -> str:
-        """Run one turn (customer text → agent ⇄ tools) and return the agent reply."""
-        result = await self.graph.ainvoke(
-            {"messages": [HumanMessage(text)]}, self._config(session_id), context=self.context
-        )
+        """Run one turn (customer text → agent ⇄ tools) and return the agent reply.
+
+        If the turn crashes (e.g. tool loop over the recursion limit), its partial messages are dropped and a
+        fixed apology is stored and returned, so the next turn starts from a clean history.
+        """
+        config = self._config(session_id)
+        try:
+            # Masked here too, so the raw CCCD / bank number never reaches the checkpoint (perceive runs after it).
+            turn = {"messages": [HumanMessage(guard.mask_input(text))]}
+            result = await self.graph.ainvoke(turn, config, context=self.context)
+        except Exception as exc:
+            log.warning("turn failed: %s", type(exc).__name__)
+            return await self._recover(config)
         return result["messages"][-1].content
+
+    async def _recover(self, config: dict) -> str:
+        """Drop what the failed turn wrote after the customer message, then add the fallback reply."""
+        messages = (await self.graph.aget_state(config)).values.get("messages", [])
+        last_human = max((i for i, m in enumerate(messages) if isinstance(m, HumanMessage)), default=-1)
+        again = any(is_fallback(m) for m in messages)
+        reply = AIMessage(guard.FALLBACK_LLM_AGAIN if again else guard.FALLBACK_LLM,
+                          response_metadata={"fallback": "turn_error"})
+        drop = [RemoveMessage(id=m.id) for m in messages[last_human + 1:]]
+        await self.graph.aupdate_state(config, {"messages": [*drop, reply], "guard_note": ""}, as_node="guard")
+        return reply.text
 
     async def end_call(self, session_id: str) -> bool:
         """Close a call: write it into long-term memory. The call state is kept in the checkpoint.

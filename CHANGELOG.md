@@ -23,6 +23,21 @@
 - `core/loop/llm.py`: tắt thinking mode của DeepSeek mặc định (`DEEPSEEK_THINKING=disabled`). `deepseek-v4-flash` tự bật thinking nếu không gửi tham số này. Khi bật thì API bỏ qua `temperature`, nên 0.3 của agent và 0 của decider trước đây không có tác dụng. Phần tắt thinking từng có trong harness cũ, mất khi viết lại `core/loop`. Bench identity 74 lượt: decider p50 1436 → 861 ms, p95 3878 → 1133 ms, 0 lần lỗi (trước 2); `phone_owner` giảm 94% → 88%; vẫn 0 lượt nhận nhầm hồ sơ.
 
 ### Added
+- Guardrail và fallback trong graph (`docs/architecture/harness-graph.md`). Luồng mới: `START → perceive → [retrieve] → turn → (tools ⇄ agent) → guard → END`.
+  - Node `perceive`: che CCCD / số tài khoản (dãy 9–14 chữ số, kể cả viết cách nhau) trong câu khách trước khi LLM thấy (`guard.mask_input`, giữ 4 số cuối). SĐT `0…` 10 số và `84…` giữ nguyên để nhận diện.
+  - Node `guard` kiểm câu trả lời cuối bằng luật (`core/loop/guard.py`, không gọi LLM):
+    - số tiền không có trong kết quả tool, Call Brief, tài liệu đã đưa vào prompt hay câu khách;
+    - nhận là người thật (PB-07);
+    - lộ nội bộ: nhà cung cấp, giá nhập / giá sàn / biên lợi nhuận kèm số.
+
+    Gặp lỗi thì xoá câu sai và cho `agent` sinh lại một lần với `guard_note`; vẫn sai thì trả câu cố định. Số dài còn sót trong câu trả lời bị che tại chỗ.
+  - Fallback:
+    - LLM trả rỗng được retry như lỗi provider; lỗi hết 3 lần thì trả câu xin lỗi cố định, từ lần thứ hai trong cuộc thì đề nghị chuyển nhân viên;
+    - `MAX_STEPS` = 40 bước mỗi lượt (mặc định của LangGraph là 10007, agent gọi tool lặp sẽ không dừng);
+    - `CallAgent.respond` bắt lượt bị crash, xoá message dở dang của lượt đó và lưu câu xin lỗi.
+  - `SYSTEM_PROMPT`: agent là trợ lý ảo (AI), không nhận là nhân viên. Thêm các luật PB-07, PB-02/04, PB-08, KM-02/06, xử lý tool lỗi và câu khách không rõ.
+  - `docs_block` viết lại chunk `KM-06`, bỏ tỷ lệ giá sàn (`knowledge.RESTRICTED`).
+  - State thêm `guard_note`, `guard_attempts`.
 - Call Brief cho khách quay lại (`core/memory/brief.py`, `schemas/call_brief.schema.json`). `start_call` dựng brief khi khách `known`. Nguồn: episode, event, profile của các cuộc trước, cộng session và đơn có sẵn trong CRM seed. Lúc bắt máy chạy kiểm tra tính mới bằng tool BTC theo `on`: KM cũ còn áp dụng không, giá hôm nay, tồn kho, trạng thái đơn → `stale_warnings`. Brief cũng có `must_not_ask`, câu mở đầu theo template, `latency_ms`. Brief nằm ở `state.brief`; prompt agent có khối "Khách quay lại", chỉ hiện khi người nói vẫn là đúng khách đó (`known`, cùng `customer_id`).
 - Consolidate ở `end_call` (`core/memory/consolidate.py`): event từ kết quả tool (`product_advised`, `price_quoted`, `order_created`, `order_updated`, `callback_scheduled`, `handoff`, không dùng LLM) và một lần gọi LLM trên transcript đã che số → profile fact (chỉ key trong whitelist; ngân sách nói ước lượng ghi `~5000000`), sản phẩm khách còn cân nhắc (xếp hạng, kèm lý do; brief đưa lên đầu và bỏ mẫu chỉ được nhắc qua), blocker, câu hỏi còn mở, blocker đã giải quyết, summary, outcome. Chỉ ghi cho khách `known` (SĐT dùng chung chưa xác nhận, khách mới không ghi), mỗi session một lần; LLM lỗi thì vẫn giữ event tool, `summary` để trống. `CallAgent(extractor=...)`, `start_call(channel=...)`, `EpisodeStore.get`.
 - Call Brief giữa cuộc: khi khách vừa thành `known` (xác nhận tên trên SĐT dùng chung, hoặc tự đọc SĐT trong chat), node `turn` dựng brief trước khi agent trả lời lại (`make_turn(..., brief_tools)`, `build_graph(brief_tools=...)`). Brief tìm phiên cũ trong CRM seed theo `customer_id`, kể cả khi SĐT dùng chung (C034 cô Loan).

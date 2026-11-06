@@ -3,36 +3,109 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, RemoveMessage, SystemMessage
+from langchain_core.runnables import Runnable
 from langgraph.runtime import Runtime
 
 from core.identity import identify_turn
 from core.identity.decide import Decider
 from core.identity.evidence import mark_asked
 from core.identity.model import CrmLookup, Customer
-from core.loop.context import CallContext
 from core.loop.knowledge import Doc, Retriever, docs_block, wants_docs
 from core.loop.prompts import SYSTEM_PROMPT, brief_block, customer_block
+from core.loop import guard
+from core.loop.context import CallContext
 from core.loop.state import CallState
 from core.memory.brief import Tools, build_brief
+
+log = logging.getLogger(__name__)
 
 
 def _prompt(
     customer: Customer | None, messages: list[BaseMessage], docs: list[Doc] | None = None, brief: dict | None = None,
+    note: str = "",
 ) -> list[BaseMessage]:
-    """System prompt + customer block + Call Brief + retrieved docs + full history (static parts first)."""
-    parts = (SYSTEM_PROMPT, customer_block(customer), brief_block(brief, customer), docs_block(docs or []))
+    """System prompt + customer + Call Brief + docs + guard note, then the full history (static parts first)."""
+    parts = (SYSTEM_PROMPT, customer_block(customer), brief_block(brief, customer), docs_block(docs or []), note)
     system = "\n".join(p for p in parts if p)
     return [SystemMessage(system), *messages]
+
+
+def is_fallback(message: BaseMessage) -> bool:
+    return isinstance(message, AIMessage) and bool(message.response_metadata.get("fallback"))
+
+
+async def _invoke(llm: Runnable, prompt: list[BaseMessage]) -> AIMessage:
+    """Model reply; a fixed apology (`fallback` in response_metadata) when the model still fails after retries."""
+    try:
+        return await llm.ainvoke(prompt)
+    except Exception as exc:  # provider down, empty replies after all retries
+        log.warning("agent model failed: %s", type(exc).__name__)
+        again = any(is_fallback(m) for m in prompt)
+        text = guard.FALLBACK_LLM_AGAIN if again else guard.FALLBACK_LLM
+        return AIMessage(text, response_metadata={"fallback": "llm_error"})
 
 
 def _drop(task: asyncio.Task) -> None:
     """Cancel a draft that is no longer needed, without an unretrieved-exception warning."""
     task.cancel()
     task.add_done_callback(lambda t: t.cancelled() or t.exception())
+
+
+def make_perceive():
+    """Perceive node: mask CCCD / bank numbers in the customer turn (same message id) and reset the guard."""
+
+    async def perceive(state: CallState) -> dict:
+        update: dict = {"guard_note": "", "guard_attempts": 0}
+        messages = state["messages"]
+        last = messages[-1] if messages else None
+        if isinstance(last, HumanMessage):
+            masked = guard.mask_input(last.text)
+            if masked != last.text:
+                update["messages"] = [HumanMessage(masked, id=last.id)]
+        return update
+
+    return perceive
+
+
+def make_guard(attempts: int = 1):
+    """Guard node: check the final reply before it reaches the customer (rules, no LLM).
+
+    Long numbers are masked in place. Ungrounded amounts, internal data or a human claim → the reply is removed
+    and `agent` regenerates it with a correction note (`attempts` times); still bad → fixed fallback reply.
+    """
+
+    async def check(state: CallState) -> dict:
+        messages = state["messages"]
+        reply = messages[-1]
+        if not isinstance(reply, AIMessage) or reply.tool_calls or is_fallback(reply):
+            return {"guard_note": ""}
+        text = guard.mask_output(reply.text)
+        extra = guard.extra_of(state.get("brief"), docs_block(state.get("docs") or []))
+        found = guard.problems(text, messages[:-1], extra)
+        if not found:
+            update: dict = {"guard_note": ""}
+            if text != reply.text:
+                update["messages"] = [AIMessage(text, id=reply.id, response_metadata=reply.response_metadata)]
+            return update
+        log.info("guard: %s", found)
+        tried = state.get("guard_attempts", 0)
+        if tried < attempts:
+            return {"messages": [RemoveMessage(id=reply.id)], "guard_note": guard.note(found),
+                    "guard_attempts": tried + 1}
+        meta = {**reply.response_metadata, "fallback": "guard", "guard": sorted(found)}
+        return {"messages": [AIMessage(guard.fallback(found), id=reply.id, response_metadata=meta)], "guard_note": ""}
+
+    return check
+
+
+def after_guard(state: CallState) -> str:
+    """Regenerate when the guard left a correction note, else end the turn."""
+    return "agent" if state.get("guard_note") else "__end__"
 
 
 def make_retrieve(retriever: Retriever):
@@ -74,11 +147,11 @@ def make_turn(llm: BaseChatModel, crm: CrmLookup, decider: Decider, brief_tools:
         docs = state.get("docs") or []
         brief = state.get("brief")
         if not customer or not messages or not isinstance(messages[-1], HumanMessage):
-            return {"messages": [await llm.ainvoke(_prompt(customer, messages, docs, brief))]}
+            return {"messages": [await _invoke(llm, _prompt(customer, messages, docs, brief))]}
         n = sum(isinstance(m, HumanMessage) for m in messages)
         agent_asked = next((m.text for m in reversed(messages[:-1]) if isinstance(m, AIMessage) and m.text), "")
         assumed = mark_asked(customer, n)
-        draft = asyncio.create_task(llm.ainvoke(_prompt(assumed, messages, docs, brief)))
+        draft = asyncio.create_task(_invoke(llm, _prompt(assumed, messages, docs, brief)))
         try:
             updated, slots = await identify_turn(customer, messages[-1].text, agent_asked, crm, decider, turn=n)
         except BaseException:
@@ -94,7 +167,7 @@ def make_turn(llm: BaseChatModel, crm: CrmLookup, decider: Decider, brief_tools:
             reply = await draft
         else:
             _drop(draft)
-            reply = await llm.ainvoke(_prompt(updated, messages, docs, new_brief))
+            reply = await _invoke(llm, _prompt(updated, messages, docs, new_brief))
         update: dict = {"messages": [reply]}
         if new_brief is not brief:
             update["brief"] = new_brief
@@ -108,10 +181,12 @@ def make_turn(llm: BaseChatModel, crm: CrmLookup, decider: Decider, brief_tools:
 
 
 def make_agent(llm: BaseChatModel):
-    """Agent node (after tool results): system prompt + customer, brief and docs blocks + history → LLM with tools."""
+    """Agent node (after tool results or a guard note): system prompt + customer, brief, docs blocks + guard note
+    + history → LLM with tools."""
 
     async def agent(state: CallState) -> dict:
-        prompt = _prompt(state.get("customer"), state["messages"], state.get("docs"), state.get("brief"))
-        return {"messages": [await llm.ainvoke(prompt)]}
+        prompt = _prompt(state.get("customer"), state["messages"], state.get("docs"), state.get("brief"),
+                         state.get("guard_note") or "")
+        return {"messages": [await _invoke(llm, prompt)]}
 
     return agent

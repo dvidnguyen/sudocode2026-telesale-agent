@@ -143,6 +143,7 @@ async def test_h20_order_status_full_only_for_the_known_customers_own_orders():
     short = await run_one_tool("order__status", {"customer_phone": "0985003703"}, customer=unverified)
     assert short["orders"] and all(set(o) == {"order_id", "status"} for o in short["orders"])
 
+
 async def test_order_create_needs_a_quoted_or_briefed_sku():
     order = {"customer_phone": "0984726714", "sku": "SKU-AP-Y", "price_vnd": 5200000}
     assert (await run_one_tool("order__create", order))["error"] == "sku_not_quoted"

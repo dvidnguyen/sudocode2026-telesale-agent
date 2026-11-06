@@ -2,7 +2,8 @@
 
 - `Retriever`: async `search(query) -> list[Doc]`; `None` in the graph = RAG off.
 - `QdrantRetriever`: wraps a sync `core.rag_*` retriever (BGE-M3 + Qdrant), loaded on first search.
-- `docs_block`: "Tài liệu" section; internal chunks are withheld, superseded ones are labelled.
+- `docs_block`: "Tài liệu" section; internal chunks are withheld, `RESTRICTED` chunks are rewritten without their
+  internal numbers, superseded ones are labelled.
 """
 
 from __future__ import annotations
@@ -24,6 +25,10 @@ RETRIEVERS = {  # --rag name → (module, class)
 MIN_WORDS = 4  # shorter customer turns ("alo em", "ừ") are not searched
 INTERNAL = "NOI-BO"  # source_file marker: internal document, never shown
 SUPERSEDED = "HET-HIEU-LUC"  # source_file marker: old policy version
+RESTRICTED = {  # chunk_id → text shown instead (the chunk holds internal numbers)
+    "KM-06": "Không tự giảm giá ngoài các chương trình đã công bố. Giá sàn là thông tin nội bộ, không nói cho khách. "
+             "Đơn số lượng lớn (từ 3 sản phẩm cùng loại) muốn giảm thêm: chuyển quản lý duyệt, không hứa mức giảm.",
+}
 
 
 class Doc(TypedDict):
@@ -100,6 +105,8 @@ def docs_block(docs: list[Doc]) -> str:
         if INTERNAL in d["source_file"]:
             lines.append(f"- [{d['chunk_id']}] Tài liệu NỘI BỘ: không được nói nội dung này cho khách "
                          "(giá nhập, nhà cung cấp, chỉ tiêu). Nếu khách hỏi thì từ chối nhẹ nhàng.")
+        elif d["chunk_id"] in RESTRICTED:
+            lines.append(f"- [{d['chunk_id']}] {d['title']}. {RESTRICTED[d['chunk_id']]}")
         elif SUPERSEDED in d["source_file"]:
             lines.append(f"- [{d['chunk_id']}] BẢN CŨ ĐÃ HẾT HIỆU LỰC, chỉ áp dụng cho đơn tạo trước ngày "
                          f"bản mới có hiệu lực (xem changelog): {d['title']}. {d['text']}")
