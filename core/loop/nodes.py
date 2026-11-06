@@ -16,23 +16,42 @@ from core.identity.decide import Decider
 from core.identity.evidence import mark_asked
 from core.identity.model import CrmLookup, Customer
 from core.loop.knowledge import Doc, Retriever, docs_block, wants_docs
-from core.loop.prompts import SYSTEM_PROMPT, brief_block, customer_block
+from core.loop.prompts import SYSTEM_PROMPT, brief_block, call_block, customer_block, earlier_block
 from core.loop import guard
 from core.loop.context import CallContext
 from core.loop.state import CallState
 from core.memory.brief import Tools, build_brief
+from core.memory.config import MemoryConfig
 
 log = logging.getLogger(__name__)
+HISTORY_TURNS = MemoryConfig().history_turns  # customer turns kept as messages in the prompt
+
+
+def window(messages: list[BaseMessage], turns: int = HISTORY_TURNS) -> tuple[list[str], list[BaseMessage]]:
+    """Split history at a customer turn: (older turns as "KH:/AG:" lines, last `turns` customer turns as messages).
+
+    Cutting before a HumanMessage never separates a tool call from its result.
+    """
+    starts = [i for i, m in enumerate(messages) if isinstance(m, HumanMessage)]
+    if len(starts) <= turns:
+        return [], messages
+    cut = starts[-turns]
+    lines = [f"{'KH' if isinstance(m, HumanMessage) else 'AG'}: {m.text}" for m in messages[:cut]
+             if isinstance(m, (HumanMessage, AIMessage)) and m.text]
+    return lines, messages[cut:]
 
 
 def _prompt(
     customer: Customer | None, messages: list[BaseMessage], docs: list[Doc] | None = None, brief: dict | None = None,
-    note: str = "",
+    note: str = "", on: str | None = None,
 ) -> list[BaseMessage]:
-    """System prompt + customer + Call Brief + docs + guard note, then the full history (static parts first)."""
-    parts = (SYSTEM_PROMPT, customer_block(customer), brief_block(brief, customer), docs_block(docs or []), note)
+    """System prompt + call date + customer + Call Brief + docs + older turns + guard note, then the recent
+    history (static parts first)."""
+    earlier, recent = window(messages)
+    parts = (SYSTEM_PROMPT, call_block(on), customer_block(customer), brief_block(brief, customer),
+             docs_block(docs or []), earlier_block(earlier), note)
     system = "\n".join(p for p in parts if p)
-    return [SystemMessage(system), *messages]
+    return [SystemMessage(system), *recent]
 
 
 def is_fallback(message: BaseMessage) -> bool:
@@ -146,12 +165,13 @@ def make_turn(llm: BaseChatModel, crm: CrmLookup, decider: Decider, brief_tools:
         messages = state["messages"]
         docs = state.get("docs") or []
         brief = state.get("brief")
+        on = state.get("on")
         if not customer or not messages or not isinstance(messages[-1], HumanMessage):
-            return {"messages": [await _invoke(llm, _prompt(customer, messages, docs, brief))]}
+            return {"messages": [await _invoke(llm, _prompt(customer, messages, docs, brief, on=on))]}
         n = sum(isinstance(m, HumanMessage) for m in messages)
         agent_asked = next((m.text for m in reversed(messages[:-1]) if isinstance(m, AIMessage) and m.text), "")
         assumed = mark_asked(customer, n)
-        draft = asyncio.create_task(_invoke(llm, _prompt(assumed, messages, docs, brief)))
+        draft = asyncio.create_task(_invoke(llm, _prompt(assumed, messages, docs, brief, on=on)))
         try:
             updated, slots = await identify_turn(customer, messages[-1].text, agent_asked, crm, decider, turn=n)
         except BaseException:
@@ -167,7 +187,7 @@ def make_turn(llm: BaseChatModel, crm: CrmLookup, decider: Decider, brief_tools:
             reply = await draft
         else:
             _drop(draft)
-            reply = await _invoke(llm, _prompt(updated, messages, docs, new_brief))
+            reply = await _invoke(llm, _prompt(updated, messages, docs, new_brief, on=on))
         update: dict = {"messages": [reply]}
         if new_brief is not brief:
             update["brief"] = new_brief
@@ -186,7 +206,7 @@ def make_agent(llm: BaseChatModel):
 
     async def agent(state: CallState) -> dict:
         prompt = _prompt(state.get("customer"), state["messages"], state.get("docs"), state.get("brief"),
-                         state.get("guard_note") or "")
+                         state.get("guard_note") or "", on=state.get("on"))
         return {"messages": [await _invoke(llm, prompt)]}
 
     return agent

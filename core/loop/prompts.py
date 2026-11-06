@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from core.identity.model import Customer
 
 SYSTEM_PROMPT = """Bạn là trợ lý ảo (AI) tư vấn bán hàng qua điện thoại của shop, xưng "em".
@@ -20,6 +22,25 @@ SYSTEM_PROMPT = """Bạn là trợ lý ảo (AI) tư vấn bán hàng qua điệ
   chưa có địa chỉ thì vẫn tạo đơn rồi xin địa chỉ sau. Tạo xong báo lại: mã đơn, sản phẩm, tổng tiền,
   thanh toán, ngày giao dự kiến.
 """
+
+
+WEEKDAYS = ("Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật")
+
+
+def call_block(on: str | None) -> str:
+    """Call date with weekday, so relative times ("chiều mai", "thứ 7 này") become ISO dates."""
+    if not on:
+        return ""
+    day = date.fromisoformat(on)
+    return (f"## Cuộc gọi\n- Hôm nay: {WEEKDAYS[day.weekday()]}, {day:%d/%m/%Y} ({on}). Quy đổi thời gian khách nói "
+            "(\"chiều mai\", \"thứ 7 này\") theo ngày này khi hẹn gọi lại hoặc báo ngày giao.")
+
+
+def earlier_block(lines: list[str]) -> str:
+    """Older turns cut from the history, as plain text (tool results dropped)."""
+    if not lines:
+        return ""
+    return "## Đầu cuộc gọi (đã rút gọn, bỏ kết quả tool)\n" + "\n".join(lines)
 
 
 def _who(c: dict) -> str:
