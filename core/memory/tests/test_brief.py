@@ -1,0 +1,236 @@
+"""Call 1 → consolidate → call 2 → Call Brief (real Postgres via the `pool` fixture, fake models)."""
+
+from __future__ import annotations
+
+import json
+import time
+
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from langgraph.checkpoint.memory import InMemorySaver
+from pydantic import Field
+
+from app import CallAgent
+from core.identity.decide import FakeDecider
+from core.loop.prompts import brief_block
+from core.memory.connect import MemoryDB
+from core.loop.tools import load_btc_tools
+from core.memory import LongTermMemory
+from core.memory.brief import build_brief
+from core.memory.config import MemoryConfig
+from core.memory.consolidate import _parse, consolidate, tool_events
+
+HOA = {"status": "known", "customer_id": "C001", "provisional": False, "name": "Hoa", "honorific": "chị",
+       "phone": "0984726714", "verified": True}
+QUOTE = {"sku": "SKU-AP-Y", "list_price_vnd": 5200000, "final_price_vnd": 5200000, "applied_promos": [
+    {"promo_code": "COD-0", "type": "freecod", "discount_vnd": 0},
+    {"promo_code": "GIFT-FILTER", "type": "gift", "discount_vnd": 0, "gift_sku": "SKU-AP-FLT-X"}]}
+CALL_1 = [
+    HumanMessage("Alo, chị muốn hỏi máy lọc không khí cho phòng ngủ khoảng 25 mét vuông."),
+    AIMessage("", tool_calls=[{"name": "pricing__get_quote", "args": {"sku": "SKU-AP-Y"}, "id": "q1"}]),
+    ToolMessage(json.dumps(QUOTE), tool_call_id="q1"),
+    AIMessage("Dạ máy AirPure Y giá 5.200.000đ, tặng màng lọc ạ."),
+    HumanMessage("Ừ để chị hỏi ông xã rồi gọi lại em nhé."),
+    AIMessage("Dạ vâng ạ."),
+]
+EXTRACTED_1 = {"facts": {"room_area_m2": 25, "has_children": True, "budget_vnd": 5000000, "shoe_size": 40},
+               "blockers": ["cần hỏi ý chồng"], "resolved": [], "open_questions": [],
+               "summary": "Chị Hoa hỏi máy lọc cho phòng 25m2, báo AirPure Y 5.200.000đ.", "outcome": "hen_goi_lai"}
+
+
+class SeenModel(GenericFakeChatModel):
+    """Fake model that records its inputs; bind_tools is a no-op."""
+
+    seen: list = Field(default_factory=list)
+
+    def bind_tools(self, tools, **kwargs):
+        return self
+
+    async def ainvoke(self, input, config=None, **kwargs):
+        self.seen.append(input)
+        return await super().ainvoke(input, config, **kwargs)
+
+
+def extractor(*replies: dict) -> GenericFakeChatModel:
+    return GenericFakeChatModel(messages=iter([AIMessage(json.dumps(r, ensure_ascii=False)) for r in replies]))
+
+
+def test_tool_events_quote_keeps_offer_promos_only():
+    events = tool_events(CALL_1, "2026-10-15")
+    assert [e.type for e in events] == ["product_advised", "price_quoted"]
+    assert events[1].payload == {"sku": "SKU-AP-Y", "list_price_vnd": 5200000, "price_quoted_vnd": 5200000,
+                                 "promo_codes": ["GIFT-FILTER"], "quoted_on": "2026-10-15"}
+    assert events[1].turn == 1
+
+
+def test_parse_drops_unknown_keys_and_outcomes():
+    out = _parse("```json\n" + json.dumps({**EXTRACTED_1, "outcome": "maybe", "resolved": ["x", "e1"]}) + "\n```",
+                 MemoryConfig(), {"e1"})
+    assert out.facts == {"room_area_m2": "25", "has_children": "true", "budget_vnd": "5000000"}
+    assert out.outcome == "khac" and out.resolved == ["e1"]
+
+
+async def test_returning_customer_gets_brief(pool):
+    memory, tools = LongTermMemory(pool), load_btc_tools().TOOLS
+    assert await consolidate(memory, extractor(EXTRACTED_1), session_id="S1", customer=HOA, channel="hotline",
+                             on="2026-10-15", messages=CALL_1)
+
+    brief = await build_brief(memory, HOA, "2026-10-17", tools, started=time.perf_counter())
+    assert brief["is_returning"] and brief["n_previous_sessions"] == 1
+    assert brief["last_session"]["outcome"] == "hen_goi_lai"
+    product = brief["products_advised"][0]
+    assert (product["sku"], product["price_quoted_vnd"], product["promo_code"]) == ("SKU-AP-Y", 5200000, "GIFT-FILTER")
+    assert product["promo_still_active"] is True and brief["stale_warnings"] == []
+    assert {"room_area_m2", "has_children", "budget_vnd", "product_advised"} <= set(brief["must_not_ask"])
+    assert brief["open_blockers"] == ["cần hỏi ý chồng"]
+    assert "chị Hoa" in brief["suggested_opening"] and brief["latency_ms"] >= 0
+
+    late = await build_brief(memory, HOA, "2026-11-20", tools, started=time.perf_counter())  # GIFT-FILTER ended 10-22
+    assert late["products_advised"][0]["promo_still_active"] is False
+    assert any("GIFT-FILTER" in w for w in late["stale_warnings"])
+    assert "budget_vnd" not in late["must_not_ask"]  # budget TTL 30 days
+
+
+async def test_consolidate_once_and_never_for_unconfirmed_speakers(pool):
+    memory = LongTermMemory(pool)
+    shared = {**HOA, "status": "ambiguous", "provisional": True, "customer_id": "N-1"}
+    assert not await consolidate(memory, extractor(EXTRACTED_1), session_id="S1", customer=shared,
+                                 channel="hotline", on="2026-10-15", messages=CALL_1)
+    assert await memory.episodes.get("S1") is None
+    assert await consolidate(memory, extractor(EXTRACTED_1), session_id="S1", customer=HOA, channel="hotline",
+                             on="2026-10-15", messages=CALL_1)
+    assert not await consolidate(memory, extractor(EXTRACTED_1), session_id="S1", customer=HOA, channel="hotline",
+                                 on="2026-10-15", messages=CALL_1)
+    assert len(await memory.episodes.session_events("S1")) == 3  # product_advised, price_quoted, blocker_raised
+
+
+async def test_later_call_resolves_blocker(pool):
+    memory = LongTermMemory(pool)
+    await consolidate(memory, extractor(EXTRACTED_1), session_id="S1", customer=HOA, channel="hotline",
+                      on="2026-10-15", messages=CALL_1)
+    blocker = (await memory.episodes.open_items("C001"))[0]["id"]
+    done = {"facts": {}, "blockers": [], "resolved": [blocker], "open_questions": [],
+            "summary": "Chồng đồng ý, chị Hoa đặt máy.", "outcome": "chot_don"}
+    await consolidate(memory, extractor(done), session_id="S2", customer=HOA, channel="hotline",
+                      on="2026-10-17", messages=[HumanMessage("Ông xã chị đồng ý rồi.")])
+    brief = await build_brief(memory, HOA, "2026-10-18", load_btc_tools().TOOLS, started=time.perf_counter())
+    assert brief["open_blockers"] == [] and brief["last_session"]["session_id"] == "S2"
+
+
+async def test_extraction_failure_keeps_tool_events(pool):
+    memory = LongTermMemory(pool)
+    broken = GenericFakeChatModel(messages=iter([AIMessage("not json")]))
+    assert await consolidate(memory, broken, session_id="S1", customer=HOA, channel="hotline", on="2026-10-15",
+                             messages=CALL_1)
+    episode = await memory.episodes.get("S1")
+    assert episode["summary"] is None  # left for a later sweep
+    assert [e["type"] for e in await memory.episodes.session_events("S1")] == ["product_advised", "price_quoted"]
+
+
+def test_brief_block_only_for_the_confirmed_customer():
+    brief = {"customer_id": "C001", "is_returning": True, "n_previous_sessions": 1, "must_not_ask": ["room_area_m2"],
+             "last_session": {"date": "2026-10-15", "channel": "hotline", "summary": "Hỏi máy lọc.", "outcome": "hen_goi_lai"},
+             "suggested_opening": "Dạ em chào chị Hoa ạ."}
+    assert "Khách quay lại" in brief_block(brief, HOA)
+    assert "diện tích phòng" in brief_block(brief, HOA)
+    assert brief_block(brief, {**HOA, "status": "mismatch"}) == ""
+    assert brief_block(brief, {**HOA, "customer_id": "C002"}) == ""
+    assert brief_block({**brief, "is_returning": False}, HOA) == ""
+
+
+async def test_call_agent_two_calls(pool):
+    """start_call → respond → end_call, then call 2 sees the brief in the prompt; baseline sees nothing."""
+    db = MemoryDB(checkpointer=InMemorySaver(), long_term_memory=LongTermMemory(pool))
+    model = SeenModel(messages=iter([AIMessage("Dạ vâng ạ."), AIMessage("Dạ em chào chị Hoa ạ."),
+                                     AIMessage("Dạ em chào chị ạ.")]))
+    agent = CallAgent(db, model=model, decider=FakeDecider(), extractor=extractor(EXTRACTED_1))
+    assert (await agent.start_call("S1", {"phone": "0984726714"}, "2026-10-15"))["is_returning"] is False
+    await agent.respond("S1", "Ừ để chị hỏi ông xã rồi gọi lại em nhé.")
+    assert await agent.end_call("S1")
+
+    brief = await agent.start_call("S2", {"phone": "0984726714"}, "2026-10-17")
+    assert brief["is_returning"] and brief["open_blockers"] == ["cần hỏi ý chồng"]
+    await agent.respond("S2", "Alo, hôm trước chị có gọi hỏi máy lọc không khí đó em.")
+    system = next(m for m in model.seen[-1] if isinstance(m, SystemMessage)).content
+    assert "Khách quay lại" in system and "cần hỏi ý chồng" in system
+
+    baseline = CallAgent(db, model=model, memory_enabled=False, decider=FakeDecider())
+    assert await baseline.start_call("S3", {"phone": "0984726714"}, "2026-10-17") == {}
+    await baseline.respond("S3", "Alo em ơi.")
+    system = next(m for m in model.seen[-1] if isinstance(m, SystemMessage)).content
+    assert "Khách quay lại" not in system
+    assert not await baseline.end_call("S3")
+
+
+def test_parse_drops_facts_with_the_wrong_shape():
+    reply = {**EXTRACTED_1, "facts": {"address": "chị Hoa", "room_area_m2": "khoảng 25", "has_children": True,
+                                      "honorific": "chị", "payment_method": "cod"}}
+    assert _parse(json.dumps(reply, ensure_ascii=False), MemoryConfig(), set()).facts == {
+        "has_children": "true", "honorific": "chị", "payment_method": "cod"}
+    ok = {**EXTRACTED_1, "facts": {"address": "75 Trần Hưng Đạo, Ninh Kiều, Cần Thơ"}}
+    assert _parse(json.dumps(ok, ensure_ascii=False), MemoryConfig(), set()).facts == {
+        "address": "75 Trần Hưng Đạo, Ninh Kiều, Cần Thơ"}
+
+
+def test_parse_keeps_quoted_skus_and_loose_budget():
+    reply = {**EXTRACTED_1, "facts": {"budget_vnd": "~5000000"},
+             "considering": [{"sku": "SKU-AP-Y", "reason": "có khóa trẻ em"}, {"sku": "SKU-NOPE"}, {"sku": "SKU-AP-Y"}]}
+    out = _parse(json.dumps(reply, ensure_ascii=False), MemoryConfig(), set(), {"SKU-AP-X", "SKU-AP-Y"})
+    assert out.facts == {"budget_vnd": "~5000000"}
+    assert out.considering == [{"sku": "SKU-AP-Y", "reason": "có khóa trẻ em"}]
+
+
+async def test_brief_puts_considered_product_first(pool):
+    memory = LongTermMemory(pool)
+    quote_x = {**QUOTE, "sku": "SKU-AP-X", "list_price_vnd": 4890000, "final_price_vnd": 4890000}
+    call = [
+        HumanMessage("Nhà chị có bé nhỏ, ngân sách tầm 5 triệu thôi em."),
+        AIMessage("", tool_calls=[{"name": "pricing__get_quote", "args": {"sku": "SKU-AP-X"}, "id": "x"},
+                                  {"name": "pricing__get_quote", "args": {"sku": "SKU-AP-Y"}, "id": "y"},
+                                  {"name": "pricing__get_quote", "args": {"sku": "SKU-XM-4L"}, "id": "m"}]),
+        ToolMessage(json.dumps(quote_x), tool_call_id="x"),
+        ToolMessage(json.dumps(QUOTE), tool_call_id="y"),
+        ToolMessage(json.dumps({**QUOTE, "sku": "SKU-XM-4L", "final_price_vnd": 2990000}), tool_call_id="m"),
+        AIMessage("Tiết kiệm thì AirPure X, an toàn cho bé thì AirPure Y ạ."),
+    ]
+    reply = {**EXTRACTED_1, "facts": {"budget_vnd": "~5000000", "has_children": True},
+             "considering": [{"sku": "SKU-AP-Y", "reason": "có khóa trẻ em, hợp nhà có bé"},
+                             {"sku": "SKU-AP-X", "reason": "vừa ngân sách"}]}
+    await consolidate(memory, extractor(reply), session_id="S1", customer=HOA, channel="hotline",
+                      on="2026-10-15", messages=call)
+    brief = await build_brief(memory, HOA, "2026-10-17", load_btc_tools().TOOLS, started=time.perf_counter())
+    assert [(p["sku"], p["reason"]) for p in brief["products_advised"]] == [
+        ("SKU-AP-Y", "có khóa trẻ em, hợp nhà có bé"), ("SKU-AP-X", "vừa ngân sách")]  # Xiaomi left out
+    block = brief_block(brief, HOA)
+    assert "khoảng 5.000.000đ (khách nói ước lượng" in block
+    assert block.index("SKU-AP-Y") < block.index("SKU-AP-X")
+
+
+async def test_shared_phone_gets_brief_once_the_speaker_is_confirmed(pool):
+    """C034 Loan / C035 Dung share a phone: no brief at call start, Loan's brief right after she says who she is."""
+    from core.identity.decide import Answer
+
+    db = MemoryDB(checkpointer=InMemorySaver(), long_term_memory=LongTermMemory(pool))
+    model = SeenModel(messages=iter([AIMessage("draft"), AIMessage("Dạ em chào cô Loan ạ.")]))
+    agent = CallAgent(db, model=model, decider=FakeDecider({"speaker": Answer("A", 0.95)}))  # A = C034
+    assert await agent.start_call("S1", {"phone": "0958421083"}, "2026-10-15") == {}
+    assert await agent.respond("S1", "cô Loan đây em") == "Dạ em chào cô Loan ạ."
+    state = (await agent.graph.aget_state({"configurable": {"thread_id": "S1"}})).values
+    assert state["brief"]["customer_id"] == "C034" and state["brief"]["last_session"]["session_id"] == "S-OLD-3"
+    first, final = (next(m for m in seen if isinstance(m, SystemMessage)).content for seen in model.seen)
+    assert "Khách quay lại" not in first and "chờ con gái quyết" in final
+
+
+async def test_customer_changing_their_mind_supersedes_the_old_value(pool):
+    memory = LongTermMemory(pool)
+    first = {**EXTRACTED_1, "facts": {"address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội"}}
+    moved = {"facts": {"address": "45 Nguyễn Trãi, Thanh Xuân, Hà Nội"}, "blockers": [], "resolved": [],
+             "open_questions": [], "summary": "Chị Hoa đổi địa chỉ giao hàng.", "outcome": "khac"}
+    await consolidate(memory, extractor(first), session_id="S1", customer=HOA, channel="hotline",
+                      on="2026-10-15", messages=CALL_1)
+    await consolidate(memory, extractor(moved), session_id="S2", customer=HOA, channel="hotline",
+                      on="2026-10-20", messages=[HumanMessage("Chị chuyển nhà rồi, giao về 45 Nguyễn Trãi nhé.")])
+    brief = await build_brief(memory, HOA, "2026-10-21", load_btc_tools().TOOLS, started=time.perf_counter())
+    assert brief["profile_facts"]["address"]["value"] == "45 Nguyễn Trãi, Thanh Xuân, Hà Nội"
+    history = await memory.profile.history("C001", "address")
+    assert len(history) == 2 and history[0]["superseded_by"] == history[1]["id"]

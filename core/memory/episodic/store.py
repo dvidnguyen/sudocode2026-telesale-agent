@@ -105,6 +105,13 @@ class EpisodeStore:
             )
         return event_id
 
+    async def get(self, session_id: str) -> dict | None:
+        """One call, or None if not opened."""
+        async with self.pool.connection() as conn:
+            cur = await conn.execute("SELECT * FROM episodes WHERE session_id=%s", (session_id,))
+            row = await cur.fetchone()
+            return _episode(row) if row else None
+
     async def recent(self, customer_id: str, limit: int = 3) -> list[dict]:
         """Latest calls first."""
         async with self.pool.connection() as conn:

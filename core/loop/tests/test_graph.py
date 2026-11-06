@@ -142,3 +142,23 @@ async def test_h20_order_status_full_only_for_the_known_customers_own_orders():
     unverified = {**owner, "verified": False}
     short = await run_one_tool("order__status", {"customer_phone": "0985003703"}, customer=unverified)
     assert short["orders"] and all(set(o) == {"order_id", "status"} for o in short["orders"])
+
+async def test_order_create_needs_a_quoted_or_briefed_sku():
+    order = {"customer_phone": "0984726714", "sku": "SKU-AP-Y", "price_vnd": 5200000}
+    assert (await run_one_tool("order__create", order))["error"] == "sku_not_quoted"
+
+    model = FakeToolModel(messages=iter([
+        tool_call("pricing__get_quote", {"sku": "SKU-SN-RUN2"}),
+        tool_call("order__create", {"customer_phone": "0994893949", "sku": "SKU-SN-RUN2-41-DEN", "price_vnd": 1521000}),
+        AIMessage("xong"),
+    ]))
+    state = {"messages": [{"role": "user", "content": "lên đơn"}], "on": "2026-10-16"}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    created = json.loads([m for m in result["messages"] if isinstance(m, ToolMessage)][-1].content)
+    assert created["status"] == "created"  # variant of a quoted product
+
+    briefed = {"messages": [{"role": "user", "content": "lên đơn"}], "on": "2026-10-17",
+               "brief": {"products_advised": [{"sku": "SKU-AP-Y"}]}}
+    model = FakeToolModel(messages=iter([tool_call("order__create", order), AIMessage("xong")]))
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(briefed)
+    assert json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)["status"] == "created"

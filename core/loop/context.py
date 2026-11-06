@@ -8,5 +8,5 @@ from core.memory import LongTermMemory
 
 
 @dataclass
-class LoopContext:
+class CallContext:
     long_term_memory: LongTermMemory | None = None  # None = baseline_no_memory (no long-term reads/writes) 

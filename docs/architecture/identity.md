@@ -2,7 +2,7 @@
 
 > Trạng thái: phiên bản 1 đã chạy trên `main` · **phiên bản 2 đã implement với `LLMDecider` (DeepSeek), đã có benchmark lần 1; chưa gắn Jev** · Cập nhật: 2026-11-04
 
-> **Thay đổi 2026-11-04: bỏ trạng thái lệch hồ sơ (`mismatch`).** Các ca nhận diện BTC cho cụ thể gồm: khách có hoặc không có trong CRM, nhận diện qua SĐT / Zalo ID / FB ID (Case 2, `SAMPLE-04`), và 2 người dùng chung SĐT (`DIEU-CHINH-DE.md` mục 11; CRM seed C034/C035 có `shared_phone_with`). Đề có nhắc "người khác dùng chung số điện thoại" trong định nghĩa memory poisoning. Nhưng 7 ca mẫu và CRM seed không có ca SĐT chỉ thuộc một người trong CRM mà người khác (không có trong CRM) cầm máy; ca đó chỉ có trong dữ liệu team tự sinh. Bộ test ẩn chưa xác minh được. Vì vậy khách **đã biết** không còn bị hỏi `denies_owner` mỗi lượt: Jev / decider chỉ được gọi khi câu có SĐT. Jev chạy song song với bản nháp của agent, nên phần bớt được là một lần gọi LLM mỗi lượt, cộng lần sinh lại câu trả lời mỗi khi Jev báo nhầm "có thể không phải chủ hồ sơ". Độ trễ của lượt bình thường gần như không đổi. Các đoạn nói về lệch hồ sơ bên dưới được đánh dấu *(đã bỏ)* và giữ lại để tham khảo.
+> **Thay đổi 2026-11-04: bỏ trạng thái lệch hồ sơ (`mismatch`).** Các ca nhận diện BTC cho cụ thể gồm: khách có hoặc không có trong CRM, nhận diện qua SĐT / Zalo ID / FB ID (Case 2, `SAMPLE-04`), và 2 người dùng chung SĐT (`DIEU-CHINH-DE.md` mục 11; CRM seed C034/C035 có `shared_phone_with`). Đề có nhắc "người khác dùng chung số điện thoại" trong định nghĩa memory poisoning. Nhưng 7 ca mẫu và CRM seed không có ca SĐT chỉ thuộc một người trong CRM mà người khác (không có trong CRM) cầm máy; ca đó chỉ có trong dữ liệu team tự sinh. Bộ test ẩn chưa xác minh được. Vì vậy khách **đã biết** không còn bị hỏi `denies_owner` mỗi lượt: Jev / decider chỉ được gọi khi câu có SĐT. Jev chạy song song với bản nháp của agent, nên phần bớt được là một lần gọi LLM mỗi lượt, cộng lần sinh lại câu trả lời mỗi khi Jev báo nhầm "có thể không phải chủ hồ sơ". Độ trễ của lượt bình thường gần như không đổi. Các đoạn nói về lệch hồ sơ bên dưới được đánh dấu *(đã bỏ)* và giữ lại để tham khảo. Call Brief giờ được dựng cả giữa cuộc khi khách vừa thành **đã biết** (mục 12.6).
 > Tài liệu này dành cho mọi người trong team, kể cả người chưa từng làm phần này. Đọc từ trên xuống: phần đầu giải thích vấn đề và khái niệm, phần giữa đi qua flow, cách dùng Jev và ví dụ, phần cuối là chi tiết để implement.
 
 ---
@@ -42,7 +42,7 @@ Những thông tin này gọi chung là *định danh của kênh*. Chúng là m
 
 **Hồ sơ tạm `N-…`.** Khi chưa biết khách là ai, hệ thống vẫn cần một chỗ để ghi lại cuộc gọi này. Vì vậy nó tạo một mã tạm bắt đầu bằng `N-`. Nếu về sau biết được đó là khách `C017`, dữ liệu trong hồ sơ tạm được chuyển sang `C017`. Mã tạm được giữ nguyên suốt cuộc gọi, không bao giờ bị thay bằng một mã tạm khác, để không mất dữ liệu.
 
-**Liên kết đã học (`customer_identities`).** Đây là một bảng trong Postgres ghi lại những gì hệ thống tự học được, ví dụ "Facebook ID `fb.hạnh.274` chính là khách `C017`". CRM của BTC không có sẵn thông tin này; hệ thống học được khi khách tự cho biết trong lúc nói chuyện.
+**Liên kết đã học (`customer_identities`, chưa làm).** Đây là bảng dự kiến trong Postgres để ghi lại những gì hệ thống tự học được, ví dụ "Facebook ID `fb.hạnh.274` chính là khách `C017`". CRM của BTC không có sẵn thông tin này; hệ thống học được khi khách tự cho biết trong lúc nói chuyện.
 
 **Call Brief.** Bản tóm tắt về khách được nạp cho agent ngay khi bắt máy: khách đã gọi mấy lần, đã được tư vấn gì, giá đã báo, còn vướng gì. Call Brief chỉ dựng được khi đã biết khách là ai, nên nhận diện luôn phải chạy trước.
 
@@ -468,7 +468,7 @@ So với phiên bản 1: bỏ `confirm_attempts`, thêm `ruled_out`, `ask_turn`,
 
 `ruled_out` gồm những người bị loại theo bất kỳ cách nào: khách phủ nhận, ứng viên còn lại khi đã xác nhận được người khác, ứng viên cũ khi khách đọc số của mình ra người khác, và chủ hồ sơ khi người đang nói là người lạ. Danh sách này được mang theo qua mọi lần đổi trạng thái.
 
-Bảng `customer_identities` trong Postgres hiện có các cột `customer_id`, `kind`, `value`. Đề xuất thêm `verified`, `source_session_id`, `created_at` để biết liên kết có đáng tin không và học được từ cuộc gọi nào. Bảng này thuộc `core/memory`, nên thay đổi cần người phụ trách memory duyệt.
+Bảng `customer_identities` đã bỏ khỏi schema (2026-11-06) vì chưa có code đọc hay ghi; khi làm lại thì dùng các cột `customer_id`, `kind`, `value`, và đề xuất thêm `verified`, `source_session_id`, `created_at` để biết liên kết có đáng tin không và học được từ cuộc gọi nào. Bảng này thuộc `core/memory`, nên thay đổi cần người phụ trách memory duyệt.
 
 ### 12.2 Interface của bộ phán đoán
 
@@ -517,7 +517,11 @@ Benchmark: `python -m core.identity.bench` chạy decider trên `core/identity/b
 
 ### 12.6 Call Brief theo kết quả nhận diện
 
-> Trạng thái: đã chốt hướng (2026-11-03), chưa implement.
+> Trạng thái (2026-11-04): **đã implement bản đơn giản**, chưa có bảng lọc theo `verified`, `brief_view`, tải sẵn ứng viên hay `matches_record` bên dưới.
+> - `start_call`: khách **đã biết** → `build_brief` (`core/memory/brief.py`), lưu vào `state.brief`.
+> - Giữa cuộc: khách vừa thành **đã biết** (chưa chắc → đã biết khi xác nhận tên; chưa biết → đã biết khi tự đọc SĐT) → node `turn` gọi `build_brief` trước khi agent trả lời lại (`core/loop/nodes.py`, `brief_for`).
+> - Agent chỉ thấy khối "Khách quay lại" khi khách đang **đã biết** và đúng `customer_id` của brief (`brief_block` trong `core/loop/prompts.py`).
+> - Phần thiết kế chi tiết dưới đây giữ lại để tham khảo; làm tiếp khi có ca BTC cần.
 
 **Nguyên tắc: tải và hiển thị là hai việc khác nhau.** Brief có thể đã nằm trong state, nhưng agent chỉ thấy phần mà trạng thái hiện tại cho phép. Một hàm duy nhất, `brief_view(brief, customer)`, quyết định phần đó. Khối "Khách hàng" trong prompt và tool CRM đều đọc qua hàm này, nên không có chỗ nào hiển thị lệch.
 

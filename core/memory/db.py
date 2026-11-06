@@ -17,30 +17,6 @@ from psycopg_pool import AsyncConnectionPool
 from core.memory.config import MemoryConfig
 
 SCHEMA = """
--- Channel identity → customer. No UNIQUE(kind, value): two people can share one phone.
-CREATE TABLE IF NOT EXISTS customer_identities (
-    customer_id TEXT NOT NULL,
-    kind TEXT NOT NULL,            -- 'phone' | 'zalo_id' | 'fb_id'
-    value TEXT NOT NULL,
-    UNIQUE (kind, value, customer_id)
-);
-
--- Raw chat log, one row per turn (like BTC trace). Written after each turn.
--- Consolidation at end of call reads rows with consolidated = false.
-CREATE TABLE IF NOT EXISTS chat_log (
-    id TEXT PRIMARY KEY,           -- UUIDv7
-    session_id TEXT NOT NULL,
-    customer_id TEXT,              -- NULL until customer is identified
-    channel TEXT NOT NULL,         -- 'hotline' | 'zalo_oa' | 'chat_fanpage'
-    call_date DATE NOT NULL,
-    turn INTEGER NOT NULL,         -- starts at 1, like BTC trace
-    customer_text TEXT NOT NULL,   -- PII masked
-    agent_text TEXT NOT NULL,      -- '' if not answered yet
-    tool_calls JSONB NOT NULL DEFAULT '[]',  -- [{name, args, result}], internal `_...` fields stripped
-    consolidated BOOLEAN NOT NULL DEFAULT FALSE,
-    UNIQUE (session_id, turn)
-);
-
 -- Profile: durable facts about the customer. New value = new row, old row points superseded_by to it.
 CREATE TABLE IF NOT EXISTS profile_facts (
     id TEXT PRIMARY KEY,           -- UUIDv7
@@ -53,7 +29,7 @@ CREATE TABLE IF NOT EXISTS profile_facts (
 );
 CREATE INDEX IF NOT EXISTS idx_facts_customer ON profile_facts (customer_id, key);
 
--- Episodic: one row per call. Created at call start, summary/outcome filled at call end.
+-- Episodic: one row per call, written at call end by consolidate.
 CREATE TABLE IF NOT EXISTS episodes (
     session_id TEXT PRIMARY KEY,
     customer_id TEXT NOT NULL,
@@ -65,8 +41,7 @@ CREATE TABLE IF NOT EXISTS episodes (
 );
 CREATE INDEX IF NOT EXISTS idx_episodes_customer ON episodes (customer_id, call_date);
 
--- What happened during a call, append-only. Tool events written in-turn,
--- LLM events written at call end.
+-- What happened during a call, append-only; written at call end (tool results + LLM extraction).
 CREATE TABLE IF NOT EXISTS episode_events (
     id TEXT PRIMARY KEY,           -- UUIDv7
     session_id TEXT NOT NULL REFERENCES episodes (session_id) ON DELETE CASCADE,
@@ -76,7 +51,7 @@ CREATE TABLE IF NOT EXISTS episode_events (
     turn INTEGER,
     type TEXT NOT NULL,
     payload JSONB NOT NULL DEFAULT '{}',
-    source TEXT NOT NULL,          -- 'tool' | 'llm' | 'crm_seed'
+    source TEXT NOT NULL,          -- 'tool' | 'llm'
     ref_event_id TEXT REFERENCES episode_events (id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_events_customer ON episode_events (customer_id, type);
@@ -94,7 +69,7 @@ def _uuid7_fallback() -> uuid.UUID:
 
 
 def new_id() -> str:
-    """UUIDv7: time prefix, so ORDER BY id = insert order. Turn order within a call still uses chat_log.turn."""
+    """UUIDv7: time prefix, so ORDER BY id = insert order."""
     return str(uuid.uuid7() if hasattr(uuid, "uuid7") else _uuid7_fallback())
 
 

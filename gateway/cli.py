@@ -13,7 +13,7 @@ from uuid import uuid4
 from app import CallAgent
 from config.env import load_env_file
 from core.loop.knowledge import RETRIEVERS, QdrantRetriever
-from core.loop.stores import open_stores
+from core.memory.connect import open_db
 
 
 async def run(args: argparse.Namespace) -> None:
@@ -29,8 +29,8 @@ async def run(args: argparse.Namespace) -> None:
         except Exception as exc:  # missing deps, Qdrant down, no index
             print(f"!!! RAG TẮT ({args.rag}): {type(exc).__name__}: {exc}\n!!! Agent chạy không có tài liệu chính sách.")
             retriever = None
-    async with open_stores() as stores:
-        agent = CallAgent(stores, retriever=retriever)
+    async with open_db() as db:
+        agent = CallAgent(db, retriever=retriever)
         identity = {k: v for k, v in (("phone", args.phone), ("zalo_id", args.zalo_id), ("fb_id", args.fb_id)) if v}
         await agent.start_call(session_id, identity, args.on)
         try:

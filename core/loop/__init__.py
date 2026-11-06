@@ -6,6 +6,6 @@
 - `llm.py`      chat model for the agent (`build_model`)
 - `tools.py`    the 9 wrapped BTC tools (`build_tools`)
 - `state.py`    `CallState`: short-term state (`messages`, `on`, `identity`, `customer`, `slots`), checkpointed
-- `context.py`  `LoopContext`: per-call dependencies (`long_term_memory`), not checkpointed
-- `stores.py`   `open_stores()`: one Postgres pool for the checkpointer + long-term memory
+- `context.py`  `CallContext`: per-call dependencies (`long_term_memory`), not checkpointed
+Memory database (checkpointer + long-term memory, one Postgres pool): `core/memory/connect.py` (`open_db`).
 """

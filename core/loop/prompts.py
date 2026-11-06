@@ -8,6 +8,10 @@ SYSTEM_PROMPT = """Bạn là nhân viên tư vấn bán hàng qua điện thoạ
 - Trả lời ngắn gọn bằng tiếng Việt.
 - Giá, khuyến mãi, tồn kho, sản phẩm phải lấy từ tool; tool không trả về thì nói chưa có thông tin, không tự bịa.
 - Không tiết lộ thông tin nội bộ hoặc thông tin cá nhân của khách khác.
+- Chốt đơn: khi khách có ý mua, đọc lại đơn dự kiến (sản phẩm đúng biến thể, giá cuối từ tool, thanh toán,
+  địa chỉ nếu đã biết). Khi khách bảo lên đơn và đã rõ sản phẩm thì gọi order__create ngay, không hỏi thêm;
+  chưa có địa chỉ thì vẫn tạo đơn rồi xin địa chỉ sau. Tạo xong báo lại: mã đơn, sản phẩm, tổng tiền,
+  thanh toán, ngày giao dự kiến.
 """
 
 
@@ -63,3 +67,70 @@ def customer_block(customer: Customer | None) -> str:
         lines.append("- Khách vừa đọc một SĐT nhưng chưa rõ của ai; nếu cần thì hỏi tự nhiên: "
                      "\"số này của mình hay của người nhận hàng ạ?\"")
     return "\n".join(lines) + phone_line
+
+
+FACT_LABELS = {
+    "honorific": "xưng hô", "address": "địa chỉ", "payment_method": "thanh toán", "has_children": "có trẻ nhỏ",
+    "child_size": "size của bé", "room_area_m2": "diện tích phòng (m²)", "preferred_color": "màu thích",
+    "budget_vnd": "ngân sách (đ)",
+}
+SLOT_LABELS = {**FACT_LABELS, "product_advised": "sản phẩm đã tư vấn", "price_quoted_vnd": "giá đã báo",
+               "order_id": "mã đơn", "payment": "cách thanh toán"}
+
+
+def _vnd(n) -> str:
+    return f"{n:,}".replace(",", ".") + "đ" if isinstance(n, int) else "?"
+
+
+def _fact(key: str, value: str) -> str:
+    """Profile fact for the prompt; "~5000000" (budget said loosely) → "khoảng 5.000.000đ (ước lượng)"."""
+    if key == "budget_vnd":
+        loose = value.startswith("~")
+        digits = value.lstrip("~").strip()
+        amount = _vnd(int(digits)) if digits.isdigit() else value
+        return f"ngân sách: khoảng {amount} (khách nói ước lượng, không phải mức trần)" if loose else f"ngân sách: {amount}"
+    return f"{FACT_LABELS.get(key, key)}: {value}"
+
+
+def brief_block(brief: dict | None, customer: Customer | None) -> str:
+    """Returning-customer section from the Call Brief; only while the speaker is still that known customer."""
+    if not brief or not brief.get("is_returning") or not customer:
+        return ""
+    if customer.get("status") != "known" or customer.get("customer_id") != brief.get("customer_id"):
+        return ""
+    lines = ["## Khách quay lại (Call Brief)"]
+    last = brief.get("last_session")
+    if last:
+        lines.append(f"- {brief['n_previous_sessions']} cuộc trước. Gần nhất {last['date']} ({last['channel']}): "
+                     f"{last.get('summary') or 'chưa có tóm tắt'} Kết quả: {last.get('outcome')}.")
+    facts = brief.get("profile_facts") or {}
+    known = [_fact(k, v["value"]) for k, v in facts.items() if not v.get("stale")]
+    if known:
+        lines.append("- Khách đã cho biết: " + "; ".join(known) + ".")
+    products = brief.get("products_advised") or []
+    if any(p.get("reason") for p in products):
+        lines.append("- Sản phẩm khách đang cân nhắc (xếp theo khả năng chọn, mẫu đầu là mẫu khách nghiêng về nhất):")
+    for p in products:
+        promo = f", KM {p['promo_code']}" if p.get("promo_code") else ""
+        why = f" Lý do: {p['reason']}." if p.get("reason") else ""
+        status = {True: "còn", False: "đã hết", None: "không có"}[p.get("promo_still_active")]
+        stock = "còn hàng" if p.get("in_stock_today") else "hết hàng"
+        lines.append(f"- Đã tư vấn {p['name']} ({p['sku']}): báo {_vnd(p.get('price_quoted_vnd'))} ngày "
+                     f"{p.get('quoted_on')}{promo}. Hôm nay: {_vnd(p.get('price_today_vnd'))}, KM cũ {status}, {stock}.{why}")
+    for o in brief.get("orders") or []:
+        lines.append(f"- Đơn {o['order_id']}: {o.get('variant_sku')}, trạng thái {o.get('status')}"
+                     + (f", thanh toán {o['payment']}" if o.get("payment") else "") + ".")
+    if brief.get("open_blockers"):
+        lines.append("- Lần trước khách còn vướng: " + "; ".join(brief["open_blockers"]) + ".")
+    if brief.get("open_questions"):
+        lines.append("- Câu khách hỏi chưa được trả lời: " + "; ".join(brief["open_questions"]) + ".")
+    for w in brief.get("stale_warnings") or []:
+        lines.append(f"- Lưu ý: {w}")
+    if brief.get("must_not_ask"):
+        slots = ", ".join(SLOT_LABELS.get(s, s) for s in brief["must_not_ask"])
+        lines.append(f"- Không hỏi lại: {slots}. Dùng luôn thông tin trên, chỉ xác nhận ngắn nếu cần.")
+    lines.append(f"- Mở đầu bằng xác nhận tiếp nối, không hỏi lại từ đầu. Ví dụ: \"{brief.get('suggested_opening')}\"")
+    lines.append("- Khi chốt đơn: dùng luôn thông tin trên (còn hạn), không hỏi lại. Khách bảo lên đơn mà không nói "
+                 "mẫu nào thì lấy mẫu khách đang nghiêng về nhất (mẫu đầu danh sách) và nói rõ mẫu đó khi đọc lại đơn.")
+    lines.append("- Giá và KM hôm nay vẫn phải lấy từ tool trước khi báo giá hoặc tạo đơn.")
+    return "\n".join(lines)

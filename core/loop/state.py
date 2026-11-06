@@ -14,3 +14,5 @@ class CallState(MessagesState):
     customer: Customer  # who is speaking: known | ambiguous | unknown
     slots: dict  # facts collected in this call, e.g. {"delivery_phone": ...}
     docs: list[dict]  # policy docs retrieved for the current turn (RAG on only)
+    channel: str  # hotline | chat_fanpage | zalo_oa ...
+    brief: dict  # Call Brief built at start_call (core/memory/brief.py); {} when none
