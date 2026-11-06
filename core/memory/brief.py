@@ -2,19 +2,21 @@
 
 Read from long-term memory (written by `consolidate` at the end of earlier calls) and CRM seed sessions,
 then a freshness check with the BTC tools on the call date `on` (promo still active, price, stock, order status).
-Built only for a known CRM customer.
+Built only for a known CRM customer. After a data deletion request (QT-06) CRM seed history is not loaded.
 """
 
 from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime
 
 from core.memory import LongTermMemory
+from core.memory.config import FACT_TTL_DAYS
 
 Tools = dict[str, Callable[..., dict]]  # BTC `mock_tools.TOOLS`, e.g. tools["pricing.get_quote"]
 MAX_PRODUCTS = 3  # latest quoted SKUs checked for freshness
+OLD_SESSION_DAYS = FACT_TTL_DAYS["address"]  # older last call: details in its summary (address...) may be outdated
 # Computed at the end of the previous call; the freshness check runs at call start.
 PRECOMPUTED = ["last_session.summary", "profile_facts", "open_blockers", "open_questions"]
 
@@ -52,6 +54,23 @@ def _sessions(episodes: list[dict], crm: dict, customer_id: str) -> list[dict]:
              "summary": e.get("summary") or "", "outcome": e.get("outcome") or "khac"} for e in episodes]
     seed = crm.get("sessions", []) if crm.get("customer_id") == customer_id else []
     return sorted(ours + seed, key=lambda s: s["date"], reverse=True)
+
+
+def _history_warnings(last: dict | None, orders: list[dict], tools: Tools, on: str) -> list[str]:
+    """Warnings from old history: a last call older than `OLD_SESSION_DAYS`, a bought product no longer sold."""
+    warnings = []
+    if last:
+        age = (date.fromisoformat(on) - date.fromisoformat(last["date"])).days
+        if age > OLD_SESSION_DAYS:
+            warnings.append(f"Cuộc gần nhất cách đây {age} ngày ({last['date']}): địa chỉ, diện tích, nhu cầu trong "
+                            "tóm tắt có thể đã cũ, hỏi xác nhận lại trước khi dùng.")
+    for o in orders:
+        stock = tools["inventory.check"](sku=o["variant_sku"], on=on) if o.get("variant_sku") else {}
+        if stock.get("discontinued"):
+            successor = f", mẫu thay thế {stock['successor_sku']}" if stock.get("successor_sku") else ""
+            warnings.append(f"Khách đã mua {o['variant_sku']} (đơn {o['order_id']}), mẫu này đã ngừng bán{successor}. "
+                            "Báo giá mẫu mới bằng pricing__get_quote kèm SĐT khách để xét KM theo sản phẩm khách đang có.")
+    return warnings
 
 
 def _focus(quotes: list[dict], advised: list[dict]) -> list[tuple[dict, str]]:
@@ -125,7 +144,8 @@ def _orders(events: list[dict], crm: dict, tools: Tools) -> list[dict]:
 async def build_brief(memory: LongTermMemory, customer: dict, on: str, tools: Tools, *, started: float) -> dict:
     """Call Brief for a known customer. `started` = `time.perf_counter()` when the phone was identified."""
     customer_id, phone = customer["customer_id"], customer.get("phone")
-    crm = _crm_record(tools, customer)
+    forgotten = await memory.forgotten_on(customer_id)
+    crm = {} if forgotten else _crm_record(tools, customer)  # QT-06: treated as a new customer
     sessions = _sessions(await memory.episodes.recent(customer_id, limit=50), crm, customer_id)
     facts = await memory.profile.current(customer_id, on)
     events = await memory.episodes.events(
@@ -138,6 +158,7 @@ async def build_brief(memory: LongTermMemory, customer: dict, on: str, tools: To
     questions = [e["payload"].get("text") for e in open_items if e["type"] == "question_open"]
     callbacks = [e["payload"] for e in events if e["type"] == "callback_scheduled"]
 
+    warnings += _history_warnings(sessions[0] if sessions else None, orders, tools, on)
     for f in facts:
         if f["stale"]:
             warnings.append(f"Thông tin {f['key']} ghi ngày {f['observed_at']} đã quá hạn, cần hỏi lại khách.")
@@ -165,6 +186,7 @@ async def build_brief(memory: LongTermMemory, customer: dict, on: str, tools: To
 
     return {
         "customer_id": customer_id,
+        "forgotten": bool(forgotten),  # data deletion requested: tools give no CRM history either
         "customer_phone": phone or "",
         "customer_name": customer.get("name"),
         "honorific": customer.get("honorific"),

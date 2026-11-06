@@ -56,6 +56,13 @@ CREATE TABLE IF NOT EXISTS episode_events (
 );
 CREATE INDEX IF NOT EXISTS idx_events_customer ON episode_events (customer_id, type);
 CREATE INDEX IF NOT EXISTS idx_events_session ON episode_events (session_id, turn);
+
+-- Data deletion requests (QT-06): profile and episodes are deleted; this row stays so CRM seed history
+-- from before `requested_on` is not loaded again (the customer is treated as new).
+CREATE TABLE IF NOT EXISTS forgotten (
+    customer_id TEXT PRIMARY KEY,
+    requested_on DATE NOT NULL
+);
 """
 
 

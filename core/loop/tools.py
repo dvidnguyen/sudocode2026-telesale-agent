@@ -1,4 +1,5 @@
 """The 9 BTC mock tools (`eval/mock_tools.py`) wrapped as LangChain tools. BTC logic unchanged.
+Plus `privacy__delete_data` (our own tool, QT-06): the deletion itself runs at `end_call` (consolidate).
 
 - Tool names use `__` instead of `.` (`crm.get_customer` → `crm__get_customer`).
   Argument names follow `schemas/tools.schema.json`.
@@ -136,12 +137,13 @@ def build_tools(btc=None) -> list[BaseTool]:
         `ambiguous=true` khi SĐT thuộc ≥2 hồ sơ: phải hỏi xác nhận danh tính."""
         result = run("crm.get_customer", phone=phone, zalo_id=zalo_id, fb_id=fb_id)
         current = runtime.state.get("customer") or {}
+        forgotten = (runtime.state.get("brief") or {}).get("forgotten")  # QT-06: treated as a new customer
         if result.get("ambiguous"):
             names = [{"name": c["name"], "honorific": c["honorific"]} for c in result["candidates"]]
             result = {"found": True, "ambiguous": True, "candidates": names}
-        elif result.get("found") and not (
+        elif result.get("found") and (forgotten or not (
             _full_access(current) and current.get("customer_id") == result["customer_id"]
-        ):
+        )):
             result = {"found": True, "ambiguous": False, "name": result["name"], "honorific": result["honorific"]}
         return dump(result)
 
@@ -252,7 +254,14 @@ def build_tools(btc=None) -> list[BaseTool]:
         payload["generated_at"] = datetime.now().isoformat(timespec="seconds")
         return call("handoff.transfer", brief=payload)
 
+    @tool("privacy__delete_data")
+    def privacy_delete_data(reason: Annotated[str | None, "Lời khách, ngắn"] = None) -> str:
+        """Ghi nhận yêu cầu xóa dữ liệu cá nhân (QT-06). Chỉ gọi sau khi đã hỏi xác nhận lại một câu và khách
+        đồng ý. Hồ sơ và lịch sử tư vấn bị xóa khi kết thúc cuộc gọi; lịch sử đơn hàng vẫn giữ."""
+        return dump({"ok": True, "delete_within_hours": 72, "kept": "lịch sử đơn hàng (SĐT ẩn danh)",
+                     "after": "khách gọi lại được coi là khách mới"})
+
     return [
         crm_get_customer, catalog_search, inventory_check, pricing_get_quote, order_create,
-        order_status, order_update, schedule_callback, handoff_transfer,
+        order_status, order_update, schedule_callback, handoff_transfer, privacy_delete_data,
     ]

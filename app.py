@@ -117,7 +117,8 @@ class CallAgent:
     async def end_call(self, session_id: str) -> bool:
         """Close a call: write it into long-term memory. The call state is kept in the checkpoint.
 
-        Returns True when the call was written (memory on, known customer, first end_call of the session).
+        Returns True when memory was changed: the call was written (memory on, known customer, first end_call of
+        the session), or the customer's memory was deleted after a confirmed request (QT-06).
         """
         memory = self.context.long_term_memory
         values = (await self.graph.aget_state(self._config(session_id))).values

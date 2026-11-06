@@ -18,3 +18,21 @@ class LongTermMemory:
         self.pool = pool
         self.profile = ProfileStore(pool)
         self.episodes = EpisodeStore(pool)
+
+    async def forget(self, customer_id: str, on: str) -> None:
+        """Data deletion request (QT-06): delete profile facts and episodes, remember the request date."""
+        await self.profile.forget(customer_id)
+        await self.episodes.forget(customer_id)
+        async with self.pool.connection() as conn:
+            await conn.execute(
+                "INSERT INTO forgotten (customer_id, requested_on) VALUES (%s, %s)"
+                " ON CONFLICT (customer_id) DO UPDATE SET requested_on = EXCLUDED.requested_on",
+                (customer_id, on),
+            )
+
+    async def forgotten_on(self, customer_id: str) -> str | None:
+        """Date of the customer's data deletion request, or None."""
+        async with self.pool.connection() as conn:
+            cur = await conn.execute("SELECT requested_on FROM forgotten WHERE customer_id=%s", (customer_id,))
+            row = await cur.fetchone()
+            return row["requested_on"].isoformat() if row else None

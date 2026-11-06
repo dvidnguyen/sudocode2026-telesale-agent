@@ -36,6 +36,7 @@ def test_tool_schemas_match_btc_and_hide_on():
     assert set(tools) == {
         "crm__get_customer", "catalog__search", "inventory__check", "pricing__get_quote",
         "order__create", "order__status", "order__update", "schedule__callback", "handoff__transfer",
+        "privacy__delete_data",
     }
     for tool in tools.values():
         props = tool.tool_call_schema.model_json_schema()["properties"]
@@ -163,3 +164,13 @@ async def test_order_create_needs_a_quoted_or_briefed_sku():
     model = FakeToolModel(messages=iter([tool_call("order__create", order), AIMessage("xong")]))
     result = await build_graph(model=model, decider=FakeDecider()).ainvoke(briefed)
     assert json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)["status"] == "created"
+
+
+async def test_crm_tool_gives_no_history_after_a_data_deletion_request():
+    oanh = {"status": "known", "customer_id": "C031", "name": "Oanh", "honorific": "chị"}
+    model = FakeToolModel(messages=iter([tool_call("crm__get_customer", {"phone": "0985003703"}), AIMessage("xong")]))
+    state = {"messages": [{"role": "user", "content": "hi"}], "on": "2026-10-15", "customer": oanh,
+             "brief": {"customer_id": "C031", "forgotten": True}}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    crm = json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)
+    assert crm == {"found": True, "ambiguous": False, "name": "Oanh", "honorific": "chị"}

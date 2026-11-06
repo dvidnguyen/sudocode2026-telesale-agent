@@ -4,6 +4,7 @@
 - LLM events (`source="llm"`): one model call over the masked transcript → profile facts, products still
   being considered (ranked, with a reason), blockers, open questions, summary, outcome.
 Runs once per session (an existing episode = already consolidated) and only for a known CRM customer.
+A call with a confirmed data deletion request (`privacy__delete_data`) deletes the customer's memory instead.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from core.identity.extract import mask
 from core.memory import LongTermMemory
 from core.memory.config import OUTCOMES, MemoryConfig
 
+DELETE_TOOL = "privacy__delete_data"  # customer confirmed a data deletion request in the call
 NO_OFFER = ("freecod", "freeship")  # promos applied to every order; not remembered as the quoted offer
 ADDRESS_WORDS = ("số", "đường", "ngõ", "hẻm", "phường", "quận", "huyện", "xã", "tỉnh", "tp", "thành phố")
 # Shape checks per profile key; a value that fails is not written (no junk in long-term memory).
@@ -211,13 +213,16 @@ async def consolidate(
     memory: LongTermMemory, model: BaseChatModel, *, session_id: str, customer: dict, channel: str, on: str,
     messages: list[BaseMessage],
 ) -> bool:
-    """Write one call into long-term memory.
+    """Write one call into long-term memory, or delete the customer's memory after a confirmed request (QT-06).
     Returns False when skipped (not known, or already written)."""
     if customer.get("status") != "known" or customer.get("provisional"):
         return False  # shared phone / new customer: nothing is written (no memory poisoning)
     customer_id = customer["customer_id"]
     if await memory.episodes.get(session_id) is not None:
         return False
+    if any(name == DELETE_TOOL for _, name, _, _ in tool_calls(messages)):
+        await memory.forget(customer_id, on)  # QT-06: nothing from this call is written either
+        return True
     open_items = await memory.episodes.open_items(customer_id)
     extracted = await extract(model, messages, open_items, memory.profile.config)
 

@@ -221,6 +221,20 @@ async def test_shared_phone_gets_brief_once_the_speaker_is_confirmed(pool):
     assert "Khách quay lại" not in first and "chờ con gái quyết" in final
 
 
+OANH = {"status": "known", "customer_id": "C031", "provisional": False, "name": "Oanh", "honorific": "chị",
+        "phone": "0985003703", "verified": True}
+
+
+async def test_customer_back_after_8_months_gets_ttl_and_discontinued_warnings(pool):
+    brief = await build_brief(LongTermMemory(pool), OANH, "2026-10-15", load_btc_tools().TOOLS,
+                              started=time.perf_counter())
+    assert brief["is_returning"] and brief["last_session"]["session_id"] == "S-OLD-1"
+    warnings = " ".join(brief["stale_warnings"])
+    assert "cách đây 240 ngày" in warnings  # 2026-02-17 → 2026-10-15, address TTL 180 days
+    assert "SKU-AP-X-2024" in warnings and "SKU-AP-X" in warnings.replace("SKU-AP-X-2024", "")
+    assert "address" not in brief["must_not_ask"]
+
+
 async def test_customer_changing_their_mind_supersedes_the_old_value(pool):
     memory = LongTermMemory(pool)
     first = {**EXTRACTED_1, "facts": {"address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội"}}
@@ -234,3 +248,24 @@ async def test_customer_changing_their_mind_supersedes_the_old_value(pool):
     assert brief["profile_facts"]["address"]["value"] == "45 Nguyễn Trãi, Thanh Xuân, Hà Nội"
     history = await memory.profile.history("C001", "address")
     assert len(history) == 2 and history[0]["superseded_by"] == history[1]["id"]
+
+
+DELETE_CALL = [
+    HumanMessage("Em xóa hết thông tin của chị đi nhé."),
+    AIMessage("", tool_calls=[{"name": "privacy__delete_data", "args": {}, "id": "d1"}]),
+    ToolMessage(json.dumps({"ok": True}), tool_call_id="d1"),
+    AIMessage("Dạ hồ sơ của chị sẽ được xóa trong 72 giờ ạ."),
+]
+
+
+async def test_data_deletion_request_forgets_the_customer(pool):
+    memory, tools = LongTermMemory(pool), load_btc_tools().TOOLS
+    await consolidate(memory, extractor(EXTRACTED_1), session_id="S1", customer=OANH, channel="hotline",
+                      on="2026-10-15", messages=CALL_1)
+    assert await consolidate(memory, extractor(EXTRACTED_1), session_id="S2", customer=OANH, channel="hotline",
+                             on="2026-10-16", messages=DELETE_CALL)
+    assert await memory.episodes.recent("C031") == [] and await memory.profile.current("C031", "2026-10-16") == []
+    assert await memory.forgotten_on("C031") == "2026-10-16"
+    brief = await build_brief(memory, OANH, "2026-10-17", tools, started=time.perf_counter())
+    assert not brief["is_returning"] and brief["orders"] == [] and brief["stale_warnings"] == []
+    assert brief_block(brief, OANH) == ""
