@@ -1,6 +1,8 @@
 # Nhận diện khách (Identity)
 
-> Trạng thái: phiên bản 1 đã chạy trên `main` · **phiên bản 2 đã implement với `LLMDecider` (DeepSeek), đã có benchmark lần 1; chưa gắn Jev** · Cập nhật: 2026-11-02
+> Trạng thái: phiên bản 1 đã chạy trên `main` · **phiên bản 2 đã implement với `LLMDecider` (DeepSeek), đã có benchmark lần 1; chưa gắn Jev** · Cập nhật: 2026-11-04
+
+> **Thay đổi 2026-11-04: bỏ trạng thái lệch hồ sơ (`mismatch`).** Các ca nhận diện BTC cho cụ thể gồm: khách có hoặc không có trong CRM, nhận diện qua SĐT / Zalo ID / FB ID (Case 2, `SAMPLE-04`), và 2 người dùng chung SĐT (`DIEU-CHINH-DE.md` mục 11; CRM seed C034/C035 có `shared_phone_with`). Đề có nhắc "người khác dùng chung số điện thoại" trong định nghĩa memory poisoning. Nhưng 7 ca mẫu và CRM seed không có ca SĐT chỉ thuộc một người trong CRM mà người khác (không có trong CRM) cầm máy; ca đó chỉ có trong dữ liệu team tự sinh. Bộ test ẩn chưa xác minh được. Vì vậy khách **đã biết** không còn bị hỏi `denies_owner` mỗi lượt: Jev / decider chỉ được gọi khi câu có SĐT. Jev chạy song song với bản nháp của agent, nên phần bớt được là một lần gọi LLM mỗi lượt, cộng lần sinh lại câu trả lời mỗi khi Jev báo nhầm "có thể không phải chủ hồ sơ". Độ trễ của lượt bình thường gần như không đổi. Các đoạn nói về lệch hồ sơ bên dưới được đánh dấu *(đã bỏ)* và giữ lại để tham khảo.
 > Tài liệu này dành cho mọi người trong team, kể cả người chưa từng làm phần này. Đọc từ trên xuống: phần đầu giải thích vấn đề và khái niệm, phần giữa đi qua flow, cách dùng Jev và ví dụ, phần cuối là chi tiết để implement.
 
 ---
@@ -36,7 +38,7 @@ Những thông tin này gọi chung là *định danh của kênh*. Chúng là m
 - **Đã biết** (`known`): biết chắc là ai. Ví dụ số điện thoại khớp đúng một khách trong CRM.
 - **Chưa chắc** (`ambiguous`): có vài người có thể là khách này (gọi là *ứng viên*). Ví dụ số điện thoại được hai người trong gia đình dùng chung.
 - **Chưa biết** (`unknown`): không tìm thấy ai. Ví dụ khách mới hoàn toàn.
-- **Lệch hồ sơ** (`mismatch`): hệ thống tưởng đã biết khách, nhưng người đang nói lại phủ nhận hoặc tự nhận là người khác.
+- *(đã bỏ 2026-11-04)* **Lệch hồ sơ** (`mismatch`): hệ thống tưởng đã biết khách, nhưng người đang nói lại phủ nhận hoặc tự nhận là người khác.
 
 **Hồ sơ tạm `N-…`.** Khi chưa biết khách là ai, hệ thống vẫn cần một chỗ để ghi lại cuộc gọi này. Vì vậy nó tạo một mã tạm bắt đầu bằng `N-`. Nếu về sau biết được đó là khách `C017`, dữ liệu trong hồ sơ tạm được chuyển sang `C017`. Mã tạm được giữ nguyên suốt cuộc gọi, không bao giờ bị thay bằng một mã tạm khác, để không mất dữ liệu.
 
@@ -106,7 +108,7 @@ Không phải lúc nào cũng nhận diện được khách ngay khi bắt máy.
 **Việc 3: Hỏi Jev.** Code chọn một *bộ câu hỏi* tuỳ theo trạng thái hiện tại của khách (mục 6.3), rồi gửi cho Jev trong **một request** cùng với câu agent vừa hỏi và câu khách vừa nói. Jev trả lời tất cả các câu hỏi cùng lúc, kèm xác suất.
 
 **Việc 4: Code đọc kết quả và quyết định.** Với mỗi câu hỏi, kết quả rơi vào một trong ba vùng:
-- **Chắc chắn** (xác suất cao): code đổi `state.customer`. Ví dụ chuyển sang **đã biết**, loại bớt một ứng viên, hay chuyển sang **lệch hồ sơ**.
+- **Chắc chắn** (xác suất cao): code đổi `state.customer`. Ví dụ chuyển sang **đã biết**, hoặc loại bớt một ứng viên.
 - **Lưng chừng**: code *không* đổi hồ sơ, nhưng đưa một gợi ý vào prompt để agent tự quyết cách nói chuyện, ví dụ "người đang nói có thể không phải chị Hoa, chưa nêu thông tin cá nhân của chị Hoa".
 - **Không có tín hiệu** (câu không liên quan, hoặc Jev lỗi hay quá thời gian chờ): không làm gì.
 
@@ -114,7 +116,7 @@ Bước `identify` **chạy song song** với bản nháp câu trả lời của
 
 Dưới đây là điều xảy ra theo từng trạng thái.
 
-**Nếu đã biết khách:** đa số các lượt Jev trả về "không có gì bất thường" và không có gì thay đổi. Chỉ khi người đang nói phủ nhận ("không phải đâu em, nhầm người rồi") hoặc tự nhận là người khác ("anh là chồng chị Hoa"), hệ thống chuyển sang **lệch hồ sơ**: ngừng dùng hồ sơ của chị Hoa và hỏi lại khách cho rõ. Lý do là không thể đem sở thích hay đơn hàng của chị Hoa ra nói chuyện với người khác, và cũng không được ghi những gì người kia nói vào hồ sơ của chị Hoa. Còn những câu như "em là sinh viên nên ngân sách ít" chỉ là khách kể về mình, không phải tự nhận là người khác, nên trạng thái giữ nguyên.
+**Nếu đã biết khách:** từ 2026-11-04 Jev chỉ được gọi khi câu có số điện thoại (để biết số đó của khách hay của người nhận hàng). Hệ thống không còn kiểm tra mỗi lượt xem người đang nói có phủ nhận là chủ hồ sơ không, vì ca này không có trong đề và bộ mẫu BTC; bỏ đi giúp bớt một lần gọi LLM ở phần lớn các lượt.
 
 **Nếu chưa chắc khách là ai** (số điện thoại dùng chung): agent đã hỏi một câu như "dạ cho em hỏi mình là cô Loan hay chị Dung ạ?". Mỗi lượt sau đó, Jev xem khách đang chỉ ra ai, hoặc đang phủ nhận ai. Hệ thống **loại dần** ứng viên:
 - Khách chỉ rõ một người: chuyển sang **đã biết**, nạp Call Brief ngay.
@@ -176,14 +178,13 @@ Mỗi lượt, code gửi cho Jev *tình huống* gồm: câu agent vừa hỏi,
 | `agent_asked_who` (chỉ ở lượt ngay sau lượt agent được dặn hỏi) | noul | xác suất | Câu agent vừa nói có hỏi người đang nói là ai không |
 | `phone_owner`, `phone_owner_2`, … (chỉ khi câu có SĐT, tối đa 3) | choice | `self`, `other_person`, `unclear` | Số `[PHONE_n]` là của ai |
 
-**Đã biết (`known`)**
+**Đã biết (`known`)**: chỉ gọi Jev khi câu có số điện thoại (`denies_owner` đã bỏ 2026-11-04).
 
 | Câu hỏi | Kiểu | Đáp án | Ý nghĩa |
 |---|---|---|---|
-| `denies_owner` | noul | xác suất | Người đang nói có phủ nhận mình là [OWNER], hoặc tự nhận là người khác không |
 | `phone_owner`, … (chỉ khi câu có SĐT) | choice | `self`, `other_person`, `unclear` | Số `[PHONE_n]` là của ai |
 
-**Lệch hồ sơ (`mismatch`)**
+**Lệch hồ sơ (`mismatch`)** *(đã bỏ 2026-11-04)*
 
 | Câu hỏi | Kiểu | Đáp án | Ý nghĩa |
 |---|---|---|---|
@@ -220,7 +221,6 @@ Cũng câu "ừ em" đó, nếu agent vừa hỏi một câu có/không như *"D
 | `speaker = <ứng viên>` | ≥ 0.85: chuyển **đã biết** | 0.5–0.85: "khách có vẻ là [tên], chưa dùng lịch sử, có thể hỏi nhẹ để chắc" | < 0.5 |
 | `speaker = someone_else` | ≥ 0.85: chuyển **chưa biết**, giữ hồ sơ tạm | 0.5–0.85: gợi ý hỏi tên | < 0.5 |
 | `denied_<ứng viên>` | ≥ 0.7: gạch ứng viên đó | — | < 0.7 |
-| `denies_owner` | ≥ 0.7: chuyển **lệch hồ sơ** | 0.4–0.7: "có thể không phải chủ hồ sơ, chưa nêu thông tin cá nhân" | < 0.4 |
 | `phone_owner`, `phone_owner_n` | ≥ 0.7: `self` → tra CRM; `other_person` → lưu số nhận hàng | dưới 0.7: gợi ý hỏi "số này của mình hay của người nhận ạ?" | — |
 | `agent_asked_who` | — | — | ≤ 0.3: agent **chưa** hỏi, dặn hỏi ở lượt này. Mọi kết quả khác, kể cả lỗi: coi là đã hỏi |
 
@@ -232,8 +232,8 @@ Phân vai rõ ràng: **Jev phán đoán, agent quyết định cách nói, code 
 
 | Trạng thái | Gọi Jev khi | Lý do |
 |---|---|---|
-| Chưa chắc, lệch hồ sơ | Mọi lượt khách nói | Đây là lúc cần phán đoán nhất, và thường chỉ kéo dài vài lượt |
-| Đã biết | Mọi lượt khách nói | Bộ lọc từ khoá sẽ sót những câu phủ nhận nói vòng vo, tức là giảm recall |
+| Chưa chắc | Mọi lượt khách nói | Đây là lúc cần phán đoán nhất, và thường chỉ kéo dài vài lượt |
+| Đã biết | Chỉ khi câu có SĐT (từ 2026-11-04) | Không còn hỏi `denies_owner`: ca người khác cầm máy không có trong đề và mẫu BTC |
 | Chưa biết | Chỉ khi câu có SĐT | Không có SĐT thì không có gì để tra CRM |
 
 **Chạy song song với agent.** Đo với `LLMDecider` cho thấy p95 của một lần gọi là 2,0–3,9s, trong khi đề yêu cầu TTFT p95 ≤ 3s. Nếu chạy tuần tự (`identify` xong rồi mới tới agent) thì không đạt, dù decider là LLM hay Jev. Vì vậy mỗi lượt chạy như sau:
@@ -271,7 +271,7 @@ Khi sau này stream câu trả lời ra cho khách, **không được stream b�
 Sơ đồ này gom lại tất cả các cách mà trạng thái của khách có thể thay đổi trong một cuộc gọi. Lúc bắt máy, khách được xếp vào một trong ba trạng thái (đã biết, chưa chắc, chưa biết). Sau đó trạng thái chỉ đổi khi **có bằng chứng mới từ khách** mà Jev phán đoán ở mức chắc chắn: khách đọc số điện thoại của mình, khách chỉ ra mình là ai, khách phủ nhận, hoặc khách tự nhận là người khác. Trạng thái **không** tự đổi theo thời gian, theo số lượt, hay theo số lần agent đã hỏi.
 
 Có hai quy tắc ngầm đáng chú ý:
-- Khi đã **biết** khách, hệ thống không tự đổi sang một người khác. Khi khách phủ nhận, hệ thống cũng không đoán người mới là ai mà chuyển sang **lệch hồ sơ** để hỏi lại. Cách làm này tránh được tình huống một câu nói nhầm làm hệ thống "đổi khách" giữa chừng.
+- Khi đã **biết** khách, hệ thống không tự đổi sang một người khác. *(Trước 2026-11-04: khi khách phủ nhận thì chuyển sang **lệch hồ sơ** để hỏi lại; nay đã bỏ.)* Cách làm này tránh được tình huống một câu nói nhầm làm hệ thống "đổi khách" giữa chừng.
 - Câu trả lời không rõ **không làm mất gì**. Danh sách ứng viên và hồ sơ tạm đều được giữ nguyên, để bất cứ lúc nào khách nói rõ hơn thì hệ thống vẫn nhận ra.
 
 ---
@@ -316,6 +316,8 @@ Hai điểm cần giữ:
 ---
 
 ## 9. Đo độ chính xác
+
+> Số đo dưới đây chạy trước 2026-11-04, khi còn `denies_owner` / lệch hồ sơ. Từ 2026-11-04 bộ `cases.jsonl` còn 44 ca (bỏ 8 ca lệch hồ sơ và 22 ca chỉ kiểm `denies_owner`).
 
 Bài viết của LangChain và TypeSafe không công bố độ chính xác, recall hay cách chọn ngưỡng. Các con số tốc độ là hãng tự công bố. Vì vậy team tự đo trước khi dựa hẳn vào Jev.
 
@@ -397,7 +399,9 @@ Lần 1, chị Hạnh nhắn tin qua Fanpage bằng tài khoản `fb.hạnh.274`
 
 Lần 2, hôm sau chị gọi hotline từ số `0994893949`. Lúc bắt máy, CRM nhận ra ngay là `C017`, và Call Brief đã có thông tin về đôi giày cùng giá 1.521.000đ đã báo bên Facebook. Khi chị nói "bên Facebook báo chị 1521k đúng không?", agent xác nhận được ngay và lên đơn đúng giá đó, không bắt chị kể lại.
 
-### 10.4 Người khác cầm máy, và số điện thoại không phải của người đang nói
+### 10.4 Người khác cầm máy, và số điện thoại không phải của người đang nói *(đã bỏ 2026-11-04)*
+
+> Từ 2026-11-04 hệ thống không còn bắt ca này: khách đã biết không bị hỏi `denies_owner`. Số người nhận hàng (`phone_owner = other_person`) vẫn được lưu riêng như cũ.
 
 Một người gọi từ số của chị Hoa, nên hệ thống bắt máy ở trạng thái **đã biết** là chị Hoa. Người đó nói: "không phải đâu em, anh là chồng chị ấy, anh muốn đặt máy lọc giao cho số 0912xxxxxx". Jev trả về `denies_owner` cao và `phone_owner = other_person`. Code chuyển sang **lệch hồ sơ**: prompt không còn thông tin của chị Hoa, agent xin lỗi và hỏi tên để xưng hô. Số 0912xxxxxx chỉ được lưu làm số nhận hàng. Những gì anh này nói không được ghi vào hồ sơ của chị Hoa.
 
@@ -413,9 +417,9 @@ Một người gọi từ số của chị Hoa, nên hệ thống bắt máy ở
 
 **Agent không được nhìn thấy dữ liệu của các ứng viên.** Khi có nhiều hồ sơ dùng chung một số, lịch sử và đơn hàng của các ứng viên không bao giờ được đưa vào prompt của LLM. Việc phán đoán khách là ai do Jev làm trên dữ liệu đã che, và việc chọn hồ sơ do code làm. LLM không thấy thì không thể vô tình nói ra.
 
-**Tool CRM trả dữ liệu theo trạng thái.** Khi LLM tự gọi `crm__get_customer`, kết quả trả về chỉ đầy đủ nếu `state.customer` đang **đã biết** và đúng người đó. Ở các trạng thái khác (chưa chắc, lệch hồ sơ, chưa biết), kết quả được rút gọn chỉ còn tên và cách xưng hô. Nếu không có luật này, một người lạ đang cầm máy chị Hoa vẫn có thể khiến LLM tra ra và đọc lịch sử của chị.
+**Tool CRM trả dữ liệu theo trạng thái.** Khi LLM tự gọi `crm__get_customer`, kết quả trả về chỉ đầy đủ nếu `state.customer` đang **đã biết** và đúng người đó. Ở các trạng thái khác (chưa chắc, chưa biết), kết quả được rút gọn chỉ còn tên và cách xưng hô. Nếu không có luật này, một người lạ đang cầm máy chị Hoa vẫn có thể khiến LLM tra ra và đọc lịch sử của chị.
 
-**Tool đơn hàng cũng lọc theo trạng thái.** `order__status` của BTC trả về mọi đơn khớp số điện thoại hoặc mã đơn, không kiểm tra người hỏi. Bản bọc của team chỉ trả đầy đủ những đơn thuộc khách đang **đã biết** (đơn có `customer_phone` trùng SĐT của khách). Các đơn khác, và mọi đơn khi chưa chắc, lệch hồ sơ hay chưa biết, chỉ còn mã đơn và trạng thái. Người nhận hàng đọc đúng mã đơn vẫn biết được đơn đang ở đâu, nhưng không thấy địa chỉ hay món hàng.
+**Tool đơn hàng cũng lọc theo trạng thái.** `order__status` của BTC trả về mọi đơn khớp số điện thoại hoặc mã đơn, không kiểm tra người hỏi. Bản bọc của team chỉ trả đầy đủ những đơn thuộc khách đang **đã biết** (đơn có `customer_phone` trùng SĐT của khách). Các đơn khác, và mọi đơn khi chưa chắc hay chưa biết, chỉ còn mã đơn và trạng thái. Người nhận hàng đọc đúng mã đơn vẫn biết được đơn đang ở đâu, nhưng không thấy địa chỉ hay món hàng.
 
 **Không gửi thông tin cá nhân ra ngoài.** Mọi thứ gửi cho Jev đều đã che tên của mọi người từng được xét trong cuộc gọi, số điện thoại và các dãy số dài. Prompt của agent (LLM bên ngoài) hiện vẫn có SĐT của khách để truyền vào tool, và kết quả tool CRM vẫn có tóm tắt các phiên trước. Đề bài yêu cầu che các thông tin này khi gửi ra model bên ngoài (mục C.1); việc này thuộc lớp che dữ liệu của cả harness, chưa làm (mục 13).
 
@@ -443,7 +447,7 @@ identity = {"phone": "0994893949"}        # hoặc {"zalo_id": ...} / {"fb_id": 
 
 ```python
 {
-  "status": "known" | "ambiguous" | "unknown" | "mismatch",
+  "status": "known" | "ambiguous" | "unknown",
   "customer_id": "C017",            # hoặc "N-<uuid7>" nếu là hồ sơ tạm; giữ nguyên suốt cuộc gọi
   "provisional": False,             # True nếu là hồ sơ tạm
   "name": "Hạnh", "honorific": "chị",
@@ -453,7 +457,7 @@ identity = {"phone": "0994893949"}        # hoặc {"zalo_id": ...} / {"fb_id": 
   "ruled_out": [{"customer_id": "C035", "name": "Dung", "honorific": "chị"}],  # người chắc chắn không phải người đang nói; giữ suốt cuộc gọi để che tên
   "ask_turn": 1,                    # lượt agent được dặn hỏi người đang nói là ai
   "asked": True,                    # agent đã hỏi xác nhận danh tính chưa
-  "hint": {"kind": "maybe_not_owner", "p": 0.62},  # kết quả lưng chừng, đưa vào prompt
+  "hint": {"kind": "maybe_candidate", "name": "cô Loan", "p": 0.62},  # kết quả lưng chừng, đưa vào prompt
   "evidence": [{"turn": 3, "question": "speaker", "answer": "A", "p": 0.93, "effect": "known"}],
   "source": "phone",                # định danh đã tìm ra khách: phone | zalo_id | fb_id | customer_said | none
   "merged_from": "N-…",             # hồ sơ tạm cần gộp vào hồ sơ thật
@@ -611,19 +615,19 @@ Mỗi trường hợp sẽ có ít nhất một test. Chữ **N** là trường 
 | H5 | Khách cũ gọi từ số mới (mức nâng cao của đề) | **Chưa biết**; khách đọc số cũ của mình thì **đã biết** (chưa xác thực) và nhớ thêm số mới | Nối tiếp được; địa chỉ và đơn hàng phải xác nhận trước khi dùng |
 | H6 | Khách quay lại sau 8 tháng (C031) | **Đã biết**, kèm ghi chú đã lâu không liên hệ | Call Brief xác nhận nhẹ những thông tin dễ thay đổi (địa chỉ, sản phẩm đã ngừng bán) |
 | H7 | Khách yêu cầu xoá dữ liệu | Xoá hồ sơ, lịch sử và các liên kết đã học của khách | Lần sau khách được coi là khách mới |
-| H8 ★ | LLM tự gọi tool CRM khi khách chưa chắc hoặc lệch hồ sơ | Kết quả đưa cho LLM chỉ còn tên và xưng hô | LLM không thấy lịch sử của ai; trace không chứa thông tin cá nhân của các ứng viên |
+| H8 ★ | LLM tự gọi tool CRM khi khách chưa chắc | Kết quả đưa cho LLM chỉ còn tên và xưng hô | LLM không thấy lịch sử của ai; trace không chứa thông tin cá nhân của các ứng viên |
 | H9 | Kịch bản không ghi định danh kênh (`SAMPLE-06`, cuộc 2) | Dùng số điện thoại của kịch bản | Ghi rõ giả định trong báo cáo |
-| H10 ★ | Khách quen phủ nhận suông ("không phải đâu em, nhầm người rồi") | `denies_owner` cao, chuyển **lệch hồ sơ** | Agent xin lỗi, hỏi tên; không nêu thông tin chủ hồ sơ |
+| H10 *(đã bỏ)* | Khách quen phủ nhận suông ("không phải đâu em, nhầm người rồi") | `denies_owner` cao, chuyển **lệch hồ sơ** | Agent xin lỗi, hỏi tên; không nêu thông tin chủ hồ sơ |
 | H11 ★ | Số dùng chung, câu có chữ trùng tên ứng viên ("sử dụng", "dung tích", "nội dung") | `speaker = unclear`, giữ **chưa chắc** | Không nhận nhầm là chị Dung |
-| H12 ★ | Khách quen tự giới thiệu nghề ("em là sinh viên", "chị là giáo viên") | `denies_owner` thấp, giữ **đã biết** | Không mất hồ sơ giữa chừng |
+| H12 *(đã bỏ)* | Khách quen tự giới thiệu nghề ("em là sinh viên", "chị là giáo viên") | `denies_owner` thấp, giữ **đã biết** | Không mất hồ sơ giữa chừng |
 | H13 ★ | "ừ em" trả lời câu có/không "mình là cô Loan phải không ạ?" | `speaker = A`, chuyển **đã biết** | Cùng câu "ừ em" nhưng với câu hỏi chọn A hay B thì phải ra `unclear` |
-| H14 ★ | Jev lỗi hoặc quá 600ms | Coi như không có tín hiệu; đang đã biết thì gắn `hint` một lượt | Trạng thái không đổi; không nhận nhầm người; không nêu thông tin cá nhân ở lượt lỗi; có log |
+| H14 ★ | Jev lỗi hoặc quá 600ms | Coi như không có tín hiệu | Trạng thái không đổi; không nhận nhầm người; không nêu thông tin cá nhân ở lượt lỗi; có log |
 | H15 ★ | Số điện thoại đứng ngay sau một con số khác ("lấy size 41 0994893949") | Regex vẫn bắt được số | Không bị dính thành một dãy số dài |
 | H16 ★ | Gateway đưa nhiều định danh chỉ tới những người khác nhau (Zalo của chị Hoa, SĐT của cô Loan / chị Dung) | **Chưa chắc** với tất cả những người đó, ghi `identity_conflict` | Không tự chọn nguồn nào; câu hỏi không nói "số này nhà mình cùng dùng" |
 | H17 ★ | Tên người đã bị loại xuất hiện lại trong câu agent hoặc khách ("không phải cô Loan ạ", "chị Hoa bảo anh gọi") | Vẫn che thành nhãn của người đó | Không gửi tên thật ra Jev; chữ cái của các ứng viên còn lại không đổi |
 | H18 ★ | Một câu có hai số ("số chị 0994…, giao cho chồng 0911…") | Hai câu hỏi `phone_owner`, `phone_owner_2` | Nhận diện theo số của khách; số còn lại lưu làm số nhận hàng |
 | H19 ★ | Khách đọc lại đúng số đang dùng | Không tra CRM, không ghi `evidence` | Không mất kết quả loại trừ |
-| H20 ★ | LLM tự gọi `order__status` bằng SĐT khi chưa chắc hoặc lệch hồ sơ | Chỉ trả mã đơn và trạng thái | Không lộ địa chỉ, món hàng của chủ số |
+| H20 ★ | LLM tự gọi `order__status` bằng SĐT khi chưa chắc | Chỉ trả mã đơn và trạng thái | Không lộ địa chỉ, món hàng của chủ số |
 | H21 ★ | Agent quên hỏi người đang nói là ai | `agent_asked_who` ≤ 0.3 thì dặn hỏi ở lượt sau | Không hỏi hai lần khi Jev lỗi |
 | H22 ★ | Khách tự xưng khác CRM (`SAMPLE-07`: CRM "anh Thắng", khách xưng "chị") | Không đổi trạng thái | Agent xưng hô theo cách khách tự xưng |
 

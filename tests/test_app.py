@@ -156,20 +156,18 @@ async def test_draft_is_kept_when_the_customer_block_does_not_change():
     assert len(model.seen) == 1
 
 
-async def test_draft_is_redone_and_tools_see_the_new_customer_when_identity_changes():
+async def test_draft_is_redone_when_identity_changes():
     model = RecordingModel(messages=iter([
-        AIMessage("Dạ chị Hoa ơi lần trước chị hỏi máy lọc ạ."),  # draft, dropped
-        AIMessage("", tool_calls=[{"name": "crm__get_customer", "args": {"phone": "0984726714"}, "id": "c1"}]),
-        AIMessage("Dạ em xin lỗi mình ạ, cho em xin tên mình ạ?"),
+        AIMessage("Dạ cho em hỏi mình là ai ạ?"),  # draft, dropped
+        AIMessage("Dạ em chào cô Loan ạ."),
     ]))
-    agent = slow_agent(model, {"denies_owner": Answer("yes", 0.9)})
-    await agent.start_call("S001", {"phone": "0984726714"}, "2026-10-15")
-    assert await agent.respond("S001", "không phải đâu em, nhầm người rồi") == "Dạ em xin lỗi mình ạ, cho em xin tên mình ạ?"
-    assert "có thể không phải chị Hoa" not in system_prompt(model, 0)
-    assert "có thể không phải chị Hoa" in system_prompt(model, 1)
-    state = (await agent.graph.aget_state({"configurable": {"thread_id": "S001"}})).values
-    tool = json.loads(next(m for m in state["messages"] if isinstance(m, ToolMessage)).content)
-    assert state["customer"]["status"] == "mismatch" and tool == {"found": True, "ambiguous": False, "name": "Hoa", "honorific": "chị"}
+    agent = slow_agent(model, {"speaker": Answer("A", 0.95)})  # A = C034 Loan
+    await agent.start_call("S034", {"phone": "0958421083"}, "2026-10-15")
+    assert await agent.respond("S034", "cô Loan đây em") == "Dạ em chào cô Loan ạ."
+    assert "cô Loan (mã C034)" not in system_prompt(model, 0)
+    assert "cô Loan (mã C034)" in system_prompt(model, 1)
+    state = (await agent.graph.aget_state({"configurable": {"thread_id": "S034"}})).values
+    assert (state["customer"]["status"], state["customer"]["customer_id"]) == ("known", "C034")
 
 
 async def test_agent_that_did_not_ask_is_told_to_ask_again():

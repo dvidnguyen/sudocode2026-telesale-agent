@@ -11,6 +11,6 @@ from core.identity.model import Customer
 class CallState(MessagesState):
     on: str  # YYYY-MM-DD call date; read by BTC tools
     identity: dict  # {"phone": ...} | {"zalo_id": ...} | {"fb_id": ...}
-    customer: Customer  # who is speaking: known | ambiguous | unknown | mismatch
+    customer: Customer  # who is speaking: known | ambiguous | unknown
     slots: dict  # facts collected in this call, e.g. {"delivery_phone": ...}
     docs: list[dict]  # policy docs retrieved for the current turn (RAG on only)

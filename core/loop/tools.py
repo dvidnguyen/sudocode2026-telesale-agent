@@ -6,7 +6,7 @@
 - BTC exceptions are returned as `{"error": "tool_failed", ...}` instead of raising.
 - `_...` fields (e.g. `_internal_price_floor_vnd`) are stripped from results.
 - `crm__get_customer` returns full data only for the customer identified in `state.customer` (status known,
-  verified); otherwise names and honorifics only (unverified, shared phone, mismatch, unknown).
+  verified); otherwise names and honorifics only (unverified, shared phone, unknown).
 - `order__status` returns full orders only for orders of that known, verified customer; other orders keep
   `order_id` + `status`.
 """

@@ -50,9 +50,6 @@ def customer_for(case: dict) -> dict:
         return {**provisional, "status": status, "candidates": [person(c, i) for i, c in enumerate(case["candidates"])]}
     if status == "known":
         return {"status": status, "provisional": False, "phone": None, "evidence": [], **person(case["owner"], 0)}
-    if status == "mismatch":
-        return {"status": status, "customer_id": "X0", "provisional": False, "phone": None, "evidence": [],
-                "candidates": [person(case["owner"], 0)]}
     return {**provisional, "status": "unknown"}
 
 
@@ -61,8 +58,6 @@ def allowed_ids(case: dict) -> set[str] | None:
     exp, status = case["expected"], case["status"]
     if status == "known":
         return {"X0"}
-    if status == "mismatch":
-        return {"X0"} if exp.get("speaker") == "OWNER" else set()
     if status == "ambiguous":
         labels = list(LABELS[: len(case["candidates"])])
         if exp.get("speaker") in labels:
@@ -126,8 +121,6 @@ def actions(result: dict) -> list[tuple[str, bool, bool]]:
             out.append(("someone_else", answer == "someone_else" and p >= ev.CONFIRM, exp == "someone_else"))
         elif q.startswith("denied_"):
             out.append(("rule out candidate", p >= ev.RULE_OUT, exp))
-        elif q == "denies_owner":
-            out.append(("mismatch", p >= ev.DENY, exp))
         elif q == "phone_owner":
             for role in ("self", "other_person"):
                 out.append((f"phone {role}", answer == role and p >= ev.PHONE, exp == role))
@@ -180,7 +173,7 @@ def report(results: list[dict], cases: dict[str, dict], decider_name: str, failu
         "",
         f"Date: {date.today()} · cases: {len(results)} · decider timeout: {timeout_s}s · "
         f"failed calls (timeout / error / bad JSON): {failures}",
-        f"Thresholds: CONFIRM={ev.CONFIRM}, RULE_OUT={ev.RULE_OUT}, DENY={ev.DENY}, PHONE={ev.PHONE}",
+        f"Thresholds: CONFIRM={ev.CONFIRM}, RULE_OUT={ev.RULE_OUT}, PHONE={ev.PHONE}",
         "",
         "## Answer accuracy per question",
         "",
@@ -391,7 +384,7 @@ def public_report(rows: list[dict], decider_name: str, failures: int, timeout_s:
         f"{len(turns)} · decider calls: {len(ms)} · failed calls: {failures} · timeout: {timeout_s}s",
         "",
         f"- Calls ending on the right customer: **{sum(r['ok'] for r in rows)} / {len(rows)}**",
-        f"- Unexpected state changes (e.g. a known customer turned into mismatch): **{len(unexpected)}**",
+        f"- Unexpected state changes (e.g. a known customer switched to another profile): **{len(unexpected)}**",
         f"- Decider latency: p50 {percentile(ms, .5):.0f} ms · p95 {percentile(ms, .95):.0f} ms · "
         f"max {max(ms):.0f} ms" if ms else "- Decider never called",
         "",
@@ -436,6 +429,7 @@ async def main_async(args: argparse.Namespace) -> None:
     if args.replay:
         saved = Path(args.replay)
         results = [json.loads(line) for line in saved.read_text().splitlines() if line.strip()]
+        results = [r for r in results if r["id"] in by_id]  # cases removed since (e.g. mismatch, 2026-11-04)
         # Older files saved failed calls as all-"unclear"; newer ones as "failed".
         failures = sum(all(a in (["unclear", 0.0], ["failed", 0.0]) for a in r["answers"].values()) for r in results)
         out = Path(args.out or saved.with_suffix(".md"))

@@ -31,8 +31,6 @@ def customer_block(customer: Customer | None) -> str:
                      "nếu khách tự xưng khác (vd \"chị\", \"cô\") thì xưng hô theo cách khách tự xưng.")
         if not customer.get("verified", True):
             lines.append("- Kênh chưa xác thực: không nêu địa chỉ hay đơn hàng cũ trước khi khách tự xác nhận.")
-        if hint.get("kind") == "maybe_not_owner":
-            lines.append(f"- Người đang nói có thể không phải {who}: chưa nêu địa chỉ, đơn hàng hay lịch sử của {who}.")
         return "\n".join(lines) + phone_line
 
     if status == "ambiguous":
@@ -59,16 +57,6 @@ def customer_block(customer: Customer | None) -> str:
             lines.append("- Trong câu trả lời này, hỏi đúng một câu để biết đang nói với ai, nhẹ nhàng, nối tiếp "
                          f"điều khách vừa nói. Ví dụ: {example} Không nói số lượng người, không hỏi lại lần hai.")
         return "\n".join(lines) + phone_line
-
-    if status == "mismatch":
-        owner = _who(customer["candidates"][0]) if customer.get("candidates") else "chủ hồ sơ"
-        lines.append(f"- Người đang nói có thể không phải {owner}. Không nêu bất kỳ thông tin nào của {owner}.")
-        if customer.get("asked"):
-            lines.append("- Đã hỏi tên rồi, không hỏi lại. Tư vấn bình thường như khách mới.")
-        else:
-            lines.append("- Xin lỗi nhẹ nhàng và hỏi tên để xưng hô, ví dụ: "
-                         "\"Dạ em xin lỗi mình ạ, cho em xin tên mình để em xưng hô và hỗ trợ cho đúng ạ?\"")
-        return "\n".join(lines)
 
     lines.append("- Khách mới hoặc chưa xác định. Có thể hỏi thông tin cần thiết.")
     if hint.get("kind") == "phone_unclear":

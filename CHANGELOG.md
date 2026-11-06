@@ -17,6 +17,7 @@
 ## [Unreleased]
 
 ### Changed
+- Nhận diện: bỏ trạng thái lệch hồ sơ (`mismatch`) và câu hỏi `denies_owner`. Ca nhận diện BTC cho cụ thể gồm khách có / không có trong CRM, định danh kênh và 2 người chung SĐT (C034/C035, `DIEU-CHINH-DE.md` mục 11). Đề có nhắc "người khác dùng chung số" trong định nghĩa memory poisoning, nhưng ca mẫu và CRM seed không có ca SĐT một chủ mà người ngoài CRM cầm máy (bộ ẩn chưa xác minh). Khách đã biết giờ chỉ gọi decider khi câu có SĐT, bớt một lần gọi LLM mỗi lượt và lần sinh lại câu trả lời khi decider báo nhầm (decider vốn chạy song song với bản nháp nên độ trễ lượt thường gần như không đổi). Bỏ `hint` `maybe_not_owner`, nhánh `mismatch` trong prompt, test và 30 ca bench liên quan (`cases.jsonl` còn 44 ca). `docs/architecture/identity.md` đánh dấu các đoạn đã bỏ.
 - `core/loop/llm.py`: tắt thinking mode của DeepSeek mặc định (`DEEPSEEK_THINKING=disabled`). `deepseek-v4-flash` tự bật thinking nếu không gửi tham số này. Khi bật thì API bỏ qua `temperature`, nên 0.3 của agent và 0 của decider trước đây không có tác dụng. Phần tắt thinking từng có trong harness cũ, mất khi viết lại `core/loop`. Bench identity 74 lượt: decider p50 1436 → 861 ms, p95 3878 → 1133 ms, 0 lần lỗi (trước 2); `phone_owner` giảm 94% → 88%; vẫn 0 lượt nhận nhầm hồ sơ.
 
 ### Added

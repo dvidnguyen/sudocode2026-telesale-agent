@@ -125,10 +125,6 @@ async def test_h8_crm_tool_gives_full_data_only_for_the_identified_customer():
     full = await run_one_tool("crm__get_customer", {"phone": "0984726714"}, customer=hoa)
     assert full["customer_id"] == "C001" and "orders" in full
 
-    stranger = {**hoa, "status": "mismatch", "candidates": [{"customer_id": "C001", "name": "Hoa", "honorific": "chị"}]}
-    short = await run_one_tool("crm__get_customer", {"phone": "0984726714"}, customer=stranger)
-    assert short == {"found": True, "ambiguous": False, "name": "Hoa", "honorific": "chị"}
-
     unverified = {**hoa, "verified": False}  # customer typed the phone: may be someone else
     short = await run_one_tool("crm__get_customer", {"phone": "0984726714"}, customer=unverified)
     assert short == {"found": True, "ambiguous": False, "name": "Hoa", "honorific": "chị"}
@@ -142,10 +138,6 @@ async def test_h20_order_status_full_only_for_the_known_customers_own_orders():
     hoa = {"status": "known", "customer_id": "C001", "name": "Hoa", "honorific": "chị", "phone": "0984726714"}
     other = await run_one_tool("order__status", {"order_id": "OD188213"}, customer=hoa)  # C031's order
     assert other["orders"] == [{"order_id": "OD188213", "status": "delivered"}]
-
-    stranger = {**owner, "status": "mismatch", "candidates": [{"customer_id": "C031", "name": "X", "honorific": "anh"}]}
-    short = await run_one_tool("order__status", {"customer_phone": "0985003703"}, customer=stranger)
-    assert short["orders"] and all(set(o) == {"order_id", "status"} for o in short["orders"])
 
     unverified = {**owner, "verified": False}
     short = await run_one_tool("order__status", {"customer_phone": "0985003703"}, customer=unverified)

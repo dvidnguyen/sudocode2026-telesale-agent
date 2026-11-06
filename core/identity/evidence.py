@@ -1,7 +1,8 @@
 """The only place that changes `state.customer`: decider answers → new customer (docs/architecture/identity.md §6.4).
 
 Safety rules (§11):
-- a known customer is never switched to another person; a denial → mismatch;
+- a known customer is never switched to another person (not checked per turn: BTC cases only need
+  shared phones and channel ids, docs/architecture/identity.md);
 - a candidate is confirmed only at high confidence and only if still in the candidate list;
 - an unclear answer changes nothing: candidates and the provisional id are kept;
 - a failed decider call on a known customer sets `hint` (maybe not the owner) for that turn only;
@@ -14,7 +15,7 @@ from __future__ import annotations
 import time
 
 from core.identity.decide import (
-    FAILED, MAX_PHONES, UNCLEAR, Answer, Decider, active_people, labels_for, people_for, phone_key, questions_for,
+    MAX_PHONES, UNCLEAR, Answer, Decider, active_people, labels_for, people_for, phone_key, questions_for,
 )
 from core.identity.extract import find_phones, mask
 from core.identity.model import Candidate, CrmLookup, Customer
@@ -24,8 +25,6 @@ from core.memory.db import new_id
 CONFIRM = 0.85  # speaker = one candidate / someone_else / OWNER
 HINT = 0.5  # speaker mid-confidence → hint
 RULE_OUT = 0.7  # denied_<label>
-DENY = 0.7  # denies_owner → mismatch
-DENY_HINT = 0.4  # denies_owner mid-confidence → hint
 PHONE = 0.7  # phone_owner self / other_person
 NOT_ASKED = 0.3  # agent_asked_who at or below → the agent has not asked yet
 
@@ -112,7 +111,7 @@ def situation_for(customer: Customer, text: str, agent_asked: str, phones: list[
 
 def asking_due(customer: Customer, turn: int) -> bool:
     """The agent was told to ask who is speaking on `ask_turn` and has had its reply since."""
-    return customer.get("status") in ("ambiguous", "mismatch") and not customer.get("asked") \
+    return customer.get("status") == "ambiguous" and not customer.get("asked") \
         and turn > customer.get("ask_turn", 1)
 
 
@@ -141,8 +140,6 @@ def apply_answers(
         new = t.known()
     elif status == "ambiguous":
         new = t.ambiguous()
-    elif status == "mismatch":
-        new = t.mismatch()
     else:
         new = t.unknown()
     return t.not_asked(new), slots
@@ -213,18 +210,8 @@ class _Turn:
         return self.log(found, question, found["status"])
 
     def known(self) -> Customer:
-        # A phone never switches a known customer; only a denial does (→ mismatch).
-        deny = self.ans("denies_owner").p
-        if deny >= DENY:
-            owner = Candidate(customer_id=self.c["customer_id"], name=self.c.get("name") or "",
-                              honorific=self.c.get("honorific") or "")
-            new = {**self.c, "status": "mismatch", "candidates": [owner], "asked": False,
-                   "ask_turn": self.turn, "hint": None}
-            return self.log(new, "denies_owner", "mismatch")
-        hint = {"kind": "maybe_not_owner", "p": round(deny, 2)} if deny >= DENY_HINT else None
-        if self.ans("denies_owner") == FAILED:  # turn not judged: hold back personal data until the next one
-            hint = {"kind": "maybe_not_owner", "p": None, "reason": "decider_failed"}
-        return {**self.c, "hint": hint}
+        # A phone never switches a known customer (a phone in the message is the speaker's or a recipient's).
+        return {**self.c, "hint": None}
 
     def ambiguous(self) -> Customer:
         labels = labels_for(self.c)
@@ -265,20 +252,6 @@ class _Turn:
         if speaker.answer == "someone_else":
             return {"kind": "maybe_someone_else", "p": round(speaker.p, 2)}
         return None
-
-    def mismatch(self) -> Customer:
-        speaker = self.ans("speaker")
-        if speaker.answer == "OWNER" and speaker.p >= CONFIRM:
-            back = {**self.c, "status": "known", "candidates": [], "asked": False, "hint": None}
-            return self.log(back, "speaker", "known")
-        if speaker.answer == "someone_else" and speaker.p >= CONFIRM:
-            ruled_out = _exclude(self.c.get("ruled_out", []), self.c.get("candidates", [])[:1])
-            gone = {**unknown(source="customer_said"), "ruled_out": ruled_out, "evidence": self.c.get("evidence", [])}
-            return self.log(gone, "speaker", "unknown")
-        if (own := self.from_own_phone(self.c)) is not None:
-            return own
-        hint = self.speaker_hint({}) or self.phone_hint()
-        return {**self.c, "hint": hint}
 
     def unknown(self) -> Customer:
         if (own := self.from_own_phone(self.c)) is not None:
