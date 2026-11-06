@@ -4,6 +4,34 @@ Agent telesale / call-center cho SUDO CODE 2026 vòng 1. Agent nhận diện kh�
 
 Một cuộc gọi đi qua `CallAgent` (`app.py`) theo 3 bước: `start_call` → `respond` (mỗi lượt) → `end_call`.
 
+Đọc tiếp: luồng xử lý đầy đủ `docs/architecture/pipeline.md` · cấu trúc repo `docs/REPO_GUIDE.md` · kế hoạch và tiến độ M1 `docs/plan-m1/`.
+
+## Chạy thử trong 10 phút
+
+```bash
+# 1. Cài (cần Python ≥ 3.11, uv, Docker) — chi tiết ở mục "Cài đặt"
+uv venv .venv --python ">=3.11" && uv pip install --python .venv/bin/python -e '.[dev]'
+cp .env.example .env                      # điền DEEPSEEK_API_KEY
+docker compose -f docker-compose.yml up -d --wait
+
+# 2. Test không cần API key (159 test, ~20 s)
+LANGSMITH_TRACING=false .venv/bin/pytest -q
+
+# 3. Cuộc 1: chị Hoa (C001) gọi hotline, hỏi máy lọc, hẹn hỏi chồng
+.venv/bin/harness-chat --phone 0984726714 --rag none
+#   Khách: phòng ngủ 25m2 có bé nhỏ, tầm 5 triệu, máy nào hợp em
+#   Khách: ok để chị hỏi ông xã, mai 10h gọi lại chị nhé
+#   Khách: /quit            → [memory] outcome=hen_goi_lai writes=… summary=ok
+
+# 4. Cuộc 2 (2 ngày sau): agent nhận ra khách, mở đầu tiếp nối, không hỏi lại
+.venv/bin/harness-chat --phone 0984726714 --rag none --on 2026-10-17
+#   Khách: alo, chồng chị đồng ý rồi, chốt đi em, giao về 12 ngõ 38 Hoàng Cầu Đống Đa
+#   → agent nhắc AirPure Y 5.200.000đ, đọc lại đơn, gọi order__create. SĐT / địa chỉ vào model dạng [PHONE_1] / [ADDRESS_1]
+
+# 5. Xem dataset đang ở đâu so với yêu cầu
+.venv/bin/python -m simulator.quality_report
+```
+
 ## Các phần trong repo
 
 | Đường dẫn | Công dụng |
@@ -11,8 +39,8 @@ Một cuộc gọi đi qua `CallAgent` (`app.py`) theo 3 bước: `start_call` �
 | `app.py` | `CallAgent`: lắp DB, graph và tools lại với nhau. Quản lý vòng đời một cuộc gọi |
 | `gateway/cli.py` | Chat với agent trên terminal (`harness-chat`) |
 | `core/identity/` | Biết ai đang nói: tra CRM lúc bắt máy, theo dõi lại từng lượt (chung SĐT, khách tự đọc số) |
-| `core/loop/` | LangGraph: `perceive → retrieve → turn → tools ⇄ agent → guard`, prompt, 10 tool, guardrail |
-| `core/memory/` | Long-term memory trên Postgres. Gồm Call Brief lúc bắt máy và consolidate lúc kết thúc cuộc |
+| `core/loop/` | LangGraph: `perceive → retrieve → turn → tools ⇄ agent → guard`, prompt, 10 tool, guardrail. `pii.py`: vault che SĐT / địa chỉ trước khi vào model và checkpoint. `observe.py`: trích xuất theo lượt (intent, questions, claims, facts) chạy nền sau mỗi câu trả lời |
+| `core/memory/` | Long-term memory trên Postgres. Gồm Call Brief lúc bắt máy, consolidate lúc kết thúc cuộc (trả `memory_writes` theo BTC) và `sweep.py` đóng cuộc bị lỗi trích xuất |
 | `core/rag_sparse_colbert/` | RAG policy đang dùng: BM25 + ColBERT rerank (BGE-M3) trên Qdrant |
 | `core/rag_dense/`, `rag_hybric*/` | Các biến thể RAG đã thử, dùng để so sánh (`eval/reports/rag_comparison_report.md`) |
 | `config/` | Đọc `.env`, cấu hình LLM provider |
@@ -82,6 +110,14 @@ Các tùy chọn khác:
 - Muốn thử khách quay lại: chạy cùng một SĐT hai lần, mỗi lần một session mới. Lần thứ hai agent nhận Call Brief từ lần thứ nhất.
 
 Simulator sinh dữ liệu: xem `docs/simulator/run_120_conversations.md` (`sim-sample`, `sim-preflight`, `sim-batch`).
+
+```bash
+.venv/bin/python -m simulator.quality_report                      # gate chất lượng data/dev, journey cần sinh lại
+.venv/bin/python -m simulator.quality_report --md docs/data/dataset_report.md   # mô tả dataset nộp kèm
+.venv/bin/sim-batch --journeys J008,J030 --redo                   # sinh lại đúng các journey đó
+```
+
+Kế hoạch và tình trạng M1 theo từng mục đề: `docs/plan-m1/`.
 
 ## Lưu ý (2026-11-06)
 
