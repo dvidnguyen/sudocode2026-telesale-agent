@@ -11,7 +11,7 @@ from pydantic import Field
 from app import CallAgent
 from core.identity.decide import Answer, FakeDecider
 from core.loop.knowledge import FakeRetriever, QdrantRetriever
-from core.loop.stores import Stores
+from core.memory.connect import MemoryDB
 
 
 class FakeToolModel(GenericFakeChatModel):
@@ -44,10 +44,10 @@ async def test_call_state_lives_in_checkpoint_not_ram():
 
 
 def test_baseline_no_memory_drops_long_term():
-    stores = Stores(checkpointer=InMemorySaver(), long_term_memory=object())
+    db = MemoryDB(checkpointer=InMemorySaver(), long_term_memory=object())
     model = FakeToolModel(messages=iter([]))
-    assert CallAgent(stores, model=model, memory_enabled=False, decider=FakeDecider()).context.long_term_memory is None
-    assert CallAgent(stores, model=model, decider=FakeDecider()).context.long_term_memory is not None
+    assert CallAgent(db, model=model, memory_enabled=False, decider=FakeDecider()).context.long_term_memory is None
+    assert CallAgent(db, model=model, decider=FakeDecider()).context.long_term_memory is not None
 
 
 class RecordingModel(FakeToolModel):
@@ -65,7 +65,7 @@ def system_prompt(model: RecordingModel, call: int = -1) -> str:
 
 
 def make_agent(model, answers=None) -> CallAgent:
-    return CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+    return CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
                      decider=FakeDecider(answers or {}))
 
 
@@ -144,7 +144,7 @@ class SlowDecider(FakeDecider):
 
 
 def slow_agent(model, answers) -> CallAgent:
-    return CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+    return CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
                      decider=SlowDecider(answers))
 
 
@@ -156,20 +156,18 @@ async def test_draft_is_kept_when_the_customer_block_does_not_change():
     assert len(model.seen) == 1
 
 
-async def test_draft_is_redone_and_tools_see_the_new_customer_when_identity_changes():
+async def test_draft_is_redone_when_identity_changes():
     model = RecordingModel(messages=iter([
-        AIMessage("Dạ chị Hoa ơi lần trước chị hỏi máy lọc ạ."),  # draft, dropped
-        AIMessage("", tool_calls=[{"name": "crm__get_customer", "args": {"phone": "0984726714"}, "id": "c1"}]),
-        AIMessage("Dạ em xin lỗi mình ạ, cho em xin tên mình ạ?"),
+        AIMessage("Dạ cho em hỏi mình là ai ạ?"),  # draft, dropped
+        AIMessage("Dạ em chào cô Loan ạ."),
     ]))
-    agent = slow_agent(model, {"denies_owner": Answer("yes", 0.9)})
-    await agent.start_call("S001", {"phone": "0984726714"}, "2026-10-15")
-    assert await agent.respond("S001", "không phải đâu em, nhầm người rồi") == "Dạ em xin lỗi mình ạ, cho em xin tên mình ạ?"
-    assert "có thể không phải chị Hoa" not in system_prompt(model, 0)
-    assert "có thể không phải chị Hoa" in system_prompt(model, 1)
-    state = (await agent.graph.aget_state({"configurable": {"thread_id": "S001"}})).values
-    tool = json.loads(next(m for m in state["messages"] if isinstance(m, ToolMessage)).content)
-    assert state["customer"]["status"] == "mismatch" and tool == {"found": True, "ambiguous": False, "name": "Hoa", "honorific": "chị"}
+    agent = slow_agent(model, {"speaker": Answer("A", 0.95)})  # A = C034 Loan
+    await agent.start_call("S034", {"phone": "0958421083"}, "2026-10-15")
+    assert await agent.respond("S034", "cô Loan đây em") == "Dạ em chào cô Loan ạ."
+    assert "cô Loan (mã C034)" not in system_prompt(model, 0)
+    assert "cô Loan (mã C034)" in system_prompt(model, 1)
+    state = (await agent.graph.aget_state({"configurable": {"thread_id": "S034"}})).values
+    assert (state["customer"]["status"], state["customer"]["customer_id"]) == ("known", "C034")
 
 
 async def test_agent_that_did_not_ask_is_told_to_ask_again():
@@ -199,7 +197,7 @@ async def test_retrieved_docs_reach_draft_and_agent_after_tools_internal_withhel
         AIMessage("Dạ đổi size lần đầu miễn phí ạ."),
     ]))
     retriever = FakeRetriever(DOCS)
-    agent = CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
                       decider=FakeDecider(), retriever=retriever)
     await agent.start_call("S100", {"phone": "0984726714"}, "2026-10-15")
     await agent.respond("S100", "đổi size giày có mất phí không em")
@@ -214,7 +212,7 @@ async def test_retrieved_docs_reach_draft_and_agent_after_tools_internal_withhel
 async def test_short_turn_is_not_searched_and_keeps_previous_docs():
     retriever = FakeRetriever(DOCS)
     model = RecordingModel(messages=iter([AIMessage("Dạ lần đầu miễn phí ạ."), AIMessage("Dạ em nghe ạ.")]))
-    agent = CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
                       decider=FakeDecider(), retriever=retriever)
     await agent.start_call("S101", {"phone": "0984726714"}, "2026-10-15")
     await agent.respond("S101", "đổi size giày có mất phí không em")
@@ -226,7 +224,7 @@ async def test_short_turn_is_not_searched_and_keeps_previous_docs():
 async def test_first_short_turn_has_no_docs():
     retriever = FakeRetriever(DOCS)
     model = RecordingModel(messages=iter([AIMessage("Dạ em nghe ạ.")]))
-    agent = CallAgent(Stores(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
                       decider=FakeDecider(), retriever=retriever)
     await agent.start_call("S102", {"phone": "0984726714"}, "2026-10-15")
     await agent.respond("S102", "alo em")
@@ -234,10 +232,10 @@ async def test_first_short_turn_has_no_docs():
 
 
 def test_retrieve_node_only_when_retriever_given():
-    stores = Stores(checkpointer=InMemorySaver(), long_term_memory=None)
+    db = MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None)
     model = RecordingModel(messages=iter([]))
-    with_rag = CallAgent(stores, model=model, decider=FakeDecider(), retriever=FakeRetriever()).graph
-    without = CallAgent(stores, model=model, decider=FakeDecider()).graph
+    with_rag = CallAgent(db, model=model, decider=FakeDecider(), retriever=FakeRetriever()).graph
+    without = CallAgent(db, model=model, decider=FakeDecider()).graph
     assert "retrieve" in with_rag.nodes and "retrieve" not in without.nodes
 
 

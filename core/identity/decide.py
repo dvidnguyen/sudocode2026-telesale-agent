@@ -49,26 +49,24 @@ class Decider(Protocol):
 
 
 def active_people(customer: Customer) -> list[dict]:
-    """People the speaker may still be: candidates (ambiguous) or the profile owner (known / mismatch)."""
+    """People the speaker may still be: candidates (ambiguous) or the profile owner (known)."""
     status = customer.get("status")
     if status == "ambiguous":
         return customer.get("candidates", [])
     if status == "known":
         return [{"customer_id": customer.get("customer_id"), "name": customer.get("name") or "",
                  "honorific": customer.get("honorific") or ""}]
-    if status == "mismatch":
-        return customer.get("candidates", [])[:1]
     return []
 
 
 def people_for(customer: Customer) -> dict[str, dict]:
     """Placeholder label → person, for everyone this call has considered (active + ruled out).
 
-    "OWNER" for the known / mismatch profile owner; "A", "B"... for the others, assigned by customer_id
+    "OWNER" for the known profile owner; "A", "B"... for the others, assigned by customer_id
     so a candidate keeps its letter when others are ruled out.
     """
     active = active_people(customer)
-    owner = active[0] if customer.get("status") in ("known", "mismatch") and active else None
+    owner = active[0] if customer.get("status") == "known" and active else None
     others = {c["customer_id"]: c for c in [*active, *customer.get("ruled_out", [])]}
     if owner:
         others.pop(owner["customer_id"], None)
@@ -121,20 +119,7 @@ def questions_for(customer: Customer, phones: int, check_asked: bool = False) ->
         )
         for label in labels:
             questions[f"denied_{label}"] = Question("noul", f"Does the speaker say they are NOT [{label}]?")
-    elif status == "known":
-        questions["denies_owner"] = Question(
-            "noul",
-            "The profile owner is [OWNER]. Does the speaker deny being [OWNER], or present themselves as "
-            "another person (relative, someone else using this phone)? Talking about themselves "
-            "(job, budget, family) or refusing something else is NOT a denial.",
-        )
-    elif status == "mismatch":
-        questions["speaker"] = Question("choice", "The speaker may not be the profile owner [OWNER]. Who is speaking?", {
-            "OWNER": "the speaker is [OWNER] after all",
-            "someone_else": "the speaker is another person",
-            "unclear": "the message does not show who is speaking",
-        })
-    if check_asked and status in ("ambiguous", "mismatch"):
+    if check_asked and status == "ambiguous":
         questions["agent_asked_who"] = AGENT_ASKED_WHO
     for n in range(1, min(phones, MAX_PHONES) + 1):
         questions[phone_key(n)] = phone_owner(n)

@@ -47,17 +47,9 @@ async def execute(pool, sql, params=()):
 async def test_init_schema_creates_all_tables_and_is_idempotent(pool):
     await init_schema(pool)
     rows = await fetch(pool, "SELECT tablename FROM pg_tables WHERE schemaname = current_schema()")
-    assert {"customer_identities", "chat_log", "profile_facts", "episodes", "episode_events"} <= {
+    assert {"profile_facts", "episodes", "episode_events"} <= {
         r["tablename"] for r in rows
     }
-
-
-async def test_shared_phone_allowed_but_no_duplicate_rows(pool):
-    sql = "INSERT INTO customer_identities (customer_id, kind, value) VALUES (%s, %s, %s)"
-    await execute(pool, sql, ("C001", "phone", "0900000000"))
-    await execute(pool, sql, ("C002", "phone", "0900000000"))
-    with pytest.raises(psycopg.errors.UniqueViolation):
-        await execute(pool, sql, ("C001", "phone", "0900000000"))
 
 
 async def test_ids_are_uuid_and_required(pool):
@@ -83,16 +75,6 @@ def test_uuid7_fallback_for_python_before_3_14():
     assert str(first) < str(second)
     if hasattr(uuid, "uuid7"):  # same bit layout as stdlib: first 48 bits are ms
         assert abs((uuid.uuid7().int >> 80) - (second.int >> 80)) < 1000
-
-
-async def test_chat_log_one_row_per_turn_like_btc_trace(pool):
-    sql = ("INSERT INTO chat_log (id, session_id, channel, call_date, turn, customer_text, agent_text) "
-           "VALUES (%s, 'S001', 'hotline', '2026-10-15', 1, %s, '')")
-    await execute(pool, sql, (new_id(), "Alo, chị hỏi máy lọc không khí phòng 25 mét vuông."))
-    (row,) = await fetch(pool, "SELECT tool_calls, consolidated FROM chat_log")
-    assert (row["tool_calls"], row["consolidated"]) == ([], False)
-    with pytest.raises(psycopg.errors.UniqueViolation):  # same session + turn → duplicate
-        await execute(pool, sql, (new_id(), "ghi lại lượt 1"))
 
 
 async def test_episode_open_then_events_then_delete_cascades(pool):

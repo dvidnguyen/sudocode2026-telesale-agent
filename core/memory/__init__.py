@@ -3,10 +3,10 @@
 - Profile (`profile/`): durable facts; a new value supersedes the old one; TTL per key.
 - Episodic (`episodic/`): one row per call plus dated events (what happened, when).
 
-Short-term (per-call state) is the LangGraph checkpointer in `core/loop`; both share one Postgres pool.
+Short-term (per-call state) is the LangGraph checkpointer (`CallState` in `core/loop`).
+`connect.py`: `open_db()` opens both layers on one Postgres pool.
 """
 
-from openai import OpenAI
 from psycopg_pool import AsyncConnectionPool
 
 from core.memory.episodic.store import EpisodeStore
@@ -14,8 +14,25 @@ from core.memory.profile.store import ProfileStore
 
 
 class LongTermMemory:
-    def __init__(self, pool: AsyncConnectionPool, client: OpenAI | None = None):
+    def __init__(self, pool: AsyncConnectionPool):
         self.pool = pool
-        self.client = client  # LLM client for consolidation (not used yet)
         self.profile = ProfileStore(pool)
         self.episodes = EpisodeStore(pool)
+
+    async def forget(self, customer_id: str, on: str) -> None:
+        """Data deletion request (QT-06): delete profile facts and episodes, remember the request date."""
+        await self.profile.forget(customer_id)
+        await self.episodes.forget(customer_id)
+        async with self.pool.connection() as conn:
+            await conn.execute(
+                "INSERT INTO forgotten (customer_id, requested_on) VALUES (%s, %s)"
+                " ON CONFLICT (customer_id) DO UPDATE SET requested_on = EXCLUDED.requested_on",
+                (customer_id, on),
+            )
+
+    async def forgotten_on(self, customer_id: str) -> str | None:
+        """Date of the customer's data deletion request, or None."""
+        async with self.pool.connection() as conn:
+            cur = await conn.execute("SELECT requested_on FROM forgotten WHERE customer_id=%s", (customer_id,))
+            row = await cur.fetchone()
+            return row["requested_on"].isoformat() if row else None

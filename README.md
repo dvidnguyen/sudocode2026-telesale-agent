@@ -5,7 +5,7 @@ Telesale / call-center agent có memory đa phiên cho SUDO CODE 2026 vòng 1: n
 ## Repo map (đọc phần này để hiểu cấu trúc)
 
 ```text
-app.py              Composition root: lắp stores + graph + tools thành `CallAgent` (start_call → respond → end_call)
+app.py              Composition root: lắp DB (`open_db`) + graph + tools thành `CallAgent` (start_call → respond → end_call)
 gateway/            Cổng vào (CLI, API, eval runner): adapter mỏng, không có logic AI
 config/             Đọc .env, cấu hình LLM provider (dùng chung mọi module)
 core/               Logic agent

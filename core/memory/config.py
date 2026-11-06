@@ -41,7 +41,7 @@ EVENT_TYPES = (
     "identity_confirmed",
     "data_deletion_requested",
 )
-EVENT_SOURCES = ("tool", "llm", "crm_seed")
+EVENT_SOURCES = ("tool", "llm")
 # Closing event → the event type it must reference via ref_event_id.
 CLOSES = {"blocker_resolved": "blocker_raised", "question_answered": "question_open"}
 

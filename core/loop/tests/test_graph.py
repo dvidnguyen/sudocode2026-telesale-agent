@@ -36,6 +36,7 @@ def test_tool_schemas_match_btc_and_hide_on():
     assert set(tools) == {
         "crm__get_customer", "catalog__search", "inventory__check", "pricing__get_quote",
         "order__create", "order__status", "order__update", "schedule__callback", "handoff__transfer",
+        "privacy__delete_data",
     }
     for tool in tools.values():
         props = tool.tool_call_schema.model_json_schema()["properties"]
@@ -125,10 +126,6 @@ async def test_h8_crm_tool_gives_full_data_only_for_the_identified_customer():
     full = await run_one_tool("crm__get_customer", {"phone": "0984726714"}, customer=hoa)
     assert full["customer_id"] == "C001" and "orders" in full
 
-    stranger = {**hoa, "status": "mismatch", "candidates": [{"customer_id": "C001", "name": "Hoa", "honorific": "chị"}]}
-    short = await run_one_tool("crm__get_customer", {"phone": "0984726714"}, customer=stranger)
-    assert short == {"found": True, "ambiguous": False, "name": "Hoa", "honorific": "chị"}
-
     unverified = {**hoa, "verified": False}  # customer typed the phone: may be someone else
     short = await run_one_tool("crm__get_customer", {"phone": "0984726714"}, customer=unverified)
     assert short == {"found": True, "ambiguous": False, "name": "Hoa", "honorific": "chị"}
@@ -143,10 +140,37 @@ async def test_h20_order_status_full_only_for_the_known_customers_own_orders():
     other = await run_one_tool("order__status", {"order_id": "OD188213"}, customer=hoa)  # C031's order
     assert other["orders"] == [{"order_id": "OD188213", "status": "delivered"}]
 
-    stranger = {**owner, "status": "mismatch", "candidates": [{"customer_id": "C031", "name": "X", "honorific": "anh"}]}
-    short = await run_one_tool("order__status", {"customer_phone": "0985003703"}, customer=stranger)
-    assert short["orders"] and all(set(o) == {"order_id", "status"} for o in short["orders"])
-
     unverified = {**owner, "verified": False}
     short = await run_one_tool("order__status", {"customer_phone": "0985003703"}, customer=unverified)
     assert short["orders"] and all(set(o) == {"order_id", "status"} for o in short["orders"])
+
+
+async def test_order_create_needs_a_quoted_or_briefed_sku():
+    order = {"customer_phone": "0984726714", "sku": "SKU-AP-Y", "price_vnd": 5200000}
+    assert (await run_one_tool("order__create", order))["error"] == "sku_not_quoted"
+
+    model = FakeToolModel(messages=iter([
+        tool_call("pricing__get_quote", {"sku": "SKU-SN-RUN2"}),
+        tool_call("order__create", {"customer_phone": "0994893949", "sku": "SKU-SN-RUN2-41-DEN", "price_vnd": 1521000}),
+        AIMessage("xong"),
+    ]))
+    state = {"messages": [{"role": "user", "content": "lên đơn"}], "on": "2026-10-16"}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    created = json.loads([m for m in result["messages"] if isinstance(m, ToolMessage)][-1].content)
+    assert created["status"] == "created"  # variant of a quoted product
+
+    briefed = {"messages": [{"role": "user", "content": "lên đơn"}], "on": "2026-10-17",
+               "brief": {"products_advised": [{"sku": "SKU-AP-Y"}]}}
+    model = FakeToolModel(messages=iter([tool_call("order__create", order), AIMessage("xong")]))
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(briefed)
+    assert json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)["status"] == "created"
+
+
+async def test_crm_tool_gives_no_history_after_a_data_deletion_request():
+    oanh = {"status": "known", "customer_id": "C031", "name": "Oanh", "honorific": "chị"}
+    model = FakeToolModel(messages=iter([tool_call("crm__get_customer", {"phone": "0985003703"}), AIMessage("xong")]))
+    state = {"messages": [{"role": "user", "content": "hi"}], "on": "2026-10-15", "customer": oanh,
+             "brief": {"customer_id": "C031", "forgotten": True}}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    crm = json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)
+    assert crm == {"found": True, "ambiguous": False, "name": "Oanh", "honorific": "chị"}

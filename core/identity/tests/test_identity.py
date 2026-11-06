@@ -101,7 +101,8 @@ def test_identities_that_conflict_are_ambiguous_over_everyone(crm):
 
 def test_questions_per_status(crm):
     assert set(questions_for(resolve({"phone": SHARED}, crm), False)) == {"speaker", "denied_A", "denied_B"}
-    assert set(questions_for(resolve({"phone": "0984726714"}, crm), True)) == {"denies_owner", "phone_owner"}
+    assert questions_for(resolve({"phone": "0984726714"}, crm), 0, True) == {}  # known, no phone: no call
+    assert set(questions_for(resolve({"phone": "0984726714"}, crm), 1)) == {"phone_owner"}
     assert questions_for(resolve({"phone": "0900000000"}, crm), False) == {}  # unknown, no phone: no call
 
 
@@ -205,48 +206,16 @@ async def test_ruled_out_names_stay_masked_and_letters_stay_put():
     assert situation["ruled_out"] == ["A"] and {"denied_B", "denied_C"} <= set(questions) and "denied_A" not in questions
 
 
-async def test_names_stay_masked_after_leaving_ambiguous_or_mismatch(crm):
+async def test_names_stay_masked_after_leaving_ambiguous(crm):
     c = resolve({"phone": SHARED}, crm)
     dung, _ = await turn(c, "chị Dung đây", crm, {"speaker": Answer("B", 0.95)})
     assert [x["name"] for x in dung["ruled_out"]] == ["Loan"]  # the other candidate
     decider = FakeDecider()
-    await identify_turn(dung, "cô Loan nhờ chị hỏi luôn", "", crm, decider, turn=3)
-    assert "Loan" not in decider.calls[0][0]["customer_said"]
-
-    hoa = resolve({"phone": "0984726714"}, crm)
-    m, _ = await turn(hoa, "không phải chị Hoa đâu", crm, {"denies_owner": Answer("yes", 0.9)})
-    stranger, _ = await turn(m, "anh tên Tuấn", crm, {"speaker": Answer("someone_else", 0.9)}, n=3)
-    assert [x["name"] for x in stranger["ruled_out"]] == ["Hoa"]
-    decider = FakeDecider()
-    await identify_turn(stranger, "chị Hoa bảo anh gọi, số anh 0911222333", "", crm, decider, turn=4)
-    assert decider.calls[0][0]["customer_said"] == "chị [A] bảo anh gọi, số anh [PHONE_1]"
+    await identify_turn(dung, "cô Loan nhờ chị hỏi, số chị 0911222333", "", crm, decider, turn=3)  # phone → decider call
+    assert decider.calls[0][0]["customer_said"] == "cô [A] nhờ chị hỏi, số chị [PHONE_1]"
 
 
-# --- known / mismatch -----------------------------------------------------------------------
-
-async def test_h12_talking_about_oneself_keeps_known(crm):
-    hoa = resolve({"phone": "0984726714"}, crm)
-    c, _ = await turn(hoa, "em là sinh viên nên ngân sách ít", crm, {"denies_owner": Answer("yes", 0.05)})
-    assert c["status"] == "known" and c["hint"] is None
-
-
-async def test_h10_h3_denial_then_back_or_someone_else(crm):
-    hoa = resolve({"phone": "0984726714"}, crm)
-    c, _ = await turn(hoa, "không phải đâu em, nhầm người rồi", crm, {"denies_owner": Answer("yes", 0.92)})
-    assert c["status"] == "mismatch" and c["candidates"][0]["customer_id"] == "C001" and not c["asked"]
-
-    back, _ = await turn(c, "à nhầm, chị Hoa đây", crm, {"speaker": Answer("OWNER", 0.9)}, n=3)
-    assert (back["status"], back["customer_id"]) == ("known", "C001")
-
-    other, _ = await turn(c, "anh tên Tuấn", crm, {"speaker": Answer("someone_else", 0.9)}, n=3)
-    assert other["status"] == "unknown" and other["customer_id"].startswith("N-") and other["phone"] is None
-
-
-async def test_known_mid_denial_sets_hint_only(crm):
-    hoa = resolve({"phone": "0984726714"}, crm)
-    c, _ = await turn(hoa, "ủa ai đó", crm, {"denies_owner": Answer("yes", 0.5)})
-    assert c["status"] == "known" and c["hint"]["kind"] == "maybe_not_owner"
-
+# --- known ----------------------------------------------------------------------------------
 
 async def test_known_customer_is_never_switched_by_a_phone(crm):
     hoa = resolve({"phone": "0984726714"}, crm)
@@ -338,22 +307,11 @@ async def test_h14_decider_timeout_changes_nothing(crm):
 
 
 async def test_llm_decider_retries_bad_output_once(crm):
-    questions = questions_for(resolve({"phone": "0984726714"}, crm), False)
-    good = '{"denies_owner": {"answer": "yes", "confidence": 0.9}}'
+    questions = questions_for(resolve({"phone": SHARED}, crm), 0)
+    good = '{"speaker": {"answer": "A", "confidence": 0.9}}'
     decider = LLMDecider(JsonModel(messages=iter([AIMessage("not json"), AIMessage(good)])))
     answers = await decider.ask({}, questions)
-    assert answers["denies_owner"] == Answer("yes", 0.9) and decider.failures == 0
+    assert answers["speaker"] == Answer("A", 0.9) and decider.failures == 0
 
     broken = LLMDecider(JsonModel(messages=iter([AIMessage("not json"), AIMessage("[]")])))
-    assert (await broken.ask({}, questions))["denies_owner"] == FAILED and broken.failures == 1
-
-
-async def test_h14_decider_failure_on_known_holds_back_personal_data(crm):
-    hoa = resolve({"phone": "0984726714"}, crm)
-    decider = LLMDecider(SlowModel(messages=iter([])), timeout_s=0.05)
-    c, _ = await identify_turn(hoa, "không phải đâu em, anh là chồng chị ấy", ASK, crm, decider, turn=2)
-    assert (c["status"], c["customer_id"]) == ("known", "C001")
-    assert c["hint"]["kind"] == "maybe_not_owner" and decider.failures == 1
-
-    back, _ = await turn(c, "ừ em", crm, {"denies_owner": Answer("yes", 0.05)}, n=3)
-    assert back["hint"] is None  # next judged turn clears it
+    assert (await broken.ask({}, questions))["speaker"] == FAILED and broken.failures == 1
