@@ -1,1 +1,0 @@
-"""Minimal telesale harness package."""

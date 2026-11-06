@@ -1,77 +1,96 @@
 # sudocode2026-telesale-agent
 
-Telesale / call-center agent có memory đa phiên cho SUDO CODE 2026 vòng 1: nhận diện khách, nhớ qua nhiều cuộc gọi, gọi tool BTC, bám policy (RAG), xuất trace đúng schema BTC. Repo gồm hai phần: **agent** (code ở root) và **data simulator** (sinh 120 hội thoại C-A, nằm trong `BTC-Data-Vong1-TEAMS/`).
+Agent telesale / call-center cho SUDO CODE 2026 vòng 1. Agent nhận diện khách, nhớ khách qua nhiều cuộc gọi, gọi tool của BTC, trả lời bám policy (RAG) và có guard chặn giá bịa hoặc lộ thông tin nội bộ.
 
-## Repo map (đọc phần này để hiểu cấu trúc)
+Một cuộc gọi đi qua `CallAgent` (`app.py`) theo 3 bước: `start_call` → `respond` (mỗi lượt) → `end_call`.
 
-```text
-app.py              Composition root: lắp DB (`open_db`) + graph + tools thành `CallAgent` (start_call → respond → end_call)
-gateway/            Cổng vào (CLI, API, eval runner): adapter mỏng, không có logic AI
-config/             Đọc .env, cấu hình LLM provider (dùng chung mọi module)
-core/               Logic agent
-├── loop/           LangGraph call loop: nodes, graph, prompts, tools (9 tool BTC), state; short-term = Postgres checkpointer
-├── identity/       "Khách là ai": resolve lúc start_call + evidence mỗi lượt, decider (LLM/Fake), bench
-├── memory/         Long-term memory trên Postgres: profile (fact + TTL) và episodic (1 row/cuộc gọi + event)
-└── rag/            Retrieval policy (Qdrant sparse BM25); code ở impl/, interface/ và mock/ còn trống
-contracts/schemas/  Schema dùng chung: call_brief, handoff_brief, tools, trace_log
-eval/               Harness đánh giá: testsets/ (hard, multi_session), reports/ (kết quả RAG); runners/ chưa có code
-tests/              Test cấp app (test_app.py); test của từng module nằm cạnh module (core/*/tests)
-scripts/            install.sh (venv + Postgres), run_pilot.sh (ping provider + chạy thử 1 session simulator)
-docker-compose.yml  Postgres 17 cho short-term + long-term memory
-docs/               Tài liệu (xem bên dưới)
-BTC-Data-Vong1-TEAMS/  Gói của BTC + simulator (xem bên dưới)
-AgentHarness/       MVP cũ của Huy (LangGraph + MCP mock + FastAPI), vẫn được `run_eval.py` và `harness-api` dùng
-run_eval.py         Entry point BTC yêu cầu; chuyển sang AgentHarness.run_eval
-```
+## Các phần trong repo
 
-### `BTC-Data-Vong1-TEAMS/` (nguồn dữ kiện, không tự ý sửa file BTC)
+| Đường dẫn | Công dụng |
+|---|---|
+| `app.py` | `CallAgent`: lắp DB, graph và tools lại với nhau. Quản lý vòng đời một cuộc gọi |
+| `gateway/cli.py` | Chat với agent trên terminal (`harness-chat`) |
+| `core/identity/` | Biết ai đang nói: tra CRM lúc bắt máy, theo dõi lại từng lượt (chung SĐT, khách tự đọc số) |
+| `core/loop/` | LangGraph: `perceive → retrieve → turn → tools ⇄ agent → guard`, prompt, 10 tool, guardrail |
+| `core/memory/` | Long-term memory trên Postgres. Gồm Call Brief lúc bắt máy và consolidate lúc kết thúc cuộc |
+| `core/rag_sparse_colbert/` | RAG policy đang dùng: BM25 + ColBERT rerank (BGE-M3) trên Qdrant |
+| `core/rag_dense/`, `rag_hybric*/` | Các biến thể RAG đã thử, dùng để so sánh (`eval/reports/rag_comparison_report.md`) |
+| `config/` | Đọc `.env`, cấu hình LLM provider |
+| `contracts/schemas/` | Schema dùng chung: call_brief, handoff_brief, tools, trace_log |
+| `BTC-Data-Vong1-TEAMS/` | Dữ liệu và mock tools của BTC (**không sửa**) và simulator sinh hội thoại (`simulator/`) |
+| `docs/architecture/` | Thiết kế hiện hành: `harness-graph.md`, `identity.md`, `rag.md` |
+| `eval/` | Báo cáo đánh giá RAG |
+| `tests/`, `core/*/tests/` | Test cấp app và test của từng module |
 
-```text
-catalog/    CRM seed, sản phẩm, khuyến mãi, tồn kho theo ngày
-policy/     Policy, FAQ, playbook telesale (nguồn cho RAG)
-schemas/    Schema BTC gốc (bản dùng chung ở contracts/schemas/)
-eval/       Mock tools, reference eval, rubric LLM judge
-test_set/   public_sample: 7 mẫu để hiểu format hidden test
-data/       Journey 120 session (customer_journey_final.csv), persona, KB nhân viên mẫu; dev/ = hội thoại đã sinh theo chunk (S001-S020, ...)
-simulator/  Package Python `simulator`: sinh hội thoại C-A (generation/ vòng lặp + batch, llm/ provider OpenAI/DeepSeek, tests/)
-```
+## Cài đặt
 
-### `docs/`
-
-```text
-architecture/   Thiết kế hiện hành: identity.md (+ sơ đồ, bench), ảnh tổng quan, multi-level memory
-simulator/      run_120_conversations.md (cách chạy), injection.md (mỗi phía C/A nhận gì)
-data/           Ghi chú chuẩn bị dataset
-adr/            Quyết định kiến trúc (0001 monorepo)
-phase1/         Thiết kế ban đầu (cũ, có thể lệch code hiện tại)
-REPO_GUIDE.md   Mô tả cũ, còn nhắc src/telesale_sim, apps/, mcp-servers/ không còn tồn tại
-```
-
-## Trạng thái
-
-- **Đang làm:** `core/identity` (v2 với `LLMDecider`, chưa gắn Jev), `core/loop`, `core/memory`.
-- **TODO:** Call Brief ở `start_call`, consolidate memory ở `end_call` (xem docstring `app.py`); RAG chưa nối vào loop.
-- **Cũ/trùng:** `AgentHarness/` (mock memory/RAG), `docs/phase1/`, `docs/REPO_GUIDE.md`.
-
-## Chạy nhanh
+Cần Python ≥ 3.11, [uv](https://docs.astral.sh/uv/) và Docker.
 
 ```bash
-bash scripts/install.sh              # venv + Postgres (--no-db bỏ Docker, --test chạy pytest)
-.venv/bin/pytest -q                  # test
-.venv/bin/harness-chat               # CLI chat với CallAgent (cần Postgres + .env)
+# 1. Môi trường Python + thư viện chính (agent, test, simulator)
+uv venv .venv --python ">=3.11"
+uv pip install --python .venv/bin/python -e '.[dev]'
+
+# 2. Thư viện RAG (chỉ cần khi bật RAG)
+uv pip install --python .venv/bin/python "FlagEmbedding>=1.3.5,<2" "qdrant-client>=1.15,<2" fastembed pyvi
+
+# 3. Biến môi trường: điền DEEPSEEK_API_KEY, các giá trị khác đã có mặc định
+cp .env.example .env
+
+# 4. Postgres: short-term (checkpoint) + long-term memory. Bảng được tạo khi agent chạy lần đầu
+docker compose -f docker-compose.yml up -d --wait
 ```
 
-Simulator sinh dữ liệu:
+Bật RAG (tùy chọn):
 
 ```bash
-.venv/bin/sim-sample --session S001 --dry-run   # xem prompt, không cần API key
-.venv/bin/sim-preflight                         # check data + key
-.venv/bin/sim-batch --plan-only                 # lập kế hoạch chunk → data/dev/index.json
-.venv/bin/sim-batch                             # sinh chunk còn thiếu, chạy lại để resume
+docker compose -f compose.yaml up -d --wait                 # Qdrant
+.venv/bin/python -m core.rag_sparse_colbert.impl.ingest     # chia chunk từ policy/
+.venv/bin/python -m core.rag_sparse_colbert.impl.indexer    # encode BGE-M3, ghi vào Qdrant (lần đầu tải model)
 ```
+
+## Chạy
+
+```bash
+.venv/bin/pytest -q          # test, không cần API key
+.venv/bin/harness-chat --help
+```
+
+`harness-chat` mở một cuộc gọi. Gõ câu của khách, gõ `/quit` để kết thúc. Khi thoát, `end_call` ghi cuộc gọi vào long-term memory.
+
+```bash
+# Khách quen gọi hotline (C001), chưa bật RAG
+.venv/bin/harness-chat --phone 0984726714 --rag none
+
+# Khách có lịch sử trong CRM (C031): agent mở đầu bằng Call Brief
+.venv/bin/harness-chat --phone 0985003703 --rag none
+
+# Hai người dùng chung một số (C034 Loan / C035 Dung): agent phải hỏi đang nói với ai
+.venv/bin/harness-chat --phone 0958421083 --rag none
+
+# Nhắn qua kênh Zalo / Facebook
+.venv/bin/harness-chat --zalo-id zalo_hoa73 --rag none
+.venv/bin/harness-chat --fb-id fb.hoa.479 --rag none
+
+# Khách mới (số không có trong CRM), bật RAG (mặc định sparse_colbert, cần Qdrant + index)
+.venv/bin/harness-chat --phone 0912345678
+```
+
+Các tùy chọn khác:
+- `--on 2026-10-15`: ngày cuộc gọi. Mặc định là ngày tham chiếu của BTC. Giá, KM và tồn kho được tính theo ngày này.
+- `--session-id <id>`: dùng lại một id để tiếp tục cuộc gọi đó từ checkpoint.
+- Muốn thử khách quay lại: chạy cùng một SĐT hai lần, mỗi lần một session mới. Lần thứ hai agent nhận Call Brief từ lần thứ nhất.
+
+Simulator sinh dữ liệu: xem `docs/simulator/run_120_conversations.md` (`sim-sample`, `sim-preflight`, `sim-batch`).
+
+## Lưu ý (2026-11-06)
+
+- `run_eval.py` (entry point BTC yêu cầu) còn import `AgentHarness`, package này đã xoá nên chạy sẽ lỗi `ModuleNotFoundError`. Cần viết lại trên `CallAgent`.
+- `scripts/install.sh` đang lỗi. `docker compose up` không có `-f` sẽ chọn `compose.yaml` (Qdrant) thay vì Postgres, và bước tạo bảng còn import `core.loop.stores` (đã đổi thành `core.memory.connect`). Hãy cài theo các bước ở trên.
+- `requirements.txt` không cài được (`fsspec` xung đột với `FlagEmbedding`). Bước 2 ở trên chỉ cài những gói RAG thật sự cần.
 
 ## Quy ước
 
-- Source facts bám `catalog/`, `policy/`, `simulator/`, `schemas/` của BTC; không đưa answer key/eval label vào journey sheet.
-- Không commit `.env`, log, cache, file sinh tạm.
-- Cập nhật bảng "Repo map" khi thêm/đổi thư mục cấp 1-2.
+- Dữ liệu nguồn bám `BTC-Data-Vong1-TEAMS/` (catalog, policy, schemas). Không đưa đáp án hay nhãn eval vào journey sheet.
+- Không commit `.env`, log, cache hay file sinh tạm.
+- Thêm hoặc đổi thư mục cấp 1-2 thì cập nhật bảng "Các phần trong repo".

@@ -16,7 +16,11 @@
 
 ## [Unreleased]
 
+### Removed
+- Xoá `AgentHarness/` (MVP cũ, không còn dùng) và entry `harness-api` trong `pyproject.toml`. `run_eval.py` vẫn giữ vì BTC yêu cầu, nhưng còn import module đã xoá.
+
 ### Changed
+- README viết lại: bảng các phần trong repo kèm công dụng, cài đặt (uv, gói RAG tối thiểu, Postgres qua `docker-compose.yml`, Qdrant + index), chạy `harness-chat` theo từng ca (khách quen, có lịch sử, chung SĐT, Zalo/FB, khách mới), và lưu ý về `run_eval.py`, `scripts/install.sh`, `requirements.txt` đang lỗi.
 - Đổi tên, chuyển chỗ: `core/loop/stores.py` → `core/memory/connect.py` (`Stores` → `MemoryDB`, `open_stores()` → `open_db()`). File này chỉ mở pool Postgres, tạo bảng, rồi trả checkpointer (short-term) và `LongTermMemory`; không thuộc vòng lặp agent. `LoopContext` → `CallContext` cho cùng bộ tên với `CallState` / `CallAgent`. Không đổi hành vi.
 - Dọn long-term memory: bỏ bảng `chat_log` và `customer_identities` (chưa có code đọc hay ghi; log từng lượt đã nằm trong checkpoint), bỏ `LongTermMemory.client` (consolidate dùng `CallAgent(extractor=...)`), bỏ nguồn event `crm_seed` (brief đọc CRM seed trực tiếp). Sửa comment schema: `episodes` / `episode_events` được ghi lúc kết thúc cuộc. DB cũ còn hai bảng này thì không ảnh hưởng (không xoá bảng).
 - Nhận diện: bỏ trạng thái lệch hồ sơ (`mismatch`) và câu hỏi `denies_owner`. Ca nhận diện BTC cho cụ thể gồm khách có / không có trong CRM, định danh kênh và 2 người chung SĐT (C034/C035, `DIEU-CHINH-DE.md` mục 11). Đề có nhắc "người khác dùng chung số" trong định nghĩa memory poisoning, nhưng ca mẫu và CRM seed không có ca SĐT một chủ mà người ngoài CRM cầm máy (bộ ẩn chưa xác minh). Khách đã biết giờ chỉ gọi decider khi câu có SĐT, bớt một lần gọi LLM mỗi lượt và lần sinh lại câu trả lời khi decider báo nhầm (decider vốn chạy song song với bản nháp nên độ trễ lượt thường gần như không đổi). Bỏ `hint` `maybe_not_owner`, nhánh `mismatch` trong prompt, test và 30 ca bench liên quan (`cases.jsonl` còn 44 ca). `docs/architecture/identity.md` đánh dấu các đoạn đã bỏ.
