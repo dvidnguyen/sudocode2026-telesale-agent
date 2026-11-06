@@ -1,16 +1,24 @@
 """End-of-call consolidation: one finished call → episode, events and profile facts (long-term memory).
 
 - Tool events (`source="tool"`): read from the tool calls and results in the call, no LLM.
-- LLM events (`source="llm"`): one model call over the masked transcript → profile facts, products still
-  being considered (ranked, with a reason), blockers, open questions, summary, outcome.
-Runs once per session (an existing episode = already consolidated) and only for a known CRM customer.
-A call with a confirmed data deletion request (`privacy__delete_data`) deletes the customer's memory instead.
+- Turn notes (`core/loop/observe.py`, written after each reply): profile facts per turn with their source turn.
+  Two values of one slot in the same call → the later one supersedes the earlier (customer changed their mind).
+- LLM events (`source="llm"`): one model call over the masked transcript → products still being considered
+  (ranked, with a reason), blockers, open questions, summary, outcome; profile facts only for slots the turn
+  notes did not cover.
+- Outcome: tool results decide first (order → chot_don, handoff → chuyen_may, callback → hen_goi_lai), the
+  model only when no tool settled it.
+Returns `ConsolidateResult`: every write as `{"key", "value", "op": set | supersede | delete, "source",
+"customer_id"}` (BTC trace `memory_writes`). Runs once per session (an existing episode = already consolidated)
+and only for a known CRM customer. A call with a confirmed data deletion request (`privacy__delete_data`)
+deletes the customer's memory instead.
 """
 
 from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -27,13 +35,15 @@ ADDRESS_WORDS = ("số", "đường", "ngõ", "hẻm", "phường", "quận", "h
 # Shape checks per profile key; a value that fails is not written (no junk in long-term memory).
 VALID: dict[str, Callable[[str], bool]] = {
     "room_area_m2": lambda v: v.isdigit(),
-    "child_size": lambda v: len(v) <= 10,
+    "size": lambda v: len(v) <= 10,
     "budget_vnd": lambda v: v.lstrip("~").isdigit(),
     "has_children": lambda v: v in ("true", "false"),
-    "payment_method": lambda v: v.upper() in ("COD", "BANK", "MOMO", "ZALOPAY"),
+    "payment": lambda v: v.upper() in ("COD", "BANK", "MOMO", "ZALOPAY"),
     "honorific": lambda v: v.lower() in ("anh", "chị", "cô", "chú", "bác", "em", "ông", "bà"),
-    "preferred_color": lambda v: len(v) <= 20,
-    "address": lambda v: len(v) >= 10 and (any(c.isdigit() for c in v) or any(w in v.lower().split() for w in ADDRESS_WORDS)),
+    "color": lambda v: len(v) <= 20,
+    "decision_maker": lambda v: len(v) <= 30,
+    "address": lambda v: v.startswith("[ADDRESS_") or (
+        len(v) >= 10 and (any(c.isdigit() for c in v) or any(w in v.lower().split() for w in ADDRESS_WORDS))),
 }
 
 
@@ -42,6 +52,64 @@ class Event:
     type: str
     payload: dict
     turn: int | None = None
+
+
+@dataclass
+class ConsolidateResult:
+    """What one call changed in long-term memory. Falsy when nothing was written."""
+
+    written: bool = False
+    deleted: bool = False  # QT-06 data deletion
+    outcome: str | None = None
+    summary_ok: bool = False  # False = extraction failed, episode left open for `core.memory.sweep`
+    writes: list[dict] = field(default_factory=list)  # BTC memory_writes
+    events: list[dict] = field(default_factory=list)  # [{"type", "payload", "turn", "source"}]
+
+    def __bool__(self) -> bool:
+        return self.written or self.deleted
+
+
+def fold(text: str) -> str:
+    """Lowercase without diacritics, for loose comparison of blockers."""
+    text = unicodedata.normalize("NFD", text.replace("đ", "d").replace("Đ", "D"))
+    return re.sub(r"\s+", " ", "".join(c for c in text if unicodedata.category(c) != "Mn").lower()).strip()
+
+
+def same_item(a: str, b: str) -> bool:
+    fa, fb = fold(a), fold(b)
+    return bool(fa) and bool(fb) and (fa == fb or fa in fb or fb in fa)
+
+
+# Slot name of each tool event payload field, for the writes list (BTC slot vocabulary).
+EVENT_SLOTS = {
+    "product_advised": (("sku", "product_advised"),),
+    "price_quoted": (("price_quoted_vnd", "price_quoted_vnd"), ("promo_codes", "promo_code")),
+    "order_created": (("order_id", "order_id"), ("sku", "variant_sku"), ("payment", "payment")),
+    "order_updated": (("new_variant_sku", "variant_sku"),),
+    "callback_scheduled": (("callback_at", "callback_at"),),
+}
+
+
+def turn_facts(turn_notes: dict | None) -> list[tuple[int, str, str]]:
+    """(turn, slot, value) from the turn notes, in turn order."""
+    out = []
+    for turn, note in sorted((turn_notes or {}).items(), key=lambda kv: int(kv[0])):
+        for key, value in (note.get("facts") or {}).items():
+            if isinstance(value, str) and value.strip():
+                out.append((int(turn), key, value.strip()))
+    return out
+
+
+def outcome_from_tools(events: list[Event]) -> str | None:
+    """Outcome settled by tool results, in priority order; None when no tool decides it."""
+    types = {e.type for e in events}
+    if "handoff" in types:
+        return "chuyen_may"
+    if "order_created" in types:
+        return "chot_don"
+    if "callback_scheduled" in types:
+        return "hen_goi_lai"
+    return None
 
 
 @dataclass
@@ -211,36 +279,92 @@ def channel_of(identity: dict) -> str:
 
 async def consolidate(
     memory: LongTermMemory, model: BaseChatModel, *, session_id: str, customer: dict, channel: str, on: str,
-    messages: list[BaseMessage],
-) -> bool:
+    messages: list[BaseMessage], turn_notes: dict | None = None, vault: dict | None = None,
+) -> ConsolidateResult:
     """Write one call into long-term memory, or delete the customer's memory after a confirmed request (QT-06).
-    Returns False when skipped (not known, or already written)."""
+
+    `turn_notes`: `CallState.turn_notes` (facts per turn). `vault`: PII vault, so an `[ADDRESS_n]` token is
+    stored as the real address (internal store) while the writes list keeps the token.
+    Falsy result when skipped (not a known customer, or already written).
+    """
+    result = ConsolidateResult()
     if customer.get("status") != "known" or customer.get("provisional"):
-        return False  # shared phone / new customer: nothing is written (no memory poisoning)
+        return result  # shared phone / new customer: nothing is written (no memory poisoning)
     customer_id = customer["customer_id"]
     if await memory.episodes.get(session_id) is not None:
-        return False
-    if any(name == DELETE_TOOL for _, name, _, _ in tool_calls(messages)):
+        return result
+    calls = tool_calls(messages)
+    if any(name == DELETE_TOOL for _, name, _, _ in calls):
         await memory.forget(customer_id, on)  # QT-06: nothing from this call is written either
-        return True
+        turn = next(t for t, name, _, _ in calls if name == DELETE_TOOL)
+        result.deleted = True
+        result.writes.append({"key": "*", "value": None, "op": "delete", "source": f"{session_id}#turn{turn}",
+                              "customer_id": customer_id})
+        return result
     open_items = await memory.episodes.open_items(customer_id)
     extracted = await extract(model, messages, open_items, memory.profile.config)
+    events = tool_events(messages, on)
+    source = lambda turn: f"{session_id}#turn{turn}" if turn is not None else f"{session_id}#end"  # noqa: E731
+
+    def write(key: str, value, op: str, turn: int | None, **extra) -> None:
+        result.writes.append({"key": key, "value": value, "op": op, "source": source(turn), "customer_id": customer_id,
+                              **extra})
 
     await memory.episodes.open(session_id, customer_id, channel, on)
-    for event in tool_events(messages, on):
+    for event in events:
         await memory.episodes.add_event(session_id, event.type, event.payload, source="tool", turn=event.turn)
-    for key, value in extracted.facts.items():
-        await memory.profile.set(customer_id, key, value, on, session_id)
+        result.events.append({"type": event.type, "payload": event.payload, "turn": event.turn, "source": "tool"})
+        for payload_key, slot in EVENT_SLOTS.get(event.type, ()):
+            value = event.payload.get(payload_key)
+            if value not in (None, "", []):
+                write(slot, value[0] if isinstance(value, list) else value, "set", event.turn)
+
+    # Profile facts: turn notes first (with their turn), then end-of-call extraction for slots not covered.
+    facts = turn_facts(turn_notes)
+    covered = {key for _, key, _ in facts}
+    facts += [(None, key, value) for key, value in extracted.facts.items() if key not in covered]
+    last_value: dict[str, str] = {}
+    for turn, key, value in facts:
+        if not memory.profile.config.is_allowed_key(key) or not VALID.get(key, lambda _: True)(value):
+            continue
+        if key in last_value and last_value[key] != value:  # changed their mind within the call
+            write(key, value, "supersede", turn, previous=last_value[key])
+        elif key not in last_value:
+            write(key, value, "set", turn)
+        last_value[key] = value
+    for key, value in last_value.items():
+        stored = value
+        if key == "address" and vault and value in vault:
+            stored = vault[value]  # real address in the internal store; the token stays in the writes list
+        _id, op, previous = await memory.profile.write(customer_id, key, stored, on, session_id)
+        if op == "supersede" and previous != stored:
+            last = next(w for w in reversed(result.writes) if w["key"] == key and w["op"] in ("set", "supersede"))
+            last["op"] = "supersede"
+            last.setdefault("previous", "[ADDRESS]" if key == "address" else previous)
+
     for rank, c in enumerate(extracted.considering, 1):
         await memory.episodes.add_event(session_id, "product_advised", {**c, "rank": rank}, source="llm")
+    open_texts = [e["payload"].get("text") or "" for e in open_items if e["type"] == "blocker_raised"]
     for text in extracted.blockers:
+        if any(same_item(text, t) for t in open_texts):
+            continue  # still the same blocker as an earlier call: not raised twice
         await memory.episodes.add_event(session_id, "blocker_raised", {"text": text}, source="llm")
+        result.events.append({"type": "blocker_raised", "payload": {"text": text}, "turn": None, "source": "llm"})
+        write("blocker", text, "set", None)
+        open_texts.append(text)
     for text in extracted.questions:
         await memory.episodes.add_event(session_id, "question_open", {"text": text}, source="llm")
     kinds = {e["id"]: e["type"] for e in open_items}
     for ref in extracted.resolved:
         closing = "blocker_resolved" if kinds[ref] == "blocker_raised" else "question_answered"
         await memory.episodes.add_event(session_id, closing, {}, source="llm", ref_event_id=ref)
+        if kinds[ref] == "blocker_raised":
+            text = next((e["payload"].get("text") for e in open_items if e["id"] == ref), None)
+            write("blocker", text, "delete", None)
+    outcome = outcome_from_tools(events) or extracted.outcome
+    result.outcome = outcome
     if extracted.summary is not None:
-        await memory.episodes.close(session_id, mask(extracted.summary, {}, []), extracted.outcome)
-    return True
+        await memory.episodes.close(session_id, mask(extracted.summary, {}, []), outcome)
+        result.summary_ok = True
+    result.written = True
+    return result

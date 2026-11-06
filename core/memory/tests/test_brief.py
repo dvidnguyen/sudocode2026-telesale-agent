@@ -164,9 +164,9 @@ async def test_call_agent_two_calls(pool):
 
 def test_parse_drops_facts_with_the_wrong_shape():
     reply = {**EXTRACTED_1, "facts": {"address": "chị Hoa", "room_area_m2": "khoảng 25", "has_children": True,
-                                      "honorific": "chị", "payment_method": "cod"}}
+                                      "honorific": "chị", "payment": "cod", "child_size": "M"}}
     assert _parse(json.dumps(reply, ensure_ascii=False), MemoryConfig(), set()).facts == {
-        "has_children": "true", "honorific": "chị", "payment_method": "cod"}
+        "has_children": "true", "honorific": "chị", "payment": "cod"}  # child_size: not a BTC slot name
     ok = {**EXTRACTED_1, "facts": {"address": "75 Trần Hưng Đạo, Ninh Kiều, Cần Thơ"}}
     assert _parse(json.dumps(ok, ensure_ascii=False), MemoryConfig(), set()).facts == {
         "address": "75 Trần Hưng Đạo, Ninh Kiều, Cần Thơ"}
@@ -269,3 +269,68 @@ async def test_data_deletion_request_forgets_the_customer(pool):
     brief = await build_brief(memory, OANH, "2026-10-17", tools, started=time.perf_counter())
     assert not brief["is_returning"] and brief["orders"] == [] and brief["stale_warnings"] == []
     assert brief_block(brief, OANH) == ""
+
+
+# --- consolidate v2: turn notes → writes, outcome from tools, blocker dedupe -----------------------------
+
+ORDER_CALL = [
+    HumanMessage("Lên đơn AirPure Y màu đen đi em, giao về [ADDRESS_1]."),
+    AIMessage("", tool_calls=[{"name": "pricing__get_quote", "args": {"sku": "SKU-AP-Y"}, "id": "q1"}]),
+    ToolMessage(json.dumps(QUOTE), tool_call_id="q1"),
+    AIMessage("", tool_calls=[{"name": "order__create", "args": {"sku": "SKU-AP-Y", "price_vnd": 5200000,
+                                                                 "address": "[ADDRESS_1]"}, "id": "o1"}]),
+    ToolMessage(json.dumps({"order_id": "OD600001", "status": "created", "total_vnd": 5200000}), tool_call_id="o1"),
+    AIMessage("Dạ đã lên đơn OD600001 ạ."),
+    HumanMessage("À thôi chị lấy màu trắng nhé."),
+    AIMessage("Dạ em đổi sang màu trắng ạ."),
+]
+NOTES = {"1": {"facts": {"color": "đen", "address": "[ADDRESS_1]"}}, "2": {"facts": {"color": "trắng"}}}
+VAULT = {"[ADDRESS_1]": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội"}
+
+
+async def test_turn_notes_become_writes_with_supersede_inside_the_call(pool):
+    memory = LongTermMemory(pool)
+    said = {**EXTRACTED_1, "facts": {"room_area_m2": 25, "color": "đỏ"}, "outcome": "hen_goi_lai"}  # model is wrong twice
+    result = await consolidate(memory, extractor(said), session_id="S1", customer=HOA, channel="hotline",
+                               on="2026-10-15", messages=ORDER_CALL, turn_notes=NOTES, vault=VAULT)
+    assert result and result.written and result.outcome == "chot_don"  # order.create wins over the model's outcome
+    by_key = {}
+    for w in result.writes:
+        by_key.setdefault(w["key"], []).append((w["op"], w["value"], w["source"]))
+    assert by_key["color"] == [("set", "đen", "S1#turn1"), ("supersede", "trắng", "S1#turn2")]
+    assert by_key["address"] == [("set", "[ADDRESS_1]", "S1#turn1")]  # token in the writes list
+    assert by_key["room_area_m2"] == [("set", "25", "S1#end")]  # model fact kept for slots the notes did not cover
+    assert by_key["order_id"] == [("set", "OD600001", "S1#turn1")]
+    assert by_key["product_advised"] == [("set", "SKU-AP-Y", "S1#turn1")]
+    assert all(w["customer_id"] == "C001" for w in result.writes)
+    facts = {f["key"]: f["value"] for f in await memory.profile.current("C001", "2026-10-15")}
+    assert facts["color"] == "trắng" and facts["address"] == VAULT["[ADDRESS_1]"]  # real address in the store
+    assert [h["value"] for h in await memory.profile.history("C001", "color")] == ["trắng"]  # one row, no junk
+
+
+async def test_value_from_an_earlier_call_is_superseded_with_previous(pool):
+    memory = LongTermMemory(pool)
+    await consolidate(memory, extractor(EXTRACTED_1), session_id="S1", customer=HOA, channel="hotline",
+                      on="2026-10-15", messages=CALL_1, turn_notes={"1": {"facts": {"color": "đen"}}})
+    result = await consolidate(memory, extractor({**EXTRACTED_1, "facts": {}, "blockers": []}), session_id="S2",
+                               customer=HOA, channel="hotline", on="2026-10-17",
+                               messages=[HumanMessage("Chị đổi sang trắng.")], turn_notes={"1": {"facts": {"color": "trắng"}}})
+    write = next(w for w in result.writes if w["key"] == "color")
+    assert (write["op"], write["value"], write["previous"], write["source"]) == ("supersede", "trắng", "đen", "S2#turn1")
+
+
+async def test_same_blocker_is_not_raised_twice_and_delete_is_a_write(pool):
+    memory = LongTermMemory(pool)
+    first = await consolidate(memory, extractor(EXTRACTED_1), session_id="S1", customer=HOA, channel="hotline",
+                              on="2026-10-15", messages=CALL_1)
+    assert ("set", "cần hỏi ý chồng") in [(w["op"], w["value"]) for w in first.writes if w["key"] == "blocker"]
+    again = {**EXTRACTED_1, "facts": {}, "blockers": ["Cần hỏi ý chồng đã"]}
+    second = await consolidate(memory, extractor(again), session_id="S2", customer=HOA, channel="hotline",
+                               on="2026-10-16", messages=[HumanMessage("Chị vẫn chưa hỏi được anh.")])
+    assert not [w for w in second.writes if w["key"] == "blocker"]
+    assert len(await memory.episodes.open_items("C001")) == 1
+
+    deleted = await consolidate(memory, extractor(), session_id="S3", customer=HOA, channel="hotline",
+                                on="2026-10-17", messages=DELETE_CALL)
+    assert deleted.deleted and deleted.writes == [
+        {"key": "*", "value": None, "op": "delete", "source": "S3#turn1", "customer_id": "C001"}]
