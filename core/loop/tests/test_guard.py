@@ -146,9 +146,28 @@ async def test_cccd_is_masked_before_the_model_sees_it():
     model = FakeToolModel(messages=iter([AIMessage("Dạ em ghi nhận ạ.")]))
     result = await run(model, f"Số anh {PHONE}, CCCD {CCCD} nhé")
     human = next(m for m in result["messages"] if isinstance(m, HumanMessage))
-    assert PHONE in human.text and CCCD not in human.text
+    assert human.text == "Số anh [PHONE_1], CCCD ********1234 nhé"
+    assert result["pii"] == {"[PHONE_1]": PHONE}
     prompt = "\n".join(str(m.content) for m in model.seen[0])
-    assert CCCD not in prompt and pii_hits(prompt) == []
+    assert CCCD not in prompt and PHONE not in prompt and pii_hits(prompt) == []
+
+
+async def test_raw_phone_never_reaches_the_checkpoint_or_the_model():
+    model = FakeToolModel(messages=iter([AIMessage("Dạ em ghi nhận ạ."), AIMessage("Dạ vâng ạ.")]))
+    agent = agent_with(model)
+    await agent.start_call("F4", {"phone": PHONE}, "2026-10-15")
+    await agent.respond("F4", "giao cho số 0912 345 678 nhé, hoặc +84 984 726 714")
+    await agent.respond("F4", "số 0912345678 là của chồng chị")
+    config = {"configurable": {"thread_id": "F4"}}
+    state = (await agent.graph.aget_state(config)).values
+    assert state["pii"] == {"[PHONE_1]": "0912345678", "[PHONE_2]": PHONE}  # same number → same token
+    assert [m.text for m in state["messages"] if isinstance(m, HumanMessage)] == [
+        "giao cho số [PHONE_1] nhé, hoặc [PHONE_2]", "số [PHONE_1] là của chồng chị"]
+    history = [s async for s in agent.graph.aget_state_history(config)]
+    for snapshot in history:
+        for m in snapshot.values.get("messages", []):
+            assert "0912345678" not in m.text and PHONE not in m.text
+    assert all("0912345678" not in str(m.content) for call in model.seen for m in call)
 
 
 async def test_quoted_amount_passes_the_guard():

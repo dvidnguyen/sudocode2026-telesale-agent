@@ -11,6 +11,7 @@ LONG_NUMBER_RX = re.compile(r"(?<!\d)\d(?:[\s.\-]?\d){8,}(?!\d)")  # CCCD, bank 
 # Words that may stand right before a person's name.
 NAME_LEAD = r"(?:co|chi|anh|em|chu|bac|ba|ong|di|me|bo|la|ten|minh|toi)"
 NAME_TAIL = {"day", "ne", "nha", "a", "oi"}  # words that may follow a name
+TOKEN_RX = re.compile(r"\[(PHONE|ADDRESS)_(\d+)\]")  # PII vault tokens (core/loop/pii.py)
 
 
 def fold(text: str) -> str:
@@ -64,3 +65,14 @@ def mask(text: str, names: dict[str, str], phones: list[str]) -> str:
     for name, label in names.items():
         text = _mask_name(text, name, label)
     return text
+
+
+def tokens_in(text: str) -> list[str]:
+    """PII vault tokens in order of first appearance."""
+    return list(dict.fromkeys(m.group() for m in TOKEN_RX.finditer(text)))
+
+
+def phones_in(text: str, vault: dict | None) -> list[str]:
+    """Real phone numbers the tokens in `text` stand for, in order of appearance."""
+    vault = vault or {}
+    return [vault[t] for t in tokens_in(text) if t.startswith("[PHONE_") and t in vault]

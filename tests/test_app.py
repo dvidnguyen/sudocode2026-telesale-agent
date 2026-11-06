@@ -79,7 +79,8 @@ async def test_start_call_identifies_customer_and_prompt_uses_name():
 
     await agent.respond("S001", "alo shop ơi")
     prompt = system_prompt(model)
-    assert "chị Hoa" in prompt and "0984726714" in prompt  # phone known → agent does not need to ask
+    assert "chị Hoa" in prompt and "0984726714" not in prompt  # phone known to the harness, never shown to the model
+    assert "không hỏi lại" in prompt
 
 
 async def test_phone_typed_in_chat_identifies_before_agent_answers():
@@ -92,9 +93,14 @@ async def test_phone_typed_in_chat_identifies_before_agent_answers():
     assert "Khách mới" in system_prompt(model)
 
     await agent.respond("S004", "sdt minh 0994893949 de minh goi hotline sau nhe")
-    customer = (await agent.graph.aget_state(config)).values["customer"]
+    state = (await agent.graph.aget_state(config)).values
+    customer = state["customer"]
     assert (customer["status"], customer["customer_id"]) == ("known", "C017")
     assert "chị Hạnh" in system_prompt(model)  # same turn: identify ran before the agent
+    # The typed phone went through the vault: token in the message, real number only in `pii`.
+    assert state["messages"][-2].text == "sdt minh [PHONE_1] de minh goi hotline sau nhe"
+    assert state["pii"] == {"[PHONE_1]": "0994893949"}
+    assert "0994893949" not in "\n".join(str(m.content) for call in model.seen for m in call)
 
 
 async def test_shared_phone_asks_once_without_history():

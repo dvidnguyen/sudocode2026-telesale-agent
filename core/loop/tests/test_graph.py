@@ -40,9 +40,9 @@ def test_tool_schemas_match_btc_and_hide_on():
     }
     for tool in tools.values():
         props = tool.tool_call_schema.model_json_schema()["properties"]
-        assert "on" not in props and "runtime" not in props, tool.name
+        assert "on" not in props and "runtime" not in props and "customer_phone" not in props, tool.name
     order = tools["order__create"].tool_call_schema.model_json_schema()
-    assert {"customer_phone", "sku", "price_vnd", "payment"} <= set(order["properties"])
+    assert {"phone_ref", "sku", "price_vnd", "payment"} <= set(order["properties"])
     assert order["properties"]["payment"]["enum"] == ["COD", "bank", "momo", "zalopay"]
 
 
@@ -54,10 +54,26 @@ async def test_on_comes_from_state():
 
 
 async def test_btc_exception_becomes_error_not_crash():
-    result = await run_one_tool(
-        "schedule__callback", {"customer_phone": "0984726714", "callback_at": "chiều mai 3h"}
-    )
+    result = await run_one_tool("schedule__callback", {"callback_at": "chiều mai 3h"}, customer=HOA)
     assert result["error"] == "tool_failed"
+
+
+HOA = {"status": "known", "customer_id": "C001", "name": "Hoa", "honorific": "chị", "phone": "0984726714"}
+
+
+async def test_tools_take_the_phone_from_the_state_not_from_the_model():
+    assert (await run_one_tool("schedule__callback", {"callback_at": "2026-10-16T15:00"}))["error"] == "missing_phone"
+    booked = await run_one_tool("schedule__callback", {"callback_at": "2026-10-16T15:00"}, customer=HOA)
+    assert booked["callback_id"] and "0984726714" not in json.dumps(booked)  # phone hidden in the result
+
+    model = FakeToolModel(messages=iter([
+        tool_call("schedule__callback", {"callback_at": "2026-10-16T15:00", "phone_ref": "[PHONE_1]"}), AIMessage("xong"),
+    ]))
+    state = {"messages": [{"role": "user", "content": "gọi số [PHONE_1] nhé"}], "on": "2026-10-15",
+             "pii": {"[PHONE_1]": "0912345678"}}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    booked = json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)
+    assert booked["callback_id"] and "[PHONE_1]" in json.dumps(booked) and "0912345678" not in json.dumps(booked)
 
 
 async def test_quote_hides_internal_fields():
@@ -68,12 +84,12 @@ async def test_quote_hides_internal_fields():
 
 async def test_handoff_brief_is_valid_for_btc():
     brief = {
-        "customer_phone": "0984726714", "customer_name": "Hoa", "escalation_reason": "cau_hoi_y_te",
+        "customer_name": "Hoa", "escalation_reason": "cau_hoi_y_te",
         "conversation_summary": "Khách hỏi máy lọc cho phòng 25m2, hỏi thêm về bệnh hen của con.",
         "product_advised": "SKU-AP-Y", "price_quoted_vnd": 5200000,
         "open_questions": ["Bé bị hen dùng được không"], "next_action": "Tư vấn y tế rồi chốt đơn",
     }
-    assert (await run_one_tool("handoff__transfer", {"brief": brief}))["brief_ok"] is True
+    assert (await run_one_tool("handoff__transfer", {"brief": brief}, customer=HOA))["brief_ok"] is True
 
 
 async def test_graph_runs_tool_then_answers_and_keeps_history():
@@ -133,33 +149,33 @@ async def test_h8_crm_tool_gives_full_data_only_for_the_identified_customer():
 
 async def test_h20_order_status_full_only_for_the_known_customers_own_orders():
     owner = {"status": "known", "customer_id": "C031", "name": "X", "honorific": "anh", "phone": "0985003703"}
-    full = await run_one_tool("order__status", {"customer_phone": "0985003703"}, customer=owner)
+    full = await run_one_tool("order__status", {"by_phone": True}, customer=owner)
     assert full["orders"][0]["sku"] == "SKU-AP-X-2024"
 
-    hoa = {"status": "known", "customer_id": "C001", "name": "Hoa", "honorific": "chị", "phone": "0984726714"}
-    other = await run_one_tool("order__status", {"order_id": "OD188213"}, customer=hoa)  # C031's order
+    other = await run_one_tool("order__status", {"order_id": "OD188213"}, customer=HOA)  # C031's order
     assert other["orders"] == [{"order_id": "OD188213", "status": "delivered"}]
 
     unverified = {**owner, "verified": False}
-    short = await run_one_tool("order__status", {"customer_phone": "0985003703"}, customer=unverified)
+    short = await run_one_tool("order__status", {"by_phone": True}, customer=unverified)
     assert short["orders"] and all(set(o) == {"order_id", "status"} for o in short["orders"])
 
 
 async def test_order_create_needs_a_quoted_or_briefed_sku():
-    order = {"customer_phone": "0984726714", "sku": "SKU-AP-Y", "price_vnd": 5200000}
-    assert (await run_one_tool("order__create", order))["error"] == "sku_not_quoted"
+    order = {"sku": "SKU-AP-Y", "price_vnd": 5200000}
+    assert (await run_one_tool("order__create", order, customer=HOA))["error"] == "sku_not_quoted"
 
+    hanh = {**HOA, "customer_id": "C017", "name": "Hạnh", "phone": "0994893949"}
     model = FakeToolModel(messages=iter([
         tool_call("pricing__get_quote", {"sku": "SKU-SN-RUN2"}),
-        tool_call("order__create", {"customer_phone": "0994893949", "sku": "SKU-SN-RUN2-41-DEN", "price_vnd": 1521000}),
+        tool_call("order__create", {"sku": "SKU-SN-RUN2-41-DEN", "price_vnd": 1521000}),
         AIMessage("xong"),
     ]))
-    state = {"messages": [{"role": "user", "content": "lên đơn"}], "on": "2026-10-16"}
+    state = {"messages": [{"role": "user", "content": "lên đơn"}], "on": "2026-10-16", "customer": hanh}
     result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
     created = json.loads([m for m in result["messages"] if isinstance(m, ToolMessage)][-1].content)
     assert created["status"] == "created"  # variant of a quoted product
 
-    briefed = {"messages": [{"role": "user", "content": "lên đơn"}], "on": "2026-10-17",
+    briefed = {"messages": [{"role": "user", "content": "lên đơn"}], "on": "2026-10-17", "customer": HOA,
                "brief": {"products_advised": [{"sku": "SKU-AP-Y"}]}}
     model = FakeToolModel(messages=iter([tool_call("order__create", order), AIMessage("xong")]))
     result = await build_graph(model=model, decider=FakeDecider()).ainvoke(briefed)

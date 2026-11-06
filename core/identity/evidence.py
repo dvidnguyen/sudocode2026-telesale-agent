@@ -17,7 +17,7 @@ import time
 from core.identity.decide import (
     MAX_PHONES, UNCLEAR, Answer, Decider, active_people, labels_for, people_for, phone_key, questions_for,
 )
-from core.identity.extract import find_phones, mask
+from core.identity.extract import TOKEN_RX, find_phones, mask, phones_in
 from core.identity.model import Candidate, CrmLookup, Customer
 from core.memory.db import new_id
 
@@ -76,22 +76,39 @@ def from_crm(result: dict, *, source: str, verified: bool, phone: str | None = N
 
 
 async def identify_turn(
-    customer: Customer, text: str, agent_asked: str, crm: CrmLookup, decider: Decider, *, turn: int
+    customer: Customer, text: str, agent_asked: str, crm: CrmLookup, decider: Decider, *, turn: int,
+    vault: dict | None = None,
 ) -> tuple[Customer, dict]:
-    """Apply one customer turn. Returns (customer, slot updates)."""
+    """Apply one customer turn. Returns (customer, slot updates).
+
+    `vault`: PII vault of the call (`core/loop/pii.py`); the text then carries `[PHONE_n]` tokens and the
+    phones come from the vault. Without a vault the phones are read from the raw text.
+    """
     check_asked = asking_due(customer, turn)
     customer = mark_asked(customer, turn)
-    phones = find_phones(text)
+    phones = phones_in(text, vault) if vault is not None else find_phones(text)
     questions = questions_for(customer, len(phones), check_asked)
     if not questions:
         return customer, {}
     start = time.perf_counter()
-    answers = await decider.ask(situation_for(customer, text, agent_asked, phones), questions)
+    answers = await decider.ask(situation_for(customer, text, agent_asked, phones, vault), questions)
     ms = round((time.perf_counter() - start) * 1000)
     return apply_answers(customer, answers, phones, crm, turn=turn, ms=ms)
 
 
-def situation_for(customer: Customer, text: str, agent_asked: str, phones: list[str]) -> dict:
+def _renumber(text: str, phones: list[str], vault: dict | None) -> str:
+    """Vault tokens → `[PHONE_n]` by position in `phones` (what the decider questions refer to); others → [PHONE]."""
+    if not vault:
+        return text
+    by_value = {v: t for t, v in vault.items() if t.startswith("[PHONE_")}
+    for n, phone in enumerate(phones, 1):
+        if phone in by_value:
+            text = text.replace(by_value[phone], f"[PHONE_{n}]")
+    return TOKEN_RX.sub(lambda m: m.group() if m.group() in {f"[PHONE_{n}]" for n in range(1, len(phones) + 1)}
+                        else ("[PHONE]" if m.group(1) == "PHONE" else "[ADDRESS]"), text)
+
+
+def situation_for(customer: Customer, text: str, agent_asked: str, phones: list[str], vault: dict | None = None) -> dict:
     """What the decider sees: status + last agent message + customer message, names and numbers masked.
 
     Names of everyone the call has considered are masked, ruled-out people included.
@@ -100,8 +117,8 @@ def situation_for(customer: Customer, text: str, agent_asked: str, phones: list[
     names = {c["name"]: f"[{label}]" for label, c in people.items() if c.get("name")}
     situation = {
         "status": customer["status"],
-        "agent_asked": mask(agent_asked, names, phones),
-        "customer_said": mask(text, names, phones),
+        "agent_asked": mask(_renumber(agent_asked, phones, vault), names, phones),
+        "customer_said": mask(_renumber(text, phones, vault), names, phones),
     }
     active = labels_for(customer)
     if ruled := [label for label in people if label not in active]:

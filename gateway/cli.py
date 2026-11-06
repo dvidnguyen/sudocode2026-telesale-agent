@@ -13,6 +13,7 @@ from uuid import uuid4
 from app import CallAgent
 from config.env import load_env_file
 from core.loop.knowledge import RETRIEVERS, QdrantRetriever
+from core.loop.llm import build_model
 from core.memory.connect import open_db
 
 
@@ -30,7 +31,7 @@ async def run(args: argparse.Namespace) -> None:
             print(f"!!! RAG TẮT ({args.rag}): {type(exc).__name__}: {exc}\n!!! Agent chạy không có tài liệu chính sách.")
             retriever = None
     async with open_db() as db:
-        agent = CallAgent(db, retriever=retriever)
+        agent = CallAgent(db, retriever=retriever, observer=build_model())
         identity = {k: v for k, v in (("phone", args.phone), ("zalo_id", args.zalo_id), ("fb_id", args.fb_id)) if v}
         await agent.start_call(session_id, identity, args.on)
         try:
@@ -38,7 +39,10 @@ async def run(args: argparse.Namespace) -> None:
                 if text:
                     print(f"Agent: {await agent.respond(session_id, text)}")
         finally:
-            await agent.end_call(session_id)
+            result = await agent.end_call(session_id)
+            if result:
+                print(f"[memory] outcome={result.outcome} writes={len(result.writes)} "
+                      f"summary={'ok' if result.summary_ok else 'pending'}")
 
 
 def main() -> None:

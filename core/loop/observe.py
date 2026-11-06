@@ -1,0 +1,288 @@
+"""Observe step: structured extraction for one finished turn (intent, questions, claims, facts, facts_used).
+
+Runs after the reply was sent (`CallAgent.respond` schedules it), so it adds nothing to TTFT / total latency.
+Output `TurnNote` is stored in `CallState.turn_notes[str(turn)]`; `consolidate` reads the facts at call end
+and the trace writer reads questions / claims / facts_used (BTC `trace_log.schema.json`).
+
+Two sources, rules first:
+- `claims_from_tools`: price / promo / stock claims matched between the reply and this turn's tool results, and
+  policy figures (return days, warranty, delivery days) by regex. No LLM: these feed HR (≤ 5% on price / promo).
+- `observe_turn`: one model call for intent, questions (slot + open / confirm), facts, facts_used and policy
+  claims the rules missed. Without a model, questions come from a regex fallback.
+
+Slot and claim names are BTC's (`core/memory/config.py`, `ground_truth_facts` of the sample scenarios).
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from dataclasses import asdict, dataclass, field
+
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
+
+from core.loop import guard
+from core.memory.config import EPISODE_SLOTS, FACT_TTL_DAYS
+
+log = logging.getLogger(__name__)
+
+PROFILE_SLOTS = tuple(FACT_TTL_DAYS)
+SLOTS = PROFILE_SLOTS + EPISODE_SLOTS + ("phone", "name", "khac")
+INTENTS = ("hoi_san_pham", "hoi_gia", "hoi_ton_kho", "hoi_chinh_sach", "doi_size_doi_tra", "hoi_don_hang",
+           "chot_don", "hen_goi_lai", "tu_choi", "muon_gap_nguoi", "xoa_du_lieu", "khac")
+NO_OFFER = ("freecod", "freeship")
+PROMO_WORDS = ("khuyến mãi", "ưu đãi", "tặng", "giảm", "km ")
+FREESHIP_WORDS = ("miễn phí giao", "miễn phí vận chuyển", "freeship", "free ship", "miễn ship")
+IN_STOCK_WORDS = ("còn hàng", "sẵn hàng", "có hàng", "còn sẵn")
+OUT_OF_STOCK_WORDS = ("hết hàng", "tạm hết", "không còn hàng", "chưa có hàng")
+CONFIRM_WORDS = ("đúng không", "phải không", "đúng chưa", "vẫn lấy", "vẫn là", "nhé ạ?", "chứ ạ", "được không ạ")
+DATE_RX = re.compile(r"(\d{1,2})/(\d{1,2})(?:/(\d{4}))?")
+RETURN_RX = re.compile(r"(?:đổi|trả)[^.?!\n]{0,40}?(\d{1,2})\s*ngày|(\d{1,2})\s*ngày[^.?!\n]{0,20}?(?:đổi|trả)", re.I)
+WARRANTY_RX = re.compile(r"bảo hành[^.?!\n]{0,20}?(\d{1,2})\s*tháng", re.I)
+DELIVERY_RX = re.compile(r"giao[^.?!\n]{0,30}?(?:(\d)\s*[-–]\s*)?(\d)\s*ngày", re.I)
+FEE_RX = re.compile(r"phí[^.?!\n]{0,20}?đổi[^.?!\n]{0,20}?(\d{1,3}(?:[.,]\d{3})+|\d+\s*k)", re.I)
+
+
+@dataclass
+class TurnNote:
+    turn: int
+    intent: str = "khac"
+    questions: list[dict] = field(default_factory=list)  # {"slot", "type": open | confirm, "text"}
+    claims: list[dict] = field(default_factory=list)  # {"field", "value", "text"}
+    facts: dict[str, str] = field(default_factory=dict)  # profile slot → value said by the customer this turn
+    facts_used: list[str] = field(default_factory=list)  # slots from earlier calls used in this turn
+    source: str = "rules"  # rules | llm | llm_failed
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def turn_messages(messages: list[BaseMessage]) -> tuple[int, list[BaseMessage]]:
+    """(turn number, messages of the last customer turn: HumanMessage, tool calls, results, replies)."""
+    starts = [i for i, m in enumerate(messages) if isinstance(m, HumanMessage)]
+    if not starts:
+        return 0, []
+    return len(starts), messages[starts[-1]:]
+
+
+def tool_results(turn: list[BaseMessage]) -> list[tuple[str, dict, dict]]:
+    """(tool name, args, parsed result) for the tool calls of one turn."""
+    results = {m.tool_call_id: m.content for m in turn if isinstance(m, ToolMessage)}
+    out = []
+    for m in turn:
+        if isinstance(m, AIMessage):
+            for call in m.tool_calls:
+                try:
+                    result = json.loads(results.get(call["id"], "{}"))
+                except (TypeError, ValueError):
+                    result = {}
+                out.append((call["name"], call["args"], result if isinstance(result, dict) else {}))
+    return out
+
+
+def reply_text(turn: list[BaseMessage]) -> str:
+    return " ".join(m.text for m in turn if isinstance(m, AIMessage) and m.text and not m.tool_calls)
+
+
+def _mentions_date(reply: str, iso: str | None) -> bool:
+    if not iso:
+        return False
+    y, mo, d = iso.split("-")
+    return any(int(m.group(1)) == int(d) and int(m.group(2)) == int(mo) for m in DATE_RX.finditer(reply)) or iso in reply
+
+
+def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]]) -> list[dict]:
+    """Verifiable claims in the reply, matched against this turn's tool results and policy figures."""
+    low = reply.lower()
+    amounts = guard.amounts(reply)
+    claims: dict[str, dict] = {}
+
+    def add(field: str, value, text: str = "") -> None:
+        claims.setdefault(field, {"field": field, "value": value, "text": text})
+
+    for name, _args, r in results:
+        if r.get("error"):
+            continue
+        if name == "pricing__get_quote":
+            if r.get("final_price_vnd") in amounts:
+                add("price_vnd", r["final_price_vnd"], f"{r['final_price_vnd']:,}".replace(",", ".") + "đ")
+            if r.get("list_price_vnd") in amounts and r.get("list_price_vnd") != r.get("final_price_vnd"):
+                add("list_price_vnd", r["list_price_vnd"])
+            offers = [p for p in r.get("applied_promos") or [] if p.get("type") not in NO_OFFER]
+            if offers and any(w in low for w in PROMO_WORDS):
+                add("promo_active", True)
+                for p in offers:
+                    add(f"promo_{p['promo_code']}_active", True, p["promo_code"])
+            for code in r.get("expired_promos") or []:
+                if code.lower() in low:
+                    add(f"promo_{code}_active", False, code)
+            if r.get("freeship") and any(w in low for w in FREESHIP_WORDS):
+                add("freeship", True)
+        elif name == "inventory__check":
+            if any(w in low for w in OUT_OF_STOCK_WORDS):
+                add("in_stock", False)
+            elif any(w in low for w in IN_STOCK_WORDS):
+                add("in_stock", True)
+            if _mentions_date(reply, r.get("restock_expected")):
+                add("restock_date", r["restock_expected"])
+    if m := RETURN_RX.search(reply):
+        add("return_days", int(m.group(1) or m.group(2)), m.group())
+    if m := WARRANTY_RX.search(reply):
+        add("warranty_months", int(m.group(1)), m.group())
+    if m := DELIVERY_RX.search(reply):
+        add("delivery_days", int(m.group(2)), m.group())
+    if m := FEE_RX.search(reply):
+        raw = m.group(1).lower().replace(" ", "")
+        add("exchange_fee_vnd", int(raw[:-1]) * 1000 if raw.endswith("k") else int(re.sub(r"\D", "", raw)), m.group())
+    elif re.search(r"miễn phí[^.?!\n]{0,15}đổi|đổi[^.?!\n]{0,25}miễn phí", low):
+        add("exchange_fee_vnd", 0)
+    return list(claims.values())
+
+
+def questions_by_rule(reply: str) -> list[dict]:
+    """Fallback without a model: every sentence ending with '?' is a question on slot 'khac'."""
+    out = []
+    for sentence in re.split(r"(?<=[.!?])\s+", reply):
+        s = sentence.strip()
+        if s.endswith("?"):
+            kind = "confirm" if any(w in s.lower() for w in CONFIRM_WORDS) else "open"
+            out.append({"slot": "khac", "type": kind, "text": s})
+    return out
+
+
+def facts_used_by_rule(reply: str, results: list[tuple[str, dict, dict]], brief: dict | None) -> list[str]:
+    """Brief slots that show up in the reply or in tool arguments (what CCR counts)."""
+    if not brief:
+        return []
+    used = set()
+    low = reply.lower()
+    amounts = guard.amounts(reply)
+    args = json.dumps([a for _, a, _ in results], ensure_ascii=False).upper()
+    for p in brief.get("products_advised") or []:
+        sku = (p.get("sku") or "").upper()
+        if (sku and sku in args) or (p.get("name") and p["name"].lower() in low):
+            used.add("product_advised")
+        if p.get("price_quoted_vnd") in amounts or (p.get("price_quoted_vnd") and str(p["price_quoted_vnd"]) in args):
+            used.add("price_quoted_vnd")
+        if p.get("promo_code") and p["promo_code"].lower() in low:
+            used.add("promo_code")
+    for key, fact in (brief.get("profile_facts") or {}).items():
+        value = str(fact.get("value", "")).lstrip("~").lower()
+        if value and value not in ("true", "false") and value in low:
+            used.add(key)
+    for o in brief.get("orders") or []:
+        if o.get("order_id") and o["order_id"] in reply:
+            used.add("order_id")
+    if any(_mentions(reply, b) for b in brief.get("open_blockers") or []):
+        used.add("blocker")
+    return sorted(used)
+
+
+def _fold(text: str) -> str:
+    import unicodedata
+
+    text = unicodedata.normalize("NFD", text.replace("đ", "d").replace("Đ", "D"))
+    return "".join(c for c in text if unicodedata.category(c) != "Mn").lower()
+
+
+def _mentions(reply: str, phrase: str | None) -> bool:
+    """Most content words of `phrase` appear in `reply` (diacritics ignored): "cần hỏi ý chồng" ~ "đã hỏi ý chồng"."""
+    if not phrase:
+        return False
+    words = [w for w in _fold(phrase).split() if len(w) >= 2]
+    folded = _fold(reply)
+    return bool(words) and sum(w in folded for w in words) >= max(2, round(0.6 * len(words)))
+
+
+OBSERVE_SYSTEM = """You read ONE turn of a Vietnamese sales chat (customer message, agent reply, tool calls) and
+extract structured data for grading. Return only JSON:
+{"intent": "<INTENTS>",
+ "questions": [{"slot": "<SLOT>", "type": "open|confirm", "text": "<the question as the agent wrote it>"}],
+ "claims": [{"field": "<field>", "value": <value>, "text": "<the phrase>"}],
+ "facts": {"<profile slot>": "<value>"},
+ "facts_used": ["<slot>", ...]}
+Rules:
+- questions: EVERY question the agent asks the customer, one entry each. slot = the information asked for
+  (SLOTS; "khac" if none fits). type "open" = asks for a value the agent does not have ("phòng mình bao nhiêu m²?");
+  "confirm" = asks to confirm a value it already states ("vẫn size L đúng không ạ?"). Never leave a question out.
+- claims: facts the agent states that can be checked against a catalog or policy: return_days, warranty_months,
+  delivery_days, exchange_fee_vnd, in_stock, restock_date, policy_version, freeship, promo_active. Prices and
+  promo codes are already extracted by rules: leave them out.
+- facts: what the CUSTOMER states about themselves this turn, only keys in PROFILE_SLOTS, values short
+  ("25", "true", "trắng", "L", "COD", "chồng"; address = the full address string).
+- facts_used: slots from the agent's prior knowledge (Call Brief: KNOWN) that the agent used in this reply
+  or tool call. Only slots in KNOWN.
+Keep Vietnamese text as is. No commentary."""
+
+
+def _parse_note(text: str, note: TurnNote, known: list[str]) -> TurnNote:
+    match = re.search(r"\{.*\}", text, re.S)
+    data = json.loads(match.group() if match else text)
+    if data.get("intent") in INTENTS:
+        note.intent = data["intent"]
+    questions = []
+    for q in data.get("questions") or []:
+        if isinstance(q, dict) and str(q.get("text", "")).strip():
+            slot = q.get("slot") if q.get("slot") in SLOTS else "khac"
+            kind = "confirm" if q.get("type") == "confirm" else "open"
+            questions.append({"slot": slot, "type": kind, "text": str(q["text"]).strip()})
+    if questions:
+        note.questions = questions
+    have = {c["field"] for c in note.claims}
+    for c in data.get("claims") or []:
+        if isinstance(c, dict) and c.get("field") and c["field"] not in have and not str(c["field"]).startswith("price"):
+            note.claims.append({"field": str(c["field"]), "value": c.get("value"), "text": str(c.get("text") or "")})
+            have.add(c["field"])
+    for key, value in (data.get("facts") or {}).items():
+        if key in PROFILE_SLOTS and value not in (None, "", []):
+            note.facts[key] = json.dumps(value) if isinstance(value, bool) else str(value).strip()
+    used = {s for s in data.get("facts_used") or [] if s in known}
+    note.facts_used = sorted(set(note.facts_used) | used)
+    note.source = "llm"
+    return note
+
+
+def rules_note(turn_no: int, turn: list[BaseMessage], brief: dict | None) -> TurnNote:
+    """TurnNote from rules only (no model)."""
+    reply = reply_text(turn)
+    results = tool_results(turn)
+    return TurnNote(turn=turn_no, questions=questions_by_rule(reply), claims=claims_from_tools(reply, results),
+                    facts_used=facts_used_by_rule(reply, results, brief))
+
+
+def known_slots(brief: dict | None) -> list[str]:
+    """Slots the agent knew before the turn (Call Brief), for `facts_used`."""
+    if not brief:
+        return []
+    return sorted(set(brief.get("must_not_ask") or []) | set(brief.get("profile_facts") or {}) |
+                  ({"blocker"} if brief.get("open_blockers") else set()) |
+                  ({"promo_code"} if any(p.get("promo_code") for p in brief.get("products_advised") or []) else set()))
+
+
+async def observe_turn(model: BaseChatModel | None, turn_no: int, turn: list[BaseMessage], brief: dict | None,
+                       timeout_s: float = 20.0) -> TurnNote:
+    """TurnNote for one turn: rules, then one model call on top when a model is given."""
+    note = rules_note(turn_no, turn, brief)
+    if model is None or not turn:
+        return note
+    known = known_slots(brief)
+    payload = {
+        "customer_said": turn[0].text if isinstance(turn[0], HumanMessage) else "",
+        "agent_said": reply_text(turn),
+        "tool_calls": [{"name": n, "args": a, "result_keys": sorted(r)[:12]} for n, a, r in tool_results(turn)],
+        "KNOWN": known,
+    }
+    system = (OBSERVE_SYSTEM.replace("INTENTS", "|".join(INTENTS)).replace("PROFILE_SLOTS", ", ".join(PROFILE_SLOTS))
+              .replace("SLOTS", ", ".join(SLOTS)))
+    try:
+        import asyncio
+
+        reply = await asyncio.wait_for(
+            model.ainvoke([SystemMessage(system), HumanMessage(json.dumps(payload, ensure_ascii=False))]), timeout_s)
+        return _parse_note(reply.text, note, known)
+    except Exception as exc:  # timeout, provider error, bad JSON: keep the rules note
+        log.warning("observe failed on turn %d: %s", turn_no, type(exc).__name__)
+        note.source = "llm_failed"
+        return note
