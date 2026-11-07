@@ -102,28 +102,20 @@ Lưu ý: 7 kịch bản, 39 lượt — BTC cần ≥ 100 lượt mới tính p9
 8. Baseline vẫn được bind `memory__search` (gọi 1 lần ở `SAMPLE-06`): **đã sửa**.
 9. `SAMPLE-03` fail TSR vì `order_id` kịch bản ghi cứng `OD682761` ≠ mock `OD600001` — BTC đã xác nhận là lỗi script (Q&A câu 10) và sửa `reference_eval.py`: chấp nhận mã do `order.create` trả ở cuộc trước, đọc từ `tool_calls[].result.order_id` (trace của mình đã có). File sửa trên Drive đang khóa đăng nhập, **chưa lấy được** — khi có thì chép vào `BTC-Data-Vong1-TEAMS/eval/` và chấm lại: TSR dự kiến 7/7.
 
-## Danh sách việc còn lại (chưa xếp thứ tự, chờ bàn với team)
+## Việc còn lại C.2 — thứ tự làm (cập nhật 2026-11-08)
 
-Lấy từ `docs/harness-checklist.md`, gom theo mức ảnh hưởng tới điểm:
+Số đo hiện tại trên 7 mẫu: RQR 0 % · CCR 81 % · TSR 85,7 % (→ 7/7 khi có `reference_eval.py` mới) · HR giá & KM 0 % · guardrail 0 · TTFT p95 4,5 s ❌.
 
-**Ảnh hưởng TSR / RQR trực tiếp**
-1. `SAMPLE-01` call_2 chọn sai mẫu: brief có `considering` xếp hạng, prompt dặn lấy mẫu đầu; cần chạy lại sau khi C.1-B đổi `facts` theo lượt để xem còn sai không, rồi mới sửa prompt.
-2. Chạy đủ 7 kịch bản mẫu, ghi kết quả vào checklist (chờ runner C.4 thì tự động).
-3. Lưu fact từ tool vào state (`quotes`, `orders`, `callbacks`) và đưa vào prompt; không gọi lại `catalog__search` khi đã biết SKU.
-4. Xử lý khách trì hoãn ("để chị xem thêm"): hẹn gọi lại hoặc hỏi băn khoăn (PB-03).
+1. [ ] **TTFT ≤ 3 s — stream câu trả lời cuối.** Vướng thiết kế: `guard` kiểm cả câu *sau khi* LLM nói xong; stream cho khách trước khi guard duyệt là lộ câu chưa kiểm. Hai cách: (a) guard từng câu khi stream — mỗi dấu chấm chạy `guard.problems` trên phần đã có, vi phạm thì cắt stream và gửi câu sửa (khách thấy câu bị cắt, như voice thật); (b) không stream, giảm total xuống ≤ 3 s bằng cách bớt lần gọi LLM (lượt có tool đang 2 lần) và rút schema tool. **Cần chốt với team** — mình đề xuất (a), vì (b) khó đạt p95 ≤ 3 s với DeepSeek.
+2. [ ] **CCR**: ghi và nạp `competitor_price_vnd`, `objection` (SAMPLE-02) và `variant_sku` (SAMPLE-03): extractor thêm 3 field vào `facts` (episode-level), consolidate ghi event `competitor_price` / `fact_stated`, brief đưa vào `must_not_ask` + `known_slots` để `facts_used` tính được.
+3. [ ] **Che KM-06 / KM-02** khỏi prompt (giá sàn nội bộ, chương trình chưa bắt đầu) — `core/loop/knowledge.py: docs_block` *(checklist cũ)*.
+4. [ ] **Lưu fact từ tool vào state** (`quotes`, `orders`, `callbacks`) và đưa vào prompt, để lượt sau không gọi lại `catalog__search` khi đã biết SKU; vẫn gọi `pricing__get_quote` trước khi báo giá / tạo đơn (tính mới).
+5. [ ] **Rút schema tool** (~2,4K token / lần gọi; `handoff__transfer` 714): harness tự dựng HandoffBrief từ state + `turn_notes`, LLM chỉ truyền `escalation_reason` + `detail` → giảm token và latency mỗi lượt.
+6. [ ] **Temperature agent 0** (đang 0,3) — đo lại 7 mẫu 2 lần xem chọn mẫu / câu trả lời ổn định hơn không; nếu không khác thì giữ.
+7. [ ] **`phone_owner` 94 → 88 %** sau khi tắt thinking: tách câu hỏi "số của ai / số dùng để làm gì" trong decider *(checklist cũ)*.
+8. [ ] **Khách trì hoãn** ("để chị xem thêm"): hỏi khung giờ rồi `schedule__callback` (PB-03) — hiện agent hỏi nhưng không gọi tool khi khách không nêu giờ (SAMPLE-01/02 call_1 không có callback).
+9. [ ] **Chạy lại 7 mẫu** sau mỗi đợt sửa bằng `eval/runners/run_samples.py`, cập nhật `eval/runs/<ngày>/` và bảng ở trên; khi có `reference_eval.py` mới của BTC thì chấm lại trace cũ.
+10. [ ] `customer_identities` (zalo / fb → customer_id học được): chỉ làm nếu bộ ẩn có ca khách tự cho FB ID mà CRM không có.
 
-**Ảnh hưởng latency**
-5. Stream câu trả lời cuối (`astream`, `stream_mode="messages"`) để có TTFT thật; không stream bản nháp.
-6. Giảm số lần gọi LLM mỗi lượt (lượt 1 hiện 3 lần). Decider chỉ chạy khi câu có SĐT (đã làm); xem lại `turn` + `agent` sau tool.
-7. Rút gọn schema tool (~2,4K token / lần gọi, `handoff__transfer` 714): harness tự dựng HandoffBrief từ state; giữ prefix prompt cố định để provider cache.
+Việc ngoài C.2 đang chờ: Thy — audio / ASR / teencode (C.1 mục D, chú ý Q&A câu 1: `entities_multi`, xuất `turns[]` trong `hypotheses.json`); team — `reference_eval.py` bản sửa từ Drive (đang khóa đăng nhập).
 
-**Ảnh hưởng HR / guardrail**
-8. Che KM-06, KM-02 khỏi prompt.
-9. Luật claim KM / tồn kho trong guard (nếu C.1-B `claims_from_tools` làm xong thì tái dùng).
-
-**Khác**
-10. `phone_owner` 94% → 88% sau khi tắt thinking: tách câu hỏi "số của ai / số dùng để làm gì".
-11. Prompt văn nói 1–3 câu, không markdown (J06 của LLM-judge).
-12. `customer_identities` (map zalo / fb → customer_id học được): chỉ cần nếu bộ ẩn có ca khách tự cho FB ID mà CRM không có.
-
-Phụ thuộc: 1, 3, 9 nên làm sau C.1-B; 5, 6, 7 đo lại sau C.3 (MCP thêm một bước gọi).
