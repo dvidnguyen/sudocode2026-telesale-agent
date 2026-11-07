@@ -12,10 +12,10 @@
   "target_sku": "SKU-MB-BAG",
   "audio_required": true,
   "planned_outcome": "hen_goi_lai",
-  "outcome": "timeout",
-  "outcome_source": "simulator",
-  "ended_by": "timeout",
-  "n_turns": 23,
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
   "turns": [
     {
       "turn_id": "S082-T001",
@@ -30,29 +30,19 @@
     {
       "turn_id": "S082-T002",
       "speaker": "A",
-      "text": "Dạ chị Diệp, túi trữ sữa Sunmum 50 túi bên em giá 119.000đ ạ. Chị cần em xem thêm số lượng hay phí ship luôn không ạ?",
+      "text": "Dạ chị Diệp, hiện em chưa có thông tin về túi trữ sữa Sunmum 50 túi trong hệ thống ạ. Nếu chị muốn, em có thể ghi nhận và em sẽ kiểm tra lại giúp chị ngay sau cuộc gọi này ạ.",
       "tool_calls": [
         {
           "name": "catalog.search",
           "args": {
             "query": "túi trữ sữa Sunmum 50 túi",
+            "category": "mẹ bé",
             "max_price_vnd": null,
-            "category": null,
-            "sku": null,
             "min_room_area_m2": null
           },
           "result": {
-            "items": [
-              {
-                "sku": "SKU-MB-BAG",
-                "name": "Túi trữ sữa Sunmum 50 túi",
-                "category": "me-be",
-                "list_price_vnd": 119000,
-                "attributes": {},
-                "variants": []
-              }
-            ],
-            "total": 1
+            "items": [],
+            "total": 0
           }
         }
       ]
@@ -60,7 +50,7 @@
     {
       "turn_id": "S082-T003",
       "speaker": "C",
-      "text": "Chỗ khác bán 99 nghìn hộp 50 túi, bên em 119 thì đắt quá, có giảm chi không em?",
+      "text": "Chỗ khác bán 99 nghìn hộp 50 túi rồi, em kiểm tra giùm chị luôn được không?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -70,13 +60,13 @@
     {
       "turn_id": "S082-T004",
       "speaker": "A",
-      "text": "Dạ chị Diệp, em xin phép giữ đúng giá theo chương trình hiện hành ạ. Túi này bên em có hỗ trợ đổi trả theo chính sách nếu sản phẩm còn nguyên tem, chưa qua sử dụng ạ. Nếu chị muốn, em có thể xem giúp phí ship về địa chỉ của chị luôn ạ.",
+      "text": "Dạ chị Diệp, hiện em chưa có thông tin xác nhận giá của mẫu đó trong hệ thống ạ. Em ghi nhận và sẽ kiểm tra lại giúp chị, chị cho em xin số điện thoại hoặc kênh chị tiện nhận phản hồi ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S082-T005",
       "speaker": "C",
-      "text": "Không giảm được thật hả em? Vậy đổi trả trong mấy ngày, ship về Đà Nẵng nhiêu?",
+      "text": "Số chị 0932448452, kiểm tra rồi báo lại nha. Mà bên em có giảm chi không, chứ 99 nghìn là chị thấy được rồi.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -86,46 +76,13 @@
     {
       "turn_id": "S082-T006",
       "speaker": "A",
-      "text": "Dạ chị Diệp, đổi trả trong 7 ngày kể từ khi chị nhận hàng ạ. Ship về Đà Nẵng đơn này chưa được freeship, phí ship hiện là 35.000đ ạ.",
-      "tool_calls": [
-        {
-          "name": "pricing.get_quote",
-          "args": {
-            "sku": "SKU-MB-BAG",
-            "qty": 1,
-            "customer_phone": "0932448452",
-            "address": "Đà Nẵng",
-            "basket_skus": [],
-            "on": "2026-10-15"
-          },
-          "result": {
-            "sku": "SKU-MB-BAG",
-            "list_price_vnd": 119000,
-            "final_price_vnd": 119000,
-            "applied_promos": [
-              {
-                "promo_code": "COD-0",
-                "type": "freecod",
-                "discount_vnd": 0
-              }
-            ],
-            "expired_promos": [],
-            "ineligible_promos": [
-              {
-                "promo_code": "MOM-FREESHIP",
-                "reason": "min_order"
-              }
-            ],
-            "not_applied_exclusive": [],
-            "freeship": false
-          }
-        }
-      ]
+      "text": "Dạ chị Diệp, em ghi nhận rồi ạ. Em sẽ kiểm tra lại và báo chị sớm, còn phần giảm giá thì em chưa thể xác nhận khi chưa có thông tin sản phẩm cụ thể ạ.",
+      "tool_calls": []
     },
     {
       "turn_id": "S082-T007",
       "speaker": "C",
-      "text": "Đổi trả 7 ngày hả. Vậy có miễn ship hay tặng thêm gì không em?",
+      "text": "Vậy chừng nào em báo lại chị? Chị cần dùng hằng ngày, không chờ lâu được.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -135,125 +92,29 @@
     {
       "turn_id": "S082-T008",
       "speaker": "A",
-      "text": "Dạ chị Diệp, đơn này chưa đủ điều kiện freeship ạ, phí ship về Đà Nẵng là 35.000đ. Hiện em chưa thấy quà tặng kèm cho túi này ạ, nếu chị muốn em có thể hỗ trợ lên đơn luôn.",
-      "tool_calls": []
+      "text": "Dạ chị Diệp, em hẹn gọi lại chị lúc 10:00 hôm nay ạ. Em sẽ kiểm tra xong rồi báo chị ngay, cảm ơn chị nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0932448452",
+            "callback_at": "2026-10-15T10:00",
+            "note": "Khách cần kiểm tra giá túi trữ sữa Sunmum 50 túi và hỏi về giảm giá; hẹn báo lại sớm."
+          },
+          "result": {
+            "callback_id": "CB0012",
+            "customer_phone": "0932448452",
+            "callback_at": "2026-10-15T10:00",
+            "moved_from": null,
+            "note": "Khách cần kiểm tra giá túi trữ sữa Sunmum 50 túi và hỏi về giảm giá; hẹn báo lại sớm."
+          }
+        }
+      ]
     },
     {
       "turn_id": "S082-T009",
       "speaker": "C",
-      "text": "Thôi 119 em tính luôn ship cho chị đi, chứ 35 nghìn nữa thì thành 154 rồi.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S082-T010",
-      "speaker": "A",
-      "text": "Dạ chị Diệp, em chốt giúp chị túi trữ sữa Sunmum 50 túi giá 119.000đ, phí ship về Đà Nẵng 35.000đ ạ. Tổng là 154.000đ, chị thanh toán COD hay chuyển khoản ạ?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S082-T011",
-      "speaker": "C",
-      "text": "Chị nói 119 tính luôn ship mà em, chứ 154 thì thôi chị lấy chỗ 99 kia cho rồi. Em coi lại được không?",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S082-T012",
-      "speaker": "A",
-      "text": "Dạ chị Diệp, em xin lỗi, em nói chưa đúng ý chị ạ. Giá túi là 119.000đ, phí ship về Đà Nẵng là 35.000đ nên tổng đơn là 154.000đ ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S082-T013",
-      "speaker": "C",
-      "text": "Vậy em bớt tiền ship cho chị đi, chứ đúng 154 thì chị qua chỗ 99 kia mua cho rồi.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S082-T014",
-      "speaker": "A",
-      "text": "Dạ chị Diệp, em chưa thể tự bớt phí ship ngoài chính sách ạ. Nếu chị muốn, em có thể kiểm tra lại phương thức thanh toán hoặc hỗ trợ chốt đơn theo mức hiện có ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S082-T015",
-      "speaker": "C",
-      "text": "Thôi được, 154 thì chị lấy luôn. Mà đổi trả 7 ngày là lỗi gì cũng đổi hả em?",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S082-T016",
-      "speaker": "A",
-      "text": "Dạ chị Diệp, đổi trả trong 7 ngày áp dụng khi hàng còn nguyên tem, nhãn, hộp và chưa qua sử dụng ạ. Nếu sản phẩm lỗi do nhà sản xuất thì chị báo em để shop hỗ trợ theo chính sách ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S082-T017",
-      "speaker": "C",
-      "text": "Ừ vậy được, COD đi em, lên đơn cho chị.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S082-T018",
-      "speaker": "A",
-      "text": "Dạ chị Diệp, em cần chị xác nhận lại địa chỉ giao đầy đủ giúp em ạ. Em ghi nhận đơn túi trữ sữa Sunmum 50 túi, 1 hộp, COD, tổng 154.000đ ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S082-T019",
-      "speaker": "C",
-      "text": "Chị ở Đà Nẵng, em cứ gọi số này trước khi giao rồi tính địa chỉ nha.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S082-T020",
-      "speaker": "A",
-      "text": "Dạ chị Diệp, em cần chị cho em địa chỉ giao đầy đủ giúp em ạ. Em chưa thể lên đơn khi chưa có số nhà, đường, phường/quận và tỉnh/thành ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S082-T021",
-      "speaker": "C",
-      "text": "Chị ở 45 Nguyễn Tất Thành, phường Thanh Khê, Đà Nẵng. Giao giờ hành chính, gọi trước cho chị nha.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S082-T022",
-      "speaker": "A",
-      "text": "Dạ chị Diệp, em ghi nhận địa chỉ 45 Nguyễn Tất Thành, phường Thanh Khê, Đà Nẵng ạ. Em lên đơn COD và sẽ ghi chú gọi trước khi giao cho chị ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S082-T023",
-      "speaker": "C",
-      "text": "Ừ, vậy là lên đơn rồi hả em? Chừng nào hàng tới chị?",
+      "text": "Ừ, 10 giờ chị đợi. Có giá với giảm chi gì thì báo luôn nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -261,13 +122,7 @@
       }
     }
   ],
-  "warnings": [
-    "customer decided mua but no successful order.create",
-    "outcome timeout != planned hen_goi_lai",
-    "S082-T010: amount 154.000 not found in facts/tool results",
-    "S082-T012: amount 154.000 not found in facts/tool results",
-    "S082-T018: amount 154.000 not found in facts/tool results"
-  ],
+  "warnings": [],
   "simulator_log": {
     "scenario_id": "J038",
     "call": "call_1",
@@ -279,17 +134,10 @@
       3,
       3,
       3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
       3
     ],
-    "outcome": "timeout",
-    "n_turns": 23,
-    "ended_by": "timeout"
+    "outcome": "hen_goi_lai",
+    "n_turns": 9,
+    "ended_by": "customer"
   }
 }

@@ -13,14 +13,14 @@
   "audio_required": true,
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
-  "outcome_source": "tool",
+  "outcome_source": "customer",
   "ended_by": "customer",
   "n_turns": 11,
   "turns": [
     {
       "turn_id": "S011-T001",
       "speaker": "C",
-      "text": "Alo em, anh đang xem cái máy lọc không khí Xiaomi Smart 4 Pro cho phòng khách khoảng 55m2, với thêm 1 cái quạt đứng và 1 nồi chiên không dầu nữa. Em tính giúp anh tổng xem tầm bao nhiêu, anh mới dọn nhà nên muốn biết trước đã.",
+      "text": "Alo em, anh đang xem cái máy lọc không khí Xiaomi Smart 4 Pro với thêm 1 quạt đứng và 1 nồi chiên không dầu cho nhà mới. Phòng khách nhà anh khoảng 55m2, em tính giúp anh xem con máy này có hợp không với tổng tiền tầm bao nhiêu nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,7 +30,7 @@
     {
       "turn_id": "S011-T002",
       "speaker": "A",
-      "text": "Dạ Xiaomi Smart 4 Pro phù hợp phòng tới 60m², giá 5.490.000đ, đang tặng kèm màng lọc và miễn phí giao ạ. Anh chọn quạt Panasonic F-409 hay Senko TS16, và nồi chiên Lock&Lock 4L, Philips 6.2L hay Xiaomi 4.5L ạ?",
+      "text": "Dạ anh, Xiaomi Smart 4 Pro lọc cho phòng tới 60m² nên phòng khách 55m² của anh là hợp ạ. Máy đang 5.490.000đ, tặng kèm màng lọc và miễn phí giao hàng. Anh cho em biết nhà mình mấy người dùng để em chọn nồi chiên và quạt đứng phù hợp rồi tính tổng luôn nhé?",
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -59,32 +59,11 @@
         {
           "name": "catalog.search",
           "args": {
-            "query": "quạt đứng"
+            "category": "quat"
           },
           "result": {
-            "items": [
-              {
-                "sku": "SKU-FAN-DC1",
-                "name": "Quạt đứng DC inverter Panasonic F-409",
-                "category": "gia-dung/quat",
-                "list_price_vnd": 2450000,
-                "attributes": {
-                  "warranty_months": 12
-                },
-                "variants": []
-              },
-              {
-                "sku": "SKU-FAN-SEN",
-                "name": "Quạt đứng Senko TS16",
-                "category": "gia-dung/quat",
-                "list_price_vnd": 590000,
-                "attributes": {
-                  "warranty_months": 12
-                },
-                "variants": []
-              }
-            ],
-            "total": 2
+            "items": [],
+            "total": 0
           }
         },
         {
@@ -119,6 +98,47 @@
                 "name": "Nồi chiên không dầu Xiaomi 4.5L",
                 "category": "gia-dung/noi-chien",
                 "list_price_vnd": 1590000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 3
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "quạt"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-FAN-DC1",
+                "name": "Quạt đứng DC inverter Panasonic F-409",
+                "category": "gia-dung/quat",
+                "list_price_vnd": 2450000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-FAN-SEN",
+                "name": "Quạt đứng Senko TS16",
+                "category": "gia-dung/quat",
+                "list_price_vnd": 590000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-FAN-TWR",
+                "name": "Quạt tháp Xiaomi Tower Fan",
+                "category": "gia-dung/quat",
+                "list_price_vnd": 1790000,
                 "attributes": {
                   "warranty_months": 12
                 },
@@ -172,7 +192,7 @@
     {
       "turn_id": "S011-T003",
       "speaker": "C",
-      "text": "À mà quạt với nồi chiên để anh xem sau, em tính riêng cái máy lọc không khí thôi cho anh trước nhé. Thế tổng cái máy đó là bao nhiêu tất cả?",
+      "text": "Nhà anh 4 người thôi em, mà à quạt đứng với nồi chiên thì em cứ chọn loại phổ thông dễ dùng là được. Thế tổng cả 3 món là bao nhiêu tất cả?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -182,13 +202,160 @@
     {
       "turn_id": "S011-T004",
       "speaker": "A",
-      "text": "Dạ riêng máy lọc không khí Xiaomi Smart 4 Pro là 5.490.000đ anh ạ, đã bao gồm miễn phí vận chuyển và tặng kèm màng lọc. Máy này lọc phù hợp phòng tới 60m² nên phòng khách 55m² của anh là vừa. Anh có muốn em đọc lại thông tin để lên đơn luôn không ạ?",
-      "tool_calls": []
+      "text": "Dạ anh, máy Xiaomi 4 Pro hiện đang hết hàng, dự kiến về ngày 19/10 ạ. Quạt Senko 590.000đ với nồi chiên Philips 6.2L 3.990.000đ, cộng máy lọc 5.490.000đ là tổng 10.070.000đ, miễn phí giao hàng, nhưng đơn trên 10 triệu nên không áp dụng COD mà phải chuyển khoản ạ. Anh muốn em giữ máy đợi 19/10 hay đổi sang mẫu lọc khác còn hàng ạ?",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-4P",
+            "customer_phone": "0929486628",
+            "basket_skus": [
+              "SKU-FAN-SEN",
+              "SKU-AF-6L"
+            ],
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-XM-4P",
+            "list_price_vnd": 5490000,
+            "final_price_vnd": 5490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "XM-COMBO",
+                "type": "gift",
+                "discount_vnd": 0,
+                "gift_sku": "SKU-XM-FLT"
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "not_cheapest_item"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "customer_phone": "0929486628",
+            "basket_skus": [
+              "SKU-XM-4P",
+              "SKU-AF-6L"
+            ],
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "list_price_vnd": 590000,
+            "final_price_vnd": 590000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "customer_phone": "0929486628",
+            "basket_skus": [
+              "SKU-XM-4P",
+              "SKU-FAN-SEN"
+            ],
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "list_price_vnd": 3990000,
+            "final_price_vnd": 3990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-XM-4P",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-XM-4P",
+            "in_stock": false,
+            "qty": 0,
+            "restock_expected": "2026-10-19"
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "in_stock": true,
+            "qty": 25
+          }
+        }
+      ]
     },
     {
       "turn_id": "S011-T005",
       "speaker": "C",
-      "text": "Ừ, để anh xem thêm đã nhé.",
+      "text": "À mà máy đó hết hàng thì thôi em, anh xem mẫu khác còn hàng đi. Tổng thế này vượt ngân sách anh rồi, em gợi ý con nào tương đương mà rẻ hơn nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -198,13 +365,316 @@
     {
       "turn_id": "S011-T006",
       "speaker": "A",
-      "text": "Dạ vâng ạ. Anh cho em biết ngày và khoảng giờ nào anh tiện nghe máy, em gọi lại tư vấn tiếp nhé?",
-      "tool_calls": []
+      "text": "Dạ em gợi ý máy Xiaomi Smart 4 Lite 2.990.000đ, nồi chiên không dầu Xiaomi 4.5L 1.590.000đ và quạt Senko 590.000đ, tổng là 5.170.000đ, miễn phí giao hàng ạ. Máy 4 Lite lọc tối đa 43m² nên hơi nhỏ so với phòng 55m² của anh, anh có muốn em báo thêm mẫu AirPure Pro 45m² giá 7.990.000đ không ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/may-loc-khong-khi"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-X",
+                "name": "Máy lọc không khí AirPure X",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 4890000,
+                "attributes": {
+                  "room_area_m2": 25,
+                  "features": "HEPA H13, cảm biến PM2.5, chế độ ngủ",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-Y",
+                "name": "Máy lọc không khí AirPure Y",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 5200000,
+                "attributes": {
+                  "room_area_m2": 30,
+                  "features": "HEPA H13 + than hoạt tính, app điều khiển",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-MINI",
+                "name": "Máy lọc không khí AirPure Mini",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 2190000,
+                "attributes": {
+                  "room_area_m2": 12,
+                  "features": "HEPA H11, để bàn",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-PRO",
+                "name": "Máy lọc không khí AirPure Pro",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 7990000,
+                "attributes": {
+                  "room_area_m2": 45,
+                  "features": "HEPA H13, UV, diệt khuẩn",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-XM-4L",
+                "name": "Máy lọc không khí Xiaomi Smart 4 Lite",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 2990000,
+                "attributes": {
+                  "room_area_m2": 43,
+                  "features": "HEPA, app Mi Home",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-XM-4P",
+                "name": "Máy lọc không khí Xiaomi Smart 4 Pro",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 5490000,
+                "attributes": {
+                  "room_area_m2": 60,
+                  "features": "HEPA, màn OLED, app Mi Home",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-SS-AX40",
+                "name": "Máy lọc không khí Samsung AX40",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 6490000,
+                "attributes": {
+                  "room_area_m2": 40,
+                  "features": "HEPA, lọc khử mùi, cảm biến bụi",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              }
+            ],
+            "total": 7
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/noi-chien"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AF-4L",
+                "name": "Nồi chiên không dầu Lock&Lock 4L",
+                "category": "gia-dung/noi-chien",
+                "list_price_vnd": 1890000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AF-6L",
+                "name": "Nồi chiên không dầu Philips 6.2L",
+                "category": "gia-dung/noi-chien",
+                "list_price_vnd": 3990000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AF-XM",
+                "name": "Nồi chiên không dầu Xiaomi 4.5L",
+                "category": "gia-dung/noi-chien",
+                "list_price_vnd": 1590000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 3
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/quat"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-FAN-DC1",
+                "name": "Quạt đứng DC inverter Panasonic F-409",
+                "category": "gia-dung/quat",
+                "list_price_vnd": 2450000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-FAN-SEN",
+                "name": "Quạt đứng Senko TS16",
+                "category": "gia-dung/quat",
+                "list_price_vnd": 590000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-FAN-TWR",
+                "name": "Quạt tháp Xiaomi Tower Fan",
+                "category": "gia-dung/quat",
+                "list_price_vnd": 1790000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 3
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-XM",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AF-XM",
+            "in_stock": true,
+            "qty": 25
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-4L",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AF-4L",
+            "in_stock": true,
+            "qty": 2
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "customer_phone": "0929486628",
+            "basket_skus": [
+              "SKU-FAN-SEN",
+              "SKU-AF-XM"
+            ],
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "list_price_vnd": 2990000,
+            "final_price_vnd": 2990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "not_cheapest_item"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-XM",
+            "customer_phone": "0929486628",
+            "basket_skus": [
+              "SKU-FAN-SEN",
+              "SKU-XM-4L"
+            ],
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AF-XM",
+            "list_price_vnd": 1590000,
+            "final_price_vnd": 1590000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
     },
     {
       "turn_id": "S011-T007",
       "speaker": "C",
-      "text": "Chiều mai tầm 3-5h em gọi lại cho anh nhé, để anh xem thêm đã.",
+      "text": "Ừ em, báo luôn con AirPure Pro với, anh xem tổng cả 3 món thế nào nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -214,21 +684,118 @@
     {
       "turn_id": "S011-T008",
       "speaker": "A",
-      "text": "Dạ vâng, em ghi lịch chiều mai 16/10 trong khung 15–17h em gọi lại cho anh ạ. Anh cứ xem thêm, em cảm ơn anh!",
+      "text": "Dạ anh, AirPure Pro đang 7.690.000đ sau khuyến mãi AIR-OCT giảm 300.000đ, cộng quạt Senko 590.000đ và nồi chiên Xiaomi 1.590.000đ là tổng 9.870.000đ, miễn phí giao hàng ạ. Máy này lọc tối đa 45m² nên hơi thiếu so với phòng 55m² của anh, anh có muốn em lên đơn cả 3 món theo cấu hình này không ạ?",
       "tool_calls": [
         {
-          "name": "schedule.callback",
+          "name": "pricing.get_quote",
           "args": {
+            "sku": "SKU-AP-PRO",
             "customer_phone": "0929486628",
-            "callback_at": "2026-10-16T15:00",
-            "note": "Anh Nam xem thêm máy lọc không khí Xiaomi Smart 4 Pro (5.490.000đ), chưa chốt; quạt và nồi chiên để sau"
+            "basket_skus": [
+              "SKU-FAN-SEN",
+              "SKU-AF-XM"
+            ],
+            "on": "2026-10-15"
           },
           "result": {
-            "callback_id": "CB0004",
+            "sku": "SKU-AP-PRO",
+            "list_price_vnd": 7990000,
+            "final_price_vnd": 7690000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "AIR-OCT",
+                "type": "fixed",
+                "discount_vnd": 300000
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "not_cheapest_item"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-SEN",
             "customer_phone": "0929486628",
-            "callback_at": "2026-10-16T15:00",
-            "moved_from": null,
-            "note": "Anh Nam xem thêm máy lọc không khí Xiaomi Smart 4 Pro (5.490.000đ), chưa chốt; quạt và nồi chiên để sau"
+            "basket_skus": [
+              "SKU-AP-PRO",
+              "SKU-AF-XM"
+            ],
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "list_price_vnd": 590000,
+            "final_price_vnd": 590000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-XM",
+            "customer_phone": "0929486628",
+            "basket_skus": [
+              "SKU-AP-PRO",
+              "SKU-FAN-SEN"
+            ],
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AF-XM",
+            "list_price_vnd": 1590000,
+            "final_price_vnd": 1590000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
           }
         }
       ]
@@ -236,7 +803,7 @@
     {
       "turn_id": "S011-T009",
       "speaker": "C",
-      "text": "Ừ, chiều mai tầm 3-5h em gọi lại cho anh nhé.",
+      "text": "Ừ em, để anh xem thêm đã nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -246,13 +813,13 @@
     {
       "turn_id": "S011-T010",
       "speaker": "A",
-      "text": "Dạ vâng, em hẹn anh chiều mai 16/10 trong khung 15–17h em gọi lại ạ. Anh xem thêm thoải mái, em cảm ơn anh!",
+      "text": "Dạ vâng anh, anh cho em biết anh tiện nghe máy lại vào ngày nào và khoảng mấy giờ để em gọi lại ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S011-T011",
       "speaker": "C",
-      "text": "Ừ, thế để anh xem thêm cái máy lọc này đã nhé.",
+      "text": "Chiều mai khoảng 3 giờ em gọi lại cho anh nhé, để anh xem thêm đã.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -260,7 +827,12 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "PB-03: customer asked to follow up later but no successful schedule.callback",
+    "S011-T004: amount 10.070.000 not found in facts/tool results",
+    "S011-T006: amount 5.170.000 not found in facts/tool results",
+    "S011-T008: amount 9.870.000 not found in facts/tool results"
+  ],
   "simulator_log": {
     "scenario_id": "J006",
     "call": "call_1",

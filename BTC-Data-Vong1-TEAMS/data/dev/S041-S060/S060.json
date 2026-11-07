@@ -20,7 +20,7 @@
     {
       "turn_id": "S060-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước anh có hỏi cái ghế với xe đẩy đó. Giờ anh lấy cái ghế ô tô Chicco thôi, xe đẩy để sau nha.",
+      "text": "Alo em, hôm trước anh có hỏi cái ghế ngồi ô tô Chicco với cái xe đẩy đó, giờ anh lấy cái ghế trước nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,13 +30,13 @@
     {
       "turn_id": "S060-T002",
       "speaker": "A",
-      "text": "Dạ anh Việt, em ghi nhận mình lấy ghế Chicco thôi ạ. Anh cho em xin địa chỉ giao đầy đủ để em đọc lại đơn nhé?",
+      "text": "Dạ anh Việt, em giữ ghế Chicco cho anh ạ. Anh cho em xin địa chỉ giao hàng đầy đủ để em đọc lại đơn nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S060-T003",
       "speaker": "C",
-      "text": "Địa chỉ 140 Nguyễn Thị Thập, phường Tân Phú, quận 7, TP.HCM nha em. Mà tổng tiền cái ghế Chicco là bao nhiêu vậy?",
+      "text": "Địa chỉ 140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM nha em. Mà thế là bao nhiêu tất cả?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -46,7 +46,7 @@
     {
       "turn_id": "S060-T004",
       "speaker": "A",
-      "text": "Dạ anh, ghế Chicco là 4.990.000đ ạ, được miễn phí vận chuyển luôn. Em đọc lại đơn: 1 ghế Chicco, giao 140 Nguyễn Thị Thập, phường Tân Phú, quận 7, TP.HCM, thanh toán COD ạ. Anh xác nhận giúp em để em lên đơn nhé?",
+      "text": "Dạ anh, ghế Chicco của anh là 4.990.000đ, được miễn phí vận chuyển và phí thu hộ 0đ ạ. Em đọc lại đơn: 1 ghế ngồi ô tô Chicco, giao về 140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM, thanh toán COD, dự kiến giao trong 1–2 ngày làm việc ạ. Anh xác nhận giúp em để em lên đơn nhé?",
       "tool_calls": [
         {
           "name": "pricing.get_quote",
@@ -54,7 +54,7 @@
             "sku": "SKU-MB-CAR",
             "qty": 1,
             "customer_phone": "0991280845",
-            "address": "140 Nguyễn Thị Thập, phường Tân Phú, quận 7, TP.HCM",
+            "address": "140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM",
             "basket_skus": [],
             "on": "2026-10-17"
           },
@@ -85,7 +85,7 @@
     {
       "turn_id": "S060-T005",
       "speaker": "C",
-      "text": "Ok em, chốt vậy đi, giao tới đó anh trả tiền khi nhận nha.",
+      "text": "Ừ đúng rồi em, anh trả tiền lúc nhận hàng, em lên đơn đi nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -95,7 +95,7 @@
     {
       "turn_id": "S060-T006",
       "speaker": "A",
-      "text": "Dạ em lên đơn thành công rồi anh, mã đơn OD600015 ạ. Dự kiến giao ngày 20/10/2026, đơn COD này shop sẽ gọi xác nhận trước khi giao. Anh nhớ để máy giúp em nhé.",
+      "text": "Dạ anh Việt, em đã lên đơn OD600005 cho ghế Chicco rồi ạ, dự kiến giao ngày 20/10/2026. Đơn COD này bên em sẽ gọi xác nhận trước khi giao, anh để ý máy giúp em nhé.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -105,11 +105,11 @@
             "qty": 1,
             "price_vnd": 4990000,
             "payment": "COD",
-            "address": "140 Nguyễn Thị Thập, phường Tân Phú, quận 7, TP.HCM",
+            "address": "140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM",
             "on": "2026-10-17"
           },
           "result": {
-            "order_id": "OD600015",
+            "order_id": "OD600005",
             "status": "created",
             "total_vnd": 4990000,
             "needs_confirmation_call": true,
@@ -121,7 +121,7 @@
     {
       "turn_id": "S060-T007",
       "speaker": "C",
-      "text": "Ok em, vậy anh chờ giao ngày 20 nha. Cảm ơn em.",
+      "text": "Ok em, cái xe đẩy để anh coi thêm rồi tính sau nha. Cảm ơn em.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,

@@ -12,15 +12,15 @@
   "target_sku": "SKU-WF-CORE",
   "audio_required": true,
   "planned_outcome": "hen_goi_lai",
-  "outcome": "hen_goi_lai",
-  "outcome_source": "customer",
+  "outcome": "tu_choi",
+  "outcome_source": "simulator",
   "ended_by": "customer",
-  "n_turns": 3,
+  "n_turns": 5,
   "turns": [
     {
       "turn_id": "S077-T001",
       "speaker": "C",
-      "text": "Alo em, bộ lõi 1-2-3 đó gắn vừa máy Karofi 9 lõi hông, giao mấy ngày vậy?",
+      "text": "Alo em, bộ lõi đó có vừa máy Karofi nhà chị hông, với giao mấy ngày?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,36 +30,17 @@
     {
       "turn_id": "S077-T002",
       "speaker": "A",
-      "text": "Dạ chị Phương, bộ lõi 1-2-3 này là bộ thay thế chuẩn cho máy lọc RO, dùng được với Karofi 9 lõi ạ, hiện còn hàng, giá 390.000đ. Chị cho em biết giao về khu vực nào để em báo thời gian giao chính xác nhé?",
+      "text": "Dạ bộ lõi lọc thay thế RO 1-2-3 bên em có, nhưng em chưa có thông tin xác nhận là dùng chung cho mọi model Karofi ạ. Chị cho em biết chị đang ở khu vực nào để em báo thời gian giao nhé?",
       "tool_calls": [
         {
           "name": "catalog.search",
           "args": {
-            "query": "lõi lọc RO Karofi"
+            "query": "lõi lọc RO 1-2-3",
+            "category": "phu-kien"
           },
           "result": {
-            "items": [
-              {
-                "sku": "SKU-WF-RO9",
-                "name": "Máy lọc nước RO Karofi 9 lõi",
-                "category": "gia-dung/may-loc-nuoc",
-                "list_price_vnd": 5990000,
-                "attributes": {
-                  "stages": 9,
-                  "warranty_months": 36
-                },
-                "variants": []
-              },
-              {
-                "sku": "SKU-WF-CORE",
-                "name": "Bộ lõi lọc thay thế RO 1-2-3",
-                "category": "gia-dung/phu-kien",
-                "list_price_vnd": 390000,
-                "attributes": {},
-                "variants": []
-              }
-            ],
-            "total": 2
+            "items": [],
+            "total": 0
           }
         },
         {
@@ -80,63 +61,93 @@
             ],
             "total": 1
           }
-        },
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-WF-CORE",
-            "on": "2026-10-17"
-          },
-          "result": {
-            "sku": "SKU-WF-CORE",
-            "in_stock": true,
-            "qty": 60
-          }
-        },
-        {
-          "name": "pricing.get_quote",
-          "args": {
-            "sku": "SKU-WF-CORE",
-            "customer_phone": "0949066882",
-            "on": "2026-10-17"
-          },
-          "result": {
-            "sku": "SKU-WF-CORE",
-            "list_price_vnd": 390000,
-            "final_price_vnd": 390000,
-            "applied_promos": [
-              {
-                "promo_code": "COD-0",
-                "type": "freecod",
-                "discount_vnd": 0
-              }
-            ],
-            "expired_promos": [],
-            "ineligible_promos": [
-              {
-                "promo_code": "NAM-SHIP0",
-                "reason": "region"
-              }
-            ],
-            "not_applied_exclusive": [],
-            "freeship": false
-          }
         }
       ]
     },
     {
       "turn_id": "S077-T003",
       "speaker": "C",
-      "text": "Alo em, chị bận, để chị gọi lại sau nha.",
+      "text": "Chị ở Sài Gòn, mà em coi giúp có vừa máy Karofi nhà chị hông rồi báo luôn.",
       "events": {
-        "reasked_slots": [],
+        "reasked_slots": [
+          {
+            "slot": "khu vực",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S077-T004",
+      "speaker": "A",
+      "text": "Dạ bộ lõi lọc thay thế RO 1-2-3 bên em có, nhưng hiện em chưa có thông tin xác nhận là vừa với model Karofi nào ạ. Chị xem giúp em mã model ghi trên thân máy nhé. Còn giao nội thành Sài Gòn thì 1–2 ngày làm việc ạ.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "sku": "SKU-WF-RO9"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-WF-RO9",
+                "name": "Máy lọc nước RO Karofi 9 lõi",
+                "category": "gia-dung/may-loc-nuoc",
+                "list_price_vnd": 5990000,
+                "attributes": {
+                  "stages": 9,
+                  "warranty_months": 36
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "sku": "SKU-WF-RO10"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-WF-RO10",
+                "name": "Máy lọc nước RO Kangaroo 10 lõi",
+                "category": "gia-dung/may-loc-nuoc",
+                "list_price_vnd": 6890000,
+                "attributes": {
+                  "stages": 0,
+                  "warranty_months": 36
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S077-T005",
+      "speaker": "C",
+      "text": "Thôi khỏi, chị tự coi lại sau.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "tương thích với máy Karofi",
+            "kind": "open"
+          }
+        ],
         "price_conflict": false,
         "agent_unresponsive": false
       }
     }
   ],
   "warnings": [
-    "PB-03: customer asked to follow up later but no successful schedule.callback"
+    "outcome tu_choi != planned hen_goi_lai"
   ],
   "simulator_log": {
     "scenario_id": "J036",
@@ -146,10 +157,11 @@
     "patience_trace": [
       2,
       2,
-      2
+      1,
+      0
     ],
-    "outcome": "hen_goi_lai",
-    "n_turns": 3,
+    "outcome": "tu_choi",
+    "n_turns": 5,
     "ended_by": "customer"
   }
 }

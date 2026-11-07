@@ -20,14 +20,9 @@
     {
       "turn_id": "S105-T001",
       "speaker": "C",
-      "text": "Alo em, anh Lâm đây. Hôm trước anh hỏi cái Samsung AX40 phòng 35m2 đó, thông tin bên em còn đúng không?",
+      "text": "Alo em, bên em còn nhớ vụ máy Samsung AX40 anh hỏi hôm trước không?",
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "phù hợp diện tích phòng 35m2",
-            "kind": "confirm"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -35,7 +30,23 @@
     {
       "turn_id": "S105-T002",
       "speaker": "A",
-      "text": "Dạ em chào anh Lâm, máy Samsung AX40 phòng khách 35m2 vẫn đúng thông tin ạ, giá sau khuyến mãi vẫn 6.490.000đ và đang còn hàng, miễn phí vận chuyển luôn. Anh cho em hỏi hôm nay anh muốn lên đơn máy này chưa ạ?",
+      "text": "Dạ em nhớ ạ, anh Lâm đang quan tâm máy lọc không khí Samsung AX40 cho phòng 35m², hôm trước mình nói xem thêm rồi tính sau. Hôm nay anh cần em tư vấn thêm gì về máy này ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S105-T003",
+      "speaker": "C",
+      "text": "Ừ, anh muốn chốt con AX40 đó, giao về 9 Nguyễn Huệ, phường Phú Hội, TP. Huế, trả tiền khi nhận hàng nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S105-T004",
+      "speaker": "A",
+      "text": "Dạ anh Lâm, em đọc lại đơn ạ: 1 máy lọc không khí Samsung AX40, giá 6.490.000đ đã bao gồm miễn phí vận chuyển. Giao về 9 Nguyễn Huệ, phường Phú Hội, TP. Huế, thanh toán khi nhận hàng, dự kiến giao trong 2–4 ngày làm việc khoảng 27–29/10 vì 26/10 shop nghỉ ạ. Anh xác nhận giúp em đơn này đã đúng chưa ạ?",
       "tool_calls": [
         {
           "name": "pricing.get_quote",
@@ -43,6 +54,7 @@
             "sku": "SKU-SS-AX40",
             "qty": 1,
             "customer_phone": "0932568855",
+            "address": "9 Nguyễn Huệ, phường Phú Hội, TP. Huế",
             "on": "2026-10-22"
           },
           "result": {
@@ -86,27 +98,6 @@
       ]
     },
     {
-      "turn_id": "S105-T003",
-      "speaker": "C",
-      "text": "Ừ, anh lấy con đó luôn. Giao về 9 Nguyễn Huệ, phường Phú Hội, TP. Huế, trả tiền khi nhận hàng nha.",
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "phù hợp phòng 35m2",
-            "kind": "confirm"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S105-T004",
-      "speaker": "A",
-      "text": "Dạ em đọc lại đơn ạ: một máy lọc không khí Samsung AX40, giá sau khuyến mãi 6.490.000đ, miễn phí vận chuyển, giao về 9 Nguyễn Huệ, phường Phú Hội, TP. Huế, thanh toán khi nhận hàng. Dự kiến giao khoảng 24 đến 28/10, anh xác nhận giúp em đúng chưa ạ?",
-      "tool_calls": []
-    },
-    {
       "turn_id": "S105-T005",
       "speaker": "C",
       "text": "Ừ, đúng rồi em.",
@@ -128,7 +119,7 @@
     {
       "turn_id": "S105-T006",
       "speaker": "A",
-      "text": "Dạ em lên đơn xong rồi ạ, mã đơn OD600028, dự kiến giao khoảng 28/10. Vì đơn COD trên 2 triệu nên shop sẽ gọi xác nhận trước khi giao, anh để ý giúp em nhé.",
+      "text": "Dạ em lên đơn xong rồi anh, mã đơn OD600011, dự kiến giao khoảng 28/10 ạ. Vì đơn trên 2 triệu nên shop sẽ gọi xác nhận trước khi giao, anh chú ý nghe máy giúp em nhé.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -142,7 +133,7 @@
             "on": "2026-10-22"
           },
           "result": {
-            "order_id": "OD600028",
+            "order_id": "OD600011",
             "status": "created",
             "total_vnd": 6490000,
             "needs_confirmation_call": true,
@@ -154,7 +145,7 @@
     {
       "turn_id": "S105-T007",
       "speaker": "C",
-      "text": "Ok em, vậy thôi nha.",
+      "text": "Ok em, cảm ơn nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,

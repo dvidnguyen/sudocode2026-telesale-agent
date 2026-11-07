@@ -20,7 +20,7 @@
     {
       "turn_id": "S064-T001",
       "speaker": "C",
-      "text": "Alo em, chị đặt cái máy hút sữa Spectra S1 hôm 3/10, không biết hàng tới đâu rồi em? Với lại lỡ dùng không hợp thì có đổi được không?",
+      "text": "Alo em, chị đặt cái máy hút sữa Spectra S1 hôm 3/10, giờ hàng tới đâu rồi em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,7 +30,7 @@
     {
       "turn_id": "S064-T002",
       "speaker": "A",
-      "text": "Dạ chị Tâm, đơn OD301177 của chị đang ở trạng thái đang giao, mã vận đơn GHN7781234 ạ. Nếu chị muốn đổi hoặc trả thì trong 7 ngày từ lúc nhận hàng, sản phẩm còn nguyên tem hộp và chưa qua sử dụng là mình làm được ạ. Chị cần em hỗ trợ tiếp phần đổi size hay đổi sản phẩm ạ?",
+      "text": "Dạ chị Tâm, đơn OD301177 của chị đang ở trạng thái đang giao ạ. Mã vận đơn là GHN7781234, em theo dõi giúp chị nhé.",
       "tool_calls": [
         {
           "name": "order.status",
@@ -56,7 +56,7 @@
     {
       "turn_id": "S064-T003",
       "speaker": "C",
-      "text": "Ừ em, vậy chừng nào hàng tới chị?",
+      "text": "Ừ, vậy chị chờ. Mà lỡ dùng không hợp thì có đổi được không em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -66,13 +66,13 @@
     {
       "turn_id": "S064-T004",
       "speaker": "A",
-      "text": "Dạ chị Tâm, đơn của chị đang trên đường giao ạ. Thường khu vực của chị sẽ nhận trong 1–2 ngày làm việc, em chưa thấy lịch giao cụ thể hơn từ đơn vị vận chuyển ạ.",
+      "text": "Dạ được chị, sản phẩm còn trong 7 ngày từ lúc nhận và còn nguyên tem hộp thì mình có thể đổi hoặc trả ạ. Nếu chị muốn, em hỗ trợ chị kiểm tra điều kiện đổi cụ thể luôn nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S064-T005",
       "speaker": "C",
-      "text": "Ừ, vậy chị chờ hàng về rồi tính sau nha. Cảm ơn em.",
+      "text": "Thôi khỏi em, chị chờ hàng về rồi tính. Cảm ơn em nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,

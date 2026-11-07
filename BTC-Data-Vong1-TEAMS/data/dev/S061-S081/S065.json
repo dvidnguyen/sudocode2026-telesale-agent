@@ -14,13 +14,13 @@
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
-  "ended_by": "customer",
-  "n_turns": 9,
+  "ended_by": "agent",
+  "n_turns": 12,
   "turns": [
     {
       "turn_id": "S065-T001",
       "speaker": "C",
-      "text": "Alo em, chị nhận máy rồi mà lực hút yếu quá, chị muốn đổi sang cái khác thì làm sao, có mất phí gì không em?",
+      "text": "Alo em, cái máy Spectra S1 chị nhận rồi mà lực hút hơi yếu, chị muốn đổi sang máy khác thì làm sao, có mất phí gì không?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,7 +30,7 @@
     {
       "turn_id": "S065-T002",
       "speaker": "A",
-      "text": "Dạ chị Tâm, máy hút sữa bên em được đổi trả trong 7 ngày từ lúc nhận hàng, còn nếu máy bị lỗi kỹ thuật từ nhà sản xuất thì đổi mới trong 30 ngày và shop chịu phí vận chuyển hai chiều ạ. Chị nhận máy ngày nào để em kiểm tra thời hạn giúp chị ạ?",
+      "text": "Dạ chị Tâm, hệ thống bên em vẫn ghi đơn OD301177 đang trên đường giao, chị nhận được máy ngày nào ạ?",
       "tool_calls": [
         {
           "name": "order.status",
@@ -56,11 +56,11 @@
     {
       "turn_id": "S065-T003",
       "speaker": "C",
-      "text": "Chị nhận hôm 15 đó em, giờ chị muốn đổi sang máy khác thôi, em xem giúp chị có mất phí gì không.",
+      "text": "Em coi lại giúp chị đi, chị nhận máy rồi mà.",
       "events": {
         "reasked_slots": [
           {
-            "slot": "thời điểm nhận hàng",
+            "slot": "trạng thái đơn OD301177",
             "kind": "open"
           }
         ],
@@ -71,13 +71,13 @@
     {
       "turn_id": "S065-T004",
       "speaker": "A",
-      "text": "Dạ chị Tâm, chị nhận hôm 15 thì vẫn trong 7 ngày nên mình đổi được ạ. Đổi sang máy khác thì hai bên bù trừ phần chênh lệch giá, không mất thêm phí đổi ạ. Chị muốn đổi sang máy nào để em kiểm tra giá và tồn kho giúp chị ạ?",
+      "text": "Dạ em xin lỗi chị, em ghi nhận là chị đã nhận được máy rồi ạ, để em báo bộ phận kho cập nhật lại trạng thái đơn. Máy còn nguyên tem hộp thì trong 7 ngày từ lúc nhận chị được đổi sang sản phẩm khác, chỉ trả phần chênh lệch nếu máy mới đắt hơn ạ. Chị muốn đổi sang mẫu nào để em kiểm tra giúp chị?",
       "tool_calls": []
     },
     {
       "turn_id": "S065-T005",
       "speaker": "C",
-      "text": "Ừ em, chị chưa chốt máy nào đâu, để chị xem thêm rồi báo em sau nha.",
+      "text": "Chị chưa chốt mẫu nào, em cho chị hỏi đổi như vậy có mất phí gì thêm không hỉ?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -87,13 +87,13 @@
     {
       "turn_id": "S065-T006",
       "speaker": "A",
-      "text": "Dạ vâng chị, chị cứ xem thoải mái ạ. Chị cho em biết ngày với khung giờ nào chị tiện nghe máy để em gọi lại tư vấn tiếp nhé?",
+      "text": "Dạ không mất phí đổi ạ, chị chỉ thanh toán phần chênh lệch nếu máy mới đắt hơn, còn rẻ hơn thì shop hoàn lại chị. Nếu máy bị lỗi kỹ thuật từ nhà sản xuất thì trong 30 ngày shop đổi mới 1-1 và chị không mất phí vận chuyển. Chị kiểm tra giúp em ngoài lực hút yếu thì máy còn dấu hiệu gì bất thường không ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S065-T007",
       "speaker": "C",
-      "text": "Chiều mai tầm 2–4h em gọi lại cho chị nha, chị xem thêm rồi tính sau.",
+      "text": "Ngoài lực hút yếu thì không có gì nữa, chị chỉ muốn đổi sang máy khác thôi.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -103,21 +103,66 @@
     {
       "turn_id": "S065-T008",
       "speaker": "A",
-      "text": "Dạ vâng chị Tâm, em ghi lịch gọi lại cho chị lúc 2 giờ chiều mai 18/10 nhé. Chiều mai là Chủ nhật shop chỉ nhận đơn nên phần đổi trả em sẽ ghi nhận và xử lý ngay từ thứ Hai, chị cứ xem thêm thoải mái ạ.",
+      "text": "Dạ nếu chị đổi sang máy khác trong 7 ngày thì không mất phí đổi, chỉ trả chênh lệch thôi ạ. Bên em còn Medela Swing Maxi giá 5.990.000, chị thêm 1.700.000 là đổi được ạ. Chị có muốn em lên yêu cầu đổi sang mẫu này không?",
       "tool_calls": [
         {
-          "name": "schedule.callback",
+          "name": "catalog.search",
           "args": {
-            "customer_phone": "0965384535",
-            "callback_at": "2026-10-18T14:00",
-            "note": "Chị Tâm xem thêm máy hút sữa muốn đổi từ đơn OD301177; gọi lại tư vấn đổi sản phẩm và phí/chênh lệch."
+            "query": "máy hút sữa"
           },
           "result": {
-            "callback_id": "CB0015",
+            "items": [
+              {
+                "sku": "SKU-MB-PUMP1",
+                "name": "Máy hút sữa điện đôi Spectra S1",
+                "category": "me-be",
+                "list_price_vnd": 4290000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-MB-PUMP2",
+                "name": "Máy hút sữa điện đôi Medela Swing Maxi",
+                "category": "me-be",
+                "list_price_vnd": 5990000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
             "customer_phone": "0965384535",
-            "callback_at": "2026-10-18T14:00",
-            "moved_from": null,
-            "note": "Chị Tâm xem thêm máy hút sữa muốn đổi từ đơn OD301177; gọi lại tư vấn đổi sản phẩm và phí/chênh lệch."
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "list_price_vnd": 5990000,
+            "final_price_vnd": 5990000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
           }
         }
       ]
@@ -125,16 +170,54 @@
     {
       "turn_id": "S065-T009",
       "speaker": "C",
-      "text": "Ừ em, chị chốt đổi sang máy khác nha, em làm giúp chị thủ tục với phí chênh lệch thôi.",
+      "text": "Chị chưa chốt mẫu đó, để chị xem thêm đã. Có gì em nhắn chị sau nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
+    },
+    {
+      "turn_id": "S065-T010",
+      "speaker": "A",
+      "text": "Dạ vâng chị, chị xem thêm thoải mái ạ. Chị cho em hẹn khoảng ngày nào và mấy giờ chị tiện nghe máy để em gọi lại tư vấn tiếp nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S065-T011",
+      "speaker": "C",
+      "text": "Chiều mai tầm 3 giờ em gọi lại cho chị nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S065-T012",
+      "speaker": "A",
+      "text": "Dạ vâng, em hẹn chị 3 giờ chiều mai 18/10 em gọi lại ạ. Chị xem thêm thoải mái, em cảm ơn chị Tâm nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0965384535",
+            "callback_at": "2026-10-18T15:00",
+            "note": "Chị Tâm xem thêm máy hút sữa Medela Swing Maxi, cân nhắc đổi từ Spectra S1 (đơn OD301177)"
+          },
+          "result": {
+            "callback_id": "CB0008",
+            "customer_phone": "0965384535",
+            "callback_at": "2026-10-18T15:00",
+            "moved_from": null,
+            "note": "Chị Tâm xem thêm máy hút sữa Medela Swing Maxi, cân nhắc đổi từ Spectra S1 (đơn OD301177)"
+          }
+        }
+      ]
     }
   ],
   "warnings": [
-    "customer decided mua but no successful order.create"
+    "S065-T008: amount 1.700.000 not found in facts/tool results"
   ],
   "simulator_log": {
     "scenario_id": "J032",
@@ -147,10 +230,11 @@
       2,
       2,
       2,
+      2,
       2
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 9,
-    "ended_by": "customer"
+    "n_turns": 12,
+    "ended_by": "agent"
   }
 }

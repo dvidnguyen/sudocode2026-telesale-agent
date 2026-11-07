@@ -12,15 +12,15 @@
   "target_sku": "SKU-AP-MINI",
   "audio_required": false,
   "planned_outcome": "chua_mua",
-  "outcome": "chua_mua",
-  "outcome_source": "simulator",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 13,
+  "n_turns": 19,
   "turns": [
     {
       "turn_id": "S006-T001",
       "speaker": "C",
-      "text": "Em ơi, màng lọc con AirPure Mini thay bao lâu, giá nhiêu em?",
+      "text": "Em ơi, hôm trước chị hỏi cái máy lọc đó. Màng lọc thay hết bn tiền em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,44 +30,13 @@
     {
       "turn_id": "S006-T002",
       "speaker": "A",
-      "text": "Dạ màng lọc AirPure Mini bên em là SKU-AP-FLT-X, thay khoảng 8–12 tháng ạ. Giá hiện tại 690.000đ, chưa gồm phí ship ạ.",
-      "tool_calls": [
-        {
-          "name": "pricing.get_quote",
-          "args": {
-            "sku": "SKU-AP-FLT-X",
-            "qty": 1,
-            "customer_phone": "0981933190",
-            "on": "2026-10-17"
-          },
-          "result": {
-            "sku": "SKU-AP-FLT-X",
-            "list_price_vnd": 690000,
-            "final_price_vnd": 690000,
-            "applied_promos": [
-              {
-                "promo_code": "COD-0",
-                "type": "freecod",
-                "discount_vnd": 0
-              }
-            ],
-            "expired_promos": [],
-            "ineligible_promos": [
-              {
-                "promo_code": "NAM-SHIP0",
-                "reason": "region"
-              }
-            ],
-            "not_applied_exclusive": [],
-            "freeship": false
-          }
-        }
-      ]
+      "text": "Dạ chị Lan, màng lọc thay của AirPure Mini hiện em chưa có thông tin giá ạ. Em ghi nhận rồi, em sẽ kiểm tra và gọi lại chị vào khung 15h hôm nay được không ạ?",
+      "tool_calls": []
     },
     {
       "turn_id": "S006-T003",
       "speaker": "C",
-      "text": "600 mấy chục thay mỗi năm cũng đc. Con này so với máy khác cùng tầm thì sao em, êm hơn ko?",
+      "text": "Ừ 15h em gọi lại nha. Mà con này so với máy khác thì êm hơn hay ồn hơn em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -77,13 +46,13 @@
     {
       "turn_id": "S006-T004",
       "speaker": "A",
-      "text": "Dạ chị Lan, AirPure Mini chạy mức thấp nhất khoảng 22 dB nên khá êm khi để phòng ngủ ạ. Nếu chị muốn, em so tiếp với mẫu cùng tầm theo nhu cầu phòng của chị nhé?",
+      "text": "Dạ chị Lan, em ghi nhận 15h hôm nay em gọi lại chị ạ. Về độ ồn thì AirPure Mini ở mức 22–45 dB, mức thấp nhất 22 dB nên chạy ban đêm khá êm ạ.",
       "tool_calls": []
     },
     {
       "turn_id": "S006-T005",
       "speaker": "C",
-      "text": "ừ thì em so đi, cùng tầm đó con nào êm hơn con này?",
+      "text": "Em nói 22 dB mà sao chưa so với máy khác cho chị rõ?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -93,26 +62,13 @@
     {
       "turn_id": "S006-T006",
       "speaker": "A",
-      "text": "Dạ hiện em chưa có mẫu nào trong tầm giá đó mà catalog đang ghi êm hơn AirPure Mini ạ. Nếu chị muốn, em có thể gợi ý mẫu phù hợp hơn theo diện tích phòng của chị.",
-      "tool_calls": [
-        {
-          "name": "catalog.search",
-          "args": {
-            "query": "máy lọc không khí cùng tầm giá AirPure Mini êm hơn",
-            "category": "gia-dung/may-loc-khong-khi",
-            "max_price_vnd": 2500000
-          },
-          "result": {
-            "items": [],
-            "total": 0
-          }
-        }
-      ]
+      "text": "Dạ chị Lan, AirPure Mini mức thấp nhất 22 dB nên khá êm khi chạy ban đêm ạ. Nếu chị muốn, em có thể so tiếp với một mẫu khác cùng tầm phòng để chị dễ chọn ạ?",
+      "tool_calls": []
     },
     {
       "turn_id": "S006-T007",
       "speaker": "C",
-      "text": "Vậy chạy mức cao nhất thì ồn nhiêu em?",
+      "text": "Ừ em so giúp chị với con khác cùng tầm phòng 10m2 đi, con nào êm hơn?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -122,13 +78,27 @@
     {
       "turn_id": "S006-T008",
       "speaker": "A",
-      "text": "Dạ mức cao nhất của AirPure Mini là khoảng 45 dB ạ. Nếu chị cần, em so thêm với mẫu khác theo diện tích phòng của chị nhé?",
-      "tool_calls": []
+      "text": "Dạ chị Lan, hiện em chưa tìm ra mẫu nào cùng tầm phòng 10m² trong mức giá đó để so ạ. Nếu chị muốn, em có thể so tiếp với một mẫu cao hơn một chút cho chị dễ chọn ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "máy lọc không khí phù hợp phòng 10m2, êm, cùng tầm với AirPure Mini",
+            "category": "gia-dung/may-loc-khong-khi",
+            "max_price_vnd": 2190000,
+            "min_room_area_m2": 10
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        }
+      ]
     },
     {
       "turn_id": "S006-T009",
       "speaker": "C",
-      "text": "45 dB đó đo cách máy bao xa em?",
+      "text": "Vậy em chưa so đc với con nào cùng tầm hả?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -138,13 +108,13 @@
     {
       "turn_id": "S006-T010",
       "speaker": "A",
-      "text": "Dạ hiện catalog chỉ ghi dải độ ồn của AirPure Mini là 22–45 dB, chưa có thông tin khoảng cách đo ạ. Nếu chị cần, em có thể kiểm tra thêm thông số khác của máy cho chị nhé?",
+      "text": "Dạ đúng rồi chị Lan, hiện em chưa có mẫu nào cùng tầm để so ngay ạ. Nếu chị muốn, em so tiếp với mẫu cao hơn một chút cho chị dễ chọn nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S006-T011",
       "speaker": "C",
-      "text": "Ok em, để chị xem thêm nha.",
+      "text": "Ừ em so thử con cao hơn coi con nào êm hơn.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -154,13 +124,90 @@
     {
       "turn_id": "S006-T012",
       "speaker": "A",
-      "text": "Dạ vâng chị Lan, em ghi nhận ạ. Khi nào chị cần em so tiếp mẫu khác hoặc chốt mua thì nhắn em nhé.",
-      "tool_calls": []
+      "text": "Dạ chị Lan, hiện em chưa có mẫu nào để so ngay với AirPure Mini ạ. Nếu chị muốn, em có thể gợi ý một mẫu cao hơn một chút để chị dễ chọn ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "máy lọc không khí phù hợp phòng 10m2, êm hơn AirPure Mini, cùng ngành gia dụng/may-loc-khong-khi",
+            "category": "gia-dung/may-loc-khong-khi",
+            "min_room_area_m2": 10
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        }
+      ]
     },
     {
       "turn_id": "S006-T013",
       "speaker": "C",
-      "text": "Ừ em, chị chào nha.",
+      "text": "Ủa em nói so giúp chị mà giờ kêu chưa có mẫu nào là răng?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": true
+      }
+    },
+    {
+      "turn_id": "S006-T014",
+      "speaker": "A",
+      "text": "Dạ chị Lan, em xin lỗi vì lúc nãy em chưa tra đúng mẫu để so ạ. Em kiểm tra lại ngay cho chị, rồi em so rõ mẫu nào êm hơn trong tầm phòng 10m² nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S006-T015",
+      "speaker": "C",
+      "text": "Ừ, vậy màng lọc bao lâu thay 1 lần em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S006-T016",
+      "speaker": "A",
+      "text": "Dạ chị Lan, màng lọc của AirPure Mini thường thay khoảng 6–12 tháng tùy môi trường ạ. Nếu chị muốn, em kiểm tra luôn giá màng lọc thay cho chị nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S006-T017",
+      "speaker": "C",
+      "text": "Ừ em kiểm tra giá màng lọc rồi 15h gọi lại cho chị nha, để chị xem thêm.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S006-T018",
+      "speaker": "A",
+      "text": "Dạ em ghi nhận rồi chị Lan ạ, 15h hôm nay em gọi lại chị nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0981933190",
+            "callback_at": "2026-10-17T15:00",
+            "note": "Chị Lan xem thêm máy lọc không khí AirPure Mini, cần kiểm tra giá màng lọc thay"
+          },
+          "result": {
+            "callback_id": "CB0002",
+            "customer_phone": "0981933190",
+            "callback_at": "2026-10-17T15:00",
+            "moved_from": null,
+            "note": "Chị Lan xem thêm máy lọc không khí AirPure Mini, cần kiểm tra giá màng lọc thay"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S006-T019",
+      "speaker": "C",
+      "text": "Ok em, vậy 15h gọi chị nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -168,7 +215,9 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "outcome hen_goi_lai != planned chua_mua"
+  ],
   "simulator_log": {
     "scenario_id": "J003",
     "call": "call_2",
@@ -182,10 +231,13 @@
       4,
       4,
       4,
+      4,
+      4,
+      4,
       4
     ],
-    "outcome": "chua_mua",
-    "n_turns": 13,
+    "outcome": "hen_goi_lai",
+    "n_turns": 19,
     "ended_by": "customer"
   }
 }

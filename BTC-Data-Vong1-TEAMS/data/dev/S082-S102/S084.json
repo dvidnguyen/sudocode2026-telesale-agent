@@ -12,15 +12,15 @@
   "target_sku": "SKU-MB-BAG",
   "audio_required": true,
   "planned_outcome": "chot_don",
-  "outcome": "chot_don",
+  "outcome": "hen_goi_lai",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 11,
+  "n_turns": 9,
   "turns": [
     {
       "turn_id": "S084-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước chị có lấy túi trữ sữa Sunmum 50 túi rồi đó. Giờ chị lấy 3 hộp, bên em có freeship hay tặng gì không?",
+      "text": "Alo em, hôm trước chị có hỏi cái túi trữ sữa Sunmum 50 túi, em kiểm tra được chưa?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,20 +30,15 @@
     {
       "turn_id": "S084-T002",
       "speaker": "A",
-      "text": "Dạ chị Diệp, 3 hộp này em kiểm tra giá và ưu đãi lại cho chị ngay ạ. Chị cho em xin xác nhận vẫn giao về 45 Nguyễn Tất Thành, phường Thanh Khê, Đà Nẵng đúng không ạ?",
+      "text": "Dạ chị Diệp, em đã kiểm tra rồi ạ. Hiện em chưa có thông tin về mẫu túi trữ sữa Sunmum 50 túi trong hệ thống, nên em chưa báo được giá hay mức giảm cho đúng ạ.",
       "tool_calls": []
     },
     {
       "turn_id": "S084-T003",
       "speaker": "C",
-      "text": "Không, giờ chị giao về 8 Ông Ích Khiêm, Thanh Khê nha. Mà 3 hộp có được freeship hay tặng gì không em?",
+      "text": "Vậy em coi giùm chị có loại túi trữ sữa nào khác không, chị cần gấp lắm rồi. Chỗ khác 99 nghìn mà có hàng sẵn kìa.",
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "địa chỉ giao hàng",
-            "kind": "confirm"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -51,38 +46,17 @@
     {
       "turn_id": "S084-T004",
       "speaker": "A",
-      "text": "Dạ chị Diệp, 3 hộp này hiện chưa được freeship ạ, phí ship vẫn tính theo đơn hàng. Hiện em chưa thấy quà tặng kèm cho túi này ạ.",
+      "text": "Dạ chị Diệp, hiện em chưa có mẫu túi trữ sữa nào trong hệ thống để báo đúng giá ạ. Nếu chị muốn, em ghi nhận và em sẽ báo lại ngay khi shop có hàng phù hợp ạ.",
       "tool_calls": [
         {
-          "name": "pricing.get_quote",
+          "name": "catalog.search",
           "args": {
-            "sku": "SKU-MB-BAG",
-            "qty": 3,
-            "customer_phone": "0932448452",
-            "address": "8 Ông Ích Khiêm, Thanh Khê, Đà Nẵng",
-            "basket_skus": [],
-            "on": "2026-10-22"
+            "query": "túi trữ sữa",
+            "category": "mẹ bé"
           },
           "result": {
-            "sku": "SKU-MB-BAG",
-            "list_price_vnd": 119000,
-            "final_price_vnd": 119000,
-            "applied_promos": [
-              {
-                "promo_code": "COD-0",
-                "type": "freecod",
-                "discount_vnd": 0
-              }
-            ],
-            "expired_promos": [],
-            "ineligible_promos": [
-              {
-                "promo_code": "MOM-FREESHIP",
-                "reason": "min_order"
-              }
-            ],
-            "not_applied_exclusive": [],
-            "freeship": false
+            "items": [],
+            "total": 0
           }
         }
       ]
@@ -90,7 +64,7 @@
     {
       "turn_id": "S084-T005",
       "speaker": "C",
-      "text": "3 hộp mà không bớt chi hả em? Chỗ khác người ta bán 99 nghìn một hộp đó.",
+      "text": "Chị chờ mấy bận rồi mà em vẫn chưa có hàng. Vậy chừng nào có thì báo chị một lần cho xong, chứ chị cần gấp lắm rồi.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -100,13 +74,13 @@
     {
       "turn_id": "S084-T006",
       "speaker": "A",
-      "text": "Dạ chị Diệp, em xin phép giữ đúng giá theo chương trình hiện hành ạ. 3 hộp này chưa có freeship hay quà tặng kèm, và em không tự bớt giá ngoài chính sách được ạ.",
+      "text": "Dạ chị Diệp, em ghi nhận rồi ạ. Chị cho em xin khung giờ cụ thể mai chị tiện nghe máy để em báo lại ngay khi có thông tin ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S084-T007",
       "speaker": "C",
-      "text": "Thôi được, lên đơn 3 hộp cho chị, COD nha.",
+      "text": "Sáng mai 9 giờ em gọi chị nha. Có hàng thì báo giá luôn, đừng hẹn suông.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -116,54 +90,29 @@
     {
       "turn_id": "S084-T008",
       "speaker": "A",
-      "text": "Dạ chị Diệp, em đọc lại đơn ạ: 3 hộp túi trữ sữa Sunmum 50 túi, giá 119.000đ/hộp, tổng 357.000đ, thanh toán COD, giao về 8 Ông Ích Khiêm, Thanh Khê, Đà Nẵng. Hiện đơn này chưa có freeship hay quà tặng kèm ạ. Chị xác nhận giúp em để em lên đơn nhé?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S084-T009",
-      "speaker": "C",
-      "text": "Ừ đúng rồi, lên đơn đi em.",
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "địa chỉ giao hàng",
-            "kind": "confirm"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S084-T010",
-      "speaker": "A",
-      "text": "Dạ chị Diệp, em lên đơn xong rồi ạ, mã đơn OD600023. Tổng 357.000đ, dự kiến giao ngày 24/10, shipper sẽ gọi trước khi giao ạ.",
+      "text": "Dạ chị Diệp, em đã ghi lịch gọi lại lúc 09:00 sáng mai ạ. Khi có mẫu phù hợp em sẽ báo chị ngay, cảm ơn chị nhé.",
       "tool_calls": [
         {
-          "name": "order.create",
+          "name": "schedule.callback",
           "args": {
             "customer_phone": "0932448452",
-            "sku": "SKU-MB-BAG",
-            "qty": 3,
-            "price_vnd": 119000,
-            "payment": "COD",
-            "address": "8 Ông Ích Khiêm, Thanh Khê, Đà Nẵng",
-            "on": "2026-10-22"
+            "callback_at": "2026-10-23T09:00",
+            "note": "Khách cần báo lại khi có thông tin túi trữ sữa Sunmum 50 túi hoặc mẫu túi trữ sữa phù hợp; hẹn gọi lại 09:00 sáng mai."
           },
           "result": {
-            "order_id": "OD600023",
-            "status": "created",
-            "total_vnd": 357000,
-            "needs_confirmation_call": false,
-            "estimated_delivery": "2026-10-24"
+            "callback_id": "CB0014",
+            "customer_phone": "0932448452",
+            "callback_at": "2026-10-23T09:00",
+            "moved_from": null,
+            "note": "Khách cần báo lại khi có thông tin túi trữ sữa Sunmum 50 túi hoặc mẫu túi trữ sữa phù hợp; hẹn gọi lại 09:00 sáng mai."
           }
         }
       ]
     },
     {
-      "turn_id": "S084-T011",
+      "turn_id": "S084-T009",
       "speaker": "C",
-      "text": "Ok em, vậy chị chờ hàng ngày 24 nha. Cảm ơn em.",
+      "text": "Ừ, 9 giờ chị đợi, đừng hẹn suông nữa nha. Chào em.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -172,7 +121,7 @@
     }
   ],
   "warnings": [
-    "S084-T008: amount 357.000 not found in facts/tool results"
+    "outcome hen_goi_lai != planned chot_don"
   ],
   "simulator_log": {
     "scenario_id": "J038",
@@ -185,11 +134,10 @@
       2,
       2,
       2,
-      1,
-      1
+      2
     ],
-    "outcome": "chot_don",
-    "n_turns": 11,
+    "outcome": "hen_goi_lai",
+    "n_turns": 9,
     "ended_by": "customer"
   }
 }
