@@ -13,6 +13,10 @@
 
 ## 1. Toàn cảnh
 
+![Một cuộc gọi — toàn cảnh](pipeline/pipeline-overview.svg)
+
+Sơ đồ sinh bằng `python docs/architecture/pipeline/diagrams.py docs/architecture/pipeline` (cùng kit với `identity/`, `rag/`).
+
 ```
                      gateway (CLI hôm nay; runner eval / web sau)
                      identity {phone | zalo_id | fb_id}, on = ngày gọi
@@ -57,6 +61,8 @@ Khách gọi lại: `start_call` lần sau đọc những gì `end_call` lần t
 Latency Call Brief đo từ `started` (lúc nhận SĐT) đến khi dict xong: 4–17 ms trên máy dev vì chỉ là DB + tool mock, không LLM (*checklist*).
 
 ### 2.2 `respond(session_id, text)` — một lượt khách
+
+![Một lượt respond](pipeline/pipeline-turn.svg)
 
 **(a) Trước graph — `app.py: respond`**
 1. `_join`: đợi task `observe` của lượt trước (giữ thứ tự ghi `turn_notes`).
