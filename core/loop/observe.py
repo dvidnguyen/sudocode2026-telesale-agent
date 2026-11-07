@@ -33,7 +33,8 @@ SLOTS = PROFILE_SLOTS + EPISODE_SLOTS + ("phone", "name", "khac")
 INTENTS = ("hoi_san_pham", "hoi_gia", "hoi_ton_kho", "hoi_chinh_sach", "doi_size_doi_tra", "hoi_don_hang",
            "chot_don", "hen_goi_lai", "tu_choi", "muon_gap_nguoi", "xoa_du_lieu", "khac")
 NO_OFFER = ("freecod", "freeship")
-PROMO_WORDS = ("khuyến mãi", "ưu đãi", "tặng", "giảm", "km ")
+PROMO_WORDS = ("khuyến mãi", "ưu đãi", "giảm", "km ")
+NO_PROMO_RX = re.compile(r"(không|chưa) (có )?(chương trình )?(khuyến mãi|giảm giá|giảm thêm|ưu đãi)")
 FREESHIP_WORDS = ("miễn phí giao", "miễn phí vận chuyển", "freeship", "free ship", "miễn ship")
 IN_STOCK_WORDS = ("còn hàng", "sẵn hàng", "có hàng", "còn sẵn")
 OUT_OF_STOCK_WORDS = ("hết hàng", "tạm hết", "không còn hàng", "chưa có hàng")
@@ -111,10 +112,17 @@ def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]]) -> list
             if r.get("list_price_vnd") in amounts and r.get("list_price_vnd") != r.get("final_price_vnd"):
                 add("list_price_vnd", r["list_price_vnd"])
             offers = [p for p in r.get("applied_promos") or [] if p.get("type") not in NO_OFFER]
-            if offers and any(w in low for w in PROMO_WORDS):
+            # "Khuyến mãi" = a price cut. A gift (type gift, discount 0) is a gift: tracked by its own code only.
+            discounts = [p for p in offers if p.get("type") != "gift" and (p.get("discount_vnd") or 0) > 0]
+            if discounts and any(w in low for w in PROMO_WORDS):
                 add("promo_active", True)
-                for p in offers:
-                    add(f"promo_{p['promo_code']}_active", True, p["promo_code"])
+            elif not discounts and NO_PROMO_RX.search(low):
+                add("promo_active", False)
+            for p in offers:
+                code = p["promo_code"]
+                if code.lower() in low or (p.get("type") == "gift" and "tặng" in low) or (
+                        p.get("type") != "gift" and any(w in low for w in PROMO_WORDS)):
+                    add(f"promo_{code}_active", True, code)
             for code in r.get("expired_promos") or []:
                 if code.lower() in low:
                     add(f"promo_{code}_active", False, code)

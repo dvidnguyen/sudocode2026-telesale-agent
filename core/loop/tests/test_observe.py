@@ -36,9 +36,20 @@ def test_claims_from_tools_price_promo_stock_and_policy():
              "Máy đang hết hàng, dự kiến về 19/10 ạ. Đổi trả trong 7 ngày, bảo hành 24 tháng, giao trong 2 ngày ạ.")
     claims = {c["field"]: c["value"] for c in observe.claims_from_tools(
         reply, [("pricing__get_quote", {}, QUOTE), ("inventory__check", {}, STOCK)])}
-    assert claims == {"price_vnd": 5200000, "list_price_vnd": 5500000, "promo_active": True,
-                      "promo_GIFT-FILTER_active": True, "freeship": True, "in_stock": False,
-                      "restock_date": "2026-10-19", "return_days": 7, "warranty_months": 24, "delivery_days": 2}
+    # GIFT-FILTER is a gift: tracked by code, but "tặng" alone is not a promo_active claim.
+    assert claims == {"price_vnd": 5200000, "list_price_vnd": 5500000, "promo_GIFT-FILTER_active": True,
+                      "freeship": True, "in_stock": False, "restock_date": "2026-10-19", "return_days": 7,
+                      "warranty_months": 24, "delivery_days": 2}
+
+
+def test_promo_active_means_a_price_cut():
+    cut = {**QUOTE, "final_price_vnd": 4390000, "applied_promos": [{"promo_code": "AP-SEP", "type": "fixed", "discount_vnd": 500000}]}
+    claims = {c["field"]: c["value"] for c in observe.claims_from_tools(
+        "Dạ đang khuyến mãi giảm 500.000đ, còn 4.390.000đ ạ.", [("pricing__get_quote", {}, cut)])}
+    assert claims["promo_active"] is True and claims["promo_AP-SEP_active"] is True
+    none = {c["field"]: c["value"] for c in observe.claims_from_tools(
+        "Dạ giá 5.200.000đ, hiện chưa có chương trình giảm giá thêm, chỉ tặng kèm màng lọc ạ.", [("pricing__get_quote", {}, QUOTE)])}
+    assert none["promo_active"] is False and none["promo_GIFT-FILTER_active"] is True
 
 
 def test_claims_only_for_what_the_reply_says():
