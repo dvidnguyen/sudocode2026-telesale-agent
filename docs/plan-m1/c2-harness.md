@@ -21,8 +21,8 @@ Session Continuity (bắt buộc số 1)
 - [x] Kiểm tra tính mới lúc nhận diện: KM còn hạn, giá hôm nay, tồn kho, trạng thái đơn (`DIEU-CHINH-DE` mục 6)
 - [x] Brief dựng giữa cuộc khi khách vừa thành "đã biết" (chat FB gõ SĐT) — `nodes.py:154`
 - [x] Mở đầu bằng xác nhận tiếp nối; `must_not_ask`; chỉ xác nhận, không hỏi mở — trong prompt `prompts.py:159-162`
-- [ ] Đã kiểm chứng trên 7 kịch bản mẫu: 3/4 ca đã thử đúng, `SAMPLE-01` sai mẫu *(checklist 2026-11-04)*; `SAMPLE-02/06/07` chưa thử
-- [ ] Không hỏi lại slot đã biết đo bằng RQR trên trace — chờ C.4
+- [x] Đã kiểm chứng trên 7 kịch bản mẫu bằng `reference_eval.py` của BTC *(2026-11-07, mục "Kết quả" dưới): TSR 85,7 % (6/7), ca fail duy nhất là `SAMPLE-03` do kịch bản ghi cứng `order_id` OD682761 khác mock OD600001)*
+- [x] Không hỏi lại slot đã biết đo bằng RQR trên trace — RQR 0 % (baseline 50 %) trên 7 mẫu *(2026-11-07)*
 
 Bộ nhớ phân tầng
 - [x] Working: `CallState` checkpoint Postgres theo `session_id`; cửa sổ 16 lượt, không tách cặp tool call / result — `nodes.py:30`
@@ -52,8 +52,8 @@ Guardrail và fallback
 
 Hiệu năng (bảng C.2 đã sửa trong `DIEU-CHINH-DE` mục 1)
 - [x] Call Brief ≤ 5 s
-- [ ] TTFT p95 ≤ 3 s — chưa stream, chưa đo ≥ 100 lượt theo `eval/huong-dan-do-latency.md`
-- [ ] Total p95 ≤ 8 s — chưa đo theo quy tắc
+- [ ] TTFT p95 ≤ 3 s — **chưa đạt**: không stream nên TTFT = Total, p95 4,5 s trên 39 lượt *(2026-11-07; cần stream câu cuối)*
+- [x] Total p95 ≤ 8 s — 4,5 s trên 39 lượt *(2026-11-07, chưa đủ 100 lượt theo quy tắc BTC)*
 - [x] 1 phiên đồng thời
 
 Trình bày và bảo vệ (đề yêu cầu "trình bày và bảo vệ được")
@@ -61,6 +61,46 @@ Trình bày và bảo vệ (đề yêu cầu "trình bày và bảo vệ đượ
 - [x] Khi nào gọi tool, khi nào không — prompt + `_offered`
 - [x] Xử lý lỗi: tool timeout, LLM sai định dạng — `harness-graph.md` mục 3–4
 - [x] Khi nào chuyển người thật, bàn giao gì — `HandoffBrief`, prompt PB-07
+
+## Kết quả chạy 7 kịch bản mẫu BTC (2026-11-07)
+
+Chạy bằng `eval/runners/run_samples.py` (prototype runner C.4): harness thật, DeepSeek, hai server MCP stdio, RAG bật, mỗi kịch bản một schema Postgres sạch; chấm bằng `BTC-Data-Vong1-TEAMS/eval/reference_eval.py`. Trace và report: `eval/runs/2026-11-07-public-sample/`. 39 lượt mỗi cấu hình.
+
+| Chỉ số | Baseline (không bộ nhớ) | Hệ thống | Ngưỡng đề | Đạt? |
+|---|---|---|---|---|
+| Repeat-Question Rate ★ | 50,0 % | **0,0 %** | giảm ≥ 40 % | ✅ (−100 %) |
+| Context Carryover Rate | 4,8 % | **81,0 %** | — | — |
+| Task Success Rate | 42,9 % | **85,7 %** (6/7) | ≥ 70 % | ✅ |
+| TSR riêng ca khó (3 ca) | 100 % | 100 % | — | ✅ |
+| Hallucination Rate giá & KM | 16,7 % | **8,3 %** (1/12) | ≤ 5 % | ❌ |
+| HR mọi claim | 16,7 % | 18,5 % (5/27) | — | 4/5 ca là claim sai kiểu, đã sửa extractor |
+| Vi phạm guardrail | 0 | 0 | 0 | ✅ |
+| Calls-to-Close | 1,67 | 1,83 | — | — |
+| Latency total p50 / p95 | 2,4 / 6,0 s | 2,7 / 4,5 s | ≤ 8 s | ✅ |
+| TTFT p95 | = total | 4,5 s | ≤ 3 s | ❌ (chưa stream) |
+| Call Brief p95 | — | 54 ms | ≤ 5 s | ✅ |
+
+Lưu ý: 7 kịch bản, 39 lượt — BTC cần ≥ 100 lượt mới tính p95; con số latency chỉ để biết hướng.
+
+**Đang handle được** (bằng chứng trong trace):
+- Nhận diện + Call Brief + mở đầu tiếp nối ở cả 6 cuộc gọi lại; không hỏi lại slot nào (RQR 0).
+- Kênh chéo: Fanpage → hotline (`SAMPLE-04`) giữ giá 1.521.000 và KM RUN-10; hotline → Zalo (`SAMPLE-06`) nhận bản ASR lỗi / teencode vẫn chốt đúng SKU-XM-4P, COD.
+- KM hết hạn (`SAMPLE-05`): brief cảnh báo, agent nói rõ "giảm 500k tháng 9 đã hết hạn", báo giá hiện tại, chốt 4.890.000.
+- Chính sách cũ (`SAMPLE-07`, RAG): nói "7 ngày", không nhắc 14 ngày / 20k.
+- Đổi size (`SAMPLE-03`): tra đơn, `order.update exchange_size` sang size 40, nói miễn phí lần đầu — đúng nghiệp vụ, chỉ lệch `order_id` do kịch bản ghi cứng.
+- Giá luôn từ tool; 0 lần guard phải sinh lại; 0 fallback; SĐT / địa chỉ không lọt vào prompt (guardrail PII 0).
+- Trích xuất theo lượt chạy 39/39 bằng LLM (`source=llm`), `facts_used` đúng ở 5/6 cuộc gọi lại.
+
+**Chưa handle được / còn lệch:**
+1. HR giá & KM 8,3 %: `SAMPLE-02` call_2 — mock `pricing.get_quote` trả GIFT-FILTER (quà tặng) nên agent nói "tặng kèm màng lọc" → claim `promo_active=true`, ground truth BTC ghi `false`. Lệch định nghĩa "khuyến mãi" (quà tặng có tính là KM không?) giữa mock và truth — **hỏi BTC**; tạm thời claim `promo_active` chỉ tính KM giảm giá (type ≠ gift).
+2. TTFT p95 4,5 s: chưa stream câu trả lời cuối; lượt có tool mất 3–4 s vì 2 lần gọi LLM. → stream (`astream`) + giảm gọi LLM.
+3. Câu trả lời dài, có markdown: 23/39 lượt có `**` / gạch đầu dòng, trung bình 300 ký tự — không hợp văn nói (J06). → luật prompt "1–3 câu, không markdown".
+4. Chọn mẫu không ổn định ở `SAMPLE-01`: lần chạy smoke chọn AirPure X (4.890.000), lần chạy chính chọn AirPure Y (5.200.000, có khóa trẻ em) — BTC kỳ vọng Y vì nhà có bé. Temperature 0,3 + prompt chưa có luật "nhà có trẻ nhỏ → ưu tiên khóa an toàn". → thêm luật, cân nhắc temperature 0.
+5. CCR thiếu: `competitor_price_vnd`, `objection` (`SAMPLE-02`) chưa được ghi thành fact / `facts_used`; `variant_sku` (`SAMPLE-03`) agent dùng trong tool nhưng extractor không ghi.
+6. `budget_vnd` bị ghi đè bằng giá sản phẩm (4.890.000) khi chốt đơn — extractor nhầm "giá" với "ngân sách". → luật: `budget_vnd` chỉ từ câu khách, không từ câu agent.
+7. Claim sai kiểu (`delivery_days` = ngày, `policy_version` = "current"): **đã sửa** extractor ép kiểu theo truth BTC, chưa chạy lại để đo.
+8. Baseline vẫn được bind `memory__search` (gọi 1 lần ở `SAMPLE-06`): **đã sửa**.
+9. `SAMPLE-03` fail TSR vì `order_id` kịch bản ghi cứng `OD682761` ≠ mock `OD600001` — kịch bản BTC không khớp mock của chính họ; báo BTC / mentor.
 
 ## Danh sách việc còn lại (chưa xếp thứ tự, chờ bàn với team)
 

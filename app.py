@@ -71,7 +71,8 @@ class CallAgent:
         self._extractor = extractor  # end-of-call extraction model; built on first end_call
         self._observer = observer  # per-turn extraction model; None = rules only (no API key needed)
         self._pending: dict[str, asyncio.Task] = {}  # session_id → observe task of the last turn
-        tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server)
+        # baseline_no_memory never sees memory__search either.
+        tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled)
         self.graph = build_graph(
             model=model, tools=tools, checkpointer=db.checkpointer, crm=self.crm, decider=decider,
             retriever=retriever, brief_tools=self.btc_tools, client=self.mcp,

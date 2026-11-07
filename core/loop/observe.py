@@ -141,6 +141,33 @@ def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]]) -> list
     return list(claims.values())
 
 
+NUMERIC_CLAIMS = ("delivery_days", "return_days", "warranty_months", "exchange_fee_vnd", "restock_days")
+BOOL_CLAIMS = ("in_stock", "freeship", "promo_active")
+DATE_CLAIMS = ("restock_date",)
+VERSION_RX = re.compile(r"^\d{4}-\d{2}$")
+
+
+def _claim_value(field: str, value):
+    """Claim value in the type BTC's ground truth uses, or None when it cannot be compared."""
+    if field in NUMERIC_CLAIMS:
+        if isinstance(value, bool):
+            return None
+        if isinstance(value, (int, float)):
+            return int(value)
+        text = str(value or "")
+        if DATE_RX.search(text):
+            return None
+        numbers = [int(n) for n in re.findall(r"\d+", text)]
+        return max(numbers) if numbers else None  # "1–2 ngày" → 2 (the promise the customer hears)
+    if field in BOOL_CLAIMS or field.startswith("promo_"):
+        return value if isinstance(value, bool) else None
+    if field in DATE_CLAIMS:
+        return value if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) else None
+    if field == "policy_version":
+        return value if isinstance(value, str) and VERSION_RX.fullmatch(value) else None
+    return value
+
+
 def questions_by_rule(reply: str) -> list[dict]:
     """Fallback without a model: every sentence ending with '?' is a question on slot 'khac'."""
     out = []
@@ -232,9 +259,13 @@ def _parse_note(text: str, note: TurnNote, known: list[str]) -> TurnNote:
         note.questions = questions
     have = {c["field"] for c in note.claims}
     for c in data.get("claims") or []:
-        if isinstance(c, dict) and c.get("field") and c["field"] not in have and not str(c["field"]).startswith("price"):
-            note.claims.append({"field": str(c["field"]), "value": c.get("value"), "text": str(c.get("text") or "")})
-            have.add(c["field"])
+        if not isinstance(c, dict) or not c.get("field") or c["field"] in have or str(c["field"]).startswith("price"):
+            continue
+        value = _claim_value(str(c["field"]), c.get("value"))
+        if value is None:
+            continue  # a date for delivery_days, "current" for policy_version: not comparable with BTC's truth
+        note.claims.append({"field": str(c["field"]), "value": value, "text": str(c.get("text") or "")})
+        have.add(c["field"])
     for key, value in (data.get("facts") or {}).items():
         if key in PROFILE_SLOTS and value not in (None, "", []):
             note.facts[key] = json.dumps(value) if isinstance(value, bool) else str(value).strip()

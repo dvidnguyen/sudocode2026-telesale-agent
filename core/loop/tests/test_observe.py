@@ -148,3 +148,17 @@ async def test_address_goes_to_the_vault_and_tools_get_the_real_one():
     created = next(m for m in state["messages"] if isinstance(m, ToolMessage) and m.tool_call_id == "o1").content
     assert json.loads(created)["status"] == "created" and address not in created
     assert address not in "\n".join(str(m.content) for call in obs.seen[1:] for m in call)  # turn 2 prompt: token only
+
+
+async def test_model_claims_are_typed_like_btc_truth_or_dropped():
+    model = observer({"claims": [
+        {"field": "delivery_days", "value": "22/10/2026"},           # a date, not a number of days → dropped
+        {"field": "delivery_days", "value": "1–2 ngày làm việc"},     # range → upper bound 2
+        {"field": "warranty_months", "value": "24 tháng"},            # → 24
+        {"field": "policy_version", "value": "current"},              # → dropped
+        {"field": "in_stock", "value": "yes"},                        # → dropped
+        {"field": "restock_date", "value": "2026-10-19"},             # kept
+    ]})
+    note = await observe.observe_turn(model, 1, turn("Dạ bảo hành 24 tháng, hàng về 19/10 ạ."), None)
+    assert {c["field"]: c["value"] for c in note.claims} == {
+        "warranty_months": 24, "restock_date": "2026-10-19", "delivery_days": 2}
