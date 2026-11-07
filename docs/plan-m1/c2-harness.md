@@ -92,15 +92,15 @@ Lưu ý: 7 kịch bản, 39 lượt — BTC cần ≥ 100 lượt mới tính p9
 - Trích xuất theo lượt chạy 39/39 bằng LLM (`source=llm`), `facts_used` đúng ở 5/6 cuộc gọi lại.
 
 **Chưa handle được / còn lệch:**
-1. HR giá & KM 8,3 %: `SAMPLE-02` call_2 — mock `pricing.get_quote` trả GIFT-FILTER (quà tặng) nên agent nói "tặng kèm màng lọc" → claim `promo_active=true`, ground truth BTC ghi `false`. Lệch định nghĩa "khuyến mãi" (quà tặng có tính là KM không?) giữa mock và truth — **hỏi BTC**; tạm thời claim `promo_active` chỉ tính KM giảm giá (type ≠ gift).
+1. HR giá & KM 8,3 %: `SAMPLE-02` call_2 — agent **có gọi** `pricing.get_quote`, mock BTC trả GIFT-FILTER (type gift, hiệu lực tới 22/10) nên agent nói "tặng kèm màng lọc"; extractor luật ghi `promo_active=true`; truth kịch bản ghi `false`, trong khi `SAMPLE-01` cùng KM ngày 17/10 truth ghi `true`. Mâu thuẫn trong dữ liệu BTC (quà tặng có tính là KM?) — **chờ hỏi BTC** (Q&A), chưa sửa. Nếu BTC nói quà không tính: `promo_active` chỉ tính KM giảm tiền, quà ghi riêng `promo_<CODE>_active`.
 2. TTFT p95 4,5 s: chưa stream câu trả lời cuối; lượt có tool mất 3–4 s vì 2 lần gọi LLM. → stream (`astream`) + giảm gọi LLM.
-3. Câu trả lời dài, có markdown: 23/39 lượt có `**` / gạch đầu dòng, trung bình 300 ký tự — không hợp văn nói (J06). → luật prompt "1–3 câu, không markdown".
-4. Chọn mẫu không ổn định ở `SAMPLE-01`: lần chạy smoke chọn AirPure X (4.890.000), lần chạy chính chọn AirPure Y (5.200.000, có khóa trẻ em) — BTC kỳ vọng Y vì nhà có bé. Temperature 0,3 + prompt chưa có luật "nhà có trẻ nhỏ → ưu tiên khóa an toàn". → thêm luật, cân nhắc temperature 0.
+3. ~~Câu trả lời dài, có markdown~~ **đã sửa 2026-11-08** (prompt văn nói): chạy lại SAMPLE-01/02 → 0/13 lượt markdown, trung bình 232 ký tự (trước 300). Còn hơi dài ở lượt báo giá (3–4 câu), chấp nhận được.
+4. ~~Chọn mẫu không ổn định ở `SAMPLE-01`~~ **đã sửa 2026-11-08**: luật "nhà có trẻ nhỏ → ưu tiên mẫu có khóa trẻ em, vượt ngân sách dưới 10 % vẫn giới thiệu và nói rõ chênh" → chạy lại chọn AirPure Y, nói "hơn ngân sách 200 nghìn", chốt đúng SKU-AP-Y 5.200.000. Chưa đổi temperature.
 5. CCR thiếu: `competitor_price_vnd`, `objection` (`SAMPLE-02`) chưa được ghi thành fact / `facts_used`; `variant_sku` (`SAMPLE-03`) agent dùng trong tool nhưng extractor không ghi.
-6. `budget_vnd` bị ghi đè bằng giá sản phẩm (4.890.000) khi chốt đơn — extractor nhầm "giá" với "ngân sách". → luật: `budget_vnd` chỉ từ câu khách, không từ câu agent.
+6. ~~`budget_vnd` bị ghi đè bằng giá sản phẩm~~ **đã sửa 2026-11-08**: `budget_vnd` chỉ ghi khi câu khách có số tiền; chạy lại ghi đúng 5.000.000, không còn `supersede` bằng giá.
 7. Claim sai kiểu (`delivery_days` = ngày, `policy_version` = "current"): **đã sửa** extractor ép kiểu theo truth BTC, chưa chạy lại để đo.
 8. Baseline vẫn được bind `memory__search` (gọi 1 lần ở `SAMPLE-06`): **đã sửa**.
-9. `SAMPLE-03` fail TSR vì `order_id` kịch bản ghi cứng `OD682761` ≠ mock `OD600001` — kịch bản BTC không khớp mock của chính họ; báo BTC / mentor.
+9. `SAMPLE-03` fail TSR vì `order_id` kịch bản ghi cứng `OD682761` ≠ mock `OD600001` — BTC đã xác nhận là lỗi script (Q&A câu 10) và sửa `reference_eval.py`: chấp nhận mã do `order.create` trả ở cuộc trước, đọc từ `tool_calls[].result.order_id` (trace của mình đã có). File sửa trên Drive đang khóa đăng nhập, **chưa lấy được** — khi có thì chép vào `BTC-Data-Vong1-TEAMS/eval/` và chấm lại: TSR dự kiến 7/7.
 
 ## Danh sách việc còn lại (chưa xếp thứ tự, chờ bàn với team)
 
