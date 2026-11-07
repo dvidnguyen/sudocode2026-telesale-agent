@@ -2,7 +2,7 @@
   "journey_file": "data/customer_journey_final.csv",
   "chunk_size": 20,
   "seed": 0,
-  "updated_at": "2026-11-07T03:21:05+00:00",
+  "updated_at": "2026-11-07T03:38:49+00:00",
   "chunks": [
     {
       "name": "S001-S020",

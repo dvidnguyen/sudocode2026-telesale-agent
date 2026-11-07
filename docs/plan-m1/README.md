@@ -20,7 +20,7 @@ Phần lõi của đề (Session Continuity: nhận diện khách, Call Brief, b
 
 ## Tiến độ
 
-- 2026-11-07: C.1 mục 1–5 xong (PII SĐT / địa chỉ, slot BTC, observe theo lượt, consolidate v2), 159 test xanh; mục 6 còn sinh lại 18 journey (chờ key OpenAI), mục 7 có bản nháp. Nhánh `feat/c1-pii-observe-dataset-quality`.
+- 2026-11-07: C.1 mục 1–7 xong (PII SĐT / địa chỉ, đổi tên field theo BTC, trích xuất theo lượt, consolidate v2, dataset qua 8 gate cứng, mô tả dataset). 159 test harness + 26 test simulator xanh. Nhánh `feat/c1-pii-observe-dataset-quality`, PR #19. Còn lại trong C.1: audio / ASR / chuẩn hóa (Thy).
 
 ## Thứ tự làm (chốt 2026-11-07)
 

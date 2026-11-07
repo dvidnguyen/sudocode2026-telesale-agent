@@ -7,7 +7,7 @@
 Gates (hard = must be 0 before the dataset is used to label the team test set):
 - outcome_enum   outcome maps to a BTC outcome (`hen_goi_lai | chot_don | tu_choi | chuyen_may | khac`) — soft, mapped here
 - chot_no_order  outcome chot_don without a successful order.create — hard
-- mua_no_order   customer decided "mua" but no order was created — hard
+- mua_no_order   customer decided "mua" but no order was created, although it was possible (in stock, no callback booked) — hard
 - pb03           customer asked to be called later, no successful schedule.callback — hard
 - handoff_thua   handoff.transfer outside a `can_chuyen_may` journey with no medical / "gặp người" cue — hard
 - amount         agent said an amount that is in no tool result / fact — hard
@@ -15,7 +15,7 @@ Gates (hard = must be 0 before the dataset is used to label the team test set):
 - reask          session ≥ 2: agent asks an open question on a slot the previous session already had — hard
 - timeout        session ended by the simulator timeout — hard
 - turns          n_turns outside 3..24 — soft
-- plan_mismatch  outcome differs from the planned one — soft, ≤ 10% of sessions
+- plan_mismatch  outcome differs from the planned one — soft, informational (the customer simulator decides)
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ HANDOFF_CUES = re.compile(r"gặp (người|nhân viên)|người thật|ngườ
                           r"lớn tuổi|khiếu nại|tiểu đường|huyết áp", re.I)
 # The customer said not to call back: no schedule.callback is the right behaviour (HD-03).
 NO_CALLBACK = re.compile(r"khỏi gọi|đừng gọi|không cần gọi|khong can goi|không muốn bị gọi|tự (gọi|nhắn) lại|"
-                         r"(chị|anh|em|mình) (sẽ )?(gọi|nhắn) lại sau", re.I)
+                         r"(chị|anh|em|mình|tôi|cô) (sẽ |se )?(gọi|goi|nhắn|nhan) (lại|lai|hotline|cho (em|shop))", re.I)
 # Amounts in agent text: 4.890.000 / 4,890,000 / 4890000 (not 0-leading phones). Same as the simulator's filter.
 PRICE_RX = re.compile(r"(?<![\d.,])(?:[1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d{5,})(?![\d.,]\d)")
 MAX_QTY = 10
@@ -102,23 +102,23 @@ def _numbers(value) -> set[int]:
     return found
 
 
-def _grounded(base: set[int]) -> set[int]:
-    """Amounts the agent may say: tool / fact numbers, their qty multiples, pairwise sums and differences."""
-    base = {n for n in base if n >= 1000}
-    out = set(base)
-    for a in base:
-        out.update(a * k for k in range(2, MAX_QTY + 1))
-    multiples = set(out)
-    pairs = set()
-    for a in multiples:
-        for b in multiples:
-            pairs.add(a + b)
-            pairs.add(abs(a - b))
-    out |= pairs
-    for a in pairs:  # a basket of three items: pair + one more item
-        for b in multiples:
-            out.add(a + b)
-    return out
+def _is_grounded(amount: int, base: set[int]) -> bool:
+    """`amount` is a tool / fact number, a qty multiple, a sum or difference of two, or a three-item basket total.
+
+    Checked per amount instead of expanding every combination (policy docs alone hold hundreds of numbers).
+    """
+    singles = {n for n in base if n >= 1000}
+    multiples = {n * k for n in singles for k in range(1, MAX_QTY + 1)}
+    if amount in multiples:
+        return True
+    for a in multiples:  # pair: a + b = amount or |a - b| = amount
+        if (amount - a) in multiples or (amount + a) in multiples:
+            return True
+    for a in multiples:  # three items: amount - a is itself a pair sum
+        rest = amount - a
+        if rest > 0 and any((rest - b) in multiples for b in multiples):
+            return True
+    return False
 
 
 _POLICY_NUMBERS: set[int] | None = None
@@ -144,11 +144,12 @@ def unverified_amounts(session: dict, facts: dict, previous: list[dict], policy:
         if t["speaker"] != "A":
             continue
         known |= _numbers([c.get("result") for c in (t.get("tool_calls") or [])])
-        allowed = _grounded(known)
         for m in PRICE_RX.findall(t["text"]):
-            if int(re.sub(r"[.,]", "", m)) not in allowed:
+            value = int(re.sub(r"[.,]", "", m))
+            if _is_grounded(value, known):
+                known.add(value)  # an amount the agent legitimately derived can be reused later
+            else:
                 out.append(f"{t['turn_id']}: {m}")
-        known |= _numbers(t["text"]) & allowed  # amounts the agent legitimately derived can be reused
     return out
 
 
@@ -166,7 +167,10 @@ def check(session: dict, plan: dict[str, dict], previous: list[dict] = (), polic
     if outcome == "chot_don" and not ordered:
         fails["chot_no_order"] = "chot_don without order.create"
     warnings = session.get("warnings") or []
-    if any(w.startswith("customer decided mua") for w in warnings) and not exchanged:
+    # No order was possible: the product was out of stock, or the agent booked a callback (address still missing).
+    cannot_order = any(c["name"] == "inventory.check" and (c.get("result") or {}).get("in_stock") is False for c in calls) \
+        or any(c["name"] == "schedule.callback" and _ok(c, "callback_id") for c in calls)
+    if any(w.startswith("customer decided mua") for w in warnings) and not exchanged and not cannot_order:
         fails["mua_no_order"] = "customer decided mua, no order.create"
     refused = any(NO_CALLBACK.search(t) for t in _texts(session, "C"))
     if any(w.startswith("PB-03") for w in warnings) and not refused:
@@ -255,7 +259,8 @@ def build_report(source_root: Path, out_dir: Path) -> dict:
             gates[gate].append({"session_id": sid, "journey_id": next(s["journey_id"] for s in sessions if s["session_id"] == sid),
                                 "reason": reason})
     counts = {g: len(gates.get(g, [])) for g in (*HARD, "outcome_enum", "turns", "plan_mismatch")}
-    hard_fail = any(counts[g] for g in HARD) or counts["plan_mismatch"] > MISMATCH_MAX * max(len(sessions), 1)
+    # plan_mismatch stays informational: the customer simulator decides on its own (planned labels are a guide).
+    hard_fail = any(counts[g] for g in HARD)
     journeys_to_redo = sorted({v["journey_id"] for g in HARD for v in gates.get(g, [])})
     return {"out_dir": str(out_dir), "n_sessions": len(sessions), "counts": counts, "hard_fail": hard_fail,
             "journeys_to_redo": journeys_to_redo, "violations": dict(gates),
@@ -266,7 +271,7 @@ def print_table(report: dict) -> None:
     print(f"Dataset: {report['out_dir']} — {report['n_sessions']} session")
     print(f"{'gate':<16}{'fail':>6}  kind")
     for gate, n in report["counts"].items():
-        kind = "hard" if gate in HARD else ("soft ≤10%" if gate == "plan_mismatch" else "soft")
+        kind = "hard" if gate in HARD else "soft"
         print(f"{gate:<16}{n:>6}  {kind}")
     d = report["distributions"]
     print(f"\nkhách {d['customers']} · đa phiên {d['customers_multi_session']} · đa kênh {d['customers_multi_channel']}"

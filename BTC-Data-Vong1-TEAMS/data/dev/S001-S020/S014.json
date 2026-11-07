@@ -15,12 +15,12 @@
   "outcome": "chot_don",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 11,
+  "n_turns": 7,
   "turns": [
     {
       "turn_id": "S014-T001",
       "speaker": "C",
-      "text": "Alo em, chị mới nhắn Zalo hỏi cái máy Samsung AX40 đó, thông tin bên em báo hôm trước còn đúng hông em?",
+      "text": "Alo em, hôm trước chị có nhắn Zalo hỏi cái máy Samsung AX40 đó, thông tin còn y vậy hông em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,13 +30,13 @@
     {
       "turn_id": "S014-T002",
       "speaker": "A",
-      "text": "Dạ chị Thảo, máy Samsung AX40 hôm trước em báo vẫn là mẫu đó ạ. Giá và tồn kho em xin phép kiểm tra lại ngay cho chị nhé.",
+      "text": "Dạ chị Thảo, máy Samsung AX40 vẫn là mẫu em đã trao đổi ạ. Chị gửi giúp em số nhà, tên đường và phường ở quận 7 để em đọc lại đơn nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S014-T003",
       "speaker": "C",
-      "text": "Ừ, hôm trước bên em báo chị 6 triệu 490 với còn hàng sẵn, giờ sao em?",
+      "text": "Ủa chị đổi địa chỉ rồi nha em, giờ giao về 102 Lê Văn Sỹ, phường 13, quận 3 đó.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -46,61 +46,13 @@
     {
       "turn_id": "S014-T004",
       "speaker": "A",
-      "text": "Dạ đúng rồi chị, hôm nay AX40 vẫn giá 6.490.000đ và còn hàng sẵn ạ. Đơn này vẫn được freeship với COD 0đ như hôm trước ạ. Nếu chị muốn em lên đơn thì chị gửi giúp em địa chỉ nhận hàng đầy đủ nhé.",
-      "tool_calls": [
-        {
-          "name": "pricing.get_quote",
-          "args": {
-            "sku": "SKU-SS-AX40",
-            "customer_phone": "0960161055",
-            "address": null,
-            "basket_skus": [],
-            "on": "2026-10-17"
-          },
-          "result": {
-            "sku": "SKU-SS-AX40",
-            "list_price_vnd": 6490000,
-            "final_price_vnd": 6490000,
-            "applied_promos": [
-              {
-                "promo_code": "COD-0",
-                "type": "freecod",
-                "discount_vnd": 0
-              }
-            ],
-            "expired_promos": [],
-            "ineligible_promos": [
-              {
-                "promo_code": "AIR-2ND-50",
-                "reason": "min_qty"
-              },
-              {
-                "promo_code": "NAM-SHIP0",
-                "reason": "region"
-              }
-            ],
-            "not_applied_exclusive": [],
-            "freeship": true
-          }
-        },
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-SS-AX40",
-            "on": "2026-10-17"
-          },
-          "result": {
-            "sku": "SKU-SS-AX40",
-            "in_stock": true,
-            "qty": 40
-          }
-        }
-      ]
+      "text": "Dạ em ghi nhận địa chỉ mới 102 Lê Văn Sỹ, phường 13, quận 3 ạ. Chị xác nhận giúp em vẫn lấy Samsung AX40, thanh toán COD đúng không ạ?",
+      "tool_calls": []
     },
     {
       "turn_id": "S014-T005",
       "speaker": "C",
-      "text": "Ok em, giao về 102 Lê Văn Sỹ, phường 13, quận 3, TP.HCM nha, chị trả tiền khi nhận hàng.",
+      "text": "Ừ đúng rồi em, lấy con AX40 đó, nhận hàng trả tiền nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -110,49 +62,7 @@
     {
       "turn_id": "S014-T006",
       "speaker": "A",
-      "text": "Dạ chị cho em xin thêm số nhà cụ thể trên đường Lê Văn Sỹ để em lên đơn ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S014-T007",
-      "speaker": "C",
-      "text": "Ủa, 102 Lê Văn Sỹ đó em, chị đọc rồi mà.",
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "địa chỉ nhận hàng (số nhà)",
-            "kind": "open"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S014-T008",
-      "speaker": "A",
-      "text": "Dạ em xin lỗi chị, em ghi nhận địa chỉ là 102 Lê Văn Sỹ, phường 13, quận 3, TP.HCM ạ. Chị xác nhận giúp em số nhà 102 là đúng rồi mình chốt đơn nhé?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S014-T009",
-      "speaker": "C",
-      "text": "Ừ đúng rồi, 102 Lê Văn Sỹ, phường 13, quận 3, TP.HCM. Lên đơn cho chị đi em.",
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "địa chỉ nhận hàng",
-            "kind": "confirm"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S014-T010",
-      "speaker": "A",
-      "text": "Dạ em lên đơn thành công cho chị rồi ạ, mã đơn OD600001. Dự kiến giao ngày 20/10/2026, đơn COD này shop sẽ gọi xác nhận trước khi giao ạ.",
+      "text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn OD600001. Dự kiến giao ngày 22/10/2026, đơn COD trên 2 triệu shop sẽ gọi xác nhận trước khi giao ạ.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -162,7 +72,7 @@
             "qty": 1,
             "price_vnd": 6490000,
             "payment": "COD",
-            "address": "102 Lê Văn Sỹ, phường 13, quận 3, TP.HCM",
+            "address": "102 Lê Văn Sỹ, phường 13, quận 3",
             "on": "2026-10-17"
           },
           "result": {
@@ -170,15 +80,15 @@
             "status": "created",
             "total_vnd": 6490000,
             "needs_confirmation_call": true,
-            "estimated_delivery": "2026-10-20"
+            "estimated_delivery": "2026-10-22"
           }
         }
       ]
     },
     {
-      "turn_id": "S014-T011",
+      "turn_id": "S014-T007",
       "speaker": "C",
-      "text": "Ok em, vậy chị chờ hàng nha. Cảm ơn em.",
+      "text": "Ừ ok em, vậy chị chờ giao nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -197,12 +107,10 @@
       3,
       3,
       3,
-      2,
-      2,
-      2
+      3
     ],
     "outcome": "chot_don",
-    "n_turns": 11,
+    "n_turns": 7,
     "ended_by": "customer"
   }
 }

@@ -20,11 +20,11 @@
     {
       "turn_id": "S087-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước anh hỏi cái AirPure X cho phòng 20m2 ấy, thông tin bên em còn đúng không?",
+      "text": "Alo em, anh hỏi lại cái AirPure X cho phòng 20m2 với, thông tin hôm trước bên em nhắn vẫn đúng chứ?",
       "events": {
         "reasked_slots": [
           {
-            "slot": "phù hợp diện tích phòng 20m2",
+            "slot": "AirPure X dùng cho phòng 20m2",
             "kind": "confirm"
           }
         ],
@@ -35,8 +35,32 @@
     {
       "turn_id": "S087-T002",
       "speaker": "A",
-      "text": "Dạ em chào anh Cường, em xác nhận lại thông tin hôm trước mình trao đổi về máy AirPure X ạ. Máy lọc tốt cho phòng tới 25m² nên phòng 20m² của anh thoải mái, giá hôm nay vẫn là 4.890.000đ, miễn phí vận chuyển và tặng kèm một màng lọc thay thế ạ.",
+      "text": "Dạ chào anh Cường, thông tin vẫn đúng anh ạ. AirPure X dùng cho phòng tới 25m² nên phòng 20m² thoải mái, giá sau khuyến mãi vẫn là 4.890.000đ và đang tặng kèm một màng lọc thay thế. Anh chốt máy này luôn hay còn cần em tư vấn thêm ạ?",
       "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "sku": "SKU-AP-X"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-X",
+                "name": "Máy lọc không khí AirPure X",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 4890000,
+                "attributes": {
+                  "room_area_m2": 25,
+                  "features": "HEPA H13, cảm biến PM2.5, chế độ ngủ",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
         {
           "name": "pricing.get_quote",
           "args": {
@@ -87,11 +111,31 @@
     {
       "turn_id": "S087-T003",
       "speaker": "C",
-      "text": "Ừ, thế anh lấy con AirPure X cho phòng 20m2 nhé, giao về 50 ngõ 167 Tây Sơn, Đống Đa, Hà Nội, anh trả tiền khi nhận hàng.",
+      "text": "Ừ, chốt luôn cho anh cái AirPure X nhé. Giao về 50 ngõ 167 Tây Sơn, Đống Đa, Hà Nội, anh trả tiền khi nhận hàng.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S087-T004",
+      "speaker": "A",
+      "text": "Dạ em đọc lại đơn anh nhé: một máy AirPure X, giá 4.890.000đ đã gồm khuyến mãi và tặng kèm một màng lọc thay thế, giao về 50 ngõ 167 Tây Sơn, Đống Đa, Hà Nội, anh trả tiền khi nhận hàng. Dự kiến khoảng 23–24/10 anh nhận được, và vì đơn trên 2 triệu nên shop sẽ gọi xác nhận trước khi giao ạ. Anh xác nhận giúp em đúng thông tin này nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S087-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn cho anh nhé.",
       "events": {
         "reasked_slots": [
           {
-            "slot": "diện tích phòng phù hợp",
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
             "kind": "confirm"
           }
         ],
@@ -100,38 +144,9 @@
       }
     },
     {
-      "turn_id": "S087-T004",
-      "speaker": "A",
-      "text": "Dạ em đọc lại đơn anh nhé: một máy lọc không khí AirPure X, giá 4.890.000đ đã gồm miễn phí vận chuyển và tặng kèm một màng lọc thay thế, giao về 50 ngõ 167 Tây Sơn, Đống Đa, Hà Nội, anh thanh toán khi nhận hàng. Dự kiến giao trong 1–2 ngày làm việc, khoảng 23 đến 27/10 vì 26/10 shop nghỉ ạ. Anh xác nhận giúp em đơn này đúng chưa ạ?",
-      "tool_calls": [
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-AP-X",
-            "on": "2026-10-22"
-          },
-          "result": {
-            "sku": "SKU-AP-X",
-            "in_stock": true,
-            "qty": 40
-          }
-        }
-      ]
-    },
-    {
-      "turn_id": "S087-T005",
-      "speaker": "C",
-      "text": "Ừ đúng rồi em, lên đơn cho anh nhé.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
       "turn_id": "S087-T006",
       "speaker": "A",
-      "text": "Dạ em lên đơn xong rồi anh Cường ạ, mã đơn là OD600009, dự kiến giao ngày 24/10. Vì đơn COD trên 2 triệu nên shop sẽ gọi xác nhận trước khi giao, anh chú ý nghe máy giúp em nhé.",
+      "text": "Dạ em lên đơn rồi anh nhé, mã đơn OD600003, dự kiến khoảng 24/10 anh nhận được ạ. Vì đơn trên 2 triệu, shop sẽ gọi xác nhận trước khi giao, anh chú ý điện thoại giúp em nhé.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -145,7 +160,7 @@
             "on": "2026-10-22"
           },
           "result": {
-            "order_id": "OD600009",
+            "order_id": "OD600003",
             "status": "created",
             "total_vnd": 4890000,
             "needs_confirmation_call": true,
@@ -157,7 +172,7 @@
     {
       "turn_id": "S087-T007",
       "speaker": "C",
-      "text": "Ok em, thế chốt vậy nhé.",
+      "text": "Ok em, anh chờ bên em gọi xác nhận nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,

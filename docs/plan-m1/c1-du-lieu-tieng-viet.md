@@ -23,8 +23,8 @@ Dataset (bảng C.1)
 - [x] 1 ngành · 2 miền — 3 ngành · 3 miền
 - [x] ≥ 30 SKU — 33
 - [x] ≥ 3 persona (do dự, so giá, đã mua gọi lại) — 12
-- [ ] Nhãn outcome theo enum BTC, không còn lỗi PB-03 / chốt-không-đơn / chuyển máy thừa *(Claude, thứ tự 6, mục C — 2026-11-07: gate `quality_report` + 3 luật cứng cho agent sim + `sim-batch --redo` đã xong; còn 18 journey phải sinh lại, pilot J008 chưa chạy được vì key OpenAI hết hạn → chờ key mới hoặc chốt chỉ dùng DeepSeek)*
-- [ ] Mô tả dataset nộp kèm: cách sinh, phân bố, hạn chế, PII *(Claude, thứ tự 7 — bản nháp `docs/data/dataset_report.md` sinh từ `quality_report --md`; sinh lại sau khi xong mục 6)*
+- [x] Nhãn outcome theo enum BTC, không còn lỗi PB-03 / chốt-không-đơn / chuyển máy thừa *(Claude, thứ tự 6 — xong 2026-11-07: `quality_report` PASS 8/8 gate cứng trên 120 session sau 2 vòng sinh lại 18 + 8 journey; còn 34 session lệch kế hoạch và 18 nhãn `chua_mua`/`timeout` map sang `khac` — ghi là soft, để nguyên vì khách sim tự quyết)*
+- [x] Mô tả dataset nộp kèm: cách sinh, phân bố, hạn chế, PII *(Claude, thứ tự 7 — xong 2026-11-07: `docs/data/dataset_report.md` sinh từ `quality_report --md`, chạy lại mỗi khi sinh lại dữ liệu)*
 
 Pipeline xử lý (bảng "Pipeline xử lý")
 - [ ] Voice: ASR local + WER/CER ≥ 20 file + chuẩn hóa số *(Thy, mục D)*

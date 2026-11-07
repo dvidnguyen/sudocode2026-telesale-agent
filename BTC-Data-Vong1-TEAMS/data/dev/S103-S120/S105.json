@@ -20,7 +20,7 @@
     {
       "turn_id": "S105-T001",
       "speaker": "C",
-      "text": "Alo em, bên em còn nhớ vụ máy Samsung AX40 anh hỏi hôm trước không?",
+      "text": "Alo em, bên mình còn nhớ cái AX40 anh hỏi hôm trước không, phòng 35m2 với dùng cả đêm đó.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,31 +30,13 @@
     {
       "turn_id": "S105-T002",
       "speaker": "A",
-      "text": "Dạ em nhớ ạ, anh Lâm đang quan tâm máy lọc không khí Samsung AX40 cho phòng 35m², hôm trước mình nói xem thêm rồi tính sau. Hôm nay anh cần em tư vấn thêm gì về máy này ạ?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S105-T003",
-      "speaker": "C",
-      "text": "Ừ, anh muốn chốt con AX40 đó, giao về 9 Nguyễn Huệ, phường Phú Hội, TP. Huế, trả tiền khi nhận hàng nha.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S105-T004",
-      "speaker": "A",
-      "text": "Dạ anh Lâm, em đọc lại đơn ạ: 1 máy lọc không khí Samsung AX40, giá 6.490.000đ đã bao gồm miễn phí vận chuyển. Giao về 9 Nguyễn Huệ, phường Phú Hội, TP. Huế, thanh toán khi nhận hàng, dự kiến giao trong 2–4 ngày làm việc khoảng 27–29/10 vì 26/10 shop nghỉ ạ. Anh xác nhận giúp em đơn này đã đúng chưa ạ?",
+      "text": "Dạ em chào anh Lâm, em nhớ ạ. Anh đang xem AX40 cho phòng 35m² dùng cả đêm, hôm trước mình còn chờ anh xem lại địa chỉ nhận hàng để chốt đơn. Giá hôm nay vẫn 6.490.000đ, miễn phí vận chuyển và miễn phí thu hộ, anh cho em xin địa chỉ giao hàng nhé?",
       "tool_calls": [
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-SS-AX40",
-            "qty": 1,
             "customer_phone": "0932568855",
-            "address": "9 Nguyễn Huệ, phường Phú Hội, TP. Huế",
             "on": "2026-10-22"
           },
           "result": {
@@ -82,36 +64,31 @@
             "not_applied_exclusive": [],
             "freeship": true
           }
-        },
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-SS-AX40",
-            "on": "2026-10-22"
-          },
-          "result": {
-            "sku": "SKU-SS-AX40",
-            "in_stock": true,
-            "qty": 40
-          }
         }
       ]
     },
     {
+      "turn_id": "S105-T003",
+      "speaker": "C",
+      "text": "Địa chỉ anh là 9 Nguyễn Huệ, phường Phú Hội, TP. Huế, thu hộ khi nhận hàng nha em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S105-T004",
+      "speaker": "A",
+      "text": "Dạ em đọc lại đơn anh nhé: một máy lọc không khí Samsung AX40, giá 6.490.000đ đã gồm miễn phí vận chuyển, giao về 9 Nguyễn Huệ, phường Phú Hội, TP. Huế, thanh toán thu hộ khi nhận hàng. Dự kiến hàng tới anh khoảng 27–28/10 ạ. Anh xác nhận giúp em đơn này đúng rồi chứ ạ?",
+      "tool_calls": []
+    },
+    {
       "turn_id": "S105-T005",
       "speaker": "C",
-      "text": "Ừ, đúng rồi em.",
+      "text": "Ok em, đúng rồi, lên đơn cho anh nha.",
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "địa chỉ giao hàng",
-            "kind": "confirm"
-          },
-          {
-            "slot": "cách thanh toán",
-            "kind": "confirm"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -119,7 +96,7 @@
     {
       "turn_id": "S105-T006",
       "speaker": "A",
-      "text": "Dạ em lên đơn xong rồi anh, mã đơn OD600011, dự kiến giao khoảng 28/10 ạ. Vì đơn trên 2 triệu nên shop sẽ gọi xác nhận trước khi giao, anh chú ý nghe máy giúp em nhé.",
+      "text": "Dạ em lên đơn xong rồi anh, mã đơn OD600005, dự kiến giao khoảng 28/10 ạ. Vì đơn thu hộ trên 2 triệu nên shop sẽ gọi xác nhận trước khi giao, anh chú ý nghe máy giúp em nhé.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -133,7 +110,7 @@
             "on": "2026-10-22"
           },
           "result": {
-            "order_id": "OD600011",
+            "order_id": "OD600005",
             "status": "created",
             "total_vnd": 6490000,
             "needs_confirmation_call": true,
@@ -145,7 +122,7 @@
     {
       "turn_id": "S105-T007",
       "speaker": "C",
-      "text": "Ok em, cảm ơn nha.",
+      "text": "Ok em, vậy được rồi nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,

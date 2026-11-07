@@ -12,15 +12,15 @@
   "target_sku": "SKU-AP-Y",
   "audio_required": false,
   "planned_outcome": "hen_goi_lai",
-  "outcome": "timeout",
+  "outcome": "chua_mua",
   "outcome_source": "simulator",
-  "ended_by": "timeout",
-  "n_turns": 23,
+  "ended_by": "customer",
+  "n_turns": 19,
   "turns": [
     {
       "turn_id": "S088-T001",
       "speaker": "C",
-      "text": "Shop ơi, cái máy lọc không khí AirPure Y đó giá nhiêu em?",
+      "text": "Alo shop, cái máy lọc không khí AirPure Y giá nhiêu vậy em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,7 +30,7 @@
     {
       "turn_id": "S088-T002",
       "speaker": "A",
-      "text": "Dạ chị Quỳnh, AirPure Y giá cuối hôm nay là 5.200.000đ ạ. Đơn này đang được tặng kèm màng lọc SKU-AP-FLT-X và miễn phí thu hộ COD ạ.",
+      "text": "Dạ chị Quỳnh, AirPure Y giá cuối hôm nay là 5.200.000đ ạ. Đơn này được tặng kèm màng lọc SKU-AP-FLT-X và miễn phí thu hộ COD ạ.",
       "tool_calls": [
         {
           "name": "pricing.get_quote",
@@ -81,7 +81,7 @@
     {
       "turn_id": "S088-T003",
       "speaker": "C",
-      "text": "Cái đó lọc được phòng 28m2 hông em?",
+      "text": "Ủa, bạn chị nói hồi trước shop bán con này rẻ hơn 300 nghìn mà?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -91,45 +91,45 @@
     {
       "turn_id": "S088-T004",
       "speaker": "A",
-      "text": "Dạ chị, AirPure Y phù hợp phòng մինչև 30m² nên phòng 28m² dùng được ạ. Chị muốn em kiểm tra thêm còn hàng không ạ?",
+      "text": "Dạ chị Quỳnh, em xin phép báo theo giá hiện tại hôm nay là 5.200.000đ ạ. Nếu chị muốn, em có thể hỗ trợ chị xem thêm ưu đãi đang áp dụng cho đơn này.",
       "tool_calls": []
     },
     {
       "turn_id": "S088-T005",
       "speaker": "C",
-      "text": "Ủa bạn chị nói hồi trước shop bán cái này rẻ hơn 300 nghìn mà, sao giờ 5tr2?",
+      "text": "Ủa vậy là sao? Chị hỏi sao rẻ hơn 300 nghìn mà em có nói đâu.",
       "events": {
         "reasked_slots": [],
-        "price_conflict": false,
+        "price_conflict": true,
         "agent_unresponsive": false
       }
     },
     {
       "turn_id": "S088-T006",
       "speaker": "A",
-      "text": "Dạ chị, giá hôm nay em đang báo theo chương trình hiện hành là 5.200.000đ ạ. Nếu chị muốn, em kiểm tra luôn tình trạng còn hàng cho chị nhé?",
+      "text": "Dạ chị Quỳnh, em báo theo giá hiện tại hôm nay ạ. Nếu chị muốn, em kiểm tra thêm giúp chị xem còn ưu đãi nào áp được cho đơn này không ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S088-T007",
       "speaker": "C",
-      "text": "Ý chị là hồi đó bán rẻ hơn 300 nghìn, giờ sao lên giá vậy? Em giải thích rõ coi.",
+      "text": "Ủa em lòng vòng quá, chị hỏi sao hồi trước rẻ hơn 300 nghìn mà.",
       "events": {
         "reasked_slots": [],
-        "price_conflict": false,
+        "price_conflict": true,
         "agent_unresponsive": false
       }
     },
     {
       "turn_id": "S088-T008",
       "speaker": "A",
-      "text": "Dạ chị, giá em báo là theo chương trình đang hiệu lực hôm nay ạ. Nếu chị muốn, em kiểm tra luôn còn hàng cho chị nhé?",
+      "text": "Dạ chị Quỳnh, em chỉ có thể báo theo giá hiện tại hôm nay là 5.200.000đ ạ. Nếu chị muốn, em kiểm tra lại xem đơn này còn ưu đãi nào áp được không ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S088-T009",
       "speaker": "C",
-      "text": "Chị hỏi sao đợt đó rẻ hơn 300k mà em nói y chang vậy, có nghe chị hỏi hông?",
+      "text": "Ủa em hông trả lời câu chị hỏi. Rẻ hơn 300k là sao?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -139,13 +139,13 @@
     {
       "turn_id": "S088-T010",
       "speaker": "A",
-      "text": "Dạ chị Quỳnh, em xin lỗi vì lúc nãy chưa trả lời đúng ý chị ạ. Giá em đang báo là theo chương trình hôm nay, còn chuyện đợt trước rẻ hơn thì em hiện chưa có thông tin để đối chiếu ạ.",
+      "text": "Dạ chị Quỳnh, em chỉ kiểm tra được giá và ưu đãi hiện tại của shop thôi ạ, em không có thông tin về giá trước đây của bên mình. Nếu chị muốn, em kiểm tra lại xem đơn này còn ưu đãi nào áp được không ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S088-T011",
       "speaker": "C",
-      "text": "Ừ xin lỗi vậy cũng đc, mà em coi lại giùm chị có giá nào thấp hơn hông, chứ 5tr2 cao quá.",
+      "text": "Vậy giờ em coi giúp chị có bớt được 300k hông, chứ bạn chị mua rẻ hơn vậy đó.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -155,13 +155,13 @@
     {
       "turn_id": "S088-T012",
       "speaker": "A",
-      "text": "Dạ chị Quỳnh, em chưa có chương trình nào thấp hơn cho AirPure Y hôm nay ạ. Nếu chị muốn, em kiểm tra luôn còn hàng cho chị nhé?",
+      "text": "Dạ chị Quỳnh, em kiểm tra lại ưu đãi hiện tại cho AirPure Y giúp chị ạ.",
       "tool_calls": []
     },
     {
       "turn_id": "S088-T013",
       "speaker": "C",
-      "text": "Vậy 5tr2 là giá cuối cùng rồi hả em, hông bớt đc chút nào nữa?",
+      "text": "Ừ em coi lẹ giùm chị nha, chứ giá vầy cao quá.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -171,99 +171,99 @@
     {
       "turn_id": "S088-T014",
       "speaker": "A",
-      "text": "Dạ chị Quỳnh, giá cuối hôm nay của AirPure Y là 5.200.000đ ạ, hiện em chưa có chương trình nào thấp hơn nữa cho mẫu này. Chị muốn em kiểm tra còn hàng luôn cho chị nhé?",
-      "tool_calls": []
+      "text": "Dạ chị Quỳnh, em kiểm tra lại thì AirPure Y hôm nay vẫn là 5.200.000đ ạ, chưa có ưu đãi giảm thêm 300.000đ. Đơn này đang được tặng màng lọc SKU-AP-FLT-X và miễn phí thu hộ COD ạ.",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "qty": 1,
+            "customer_phone": "0925822018",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "list_price_vnd": 5200000,
+            "final_price_vnd": 5200000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "GIFT-FILTER",
+                "type": "gift",
+                "discount_vnd": 0,
+                "gift_sku": "SKU-AP-FLT-X"
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
     },
     {
       "turn_id": "S088-T015",
       "speaker": "C",
-      "text": "Ừ thì 5tr2, mà cái màng lọc tặng kèm xài đc bao lâu em?",
+      "text": "Ủa vậy em hông giải thích được vì sao hồi trước rẻ hơn 300k hả?",
       "events": {
         "reasked_slots": [],
-        "price_conflict": false,
+        "price_conflict": true,
         "agent_unresponsive": false
       }
     },
     {
       "turn_id": "S088-T016",
       "speaker": "A",
-      "text": "Dạ chị, màng lọc tặng kèm này shop chưa có thông tin về thời gian dùng cụ thể ạ. Nếu chị muốn, em kiểm tra luôn còn hàng cho chị nhé?",
+      "text": "Dạ chị Quỳnh, em chỉ kiểm tra được giá và ưu đãi hiện tại của shop thôi ạ, em không có thông tin về giá trước đây. Nếu chị muốn, em kiểm tra thêm mẫu khác hoặc ưu đãi đang áp dụng cho đơn này ạ.",
       "tool_calls": []
     },
     {
       "turn_id": "S088-T017",
       "speaker": "C",
-      "text": "Ủa tặng kèm mà tới cái đó cũng hông biết hả em?",
+      "text": "Thôi chị hết kiên nhẫn rồi, để chị xem lại chỗ khác.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
-        "agent_unresponsive": false
+        "agent_unresponsive": true
       }
     },
     {
       "turn_id": "S088-T018",
       "speaker": "A",
-      "text": "Dạ chị Quỳnh, phần thời gian dùng cụ thể của màng lọc tặng kèm thì hiện em chưa có thông tin ạ. Nếu chị muốn, em kiểm tra luôn tình trạng còn hàng cho chị nhé?",
+      "text": "Dạ em xin lỗi chị Quỳnh ạ. Nếu chị cần, em vẫn có thể hỗ trợ chị xem mẫu khác hoặc kiểm tra ưu đãi hiện tại của shop ạ.",
       "tool_calls": []
     },
     {
       "turn_id": "S088-T019",
       "speaker": "C",
-      "text": "Trời, tư vấn kiểu đó sao chị dám mua. Còn hàng hông em?",
+      "text": "Thôi khỏi em, chị coi chỗ khác đây nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S088-T020",
-      "speaker": "A",
-      "text": "Dạ chị Quỳnh, AirPure Y hiện còn hàng ạ. Chị muốn em giữ đơn cho chị luôn không ạ?",
-      "tool_calls": [
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-AP-Y",
-            "on": "2026-10-15"
-          },
-          "result": {
-            "sku": "SKU-AP-Y",
-            "in_stock": true,
-            "qty": 15
-          }
-        }
-      ]
-    },
-    {
-      "turn_id": "S088-T021",
-      "speaker": "C",
-      "text": "Khoan đã, em coi lại giùm chị cái màng lọc đó đi, mù mờ vậy chị hông yên tâm.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S088-T022",
-      "speaker": "A",
-      "text": "Dạ chị Quỳnh, phần màng lọc tặng kèm SKU-AP-FLT-X hiện em chưa có thông tin về thời gian dùng cụ thể ạ. Nếu chị muốn, em có thể ghi nhận để shop phản hồi thêm cho chị sau ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S088-T023",
-      "speaker": "C",
-      "text": "Ừ ghi nhận vậy chừng nào shop trả lời chị?",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
+        "agent_unresponsive": true
       }
     }
   ],
   "warnings": [
-    "outcome timeout != planned hen_goi_lai"
+    "outcome chua_mua != planned hen_goi_lai"
   ],
   "simulator_log": {
     "scenario_id": "J040",
@@ -274,19 +274,17 @@
       4,
       4,
       4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4
+      3,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1
     ],
-    "outcome": "timeout",
-    "n_turns": 23,
-    "ended_by": "timeout"
+    "outcome": "chua_mua",
+    "n_turns": 19,
+    "ended_by": "customer"
   }
 }

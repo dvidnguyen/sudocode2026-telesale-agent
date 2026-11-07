@@ -15,12 +15,12 @@
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 9,
+  "n_turns": 20,
   "turns": [
     {
       "turn_id": "S103-T001",
       "speaker": "C",
-      "text": "shop ơi, máy Samsung AX40 này phòng 35m2 có khử mùi nấu ăn đc ko",
+      "text": "em ơi cái Samsung AX40 này khử mùi phòng 35m2 đc ko",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,7 +30,7 @@
     {
       "turn_id": "S103-T002",
       "speaker": "A",
-      "text": "Dạ được anh, AX40 lọc cho phòng tới 40m² nên phòng 35m² thoải mái, máy có lớp than hoạt tính khử mùi và khói bếp ạ. Anh có muốn em báo giá luôn không?",
+      "text": "Dạ được anh, AX40 lọc phù hợp phòng tới 40m² nên 35m² thoải mái, máy có lớp than hoạt tính khử mùi và cảm biến bụi ạ.",
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -61,7 +61,7 @@
     {
       "turn_id": "S103-T003",
       "speaker": "C",
-      "text": "ok em, báo anh giá với",
+      "text": "ok em, phòng 35m2 thì ổn hả, có khử mùi nấu ăn tốt ko",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -71,13 +71,65 @@
     {
       "turn_id": "S103-T004",
       "speaker": "A",
-      "text": "Dạ máy Samsung AX40 giá 6.490.000đ ạ, đơn này được miễn phí vận chuyển luôn. Anh muốn em giao về địa chỉ nào ạ?",
+      "text": "Dạ vâng anh, AX40 thiết kế cho phòng tới 40m² nên 35m² là thoải mái. Máy có than hoạt tính khử mùi, khói bếp và VOC nhẹ ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S103-T005",
+      "speaker": "C",
+      "text": "ok em, máy này có ồn ko",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S103-T006",
+      "speaker": "A",
+      "text": "Dạ AX40 độ ồn khoảng 24–50 dB anh, mức thấp nhất 24 dB nên để phòng ngủ vẫn êm ạ. Anh định dùng ban ngày hay cả đêm ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S103-T007",
+      "speaker": "C",
+      "text": "cả đêm luôn em, máy này có chế độ ngủ ko",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "độ ồn",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S103-T008",
+      "speaker": "A",
+      "text": "Dạ thông số shop có chưa ghi AX40 có chế độ ngủ riêng anh ạ, nhưng mức ồn thấp nhất 24 dB nên chạy đêm vẫn êm. Anh muốn em báo giá máy này luôn không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S103-T009",
+      "speaker": "C",
+      "text": "ok em báo giá luôn",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S103-T010",
+      "speaker": "A",
+      "text": "Dạ máy Samsung AX40 giá 6.490.000đ anh ạ, đang được miễn phí vận chuyển và miễn phí thu hộ COD. Anh muốn em lên đơn giao về đâu ạ?",
       "tool_calls": [
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-SS-AX40",
-            "qty": 1,
             "customer_phone": "0932568855",
             "on": "2026-10-15"
           },
@@ -110,25 +162,51 @@
       ]
     },
     {
-      "turn_id": "S103-T005",
+      "turn_id": "S103-T011",
       "speaker": "C",
-      "text": "để anh xem thêm đã",
+      "text": "ủa bên em nhắn Facebook báo giá rồi mà, anh hỏi lại cái đó thôi",
       "events": {
-        "reasked_slots": [],
+        "reasked_slots": [
+          {
+            "slot": "giá máy Samsung AX40",
+            "kind": "open"
+          }
+        ],
         "price_conflict": false,
         "agent_unresponsive": false
       }
     },
     {
-      "turn_id": "S103-T006",
+      "turn_id": "S103-T012",
       "speaker": "A",
-      "text": "Dạ vâng anh, em gọi lại anh vào lúc nào thì tiện ạ? Anh cho em xin ngày và khung giờ cụ thể để em hẹn ạ.",
+      "text": "Dạ anh cho em xin tên Facebook anh đã nhắn để em tra lại đúng hội thoại đó ạ. Giá em vừa báo là giá áp dụng hôm nay cho AX40: 6.490.000đ, kèm miễn phí vận chuyển và miễn phí thu hộ ạ.",
       "tool_calls": []
     },
     {
-      "turn_id": "S103-T007",
+      "turn_id": "S103-T013",
       "speaker": "C",
-      "text": "chiều mai 3-5h nha em",
+      "text": "anh nhắn zalo_lâm94 đó em, tra lại giúp anh cái AX40 thôi",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "tên Facebook/Zalo đã nhắn",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S103-T014",
+      "speaker": "A",
+      "text": "Dạ em tra rồi anh, đúng hội thoại Zalo OA zalo_lâm94 này ạ, còn Facebook thì em không thấy có. Giá AX40 hôm nay vẫn là 6.490.000đ, miễn phí vận chuyển và miễn phí thu hộ. Anh muốn em lên đơn luôn không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S103-T015",
+      "speaker": "C",
+      "text": "ok em, lên đơn cho anh",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -136,36 +214,63 @@
       }
     },
     {
-      "turn_id": "S103-T008",
+      "turn_id": "S103-T016",
       "speaker": "A",
-      "text": "Dạ em hẹn anh chiều mai 16/10 trong khung 15–17h nhé, em sẽ gọi lại tư vấn tiếp máy AX40 ạ. Chúc anh buổi chiều vui vẻ!",
+      "text": "Dạ anh cho em xin địa chỉ nhận hàng đầy đủ (số nhà, đường, phường/quận, tỉnh/thành) để em đọc lại đơn ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S103-T017",
+      "speaker": "C",
+      "text": "để anh xem lại đã",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S103-T018",
+      "speaker": "A",
+      "text": "Dạ vâng anh, anh cho em xin một khung giờ cụ thể anh tiện nghe máy để em gọi lại ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S103-T019",
+      "speaker": "C",
+      "text": "chiều tầm 3-5h em gọi lại cho anh",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "khung giờ tiện nghe máy",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S103-T020",
+      "speaker": "A",
+      "text": "Dạ em ghi lịch rồi anh, khoảng 15h00 hôm nay em gọi lại nhé. Anh xem giúp em địa chỉ nhận hàng, lúc đó em đọc lại đơn AX40 và chốt luôn ạ.",
       "tool_calls": [
         {
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0932568855",
-            "callback_at": "2026-10-16T15:00",
-            "note": "Anh Lâm xem thêm máy Samsung AX40 (SKU-SS-AX40), giá 6.490.000đ, hẹn gọi lại chiều 16/10 khung 15-17h"
+            "callback_at": "2026-10-15T15:00",
+            "note": "Khách (anh Lâm, Zalo OA) muốn gọi lại chiều 15-17h để xem lại địa chỉ nhận hàng, chốt đơn Samsung AX40 giá 6.490.000đ"
           },
           "result": {
-            "callback_id": "CB0017",
+            "callback_id": "CB0008",
             "customer_phone": "0932568855",
-            "callback_at": "2026-10-16T15:00",
+            "callback_at": "2026-10-15T15:00",
             "moved_from": null,
-            "note": "Anh Lâm xem thêm máy Samsung AX40 (SKU-SS-AX40), giá 6.490.000đ, hẹn gọi lại chiều 16/10 khung 15-17h"
+            "note": "Khách (anh Lâm, Zalo OA) muốn gọi lại chiều 15-17h để xem lại địa chỉ nhận hàng, chốt đơn Samsung AX40 giá 6.490.000đ"
           }
         }
       ]
-    },
-    {
-      "turn_id": "S103-T009",
-      "speaker": "C",
-      "text": "ok em, chiều mai em gọi anh nha",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
     }
   ],
   "warnings": [],
@@ -179,11 +284,16 @@
       4,
       4,
       4,
-      4,
-      4
+      3,
+      3,
+      2,
+      1,
+      1,
+      1,
+      0
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 9,
+    "n_turns": 20,
     "ended_by": "customer"
   }
 }
