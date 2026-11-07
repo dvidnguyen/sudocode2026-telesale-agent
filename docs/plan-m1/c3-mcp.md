@@ -10,17 +10,33 @@
 
 ---
 
-## Checklist M1 (yêu cầu đề ↔ đã làm)
+## Checklist M1 (yêu cầu đề ↔ đã làm) — theo dõi tiến độ, cập nhật tại đây
 
-- [ ] Chọn MCP hoặc A2A và giải thích lý do — chốt MCP (mục 1), chưa viết vào tài liệu kiến trúc
-- [ ] ≥ 2 MCP server
-- [ ] `mcp-memory` (bắt buộc): đọc / ghi bộ nhớ khách
-- [ ] `mcp-catalog` (hoặc `mcp-crm`)
-- [x] Tool đúng schema BTC (`tools.schema.json`): tên và tham số bắt buộc — `core/loop/tools.py` (đang gọi trực tiếp, chưa qua MCP)
-- [x] Xử lý lỗi tool: exception BTC → `{"error": "tool_failed"}`; `sku_not_quoted`, `out_of_stock`, `cod_limit_exceeded` trả cho LLM
-- [ ] Xử lý lỗi ở tầng MCP: server chết / timeout → fallback cho khách
-- [ ] Phân quyền theo tool (tool nào được ghi) — M2, nhưng rẻ nếu tách read / write ngay từ đầu
-- [ ] `mcp-order`, `mcp-knowledge` (RAG) — M2, không làm
+Cập nhật 2026-11-07, chờ review trước khi triển khai. Ghi chú bên cạnh: thứ tự · trạng thái.
+
+Yêu cầu đề
+- [ ] Chọn MCP hoặc A2A, giải thích lý do — chốt MCP (mục 1); viết vào `docs/architecture/mcp.md` *(thứ tự 9)*
+- [ ] ≥ 2 MCP server *(mcp-memory + mcp-catalog)*
+- [ ] `mcp-memory` (bắt buộc): đọc / ghi bộ nhớ khách *(thứ tự 4–5)*
+- [ ] `mcp-catalog`: catalog / tồn kho / giá / đơn / CRM / lịch gọi / chuyển máy, bọc `eval/mock_tools.py` không sửa *(thứ tự 2–3)*
+- [x] Tool đúng schema BTC (`tools.schema.json`): tên, tham số bắt buộc — đã đúng ở `core/loop/tools.py`, giữ nguyên khi chuyển sang MCP
+- [x] Xử lý lỗi nghiệp vụ của tool: `sku_not_quoted`, `out_of_stock`, `cod_limit_exceeded`, `tool_failed` trả về cho LLM
+- [ ] Xử lý lỗi tầng MCP: server chết / timeout → câu fallback, memory lỗi → cuộc vẫn chạy như khách mới *(thứ tự 7)*
+- [ ] Phân quyền theo tool: LLM chỉ thấy tool đọc; tool ghi chỉ harness gọi, có log *(M2 nhưng rẻ, thứ tự 5)*
+- [ ] `mcp-order`, `mcp-knowledge` — M2, không làm
+
+Việc cụ thể (thứ tự làm)
+1. [ ] Thêm dependency `mcp>=1.30,<2` (FastMCP chính thức) + `langchain-mcp-adapters>=0.3,<1` vào `pyproject.toml`; đã kiểm tra resolve được với langchain-core 1.7 / langgraph 1.2 *(dry-run 2026-11-07)*
+2. [ ] `mcp_servers/catalog/server.py`: FastMCP server bọc 9 hàm BTC, tên tool `catalog__search`… (MCP khuyến nghị `[A-Za-z0-9_-]`, dấu chấm để trace writer map lại). Server tự bỏ field `_…` nội bộ; thêm tool quản trị `reset_state` (không cho LLM) để mỗi lần chạy eval bắt đầu sạch
+3. [ ] Test `mcp_servers/catalog/tests`: client in-memory (`mcp.shared.memory`), cùng input → cùng output với `btc.TOOLS` trên 5 ca (quote, tồn kho theo ngày, tạo đơn, lịch rơi ngày nghỉ, SĐT chung)
+4. [ ] `mcp_servers/memory/server.py`: FastMCP server trên pool Postgres của `core/memory`, tool: `get_brief(customer, on)`, `consolidate(session_id, customer, channel, on, transcript, tool_calls, turn_notes, address_map)`, `profile_get(customer_id, on)`, `episodes_recent(customer_id, limit)`, `timeline(session_id)`, `search(customer_id, query)` (đọc, cho LLM), `forget(customer_id, on)`, `sweep()`. Logic giữ nguyên ở `core/memory`, server chỉ gọi
+5. [ ] Phân quyền trong `mcp-memory`: tag `read` / `write`; harness chỉ bind cho LLM tool `read`; mỗi tool `write` ghi log `{tool, session_id, customer_id, at}` (stderr + file `logs/memory_writes.log`)
+6. [ ] Harness nối vào MCP: `core/loop/tools.py` wrapper mỏng gọi `MultiServerMCPClient` (stdio, session mở suốt tiến trình) nhưng **giữ chính sách**: điền `on`, SĐT / địa chỉ từ vault, chặn `order__create` cho SKU chưa báo giá, lọc `crm` / `order__status` theo khách, che SĐT trong kết quả. `app.CallAgent(memory=MemoryClient)` thay `db.long_term_memory`; `memory_enabled=False` = không client. Thêm tool `memory__search` (đọc) cho LLM
+7. [ ] Lỗi: `MCP_TOOL_TIMEOUT` (mặc định 5 s) → `{"error": "tool_timeout"}`; `mcp-memory` chết lúc `start_call` → brief `{}` + log; lúc `end_call` → ghi `logs/pending_consolidate.jsonl` để `sweep` chạy lại; client reconnect 1 lần
+8. [ ] `gateway/cli.py` khởi động 2 server, đóng khi thoát; `.env.example` thêm `MCP_TOOL_TIMEOUT`, `MCP_SERVERS` (đường dẫn / lệnh)
+9. [ ] Chạy lại toàn bộ test (159 + simulator) qua đường MCP — test dùng transport in-memory, không spawn subprocess; chạy tay 7 kịch bản mẫu
+10. [ ] Đo overhead: 100 lần `pricing__get_quote` trực tiếp vs qua MCP (p50 / p95), 20 lần `get_brief`; ngưỡng chấp nhận ≤ 20 ms p95 mỗi lần gọi
+11. [ ] `docs/architecture/mcp.md` + sơ đồ (`svgkit`): lý do MCP thay A2A, bảng tool read / write, lỗi, số đo; README (cách chạy), CHANGELOG; tick checklist này
 
 ## 1. Vì sao MCP, không A2A
 
