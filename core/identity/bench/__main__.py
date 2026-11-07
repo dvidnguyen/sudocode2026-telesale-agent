@@ -31,7 +31,7 @@ from core.identity.decide import LABELS, Answer, LLMDecider, questions_for
 from core.identity.extract import find_phones
 from core.loop.llm import build_model
 from core.loop.prompts import customer_block
-from core.loop.tools import btc_dir, load_btc_tools
+from core.btc_tools import btc_dir, load_btc_tools
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[2]

@@ -45,7 +45,7 @@ include = ["config", "config.*", "core", "core.*", "gateway", "gateway.*", "simu
 exclude = ["core.*.tests*","simulator.tests*"]
 
 [tool.pytest.ini_options]
-testpaths = ["BTC-Data-Vong1-TEAMS/simulator/tests", "core/memory/tests", "core/loop/tests", "core/identity/tests", "tests"] 
+testpaths = ["BTC-Data-Vong1-TEAMS/simulator/tests", "core/memory/tests", "core/loop/tests", "core/identity/tests", "mcp_servers", "tests"] 
 asyncio_mode = "auto"
 
 [tool.ruff]

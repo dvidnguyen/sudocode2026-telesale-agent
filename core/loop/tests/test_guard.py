@@ -15,7 +15,7 @@ from core.loop import guard
 from core.loop.graph import build_graph
 from core.loop.knowledge import Doc, docs_block
 from core.memory.connect import MemoryDB
-from core.loop.tools import btc_dir
+from core.btc_tools import btc_dir
 
 CCCD = "079188001234"
 STK = "190345678901"

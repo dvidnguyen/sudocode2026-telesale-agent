@@ -12,8 +12,11 @@ Memory: `start_call` builds the Call Brief for a known customer (`core/memory/br
 Observe: after each reply, `core/loop/observe.py` extracts intent / questions / claims / facts of the turn in
 the background (`CallState.turn_notes`); the next `respond` and `end_call` wait for it. An address the
 customer gave is moved into the PII vault and replaced by `[ADDRESS_n]` in the stored messages.
-Injectable: `model`, `tools`, `decider`, `retriever`, `extractor`, `observer` (tests use fake models and
-`FakeDecider`; no RAG and rules-only observe by default).
+Business systems and memory are reached through MCP (`core/mcp`): `mcp` holds the sessions to
+`mcp-catalog` (tools, CRM lookup, brief freshness) and, when present, `mcp-memory` (`MemoryProxy`; otherwise
+long-term memory is `db.long_term_memory` directly). Without `mcp`, an in-process catalog server is used.
+Injectable: `model`, `tools`, `decider`, `retriever`, `extractor`, `observer`, `mcp` (tests use fake models,
+`FakeDecider` and the in-process server; no RAG and rules-only observe by default).
 """
 
 from __future__ import annotations
@@ -37,9 +40,11 @@ from core.loop.knowledge import Retriever
 from core.loop.llm import build_model
 from core.loop.nodes import is_fallback
 from core.loop.observe import observe_turn, turn_messages
-from core.memory.connect import MemoryDB
-from core.loop.tools import build_tools, load_btc_tools
+from core.loop.tools import build_tools, in_memory_client
+from core.mcp.client import MCPClient
+from core.mcp.proxies import MemoryProxy, catalog_tools
 from core.memory.brief import build_brief
+from core.memory.connect import MemoryDB
 from core.memory.consolidate import ConsolidateResult, channel_of, consolidate
 
 log = logging.getLogger(__name__)
@@ -55,20 +60,28 @@ class CallAgent:
         retriever: Retriever | None = None,
         extractor: BaseChatModel | None = None,
         observer: BaseChatModel | None = None,
+        mcp: MCPClient | None = None,
     ):
-        btc = load_btc_tools()  # one mock module: tools, identification and the brief see the same CRM and orders
-        self.btc_tools = btc.TOOLS
-        self.crm = btc.crm_get_customer
+        # One catalog session: tools, identification and the brief see the same CRM and orders.
+        self.mcp = mcp or in_memory_client()
+        with_memory_server = "memory" in self.mcp.servers()
+        self.btc_tools = catalog_tools(self.mcp)  # BTC `TOOLS` shape for the brief freshness check
+        self.crm = self.btc_tools["crm.get_customer"]
         self._extractor = extractor  # end-of-call extraction model; built on first end_call
         self._observer = observer  # per-turn extraction model; None = rules only (no API key needed)
         self._pending: dict[str, asyncio.Task] = {}  # session_id → observe task of the last turn
-        tools = list(tools) if tools is not None else build_tools(btc)
+        tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server)
         self.graph = build_graph(
             model=model, tools=tools, checkpointer=db.checkpointer, crm=self.crm, decider=decider,
-            retriever=retriever, brief_tools=self.btc_tools,
+            retriever=retriever, brief_tools=self.btc_tools, client=self.mcp,
         )
         # baseline_no_memory: no long-term memory in the context; graph and state are unchanged.
-        self.context = CallContext(long_term_memory=db.long_term_memory if memory_enabled else None)
+        memory = MemoryProxy(self.mcp) if with_memory_server else db.long_term_memory
+        self.context = CallContext(long_term_memory=memory if memory_enabled else None)
+
+    def close(self) -> None:
+        """Close the MCP sessions (stops server subprocesses started for this agent)."""
+        self.mcp.close()
 
     @staticmethod
     def _config(session_id: str) -> dict:
@@ -164,12 +177,13 @@ class CallAgent:
         values = (await self.graph.aget_state(self._config(session_id))).values
         if not memory or not values.get("customer"):
             return ConsolidateResult()
+        call = dict(session_id=session_id, customer=values["customer"],
+                    channel=values.get("channel") or channel_of(values.get("identity") or {}), on=values["on"],
+                    messages=values.get("messages", []), turn_notes=values.get("turn_notes"), vault=values.get("pii"))
+        if isinstance(memory, MemoryProxy):
+            return await memory.consolidate(**call)  # the extractor LLM runs in the mcp-memory server
         self._extractor = self._extractor or build_model()
-        return await consolidate(
-            memory, self._extractor, session_id=session_id, customer=values["customer"],
-            channel=values.get("channel") or channel_of(values.get("identity") or {}), on=values["on"],
-            messages=values.get("messages", []), turn_notes=values.get("turn_notes"), vault=values.get("pii"),
-        )
+        return await consolidate(memory, self._extractor, **call)
 
     async def turn_notes(self, session_id: str) -> dict:
         """Turn notes of a session (after the last observe step finished)."""
