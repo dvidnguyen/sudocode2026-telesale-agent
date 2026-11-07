@@ -21,7 +21,7 @@ Yêu cầu đề
 - [x] `mcp-catalog`: 9 tool BTC + `reset_state`, bọc `eval/mock_tools.py` không sửa *(xong 2026-11-07)*
 - [x] Tool đúng schema BTC (`tools.schema.json`): tên, tham số bắt buộc — đã đúng ở `core/loop/tools.py`, giữ nguyên khi chuyển sang MCP
 - [x] Xử lý lỗi nghiệp vụ của tool: `sku_not_quoted`, `out_of_stock`, `cod_limit_exceeded`, `tool_failed` trả về cho LLM
-- [ ] Xử lý lỗi tầng MCP: timeout → `tool_timeout`, lỗi server → `tool_error` *(xong)*; reconnect giữa cuộc và `pending_consolidate` khi end_call không ghi được *(chưa, mục 6 của mcp.md)*
+- [x] Xử lý lỗi tầng MCP: timeout → `tool_timeout`; server chết giữa cuộc → reconnect đúng server đó một lần rồi `tool_error`; `end_call` không ghi được → hàng đợi `logs/pending_consolidate.jsonl` + `sweep --pending` *(xong 2026-11-07, mục 6 của mcp.md)*
 - [x] Phân quyền theo tool: annotations read / write, LLM chỉ bind `memory__search` của memory; consolidate / forget ghi log *(xong 2026-11-07)*
 - [ ] `mcp-order`, `mcp-knowledge` — M2, không làm
 
@@ -32,7 +32,7 @@ Việc cụ thể (thứ tự làm)
 4. [x] `mcp_servers/memory/server.py`: FastMCP server trên pool Postgres của `core/memory`, tool: `get_brief(customer, on)`, `consolidate(session_id, customer, channel, on, transcript, tool_calls, turn_notes, address_map)`, `profile_get(customer_id, on)`, `episodes_recent(customer_id, limit)`, `timeline(session_id)`, `search(customer_id, query)` (đọc, cho LLM), `forget(customer_id, on)`, `sweep()`. Logic giữ nguyên ở `core/memory`, server chỉ gọi
 5. [x] Phân quyền trong `mcp-memory`: tag `read` / `write`; harness chỉ bind cho LLM tool `read`; mỗi tool `write` ghi log `{tool, session_id, customer_id, at}` (stderr + file `logs/memory_writes.log`)
 6. [x] Harness nối vào MCP: `core/loop/tools.py` wrapper mỏng gọi `MultiServerMCPClient` (stdio, session mở suốt tiến trình) nhưng **giữ chính sách**: điền `on`, SĐT / địa chỉ từ vault, chặn `order__create` cho SKU chưa báo giá, lọc `crm` / `order__status` theo khách, che SĐT trong kết quả. `app.CallAgent(memory=MemoryClient)` thay `db.long_term_memory`; `memory_enabled=False` = không client. Thêm tool `memory__search` (đọc) cho LLM
-7. [ ] (một nửa) Lỗi: `MCP_TOOL_TIMEOUT` (mặc định 5 s) → `{"error": "tool_timeout"}`; `mcp-memory` chết lúc `start_call` → brief `{}` + log; lúc `end_call` → ghi `logs/pending_consolidate.jsonl` để `sweep` chạy lại; client reconnect 1 lần
+7. [x] Lỗi: `MCP_TOOL_TIMEOUT` (mặc định 5 s) → `{"error": "tool_timeout"}`; `mcp-memory` chết lúc `start_call` → brief `{}` + log; lúc `end_call` → ghi `logs/pending_consolidate.jsonl` để `sweep` chạy lại; client reconnect 1 lần
 8. [x] `gateway/cli.py` khởi động 2 server, đóng khi thoát; `.env.example` thêm `MCP_TOOL_TIMEOUT`, `MCP_SERVERS` (đường dẫn / lệnh)
 9. [x] (test tự động xong: 160 + 12; chạy tay 7 kịch bản mẫu chưa) Chạy lại toàn bộ test (159 + simulator) qua đường MCP — test dùng transport in-memory, không spawn subprocess; chạy tay 7 kịch bản mẫu
 10. [x] Đo overhead — stdio p95 0,87 ms, in-memory 0,50 ms, khởi động 345 ms: 100 lần `pricing__get_quote` trực tiếp vs qua MCP (p50 / p95), 20 lần `get_brief`; ngưỡng chấp nhận ≤ 20 ms p95 mỗi lần gọi

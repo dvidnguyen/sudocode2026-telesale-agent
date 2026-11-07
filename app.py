@@ -43,6 +43,7 @@ from core.loop.observe import observe_turn, turn_messages
 from core.loop.tools import build_tools, in_memory_client
 from core.mcp.client import MCPClient
 from core.mcp.proxies import MemoryProxy, catalog_tools
+from core.memory.pending import PENDING_FILE, queue_pending
 from core.memory.brief import build_brief
 from core.memory.connect import MemoryDB
 from core.memory.consolidate import ConsolidateResult, channel_of, consolidate
@@ -181,7 +182,12 @@ class CallAgent:
                     channel=values.get("channel") or channel_of(values.get("identity") or {}), on=values["on"],
                     messages=values.get("messages", []), turn_notes=values.get("turn_notes"), vault=values.get("pii"))
         if isinstance(memory, MemoryProxy):
-            return await memory.consolidate(**call)  # the extractor LLM runs in the mcp-memory server
+            try:
+                return await memory.consolidate(**call)  # the extractor LLM runs in the mcp-memory server
+            except Exception as exc:  # server down / timeout: keep the call for `python -m core.memory.sweep --pending`
+                log.warning("end_call: memory server failed (%s); queued in %s", type(exc).__name__, PENDING_FILE)
+                queue_pending(call)
+                return ConsolidateResult()
         self._extractor = self._extractor or build_model()
         return await consolidate(memory, self._extractor, **call)
 

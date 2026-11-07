@@ -85,3 +85,15 @@ async def test_unknown_tool_is_a_tool_error(pair):
     _, client = pair
     with pytest.raises(ToolError):
         await client.call("catalog", "nope")
+
+
+async def test_call_reconnects_once_after_the_server_went_away(pair):
+    btc, client = pair
+    assert (await client.call("catalog", "inventory__check", {"sku": "SKU-AP-Y", "on": "2026-10-15"}))["in_stock"]
+    client.simulate_disconnect("catalog")  # session gone, as if the process died
+    again = await client.call("catalog", "inventory__check", {"sku": "SKU-AP-Y", "on": "2026-10-15"})
+    assert again["in_stock"] and client.reconnects == 1
+    # sync path goes through the same `call`, so it reconnects too
+    client.simulate_disconnect("catalog")
+    assert client.sync_tool("catalog", "pricing__get_quote")(sku="SKU-AP-Y", on="2026-10-15")["final_price_vnd"] == 5200000
+    assert client.reconnects == 2

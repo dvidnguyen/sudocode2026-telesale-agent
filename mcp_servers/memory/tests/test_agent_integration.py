@@ -94,3 +94,37 @@ async def test_agent_over_stdio_subprocesses(schema_uri):  # noqa: F811
                           decider=FakeDecider(), mcp=mcp)
         brief, _ = await two_calls(agent, model)
         assert brief["is_returning"] and brief["products_advised"][0]["sku"] == "SKU-AP-Y"
+
+
+async def test_end_call_queues_the_write_when_memory_is_down_and_sweep_replays_it(schema_uri, tmp_path, monkeypatch):  # noqa: F811
+    from core.memory import pending
+    from core.memory.sweep import replay_pending
+
+    queue = tmp_path / "pending.jsonl"
+    monkeypatch.setattr(pending, "PENDING_FILE", queue)
+    monkeypatch.setattr("app.PENDING_FILE", queue)
+    monkeypatch.setattr("app.queue_pending", lambda call: pending.queue_pending(call, queue))
+    extractor = GenericFakeChatModel(messages=iter([AIMessage(json.dumps(EXTRACTED, ensure_ascii=False))] * 2))
+    specs = {"catalog": catalog_server(load_btc_tools()), "memory": memory_server(uri=schema_uri, extractor=extractor)}
+    model = model_for_two_calls()
+    with MCPClient(specs, timeout_s=30) as mcp:
+        agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                          decider=FakeDecider(), mcp=mcp)
+        await agent.start_call("S1", {"phone": "0984726714"}, "2026-10-15")
+        await agent.respond("S1", "phòng 25m2 có bé nhỏ, máy nào hợp em")
+        await agent.respond("S1", "để chị hỏi ông xã đã")
+
+        async def down(**_):
+            raise RuntimeError("memory server down")
+
+        monkeypatch.setattr(agent.context.long_term_memory, "consolidate", down)
+        assert not await agent.end_call("S1")  # nothing written, but nothing lost either
+        queued = pending.read_pending(queue)
+        assert [q["session_id"] for q in queued] == ["S1"] and queued[0]["turn_notes"]
+        assert "0984726714" not in json.dumps(queued[0]["messages"])  # tokens only in the queue
+
+        async def call_tool(payload: dict) -> dict:
+            return await mcp.call("memory", "memory__consolidate", payload, timeout_s=30)
+
+        assert await replay_pending(call_tool, queue) == (1, 0) and not queue.exists()
+        assert (await MemoryProxy(mcp).episodes.get("S1"))["outcome"] == "hen_goi_lai"

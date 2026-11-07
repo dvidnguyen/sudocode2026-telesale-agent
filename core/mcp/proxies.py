@@ -13,7 +13,7 @@ from collections.abc import Callable
 
 from langchain_core.messages import BaseMessage, messages_to_dict
 
-from core.mcp.client import MCPClient
+from core.mcp.client import MCPClient, ToolError
 from core.memory.consolidate import ConsolidateResult
 
 CATALOG = "catalog"
@@ -85,11 +85,17 @@ class MemoryProxy:
                           messages: list[BaseMessage], turn_notes: dict | None = None,
                           vault: dict | None = None, timeout_s: float = 60.0) -> ConsolidateResult:
         """End-of-call write on the server (one LLM call there); only the address tokens of the vault are sent."""
-        address_map = {k: v for k, v in (vault or {}).items() if k.startswith("[ADDRESS_")}
-        data = await self._c.call(self._s, "memory__consolidate", {
-            "session_id": session_id, "customer": customer, "channel": channel, "on": on,
-            "messages": messages_to_dict(messages), "turn_notes": turn_notes or {}, "address_map": address_map,
-        }, timeout_s=timeout_s)
-        if "error" in data:
-            return ConsolidateResult()
+        payload = consolidate_payload(session_id=session_id, customer=customer, channel=channel, on=on,
+                                      messages=messages, turn_notes=turn_notes, vault=vault)
+        data = await self._c.call(self._s, "memory__consolidate", payload, timeout_s=timeout_s)
+        if "error" in data:  # timeout or server error: the caller queues the call for `sweep --pending`
+            raise ToolError(f"memory__consolidate: {data.get('error')} {data.get('detail', '')}".strip())
         return ConsolidateResult(**data)
+
+
+def consolidate_payload(*, session_id: str, customer: dict, channel: str, on: str, messages: list[BaseMessage],
+                        turn_notes: dict | None = None, vault: dict | None = None) -> dict:
+    """JSON-serialisable form of a consolidate call (the pending queue and the server tool share it)."""
+    return {"session_id": session_id, "customer": customer, "channel": channel, "on": on,
+            "messages": messages_to_dict(messages), "turn_notes": turn_notes or {},
+            "address_map": {k: v for k, v in (vault or {}).items() if k.startswith("[ADDRESS_")}}

@@ -88,12 +88,14 @@ Bọc `core/memory` (profile, episodes, events, QT-06, consolidate). Lifespan m�
 | Tình huống | Hành vi |
 |---|---|
 | Tool quá `MCP_TOOL_TIMEOUT` (mặc định 5 s) | `{"error": "tool_timeout"}` → prompt dặn agent nói sẽ kiểm tra lại, không bịa |
-| Server trả `isError` (tool không tồn tại, lỗi ngoài hàm BTC) | `ToolError` → wrapper trả `{"error": "tool_error"}` |
 | Lỗi nghiệp vụ BTC | `{"error": "out_of_stock" …}` như trước |
+| Server chết giữa cuộc (transport đóng) | `MCPClient.call` khởi động lại **đúng server đó** một lần (mỗi server một task riêng) rồi gọi lại; vẫn lỗi → `ToolError` → wrapper trả `{"error": "tool_error"}` |
+| Server trả `isError` (tool không tồn tại, lỗi ngoài hàm BTC) | `ToolError` → `{"error": "tool_error"}` |
 | `mcp-memory` không khởi động được | `MCPClient.start()` ném lỗi ngay lúc mở (không chạy mù); CLI báo và dừng |
+| `end_call` không ghi được (memory down / timeout) | cuộc gọi được xếp vào `logs/pending_consolidate.jsonl` (message chỉ chứa token, kèm map địa chỉ của cuộc); `python -m core.memory.sweep --pending` ghi lại qua server, xoá dòng đã xong |
 | Khách hỏi lịch sử khi chưa nhận diện | `memory__search` trả `hits: []` kèm lý do, không tra |
 
-Chưa làm: reconnect tự động khi server chết giữa cuộc; `pending_consolidate` khi `end_call` không ghi được (checklist C.3 bước 7, phần sau).
+Test: `test_call_reconnects_once_after_the_server_went_away`, `test_end_call_queues_the_write_when_memory_is_down_and_sweep_replays_it`.
 
 ## 7. Số đo (máy dev, 2026-11-07, `pricing__get_quote`, 100 lần sau 3 lần warm-up)
 
