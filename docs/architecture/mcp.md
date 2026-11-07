@@ -65,6 +65,7 @@ Bọc `core/memory` (profile, episodes, events, QT-06, consolidate). Lifespan m�
 | `memory__events(customer_id, types)` · `memory__open_items(customer_id)` | đọc | brief |
 | `memory__timeline(session_id)` | đọc | UI dòng thời gian (C.6) |
 | `memory__forgotten_on(customer_id)` | đọc | brief (QT-06) |
+| `memory__brief(customer_id, on, name, honorific)` | đọc | Call Brief **tính sẵn** từ bộ nhớ (`precomputed_parts`): cuộc trước, fact, sản phẩm đã báo, rào cản, `must_not_ask`; `freshness_checked: false`. UI / client khác dùng thẳng; harness dùng `build_brief` = phần này + CRM seed + giá / tồn kho hôm nay qua catalog |
 | `memory__search(customer_id, query, limit)` | đọc | **LLM** (tool duy nhất của memory mà agent được bind) |
 | `memory__consolidate(session_id, customer, channel, on, messages, turn_notes, address_map)` | ghi, có log | `end_call` |
 | `memory__forget(customer_id, on)` | ghi, có log | QT-06 |
@@ -81,7 +82,7 @@ Bọc `core/memory` (profile, episodes, events, QT-06, consolidate). Lifespan m�
 | Che SĐT trong kết quả tool bằng token | LLM không được thấy số thật |
 | LLM chỉ bind tool đọc của memory | phân quyền |
 
-`core/mcp/client.py` (`MCPClient`): session theo tên server, chạy trên thread + event loop riêng, nên gọi được từ code async (`await client.call`) lẫn code sync đang nằm trong graph (`client.call_sync`: tra CRM lúc nhận diện, kiểm tra tính mới cho brief). `core/mcp/proxies.py`: `catalog_tools()` trả dict kiểu `TOOLS` của BTC; `MemoryProxy` có đúng dáng `LongTermMemory` nên `build_brief` không đổi một dòng. `CallAgent(mcp=…)`: có server `memory` → `MemoryProxy`, không thì long-term memory trực tiếp (test); không truyền `mcp` → catalog in-process.
+`core/mcp/client.py` (`MCPClient`): session theo tên server, chạy trên thread + event loop riêng, nên gọi được từ code async (`await client.call`) lẫn code sync đang nằm trong graph (`client.call_sync`: tra CRM lúc nhận diện, kiểm tra tính mới cho brief). `core/mcp/proxies.py`: `catalog_tools()` trả dict kiểu `TOOLS` của BTC; `MemoryProxy` có đúng dáng `LongTermMemory` nên `build_brief` không đổi cách gọi. `core/memory/brief.py` tách thành `read_memory()` (phần tính sẵn, server trả qua `memory__brief`) và phần kiểm tra tính mới (harness, cần catalog). `CallAgent(mcp=…)`: có server `memory` → `MemoryProxy`, không thì long-term memory trực tiếp (test); không truyền `mcp` → catalog in-process.
 
 ## 6. Lỗi
 

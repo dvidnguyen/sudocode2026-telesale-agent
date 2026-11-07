@@ -46,7 +46,7 @@ async def test_tool_list_marks_reads_and_writes(client):
     tools = {t["name"]: t["read_only"] for t in await client.list_tools("memory")}
     assert {n for n, ro in tools.items() if ro} == {
         "memory__profile", "memory__profile_history", "memory__episodes", "memory__episode", "memory__events",
-        "memory__open_items", "memory__timeline", "memory__forgotten_on", "memory__search"}
+        "memory__open_items", "memory__timeline", "memory__forgotten_on", "memory__search", "memory__brief"}
     assert {n for n, ro in tools.items() if not ro} == {"memory__consolidate", "memory__forget"}
 
 
@@ -67,6 +67,14 @@ async def test_consolidate_then_brief_through_the_proxy(client):
     assert brief["is_returning"] and brief["n_previous_sessions"] == 1
     assert brief["products_advised"][0]["sku"] == "SKU-AP-Y" and brief["open_blockers"] == ["cần hỏi ý chồng"]
     assert {"room_area_m2", "address", "product_advised"} <= set(brief["must_not_ask"])
+
+    pre = await memory.brief("C001", "2026-10-17", name="Hoa", honorific="chị")
+    assert pre["freshness_checked"] is False and pre["latency_ms"] >= 0
+    assert pre["products_advised"][0] == {"sku": "SKU-AP-Y", "reason": "hợp phòng 25m²", "price_quoted_vnd": 5200000,
+                                          "promo_code": "GIFT-FILTER", "quoted_on": "2026-10-15"}
+    assert pre["open_blockers"] == ["cần hỏi ý chồng"] and pre["must_not_ask"] == brief["must_not_ask"]
+    assert pre["suggested_opening"].startswith("Dạ em chào chị Hoa ạ. Hôm 15/10")
+    assert set(brief) - set(pre) == {"customer_phone"} and "price_today_vnd" not in pre["products_advised"][0]
 
     hits = await memory.search("C001", "máy lọc AirPure")
     assert hits and hits[0]["session_id"] == "S1"

@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import time
 import unicodedata
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -31,6 +32,7 @@ from mcp.server.fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
 
 from core.memory import LongTermMemory
+from core.memory.brief import precomputed_brief, read_memory
 from core.memory.consolidate import consolidate
 from core.memory.db import init_schema, open_pool
 
@@ -129,6 +131,16 @@ def build_server(memory: LongTermMemory | None = None, extractor: BaseChatModel 
     async def forgotten_on(customer_id: str, ctx: Context) -> dict:
         """Ngày khách yêu cầu xóa dữ liệu (QT-06), `date: null` nếu chưa."""
         return {"date": await mem(ctx).forgotten_on(customer_id)}
+
+    @mcp.tool(name="memory__brief", annotations=READ)
+    async def brief(customer_id: str, on: str, ctx: Context, name: str | None = None,
+                    honorific: str | None = None) -> dict:
+        """Call Brief tính sẵn từ bộ nhớ (phần `precomputed_parts`): cuộc trước, fact, sản phẩm đã báo giá,
+        rào cản, must_not_ask. Không có giá / tồn kho hôm nay (`freshness_checked: false`): harness kiểm tra
+        thêm bằng catalog; UI / client khác dùng thẳng."""
+        started = time.perf_counter()
+        data = await read_memory(mem(ctx), customer_id, on)
+        return precomputed_brief(data, customer_id, on, name=name, honorific=honorific, started=started)
 
     @mcp.tool(name="memory__search", annotations=READ)
     async def search(customer_id: str, query: str, ctx: Context, limit: int = 5) -> dict:
