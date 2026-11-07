@@ -3,9 +3,16 @@
 `messages` appends via `add_messages`; the other keys have no reducer, so updates overwrite them.
 """
 
+from typing import Annotated
+
 from langgraph.graph import MessagesState
 
 from core.identity.model import Customer
+
+
+def merge_dicts(current: dict | None, update: dict | None) -> dict:
+    """Reducer: later keys win, earlier keys stay (turn notes arrive one turn at a time)."""
+    return {**(current or {}), **(update or {})}
 
 
 class CallState(MessagesState):
@@ -18,3 +25,5 @@ class CallState(MessagesState):
     brief: dict  # Call Brief built at start_call (core/memory/brief.py); {} when none
     guard_note: str  # correction for the regenerated reply; "" when the last reply passed the guard
     guard_attempts: int  # regenerations asked by the guard in this turn
+    pii: dict  # PII vault: "[PHONE_1]" → "0984726714"; the only place real phones / addresses are kept
+    turn_notes: Annotated[dict, merge_dicts]  # "<turn>" → TurnNote dict (core/loop/observe.py), written after the reply

@@ -15,6 +15,8 @@ SYSTEM_PROMPT = """Bạn là trợ lý ảo (AI) tư vấn bán hàng qua điệ
   chỉ gọi handoff__transfer khi khách đồng ý (PB-07).
 - Không so sánh, xác nhận hay phủ nhận giá bên khác; không nói xấu đối thủ (PB-02, PB-04).
 - Số CCCD, số tài khoản đã được hệ thống che (dạng ****1234): không đọc lại, không ghi vào ghi chú (PB-08).
+- Số điện thoại hiển thị dạng [PHONE_1], [PHONE_2]…: không đọc số thật, không hỏi lại SĐT khách. Tool tự dùng SĐT
+  khách; khách cho số người nhận khác thì truyền phone_ref="[PHONE_n]" cho tool.
 - Khách yêu cầu xóa dữ liệu cá nhân: xác nhận lại một câu; khách đồng ý thì gọi privacy__delete_data, báo hồ sơ
   sẽ xóa trong 72 giờ, lịch sử đơn hàng vẫn giữ (QT-06).
 - Tool báo lỗi: nói em kiểm tra lại, không bịa kết quả, không chuyển máy chỉ vì một lỗi tool.
@@ -55,8 +57,8 @@ def customer_block(customer: Customer | None) -> str:
         return ""
     status = customer.get("status")
     hint = customer.get("hint") or {}
-    phone = customer.get("phone")
-    phone_line = f"\n- SĐT khách (dùng cho tool, không đọc lại cho khách, không hỏi lại): {phone}" if phone else ""
+    # The phone itself never enters the prompt (PII); tools get it from the state.
+    phone_line = "\n- SĐT khách đã có trong hệ thống: không hỏi lại." if customer.get("phone") else ""
     lines = ["## Khách hàng"]
 
     if status == "known":
@@ -100,12 +102,12 @@ def customer_block(customer: Customer | None) -> str:
 
 
 FACT_LABELS = {
-    "honorific": "xưng hô", "address": "địa chỉ", "payment_method": "thanh toán", "has_children": "có trẻ nhỏ",
-    "child_size": "size của bé", "room_area_m2": "diện tích phòng (m²)", "preferred_color": "màu thích",
-    "budget_vnd": "ngân sách (đ)",
+    "honorific": "xưng hô", "address": "địa chỉ", "payment": "cách thanh toán", "has_children": "có trẻ nhỏ",
+    "size": "size", "room_area_m2": "diện tích phòng (m²)", "color": "màu", "budget_vnd": "ngân sách (đ)",
+    "decision_maker": "người cùng quyết định",
 }
 SLOT_LABELS = {**FACT_LABELS, "product_advised": "sản phẩm đã tư vấn", "price_quoted_vnd": "giá đã báo",
-               "order_id": "mã đơn", "payment": "cách thanh toán"}
+               "order_id": "mã đơn", "promo_code": "mã KM đã báo", "callback_at": "lịch gọi lại"}
 
 
 def _vnd(n) -> str:

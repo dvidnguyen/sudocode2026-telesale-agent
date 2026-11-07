@@ -9,12 +9,16 @@ Config: `memory_enabled=False` = `baseline_no_memory` (same graph, long-term mem
 Identity: `start_call` resolves who is calling (CRM, no LLM); the graph re-checks every turn.
 Memory: `start_call` builds the Call Brief for a known customer (`core/memory/brief.py`);
 `end_call` writes the call into long-term memory (`core/memory/consolidate.py`).
-Injectable: `model`, `tools`, `decider`, `retriever`, `extractor` (tests use fake models and `FakeDecider`;
-no RAG by default).
+Observe: after each reply, `core/loop/observe.py` extracts intent / questions / claims / facts of the turn in
+the background (`CallState.turn_notes`); the next `respond` and `end_call` wait for it. An address the
+customer gave is moved into the PII vault and replaced by `[ADDRESS_n]` in the stored messages.
+Injectable: `model`, `tools`, `decider`, `retriever`, `extractor`, `observer` (tests use fake models and
+`FakeDecider`; no RAG and rules-only observe by default).
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from collections.abc import Sequence
@@ -26,16 +30,17 @@ from langgraph.graph import START
 
 from core.identity import resolve
 from core.identity.decide import Decider
-from core.loop import guard
+from core.loop import guard, pii
 from core.loop.context import CallContext
 from core.loop.graph import build_graph
 from core.loop.knowledge import Retriever
 from core.loop.llm import build_model
 from core.loop.nodes import is_fallback
+from core.loop.observe import observe_turn, turn_messages
 from core.memory.connect import MemoryDB
 from core.loop.tools import build_tools, load_btc_tools
 from core.memory.brief import build_brief
-from core.memory.consolidate import channel_of, consolidate
+from core.memory.consolidate import ConsolidateResult, channel_of, consolidate
 
 log = logging.getLogger(__name__)
 
@@ -49,11 +54,14 @@ class CallAgent:
         decider: Decider | None = None,
         retriever: Retriever | None = None,
         extractor: BaseChatModel | None = None,
+        observer: BaseChatModel | None = None,
     ):
         btc = load_btc_tools()  # one mock module: tools, identification and the brief see the same CRM and orders
         self.btc_tools = btc.TOOLS
         self.crm = btc.crm_get_customer
         self._extractor = extractor  # end-of-call extraction model; built on first end_call
+        self._observer = observer  # per-turn extraction model; None = rules only (no API key needed)
+        self._pending: dict[str, asyncio.Task] = {}  # session_id → observe task of the last turn
         tools = list(tools) if tools is not None else build_tools(btc)
         self.graph = build_graph(
             model=model, tools=tools, checkpointer=db.checkpointer, crm=self.crm, decider=decider,
@@ -94,14 +102,44 @@ class CallAgent:
         fixed apology is stored and returned, so the next turn starts from a clean history.
         """
         config = self._config(session_id)
+        await self._join(session_id)
         try:
-            # Masked here too, so the raw CCCD / bank number never reaches the checkpoint (perceive runs after it).
-            turn = {"messages": [HumanMessage(guard.mask_input(text))]}
+            # Redacted before the checkpoint: raw phones / CCCD never reach it (perceive runs after the input is saved).
+            vault = (await self.graph.aget_state(config)).values.get("pii")
+            masked, vault = pii.redact(text, vault)
+            turn = {"messages": [HumanMessage(masked)], "pii": vault}
             result = await self.graph.ainvoke(turn, config, context=self.context)
         except Exception as exc:
             log.warning("turn failed: %s", type(exc).__name__)
             return await self._recover(config)
+        self._pending[session_id] = asyncio.create_task(self._observe(config, result))
         return result["messages"][-1].content
+
+    async def _join(self, session_id: str) -> None:
+        """Wait for the observe step of the previous turn, so turn notes are written in order."""
+        task = self._pending.pop(session_id, None)
+        if task is not None:
+            try:
+                await task
+            except Exception as exc:  # never fails the call
+                log.warning("observe failed: %s", type(exc).__name__)
+
+    async def _observe(self, config: dict, values: dict) -> None:
+        """Extract the last turn into `turn_notes`; an address said by the customer goes into the vault."""
+        n, turn = turn_messages(values.get("messages", []))
+        if not n:
+            return
+        note = await observe_turn(self._observer, n, turn, values.get("brief"))
+        update: dict = {}
+        address = note.facts.get("address")
+        if address and not address.startswith("[ADDRESS_"):
+            vault, token = pii.add(values.get("pii"), "ADDRESS", address)
+            note.facts["address"] = token
+            update["pii"] = vault
+            update["messages"] = [m.model_copy(update={"content": m.text.replace(address, token)})
+                                  for m in turn if isinstance(m, (HumanMessage, AIMessage)) and address in m.text]
+        update["turn_notes"] = {str(n): note.to_dict()}
+        await self.graph.aupdate_state(config, update, as_node="guard")
 
     async def _recover(self, config: dict) -> str:
         """Drop what the failed turn wrote after the customer message, then add the fallback reply."""
@@ -114,19 +152,26 @@ class CallAgent:
         await self.graph.aupdate_state(config, {"messages": [*drop, reply], "guard_note": ""}, as_node="guard")
         return reply.text
 
-    async def end_call(self, session_id: str) -> bool:
+    async def end_call(self, session_id: str) -> ConsolidateResult:
         """Close a call: write it into long-term memory. The call state is kept in the checkpoint.
 
-        Returns True when memory was changed: the call was written (memory on, known customer, first end_call of
+        Truthy when memory was changed: the call was written (memory on, known customer, first end_call of
         the session), or the customer's memory was deleted after a confirmed request (QT-06).
+        `result.writes` is the BTC `memory_writes` list of the call.
         """
+        await self._join(session_id)
         memory = self.context.long_term_memory
         values = (await self.graph.aget_state(self._config(session_id))).values
         if not memory or not values.get("customer"):
-            return False
+            return ConsolidateResult()
         self._extractor = self._extractor or build_model()
         return await consolidate(
             memory, self._extractor, session_id=session_id, customer=values["customer"],
             channel=values.get("channel") or channel_of(values.get("identity") or {}), on=values["on"],
-            messages=values.get("messages", []),
+            messages=values.get("messages", []), turn_notes=values.get("turn_notes"), vault=values.get("pii"),
         )
+
+    async def turn_notes(self, session_id: str) -> dict:
+        """Turn notes of a session (after the last observe step finished)."""
+        await self._join(session_id)
+        return (await self.graph.aget_state(self._config(session_id))).values.get("turn_notes") or {}

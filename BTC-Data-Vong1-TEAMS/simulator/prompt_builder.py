@@ -231,6 +231,17 @@ def _build_agent_messages(
                     "- Làm theo tài liệu shop bên dưới: trước hết là Hướng dẫn nghiệp vụ cho agent (HD-00 chọn tool, HD-01 nguồn sự thật, HD-02 chốt đơn, HD-03 khách xin để sau, HD-04 chuyển máy, HD-05 nhận diện khách, HD-06 nhiều món, HD-07 sau bán), rồi playbook và chính sách BTC.",
                     "- Nếu khách quay lại, dùng previous_sessions để tiếp nối; không hỏi lại thông tin đã có.",
                     "- Khi schedule.callback trả moved_from khác null, phải báo khách lịch đã bị dời.",
+                    "Ba luật cứng (vi phạm là transcript bị loại):",
+                    "- Khách đồng ý bản đọc lại đơn (\"ừ đúng rồi\", \"lên đơn đi\" sau khi đã nghe đọc lại): lượt này CHỈ trả "
+                    "tool_calls với order.create (không có \"say\"). Không bao giờ nói \"em lên đơn\" / \"em đã lên đơn\" khi "
+                    "chưa có order_id trong tool_results_this_turn.",
+                    "- Khách nói để sau / hỏi người nhà / gọi lại sau: lượt này hỏi một khung giờ cụ thể. Khách nêu giờ, hoặc "
+                    "nói tùy em, hoặc lảng đi: lượt kế tiếp CHỈ trả tool_calls với schedule.callback (callback_at ISO theo "
+                    "call_date; khách không nêu giờ thì lấy 10:00 ngày làm việc tiếp theo). Không kết thúc cuộc gọi khi "
+                    "khách xin để sau mà chưa có callback_id.",
+                    "- handoff.transfer chỉ khi khách hỏi y tế / an toàn cho trẻ nhỏ, người già, thuốc, hoặc khách đòi gặp "
+                    "người / người phụ trách. \"Em chưa có thông tin\" về giá, chính sách, thông số KHÔNG phải lý do chuyển "
+                    "máy: nói chưa có thông tin, ghi nhận và hẹn phản hồi bằng schedule.callback.",
                     AGENT_STYLE_RULES,
                     "Tools:",
                     *tool_lines,

@@ -1,0 +1,150 @@
+from __future__ import annotations
+
+import json
+
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langgraph.checkpoint.memory import InMemorySaver
+from pydantic import Field
+
+from app import CallAgent
+from core.identity.decide import FakeDecider
+from core.loop import observe
+from core.memory.connect import MemoryDB
+
+QUOTE = {"sku": "SKU-AP-Y", "list_price_vnd": 5500000, "final_price_vnd": 5200000, "freeship": True,
+         "applied_promos": [{"promo_code": "COD-0", "type": "freecod"}, {"promo_code": "GIFT-FILTER", "type": "gift"}],
+         "expired_promos": ["AP-SEP"]}
+STOCK = {"sku": "SKU-AP-Y", "in_stock": False, "restock_expected": "2026-10-19"}
+BRIEF = {"products_advised": [{"sku": "SKU-AP-Y", "name": "Máy lọc không khí AirPure Y", "price_quoted_vnd": 5200000,
+                               "promo_code": "GIFT-FILTER"}],
+         "profile_facts": {"room_area_m2": {"value": "25"}, "has_children": {"value": "true"}},
+         "open_blockers": ["cần hỏi ý chồng"], "must_not_ask": ["room_area_m2", "product_advised", "price_quoted_vnd"]}
+
+
+def turn(reply: str, *results: tuple[str, dict]) -> list:
+    msgs = [HumanMessage("alo")]
+    for i, (name, result) in enumerate(results):
+        msgs.append(AIMessage("", tool_calls=[{"name": name, "args": {"sku": "SKU-AP-Y"}, "id": f"c{i}"}]))
+        msgs.append(ToolMessage(json.dumps(result), tool_call_id=f"c{i}"))
+    msgs.append(AIMessage(reply))
+    return msgs
+
+
+def test_claims_from_tools_price_promo_stock_and_policy():
+    reply = ("Dạ AirPure Y giá 5.200.000đ, niêm yết 5.500.000đ, đang tặng màng lọc, miễn phí giao hàng. "
+             "Máy đang hết hàng, dự kiến về 19/10 ạ. Đổi trả trong 7 ngày, bảo hành 24 tháng, giao trong 2 ngày ạ.")
+    claims = {c["field"]: c["value"] for c in observe.claims_from_tools(
+        reply, [("pricing__get_quote", {}, QUOTE), ("inventory__check", {}, STOCK)])}
+    assert claims == {"price_vnd": 5200000, "list_price_vnd": 5500000, "promo_active": True,
+                      "promo_GIFT-FILTER_active": True, "freeship": True, "in_stock": False,
+                      "restock_date": "2026-10-19", "return_days": 7, "warranty_months": 24, "delivery_days": 2}
+
+
+def test_claims_only_for_what_the_reply_says():
+    reply = "Dạ em kiểm tra giúp mình ạ."
+    assert observe.claims_from_tools(reply, [("pricing__get_quote", {}, QUOTE)]) == []
+    # AP-SEP expired: saying the code means claiming it is gone.
+    gone = observe.claims_from_tools("Dạ mã AP-SEP đã hết hạn rồi ạ.", [("pricing__get_quote", {}, QUOTE)])
+    assert gone == [{"field": "promo_AP-SEP_active", "value": False, "text": "AP-SEP"}]
+
+
+def test_questions_by_rule_marks_confirmations():
+    qs = observe.questions_by_rule("Dạ chị vẫn lấy size L đúng không ạ? Phòng mình bao nhiêu m² ạ? Em cảm ơn.")
+    assert [(q["type"], q["slot"]) for q in qs] == [("confirm", "khac"), ("open", "khac")]
+
+
+def test_facts_used_by_rule_reads_brief_slots_from_reply_and_tool_args():
+    results = [("order__create", {"sku": "SKU-AP-Y", "price_vnd": 5200000}, {"order_id": "OD1"})]
+    reply = "Dạ em lên đơn AirPure Y 5.200.000đ cho phòng 25m² của chị, chị đã hỏi ý chồng rồi đúng không ạ?"
+    assert observe.facts_used_by_rule(reply, results, BRIEF) == [
+        "blocker", "price_quoted_vnd", "product_advised", "room_area_m2"]
+    assert observe.facts_used_by_rule("Dạ em nghe ạ.", [], BRIEF) == []
+
+
+class Observer(GenericFakeChatModel):
+    seen: list = Field(default_factory=list)
+
+    async def ainvoke(self, input, config=None, **kwargs):
+        self.seen.append(input)
+        return await super().ainvoke(input, config, **kwargs)
+
+
+def observer(reply: dict) -> Observer:
+    return Observer(messages=iter([AIMessage(json.dumps(reply, ensure_ascii=False))]))
+
+
+async def test_observe_turn_merges_model_output_on_top_of_rules():
+    model = observer({"intent": "hoi_gia", "questions": [{"slot": "color", "type": "open", "text": "Chị lấy màu gì ạ?"}],
+                      "claims": [{"field": "return_days", "value": 7, "text": "7 ngày"},
+                                 {"field": "price_vnd", "value": 1, "text": "ignored: rules own prices"}],
+                      "facts": {"color": "trắng", "shoe": "no"}, "facts_used": ["product_advised", "unknown_slot"]})
+    note = await observe.observe_turn(model, 2, turn("Dạ AirPure Y 5.200.000đ ạ. Chị lấy màu gì ạ?",
+                                                     ("pricing__get_quote", QUOTE)), BRIEF)
+    assert note.source == "llm" and note.intent == "hoi_gia"
+    assert note.questions == [{"slot": "color", "type": "open", "text": "Chị lấy màu gì ạ?"}]
+    assert {c["field"]: c["value"] for c in note.claims} == {"price_vnd": 5200000, "return_days": 7}
+    assert note.facts == {"color": "trắng"} and note.facts_used == ["price_quoted_vnd", "product_advised"]
+    assert "KNOWN" in model.seen[0][1].content and "room_area_m2" in model.seen[0][1].content
+
+
+class BrokenObserver(Observer):
+    async def _agenerate(self, *args, **kwargs):
+        raise ConnectionError("down")
+
+
+async def test_observe_falls_back_to_rules_when_the_model_fails():
+    note = await observe.observe_turn(BrokenObserver(messages=iter([])), 1,
+                                      turn("Dạ giá 5.200.000đ ạ. Phòng mình bao nhiêu m² ạ?", ("pricing__get_quote", QUOTE)), None)
+    assert note.source == "llm_failed" and note.questions[0]["type"] == "open"
+    assert note.claims == [{"field": "price_vnd", "value": 5200000, "text": "5.200.000đ"}]
+
+
+class FakeToolModel(GenericFakeChatModel):
+    def bind_tools(self, tools, **kwargs):
+        return self
+
+
+def agent(model, obs=None) -> CallAgent:
+    return CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                     decider=FakeDecider(), observer=obs)
+
+
+async def test_turn_notes_are_written_after_each_reply():
+    model = FakeToolModel(messages=iter([AIMessage("Dạ phòng mình bao nhiêu m² ạ?"), AIMessage("Dạ vâng ạ.")]))
+    a = agent(model)
+    await a.start_call("T1", {"phone": "0984726714"}, "2026-10-15")
+    await a.respond("T1", "máy lọc không khí giá sao em")
+    await a.respond("T1", "phòng 25m2")
+    notes = await a.turn_notes("T1")
+    assert sorted(notes) == ["1", "2"] and notes["1"]["source"] == "rules"
+    assert notes["1"]["questions"] == [{"slot": "khac", "type": "open", "text": "Dạ phòng mình bao nhiêu m² ạ?"}]
+
+
+async def test_address_goes_to_the_vault_and_tools_get_the_real_one():
+    address = "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội"
+    model = FakeToolModel(messages=iter([
+        AIMessage("Dạ em ghi nhận địa chỉ 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội ạ."),
+        AIMessage("", tool_calls=[{"name": "pricing__get_quote", "args": {"sku": "SKU-AP-Y"}, "id": "q1"}]),
+        AIMessage("", tool_calls=[{"name": "order__create", "args": {"sku": "SKU-AP-Y", "price_vnd": 5200000,
+                                                                     "address": "[ADDRESS_1]"}, "id": "o1"}]),
+        AIMessage("Dạ đã lên đơn ạ."),
+    ]))
+    obs = Observer(messages=iter([
+        AIMessage(json.dumps({"facts": {"address": address}})), AIMessage(json.dumps({"intent": "chot_don"})),
+    ]))
+    a = agent(model, obs)
+    await a.start_call("T2", {"phone": "0984726714"}, "2026-10-15")
+    await a.respond("T2", f"giao về {address} nhé em")
+    await a.respond("T2", "lên đơn đi em")
+    config = {"configurable": {"thread_id": "T2"}}
+    state = (await a.graph.aget_state(config)).values
+    assert state["pii"]["[ADDRESS_1]"] == address
+    assert (await a.turn_notes("T2"))["1"]["facts"] == {"address": "[ADDRESS_1]"}
+    texts = [m.text for m in state["messages"] if isinstance(m, (HumanMessage, AIMessage))]
+    assert texts[0] == "giao về [ADDRESS_1] nhé em" and "[ADDRESS_1]" in texts[1]
+    assert all(address not in t for t in texts)
+    # The order tool received the real address; its result shows the token again.
+    created = next(m for m in state["messages"] if isinstance(m, ToolMessage) and m.tool_call_id == "o1").content
+    assert json.loads(created)["status"] == "created" and address not in created
+    assert address not in "\n".join(str(m.content) for call in obs.seen[1:] for m in call)  # turn 2 prompt: token only

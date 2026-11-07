@@ -12,15 +12,15 @@
   "target_sku": "SKU-XM-4L",
   "audio_required": false,
   "planned_outcome": "hen_goi_lai",
-  "outcome": "chua_mua",
-  "outcome_source": "simulator",
-  "ended_by": "agent",
-  "n_turns": 14,
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 15,
   "turns": [
     {
       "turn_id": "S097-T001",
       "speaker": "C",
-      "text": "Em báo giá con Xiaomi Smart 4 Lite cho anh với, phòng 35m2 dùng ổn ko? Chỗ khác anh thấy tầm 2,7tr mà sao bên em đắt hơn vậy?",
+      "text": "Shop báo giá con Xiaomi Smart 4 Lite này sao bên em đắt hơn chỗ khác, họ bán tầm 2,7 triệu đó.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,7 +30,7 @@
     {
       "turn_id": "S097-T002",
       "speaker": "A",
-      "text": "Dạ Xiaomi Smart 4 Lite giá 2.990.000đ ạ, phòng 35m² dùng thoải mái vì máy lọc tới 43m². Giá bên em đã gồm bảo hành 24 tháng, hàng chính hãng và miễn phí vận chuyển, anh cần em tư vấn thêm gì không ạ?",
+      "text": "Dạ em không so sánh giá bên khác được ạ. Máy này shop đang bán 2.990.000đ, đã gồm miễn phí vận chuyển và bảo hành 24 tháng, đổi trả trong 7 ngày nếu lỗi ạ.",
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -60,6 +60,7 @@
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-XM-4L",
+            "qty": 1,
             "customer_phone": "0994157718",
             "on": "2026-10-15"
           },
@@ -94,7 +95,7 @@
     {
       "turn_id": "S097-T003",
       "speaker": "C",
-      "text": "Sao bên em đắt hơn chỗ kia vậy, có giảm thêm ko em?",
+      "text": "2,7tr bên kia là bản nào em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -104,13 +105,13 @@
     {
       "turn_id": "S097-T004",
       "speaker": "A",
-      "text": "Dạ 2.990.000đ là giá cuối sau khuyến mãi hiện hành rồi ạ, em không giảm thêm ngoài chương trình được. Bên em miễn phí vận chuyển toàn quốc, bảo hành 24 tháng, hàng chính hãng, anh lấy em lên đơn luôn nhé?",
+      "text": "Dạ cái đó em không rõ bên kia đang bán bản nào nên cũng không so sánh được ạ. Máy shop đang bán là Xiaomi Smart 4 Lite, dùng cho phòng tới 43m², có app Mi Home; anh cần em tư vấn thêm gì không ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S097-T005",
       "speaker": "C",
-      "text": "Chương trình gì vậy em?",
+      "text": "Phòng 35m2 thì con này ok đó, nhưng giá 2,99tr vẫn cao hơn chỗ kia. Có bớt thêm hay tặng gì k em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -120,13 +121,13 @@
     {
       "turn_id": "S097-T006",
       "speaker": "A",
-      "text": "Dạ hiện máy này chưa có chương trình giảm giá, chỉ đang áp miễn phí vận chuyển toàn quốc và miễn phí thu hộ khi nhận hàng thôi ạ. Nhưng nếu anh lấy từ 2 máy trở lên thì máy thứ hai được giảm 50% ạ.",
+      "text": "Dạ hiện máy này chỉ áp được miễn phí vận chuyển và miễn phí thu hộ khi nhận hàng, chưa có quà tặng kèm, và em cũng không tự giảm giá ngoài chương trình được ạ. Anh yên tâm là máy bảo hành 24 tháng, lỗi trong 7 ngày đầu shop đổi cho anh ạ.",
       "tool_calls": []
     },
     {
       "turn_id": "S097-T007",
       "speaker": "C",
-      "text": "Anh lấy 1 cái thôi, có bớt thêm chút nữa ko em?",
+      "text": "Có chương trình gì khác nữa ko em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -136,27 +137,29 @@
     {
       "turn_id": "S097-T008",
       "speaker": "A",
-      "text": "Dạ em xin lỗi anh, 2.990.000đ là giá cuối sau khuyến mãi hiện hành rồi ạ, em không giảm thêm ngoài chương trình được. Anh yên tâm là giá đã gồm miễn phí vận chuyển và bảo hành chính hãng 24 tháng, anh chốt giúp em nhé?",
+      "text": "Dạ ngoài miễn phí vận chuyển và miễn phí thu hộ khi nhận hàng, shop còn có chương trình mua 2 máy lọc không khí cùng đơn thì máy rẻ hơn được giảm 50% ạ. Anh dự định lấy mấy chiếc để em báo giá chính xác cho anh nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S097-T009",
       "speaker": "C",
-      "text": "Thôi để anh xem thêm đã, khi nào tính xong anh nhắn lại.",
+      "text": "Anh lấy 1 cái thôi, 2 cái anh ko cần.",
       "events": {
-        "reasked_slots": []
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
       }
     },
     {
       "turn_id": "S097-T010",
       "speaker": "A",
-      "text": "Dạ vâng anh, anh dự định xem xong khoảng ngày nào thì em gọi lại trao đổi cho tiện ạ?",
+      "text": "Dạ vâng, 1 chiếc Xiaomi Smart 4 Lite giá 2.990.000đ, miễn phí vận chuyển toàn quốc ạ. Anh cho em xin địa chỉ nhận hàng gồm số nhà, đường, phường/quận, tỉnh thành để em chốt đơn nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S097-T011",
       "speaker": "C",
-      "text": "Để anh xem thêm đã, khi nào anh rảnh anh nhắn lại.",
+      "text": "Để anh xem thêm đã, lát anh nhắn lại.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -166,13 +169,13 @@
     {
       "turn_id": "S097-T012",
       "speaker": "A",
-      "text": "Dạ vâng anh, em ghi nhận rồi ạ, khi nào anh cần anh nhắn lại cho em là được. Chúc anh một ngày tốt lành ạ.",
+      "text": "Dạ vâng ạ. Anh cho em biết khoảng mấy giờ hôm nay anh tiện nhắn lại, để em chủ động gửi báo giá và theo dõi máy cho anh nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S097-T013",
       "speaker": "C",
-      "text": "Ok em, để anh xem thêm đã.",
+      "text": "Tầm tối sau 7h em nhắn lại cho anh nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -182,13 +185,37 @@
     {
       "turn_id": "S097-T014",
       "speaker": "A",
-      "text": "Dạ vâng anh, anh cứ xem thoải mái ạ. Khi nào cần anh nhắn cho em là em hỗ trợ ngay ạ.",
-      "tool_calls": []
+      "text": "Dạ em ghi nhận 19h hôm nay em nhắn lại cho anh ạ. Anh xem thêm thoải mái, có gì thắc mắc anh nhắn em luôn nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0994157718",
+            "callback_at": "2026-10-15T19:00",
+            "note": "Anh Tiến (chat fanpage) cần xem thêm, hẹn nhắn lại sau 19h về Xiaomi Smart 4 Lite 1 chiếc, giá 2.990.000đ, cần xin địa chỉ để chốt đơn"
+          },
+          "result": {
+            "callback_id": "CB0016",
+            "customer_phone": "0994157718",
+            "callback_at": "2026-10-15T19:00",
+            "moved_from": null,
+            "note": "Anh Tiến (chat fanpage) cần xem thêm, hẹn nhắn lại sau 19h về Xiaomi Smart 4 Lite 1 chiếc, giá 2.990.000đ, cần xin địa chỉ để chốt đơn"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S097-T015",
+      "speaker": "C",
+      "text": "Ok em, tối sau 7h nhắn anh nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
     }
   ],
-  "warnings": [
-    "outcome chua_mua != planned hen_goi_lai"
-  ],
+  "warnings": [],
   "simulator_log": {
     "scenario_id": "J043",
     "call": "call_1",
@@ -202,10 +229,11 @@
       3,
       3,
       3,
+      3,
       3
     ],
-    "outcome": "chua_mua",
-    "n_turns": 14,
-    "ended_by": "agent"
+    "outcome": "hen_goi_lai",
+    "n_turns": 15,
+    "ended_by": "customer"
   }
 }

@@ -17,6 +17,12 @@ class ProfileStore:
 
     async def set(self, customer_id: str, key: str, value: str, on: str, session_id: str | None = None) -> str:
         """Write a fact. Same value = no-op; new value = new row, old row superseded. Returns current id."""
+        fact_id, _op, _previous = await self.write(customer_id, key, value, on, session_id)
+        return fact_id
+
+    async def write(self, customer_id: str, key: str, value: str, on: str, session_id: str | None = None
+                    ) -> tuple[str, str, str | None]:
+        """Like `set`, also telling what happened: (id, op, previous value); op = set | supersede | noop."""
         if not self.config.is_allowed_key(key):
             raise ValueError(f"profile key not allowed: {key}")
         date.fromisoformat(on)
@@ -33,7 +39,7 @@ class ProfileStore:
             )
             old = await cur.fetchone()
             if old is not None and old["value"] == value:
-                return old["id"]
+                return old["id"], "noop", value
 
             fact_id = new_id()
             await conn.execute(
@@ -43,7 +49,7 @@ class ProfileStore:
             )
             if old is not None:
                 await conn.execute("UPDATE profile_facts SET superseded_by=%s WHERE id=%s", (fact_id, old["id"]))
-        return fact_id
+        return fact_id, ("supersede" if old is not None else "set"), (old["value"] if old is not None else None)
 
     async def current(self, customer_id: str, on: str) -> list[dict]:
         """Current facts as of `on`, each with age_days and stale (past TTL → ask again)."""

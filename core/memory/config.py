@@ -7,18 +7,26 @@ from dataclasses import dataclass, field
 from config.env import int_env, optional_env
 
 # Allowed profile keys → days valid (None = never expires).
-# Source: BTC scenario `must_not_ask` slots and the address TTL case (DIEU-CHINH-DE.md).
-# Per-call facts (quoted price, advised product) are episode_events, not profile.
+# Names = BTC slot names (`must_not_ask` / `must_carry_over` in test_set/public_sample): reference_eval.py
+# compares them as strings. Per-call facts (quoted price, advised product, order) are episode_events, not profile.
 FACT_TTL_DAYS: dict[str, int | None] = {
     "honorific": None,  # kept once corrected
-    "address": 180,  # re-ask after ~6 months
-    "payment_method": 180,  # COD / bank transfer
+    "address": 180,  # re-ask after ~6 months (DIEU-CHINH-DE.md: address TTL case)
+    "payment": 180,  # COD / bank / momo / zalopay
     "has_children": None,
-    "child_size": 90,  # children outgrow sizes
+    "size": 90,  # clothes / shoe size (children outgrow sizes)
     "room_area_m2": 365,  # may change after moving
-    "preferred_color": 90,
+    "color": 90,  # preferred colour
     "budget_vnd": 30,  # tied to one purchase
+    "decision_maker": 180,  # who else decides: "chồng", "vợ", "mẹ"
 }
+
+# Slots that are not profile facts but are tracked per call (episode events / tool results); used by the
+# per-turn extractor and the trace (`questions[].slot`, `facts_used`).
+EPISODE_SLOTS = (
+    "product_advised", "variant_sku", "price_quoted_vnd", "promo_code", "blocker", "objection",
+    "competitor_price_vnd", "order_id", "callback_at", "delivery_phone",
+)
 
 # Enums from BTC contracts (handoff_brief / call_brief schemas).
 CHANNELS = ("hotline", "zalo_oa", "chat_fanpage", "web_chat", "other")

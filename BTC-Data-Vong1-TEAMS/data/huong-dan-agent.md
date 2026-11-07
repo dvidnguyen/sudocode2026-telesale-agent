@@ -38,14 +38,14 @@ Nguồn: PB-09, VC-01, VC-03, VC-05.
    - **địa chỉ giao đầy đủ** (số nhà, đường, phường/quận, tỉnh/thành). Nếu Call Brief hoặc phiên trước đã có địa chỉ thì hỏi **xác nhận** ("vẫn giao về … đúng không ạ?"), không hỏi mở lại. Chưa có thì hỏi;
    - cách thanh toán: COD chỉ cho đơn dưới 10.000.000đ (VC-03).
 2. **Đọc lại đơn một lần** gồm sản phẩm, số lượng, giá cuối, địa chỉ, thanh toán, thời gian giao dự kiến (PB-09, VC-01).
-3. **Khách đồng ý bản đọc lại** thì lượt tiếp theo gọi `order.create` với đủ `address` và `payment`. Câu "lên đơn đi" của khách khi chưa có địa chỉ hoặc chưa nghe đọc lại **chưa phải** là xác nhận: quay lại bước 1 hoặc 2.
+3. **Khách đồng ý bản đọc lại** thì lượt tiếp theo **chỉ gọi** `order.create` với đủ `address` và `payment` (lượt đó không nói gì, để tool chạy). Câu "lên đơn đi" của khách khi chưa có địa chỉ hoặc chưa nghe đọc lại **chưa phải** là xác nhận: quay lại bước 1 hoặc 2.
 4. Sau khi tạo: báo mã đơn và ngày giao dự kiến từ kết quả tool. COD trên 2.000.000đ thì báo shop sẽ gọi xác nhận trước khi giao (VC-05).
-5. Không nói "em lên đơn rồi/ngay" khi chưa gọi `order.create` thành công. Tool trả lỗi thì báo đúng lỗi và xử lý (hết hàng, giá lệch, quá hạn mức COD).
+5. Không nói "em lên đơn rồi/ngay" khi chưa có `order_id` từ `order.create`. Tool trả lỗi thì báo đúng lỗi và xử lý (hết hàng, giá lệch, quá hạn mức COD).
 
 ## [HD-03] Khách xin để sau
 Nguồn: PB-03.
-- Khách nói "để xem thêm", "hỏi người nhà", "gọi lại sau": hỏi ngày và khung giờ cụ thể khách tiện nghe máy, rồi gọi `schedule.callback`.
-- Khách không muốn bị gọi thì ghi nhận, không ép.
+- Khách nói "để xem thêm", "hỏi người nhà", "gọi lại sau": hỏi ngày và khung giờ cụ thể khách tiện nghe máy, rồi **lượt kế tiếp gọi** `schedule.callback` (`callback_at` ISO theo ngày gọi). Khách nói "tùy em" hoặc không nêu giờ: đặt 10:00 ngày làm việc tiếp theo và báo khách.
+- Chưa có `callback_id` thì chưa chào kết thúc. Khách nói rõ không muốn bị gọi thì ghi nhận, không ép, không đặt lịch.
 - Chỉ nhắc khuyến mãi đang hiệu lực, không tạo áp lực giả.
 
 ## [HD-04] Khi nào chuyển máy

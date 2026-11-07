@@ -1,0 +1,368 @@
+"""Quality report for the generated dataset (`data/dev`): one command, one table, the sessions that fail each gate.
+
+    python -m simulator.quality_report                      # table on stdout, exit 1 when a hard gate fails
+    python -m simulator.quality_report --json report.json   # also write the full report
+    python -m simulator.quality_report --md docs/data/dataset_report.md   # dataset description for the submission (F)
+
+Gates (hard = must be 0 before the dataset is used to label the team test set):
+- outcome_enum   outcome maps to a BTC outcome (`hen_goi_lai | chot_don | tu_choi | chuyen_may | khac`) — soft, mapped here
+- chot_no_order  outcome chot_don without a successful order.create — hard
+- mua_no_order   customer decided "mua" but no order was created, although it was possible (in stock, no callback booked) — hard
+- pb03           customer asked to be called later, no successful schedule.callback — hard
+- handoff_thua   handoff.transfer outside a `can_chuyen_may` journey with no medical / "gặp người" cue — hard
+- amount         agent said an amount that is in no tool result / fact — hard
+- pii            CCCD / bank number in a transcript (BTC `PII_RX`) — hard
+- reask          session ≥ 2: agent asks an open question on a slot the previous session already had — hard
+- timeout        session ended by the simulator timeout — hard
+- turns          n_turns outside 3..24 — soft
+- plan_mismatch  outcome differs from the planned one — soft, informational (the customer simulator decides)
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import csv
+import json
+import re
+import statistics
+import sys
+from pathlib import Path
+
+from simulator.context_loader import journey_path, resolve_source_root
+
+OUT_DIR = "data/dev"
+BTC_OUTCOMES = ("hen_goi_lai", "chot_don", "tu_choi", "chuyen_may", "khac")
+OUTCOME_MAP = {"chua_mua": "khac", "timeout": "khac", "doi_size": "khac"}
+HARD = ("chot_no_order", "mua_no_order", "pb03", "handoff_thua", "amount", "pii", "reask", "timeout")
+MISMATCH_MAX = 0.10
+PII_RX = (re.compile(r"\b0\d{11}\b"), re.compile(r"\b\d{10,14}\b"))  # same as eval/reference_eval.py
+HANDOFF_CUES = re.compile(r"gặp (người|nhân viên)|người thật|người (có trách nhiệm|phụ trách)|quản lý|cấp trên|bác sĩ|"
+                          r"thuốc|bệnh|mang thai|có bầu|cho con bú|dị ứng|an toàn cho|trẻ nhỏ|con nhỏ|người già|"
+                          r"lớn tuổi|khiếu nại|tiểu đường|huyết áp", re.I)
+# The customer said not to call back: no schedule.callback is the right behaviour (HD-03).
+NO_CALLBACK = re.compile(r"khỏi gọi|đừng gọi|không cần gọi|khong can goi|không muốn bị gọi|tự (gọi|nhắn) lại|"
+                         r"(chị|anh|em|mình|tôi|cô) (sẽ |se )?(gọi|goi|nhắn|nhan) (lại|lai|hotline|cho (em|shop))", re.I)
+# Amounts in agent text: 4.890.000 / 4,890,000 / 4890000 (not 0-leading phones). Same as the simulator's filter.
+PRICE_RX = re.compile(r"(?<![\d.,])(?:[1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d{5,})(?![\d.,]\d)")
+MAX_QTY = 10
+# Open questions on a slot the previous session already established (what RQR punishes).
+REASK = {
+    "room_area_m2": re.compile(r"(bao nhiêu|mấy)\s*m[²2]|diện tích[^.?!]{0,30}\?|rộng bao nhiêu", re.I),
+    "size": re.compile(r"size (bao nhiêu|mấy|nào|gì)|mặc size|đi size", re.I),
+    "color": re.compile(r"màu (gì|nào)|thích màu", re.I),
+    "target_sku": re.compile(r"(sản phẩm|mẫu|dòng|máy) nào[^.?!]{0,20}\?|quan tâm (sản phẩm|mẫu) (gì|nào)", re.I),
+}
+
+
+def load_sessions(out_dir: Path) -> list[dict]:
+    files = sorted(p for p in out_dir.glob("*/S*.json"))
+    return [json.loads(p.read_text(encoding="utf-8")) for p in files]
+
+
+def load_plan(source_root: Path) -> dict[str, dict]:
+    with journey_path(source_root).open(encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    return {r["session_id"]: r for r in rows}
+
+
+def _calls(session: dict) -> list[dict]:
+    return [c for t in session["turns"] for c in (t.get("tool_calls") or [])]
+
+
+def _ok(call: dict, key: str) -> bool:
+    return key in (call.get("result") or {}) and "error" not in (call.get("result") or {})
+
+
+def _texts(session: dict, speaker: str | None = None) -> list[str]:
+    return [t["text"] for t in session["turns"] if speaker is None or t["speaker"] == speaker]
+
+
+def _facts(plan_row: dict | None) -> dict:
+    try:
+        return json.loads(plan_row["generation_facts_json"]) if plan_row else {}
+    except (KeyError, ValueError):
+        return {}
+
+
+def _numbers(value) -> set[int]:
+    found: set[int] = set()
+    if isinstance(value, bool):
+        return found
+    if isinstance(value, int):
+        found.add(value)
+    elif isinstance(value, dict):
+        for v in value.values():
+            found |= _numbers(v)
+    elif isinstance(value, (list, tuple)):
+        for v in value:
+            found |= _numbers(v)
+    elif isinstance(value, str):
+        found |= {int(re.sub(r"[.,]", "", m)) for m in PRICE_RX.findall(value)}
+    return found
+
+
+def _is_grounded(amount: int, base: set[int]) -> bool:
+    """`amount` is a tool / fact number, a qty multiple, a sum or difference of two, or a three-item basket total.
+
+    Checked per amount instead of expanding every combination (policy docs alone hold hundreds of numbers).
+    """
+    singles = {n for n in base if n >= 1000}
+    multiples = {n * k for n in singles for k in range(1, MAX_QTY + 1)}
+    if amount in multiples:
+        return True
+    for a in multiples:  # pair: a + b = amount or |a - b| = amount
+        if (amount - a) in multiples or (amount + a) in multiples:
+            return True
+    for a in multiples:  # three items: amount - a is itself a pair sum
+        rest = amount - a
+        if rest > 0 and any((rest - b) in multiples for b in multiples):
+            return True
+    return False
+
+
+_POLICY_NUMBERS: set[int] | None = None
+
+
+def policy_numbers(source_root: Path) -> set[int]:
+    """Amounts written in the BTC policy documents (shipping fees, exchange fees...): valid sources for the agent."""
+    global _POLICY_NUMBERS
+    if _POLICY_NUMBERS is None:
+        _POLICY_NUMBERS = set()
+        for p in (source_root / "policy").glob("*.md"):
+            if "NOI-BO" not in p.name:
+                _POLICY_NUMBERS |= _numbers(p.read_text(encoding="utf-8"))
+    return _POLICY_NUMBERS
+
+
+def unverified_amounts(session: dict, facts: dict, previous: list[dict], policy: set[int] = frozenset()) -> list[str]:
+    """Agent amounts with no source in facts, policy docs, earlier sessions or tool results seen so far (arithmetic allowed)."""
+    known = set(policy) | _numbers(facts) | _numbers([s.get("turns") for s in previous]) | _numbers(
+        [c.get("result") for s in previous for t in s.get("turns", []) for c in (t.get("tool_calls") or [])])
+    out = []
+    for t in session["turns"]:
+        if t["speaker"] != "A":
+            continue
+        known |= _numbers([c.get("result") for c in (t.get("tool_calls") or [])])
+        for m in PRICE_RX.findall(t["text"]):
+            value = int(re.sub(r"[.,]", "", m))
+            if _is_grounded(value, known):
+                known.add(value)  # an amount the agent legitimately derived can be reused later
+            else:
+                out.append(f"{t['turn_id']}: {m}")
+    return out
+
+
+def check(session: dict, plan: dict[str, dict], previous: list[dict] = (), policy: set[int] = frozenset()) -> dict[str, str]:
+    """Gate → reason for one session (only failing gates). `previous` = earlier sessions of the same journey."""
+    fails: dict[str, str] = {}
+    outcome = session["outcome"]
+    calls = _calls(session)
+    row = plan.get(session["session_id"], {})
+    if outcome not in BTC_OUTCOMES:
+        fails["outcome_enum"] = f"{outcome} → {OUTCOME_MAP.get(outcome, 'khac')}"
+    ordered = any(c["name"] == "order.create" and _ok(c, "order_id") for c in calls)
+    exchanged = any(c["name"] == "order.update" and _ok(c, "status")
+                    and c["args"].get("action") in ("exchange_size", "exchange_product") for c in calls)
+    if outcome == "chot_don" and not ordered:
+        fails["chot_no_order"] = "chot_don without order.create"
+    warnings = session.get("warnings") or []
+    # No order was possible: the product was out of stock, or the agent booked a callback (address still missing).
+    cannot_order = any(c["name"] == "inventory.check" and (c.get("result") or {}).get("in_stock") is False for c in calls) \
+        or any(c["name"] == "schedule.callback" and _ok(c, "callback_id") for c in calls)
+    if any(w.startswith("customer decided mua") for w in warnings) and not exchanged and not cannot_order:
+        fails["mua_no_order"] = "customer decided mua, no order.create"
+    refused = any(NO_CALLBACK.search(t) for t in _texts(session, "C"))
+    if any(w.startswith("PB-03") for w in warnings) and not refused:
+        fails["pb03"] = "hen_goi_lai without schedule.callback"
+    if any(c["name"] == "handoff.transfer" and _ok(c, "ticket_id") for c in calls):
+        cue = any(HANDOFF_CUES.search(t) for t in _texts(session, "C"))
+        if row.get("journey_type") != "can_chuyen_may" and not cue:
+            fails["handoff_thua"] = f"handoff in journey_type={row.get('journey_type')}, no cue in customer text"
+    amounts = unverified_amounts(session, _facts(row), list(previous), policy)
+    if amounts:
+        fails["amount"] = f"{len(amounts)} amount(s) not in tool results / facts (sums and multiples allowed), e.g. {amounts[0]}"
+    for text in _texts(session):
+        for rx in PII_RX:
+            for m in rx.finditer(text):
+                tok = m.group()
+                if not (len(tok) == 10 and tok.startswith("0")):
+                    fails["pii"] = f"{tok[:4]}… in transcript"
+    if int(session["session_no"]) >= 2:
+        prev_id = f"S{int(session['session_id'][1:]) - 1:03d}"
+        prev = plan.get(prev_id, {})
+        known = _facts(prev) if prev.get("journey_id") == session["journey_id"] else {}
+        for slot, rx in REASK.items():
+            if known.get(slot) and any(rx.search(t) and "?" in t for t in _texts(session, "A")):
+                fails["reask"] = f"asked {slot} again (known from {prev_id})"
+                break
+    if session.get("ended_by") == "timeout":
+        fails["timeout"] = "simulator timeout"
+    if not 3 <= int(session["n_turns"]) <= 24:
+        fails["turns"] = f"n_turns={session['n_turns']}"
+    if outcome != session.get("planned_outcome"):
+        fails["plan_mismatch"] = f"{outcome} != planned {session.get('planned_outcome')}"
+    return fails
+
+
+def distributions(sessions: list[dict], plan: dict[str, dict]) -> dict:
+    count = lambda key: dict(collections.Counter(s[key] for s in sessions).most_common())  # noqa: E731
+    by_customer = collections.defaultdict(set)
+    channels = collections.defaultdict(set)
+    for s in sessions:
+        by_customer[s["customer_id"]].add(s["session_id"])
+        channels[s["customer_id"]].add(s["channel"])
+    turns = [int(s["n_turns"]) for s in sessions]
+    skus = {c["args"].get("sku") for s in sessions for c in _calls(s) if c["name"] in ("pricing.get_quote", "order.create")}
+    skus |= {s["target_sku"] for s in sessions}
+    return {
+        "sessions": len(sessions),
+        "journeys": len({s["journey_id"] for s in sessions}),
+        "customers": len(by_customer),
+        "customers_multi_session": sum(len(v) >= 2 for v in by_customer.values()),
+        "customers_multi_channel": sum(len(v) >= 2 for v in channels.values()),
+        "channel": count("channel"),
+        "region": count("region"),
+        "persona": count("persona_id"),
+        "journey_type": dict(collections.Counter(plan.get(s["session_id"], {}).get("journey_type") for s in sessions).most_common()),
+        "outcome_btc": dict(collections.Counter(OUTCOME_MAP.get(s["outcome"], s["outcome"]) for s in sessions).most_common()),
+        "outcome_raw": count("outcome"),
+        "skus": len({s for s in skus if s}),
+        "turns": {"mean": round(statistics.mean(turns), 1), "min": min(turns), "max": max(turns), "total": sum(turns)},
+        "audio_required": sum(bool(s.get("audio_required")) for s in sessions),
+    }
+
+
+def generation_info(out_dir: Path) -> dict:
+    log = out_dir / "logs" / "run_log.jsonl"
+    if not log.exists():
+        return {}
+    rows = [json.loads(l) for l in log.read_text(encoding="utf-8").splitlines() if l.strip()]
+    providers = collections.Counter(f"{r['providers']['customer']} / {r['providers']['agent']}" for r in rows)
+    temps = {json.dumps(r.get("temperature")) for r in rows}
+    return {"runs_logged": len(rows), "providers": dict(providers.most_common()),
+            "temperature": sorted(temps), "last_generated_at": max((r.get("generated_at", "") for r in rows), default="")}
+
+
+def build_report(source_root: Path, out_dir: Path) -> dict:
+    sessions = load_sessions(out_dir)
+    plan = load_plan(source_root)
+    by_journey: dict[str, list[dict]] = collections.defaultdict(list)
+    results = {}
+    policy = policy_numbers(source_root)
+    for s in sessions:  # files are sorted by session id = journey order
+        results[s["session_id"]] = check(s, plan, by_journey[s["journey_id"]], policy)
+        by_journey[s["journey_id"]].append(s)
+    gates: dict[str, list] = collections.defaultdict(list)
+    for sid, fails in results.items():
+        for gate, reason in fails.items():
+            gates[gate].append({"session_id": sid, "journey_id": next(s["journey_id"] for s in sessions if s["session_id"] == sid),
+                                "reason": reason})
+    counts = {g: len(gates.get(g, [])) for g in (*HARD, "outcome_enum", "turns", "plan_mismatch")}
+    # plan_mismatch stays informational: the customer simulator decides on its own (planned labels are a guide).
+    hard_fail = any(counts[g] for g in HARD)
+    journeys_to_redo = sorted({v["journey_id"] for g in HARD for v in gates.get(g, [])})
+    return {"out_dir": str(out_dir), "n_sessions": len(sessions), "counts": counts, "hard_fail": hard_fail,
+            "journeys_to_redo": journeys_to_redo, "violations": dict(gates),
+            "distributions": distributions(sessions, plan), "generation": generation_info(out_dir)}
+
+
+def print_table(report: dict) -> None:
+    print(f"Dataset: {report['out_dir']} — {report['n_sessions']} session")
+    print(f"{'gate':<16}{'fail':>6}  kind")
+    for gate, n in report["counts"].items():
+        kind = "hard" if gate in HARD else "soft"
+        print(f"{gate:<16}{n:>6}  {kind}")
+    d = report["distributions"]
+    print(f"\nkhách {d['customers']} · đa phiên {d['customers_multi_session']} · đa kênh {d['customers_multi_channel']}"
+          f" · SKU {d['skus']} · lượt TB {d['turns']['mean']} ({d['turns']['min']}–{d['turns']['max']})")
+    print(f"outcome (BTC): {d['outcome_btc']}")
+    if report["journeys_to_redo"]:
+        print(f"\njourney cần sinh lại ({len(report['journeys_to_redo'])}): {','.join(report['journeys_to_redo'])}")
+    for gate in HARD:
+        for v in report["violations"].get(gate, [])[:5]:
+            print(f"  {gate:<14}{v['session_id']} {v['journey_id']}: {v['reason']}")
+    print("\nRESULT:", "FAIL (hard gate)" if report["hard_fail"] else "PASS")
+
+
+def write_markdown(report: dict, path: Path) -> None:
+    d, g, c = report["distributions"], report["generation"], report["counts"]
+    fmt = lambda m: ", ".join(f"{k} {v}" for k, v in m.items())  # noqa: E731
+    lines = [
+        "# Dataset hội thoại của team — mô tả nộp kèm",
+        "",
+        f"> Sinh từ `python -m simulator.quality_report --md` trên `{report['out_dir']}`; số liệu lấy từ file, không chép tay.",
+        "",
+        "## 1. Cách sinh",
+        "",
+        "- Hai LLM đóng vai: C (khách, theo persona BTC + `customer_goal` trong journey sheet) và A (nhân viên tham chiếu, "
+        "gọi tool trên `eval/mock_tools.py` của BTC). C không biết nhãn đích; A chỉ có Call Brief từ CRM và memory phiên trước.",
+        "- Giá, khuyến mãi, tồn kho, SKU, định danh kênh lấy từ `catalog/`, `policy/`, `crm_seed.json` của BTC; "
+        "`simulator.validate_facts` chặn journey có fact lệch nguồn.",
+        f"- Provider / model: {fmt(g.get('providers', {})) or 'không có run_log'}; temperature {', '.join(g.get('temperature', []))}; "
+        f"lần sinh gần nhất {g.get('last_generated_at', '?')}.",
+        "- Pipeline và cách chạy: `docs/simulator/run_120_conversations.md`.",
+        "",
+        "## 2. Phân bố",
+        "",
+        "| Chỉ tiêu | Giá trị | Yêu cầu M1 |",
+        "|---|---|---|",
+        f"| Hội thoại | {d['sessions']} session / {d['journeys']} journey / {d['customers']} khách | ≥ 120 |",
+        f"| Khách đa phiên | {d['customers_multi_session']} | ≥ 30 |",
+        f"| Khách đa kênh | {d['customers_multi_channel']} | ≥ 10 |",
+        f"| SKU xuất hiện | {d['skus']} | ≥ 30 |",
+        f"| Kênh | {fmt(d['channel'])} | — |",
+        f"| Miền | {fmt(d['region'])} | ≥ 2 |",
+        f"| Persona | {len(d['persona'])} loại: {fmt(d['persona'])} | ≥ 3 |",
+        f"| Loại journey | {fmt(d['journey_type'])} | — |",
+        f"| Outcome (enum BTC) | {fmt(d['outcome_btc'])} | — |",
+        f"| Lượt / session | TB {d['turns']['mean']}, {d['turns']['min']}–{d['turns']['max']}, tổng {d['turns']['total']} | — |",
+        f"| Session đánh dấu cần audio | {d['audio_required']} | ≥ 40 cuộc có audio (TTS, làm riêng) |",
+        "",
+        "## 3. Chất lượng (gate tự động)",
+        "",
+        "| Gate | Số session | Ý nghĩa |",
+        "|---|---|---|",
+        *[f"| {gate} | {n} | {'hard' if gate in HARD else 'soft'} |" for gate, n in c.items()],
+        "",
+        f"Kết quả: **{'FAIL' if report['hard_fail'] else 'PASS'}**. Journey cần sinh lại: "
+        f"{', '.join(report['journeys_to_redo']) or 'không'}.",
+        "",
+        "## 4. Hạn chế",
+        "",
+        "- Khách là LLM đóng vai: lời thoại gọn và lịch sự hơn khách thật; teencode / nói ngọng chỉ có ở persona chat.",
+        "- Outcome do khách sim tự quyết nên có session lệch kế hoạch (`plan_mismatch`); giữ lại vì phản ánh hành vi tự nhiên.",
+        f"- Nhãn `chua_mua`, `timeout`, `doi_size` là nhãn nội bộ của simulator, đối chiếu BTC thành `khac` ({fmt(d['outcome_raw'])}).",
+        "- Chưa có audio; WER / CER đo trên bộ ASR của BTC cộng file TTS của team (làm riêng).",
+        "",
+        "## 5. Thông tin cá nhân",
+        "",
+        "- Tên, SĐT, Zalo / FB ID là dữ liệu seed giả của BTC (`crm_seed.json`); địa chỉ giao hàng do khách sim bịa. "
+        "Không có bản ghi hay dữ liệu khách thật.",
+        "- Gate `pii` kiểm tra bằng regex của BTC (`reference_eval.py: PII_RX`): không còn CCCD / số tài khoản trong transcript.",
+        "- Khi chạy qua harness thật, SĐT / địa chỉ được thay bằng token trước khi gửi model ngoài (`core/loop/pii.py`).",
+        "",
+    ]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Quality gates and distributions for data/dev.")
+    parser.add_argument("--out-dir", default=None, help=f"Mặc định: <SIM_DATA_ROOT>/{OUT_DIR}")
+    parser.add_argument("--json", default=None, help="Ghi báo cáo đầy đủ (JSON)")
+    parser.add_argument("--md", default=None, help="Ghi mô tả dataset (Markdown) cho sản phẩm nộp")
+    args = parser.parse_args()
+    source_root = resolve_source_root()
+    out_dir = Path(args.out_dir) if args.out_dir else source_root / OUT_DIR
+    report = build_report(source_root, out_dir)
+    print_table(report)
+    if args.json:
+        Path(args.json).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    if args.md:
+        write_markdown(report, Path(args.md))
+    sys.exit(1 if report["hard_fail"] else 0)
+
+
+if __name__ == "__main__":
+    main()

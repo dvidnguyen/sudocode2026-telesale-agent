@@ -12,15 +12,15 @@
   "target_sku": "SKU-MB-CAR",
   "audio_required": true,
   "planned_outcome": "hen_goi_lai",
-  "outcome": "hen_goi_lai",
-  "outcome_source": "customer",
+  "outcome": "chua_mua",
+  "outcome_source": "simulator",
   "ended_by": "customer",
-  "n_turns": 13,
+  "n_turns": 9,
   "turns": [
     {
       "turn_id": "S059-T001",
       "speaker": "C",
-      "text": "Alo em, anh đang coi ghế ngồi ô tô cho bé Chicco với thêm cái xe đẩy gấp gọn nữa, nhà mới nên cần nhiều thứ lắm. Em tính giúp anh tổng tiền trước coi có vừa tầm 8 triệu hông, à mà nếu lệch chút thì anh xem lại sau.",
+      "text": "Alo em, anh đang coi cái ghế ngồi ô tô Chicco cho bé 1 tuổi với thêm cái xe đẩy gấp gọn nữa, nhà mới nên cần mua nhiều thứ quá. Em tính giúp anh tổng tiền trước coi có vừa tầm 8 triệu hông, à mà nếu có loại nào gọn gọn dễ xếp thì nói anh luôn nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,8 +30,72 @@
     {
       "turn_id": "S059-T002",
       "speaker": "A",
-      "text": "Dạ anh, ghế ngồi ô tô Chicco 4.990.000đ, xe đẩy gấp gọn Joie Pact 3.490.000đ, tổng cộng 8.480.000đ và được miễn phí vận chuyển ạ. Như vậy cao hơn mức 8 triệu của anh khoảng 480.000đ, anh muốn em giữ nguyên hai món này hay xem lại món nào trước ạ?",
+      "text": "Dạ anh, ghế ngồi ô tô Chicco cho bé 0–4 tuổi giá 4.990.000đ, còn xe đẩy gấp gọn nhất bên em là Joie Pact, gấp một tay, nặng 6kg, giá 3.490.000đ. Cộng lại là 8.480.000đ, đơn này được miễn phí vận chuyển luôn, hơi quá ngân sách 8 triệu của anh khoảng 480 nghìn ạ. Anh muốn em lên đơn cả hai món hay để anh cân nhắc thêm ạ?",
       "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "ghế ngồi ô tô Chicco"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-CAR",
+                "name": "Ghế ngồi ô tô cho bé Chicco",
+                "category": "me-be",
+                "list_price_vnd": 4990000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "xe-day"
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "xe đẩy"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-STR1",
+                "name": "Xe đẩy gấp gọn Joie Pact",
+                "category": "me-be",
+                "list_price_vnd": 3490000,
+                "attributes": {
+                  "max_weight_kg": 22,
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-MB-STR2",
+                "name": "Xe đẩy 2 chiều Combi Sugocal",
+                "category": "me-be",
+                "list_price_vnd": 6790000,
+                "attributes": {
+                  "max_weight_kg": 15,
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
         {
           "name": "catalog.search",
           "args": {
@@ -153,7 +217,6 @@
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-MB-CAR",
-            "qty": 1,
             "customer_phone": "0991280845",
             "basket_skus": [
               "SKU-MB-STR1"
@@ -186,7 +249,6 @@
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-MB-STR1",
-            "qty": 1,
             "customer_phone": "0991280845",
             "basket_skus": [
               "SKU-MB-CAR"
@@ -220,7 +282,7 @@
     {
       "turn_id": "S059-T003",
       "speaker": "C",
-      "text": "Thế là bao nhiêu tất cả vậy em, với có cái nào gọn hơn để anh coi lại hông?",
+      "text": "Ừ, hơi quá chút ha em. Thôi để anh coi lại cái xe đẩy trước, ghế Chicco thì anh vẫn ưu tiên nè.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -230,47 +292,13 @@
     {
       "turn_id": "S059-T004",
       "speaker": "A",
-      "text": "Dạ tổng hai món ban đầu là 8.480.000đ ạ. Còn gọn hơn thì có Combi Sugocal nhẹ 5,2kg, giá 6.790.000đ, ghép với ghế Chicco là 11.780.000đ, cao hơn ngân sách khá nhiều. Anh muốn giữ Joie Pact hay đổi sang Combi ạ?",
-      "tool_calls": [
-        {
-          "name": "pricing.get_quote",
-          "args": {
-            "sku": "SKU-MB-STR2",
-            "qty": 1,
-            "customer_phone": "0991280845",
-            "basket_skus": [
-              "SKU-MB-CAR"
-            ],
-            "on": "2026-10-15"
-          },
-          "result": {
-            "sku": "SKU-MB-STR2",
-            "list_price_vnd": 6790000,
-            "final_price_vnd": 6790000,
-            "applied_promos": [
-              {
-                "promo_code": "MOM-FREESHIP",
-                "type": "freeship",
-                "discount_vnd": 0
-              },
-              {
-                "promo_code": "COD-0",
-                "type": "freecod",
-                "discount_vnd": 0
-              }
-            ],
-            "expired_promos": [],
-            "ineligible_promos": [],
-            "not_applied_exclusive": [],
-            "freeship": true
-          }
-        }
-      ]
+      "text": "Dạ anh, giữ ghế Chicco 4.990.000đ thì ngân sách còn khoảng 3 triệu cho xe đẩy, mà Joie Pact 3.490.000đ là mẫu gấp gọn nhất bên em, gấp một tay, nặng 6kg. Combi Sugocal thì 6.790.000đ, gấp gọn nhưng hai chiều nên đắt hơn hẳn. Anh muốn em giữ Joie Pact để tính chung với ghế không ạ?",
+      "tool_calls": []
     },
     {
       "turn_id": "S059-T005",
       "speaker": "C",
-      "text": "À mà thôi anh coi lại cái xe đẩy trước đi em, ghế Chicco thì để đó. Có mẫu nào gọn hơn nữa mà tổng đừng đội nhiều quá hông?",
+      "text": "Ừ em, giữ ghế Chicco trước đi, còn xe đẩy anh coi thêm mẫu khác gọn hơn chút nữa nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -280,37 +308,13 @@
     {
       "turn_id": "S059-T006",
       "speaker": "A",
-      "text": "Dạ hiện shop em chỉ có hai mẫu xe đẩy thôi ạ: Joie Pact 6kg giá 3.490.000đ, và Combi Sugocal nhẹ hơn chút 5,2kg nhưng giá 6.790.000đ, tức đội thêm 3.300.000đ. Nếu anh cần tổng đừng đội nhiều thì Joie Pact vẫn là mẫu gọn và rẻ nhất ạ. Anh giữ Joie Pact nhé?",
-      "tool_calls": [
-        {
-          "name": "catalog.search",
-          "args": {
-            "query": "xe đẩy gấp gọn",
-            "category": "me-be"
-          },
-          "result": {
-            "items": [
-              {
-                "sku": "SKU-MB-STR1",
-                "name": "Xe đẩy gấp gọn Joie Pact",
-                "category": "me-be",
-                "list_price_vnd": 3490000,
-                "attributes": {
-                  "max_weight_kg": 22,
-                  "warranty_months": 12
-                },
-                "variants": []
-              }
-            ],
-            "total": 1
-          }
-        }
-      ]
+      "text": "Dạ xe đẩy bên em có hai mẫu thôi: Joie Pact gấp một tay, nặng 6kg, gấp lại còn 52×46×25cm; Combi Sugocal nhẹ hơn 5,2kg nhưng 6.790.000đ và bên em không có số đo gấp của mẫu này. Anh muốn em lên đơn ghế Chicco giao trước rồi tính xe đẩy sau không ạ?",
+      "tool_calls": []
     },
     {
       "turn_id": "S059-T007",
       "speaker": "C",
-      "text": "Ok em, vậy anh giữ cái Joie Pact nha, chốt tạm vậy đi em.",
+      "text": "Alo em, vậy ghế Chicco anh lấy trước, còn xe đẩy để anh coi thêm chút nữa nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -320,58 +324,13 @@
     {
       "turn_id": "S059-T008",
       "speaker": "A",
-      "text": "Dạ Joie Pact còn hàng, giá 3.490.000đ và được miễn phí vận chuyển ạ. Anh cho em xin địa chỉ giao hàng đầy đủ (số nhà, đường, phường/quận, tỉnh/thành) để em đọc lại đơn nhé?",
-      "tool_calls": [
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-MB-STR1",
-            "on": "2026-10-15"
-          },
-          "result": {
-            "sku": "SKU-MB-STR1",
-            "in_stock": true,
-            "qty": 2
-          }
-        }
-      ]
+      "text": "Dạ vâng anh, em giữ ghế Chicco 4.990.000đ ạ. Anh cho em xin địa chỉ giao hàng đầy đủ (số nhà, đường, phường/quận, tỉnh thành) để em đọc lại đơn nhé?",
+      "tool_calls": []
     },
     {
       "turn_id": "S059-T009",
       "speaker": "C",
-      "text": "Alo em, anh cho địa chỉ giao hàng nè.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S059-T010",
-      "speaker": "A",
-      "text": "Dạ anh đọc giúp em số nhà, đường, phường/quận và tỉnh/thành ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S059-T011",
-      "speaker": "C",
-      "text": "Cái đó anh chưa tiện đọc hết, để anh nhắn sau nha.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S059-T012",
-      "speaker": "A",
-      "text": "Dạ vâng anh, em giữ Joie Pact giá 3.490.000đ ạ. Anh cho em hẹn ngày nào và khung giờ nào anh tiện nghe máy để em gọi lại chốt đơn nhé?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S059-T013",
-      "speaker": "C",
-      "text": "Chiều mai tầm 3h em gọi lại cho anh nha, để anh coi thêm chút rồi chốt luôn.",
+      "text": "Cái đó anh chưa chốt địa chỉ đâu, để anh coi thêm xe đẩy rồi tính chung luôn nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -380,12 +339,8 @@
     }
   ],
   "warnings": [
-    "PB-03: customer asked to follow up later but no successful schedule.callback",
-    "S059-T002: amount 8.480.000 not found in facts/tool results",
-    "S059-T002: amount 480.000 not found in facts/tool results",
-    "S059-T004: amount 8.480.000 not found in facts/tool results",
-    "S059-T004: amount 11.780.000 not found in facts/tool results",
-    "S059-T006: amount 3.300.000 not found in facts/tool results"
+    "outcome chua_mua != planned hen_goi_lai",
+    "S059-T002: amount 8.480.000 not found in facts/tool results"
   ],
   "simulator_log": {
     "scenario_id": "J030",
@@ -398,12 +353,10 @@
       5,
       5,
       5,
-      5,
-      5,
       5
     ],
-    "outcome": "hen_goi_lai",
-    "n_turns": 13,
+    "outcome": "chua_mua",
+    "n_turns": 9,
     "ended_by": "customer"
   }
 }

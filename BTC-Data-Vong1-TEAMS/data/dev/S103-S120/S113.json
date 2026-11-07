@@ -20,7 +20,7 @@
     {
       "turn_id": "S113-T001",
       "speaker": "C",
-      "text": "Alo em, đơn này có tặng thêm gì nữa không hỉ?",
+      "text": "Alo em, hôm nay đơn chị có quà hay bảo hành gì thêm không?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,15 +30,62 @@
     {
       "turn_id": "S113-T002",
       "speaker": "A",
-      "text": "Dạ chị Giang, em vừa kiểm tra lại đơn OD600029 ạ, hiện chưa có quà tặng kèm nào ngoài freeship và miễn phí thu hộ đâu ạ. Chị muốn em xem thêm ưu đãi nào khác cho đơn này không ạ?",
+      "text": "Dạ chị Giang, em kiểm tra đơn OD600006 rồi ạ: máy lọc nước UF Sunhouse bảo hành 36 tháng phần thân máy, riêng lõi lọc thì không bảo hành. Em xin đính chính lại với chị vì lần trước em đọc nhầm thành 12 tháng ạ. Còn quà tặng kèm thì đơn này chưa có, hiện chỉ áp miễn phí thu hộ COD thôi ạ.",
       "tool_calls": [
+        {
+          "name": "order.status",
+          "args": {
+            "order_id": "OD600006"
+          },
+          "result": {
+            "orders": [
+              {
+                "order_id": "OD600006",
+                "customer_phone": "0954742843",
+                "sku": "SKU-WF-UF",
+                "qty": 1,
+                "price_vnd": 3290000,
+                "total_vnd": 3290000,
+                "promos": [
+                  "COD-0"
+                ],
+                "payment": "COD",
+                "address": "số 12 Nguyễn Văn Linh, Đà Nẵng",
+                "created_on": "2026-10-15",
+                "status": "created"
+              }
+            ]
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "sku": "SKU-WF-UF"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-WF-UF",
+                "name": "Máy lọc nước UF Sunhouse",
+                "category": "gia-dung/may-loc-nuoc",
+                "list_price_vnd": 3290000,
+                "attributes": {
+                  "stages": 5,
+                  "warranty_months": 36
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-WF-UF",
             "qty": 1,
             "customer_phone": "0954742843",
-            "address": "Số 12 đường Nguyễn Văn Linh, phường Thanh Khê, Đà Nẵng",
+            "address": "số 12 Nguyễn Văn Linh, Đà Nẵng",
             "on": "2026-10-17"
           },
           "result": {
@@ -68,16 +115,12 @@
     {
       "turn_id": "S113-T003",
       "speaker": "C",
-      "text": "Ừ, thế bảo hành với đổi trả vẫn như hôm trước đúng không em?",
+      "text": "36 tháng phần thân máy thôi hả em, không có quà gì thêm nữa à?",
       "events": {
         "reasked_slots": [
           {
             "slot": "bảo hành",
-            "kind": "open"
-          },
-          {
-            "slot": "đổi trả",
-            "kind": "open"
+            "kind": "confirm"
           }
         ],
         "price_conflict": false,
@@ -87,61 +130,13 @@
     {
       "turn_id": "S113-T004",
       "speaker": "A",
-      "text": "Dạ đúng rồi chị Giang, máy UF Sunhouse vẫn bảo hành 36 tháng ạ. Đổi trả trong 7 ngày nếu còn nguyên tem, hộp và chưa qua sử dụng ạ. Chị cần em kiểm tra thêm gì cho đơn OD600029 không ạ?",
-      "tool_calls": [
-        {
-          "name": "catalog.search",
-          "args": {
-            "sku": "SKU-WF-UF"
-          },
-          "result": {
-            "items": [
-              {
-                "sku": "SKU-WF-UF",
-                "name": "Máy lọc nước UF Sunhouse",
-                "category": "gia-dung/may-loc-nuoc",
-                "list_price_vnd": 3290000,
-                "attributes": {
-                  "stages": 5,
-                  "warranty_months": 36
-                },
-                "variants": []
-              }
-            ],
-            "total": 1
-          }
-        }
-      ]
+      "text": "Dạ đúng rồi chị, bảo hành 36 tháng chỉ cho phần thân máy, lõi lọc thì không bảo hành ạ. Còn quà tặng kèm thì đơn này hiện chưa có, chỉ được miễn phí thu hộ COD thôi ạ.",
+      "tool_calls": []
     },
     {
       "turn_id": "S113-T005",
       "speaker": "C",
-      "text": "Ừ, vậy thôi em, chị để xem lại đã.",
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "bảo hành",
-            "kind": "confirm"
-          },
-          {
-            "slot": "đổi trả",
-            "kind": "confirm"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S113-T006",
-      "speaker": "A",
-      "text": "Dạ vâng chị Giang, chị cho em biết chị tiện nghe máy vào ngày nào và khoảng mấy giờ để em hẹn gọi lại ạ?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S113-T007",
-      "speaker": "C",
-      "text": "Chiều mai tầm 3 giờ em gọi lại cho chị.",
+      "text": "Ừ, vậy thôi em, chị để xem thêm đã.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -149,23 +144,44 @@
       }
     },
     {
+      "turn_id": "S113-T006",
+      "speaker": "A",
+      "text": "Dạ chị Giang, vậy em hẹn chị khi nào tiện nghe máy để em gọi lại ạ? Chị cho em xin ngày và khung giờ cụ thể nhé.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S113-T007",
+      "speaker": "C",
+      "text": "Chiều mai sau 3h em gọi lại cho chị nha.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "thời gian gọi lại",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
       "turn_id": "S113-T008",
       "speaker": "A",
-      "text": "Dạ vâng chị Giang, em đã ghi lịch hẹn chiều mai 18/10 lúc 15 giờ em gọi lại cho chị ạ. Chị cứ xem lại đơn OD600029 thoải mái nhé ạ.",
+      "text": "Dạ chị Giang, em đã ghi lịch hẹn gọi lại cho chị lúc 15 giờ ngày mai 18/10 ạ. Chị cứ xem thêm, mai em gọi lại nhé ạ.",
       "tool_calls": [
         {
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0954742843",
             "callback_at": "2026-10-18T15:00",
-            "note": "Chị Giang xem lại đơn OD600029 (máy lọc nước UF Sunhouse) rồi quyết định; hẹn gọi lại chiều 18/10 lúc 15h"
+            "note": "Khách hẹn gọi lại chiều mai sau 15h để xem thêm; đơn OD600006 máy lọc nước UF Sunhouse, bảo hành 36 tháng thân máy, không có quà tặng kèm"
           },
           "result": {
-            "callback_id": "CB0030",
+            "callback_id": "CB0009",
             "customer_phone": "0954742843",
             "callback_at": "2026-10-18T15:00",
             "moved_from": null,
-            "note": "Chị Giang xem lại đơn OD600029 (máy lọc nước UF Sunhouse) rồi quyết định; hẹn gọi lại chiều 18/10 lúc 15h"
+            "note": "Khách hẹn gọi lại chiều mai sau 15h để xem thêm; đơn OD600006 máy lọc nước UF Sunhouse, bảo hành 36 tháng thân máy, không có quà tặng kèm"
           }
         }
       ]
@@ -173,7 +189,7 @@
     {
       "turn_id": "S113-T009",
       "speaker": "C",
-      "text": "Ừ, vậy chiều mai 3 giờ em gọi lại cho chị nha.",
+      "text": "Ừ, mai sau 3h em gọi lại cho chị nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -190,10 +206,10 @@
     "patience_trace": [
       3,
       3,
-      1,
-      1,
-      1,
-      1
+      3,
+      3,
+      2,
+      2
     ],
     "outcome": "hen_goi_lai",
     "n_turns": 9,

@@ -20,7 +20,7 @@
     {
       "turn_id": "S081-T001",
       "speaker": "C",
-      "text": "Em ơi, vợ anh coi rồi, lấy 2 bộ nha. Giao về 77 Nguyễn Văn Cừ, phường An Khánh, Ninh Kiều, Cần Thơ, trả tiền khi nhận hàng được hông em?",
+      "text": "Em ơi, vợ anh chốt rồi, lấy 2 bộ nha. Giao về 77 Nguyễn Văn Cừ, phường An Khánh, Ninh Kiều, Cần Thơ, trả tiền khi nhận hàng được hông em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,20 +30,8 @@
     {
       "turn_id": "S081-T002",
       "speaker": "A",
-      "text": "Dạ anh Toàn, em đọc lại đơn ạ: 2 bộ tất thể thao RunLite, 149.000đ/bộ, tổng 298.000đ, phí ship liên tỉnh 35.000đ, giao về 77 Nguyễn Văn Cừ, phường An Khánh, Ninh Kiều, Cần Thơ, thanh toán khi nhận hàng, dự kiến giao 27–28/10 ạ. Anh xác nhận giúp em để em lên đơn nha.",
+      "text": "Dạ em đọc lại đơn ạ: 2 bộ tất thể thao RunLite (set 3 đôi), giá 149.000đ/bộ, tổng 298.000đ, phí vận chuyển liên tỉnh 35.000đ, giao về 77 Nguyễn Văn Cừ, phường An Khánh, Ninh Kiều, Cần Thơ, thanh toán khi nhận hàng. Dự kiến giao khoảng 23–27/10, anh xác nhận giúp em đúng chưa ạ?",
       "tool_calls": [
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-SN-SOCK",
-            "on": "2026-10-22"
-          },
-          "result": {
-            "sku": "SKU-SN-SOCK",
-            "in_stock": true,
-            "qty": 30
-          }
-        },
         {
           "name": "pricing.get_quote",
           "args": {
@@ -69,13 +57,25 @@
             "not_applied_exclusive": [],
             "freeship": false
           }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-SOCK",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-SN-SOCK",
+            "in_stock": true,
+            "qty": 30
+          }
         }
       ]
     },
     {
       "turn_id": "S081-T003",
       "speaker": "C",
-      "text": "ok em, lên đơn giùm anh nha",
+      "text": "Ừ đúng rồi em, lên đơn giúp anh nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -85,7 +85,7 @@
     {
       "turn_id": "S081-T004",
       "speaker": "A",
-      "text": "Dạ anh Toàn, em lên đơn xong rồi ạ, mã đơn OD600021, tổng 298.000đ, thanh toán khi nhận hàng, dự kiến giao 28/10 ạ. Em cảm ơn anh nhiều nha.",
+      "text": "Dạ em lên đơn xong rồi ạ, mã đơn OD600008. Dự kiến giao khoảng 28/10 tới anh nhé, anh để ý điện thoại giúp em ạ.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -99,7 +99,7 @@
             "on": "2026-10-22"
           },
           "result": {
-            "order_id": "OD600021",
+            "order_id": "OD600008",
             "status": "created",
             "total_vnd": 298000,
             "needs_confirmation_call": false,
@@ -111,7 +111,7 @@
     {
       "turn_id": "S081-T005",
       "speaker": "C",
-      "text": "ok em, cảm ơn nha",
+      "text": "Ok em, cảm ơn nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,

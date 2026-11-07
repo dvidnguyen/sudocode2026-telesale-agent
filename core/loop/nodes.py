@@ -17,7 +17,7 @@ from core.identity.evidence import mark_asked
 from core.identity.model import CrmLookup, Customer
 from core.loop.knowledge import Doc, Retriever, docs_block, wants_docs
 from core.loop.prompts import SYSTEM_PROMPT, brief_block, call_block, customer_block, earlier_block
-from core.loop import guard
+from core.loop import guard, pii
 from core.loop.context import CallContext
 from core.loop.state import CallState
 from core.memory.brief import Tools, build_brief
@@ -76,16 +76,20 @@ def _drop(task: asyncio.Task) -> None:
 
 
 def make_perceive():
-    """Perceive node: mask CCCD / bank numbers in the customer turn (same message id) and reset the guard."""
+    """Perceive node: replace phones by vault tokens, mask CCCD / bank numbers (same message id), reset the guard.
+
+    `CallAgent.respond` already does this before the checkpoint; here it also covers graph callers that do not.
+    """
 
     async def perceive(state: CallState) -> dict:
         update: dict = {"guard_note": "", "guard_attempts": 0}
         messages = state["messages"]
         last = messages[-1] if messages else None
         if isinstance(last, HumanMessage):
-            masked = guard.mask_input(last.text)
+            masked, vault = pii.redact(last.text, state.get("pii"))
             if masked != last.text:
                 update["messages"] = [HumanMessage(masked, id=last.id)]
+                update["pii"] = vault
         return update
 
     return perceive
@@ -173,7 +177,8 @@ def make_turn(llm: BaseChatModel, crm: CrmLookup, decider: Decider, brief_tools:
         assumed = mark_asked(customer, n)
         draft = asyncio.create_task(_invoke(llm, _prompt(assumed, messages, docs, brief, on=on)))
         try:
-            updated, slots = await identify_turn(customer, messages[-1].text, agent_asked, crm, decider, turn=n)
+            updated, slots = await identify_turn(customer, messages[-1].text, agent_asked, crm, decider, turn=n,
+                                                 vault=state.get("pii"))
         except BaseException:
             _drop(draft)
             raise
