@@ -35,6 +35,6 @@ Phần lõi của đề (Session Continuity: nhận diện khách, Call Brief, b
 ## Quy ước chung cho các plan
 
 - Không sửa file trong `BTC-Data-Vong1-TEAMS/` trừ `simulator/` và `data/` của team.
-- Tên slot, field, tool theo đúng từ vựng BTC (`schemas/`, `test_set/public_sample/`), vì `reference_eval.py` so khớp chuỗi.
+- Tên field trong bộ nhớ / trace (`size`, `color`, `payment`, `price_vnd`…) và tên tool đặt đúng như trong kịch bản và schema BTC (`schemas/`, `test_set/public_sample/`), vì `reference_eval.py` so khớp chuỗi.
 - Mỗi việc có tiêu chí "xong" kiểm tra được bằng lệnh (test hoặc script), không chấm bằng mắt.
 - Số liệu ghi trong plan nếu lấy từ `docs/harness-checklist.md` mà chưa chạy lại thì đánh dấu *(checklist)*.

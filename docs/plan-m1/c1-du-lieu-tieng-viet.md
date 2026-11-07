@@ -31,7 +31,7 @@ Pipeline xử lý (bảng "Pipeline xử lý")
 - [ ] Text: chuẩn hóa teencode / không dấu / code-switching *(Thy, mục D)*
 - [x] Trích xuất cuối cuộc: sản phẩm, giá đã báo, blocker, summary, outcome (`consolidate`)
 - [x] Trích xuất theo lượt: intent, questions, claims, facts_used, người ra quyết định, hẹn gọi lại *(Claude, thứ tự 3 — xong 2026-11-07: `core/loop/observe.py`, node chạy nền sau reply, `CallState.turn_notes`)*
-- [x] Tên slot theo từ vựng BTC *(Claude, thứ tự 2 — xong 2026-11-07: `size`, `color`, `payment`, thêm `decision_maker`; `EPISODE_SLOTS` trong `core/memory/config.py`)*
+- [x] Đổi tên field bộ nhớ (biến `child_size` → `size`, `preferred_color` → `color`, `payment_method` → `payment`) theo đúng tên trong kịch bản BTC, vì script chấm so chuỗi *(Claude, thứ tự 2 — xong 2026-11-07; thêm `decision_maker`; danh sách field theo cuộc `EPISODE_SLOTS` trong `core/memory/config.py`)*
 - [x] `memory_writes` có `op set | supersede | delete` + nguồn `call_n#turn_m` *(Claude, thứ tự 4 — xong 2026-11-07: `ConsolidateResult.writes`, outcome theo tool trước, blocker không ghi trùng, `core/memory/sweep.py`)*
 - [x] PII: che CCCD / STK trước LLM, trong checkpoint và câu trả lời
 - [x] PII: che SĐT khi gửi model ngoài và trong log / trace *(Claude, thứ tự 1 — xong 2026-11-07: vault `[PHONE_n]` trong `core/loop/pii.py`, harness điền `customer_phone` cho tool, prompt không còn SĐT)*
@@ -160,9 +160,9 @@ Thiếu sót đã thấy khi đọc code:
 
 ### B.2 Thiết kế
 
-**Từ vựng slot = từ vựng BTC.** Lấy từ 7 kịch bản mẫu (`must_not_ask`, `must_carry_over`, `facts_established`):
+**Tên field bộ nhớ = tên trong kịch bản BTC.** Mỗi "ô thông tin" về khách (diện tích phòng, ngân sách, size, màu, cách thanh toán…) là một field; BTC gọi chúng trong `must_not_ask` / `must_carry_over` và script chấm so đúng chuỗi, nên code phải dùng cùng tên. Lấy từ 7 kịch bản mẫu (`must_not_ask`, `must_carry_over`, `facts_established`):
 
-| Slot BTC | Tầng | TTL | Ghi chú |
+| Field (tên BTC) | Tầng | TTL | Ghi chú |
 |---|---|---|---|
 | `room_area_m2`, `has_children`, `budget_vnd` | profile | 365 / ∞ / 30 ngày | có sẵn |
 | `size`, `color`, `payment`, `address` | profile | 90 / 90 / 180 / 180 | đổi tên từ `child_size`, `preferred_color`, `payment_method` |
