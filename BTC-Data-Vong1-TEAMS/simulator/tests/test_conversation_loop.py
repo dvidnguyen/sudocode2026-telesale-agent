@@ -252,3 +252,41 @@ class CustomerStateTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _customer_defers(payload: dict, _prompt: str) -> dict:
+    said = sum(1 for turn in payload["conversation"] if turn["speaker"] == "C")
+    if said == 0:
+        return {"say": "Alo em, máy lọc không khí AirPure X giá bao nhiêu?", "events": {}}
+    if said == 1:
+        return {"say": "Để anh xem thêm đã nhé.", "events": {}, "decision": "hen_lai"}
+    return {"say": "Chiều mai 3 giờ em gọi anh nhé.", "events": {}, "decision": "hen_lai", "end_call": True}
+
+
+def _agent_books_after_hangup(payload: dict, _prompt: str) -> dict:
+    results = payload["tool_results_this_turn"]
+    said = sum(1 for turn in payload["conversation"] if turn["speaker"] == "C")
+    if said == 1:
+        if not results:
+            return {"tool_calls": [{"name": "pricing.get_quote", "args": {"sku": "SKU-AP-X"}}]}
+        return {"say": "Dạ máy giá 4.890.000đ ạ.", "end_call": False}
+    if said == 2:
+        return {"say": "Dạ anh tiện nghe máy giờ nào ạ?", "end_call": False}
+    # The customer hung up after giving a time: book the callback (tool-only turn).
+    return {"tool_calls": [{"name": "schedule.callback", "args": {
+        "customer_phone": payload["incoming_contact"]["channel_identity"], "callback_at": "2026-10-16T15:00"}}]}
+
+
+class PostHangupCallbackTest(unittest.TestCase):
+    def test_agent_books_the_callback_after_the_customer_hangs_up(self) -> None:
+        customer, agent = FakeLLM("openai", _customer_defers), FakeLLM("gemini", _agent_books_after_hangup)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            run_batch(SOURCE_ROOT, out, {"customer": [customer], "agent": [agent]}, seed=1, journey_ids=["J001"])
+            record = json.loads((out / "S001-S020/S002.json").read_text())  # hotline session: phone identity
+        self.assertEqual((record["outcome"], record["outcome_source"]), ("hen_goi_lai", "tool"))
+        last = record["turns"][-1]
+        self.assertEqual(last["speaker"], "A")
+        self.assertEqual(last["tool_calls"][0]["name"], "schedule.callback")
+        self.assertIn("callback_id", last["tool_calls"][0]["result"])
+        self.assertFalse([w for w in record["warnings"] if w.startswith("PB-03")])

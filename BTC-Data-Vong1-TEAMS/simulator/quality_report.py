@@ -40,6 +40,9 @@ PII_RX = (re.compile(r"\b0\d{11}\b"), re.compile(r"\b\d{10,14}\b"))  # same as e
 HANDOFF_CUES = re.compile(r"gặp (người|nhân viên)|người thật|người (có trách nhiệm|phụ trách)|quản lý|cấp trên|bác sĩ|"
                           r"thuốc|bệnh|mang thai|có bầu|cho con bú|dị ứng|an toàn cho|trẻ nhỏ|con nhỏ|người già|"
                           r"lớn tuổi|khiếu nại|tiểu đường|huyết áp", re.I)
+# The customer said not to call back: no schedule.callback is the right behaviour (HD-03).
+NO_CALLBACK = re.compile(r"khỏi gọi|đừng gọi|không cần gọi|khong can goi|không muốn bị gọi|tự (gọi|nhắn) lại|"
+                         r"(chị|anh|em|mình) (sẽ )?(gọi|nhắn) lại sau", re.I)
 # Amounts in agent text: 4.890.000 / 4,890,000 / 4890000 (not 0-leading phones). Same as the simulator's filter.
 PRICE_RX = re.compile(r"(?<![\d.,])(?:[1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d{5,})(?![\d.,]\d)")
 MAX_QTY = 10
@@ -106,10 +109,15 @@ def _grounded(base: set[int]) -> set[int]:
     for a in base:
         out.update(a * k for k in range(2, MAX_QTY + 1))
     multiples = set(out)
+    pairs = set()
     for a in multiples:
         for b in multiples:
+            pairs.add(a + b)
+            pairs.add(abs(a - b))
+    out |= pairs
+    for a in pairs:  # a basket of three items: pair + one more item
+        for b in multiples:
             out.add(a + b)
-            out.add(abs(a - b))
     return out
 
 
@@ -153,12 +161,15 @@ def check(session: dict, plan: dict[str, dict], previous: list[dict] = (), polic
     if outcome not in BTC_OUTCOMES:
         fails["outcome_enum"] = f"{outcome} → {OUTCOME_MAP.get(outcome, 'khac')}"
     ordered = any(c["name"] == "order.create" and _ok(c, "order_id") for c in calls)
+    exchanged = any(c["name"] == "order.update" and _ok(c, "status")
+                    and c["args"].get("action") in ("exchange_size", "exchange_product") for c in calls)
     if outcome == "chot_don" and not ordered:
         fails["chot_no_order"] = "chot_don without order.create"
     warnings = session.get("warnings") or []
-    if any(w.startswith("customer decided mua") for w in warnings):
+    if any(w.startswith("customer decided mua") for w in warnings) and not exchanged:
         fails["mua_no_order"] = "customer decided mua, no order.create"
-    if any(w.startswith("PB-03") for w in warnings):
+    refused = any(NO_CALLBACK.search(t) for t in _texts(session, "C"))
+    if any(w.startswith("PB-03") for w in warnings) and not refused:
         fails["pb03"] = "hen_goi_lai without schedule.callback"
     if any(c["name"] == "handoff.transfer" and _ok(c, "ticket_id") for c in calls):
         cue = any(HANDOFF_CUES.search(t) for t in _texts(session, "C"))

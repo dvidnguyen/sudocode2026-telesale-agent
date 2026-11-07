@@ -76,26 +76,7 @@ def run_session(
         if closing_turns_left is None and customer_decision and customer_decision != "mua":
             closing_turns_left = DECISION_CUSTOMER_TURNS
 
-        tool_calls: list[ToolCall] = []
-        for round_no in range(MAX_TOOL_ROUNDS + 1):
-            a_reply = agent.reply(
-                context,
-                previous_turns=turns,
-                previous_sessions=previous_sessions,
-                pending_tool_calls=tool_calls,
-            )
-            requested = a_reply.data.get("tool_calls")
-            if not isinstance(requested, list) or not requested or "say" in a_reply.data:
-                break
-            if round_no == MAX_TOOL_ROUNDS:
-                warnings.append(f"agent exceeded {MAX_TOOL_ROUNDS} tool rounds")
-                break
-            tool_calls += [
-                runner.call(str(item.get("name")), item.get("args"))
-                for item in requested
-                if isinstance(item, dict)
-            ]
-
+        a_reply, tool_calls = _agent_turn(agent, runner, context, turns, previous_sessions, warnings)
         turns.append(_turn(session_id, len(turns), "A", a_reply, tool_calls=tuple(tool_calls)))
         _note_parse(a_reply, turns[-1], warnings)
         if a_reply.data.get("end_call"):
@@ -104,6 +85,13 @@ def run_session(
         if _tool_outcome(tool_calls):
             # Tool chốt việc rút ngắn cả cửa sổ đang mở từ decision của C.
             closing_turns_left = min(closing_turns_left or CLOSING_CUSTOMER_TURNS, CLOSING_CUSTOMER_TURNS)
+
+    all_calls = [call for turn in turns for call in turn.tool_calls]
+    if ended_by == "customer" and customer_decision == "hen_lai" and not _tool_outcome(all_calls):
+        # Khách cúp máy ngay sau khi cho giờ: nhân viên đặt lịch gọi lại sau cuộc (PB-03), một lượt, chỉ tool.
+        a_reply, tool_calls = _agent_turn(agent, runner, context, turns, previous_sessions, warnings)
+        if tool_calls:
+            turns.append(_turn(session_id, len(turns), "A", a_reply, tool_calls=tuple(tool_calls)))
 
     outcome, source = _resolve_outcome(turns, stop_reason, customer_decision)
     if customer_decision == "mua" and outcome != "chot_don":
@@ -126,6 +114,37 @@ def run_session(
         patience_trace=state.patience_trace,
         warnings=warnings,
     )
+
+
+def _agent_turn(
+    agent: LLMSimulatorActor,
+    runner: AgentToolRunner,
+    context: SimulationContext,
+    turns: list[ConversationTurn],
+    previous_sessions: list[dict[str, object]],
+    warnings: list[str],
+) -> tuple[ActorReply, list[ToolCall]]:
+    """One agent turn: up to MAX_TOOL_ROUNDS rounds of tool calls, then the reply."""
+    tool_calls: list[ToolCall] = []
+    for round_no in range(MAX_TOOL_ROUNDS + 1):
+        a_reply = agent.reply(
+            context,
+            previous_turns=turns,
+            previous_sessions=previous_sessions,
+            pending_tool_calls=tool_calls,
+        )
+        requested = a_reply.data.get("tool_calls")
+        if not isinstance(requested, list) or not requested or "say" in a_reply.data:
+            break
+        if round_no == MAX_TOOL_ROUNDS:
+            warnings.append(f"agent exceeded {MAX_TOOL_ROUNDS} tool rounds")
+            break
+        tool_calls += [
+            runner.call(str(item.get("name")), item.get("args"))
+            for item in requested
+            if isinstance(item, dict)
+        ]
+    return a_reply, tool_calls
 
 
 def session_memory(context: SimulationContext, result: SessionResult) -> dict[str, object]:
