@@ -162,3 +162,13 @@ async def test_model_claims_are_typed_like_btc_truth_or_dropped():
     note = await observe.observe_turn(model, 1, turn("Dạ bảo hành 24 tháng, hàng về 19/10 ạ."), None)
     assert {c["field"]: c["value"] for c in note.claims} == {
         "warranty_months": 24, "restock_date": "2026-10-19", "delivery_days": 2}
+
+
+async def test_budget_fact_only_from_the_customers_own_words():
+    model = observer({"facts": {"budget_vnd": "4890000", "color": "đen"}})
+    note = await observe.observe_turn(model, 2, turn("Dạ máy giá 4.890.000đ ạ."), None)
+    assert note.facts == {"color": "đen"}  # customer said nothing about money this turn
+    model = observer({"facts": {"budget_vnd": "5000000"}})
+    msgs = turn("Dạ em ghi nhận ạ.")
+    msgs[0] = HumanMessage("tầm 5 triệu thôi em")
+    assert (await observe.observe_turn(model, 1, msgs, None)).facts == {"budget_vnd": "5000000"}

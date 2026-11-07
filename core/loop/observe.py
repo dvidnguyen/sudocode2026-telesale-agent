@@ -244,7 +244,10 @@ Rules:
 Keep Vietnamese text as is. No commentary."""
 
 
-def _parse_note(text: str, note: TurnNote, known: list[str]) -> TurnNote:
+CUSTOMER_AMOUNT_RX = re.compile(r"\d|triệu|tr\b|củ|nghìn|ngàn|\dk\b", re.I)
+
+
+def _parse_note(text: str, note: TurnNote, known: list[str], customer_said: str = "") -> TurnNote:
     match = re.search(r"\{.*\}", text, re.S)
     data = json.loads(match.group() if match else text)
     if data.get("intent") in INTENTS:
@@ -268,6 +271,8 @@ def _parse_note(text: str, note: TurnNote, known: list[str]) -> TurnNote:
         have.add(c["field"])
     for key, value in (data.get("facts") or {}).items():
         if key in PROFILE_SLOTS and value not in (None, "", []):
+            if key == "budget_vnd" and not CUSTOMER_AMOUNT_RX.search(customer_said):
+                continue  # a budget must come from the customer's words, not from a price the agent quoted
             note.facts[key] = json.dumps(value) if isinstance(value, bool) else str(value).strip()
     used = {s for s in data.get("facts_used") or [] if s in known}
     note.facts_used = sorted(set(note.facts_used) | used)
@@ -312,7 +317,7 @@ async def observe_turn(model: BaseChatModel | None, turn_no: int, turn: list[Bas
 
         reply = await asyncio.wait_for(
             model.ainvoke([SystemMessage(system), HumanMessage(json.dumps(payload, ensure_ascii=False))]), timeout_s)
-        return _parse_note(reply.text, note, known)
+        return _parse_note(reply.text, note, known, payload["customer_said"])
     except Exception as exc:  # timeout, provider error, bad JSON: keep the rules note
         log.warning("observe failed on turn %d: %s", turn_no, type(exc).__name__)
         note.source = "llm_failed"
