@@ -40,8 +40,12 @@ async def run(args: argparse.Namespace) -> None:
             await agent.start_call(session_id, identity, args.on)
             try:
                 while (text := input("Khách: ").strip()) != "/quit":
-                    if text:
-                        print(f"Agent: {await agent.respond(session_id, text)}")
+                    if not text:
+                        continue
+                    print("Agent: ", end="", flush=True)
+                    async for chunk in agent.respond_stream(session_id, text):
+                        print(chunk, end="", flush=True)
+                    print()
             finally:
                 result = await agent.end_call(session_id)
                 if result:

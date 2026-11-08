@@ -69,8 +69,11 @@ def build_graph(
     tools = list(tools) if tools is not None else build_tools(client, memory="memory" in client.servers())
     crm = crm or catalog["crm.get_customer"]
     brief_tools = brief_tools or catalog
-    llm = ((model or build_model()).bind_tools(tools) | RunnableLambda(_require_reply)).with_retry(
-        stop_after_attempt=AGENT_ATTEMPTS)
+    # Tag "reply": the customer-facing model calls, so `CallAgent.respond_stream` can pick their tokens out of
+    # the graph's message stream (the identity decider runs in the same node without the tag).
+    # The tag goes after bind_tools: bind_tools returns a new runnable and would drop it.
+    llm = ((model or build_model()).bind_tools(tools).with_config(tags=["reply"])
+           | RunnableLambda(_require_reply)).with_retry(stop_after_attempt=AGENT_ATTEMPTS)
     decider = decider or LLMDecider(factory=build_model)  # model built on first identify call
 
     builder = StateGraph(CallState, context_schema=CallContext)

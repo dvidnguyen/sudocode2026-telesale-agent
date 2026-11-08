@@ -19,6 +19,7 @@ from core.memory import LongTermMemory
 from core.memory.brief import build_brief
 from core.memory.config import MemoryConfig
 from core.memory.consolidate import _parse, consolidate, tool_events
+from tests.fakes import StreamToolCalls
 
 HOA = {"status": "known", "customer_id": "C001", "provisional": False, "name": "Hoa", "honorific": "chị",
        "phone": "0984726714", "verified": True}
@@ -38,7 +39,7 @@ EXTRACTED_1 = {"facts": {"room_area_m2": 25, "has_children": True, "budget_vnd":
                "summary": "Chị Hoa hỏi máy lọc cho phòng 25m2, báo AirPure Y 5.200.000đ.", "outcome": "hen_goi_lai"}
 
 
-class SeenModel(GenericFakeChatModel):
+class SeenModel(StreamToolCalls, GenericFakeChatModel):
     """Fake model that records its inputs; bind_tools is a no-op."""
 
     seen: list = Field(default_factory=list)

@@ -11,6 +11,7 @@ from app import CallAgent
 from core.identity.decide import FakeDecider
 from core.loop import observe
 from core.memory.connect import MemoryDB
+from tests.fakes import StreamToolCalls
 
 QUOTE = {"sku": "SKU-AP-Y", "list_price_vnd": 5500000, "final_price_vnd": 5200000, "freeship": True,
          "applied_promos": [{"promo_code": "COD-0", "type": "freecod"}, {"promo_code": "GIFT-FILTER", "type": "gift"}],
@@ -111,7 +112,7 @@ async def test_observe_falls_back_to_rules_when_the_model_fails():
     assert note.claims == [{"field": "price_vnd", "value": 5200000, "text": "5.200.000đ"}]
 
 
-class FakeToolModel(GenericFakeChatModel):
+class FakeToolModel(StreamToolCalls, GenericFakeChatModel):
     def bind_tools(self, tools, **kwargs):
         return self
 

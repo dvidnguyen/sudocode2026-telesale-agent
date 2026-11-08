@@ -23,20 +23,23 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from collections.abc import Sequence
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage
+from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, RemoveMessage
 from langchain_core.tools import BaseTool
 from langgraph.graph import START
 
 from core.identity import resolve
-from core.identity.decide import Decider
+from core.identity.decide import Decider, questions_for
+from core.identity.evidence import asking_due, mark_asked
+from core.identity.extract import phones_in
 from core.loop import guard, pii
 from core.loop.context import CallContext
 from core.loop.graph import build_graph
-from core.loop.knowledge import Retriever
+from core.loop.knowledge import Retriever, docs_block
 from core.loop.llm import build_model
 from core.loop.nodes import is_fallback
 from core.loop.observe import observe_turn, turn_messages
@@ -49,6 +52,16 @@ from core.memory.connect import MemoryDB
 from core.memory.consolidate import ConsolidateResult, channel_of, consolidate
 
 log = logging.getLogger(__name__)
+# End of a sentence: . ? ! … followed by whitespace, or a newline. A dot inside "4.401.000đ" is not one, and a
+# final dot is only confirmed when the next chunk starts with a space (the turn's last sentence is sent at the end).
+SENTENCE_END_RX = re.compile(r"[.?!…](?=\s)|\n")
+
+
+def _sentence_end(text: str, after: int) -> int | None:
+    """Index just past the last sentence end beyond `after`, or None."""
+    ends = [m.end() for m in SENTENCE_END_RX.finditer(text)]
+    return ends[-1] if ends and ends[-1] > after else None
+
 
 class CallAgent:
     def __init__(
@@ -111,24 +124,107 @@ class CallAgent:
         return brief
 
     async def respond(self, session_id: str, text: str) -> str:
-        """Run one turn (customer text → agent ⇄ tools) and return the agent reply.
+        """Run one turn (customer text → agent ⇄ tools) and return the final agent reply (after the guard)."""
+        async for _ in self.respond_stream(session_id, text):
+            pass
+        messages = (await self.graph.aget_state(self._config(session_id))).values.get("messages", [])
+        return messages[-1].text if messages else ""
 
-        If the turn crashes (e.g. tool loop over the recursion limit), its partial messages are dropped and a
-        fixed apology is stored and returned, so the next turn starts from a clean history.
+    async def respond_stream(self, session_id: str, text: str):
+        """Run one turn and yield the reply as it is generated (TTFT = first chunk).
+
+        Tokens of the customer-facing model calls (tag "reply") are forwarded as they arrive, with the guard
+        rules re-run at every sentence end on the text so far. A sentence that fails (ungrounded amount,
+        human claim, internal data) stops the stream; the graph's guard then regenerates or falls back, and the
+        final reply is sent after a newline (the customer keeps what was already said, like on a real call).
+        The draft of the `turn` node is not streamed when the identity decider may change the prompt and drop it.
+        If the turn crashes, its partial messages are dropped and a fixed apology is stored and yielded.
         """
         config = self._config(session_id)
         await self._join(session_id)
+        state = (await self.graph.aget_state(config)).values
+        # Redacted before the checkpoint: raw phones / CCCD never reach it (perceive runs after the input is saved).
+        masked, vault = pii.redact(text, state.get("pii"))
+        turn = {"messages": [HumanMessage(masked)], "pii": vault}
+        draft_safe = not self._decider_runs(state, masked, vault)
+        # What the guard may treat as a source: earlier turns + this customer turn + tool results as they come.
+        history = [*state.get("messages", []), HumanMessage(masked)]
+        brief, docs = state.get("brief"), state.get("docs") or []
+        extra = guard.extra_of(brief, docs_block(docs))
+        # A sentence is held in `pending` until it ends and passes the guard rules, then sent; a failing
+        # sentence is never sent (the graph's guard regenerates / falls back and the final reply follows).
+        # A turn can produce several messages (a short "let me check" before a tool call, then the answer):
+        # `sent_by_msg` keeps what was sent for each message so the end of the turn sends only what is missing.
+        sent, pending, cut, current = "", "", False, None
+        sent_by_msg: dict[str, str] = {}
         try:
-            # Redacted before the checkpoint: raw phones / CCCD never reach it (perceive runs after the input is saved).
-            vault = (await self.graph.aget_state(config)).values.get("pii")
-            masked, vault = pii.redact(text, vault)
-            turn = {"messages": [HumanMessage(masked)], "pii": vault}
-            result = await self.graph.ainvoke(turn, config, context=self.context)
+            async for mode, data in self.graph.astream(turn, config, context=self.context,
+                                                      stream_mode=["updates", "messages"]):
+                if mode == "updates":
+                    for node, update in (data or {}).items():
+                        update = update or {}
+                        if node == "tools":
+                            history += update.get("messages", [])
+                        if update.get("docs") is not None:
+                            docs = update["docs"]
+                        if update.get("brief") is not None:
+                            brief = update["brief"]  # customer identified mid-call: new brief is a source
+                        extra = guard.extra_of(brief, docs_block(docs))
+                        if node == "guard" and update.get("guard_note"):
+                            cut = True  # the graph withdrew the reply being streamed
+                    continue
+                chunk, meta = data
+                if cut or "reply" not in (meta.get("tags") or []) or not isinstance(chunk, AIMessageChunk):
+                    continue
+                if not chunk.text or (meta.get("langgraph_node") == "turn" and not draft_safe):
+                    continue
+                pieces: list[tuple[str, str]] = []  # (message id, text) ready to check and send
+                if chunk.id != current:
+                    if current is not None and pending.strip():
+                        pieces.append((current, pending))  # previous message is complete (e.g. before a tool call)
+                    current, pending = chunk.id, ""
+                pending += chunk.text
+                end = _sentence_end(pending, 0)
+                if end is not None:
+                    pieces.append((current, pending[:end]))
+                    pending = pending[end:]
+                for msg_id, ready in pieces:
+                    if guard.problems(guard.mask_output(sent + ready), history, extra):
+                        cut, pending = True, ""
+                        break
+                    ready = guard.mask_output(ready)
+                    if sent and not sent_by_msg.get(msg_id) and not sent[-1].isspace() and not ready[:1].isspace():
+                        ready = " " + ready  # first sentence of a new message
+                    sent_by_msg[msg_id] = sent_by_msg.get(msg_id, "") + ready
+                    sent += ready
+                    yield ready
         except Exception as exc:
             log.warning("turn failed: %s", type(exc).__name__)
-            return await self._recover(config)
-        self._pending[session_id] = asyncio.create_task(self._observe(config, result))
-        return result["messages"][-1].content
+            yield await self._recover(config)
+            return
+        values = (await self.graph.aget_state(config)).values
+        last = values["messages"][-1] if values.get("messages") else None
+        final = last.text if last is not None else ""
+        already = sent_by_msg.get(getattr(last, "id", None), "").strip()
+        if final and not cut and final.startswith(already):
+            rest = final[len(already):]  # the unsent end of the final message
+            if rest and sent and not already and not sent[-1].isspace() and not rest[:1].isspace():
+                rest = " " + rest
+        else:
+            rest = ("\n" if sent else "") + final  # withdrawn after streaming began: the replacement on a new line
+        if rest:
+            yield rest
+        self._pending[session_id] = asyncio.create_task(self._observe(config, values))
+
+    @staticmethod
+    def _decider_runs(state: dict, masked: str, vault: dict) -> bool:
+        """Whether `identify_turn` will consult the decider on this turn (then the draft may be dropped)."""
+        customer = state.get("customer")
+        if not customer:
+            return False
+        n = sum(isinstance(m, HumanMessage) for m in state.get("messages", [])) + 1
+        phones = phones_in(masked, vault)
+        return bool(questions_for(mark_asked(customer, n), len(phones), asking_due(customer, n)))
 
     async def _join(self, session_id: str) -> None:
         """Wait for the observe step of the previous turn, so turn notes are written in order."""

@@ -24,13 +24,14 @@ from core.memory.connect import MemoryDB
 from core.memory.tests.conftest import pool, schema_uri  # noqa: F401 (fixtures)
 from mcp_servers.catalog.server import build_server as catalog_server
 from mcp_servers.memory.server import build_server as memory_server
+from tests.fakes import StreamToolCalls
 
 EXTRACTED = {"facts": {"has_children": True}, "considering": [{"sku": "SKU-AP-Y", "reason": "có khóa trẻ em"}],
              "blockers": ["cần hỏi ý chồng"], "resolved": [], "open_questions": [],
              "summary": "Chị Hoa hỏi máy lọc, báo AirPure Y 5.200.000đ, hẹn hỏi chồng.", "outcome": "hen_goi_lai"}
 
 
-class RecordingModel(GenericFakeChatModel):
+class RecordingModel(StreamToolCalls, GenericFakeChatModel):
     seen: list = Field(default_factory=list)
 
     def bind_tools(self, tools, **kwargs):

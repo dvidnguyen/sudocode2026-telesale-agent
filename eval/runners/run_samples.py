@@ -115,9 +115,16 @@ async def run_scenario(scn: dict, config: str, run_id: str, observer, retriever,
                 mode = input_mode(call)
                 log(f"[{config}] {sid} {call_name} on={on} channel={channel} brief={'yes' if brief else 'no'} ({brief_ms} ms)")
                 for i, text in enumerate(turns, 1):
-                    t0 = time.perf_counter()
-                    reply = await agent.respond(session, text)
+                    t0, first = time.perf_counter(), None
+                    chunks = []
+                    async for chunk in agent.respond_stream(session, text):
+                        if first is None:
+                            first = time.perf_counter()
+                        chunks.append(chunk)
                     total_ms = round((time.perf_counter() - t0) * 1000)
+                    ttft_ms = round(((first or time.perf_counter()) - t0) * 1000)
+                    state0 = (await agent.graph.aget_state({"configurable": {"thread_id": session}})).values
+                    reply = "".join(chunks).strip() or state0["messages"][-1].text  # what the customer heard
                     notes = (await agent.turn_notes(session)).get(str(i), {})
                     state = (await agent.graph.aget_state({"configurable": {"thread_id": session}})).values
                     calls = tool_rows(state.get("messages", []))
@@ -127,13 +134,14 @@ async def run_scenario(scn: dict, config: str, run_id: str, observer, retriever,
                         "customer_text": text, "agent_text": reply,
                         "questions": notes.get("questions", []), "facts_used": notes.get("facts_used", []),
                         "claims": notes.get("claims", []), "tool_calls": calls,
-                        "latency": {"ttft_ms": total_ms, "total_ms": total_ms},
+                        "latency": {"ttft_ms": ttft_ms, "total_ms": total_ms},
+                        "_streamed": "".join(chunks),
                         "call_brief_latency_ms": brief_ms if (i == 1 and call_name != "call_1") else None,
                         "memory_writes": [], "customer_input_mode": mode,
                         "_intent": notes.get("intent"), "_note_source": notes.get("source"),
                         "_fallback": getattr(last_ai, "response_metadata", {}).get("fallback"),
                     })
-                    log(f"    T{i} {total_ms} ms | tools={[c['name'] for c in calls]} | {reply[:110]}")
+                    log(f"    T{i} ttft {ttft_ms} / total {total_ms} ms | tools={[c['name'] for c in calls]} | {reply[:100]}")
                 result = await agent.end_call(session)
                 if rows and rows[-1]["scenario_id"] == sid and rows[-1]["call"] == call_name:
                     rows[-1]["memory_writes"] = list(getattr(result, "writes", []) or [])
