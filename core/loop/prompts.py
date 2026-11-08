@@ -111,7 +111,9 @@ FACT_LABELS = {
     "size": "size", "room_area_m2": "diện tích phòng (m²)", "color": "màu", "budget_vnd": "ngân sách (đ)",
     "decision_maker": "người cùng quyết định",
 }
-SLOT_LABELS = {**FACT_LABELS, "product_advised": "sản phẩm đã tư vấn", "price_quoted_vnd": "giá đã báo",
+OBJECTION_LABELS = {"dat_qua": "chê đắt", "so_gia": "đang so giá", "can_hoi_nguoi_nha": "cần hỏi người nhà",
+                    "chua_can": "chưa cần ngay", "khong_tin": "chưa tin", "khac": "khác"}
+SLOT_LABELS = {**FACT_LABELS, "competitor_price_vnd": "giá bên khác", "objection": "phản đối", "variant_sku": "biến thể đã chọn", "product_advised": "sản phẩm đã tư vấn", "price_quoted_vnd": "giá đã báo",
                "order_id": "mã đơn", "promo_code": "mã KM đã báo", "callback_at": "lịch gọi lại"}
 
 
@@ -157,6 +159,16 @@ def brief_block(brief: dict | None, customer: Customer | None) -> str:
     for o in brief.get("orders") or []:
         lines.append(f"- Đơn {o['order_id']}: {o.get('variant_sku')}, trạng thái {o.get('status')}"
                      + (f", thanh toán {o['payment']}" if o.get("payment") else "") + ".")
+    cf = brief.get("call_facts") or {}
+    said = []
+    if cf.get("competitor_price_vnd"):
+        said.append(f"giá bên khác khách nêu {_vnd(cf['competitor_price_vnd']['value'])} (không so sánh, không phủ nhận)")
+    if cf.get("objection"):
+        said.append(f"phản đối chính: {OBJECTION_LABELS.get(cf['objection']['value'], cf['objection']['value'])}")
+    if cf.get("variant_sku"):
+        said.append(f"biến thể khách đã chọn: {cf['variant_sku']['value']}")
+    if said:
+        lines.append("- Lần trước khách có nêu: " + "; ".join(said) + ".")
     if brief.get("open_blockers"):
         lines.append("- Lần trước khách còn vướng: " + "; ".join(brief["open_blockers"]) + ".")
     if brief.get("open_questions"):

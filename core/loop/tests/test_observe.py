@@ -183,3 +183,13 @@ async def test_budget_fact_only_from_the_customers_own_words():
     msgs = turn("Dạ em ghi nhận ạ.")
     msgs[0] = HumanMessage("tầm 5 triệu thôi em")
     assert (await observe.observe_turn(model, 1, msgs, None)).facts == {"budget_vnd": "5000000"}
+
+
+async def test_call_facts_are_extracted_and_count_as_known_slots():
+    model = observer({"facts": {"competitor_price_vnd": "4590000", "objection": "dat_qua", "shoe_size": "40"}})
+    msgs = turn("Dạ em không so giá bên khác được ạ.")
+    msgs[0] = HumanMessage("Bên kia bán 4590k thôi, sao bên em đắt thế")
+    note = await observe.observe_turn(model, 2, msgs, None)
+    assert note.facts == {"competitor_price_vnd": "4590000", "objection": "dat_qua"}
+    brief = {**BRIEF, "call_facts": {"competitor_price_vnd": {"value": 4590000}, "objection": {"value": "dat_qua"}}}
+    assert {"competitor_price_vnd", "objection"} <= set(observe.known_slots(brief))

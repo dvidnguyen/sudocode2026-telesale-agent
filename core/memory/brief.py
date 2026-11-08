@@ -141,7 +141,19 @@ def _orders(events: list[dict], crm: dict, tools: Tools) -> list[dict]:
     return list(orders.values())
 
 
-BRIEF_EVENTS = ("price_quoted", "product_advised", "order_created", "callback_scheduled")
+BRIEF_EVENTS = ("price_quoted", "product_advised", "order_created", "callback_scheduled", "competitor_price", "fact_stated")
+
+
+def _call_facts(events: list[dict]) -> dict[str, dict]:
+    """Latest value per call-level fact (competitor price, objection, chosen variant), with its date."""
+    out: dict[str, dict] = {}
+    for e in events:  # oldest first: later values overwrite
+        p = e["payload"]
+        if e["type"] == "competitor_price" and p.get("price_vnd"):
+            out["competitor_price_vnd"] = {"value": p["price_vnd"], "observed_at": e["call_date"]}
+        elif e["type"] == "fact_stated" and p.get("key") and p.get("value") not in (None, ""):
+            out[p["key"]] = {"value": p["value"], "observed_at": e["call_date"]}
+    return out
 
 
 async def read_memory(memory: LongTermMemory, customer_id: str, on: str) -> dict:
@@ -164,6 +176,7 @@ async def read_memory(memory: LongTermMemory, customer_id: str, on: str) -> dict
         "blockers": [e["payload"].get("text") for e in open_items if e["type"] == "blocker_raised"],
         "questions": [e["payload"].get("text") for e in open_items if e["type"] == "question_open"],
         "callbacks": [e["payload"] for e in events if e["type"] == "callback_scheduled"],
+        "call_facts": _call_facts(events),
     }
 
 
@@ -171,8 +184,8 @@ def _stale_fact_warnings(facts: list[dict]) -> list[str]:
     return [f"Thông tin {f['key']} ghi ngày {f['observed_at']} đã quá hạn, cần hỏi lại khách." for f in facts if f["stale"]]
 
 
-def _must_not_ask(facts: list[dict], products: list[dict], orders: list[dict]) -> list[str]:
-    out = [f["key"] for f in facts if not f["stale"]]
+def _must_not_ask(facts: list[dict], products: list[dict], orders: list[dict], call_facts: dict | None = None) -> list[str]:
+    out = [f["key"] for f in facts if not f["stale"]] + list(call_facts or {})
     if products:
         out += ["product_advised", "price_quoted_vnd"]
     if orders:
@@ -227,9 +240,10 @@ def precomputed_brief(data: dict, customer_id: str, on: str, *, name: str | None
         "products_advised": products,
         "orders": orders,
         "callbacks": data["callbacks"],
+        "call_facts": data["call_facts"],
         "open_blockers": data["blockers"],
         "open_questions": data["questions"],
-        "must_not_ask": _must_not_ask(facts, products, orders),
+        "must_not_ask": _must_not_ask(facts, products, orders, data["call_facts"]),
         "stale_warnings": warnings,
         "suggested_opening": _opening(who, last, None),
         "suggested_next_action": _next_action(warnings, data["blockers"], orders),
@@ -269,9 +283,10 @@ async def build_brief(memory: LongTermMemory, customer: dict, on: str, tools: To
         "products_advised": products,
         "orders": orders,
         "callbacks": data["callbacks"],
+        "call_facts": data["call_facts"],
         "open_blockers": blockers,
         "open_questions": questions,
-        "must_not_ask": _must_not_ask(facts, products, orders),
+        "must_not_ask": _must_not_ask(facts, products, orders, data["call_facts"]),
         "stale_warnings": warnings,
         "suggested_opening": _opening(_who(customer), last, products[0]["name"] if products else None),
         "suggested_next_action": _next_action(warnings, blockers, orders),

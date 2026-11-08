@@ -27,7 +27,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 
 from core.identity.extract import mask
 from core.memory import LongTermMemory
-from core.memory.config import OUTCOMES, MemoryConfig
+from core.memory.config import CALL_FACTS, OUTCOMES, MemoryConfig
 
 DELETE_TOOL = "privacy__delete_data"  # customer confirmed a data deletion request in the call
 NO_OFFER = ("freecod", "freeship")  # promos applied to every order; not remembered as the quoted offer
@@ -42,6 +42,9 @@ VALID: dict[str, Callable[[str], bool]] = {
     "honorific": lambda v: v.lower() in ("anh", "chị", "cô", "chú", "bác", "em", "ông", "bà"),
     "color": lambda v: len(v) <= 20,
     "decision_maker": lambda v: len(v) <= 30,
+    "competitor_price_vnd": lambda v: v.isdigit() and int(v) >= 1000,
+    "objection": lambda v: v in ("dat_qua", "so_gia", "can_hoi_nguoi_nha", "chua_can", "khong_tin", "khac"),
+    "variant_sku": lambda v: v.upper().startswith("SKU-"),
     "address": lambda v: v.startswith("[ADDRESS_") or (
         len(v) >= 10 and (any(c.isdigit() for c in v) or any(w in v.lower().split() for w in ADDRESS_WORDS))),
 }
@@ -324,7 +327,22 @@ async def consolidate(
     covered = {key for _, key, _ in facts}
     facts += [(None, key, value) for key, value in extracted.facts.items() if key not in covered]
     last_value: dict[str, str] = {}
+    seen_call_facts: dict[str, str] = {}
     for turn, key, value in facts:
+        if key in CALL_FACTS:  # facts of this call: events, not profile; the next brief carries them over
+            if not VALID[key](value) or seen_call_facts.get(key) == value:
+                continue
+            seen_call_facts[key] = value
+            if key == "competitor_price_vnd":
+                payload = {"price_vnd": int(value)}
+                await memory.episodes.add_event(session_id, "competitor_price", payload, source="llm", turn=turn)
+            else:
+                payload = {"key": key, "value": value}
+                await memory.episodes.add_event(session_id, "fact_stated", payload, source="llm", turn=turn)
+            result.events.append({"type": "competitor_price" if key == "competitor_price_vnd" else "fact_stated",
+                                  "payload": payload, "turn": turn, "source": "llm"})
+            write(key, int(value) if key == "competitor_price_vnd" else value, "set", turn)
+            continue
         if not memory.profile.config.is_allowed_key(key) or not VALID.get(key, lambda _: True)(value):
             continue
         if key in last_value and last_value[key] != value:  # changed their mind within the call

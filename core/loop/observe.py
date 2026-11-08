@@ -24,11 +24,12 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 
 from core.loop import guard
-from core.memory.config import EPISODE_SLOTS, FACT_TTL_DAYS
+from core.memory.config import CALL_FACTS, EPISODE_SLOTS, FACT_TTL_DAYS
 
 log = logging.getLogger(__name__)
 
 PROFILE_SLOTS = tuple(FACT_TTL_DAYS)
+FACT_KEYS = PROFILE_SLOTS + CALL_FACTS  # what `facts` may contain
 SLOTS = PROFILE_SLOTS + EPISODE_SLOTS + ("phone", "name", "khac")
 INTENTS = ("hoi_san_pham", "hoi_gia", "hoi_ton_kho", "hoi_chinh_sach", "doi_size_doi_tra", "hoi_don_hang",
            "chot_don", "hen_goi_lai", "tu_choi", "muon_gap_nguoi", "xoa_du_lieu", "khac")
@@ -245,8 +246,11 @@ Rules:
 - claims: facts the agent states that can be checked against a catalog or policy: return_days, warranty_months,
   delivery_days, exchange_fee_vnd, in_stock, restock_date, policy_version, freeship, promo_active. Prices and
   promo codes are already extracted by rules: leave them out.
-- facts: what the CUSTOMER states about themselves this turn, only keys in PROFILE_SLOTS, values short
+- facts: what the CUSTOMER states this turn, only keys in FACT_KEYS, values short
   ("25", "true", "trắng", "L", "COD", "chồng"; address = the full address string).
+  competitor_price_vnd = a price the customer saw elsewhere ("bên kia bán 4590k" → "4590000");
+  objection = the customer's main objection, one of dat_qua | so_gia | can_hoi_nguoi_nha | chua_can |
+  khong_tin | khac; variant_sku = the exact variant the customer chose (e.g. "SKU-SN-CAS-39-DEN").
 - facts_used: slots from the agent's prior knowledge (Call Brief: KNOWN) that the agent used in this reply
   or tool call. Only slots in KNOWN.
 Keep Vietnamese text as is. No commentary."""
@@ -278,7 +282,7 @@ def _parse_note(text: str, note: TurnNote, known: list[str], customer_said: str 
         note.claims.append({"field": str(c["field"]), "value": value, "text": str(c.get("text") or "")})
         have.add(c["field"])
     for key, value in (data.get("facts") or {}).items():
-        if key in PROFILE_SLOTS and value not in (None, "", []):
+        if key in FACT_KEYS and value not in (None, "", []):
             if key == "budget_vnd" and not CUSTOMER_AMOUNT_RX.search(customer_said):
                 continue  # a budget must come from the customer's words, not from a price the agent quoted
             note.facts[key] = json.dumps(value) if isinstance(value, bool) else str(value).strip()
@@ -301,6 +305,7 @@ def known_slots(brief: dict | None) -> list[str]:
     if not brief:
         return []
     return sorted(set(brief.get("must_not_ask") or []) | set(brief.get("profile_facts") or {}) |
+                  set(brief.get("call_facts") or {}) |
                   ({"blocker"} if brief.get("open_blockers") else set()) |
                   ({"promo_code"} if any(p.get("promo_code") for p in brief.get("products_advised") or []) else set()))
 
@@ -318,7 +323,7 @@ async def observe_turn(model: BaseChatModel | None, turn_no: int, turn: list[Bas
         "tool_calls": [{"name": n, "args": a, "result_keys": sorted(r)[:12]} for n, a, r in tool_results(turn)],
         "KNOWN": known,
     }
-    system = (OBSERVE_SYSTEM.replace("INTENTS", "|".join(INTENTS)).replace("PROFILE_SLOTS", ", ".join(PROFILE_SLOTS))
+    system = (OBSERVE_SYSTEM.replace("INTENTS", "|".join(INTENTS)).replace("FACT_KEYS", ", ".join(FACT_KEYS))
               .replace("SLOTS", ", ".join(SLOTS)))
     try:
         import asyncio
