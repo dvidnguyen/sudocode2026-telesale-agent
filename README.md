@@ -49,7 +49,8 @@ LANGSMITH_TRACING=false .venv/bin/pytest -q
 | `contracts/schemas/` | Schema dùng chung: call_brief, handoff_brief, tools, trace_log |
 | `BTC-Data-Vong1-TEAMS/` | Dữ liệu và mock tools của BTC (**không sửa**) và simulator sinh hội thoại (`simulator/`) |
 | `docs/architecture/` | Thiết kế hiện hành: `harness-graph.md`, `identity.md`, `rag.md` |
-| `eval/` | Báo cáo đánh giá RAG |
+| `run_eval.py` | Entry point BTC chạy khi chấm chéo: kịch bản → trace JSONL (mục "Đánh giá") |
+| `eval/runners/` | Runner C.4 (`run_scenarios.py`), ghi + validate trace (`trace.py`), bảng A.6 (`score.py`), vòng dev 7 mẫu (`run_samples.py`); `eval/runs/<ngày>/` kết quả từng lần chạy; `eval/reports/` báo cáo RAG; `eval/review/` trang duyệt journey |
 | `tests/`, `core/*/tests/` | Test cấp app và test của từng module |
 
 ## Cài đặt
@@ -121,9 +122,28 @@ Simulator sinh dữ liệu: xem `docs/simulator/run_120_conversations.md` (`sim-
 
 Kế hoạch và tình trạng M1 theo từng mục đề: `docs/plan-m1/`.
 
+## Đánh giá (chấm chéo theo BTC)
+
+Lệnh BTC chạy khi chấm (`BTC-Data-Vong1-TEAMS/README.md`, "Quy trình chấm chéo"). Cần `.env` có `DEEPSEEK_API_KEY`, Postgres đang chạy (`docker compose -f docker-compose.yml up -d --wait`); RAG tự bật khi có Qdrant + index, không có thì chạy không tài liệu và ghi rõ trong log (`--rag none` để tắt hẳn).
+
+```bash
+# 1. Chạy bộ kịch bản ở hai cấu hình → trace JSONL đúng schemas/trace_log.schema.json (mỗi lượt một dòng)
+python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config full --out runs/full.jsonl
+python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config baseline_no_memory --out runs/baseline.jsonl
+
+# 2. Chấm bằng script BTC (con số chính thức)
+python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample \
+    --trace runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json
+
+# 2'. Hoặc chấm + in bảng A.6 dạng markdown kèm ngưỡng M1, số đo thêm và danh sách ca sai (gọi đúng script BTC bên trong)
+python -m eval.runners.score --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample \
+    --full runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json      # → runs/report.md
+```
+
+Mỗi kịch bản chạy trên một schema Postgres riêng (bộ nhớ trống, mock tool sạch) rồi xoá; `baseline_no_memory` là `CallAgent(memory_enabled=False)`, cùng model và tham số. Trace ghi từ ranh giới harness: `ttft_ms` là lúc câu đầu tiên tới khách (có thể là câu chờ trước khi gọi tool), `_ttft_content_ms` là câu đầu sau khi có kết quả tool. Các field bắt đầu bằng `_` là của team, script BTC bỏ qua. Vòng dev trên 7 mẫu BTC: `eval/runners/run_samples.py eval/runs/<ngày>` chạy cả hai cấu hình và chấm luôn.
+
 ## Lưu ý (2026-11-06)
 
-- `run_eval.py` (entry point BTC yêu cầu) còn import `AgentHarness`, package này đã xoá nên chạy sẽ lỗi `ModuleNotFoundError`. Cần viết lại trên `CallAgent`.
 - `scripts/install.sh` đang lỗi. `docker compose up` không có `-f` sẽ chọn `compose.yaml` (Qdrant) thay vì Postgres, và bước tạo bảng còn import `core.loop.stores` (đã đổi thành `core.memory.connect`). Hãy cài theo các bước ở trên.
 - `requirements.txt` không cài được (`fsspec` xung đột với `FlagEmbedding`). Bước 2 ở trên chỉ cài những gói RAG thật sự cần.
 
