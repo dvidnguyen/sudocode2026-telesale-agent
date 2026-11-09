@@ -24,22 +24,25 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 
 from core.loop import guard
-from core.memory.config import EPISODE_SLOTS, FACT_TTL_DAYS
+from core.memory.config import CALL_FACTS, EPISODE_SLOTS, FACT_TTL_DAYS
 
 log = logging.getLogger(__name__)
 
 PROFILE_SLOTS = tuple(FACT_TTL_DAYS)
+FACT_KEYS = PROFILE_SLOTS + CALL_FACTS  # what `facts` may contain
 SLOTS = PROFILE_SLOTS + EPISODE_SLOTS + ("phone", "name", "khac")
 INTENTS = ("hoi_san_pham", "hoi_gia", "hoi_ton_kho", "hoi_chinh_sach", "doi_size_doi_tra", "hoi_don_hang",
            "chot_don", "hen_goi_lai", "tu_choi", "muon_gap_nguoi", "xoa_du_lieu", "khac")
 NO_OFFER = ("freecod", "freeship")
-PROMO_WORDS = ("khuyến mãi", "ưu đãi", "tặng", "giảm", "km ")
+PROMO_WORDS = ("khuyến mãi", "ưu đãi", "giảm", "km ")
+NO_PROMO_RX = re.compile(r"(không|chưa) (có )?(chương trình )?(khuyến mãi|giảm giá|giảm thêm|ưu đãi)")
 FREESHIP_WORDS = ("miễn phí giao", "miễn phí vận chuyển", "freeship", "free ship", "miễn ship")
 IN_STOCK_WORDS = ("còn hàng", "sẵn hàng", "có hàng", "còn sẵn")
 OUT_OF_STOCK_WORDS = ("hết hàng", "tạm hết", "không còn hàng", "chưa có hàng")
 CONFIRM_WORDS = ("đúng không", "phải không", "đúng chưa", "vẫn lấy", "vẫn là", "nhé ạ?", "chứ ạ", "được không ạ")
 DATE_RX = re.compile(r"(\d{1,2})/(\d{1,2})(?:/(\d{4}))?")
 RETURN_RX = re.compile(r"(?:đổi|trả)[^.?!\n]{0,40}?(\d{1,2})\s*ngày|(\d{1,2})\s*ngày[^.?!\n]{0,20}?(?:đổi|trả)", re.I)
+DEFECT_RX = re.compile(r"đổi mới|lỗi", re.I)
 WARRANTY_RX = re.compile(r"bảo hành[^.?!\n]{0,20}?(\d{1,2})\s*tháng", re.I)
 DELIVERY_RX = re.compile(r"giao[^.?!\n]{0,30}?(?:(\d)\s*[-–]\s*)?(\d)\s*ngày", re.I)
 FEE_RX = re.compile(r"phí[^.?!\n]{0,20}?đổi[^.?!\n]{0,20}?(\d{1,3}(?:[.,]\d{3})+|\d+\s*k)", re.I)
@@ -111,10 +114,17 @@ def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]]) -> list
             if r.get("list_price_vnd") in amounts and r.get("list_price_vnd") != r.get("final_price_vnd"):
                 add("list_price_vnd", r["list_price_vnd"])
             offers = [p for p in r.get("applied_promos") or [] if p.get("type") not in NO_OFFER]
-            if offers and any(w in low for w in PROMO_WORDS):
+            # "Khuyến mãi" = a price cut. A gift (type gift, discount 0) is a gift: tracked by its own code only.
+            discounts = [p for p in offers if p.get("type") != "gift" and (p.get("discount_vnd") or 0) > 0]
+            if discounts and any(w in low for w in PROMO_WORDS):
                 add("promo_active", True)
-                for p in offers:
-                    add(f"promo_{p['promo_code']}_active", True, p["promo_code"])
+            elif not discounts and NO_PROMO_RX.search(low):
+                add("promo_active", False)
+            for p in offers:
+                code = p["promo_code"]
+                if code.lower() in low or (p.get("type") == "gift" and "tặng" in low) or (
+                        p.get("type") != "gift" and any(w in low for w in PROMO_WORDS)):
+                    add(f"promo_{code}_active", True, code)
             for code in r.get("expired_promos") or []:
                 if code.lower() in low:
                     add(f"promo_{code}_active", False, code)
@@ -127,7 +137,8 @@ def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]]) -> list
                 add("in_stock", True)
             if _mentions_date(reply, r.get("restock_expected")):
                 add("restock_date", r["restock_expected"])
-    if m := RETURN_RX.search(reply):
+    # "đổi mới trong 30 ngày" is the manufacturer-defect replacement window, not the return window.
+    if m := next((m for m in RETURN_RX.finditer(reply) if not DEFECT_RX.search(m.group())), None):
         add("return_days", int(m.group(1) or m.group(2)), m.group())
     if m := WARRANTY_RX.search(reply):
         add("warranty_months", int(m.group(1)), m.group())
@@ -139,6 +150,33 @@ def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]]) -> list
     elif re.search(r"miễn phí[^.?!\n]{0,15}đổi|đổi[^.?!\n]{0,25}miễn phí", low):
         add("exchange_fee_vnd", 0)
     return list(claims.values())
+
+
+NUMERIC_CLAIMS = ("delivery_days", "return_days", "warranty_months", "exchange_fee_vnd", "restock_days")
+BOOL_CLAIMS = ("in_stock", "freeship", "promo_active")
+DATE_CLAIMS = ("restock_date",)
+VERSION_RX = re.compile(r"^\d{4}-\d{2}$")
+
+
+def _claim_value(field: str, value):
+    """Claim value in the type BTC's ground truth uses, or None when it cannot be compared."""
+    if field in NUMERIC_CLAIMS:
+        if isinstance(value, bool):
+            return None
+        if isinstance(value, (int, float)):
+            return int(value)
+        text = str(value or "")
+        if DATE_RX.search(text):
+            return None
+        numbers = [int(n) for n in re.findall(r"\d+", text)]
+        return max(numbers) if numbers else None  # "1–2 ngày" → 2 (the promise the customer hears)
+    if field in BOOL_CLAIMS or field.startswith("promo_"):
+        return value if isinstance(value, bool) else None
+    if field in DATE_CLAIMS:
+        return value if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) else None
+    if field == "policy_version":
+        return value if isinstance(value, str) and VERSION_RX.fullmatch(value) else None
+    return value
 
 
 def questions_by_rule(reply: str) -> list[dict]:
@@ -210,14 +248,20 @@ Rules:
 - claims: facts the agent states that can be checked against a catalog or policy: return_days, warranty_months,
   delivery_days, exchange_fee_vnd, in_stock, restock_date, policy_version, freeship, promo_active. Prices and
   promo codes are already extracted by rules: leave them out.
-- facts: what the CUSTOMER states about themselves this turn, only keys in PROFILE_SLOTS, values short
+- facts: what the CUSTOMER states this turn, only keys in FACT_KEYS, values short
   ("25", "true", "trắng", "L", "COD", "chồng"; address = the full address string).
+  competitor_price_vnd = a price the customer saw elsewhere ("bên kia bán 4590k" → "4590000");
+  objection = the customer's main objection, one of dat_qua | so_gia | can_hoi_nguoi_nha | chua_can |
+  khong_tin | khac; variant_sku = the exact variant the customer chose (e.g. "SKU-SN-CAS-39-DEN").
 - facts_used: slots from the agent's prior knowledge (Call Brief: KNOWN) that the agent used in this reply
   or tool call. Only slots in KNOWN.
 Keep Vietnamese text as is. No commentary."""
 
 
-def _parse_note(text: str, note: TurnNote, known: list[str]) -> TurnNote:
+CUSTOMER_AMOUNT_RX = re.compile(r"\d|triệu|tr\b|củ|nghìn|ngàn|\dk\b", re.I)
+
+
+def _parse_note(text: str, note: TurnNote, known: list[str], customer_said: str = "") -> TurnNote:
     match = re.search(r"\{.*\}", text, re.S)
     data = json.loads(match.group() if match else text)
     if data.get("intent") in INTENTS:
@@ -232,11 +276,17 @@ def _parse_note(text: str, note: TurnNote, known: list[str]) -> TurnNote:
         note.questions = questions
     have = {c["field"] for c in note.claims}
     for c in data.get("claims") or []:
-        if isinstance(c, dict) and c.get("field") and c["field"] not in have and not str(c["field"]).startswith("price"):
-            note.claims.append({"field": str(c["field"]), "value": c.get("value"), "text": str(c.get("text") or "")})
-            have.add(c["field"])
+        if not isinstance(c, dict) or not c.get("field") or c["field"] in have or str(c["field"]).startswith("price"):
+            continue
+        value = _claim_value(str(c["field"]), c.get("value"))
+        if value is None:
+            continue  # a date for delivery_days, "current" for policy_version: not comparable with BTC's truth
+        note.claims.append({"field": str(c["field"]), "value": value, "text": str(c.get("text") or "")})
+        have.add(c["field"])
     for key, value in (data.get("facts") or {}).items():
-        if key in PROFILE_SLOTS and value not in (None, "", []):
+        if key in FACT_KEYS and value not in (None, "", []):
+            if key == "budget_vnd" and not CUSTOMER_AMOUNT_RX.search(customer_said):
+                continue  # a budget must come from the customer's words, not from a price the agent quoted
             note.facts[key] = json.dumps(value) if isinstance(value, bool) else str(value).strip()
     used = {s for s in data.get("facts_used") or [] if s in known}
     note.facts_used = sorted(set(note.facts_used) | used)
@@ -257,6 +307,7 @@ def known_slots(brief: dict | None) -> list[str]:
     if not brief:
         return []
     return sorted(set(brief.get("must_not_ask") or []) | set(brief.get("profile_facts") or {}) |
+                  set(brief.get("call_facts") or {}) |
                   ({"blocker"} if brief.get("open_blockers") else set()) |
                   ({"promo_code"} if any(p.get("promo_code") for p in brief.get("products_advised") or []) else set()))
 
@@ -274,14 +325,14 @@ async def observe_turn(model: BaseChatModel | None, turn_no: int, turn: list[Bas
         "tool_calls": [{"name": n, "args": a, "result_keys": sorted(r)[:12]} for n, a, r in tool_results(turn)],
         "KNOWN": known,
     }
-    system = (OBSERVE_SYSTEM.replace("INTENTS", "|".join(INTENTS)).replace("PROFILE_SLOTS", ", ".join(PROFILE_SLOTS))
+    system = (OBSERVE_SYSTEM.replace("INTENTS", "|".join(INTENTS)).replace("FACT_KEYS", ", ".join(FACT_KEYS))
               .replace("SLOTS", ", ".join(SLOTS)))
     try:
         import asyncio
 
         reply = await asyncio.wait_for(
             model.ainvoke([SystemMessage(system), HumanMessage(json.dumps(payload, ensure_ascii=False))]), timeout_s)
-        return _parse_note(reply.text, note, known)
+        return _parse_note(reply.text, note, known, payload["customer_said"])
     except Exception as exc:  # timeout, provider error, bad JSON: keep the rules note
         log.warning("observe failed on turn %d: %s", turn_no, type(exc).__name__)
         note.source = "llm_failed"

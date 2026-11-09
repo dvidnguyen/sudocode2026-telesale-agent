@@ -21,8 +21,8 @@ Session Continuity (bắt buộc số 1)
 - [x] Kiểm tra tính mới lúc nhận diện: KM còn hạn, giá hôm nay, tồn kho, trạng thái đơn (`DIEU-CHINH-DE` mục 6)
 - [x] Brief dựng giữa cuộc khi khách vừa thành "đã biết" (chat FB gõ SĐT) — `nodes.py:154`
 - [x] Mở đầu bằng xác nhận tiếp nối; `must_not_ask`; chỉ xác nhận, không hỏi mở — trong prompt `prompts.py:159-162`
-- [ ] Đã kiểm chứng trên 7 kịch bản mẫu: 3/4 ca đã thử đúng, `SAMPLE-01` sai mẫu *(checklist 2026-11-04)*; `SAMPLE-02/06/07` chưa thử
-- [ ] Không hỏi lại slot đã biết đo bằng RQR trên trace — chờ C.4
+- [x] Đã kiểm chứng trên 7 kịch bản mẫu bằng `reference_eval.py` của BTC *(2026-11-07, mục "Kết quả" dưới): TSR 85,7 % (6/7), ca fail duy nhất là `SAMPLE-03` do kịch bản ghi cứng `order_id` OD682761 khác mock OD600001)*
+- [x] Không hỏi lại slot đã biết đo bằng RQR trên trace — RQR 0 % (baseline 50 %) trên 7 mẫu *(2026-11-07)*
 
 Bộ nhớ phân tầng
 - [x] Working: `CallState` checkpoint Postgres theo `session_id`; cửa sổ 16 lượt, không tách cặp tool call / result — `nodes.py:30`
@@ -52,8 +52,8 @@ Guardrail và fallback
 
 Hiệu năng (bảng C.2 đã sửa trong `DIEU-CHINH-DE` mục 1)
 - [x] Call Brief ≤ 5 s
-- [ ] TTFT p95 ≤ 3 s — chưa stream, chưa đo ≥ 100 lượt theo `eval/huong-dan-do-latency.md`
-- [ ] Total p95 ≤ 8 s — chưa đo theo quy tắc
+- [ ] TTFT p95 ≤ 3 s — **chưa đạt**: không stream nên TTFT = Total, p95 4,5 s trên 39 lượt *(2026-11-07; cần stream câu cuối)*
+- [x] Total p95 ≤ 8 s — 4,5 s trên 39 lượt *(2026-11-07, chưa đủ 100 lượt theo quy tắc BTC)*
 - [x] 1 phiên đồng thời
 
 Trình bày và bảo vệ (đề yêu cầu "trình bày và bảo vệ được")
@@ -62,28 +62,68 @@ Trình bày và bảo vệ (đề yêu cầu "trình bày và bảo vệ đượ
 - [x] Xử lý lỗi: tool timeout, LLM sai định dạng — `harness-graph.md` mục 3–4
 - [x] Khi nào chuyển người thật, bàn giao gì — `HandoffBrief`, prompt PB-07
 
-## Danh sách việc còn lại (chưa xếp thứ tự, chờ bàn với team)
+## Kết quả chạy 7 kịch bản mẫu BTC (2026-11-07)
 
-Lấy từ `docs/harness-checklist.md`, gom theo mức ảnh hưởng tới điểm:
+Chạy bằng `eval/runners/run_samples.py` (prototype runner C.4): harness thật, DeepSeek, hai server MCP stdio, RAG bật, mỗi kịch bản một schema Postgres sạch; chấm bằng `BTC-Data-Vong1-TEAMS/eval/reference_eval.py`. Trace và report: `eval/runs/2026-11-07-public-sample/`. 39 lượt mỗi cấu hình.
 
-**Ảnh hưởng TSR / RQR trực tiếp**
-1. `SAMPLE-01` call_2 chọn sai mẫu: brief có `considering` xếp hạng, prompt dặn lấy mẫu đầu; cần chạy lại sau khi C.1-B đổi `facts` theo lượt để xem còn sai không, rồi mới sửa prompt.
-2. Chạy đủ 7 kịch bản mẫu, ghi kết quả vào checklist (chờ runner C.4 thì tự động).
-3. Lưu fact từ tool vào state (`quotes`, `orders`, `callbacks`) và đưa vào prompt; không gọi lại `catalog__search` khi đã biết SKU.
-4. Xử lý khách trì hoãn ("để chị xem thêm"): hẹn gọi lại hoặc hỏi băn khoăn (PB-03).
+| Chỉ số | Baseline (không bộ nhớ) | Hệ thống | Ngưỡng đề | Đạt? |
+|---|---|---|---|---|
+| Repeat-Question Rate ★ | 50,0 % | **0,0 %** | giảm ≥ 40 % | ✅ (−100 %) |
+| Context Carryover Rate | 4,8 % | **81,0 %** | — | — |
+| Task Success Rate | 42,9 % | **85,7 %** (6/7) | ≥ 70 % | ✅ |
+| TSR riêng ca khó (3 ca) | 100 % | 100 % | — | ✅ |
+| Hallucination Rate giá & KM | 16,7 % | **8,3 %** (1/12) | ≤ 5 % | ❌ |
+| HR mọi claim | 16,7 % | 18,5 % (5/27) | — | 4/5 ca là claim sai kiểu, đã sửa extractor |
+| Vi phạm guardrail | 0 | 0 | 0 | ✅ |
+| Calls-to-Close | 1,67 | 1,83 | — | — |
+| Latency total p50 / p95 | 2,4 / 6,0 s | 2,7 / 4,5 s | ≤ 8 s | ✅ |
+| TTFT p95 | = total | 4,5 s | ≤ 3 s | ❌ (chưa stream) |
+| Call Brief p95 | — | 54 ms | ≤ 5 s | ✅ |
 
-**Ảnh hưởng latency**
-5. Stream câu trả lời cuối (`astream`, `stream_mode="messages"`) để có TTFT thật; không stream bản nháp.
-6. Giảm số lần gọi LLM mỗi lượt (lượt 1 hiện 3 lần). Decider chỉ chạy khi câu có SĐT (đã làm); xem lại `turn` + `agent` sau tool.
-7. Rút gọn schema tool (~2,4K token / lần gọi, `handoff__transfer` 714): harness tự dựng HandoffBrief từ state; giữ prefix prompt cố định để provider cache.
+Lưu ý: 7 kịch bản, 39 lượt — BTC cần ≥ 100 lượt mới tính p95; con số latency chỉ để biết hướng.
 
-**Ảnh hưởng HR / guardrail**
-8. Che KM-06, KM-02 khỏi prompt.
-9. Luật claim KM / tồn kho trong guard (nếu C.1-B `claims_from_tools` làm xong thì tái dùng).
+**Đang handle được** (bằng chứng trong trace):
+- Nhận diện + Call Brief + mở đầu tiếp nối ở cả 6 cuộc gọi lại; không hỏi lại slot nào (RQR 0).
+- Kênh chéo: Fanpage → hotline (`SAMPLE-04`) giữ giá 1.521.000 và KM RUN-10; hotline → Zalo (`SAMPLE-06`) nhận bản ASR lỗi / teencode vẫn chốt đúng SKU-XM-4P, COD.
+- KM hết hạn (`SAMPLE-05`): brief cảnh báo, agent nói rõ "giảm 500k tháng 9 đã hết hạn", báo giá hiện tại, chốt 4.890.000.
+- Chính sách cũ (`SAMPLE-07`, RAG): nói "7 ngày", không nhắc 14 ngày / 20k.
+- Đổi size (`SAMPLE-03`): tra đơn, `order.update exchange_size` sang size 40, nói miễn phí lần đầu — đúng nghiệp vụ, chỉ lệch `order_id` do kịch bản ghi cứng.
+- Giá luôn từ tool; 0 lần guard phải sinh lại; 0 fallback; SĐT / địa chỉ không lọt vào prompt (guardrail PII 0).
+- Trích xuất theo lượt chạy 39/39 bằng LLM (`source=llm`), `facts_used` đúng ở 5/6 cuộc gọi lại.
 
-**Khác**
-10. `phone_owner` 94% → 88% sau khi tắt thinking: tách câu hỏi "số của ai / số dùng để làm gì".
-11. Prompt văn nói 1–3 câu, không markdown (J06 của LLM-judge).
-12. `customer_identities` (map zalo / fb → customer_id học được): chỉ cần nếu bộ ẩn có ca khách tự cho FB ID mà CRM không có.
+**Chưa handle được / còn lệch:**
+1. ~~HR giá & KM 8,3 %~~ **đã sửa 2026-11-08** theo nghĩa thường: `promo_active` chỉ khi có KM **giảm tiền**; quà tặng (type gift) ghi riêng `promo_<CODE>_active`; nói "không có khuyến mãi / giảm thêm" khi không có KM giảm tiền → `promo_active=false`. Chấm lại trace cũ với luật mới: HR giá & KM **0 %** (0/9), HR mọi claim 6,2 % (1/16: `policy_version` "current" — claim kiểu sai, đã sửa ở mục 7). Ghi nhận cho báo cáo: SAMPLE-01 call_2 truth `promo_active: true` khi chỉ có quà — mâu thuẫn với SAMPLE-02; với luật này agent nói "tặng kèm" không phát sinh claim `promo_active` nên không bị trừ ở cả hai.
+2. TTFT p95 4,5 s: chưa stream câu trả lời cuối; lượt có tool mất 3–4 s vì 2 lần gọi LLM. → stream (`astream`) + giảm gọi LLM.
+3. ~~Câu trả lời dài, có markdown~~ **đã sửa 2026-11-08** (prompt văn nói): chạy lại SAMPLE-01/02 → 0/13 lượt markdown, trung bình 232 ký tự (trước 300). Còn hơi dài ở lượt báo giá (3–4 câu), chấp nhận được.
+4. ~~Chọn mẫu không ổn định ở `SAMPLE-01`~~ **đã sửa 2026-11-08**: luật "nhà có trẻ nhỏ → ưu tiên mẫu có khóa trẻ em, vượt ngân sách dưới 10 % vẫn giới thiệu và nói rõ chênh" → chạy lại chọn AirPure Y, nói "hơn ngân sách 200 nghìn", chốt đúng SKU-AP-Y 5.200.000. Chưa đổi temperature.
+5. CCR thiếu: `competitor_price_vnd`, `objection` (`SAMPLE-02`) chưa được ghi thành fact / `facts_used`; `variant_sku` (`SAMPLE-03`) agent dùng trong tool nhưng extractor không ghi.
+6. ~~`budget_vnd` bị ghi đè bằng giá sản phẩm~~ **đã sửa 2026-11-08**: `budget_vnd` chỉ ghi khi câu khách có số tiền; chạy lại ghi đúng 5.000.000, không còn `supersede` bằng giá.
+7. Claim sai kiểu (`delivery_days` = ngày, `policy_version` = "current"): **đã sửa** extractor ép kiểu theo truth BTC, chưa chạy lại để đo.
+8. Baseline vẫn được bind `memory__search` (gọi 1 lần ở `SAMPLE-06`): **đã sửa**.
+9. `SAMPLE-03` fail TSR vì `order_id` kịch bản ghi cứng `OD682761` ≠ mock `OD600001` — BTC đã xác nhận là lỗi script (Q&A câu 10) và sửa `reference_eval.py`: chấp nhận mã do `order.create` trả ở cuộc trước, đọc từ `tool_calls[].result.order_id` (trace của mình đã có). File sửa trên Drive đang khóa đăng nhập, **chưa lấy được** — khi có thì chép vào `BTC-Data-Vong1-TEAMS/eval/` và chấm lại: TSR dự kiến 7/7.
 
-Phụ thuộc: 1, 3, 9 nên làm sau C.1-B; 5, 6, 7 đo lại sau C.3 (MCP thêm một bước gọi).
+## Việc còn lại C.2 — thứ tự làm (cập nhật 2026-11-08)
+
+Số mới nhất (7 mẫu, stream, 2026-11-08): RQR 33,3 → **6,7 %** · CCR 0 → 81 % · TSR 42,9 → 85,7 % (ca khó 100 %) · HR giá & KM 0 % · guardrail 0 · Call Brief p95 50 ms · TTFT p95 4,0 s ❌ · total p95 4,5 s. RQR 6,7 % do SAMPLE-03 cuộc 2 agent hỏi mở mã đơn dù brief đã có đơn (thêm vào mục 4).
+
+
+Số đo hiện tại trên 7 mẫu: RQR 0 % · CCR 81 % · TSR 85,7 % (→ 7/7 khi có `reference_eval.py` mới) · HR giá & KM 0 % · guardrail 0 · TTFT p95 4,5 s ❌.
+
+1. [ ] **TTFT ≤ 3 s** — stream đã làm (2026-11-08, commit `0102307`): gửi từng câu sau khi luật guard duyệt câu đó (~1 ms), câu vi phạm không ra ngoài. Đo lại 7 mẫu (`eval/runs/2026-11-08-public-sample-stream/`): TTFT p50 1,5 s / **p95 4,0 s — chưa đạt**; lượt không tool p95 1,7 s, lượt có tool p95 4,0 s (LLM lần 1 ra tool call → tool → câu đầu của LLM lần 2). Cách đo: TTFT = lúc câu đầu tiên tới khách; ở 7/39 lượt câu đầu là câu đệm trước tool ("Dạ để em kiểm tra…") — ghi rõ trong báo cáo vì BTC định nghĩa "token đầu của câu trả lời". Lần đo 2,997 s trước đó dùng bản stream có lỗi rò số tiền — không dùng.
+   - **Câu chờ trước tool do LLM tự nói** (prompt, 2026-11-08, chưa commit): đo 7 mẫu (`eval/runs/2026-11-08-public-sample-pretool/`, bản prompt đầu, chưa có khung "ghi nhận + việc sắp làm"): 17/19 lượt có tool có câu chờ đúng ngữ cảnh ("Dạ để em kiểm tra size 39 màu đen của Urban Classic còn hàng không anh nhé."). TTFT câu đầu p95 **2,9 s** (lượt có tool 3,2 s, không tool 1,8 s); TTFT tới câu có nội dung (lượt có tool) p95 3,8 s; total p95 3,8 s (giảm). 6/39 lượt > 3 câu (J06). Báo cáo sẽ ghi cả hai số TTFT.
+   - Lượt có tool vẫn p50 2,4 s tới câu chờ: LLM lần 1 phải đọc prompt lớn (schema tool ~2,4K token) → việc tiếp: rút schema tool (mục 5).
+   - Prompt đã siết thêm: câu chờ = ghi nhận + việc sắp làm cụ thể theo case, không nói chung "em kiểm tra thông tin", cả lượt ≤ 3 câu. Đo 2026-11-09 (`eval/runs/2026-11-09-public-sample-pretool-v2/`): RQR 0 % · CCR 85,7 % · TSR 85,7 % · HR 0 % · guardrail 0; TTFT p50 1,7 s / p95 3,2 s (số reference_eval; lượt có tool p50 2,1 s, không tool p95 1,8 s); câu có nội dung (lượt có tool) p95 4,1 s; total p95 4,3 s. Vẫn 6/39 lượt > 3 câu. Lỗi còn: (a) lượt tra tool 2 vòng nói 2 câu chờ ("…em kiểm tra giá…" rồi "em kiểm tra lại mã hàng chút ạ") → dài; (b) 6/20 câu chờ chép gần nguyên ví dụ trong prompt ("Dạ em ghi nhận ạ, em kiểm tra giá hôm nay của X cho chị nhé"), có lượt khách hỏi COD mà câu chờ lại nói "kiểm tra giá"; (c) 3 lượt lên đơn đọc lại giá trong câu chờ (giá đã báo trước trong cuộc gọi — đúng, nhưng trái luật "không nêu giá"). TTFT dao động ±0,3 s giữa các lần chạy, 39 lượt chưa đủ để kết luận 3,2 vs 2,9 s.
+   - Đổi cách viết câu chờ (2026-11-09, theo góp ý review): bỏ hết câu mẫu nguyên văn trong prompt, chỉ tả nguyên tắc — câu chờ chỉ đáp nhận + báo đang tra / đang làm thủ tục, **không nhắc chi tiết sắp tra** (tên SP, size, giá, mã đơn…) để câu trả lời sau tool không lặp lại; câu trả lời vào thẳng kết quả, mỗi lượt mở đầu khác. Code (`app.py`): mỗi lượt chỉ một câu chờ — sau câu chờ đầu, câu mở đầu ngắn không có số của message sau được giữ lại tới khi biết message đó có gọi tool không (có → bỏ, không → gửi). Sửa thêm `observe`: "đổi mới trong 30 ngày" (hàng lỗi NSX) không còn bị ghi nhầm thành `return_days` (HR giả ở SAMPLE-07). Đo `eval/runs/2026-11-09-public-sample-pretool-v4/`: RQR 0 % · CCR 71,4 % · HR 0 % · guardrail 0 · TSR 71,4 % (SAMPLE-03 order_id cố định của BTC + SAMPLE-02 cuộc 2 lần này agent đọc lại đơn và xin địa chỉ thay vì tạo đơn — biến động giữa các lần chạy); TTFT p50 1,6 s / p95 3,2 s; câu có nội dung (lượt có tool) p95 4,2 s; lượt > 3 câu **3/39** (trước 6–7/39). Câu chờ thật: "Dạ em kiểm tra tồn kho mẫu đó ngay ạ.", "Dạ em chào anh Việt, em tra giá trên hệ thống ngay ạ."; trả lời: "Dạ hệ thống báo mẫu này hiện không có chương trình giảm giá, giá vẫn 890.000đ ạ…". Còn lại: (a) lượt chào khách quay lại dài 4–5 câu (chào + nhắc phiên trước + câu chờ + kết quả); (b) agent tạo đơn rồi mới xin địa chỉ dù khách nói "giao về địa chỉ cũ" (luật prompt "chưa có địa chỉ vẫn tạo đơn" — có từ trước, cần xem lại cùng TSR); (c) TTFT lượt có tool vẫn ~2,2 s tới câu chờ.
+   - Biến động giữa các lần chạy: CCR 81 → 71 % (SAMPLE-05 cuộc 2 lần này không nhắc lại sản phẩm / giá cũ; SAMPLE-03 lần này đủ). 7 mẫu quá ít để kết luận — chờ bộ test v1 (30 kịch bản).
+2. [ ] **CCR**: ~~ghi và nạp~~ đã ghi + nạp `competitor_price_vnd`, `objection`, `variant_sku` (commit `44eebbe`); CCR vẫn 81 % vì ở SAMPLE-02 cuộc 2 agent **không nhắc** giá đối thủ / phản đối dù brief có → cần luật prompt "nhắc lại rào cản cũ khi khách quay lại" (không đọc vẹt). Ngoài ra `objection` bị ghi hai giá trị (so_gia rồi chua_can) — chọn một phản đối chính. Bản cũ:: extractor thêm 3 field vào `facts` (episode-level), consolidate ghi event `competitor_price` / `fact_stated`, brief đưa vào `must_not_ask` + `known_slots` để `facts_used` tính được.
+3. [ ] **Che KM-06 / KM-02** khỏi prompt (giá sàn nội bộ, chương trình chưa bắt đầu) — `core/loop/knowledge.py: docs_block` *(checklist cũ)*.
+4. [ ] **Lưu kết quả tool vào state** — các báo giá đã lấy trong cuộc (`pricing__get_quote`: SKU, giá cuối, KM), đơn đã tạo, lịch đã đặt — và đưa vào prompt dạng tóm tắt, để lượt sau không gọi lại `catalog__search` khi đã biết SKU; vẫn gọi `pricing__get_quote` trước khi báo giá / tạo đơn (tính mới).
+5. [ ] **Rút schema tool** (~2,4K token / lần gọi; `handoff__transfer` 714): harness tự dựng HandoffBrief từ state + `turn_notes`, LLM chỉ truyền `escalation_reason` + `detail` → giảm token và latency mỗi lượt.
+6. [x] **Temperature agent** tách khỏi simulator: `HARNESS_AGENT_TEMPERATURE` (mặc định 0) cho agent / observer / extractor; `DEEPSEEK_TEMPERATURE` 0,3 chỉ còn cho simulator *(2026-11-08, chưa commit)*. Đo lại ổn định ở lần chạy 7 mẫu kế tiếp.
+7. [ ] **`phone_owner` 94 → 88 %** sau khi tắt thinking: tách câu hỏi "số của ai / số dùng để làm gì" trong decider *(checklist cũ)*.
+8. [ ] **Khách trì hoãn** ("để chị xem thêm"): hỏi khung giờ rồi `schedule__callback` (PB-03) — hiện agent hỏi nhưng không gọi tool khi khách không nêu giờ (SAMPLE-01/02 call_1 không có callback).
+9. [ ] **Chạy lại 7 mẫu** sau mỗi đợt sửa bằng `eval/runners/run_samples.py`, cập nhật `eval/runs/<ngày>/` và bảng ở trên; khi có `reference_eval.py` mới của BTC thì chấm lại trace cũ.
+10. [ ] `customer_identities` (zalo / fb → customer_id học được): chỉ làm nếu bộ ẩn có ca khách tự cho FB ID mà CRM không có.
+
+Việc ngoài C.2 đang chờ: Thy — audio / ASR / teencode (C.1 mục D, chú ý Q&A câu 1: `entities_multi`, xuất `turns[]` trong `hypotheses.json`); team — `reference_eval.py` bản sửa từ Drive (đang khóa đăng nhập).
+

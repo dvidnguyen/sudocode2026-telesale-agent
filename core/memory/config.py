@@ -21,6 +21,10 @@ FACT_TTL_DAYS: dict[str, int | None] = {
     "decision_maker": 180,  # who else decides: "chồng", "vợ", "mẹ"
 }
 
+# Facts the customer states that belong to a call, not to the profile (stored as episode events, carried
+# into the next Call Brief): BTC `must_carry_over` names.
+CALL_FACTS = ("competitor_price_vnd", "objection", "variant_sku")
+
 # Slots that are not profile facts but are tracked per call (episode events / tool results); used by the
 # per-turn extractor and the trace (`questions[].slot`, `facts_used`).
 EPISODE_SLOTS = (

@@ -1,6 +1,8 @@
 """Async `pool` fixture: real Postgres, one throwaway schema per test.
 
-Tests skip when `HARNESS_POSTGRES_URI` is unset or Postgres is unreachable.
+`schema_uri` gives the connection URI pinned to that schema (for code that opens its own pool, e.g. the
+`mcp-memory` server); `pool` is an opened pool on it. Tests skip when `HARNESS_POSTGRES_URI` is unset or
+Postgres is unreachable.
 """
 
 from __future__ import annotations
@@ -15,7 +17,7 @@ from core.memory.db import init_schema, open_pool
 
 
 @pytest.fixture
-async def pool():
+async def schema_uri():
     load_env_file()
     uri = optional_env("HARNESS_POSTGRES_URI", "")
     if not uri:
@@ -28,9 +30,14 @@ async def pool():
     await admin.execute(f"CREATE SCHEMA {schema}")
     sep = "&" if "?" in uri else "?"
     try:
-        async with open_pool(uri=f"{uri}{sep}options=-csearch_path%3D{schema}") as p:
-            await init_schema(p)
-            yield p
+        yield f"{uri}{sep}options=-csearch_path%3D{schema}"
     finally:
         await admin.execute(f"DROP SCHEMA {schema} CASCADE")
         await admin.close()
+
+
+@pytest.fixture
+async def pool(schema_uri):
+    async with open_pool(uri=schema_uri) as p:
+        await init_schema(p)
+        yield p

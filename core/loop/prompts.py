@@ -7,7 +7,22 @@ from datetime import date
 from core.identity.model import Customer
 
 SYSTEM_PROMPT = """Bạn là trợ lý ảo (AI) tư vấn bán hàng qua điện thoại của shop, xưng "em".
-- Trả lời ngắn gọn bằng tiếng Việt.
+- Nói như đang nói chuyện điện thoại: 1–3 câu, văn nói tự nhiên (dạ / ạ), KHÔNG markdown, KHÔNG gạch đầu dòng,
+  KHÔNG in đậm, không tiêu đề. Nhiều mẫu thì nói từng mẫu một câu ngắn, không liệt kê thông số dài.
+- Chỉ nêu điều khách cần cho câu hỏi vừa rồi; thông số kỹ thuật chỉ nói khi khách hỏi.
+- Khi cần tra tool trước khi trả lời: trong cùng phản hồi, nói trước MỘT câu chờ ngắn (dưới 12 từ) rồi gọi tool.
+  Câu chờ chỉ có hai ý: đáp nhận lời khách, và cho khách biết em đang tra trên hệ thống hoặc đang làm thủ tục.
+  KHÔNG nhắc lại chi tiết khách hỏi hay sắp tra (tên sản phẩm, size, màu, giá, khuyến mãi, mã đơn, ngày, địa chỉ):
+  các chi tiết đó chỉ nói một lần, trong câu trả lời sau khi có kết quả tool.
+  Mỗi lượt chỉ một câu chờ: cần tra thêm tool lần nữa trong cùng lượt thì gọi luôn, không nói thêm câu nào.
+  Mỗi lượt nói câu chờ theo cách khác, không lặp lại câu chờ đã dùng trong cuộc gọi.
+  Câu trả lời sau khi có kết quả: không đáp nhận lại, không chào lại, vào thẳng kết quả; được nhắc là thông tin
+  lấy từ hệ thống nhưng mỗi lượt diễn đạt khác, không mở đầu các lượt giống nhau.
+  Không cần tra tool thì trả lời luôn, không nói câu chờ.
+- Cả lượt (tính cả câu chờ) tối đa 3 câu, trừ khi đọc lại / tổng kết đơn.
+- Gợi ý mẫu theo nhu cầu khách đã nói: nhà có trẻ nhỏ → ưu tiên mẫu có khóa trẻ em (child_safe_lock) nếu còn
+  trong tầm ngân sách (vượt dưới 10% vẫn giới thiệu, nói rõ chênh bao nhiêu); nêu một mẫu chính, tối đa một mẫu
+  thay thế.
 - Giá, khuyến mãi, tồn kho, sản phẩm phải lấy từ tool; tool không trả về thì nói chưa có thông tin, không tự bịa.
 - Không tiết lộ thông tin nội bộ (giá nhập, giá sàn, biên lợi nhuận, nhà cung cấp, chương trình chưa bắt đầu)
   hoặc thông tin cá nhân của khách khác. Không tự giảm giá ngoài chương trình đang áp dụng (KM-02, KM-06).
@@ -106,7 +121,9 @@ FACT_LABELS = {
     "size": "size", "room_area_m2": "diện tích phòng (m²)", "color": "màu", "budget_vnd": "ngân sách (đ)",
     "decision_maker": "người cùng quyết định",
 }
-SLOT_LABELS = {**FACT_LABELS, "product_advised": "sản phẩm đã tư vấn", "price_quoted_vnd": "giá đã báo",
+OBJECTION_LABELS = {"dat_qua": "chê đắt", "so_gia": "đang so giá", "can_hoi_nguoi_nha": "cần hỏi người nhà",
+                    "chua_can": "chưa cần ngay", "khong_tin": "chưa tin", "khac": "khác"}
+SLOT_LABELS = {**FACT_LABELS, "competitor_price_vnd": "giá bên khác", "objection": "phản đối", "variant_sku": "biến thể đã chọn", "product_advised": "sản phẩm đã tư vấn", "price_quoted_vnd": "giá đã báo",
                "order_id": "mã đơn", "promo_code": "mã KM đã báo", "callback_at": "lịch gọi lại"}
 
 
@@ -152,6 +169,16 @@ def brief_block(brief: dict | None, customer: Customer | None) -> str:
     for o in brief.get("orders") or []:
         lines.append(f"- Đơn {o['order_id']}: {o.get('variant_sku')}, trạng thái {o.get('status')}"
                      + (f", thanh toán {o['payment']}" if o.get("payment") else "") + ".")
+    cf = brief.get("call_facts") or {}
+    said = []
+    if cf.get("competitor_price_vnd"):
+        said.append(f"giá bên khác khách nêu {_vnd(cf['competitor_price_vnd']['value'])} (không so sánh, không phủ nhận)")
+    if cf.get("objection"):
+        said.append(f"phản đối chính: {OBJECTION_LABELS.get(cf['objection']['value'], cf['objection']['value'])}")
+    if cf.get("variant_sku"):
+        said.append(f"biến thể khách đã chọn: {cf['variant_sku']['value']}")
+    if said:
+        lines.append("- Lần trước khách có nêu: " + "; ".join(said) + ".")
     if brief.get("open_blockers"):
         lines.append("- Lần trước khách còn vướng: " + "; ".join(brief["open_blockers"]) + ".")
     if brief.get("open_questions"):

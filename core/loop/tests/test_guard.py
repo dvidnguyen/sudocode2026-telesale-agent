@@ -15,7 +15,8 @@ from core.loop import guard
 from core.loop.graph import build_graph
 from core.loop.knowledge import Doc, docs_block
 from core.memory.connect import MemoryDB
-from core.loop.tools import btc_dir
+from core.btc_tools import btc_dir
+from tests.fakes import StreamToolCalls
 
 CCCD = "079188001234"
 STK = "190345678901"
@@ -38,7 +39,7 @@ def pii_hits(text: str) -> list[str]:
     return hits
 
 
-class FakeToolModel(GenericFakeChatModel):
+class FakeToolModel(StreamToolCalls, GenericFakeChatModel):
     """Fake model returning the given messages in order; bind_tools is a no-op; records prompts."""
 
     seen: list = Field(default_factory=list)
@@ -53,6 +54,9 @@ class FakeToolModel(GenericFakeChatModel):
 
 class BrokenModel(FakeToolModel):
     async def _agenerate(self, *args, **kwargs):
+        raise ConnectionError("provider down")
+
+    def _generate(self, *args, **kwargs):  # streaming path
         raise ConnectionError("provider down")
 
 

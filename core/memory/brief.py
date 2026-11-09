@@ -141,52 +141,137 @@ def _orders(events: list[dict], crm: dict, tools: Tools) -> list[dict]:
     return list(orders.values())
 
 
-async def build_brief(memory: LongTermMemory, customer: dict, on: str, tools: Tools, *, started: float) -> dict:
-    """Call Brief for a known customer. `started` = `time.perf_counter()` when the phone was identified."""
-    customer_id, phone = customer["customer_id"], customer.get("phone")
+BRIEF_EVENTS = ("price_quoted", "product_advised", "order_created", "callback_scheduled", "competitor_price", "fact_stated")
+
+
+def _call_facts(events: list[dict]) -> dict[str, dict]:
+    """Latest value per call-level fact (competitor price, objection, chosen variant), with its date."""
+    out: dict[str, dict] = {}
+    for e in events:  # oldest first: later values overwrite
+        p = e["payload"]
+        if e["type"] == "competitor_price" and p.get("price_vnd"):
+            out["competitor_price_vnd"] = {"value": p["price_vnd"], "observed_at": e["call_date"]}
+        elif e["type"] == "fact_stated" and p.get("key") and p.get("value") not in (None, ""):
+            out[p["key"]] = {"value": p["value"], "observed_at": e["call_date"]}
+    return out
+
+
+async def read_memory(memory: LongTermMemory, customer_id: str, on: str) -> dict:
+    """Everything the brief takes from long-term memory alone (the precomputed part): no CRM, no tools.
+
+    `mcp-memory` serves this as `memory__brief`; `build_brief` adds CRM seed history and today's prices.
+    """
     forgotten = await memory.forgotten_on(customer_id)
-    crm = {} if forgotten else _crm_record(tools, customer)  # QT-06: treated as a new customer
-    sessions = _sessions(await memory.episodes.recent(customer_id, limit=50), crm, customer_id)
+    episodes = await memory.episodes.recent(customer_id, limit=50)
     facts = await memory.profile.current(customer_id, on)
-    events = await memory.episodes.events(
-        customer_id, ("price_quoted", "product_advised", "order_created", "callback_scheduled"))
-    focus = _focus([e for e in events if e["type"] == "price_quoted"], [e for e in events if e["type"] == "product_advised"])
-    products, warnings = _products(focus, tools, on, phone)
-    orders = _orders(events, crm, tools)
+    events = await memory.episodes.events(customer_id, BRIEF_EVENTS)
     open_items = await memory.episodes.open_items(customer_id)
-    blockers = [e["payload"].get("text") for e in open_items if e["type"] == "blocker_raised"]
-    questions = [e["payload"].get("text") for e in open_items if e["type"] == "question_open"]
-    callbacks = [e["payload"] for e in events if e["type"] == "callback_scheduled"]
+    return {
+        "forgotten": bool(forgotten),
+        "episodes": episodes,
+        "facts": facts,
+        "events": events,
+        "focus": _focus([e for e in events if e["type"] == "price_quoted"],
+                        [e for e in events if e["type"] == "product_advised"]),
+        "blockers": [e["payload"].get("text") for e in open_items if e["type"] == "blocker_raised"],
+        "questions": [e["payload"].get("text") for e in open_items if e["type"] == "question_open"],
+        "callbacks": [e["payload"] for e in events if e["type"] == "callback_scheduled"],
+        "call_facts": _call_facts(events),
+    }
 
-    warnings += _history_warnings(sessions[0] if sessions else None, orders, tools, on)
-    for f in facts:
-        if f["stale"]:
-            warnings.append(f"Thông tin {f['key']} ghi ngày {f['observed_at']} đã quá hạn, cần hỏi lại khách.")
-    must_not_ask = [f["key"] for f in facts if not f["stale"]]
+
+def _stale_fact_warnings(facts: list[dict]) -> list[str]:
+    return [f"Thông tin {f['key']} ghi ngày {f['observed_at']} đã quá hạn, cần hỏi lại khách." for f in facts if f["stale"]]
+
+
+def _must_not_ask(facts: list[dict], products: list[dict], orders: list[dict], call_facts: dict | None = None) -> list[str]:
+    out = [f["key"] for f in facts if not f["stale"]] + list(call_facts or {})
     if products:
-        must_not_ask += ["product_advised", "price_quoted_vnd"]
+        out += ["product_advised", "price_quoted_vnd"]
     if orders:
-        must_not_ask += ["order_id", "payment"]
+        out += ["order_id", "payment"]
+    return out
 
-    who = _who(customer)
-    last = sessions[0] if sessions else None
+
+def _opening(who: str, last: dict | None, product_name: str | None) -> str:
     opening = f"Dạ em chào {who} ạ."
     if last:
-        about = f" về {products[0]['name']}" if products else ""
+        about = f" về {product_name}" if product_name else ""
         opening += f" Hôm {datetime.fromisoformat(last['date']):%d/%m} {who} có trao đổi với bên em{about}, " \
                    f"em hỗ trợ tiếp cho {who} nhé ạ."
-    if warnings:
-        next_action = "Báo khách thay đổi trước khi tư vấn tiếp: " + warnings[0]
-    elif blockers:
-        next_action = f"Hỏi lại khách về việc còn vướng: {blockers[0]}."
-    elif orders:
-        next_action = f"Hỏi khách cần hỗ trợ gì với đơn {orders[-1]['order_id']}."
-    else:
-        next_action = "Tư vấn tiếp theo nhu cầu khách."
+    return opening
 
+
+def _next_action(warnings: list[str], blockers: list[str], orders: list[dict]) -> str:
+    if warnings:
+        return "Báo khách thay đổi trước khi tư vấn tiếp: " + warnings[0]
+    if blockers:
+        return f"Hỏi lại khách về việc còn vướng: {blockers[0]}."
+    if orders:
+        return f"Hỏi khách cần hỗ trợ gì với đơn {orders[-1]['order_id']}."
+    return "Tư vấn tiếp theo nhu cầu khách."
+
+
+def precomputed_brief(data: dict, customer_id: str, on: str, *, name: str | None = None,
+                      honorific: str | None = None, started: float | None = None) -> dict:
+    """Call Brief from memory alone (`read_memory`): what can be computed before the call and served to any
+    client. No CRM seed sessions, no price / stock of today: `freshness_checked` is False, the harness adds
+    those in `build_brief`."""
+    sessions = _sessions(data["episodes"], {}, customer_id)
+    products = [{"sku": q["sku"], "reason": reason, "price_quoted_vnd": q.get("price_quoted_vnd"),
+                 "promo_code": (q.get("promo_codes") or [None])[0], "quoted_on": q.get("quoted_on")}
+                for q, reason in data["focus"]]
+    orders = [{"order_id": e["payload"]["order_id"], "variant_sku": e["payload"].get("sku"), "status": "created",
+               "payment": e["payload"].get("payment"), "created_on": e["payload"].get("created_on")}
+              for e in data["events"] if e["type"] == "order_created"]
+    facts, warnings = data["facts"], _stale_fact_warnings(data["facts"])
+    who = f"{honorific or ''} {name or ''}".strip() or "mình"
+    last = sessions[0] if sessions else None
     return {
         "customer_id": customer_id,
-        "forgotten": bool(forgotten),  # data deletion requested: tools give no CRM history either
+        "forgotten": data["forgotten"],
+        "customer_name": name,
+        "honorific": honorific,
+        "is_returning": bool(sessions),
+        "n_previous_sessions": len(sessions),
+        "last_session": last,
+        "profile_facts": {f["key"]: {"value": f["value"], "observed_at": f["observed_at"], "stale": f["stale"]}
+                          for f in facts},
+        "products_advised": products,
+        "orders": orders,
+        "callbacks": data["callbacks"],
+        "call_facts": data["call_facts"],
+        "open_blockers": data["blockers"],
+        "open_questions": data["questions"],
+        "must_not_ask": _must_not_ask(facts, products, orders, data["call_facts"]),
+        "stale_warnings": warnings,
+        "suggested_opening": _opening(who, last, None),
+        "suggested_next_action": _next_action(warnings, data["blockers"], orders),
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "latency_ms": round((time.perf_counter() - started) * 1000) if started is not None else None,
+        "precomputed_parts": PRECOMPUTED,
+        "freshness_checked": False,
+    }
+
+
+async def build_brief(memory: LongTermMemory, customer: dict, on: str, tools: Tools, *, started: float) -> dict:
+    """Call Brief for a known customer: `read_memory` + CRM seed history + today's price / promo / stock / order
+    status through the tools. `started` = `time.perf_counter()` when the phone was identified."""
+    customer_id, phone = customer["customer_id"], customer.get("phone")
+    data = await read_memory(memory, customer_id, on)
+    crm = {} if data["forgotten"] else _crm_record(tools, customer)  # QT-06: treated as a new customer
+    sessions = _sessions(data["episodes"], crm, customer_id)
+    facts = data["facts"]
+    products, warnings = _products(data["focus"], tools, on, phone)
+    orders = _orders(data["events"], crm, tools)
+    blockers, questions = data["blockers"], data["questions"]
+
+    warnings += _history_warnings(sessions[0] if sessions else None, orders, tools, on)
+    warnings += _stale_fact_warnings(facts)
+    last = sessions[0] if sessions else None
+    return {
+        "customer_id": customer_id,
+        "forgotten": data["forgotten"],  # data deletion requested: tools give no CRM history either
         "customer_phone": phone or "",
         "customer_name": customer.get("name"),
         "honorific": customer.get("honorific"),
@@ -197,14 +282,16 @@ async def build_brief(memory: LongTermMemory, customer: dict, on: str, tools: To
                           for f in facts},
         "products_advised": products,
         "orders": orders,
-        "callbacks": callbacks,
+        "callbacks": data["callbacks"],
+        "call_facts": data["call_facts"],
         "open_blockers": blockers,
         "open_questions": questions,
-        "must_not_ask": must_not_ask,
+        "must_not_ask": _must_not_ask(facts, products, orders, data["call_facts"]),
         "stale_warnings": warnings,
-        "suggested_opening": opening,
-        "suggested_next_action": next_action,
+        "suggested_opening": _opening(_who(customer), last, products[0]["name"] if products else None),
+        "suggested_next_action": _next_action(warnings, blockers, orders),
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "latency_ms": round((time.perf_counter() - started) * 1000),
         "precomputed_parts": PRECOMPUTED,
+        "freshness_checked": True,
     }

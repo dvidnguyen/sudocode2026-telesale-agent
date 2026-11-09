@@ -12,37 +12,57 @@ Memory: `start_call` builds the Call Brief for a known customer (`core/memory/br
 Observe: after each reply, `core/loop/observe.py` extracts intent / questions / claims / facts of the turn in
 the background (`CallState.turn_notes`); the next `respond` and `end_call` wait for it. An address the
 customer gave is moved into the PII vault and replaced by `[ADDRESS_n]` in the stored messages.
-Injectable: `model`, `tools`, `decider`, `retriever`, `extractor`, `observer` (tests use fake models and
-`FakeDecider`; no RAG and rules-only observe by default).
+Business systems and memory are reached through MCP (`core/mcp`): `mcp` holds the sessions to
+`mcp-catalog` (tools, CRM lookup, brief freshness) and, when present, `mcp-memory` (`MemoryProxy`; otherwise
+long-term memory is `db.long_term_memory` directly). Without `mcp`, an in-process catalog server is used.
+Injectable: `model`, `tools`, `decider`, `retriever`, `extractor`, `observer`, `mcp` (tests use fake models,
+`FakeDecider` and the in-process server; no RAG and rules-only observe by default).
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from collections.abc import Sequence
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage
+from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, RemoveMessage
 from langchain_core.tools import BaseTool
 from langgraph.graph import START
 
 from core.identity import resolve
-from core.identity.decide import Decider
+from core.identity.decide import Decider, questions_for
+from core.identity.evidence import asking_due, mark_asked
+from core.identity.extract import phones_in
 from core.loop import guard, pii
 from core.loop.context import CallContext
 from core.loop.graph import build_graph
-from core.loop.knowledge import Retriever
+from core.loop.knowledge import Retriever, docs_block
 from core.loop.llm import build_model
 from core.loop.nodes import is_fallback
 from core.loop.observe import observe_turn, turn_messages
-from core.memory.connect import MemoryDB
-from core.loop.tools import build_tools, load_btc_tools
+from core.loop.tools import build_tools, in_memory_client
+from core.mcp.client import MCPClient
+from core.mcp.proxies import MemoryProxy, catalog_tools
+from core.memory.pending import PENDING_FILE, queue_pending
 from core.memory.brief import build_brief
+from core.memory.connect import MemoryDB
 from core.memory.consolidate import ConsolidateResult, channel_of, consolidate
 
 log = logging.getLogger(__name__)
+# End of a sentence: . ? ! … followed by whitespace, or a newline. A dot inside "4.401.000đ" is not one, and a
+# final dot is only confirmed when the next chunk starts with a space (the turn's last sentence is sent at the end).
+SENTENCE_END_RX = re.compile(r"[.?!…](?=\s)|\n")
+HOLD_MAX_WORDS = 15  # a short opening without numbers after a "let me check" may itself be one: held
+
+
+def _sentence_end(text: str, after: int) -> int | None:
+    """Index just past the last sentence end beyond `after`, or None."""
+    ends = [m.end() for m in SENTENCE_END_RX.finditer(text)]
+    return ends[-1] if ends and ends[-1] > after else None
+
 
 class CallAgent:
     def __init__(
@@ -55,20 +75,30 @@ class CallAgent:
         retriever: Retriever | None = None,
         extractor: BaseChatModel | None = None,
         observer: BaseChatModel | None = None,
+        mcp: MCPClient | None = None,
     ):
-        btc = load_btc_tools()  # one mock module: tools, identification and the brief see the same CRM and orders
-        self.btc_tools = btc.TOOLS
-        self.crm = btc.crm_get_customer
+        # One catalog session: tools, identification and the brief see the same CRM and orders.
+        self.mcp = mcp or in_memory_client()
+        with_memory_server = "memory" in self.mcp.servers()
+        self.btc_tools = catalog_tools(self.mcp)  # BTC `TOOLS` shape for the brief freshness check
+        self.crm = self.btc_tools["crm.get_customer"]
         self._extractor = extractor  # end-of-call extraction model; built on first end_call
         self._observer = observer  # per-turn extraction model; None = rules only (no API key needed)
         self._pending: dict[str, asyncio.Task] = {}  # session_id → observe task of the last turn
-        tools = list(tools) if tools is not None else build_tools(btc)
+        self.stream_stats: dict[str, dict] = {}  # session_id → TTFT of the last streamed turn (`_ttft`)
+        # baseline_no_memory never sees memory__search either.
+        tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled)
         self.graph = build_graph(
             model=model, tools=tools, checkpointer=db.checkpointer, crm=self.crm, decider=decider,
-            retriever=retriever, brief_tools=self.btc_tools,
+            retriever=retriever, brief_tools=self.btc_tools, client=self.mcp,
         )
         # baseline_no_memory: no long-term memory in the context; graph and state are unchanged.
-        self.context = CallContext(long_term_memory=db.long_term_memory if memory_enabled else None)
+        memory = MemoryProxy(self.mcp) if with_memory_server else db.long_term_memory
+        self.context = CallContext(long_term_memory=memory if memory_enabled else None)
+
+    def close(self) -> None:
+        """Close the MCP sessions (stops server subprocesses started for this agent)."""
+        self.mcp.close()
 
     @staticmethod
     def _config(session_id: str) -> dict:
@@ -96,24 +126,142 @@ class CallAgent:
         return brief
 
     async def respond(self, session_id: str, text: str) -> str:
-        """Run one turn (customer text → agent ⇄ tools) and return the agent reply.
+        """Run one turn (customer text → agent ⇄ tools) and return the final agent reply (after the guard)."""
+        async for _ in self.respond_stream(session_id, text):
+            pass
+        messages = (await self.graph.aget_state(self._config(session_id))).values.get("messages", [])
+        return messages[-1].text if messages else ""
 
-        If the turn crashes (e.g. tool loop over the recursion limit), its partial messages are dropped and a
-        fixed apology is stored and returned, so the next turn starts from a clean history.
+    async def respond_stream(self, session_id: str, text: str):
+        """Run one turn and yield the reply as it is generated (TTFT = first chunk).
+
+        Tokens of the customer-facing model calls (tag "reply") are forwarded as they arrive, with the guard
+        rules re-run at every sentence end on the text so far. A sentence that fails (ungrounded amount,
+        human claim, internal data) stops the stream; the graph's guard then regenerates or falls back, and the
+        final reply is sent after a newline (the customer keeps what was already said, like on a real call).
+        The draft of the `turn` node is not streamed when the identity decider may change the prompt and drop it.
+        If the turn crashes, its partial messages are dropped and a fixed apology is stored and yielded.
         """
         config = self._config(session_id)
         await self._join(session_id)
+        state = (await self.graph.aget_state(config)).values
+        # Redacted before the checkpoint: raw phones / CCCD never reach it (perceive runs after the input is saved).
+        masked, vault = pii.redact(text, state.get("pii"))
+        turn = {"messages": [HumanMessage(masked)], "pii": vault}
+        draft_safe = not self._decider_runs(state, masked, vault)
+        # What the guard may treat as a source: earlier turns + this customer turn + tool results as they come.
+        history = [*state.get("messages", []), HumanMessage(masked)]
+        brief, docs = state.get("brief"), state.get("docs") or []
+        extra = guard.extra_of(brief, docs_block(docs))
+        # A sentence is held in `pending` until it ends and passes the guard rules, then sent; a failing
+        # sentence is never sent (the graph's guard regenerates / falls back and the final reply follows).
+        # A turn can produce several messages (a short "let me check" before a tool call, then the answer):
+        # `sent_by_msg` keeps what was sent for each message so the end of the turn sends only what is missing.
+        sent, pending, cut, current = "", "", False, None
+        sent_by_msg: dict[str, str] = {}
+        started, first_at = time.perf_counter(), {}  # message id → seconds when its first sentence was sent
+        # One "let me check" per turn: once one was said before a tool call, a later message's short opening
+        # sentence (no number) is held until we know whether that message also calls a tool (then it is dropped).
+        tool_ids: set[str] = set()  # messages seen carrying tool calls
+        filler_said, held = False, {}  # message id → held text
         try:
-            # Redacted before the checkpoint: raw phones / CCCD never reach it (perceive runs after the input is saved).
-            vault = (await self.graph.aget_state(config)).values.get("pii")
-            masked, vault = pii.redact(text, vault)
-            turn = {"messages": [HumanMessage(masked)], "pii": vault}
-            result = await self.graph.ainvoke(turn, config, context=self.context)
+            async for mode, data in self.graph.astream(turn, config, context=self.context,
+                                                      stream_mode=["updates", "messages"]):
+                if mode == "updates":
+                    for node, update in (data or {}).items():
+                        update = update or {}
+                        if node == "tools":
+                            history += update.get("messages", [])
+                        if update.get("docs") is not None:
+                            docs = update["docs"]
+                        if update.get("brief") is not None:
+                            brief = update["brief"]  # customer identified mid-call: new brief is a source
+                        extra = guard.extra_of(brief, docs_block(docs))
+                        if node == "guard" and update.get("guard_note"):
+                            cut = True  # the graph withdrew the reply being streamed
+                    continue
+                chunk, meta = data
+                if cut or "reply" not in (meta.get("tags") or []) or not isinstance(chunk, AIMessageChunk):
+                    continue
+                if chunk.tool_call_chunks:
+                    tool_ids.add(chunk.id)
+                    filler_said = filler_said or bool(sent_by_msg.get(chunk.id))
+                    held.pop(chunk.id, None)  # a second "let me check": never said
+                if not chunk.text or (meta.get("langgraph_node") == "turn" and not draft_safe):
+                    continue
+                pieces: list[tuple[str, str]] = []  # (message id, text) ready to check and send
+                if chunk.id != current:
+                    if current is not None and (pending.strip() or current in held):
+                        pieces.append((current, pending))  # previous message is complete (e.g. before a tool call)
+                    current, pending = chunk.id, ""
+                pending += chunk.text
+                end = _sentence_end(pending, 0)
+                if end is not None:
+                    pieces.append((current, pending[:end]))
+                    pending = pending[end:]
+                for msg_id, ready in pieces:
+                    if filler_said and not sent_by_msg.get(msg_id):  # first words of a message after the filler
+                        if msg_id in tool_ids:
+                            held.pop(msg_id, None)
+                            continue  # it calls another tool: a second "let me check", dropped
+                        ready = held.pop(msg_id, "") + ready
+                        complete = msg_id != current  # the next message started
+                        if not complete and len(ready.split()) <= HOLD_MAX_WORDS and not re.search(r"\d", ready):
+                            held[msg_id] = ready
+                            continue
+                    if not ready.strip():
+                        continue
+                    if guard.problems(guard.mask_output(sent + ready), history, extra):
+                        cut, pending = True, ""
+                        break
+                    ready = guard.mask_output(ready)
+                    if sent and not sent_by_msg.get(msg_id) and not sent[-1].isspace() and not ready[:1].isspace():
+                        ready = " " + ready  # first sentence of a new message
+                    sent_by_msg[msg_id] = sent_by_msg.get(msg_id, "") + ready
+                    first_at.setdefault(msg_id, time.perf_counter() - started)
+                    filler_said = filler_said or msg_id in tool_ids
+                    sent += ready
+                    yield ready
         except Exception as exc:
             log.warning("turn failed: %s", type(exc).__name__)
-            return await self._recover(config)
-        self._pending[session_id] = asyncio.create_task(self._observe(config, result))
-        return result["messages"][-1].content
+            yield await self._recover(config)
+            return
+        values = (await self.graph.aget_state(config)).values
+        last = values["messages"][-1] if values.get("messages") else None
+        final = last.text if last is not None else ""
+        already = sent_by_msg.get(getattr(last, "id", None), "").strip()
+        if final and not cut and final.startswith(already):
+            rest = final[len(already):]  # the unsent end of the final message
+            if rest and sent and not already and not sent[-1].isspace() and not rest[:1].isspace():
+                rest = " " + rest
+        else:
+            rest = ("\n" if sent else "") + final  # withdrawn after streaming began: the replacement on a new line
+        if rest:
+            first_at.setdefault(getattr(last, "id", None), time.perf_counter() - started)
+            yield rest
+        self.stream_stats[session_id] = self._ttft(values.get("messages", []), first_at)
+        self._pending[session_id] = asyncio.create_task(self._observe(config, values))
+
+    @staticmethod
+    def _ttft(messages: list, first_at: dict) -> dict:
+        """TTFT of the turn, measured at the harness boundary (ms): `ttft_ms` = first sentence the customer heard
+        (may be the short "let me check" said before a tool call); `ttft_content_ms` = first sentence of a reply
+        written after the tool results (a message without tool calls)."""
+        tool_msgs = {m.id for m in messages if isinstance(m, AIMessage) and m.tool_calls}
+        heard = [t for t in first_at.values() if t is not None]
+        content = [t for mid, t in first_at.items() if mid not in tool_msgs and t is not None]
+        ms = lambda xs: round(min(xs) * 1000) if xs else None  # noqa: E731
+        return {"ttft_ms": ms(heard), "ttft_content_ms": ms(content), "pre_tool_sentence": bool(set(first_at) & tool_msgs)}
+
+    @staticmethod
+    def _decider_runs(state: dict, masked: str, vault: dict) -> bool:
+        """Whether `identify_turn` will consult the decider on this turn (then the draft may be dropped)."""
+        customer = state.get("customer")
+        if not customer:
+            return False
+        n = sum(isinstance(m, HumanMessage) for m in state.get("messages", [])) + 1
+        phones = phones_in(masked, vault)
+        return bool(questions_for(mark_asked(customer, n), len(phones), asking_due(customer, n)))
 
     async def _join(self, session_id: str) -> None:
         """Wait for the observe step of the previous turn, so turn notes are written in order."""
@@ -164,12 +312,18 @@ class CallAgent:
         values = (await self.graph.aget_state(self._config(session_id))).values
         if not memory or not values.get("customer"):
             return ConsolidateResult()
+        call = dict(session_id=session_id, customer=values["customer"],
+                    channel=values.get("channel") or channel_of(values.get("identity") or {}), on=values["on"],
+                    messages=values.get("messages", []), turn_notes=values.get("turn_notes"), vault=values.get("pii"))
+        if isinstance(memory, MemoryProxy):
+            try:
+                return await memory.consolidate(**call)  # the extractor LLM runs in the mcp-memory server
+            except Exception as exc:  # server down / timeout: keep the call for `python -m core.memory.sweep --pending`
+                log.warning("end_call: memory server failed (%s); queued in %s", type(exc).__name__, PENDING_FILE)
+                queue_pending(call)
+                return ConsolidateResult()
         self._extractor = self._extractor or build_model()
-        return await consolidate(
-            memory, self._extractor, session_id=session_id, customer=values["customer"],
-            channel=values.get("channel") or channel_of(values.get("identity") or {}), on=values["on"],
-            messages=values.get("messages", []), turn_notes=values.get("turn_notes"), vault=values.get("pii"),
-        )
+        return await consolidate(memory, self._extractor, **call)
 
     async def turn_notes(self, session_id: str) -> dict:
         """Turn notes of a session (after the last observe step finished)."""
