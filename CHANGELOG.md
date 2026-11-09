@@ -16,8 +16,14 @@
 
 ## [Unreleased]
 
+### Added
+- `run_eval.py` viết lại trên `CallAgent` (C.4): `python run_eval.py --scenarios <dir> --config full|baseline_no_memory --out trace.jsonl` đúng lệnh BTC chấm chéo. Runner `eval/runners/run_scenarios.py`: ngày gọi từ `call_date` / `days_later`, định danh theo `channel` / `channel_identity`, nhận `customer_turns_asr` + `input_mode`, `seed_history` nạp vào long-term memory trước call_1 (dạng session CRM + `facts` / `products` / `blocker`, cấu hình `full`), mỗi kịch bản một schema Postgres riêng và mock tool sạch, kịch bản lỗi không làm hỏng cả lần chạy. `eval/runners/trace.py`: dựng dòng trace từ checkpoint + `turn_notes` (+ `CallAgent.stream_stats` khi harness đo TTFT), `memory_writes` gắn đúng lượt với `source` dạng `call_1#turn3`, tên tool `order.create`, validate bằng `trace_log.schema.json` trước khi ghi. `eval/runners/score.py`: gọi `reference_eval.py` của BTC rồi in bảng A.6 markdown kèm ngưỡng M1, số đo thêm (TTFT bỏ 3 lượt warm-up, TTFT lượt có / không tool, câu có nội dung sau tool, fallback, lượt dài) và danh sách ca sai làm đầu vào phân tích lỗi. `run_samples.py` thành vỏ mỏng trên runner. Test: `tests/test_run_eval.py` (fake model, không cần API), `core/memory/tests/test_seed_history.py` (Postgres).
+
+### Fixed
+- `TypedDict` lấy từ `typing_extensions` (`core/identity/model.py`, `core/loop/knowledge.py`): pydantic 2.14 từ chối `typing.TypedDict` trên Python 3.11, dù `pyproject.toml` khai `>=3.11`.
+
 ### Removed
-- Xoá `AgentHarness/` (MVP cũ, không còn dùng) và entry `harness-api` trong `pyproject.toml`. `run_eval.py` vẫn giữ vì BTC yêu cầu, nhưng còn import module đã xoá.
+- Xoá `AgentHarness/` (MVP cũ, không còn dùng) và entry `harness-api` trong `pyproject.toml`.
 
 ### Changed
 - README viết lại: bảng các phần trong repo kèm công dụng, cài đặt (uv, gói RAG tối thiểu, Postgres qua `docker-compose.yml`, Qdrant + index), chạy `harness-chat` theo từng ca (khách quen, có lịch sử, chung SĐT, Zalo/FB, khách mới), và lưu ý về `run_eval.py`, `scripts/install.sh`, `requirements.txt` đang lỗi.

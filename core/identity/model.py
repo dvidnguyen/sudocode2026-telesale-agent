@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Literal, TypedDict
+from typing import Literal
+
+from typing_extensions import TypedDict
 
 Status = Literal["known", "ambiguous", "unknown"]
 IDENTITY_KINDS = ("zalo_id", "fb_id", "phone")  # lookup order: channel ids first
