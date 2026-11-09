@@ -42,6 +42,7 @@ OUT_OF_STOCK_WORDS = ("hết hàng", "tạm hết", "không còn hàng", "chưa 
 CONFIRM_WORDS = ("đúng không", "phải không", "đúng chưa", "vẫn lấy", "vẫn là", "nhé ạ?", "chứ ạ", "được không ạ")
 DATE_RX = re.compile(r"(\d{1,2})/(\d{1,2})(?:/(\d{4}))?")
 RETURN_RX = re.compile(r"(?:đổi|trả)[^.?!\n]{0,40}?(\d{1,2})\s*ngày|(\d{1,2})\s*ngày[^.?!\n]{0,20}?(?:đổi|trả)", re.I)
+DEFECT_RX = re.compile(r"đổi mới|lỗi", re.I)
 WARRANTY_RX = re.compile(r"bảo hành[^.?!\n]{0,20}?(\d{1,2})\s*tháng", re.I)
 DELIVERY_RX = re.compile(r"giao[^.?!\n]{0,30}?(?:(\d)\s*[-–]\s*)?(\d)\s*ngày", re.I)
 FEE_RX = re.compile(r"phí[^.?!\n]{0,20}?đổi[^.?!\n]{0,20}?(\d{1,3}(?:[.,]\d{3})+|\d+\s*k)", re.I)
@@ -136,7 +137,8 @@ def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]]) -> list
                 add("in_stock", True)
             if _mentions_date(reply, r.get("restock_expected")):
                 add("restock_date", r["restock_expected"])
-    if m := RETURN_RX.search(reply):
+    # "đổi mới trong 30 ngày" is the manufacturer-defect replacement window, not the return window.
+    if m := next((m for m in RETURN_RX.finditer(reply) if not DEFECT_RX.search(m.group())), None):
         add("return_days", int(m.group(1) or m.group(2)), m.group())
     if m := WARRANTY_RX.search(reply):
         add("warranty_months", int(m.group(1)), m.group())

@@ -55,6 +55,7 @@ log = logging.getLogger(__name__)
 # End of a sentence: . ? ! … followed by whitespace, or a newline. A dot inside "4.401.000đ" is not one, and a
 # final dot is only confirmed when the next chunk starts with a space (the turn's last sentence is sent at the end).
 SENTENCE_END_RX = re.compile(r"[.?!…](?=\s)|\n")
+HOLD_MAX_WORDS = 15  # a short opening without numbers after a "let me check" may itself be one: held
 
 
 def _sentence_end(text: str, after: int) -> int | None:
@@ -84,6 +85,7 @@ class CallAgent:
         self._extractor = extractor  # end-of-call extraction model; built on first end_call
         self._observer = observer  # per-turn extraction model; None = rules only (no API key needed)
         self._pending: dict[str, asyncio.Task] = {}  # session_id → observe task of the last turn
+        self.stream_stats: dict[str, dict] = {}  # session_id → TTFT of the last streamed turn (`_ttft`)
         # baseline_no_memory never sees memory__search either.
         tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled)
         self.graph = build_graph(
@@ -157,6 +159,11 @@ class CallAgent:
         # `sent_by_msg` keeps what was sent for each message so the end of the turn sends only what is missing.
         sent, pending, cut, current = "", "", False, None
         sent_by_msg: dict[str, str] = {}
+        started, first_at = time.perf_counter(), {}  # message id → seconds when its first sentence was sent
+        # One "let me check" per turn: once one was said before a tool call, a later message's short opening
+        # sentence (no number) is held until we know whether that message also calls a tool (then it is dropped).
+        tool_ids: set[str] = set()  # messages seen carrying tool calls
+        filler_said, held = False, {}  # message id → held text
         try:
             async for mode, data in self.graph.astream(turn, config, context=self.context,
                                                       stream_mode=["updates", "messages"]):
@@ -176,11 +183,15 @@ class CallAgent:
                 chunk, meta = data
                 if cut or "reply" not in (meta.get("tags") or []) or not isinstance(chunk, AIMessageChunk):
                     continue
+                if chunk.tool_call_chunks:
+                    tool_ids.add(chunk.id)
+                    filler_said = filler_said or bool(sent_by_msg.get(chunk.id))
+                    held.pop(chunk.id, None)  # a second "let me check": never said
                 if not chunk.text or (meta.get("langgraph_node") == "turn" and not draft_safe):
                     continue
                 pieces: list[tuple[str, str]] = []  # (message id, text) ready to check and send
                 if chunk.id != current:
-                    if current is not None and pending.strip():
+                    if current is not None and (pending.strip() or current in held):
                         pieces.append((current, pending))  # previous message is complete (e.g. before a tool call)
                     current, pending = chunk.id, ""
                 pending += chunk.text
@@ -189,6 +200,17 @@ class CallAgent:
                     pieces.append((current, pending[:end]))
                     pending = pending[end:]
                 for msg_id, ready in pieces:
+                    if filler_said and not sent_by_msg.get(msg_id):  # first words of a message after the filler
+                        if msg_id in tool_ids:
+                            held.pop(msg_id, None)
+                            continue  # it calls another tool: a second "let me check", dropped
+                        ready = held.pop(msg_id, "") + ready
+                        complete = msg_id != current  # the next message started
+                        if not complete and len(ready.split()) <= HOLD_MAX_WORDS and not re.search(r"\d", ready):
+                            held[msg_id] = ready
+                            continue
+                    if not ready.strip():
+                        continue
                     if guard.problems(guard.mask_output(sent + ready), history, extra):
                         cut, pending = True, ""
                         break
@@ -196,6 +218,8 @@ class CallAgent:
                     if sent and not sent_by_msg.get(msg_id) and not sent[-1].isspace() and not ready[:1].isspace():
                         ready = " " + ready  # first sentence of a new message
                     sent_by_msg[msg_id] = sent_by_msg.get(msg_id, "") + ready
+                    first_at.setdefault(msg_id, time.perf_counter() - started)
+                    filler_said = filler_said or msg_id in tool_ids
                     sent += ready
                     yield ready
         except Exception as exc:
@@ -213,8 +237,21 @@ class CallAgent:
         else:
             rest = ("\n" if sent else "") + final  # withdrawn after streaming began: the replacement on a new line
         if rest:
+            first_at.setdefault(getattr(last, "id", None), time.perf_counter() - started)
             yield rest
+        self.stream_stats[session_id] = self._ttft(values.get("messages", []), first_at)
         self._pending[session_id] = asyncio.create_task(self._observe(config, values))
+
+    @staticmethod
+    def _ttft(messages: list, first_at: dict) -> dict:
+        """TTFT of the turn, measured at the harness boundary (ms): `ttft_ms` = first sentence the customer heard
+        (may be the short "let me check" said before a tool call); `ttft_content_ms` = first sentence of a reply
+        written after the tool results (a message without tool calls)."""
+        tool_msgs = {m.id for m in messages if isinstance(m, AIMessage) and m.tool_calls}
+        heard = [t for t in first_at.values() if t is not None]
+        content = [t for mid, t in first_at.items() if mid not in tool_msgs and t is not None]
+        ms = lambda xs: round(min(xs) * 1000) if xs else None  # noqa: E731
+        return {"ttft_ms": ms(heard), "ttft_content_ms": ms(content), "pre_tool_sentence": bool(set(first_at) & tool_msgs)}
 
     @staticmethod
     def _decider_runs(state: dict, masked: str, vault: dict) -> bool:
