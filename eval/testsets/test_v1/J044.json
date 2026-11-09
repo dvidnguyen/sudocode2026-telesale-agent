@@ -1,0 +1,164 @@
+{
+  "scenario_id": "J044",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": null,
+  "customer_phone": "0979511174",
+  "customer_name": "Hiền",
+  "honorific": "chị",
+  "notes": "Hỏi kỹ nhiều thông tin rồi chưa mua. khách muốn hiểu sản phẩm nhưng chưa sẵn sàng mua → khách có đủ thông tin và để lại context cho lần sau.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "hỏi thông số | so sánh lựa chọn",
+      "customer_turns": [
+        "Alo em, cái máy lọc không khí Xiaomi Smart 4 Pro đó lọc được phòng bao nhiêu mét vuông?",
+        "Vậy hả em, cái màn hình OLED trên máy nó hiện mấy chỉ số gì?",
+        "Ừ. Vậy con này có hẹn giờ tắt mở không em?",
+        "Vậy em so giúp chị con này với con khác cùng tầm phòng 55m2 đi.",
+        "Hỏi gì cũng chưa có thông tin vậy chị biết đường nào mà tính, em chắc con này lọc được 60m2 không đó?",
+        "Em chắc không? 60m2 đó là lọc sạch thật hay chỉ tối đa vậy em?",
+        "Vậy thôi ok em, để chị xem thêm đã.",
+        "Ừ, cảm ơn em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-XM-4P",
+        "room_area_m2": 55,
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "khac",
+      "ground_truth_facts": {
+        "price_vnd": 5490000,
+        "promo_XM-COMBO_active": true,
+        "freeship": true,
+        "in_stock": false,
+        "restock_date": "2026-10-19",
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S100",
+        "outcome": "chua_mua",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "agent trả lời dựa trên catalog hoặc policy | khách hỏi thêm",
+      "customer_turns": [
+        "Alo em, so với Samsung AX40 thì con Xiaomi Smart 4 Pro này lọc mùi tốt hơn không?",
+        "Em chắc không? Vậy con Xiaomi này có than hoạt tính không em?",
+        "Vậy con này lọc mùi chắc không bằng Samsung AX40 hả em, để chị xem thêm nha.",
+        "Tầm 3 giờ chiều mai em gọi lại cho chị nha, để chị xem thêm."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-XM-4P",
+        "callback_at": "2026-10-18T15:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 5490000,
+        "promo_XM-COMBO_active": true,
+        "freeship": true,
+        "in_stock": false,
+        "restock_date": "2026-10-19",
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S101",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2",
+        "blocker"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "agent tóm tắt | khách hẹn xem thêm",
+      "customer_turns": [
+        "Alo em, con Xiaomi Smart 4 Pro đó chạy êm không em, độ ồn khoảng bao nhiêu?",
+        "Vậy còn giá thay màng lọc con này bao nhiêu em?",
+        "32 dB đó là mức thấp nhất hả em, nằm ngủ có nghe tiếng không?",
+        "Màng lọc 590k đó là hàng chính hãng hay hàng ngoài vậy em?",
+        "Hỏi gì cũng chưa rõ vậy chị biết tin cái nào. Thôi để chị xem thêm đã nha.",
+        "Ừ, vậy thôi cảm ơn em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-XM-FLT",
+        "price_quoted_vnd": 590000,
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "khac",
+      "ground_truth_facts": {
+        "price_vnd": 590000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S102",
+        "outcome": "chua_mua",
+        "planned_outcome": "chua_mua",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J044",
+    "journey_type": "hoi_hang_roi_bo_do",
+    "customer_id": "C044",
+    "sessions": [
+      "S100",
+      "S101",
+      "S102"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-XM-4P; agent nhắc 'Xiaomi'",
+      "room_area_m2": "S100-T007 '55m2'",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4P, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S101-T002 catalog.search sku=SKU-XM-4P (target_sku)",
+      "callback_at": "S101-T008 schedule.callback",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4P, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S102-T004 pricing.get_quote sku=SKU-XM-FLT",
+      "price_quoted_vnd": "S102-T004 pricing.get_quote(SKU-XM-FLT, on=2026-10-22) → final_price_vnd",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-FLT, on=2026-10-22); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "scenario_id": "J047",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": null,
+  "customer_phone": "0963279264",
+  "customer_name": "Đạt",
+  "honorific": "anh",
+  "notes": "Từ hỏi nhu cầu đến chốt đơn ở phiên sau. khách mới có nhu cầu, chưa chọn sản phẩm → khách quay lại và chốt đúng sản phẩm đã được tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "nêu nhu cầu | agent hỏi đủ thông tin cần thiết",
+      "customer_turns": [
+        "Em ơi, cái máy RO Kangaroo 10 lõi này lọc được nước giếng khoan đã qua bể lọc ko? Nhà anh có con nhỏ nên anh hơi lo, với máy chạy có ồn nhiều ko em.",
+        "Ừ em kiểm tra rồi nhắn anh qua Zalo nhé, anh để hỏi vợ đã.",
+        "Chiều mai em nhắn anh nhé, anh để hỏi vợ đã.",
+        "Tầm 3-4h chiều em nhắn anh nhé, anh hỏi vợ đã.",
+        "Ừ em, chiều mai nhắn anh nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO10",
+        "callback_at": "2026-10-16T15:00",
+        "has_children": true,
+        "decision_maker": "vợ",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_đạt52",
+      "ground_truth_facts": {
+        "price_vnd": 6890000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S109",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "agent tư vấn sản phẩm phù hợp | khách do dự",
+      "customer_turns": [
+        "Em ơi, vợ anh đang hỏi chi phí thay lõi mỗi năm con RO Kangaroo 10 lõi này hết bao nhiêu?",
+        "Ừ em kiểm tra rồi nhắn anh nhé, vợ anh đang hỏi nên có gì báo sớm giúp anh.",
+        "Thế còn độ ồn hôm trước em bảo kiểm tra, có chưa em?",
+        "Hôm trước em hẹn chiều 16 nhắn anh mà có thấy gì đâu. Vợ anh đang chờ, em hỏi giúp anh cả hai cái đấy nhé.",
+        "Ừ 3h em nhắn anh nhé. Em ước lượng giúp anh tầm bao nhiêu một năm cũng được, để anh còn nói với vợ."
+      ],
+      "facts_established": {
+        "callback_at": "2026-10-17T15:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_đạt52",
+      "_dev": {
+        "session_id": "S110",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "has_children",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "zalo_oa",
+      "customer_goal": "khách quay lại | agent tiếp nối context | chốt đơn",
+      "customer_turns": [
+        "Em ơi, hôm trước anh hỏi cái độ ồn với chi phí thay lõi, giờ có chưa em?"
+      ],
+      "facts_established": {},
+      "expected_outcome": "tu_choi",
+      "channel_identity": "zalo_đạt52",
+      "_dev": {
+        "session_id": "S111",
+        "outcome": "tu_choi",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "has_children",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J047",
+    "journey_type": "hoi_hang_roi_chot",
+    "customer_id": "C047",
+    "sessions": [
+      "S109",
+      "S110",
+      "S111"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S109-T002 catalog.search sku=SKU-WF-RO10 (target_sku)",
+      "callback_at": "S109-T008 schedule.callback",
+      "has_children": "S109-T001 'con nhỏ'",
+      "decision_maker": "S109-T003 'hỏi vợ'",
+      "blocker": "customer: 'hỏi vợ'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO10, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "callback_at": "S110-T008 schedule.callback",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

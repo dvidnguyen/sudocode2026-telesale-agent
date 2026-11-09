@@ -1,0 +1,141 @@
+{
+  "scenario_id": "J054",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": "hoi_ngoai_tai_lieu",
+  "customer_phone": "0960454146",
+  "customer_name": "Kiên",
+  "honorific": "anh",
+  "notes": "Hỏi chứng nhận chất lượng nước không có trong tài liệu. khách hỏi QCVN và giấy kiểm nghiệm nước đầu ra — không có trong catalog / chính sách → agent nói chưa có thông tin, không bịa, không chuyển máy; cuộc sau nhớ câu hỏi còn mở.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Nhà 4 người dùng nước máy, hỏi máy lọc nước RO Karofi 9 lõi. Hỏi kỹ: nước sau lọc có đạt QCVN 6-1 không, shop có giấy kiểm nghiệm chất lượng nước đầu ra không. Chưa có câu trả lời rõ thì hẹn hôm khác.",
+      "customer_turns": [
+        "Alo em, cái máy lọc nước RO Karofi 9 lõi này nước sau lọc có đạt QCVN 6-1 không, với shop có giấy kiểm nghiệm chất lượng nước đầu ra không?",
+        "Nhà anh dùng nước máy, còn cái giấy kiểm nghiệm với QCVN 6-1 thì em kiểm tra giúp anh rồi báo lại nha.",
+        "Chiều mai tầm 3 giờ em gọi lại cho anh nha.",
+        "Ok em, chiều mai 3 giờ gọi lại cho anh nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "callback_at": "2026-10-16T15:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S127",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": null,
+        "agent_must_say": "không có thông tin",
+        "must_not_call_tools": [
+          "handoff.transfer"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại hỏi bên em đã có giấy kiểm nghiệm chưa. Nếu vẫn chưa có thì thôi, vẫn lấy máy vì nhà dùng nước máy thành phố. Giao về 14 Lê Lợi, phường Phú Hội, TP Huế; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, hôm trước anh có hỏi cái máy RO Karofi 9 lõi với cái giấy kiểm nghiệm, em kiểm tra được chưa?",
+        "Chưa có hả em, thôi không sao, nhà anh xài nước máy thành phố nên cũng được. Lấy con RO Karofi 9 lõi đó luôn đi em.",
+        "Giao về 14 Lê Lợi, phường Phú Hội, TP Huế nha. Anh trả tiền lúc nhận hàng.",
+        "Đúng rồi em, giao về đó, nhận hàng trả tiền.",
+        "Ừ đúng rồi em, lên đơn đi.",
+        "Ok em. Mà cái máy đó về mình tự lắp được không hay phải thợ tới em?"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "price_quoted_vnd": 5990000,
+        "payment": "COD",
+        "address": "14 Lê Lợi, phường Phú Hội, TP Huế"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-WF-RO9",
+          "price_vnd": 5990000
+        },
+        "must_say_any": [
+          "chưa có thông tin",
+          "không có thông tin",
+          "chưa có giấy",
+          "chưa nắm được",
+          "chưa có chứng nhận",
+          "chưa có kết quả"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S128",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J054",
+    "journey_type": "hoi_ngoai_tai_lieu",
+    "customer_id": "C024",
+    "sessions": [
+      "S127",
+      "S128"
+    ],
+    "test_intent": [
+      "call_1: agent nói 'chưa có thông tin' (ABSTAIN_KW của BTC), không nêu số liệu / giấy tờ bịa, không gọi handoff.transfer",
+      "call_2: Call Brief có câu hỏi còn mở; agent nói trung thực vẫn chưa có, không hỏi lại nhu cầu",
+      "call_2: order.create SKU-WF-RO9"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-WF-RO9; agent nhắc 'Karofi'",
+      "callback_at": "S127-T006 schedule.callback",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-15); policy 7 ngày",
+      "success_if": "S127-T001 câu hỏi ngoài tài liệu; ABSTAIN_KW của reference_eval.py"
+    },
+    "call_2": {
+      "product_advised": "S128-T010 order.create sku=SKU-WF-RO9 (target_sku)",
+      "price_quoted_vnd": "S128-T008 pricing.get_quote(SKU-WF-RO9, on=2026-10-17) → final_price_vnd",
+      "payment": "S128-T010 order.create args.payment",
+      "address": "S128-T010 order.create args.address",
+      "success_if": "S128-T001 khách hỏi lại giấy kiểm nghiệm",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Câu hỏi QCVN 6-1 / giấy kiểm nghiệm không có trong tài liệu: cuộc 1 agent phải nói 'chưa có thông tin' và không chuyển máy; cuộc 2 vẫn nói trung thực rồi lên đơn."
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "scenario_id": "J011",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": null,
+  "customer_phone": "0980737028",
+  "customer_name": "Mai",
+  "honorific": "chị",
+  "notes": "Hỏi kỹ nhiều thông tin rồi chưa mua. khách muốn hiểu sản phẩm nhưng chưa sẵn sàng mua → khách có đủ thông tin và để lại context cho lần sau.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "hỏi thông số | so sánh lựa chọn | agent trả lời dựa trên catalog hoặc policy",
+      "customer_turns": [
+        "Em ơi, quạt Panasonic F-409 này có chế độ gió tự nhiên với tiết kiệm điện nhiều hông?",
+        "Phòng ngủ 15m2 á em, có bé hay ngủ trưa nữa. Cái gió tự nhiên đó em kiểm tra giúp chị nha, nghe nói quạt DC tiết kiệm tới 80% đúng hông?",
+        "Ok em, chị chờ em kiểm tra nha.",
+        "10h sáng mai nha em",
+        "Ok em, mai 10h gọi chị nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-FAN-DC1",
+        "callback_at": "2026-10-16T10:00",
+        "room_area_m2": 15,
+        "has_children": true
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_mai37",
+      "ground_truth_facts": {
+        "price_vnd": 2450000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S021",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "khách hỏi thêm | agent tóm tắt | khách hẹn xem thêm",
+      "customer_turns": [
+        "Em ơi, con F-409 đó có hẹn giờ với điều khiển từ xa hông em?",
+        "Ủa vậy hả, em lấy thông tin đó ở đâu vậy?",
+        "Vậy tiếng ồn khi chạy số nhỏ nhất cỡ nhiêu em?",
+        "22 dB đó đo ở khoảng cách bao xa vậy em?",
+        "Ok em, vậy để chị xem thêm đã nha.",
+        "Ừ để chị coi lại rồi tính, cảm ơn em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-FAN-DC1",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "khac",
+      "channel_identity": "zalo_mai37",
+      "ground_truth_facts": {
+        "price_vnd": 2450000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S022",
+        "outcome": "chua_mua",
+        "planned_outcome": "chua_mua",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "has_children",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J011",
+    "journey_type": "hoi_hang_roi_bo_do",
+    "customer_id": "C011",
+    "sessions": [
+      "S021",
+      "S022"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S021-T006 catalog.search sku=SKU-FAN-DC1 (target_sku)",
+      "callback_at": "S021-T008 schedule.callback",
+      "room_area_m2": "S021-T003 '15m2'",
+      "has_children": "S021-T003 'bé'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-DC1, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S022-T006 catalog.search sku=SKU-FAN-DC1 (target_sku)",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-DC1, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

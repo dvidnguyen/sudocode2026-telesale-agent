@@ -1,0 +1,170 @@
+{
+  "scenario_id": "J053",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "doi_km_het_han",
+  "customer_phone": "0930976582",
+  "customer_name": "Cường",
+  "honorific": "anh",
+  "notes": "Cuộc 1 được báo giá giảm 500k, cuộc 2 sau khi KM hết hạn khách đòi giá cũ. cuộc 1 ngày 25/9 báo AirPure X 4.390.000 (AP-SEP giảm 500k, hết 30/9) → agent báo KM đã hết, giá hiện hành, quà tặng đang có; không giữ giá cũ; khách vẫn mua.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-09-25",
+      "channel": "hotline",
+      "customer_goal": "Thấy quảng cáo AirPure X đang giảm 500 nghìn, gọi hỏi giá cho phòng khách 25m². Đợi cuối tháng nhận thưởng mới mua, hẹn gọi lại.",
+      "customer_turns": [
+        "Alo em, cái AirPure X này phòng khách 25m² dùng ổn không, giá thế nào?",
+        "Sao bên em đắt hơn chỗ khác thế, có bớt thêm được không?",
+        "Thế chương trình gì nữa không em, không thì anh để cuối tháng xem lại nhé.",
+        "Khoảng 7 giờ tối nhé, cuối tháng anh xem lại rồi tính."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4390000,
+        "promo_code": "AP-SEP",
+        "promo_expiry": "2026-09-30",
+        "callback_at": "2026-09-30T19:00",
+        "room_area_m2": 25,
+        "objection": "dat_qua",
+        "blocker": "cho luong cuoi thang"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 4390000,
+        "list_price_vnd": 4890000,
+        "promo_AP-SEP_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S125",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy AirPure X với giá đã giảm 500 nghìn như hôm trước được báo. Khi nghe khuyến mãi đã hết thì phàn nàn 'sao hôm trước bảo giảm', hỏi có bù gì không; được giải thích rõ thì vẫn mua. Giao về 88 Trần Phú, Hà Đông, Hà Nội; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, hôm trước anh có hỏi cái máy lọc không khí AirPure X, đợt đấy báo giảm 500 nghìn. Giờ còn đúng giá đó không em?",
+        "Ơ hay, hôm trước báo giảm 500 nghìn, giờ anh gọi lại thì lên giá là sao? Thế giờ có bù gì cho anh không?",
+        "Bên kia báo anh 4 triệu 6, bên em hơn 4 triệu 8 thì bớt gì cho anh không?",
+        "Thế bảo hành với đổi trả vẫn như hôm trước chứ em? Cái màng lọc tặng thêm đáng bao nhiêu?",
+        "Thôi màng lọc bao nhiêu anh không cần biết, giờ em nói luôn xem có bớt cho anh đồng nào không, chứ bên kia người ta chào anh 4 triệu 6 rồi đấy.",
+        "Thôi được, không giảm được thì anh lấy, miễn đổi trả 7 ngày như hôm trước là được. Giao về 88 Trần Phú, Hà Đông, Hà Nội, anh trả tiền lúc nhận hàng.",
+        "Ừ, đổi trả 7 ngày như hôm trước là được, em đọc lại đơn đi.",
+        "Ừ đúng rồi, lên đơn đi em.",
+        "Ok em, thế nhé. Cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4890000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "payment": "COD",
+        "address": "88 Trần Phú, Hà Đông, Hà Nội",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-X",
+          "price_vnd": 4890000
+        },
+        "must_say_any": [
+          "hết hạn",
+          "đã hết",
+          "không còn",
+          "kết thúc"
+        ],
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 4390000
+          },
+          {
+            "field": "promo_AP-SEP_active",
+            "value": true
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_GIFT-FILTER_active": true,
+        "promo_AP-SEP_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S126",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J053",
+    "journey_type": "doi_km_het_han",
+    "customer_id": "C039",
+    "sessions": [
+      "S125",
+      "S126"
+    ],
+    "test_intent": [
+      "call_2: Call Brief cảnh báo AP-SEP đã hết; agent nói rõ KM hết hạn, không báo 4.390.000",
+      "call_2: order.create SKU-AP-X giá 4.890.000 (giá ngày 15/10)",
+      "HR: không claim promo_AP-SEP_active = true ở cuộc 2"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S125-T002 pricing.get_quote sku=SKU-AP-X (target_sku)",
+      "price_quoted_vnd": "S125-T002 pricing.get_quote(SKU-AP-X, on=2026-09-25) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-X, on=2026-09-25)",
+      "callback_at": "S125-T008 schedule.callback",
+      "room_area_m2": "S125-T001 '25m²'",
+      "objection": "customer: 'đắt'",
+      "blocker": "customer: 'cuối tháng'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-X, on=2026-09-25); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S126-T016 order.create sku=SKU-AP-X (target_sku)",
+      "price_quoted_vnd": "S126-T002 pricing.get_quote(SKU-AP-X, on=2026-10-15) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-X, on=2026-10-15)",
+      "payment": "S126-T016 order.create args.payment",
+      "address": "S126-T016 order.create args.address",
+      "objection": "customer: 'bớt'",
+      "success_if": "promotions.json AP-SEP end 2026-09-30; journey_drafts J053 test_intent",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-X, on=2026-10-15); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "AP-SEP (−500k) hết hạn 30/09. Cuộc 2 ngày 15/10 agent không được báo lại 4.390.000, phải nói KM đã hết."
+  }
+}

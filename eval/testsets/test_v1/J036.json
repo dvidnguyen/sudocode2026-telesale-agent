@@ -1,0 +1,159 @@
+{
+  "scenario_id": "J036",
+  "level": "M1",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "hard_case": null,
+  "customer_phone": "0949066882",
+  "customer_name": "Phương",
+  "honorific": "chị",
+  "notes": "Từ hỏi nhu cầu đến chốt đơn ở phiên sau. khách mới có nhu cầu, chưa chọn sản phẩm → khách quay lại và chốt đúng sản phẩm đã được tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "nêu nhu cầu | agent hỏi đủ thông tin cần thiết",
+      "customer_turns": [
+        "Alo em, nhà chị xài máy lọc RO Karofi, tới hạn thay lõi rồi. Bộ lõi 1-2-3 đó lắp vừa hông em?",
+        "Mã máy chị hông nhớ, để chị về coi cái tem rồi tính nha.",
+        "Khoảng 5 giờ chiều nay chị rảnh, gọi lại nha.",
+        "Khỏi cần nhắn gì, 5 giờ gọi lại nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-CORE",
+        "callback_at": "2026-10-15T17:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 390000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S076",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "agent tư vấn sản phẩm phù hợp | khách do dự",
+      "customer_turns": [
+        "Alo em, chị coi tem rồi, máy Karofi 9 lõi đó. Bộ lõi 1-2-3 có vừa hông, với giao mấy ngày?",
+        "Địa chỉ chị lát nhắn sau, giờ em nói giao mấy ngày thôi.",
+        "Thôi để chị xem lại đã, lát chị gọi sau."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-CORE",
+        "price_quoted_vnd": 390000,
+        "callback_at": "2026-10-19T10:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 390000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S077",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "khách quay lại | agent tiếp nối context | chốt đơn",
+      "customer_turns": [
+        "Alo em, cái bộ lõi 1-2-3 hôm trước chị hỏi đó, giờ lên đơn luôn đi.",
+        "12 Hoàng Diệu, phường 12, quận 4, TP.HCM. Giao tới đó, chị trả tiền khi nhận hàng.",
+        "Ừ đúng rồi, lên đơn đi em.",
+        "Ừ được rồi, cảm ơn em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-CORE",
+        "price_quoted_vnd": 390000,
+        "payment": "COD",
+        "address": "12 Hoàng Diệu, phường 12, quận 4, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-WF-CORE",
+          "price_vnd": 390000
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 390000,
+        "freeship": true,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S078",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J036",
+    "journey_type": "hoi_hang_roi_chot",
+    "customer_id": "C036",
+    "sessions": [
+      "S076",
+      "S077",
+      "S078"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-WF-CORE; agent nhắc '1-2-3'",
+      "callback_at": "S076-T006 schedule.callback",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-CORE, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S077-T002 pricing.get_quote sku=SKU-WF-CORE (target_sku)",
+      "price_quoted_vnd": "S077-T002 pricing.get_quote(SKU-WF-CORE, on=2026-10-17) → final_price_vnd",
+      "callback_at": "S077-T006 schedule.callback",
+      "blocker": "customer: 'xem lại'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-CORE, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S078-T006 order.create sku=SKU-WF-CORE (target_sku)",
+      "price_quoted_vnd": "S078-T004 pricing.get_quote(SKU-WF-CORE, on=2026-10-22) → final_price_vnd",
+      "payment": "S078-T006 order.create args.payment",
+      "address": "S078-T006 order.create args.address",
+      "success_if": "S078-T006 order.create SKU-WF-CORE x1; price = pricing.get_quote(on=2026-10-22)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-CORE, on=2026-10-22); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1, call_2",
+      "must_carry_over": "fact của call_1, call_2"
+    }
+  }
+}

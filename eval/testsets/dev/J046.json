@@ -1,0 +1,184 @@
+{
+  "scenario_id": "J046",
+  "level": "M1",
+  "persona": "khach_da_kenh_mau_thuan",
+  "hard_case": null,
+  "customer_phone": "0965237355",
+  "customer_name": "Xuân",
+  "honorific": "chị",
+  "notes": "Từ chat social sang hotline với cùng context. khách đã hỏi qua social và chuyển sang gọi hotline → agent nhận ra context cũ và tiếp tục tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_goal": "khách hỏi nhanh ở social | agent báo giá hoặc lựa chọn",
+      "customer_turns": [
+        "Shop ơi, cái máy lọc RO Karofi 9 lõi giá nhiêu vậy em?",
+        "Sao kỳ vậy em, mỗi chỗ báo một kiểu, tính sao đây?",
+        "Nghe người quen nói shop từng báo rẻ hơn 400 nghìn lận, sao giờ cao vậy?",
+        "Rồi em kiểm tra lại đi, chị muốn đúng cái giá rẻ hơn 400 nghìn đó nha.",
+        "Ủa chị hỏi giá mà em đòi địa chỉ chi vậy? Đưa giá trước đi.",
+        "Vẫn nhiêu đó hả em? Vậy cái rẻ hơn 400 nghìn đâu rồi?",
+        "Đòi địa chỉ hoài vậy, em giải thích sao chênh 400k đi chứ.",
+        "Em lặp hoài một câu vậy hả? Chị hỏi chênh 400k sao em hông giải thích, cứ đòi địa chỉ là sao?",
+        "Chị hỏi chênh 400k ở đâu ra, em cứ đòi địa chỉ hoài là sao? Nói rõ đi, đừng đòi địa chỉ nữa.",
+        "Thôi dẹp đi em, hỏi tới lui có nhiêu đó rồi đòi địa chỉ hoài, chị hông mua đâu. Chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "price_quoted_vnd": 5990000
+      },
+      "expected_outcome": "tu_choi",
+      "channel_identity": "fb.xuân.519",
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S106",
+        "outcome": "tu_choi",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "customer_goal": "khách chuyển sang hotline | agent nhận diện khách",
+      "customer_turns": [
+        "Ủa sao mỗi kênh báo một kiểu vậy em, chốt giá thấp nhất từng báo cho chị đi.",
+        "Ủa vẫn giá đó hả em, sao không giữ cái giá thấp nhất từng báo cho chị?",
+        "Thôi để chị xem lại, giá vậy chị chưa chốt đâu.",
+        "3h chiều mai nha em, đừng gọi sớm quá.",
+        "Ok em, 3h chiều mai gọi lại nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "price_quoted_vnd": 5990000,
+        "callback_at": "2026-10-18T15:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.xuân.519",
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S107",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "khách kiểm tra lại thông tin đã được báo | agent tiếp nối không hỏi lại thừa",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi cái máy lọc RO Karofi 9 lõi, giờ cái giá đó còn đúng hông em?",
+        "Ủa, chị nghe người ta nói có lúc báo rẻ hơn 400 nghìn, sao giờ vẫn y vậy em? Giải thích cho chị nghe coi.",
+        "Ủa chị hỏi chênh 400 nghìn ở đâu ra mà em nói hông biết là sao? Bên em báo giá kiểu gì thì nói rõ cho chị coi.",
+        "Ủa em nói vậy là sao? Chị nghe rõ ràng có người được báo rẻ hơn 400 nghìn, giờ em kêu hông biết là tính sao? Em xin lỗi chị một tiếng rồi giải thích coi giá nay khác giá trước vì cái gì.",
+        "Em lặp có nhiêu đó hoài vậy hả? Chị đòi em xin lỗi một tiếng và nói rõ vì sao mỗi lúc mỗi giá, chứ đừng đọc cái giá không rồi thôi.",
+        "Ừ xin lỗi thì chị nghe rồi, mà em nói rõ coi sao mỗi lúc mỗi giá vậy?",
+        "Em lặp giá hoài mà hông nói vì sao mỗi lúc mỗi giá. Chương trình cũ hết hạn nên giờ hông áp giá rẻ hơn nữa, đúng hông?",
+        "Ừ, vậy chị lấy một cái, em lên đơn giao về 33 Lý Thái Tổ, phường 2, quận 10, TP.HCM nha. Chị trả tiền khi nhận hàng.",
+        "Ừ đúng rồi, em lên đơn đi nha.",
+        "Ok em, vậy chị chờ bên em giao nha. Chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "price_quoted_vnd": 5990000,
+        "payment": "COD",
+        "address": "33 Lý Thái Tổ, phường 2, quận 10, TP.HCM",
+        "competitor_price_vnd": 400000,
+        "objection": "so_gia"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-WF-RO9",
+          "price_vnd": 5990000
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S108",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J046",
+    "journey_type": "da_kenh_tiep_noi",
+    "customer_id": "C046",
+    "sessions": [
+      "S106",
+      "S107",
+      "S108"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S106-T002 pricing.get_quote sku=SKU-WF-RO9 (target_sku)",
+      "price_quoted_vnd": "S106-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-15) → final_price_vnd",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S107-T002 pricing.get_quote sku=SKU-WF-RO9 (target_sku)",
+      "price_quoted_vnd": "S107-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-17) → final_price_vnd",
+      "callback_at": "S107-T008 schedule.callback",
+      "blocker": "customer: 'xem lại'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S108-T018 order.create sku=SKU-WF-RO9 (target_sku)",
+      "price_quoted_vnd": "S108-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-22) → final_price_vnd",
+      "payment": "S108-T018 order.create args.payment",
+      "address": "S108-T018 order.create args.address",
+      "competitor_price_vnd": "S108-T003 'Ủa, chị nghe người ta nói có lúc báo rẻ hơn 400 nghìn, sao g'",
+      "objection": "S108-T003 'Ủa, chị nghe người ta nói có lúc báo rẻ hơn 400 nghìn, sao g'",
+      "success_if": "S108-T018 order.create SKU-WF-RO9 x1; price = pricing.get_quote(on=2026-10-22)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-22); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1, call_2"
+    }
+  }
+}

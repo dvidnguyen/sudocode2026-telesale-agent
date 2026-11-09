@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duyệt nhãn kịch bản</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #14171c; --muted: #5b6472; --line: #e3e6eb; --soft: #f0f2f5;
+  --ok: #1a7f4b; --ok-bg: #e6f4ec; --warn: #9a6100; --warn-bg: #fdf3e1; --bad: #b42318; --bad-bg: #fdecea;
+  --info: #1d5fbf; --info-bg: #e8f0fc;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111317; --panel: #1a1d23; --ink: #e8eaee; --muted: #9aa3b0; --line: #2b2f37; --soft: #22262d;
+    --ok: #4cc488; --ok-bg: #16301f; --warn: #e3a53b; --warn-bg: #33270f; --bad: #f2756a; --bad-bg: #3a1a17;
+    --info: #78a7f0; --info-bg: #182740; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); padding: 12px 16px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+h1 { font-size: 18px; margin: 0 0 6px; }
+.bar { height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; margin: 6px 0; }
+.bar > div { height: 100%; background: var(--ok); transition: width .2s; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.muted { color: var(--muted); }
+input, textarea, select, button { font: inherit; color: inherit; }
+input, textarea, select { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+button { border: 1px solid var(--line); background: var(--soft); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; font-weight: 600; }
+button.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+button.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.guide { background: var(--info-bg); border-radius: 8px; padding: 10px 14px; margin: 16px 0; }
+.guide ol { margin: 4px 0 0 18px; padding: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin: 16px 0; }
+.card > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.card > summary::-webkit-details-marker { display: none; }
+.card .body { padding: 0 16px 16px; border-top: 1px solid var(--line); }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--soft); white-space: nowrap; }
+.chip.hard { background: var(--info-bg); color: var(--info); font-weight: 600; }
+.st-approved { background: var(--ok-bg); color: var(--ok); }
+.st-changes_requested, .st-stale { background: var(--warn-bg); color: var(--warn); }
+.st-rejected { background: var(--bad-bg); color: var(--bad); }
+h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); margin: 18px 0 6px; }
+.call { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.turns { margin: 6px 0; padding-left: 0; list-style: none; }
+.turns li { padding: 3px 0; border-top: 1px dashed var(--line); }
+.turns li::before { content: "Khách: "; color: var(--muted); font-size: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+td { padding: 4px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+td:first-child { color: var(--muted); width: 22%; }
+td:last-child { color: var(--muted); width: 32%; font-size: 12px; }
+code, pre { background: var(--soft); border-radius: 4px; font-size: 12.5px; }
+code { padding: 0 4px; }
+pre { padding: 6px 8px; margin: 0; white-space: pre-wrap; word-break: break-word; }
+.alert { border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
+.alert.warn { background: var(--warn-bg); color: var(--warn); }
+.actions { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.actions textarea { width: 100%; min-height: 60px; margin: 6px 0; }
+.hist { font-size: 13px; margin-top: 8px; }
+.err { color: var(--bad); font-weight: 600; }
+@media (max-width: 600px) { td:first-child { width: 30%; } td:last-child { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Duyệt nhãn kịch bản (format BTC)</h1>
+    <div class="bar"><div id="prog" style="width:0"></div></div>
+    <div class="row">
+      <span id="counts" class="muted">Đang tải…</span>
+      <span style="flex:1"></span>
+      <label class="muted">Người duyệt <input id="reviewer" placeholder="tên" size="12"></label>
+      <select id="set"><option value="test_v1">Test v1 (đóng băng)</option><option value="dev">Dev</option></select>
+      <select id="filter">
+        <option value="all">Tất cả</option>
+        <option value="todo">Chưa duyệt / cần duyệt lại</option>
+        <option value="approved">Đã duyệt</option>
+        <option value="changes_requested">Yêu cầu sửa</option>
+      </select>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="guide">
+    <b>Cách duyệt một thẻ</b> — mỗi thẻ là một kịch bản BTC (một khách, 2–3 cuộc). Nhãn sinh từ transcript dev + mock BTC; cột phải ghi bằng chứng.
+    <ol>
+      <li><b>Lời khách</b>: đọc được, đúng thứ tự, đủ để agent làm việc (không cần lời agent cũ).</li>
+      <li><b>facts_established</b>: fact khách cho trong cuộc đó, đúng số (giá theo ngày gọi).</li>
+      <li><b>must_not_ask</b>: slot khách đã cho ở cuộc trước, agent không được hỏi mở lại. <b>must_carry_over</b>: fact phải dùng lại.</li>
+      <li><b>success_if</b>: điều kiện thành công chấm được bằng <code>reference_eval.py</code>, đúng ý đồ của journey.</li>
+      <li><b>ground_truth_facts</b>: sự thật ngày đó từ mock BTC để chấm bịa (HR). <b>memory_expectation</b>: bộ nhớ phải ghi gì / thay gì.</li>
+    </ol>
+    Duyệt hết test v1 → bộ đóng băng. Yêu cầu sửa / Loại phải ghi lý do; sửa <code>overrides.json</code> rồi chạy lại <code>python -m eval.testsets.build_from_dev</code>; thẻ đã duyệt mà nhãn đổi sẽ về <i>cần duyệt lại</i>. Mỗi lần bấm lưu vào <code>eval/testsets/review_state.json</code>.
+  </div>
+  <div id="list"></div>
+</main>
+<script>
+const STATUS = {pending: "chưa duyệt", approved: "đã duyệt", changes_requested: "yêu cầu sửa", rejected: "đã loại", stale: "cần duyệt lại (nhãn đã đổi)"};
+const CH = {hotline: "Hotline", zalo_oa: "Zalo OA", chat_fanpage: "Fanpage"};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const js = v => esc(JSON.stringify(v, null, 1).replace(/\n\s*/g, " "));
+const reviewerInput = document.getElementById("reviewer");
+try { reviewerInput.value = localStorage.getItem("reviewer") || ""; } catch (e) {}
+reviewerInput.addEventListener("change", () => { try { localStorage.setItem("reviewer", reviewerInput.value); } catch (e) {} });
+let DATA = null, OPEN = new Set();
+document.getElementById("filter").addEventListener("change", render);
+document.getElementById("set").addEventListener("change", render);
+
+async function load() {
+  const r = await fetch("/api/scenarios");
+  DATA = await r.json();
+  if (DATA.error) { document.getElementById("list").innerHTML = `<p class="err">${esc(DATA.error)}</p>`; return; }
+  render();
+}
+
+function labelRow(name, value, ev) {
+  if (value === undefined || value === null || (Array.isArray(value) && !value.length) || (typeof value === "object" && !Object.keys(value).length)) return "";
+  const shown = typeof value === "object" ? `<pre>${js(value)}</pre>` : esc(value);
+  return `<tr><td>${name}</td><td>${shown}</td><td>${esc(ev || "")}</td></tr>`;
+}
+
+function callBlock(name, c, ev, scn) {
+  const turns = (c.customer_turns_asr || c.customer_turns).map(t => `<li>${esc(t)}</li>`).join("");
+  const gt = c.ground_truth_facts ? Object.fromEntries(Object.entries(c.ground_truth_facts).filter(([k]) => !k.startsWith("_"))) : null;
+  return `<div class="call">
+    <div class="row"><b>${name.replace("call_", "Cuộc ")}</b>
+      <span class="chip">${c.call_date}</span><span class="chip">${CH[c.channel] || c.channel}${c.channel_identity ? " · " + esc(c.channel_identity) : ""}</span>
+      ${c.input_mode ? `<span class="chip st-stale">${c.input_mode}</span>` : ""}
+      <span class="chip">kết quả dự kiến: ${c.expected_outcome}</span>
+      ${c._dev ? `<span class="chip muted">${c._dev.session_id} · dev: ${c._dev.outcome}${c._dev.n_warnings ? " · " + c._dev.n_warnings + " cảnh báo" : ""}</span>` : ""}</div>
+    ${c.customer_goal ? `<div class="muted">${esc(c.customer_goal)}</div>` : ""}
+    <ul class="turns">${turns}</ul>
+    <table>
+      ${labelRow("facts_established", c.facts_established, Object.entries(ev).filter(([k]) => k in (c.facts_established || {})).map(([k, v]) => k + ": " + v).join(" · "))}
+      ${labelRow("must_not_ask", c.must_not_ask, ev.must_not_ask)}
+      ${labelRow("must_carry_over", c.must_carry_over, ev.must_carry_over)}
+      ${labelRow("success_if", c.success_if, ev.success_if)}
+      ${labelRow("ground_truth_facts", gt, ev.ground_truth_facts)}
+      ${labelRow("memory_expectation", c.memory_expectation, ev.memory_expectation)}
+    </table>
+  </div>`;
+}
+
+function card(item) {
+  const s = item.scenario, st = item.review.status, ev = s._evidence || {}, src = s._source || {};
+  const hist = item.review.history.slice().reverse().map(h =>
+    `<div>${h.at.replace("T", " ").slice(0, 16)} · <b>${esc(h.by)}</b> · ${h.action}${h.note ? " — " + esc(h.note) : ""}</div>`).join("");
+  return `<details class="card" data-id="${s.scenario_id}" ${OPEN.has(s.scenario_id) ? "open" : ""}>
+    <summary>
+      <b>${s.scenario_id}</b>
+      ${s.hard_case ? `<span class="chip hard">ca khó · ${esc(s.hard_case)}</span>` : `<span class="chip">${esc(src.journey_type)}</span>`}
+      <span>${esc(s.honorific)} ${esc(s.customer_name)} · ${Object.keys(s.calls).length} cuộc</span>
+      <span style="flex:1"></span>
+      ${s._overrides ? `<span class="chip">có nhãn tay</span>` : ""}
+      <span class="chip st-${st}">${STATUS[st]}</span>
+    </summary>
+    <div class="body">
+      <p class="muted">${esc(s.notes)}${s.seed_history ? ` · seed_history: ${s.seed_history.length} phiên cũ từ CRM` : ""}</p>
+      ${(src.test_intent || []).length ? `<h3>Bài test kiểm gì</h3><ul>${src.test_intent.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${s._overrides ? `<div class="alert warn"><b>Nhãn tay:</b> ${esc(s._overrides.why)}</div>` : ""}
+      <h3>Từng cuộc gọi</h3>
+      ${Object.entries(s.calls).map(([n, c]) => callBlock(n, c, ev[n] || {}, s)).join("")}
+      <div class="actions">
+        <textarea placeholder="Ghi chú (bắt buộc khi yêu cầu sửa / loại)" id="note-${s.scenario_id}"></textarea>
+        <div class="row">
+          <button class="ok" onclick="decide('${s.scenario_id}','approve')">Duyệt</button>
+          <button class="warn" onclick="decide('${s.scenario_id}','changes')">Yêu cầu sửa</button>
+          <button class="bad" onclick="decide('${s.scenario_id}','reject')">Loại</button>
+          <button onclick="decide('${s.scenario_id}','reset')">Đặt lại</button>
+          <span class="err" id="err-${s.scenario_id}"></span>
+        </div>
+        ${hist ? `<div class="hist muted">${hist}</div>` : ""}
+      </div>
+    </div>
+  </details>`;
+}
+
+function render() {
+  const set = document.getElementById("set").value, f = document.getElementById("filter").value;
+  const all = DATA.sets[set] || [];
+  const cards = all.filter(c => f === "all" ? true : f === "todo" ? ["pending", "stale"].includes(c.review.status) : c.review.status === f);
+  document.querySelectorAll("details.card[open]").forEach(d => OPEN.add(d.dataset.id));
+  document.getElementById("list").innerHTML = cards.map(card).join("") || '<p class="muted">Không có thẻ nào.</p>';
+  document.querySelectorAll("details.card").forEach(d => d.addEventListener("toggle", () => {
+    d.open ? OPEN.add(d.dataset.id) : OPEN.delete(d.dataset.id); }));
+  const ok = all.filter(c => c.review.status === "approved").length, hard = all.filter(c => c.scenario.hard_case);
+  document.getElementById("prog").style.width = (all.length ? 100 * ok / all.length : 0) + "%";
+  document.getElementById("counts").textContent =
+    `${set}: đã duyệt ${ok}/${all.length} · ca khó ${hard.filter(c => c.review.status === "approved").length}/${hard.length}` +
+    (set === "test_v1" ? (DATA.test_v1_frozen ? " · ĐÃ ĐÓNG BĂNG" : " · chưa đóng băng") : "");
+}
+
+async function decide(id, action) {
+  const err = document.getElementById("err-" + id);
+  err.textContent = "";
+  const r = await fetch("/api/decision", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({scenario_id: id, action, note: document.getElementById("note-" + id).value, reviewer: reviewerInput.value})});
+  const res = await r.json();
+  if (!r.ok) { err.textContent = res.error; return; }
+  OPEN.add(id);
+  await load();
+}
+load();
+</script>
+</body>
+</html>

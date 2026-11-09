@@ -1,0 +1,131 @@
+{
+  "scenario_id": "J014",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0925877188",
+  "customer_name": "Huy",
+  "honorific": "anh",
+  "notes": "Từ so sánh giá đến đồng ý mua vì giá trị đi kèm. khách quan tâm giá và nhắc đối thủ → khách chấp nhận mua khi agent giải thích đúng giá trị, chính sách hoặc khuyến mãi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "hỏi giá | nêu giá đối thủ | agent kiểm tra giá và khuyến mãi",
+      "customer_turns": [
+        "Alo em, nồi chiên không dầu Lock&Lock 4L bên em giá sao, có giảm gì không? Chỗ khác anh thấy khoảng 1 triệu 650 rồi.",
+        "Nhà anh 3 người, mà bên em không giảm thêm thì có tặng gì kèm không?",
+        "Thế còn bớt thêm chút nào nữa không em, không thì anh tính lại đã.",
+        "Để anh xem thêm đã, khi nào anh cần anh gọi lại.",
+        "Ok em, để anh xem thêm đã."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AF-4L",
+        "price_quoted_vnd": 1890000,
+        "competitor_price_vnd": 1650000,
+        "objection": "so_gia",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "khac",
+      "ground_truth_facts": {
+        "price_vnd": 1890000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S027",
+        "outcome": "chua_mua",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "giải thích giá trị đi kèm | khách cân nhắc | chốt hoặc hẹn gọi lại",
+      "customer_turns": [
+        "Alo em, hôm trước anh có hỏi cái nồi chiên Lock&Lock 4L đó. Giờ giá sao, có giảm hay tặng gì chưa em?",
+        "Vẫn giá đó hả. Chỗ khác anh thấy 1 triệu 650, bên em bớt được chút nào không?",
+        "Bớt không được thì bảo hành với đổi trả sao em? Có gì bù thêm cho anh không?",
+        "Đổi trả thì trong bao nhiêu ngày em? Nói rõ chút anh mới tính.",
+        "7 ngày đó lỗi kỹ thuật hay anh không thích cũng đổi được em?",
+        "Ừ thôi được, vậy lấy cho anh một cái. Giao về 21 Hùng Vương, phường Phú Nhuận, TP. Huế, anh trả tiền khi nhận hàng.",
+        "Ừ đúng rồi, lên đơn đi em.",
+        "Ok em, vậy là xong rồi. Cảm ơn em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AF-4L",
+        "price_quoted_vnd": 1890000,
+        "payment": "COD",
+        "address": "21 Hùng Vương, phường Phú Nhuận, TP. Huế",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AF-4L",
+          "price_vnd": 1890000
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1890000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 4,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S028",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "competitor_price_vnd",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J014",
+    "journey_type": "so_gia_roi_mua",
+    "customer_id": "C014",
+    "sessions": [
+      "S027",
+      "S028"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S027-T002 pricing.get_quote sku=SKU-AF-4L (target_sku)",
+      "price_quoted_vnd": "S027-T002 pricing.get_quote(SKU-AF-4L, on=2026-10-15) → final_price_vnd",
+      "competitor_price_vnd": "S027-T001 'Chỗ khác anh thấy khoảng 1 triệu 650 rồi.'",
+      "objection": "S027-T001 'Chỗ khác anh thấy khoảng 1 triệu 650 rồi.'",
+      "blocker": "customer: 'Chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-4L, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S028-T014 order.create sku=SKU-AF-4L (target_sku)",
+      "price_quoted_vnd": "S028-T002 pricing.get_quote(SKU-AF-4L, on=2026-10-17) → final_price_vnd",
+      "payment": "S028-T014 order.create args.payment",
+      "address": "S028-T014 order.create args.address",
+      "objection": "customer: 'bớt'",
+      "success_if": "S028-T014 order.create SKU-AF-4L x1; price = pricing.get_quote(on=2026-10-17)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-4L, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

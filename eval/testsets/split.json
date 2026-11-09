@@ -1,0 +1,26 @@
+{
+  "version": "v1",
+  "decided_on": "2026-11-09",
+  "source": "BTC-Data-Vong1-TEAMS/data/dev (146 session, 62 journey, 50 khách)",
+  "criteria": [
+    "1. Ca khó đi hết vào test: 12 journey J051–J062 viết tay để phủ 4 loại ca khó của đề.",
+    "2. Cùng khách thì cùng phía: journey gốc của khách mà ca khó tái dùng (C020, C024, C028, C036, C037, C039, C043, C044, C047, C049, C050) cũng vào test, để dev không quen hồ sơ CRM của khách trong test. Ngoại lệ duy nhất: J012 (C012) ở dev vì 10 cảnh báo số tiền trong transcript.",
+    "3. Phủ đủ 9 loại journey thường, số lượng theo tỉ lệ trong 50 journey gốc, loại hiếm vẫn có ít nhất 1 (khách cũ quay lại, hai người chung SĐT, đã mua đổi size).",
+    "4. Cân kênh (hotline thuần, Zalo, Facebook, chéo kênh) và số cuộc (2 và 3 cuộc).",
+    "5. Khi các ứng viên ngang nhau, ưu tiên journey ít cảnh báo chất lượng để nhãn ít phải sửa tay.",
+    "Test v1 đóng băng sau khi duyệt (eval/testsets/review_state.json). Chỉ chạy để chấm vòng 0 / vòng 1; không đọc nhãn hay transcript của bộ này khi chỉnh prompt / code. Dev dùng tự do."
+  ],
+  "test_v1": {
+    "da_kenh_tiep_noi": ["J001", "J039", "J040", "J049"],
+    "so_gia_roi_mua": ["J020", "J043"],
+    "hoi_hang_roi_bo_do": ["J003", "J044"],
+    "mua_nhieu_mon_can_tong_ket": ["J024", "J050"],
+    "can_chuyen_may": ["J016", "J028"],
+    "hoi_hang_roi_chot": ["J036", "J037", "J047"],
+    "khach_cu_quay_lai": ["J033"],
+    "hai_nguoi_chung_sdt": ["J034"],
+    "da_mua_doi_size": ["J032"],
+    "hard_cases": ["J051", "J052", "J053", "J054", "J055", "J056", "J057", "J058", "J059", "J060", "J061", "J062"]
+  },
+  "dev": "mọi journey còn lại trong data/dev (32 journey, tính lúc build)"
+}

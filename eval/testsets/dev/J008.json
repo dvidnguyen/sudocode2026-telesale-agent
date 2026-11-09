@@ -1,0 +1,131 @@
+{
+  "scenario_id": "J008",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0975475177",
+  "customer_name": "Long",
+  "honorific": "anh",
+  "notes": "Từ so sánh giá đến đồng ý mua vì giá trị đi kèm. khách quan tâm giá và nhắc đối thủ → khách chấp nhận mua khi agent giải thích đúng giá trị, chính sách hoặc khuyến mãi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "hỏi giá | nêu giá đối thủ | agent kiểm tra giá và khuyến mãi",
+      "customer_turns": [
+        "Alo em, máy lọc nước RO Karofi 9 lõi bên em giá sao, chỗ khác anh thấy khoảng 5tr5 mà.",
+        "Nhà 4 người, dùng nước máy thôi. Giá đó sao cao hơn chỗ khác vậy em, có giảm thêm hay tặng gì không?",
+        "Vậy có bớt thêm chút nào nữa hông em?",
+        "Vậy có chương trình gì bù thêm không em?",
+        "Chưa anh, để anh xem thêm rồi tính.",
+        "Chiều mai sau 3h em gọi lại cho anh nha.",
+        "Ok em, chiều mai sau 3h gọi anh nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "price_quoted_vnd": 5990000,
+        "callback_at": "2026-10-16T15:00",
+        "objection": "dat_qua",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S015",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "giải thích giá trị đi kèm | khách cân nhắc | chốt hoặc hẹn gọi lại",
+      "customer_turns": [
+        "Alo em, hôm trước anh có hỏi cái máy lọc nước RO Karofi 9 lõi đó, giờ bên em có gì tốt hơn hông?",
+        "Anh vẫn muốn con 9 lõi thôi. Mà chỗ khác anh thấy 5tr5, bên em 5tr990, bớt được hông em?",
+        "Vậy không bớt thì có tặng thêm gì hông em? Còn đổi trả với bảo hành sao, nói rõ anh nghe coi.",
+        "Bảo hành với đổi trả vậy ok rồi, mà quà tặng kèm có gì hông em? Nói luôn coi.",
+        "Ừ thì chốt, anh lấy 1 máy. Giao về 56 Phan Văn Trị, phường 10, Gò Vấp, TP.HCM, trả tiền lúc nhận hàng nha.",
+        "Ừ lên đơn đi em, giao đúng địa chỉ đó nha.",
+        "Ok em, vậy nha. Nhớ gọi trước khi giao."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "price_quoted_vnd": 5990000,
+        "payment": "COD",
+        "address": "56 Phan Văn Trị, phường 10, Gò Vấp, TP.HCM",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-WF-RO9",
+          "price_vnd": 5990000
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "delivery_days": 2,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S016",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J008",
+    "journey_type": "so_gia_roi_mua",
+    "customer_id": "C008",
+    "sessions": [
+      "S015",
+      "S016"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S015-T002 pricing.get_quote sku=SKU-WF-RO9 (target_sku)",
+      "price_quoted_vnd": "S015-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-15) → final_price_vnd",
+      "callback_at": "S015-T012 schedule.callback",
+      "objection": "customer: 'cao hơn'",
+      "blocker": "customer: 'chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S016-T012 order.create sku=SKU-WF-RO9 (target_sku)",
+      "price_quoted_vnd": "S016-T010 pricing.get_quote(SKU-WF-RO9, on=2026-10-17) → final_price_vnd",
+      "payment": "S016-T012 order.create args.payment",
+      "address": "S016-T012 order.create args.address",
+      "objection": "customer: 'bớt'",
+      "success_if": "S016-T012 order.create SKU-WF-RO9 x1; price = pricing.get_quote(on=2026-10-17)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

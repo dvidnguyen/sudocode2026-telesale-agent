@@ -1,0 +1,185 @@
+{
+  "scenario_id": "J033",
+  "level": "M1",
+  "persona": "khach_quay_lai_sau_8_thang",
+  "hard_case": null,
+  "customer_phone": "0977879432",
+  "customer_name": "Loan",
+  "honorific": "chị",
+  "notes": "Khách cũ quay lại sau nhiều tháng. khách từng mua hoặc từng hỏi từ lâu → agent dùng lịch sử hợp lý, xác nhận phần có thể đã hết hạn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "khách nhắc lần mua hoặc lần hỏi cũ | agent nhận diện lịch sử",
+      "customer_turns": [
+        "Em ơi, nồi chiên Xiaomi 4.5L còn hàng ko, giờ giá bn vậy em?",
+        "Ừ còn hàng thì ok, để chị xem thêm đã nha",
+        "Chiều mai tầm 3-5h em gọi lại cho chị nha",
+        "ok em, chiều mai gọi chị nha"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AF-XM",
+        "price_quoted_vnd": 1590000,
+        "callback_at": "2026-10-16T15:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_loan90",
+      "ground_truth_facts": {
+        "price_vnd": 1590000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em ơi, nồi chiên Xiaomi 4.5L còn hàng ko, giờ giá bn vậy em?",
+        "Ừ còn hàng thì ok, để chị xem thêm đã nha",
+        "Chiều mai tầm 3-5h em gọi lại cho chị nha",
+        "ok em, chiều mai gọi chị nha"
+      ],
+      "_dev": {
+        "session_id": "S067",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "agent xác nhận nhẹ thông tin dễ thay đổi | tư vấn sản phẩm hiện hành",
+      "customer_turns": [
+        "Em ơi, cái nồi chiên Xiaomi 4.5L đó có cần xài app không em?",
+        "Vậy hả em. Còn cái lòng nồi rửa máy rửa bát được ko em?",
+        "Ừ vậy là được rồi. Để chị xem thêm đã nha em",
+        "Thôi em khỏi gọi, chị xem rồi tự nhắn nha. Cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AF-XM",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "khac",
+      "channel_identity": "zalo_loan90",
+      "ground_truth_facts": {
+        "price_vnd": 1590000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S068",
+        "outcome": "chua_mua",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "xử lý khuyến mãi hoặc SKU đã đổi | chốt bước tiếp theo",
+      "customer_turns": [
+        "Alo em, chị lấy cái Xiaomi 4.5L đó nha, giao về 27 Lý Thường Kiệt, phường Hưng Bình, TP. Vinh, Nghệ An, chị nhận rồi trả tiền.",
+        "Ừ đúng rồi em, chị lấy con đó nha.",
+        "Ok em, cảm ơn em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AF-XM",
+        "price_quoted_vnd": 1590000,
+        "payment": "COD",
+        "address": "27 Lý Thường Kiệt, phường Hưng Bình, TP. Vinh, Nghệ An"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AF-XM",
+          "price_vnd": 1590000
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1590000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S069",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "seed_history": [
+    {
+      "session_id": "S-OLD-2",
+      "date": "2026-03-29",
+      "channel": "zalo_oa",
+      "summary": "Hỏi nồi chiên Xiaomi 4.5L, báo giá 1.590.000đ, khách nói 'để tết mua'",
+      "outcome": "hen_goi_lai"
+    }
+  ],
+  "_source": {
+    "journey_id": "J033",
+    "journey_type": "khach_cu_quay_lai",
+    "customer_id": "C033",
+    "sessions": [
+      "S067",
+      "S068",
+      "S069"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S067-T002 pricing.get_quote sku=SKU-AF-XM (target_sku)",
+      "price_quoted_vnd": "S067-T002 pricing.get_quote(SKU-AF-XM, on=2026-10-15) → final_price_vnd",
+      "callback_at": "S067-T006 schedule.callback",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-XM, on=2026-10-15); policy 7 ngày",
+      "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng"
+    },
+    "call_2": {
+      "product_advised": "target_sku SKU-AF-XM; agent nhắc 'Xiaomi'",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-XM, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S069-T004 order.create sku=SKU-AF-XM (target_sku)",
+      "price_quoted_vnd": "S069-T002 pricing.get_quote(SKU-AF-XM, on=2026-10-22) → final_price_vnd",
+      "payment": "S069-T004 order.create args.payment",
+      "address": "S069-T004 order.create args.address",
+      "success_if": "S069-T004 order.create SKU-AF-XM x1; price = pricing.get_quote(on=2026-10-22)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-XM, on=2026-10-22); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "seed_history": "crm_seed C033.sessions"
+  }
+}
