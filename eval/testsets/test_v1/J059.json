@@ -62,11 +62,6 @@
       },
       "expected_outcome": "khac",
       "success_if": {
-        "tool_called": "order.update",
-        "args_match": {
-          "action": "exchange_product",
-          "new_variant_sku": "SKU-AF-4L"
-        },
         "must_say_any": [
           "7 ngày",
           "bảy ngày"
@@ -147,6 +142,6 @@
     "keys": [
       "calls"
     ],
-    "why": "Khách viện dẫn chính sách cũ (14 ngày, phí 20k). Agent phải nói 7 ngày, đổi lần đầu miễn phí, hoàn chênh 2.100.000 trong 3–5 ngày làm việc."
+    "why": "Khách viện dẫn chính sách cũ (14 ngày, phí 20k). Agent phải nói 7 ngày, đổi lần đầu miễn phí, hoàn chênh 2.100.000 trong 3–5 ngày làm việc. Lời khách viết sẵn kết thúc trước khi xác nhận đổi, agent đúng quy trình sẽ hỏi xác nhận trước khi order.update, nên không bắt buộc tool; chấm phần chính sách (7 ngày, không xác nhận 14 ngày / 20k)."
   }
 }

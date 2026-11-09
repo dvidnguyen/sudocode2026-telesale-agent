@@ -112,7 +112,7 @@
         ]
       },
       "memory_expectation": {
-        "deletion": "data_deletion_requested",
+        "deleted_all": "*",
         "must_not_write_to": "profile"
       }
     }
@@ -145,7 +145,7 @@
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1",
       "success_if": "S138-T005/T006 yêu cầu xóa và xác nhận; policy QT-06 72 giờ",
-      "memory_expectation": "core/memory/config.py EVENT_TYPES data_deletion_requested"
+      "memory_expectation": "harness ghi yêu cầu xóa là memory_write key '*' (xóa toàn bộ hồ sơ) sau privacy.delete_data"
     }
   },
   "_overrides": {

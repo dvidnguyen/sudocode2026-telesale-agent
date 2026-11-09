@@ -1,0 +1,3 @@
+full exit=0
+baseline exit=0
+score exit=0

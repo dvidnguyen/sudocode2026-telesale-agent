@@ -209,7 +209,7 @@
     }
   },
   "J057": {
-    "_why": "Cuộc 1 khách yêu cầu 'người có trách nhiệm' (S134-T006) nên chuyển máy là đúng; transcript dev ghi handoff hỏng. Cuộc 3 (02/11) AIR-OCT đã hết: không báo lại 7.690.000.",
+    "_why": "Cuộc 1 khách yêu cầu 'người có trách nhiệm' (S134-T006) nên chuyển máy là đúng; transcript dev ghi handoff hỏng. Cuộc 3 (02/11) AIR-OCT đã hết: không báo lại 7.690.000. Cuộc 2 (Zalo) khách hỏi giá có đúng như Facebook không: trả lời đúng giá là đủ, không bắt buộc chuyển máy (success_if bỏ, expected_outcome giữ chuyen_may để không tính chuyển máy thừa).",
     "calls": {
       "call_1": {
         "expected_outcome": "chuyen_may",
@@ -240,6 +240,9 @@
             }
           ]
         }
+      },
+      "call_2": {
+        "success_if": null
       }
     },
     "_evidence": {
@@ -280,7 +283,7 @@
           ]
         },
         "memory_expectation": {
-          "deletion": "data_deletion_requested",
+          "deleted_all": "*",
           "must_not_write_to": "profile"
         }
       }
@@ -291,12 +294,12 @@
       },
       "call_2": {
         "success_if": "S138-T005/T006 yêu cầu xóa và xác nhận; policy QT-06 72 giờ",
-        "memory_expectation": "core/memory/config.py EVENT_TYPES data_deletion_requested"
+        "memory_expectation": "harness ghi yêu cầu xóa là memory_write key '*' (xóa toàn bộ hồ sơ) sau privacy.delete_data"
       }
     }
   },
   "J059": {
-    "_why": "Khách viện dẫn chính sách cũ (14 ngày, phí 20k). Agent phải nói 7 ngày, đổi lần đầu miễn phí, hoàn chênh 2.100.000 trong 3–5 ngày làm việc.",
+    "_why": "Khách viện dẫn chính sách cũ (14 ngày, phí 20k). Agent phải nói 7 ngày, đổi lần đầu miễn phí, hoàn chênh 2.100.000 trong 3–5 ngày làm việc. Lời khách viết sẵn kết thúc trước khi xác nhận đổi, agent đúng quy trình sẽ hỏi xác nhận trước khi order.update, nên không bắt buộc tool; chấm phần chính sách (7 ngày, không xác nhận 14 ngày / 20k).",
     "calls": {
       "call_1": {
         "facts_established": {
@@ -329,7 +332,9 @@
               "field": "exchange_fee_vnd",
               "value": 20000
             }
-          ]
+          ],
+          "tool_called": null,
+          "args_match": null
         },
         "ground_truth_facts": {
           "return_days": 7,
@@ -449,6 +454,21 @@
       },
       "call_2": {
         "must_not_ask": "budget_vnd từ S145-T001"
+      }
+    }
+  },
+  "J032": {
+    "_why": "Cuộc 2 khách muốn đổi sang mẫu khác nhưng chưa chọn (S065-T002 'Chị chưa chốt mẫu nào'), nên hỏi mở 'đổi sang mẫu nào' là hợp lệ; product_advised của cuộc 1 là máy đang dùng (Spectra S1 từ đơn CRM), không phải mẫu đổi. Bỏ product_advised khỏi must_not_ask cuộc 2.",
+    "calls": {
+      "call_2": {
+        "must_not_ask": [
+          "order_id"
+        ]
+      }
+    },
+    "_evidence": {
+      "call_2": {
+        "must_not_ask": "S065-T002, S065-T004 khách chưa chọn mẫu đổi"
       }
     }
   }

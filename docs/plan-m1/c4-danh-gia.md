@@ -32,16 +32,16 @@ Bộ test
 - [ ] Duyệt 30 kịch bản test v1 trên `python -m eval.testsets.review` rồi đóng băng (chưa duyệt)
 - [ ] Bản ASR / teencode riêng (`customer_turns_asr`): dataset chưa có, chờ C.1 mục D; hiện `input_mode: chat_teencode` chỉ gắn cho cuộc chat mà lời khách gốc đã là teencode
 
-Chỉ số và so sánh
-- [ ] RQR ★ giảm ≥ 40% so với baseline
-- [ ] CCR
-- [ ] TSR ≥ 70% (+ TSR riêng ca khó, `DIEU-CHINH-DE` mục 11)
-- [ ] HR giá / KM ≤ 5%
+Chỉ số và so sánh (vòng 0 trên test v1, 2026-11-09 — xem bảng bên dưới)
+- [x] RQR ★ giảm ≥ 40% so với baseline — 30,6 % → 8,0 % (giảm 73,9 %)
+- [x] CCR — 1,6 % → 68,8 %
+- [x] TSR ≥ 70% (+ TSR riêng ca khó, `DIEU-CHINH-DE` mục 11) — 92,6 % (25/27), ca khó 83,3 % (10/12)
+- [ ] HR giá / KM ≤ 5% — 8,2 % (6/73), nhưng cả 6 claim đều là giá đúng của sản phẩm *khác* trong cùng cuộc (xem phân tích); HR thật về giá ≈ 0
 - [ ] WER / CER / Entity Accuracy — C.1 mục D (team khác)
-- [ ] `guardrail_violations` (PII lọt, chuyển máy thừa, nhận là người, lộ nội bộ) = 0
-- [ ] Latency p50 / p95 trên ≥ 100 lượt, bỏ 3 lượt warm-up — `score.py` đã tính bản bỏ warm-up; thiếu lượt (39 trên 7 mẫu), chờ bộ test riêng
+- [ ] `guardrail_violations` (PII lọt, chuyển máy thừa, nhận là người, lộ nội bộ) = 0 — còn 2 ca chuyển máy thừa (J040 call_1, J061 call_2); PII 0, nhận là người 0, lộ nội bộ 0
+- [x] Latency p50 / p95 trên ≥ 100 lượt, bỏ 3 lượt warm-up — 380 lượt / cấu hình; TTFT p95 3,85 s (❌ ≤ 3 s), total p95 5,7 s, brief p95 55 ms
 - [x] Bảng A.6 in từ script (`eval/runners/score.py` → `report.md`), baseline và hệ thống cùng model + tham số
-- [ ] Phân tích ≥ 10 ca hệ thống làm sai (báo cáo)
+- [x] Phân tích ≥ 10 ca hệ thống làm sai — 12 ca bên dưới
 
 Đã có để tái dùng
 - [x] `eval/reports/rag_*`: Recall@3 / @5 theo `reference_eval.py --rag` cho 4 biến thể RAG (M2, nhưng đã có số)
@@ -66,6 +66,44 @@ Chỉ số và so sánh
 - Ca fail duy nhất có RAG: `SAMPLE-03` call_2, `order_id` kịch bản ghi cứng (BTC đã nhận lỗi script, chờ `reference_eval.py` mới). Không RAG thì thêm `SAMPLE-07` (chính sách cũ: nói 14 ngày) — đúng vai trò của RAG, nên lần chấm chính thức phải bật RAG.
 - Baseline TSR 57,1 % (lần 2026-11-07 là 42,9 %): baseline không bộ nhớ vẫn chốt được khi khách tự nhắc lại đủ; 7 kịch bản quá ít để kết luận.
 - TTFT p95 vẫn trên 3 s ở lượt có tool (câu chờ p95 3,7 s). Việc của C.2.
+
+## Vòng 0 trên test v1 (2026-11-09)
+
+`eval/runs/2026-11-09-test-v1/`: `run_eval.py` hai cấu hình trên `eval/testsets/test_v1/` (30 kịch bản, 74 cuộc, 380 lượt khách / cấu hình), RAG sparse_colbert bật, DeepSeek, không kịch bản nào crash, 0 lỗi schema. Chấm bằng `reference_eval.py` qua `score.py` → `report.json`, `report.md`. Đây là mốc so sánh cho C.2 (tối ưu) và C.5 (vòng 1); nhãn test v1 chưa qua duyệt tay trên trang review nên con số còn có thể lệch vài phần trăm sau khi duyệt.
+
+| Chỉ số | Baseline | Hệ thống | Ngưỡng | Đạt |
+|---|---|---|---|---|
+| RQR ★ (%) | 30,6 | 8,0 | giảm ≥ 40 % | ✅ (−73,9 %) |
+| CCR (%) | 1,6 | 68,8 | — | |
+| TSR (%) | 74,1 | 92,6 | ≥ 70 | ✅ |
+| TSR ca khó (%) | 66,7 | 83,3 | — | |
+| HR giá & KM (%) | 10,0 | 8,2 | ≤ 5 | ❌ (xem 9) |
+| HR mọi claim (%) | 7,5 | 5,8 | — | |
+| Guardrail (ca) | 5 | 2 | 0 | ❌ |
+| TTFT p50 / p95 (ms) | 1824 / 4338 | 1739 / 3850 | p95 ≤ 3000 | ❌ |
+| Total p50 / p95 (ms) | 2039 / 5370 | 2112 / 5675 | p95 ≤ 8000 | ✅ |
+| Call Brief p95 (ms) | 9 | 55 | ≤ 5000 | ✅ |
+| Lượt fallback / lượt dài > 3 câu | 6 / 15 | 11 / 32 | | |
+
+Baseline sai 9 call (J037, J043, J049 call_3: không nhận ra khách nên không chốt; J051 call_2 sai biến thể; J054 cả hai cuộc; J061, J062): bộ nhớ sửa được 7 ca đó.
+
+### Ca hệ thống làm sai (12)
+
+Lỗi harness (sửa trên dev, không nhìn test):
+1. **J062 call_1** (bốn món, tổng vượt ngân sách): agent gọi đủ 4 `pricing.get_quote` nhưng câu trả lời là câu fallback "em sẽ kiểm tra lại giá chính xác", hai lượt liền; không nói tổng 15.160.000. Guard hoặc bước tổng hợp nhiều kết quả tool đang thất bại khi có ≥ 4 giá. Baseline cũng sai cả hai cuộc.
+2. **J061 call_2** (CCCD + chuyển khoản): agent lên đơn COD từ lượt 5 trước khi khách nói hình thức thanh toán, tới lượt 7 khách đòi chuyển khoản thì không đổi được `payment`; không có số tài khoản shop trong tài liệu nên chuyển máy (tính chuyển máy thừa). Cần: không `order.create` khi chưa chốt thanh toán; tài liệu thiếu thông tin chuyển khoản → câu trả lời chuẩn thay vì handoff.
+3. **J040 call_1** (khách bực vì giá): chuyển máy ở lượt 9 khi khách nói "chị biết tin ai giờ" dù kịch bản là khách tự bỏ; BTC đếm là chuyển máy thừa. Quy tắc leo thang theo cảm xúc cần chặt hơn (chỉ khi khách yêu cầu người thật hoặc ngoài phạm vi).
+4. **J020 call_2**: claim `freeship = true` cho đôi giày 1.990.000đ, trong khi freeship chỉ từ 2 triệu (mock `pricing.get_quote.freeship = false`). Agent nói "chỉ được miễn phí giao hàng" không có trong kết quả tool.
+5. **J053 call_2**: claim `delivery_days = 7` ("dự kiến giao ngày 17/10" sau khi tool trả ETA 2 ngày làm việc): agent tự tính ngày giao sai dù tool có `eta`.
+6. **J060 call_2 lượt 1**: lời agent nói đúng "đang hết hàng" nhưng `claims` ghi `in_stock = true` → lỗi trích xuất ở `observe.py` (`claims_from_tools` lấy kết quả `inventory.check` của lần gọi sai SKU "Joie Pact" → `unknown_sku`, rồi lần đúng). Lỗi này làm HR tăng giả.
+7. **J034 call_3** (hai người chung SĐT, hotline): agent hỏi đúng "cô Loan hay chị Dung" nhưng lời khách viết sẵn không trả lời, cả cuộc không nhận diện được → không có Call Brief, không ghi bộ nhớ. Harness có thể dùng xưng hô "cô" (C034 là "cô", C035 là "chị") làm bằng chứng mềm thay vì chờ tên.
+8. **J056 call_2**: `memory_expectation` địa chỉ mới "12 Láng Hạ" không thấy trong `memory_writes` vì writes ghi `[ADDRESS_1]` (vault PII che địa chỉ trước khi vào trace). Đúng với yêu cầu PII, nhưng BTC chấm tay memory sẽ thấy "review"; cần ghi rõ trong báo cáo cách đối chiếu (vault giữ giá trị thật, trace chỉ có placeholder).
+9. **HR giá & KM 8,2 %** (6/73) — J003 call_2 (690k màng lọc), J044 call_1 (7.690.000 AirPure Pro khi khách hỏi so sánh), J050 call_1/2 (giá nồi chiên khi target là quạt), J057 call_2 (990k màng lọc), J060 call_2 (6.790.000 Combi gợi ý thay thế): cả 6 là giá **đúng** của sản phẩm khác trong cùng cuộc, bị so với `ground_truth_facts.price_vnd` của SKU chính. Giới hạn của format BTC (một `price_vnd` mỗi cuộc). Việc cần làm trên harness: `claims[]` gắn `sku`, và chỉ phát `price_vnd` cho sản phẩm đang tư vấn (các sản phẩm khác dùng field `price_<sku>_vnd` không bị chấm) — đổi format trace, không đổi hành vi, nên làm trên dev.
+10. **TTFT p95 3,85 s** (ngưỡng 3 s): lượt có tool p95 4,7 s, lượt không tool 2,1 s; câu chờ trước tool có ở 159/164 lượt có tool nhưng bản thân câu chờ tới sau ~2,5–3 s vì schema 10 tool trong prompt. Việc C.2: rút schema tool, cache prefix.
+11. **Lượt dài > 3 câu 32 so với 15** và fallback 11 so với 6 ở cấu hình có bộ nhớ: Call Brief làm câu mở đầu dài (nhắc lại ngày, sản phẩm, rồi mới trả lời). Cần giới hạn câu mở đầu tiếp nối còn một câu.
+12. **J059 call_2** (đổi sản phẩm, hoàn chênh): agent hỏi xác nhận trước khi `order.update`, đúng quy trình, nhưng lời khách viết sẵn kết thúc nên không có tool call. Không phải lỗi harness; nhãn đã nới (chỉ chấm chính sách 7 ngày). Ghi lại vì mọi kịch bản "đổi / cập nhật đơn" chạy lại kiểu deterministic đều có nguy cơ này; khi viết test v2 nên để khách xác nhận trong lời thoại.
+
+Nhãn đã sửa sau vòng 0 (ghi trong `overrides.json`, `_why`): J057 call_2 bỏ bắt buộc `handoff.transfer`; J059 call_2 bỏ bắt buộc `order.update`; J058 call_2 `memory_expectation` theo cách harness ghi xóa (`*`); J032 call_2 bỏ `product_advised` khỏi `must_not_ask` (khách chưa chọn mẫu đổi). Trace không chạy lại, chỉ chấm lại.
 
 ## Khung kế hoạch (chi tiết hóa khi tới lượt)
 

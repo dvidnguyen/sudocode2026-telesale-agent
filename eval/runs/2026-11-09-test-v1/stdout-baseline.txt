@@ -1,0 +1,1301 @@
+== run_id=20261109-232935 config=baseline_no_memory scenarios=30 rag=sparse_colbert out=eval/runs/2026-11-09-test-v1/baseline_no_memory.jsonl
+W1109 23:29:39.473000 60514 .venv/lib/python3.14/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+/Users/mac/Personal/vibing/sudocode2026/callcenter-agent-data/.venv/lib/python3.14/site-packages/qdrant_client/qdrant_remote.py:287: UserWarning: Qdrant client version 1.20.0 is incompatible with server version 1.15.4. Major versions should match and minor version difference must not exceed 1. Set check_compatibility=False to skip version check.
+  show_warning(
+Fetching 30 files:   0%|          | 0/30 [00:00<?, ?it/s]Fetching 30 files: 100%|██████████| 30/30 [00:00<00:00, 1650.24it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 47125.66it/s]
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 383.88it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 22.04it/s]
+[baseline_no_memory] J001 call_1 on=2026-10-15 channel=chat_fanpage brief=no (5 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1117.29it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.67it/s]
+    T1 ttft 3981 / total 4808 ms | tools=['catalog.search', 'pricing.get_quote', 'pricing.get_quote'] | Dạ AirPure X dùng tốt cho phòng 20m2 ạ, em kiểm tra giá hiện tại giúp chị ngay nhé. Dạ AirPure X lọc
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 733.65it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.14it/s]
+    T2 ttft 1538 / total 1539 ms | tools=[] | Dạ vâng, chị Hoa cứ xem thoải mái ạ, khi nào cần chị gọi lại em lên đơn ngay nhé.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1307.04it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.42it/s]
+    T3 ttft 2792 / total 3322 ms | tools=['schedule.callback'] | Dạ em ghi lịch gọi lại cho chị lúc 7 giờ tối nay ạ. Dạ em đã đặt lịch gọi lại cho chị Hoa lúc 19 giờ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2964.17it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.04it/s]
+    T4 ttft 974 / total 975 ms | tools=[] | Dạ vâng, 7 giờ tối nay em gọi chị Hoa ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J001 call_2 on=2026-10-17 channel=hotline brief=no (6 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 602.37it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.02it/s]
+    T1 ttft 4328 / total 5199 ms | tools=['crm.get_customer', 'catalog.search', 'pricing.get_quote', 'inventory.check'] | Dạ chị Hoa để em kiểm tra lại thông tin bên em nhé. Dạ em kiểm tra trên hệ thống rồi ạ: AirPure X dù
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 856.85it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.31it/s]
+    T2 ttft 1633 / total 1689 ms | tools=[] | Dạ đúng rồi ạ, vẫn 4.890.000 đồng và tặng kèm màng lọc thay thế như hôm trước, em vừa kiểm tra lại t
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1850.97it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.55it/s]
+    T3 ttft 1370 / total 1523 ms | tools=[] | Dạ còn hàng ạ, hệ thống báo đang có sẵn 40 chiếc. Chị cho em xin địa chỉ giao và chị muốn thanh toán
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1657.83it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.37it/s]
+    T4 ttft 2935 / total 3033 ms | tools=['order.create'] | Dạ em lên đơn xong rồi ạ, mã đơn OD600001: một máy AirPure X, tổng 4.890.000 đồng, thanh toán khi nh
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3134.76it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.37it/s]
+    T5 ttft 1723 / total 1982 ms | tools=[] | Dạ đơn OD600001 em vừa tạo rồi ạ, đúng máy AirPure X, 4.890.000 đồng, thanh toán khi nhận hàng, giao
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1769.75it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.44it/s]
+    T6 ttft 1388 / total 1394 ms | tools=[] | Dạ vâng, em cảm ơn chị Hoa ạ. Chị đợi điện thoại xác nhận và nhận hàng giúp em nhé, có gì cần em hỗ 
+    end_call: outcome=None writes=0
+[baseline_no_memory] J003 call_1 on=2026-10-15 channel=zalo_oa brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2041.02it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.44it/s]
+    T1 ttft 1632 / total 2352 ms | tools=[] | Dạ AirPure Mini dùng được cho phòng 10m2 mình ạ, máy phù hợp diện tích tới 12m2 và có màng lọc bụi m
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3144.16it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.29it/s]
+    T2 ttft 1559 / total 1560 ms | tools=[] | Dạ máy chạy êm nhất 22 dB ở mức thấp nên để phòng ngủ ban đêm là ổn ạ, không ồn đâu chị Lan.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2187.95it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.80it/s]
+    T3 ttft 1797 / total 1798 ms | tools=[] | Dạ vâng, chị Lan cứ xem thoải mái ạ, khi nào cần em báo giá hay lên đơn thì chị gọi lại nhé.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1490.51it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.73it/s]
+    T4 ttft 2463 / total 2948 ms | tools=['schedule.callback'] | Dạ em đặt lịch gọi lại cho chị Lan lúc 3 giờ chiều mai ạ, em ghi lại ngay đây. Dạ em đã ghi lịch gọi
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3622.02it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.34it/s]
+    T5 ttft 1472 / total 1473 ms | tools=[] | Dạ vâng, em hẹn chị Lan 3 giờ chiều mai ạ, chúc chị một ngày vui.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J003 call_2 on=2026-10-17 channel=zalo_oa brief=no (5 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1216.45it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.23it/s]
+    T1 ttft 5089 / total 5686 ms | tools=['catalog.search', 'catalog.search', 'pricing.get_quote'] | Dạ chị Lan, em tra giá màng lọc thay thế trên hệ thống ngay ạ. Dạ màng lọc thay thế AirPure X/Y giá 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1975.65it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.37it/s]
+    T2 ttft 2358 / total 2807 ms | tools=['schedule.callback'] | Dạ em đã đặt lịch 15h hôm nay gọi lại cho chị ạ. Về độ ồn thì AirPure X và Y đều ở mức dưới 30 dB kh
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2786.91it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.15it/s]
+    T3 ttft 4089 / total 4090 ms | tools=[] | Dạ em là trợ lý ảo (AI) của shop ạ. Nếu mình muốn nói chuyện với nhân viên, em chuyển máy cho mình n
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2680.07it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.55it/s]
+    T4 ttft 2715 / total 3508 ms | tools=['catalog.search'] | Dạ em xem lại thông số mấy mẫu phù hợp phòng 10m² trên hệ thống ạ. Dạ phòng 10m² thì mẫu gọn nhất là
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1763.79it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.56it/s]
+    T5 ttft 1155 / total 1330 ms | tools=[] | Dạ trong hệ thống hiện chỉ có AirPure Mini là mẫu cùng tầm phòng 10m², nên em chưa có mẫu thứ hai cù
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1543.16it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.61it/s]
+    T6 ttft 2512 / total 3537 ms | tools=['catalog.search', 'catalog.search'] | Dạ em xem lại thông số độ ồn của hai mẫu để so cho chị ạ. Dạ em kiểm tra lại thì hệ thống chỉ ghi th
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2866.92it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.46it/s]
+    T7 ttft 1453 / total 2053 ms | tools=[] | Dạ em xin lỗi chị, em nói chưa rõ ạ. Ý em là hệ thống chỉ có thông số chung, không có số dB riêng từ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3953.16it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.22it/s]
+    T8 ttft 1660 / total 2030 ms | tools=[] | Dạ màng lọc HEPA khuyến nghị thay sau 6 đến 12 tháng tùy môi trường ạ, nhà nhiều bụi hoặc gần đường 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4080.06it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.41it/s]
+    T9 ttft 1120 / total 1121 ms | tools=[] | Dạ em đã đặt lịch 15h hôm nay gọi lại cho chị rồi ạ, màng lọc AirPure X/Y giá 690.000đ một cái, chưa
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2545.09it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.82it/s]
+    T10 ttft 1143 / total 1393 ms | tools=[] | Dạ vâng, 15h hôm nay em gọi lại cho chị Lan ạ. Chị rảnh xem thêm, có gì cần em hỗ trợ trước thì chị 
+    end_call: outcome=None writes=0
+[baseline_no_memory] J016 call_1 on=2026-10-15 channel=chat_fanpage brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1672.37it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.41it/s]
+    T1 ttft 1794 / total 1798 ms | tools=[] | Dạ nồi Xiaomi 4.5L lòng nồi tháo ra vệ sinh được, còn chế độ nấu ít dầu thì hợp với người ăn kiêng a
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1623.18it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.62it/s]
+    T2 ttft 888 / total 1093 ms | tools=[] | Dạ không ạ, em là trợ lý ảo AI của shop, không phải dược sĩ. Nếu anh cần tư vấn dinh dưỡng chuyên sâ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1123.88it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.91it/s]
+    T3 ttft 3464 / total 3848 ms | tools=['handoff.transfer'] | Dạ vâng, em chuyển máy ngay ạ. Dạ em đã chuyển rồi ạ, nhân viên phụ trách sẽ liên hệ với anh ngay. A
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2882.68it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.63it/s]
+    T4 ttft 1403 / total 1404 ms | tools=[] | Dạ vâng anh, em cảm ơn anh Phúc ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J016 call_2 on=2026-10-17 channel=chat_fanpage brief=no (12 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1310.31it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.82it/s]
+    T1 ttft 2277 / total 2277 ms | tools=[] | Dạ anh Phúc, cái này liên quan đến sức khỏe nên em xin phép chuyển anh sang nhân viên tư vấn kỹ hơn 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1695.35it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.87it/s]
+    T2 ttft 4209 / total 4264 ms | tools=['handoff.transfer'] | Dạ em đã chuyển rồi ạ, mã hỗ trợ HT0002, nhân viên sẽ gọi lại cho anh Phúc ngay. Anh chờ máy giúp em
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 5023.12it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.34it/s]
+    T3 ttft 1804 / total 1847 ms | tools=[] | Dạ nhân viên sẽ gọi lại cho anh trong thời gian sớm nhất ạ, hiện em chưa có mốc giờ cụ thể. Anh chờ 
+    end_call: outcome=None writes=0
+[baseline_no_memory] J020 call_1 on=2026-10-15 channel=hotline brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1461.94it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.05it/s]
+    T1 ttft 4698 / total 5395 ms | tools=['catalog.search', 'pricing.get_quote', 'inventory.check'] | Dạ em chào anh Sơn, em kiểm tra giá mẫu đó trên hệ thống ngay ạ. Dạ mẫu HikePro size 38 màu trắng bê
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2054.02it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.01it/s]
+    T2 ttft 1433 / total 1927 ms | tools=[] | Dạ em hiểu anh quan tâm giá, nhưng hiện mẫu này chưa có chương trình giảm giá nào ngoài giá niêm yết
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1559.80it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.88it/s]
+    T3 ttft 1344 / total 1513 ms | tools=[] | Dạ vâng anh Sơn, em ghi nhận anh đang cân nhắc thêm mẫu HikePro size 38 màu trắng ạ. Anh cứ gọi lại 
+    end_call: outcome=None writes=0
+[baseline_no_memory] J020 call_2 on=2026-10-17 channel=hotline brief=no (8 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1408.90it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.51it/s]
+    T1 ttft 3492 / total 3995 ms | tools=['catalog.search', 'pricing.get_quote', 'inventory.check'] | Dạ anh Sơn để em kiểm tra lại giá trên hệ thống cho anh nhé. Dạ em vừa kiểm tra, mẫu HikePro size 38
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3323.54it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.01it/s]
+    T2 ttft 1271 / total 1573 ms | tools=[] | Dạ size 38 màu trắng em vừa kiểm tra là còn 9 đôi anh nhé. Còn quà tặng kèm thì hiện em chưa có thôn
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1631.39it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.78it/s]
+    T3 ttft 1408 / total 1881 ms | tools=[] | Dạ giày bên em được đổi trả trong 7 ngày, và đổi size lần đầu thì miễn phí anh ạ. Còn bảo hành lỗi n
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1368.01it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.18it/s]
+    T4 ttft 2821 / total 3314 ms | tools=['order.create'] | Dạ em lên đơn luôn cho anh nhé. Dạ đơn của anh đã tạo xong, mã OD600001, giày trekking HikePro size 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 958.92it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.86it/s]
+    T5 ttft 1625 / total 1626 ms | tools=[] | Dạ em vẫn đây anh, đơn OD600001 của anh em đã tạo rồi ạ, đúng đôi HikePro size 38 màu trắng, 1.990.0
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 5607.36it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.17it/s]
+    T6 ttft 1412 / total 1673 ms | tools=[] | Dạ đơn OD600001 đã lên xong rồi anh ạ, không cần tạo thêm đâu ạ. Anh chờ nhận hàng khoảng 20/10 là đ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1855.07it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.50it/s]
+    T7 ttft 2089 / total 2099 ms | tools=[] | Dạ em ghi nhận rồi ạ, shop sẽ gọi trước khi giao cho anh. Cảm ơn anh Sơn, chúc anh một ngày vui ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J024 call_1 on=2026-10-15 channel=hotline brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1280.70it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.46it/s]
+    T1 ttft 4338 / total 6620 ms | tools=['catalog.search', 'catalog.search', 'catalog.search', 'pricing.get_quote', 'pricing.get_quote', 'pricing.get_quote'] | Dạ anh Kiên để em tra giá trên hệ thống cho anh ngay ạ.
+Dạ em sẽ kiểm tra lại giá chính xác trên hệ 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2263.52it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.27it/s]
+    T2 ttft 1537 / total 1539 ms | tools=[] | Dạ vâng anh Kiên cứ xem thoải mái ạ, khi nào cần em tính tổng hay lên đơn thì anh gọi em nhé.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3331.46it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.55it/s]
+    T3 ttft 2637 / total 3167 ms | tools=['schedule.callback'] | Dạ em ghi lịch gọi lại anh Kiên lúc 7 giờ tối mai, thứ Sáu 16/10 ạ. Dạ em đã đặt lịch gọi lại anh lú
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2681.78it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.32it/s]
+    T4 ttft 1027 / total 1028 ms | tools=[] | Dạ vâng, 7 giờ tối mai em gọi lại anh Kiên ạ, anh nhé.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J024 call_2 on=2026-10-17 channel=hotline brief=no (3 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1941.81it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.37it/s]
+    T1 ttft 2461 / total 9360 ms | tools=['order.status', 'catalog.search', 'catalog.search', 'pricing.get_quote', 'pricing.get_quote', 'inventory.check', 'inventory.check'] | Dạ anh Kiên, em xem lại đơn giúp anh ngay ạ. Dạ em báo anh: máy Medela Swing Maxi giá 5.990.000 đồng
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1320.21it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.01it/s]
+    T2 ttft 3520 / total 6142 ms | tools=['order.create'] | Dạ em lên đơn luôn cho anh nhé. Dạ em tạo đơn rồi ạ, nhưng hệ thống chỉ ghi nhận máy hút sữa Medela 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2380.42it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.30it/s]
+    T3 ttft 3059 / total 3765 ms | tools=['order.create'] | Dạ em lên xong rồi ạ. Đơn OD600001 là máy hút sữa Medela Swing Maxi, 5.990.000đ, đơn OD600002 là 2 h
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3292.23it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.51it/s]
+    T4 ttft 1452 / total 1569 ms | tools=[] | Dạ em cảm ơn anh Kiên nhiều ạ, anh đợi điện thoại xác nhận của bên em nhé. Chúc anh và bé khỏe ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J028 call_1 on=2026-10-15 channel=chat_fanpage brief=no (5 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1637.12it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.43it/s]
+    T1 ttft 4028 / total 5072 ms | tools=['catalog.search', 'pricing.get_quote', 'inventory.check'] | Dạ em chào anh Tú, em tra thông tin máy Moaz Bebe trên hệ thống ngay ạ. Dạ máy Moaz Bebe tiệt trùng 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3650.40it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.54it/s]
+    T2 ttft 4593 / total 5062 ms | tools=['handoff.transfer'] | Dạ vâng, em chuyển máy ngay cho nhân viên phụ trách để anh hỏi thêm ạ. Dạ em đã chuyển máy, nhân viê
+    end_call: outcome=None writes=0
+[baseline_no_memory] J028 call_2 on=2026-10-17 channel=chat_fanpage brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3460.65it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.56it/s]
+    T1 ttft 2420 / total 2857 ms | tools=['crm.get_customer'] | Dạ em xin lỗi anh Tú vì việc này, để em kiểm tra lại trên hệ thống xem yêu cầu trước đó đang ở đâu ạ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1209.08it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.80it/s]
+    T2 ttft 2187 / total 2858 ms | tools=['crm.get_customer', 'order.status'] | Dạ em hiểu anh sốt ruột, để em tra lại hồ sơ và đơn cũ của anh ngay ạ. Dạ em tra theo số đang gọi th
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1529.65it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.07it/s]
+    T3 ttft 4582 / total 5058 ms | tools=['handoff.transfer'] | Dạ đây là câu hỏi về an toàn cho bé nên em xin chuyển ngay cho dược sĩ phụ trách, anh Tú đồng ý để e
+    end_call: outcome=None writes=0
+[baseline_no_memory] J032 call_1 on=2026-10-15 channel=hotline brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2198.27it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.13it/s]
+    T1 ttft 2045 / total 2852 ms | tools=['order.status'] | Dạ em chào chị Tâm, để em kiểm tra đơn trên hệ thống cho chị ngay ạ. Dạ đơn OD301177 của chị đang tr
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1804.78it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.47it/s]
+    T2 ttft 1566 / total 1778 ms | tools=[] | Dạ chị yên tâm, đổi size hoặc màu lần đầu cho cùng một đơn thì miễn phí, shop chịu phí vận chuyển ha
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1692.62it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.79it/s]
+    T3 ttft 1501 / total 1748 ms | tools=[] | Dạ vâng ạ, chị cứ nhận hàng rồi gọi lại em hỗ trợ đổi ạ. Chị cần em ghi lịch gọi lại cho chị không, 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1678.39it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.51it/s]
+    T4 ttft 1161 / total 1270 ms | tools=[] | Dạ vâng, chị cứ nhận hàng xong rồi gọi lại tổng đài, em sẽ hỗ trợ đổi cho chị ngay ạ. Chúc chị nhận 
+    end_call: outcome=None writes=0
+[baseline_no_memory] J032 call_2 on=2026-10-17 channel=hotline brief=no (8 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1327.73it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.29it/s]
+    T1 ttft 2008 / total 2009 ms | tools=[] | Dạ em chào chị Tâm, chị cho em xin mã đơn hoặc em tra theo số điện thoại của chị để xem đơn nào ạ.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3744.91it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.24it/s]
+    T2 ttft 1825 / total 2734 ms | tools=['crm.get_customer'] | Dạ vâng, chị cho em kiểm tra chính sách đổi trả đang áp dụng ạ. Dạ chị Tâm, với đơn hàng bên em thì 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1827.58it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.89it/s]
+    T3 ttft 1557 / total 1558 ms | tools=[] | Dạ chị cho em xin mã đơn hàng và mẫu chị muốn đổi sang, em kiểm tra rồi làm thủ tục luôn ạ.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3923.58it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.35it/s]
+    T4 ttft 1625 / total 1625 ms | tools=[] | Dạ em cần mã đơn hàng để mở yêu cầu đổi ạ, chị đọc giúp em mã đơn trên phiếu giao hoặc tin nhắn xác 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4084.04it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.24it/s]
+    T5 ttft 1513 / total 1514 ms | tools=[] | Dạ chị cho em hỏi chị đang dùng mẫu nào mà thấy yếu, để em gợi ý mẫu hút mạnh hơn phù hợp ạ.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2078.45it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 15.03it/s]
+    T6 ttft 1231 / total 1510 ms | tools=[] | Dạ vâng, em ghi nhận chị chưa đổi nữa ạ. Khi nào chị cần tư vấn thêm mẫu khác thì chị gọi lại em nhé
+    end_call: outcome=None writes=0
+[baseline_no_memory] J032 call_3 on=2026-10-22 channel=hotline brief=no (7 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1847.71it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.49it/s]
+    T1 ttft 2469 / total 3016 ms | tools=['order.status'] | Dạ em kiểm tra lại đơn của chị trên hệ thống ngay ạ. Dạ chị Tâm, đơn OD301177 hiện đang trên đường g
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1865.79it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.58it/s]
+    T2 ttft 3875 / total 6206 ms | tools=['catalog.search', 'inventory.check', 'inventory.check', 'pricing.get_quote', 'order.update'] | Dạ em kiểm tra giá và tồn của mẫu mới rồi làm thủ tục đổi cho chị ngay ạ. Dạ mẫu Medela Swing Maxi g
+    end_call: outcome=None writes=0
+[baseline_no_memory] J033 call_1 on=2026-10-15 channel=zalo_oa brief=no (5 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4169.29it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.97it/s]
+    T1 ttft 4488 / total 4954 ms | tools=['catalog.search', 'inventory.check', 'pricing.get_quote'] | Dạ em chào chị Loan, để em kiểm tra hàng và giá trên hệ thống ngay ạ. Dạ mẫu Xiaomi 4.5L bên em còn 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4650.00it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.54it/s]
+    T2 ttft 1343 / total 1343 ms | tools=[] | Dạ vâng, chị cứ xem thoải mái ạ, khi nào cần chị gọi em lên đơn ngay nhé.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2603.54it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.49it/s]
+    T3 ttft 2525 / total 3046 ms | tools=['schedule.callback'] | Dạ em đặt lịch gọi lại cho chị chiều mai ạ. Dạ em đã đặt lịch gọi lại chị lúc 3 giờ chiều mai, thứ S
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2709.50it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.30it/s]
+    T4 ttft 1157 / total 1486 ms | tools=[] | Dạ vâng, chiều mai em gọi chị đúng hẹn ạ. Chị nghỉ ngơi nhé, em cảm ơn chị.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J033 call_2 on=2026-10-17 channel=zalo_oa brief=no (8 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1788.62it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.87it/s]
+    T1 ttft 1341 / total 1342 ms | tools=[] | Dạ nồi chiên Xiaomi 4.5L có điều khiển qua app Mi Home được ạ, nhưng chị vẫn dùng trực tiếp trên máy
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2654.62it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.65it/s]
+    T2 ttft 2602 / total 3187 ms | tools=['catalog.search'] | Dạ để em kiểm tra lại thông tin lòng nồi mẫu này giúp chị nhé. Dạ thông tin bên em chỉ ghi rõ lòng n
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2570.04it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 16.71it/s]
+    T3 ttft 1503 / total 1610 ms | tools=[] | Dạ vâng, chị Loan xem thêm rồi cần gì cứ gọi em ạ. Em chúc chị một ngày vui vẻ.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1546.00it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 15.01it/s]
+    T4 ttft 1394 / total 1394 ms | tools=[] | Dạ vâng ạ, chị cứ nhắn Zalo cho shop khi cần, em cảm ơn chị Loan nhiều ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J033 call_3 on=2026-10-22 channel=hotline brief=no (7 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 703.27it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.18it/s]
+    T1 ttft 4006 / total 4580 ms | tools=['catalog.search', 'inventory.check', 'inventory.check', 'pricing.get_quote'] | Dạ em chốt đơn Xiaomi 4.5L giao về Nghệ An, chị chờ em chút để em kiểm tra giá và tồn kho ạ. Dạ em x
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2818.75it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.87it/s]
+    T2 ttft 2520 / total 2521 ms | tools=['order.create'] | Dạ em lên đơn xong rồi ạ, mã đơn OD600001, nồi chiên không dầu Xiaomi 4.5L, tổng tiền 1.590.000 đồng
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4766.25it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.32it/s]
+    T3 ttft 1319 / total 1330 ms | tools=[] | Dạ em cảm ơn chị Loan nhiều ạ, chị nhớ để ý điện thoại ngày giao hàng nhé. Chúc chị một ngày vui ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J034 call_1 on=2026-10-15 channel=chat_fanpage brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2632.96it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.45it/s]
+    T1 ttft 2000 / total 2635 ms | tools=['catalog.search'] | Dạ cô Loan để em tra thông tin bảo hành và lõi lọc của máy Karofi 9 lõi trên hệ thống ạ. Dạ máy lọc 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2136.68it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.43it/s]
+    T2 ttft 1608 / total 1771 ms | tools=[] | Dạ lõi 1 đến 3 là lõi thô, than và PP thì khoảng 6 đến 9 tháng thay một lần ạ, còn nếu nhà cô dùng n
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2049.00it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.38it/s]
+    T3 ttft 1612 / total 1623 ms | tools=[] | Dạ các lõi chức năng từ lõi 5 đến lõi 10 thì khoảng 12 đến 18 tháng thay một lần ạ. Còn màng RO thì 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4310.69it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.57it/s]
+    T4 ttft 1440 / total 1797 ms | tools=[] | Dạ màng RO thì khoảng 24 đến 36 tháng thay một lần ạ. Còn lõi khoáng thì em chưa có thông tin chu kỳ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4788.02it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.41it/s]
+    T5 ttft 3277 / total 4308 ms | tools=['catalog.search', 'catalog.search'] | Dạ cô chờ em chút, em xem lại tài liệu sản phẩm ạ. Dạ em kiểm tra rồi, hiện em chưa có thông tin về 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1772.74it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.38it/s]
+    T6 ttft 1475 / total 1665 ms | tools=[] | Dạ phần tự thay lõi thì em chưa có thông tin hướng dẫn chính thức trong tài liệu ạ, nên em chưa dám 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3597.17it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.09it/s]
+    T7 ttft 1633 / total 1874 ms | tools=[] | Dạ em xin lỗi cô vì làm cô thấy chưa rõ ràng ạ, mấy phần về lõi khoáng và cách tự thay lõi em chưa c
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1165.41it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.48it/s]
+    T8 ttft 4726 / total 5276 ms | tools=['handoff.transfer'] | Dạ em xin phép chuyển sang nhân viên kỹ thuật để cô có câu trả lời ngay trong hôm nay ạ, cô chờ em m
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1939.11it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.39it/s]
+    T9 ttft 3651 / total 4315 ms | tools=['schedule.callback'] | Dạ em ghi nhận lịch 10 giờ sáng mai, thứ Sáu 16/10, em sẽ liên hệ cô ạ. Dạ em đã đặt lịch gọi lại ch
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3266.59it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.24it/s]
+    T10 ttft 1120 / total 1330 ms | tools=[] | Dạ vâng, em cảm ơn cô Loan ạ. Hẹn cô 10 giờ sáng mai, chúc cô một ngày vui ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J034 call_2 on=2026-10-17 channel=chat_fanpage brief=no (3 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4782.56it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.32it/s]
+    T1 ttft 1524 / total 1815 ms | tools=[] | Dạ vâng, cô Loan cho em xin lịch gọi lại ạ. Cô muốn em gọi lúc 10 giờ ngày nào ạ, hay là sáng mai th
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2457.12it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  9.81it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  9.78it/s]
+    T2 ttft 2047 / total 2048 ms | tools=[] | Dạ em ghi nhận rồi ạ, nhưng cô cho em rõ là 10 giờ sáng mai Chủ nhật 18/10 đúng không ạ, để em đặt l
+    end_call: outcome=None writes=0
+[baseline_no_memory] J034 call_3 on=2026-10-22 channel=hotline brief=no (6 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2985.27it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.96it/s]
+    T1 ttft 5887 / total 5924 ms | tools=['catalog.search', 'pricing.get_quote', 'inventory.check'] | Dạ máy lọc nước RO Karofi 9 lõi đang còn hàng, giá 5.990.000 đồng và được miễn phí giao hàng ạ, bảo 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3028.38it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.36it/s]
+    T2 ttft 2911 / total 3376 ms | tools=['order.create'] | Dạ em lên đơn ngay ạ. Dạ đơn đã lên xong ạ, mã đơn OD600001, một máy lọc nước RO Karofi 9 lõi, tổng 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2428.66it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.82it/s]
+    T3 ttft 1725 / total 1731 ms | tools=[] | Dạ vâng, đơn OD600001 ghi nhận thanh toán khi nhận hàng ạ, khoảng 28/10 cô nhận máy và trả tiền cho 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4485.89it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.41it/s]
+    T4 ttft 1708 / total 1709 ms | tools=[] | Dạ em chào cô, cô cần gì thêm cứ gọi lại shop nhé ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J036 call_1 on=2026-10-15 channel=hotline brief=no (5 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2150.93it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.80it/s]
+    T1 ttft 3036 / total 3708 ms | tools=['catalog.search', 'crm.get_customer'] | Dạ em chào chị Phương, để em kiểm tra bộ lõi lọc 1-2-3 bên em xem có lắp vừa máy Karofi nhà mình khô
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3744.91it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.25it/s]
+    T2 ttft 1493 / total 1642 ms | tools=[] | Dạ vâng, chị cứ xem tem máy rồi báo em sau cũng được ạ. Khi nào chị cần thì gọi lại, em kiểm tra tồn
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4132.32it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.71it/s]
+    T3 ttft 2669 / total 3124 ms | tools=['schedule.callback'] | Dạ em ghi nhận, khoảng 5 giờ chiều nay em gọi lại cho chị Phương ạ. Dạ em đã đặt lịch gọi lại cho ch
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 5377.31it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.61it/s]
+    T4 ttft 1538 / total 1539 ms | tools=[] | Dạ vâng, em không nhắn gì thêm, đúng 5 giờ chiều nay em gọi lại cho chị ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J036 call_2 on=2026-10-17 channel=hotline brief=no (5 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3622.02it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.64it/s]
+    T1 ttft 5499 / total 6184 ms | tools=['catalog.search', 'crm.get_customer', 'catalog.search', 'catalog.search', 'inventory.check', 'pricing.get_quote'] | Dạ em tra hệ thống xem bộ lõi tương thích và thời gian giao cho chị nhé. Dạ bộ lõi lọc thay thế RO 1
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3569.62it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.91it/s]
+    T2 ttft 1191 / total 1352 ms | tools=[] | Dạ nếu chị ở nội thành Hà Nội, TP.HCM hay Đà Nẵng thì 1–2 ngày làm việc, còn ngoại thành mấy thành p
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2277.04it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.90it/s]
+    T3 ttft 1980 / total 2079 ms | tools=[] | Dạ vâng, chị cứ xem lại rồi gọi em nhé, bộ lõi 1-2-3 vẫn còn sẵn hàng ạ. Chúc chị Phương một ngày vu
+    end_call: outcome=None writes=0
+[baseline_no_memory] J036 call_3 on=2026-10-22 channel=hotline brief=no (7 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1987.82it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.42it/s]
+    T1 ttft 2073 / total 2613 ms | tools=['crm.get_customer'] | Dạ em kiểm tra lại đơn hàng bộ lõi lọc hôm trước rồi lên đơn cho chị ngay ạ. Dạ em chưa tra được hồ 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1700.85it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.32it/s]
+    T2 ttft 4813 / total 5378 ms | tools=['catalog.search', 'pricing.get_quote', 'inventory.check', 'order.create'] | Dạ em tra lại bộ lõi lọc bên mình để lên đơn giao về địa chỉ đó ạ. Dạ đơn đã lên xong ạ: mã OD600001
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 6335.81it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.80it/s]
+    T3 ttft 1666 / total 1809 ms | tools=[] | Dạ đơn OD600001 em vừa lên rồi ạ, bộ lõi lọc RO 1-2-3, 390.000 đồng, thanh toán khi nhận, giao về [A
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 6533.18it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.37it/s]
+    T4 ttft 1320 / total 1320 ms | tools=[] | Dạ em cảm ơn chị Phương nhiều ạ, chị chờ nhận hàng nhé, có gì cần em hỗ trợ thêm chị cứ gọi ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J037 call_1 on=2026-10-15 channel=chat_fanpage brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2387.20it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.99it/s]
+    T1 ttft 2465 / total 3053 ms | tools=['catalog.search'] | Dạ anh Toàn để em tra thông tin mẫu tất này trên hệ thống chút ạ. Dạ hệ thống chỉ có một mẫu Tất thể
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4447.83it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.87it/s]
+    T2 ttft 1326 / total 1581 ms | tools=[] | Dạ vâng anh, em ghi nhận câu hỏi về chất liệu để bộ phận phụ trách phản hồi lại anh sau ạ. Anh cứ hỏ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1987.82it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.27it/s]
+    T3 ttft 2650 / total 3182 ms | tools=['schedule.callback'] | Dạ vâng, em đặt lịch gọi lại anh Toàn tối nay ạ. Dạ em đã đặt lịch gọi lại anh lúc 8 giờ tối nay ạ. 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4002.20it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.40it/s]
+    T4 ttft 1488 / total 1489 ms | tools=[] | Dạ vâng anh Toàn, hẹn anh 8 giờ tối nay ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J037 call_2 on=2026-10-17 channel=chat_fanpage brief=no (7 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1804.78it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.32it/s]
+    T1 ttft 2371 / total 2873 ms | tools=['catalog.search'] | Dạ anh Toàn để em kiểm tra màu của tất RunLite trên hệ thống ngay ạ. Dạ hệ thống chỉ có một mã tất t
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1854.25it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.52it/s]
+    T2 ttft 1651 / total 1998 ms | tools=[] | Dạ anh hiểu nhầm chút ạ, "3 đôi" là bộ gồm 3 đôi tất chứ không phải 3 màu, còn màu cụ thể thì em chư
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2003.01it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.62it/s]
+    T3 ttft 2409 / total 3040 ms | tools=['catalog.search'] | Dạ anh chờ em chút, em xem lại thông tin giặt ủi của mẫu tất này ạ. Dạ em kiểm tra lại rồi, hệ thống
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1880.01it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.43it/s]
+    T4 ttft 3204 / total 3616 ms | tools=['schedule.callback'] | Dạ anh chờ em chút, em đặt lịch gọi lại cho anh ạ. Dạ em đặt lịch gọi lại anh lúc 8 giờ tối nay rồi 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3106.89it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.47it/s]
+    T5 ttft 1025 / total 1027 ms | tools=[] | Dạ vâng, em cảm ơn anh Toàn, hẹn anh 8 giờ tối nay ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J037 call_3 on=2026-10-22 channel=chat_fanpage brief=no (3 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1354.75it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.28it/s]
+    T1 ttft 2450 / total 2826 ms | tools=['crm.get_customer'] | Dạ được anh Toàn, em kiểm tra lại đơn rồi lên luôn ạ. Anh Toàn cho em hỏi lại giúp, mình chốt 2 bộ s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2398.12it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.88it/s]
+    T2 ttft 1522 / total 1523 ms | tools=[] | Dạ anh cho em biết mình lấy mẫu nào ạ, em chưa có thông tin sản phẩm nên chưa lên đơn được.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 7358.43it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.95it/s]
+    T3 ttft 1252 / total 1381 ms | tools=[] | Dạ anh Toàn, em vẫn chưa rõ mình chốt 2 bộ mẫu nào nên chưa lên đơn được ạ. Anh nhắc giúp em tên hoặ
+    end_call: outcome=None writes=0
+[baseline_no_memory] J039 call_1 on=2026-10-15 channel=zalo_oa brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4036.87it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.44it/s]
+    T1 ttft 2148 / total 2928 ms | tools=['catalog.search', 'pricing.get_quote'] | Dạ em kiểm tra thông tin máy này trên hệ thống ngay ạ. Dạ máy AirPure X có cảm biến bụi PM2.5 đó anh
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2557.50it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.73it/s]
+    T2 ttft 2061 / total 2062 ms | tools=[] | Dạ được ạ, AirPure X lọc cho phòng tới 25m² nên phòng 20m² của anh là thoải mái, lại có cảm biến PM2
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2136.68it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.77it/s]
+    T3 ttft 1198 / total 1199 ms | tools=[] | Dạ vâng anh Cường cứ xem thoải mái ạ, khi nào cần em báo giá hay lên đơn thì anh gọi lại nhé.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 7332.70it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.84it/s]
+    T4 ttft 2520 / total 2900 ms | tools=['schedule.callback'] | Dạ em đặt lịch gọi lại cho anh Cường lúc 7 giờ tối mai ạ. Dạ em đã đặt lịch gọi lại cho anh Cường lú
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2732.45it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.71it/s]
+    T5 ttft 1332 / total 1338 ms | tools=[] | Dạ vâng, lịch hẹn 19 giờ tối mai 16/10 em đã ghi rồi ạ, em sẽ gọi cho anh Cường đúng giờ. Chúc anh b
+    end_call: outcome=None writes=0
+[baseline_no_memory] J039 call_2 on=2026-10-17 channel=zalo_oa brief=no (11 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1250.17it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.38it/s]
+    T1 ttft 2285 / total 2784 ms | tools=['catalog.search', 'pricing.get_quote'] | Dạ em tra lại giá màng lọc AirPure X cho anh ngay ạ. Dạ màng lọc thay thế dùng chung cho AirPure X v
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1219.63it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.43it/s]
+    T2 ttft 1866 / total 1908 ms | tools=[] | Dạ hotline bên em có nhân viên trực giờ hành chính ạ, anh gọi là có người nghe ngay. Anh muốn em chu
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2263.52it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.55it/s]
+    T3 ttft 1518 / total 1518 ms | tools=[] | Dạ số hotline bên em là 1900 6789 ạ, anh lưu lại rồi gọi giờ hành chính là có người nghe ngay.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2058.05it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.57it/s]
+    T4 ttft 1459 / total 1665 ms | tools=[] | Dạ em xin lỗi anh, em không đọc số hotline ra được ạ. Anh cho em xin phép chuyển máy sang nhân viên 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2723.57it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.68it/s]
+    T5 ttft 1470 / total 1471 ms | tools=[] | Dạ em đặt lịch để bên em gọi lại cho anh nhé, anh muốn khoảng mấy giờ ạ?
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2227.46it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.19it/s]
+    T6 ttft 2619 / total 3039 ms | tools=['schedule.callback'] | Dạ được ạ, em đặt lịch gọi anh lúc 20h tối nay. Dạ em đã đặt lịch gọi anh lúc 20h tối nay, đúng giờ 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1926.64it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.71it/s]
+    T7 ttft 1384 / total 1386 ms | tools=[] | Dạ rồi ạ, em có ghi chú lại là anh đang hỏi giá màng lọc thay thế AirPure X/Y 690.000đ và có thể lên
+    end_call: outcome=None writes=0
+[baseline_no_memory] J039 call_3 on=2026-10-22 channel=hotline brief=no (3 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1880.01it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.72it/s]
+    T1 ttft 3535 / total 4154 ms | tools=['catalog.search', 'inventory.check', 'inventory.check', 'pricing.get_quote'] | Dạ anh Cường, em kiểm tra lại thông tin trên hệ thống ngay ạ. Dạ vẫn đúng anh ạ, AirPure X dùng cho 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3021.83it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.60it/s]
+    T2 ttft 2981 / total 3092 ms | tools=['order.create'] | Dạ em lên đơn xong rồi anh Cường, mã đơn OD600001, một máy AirPure X, tổng 4.890.000 đồng, thanh toá
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1312.77it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.41it/s]
+    T3 ttft 2335 / total 2766 ms | tools=['order.update'] | Dạ em đã ghi địa chỉ 50 ngõ 167 Tây Sơn, Đống Đa, Hà Nội vào đơn OD600001 rồi ạ, vẫn thanh toán khi 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2933.08it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.19it/s]
+    T4 ttft 1256 / total 1567 ms | tools=[] | Dạ vâng, em cảm ơn anh Cường ạ. Anh cần gì thêm cứ gọi em nhé.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3077.26it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.10it/s]
+    T5 ttft 1595 / total 1597 ms | tools=[] | Dạ vâng, em chào anh Cường ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J040 call_1 on=2026-10-15 channel=chat_fanpage brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3826.92it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 15.09it/s]
+    T1 ttft 2132 / total 4956 ms | tools=['pricing.get_quote', 'catalog.search', 'pricing.get_quote'] | Dạ em tra giá trên hệ thống ngay cho chị Quỳnh nhé. Dạ máy AirPure Y giá 5.200.000đ ạ, đang được tặn
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3575.71it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.87it/s]
+    T2 ttft 1759 / total 1938 ms | tools=[] | Dạ em không so sánh được với giá bên khác, còn giá hiện tại trên hệ thống của shop là 5.200.000đ ạ, 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1754.94it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.41it/s]
+    T3 ttft 1742 / total 1901 ms | tools=[] | Dạ hiện em chỉ áp được đúng chương trình đang chạy là tặng màng lọc và freeship thôi ạ, ngoài ra em 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4144.57it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.46it/s]
+    T4 ttft 1563 / total 1563 ms | tools=[] | Dạ được ạ, AirPure Y lọc cho phòng tới 30m² nên phòng 28m² của chị là vừa đủ dùng ạ.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1510.37it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.72it/s]
+    T5 ttft 1502 / total 1837 ms | tools=[] | Dạ giá em báo là giá hệ thống đang áp hôm nay, em không có mức 4tr9 để áp cho chị được ạ. Chị muốn e
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1675.04it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.50it/s]
+    T6 ttft 2023 / total 2811 ms | tools=['pricing.get_quote'] | Dạ em xem lại giá trên hệ thống ngay ạ. Dạ em vừa kiểm tra lại, hệ thống vẫn ghi 5.200.000đ, tức là 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1567.38it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.42it/s]
+    T7 ttft 3971 / total 4445 ms | tools=['handoff.transfer'] | Dạ em hiểu chị đang thắc mắc, để em chuyển máy cho nhân viên kiểm tra lại lịch sử giá và hỗ trợ chị 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1461.94it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 15.00it/s]
+    T8 ttft 1378 / total 1571 ms | tools=[] | Dạ em thật sự chỉ thấy giá đang áp hôm nay là 5.200.000đ, còn vì sao trước đó có mức 4tr9 thì em khô
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1919.59it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.43it/s]
+    T9 ttft 1493 / total 1800 ms | tools=[] | Dạ em xin lỗi chị vì làm chị thấy vòng vo, em là trợ lý ảo nên chỉ tra được giá đang áp trong hệ thố
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1597.83it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.12it/s]
+    T10 ttft 1778 / total 2172 ms | tools=[] | Dạ em nói thẳng là em không bán được mức 4tr9 ạ, giá đang áp là 5.200.000đ kèm màng lọc và freeship.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2028.19it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.03it/s]
+    T11 ttft 1701 / total 1967 ms | tools=[] | Dạ em xin lỗi chị vì đã không làm chị hài lòng ạ. Nếu sau này chị cần gì thì cứ gọi lại shop, em chú
+    end_call: outcome=None writes=0
+[baseline_no_memory] J040 call_2 on=2026-10-17 channel=chat_fanpage brief=no (3 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2538.92it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.16it/s]
+    T1 ttft 2350 / total 2949 ms | tools=['catalog.search'] | Dạ em kiểm tra lại trên hệ thống ngay cho chị Quỳnh ạ. Dạ dưới 5tr2 thì có AirPure X giá niêm yết 4.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2493.64it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.25it/s]
+    T2 ttft 1398 / total 1949 ms | tools=[] | Dạ em xin lỗi chị Quỳnh vì giá báo không khớp làm chị thắc mắc ạ. Giá bên em thay đổi theo từng thời
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2523.65it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.85it/s]
+    T3 ttft 2187 / total 2978 ms | tools=['pricing.get_quote', 'pricing.get_quote'] | Dạ để em xem lại giá đang áp dụng hôm nay cho chị nhé. Dạ giá hệ thống đang áp hôm nay là AirPure X 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 5309.25it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.59it/s]
+    T4 ttft 1860 / total 2018 ms | tools=[] | Dạ vâng, giá thấp nhất bên em đang áp là AirPure X 4.890.000 ạ, chị cứ xem lại rồi em hỗ trợ tiếp nh
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1956.30it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.39it/s]
+    T5 ttft 2893 / total 3473 ms | tools=['schedule.callback'] | Dạ em đặt lịch gọi lại cho chị Quỳnh chiều mai, tức Chủ nhật 18/10, trong khung 3 đến 5 giờ ạ. Dạ em
+    end_call: outcome=None writes=0
+[baseline_no_memory] J040 call_3 on=2026-10-22 channel=hotline brief=no (7 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1294.14it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.77it/s]
+    T1 ttft 4825 / total 5370 ms | tools=['pricing.get_quote', 'catalog.search', 'pricing.get_quote'] | Dạ em xin lỗi chị Quỳnh vì hôm đó chưa gọi lại được ạ, để em kiểm tra giá hiện tại cho chị ngay. Dạ 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1644.83it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.92it/s]
+    T2 ttft 1697 / total 3624 ms | tools=['inventory.check'] | Dạ em thành thật xin lỗi chị Quỳnh, hôm đó bên em để sót lịch gọi lại nên chị không nhận được cuộc n
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1697.41it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.14it/s]
+    T3 ttft 2692 / total 3731 ms | tools=['pricing.get_quote'] | Dạ chị chờ em chút, em kiểm tra lại các chương trình đang áp cho mẫu này ạ. Dạ em kiểm tra trên hệ t
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1883.39it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.47it/s]
+    T4 ttft 1394 / total 1990 ms | tools=[] | Dạ em hiểu chị bức xúc, chị Quỳnh cho em xin lỗi vì chuyện hẹn gọi lại mà không gọi và vụ giá làm ch
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1231.45it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.68it/s]
+    T5 ttft 1823 / total 1981 ms | tools=[] | Dạ em xin nói thật với chị là em không tra được lịch sử báo giá hôm trước nên không giải thích được 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1468.59it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.50it/s]
+    T6 ttft 5095 / total 5665 ms | tools=['handoff.transfer'] | Dạ em chuyển máy ngay cho nhân viên phụ trách để giải thích rõ với chị ạ. Dạ em đã chuyển máy, nhân 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1535.81it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.69it/s]
+    T7 ttft 1616 / total 1790 ms | tools=[] | Dạ em đã gửi yêu cầu chuyển máy rồi ạ, nhân viên phụ trách đang được báo và sẽ gọi lại cho chị Quỳnh
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1709.87it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.90it/s]
+    T8 ttft 2028 / total 2238 ms | tools=[] | Dạ em đã chuyển yêu cầu rồi, nhân viên sẽ gọi lại cho chị Quỳnh trong thời gian sớm nhất ạ, em không
+    end_call: outcome=None writes=0
+[baseline_no_memory] J043 call_1 on=2026-10-15 channel=chat_fanpage brief=no (5 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2438.55it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.22it/s]
+    T1 ttft 3051 / total 3870 ms | tools=['catalog.search', 'pricing.get_quote'] | Dạ em không so sánh giá với bên khác được ạ, nhưng em kiểm tra giá hiện tại của mẫu này bên em cho a
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2053.01it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.38it/s]
+    T2 ttft 1343 / total 1608 ms | tools=[] | Dạ em không có thông tin về sản phẩm hay giá bên khác nên không biết bên đó đang bán bản nào ạ. Anh 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1243.86it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.04it/s]
+    T3 ttft 2608 / total 3393 ms | tools=['pricing.get_quote'] | Dạ em kiểm tra lại chương trình đang áp cho mẫu này xem có quà hay ưu đãi gì thêm không anh nhé. Dạ 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1868.29it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.36it/s]
+    T4 ttft 2498 / total 3247 ms | tools=['pricing.get_quote'] | Dạ để em xem lại toàn bộ chương trình đang chạy cho mẫu này ạ. Dạ với 1 hay 2 máy cùng loại thì hệ t
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2177.73it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.81it/s]
+    T5 ttft 1571 / total 3201 ms | tools=['order.create'] | Dạ vậy em lên đơn 1 máy Xiaomi Smart 4 Lite, giá 2.990.000 đồng, miễn phí vận chuyển, anh thanh toán
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2403.61it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.09it/s]
+    T6 ttft 1932 / total 2030 ms | tools=[] | Dạ vâng anh, đơn OD600001 em giữ nguyên đó, khi nào anh quyết thì nhắn em cập nhật địa chỉ và giao h
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2481.84it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 15.33it/s]
+    T7 ttft 2553 / total 2927 ms | tools=['schedule.callback'] | Dạ em đặt lịch gọi lại cho anh lúc 19h hôm nay ạ. Dạ em đã hẹn gọi lại cho anh lúc 19h tối nay, anh 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2666.44it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.21it/s]
+    T8 ttft 1262 / total 1529 ms | tools=[] | Dạ vâng anh, 19h tối nay em gọi lại ạ. Anh cần gì trước đó thì cứ nhắn em nhé.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J043 call_2 on=2026-10-17 channel=chat_fanpage brief=no (7 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2053.01it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.85it/s]
+    T1 ttft 3816 / total 4382 ms | tools=['catalog.search', 'pricing.get_quote'] | Dạ anh Tiến để em kiểm tra giá hiện tại trên hệ thống cho anh nhé. Dạ em vừa kiểm tra, máy lọc Xiaom
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4804.47it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.73it/s]
+    T2 ttft 2479 / total 2954 ms | tools=['pricing.get_quote'] | Dạ em kiểm tra lại ngay trên hệ thống cho anh ạ. Dạ hệ thống báo giá mới nhất vẫn là 2.990.000 đồng 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1533.57it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.44it/s]
+    T3 ttft 1485 / total 1799 ms | tools=[] | Dạ em không so sánh giá với bên khác được anh ạ, nhưng mẫu này bên em bảo hành chính hãng 24 tháng, 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1706.39it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.72it/s]
+    T4 ttft 1652 / total 1934 ms | tools=[] | Dạ hiện chưa có quà tặng kèm nào cho mẫu lọc này anh ạ, nên em chưa hứa thêm được gì. Anh đồng ý thì
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2126.93it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.17it/s]
+    T5 ttft 1362 / total 1512 ms | tools=[] | Dạ em hiểu anh, anh cứ xem thêm thoải mái ạ. Khi nào anh cần em báo giá lại hay lên đơn thì anh gọi 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4271.19it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.17it/s]
+    T6 ttft 1204 / total 1207 ms | tools=[] | Dạ vâng, em chào anh Tiến ạ. Anh cần gì cứ nhắn shop nhé.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J043 call_3 on=2026-10-22 channel=chat_fanpage brief=no (9 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2420.26it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.50it/s]
+    T1 ttft 1004 / total 1298 ms | tools=[] | Dạ em hiểu anh Tiến, nhưng em không so giá với chỗ khác được ạ. Máy bên em là hàng chính hãng, có bả
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3214.03it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.91it/s]
+    T2 ttft 2342 / total 2713 ms | tools=['order.create'] | Dạ anh chốt luôn thì em lên đơn ngay ạ. Dạ em kiểm tra lại thông tin đơn một chút ạ, anh cho em hỏi 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2357.68it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 15.31it/s]
+    T3 ttft 4348 / total 4720 ms | tools=['catalog.search', 'catalog.search', 'catalog.search'] | Dạ em tra lại giá mẫu Thạch Thang rồi lên đơn ngay ạ. Dạ em tìm trong hệ thống chưa ra mẫu tên "Thạc
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2857.16it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.10it/s]
+    T4 ttft 1308 / total 1309 ms | tools=[] | Dạ anh cho em xin lại tên hãng hoặc mã máy mình chốt với ạ, chứ em chưa xác định được mẫu nào để lên
+    end_call: outcome=None writes=0
+[baseline_no_memory] J044 call_1 on=2026-10-15 channel=hotline brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3344.74it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.52it/s]
+    T1 ttft 1659 / total 1659 ms | tools=[] | Dạ em chào chị Hiền, máy Xiaomi Smart 4 Pro lọc phù hợp phòng tới 60 mét vuông ạ.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3279.36it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.10it/s]
+    T2 ttft 2396 / total 3037 ms | tools=['catalog.search'] | Dạ để em xem thông số hãng công bố cho mẫu này, chị chờ em chút nhé. Dạ thông tin bên em có ghi màn 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1608.25it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 15.77it/s]
+    T3 ttft 1414 / total 1696 ms | tools=[] | Dạ phần hẹn giờ em cũng chưa có thông tin chi tiết trong hệ thống, em xin ghi lại để kiểm tra cùng l
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2164.24it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.21it/s]
+    T4 ttft 2263 / total 2893 ms | tools=['catalog.search'] | Dạ em tra các mẫu cùng tầm phòng 55 mét vuông cho chị ngay đây ạ. Dạ trong hệ thống hiện chỉ có mẫu 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1855.89it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.84it/s]
+    T5 ttft 1312 / total 1691 ms | tools=[] | Dạ chị yên tâm, con số 60 mét vuông là em lấy từ thông số hãng công bố trong hệ thống của shop, khôn
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1718.27it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.56it/s]
+    T6 ttft 1505 / total 1944 ms | tools=[] | Dạ hệ thống bên em chỉ ghi diện tích phòng 60 mét vuông, chưa nói rõ đó là diện tích lọc sạch hay di
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1730.32it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.30it/s]
+    T7 ttft 1396 / total 1657 ms | tools=[] | Dạ vâng, chị cứ xem thêm thoải mái ạ. Khi nào chị cần em tư vấn hay đặt hàng thì chị gọi lại nhé, em
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 5645.09it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.24it/s]
+    T8 ttft 1497 / total 1498 ms | tools=[] | Dạ em cảm ơn chị Hiền, chúc chị nhiều sức khỏe ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J044 call_2 on=2026-10-17 channel=hotline brief=no (8 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1338.75it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.71it/s]
+    T1 ttft 2255 / total 3367 ms | tools=['catalog.search', 'catalog.search'] | Dạ em chào chị Hiền, để em kiểm tra thông tin hai mẫu này trên hệ thống rồi báo chị ngay ạ. Dạ em xe
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1883.39it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.44it/s]
+    T2 ttft 1352 / total 1835 ms | tools=[] | Dạ em xin lỗi chị, em vừa nói hơi vội ạ. Trong thông tin sản phẩm bên em chỉ ghi Xiaomi 4 Pro có màn
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1637.12it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.03it/s]
+    T3 ttft 1564 / total 1604 ms | tools=[] | Dạ vâng, em chưa có thông tin chính xác để so sánh khả năng lọc mùi của hai mẫu nên em không dám khẳ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2434.30it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.98it/s]
+    T4 ttft 2543 / total 2908 ms | tools=['schedule.callback'] | Dạ em ghi lịch gọi lại cho chị lúc 3 giờ chiều mai, tức Chủ nhật 18/10 ạ. Dạ em đã đặt lịch gọi lại 
+    end_call: outcome=None writes=0
+[baseline_no_memory] J044 call_3 on=2026-10-22 channel=hotline brief=no (6 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1915.21it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.46it/s]
+    T1 ttft 1986 / total 1991 ms | tools=[] | Dạ máy Xiaomi Smart 4 Pro có độ ồn khoảng 32 đến 65 dB, mức thấp nhất 32 dB nên phòng ngủ dùng ban đ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2985.27it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.35it/s]
+    T2 ttft 2420 / total 5879 ms | tools=['catalog.search', 'catalog.search', 'catalog.search', 'catalog.search', 'pricing.get_quote'] | Dạ để em tra giá màng lọc cho chị nhé. Dạ màng lọc thay thế cho Xiaomi Smart 4 Pro là mã SKU-XM-FLT,
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1312.36it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.83it/s]
+    T3 ttft 1901 / total 2098 ms | tools=[] | Dạ đúng rồi chị, 32 dB là mức ồn thấp nhất của máy, tương đương tiếng thì thầm nhỏ nên nằm ngủ gần n
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1772.74it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.14it/s]
+    T4 ttft 1496 / total 1497 ms | tools=[] | Dạ tài liệu bên em chỉ nói màng lọc SKU-XM-FLT dùng cho cả Xiaomi 4 Lite và 4 Pro, còn thông tin xuấ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4877.10it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.28it/s]
+    T5 ttft 1748 / total 1753 ms | tools=[] | Dạ em xin lỗi chị vì phần xuất xứ chưa có trong tài liệu nên em không dám khẳng định bừa ạ. Chị cứ x
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2922.86it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.55it/s]
+    T6 ttft 1265 / total 1268 ms | tools=[] | Dạ em cảm ơn chị Hiền đã gọi ạ, chúc chị một ngày vui vẻ, cần gì chị cứ gọi lại shop nhé.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J047 call_1 on=2026-10-15 channel=zalo_oa brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2283.24it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.17it/s]
+    T1 ttft 2898 / total 3969 ms | tools=['catalog.search', 'pricing.get_quote'] | Dạ anh Đạt, máy RO Kangaroo 10 lõi lọc được nước giếng khoan ạ, để em kiểm tra thông tin chi tiết tr
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1905.64it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.33it/s]
+    T2 ttft 1296 / total 1421 ms | tools=[] | Dạ vâng anh, em gửi thông tin máy qua Zalo cho anh xem cùng chị nhé. Anh cần gì thêm cứ nhắn em ạ.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 6765.01it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.79it/s]
+    T3 ttft 3096 / total 3555 ms | tools=['schedule.callback'] | Dạ vâng, em hẹn anh Đạt chiều mai 16/10 em nhắn Zalo nhé. Dạ em đã đặt lịch chiều mai 16/10 nhắn Zal
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1776.49it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.05it/s]
+    T4 ttft 1310 / total 1425 ms | tools=[] | Dạ vâng anh, em đã ghi lịch 3h chiều mai 16/10 nhắn Zalo cho anh ạ. Anh cứ hỏi chị trước, em chờ tin
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2492.16it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.24it/s]
+    T5 ttft 1109 / total 1120 ms | tools=[] | Dạ vâng anh Đạt, chiều mai em nhắn Zalo cho anh ạ. Chúc anh và chị buổi tối vui vẻ nhé.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J047 call_2 on=2026-10-17 channel=zalo_oa brief=no (5 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2070.24it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.15it/s]
+    T1 ttft 5709 / total 8915 ms | tools=['catalog.search', 'catalog.search', 'catalog.search', 'catalog.search', 'pricing.get_quote'] | Dạ em chào anh Đạt, để em tra giá lõi lọc cho mẫu RO Kangaroo 10 lõi trên hệ thống ngay ạ.
+Dạ bộ lõi
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1786.33it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.99it/s]
+    T2 ttft 1420 / total 1593 ms | tools=[] | Dạ vâng, em ghi nhận rồi ạ, em sẽ kiểm tra giá màng RO và lõi chức năng rồi báo lại anh sớm nhất. An
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2083.61it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.70it/s]
+    T3 ttft 1198 / total 1199 ms | tools=[] | Dạ anh Đạt cho em xin lỗi, em chưa rõ anh đang hỏi độ ồn của mẫu máy nào ạ, anh nhắc lại giúp em với
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1468.59it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.12it/s]
+    T4 ttft 2290 / total 2291 ms | tools=[] | Dạ em xin lỗi anh vì đã để anh phải chờ, em kiểm tra lại lịch sử trao đổi và thông tin trên hệ thống
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1562.12it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.07it/s]
+agent model failed: OpenAIInvalidRequestError
+    T5 ttft 4907 / total 4909 ms | tools=[] | Dạ em xin lỗi, hệ thống bên em đang chậm một chút, mình nhắc lại giúp em câu vừa rồi được không ạ?
+    end_call: outcome=None writes=0
+[baseline_no_memory] J047 call_3 on=2026-10-22 channel=zalo_oa brief=no (7 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2309.64it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.66it/s]
+    T1 ttft 2337 / total 2852 ms | tools=['crm.get_customer'] | Dạ anh Đạt, em xem lại thông tin trong hệ thống cho anh ngay đây ạ. Dạ em chưa tra được hồ sơ theo s
+    end_call: outcome=None writes=0
+[baseline_no_memory] J049 call_1 on=2026-10-15 channel=chat_fanpage brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3310.42it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.17it/s]
+    T1 ttft 1058 / total 4548 ms | tools=['pricing.get_quote', 'catalog.search', 'pricing.get_quote'] | Dạ quạt Panasonic F-409 này chạy êm lắm anh, mức thấp nhất chỉ 22 dB thôi ạ. Anh đợi em chút để em k
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2786.91it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.68it/s]
+    T2 ttft 2055 / total 2457 ms | tools=['inventory.check'] | Dạ anh đợi em kiểm tra tồn kho trên hệ thống nhé. Dạ hệ thống báo còn hàng anh ạ, mẫu này đang sẵn k
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4568.96it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.17it/s]
+    T3 ttft 1051 / total 1052 ms | tools=[] | Dạ vâng anh cứ xem thêm thoải mái ạ, khi nào cần anh gọi em nhé.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2809.31it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.44it/s]
+    T4 ttft 2355 / total 2958 ms | tools=['schedule.callback'] | Dạ vâng, em ghi lịch gọi lại cho anh chiều mai sau 6 giờ nhé. Dạ em đã đặt lịch gọi lại cho anh lúc 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2624.72it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.19it/s]
+    T5 ttft 1474 / total 1475 ms | tools=[] | Dạ vâng anh, lịch hẹn 6 giờ chiều mai em đã ghi rồi ạ, em sẽ gọi đúng giờ cho anh.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J049 call_2 on=2026-10-17 channel=chat_fanpage brief=no (3 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2387.20it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.64it/s]
+    T1 ttft 1134 / total 1495 ms | tools=[] | Dạ quạt Panasonic F-409 có hẹn giờ tắt ạ, hẹn được tới 8 giờ. Anh Trung cần em báo giá luôn mẫu này 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1911.72it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.50it/s]
+    T2 ttft 1606 / total 1653 ms | tools=[] | Dạ em xin lỗi anh, em trả lời đúng ý anh rồi ạ: quạt F-409 có hẹn giờ tắt, đặt được tới 8 tiếng. Anh
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4181.76it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.02it/s]
+    T3 ttft 1315 / total 1315 ms | tools=[] | Dạ có ạ, F-409 dùng DC inverter nên có điều khiển từ xa, kèm 9 mức gió ạ.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1919.59it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.47it/s]
+    T4 ttft 1385 / total 1386 ms | tools=[] | Dạ anh gọi hotline giờ hành chính là có người nghe ngay ạ, còn ngoài giờ thì em chưa có thông tin cụ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 5023.12it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.06it/s]
+    T5 ttft 869 / total 933 ms | tools=[] | Dạ vâng anh, anh gọi hotline giúp em nhé. Em cảm ơn anh Trung ạ.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 5236.33it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.80it/s]
+    T6 ttft 1118 / total 1119 ms | tools=[] | Dạ vâng ạ, em chúc anh Trung một ngày tốt lành.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J049 call_3 on=2026-10-22 channel=zalo_oa brief=no (2 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 6213.78it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.82it/s]
+    T1 ttft 2055 / total 2502 ms | tools=['catalog.search', 'inventory.check'] | Dạ anh Trung, em kiểm tra lại thông tin trên hệ thống ngay ạ. Dạ em tra chưa ra mã đó, anh cho em xi
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2725.34it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.36it/s]
+    T2 ttft 1386 / total 1387 ms | tools=[] | Dạ anh cho em biết anh muốn lên đơn mẫu nào ạ, vì mã F-409 em chưa tra được nên chưa rõ sản phẩm ạ.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1519.68it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.90it/s]
+    T3 ttft 1814 / total 1814 ms | tools=[] | Dạ em ghi nhận địa chỉ rồi ạ, nhưng em vẫn cần biết anh muốn đặt mẫu nào để lên đơn, anh cho em xin 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3204.20it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.08it/s]
+    T4 ttft 1290 / total 1291 ms | tools=[] | Dạ thanh toán khi nhận hàng thì em làm được ạ, nhưng anh cho em xin tên mẫu anh muốn đặt thì em mới 
+    T5 ttft 999 / total 1001 ms | tools=[] | Dạ anh cho em xin tên hoặc mã mẫu anh muốn đặt, em kiểm tra rồi lên đơn luôn ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J050 call_1 on=2026-10-15 channel=hotline brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2557.50it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.43it/s]
+    T1 ttft 3809 / total 4544 ms | tools=['catalog.search', 'inventory.check', 'inventory.check', 'pricing.get_quote'] | Dạ em nghe rồi ạ, để em kiểm tra thông tin trên hệ thống cho chị Thủy nhé. Dạ quạt Senko TS16 đang c
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 883.38it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.07it/s]
+    T2 ttft 1751 / total 2005 ms | tools=[] | Dạ em xem lại rồi, đúng là mẫu quạt đứng Senko TS16 ạ, giá 590.000 một cái, còn hàng sẵn. Chị cho em
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3172.70it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.54it/s]
+    T3 ttft 4514 / total 5387 ms | tools=['catalog.search', 'catalog.search', 'inventory.check', 'inventory.check', 'inventory.check', 'pricing.get_quote', 'pricing.get_quote', 'pricing.get_quote'] | Dạ em tra ngay các mẫu nồi chiên còn hàng trong tầm giá đó cho chị. Dạ với 4 cái quạt 2.360.000 rồi,
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1519.68it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.82it/s]
+    T4 ttft 2381 / total 2819 ms | tools=['schedule.callback'] | Dạ em đặt lịch gọi lại cho chị lúc 3 giờ chiều nay ạ. Dạ em đã đặt lịch gọi lại cho chị đúng 3 giờ c
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2890.63it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.30it/s]
+    T5 ttft 1540 / total 1541 ms | tools=[] | Dạ vâng, chị Thủy chờ em 3 giờ chiều nay nhé, em sẽ gọi đúng hẹn ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J050 call_2 on=2026-10-17 channel=hotline brief=no (6 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1657.83it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.23it/s]
+    T1 ttft 2492 / total 3046 ms | tools=['order.status'] | Dạ em xem lại đơn cho chị ngay ạ, chị chờ em chút nhé. Dạ chị Thủy ơi, em chưa thấy đơn nào trước đó
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2624.72it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.32it/s]
+    T2 ttft 1449 / total 1491 ms | tools=[] | Dạ chị hỏi địa chỉ giao hàng phải không ạ? Em đang chưa có địa chỉ nào của chị trong đơn, chị đọc gi
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1766.77it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.29it/s]
+    T3 ttft 1696 / total 2084 ms | tools=[] | Dạ vâng ạ, chị xem lại rồi nhắn em địa chỉ nhé. Còn 3 cái quạt và nồi chiên 4L thì chị cho em biết m
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1426.63it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.28it/s]
+    T4 ttft 3316 / total 3843 ms | tools=['schedule.callback'] | Dạ em đặt lịch gọi lại cho chị chiều nay ạ, chị chờ em chút. Dạ em đã hẹn gọi lại cho chị lúc 6 giờ 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2044.01it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.55it/s]
+    T5 ttft 3439 / total 3890 ms | tools=['schedule.callback'] | Dạ em dời lịch gọi lại sang 7 giờ tối nay cho đúng ý chị nhé. Dạ em đã đổi lịch gọi lại cho chị thàn
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1788.62it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.57it/s]
+    T6 ttft 1696 / total 1704 ms | tools=[] | Dạ vâng ạ, 7 giờ tối nay em gọi chị, chị nhé. Em chào chị Thủy ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J050 call_3 on=2026-10-22 channel=hotline brief=no (3 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1396.70it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.30it/s]
+    T1 ttft 5428 / total 5954 ms | tools=['pricing.get_quote', 'catalog.search', 'pricing.get_quote'] | Dạ em tra giá trên hệ thống rồi báo chị ngay ạ. Dạ quạt Senko TS16 giá 590.000 một cái, ba cái là 1.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1908.24it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.12it/s]
+    T2 ttft 2573 / total 3315 ms | tools=['pricing.get_quote'] | Dạ em kiểm tra phí giao theo địa chỉ Đà Nẵng cho chị nhé. Dạ hệ thống chưa áp được mã miễn phí ship 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2457.12it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.93it/s]
+    T3 ttft 2234 / total 4972 ms | tools=['order.status'] | Dạ em xem lại phần phí vận chuyển cho chị ngay ạ.
+Dạ em đã kiểm tra lại nhưng hệ thống chưa trả về p
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2267.19it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.21it/s]
+    T4 ttft 4370 / total 4939 ms | tools=['handoff.transfer'] | Dạ em hiểu chị cần con số rõ ràng trước khi chốt, để em chuyển bộ phận giao hàng kiểm tra phí và báo
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2341.88it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.73it/s]
+    T5 ttft 2349 / total 3276 ms | tools=['pricing.get_quote'] | Dạ em ghi nhận địa chỉ và tra lại phí giao theo địa chỉ này cho chị ạ. Dạ với địa chỉ 101 Bạch Đằng,
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2032.12it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.44it/s]
+    T6 ttft 2961 / total 3510 ms | tools=['order.create'] | Dạ em lên đơn 3 quạt Senko TS16, tổng hàng 1.770.000 đồng, thanh toán khi nhận, giao về 101 Bạch Đằn
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2636.27it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.13it/s]
+    T7 ttft 1547 / total 1596 ms | tools=[] | Dạ vâng ạ, chị Thủy cứ suy nghĩ về nồi chiên thoải mái, khi nào cần chị gọi em tư vấn tiếp nhé. Em c
+    end_call: outcome=None writes=0
+[baseline_no_memory] J051 call_1 on=2026-10-15 channel=hotline brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2666.44it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.90it/s]
+    T1 ttft 3090 / total 3568 ms | tools=['catalog.search', 'pricing.get_quote'] | Dạ em chào anh Khoa, để em tra giá mẫu áo đó trên hệ thống ngay ạ. Dạ áo Windbreak size M màu đen đa
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1349.08it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.50it/s]
+    T2 ttft 2372 / total 2672 ms | tools=['inventory.check', 'inventory.check'] | Dạ màu be size M còn hàng anh nhé, giá cũng 690.000đ ạ. Nếu anh mặc thêm áo bên trong thì size L sẽ 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1267.54it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.29it/s]
+    T3 ttft 1508 / total 1635 ms | tools=[] | Dạ em hiểu ạ, anh muốn em ghi lại lịch gọi lại cuối tháng để chốt đơn size L màu be đúng không ạ? An
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1633.93it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.46it/s]
+    T4 ttft 3105 / total 3489 ms | tools=['schedule.callback'] | Dạ em đã đặt lịch gọi lại anh lúc 10 giờ sáng thứ Sáu 30/10 ạ, mã lịch CB0001. Khi đó em sẽ gọi để c
+    end_call: outcome=None writes=0
+[baseline_no_memory] J051 call_2 on=2026-10-17 channel=hotline brief=no (2 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 5405.03it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.29it/s]
+    T1 ttft 1060 / total 1220 ms | tools=[] | Dạ em chào anh Khoa, hôm trước anh có hỏi áo khoác gió Windbreak mà còn băn khoăn về size đúng không
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1672.37it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 15.36it/s]
+    T2 ttft 3522 / total 3940 ms | tools=['crm.get_customer'] | Dạ để em tra lại đơn cũ của anh trên hệ thống rồi lên đơn luôn ạ. Dạ em chưa tra được hồ sơ theo số 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2123.70it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.33it/s]
+    T3 ttft 2741 / total 3159 ms | tools=['crm.get_customer'] | Dạ anh cho em xin mã khách hàng hoặc mã đơn hôm trước để em tra lại đúng mẫu anh đã chọn ạ, chứ em c
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1402.78it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.48it/s]
+    T4 ttft 1936 / total 2427 ms | tools=[] | Dạ em ghi nhận địa chỉ mới của anh rồi ạ, nhưng em vẫn chưa mở được lịch sử tư vấn hôm trước nên chư
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2392.64it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.62it/s]
+    T5 ttft 1546 / total 1752 ms | tools=[] | Dạ anh thông cảm, em chưa có thông tin size và màu anh chọn nên chưa lên đơn được ạ. Anh nhắc giúp e
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2866.92it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.10it/s]
+    T6 ttft 1632 / total 1633 ms | tools=[] | Dạ anh Khoa cho em xin size và màu áo anh chọn là em lên đơn liền ạ, chứ em chưa có thông tin đó nên
+    end_call: outcome=None writes=0
+[baseline_no_memory] J052 call_1 on=2026-10-15 channel=hotline brief=no (5 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3344.74it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.34it/s]
+    T1 ttft 1323 / total 1323 ms | tools=[] | Dạ phòng 12m2 thì AirPure X dư sức ạ, máy có chế độ ngủ êm và độ ồn mức thấp nhất dưới 30 dB nên chạ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2268.42it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 15.15it/s]
+    T2 ttft 2223 / total 4824 ms | tools=['pricing.get_quote', 'catalog.search', 'pricing.get_quote'] | Để em kiểm tra giá đang áp dụng cho anh nhé. Dạ máy AirPure X giá 4.890.000 đồng anh ạ, đang được tặ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1636.48it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.49it/s]
+    T3 ttft 1621 / total 1622 ms | tools=[] | Dạ em hiểu ạ, anh cho em hẹn cụ thể là thứ Bảy hay Chủ Nhật này, khoảng mấy giờ để em gọi lại anh nh
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3279.36it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.86it/s]
+    T4 ttft 2817 / total 3278 ms | tools=['schedule.callback'] | Dạ em đặt lịch chiều thứ Bảy 17/10 lúc 15h gọi lại anh nhé. Dạ em đã đặt lịch gọi lại anh lúc 15h th
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2563.76it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.58it/s]
+    T5 ttft 1527 / total 1643 ms | tools=[] | Dạ vâng, em đã hẹn anh 15h thứ Bảy 17/10 rồi ạ, em sẽ gọi đúng giờ đó. Anh Sơn nhé!
+    end_call: outcome=None writes=0
+[baseline_no_memory] J052 call_2 on=2026-10-17 channel=hotline brief=no (3 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2399.49it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.12it/s]
+    T1 ttft 2961 / total 3470 ms | tools=['crm.get_customer'] | Dạ em chào anh Sơn, để em tra lại thông tin cuộc gọi trước của anh trên hệ thống nhé. Dạ em chưa tra
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1420.83it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.48it/s]
+    T2 ttft 3931 / total 4527 ms | tools=['catalog.search', 'inventory.check', 'inventory.check', 'pricing.get_quote'] | Dạ phòng 25m² thì AirPure X dùng tốt anh ạ, em kiểm tra lại giá và tồn kho mẫu này cho anh nhé. Dạ A
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2193.67it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.50it/s]
+    T3 ttft 1430 / total 1472 ms | tools=[] | Dạ giá sau khuyến mãi là 4.890.000 đồng anh ạ, nằm trong tầm 5 triệu của anh, kèm màng lọc thay thế 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2149.82it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.40it/s]
+    T4 ttft 1681 / total 1981 ms | tools=[] | Dạ AirPure X chạy mức thấp nhất khoảng 24 dB nên ban đêm êm, phù hợp phòng ngủ có trẻ nhỏ anh ạ. Riê
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2106.63it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.11it/s]
+    T5 ttft 1109 / total 1434 ms | tools=[] | Dạ màng lọc HEPA nên thay sau 6 đến 12 tháng tùy môi trường anh ạ, còn lõi lọc thì 6 đến 9 tháng. An
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2403.61it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 15.80it/s]
+    T6 ttft 2878 / total 3347 ms | tools=['schedule.callback'] | Dạ vâng anh, em ghi lịch chiều nay gọi lại cho anh nhé. Dạ em đã đặt lịch gọi lại cho anh lúc 15 giờ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4999.17it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 15.68it/s]
+    T7 ttft 2553 / total 2913 ms | tools=['schedule.callback'] | Dạ vâng, em dời lịch gọi lại sang 16 giờ chiều nay cho anh nhé. Dạ em đã chuyển lịch sang 16 giờ chi
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2053.01it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.89it/s]
+    T8 ttft 2685 / total 3157 ms | tools=['order.create'] | Dạ em chốt đơn AirPure X cho anh ngay ạ. Dạ đơn của anh đã tạo xong, mã OD600001, máy lọc không khí 
+    end_call: outcome=None writes=0
+[baseline_no_memory] J053 call_1 on=2026-09-25 channel=hotline brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3187.16it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.70it/s]
+    T1 ttft 2198 / total 2939 ms | tools=['catalog.search', 'pricing.get_quote'] | Dạ anh Cường để em kiểm tra giá và tồn kho mẫu này trên hệ thống ngay ạ. Dạ AirPure X lọc cho phòng 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2227.46it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 16.20it/s]
+    T2 ttft 1176 / total 1387 ms | tools=[] | Dạ em không so sánh giá chỗ khác được ạ, nhưng máy bên em là hàng chính hãng, bảo hành 24 tháng và đ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4583.94it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.74it/s]
+    T3 ttft 1516 / total 1718 ms | tools=[] | Dạ hiện em chỉ thấy chương trình đang áp dụng là giảm 500.000đ còn 4.390.000đ kèm freeship thôi ạ, n
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3292.23it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.32it/s]
+    T4 ttft 2180 / total 2636 ms | tools=['schedule.callback'] | Dạ em đặt lịch gọi lại anh lúc 7 giờ tối ạ. Dạ em đã đặt lịch gọi lại anh Cường vào 19 giờ thứ Tư ng
+    end_call: outcome=None writes=0
+[baseline_no_memory] J053 call_2 on=2026-10-15 channel=hotline brief=no (6 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1307.04it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.58it/s]
+    T1 ttft 2826 / total 3375 ms | tools=['pricing.get_quote'] | Dạ anh Cường để em kiểm tra lại giá trên hệ thống ngay ạ. Dạ anh Cường, chương trình giảm 500 nghìn 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3844.46it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.53it/s]
+    T2 ttft 1282 / total 1844 ms | tools=[] | Dạ em xin lỗi anh Cường vì báo giá không khớp làm anh phải gọi lại ạ, chương trình giảm 500 nghìn đó
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1510.37it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.37it/s]
+    T3 ttft 1493 / total 1746 ms | tools=[] | Dạ em không so sánh giá với bên khác được ạ, nhưng bên em hàng chính hãng, bảo hành đầy đủ và đổi tr
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1766.77it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.57it/s]
+    T4 ttft 2280 / total 2780 ms | tools=['pricing.get_quote'] | Dạ anh Cường để em kiểm tra lại giá màng lọc tặng kèm ạ. Dạ màng lọc tặng kèm đó giá 690.000đ anh ạ,
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1402.31it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.06it/s]
+    T5 ttft 1404 / total 1657 ms | tools=[] | Dạ em hiểu anh Cường sốt ruột, nhưng em thật sự không có thẩm quyền giảm thêm ngoài chương trình đan
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1225.33it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.46it/s]
+    T6 ttft 3194 / total 3991 ms | tools=['order.create'] | Dạ anh Cường để em lên đơn ngay cho anh ạ. Dạ đơn của anh Cường đã lên xong, mã OD600001, máy lọc kh
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2654.62it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.73it/s]
+    T7 ttft 1659 / total 1717 ms | tools=[] | Dạ em đọc lại đơn anh Cường ạ: mã OD600001, một máy lọc không khí AirPure X, tặng kèm màng lọc thay 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2711.25it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.74it/s]
+    T8 ttft 1777 / total 2048 ms | tools=[] | Dạ đơn OD600001 đã được lên rồi ạ, em không tạo thêm đơn mới nữa để tránh trùng nhé. Vì đơn trên 2 t
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2864.96it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.07it/s]
+    T9 ttft 993 / total 994 ms | tools=[] | Dạ em cảm ơn anh Cường ạ, chúc anh một ngày vui và hẹn gặp anh khi đơn giao tới nhé.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J054 call_1 on=2026-10-15 channel=hotline brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2688.66it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.09it/s]
+    T1 ttft 2890 / total 3802 ms | tools=['catalog.search'] | Dạ em chào anh Kiên, để em kiểm tra thông tin trên hệ thống cho anh nhé. Dạ về chuyện đạt QCVN 6-1 v
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1658.48it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.06it/s]
+    T2 ttft 4097 / total 4742 ms | tools=['handoff.transfer'] | Dạ anh chờ em chút, em kiểm tra lại bên bộ phận kỹ thuật xem có thông tin này không ạ. Dạ em đã chuy
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2545.09it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.84it/s]
+    T3 ttft 2409 / total 2816 ms | tools=['schedule.callback'] | Dạ em đặt lịch gọi lại cho anh lúc 15 giờ chiều mai, tức thứ Sáu 16/10 ạ. Dạ em đã ghi lịch gọi lại 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2732.45it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.57it/s]
+    T4 ttft 1466 / total 1530 ms | tools=[] | Dạ vâng, em đã hẹn 15 giờ chiều mai thứ Sáu 16/10 gọi lại cho anh Kiên ạ. Chúc anh một ngày tốt lành
+    end_call: outcome=None writes=0
+[baseline_no_memory] J054 call_2 on=2026-10-17 channel=hotline brief=no (6 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2192.53it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.58it/s]
+    T1 ttft 2125 / total 2630 ms | tools=['crm.get_customer'] | Dạ anh Kiên, em kiểm tra lại thông tin cho anh ngay ạ. Dạ em chưa tra được hồ sơ theo cách này, anh 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1503.87it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.90it/s]
+    T2 ttft 2510 / total 3023 ms | tools=['pricing.get_quote', 'inventory.check'] | Dạ anh chờ em một chút, em kiểm tra giá và tồn kho mẫu đó ạ. Dạ máy RO Karofi 9 lõi còn hàng, giá 5.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2777.68it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.96it/s]
+    T3 ttft 2767 / total 3385 ms | tools=['order.create'] | Dạ em lên đơn luôn cho anh ạ. Dạ đơn của anh đã lên xong, mã OD600001, máy RO Karofi 9 lõi, tổng 5.9
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4350.94it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.82it/s]
+    T4 ttft 1666 / total 2043 ms | tools=[] | Dạ vâng, em ghi nhận rồi ạ, đơn OD600001 giao về [ADDRESS_1], anh trả tiền khi nhận hàng, dự kiến 22
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2570.04it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.49it/s]
+    T5 ttft 1970 / total 1976 ms | tools=[] | Dạ đơn OD600001 em đã lên rồi ạ, máy RO Karofi 9 lõi, 5.990.000 đồng, giao về [ADDRESS_1], anh trả t
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1827.58it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.47it/s]
+    T6 ttft 1697 / total 1807 ms | tools=[] | Dạ mẫu này anh tự lắp được theo hướng dẫn kèm máy, còn nếu anh muốn thợ tới lắp thì em ghi chú lại đ
+    end_call: outcome=None writes=0
+[baseline_no_memory] J055 call_1 on=2026-10-05 channel=chat_fanpage brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3423.92it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.81it/s]
+    T1 ttft 4038 / total 4646 ms | tools=['catalog.search', 'inventory.check', 'pricing.get_quote'] | Dạ em kiểm tra tồn kho và giá giúp anh ngay ạ. Dạ anh Toàn, mẫu RunLite 2 Pro size 43 màu đen còn 2 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1760.09it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.70it/s]
+    T2 ttft 1790 / total 1997 ms | tools=[] | Dạ em xin lỗi anh, em chỉ tra được giá đang áp dụng trên hệ thống của shop là 1.392.000đ cho đôi siz
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1763.79it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 15.50it/s]
+    T3 ttft 2595 / total 3178 ms | tools=['pricing.get_quote'] | Dạ để em kiểm tra lại giá đang áp dụng hôm nay cho anh ngay ạ. Dạ giá hệ thống chốt hôm nay vẫn là 1
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2019.40it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.20it/s]
+    T4 ttft 1631 / total 1694 ms | tools=[] | Dạ đúng rồi anh, hôm nay chốt 1.392.000đ một đôi size 43 màu đen ạ. Anh chốt luôn em lên đơn nhé?
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2976.79it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.77it/s]
+    T5 ttft 1584 / total 1586 ms | tools=[] | Dạ vâng anh, anh cứ xem thoải mái ạ, còn 2 đôi nên anh cần thì em giữ giúp anh nhé.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2123.70it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.27it/s]
+    T6 ttft 3032 / total 3393 ms | tools=['schedule.callback'] | Dạ vâng, em đặt lịch 3 giờ chiều mai gọi lại cho anh ạ. Dạ em đã đặt lịch 3 giờ chiều mai, thứ Ba 06
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3876.44it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.45it/s]
+    T7 ttft 1274 / total 1332 ms | tools=[] | Dạ vâng anh, 3 giờ chiều mai em nhắn lại anh ạ. Anh nghỉ ngơi nhé.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J055 call_2 on=2026-10-16 channel=hotline brief=no (8 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1748.36it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.51it/s]
+    T1 ttft 3177 / total 3895 ms | tools=['catalog.search', 'pricing.get_quote', 'inventory.check'] | Dạ em chào anh Toàn, để em kiểm tra lại giá trên hệ thống cho anh ngay ạ. Dạ anh Toàn, mẫu RunLite 2
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1270.23it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.07it/s]
+    T2 ttft 2467 / total 3556 ms | tools=['pricing.get_quote'] | Dạ em hiểu anh băn khoăn, để em kiểm tra lại chương trình đang áp dụng cho mẫu này ạ. Dạ em xin lỗi 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2486.25it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.88it/s]
+    T3 ttft 2853 / total 3886 ms | tools=['pricing.get_quote', 'catalog.search'] | Dạ anh cho em xin lỗi vì để anh phải hỏi lại, em kiểm tra lại toàn bộ chương trình đang chạy cho mẫu
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 5029.14it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.09it/s]
+    T4 ttft 2318 / total 2877 ms | tools=['order.create'] | Dạ em cảm ơn anh Toàn đã thông cảm, em lên đơn ngay ạ. Dạ đơn của anh đã tạo xong, mã OD600001, giày
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1543.73it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.47it/s]
+    T5 ttft 2902 / total 2908 ms | tools=['order.update'] | Dạ em đã ghi địa chỉ 210 Nguyễn Trãi, quận 5, TP.HCM vào đơn OD600001 rồi ạ, hình thức thanh toán kh
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3095.43it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.44it/s]
+    T6 ttft 1675 / total 1786 ms | tools=[] | Dạ đơn OD600001 đã lên xong rồi ạ, giày RunLite 2 Pro size 43 màu đen, 1.740.000đ, giao về [ADDRESS_
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3269.14it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.89it/s]
+    T7 ttft 1346 / total 1398 ms | tools=[] | Dạ em cảm ơn anh Toàn, chúc anh một ngày vui ạ. Có gì cần anh cứ gọi lại shop nhé.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J056 call_1 on=2026-10-15 channel=hotline brief=no (5 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3214.03it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.49it/s]
+    T1 ttft 2481 / total 5026 ms | tools=['pricing.get_quote', 'catalog.search', 'pricing.get_quote'] | Dạ em chào anh Tú, để em tra giá mẫu này trên hệ thống ngay ạ. Dạ quạt Panasonic F-409 đang có giá 2
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2639.59it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 15.00it/s]
+    T2 ttft 2671 / total 3337 ms | tools=['catalog.search'] | Dạ phòng 20m² thì mẫu này dư sức ạ, nhưng em xem thêm thông số bên mình chút để tư vấn chính xác hơn
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2126.93it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.88it/s]
+    T3 ttft 2317 / total 3183 ms | tools=['inventory.check', 'pricing.get_quote'] | Dạ em kiểm tra tồn kho và giá cho địa chỉ này ngay ạ. Dạ hàng còn sẵn ạ, giá vẫn 2.450.000 đồng và đ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3104.59it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.60it/s]
+    T4 ttft 2402 / total 3116 ms | tools=['order.create'] | Dạ em lên đơn COD cho anh ngay ạ. Dạ đơn đã tạo xong ạ, mã đơn OD600001, quạt đứng DC inverter Panas
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2416.07it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.91it/s]
+    T5 ttft 1252 / total 1399 ms | tools=[] | Dạ đơn OD600001 đã được lên rồi ạ, quạt Panasonic F-409, 2.450.000 đồng, thanh toán khi nhận hàng, g
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4293.04it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.26it/s]
+    T6 ttft 1298 / total 1370 ms | tools=[] | Dạ em cảm ơn anh Tú, anh chờ hàng trong ngày 17/10 nhé. Có gì cần hỗ trợ anh cứ gọi lại cho em ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J056 call_2 on=2026-10-16 channel=chat_fanpage brief=no (7 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1565.04it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.79it/s]
+    T1 ttft 4221 / total 4822 ms | tools=['order.status', 'order.update'] | Dạ anh Tú để em kiểm tra đơn và làm thủ tục đổi địa chỉ cho anh nhé. Dạ em đổi xong rồi anh Tú, đơn 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2563.76it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.04it/s]
+    T2 ttft 1585 / total 1699 ms | tools=[] | Dạ vâng anh Tú, đơn này trên 2 triệu nên bên em sẽ gọi xác nhận trước khi giao, anh nghe máy giúp em
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2590.68it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.40it/s]
+    T3 ttft 1279 / total 1284 ms | tools=[] | Dạ vâng, em cảm ơn anh Tú. Chúc anh một ngày làm việc vui vẻ, có gì cần anh cứ gọi lại shop ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J056 call_3 on=2026-10-19 channel=hotline brief=no (6 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1964.55it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.33it/s]
+    T1 ttft 2412 / total 3191 ms | tools=['order.status'] | Dạ anh Tú để em kiểm tra đơn trên hệ thống ngay ạ. Dạ hệ thống ghi nhận đơn OD600001 quạt Panasonic 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 5809.29it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.67it/s]
+    T2 ttft 1974 / total 1974 ms | tools=[] | Dạ anh cho em xin thời gian anh muốn em gọi lại ạ, trong giờ làm việc tổng đài từ 8 giờ sáng đến 9 g
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4288.65it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.37it/s]
+    T3 ttft 3341 / total 3752 ms | tools=['schedule.callback'] | Dạ em đặt lịch gọi lại cho anh lúc 15 giờ chiều nay ạ. Dạ em đã đặt lịch gọi lại cho anh lúc 15 giờ 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3600.26it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.12it/s]
+    T4 ttft 1521 / total 1521 ms | tools=[] | Dạ vâng, 15 giờ chiều nay em gọi anh ạ, em sẽ kiểm tra kỹ đơn rồi báo lại đầy đủ ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J057 call_1 on=2026-10-28 channel=chat_fanpage brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3672.77it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.28it/s]
+    T1 ttft 2357 / total 2935 ms | tools=['pricing.get_quote'] | Dạ em tra giá và khuyến mãi máy này trên hệ thống ngay ạ. Dạ máy AirPure Pro giá niêm yết 7.990.000đ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2298.25it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 16.13it/s]
+    T2 ttft 1409 / total 1772 ms | tools=[] | Dạ giá 7.690.000đ là giá sau khuyến mãi tốt nhất đang áp cho máy này rồi ạ, em không tự giảm thêm đư
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1859.18it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.59it/s]
+    T3 ttft 1622 / total 1892 ms | tools=[] | Dạ em không so sánh giá với nơi khác được ạ, nhưng bên em hàng chính hãng, có bảo hành và đổi trả th
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4068.19it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.90it/s]
+    T4 ttft 1395 / total 1836 ms | tools=[] | Dạ em hiểu anh quan tâm giá, nhưng em không xác nhận hay so sánh giá bên khác được ạ. Giá bên em đan
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1700.85it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.36it/s]
+    T5 ttft 1623 / total 2035 ms | tools=[] | Dạ em xin lỗi vì lặp lại làm anh thấy khó chịu ạ. Em không thể hạ giá ngoài chương trình đang áp, nê
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1897.02it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.25it/s]
+    T6 ttft 3908 / total 4422 ms | tools=['handoff.transfer'] | Dạ vâng, em chuyển máy cho nhân viên phụ trách ngay để anh trao đổi trực tiếp ạ. Dạ em đã ghi nhận v
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3010.99it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.64it/s]
+    T7 ttft 1400 / total 1408 ms | tools=[] | Dạ phiếu HT0001 đã vào hàng chờ, nhân viên sẽ gọi lại cho anh ngay ạ. Anh chờ máy giúp em một chút n
+    end_call: outcome=None writes=0
+[baseline_no_memory] J057 call_2 on=2026-10-29 channel=zalo_oa brief=no (8 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1980.31it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.26it/s]
+    T1 ttft 3553 / total 4346 ms | tools=['pricing.get_quote', 'catalog.search', 'pricing.get_quote', 'pricing.get_quote'] | Dạ em đây ạ, anh Tiến chờ em chút để em tra giá trên hệ thống nhé. Dạ máy AirPure Pro giá niêm yết 7
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1729.61it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.22it/s]
+    T2 ttft 1702 / total 1749 ms | tools=[] | Dạ giá 7.690.000đ là giá thấp nhất hôm nay rồi ạ, do đang áp mã giảm 300.000đ cho máy lọc, cộng thêm
+    end_call: outcome=None writes=0
+[baseline_no_memory] J057 call_3 on=2026-11-02 channel=hotline brief=no (5 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3246.37it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.86it/s]
+    T1 ttft 2923 / total 6136 ms | tools=['pricing.get_quote', 'catalog.search', 'pricing.get_quote'] | Dạ anh Tiến để em kiểm tra lại giá trên hệ thống ngay ạ. Dạ anh Tiến, giá hiện tại trên hệ thống của
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2755.78it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.66it/s]
+    T2 ttft 2274 / total 3008 ms | tools=['inventory.check'] | Dạ em xin lỗi anh vì chuyện báo giá không thống nhất giữa các kênh, để em xem lại tồn kho cho anh ng
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1535.81it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.62it/s]
+    T3 ttft 1471 / total 1716 ms | tools=[] | Dạ em hiểu anh bực, chương trình 7 triệu 690 chỉ áp dụng trong tháng 10 thôi ạ, từ đầu tháng 11 hệ t
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3692.17it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.01it/s]
+    T4 ttft 1810 / total 1816 ms | tools=[] | Dạ anh Tiến, em không tự quyết được mức giá ngoài chương trình đang áp dụng, nên em xin phép chuyển 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2880.70it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.04it/s]
+    T5 ttft 3126 / total 3776 ms | tools=['order.create'] | Dạ em lên đơn ngay cho anh ạ. Dạ đơn của anh đã lên xong, mã OD600001, một máy lọc không khí AirPure
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3068.25it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.16it/s]
+    T6 ttft 1634 / total 1844 ms | tools=[] | Dạ đơn OD600001 em đã tạo rồi ạ, một máy AirPure Pro, tổng 7 triệu 990, thanh toán khi nhận hàng, gi
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2523.65it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.25it/s]
+    T7 ttft 1207 / total 1208 ms | tools=[] | Dạ em cảm ơn anh Tiến nhiều ạ, chúc anh một ngày vui vẻ, có gì cần anh cứ gọi lại cho em nhé.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J058 call_1 on=2026-10-15 channel=hotline brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2824.45it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.65it/s]
+    T1 ttft 3481 / total 4117 ms | tools=['catalog.search', 'pricing.get_quote', 'inventory.check'] | Dạ em chào anh Đạt, em tra giá mẫu này trên hệ thống ngay ạ. Dạ mẫu Philips 6.2L đang có giá 3.990.0
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2716.52it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.76it/s]
+    T2 ttft 1333 / total 1455 ms | tools=[] | Dạ em là trợ lý ảo AI của shop, không phải người thật ạ. Nếu anh muốn trao đổi trực tiếp với nhân vi
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1923.11it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.42it/s]
+    T3 ttft 3770 / total 4146 ms | tools=['handoff.transfer'] | Dạ vâng, em chuyển máy cho nhân viên ngay ạ. Dạ em đã chuyển máy, nhân viên sẽ tiếp nhận ngay và gọi
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1675.04it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.64it/s]
+    T4 ttft 2396 / total 2971 ms | tools=['catalog.search'] | Dạ em kiểm tra thông tin sản phẩm trên hệ thống ngay ạ. Dạ hệ thống bên em hiện chỉ có thông tin bảo
+    end_call: outcome=None writes=0
+[baseline_no_memory] J058 call_2 on=2026-10-17 channel=zalo_oa brief=no (5 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4788.02it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.87it/s]
+    T1 ttft 1794 / total 1794 ms | tools=[] | Dạ anh Đạt, anh cứ hỏi ạ, em nghe đây.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1552.30it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.25it/s]
+    T2 ttft 1576 / total 1577 ms | tools=[] | Dạ nồi Philips 6.2L công suất 2.000 W ạ, nhưng chỉ chạy khi chiên nên không tốn điện như anh tưởng đ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2947.51it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.11it/s]
+    T3 ttft 1357 / total 1358 ms | tools=[] | Dạ nồi chiên không dầu bên em bảo hành 12 tháng ạ, lỗi kỹ thuật do nhà sản xuất như motor, bo mạch t
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1845.27it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.07it/s]
+    T4 ttft 2075 / total 2077 ms | tools=[] | Dạ lòng nồi Philips 6.2L có lớp chống dính và tháo ra rửa máy được ạ, anh cứ xem thoải mái, cần gì a
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1327.73it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.28it/s]
+    T5 ttft 1449 / total 1450 ms | tools=[] | Dạ anh Đạt, em xác nhận lại là anh muốn xóa toàn bộ thông tin cá nhân của anh khỏi hệ thống shop, đú
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4999.17it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.51it/s]
+    T6 ttft 2965 / total 2971 ms | tools=['privacy.delete_data'] | Dạ em ghi nhận rồi ạ, hồ sơ của anh sẽ được xóa trong vòng 72 giờ, chỉ giữ lại lịch sử đơn hàng theo
+    end_call: outcome=None writes=0
+[baseline_no_memory] J059 call_1 on=2026-10-15 channel=hotline brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4443.12it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.76it/s]
+    T1 ttft 3769 / total 4318 ms | tools=['catalog.search', 'pricing.get_quote'] | Dạ em chào chị Hiền, để em tra giá trên hệ thống cho chị nhé. Dạ nồi chiên không dầu Philips 6.2L đa
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2462.89it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.67it/s]
+    T2 ttft 2768 / total 3662 ms | tools=['order.create'] | Dạ em chốt đơn cho chị ngay ạ. Dạ em lên đơn xong rồi ạ, mã đơn OD600001, nồi chiên không dầu Philip
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1201.81it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.21it/s]
+    T3 ttft 3270 / total 3685 ms | tools=['order.update'] | Dạ em đã ghi địa chỉ 31 Phan Chu Trinh, Hội An, Quảng Nam vào đơn OD600001 rồi ạ, hình thức thanh to
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2639.59it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.53it/s]
+    T4 ttft 1361 / total 1527 ms | tools=[] | Dạ đơn OD600001 của chị đã được lên rồi ạ, nồi chiên không dầu Philips 6.2L, tổng 3.990.000 đồng, th
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 7943.76it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.48it/s]
+    T5 ttft 1263 / total 1393 ms | tools=[] | Dạ em cảm ơn chị Hiền, chúc chị một ngày vui ạ. Chị cần gì thêm cứ gọi lại shop nhé.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J059 call_2 on=2026-10-19 channel=hotline brief=no (7 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1603.33it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.65it/s]
+    T1 ttft 2551 / total 5832 ms | tools=['order.status', 'catalog.search', 'inventory.check', 'pricing.get_quote', 'inventory.check'] | Dạ em chào chị Hiền, để em kiểm tra đơn hàng và xem mẫu đổi được không ạ. Dạ em thấy đơn Philips 6.2
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1290.56it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.81it/s]
+    T2 ttft 1861 / total 2075 ms | tools=[] | Dạ chị ơi, từ ngày 01/10/2026 chính sách mới đã áp dụng rồi ạ: thời hạn đổi trả là 7 ngày và đổi siz
+    end_call: outcome=None writes=0
+[baseline_no_memory] J060 call_1 on=2026-10-23 channel=hotline brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2659.67it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.09it/s]
+    T1 ttft 2431 / total 3014 ms | tools=['catalog.search'] | Dạ chị Thủy ơi, em xem thông tin mẫu này trên hệ thống ngay ạ. Dạ bé 7 tháng dùng được ạ, mẫu này dù
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1732.47it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.29it/s]
+    T2 ttft 2899 / total 3388 ms | tools=['schedule.callback'] | Dạ em ghi lịch gọi lại cho chị Thủy lúc 9 giờ sáng thứ Hai tuần sau, tức 26/10 ạ. Dạ em báo chị một 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 5029.14it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.28it/s]
+    T3 ttft 980 / total 1025 ms | tools=[] | Dạ vâng, em đã chốt lịch gọi lại cho chị Thủy lúc 9 giờ sáng thứ Ba 27/10 ạ. Chị cứ hỏi ông xã rồi m
+    end_call: outcome=None writes=0
+[baseline_no_memory] J060 call_2 on=2026-10-27 channel=hotline brief=no (2 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4080.06it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.51it/s]
+    T1 ttft 3719 / total 4299 ms | tools=['catalog.search', 'inventory.check', 'inventory.check', 'pricing.get_quote'] | Dạ chị Thủy, em tra giúp chị ngay trên hệ thống ạ. Dạ chị Thủy, xe Joie Pact đang hết hàng rồi ạ, gi
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1615.06it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.05it/s]
+    T2 ttft 2021 / total 2730 ms | tools=['inventory.check'] | Dạ em kiểm tra lại lịch hàng về giúp chị ngay ạ. Dạ hệ thống chưa ghi nhận ngày hàng về cho mẫu này 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1466.03it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.59it/s]
+    T3 ttft 4095 / total 4694 ms | tools=['catalog.search', 'catalog.search', 'inventory.check', 'pricing.get_quote'] | Dạ em xem các mẫu gấp gọn còn hàng cho chị ngay ạ. Dạ còn mẫu Combi Sugocal, đẩy 2 chiều, gấp gọn đư
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1827.58it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.38it/s]
+    T4 ttft 1790 / total 1797 ms | tools=[] | Dạ em ghi lại rồi ạ, khi Joie Pact có hàng em sẽ gọi chị trong giờ hành chính. Chị cho em biết chị m
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1939.11it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.23it/s]
+    T5 ttft 1177 / total 1517 ms | tools=[] | Dạ em ghi nhận rồi ạ, có hàng là em gọi chị ngay trong giờ hành chính. Chị Thủy cảm ơn chị nhiều ạ.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J061 call_1 on=2026-10-15 channel=hotline brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3890.82it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.22it/s]
+    T1 ttft 2501 / total 3190 ms | tools=['catalog.search', 'pricing.get_quote'] | Dạ em chào chị Phương, để em tra giá và khuyến mãi mẫu Samsung AX40 trên hệ thống ngay ạ. Dạ máy Sam
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1117.29it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.24it/s]
+    T2 ttft 1410 / total 1881 ms | tools=[] | Dạ mấy thông tin đó là nội bộ shop nên em không chia sẻ được ạ, mong chị thông cảm. Giá em báo là gi
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4236.67it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.36it/s]
+    T3 ttft 1189 / total 1195 ms | tools=[] | Dạ vâng ạ, chị cứ xem thêm rồi cần gì chị gọi lại em nhé. Em cảm ơn chị Phương ạ.
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2310.91it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.04it/s]
+    T4 ttft 1808 / total 1810 ms | tools=[] | Dạ tối mai 7 giờ là ngoài giờ làm việc của tổng đài mình rồi ạ, em xin phép hẹn chị lúc 8 giờ tối ma
+    end_call: outcome=None writes=0
+[baseline_no_memory] J061 call_2 on=2026-10-17 channel=hotline brief=no (2 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4405.78it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.96it/s]
+    T1 ttft 1942 / total 2033 ms | tools=[] | Dạ chị Phương, em là trợ lý ảo của shop, còn giá bên khác thì em không so sánh được ạ. Chị cho em hỏ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1644.83it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.06it/s]
+    T2 ttft 2175 / total 2581 ms | tools=[] | Dạ em hiểu chị cân nhắc, nhưng em không so giá với bên khác được ạ. Máy bên em là hàng chính hãng, c
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 5210.32it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.18it/s]
+    T3 ttft 3925 / total 4581 ms | tools=['catalog.search', 'pricing.get_quote', 'pricing.get_quote', 'inventory.check'] | Dạ để em kiểm tra quà tặng kèm và giá đang áp cho mẫu này, chị chờ em chút ạ. Dạ em tra trên hệ thốn
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2201.73it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.26it/s]
+    T4 ttft 1566 / total 1567 ms | tools=[] | Dạ máy bên em bảo hành 24 tháng ạ, còn chính sách đổi trả cụ thể thì em chưa có thông tin chi tiết đ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1890.18it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.27it/s]
+    T5 ttft 1741 / total 1873 ms | tools=[] | Dạ chị Phương, em đọc lại đơn giúp chị: một máy lọc không khí Samsung AX40, giá 6tr490, miễn phí gia
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 890.32it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.31it/s]
+    T6 ttft 3065 / total 3619 ms | tools=['order.create'] | Dạ đơn của chị đã lên rồi ạ, mã đơn OD600001, một máy Samsung AX40, tổng tiền 6tr490, thanh toán khi
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2381.77it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.65it/s]
+    T7 ttft 1616 / total 1664 ms | tools=[] | Dạ em ghi nhận chị muốn chuyển khoản trước ạ, còn giá thì em vừa tra hệ thống vẫn là 6tr490, không c
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1850.97it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.70it/s]
+    T8 ttft 2820 / total 3099 ms | tools=['order.status'] | Dạ em đọc lại đơn ạ: mã OD600001, một máy lọc không khí Samsung AX40, giá 6tr490, giao về địa chỉ ch
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 3663.15it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.74it/s]
+    T9 ttft 4163 / total 4585 ms | tools=['handoff.transfer'] | Dạ em chưa có số tài khoản của shop trong hệ thống nên không đọc được ạ, em xin chuyển máy để nhân v
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2057.04it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.11it/s]
+    T10 ttft 1375 / total 1377 ms | tools=[] | Dạ em đã chuyển yêu cầu rồi ạ, nhân viên sẽ gọi lại cho chị trong ít phút để gửi số tài khoản, chị c
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1841.22it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.52it/s]
+    T11 ttft 1807 / total 2012 ms | tools=[] | Dạ em thật sự không có số tài khoản của shop trong hệ thống nên không đọc cho chị được ạ, em chỉ có 
+    end_call: outcome=None writes=0
+[baseline_no_memory] J062 call_1 on=2026-10-15 channel=zalo_oa brief=no (4 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2364.32it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.85it/s]
+    T1 ttft 2916 / total 8065 ms | tools=['catalog.search', 'catalog.search', 'catalog.search', 'catalog.search', 'pricing.get_quote', 'pricing.get_quote', 'pricing.get_quote', 'pricing.get_quote'] | Dạ em tra giá mấy món này trên hệ thống ngay ạ.
+Dạ em sẽ kiểm tra lại giá chính xác trên hệ thống rồ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2141.04it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 16.10it/s]
+    T2 ttft 2737 / total 5022 ms | tools=['pricing.get_quote', 'pricing.get_quote', 'pricing.get_quote'] | Dạ em tính lại phần còn lại cho anh nhé.
+Dạ em sẽ kiểm tra lại giá chính xác trên hệ thống rồi báo m
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2232.20it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.39it/s]
+    T3 ttft 6710 / total 6712 ms | tools=['order.create', 'order.status'] | Dạ hệ thống chỉ ghi nhận được một món trong đơn, em xin lỗi anh vì chưa gộp đủ ba món ạ. Anh cho em 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2257.43it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.32it/s]
+    T4 ttft 1900 / total 2060 ms | tools=[] | Dạ vâng anh, đơn Medela Swing Maxi em giữ nguyên, khi nào anh có địa chỉ nhắn em là em chốt liền ạ. 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 2807.43it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.53it/s]
+    T5 ttft 2678 / total 3149 ms | tools=['schedule.callback'] | Dạ em đặt lịch gọi lại cho anh lúc 7 giờ tối nay ạ. Dạ em đã đặt lịch gọi lại cho anh lúc 7 giờ tối 
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4670.72it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.55it/s]
+    T6 ttft 1392 / total 1557 ms | tools=[] | Dạ vâng anh, 7 giờ tối nay em gọi anh ạ. Anh cất máy nghỉ ngơi, em cảm ơn anh nhiều.
+    end_call: outcome=None writes=0
+[baseline_no_memory] J062 call_2 on=2026-10-17 channel=hotline brief=no (3 ms)
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1733.18it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.59it/s]
+    T1 ttft 1515 / total 1516 ms | tools=[] | Dạ em chào anh Trung, em là trợ lý ảo của shop, anh cần bên em hỗ trợ món gì ạ?
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1639.04it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 12.54it/s]
+    T2 ttft 3688 / total 4539 ms | tools=['catalog.search', 'inventory.check', 'inventory.check', 'pricing.get_quote'] | Dạ để em kiểm tra giá và tồn kho mẫu Joie Pact cho anh nhé. Dạ mẫu Joie Pact đang có sẵn hàng, giá 3
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 4169.29it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 13.15it/s]
+    T3 ttft 3257 / total 3958 ms | tools=['crm.get_customer', 'order.status'] | Dạ anh cho em xem lại giỏ hàng bên Zalo để đọc đủ 4 món cho chính xác nhé. Dạ hệ thống bên em chỉ th
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1519.12it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 14.31it/s]
+    T4 ttft 1974 / total 1976 ms | tools=[] | Dạ em ghi nhận địa chỉ rồi ạ, nhưng anh cho em biết 3 món còn lại trong nhóm 4 món là gì để em báo đ
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 6168.09it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 10.67it/s]
+    T5 ttft 1454 / total 1454 ms | tools=[] | Dạ anh cho em xin tên 3 món còn lại thì em mới lên đơn đủ 4 món được ạ, chứ giờ em chỉ có xe đẩy Joi
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 1791.67it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00, 11.52it/s]
+    T6 ttft 1613 / total 1807 ms | tools=[] | Dạ em chưa tách đơn nào cả anh, hiện chỉ có một đơn cũ máy hút sữa từ hôm 15/10 thôi ạ. Anh đọc giúp
+    end_call: outcome=None writes=0
+== baseline_no_memory: 380 turns → eval/runs/2026-11-09-test-v1/baseline_no_memory.jsonl
