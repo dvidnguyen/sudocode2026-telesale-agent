@@ -16,8 +16,14 @@
 
 ## [Unreleased]
 
+### Added
+- `run_eval.py` viết lại trên `CallAgent` (C.4): `python run_eval.py --scenarios <dir> --config full|baseline_no_memory --out trace.jsonl` đúng lệnh BTC chấm chéo. Runner `eval/runners/run_scenarios.py`: ngày gọi từ `call_date` / `days_later`, định danh theo `channel` / `channel_identity`, nhận `customer_turns_asr` + `input_mode`, `seed_history` nạp vào long-term memory trước call_1 (dạng session CRM + `facts` / `products` / `blocker`, cấu hình `full`), mỗi kịch bản một schema Postgres riêng và mock tool sạch, kịch bản lỗi không làm hỏng cả lần chạy. `eval/runners/trace.py`: dựng dòng trace từ checkpoint + `turn_notes` (+ `CallAgent.stream_stats` khi harness đo TTFT), `memory_writes` gắn đúng lượt với `source` dạng `call_1#turn3`, tên tool `order.create`, validate bằng `trace_log.schema.json` trước khi ghi. `eval/runners/score.py`: gọi `reference_eval.py` của BTC rồi in bảng A.6 markdown kèm ngưỡng M1, số đo thêm (TTFT bỏ 3 lượt warm-up, TTFT lượt có / không tool, câu có nội dung sau tool, fallback, lượt dài) và danh sách ca sai làm đầu vào phân tích lỗi. `run_samples.py` thành vỏ mỏng trên runner. Test: `tests/test_run_eval.py` (fake model, không cần API), `core/memory/tests/test_seed_history.py` (Postgres).
+
+### Fixed
+- `TypedDict` lấy từ `typing_extensions` (`core/identity/model.py`, `core/loop/knowledge.py`): pydantic 2.14 từ chối `typing.TypedDict` trên Python 3.11, dù `pyproject.toml` khai `>=3.11`.
+
 ### Removed
-- Xoá `AgentHarness/` (MVP cũ, không còn dùng) và entry `harness-api` trong `pyproject.toml`. `run_eval.py` vẫn giữ vì BTC yêu cầu, nhưng còn import module đã xoá.
+- Xoá `AgentHarness/` (MVP cũ, không còn dùng) và entry `harness-api` trong `pyproject.toml`.
 
 ### Changed
 - README viết lại: bảng các phần trong repo kèm công dụng, cài đặt (uv, gói RAG tối thiểu, Postgres qua `docker-compose.yml`, Qdrant + index), chạy `harness-chat` theo từng ca (khách quen, có lịch sử, chung SĐT, Zalo/FB, khách mới), và lưu ý về `run_eval.py`, `scripts/install.sh`, `requirements.txt` đang lỗi.
@@ -27,6 +33,7 @@
 - `core/loop/llm.py`: tắt thinking mode của DeepSeek mặc định (`DEEPSEEK_THINKING=disabled`). `deepseek-v4-flash` tự bật thinking nếu không gửi tham số này. Khi bật thì API bỏ qua `temperature`, nên 0.3 của agent và 0 của decider trước đây không có tác dụng. Phần tắt thinking từng có trong harness cũ, mất khi viết lại `core/loop`. Bench identity 74 lượt: decider p50 1436 → 861 ms, p95 3878 → 1133 ms, 0 lần lỗi (trước 2); `phone_owner` giảm 94% → 88%; vẫn 0 lượt nhận nhầm hồ sơ.
 
 ### Added
+- Câu chờ trước tool (C.2, TTFT): prompt dặn agent nói MỘT câu chờ ngắn (đáp nhận + "em tra hệ thống", không nhắc chi tiết sắp tra) rồi gọi tool, cả lượt ≤ 3 câu; `CallAgent.respond_stream` bỏ câu chờ thứ hai trong cùng lượt và giữ câu mở đầu ngắn không số của message sau tới khi biết message đó có gọi tool không. `CallAgent.stream_stats[session]`: `ttft_ms` (câu đầu khách nghe), `ttft_content_ms` (câu đầu sau kết quả tool), `pre_tool_sentence`. `observe.py`: "đổi mới trong 30 ngày" (hàng lỗi NSX) không còn ghi thành `return_days`. Đo 7 mẫu BTC (`eval/runs/2026-11-08…09-*`, `docs/plan-m1/c2-harness.md`): TTFT p95 4,0 → 3,2 s, lượt > 3 câu 6 → 3/39, hết claim `return_days` giả ở SAMPLE-07; vẫn chưa đạt ≤ 3 s.
 - Stream câu trả lời (`CallAgent.respond_stream`, CLI in từng câu): giữ từng câu tới dấu câu + khoảng trắng, chạy luật guard trên phần đã gửi + câu mới (~1 ms) rồi mới gửi; câu vi phạm không bao giờ ra ngoài, guard của graph sinh lại / trả câu cố định trên dòng mới. Câu "đệm" trước khi gọi tool được gửi một lần, câu trả lời sau tool không lặp. Model trả lời gắn tag `reply` (sau `bind_tools`). Runner đo `ttft_ms` = câu đầu tiên tới khách; trace `agent_text` = điều khách nghe. `tests/fakes.py`: fake model stream được tool call như provider thật.
 - Journey nháp có người duyệt (`data/journey_drafts.json`, 12 journey J051–J062 phủ 4 loại ca khó C.4 + ca khó bộ ẩn BTC §11): `simulator/journey_drafts.py` điền khách / persona / giá / tồn kho đúng ngày từ nguồn BTC, kiểm bằng `validate_generation_facts`, tính "sự thật nghiệp vụ ngày đó" và cảnh báo (hết hàng ngày chốt, ngày nghỉ); `promote` chỉ đưa journey đã duyệt (đúng spec đã duyệt) vào journey sheet. `eval/review/server.py` + `index.html`: trang duyệt local, mỗi quyết định ghi ngay vào `eval/review/journeys.json`, duyệt hết hiệu lực khi spec bị sửa.
 - `quality_report` gate `pii` chỉ quét lời agent (như `PII_RX` của BTC): khách tự đọc CCCD / STK là hợp lệ.
