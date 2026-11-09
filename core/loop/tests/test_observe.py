@@ -61,6 +61,14 @@ def test_claims_only_for_what_the_reply_says():
     assert gone == [{"field": "promo_AP-SEP_active", "value": False, "text": "AP-SEP"}]
 
 
+def test_defect_replacement_window_is_not_the_return_window():
+    reply = ("Dạ chính sách hiện tại là 7 ngày kể từ ngày nhận hàng ạ. Riêng gia dụng lỗi từ nhà sản xuất "
+             "thì được đổi mới trong 30 ngày ạ.")
+    assert [c for c in observe.claims_from_tools(reply, []) if c["field"] == "return_days"] == []
+    both = observe.claims_from_tools("Dạ đổi trả trong 7 ngày, hàng lỗi thì đổi mới trong 30 ngày ạ.", [])
+    assert [c["value"] for c in both if c["field"] == "return_days"] == [7]
+
+
 def test_questions_by_rule_marks_confirmations():
     qs = observe.questions_by_rule("Dạ chị vẫn lấy size L đúng không ạ? Phòng mình bao nhiêu m² ạ? Em cảm ơn.")
     assert [(q["type"], q["slot"]) for q in qs] == [("confirm", "khac"), ("open", "khac")]

@@ -321,3 +321,46 @@ async def test_text_before_a_tool_call_is_sent_once_and_the_answer_is_not_repeat
     await agent.start_call("ST6", {"phone": "0984726714"}, "2026-10-15")
     heard = "".join(await collect(agent, "ST6", "AirPure Y giá sao em"))
     assert heard == "Dạ để em kiểm tra giá ạ. Dạ AirPure Y giá 5.200.000đ ạ. Chị lấy nhé?"
+
+
+async def test_only_one_wait_sentence_per_turn():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ chị chờ em chút ạ.",
+                  tool_calls=[{"name": "catalog__search", "args": {"query": "AirPure Y"}, "id": "s1"}]),
+        AIMessage("Dạ em xem thêm chút nữa ạ.",  # a second wait sentence: never heard
+                  tool_calls=[{"name": "pricing__get_quote", "args": {"sku": "SKU-AP-Y"}, "id": "q1"}]),
+        AIMessage("Dạ em xem xong rồi ạ. AirPure Y giá 5.200.000đ ạ."),  # short opening held, then sent with the rest
+    ]))
+    agent = make_agent(model)
+    await agent.start_call("ST8", {"phone": "0984726714"}, "2026-10-15")
+    heard = "".join(await collect(agent, "ST8", "AirPure Y giá sao em"))
+    assert heard == "Dạ chị chờ em chút ạ. Dạ em xem xong rồi ạ. AirPure Y giá 5.200.000đ ạ."
+
+
+async def test_short_answer_after_a_wait_sentence_is_still_sent():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ chị chờ em chút ạ.",
+                  tool_calls=[{"name": "inventory__check", "args": {"sku": "SKU-AP-Y"}, "id": "i1"}]),
+        AIMessage("Dạ mẫu này còn hàng ạ."),
+    ]))
+    agent = make_agent(model)
+    await agent.start_call("ST9", {"phone": "0984726714"}, "2026-10-15")
+    heard = "".join(await collect(agent, "ST9", "còn hàng không em"))
+    assert heard == "Dạ chị chờ em chút ạ. Dạ mẫu này còn hàng ạ."
+
+
+async def test_ttft_counts_the_pre_tool_sentence_and_content_separately():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ để em kiểm tra giá AirPure Y cho chị ạ.",
+                  tool_calls=[{"name": "pricing__get_quote", "args": {"sku": "SKU-AP-Y"}, "id": "q1"}]),
+        AIMessage("Dạ AirPure Y giá 5.200.000đ ạ."),
+        AIMessage("Dạ em nghe ạ."),
+    ]))
+    agent = make_agent(model)
+    await agent.start_call("ST7", {"phone": "0984726714"}, "2026-10-15")
+    await collect(agent, "ST7", "AirPure Y giá sao em")
+    stats = agent.stream_stats["ST7"]
+    assert stats["pre_tool_sentence"] and stats["ttft_ms"] <= stats["ttft_content_ms"]
+    await collect(agent, "ST7", "alo")
+    stats = agent.stream_stats["ST7"]
+    assert not stats["pre_tool_sentence"] and stats["ttft_ms"] == stats["ttft_content_ms"]
