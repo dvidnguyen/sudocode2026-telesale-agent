@@ -16,6 +16,11 @@
 
 ## [Unreleased]
 
+### Added
+- Nhập feedback M1 tường minh từ report evaluator và outcome episode qua `python -m core.feedback`; output giả danh dùng HMAC, chỉ chứa metadata whitelist và ghi atomically không ghi đè. Mapping/report là input nhạy cảm; ví dụ report có thể bị cắt ngắn.
+- Bổ sung bằng chứng khách nhắc lại do nguồn ngoài xác nhận cho importer; không suy diễn từ câu agent hỏi lại.
+- Thêm workflow duyệt knowledge gap thủ công, xuất tài liệu team và regression case truy hồi; ingest đưa tài liệu đã duyệt vào corpus RAG.
+
 ### Removed
 - Xoá `AgentHarness/` (MVP cũ, không còn dùng) và entry `harness-api` trong `pyproject.toml`. `run_eval.py` vẫn giữ vì BTC yêu cầu, nhưng còn import module đã xoá.
 

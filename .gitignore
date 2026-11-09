@@ -29,6 +29,7 @@ outputs/
 
 # Local LangGraph checkpoint database
 AgentHarness/data/*.sqlite
+knowledge/gaps.sqlite*
 
 docker-data/
 
