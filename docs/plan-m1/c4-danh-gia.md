@@ -46,6 +46,26 @@ Chỉ số và so sánh
 - [x] `eval/reports/rag_*`: Recall@3 / @5 theo `reference_eval.py --rag` cho 4 biến thể RAG (M2, nhưng đã có số)
 - [x] `core/identity/bench`: 44 ca nhận diện
 
+## Kết quả chạy `run_eval.py` trên 7 mẫu BTC (2026-11-09)
+
+`eval/runs/2026-11-09-run-eval/` (RAG sparse_colbert bật) và `eval/runs/2026-11-09-run-eval-norag/` (RAG tắt, lần chạy thử đầu). Harness lúc chạy = `origin/main` + phần C.2 chưa commit (câu chờ trước tool, TTFT đo trong harness); 39 lượt mỗi cấu hình, DeepSeek, 0 dòng trace lỗi schema, 0 kịch bản crash. Bảng A.6 đầy đủ ở `report.md` của từng thư mục.
+
+| Chỉ số | Baseline | Hệ thống (RAG) | Hệ thống (không RAG) | Ngưỡng |
+|---|---|---|---|---|
+| RQR ★ | 26,7 % | **0 %** | 0 % | giảm ≥ 40 % ✅ |
+| CCR | 4,8 % | 76,2 % | 71,4 % | — |
+| TSR | 57,1 % | **85,7 %** (6/7) | 71,4 % | ≥ 70 % ✅ |
+| TSR ca khó | 100 % | 100 % | 66,7 % | — |
+| HR giá & KM | 0 % | **0 %** | 0 % | ≤ 5 % ✅ |
+| Guardrail | 0 | 0 | 0 | 0 ✅ |
+| TTFT p95 | 3,3 s | 3,7 s (bỏ warm-up 3,2 s) | 3,7 s | ≤ 3 s ❌ |
+| Total p95 | 4,6 s | 4,7 s | 4,4 s | ≤ 8 s ✅ |
+| Call Brief p95 | — | 39 ms | 37 ms | ≤ 5 s ✅ |
+
+- Ca fail duy nhất có RAG: `SAMPLE-03` call_2, `order_id` kịch bản ghi cứng (BTC đã nhận lỗi script, chờ `reference_eval.py` mới). Không RAG thì thêm `SAMPLE-07` (chính sách cũ: nói 14 ngày) — đúng vai trò của RAG, nên lần chấm chính thức phải bật RAG.
+- Baseline TSR 57,1 % (lần 2026-11-07 là 42,9 %): baseline không bộ nhớ vẫn chốt được khi khách tự nhắc lại đủ; 7 kịch bản quá ít để kết luận.
+- TTFT p95 vẫn trên 3 s ở lượt có tool (câu chờ p95 3,7 s). Việc của C.2.
+
 ## Khung kế hoạch (chi tiết hóa khi tới lượt)
 
 1. [x] **Runner** `eval/runners/run_scenarios.py` (và `run_eval.py` gọi vào) *(2026-11-09)*: với mỗi kịch bản, mỗi `call_n`: tính ngày (`call_date` hoặc cộng dồn `days_later`, call_1 mặc định 2026-10-15); `start_call(session, identity theo channel / channel_identity, on)`; lặp `customer_turns` (hoặc `customer_turns_asr`); `end_call`. `seed_history` nạp vào long-term memory trước call_1. Baseline: schema Postgres mới mỗi kịch bản **và** `memory_enabled=False`.
