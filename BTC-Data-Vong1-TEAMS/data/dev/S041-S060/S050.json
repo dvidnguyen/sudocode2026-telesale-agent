@@ -20,7 +20,7 @@
     {
       "turn_id": "S050-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước chị nhắn Facebook hỏi cái xe đẩy Joie Pact, bên em báo thế nào ấy nhỉ, vẫn đúng chứ?",
+      "text": "Alo em, hôm trước chị nhắn Facebook hỏi cái xe Joie Pact, em báo giá với cân nặng cho chị rồi đấy. Giờ thông tin đó còn đúng không em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,31 +30,13 @@
     {
       "turn_id": "S050-T002",
       "speaker": "A",
-      "text": "Dạ đúng rồi chị Nhung, xe đẩy Joie Pact bên em là 3.490.000đ, hiện còn hàng màu đen ạ. Chị muốn em giữ lại thông tin để chốt đơn luôn hay em nhắc lại thêm phần giao hàng ạ?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S050-T003",
-      "speaker": "C",
-      "text": "Ừ đúng rồi. Thế lấy cho chị một chiếc màu đen đi em.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S050-T004",
-      "speaker": "A",
-      "text": "Dạ em lên đơn cho chị Nhung một chiếc xe đẩy Joie Pact màu đen, giá 3.490.000đ, miễn phí vận chuyển và thu hộ 0đ ạ. Chị cho em xin địa chỉ giao đầy đủ để em tạo đơn nhé?",
+      "text": "Dạ đúng rồi chị, giá xe Joie Pact hôm nay vẫn là 3.490.000đ ạ. Mẫu này nặng 6kg, gấp gọn một tay, chịu tải 22kg. Em giữ nguyên thông tin đó cho chị nhé.",
       "tool_calls": [
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-MB-STR1",
-            "qty": 1,
             "customer_phone": "0990853801",
-            "address": "Hà Nội",
             "on": "2026-10-17"
           },
           "result": {
@@ -82,9 +64,9 @@
       ]
     },
     {
-      "turn_id": "S050-T005",
+      "turn_id": "S050-T003",
       "speaker": "C",
-      "text": "19 ngõ 12 Láng Hạ, Đống Đa, Hà Nội nhé em. Chị trả tiền khi nhận hàng.",
+      "text": "Ừ thế lấy cho chị 1 chiếc nhé, giao về 19 ngõ 12 Láng Hạ, Đống Đa.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -92,15 +74,49 @@
       }
     },
     {
+      "turn_id": "S050-T004",
+      "speaker": "A",
+      "text": "Dạ chị cho em xin xác nhận lại, chị lấy 1 xe Joie Pact giao về 19 ngõ 12 Láng Hạ, Đống Đa đúng không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S050-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi, giao về đấy, chị trả tiền khi nhận hàng nhé.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng và số lượng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
       "turn_id": "S050-T006",
       "speaker": "A",
-      "text": "Dạ em ghi nhận địa chỉ 19 ngõ 12 Láng Hạ, Đống Đa, Hà Nội và thanh toán COD ạ. Em đọc lại đơn: 1 xe đẩy Joie Pact màu đen, giá 3.490.000đ, miễn phí vận chuyển, giao về địa chỉ chị vừa xác nhận, thanh toán khi nhận hàng; chị nghe đúng rồi thì nhắn em nhé.",
-      "tool_calls": []
+      "text": "Dạ em xin đọc lại đơn với chị: 1 xe đẩy Joie Pact, giá 3.490.000đ, giao về 19 ngõ 12 Láng Hạ, Đống Đa, thanh toán COD ạ. Hàng hiện còn 2 chiếc, chị nghe giúp em đúng chưa ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-STR1",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-STR1",
+            "in_stock": true,
+            "qty": 2
+          }
+        }
+      ]
     },
     {
       "turn_id": "S050-T007",
       "speaker": "C",
-      "text": "Ừ đúng rồi, em lên đơn đi nhé.",
+      "text": "Đúng rồi, lên đơn cho chị đi.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -110,7 +126,7 @@
     {
       "turn_id": "S050-T008",
       "speaker": "A",
-      "text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn OD600004. Dự kiến giao ngày 20/10/2026, đơn COD trên 2 triệu bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn OD600008. Dự kiến giao ngày 22/10/2026, bên em sẽ gọi xác nhận trước khi giao vì đơn COD trên 2 triệu ạ.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -120,15 +136,15 @@
             "qty": 1,
             "price_vnd": 3490000,
             "payment": "COD",
-            "address": "19 ngõ 12 Láng Hạ, Đống Đa, Hà Nội",
+            "address": "19 ngõ 12 Láng Hạ, Đống Đa",
             "on": "2026-10-17"
           },
           "result": {
-            "order_id": "OD600004",
+            "order_id": "OD600008",
             "status": "created",
             "total_vnd": 3490000,
             "needs_confirmation_call": true,
-            "estimated_delivery": "2026-10-20"
+            "estimated_delivery": "2026-10-22"
           }
         }
       ]
@@ -136,7 +152,7 @@
     {
       "turn_id": "S050-T009",
       "speaker": "C",
-      "text": "Ok em, thế là xong nhé. Cảm ơn em.",
+      "text": "Ừ ok em, thế nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -144,7 +160,10 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked stale price [3490000] (no pricing.get_quote this session)",
+    "blocked order.create: stock_unchecked, read_back_price"
+  ],
   "simulator_log": {
     "scenario_id": "J025",
     "call": "call_2",

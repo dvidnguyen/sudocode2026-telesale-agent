@@ -1,0 +1,218 @@
+{
+  "session_id": "S128",
+  "journey_id": "J054",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C024",
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0960454146",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-WF-RO9",
+  "audio_required": false,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 12,
+  "turns": [
+    {
+      "turn_id": "S128-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh có hỏi cái máy RO Karofi 9 lõi với cái giấy kiểm nghiệm, em kiểm tra được chưa?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S128-T002",
+      "speaker": "A",
+      "text": "Dạ em kiểm tra rồi anh ạ, hiện em chưa có thông tin về giấy kiểm nghiệm chất lượng nước đầu ra và chứng nhận QCVN 6-1 của máy RO Karofi 9 lõi. Em sẽ báo lại anh ngay khi có kết quả, anh cho em xin mình tiện nghe máy vào khung giờ nào hôm nay ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S128-T003",
+      "speaker": "C",
+      "text": "Chưa có hả em, thôi không sao, nhà anh xài nước máy thành phố nên cũng được. Lấy con RO Karofi 9 lõi đó luôn đi em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S128-T004",
+      "speaker": "A",
+      "text": "Dạ anh Kiên, em lên đơn cho anh máy RO Karofi 9 lõi nhé. Anh cho em xin địa chỉ giao đầy đủ và anh chọn thanh toán COD hay chuyển khoản ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S128-T005",
+      "speaker": "C",
+      "text": "Giao về 14 Lê Lợi, phường Phú Hội, TP Huế nha. Anh trả tiền lúc nhận hàng.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S128-T006",
+      "speaker": "A",
+      "text": "Dạ anh Kiên, em xin xác nhận lại: mình giao về 14 Lê Lợi, phường Phú Hội, TP Huế và thanh toán COD đúng không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S128-T007",
+      "speaker": "C",
+      "text": "Đúng rồi em, giao về đó, nhận hàng trả tiền.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "hình thức thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S128-T008",
+      "speaker": "A",
+      "text": "Dạ anh Kiên, máy còn hàng ạ. Giá cuối là 5.990.000đ, thanh toán COD và được miễn phí thu hộ, giao về 14 Lê Lợi, phường Phú Hội, TP Huế đúng không ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "qty": 1,
+            "customer_phone": "0960454146",
+            "address": "14 Lê Lợi, phường Phú Hội, TP Huế",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "list_price_vnd": 5990000,
+            "final_price_vnd": 5990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S128-T009",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn đi.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "hình thức thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S128-T010",
+      "speaker": "A",
+      "text": "Dạ em đã lên đơn cho anh rồi ạ, mã đơn OD600014. Dự kiến giao ngày 22/10, đơn COD này shop sẽ gọi xác nhận trước khi giao ạ.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0960454146",
+            "sku": "SKU-WF-RO9",
+            "qty": 1,
+            "price_vnd": 5990000,
+            "payment": "COD",
+            "address": "14 Lê Lợi, phường Phú Hội, TP Huế",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "order_id": "OD600014",
+            "status": "created",
+            "total_vnd": 5990000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S128-T011",
+      "speaker": "C",
+      "text": "Ok em. Mà cái máy đó về mình tự lắp được không hay phải thợ tới em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S128-T012",
+      "speaker": "A",
+      "text": "Dạ anh Kiên, máy này shop chưa có thông tin về dịch vụ lắp đặt tại nhà ạ. Em ghi nhận và sẽ kiểm tra lại rồi báo anh, mình tiện nghe máy vào khung giờ nào hôm nay ạ?",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J054",
+    "call": "call_2",
+    "persona_id": "khach_hoi_ngoai_tai_lieu",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      1,
+      1
+    ],
+    "outcome": "chot_don",
+    "n_turns": 12,
+    "ended_by": "customer"
+  }
+}

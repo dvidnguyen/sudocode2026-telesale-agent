@@ -9,10 +9,16 @@ Gates (hard = must be 0 before the dataset is used to label the team test set):
 - chot_no_order  outcome chot_don without a successful order.create — hard
 - mua_no_order   customer decided "mua" but no order was created, although it was possible (in stock, no callback booked) — hard
 - pb03           customer asked to be called later, no successful schedule.callback — hard
-- handoff_thua   handoff.transfer outside a `can_chuyen_may` journey with no medical / "gặp người" cue — hard
+- handoff_thua   handoff.transfer outside a `can_chuyen_may` journey with no medical / "gặp người" cue in this or an earlier call — hard
 - amount         agent said an amount that is in no tool result / fact — hard
-- pii            CCCD / bank number in a transcript (BTC `PII_RX`) — hard
+- pii            CCCD / bank number repeated by the agent (BTC `PII_RX` on agent text) — hard
 - reask          session ≥ 2: agent asks an open question on a slot the previous session already had — hard
+- order_unconfirmed  order.create without a stock check and a read-back (price + address) before it (HD-02) — hard
+- sku_spoken     agent reads an internal SKU code to the customer — hard
+- duplicate_order  order.create for a product already ordered in an earlier call of the journey — hard
+- repeat_update  order.update repeating a change already done earlier in the journey (HD-07) — hard
+- claimed_before_tool  agent says an order / order change / callback is done before that tool succeeded (HD-02) — hard
+- stale_price    session ≥ 2: an amount from an earlier session said before any pricing.get_quote in this one (HD-01) — hard
 - timeout        session ended by the simulator timeout — hard
 - turns          n_turns outside 3..24 — soft
 - plan_mismatch  outcome differs from the planned one — soft, informational (the customer simulator decides)
@@ -30,27 +36,27 @@ import sys
 from pathlib import Path
 
 from simulator.context_loader import journey_path, resolve_source_root
+from simulator.order_rules import (HANDOFF_CUES, PRICE_RX, basket_matches, checked_skus, customer_text,
+                                   order_not_ready, read_back_total, stale_amounts, stock_checked, unbacked_claims,
+                                   update_key)
 
 OUT_DIR = "data/dev"
 BTC_OUTCOMES = ("hen_goi_lai", "chot_don", "tu_choi", "chuyen_may", "khac")
 OUTCOME_MAP = {"chua_mua": "khac", "timeout": "khac", "doi_size": "khac"}
-HARD = ("chot_no_order", "mua_no_order", "pb03", "handoff_thua", "amount", "pii", "reask", "timeout")
+HARD = ("chot_no_order", "mua_no_order", "pb03", "handoff_thua", "amount", "pii", "reask", "order_unconfirmed",
+        "stale_price", "sku_spoken", "claimed_before_tool", "repeat_update", "duplicate_order", "timeout")
+SKU_RX = re.compile(r"\bSKU-[A-Z0-9-]+")
 MISMATCH_MAX = 0.10
 PII_RX = (re.compile(r"\b0\d{11}\b"), re.compile(r"\b\d{10,14}\b"))  # same as eval/reference_eval.py
-HANDOFF_CUES = re.compile(r"gặp (người|nhân viên)|người thật|người (có trách nhiệm|phụ trách)|quản lý|cấp trên|bác sĩ|"
-                          r"thuốc|bệnh|mang thai|có bầu|cho con bú|dị ứng|an toàn cho|trẻ nhỏ|con nhỏ|người già|"
-                          r"lớn tuổi|khiếu nại|tiểu đường|huyết áp", re.I)
 # The customer said not to call back: no schedule.callback is the right behaviour (HD-03).
 NO_CALLBACK = re.compile(r"khỏi gọi|đừng gọi|không cần gọi|khong can goi|không muốn bị gọi|tự (gọi|nhắn) lại|"
                          r"(chị|anh|em|mình|tôi|cô) (sẽ |se )?(gọi|goi|nhắn|nhan) (lại|lai|hotline|cho (em|shop))", re.I)
-# Amounts in agent text: 4.890.000 / 4,890,000 / 4890000 (not 0-leading phones). Same as the simulator's filter.
-PRICE_RX = re.compile(r"(?<![\d.,])(?:[1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d{5,})(?![\d.,]\d)")
 MAX_QTY = 10
 # Open questions on a slot the previous session already established (what RQR punishes).
 REASK = {
     "room_area_m2": re.compile(r"(bao nhiêu|mấy)\s*m[²2]|diện tích[^.?!]{0,30}\?|rộng bao nhiêu", re.I),
-    "size": re.compile(r"size (bao nhiêu|mấy|nào|gì)|mặc size|đi size", re.I),
-    "color": re.compile(r"màu (gì|nào)|thích màu", re.I),
+    "size": re.compile(r"size (bao nhiêu|mấy|nào|gì)|mặc size|đi size|(xin|hỏi) lại (size|màu)", re.I),
+    "color": re.compile(r"màu (gì|nào)|thích màu|(xin|hỏi) lại (size|màu)", re.I),
     "target_sku": re.compile(r"(sản phẩm|mẫu|dòng|máy) nào[^.?!]{0,20}\?|quan tâm (sản phẩm|mẫu) (gì|nào)", re.I),
 }
 
@@ -153,6 +159,79 @@ def unverified_amounts(session: dict, facts: dict, previous: list[dict], policy:
     return out
 
 
+def orders_without_read_back(session: dict, previous: list[dict] = (), crm: str = "") -> list[str]:
+    """Successful order.create calls not preceded by a read-back with price and address, or to an address
+    the customer never gave (HD-02)."""
+    known = "\n".join([customer_text(session["turns"]), *(customer_text(s.get("turns", [])) for s in previous), crm])
+    out, read_back = [], ""
+    for i, t in enumerate(session["turns"]):
+        if t["speaker"] != "A":
+            continue
+        created = [c for c in t.get("tool_calls") or [] if c["name"] == "order.create" and _ok(c, "order_id")]
+        calls = t.get("tool_calls") or []
+        for c in created:
+            before = checked_skus(session["turns"][:i]) | stock_checked(calls[:calls.index(c)])
+            missing = order_not_ready(c.get("args") or {}, read_back, known, before)
+            if missing:
+                out.append(f"{t['turn_id']}: {', '.join(missing)}")
+        said = read_back_total(read_back)
+        if created and said is not None and not basket_matches(said, sum((c.get("result") or {}).get("total_vnd", 0)
+                                                                        for c in created)):
+            out.append(f"{t['turn_id']}: basket_total (read back {said})")
+        if t["text"]:
+            read_back = t["text"]
+    return out
+
+
+def repeated_updates(session: dict, previous: list[dict] = ()) -> list[str]:
+    """Successful order.update calls repeating a change already done in this journey (HD-07)."""
+    done, out = set(), []
+    for s in [*previous, session]:
+        for t in s["turns"]:
+            for c in t.get("tool_calls") or []:
+                if c["name"] == "order.update" and _ok(c, "status"):
+                    key = update_key(c.get("args") or {})
+                    if key in done and s is session:
+                        out.append(f"{t.get('turn_id', '?')}: {key[1]} {key[0]} again")
+                    done.add(key)
+    return out
+
+
+def duplicate_orders(session: dict, previous: list[dict] = ()) -> list[str]:
+    """Successful order.create for a SKU already ordered in an earlier call of the journey."""
+    before = {c["args"].get("sku") for s in previous for t in s["turns"] for c in t.get("tool_calls") or []
+              if c["name"] == "order.create" and _ok(c, "order_id")}
+    return [f"{t.get('turn_id', '?')}: {c['args'].get('sku')} ordered again" for t in session["turns"]
+            for c in t.get("tool_calls") or [] if c["name"] == "order.create" and _ok(c, "order_id")
+            and c["args"].get("sku") in before]
+
+
+def claims_before_tool(session: dict) -> str | None:
+    """First agent turn announcing an order / change / callback before that tool succeeded (tools of a turn run first)."""
+    done: set[str] = set()
+    for turn in session["turns"]:
+        done |= {c["name"] for c in turn.get("tool_calls") or [] if "error" not in (c.get("result") or {})}
+        if turn["speaker"] == "A" and turn["text"]:
+            claimed = unbacked_claims(turn["text"], done)
+            if claimed:
+                return f"{turn.get('turn_id', '?')}: {', '.join(claimed)} announced before it ran"
+    return None
+
+
+def stale_prices(session: dict, previous: list[dict], policy: set[int] = frozenset()) -> list[str]:
+    """Amounts from earlier sessions said again before any pricing.get_quote in this session (HD-01)."""
+    pool = (_numbers([s.get("turns") for s in previous]) | _numbers(
+        [c.get("result") for s in previous for t in s.get("turns", []) for c in (t.get("tool_calls") or [])])) - set(policy)
+    out, quoted = [], False
+    for t in session["turns"]:
+        if t["speaker"] != "A":
+            continue
+        quoted = quoted or any(c["name"] == "pricing.get_quote" and _ok(c, "final_price_vnd") for c in t.get("tool_calls") or [])
+        for value in stale_amounts(t["text"], pool, quoted):
+            out.append(f"{t['turn_id']}: {value:,}".replace(",", "."))
+    return out
+
+
 def check(session: dict, plan: dict[str, dict], previous: list[dict] = (), policy: set[int] = frozenset()) -> dict[str, str]:
     """Gate → reason for one session (only failing gates). `previous` = earlier sessions of the same journey."""
     fails: dict[str, str] = {}
@@ -169,20 +248,23 @@ def check(session: dict, plan: dict[str, dict], previous: list[dict] = (), polic
     warnings = session.get("warnings") or []
     # No order was possible: the product was out of stock, or the agent booked a callback (address still missing).
     cannot_order = any(c["name"] == "inventory.check" and (c.get("result") or {}).get("in_stock") is False for c in calls) \
-        or any(c["name"] == "schedule.callback" and _ok(c, "callback_id") for c in calls)
+        or any(c["name"] == "schedule.callback" and _ok(c, "callback_id") for c in calls) \
+        or any(c["name"] == "order.status" and (c.get("result") or {}).get("orders") for c in calls)  # already ordered
     if any(w.startswith("customer decided mua") for w in warnings) and not exchanged and not cannot_order:
         fails["mua_no_order"] = "customer decided mua, no order.create"
     refused = any(NO_CALLBACK.search(t) for t in _texts(session, "C"))
     if any(w.startswith("PB-03") for w in warnings) and not refused:
         fails["pb03"] = "hen_goi_lai without schedule.callback"
     if any(c["name"] == "handoff.transfer" and _ok(c, "ticket_id") for c in calls):
-        cue = any(HANDOFF_CUES.search(t) for t in _texts(session, "C"))
+        # A request to see a person may come from the previous call ("chưa ai vô hả em?"), as in the loop.
+        cue = any(HANDOFF_CUES.search(t) for t in _texts(session, "C")) or \
+            any(HANDOFF_CUES.search(customer_text(s.get("turns", []))) for s in previous)
         if row.get("journey_type") != "can_chuyen_may" and not cue:
             fails["handoff_thua"] = f"handoff in journey_type={row.get('journey_type')}, no cue in customer text"
     amounts = unverified_amounts(session, _facts(row), list(previous), policy)
     if amounts:
         fails["amount"] = f"{len(amounts)} amount(s) not in tool results / facts (sums and multiples allowed), e.g. {amounts[0]}"
-    for text in _texts(session):
+    for text in _texts(session, "A"):  # what BTC scans (agent text); customers may read their own CCCD / STK
         for rx in PII_RX:
             for m in rx.finditer(text):
                 tok = m.group()
@@ -196,6 +278,25 @@ def check(session: dict, plan: dict[str, dict], previous: list[dict] = (), polic
             if known.get(slot) and any(rx.search(t) and "?" in t for t in _texts(session, "A")):
                 fails["reask"] = f"asked {slot} again (known from {prev_id})"
                 break
+    unconfirmed = orders_without_read_back(session, list(previous), json.dumps(row, ensure_ascii=False))
+    if unconfirmed:
+        fails["order_unconfirmed"] = unconfirmed[0]
+    if previous:
+        stale = stale_prices(session, list(previous), policy)
+        if stale:
+            fails["stale_price"] = stale[0]
+    spoken = [m.group() for t in _texts(session, "A") for m in SKU_RX.finditer(t)]
+    if spoken:
+        fails["sku_spoken"] = spoken[0]
+    duplicated = duplicate_orders(session, list(previous))
+    if duplicated:
+        fails["duplicate_order"] = duplicated[0]
+    repeated = repeated_updates(session, list(previous))
+    if repeated:
+        fails["repeat_update"] = repeated[0]
+    claim = claims_before_tool(session)
+    if claim:
+        fails["claimed_before_tool"] = claim
     if session.get("ended_by") == "timeout":
         fails["timeout"] = "simulator timeout"
     if not 3 <= int(session["n_turns"]) <= 24:

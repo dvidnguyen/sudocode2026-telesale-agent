@@ -31,36 +31,40 @@ class FakeLLM:
         return GenerateTextResult(json.dumps(self._responder(payload, prompt), ensure_ascii=False), self.provider, self.model)  # type: ignore[arg-type]
 
 
+ADDRESS = "12 Lê Lợi, Quận 1, TP.HCM"
+
+
 def _customer(payload: dict, _prompt: str) -> dict:
     said = sum(1 for turn in payload["conversation"] if turn["speaker"] == "C")
     if said == 0:
         return {"say": "Alo em, máy lọc không khí AirPure X giá bao nhiêu?", "events": {}}
+    if said == 1 and payload["session"]["channel"] == "hotline":
+        return {"say": f"Ừ đúng rồi, giao về {ADDRESS}, em lên đơn đi.", "events": {}, "decision": "mua"}
     decision = "mua" if payload["session"]["channel"] == "hotline" else "hen_lai"
     return {"say": "Ok em, vậy nhé.", "events": {}, "end_call": True, "decision": decision}
 
 
 def _agent(payload: dict, _prompt: str) -> dict:
+    """Quote, read the order back (hotline), create it once the customer agrees."""
     results = payload["tool_results_this_turn"]
+    if any(r["result"].get("note") == "customer_hung_up" for r in results):
+        return {"say": "Dạ.", "end_call": True}  # nothing to book after the hang-up
     contact = payload["incoming_contact"]
+    said = sum(1 for turn in payload["conversation"] if turn["speaker"] == "A")
+    if contact["channel"] == "hotline" and said == 1:
+        if not results:
+            return {"tool_calls": [{"name": "order.create", "args": {
+                "customer_phone": contact["channel_identity"], "sku": "SKU-AP-X", "qty": 1,
+                "payment": "COD", "address": ADDRESS}}]}
+        return {"say": "Dạ em đã lên đơn rồi ạ.", "end_call": False}
     if not results:
-        return {"tool_calls": [{"name": "pricing.get_quote", "args": {"sku": "SKU-AP-X"}}]}
-    quote = results[0]["result"]
-    if contact["channel"] == "hotline" and len(results) == 1:
-        return {
-            "tool_calls": [
-                {
-                    "name": "order.create",
-                    "args": {
-                        "customer_phone": contact["channel_identity"],
-                        "sku": "SKU-AP-X",
-                        "qty": 1,
-                        "price_vnd": quote["final_price_vnd"],
-                        "payment": "COD",
-                    },
-                }
-            ]
-        }
-    return {"say": f"Dạ máy giá {quote['final_price_vnd']:,}đ ạ.".replace(",", "."), "end_call": False}
+        return {"tool_calls": [{"name": "pricing.get_quote", "args": {"sku": "SKU-AP-X"}},
+                               {"name": "inventory.check", "args": {"sku": "SKU-AP-X"}}]}
+    price = f"{results[0]['result']['final_price_vnd']:,}".replace(",", ".")
+    if contact["channel"] == "hotline" and said == 0:
+        return {"say": f"Dạ máy giá {price}đ, giao về {ADDRESS}, thanh toán COD, anh đồng ý em lên đơn nhé?",
+                "end_call": False}
+    return {"say": f"Dạ máy giá {price}đ ạ.", "end_call": False}
 
 
 class ConversationLoopTest(unittest.TestCase):
@@ -91,7 +95,7 @@ class ConversationLoopTest(unittest.TestCase):
             self.assertEqual(first["turns"][1]["tool_calls"][0]["args"]["on"], "2026-10-15")
             self.assertEqual(second["outcome"], "chot_don")
             self.assertEqual(second["outcome_source"], "tool")
-            self.assertTrue(second["turns"][1]["tool_calls"][1]["result"]["order_id"].startswith("OD"))
+            self.assertTrue(second["turns"][3]["tool_calls"][0]["result"]["order_id"].startswith("OD"))
             self.assertEqual(set(logs[0]), {"scenario_id", "call", "persona_id", "seed", "patience_trace", "outcome", "n_turns", "ended_by"})
             self.assertEqual(logs[1]["call"], "call_2")
 
@@ -127,8 +131,64 @@ class ConversationLoopTest(unittest.TestCase):
                       seed=0, journey_ids=["J001"])
             record = json.loads((Path(tmp) / "S001-S020/S002.json").read_text())
             self.assertEqual((record["outcome"], record["ended_by"]), ("chot_don", "customer"))
-            # C mở đầu, A tạo đơn, sau đó C được nói thêm đúng CLOSING_CUSTOMER_TURNS lượt.
-            self.assertEqual(sum(1 for turn in record["turns"] if turn["speaker"] == "C"), 2)
+            # C opens, A reads back, C agrees, A creates the order, C gets CLOSING_CUSTOMER_TURNS more turn
+            # (no goodbye) and A answers it once.
+            self.assertEqual(sum(1 for turn in record["turns"] if turn["speaker"] == "C"), 3)
+            self.assertEqual(record["turns"][-1]["speaker"], "A")
+
+    def test_order_before_read_back_is_blocked(self) -> None:
+        def eager_agent(payload: dict, _prompt: str) -> dict:
+            contact = payload["incoming_contact"]
+            if not payload["tool_results_this_turn"]:
+                return {"tool_calls": [{"name": "order.create", "args": {
+                    "customer_phone": contact["channel_identity"], "sku": "SKU-AP-X", "qty": 1, "payment": "COD"}}]}
+            return {"say": "Dạ anh cho em xin địa chỉ giao hàng ạ.", "end_call": False}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", _customer)], "agent": [FakeLLM("gemini", eager_agent)]},
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S002.json").read_text())
+        self.assertFalse([c for t in record["turns"] for c in t.get("tool_calls") or [] if c["name"] == "order.create"])
+        blocked = [w for w in record["warnings"] if w.startswith("blocked order.create")]
+        self.assertTrue(blocked and "stock_unchecked" in blocked[0] and "address" in blocked[0])
+
+    def test_order_to_an_address_nobody_gave_is_blocked(self) -> None:
+        def inventing_agent(payload: dict, _prompt: str) -> dict:
+            contact = payload["incoming_contact"]
+            if not payload["tool_results_this_turn"]:
+                return {"tool_calls": [{"name": "order.create", "args": {
+                    "customer_phone": contact["channel_identity"], "sku": "SKU-AP-X", "qty": 1, "payment": "COD",
+                    "address": "9 ngõ 165 Cầu Giấy, Hà Nội"}}]}
+            return {"say": "Dạ anh cho em xin địa chỉ giao hàng ạ.", "end_call": False}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", _customer)], "agent": [FakeLLM("gemini", inventing_agent)]},
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S002.json").read_text())
+        self.assertTrue(any("address_unknown" in w for w in record["warnings"]))
+
+    def test_price_from_last_session_must_be_quoted_again(self) -> None:
+        def remembering_agent(payload: dict, _prompt: str) -> dict:
+            results = payload["tool_results_this_turn"]
+            if any(r["result"].get("note") == "customer_hung_up" for r in results):
+                return {"say": "Dạ.", "end_call": True}
+            if payload["previous_sessions"] and not results:
+                return {"say": "Dạ máy vẫn 4.890.000đ như hôm trước ạ.", "end_call": False}
+            if payload["previous_sessions"] and results[-1]["name"] == "system.check":
+                return {"tool_calls": [{"name": "pricing.get_quote", "args": {"sku": "SKU-AP-X"}}]}
+            if not results:
+                return {"tool_calls": [{"name": "pricing.get_quote", "args": {"sku": "SKU-AP-X"}}]}
+            price = f"{results[-1]['result']['final_price_vnd']:,}".replace(",", ".")
+            return {"say": f"Dạ em vừa tra, máy giá {price}đ ạ.", "end_call": False}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", _customer)], "agent": [FakeLLM("gemini", remembering_agent)]},
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S002.json").read_text())
+        first_reply = record["turns"][1]
+        self.assertEqual([c["name"] for c in first_reply["tool_calls"]], ["pricing.get_quote"])
+        self.assertIn("em vừa tra", first_reply["text"])
+        self.assertTrue(any(w.startswith("blocked stale price") for w in record["warnings"]))
 
     def test_customer_says_buy_without_order_is_not_chot_don(self) -> None:
         def buying_customer(payload: dict, _prompt: str) -> dict:
@@ -205,6 +265,107 @@ class ConversationLoopTest(unittest.TestCase):
             self.assertEqual(sum(1 for turn in record["turns"] if turn["speaker"] == "C"), 3)
 
 
+class BasketTest(unittest.TestCase):
+    def test_orders_short_of_the_read_back_total_are_reported_to_the_agent(self) -> None:
+        from simulator.generation.conversation_loop import _basket_short
+        from simulator.types import ToolCall
+
+        read_back = "Dạ em đọc lại đơn: xe đẩy, máy hút sữa, máy tiệt trùng, máy hâm sữa, tổng 11.860.000đ, COD ạ."
+        one = [ToolCall(name="order.create", args={}, result={"order_id": "OD1", "total_vnd": 3490000})]
+        self.assertEqual(_basket_short(read_back, one), {"read_back_total_vnd": 11860000, "orders_total_vnd": 3490000})
+        rest = [ToolCall(name="order.create", args={}, result={"order_id": f"OD{i}", "total_vnd": v})
+                for i, v in enumerate((5990000, 1890000, 490000), start=2)]
+        self.assertIsNone(_basket_short(read_back, one + rest))
+
+
+class OrderRulesTest(unittest.TestCase):
+    def test_stock_must_be_checked_before_the_read_back(self) -> None:
+        from simulator.order_rules import order_not_ready
+
+        args = {"sku": "SKU-AP-X", "qty": 1, "price_vnd": 4890000, "payment": "COD", "address": "12 Lê Lợi, Quận 1"}
+        read_back = "Dạ em đọc lại: AirPure X 4.890.000đ, giao về 12 Lê Lợi, Quận 1, COD ạ?"
+        self.assertEqual(order_not_ready(args, read_back, checked=set()), ["stock_unchecked"])
+        self.assertEqual(order_not_ready(args, read_back, checked={"SKU-AP-X"}), [])
+
+    def test_read_back_total_may_include_shipping(self) -> None:
+        from simulator.order_rules import basket_matches
+
+        self.assertTrue(basket_matches(1795000, 1770000))  # 3 fans + 25.000đ inner-city shipping (VC-02)
+        self.assertFalse(basket_matches(1819000, 1521000))  # a second item was never ordered
+
+    def test_total_found_after_a_count(self) -> None:
+        from simulator.order_rules import read_back_total
+
+        self.assertEqual(read_back_total("Dạ 2 đơn, giao về 120 Lý Tự Trọng, tổng cả 2 đơn vẫn 11.860.000đ ạ."), 11860000)
+        self.assertIsNone(read_back_total("Dạ tổng 2 món. Giá mỗi món 590.000đ ạ."))
+
+    def test_handoff_without_cue_is_blocked(self) -> None:
+        def transferring_agent(payload: dict, _prompt: str) -> dict:
+            if not payload["tool_results_this_turn"]:
+                return {"tool_calls": [{"name": "handoff.transfer", "args": {"escalation_reason": "gia"}}]}
+            return {"say": "Dạ giá hiện tại là giá đúng của hệ thống ạ.", "end_call": False}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", _customer)], "agent": [FakeLLM("gemini", transferring_agent)]},
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S002.json").read_text())
+        self.assertFalse([c for t in record["turns"] for c in t.get("tool_calls") or [] if c["name"] == "handoff.transfer"])
+        self.assertTrue(any(w.startswith("blocked handoff.transfer") for w in record["warnings"]))
+
+    def test_product_ordered_in_an_earlier_call_is_a_duplicate(self) -> None:
+        from simulator.quality_report import duplicate_orders
+
+        def call(sid: str) -> dict:
+            return {"turns": [{"turn_id": f"{sid}-T002", "speaker": "A", "text": "", "tool_calls": [
+                {"name": "order.create", "args": {"sku": "SKU-AP-Y"}, "result": {"order_id": f"OD{sid}"}}]}]}
+
+        self.assertEqual(duplicate_orders(call("S063"), [call("S061")]), ["S063-T002: SKU-AP-Y ordered again"])
+        self.assertEqual(duplicate_orders(call("S061")), [])
+
+    def test_same_order_change_twice_is_one_key(self) -> None:
+        from simulator.order_rules import update_key
+
+        first = {"order_id": "OD600002", "action": "update_address", "reason": "đổi sang 12 Láng Hạ"}
+        again = {"order_id": "OD600002", "action": "update_address", "reason": "khách xác nhận 12 Láng Hạ"}
+        self.assertEqual(update_key(first), update_key(again))
+        self.assertNotEqual(update_key(first), update_key({**first, "order_id": "OD600003"}))
+
+
+class DoneClaimTest(unittest.TestCase):
+    def test_change_announced_before_its_tool_ran(self) -> None:
+        from simulator.order_rules import unbacked_claims
+
+        s132 = "Dạ em đã ghi nhận đổi địa chỉ sang 12 Láng Hạ, Đống Đa, Hà Nội cho đơn OD600004 rồi anh ạ."
+        self.assertEqual(unbacked_claims(s132, set()), ["order.update"])
+        self.assertEqual(unbacked_claims(s132, {"order.update"}), [])
+        self.assertEqual(unbacked_claims("Dạ em lên đơn rồi ạ.", set()), ["order.create"])
+        self.assertEqual(unbacked_claims("Dạ em đã ghi lịch 10 giờ sáng thứ Sáu ạ.", set()), ["schedule.callback"])
+
+    def test_basket_edits_and_handoffs_are_not_order_changes(self) -> None:
+        from simulator.order_rules import unbacked_claims
+
+        for text in ("Dạ em đã đổi sang size L màu be cho anh rồi ạ, giá vẫn 690.000đ.",
+                     "Dạ em đã chuyển yêu cầu sang dược sĩ rồi ạ.",
+                     "Dạ em đổi sang Joie Pact rồi anh nhé."):
+            self.assertEqual(unbacked_claims(text, set()), [], text)
+
+    def test_agent_must_call_the_tool_before_saying_it_is_done(self) -> None:
+        def eager_agent(payload: dict, _prompt: str) -> dict:
+            results = payload["tool_results_this_turn"]
+            if payload["previous_sessions"] and not results:
+                return {"say": "Dạ em đã đặt lịch gọi lại cho anh rồi ạ.", "end_call": False}
+            if results and results[-1]["name"] == "system.check":
+                return {"say": "Dạ anh tiện nghe máy lúc mấy giờ ạ?", "end_call": False}
+            return _agent(payload, _prompt)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", _customer)], "agent": [FakeLLM("gemini", eager_agent)]},
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S002.json").read_text())
+        self.assertNotIn("đã đặt lịch", record["turns"][1]["text"])
+        self.assertTrue(any(w.startswith("blocked done-claim") for w in record["warnings"]))
+
+
 class ChunkPlanTest(unittest.TestCase):
     def test_chunks_follow_journey_boundaries(self) -> None:
         sessions = [
@@ -223,7 +384,7 @@ class ChunkPlanTest(unittest.TestCase):
         chunks = plan_chunks(read_customer_journey(SOURCE_ROOT))
         self.assertEqual(
             [c["name"] for c in chunks],
-            ["S001-S020", "S021-S040", "S041-S060", "S061-S081", "S082-S102", "S103-S120"],
+            ["S001-S020", "S021-S040", "S041-S060", "S061-S081", "S082-S102", "S103-S122", "S123-S142", "S143-S146"],
         )
 
 

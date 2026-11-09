@@ -1,0 +1,156 @@
+{
+  "session_id": "S133",
+  "journey_id": "J056",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C028",
+  "persona_id": "khach_da_mua_doi_size",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0922808864",
+  "call_date": "2026-10-19",
+  "target_sku": "SKU-FAN-DC1",
+  "audio_required": false,
+  "planned_outcome": "chua_mua",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S133-T001",
+      "speaker": "C",
+      "text": "Alo em, đơn quạt F-409 của anh giờ tới đâu rồi, giao về 12 Láng Hạ đúng không?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S133-T002",
+      "speaker": "A",
+      "text": "Dạ đơn quạt F-409 mã OD600016 đang ở trạng thái đã tạo, chưa bàn giao cho đơn vị vận chuyển nên chưa có mã vận đơn ạ. Về địa chỉ thì hệ thống em đang hiển thị địa chỉ cũ ở phố Huế, chưa hiện 12 Láng Hạ, em xin kiểm tra lại phần cập nhật hôm 16/10 rồi báo anh ngay trong hôm nay. Anh muốn em phản hồi qua Zalo hay gọi lại cho anh ạ?",
+      "tool_calls": [
+        {
+          "name": "order.status",
+          "args": {
+            "order_id": "OD600016"
+          },
+          "result": {
+            "orders": [
+              {
+                "order_id": "OD600016",
+                "customer_phone": "0922808864",
+                "sku": "SKU-FAN-DC1",
+                "qty": 1,
+                "price_vnd": 2450000,
+                "total_vnd": 2450000,
+                "promos": [
+                  "COD-0"
+                ],
+                "payment": "COD",
+                "address": "45 phố Huế, Hai Bà Trưng, Hà Nội",
+                "created_on": "2026-10-15",
+                "status": "created"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S133-T003",
+      "speaker": "C",
+      "text": "Ừ em gọi lại cho anh nhé, kiểm tra xong báo anh luôn.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S133-T004",
+      "speaker": "A",
+      "text": "Dạ vâng, anh cho em xin khung giờ anh tiện nghe máy để em gọi lại báo kết quả ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S133-T005",
+      "speaker": "C",
+      "text": "Tầm 3-4 giờ chiều em gọi anh nhé, kiểm tra kỹ rồi báo luôn.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "khung giờ anh tiện nghe máy",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S133-T006",
+      "speaker": "A",
+      "text": "Dạ vâng, 3 giờ chiều nay em gọi lại anh ạ. Em sẽ kiểm tra kỹ phần địa chỉ rồi báo anh ngay trong cuộc gọi đó. Anh chú ý điện thoại giúp em nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0922808864",
+            "callback_at": "2026-10-19T15:00",
+            "note": "Gọi lại báo kết quả kiểm tra địa chỉ giao của đơn OD600016 (quạt Panasonic F-409) — khách yêu cầu giao về 12 Láng Hạ, Đống Đa, Hà Nội; hệ thống đang hiển thị địa chỉ cũ 45 phố Huế."
+          },
+          "result": {
+            "callback_id": "CB0018",
+            "customer_phone": "0922808864",
+            "callback_at": "2026-10-19T15:00",
+            "moved_from": null,
+            "note": "Gọi lại báo kết quả kiểm tra địa chỉ giao của đơn OD600016 (quạt Panasonic F-409) — khách yêu cầu giao về 12 Láng Hạ, Đống Đa, Hà Nội; hệ thống đang hiển thị địa chỉ cũ 45 phố Huế."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S133-T007",
+      "speaker": "C",
+      "text": "Ừ, 3 giờ em gọi anh nhé. Kiểm tra kỹ rồi báo luôn.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S133-T008",
+      "speaker": "A",
+      "text": "Dạ vâng, em ghi lịch 3 giờ chiều nay gọi lại báo anh ạ. Em sẽ kiểm tra kỹ phần địa chỉ đơn OD600016 rồi thông tin đầy đủ cho anh. Anh chú ý điện thoại giúp em nhé.",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "outcome hen_goi_lai != planned chua_mua"
+  ],
+  "simulator_log": {
+    "scenario_id": "J056",
+    "call": "call_3",
+    "persona_id": "khach_da_mua_doi_size",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      2,
+      1,
+      1
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 8,
+    "ended_by": "agent"
+  }
+}

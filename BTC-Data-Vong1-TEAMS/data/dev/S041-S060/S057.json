@@ -14,13 +14,13 @@
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
-  "ended_by": "customer",
-  "n_turns": 7,
+  "ended_by": "agent",
+  "n_turns": 8,
   "turns": [
     {
       "turn_id": "S057-T001",
       "speaker": "C",
-      "text": "em ơi bình Pigeon PPSU 240ml có chịu nước sôi ko, giá bn thế",
+      "text": "bình sữa pigeon ppsu 240ml chịu đc nước sôi ko shop, với bn tiền",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,12 +30,12 @@
     {
       "turn_id": "S057-T002",
       "speaker": "A",
-      "text": "Dạ bình Pigeon PPSU 240ml giá 289.000đ ạ. Còn vụ chịu nước sôi thì hiện em chưa có thông tin, em ghi nhận lại và phản hồi chị sau nhé?",
+      "text": "Dạ bình sữa Pigeon PPSU 240ml giá 289.000đ ạ. Còn việc bình chịu được nước sôi hay không thì hiện em chưa có thông tin, em ghi nhận và kiểm tra lại rồi báo chị nhé?",
       "tool_calls": [
         {
           "name": "catalog.search",
           "args": {
-            "query": "Pigeon PPSU 240ml"
+            "query": "bình sữa Pigeon PPSU 240ml"
           },
           "result": {
             "items": [
@@ -88,7 +88,7 @@
     {
       "turn_id": "S057-T003",
       "speaker": "C",
-      "text": "ủa bên em có nhắn lại chị sau luôn à, thế khi nào có em báo chị nhé",
+      "text": "ok em, khi nào có báo chị nhé",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -98,15 +98,20 @@
     {
       "turn_id": "S057-T004",
       "speaker": "A",
-      "text": "Dạ phần giá em báo ngay được ạ: bình Pigeon PPSU 240ml là 289.000đ. Còn về khả năng chịu nước sôi em sẽ kiểm tra lại với bộ phận sản phẩm và nhắn chị, chị tiện nhận tin vào khung giờ nào ngày mai ạ?",
+      "text": "Dạ vâng ạ, em sẽ kiểm tra lại thông tin bình chịu nhiệt rồi báo chị. Chị tiện nghe máy khung giờ nào để em gọi lại ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S057-T005",
       "speaker": "C",
-      "text": "tầm chiều mai em nhắn chị nhé",
+      "text": "chiều tầm 3h em gọi chị nhé",
       "events": {
-        "reasked_slots": [],
+        "reasked_slots": [
+          {
+            "slot": "thời gian tiện nghe máy",
+            "kind": "open"
+          }
+        ],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -114,21 +119,21 @@
     {
       "turn_id": "S057-T006",
       "speaker": "A",
-      "text": "Dạ em ghi nhận chiều mai 16/10 khoảng 15h em nhắn chị ạ. Chị cần thêm gì về bình Pigeon thì cứ nhắn em luôn nhé.",
+      "text": "Dạ vâng, 15h chiều nay em gọi lại chị ạ. Em sẽ kiểm tra thông tin bình chịu nhiệt rồi báo chị ngay trong cuộc gọi đó.",
       "tool_calls": [
         {
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0930048764",
-            "callback_at": "2026-10-16T15:00",
-            "note": "Báo chị Hà thông tin bình Pigeon PPSU 240ml có chịu nước sôi không (đã báo giá 289.000đ)"
+            "callback_at": "2026-10-15T15:00",
+            "note": "Báo chị Hà thông tin bình sữa Pigeon PPSU 240ml có chịu được nước sôi không"
           },
           "result": {
-            "callback_id": "CB0013",
+            "callback_id": "CB0008",
             "customer_phone": "0930048764",
-            "callback_at": "2026-10-16T15:00",
+            "callback_at": "2026-10-15T15:00",
             "moved_from": null,
-            "note": "Báo chị Hà thông tin bình Pigeon PPSU 240ml có chịu nước sôi không (đã báo giá 289.000đ)"
+            "note": "Báo chị Hà thông tin bình sữa Pigeon PPSU 240ml có chịu được nước sôi không"
           }
         }
       ]
@@ -136,12 +141,18 @@
     {
       "turn_id": "S057-T007",
       "speaker": "C",
-      "text": "ok em, chiều mai nhắn chị nhé",
+      "text": "ok em, 3h gọi chị nhé",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
+    },
+    {
+      "turn_id": "S057-T008",
+      "speaker": "A",
+      "text": "Dạ vâng ạ, 15h chiều nay em gọi lại chị nhé. Chị Hà giữ máy giúp em ạ.",
+      "tool_calls": []
     }
   ],
   "warnings": [],
@@ -154,11 +165,11 @@
       4,
       4,
       4,
-      4,
-      4
+      3,
+      3
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 7,
-    "ended_by": "customer"
+    "n_turns": 8,
+    "ended_by": "agent"
   }
 }

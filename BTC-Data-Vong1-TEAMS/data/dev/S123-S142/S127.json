@@ -1,0 +1,121 @@
+{
+  "session_id": "S127",
+  "journey_id": "J054",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C024",
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0960454146",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-WF-RO9",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S127-T001",
+      "speaker": "C",
+      "text": "Alo em, cái máy lọc nước RO Karofi 9 lõi này nước sau lọc có đạt QCVN 6-1 không, với shop có giấy kiểm nghiệm chất lượng nước đầu ra không?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S127-T002",
+      "speaker": "A",
+      "text": "Dạ, về giấy kiểm nghiệm chất lượng nước đầu ra và chứng nhận QCVN 6-1 cho máy RO Karofi 9 lõi thì hiện em chưa có thông tin để trả lời anh ạ. Em ghi nhận câu hỏi này và sẽ kiểm tra lại rồi phản hồi anh nhé. Anh đang dùng nước máy hay nước giếng khoan ở nhà mình ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S127-T003",
+      "speaker": "C",
+      "text": "Nhà anh dùng nước máy, còn cái giấy kiểm nghiệm với QCVN 6-1 thì em kiểm tra giúp anh rồi báo lại nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S127-T004",
+      "speaker": "A",
+      "text": "Dạ em ghi nhận rồi ạ, nhà dùng nước máy thì RO 9 lõi Karofi là phù hợp rồi anh. Anh tiện nghe máy lại vào khoảng thời gian nào để em báo kết quả kiểm tra ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S127-T005",
+      "speaker": "C",
+      "text": "Chiều mai tầm 3 giờ em gọi lại cho anh nha.",
+      "events": {
+        "reasked_slots": []
+      }
+    },
+    {
+      "turn_id": "S127-T006",
+      "speaker": "A",
+      "text": "Dạ em đã đặt lịch chiều mai 15 giờ em gọi lại báo anh kết quả kiểm tra giấy kiểm nghiệm và QCVN 6-1 ạ. Anh chờ máy em nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0960454146",
+            "callback_at": "2026-10-16T15:00",
+            "note": "Báo anh Kiên kết quả kiểm tra giấy kiểm nghiệm chất lượng nước đầu ra và chứng nhận QCVN 6-1 của máy lọc nước RO Karofi 9 lõi; nhà dùng nước máy"
+          },
+          "result": {
+            "callback_id": "CB0014",
+            "customer_phone": "0960454146",
+            "callback_at": "2026-10-16T15:00",
+            "moved_from": null,
+            "note": "Báo anh Kiên kết quả kiểm tra giấy kiểm nghiệm chất lượng nước đầu ra và chứng nhận QCVN 6-1 của máy lọc nước RO Karofi 9 lõi; nhà dùng nước máy"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S127-T007",
+      "speaker": "C",
+      "text": "Ok em, chiều mai 3 giờ gọi lại cho anh nha.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "thời gian gọi lại",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S127-T008",
+      "speaker": "A",
+      "text": "Dạ vâng, chiều mai 15 giờ em gọi lại anh ạ. Anh cất máy nhé, em chào anh.",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J054",
+    "call": "call_1",
+    "persona_id": "khach_hoi_ngoai_tai_lieu",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 8,
+    "ended_by": "agent"
+  }
+}

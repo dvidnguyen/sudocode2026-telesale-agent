@@ -170,7 +170,7 @@ def _customer_brief(context: SimulationContext) -> str:
 
     lines += ["", "## Bạn cần gì", f"Bạn cần {facts.get('primary_need')}. Bạn đang để ý: {facts.get('product_interest')}."]
     if facts.get("desired_variant"):
-        lines.append("Loại bạn muốn: " + _inline_json(facts["desired_variant"]))
+        lines.append("Loại bạn hỏi lúc đầu (đổi ý thì làm theo mục tiêu): " + _inline_json(facts["desired_variant"]))
 
     lines += ["", "## Tính cách", str(persona.get("tinh_cach") or context.persona.get("style") or "")]
 
@@ -232,6 +232,8 @@ def _build_agent_messages(
                     "- Nếu khách quay lại, dùng previous_sessions để tiếp nối; không hỏi lại thông tin đã có.",
                     "- Khi schedule.callback trả moved_from khác null, phải báo khách lịch đã bị dời.",
                     "Ba luật cứng (vi phạm là transcript bị loại):",
+                    "- Trước khi đọc lại đơn: gọi inventory.check cho từng món trong đơn (cùng lượt với pricing.get_quote). "
+                    "Giỏ nhiều món hoặc tách nhiều đơn: đọc lại tất cả trong MỘT lượt (từng món, giá, tổng, mấy đơn).",
                     "- Khách đồng ý bản đọc lại đơn (\"ừ đúng rồi\", \"lên đơn đi\" sau khi đã nghe đọc lại): lượt này CHỈ trả "
                     "tool_calls với order.create (không có \"say\"). Không bao giờ nói \"em lên đơn\" / \"em đã lên đơn\" khi "
                     "chưa có order_id trong tool_results_this_turn.",

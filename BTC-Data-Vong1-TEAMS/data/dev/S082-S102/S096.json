@@ -15,12 +15,12 @@
   "outcome": "chot_don",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 9,
+  "n_turns": 7,
   "turns": [
     {
       "turn_id": "S096-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước chị có hỏi cái máy lọc không khí AirPure Pro đó, ông xã chị đồng ý rồi em.",
+      "text": "Alo em, hôm trước chị có hỏi cái AirPure Pro đó. Ông xã chị đồng ý rồi, giờ lấy 1 cái cho phòng khách 40m2 nha em.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,24 +30,20 @@
     {
       "turn_id": "S096-T002",
       "speaker": "A",
-      "text": "Dạ chị Nga, em mừng là anh nhà mình đồng ý rồi ạ. Em báo chị giá cuối và chốt đơn luôn nhé?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S096-T003",
-      "speaker": "C",
-      "text": "Ừ em, báo giá cuối cho chị nghe rồi chốt luôn.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S096-T004",
-      "speaker": "A",
-      "text": "Dạ chị Nga, giá cuối AirPure Pro hôm nay là 7.690.000đ, đã gồm freeship và miễn phí thu hộ COD ạ. Em đọc lại đơn: 1 máy AirPure Pro, giao về địa chỉ cũ của chị, thanh toán COD, dự kiến giao theo khu vực ạ. Chị xác nhận giúp em địa chỉ nhận hàng vẫn như trước đúng không ạ?",
+      "text": "Dạ chị Nga, AirPure Pro hiện còn hàng ạ. Giá sau khuyến mãi hôm nay là 7.690.000đ, em xin chị cho em xin địa chỉ nhận hàng đầy đủ để em đọc lại đơn nhé?",
       "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "in_stock": true,
+            "qty": 8
+          }
+        },
         {
           "name": "pricing.get_quote",
           "args": {
@@ -94,9 +90,25 @@
       ]
     },
     {
+      "turn_id": "S096-T003",
+      "speaker": "C",
+      "text": "Ừ em, giao về 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng nha. Chị trả tiền lúc nhận hàng.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S096-T004",
+      "speaker": "A",
+      "text": "Dạ em đọc lại đơn chị nhé: 1 máy lọc không khí AirPure Pro, giá 7.690.000đ, giao về 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng, thanh toán COD ạ. Dự kiến giao trong 1–2 ngày làm việc, chị nghe đúng rồi mình chốt giúp em nhé?",
+      "tool_calls": []
+    },
+    {
       "turn_id": "S096-T005",
       "speaker": "C",
-      "text": "Hôm trước chị đâu có cho địa chỉ đâu em, 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng nha. Chị trả tiền khi nhận hàng.",
+      "text": "Ừ đúng rồi em, chốt đơn giúp chị nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -106,28 +118,7 @@
     {
       "turn_id": "S096-T006",
       "speaker": "A",
-      "text": "Dạ em cảm ơn chị Nga, em xác nhận giao về 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng ạ. Em chốt đơn AirPure Pro 1 máy, giá cuối 7.690.000đ, thanh toán COD, dự kiến giao nội thành Đà Nẵng 1–2 ngày làm việc ạ. Chị xác nhận giúp em địa chỉ này đúng rồi nhé?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S096-T007",
-      "speaker": "C",
-      "text": "Ừ đúng rồi em, 66 Trần Phú đó. Lên đơn giúp chị đi.",
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "địa chỉ nhận hàng",
-            "kind": "confirm"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S096-T008",
-      "speaker": "A",
-      "text": "Dạ em lên đơn xong rồi chị Nga ạ, mã đơn của mình là OD600026. Tổng tiền 7.690.000đ, dự kiến giao ngày 24/10/2026; đơn COD trên 2 triệu nên bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "text": "Dạ em chốt đơn thành công rồi chị Nga ạ, mã đơn của chị là OD600011. Dự kiến giao ngày 24/10/2026, bên em sẽ gọi xác nhận trước khi giao vì đơn COD trên 2 triệu ạ.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -141,7 +132,7 @@
             "on": "2026-10-22"
           },
           "result": {
-            "order_id": "OD600026",
+            "order_id": "OD600011",
             "status": "created",
             "total_vnd": 7690000,
             "needs_confirmation_call": true,
@@ -151,9 +142,9 @@
       ]
     },
     {
-      "turn_id": "S096-T009",
+      "turn_id": "S096-T007",
       "speaker": "C",
-      "text": "Ừ vậy là được rồi, cảm ơn em nhé.",
+      "text": "Ừ vậy được rồi em, cảm ơn em nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -172,11 +163,10 @@
       2,
       2,
       2,
-      2,
       2
     ],
     "outcome": "chot_don",
-    "n_turns": 9,
+    "n_turns": 7,
     "ended_by": "customer"
   }
 }

@@ -12,22 +12,17 @@
   "target_sku": "SKU-MB-PUMP1",
   "audio_required": true,
   "planned_outcome": "chot_don",
-  "outcome": "chot_don",
+  "outcome": "hen_goi_lai",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 7,
+  "n_turns": 18,
   "turns": [
     {
       "turn_id": "S046-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước chị có nhắn Zalo hỏi cái máy hút sữa Spectra S1, chốt 4 triệu 290 đúng không em?",
+      "text": "Alo em, hôm trước chị nhắn Zalo hỏi cái máy hút sữa đôi Spectra S1 đấy, giờ chị lấy luôn được không em?",
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "giá Spectra S1",
-            "kind": "confirm"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -35,13 +30,13 @@
     {
       "turn_id": "S046-T002",
       "speaker": "A",
-      "text": "Dạ đúng rồi chị Thu ạ, đơn Spectra S1 của chị là 4.290.000đ. Mã đơn của chị là OD600007, dự kiến giao 17/10 ạ.",
+      "text": "Dạ chị Thu ơi, máy Spectra S1 bên em vẫn hỗ trợ đơn trước ạ. Chị muốn em giữ nguyên đơn cũ hay em hỗ trợ đổi sang mẫu khác ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S046-T003",
       "speaker": "C",
-      "text": "Đơn đấy chị đổi địa chỉ về 61 ngõ 82 Kim Mã, Ba Đình, Hà Nội, chị chuyển khoản trước nhé.",
+      "text": "Đơn cũ của chị là giao 20m2 Trần Duy Hưng, giờ chị lấy thêm 1 máy nữa giao về 61 ngõ 82 Kim Mã, Ba Đình nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -51,17 +46,17 @@
     {
       "turn_id": "S046-T004",
       "speaker": "A",
-      "text": "Dạ được chị Thu ạ, em sẽ cập nhật địa chỉ giao sang 61 ngõ 82 Kim Mã, Ba Đình, Hà Nội và đổi sang chuyển khoản trước ạ. Chị xác nhận giúp em địa chỉ này đúng nhé ạ?",
+      "text": "Dạ em ghi nhận chị lấy thêm 1 máy nữa giao về 61 ngõ 82 Kim Mã, Ba Đình ạ. Chị cho em xin xác nhận lại số lượng là 1 máy Spectra S1 đúng không ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S046-T005",
       "speaker": "C",
-      "text": "Ừ đúng rồi, 61 ngõ 82 Kim Mã, Ba Đình, Hà Nội.",
+      "text": "Ừ 1 máy. Mà giá với bảo hành như chị nhắn Zalo hôm trước vẫn thế chứ em?",
       "events": {
         "reasked_slots": [
           {
-            "slot": "địa chỉ giao hàng",
+            "slot": "số lượng 1 máy Spectra S1",
             "kind": "confirm"
           }
         ],
@@ -72,39 +67,54 @@
     {
       "turn_id": "S046-T006",
       "speaker": "A",
-      "text": "Dạ em đã cập nhật địa chỉ và lên lại đơn chuyển khoản cho chị rồi ạ. Mã đơn mới của chị là OD600008, dự kiến giao 20/10 ạ. Chị chuyển khoản xong nhắn em để em theo dõi tiếp nhé ạ.",
+      "text": "Dạ chị Thu, máy Spectra S1 hiện vẫn là 4.290.000đ, bảo hành 12 tháng ạ. Máy đang còn hàng nên em chốt được cho chị luôn ạ.",
       "tool_calls": [
         {
-          "name": "order.update",
+          "name": "pricing.get_quote",
           "args": {
-            "order_id": "OD600007",
-            "action": "update_address",
-            "reason": "Khách yêu cầu đổi địa chỉ sang 61 ngõ 82 Kim Mã, Ba Đình, Hà Nội",
+            "sku": "SKU-MB-PUMP1",
+            "qty": 1,
+            "customer_phone": "0976158464",
+            "address": "61 ngõ 82 Kim Mã, Ba Đình, Hà Nội",
+            "basket_skus": [
+              "SKU-MB-PUMP1"
+            ],
             "on": "2026-10-17"
           },
           "result": {
-            "order_id": "OD600007",
-            "action": "update_address",
-            "status": "updated"
+            "sku": "SKU-MB-PUMP1",
+            "list_price_vnd": 4290000,
+            "final_price_vnd": 4290000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "PUMP-GIFT"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
           }
         },
         {
-          "name": "order.create",
+          "name": "inventory.check",
           "args": {
-            "customer_phone": "0976158464",
             "sku": "SKU-MB-PUMP1",
-            "qty": 1,
-            "price_vnd": 4290000,
-            "payment": "bank",
-            "address": "61 ngõ 82 Kim Mã, Ba Đình, Hà Nội",
             "on": "2026-10-17"
           },
           "result": {
-            "order_id": "OD600008",
-            "status": "created",
-            "total_vnd": 4290000,
-            "needs_confirmation_call": false,
-            "estimated_delivery": "2026-10-20"
+            "sku": "SKU-MB-PUMP1",
+            "in_stock": true,
+            "qty": 6
           }
         }
       ]
@@ -112,15 +122,120 @@
     {
       "turn_id": "S046-T007",
       "speaker": "C",
-      "text": "Ok em, gửi chị số tài khoản để chuyển nhé.",
+      "text": "Ừ thế chị chuyển khoản trước, em gửi chị số tài khoản nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
+    },
+    {
+      "turn_id": "S046-T008",
+      "speaker": "A",
+      "text": "Dạ chị Thu, em gửi chị thông tin chuyển khoản để em chốt đơn ạ. Chị chuyển khoản xong nhắn em giúp em nhé.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S046-T009",
+      "speaker": "C",
+      "text": "Ừ em đọc số tài khoản cho chị đi.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S046-T010",
+      "speaker": "A",
+      "text": "Dạ chị Thu, em chưa có thông tin số tài khoản trong cuộc gọi này ạ. Chị muốn em giữ đơn theo hình thức chuyển khoản, em sẽ hẹn lại lúc chị tiện để em gửi thông tin và chốt tiếp ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S046-T011",
+      "speaker": "C",
+      "text": "Ơ thế em gửi số tài khoản qua Zalo cho chị luôn đi, chị đang cần lấy máy hôm nay.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S046-T012",
+      "speaker": "A",
+      "text": "Dạ chị Thu, em chưa có thông tin số tài khoản trong cuộc gọi này ạ. Nếu chị tiện, em hẹn gọi lại lúc 10:00 ngày làm việc tiếp theo để em hỗ trợ chốt tiếp nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S046-T013",
+      "speaker": "C",
+      "text": "Ơ chị cần lấy máy hôm nay cơ mà, em hẹn mai thì chị lấy gì. Em nhắn số tài khoản qua Zalo luôn đi, chị chuyển ngay.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S046-T014",
+      "speaker": "A",
+      "text": "Dạ chị Thu, em chưa có thông tin số tài khoản trong cuộc gọi này ạ. Nếu chị tiện, em hẹn gọi lại lúc 10:00 ngày làm việc tiếp theo để em hỗ trợ chốt tiếp nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S046-T015",
+      "speaker": "C",
+      "text": "Ơ hay, em cứ nhắn số tài khoản qua Zalo cho chị là xong mà, chị chuyển luôn chứ có cần gọi lại đâu.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": true
+      }
+    },
+    {
+      "turn_id": "S046-T016",
+      "speaker": "A",
+      "text": "Dạ em đã hẹn lại cho chị lúc 10:00 ngày 19/10 ạ. Em sẽ gọi lại đúng khung giờ đó để hỗ trợ chốt tiếp cho chị nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0976158464",
+            "callback_at": "2026-10-19T10:00",
+            "note": "Khách muốn chốt đơn máy hút sữa Spectra S1, cần hỗ trợ tiếp về chuyển khoản và giao máy hôm nay."
+          },
+          "result": {
+            "callback_id": "CB0001",
+            "customer_phone": "0976158464",
+            "callback_at": "2026-10-19T10:00",
+            "moved_from": null,
+            "note": "Khách muốn chốt đơn máy hút sữa Spectra S1, cần hỗ trợ tiếp về chuyển khoản và giao máy hôm nay."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S046-T017",
+      "speaker": "C",
+      "text": "Thôi chị tự nhắn Zalo lấy số tài khoản vậy, em giữ máy cho chị đấy nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": true
+      }
+    },
+    {
+      "turn_id": "S046-T018",
+      "speaker": "A",
+      "text": "Dạ em đã ghi nhận lịch gọi lại lúc 10:00 ngày 19/10 ạ. Khi chị nhắn Zalo xong, em sẽ hỗ trợ tiếp cho chị nhé.",
+      "tool_calls": []
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "customer decided mua but no successful order.create",
+    "outcome hen_goi_lai != planned chot_don"
+  ],
   "simulator_log": {
     "scenario_id": "J023",
     "call": "call_2",
@@ -131,10 +246,15 @@
       3,
       3,
       3,
+      3,
+      3,
+      3,
+      3,
+      3,
       3
     ],
-    "outcome": "chot_don",
-    "n_turns": 7,
+    "outcome": "hen_goi_lai",
+    "n_turns": 18,
     "ended_by": "customer"
   }
 }

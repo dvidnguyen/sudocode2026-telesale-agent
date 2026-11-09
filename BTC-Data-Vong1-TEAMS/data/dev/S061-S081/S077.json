@@ -15,14 +15,19 @@
   "outcome": "tu_choi",
   "outcome_source": "simulator",
   "ended_by": "customer",
-  "n_turns": 5,
+  "n_turns": 3,
   "turns": [
     {
       "turn_id": "S077-T001",
       "speaker": "C",
-      "text": "Alo em, bộ lõi đó có vừa máy Karofi nhà chị hông, với giao mấy ngày?",
+      "text": "Alo em, bộ lõi đó có vừa máy Karofi 9 lõi hông?",
       "events": {
-        "reasked_slots": [],
+        "reasked_slots": [
+          {
+            "slot": "model máy",
+            "kind": "open"
+          }
+        ],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -30,13 +35,13 @@
     {
       "turn_id": "S077-T002",
       "speaker": "A",
-      "text": "Dạ bộ lõi lọc thay thế RO 1-2-3 bên em có, nhưng em chưa có thông tin xác nhận là dùng chung cho mọi model Karofi ạ. Chị cho em biết chị đang ở khu vực nào để em báo thời gian giao nhé?",
+      "text": "Dạ chị Phương, bên em có bộ lõi lọc thay thế RO 1-2-3 giá 390.000đ ạ. Chị đọc giúp em model máy hoặc mã lõi ghi trên máy để em xác nhận đúng bộ tương thích với máy Karofi 9 lõi nhà chị nhé.",
       "tool_calls": [
         {
           "name": "catalog.search",
           "args": {
-            "query": "lõi lọc RO 1-2-3",
-            "category": "phu-kien"
+            "category": "phu-kien",
+            "query": "lõi lọc"
           },
           "result": {
             "items": [],
@@ -67,77 +72,11 @@
     {
       "turn_id": "S077-T003",
       "speaker": "C",
-      "text": "Chị ở Sài Gòn, mà em coi giúp có vừa máy Karofi nhà chị hông rồi báo luôn.",
+      "text": "Thôi khỏi, để chị xem lại.",
       "events": {
         "reasked_slots": [
           {
-            "slot": "khu vực",
-            "kind": "open"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S077-T004",
-      "speaker": "A",
-      "text": "Dạ bộ lõi lọc thay thế RO 1-2-3 bên em có, nhưng hiện em chưa có thông tin xác nhận là vừa với model Karofi nào ạ. Chị xem giúp em mã model ghi trên thân máy nhé. Còn giao nội thành Sài Gòn thì 1–2 ngày làm việc ạ.",
-      "tool_calls": [
-        {
-          "name": "catalog.search",
-          "args": {
-            "sku": "SKU-WF-RO9"
-          },
-          "result": {
-            "items": [
-              {
-                "sku": "SKU-WF-RO9",
-                "name": "Máy lọc nước RO Karofi 9 lõi",
-                "category": "gia-dung/may-loc-nuoc",
-                "list_price_vnd": 5990000,
-                "attributes": {
-                  "stages": 9,
-                  "warranty_months": 36
-                },
-                "variants": []
-              }
-            ],
-            "total": 1
-          }
-        },
-        {
-          "name": "catalog.search",
-          "args": {
-            "sku": "SKU-WF-RO10"
-          },
-          "result": {
-            "items": [
-              {
-                "sku": "SKU-WF-RO10",
-                "name": "Máy lọc nước RO Kangaroo 10 lõi",
-                "category": "gia-dung/may-loc-nuoc",
-                "list_price_vnd": 6890000,
-                "attributes": {
-                  "stages": 0,
-                  "warranty_months": 36
-                },
-                "variants": []
-              }
-            ],
-            "total": 1
-          }
-        }
-      ]
-    },
-    {
-      "turn_id": "S077-T005",
-      "speaker": "C",
-      "text": "Thôi khỏi, chị tự coi lại sau.",
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "tương thích với máy Karofi",
+            "slot": "model máy hoặc mã lõi",
             "kind": "open"
           }
         ],
@@ -156,12 +95,11 @@
     "seed": 0,
     "patience_trace": [
       2,
-      2,
       1,
       0
     ],
     "outcome": "tu_choi",
-    "n_turns": 5,
+    "n_turns": 3,
     "ended_by": "customer"
   }
 }

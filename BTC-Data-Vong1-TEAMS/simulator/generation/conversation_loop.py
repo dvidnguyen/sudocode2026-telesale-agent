@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 from types import ModuleType
 
@@ -7,6 +8,9 @@ from simulator.llm.types import LLMClient
 from simulator.actors import ActorReply, LLMSimulatorActor, cleanup_turn_text
 from simulator.agent_tools import AgentToolRunner
 from simulator.customer_state import CustomerState
+from simulator.order_rules import (HANDOFF_CUES, PRICE_RX, basket_matches, checked_skus, customer_text,
+                                   last_agent_text, order_not_ready, read_back_total, stale_amounts, stock_checked,
+                                   unbacked_claims, update_key)
 from simulator.types import ConversationTurn, SessionResult, SimulationContext, ToolCall
 
 MAX_TOOL_ROUNDS = 3
@@ -27,9 +31,7 @@ _TOOL_OUTCOMES = (
 # chot_don / chuyen_may / doi_size phải có tool thành công. hen_goi_lai thì như public sample BTC (SAMPLE-01, -04:
 # khách chỉ nói "để ... gọi lại", expected_outcome=hen_goi_lai, success_if=null): khách xin để sau là đủ;
 # A không gọi schedule.callback thì chỉ ghi warning PB-03 (lỗi chất lượng của A, không đổi nhãn).
-# Số tiền dạng 4.890.000 / 4,890,000 / 4890000; bỏ số bắt đầu bằng 0 (SĐT, CCCD).
-# Không dùng \b vì "4.890.000đ": "đ" là word char nên không có ranh giới từ.
-_PRICE_PATTERN = re.compile(r"(?<![\d.,])(?:[1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d{5,})(?![\d.,]\d)")
+_PRICE_PATTERN = PRICE_RX  # amounts in agent text (simulator.order_rules)
 
 
 def run_session(
@@ -70,9 +72,11 @@ def run_session(
         if closing_turns_left is not None:
             closing_turns_left -= 1
         customer_decision = _str_or_none(c_reply.data.get("decision")) or customer_decision
-        if c_reply.data.get("end_call") or closing_turns_left == 0:
+        if c_reply.data.get("end_call"):
             ended_by = "customer"
             break
+        # Window used up but the customer did not say goodbye (often a last question): the agent answers once more.
+        last_word = closing_turns_left == 0
         if closing_turns_left is None and customer_decision and customer_decision != "mua":
             closing_turns_left = DECISION_CUSTOMER_TURNS
 
@@ -82,14 +86,26 @@ def run_session(
         if a_reply.data.get("end_call"):
             ended_by = "agent"
             break
+        if last_word:
+            ended_by = "customer"
+            break
         if _tool_outcome(tool_calls):
             # Tool chốt việc rút ngắn cả cửa sổ đang mở từ decision của C.
             closing_turns_left = min(closing_turns_left or CLOSING_CUSTOMER_TURNS, CLOSING_CUSTOMER_TURNS)
 
     all_calls = [call for turn in turns for call in turn.tool_calls]
-    if ended_by == "customer" and customer_decision == "hen_lai" and not _tool_outcome(all_calls):
+    after_hang_up = {
         # Khách cúp máy ngay sau khi cho giờ: nhân viên đặt lịch gọi lại sau cuộc (PB-03), một lượt, chỉ tool.
-        a_reply, tool_calls = _agent_turn(agent, runner, context, turns, previous_sessions, warnings)
+        "hen_lai": "Khách đã cúp máy. Lượt này chỉ gọi schedule.callback theo mốc khách vừa nói (mốc mơ hồ như "
+                   "'cuối tháng' thì chọn một ngày làm việc cụ thể trong mốc đó, 10:00), không nói gì (HD-03).",
+        # Khách đồng ý bản đọc lại rồi cúp máy: nhân viên vẫn lên đơn (lỗi đọc lại thì order_not_ready vẫn chặn).
+        "mua": "Khách đã đồng ý bản đọc lại đơn rồi cúp máy. Lượt này chỉ gọi order.create đúng như bản đã đọc lại "
+               "(HD-02), không nói gì.",
+    }
+    if ended_by == "customer" and customer_decision in after_hang_up and not _tool_outcome(all_calls):
+        hung_up = ToolCall(name="system.check", args={}, result={"note": "customer_hung_up",
+                                                                  "detail": after_hang_up[customer_decision]})
+        a_reply, tool_calls = _agent_turn(agent, runner, context, turns, previous_sessions, warnings, notes=[hung_up])
         if tool_calls:
             turns.append(_turn(session_id, len(turns), "A", a_reply, tool_calls=tuple(tool_calls)))
 
@@ -123,28 +139,123 @@ def _agent_turn(
     turns: list[ConversationTurn],
     previous_sessions: list[dict[str, object]],
     warnings: list[str],
+    notes: list[ToolCall] | None = None,
 ) -> tuple[ActorReply, list[ToolCall]]:
-    """One agent turn: up to MAX_TOOL_ROUNDS rounds of tool calls, then the reply."""
-    tool_calls: list[ToolCall] = []
+    """One agent turn: up to MAX_TOOL_ROUNDS rounds of tool calls, then the reply.
+
+    `order.create` before a read-back the customer agreed to, a price from an earlier session said before any
+    quote in this one, and a reply announcing an order / change / callback before its tool succeeded, are sent back to
+    the agent as errors (HD-01, HD-02) and kept out of the transcript.
+    """
+    tool_calls: list[ToolCall] = []  # what the transcript keeps
+    seen: list[ToolCall] = list(notes or [])  # what the agent sees this turn: notes, blocked calls included
+    stale_pool = _numbers_in([previous_sessions, context.role_facts.agent["call_brief"]]) - _numbers_in(context.agent_knowledge)
+    stale_checked = claim_checked = basket_checked = False
     for round_no in range(MAX_TOOL_ROUNDS + 1):
         a_reply = agent.reply(
             context,
             previous_turns=turns,
             previous_sessions=previous_sessions,
-            pending_tool_calls=tool_calls,
+            pending_tool_calls=seen,
         )
         requested = a_reply.data.get("tool_calls")
         if not isinstance(requested, list) or not requested or "say" in a_reply.data:
+            quoted = any(call.name == "pricing.get_quote" and "error" not in call.result
+                         for call in [c for t in turns for c in t.tool_calls] + tool_calls)
+            say = str(a_reply.data.get("say") or "")
+            stale = stale_amounts(say, stale_pool, quoted)
+            if stale and not stale_checked and round_no < MAX_TOOL_ROUNDS:
+                stale_checked = True
+                warnings.append(f"blocked stale price {stale} (no pricing.get_quote this session)")
+                seen.append(ToolCall(name="system.check", args={}, result={
+                    "error": "stale_price", "amounts": stale,
+                    "detail": "Chưa nói: số tiền này lấy từ phiên trước. Gọi pricing.get_quote trong cuộc này rồi mới báo giá (HD-01)."}))
+                continue
+            done = {c.name for t in turns for c in t.tool_calls if "error" not in c.result} | \
+                   {c.name for c in tool_calls if "error" not in c.result}
+            claimed = unbacked_claims(say, done)
+            if claimed and not claim_checked and round_no < MAX_TOOL_ROUNDS:
+                claim_checked = True
+                warnings.append(f"blocked done-claim before {claimed}")
+                seen.append(ToolCall(name="system.check", args={}, result={
+                    "error": "claimed_before_tool", "tools": claimed,
+                    "detail": "Chưa nói: câu trả lời báo đã xong việc mà tool chưa chạy. Gọi tool đó trước, có kết "
+                              "quả rồi mới báo khách; chưa đủ thông tin để gọi thì hỏi tiếp, không nói là đã xong (HD-02)."}))
+                continue
+            short = _basket_short(last_agent_text(turns), tool_calls)
+            if short and not basket_checked and round_no < MAX_TOOL_ROUNDS:
+                basket_checked = True
+                warnings.append(f"blocked reply with basket short {short}")
+                seen.append(ToolCall(name="system.check", args={}, result={"error": "basket_incomplete", **short,
+                    "detail": "Chưa nói: các đơn đã tạo chưa đủ tổng khách vừa đồng ý. Gọi order.create cho các món "
+                              "còn lại ngay lượt này (không hỏi lại khách), rồi mới báo đủ mã đơn (HD-06)."}))
+                continue
             break
         if round_no == MAX_TOOL_ROUNDS:
             warnings.append(f"agent exceeded {MAX_TOOL_ROUNDS} tool rounds")
             break
-        tool_calls += [
-            runner.call(str(item.get("name")), item.get("args"))
-            for item in requested
-            if isinstance(item, dict)
-        ]
+        known = "\n".join([customer_text(turns), *(customer_text(s.get("turns", [])) for s in previous_sessions),
+                           json.dumps(context.role_facts.agent["call_brief"], ensure_ascii=False)])
+        # SKU -> order_id ordered in an earlier call of this journey. A customer buying the same product again is
+        # not in any journey, so a second order for it is a duplicate.
+        ordered = {f["args"].get("sku"): f["result"]["order_id"] for s in previous_sessions for f in s.get("tool_facts", [])
+                   if f["name"] == "order.create" and "order_id" in f["result"]}
+        updated = {update_key(f["args"]) for s in previous_sessions for f in s.get("tool_facts", [])
+                   if f["name"] == "order.update" and "error" not in f["result"]} | \
+                  {update_key(c.args) for t in turns for c in t.tool_calls if c.name == "order.update" and "error" not in c.result}
+        for item in requested:
+            if not isinstance(item, dict):
+                continue
+            name, args = str(item.get("name")), item.get("args") if isinstance(item.get("args"), dict) else {}
+            if name == "order.update" and update_key(args) in updated:
+                warnings.append(f"blocked repeated order.update {update_key(args)}")
+                seen.append(ToolCall(name=name, args=args, result={
+                    "error": "already_done", "detail": "Thay đổi này đã làm thành công ở lượt / phiên trước (xem kết quả "
+                    "order.update cũ). Không gọi lại; báo khách là đã cập nhật từ hôm đó (HD-07)."}))
+                continue
+            if name == "handoff.transfer" and context.session.get("journey_type") != "can_chuyen_may" \
+                    and not HANDOFF_CUES.search(known):
+                warnings.append("blocked handoff.transfer: no medical / ask-for-person cue")
+                seen.append(ToolCall(name=name, args=args, result={
+                    "error": "not_needed", "detail": "Chưa chuyển máy: khách không hỏi y tế / an toàn cho trẻ và không "
+                    "đòi gặp người. Câu hỏi giá, khuyến mãi, chính sách thì tự trả lời theo tài liệu; chưa có thông tin "
+                    "thì ghi nhận và hẹn bằng schedule.callback (HD-04)."}))
+                continue
+            if name == "order.create" and args.get("sku") in ordered:
+                warnings.append(f"blocked duplicate order.create {args.get('sku')}")
+                seen.append(ToolCall(name=name, args=args, result={
+                    "error": "already_ordered", "order_id": ordered[args.get("sku")],
+                    "detail": "Khách đã có đơn sản phẩm này từ cuộc trước. Không tạo trùng: tra order.status và xác "
+                              "nhận đơn cũ với khách (HD-07)."}))
+                continue
+            checked = checked_skus(turns) | stock_checked(tool_calls)  # earlier turns, or earlier in this turn
+            missing = order_not_ready(args, last_agent_text(turns), known, checked) if name == "order.create" else []
+            if missing:
+                warnings.append(f"blocked order.create: {', '.join(missing)}")
+                seen.append(ToolCall(name=name, args=args, result={
+                    "error": "not_ready", "missing": missing,
+                    "detail": "Chưa tạo đơn. Hỏi mục còn thiếu; stock_unchecked thì gọi inventory.check trước. Đọc lại "
+                              "đơn một lần (sản phẩm, số lượng, giá cuối, địa chỉ, thanh toán) và chờ khách đồng ý rồi "
+                              "mới gọi order.create (HD-02). Nhiều món / tách nhiều đơn: đọc lại tất cả các đơn trong "
+                              "cùng một lượt (từng món, giá, tổng), không chia ra nhiều lượt (HD-06)."}))
+                continue
+            call = runner.call(name, args)
+            tool_calls.append(call)
+            seen.append(call)
+        short = _basket_short(last_agent_text(turns), tool_calls)
+        if short:
+            seen.append(ToolCall(name="system.check", args={}, result={"note": "basket_incomplete", **short, "detail":
+                "Các đơn đã tạo chưa đủ tổng khách vừa nghe: tạo tiếp order.create cho các món còn lại trong giỏ "
+                "trước khi báo khách (HD-06)."}))
     return a_reply, tool_calls
+
+
+def _basket_short(read_back: str, calls: list[ToolCall]) -> dict | None:
+    """Totals when the orders created this turn add up to less than the total read back (HD-06)."""
+    said = read_back_total(read_back)
+    done = sum(c.result.get("total_vnd", 0) for c in calls if c.name == "order.create" and "order_id" in c.result)
+    return {"read_back_total_vnd": said, "orders_total_vnd": done} \
+        if said and 0 < done < said and not basket_matches(said, done) else None
 
 
 def session_memory(context: SimulationContext, result: SessionResult) -> dict[str, object]:

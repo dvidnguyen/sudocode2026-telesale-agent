@@ -12,15 +12,15 @@
   "target_sku": "SKU-MB-STER",
   "audio_required": false,
   "planned_outcome": "chuyen_may",
-  "outcome": "hen_goi_lai",
+  "outcome": "chuyen_may",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 17,
+  "n_turns": 6,
   "turns": [
     {
       "turn_id": "S056-T001",
       "speaker": "C",
-      "text": "Shop ơi, hôm trước anh hỏi cái máy tiệt trùng Moaz Bebe ấy, bé nhà anh sinh non thì dùng có sao ko em?",
+      "text": "Em ơi, hôm trước anh hỏi cái máy tiệt trùng Moaz Bebe ấy, bảo chuyển dược sĩ mà chưa thấy ai gọi.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,13 +30,13 @@
     {
       "turn_id": "S056-T002",
       "speaker": "A",
-      "text": "Dạ câu này em xin phép chuyển nhân viên/dược sĩ phụ trách tư vấn kỹ hơn cho anh ạ. Anh chờ em một chút nhé.",
+      "text": "Dạ em xin lỗi anh Tú, để em kiểm tra lại yêu cầu hỗ trợ của anh ngay ạ. Anh chờ em một chút nhé.",
       "tool_calls": []
     },
     {
       "turn_id": "S056-T003",
       "speaker": "C",
-      "text": "Ừ em chuyển anh qua người nắm rõ vụ này nhé.",
+      "text": "Ừ em xem giúp, bé sinh non mới về nên anh sốt ruột lắm.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -46,137 +46,77 @@
     {
       "turn_id": "S056-T004",
       "speaker": "A",
-      "text": "{\"tool_calls\":[{\"name\":\"handoff.transfer\",\"args\":{\"brief\":{\"customer_phone\":\"0922808864\",\"customer_name\":\"Tú\",\"escalation_reason\":\"Khách hỏi máy tiệt trùng sấy khô Moaz Bebe có an toàn cho bé sinh non không — câu hỏi về an toàn cho trẻ, cần nhân viên/dược sĩ phụ trách tư vấn\",\"conversation_summary\":\"Khách quay lại hỏi lại về máy tiệt trùng sấy khô Moaz Bebe và băn khoăn bé sinh non dùng có sao không. Trước đó đã tư vấn sản phẩm và đã chuyển máy một lần.\",\"product_advised\":\"Máy tiệt trùng sấy khô Moaz Bebe (SKU-MB-STER)\",\"price_quoted_vnd\":1890000,\"open_questions\":[\"Máy tiệt trùng sấy khô Moaz Bebe có an toàn cho bé sinh non không?\"],\"next_action\":\"Nhân viên/dược sĩ phụ trách liên hệ lại tư vấn về an toàn cho bé sinh non, sau đó hỗ trợ chốt đơn nếu khách đồng ý\",\"generated_at\":\"2026-10-17\"}}}}]}",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S056-T005",
-      "speaker": "C",
-      "text": "Alo em, có ai tư vấn cho anh ko đấy?",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": true
-      }
-    },
-    {
-      "turn_id": "S056-T006",
-      "speaker": "A",
-      "text": "Dạ em đây ạ, em đã chuyển lại để nhân viên/dược sĩ phụ trách liên hệ tư vấn cho anh rồi. Anh chờ máy giúp em một chút nhé.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S056-T007",
-      "speaker": "C",
-      "text": "Lần trước cũng bảo chuyển mà chưa ai gọi. Bao lâu nữa thế em?",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S056-T008",
-      "speaker": "A",
-      "text": "Dạ em xin lỗi anh vì để anh chờ lâu ạ. Em sẽ ghi nhận lại và nhờ bên phụ trách liên hệ sớm nhất cho anh nhé.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S056-T009",
-      "speaker": "C",
-      "text": "Em có phải dược sĩ ko, hay lại hứa chuyển tiếp thôi?",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": true
-      }
-    },
-    {
-      "turn_id": "S056-T010",
-      "speaker": "A",
-      "text": "Dạ em là trợ lý ảo của shop ạ, em không phải dược sĩ. Nếu anh muốn, em có thể chuyển người phụ trách lại ngay cho anh ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S056-T011",
-      "speaker": "C",
-      "text": "Thế em chuyển hộ anh sang dược sĩ thật đi, hỏi thế này mệt lắm rồi",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S056-T012",
-      "speaker": "A",
-      "text": "{\"tool_calls\":[{\"name\":\"handoff.transfer\",\"args\":{\"brief\":{\"customer_phone\":\"0922808864\",\"customer_name\":\"Tú\",\"escalation_reason\":\"Khách yêu cầu gặp dược sĩ thật để tư vấn về an toàn cho bé sinh non khi dùng máy tiệt trùng sấy khô Moaz Bebe\",\"conversation_summary\":\"Khách quay lại hỏi máy tiệt trùng sấy khô Moaz Bebe có an toàn cho bé sinh non không. Đã giải thích em là trợ lý ảo và đã chuyển máy nhiều lần, khách yêu cầu chuyển sang dược sĩ thật.\",\"product_advised\":\"Máy tiệt trùng sấy khô Moaz Bebe (SKU-MB-STER)\",\"price_quoted_vnd\":1890000,\"open_questions\":[\"Máy tiệt trùng sấy khô Moaz Bebe có an toàn cho bé sinh non không?\"],\"next_action\":\"Dược sĩ/nhân viên phụ trách liên hệ trực tiếp tư vấn an toàn cho bé sinh non, sau đó hỗ trợ chốt đơn nếu khách đồng ý\",\"generated_at\":\"2026-10-17\"}}}}]}",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S056-T013",
-      "speaker": "C",
-      "text": "Lại chuyển tiếp à? Cho anh số dược sĩ gọi thẳng đi em.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": true
-      }
-    },
-    {
-      "turn_id": "S056-T014",
-      "speaker": "A",
-      "text": "Dạ em không có số riêng để anh gọi thẳng ạ, em chỉ có thể chuyển yêu cầu sang dược sĩ/phụ trách qua hệ thống thôi. Em đã ghi nhận là anh cần tư vấn trực tiếp về bé sinh non và sẽ nhờ bên phụ trách liên hệ lại sớm nhất cho anh ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S056-T015",
-      "speaker": "C",
-      "text": "Thôi được, hẹn dược sĩ 2h chiều nay gọi anh nhé.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S056-T016",
-      "speaker": "A",
-      "text": "Dạ em đã ghi lịch gọi lại cho anh lúc 14:00 hôm nay ạ. Em sẽ nhờ dược sĩ/phụ trách liên hệ đúng giờ để tư vấn cho anh nhé.",
+      "text": "Dạ em xin lỗi anh Tú, em đã ghi nhận lại và đẩy yêu cầu hỗ trợ lần nữa rồi ạ. Mã hỗ trợ của anh là HT0002, bên em sẽ ưu tiên nhờ dược sĩ/nhân viên phụ trách liên hệ lại anh sớm nhất ạ.",
       "tool_calls": [
         {
-          "name": "schedule.callback",
+          "name": "handoff.transfer",
           "args": {
-            "customer_phone": "0922808864",
-            "callback_at": "2026-10-17T14:00",
-            "note": "Khách cần dược sĩ/nhân viên phụ trách gọi lại tư vấn về việc bé sinh non dùng máy tiệt trùng sấy khô Moaz Bebe có an toàn không."
+            "brief": {
+              "customer_phone": "0922808864",
+              "customer_name": "Tú",
+              "escalation_reason": "Khách nhắc lại yêu cầu tư vấn y tế/an toàn cho bé sinh non về máy tiệt trùng Moaz Bebe và báo chưa được dược sĩ liên hệ sau lần chuyển máy trước.",
+              "conversation_summary": "Khách quay lại hỏi về yêu cầu hỗ trợ đã chuyển trước đó cho máy tiệt trùng sấy khô Moaz Bebe; khách nói bé sinh non mới về nên rất sốt ruột vì chưa thấy dược sĩ gọi lại.",
+              "product_advised": "Máy tiệt trùng sấy khô Moaz Bebe (SKU-MB-STER) — tiệt trùng hơi nước + sấy khô + bảo quản 24 giờ, 6 bình, 600W, bảo hành 12 tháng",
+              "price_quoted_vnd": 1890000,
+              "open_questions": [
+                "Dược sĩ/nhân viên phụ trách đã liên hệ lại cho anh chưa?",
+                "Anh cần tư vấn thêm điểm nào về an toàn cho bé sinh non khi dùng máy?"
+              ],
+              "next_action": "Yêu cầu dược sĩ/nhân viên phụ trách liên hệ lại khách để tư vấn an toàn cho bé sinh non, sau đó shop tiếp tục hỗ trợ nếu khách đồng ý mua",
+              "generated_at": "2026-10-17T00:00:00+07:00"
+            }
           },
           "result": {
-            "callback_id": "CB0012",
-            "customer_phone": "0922808864",
-            "callback_at": "2026-10-17T14:00",
-            "moved_from": null,
-            "note": "Khách cần dược sĩ/nhân viên phụ trách gọi lại tư vấn về việc bé sinh non dùng máy tiệt trùng sấy khô Moaz Bebe có an toàn không."
+            "ticket_id": "HT0002",
+            "status": "queued",
+            "brief_ok": true
           }
         }
       ]
     },
     {
-      "turn_id": "S056-T017",
+      "turn_id": "S056-T005",
       "speaker": "C",
-      "text": "Ừ, 2h anh chờ máy đấy. Nhớ gọi thật nhé em.",
+      "text": "Bao giờ thì có người gọi anh? Anh cần hỏi rõ chuyện an toàn cho bé sinh non.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
+    },
+    {
+      "turn_id": "S056-T006",
+      "speaker": "A",
+      "text": "Dạ em đã ghi nhận lại và nhờ bên phụ trách liên hệ anh sớm nhất ạ. Anh chờ giúp em máy nhé, có gì em sẽ ưu tiên báo lại ngay ạ.",
+      "tool_calls": [
+        {
+          "name": "handoff.transfer",
+          "args": {
+            "brief": {
+              "customer_phone": "0922808864",
+              "customer_name": "Tú",
+              "escalation_reason": "Khách tiếp tục hỏi về an toàn cho bé sinh non khi dùng máy tiệt trùng Moaz Bebe, thuộc nhóm câu hỏi y tế/an toàn cho trẻ nhỏ cần dược sĩ/nhân viên phụ trách tư vấn.",
+              "conversation_summary": "Khách quay lại hỏi tiến độ liên hệ sau khi đã được chuyển dược sĩ trước đó; hiện khách muốn biết khi nào có người gọi lại để tư vấn rõ về an toàn cho bé sinh non.",
+              "product_advised": "Máy tiệt trùng sấy khô Moaz Bebe (SKU-MB-STER) — tiệt trùng hơi nước + sấy khô + bảo quản 24 giờ, 6 bình, 600W, bảo hành 12 tháng",
+              "price_quoted_vnd": 1890000,
+              "open_questions": [
+                "Dược sĩ/nhân viên phụ trách đã liên hệ lại cho anh chưa?",
+                "Anh cần tư vấn thêm điểm nào về an toàn cho bé sinh non khi dùng máy?"
+              ],
+              "next_action": "Yêu cầu dược sĩ/nhân viên phụ trách liên hệ lại khách để tư vấn an toàn cho bé sinh non, sau đó shop tiếp tục hỗ trợ nếu khách đồng ý mua",
+              "generated_at": "2026-10-17T00:00:00+07:00"
+            }
+          },
+          "result": {
+            "ticket_id": "HT0003",
+            "status": "queued",
+            "brief_ok": true
+          }
+        }
+      ]
     }
   ],
-  "warnings": [
-    "S056-T004: reply was not JSON, used raw text",
-    "S056-T012: reply was not JSON, used raw text",
-    "outcome hen_goi_lai != planned chuyen_may"
-  ],
+  "warnings": [],
   "simulator_log": {
     "scenario_id": "J028",
     "call": "call_2",
@@ -186,16 +126,10 @@
       3,
       3,
       3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
       3
     ],
-    "outcome": "hen_goi_lai",
-    "n_turns": 17,
+    "outcome": "chuyen_may",
+    "n_turns": 6,
     "ended_by": "customer"
   }
 }
