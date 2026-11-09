@@ -4,7 +4,7 @@ import json
 
 from config.llm_config import LLMRole
 from simulator.llm.types import LLMMessage
-from simulator.agent_tools import TOOL_SIGNATURES
+from simulator.agent_tools import TOOL_DOCS, TOOL_SIGNATURES
 from simulator.types import ConversationTurn, SimulationContext, ToolCall
 
 CUSTOMER_OUTPUT_FORMAT = """Trả về DUY NHẤT một JSON object, không markdown:
@@ -212,7 +212,7 @@ def _build_agent_messages(
         "tool_results_this_turn": [_tool_view(call) for call in pending_tool_calls],
     }
 
-    tool_lines = [f"- {name}({signature})" for name, signature in TOOL_SIGNATURES.items()]
+    tool_lines = [f"- {name}({signature})\n  {TOOL_DOCS[name]}" for name, signature in TOOL_SIGNATURES.items()]
     return [
         LLMMessage(
             role="system",

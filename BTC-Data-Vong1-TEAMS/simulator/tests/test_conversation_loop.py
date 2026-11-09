@@ -111,6 +111,13 @@ class ConversationLoopTest(unittest.TestCase):
             again = run_batch(SOURCE_ROOT, out, {"customer": [customer], "agent": [agent]}, seed=7, journey_ids=["J001"])
             self.assertEqual(again["journeys_skipped"], 1)
 
+            # --redo: the old sessions move to logs/archive/<run>/, outside what the gates read.
+            run_batch(SOURCE_ROOT, out, {"customer": [customer], "agent": [agent]}, seed=7, journey_ids=["J001"], redo=True)
+            archived = list((out / "logs" / "archive").glob("*/S00*.json"))
+            self.assertEqual(sorted(p.name for p in archived), ["S001.json", "S002.json"])
+            self.assertEqual(len((out / "S001-S020.jsonl").read_text().splitlines()), 2)
+            self.assertEqual(len(list(out.glob("*/S*.json"))), 2)
+
     def test_fabricated_price_is_flagged(self) -> None:
         def lying_agent(_payload: dict, _prompt: str) -> dict:
             return {"say": "Dạ máy đang giảm còn 3.990.000đ ạ."}
@@ -329,6 +336,87 @@ class OrderRulesTest(unittest.TestCase):
         again = {"order_id": "OD600002", "action": "update_address", "reason": "khách xác nhận 12 Láng Hạ"}
         self.assertEqual(update_key(first), update_key(again))
         self.assertNotEqual(update_key(first), update_key({**first, "order_id": "OD600003"}))
+
+
+class ProductPriceTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        from simulator.order_rules import Catalog
+
+        products = json.loads((SOURCE_ROOT / "catalog" / "products.json").read_text(encoding="utf-8"))["products"]
+        cls.catalog = Catalog(products)
+
+    def wrong(self, text: str, calls: list | None = None) -> list:
+        from simulator.order_rules import misattributed_prices
+
+        return misattributed_prices(text, self.catalog, calls or [])
+
+    def test_another_products_price_is_flagged(self) -> None:
+        # S146 before regeneration: the Combi Sugocal price said for the Joie Pact.
+        self.assertEqual(self.wrong("Dạ xe Joie Pact là 6.790.000đ ạ."), [("joie pact", 6790000)])
+
+    def test_prices_bound_to_their_own_products_pass(self) -> None:
+        self.assertEqual(self.wrong("Dạ Combi 6.790.000đ, còn Joie Pact 3.490.000đ ạ."), [])
+        self.assertEqual(self.wrong("Dạ em đọc lại: xe Joie Pact 3.490.000đ, máy hâm sữa Fatz 490.000đ, "
+                                    "tổng 3.980.000đ ạ."), [])
+        self.assertEqual(self.wrong("Combo AirPure Y + 2 màng lọc giá 6.390.000đ ạ."), [])
+        self.assertEqual(self.wrong("Màng lọc thay thế riêng cho AirPure Pro giá 990.000đ ạ."), [])
+        self.assertEqual(self.wrong("AirPure X dùng màng lọc thay thế 690.000đ ạ."), [])
+
+    def test_total_must_add_up_from_this_sessions_quotes(self) -> None:
+        from simulator.order_rules import wrong_total
+
+        # J062: breast pump, sterilizer, bottle warmer, Joie Pact (the customer dropped the Combi).
+        quotes = [{"name": "pricing.get_quote", "args": {"sku": sku}, "result": {"sku": sku, "final_price_vnd": price}}
+                  for sku, price in [("SKU-MB-PUMP2", 5990000), ("SKU-MB-STER", 1890000), ("SKU-MB-MON", 490000),
+                                     ("SKU-MB-STR1", 3490000)]]
+        self.assertIsNone(wrong_total("Dạ tổng cả 4 đơn là 11.860.000đ ạ.", quotes))
+        self.assertIsNone(wrong_total("Dạ tổng 11.885.000đ, đã gồm 25.000đ phí ship ạ.", quotes))
+        self.assertEqual(wrong_total("Dạ tổng vẫn 15.160.000đ ạ.", quotes), 15160000)  # the old Combi basket
+        self.assertEqual(wrong_total("Dạ tổng còn 14.960.000đ ạ.", quotes), 14960000)
+
+    def test_quoted_price_counts_for_its_product(self) -> None:
+        quote = {"name": "pricing.get_quote", "args": {"sku": "SKU-AP-X"},
+                 "result": {"sku": "SKU-AP-X", "list_price_vnd": 4890000, "final_price_vnd": 4290000}}
+        self.assertEqual(self.wrong("Dạ AirPure X sau giảm còn 4.290.000đ ạ.", [quote]), [])
+        self.assertEqual(self.wrong("Dạ AirPure X sau giảm còn 4.290.000đ ạ."), [("airpure x", 4290000)])
+
+    def test_old_price_stays_stale_until_that_product_is_quoted(self) -> None:
+        from simulator.order_rules import amounts_by_product, quoted_products, stale_amounts
+
+        def quote(sku: str, final: int) -> dict:
+            return {"name": "pricing.get_quote", "args": {"sku": sku}, "result": {"sku": sku, "final_price_vnd": final}}
+
+        by_product = amounts_by_product([quote("SKU-MB-STR2", 6111000)], self.catalog)
+        text = "Dạ xe vẫn 6.111.000đ như hôm trước ạ."
+        other = quoted_products([quote("SKU-MB-STR1", 3490000)], self.catalog)
+        same = quoted_products([quote("SKU-MB-STR2", 6111000)], self.catalog)
+        self.assertEqual(stale_amounts(text, {6111000}, True, by_product, other), [6111000])
+        self.assertEqual(stale_amounts(text, {6111000}, True, by_product, same), [])
+        # An amount tied to no product (a total) keeps the old rule: stale only before any quote.
+        self.assertEqual(stale_amounts("Tổng 9.601.000đ ạ.", {9601000}, False, by_product), [9601000])
+        self.assertEqual(stale_amounts("Tổng 9.601.000đ ạ.", {9601000}, True, by_product), [])
+
+    def test_agent_must_fix_a_price_said_for_the_wrong_product(self) -> None:
+        def mixing_agent(payload: dict, _prompt: str) -> dict:
+            results = payload["tool_results_this_turn"]
+            if any(r["result"].get("note") == "customer_hung_up" for r in results):
+                return {"say": "Dạ.", "end_call": True}
+            if not results:
+                return {"say": "Dạ AirPure X giá 5.200.000đ ạ.", "end_call": False}  # the AirPure Y price
+            if results[-1]["result"].get("error") == "wrong_product_price":
+                return {"tool_calls": [{"name": "pricing.get_quote", "args": {"sku": "SKU-AP-X"}}]}
+            price = f"{results[-1]['result']['final_price_vnd']:,}".replace(",", ".")
+            return {"say": f"Dạ AirPure X giá {price}đ ạ.", "end_call": False}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", _customer)], "agent": [FakeLLM("gemini", mixing_agent)]},
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S001.json").read_text())
+        first_reply = record["turns"][1]
+        self.assertNotIn("5.200.000", first_reply["text"])
+        self.assertEqual([c["name"] for c in first_reply["tool_calls"]], ["pricing.get_quote"])
+        self.assertTrue(any(w.startswith("blocked price said for the wrong product") for w in record["warnings"]))
 
 
 class DoneClaimTest(unittest.TestCase):

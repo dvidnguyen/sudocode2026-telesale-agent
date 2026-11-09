@@ -38,6 +38,8 @@
 | reask | 0 | hard |
 | order_unconfirmed | 0 | hard |
 | stale_price | 0 | hard |
+| wrong_product_price | 0 | hard |
+| wrong_total | 0 | hard |
 | sku_spoken | 0 | hard |
 | claimed_before_tool | 0 | hard |
 | repeat_update | 0 | hard |

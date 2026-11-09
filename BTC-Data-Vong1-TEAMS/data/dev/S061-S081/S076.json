@@ -20,7 +20,7 @@
     {
       "turn_id": "S076-T001",
       "speaker": "C",
-      "text": "Alo em, nhà chị đang xài máy RO Karofi, tới hạn thay lõi rồi. Bộ lõi 1-2-3 đó lắp vừa hông em?",
+      "text": "Alo em, nhà chị xài máy lọc RO Karofi, tới hạn thay lõi rồi. Bộ lõi 1-2-3 đó lắp vừa hông em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,13 +30,13 @@
     {
       "turn_id": "S076-T002",
       "speaker": "A",
-      "text": "Dạ chị Phương, với máy RO Karofi thì bộ lõi 1-2-3 bên em có thể kiểm tra đúng mã tương thích trước ạ. Chị cho em xin model máy hoặc mã lõi đang dùng để em tra chính xác nhé?",
+      "text": "Dạ chị Phương, em chưa có thông tin để xác nhận bộ lõi 1-2-3 đó có lắp vừa đúng mẫu máy Karofi nhà chị hay không ạ. Chị cho em xin mã model máy hoặc chụp tem máy, em kiểm tra giúp chị ngay nhé.",
       "tool_calls": []
     },
     {
       "turn_id": "S076-T003",
       "speaker": "C",
-      "text": "Đời máy chị hông nhớ, để chị về coi lại đã.",
+      "text": "Mã máy chị hông nhớ, để chị về coi cái tem rồi tính nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -46,13 +46,13 @@
     {
       "turn_id": "S076-T004",
       "speaker": "A",
-      "text": "Dạ chị Phương, vậy chị xem giúp em model máy hoặc mã lõi đang dùng rồi nhắn lại em nhé. Khi có thông tin em tra đúng bộ lõi tương thích cho chị ạ.",
+      "text": "Dạ chị Phương, mình tiện cho em xin khung giờ cụ thể để em gọi lại hỗ trợ chị kiểm tra ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S076-T005",
       "speaker": "C",
-      "text": "Ừ, coi xong chị gọi lại.",
+      "text": "Khoảng 5 giờ chiều nay chị rảnh, gọi lại nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -62,21 +62,21 @@
     {
       "turn_id": "S076-T006",
       "speaker": "A",
-      "text": "Dạ em đã ghi lịch gọi lại cho chị lúc 10:00 ngày mai ạ. Khi em gọi lại, chị nhắn giúp em model máy hoặc mã lõi đang dùng là em kiểm tra đúng bộ tương thích cho chị nhé.",
+      "text": "Dạ em đã đặt lịch gọi lại cho chị lúc 5 giờ chiều nay rồi ạ, em sẽ hỗ trợ chị kiểm tra bộ lõi khi mình xem được tem máy. Chị cần em nhắn gì thêm để lúc em gọi lại mình tiện trao đổi luôn không ạ?",
       "tool_calls": [
         {
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0949066882",
-            "callback_at": "2026-10-16T10:00",
-            "note": "Khách hẹn gọi lại để kiểm tra model máy RO Karofi và bộ lõi 1-2-3 tương thích."
+            "callback_at": "2026-10-15T17:00",
+            "note": "Gọi lại hỗ trợ kiểm tra bộ lõi 1-2-3 cho máy lọc RO Karofi; khách sẽ xem tem máy trước."
           },
           "result": {
-            "callback_id": "CB0011",
+            "callback_id": "CB0002",
             "customer_phone": "0949066882",
-            "callback_at": "2026-10-16T10:00",
+            "callback_at": "2026-10-15T17:00",
             "moved_from": null,
-            "note": "Khách hẹn gọi lại để kiểm tra model máy RO Karofi và bộ lõi 1-2-3 tương thích."
+            "note": "Gọi lại hỗ trợ kiểm tra bộ lõi 1-2-3 cho máy lọc RO Karofi; khách sẽ xem tem máy trước."
           }
         }
       ]
@@ -84,7 +84,7 @@
     {
       "turn_id": "S076-T007",
       "speaker": "C",
-      "text": "Ừ, vậy mai chị coi rồi tính. Chào em.",
+      "text": "Khỏi cần nhắn gì, 5 giờ gọi lại nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,

@@ -8,9 +8,10 @@ from simulator.llm.types import LLMClient
 from simulator.actors import ActorReply, LLMSimulatorActor, cleanup_turn_text
 from simulator.agent_tools import AgentToolRunner
 from simulator.customer_state import CustomerState
-from simulator.order_rules import (HANDOFF_CUES, PRICE_RX, basket_matches, checked_skus, customer_text,
-                                   last_agent_text, order_not_ready, read_back_total, stale_amounts, stock_checked,
-                                   unbacked_claims, update_key)
+from simulator.order_rules import (HANDOFF_CUES, PRICE_RX, Catalog, amounts_by_product, basket_matches, checked_skus,
+                                   customer_text, last_agent_text, misattributed_prices, order_not_ready,
+                                   quoted_products, read_back_total, stale_amounts, stock_checked, unbacked_claims,
+                                   update_key, wrong_total)
 from simulator.types import ConversationTurn, SessionResult, SimulationContext, ToolCall
 
 MAX_TOOL_ROUNDS = 3
@@ -143,14 +144,18 @@ def _agent_turn(
 ) -> tuple[ActorReply, list[ToolCall]]:
     """One agent turn: up to MAX_TOOL_ROUNDS rounds of tool calls, then the reply.
 
-    `order.create` before a read-back the customer agreed to, a price from an earlier session said before any
-    quote in this one, and a reply announcing an order / change / callback before its tool succeeded, are sent back to
+    `order.create` before a read-back the customer agreed to, a price from an earlier session said before that
+    product is quoted again in this one, another product's price said for a named product, a total that is no sum of
+    this session's quotes, and a reply announcing an order / change / callback before its tool succeeded, are sent back to
     the agent as errors (HD-01, HD-02) and kept out of the transcript.
     """
     tool_calls: list[ToolCall] = []  # what the transcript keeps
     seen: list[ToolCall] = list(notes or [])  # what the agent sees this turn: notes, blocked calls included
     stale_pool = _numbers_in([previous_sessions, context.role_facts.agent["call_brief"]]) - _numbers_in(context.agent_knowledge)
-    stale_checked = claim_checked = basket_checked = False
+    catalog = Catalog(getattr(runner.tools, "PRODUCTS", []))
+    earlier_calls = [f for s in previous_sessions for f in s.get("tool_facts", [])]
+    stale_skus = amounts_by_product(earlier_calls, catalog)
+    stale_checked = claim_checked = basket_checked = binding_checked = total_checked = False
     for round_no in range(MAX_TOOL_ROUNDS + 1):
         a_reply = agent.reply(
             context,
@@ -160,16 +165,39 @@ def _agent_turn(
         )
         requested = a_reply.data.get("tool_calls")
         if not isinstance(requested, list) or not requested or "say" in a_reply.data:
-            quoted = any(call.name == "pricing.get_quote" and "error" not in call.result
-                         for call in [c for t in turns for c in t.tool_calls] + tool_calls)
+            session_calls = [c for t in turns for c in t.tool_calls] + tool_calls
+            quoted = quoted_products(session_calls, catalog)
+            any_quote = any(c.name == "pricing.get_quote" and "error" not in c.result for c in session_calls)
             say = str(a_reply.data.get("say") or "")
-            stale = stale_amounts(say, stale_pool, quoted)
+            stale = stale_amounts(say, stale_pool, any_quote, stale_skus, quoted)
             if stale and not stale_checked and round_no < MAX_TOOL_ROUNDS:
                 stale_checked = True
-                warnings.append(f"blocked stale price {stale} (no pricing.get_quote this session)")
+                warnings.append(f"blocked stale price {stale} (product not quoted again this session)")
                 seen.append(ToolCall(name="system.check", args={}, result={
                     "error": "stale_price", "amounts": stale,
-                    "detail": "Chưa nói: số tiền này lấy từ phiên trước. Gọi pricing.get_quote trong cuộc này rồi mới báo giá (HD-01)."}))
+                    "detail": "Chưa nói: số tiền này lấy từ phiên trước. Gọi pricing.get_quote cho đúng sản phẩm đó "
+                              "trong cuộc này rồi mới báo giá (HD-01)."}))
+                continue
+            wrong = misattributed_prices(say, catalog, earlier_calls + session_calls)
+            if wrong and not binding_checked and round_no < MAX_TOOL_ROUNDS:
+                binding_checked = True
+                warnings.append(f"blocked price said for the wrong product {wrong}")
+                seen.append(ToolCall(name="system.check", args={}, result={
+                    "error": "wrong_product_price",
+                    "pairs": [{"product": name, "amount_vnd": value} for name, value in wrong],
+                    "detail": "Chưa nói: số tiền đặt cạnh tên sản phẩm này là giá của sản phẩm khác. Lấy đúng "
+                              "final_price_vnd trong pricing.get_quote của chính sản phẩm đó (chưa có thì gọi), "
+                              "tổng thì cộng lại từ các báo giá (HD-01)."}))
+                continue
+            total = wrong_total(say, session_calls)
+            if total and not total_checked and round_no < MAX_TOOL_ROUNDS:
+                total_checked = True
+                warnings.append(f"blocked total {total} (no sum of this session's quotes)")
+                seen.append(ToolCall(name="system.check", args={}, result={
+                    "error": "wrong_total", "total_vnd": total,
+                    "detail": "Chưa nói: tổng này không bằng tổng các báo giá trong cuộc này. Cộng lại final_price_vnd "
+                              "× số lượng của đúng các món khách đang lấy (món chưa tra thì gọi pricing.get_quote), cộng "
+                              "phí ship nếu có (HD-01, HD-06)."}))
                 continue
             done = {c.name for t in turns for c in t.tool_calls if "error" not in c.result} | \
                    {c.name for c in tool_calls if "error" not in c.result}

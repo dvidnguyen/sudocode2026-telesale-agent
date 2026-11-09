@@ -18,7 +18,10 @@ Gates (hard = must be 0 before the dataset is used to label the team test set):
 - duplicate_order  order.create for a product already ordered in an earlier call of the journey — hard
 - repeat_update  order.update repeating a change already done earlier in the journey (HD-07) — hard
 - claimed_before_tool  agent says an order / order change / callback is done before that tool succeeded (HD-02) — hard
-- stale_price    session ≥ 2: an amount from an earlier session said before any pricing.get_quote in this one (HD-01) — hard
+- stale_price    session ≥ 2: an amount quoted / ordered for a product in an earlier session, said again before that
+                 product is quoted in this one (amounts tied to no product: before any quote) (HD-01) — hard
+- wrong_product_price  agent names a product and gives another product's price for it (HD-01) — hard
+- wrong_total    a "tổng …" amount that is no sum of this session's quotes / orders, shipping fee allowed (HD-06) — hard
 - timeout        session ended by the simulator timeout — hard
 - turns          n_turns outside 3..24 — soft
 - plan_mismatch  outcome differs from the planned one — soft, informational (the customer simulator decides)
@@ -36,22 +39,23 @@ import sys
 from pathlib import Path
 
 from simulator.context_loader import journey_path, resolve_source_root
-from simulator.order_rules import (HANDOFF_CUES, PRICE_RX, basket_matches, checked_skus, customer_text,
-                                   order_not_ready, read_back_total, stale_amounts, stock_checked, unbacked_claims,
-                                   update_key)
+from simulator.order_rules import (HANDOFF_CUES, PRICE_RX, Catalog, amounts_by_product, basket_matches,
+                                   checked_skus, customer_text, is_grounded, misattributed_prices, order_not_ready,
+                                   quoted_products, read_back_total, stale_amounts, stock_checked, unbacked_claims,
+                                   update_key, wrong_total)
 
 OUT_DIR = "data/dev"
 BTC_OUTCOMES = ("hen_goi_lai", "chot_don", "tu_choi", "chuyen_may", "khac")
 OUTCOME_MAP = {"chua_mua": "khac", "timeout": "khac", "doi_size": "khac"}
 HARD = ("chot_no_order", "mua_no_order", "pb03", "handoff_thua", "amount", "pii", "reask", "order_unconfirmed",
-        "stale_price", "sku_spoken", "claimed_before_tool", "repeat_update", "duplicate_order", "timeout")
+        "stale_price", "wrong_product_price", "wrong_total", "sku_spoken", "claimed_before_tool", "repeat_update", "duplicate_order",
+        "timeout")
 SKU_RX = re.compile(r"\bSKU-[A-Z0-9-]+")
 MISMATCH_MAX = 0.10
 PII_RX = (re.compile(r"\b0\d{11}\b"), re.compile(r"\b\d{10,14}\b"))  # same as eval/reference_eval.py
 # The customer said not to call back: no schedule.callback is the right behaviour (HD-03).
 NO_CALLBACK = re.compile(r"khỏi gọi|đừng gọi|không cần gọi|khong can goi|không muốn bị gọi|tự (gọi|nhắn) lại|"
                          r"(chị|anh|em|mình|tôi|cô) (sẽ |se )?(gọi|goi|nhắn|nhan) (lại|lai|hotline|cho (em|shop))", re.I)
-MAX_QTY = 10
 # Open questions on a slot the previous session already established (what RQR punishes).
 REASK = {
     "room_area_m2": re.compile(r"(bao nhiêu|mấy)\s*m[²2]|diện tích[^.?!]{0,30}\?|rộng bao nhiêu", re.I),
@@ -108,25 +112,6 @@ def _numbers(value) -> set[int]:
     return found
 
 
-def _is_grounded(amount: int, base: set[int]) -> bool:
-    """`amount` is a tool / fact number, a qty multiple, a sum or difference of two, or a three-item basket total.
-
-    Checked per amount instead of expanding every combination (policy docs alone hold hundreds of numbers).
-    """
-    singles = {n for n in base if n >= 1000}
-    multiples = {n * k for n in singles for k in range(1, MAX_QTY + 1)}
-    if amount in multiples:
-        return True
-    for a in multiples:  # pair: a + b = amount or |a - b| = amount
-        if (amount - a) in multiples or (amount + a) in multiples:
-            return True
-    for a in multiples:  # three items: amount - a is itself a pair sum
-        rest = amount - a
-        if rest > 0 and any((rest - b) in multiples for b in multiples):
-            return True
-    return False
-
-
 _POLICY_NUMBERS: set[int] | None = None
 
 
@@ -152,7 +137,7 @@ def unverified_amounts(session: dict, facts: dict, previous: list[dict], policy:
         known |= _numbers([c.get("result") for c in (t.get("tool_calls") or [])])
         for m in PRICE_RX.findall(t["text"]):
             value = int(re.sub(r"[.,]", "", m))
-            if _is_grounded(value, known):
+            if is_grounded(value, known):
                 known.add(value)  # an amount the agent legitimately derived can be reused later
             else:
                 out.append(f"{t['turn_id']}: {m}")
@@ -218,21 +203,48 @@ def claims_before_tool(session: dict) -> str | None:
     return None
 
 
-def stale_prices(session: dict, previous: list[dict], policy: set[int] = frozenset()) -> list[str]:
-    """Amounts from earlier sessions said again before any pricing.get_quote in this session (HD-01)."""
-    pool = (_numbers([s.get("turns") for s in previous]) | _numbers(
-        [c.get("result") for s in previous for t in s.get("turns", []) for c in (t.get("tool_calls") or [])])) - set(policy)
-    out, quoted = [], False
+def stale_prices(session: dict, previous: list[dict], policy: set[int] = frozenset(),
+                 catalog: Catalog | None = None) -> list[str]:
+    """Amounts from earlier sessions said again before their product was quoted in this session (HD-01)."""
+    catalog = catalog or Catalog([])
+    earlier = [c for s in previous for t in s.get("turns", []) for c in (t.get("tool_calls") or [])]
+    pool = (_numbers([s.get("turns") for s in previous]) | _numbers([c.get("result") for c in earlier])) - set(policy)
+    by_product = amounts_by_product(earlier, catalog)
+    out, calls = [], []
     for t in session["turns"]:
+        calls += t.get("tool_calls") or []
         if t["speaker"] != "A":
             continue
-        quoted = quoted or any(c["name"] == "pricing.get_quote" and _ok(c, "final_price_vnd") for c in t.get("tool_calls") or [])
-        for value in stale_amounts(t["text"], pool, quoted):
+        any_quote = any(c["name"] == "pricing.get_quote" and _ok(c, "final_price_vnd") for c in calls)
+        for value in stale_amounts(t["text"], pool, any_quote, by_product, quoted_products(calls, catalog)):
             out.append(f"{t['turn_id']}: {value:,}".replace(",", "."))
     return out
 
 
-def check(session: dict, plan: dict[str, dict], previous: list[dict] = (), policy: set[int] = frozenset()) -> dict[str, str]:
+def wrong_totals(session: dict) -> list[str]:
+    """Agent turns reading a total that is no sum of this session's quotes / orders (HD-06)."""
+    calls, out = [], []
+    for t in session["turns"]:
+        calls += t.get("tool_calls") or []
+        if t["speaker"] == "A" and (total := wrong_total(t["text"], calls)) is not None:
+            out.append(f"{t['turn_id']}: tổng {total:,}".replace(",", "."))
+    return out
+
+
+def wrong_product_prices(session: dict, previous: list[dict], catalog: Catalog) -> list[str]:
+    """Agent turns giving a named product another product's price (HD-01)."""
+    calls = [c for s in previous for t in s.get("turns", []) for c in (t.get("tool_calls") or [])]
+    out = []
+    for t in session["turns"]:
+        calls += t.get("tool_calls") or []
+        if t["speaker"] == "A":
+            out += [f"{t['turn_id']}: {name} {value:,}".replace(",", ".")
+                    for name, value in misattributed_prices(t["text"], catalog, calls)]
+    return out
+
+
+def check(session: dict, plan: dict[str, dict], previous: list[dict] = (), policy: set[int] = frozenset(),
+          catalog: Catalog | None = None) -> dict[str, str]:
     """Gate → reason for one session (only failing gates). `previous` = earlier sessions of the same journey."""
     fails: dict[str, str] = {}
     outcome = session["outcome"]
@@ -282,9 +294,16 @@ def check(session: dict, plan: dict[str, dict], previous: list[dict] = (), polic
     if unconfirmed:
         fails["order_unconfirmed"] = unconfirmed[0]
     if previous:
-        stale = stale_prices(session, list(previous), policy)
+        stale = stale_prices(session, list(previous), policy, catalog)
         if stale:
             fails["stale_price"] = stale[0]
+    if catalog:
+        wrong = wrong_product_prices(session, list(previous), catalog)
+        if wrong:
+            fails["wrong_product_price"] = wrong[0]
+    totals = wrong_totals(session)
+    if totals:
+        fails["wrong_total"] = totals[0]
     spoken = [m.group() for t in _texts(session, "A") for m in SKU_RX.finditer(t)]
     if spoken:
         fails["sku_spoken"] = spoken[0]
@@ -351,8 +370,10 @@ def build_report(source_root: Path, out_dir: Path) -> dict:
     by_journey: dict[str, list[dict]] = collections.defaultdict(list)
     results = {}
     policy = policy_numbers(source_root)
+    products = json.loads((source_root / "catalog" / "products.json").read_text(encoding="utf-8"))["products"]
+    catalog = Catalog(products)
     for s in sessions:  # files are sorted by session id = journey order
-        results[s["session_id"]] = check(s, plan, by_journey[s["journey_id"]], policy)
+        results[s["session_id"]] = check(s, plan, by_journey[s["journey_id"]], policy, catalog)
         by_journey[s["journey_id"]].append(s)
     gates: dict[str, list] = collections.defaultdict(list)
     for sid, fails in results.items():
