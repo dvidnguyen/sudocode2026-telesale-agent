@@ -19,6 +19,7 @@ from core.memory import LongTermMemory
 from core.memory.brief import build_brief
 from core.memory.config import MemoryConfig
 from core.memory.consolidate import _parse, consolidate, tool_events
+from tests.fakes import StreamToolCalls
 
 HOA = {"status": "known", "customer_id": "C001", "provisional": False, "name": "Hoa", "honorific": "chị",
        "phone": "0984726714", "verified": True}
@@ -38,7 +39,7 @@ EXTRACTED_1 = {"facts": {"room_area_m2": 25, "has_children": True, "budget_vnd":
                "summary": "Chị Hoa hỏi máy lọc cho phòng 25m2, báo AirPure Y 5.200.000đ.", "outcome": "hen_goi_lai"}
 
 
-class SeenModel(GenericFakeChatModel):
+class SeenModel(StreamToolCalls, GenericFakeChatModel):
     """Fake model that records its inputs; bind_tools is a no-op."""
 
     seen: list = Field(default_factory=list)
@@ -334,3 +335,24 @@ async def test_same_blocker_is_not_raised_twice_and_delete_is_a_write(pool):
                                 on="2026-10-17", messages=DELETE_CALL)
     assert deleted.deleted and deleted.writes == [
         {"key": "*", "value": None, "op": "delete", "source": "S3#turn1", "customer_id": "C001"}]
+
+
+async def test_call_facts_are_carried_into_the_next_brief(pool):
+    memory = LongTermMemory(pool)
+    notes = {"2": {"facts": {"competitor_price_vnd": "4590000", "objection": "dat_qua"}},
+             "3": {"facts": {"variant_sku": "SKU-SN-CAS-39-DEN", "objection": "dat_qua"}}}
+    result = await consolidate(memory, extractor({**EXTRACTED_1, "facts": {}, "blockers": []}), session_id="S1",
+                               customer=HOA, channel="hotline", on="2026-10-15", messages=CALL_1, turn_notes=notes)
+    writes = {(w["key"], w["value"], w["source"]) for w in result.writes if w["key"] in ("competitor_price_vnd", "objection", "variant_sku")}
+    assert writes == {("competitor_price_vnd", 4590000, "S1#turn2"), ("objection", "dat_qua", "S1#turn2"),
+                      ("variant_sku", "SKU-SN-CAS-39-DEN", "S1#turn3")}  # objection repeated in turn 3: written once
+    kinds = [e["type"] for e in await memory.episodes.session_events("S1")]
+    assert kinds.count("competitor_price") == 1 and kinds.count("fact_stated") == 2
+    assert not [f for f in await memory.profile.current("C001", "2026-10-15") if f["key"] == "objection"]  # not profile
+
+    brief = await build_brief(memory, HOA, "2026-10-18", load_btc_tools().TOOLS, started=time.perf_counter())
+    assert brief["call_facts"]["competitor_price_vnd"]["value"] == 4590000
+    assert brief["call_facts"]["variant_sku"]["value"] == "SKU-SN-CAS-39-DEN"
+    assert {"competitor_price_vnd", "objection", "variant_sku"} <= set(brief["must_not_ask"])
+    block = brief_block(brief, HOA)
+    assert "giá bên khác khách nêu 4.590.000đ" in block and "chê đắt" in block and "SKU-SN-CAS-39-DEN" in block

@@ -14,6 +14,8 @@ from app import CallAgent
 from config.env import load_env_file
 from core.loop.knowledge import RETRIEVERS, QdrantRetriever
 from core.loop.llm import build_model
+from core.mcp.client import MCPClient
+from core.mcp.servers import local_servers, tool_timeout_s
 from core.memory.connect import open_db
 
 
@@ -30,19 +32,25 @@ async def run(args: argparse.Namespace) -> None:
         except Exception as exc:  # missing deps, Qdrant down, no index
             print(f"!!! RAG TẮT ({args.rag}): {type(exc).__name__}: {exc}\n!!! Agent chạy không có tài liệu chính sách.")
             retriever = None
-    async with open_db() as db:
-        agent = CallAgent(db, retriever=retriever, observer=build_model())
-        identity = {k: v for k, v in (("phone", args.phone), ("zalo_id", args.zalo_id), ("fb_id", args.fb_id)) if v}
-        await agent.start_call(session_id, identity, args.on)
-        try:
-            while (text := input("Khách: ").strip()) != "/quit":
-                if text:
-                    print(f"Agent: {await agent.respond(session_id, text)}")
-        finally:
-            result = await agent.end_call(session_id)
-            if result:
-                print(f"[memory] outcome={result.outcome} writes={len(result.writes)} "
-                      f"summary={'ok' if result.summary_ok else 'pending'}")
+    # Business systems and memory as MCP servers (stdio subprocesses of this interpreter).
+    with MCPClient(local_servers(), timeout_s=tool_timeout_s()) as mcp:
+        async with open_db() as db:  # short-term checkpoint; long-term memory goes through mcp-memory
+            agent = CallAgent(db, retriever=retriever, observer=build_model(), mcp=mcp)
+            identity = {k: v for k, v in (("phone", args.phone), ("zalo_id", args.zalo_id), ("fb_id", args.fb_id)) if v}
+            await agent.start_call(session_id, identity, args.on)
+            try:
+                while (text := input("Khách: ").strip()) != "/quit":
+                    if not text:
+                        continue
+                    print("Agent: ", end="", flush=True)
+                    async for chunk in agent.respond_stream(session_id, text):
+                        print(chunk, end="", flush=True)
+                    print()
+            finally:
+                result = await agent.end_call(session_id)
+                if result:
+                    print(f"[memory] outcome={result.outcome} writes={len(result.writes)} "
+                          f"summary={'ok' if result.summary_ok else 'pending'}")
 
 
 def main() -> None:

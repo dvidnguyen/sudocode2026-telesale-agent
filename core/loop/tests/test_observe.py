@@ -11,6 +11,7 @@ from app import CallAgent
 from core.identity.decide import FakeDecider
 from core.loop import observe
 from core.memory.connect import MemoryDB
+from tests.fakes import StreamToolCalls
 
 QUOTE = {"sku": "SKU-AP-Y", "list_price_vnd": 5500000, "final_price_vnd": 5200000, "freeship": True,
          "applied_promos": [{"promo_code": "COD-0", "type": "freecod"}, {"promo_code": "GIFT-FILTER", "type": "gift"}],
@@ -36,9 +37,20 @@ def test_claims_from_tools_price_promo_stock_and_policy():
              "Máy đang hết hàng, dự kiến về 19/10 ạ. Đổi trả trong 7 ngày, bảo hành 24 tháng, giao trong 2 ngày ạ.")
     claims = {c["field"]: c["value"] for c in observe.claims_from_tools(
         reply, [("pricing__get_quote", {}, QUOTE), ("inventory__check", {}, STOCK)])}
-    assert claims == {"price_vnd": 5200000, "list_price_vnd": 5500000, "promo_active": True,
-                      "promo_GIFT-FILTER_active": True, "freeship": True, "in_stock": False,
-                      "restock_date": "2026-10-19", "return_days": 7, "warranty_months": 24, "delivery_days": 2}
+    # GIFT-FILTER is a gift: tracked by code, but "tặng" alone is not a promo_active claim.
+    assert claims == {"price_vnd": 5200000, "list_price_vnd": 5500000, "promo_GIFT-FILTER_active": True,
+                      "freeship": True, "in_stock": False, "restock_date": "2026-10-19", "return_days": 7,
+                      "warranty_months": 24, "delivery_days": 2}
+
+
+def test_promo_active_means_a_price_cut():
+    cut = {**QUOTE, "final_price_vnd": 4390000, "applied_promos": [{"promo_code": "AP-SEP", "type": "fixed", "discount_vnd": 500000}]}
+    claims = {c["field"]: c["value"] for c in observe.claims_from_tools(
+        "Dạ đang khuyến mãi giảm 500.000đ, còn 4.390.000đ ạ.", [("pricing__get_quote", {}, cut)])}
+    assert claims["promo_active"] is True and claims["promo_AP-SEP_active"] is True
+    none = {c["field"]: c["value"] for c in observe.claims_from_tools(
+        "Dạ giá 5.200.000đ, hiện chưa có chương trình giảm giá thêm, chỉ tặng kèm màng lọc ạ.", [("pricing__get_quote", {}, QUOTE)])}
+    assert none["promo_active"] is False and none["promo_GIFT-FILTER_active"] is True
 
 
 def test_claims_only_for_what_the_reply_says():
@@ -100,7 +112,7 @@ async def test_observe_falls_back_to_rules_when_the_model_fails():
     assert note.claims == [{"field": "price_vnd", "value": 5200000, "text": "5.200.000đ"}]
 
 
-class FakeToolModel(GenericFakeChatModel):
+class FakeToolModel(StreamToolCalls, GenericFakeChatModel):
     def bind_tools(self, tools, **kwargs):
         return self
 
@@ -148,3 +160,37 @@ async def test_address_goes_to_the_vault_and_tools_get_the_real_one():
     created = next(m for m in state["messages"] if isinstance(m, ToolMessage) and m.tool_call_id == "o1").content
     assert json.loads(created)["status"] == "created" and address not in created
     assert address not in "\n".join(str(m.content) for call in obs.seen[1:] for m in call)  # turn 2 prompt: token only
+
+
+async def test_model_claims_are_typed_like_btc_truth_or_dropped():
+    model = observer({"claims": [
+        {"field": "delivery_days", "value": "22/10/2026"},           # a date, not a number of days → dropped
+        {"field": "delivery_days", "value": "1–2 ngày làm việc"},     # range → upper bound 2
+        {"field": "warranty_months", "value": "24 tháng"},            # → 24
+        {"field": "policy_version", "value": "current"},              # → dropped
+        {"field": "in_stock", "value": "yes"},                        # → dropped
+        {"field": "restock_date", "value": "2026-10-19"},             # kept
+    ]})
+    note = await observe.observe_turn(model, 1, turn("Dạ bảo hành 24 tháng, hàng về 19/10 ạ."), None)
+    assert {c["field"]: c["value"] for c in note.claims} == {
+        "warranty_months": 24, "restock_date": "2026-10-19", "delivery_days": 2}
+
+
+async def test_budget_fact_only_from_the_customers_own_words():
+    model = observer({"facts": {"budget_vnd": "4890000", "color": "đen"}})
+    note = await observe.observe_turn(model, 2, turn("Dạ máy giá 4.890.000đ ạ."), None)
+    assert note.facts == {"color": "đen"}  # customer said nothing about money this turn
+    model = observer({"facts": {"budget_vnd": "5000000"}})
+    msgs = turn("Dạ em ghi nhận ạ.")
+    msgs[0] = HumanMessage("tầm 5 triệu thôi em")
+    assert (await observe.observe_turn(model, 1, msgs, None)).facts == {"budget_vnd": "5000000"}
+
+
+async def test_call_facts_are_extracted_and_count_as_known_slots():
+    model = observer({"facts": {"competitor_price_vnd": "4590000", "objection": "dat_qua", "shoe_size": "40"}})
+    msgs = turn("Dạ em không so giá bên khác được ạ.")
+    msgs[0] = HumanMessage("Bên kia bán 4590k thôi, sao bên em đắt thế")
+    note = await observe.observe_turn(model, 2, msgs, None)
+    assert note.facts == {"competitor_price_vnd": "4590000", "objection": "dat_qua"}
+    brief = {**BRIEF, "call_facts": {"competitor_price_vnd": {"value": 4590000}, "objection": {"value": "dat_qua"}}}
+    assert {"competitor_price_vnd", "objection"} <= set(observe.known_slots(brief))

@@ -1,0 +1,99 @@
+"""mcp-catalog through the real protocol layer (in-memory transport): same answers as calling BTC directly."""
+
+from __future__ import annotations
+
+import pytest
+
+from core.btc_tools import load_btc_tools
+from core.mcp.client import MCPClient, ToolError
+from mcp_servers.catalog.server import build_server
+
+READ = {"crm__get_customer", "catalog__search", "inventory__check", "pricing__get_quote", "order__status"}
+WRITE = {"order__create", "order__update", "schedule__callback", "handoff__transfer"}
+
+
+@pytest.fixture
+def pair():
+    """(direct BTC module, client to a server built on the same module)."""
+    btc = load_btc_tools()
+    with MCPClient({"catalog": build_server(btc)}) as client:
+        yield btc, client
+
+
+async def test_tool_list_names_and_read_write_annotations(pair):
+    _, client = pair
+    tools = {t["name"]: t for t in await client.list_tools("catalog")}
+    assert set(tools) == READ | WRITE | {"reset_state"}
+    assert all(tools[n]["read_only"] for n in READ) and not any(tools[n]["read_only"] for n in WRITE)
+    assert "khuyến mãi" in tools["pricing__get_quote"]["description"]
+
+
+async def test_same_result_as_direct_call(pair):
+    btc, client = pair
+    cases = [
+        ("pricing__get_quote", btc.pricing_get_quote, {"sku": "SKU-AP-Y", "on": "2026-10-15", "customer_phone": "0984726714"}),
+        ("inventory__check", btc.inventory_check, {"sku": "SKU-SN-RUN2-41-DEN", "on": "2026-10-17"}),
+        ("crm__get_customer", btc.crm_get_customer, {"phone": "0958421083"}),  # shared phone → ambiguous
+        ("catalog__search", btc.catalog_search, {"query": "AirPure", "min_room_area_m2": 25}),
+        ("schedule__callback", btc.schedule_callback, {"customer_phone": "0984726714", "callback_at": "2026-10-19T10:00"}),
+    ]
+    for name, fn, args in cases:
+        via_mcp = await client.call("catalog", name, args)
+        direct = fn(**args)
+        direct = {k: v for k, v in direct.items() if not k.startswith("_")} if isinstance(direct, dict) else direct
+        if name == "schedule__callback":  # ids are sequential: the second call gets the next id
+            assert via_mcp["callback_at"] == direct["callback_at"] and via_mcp["moved_from"] == direct["moved_from"]
+        else:
+            assert via_mcp == direct, name
+
+
+async def test_internal_fields_never_leave_the_server(pair):
+    btc, client = pair
+    direct = btc.pricing_get_quote(sku="SKU-AP-Y", on="2026-10-15")
+    assert any(k.startswith("_") for k in direct)  # BTC includes _internal_price_floor_vnd
+    quote = await client.call("catalog", "pricing__get_quote", {"sku": "SKU-AP-Y", "on": "2026-10-15"})
+    assert not any(k.startswith("_") for k in quote) and quote["final_price_vnd"] == 5200000
+
+
+async def test_business_errors_come_back_as_error_dicts(pair):
+    _, client = pair
+    bad = await client.call("catalog", "schedule__callback", {"customer_phone": "0984726714", "callback_at": "chiều mai"})
+    assert bad["error"] == "tool_failed"
+    out = await client.call("catalog", "order__create", {"customer_phone": "0984726714", "sku": "SKU-SN-RUN2-41-DEN",
+                                                         "on": "2026-10-17", "price_vnd": 1521000})
+    assert out["error"] == "out_of_stock"
+
+
+async def test_order_state_is_shared_within_the_server_and_reset_clears_it(pair):
+    _, client = pair
+    created = await client.call("catalog", "order__create", {"customer_phone": "0984726714", "sku": "SKU-AP-Y",
+                                                             "on": "2026-10-15", "price_vnd": 5200000})
+    assert created["status"] == "created"
+    status = await client.call("catalog", "order__status", {"order_id": created["order_id"]})
+    assert status["orders"][0]["order_id"] == created["order_id"]
+    assert (await client.call("catalog", "reset_state"))["ok"] is True
+    assert (await client.call("catalog", "order__status", {"order_id": created["order_id"]}))["orders"] == []
+
+
+def test_sync_call_from_non_async_code(pair):
+    _, client = pair
+    quote = client.sync_tool("catalog", "pricing__get_quote")(sku="SKU-AP-Y", on="2026-10-15")
+    assert quote["final_price_vnd"] == 5200000
+
+
+async def test_unknown_tool_is_a_tool_error(pair):
+    _, client = pair
+    with pytest.raises(ToolError):
+        await client.call("catalog", "nope")
+
+
+async def test_call_reconnects_once_after_the_server_went_away(pair):
+    btc, client = pair
+    assert (await client.call("catalog", "inventory__check", {"sku": "SKU-AP-Y", "on": "2026-10-15"}))["in_stock"]
+    client.simulate_disconnect("catalog")  # session gone, as if the process died
+    again = await client.call("catalog", "inventory__check", {"sku": "SKU-AP-Y", "on": "2026-10-15"})
+    assert again["in_stock"] and client.reconnects == 1
+    # sync path goes through the same `call`, so it reconnects too
+    client.simulate_disconnect("catalog")
+    assert client.sync_tool("catalog", "pricing__get_quote")(sku="SKU-AP-Y", on="2026-10-15")["final_price_vnd"] == 5200000
+    assert client.reconnects == 2

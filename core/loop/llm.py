@@ -14,6 +14,8 @@ def build_model() -> BaseChatModel:
 
     Thinking mode (`DEEPSEEK_THINKING`, default `disabled`): `deepseek-v4-flash` enables it unless told
     otherwise; while on, the API ignores `temperature`.
+    Temperature: `HARNESS_AGENT_TEMPERATURE` (default 0 — the agent, observer and extractor should be
+    repeatable); `DEEPSEEK_TEMPERATURE` 0.3 is for the simulator only (BTC's recommendation for role play).
     """
     load_env_file()
     cfg = get_provider_config("deepseek")
@@ -21,7 +23,7 @@ def build_model() -> BaseChatModel:
         model=cfg.model,
         api_key=required_env(cfg.api_key_env),
         base_url=optional_env("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
-        temperature=cfg.temperature,
+        temperature=float(optional_env("HARNESS_AGENT_TEMPERATURE", "0")),
         max_tokens=cfg.max_output_tokens,
         extra_body={"thinking": {"type": optional_env("DEEPSEEK_THINKING", "disabled")}},
     )

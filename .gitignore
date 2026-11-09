@@ -32,3 +32,5 @@ AgentHarness/data/*.sqlite
 
 docker-data/
 
+# Runtime queues / logs of the harness (pending_consolidate.jsonl, memory write log)
+logs/

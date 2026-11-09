@@ -22,6 +22,8 @@ Phần lõi của đề (Session Continuity: nhận diện khách, Call Brief, b
 
 - 2026-11-07: C.1 mục 1–7 xong (PII SĐT / địa chỉ, đổi tên field theo BTC, trích xuất theo lượt, consolidate v2, dataset qua 8 gate cứng, mô tả dataset). 159 test harness + 26 test simulator xanh. Nhánh `feat/c1-pii-observe-dataset-quality`, PR #19. Còn lại trong C.1: audio / ASR / chuẩn hóa (Thy).
 
+- 2026-11-07 (chiều): C.3 xong — `mcp-catalog` + `mcp-memory` (SDK `mcp` 1.30), harness và CLI đi qua MCP, 12 test MCP (có 1 ca stdio thật), overhead p95 0,87 ms; còn reconnect giữa cuộc và chạy tay 7 kịch bản mẫu. `docs/architecture/mcp.md`.
+
 ## Thứ tự làm (chốt 2026-11-07)
 
 1. C.1 — PII (xem `c1` mục A)

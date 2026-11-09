@@ -4,13 +4,14 @@
                                      turn / agent ─(no tool_calls)→ guard ─(ok)→ END
                                                                     guard ─(regenerate)→ agent
 
-`perceive` masks CCCD / bank numbers in the customer turn; `retrieve` (only when a `retriever` is given) puts
-policy docs for the turn in `docs`; `turn` identifies the speaker while drafting the first reply of the turn;
+`perceive` masks PII in the customer turn; `retrieve` (only when a `retriever` is given) puts policy docs
+for the turn in `docs`; `turn` identifies the speaker while drafting the first reply of the turn;
 `agent` answers after tool results or a guard note; `guard` checks the final reply (core/loop/guard.py).
 
 Schemas: state = `CallState` (checkpointed); runtime context = `CallContext` (not checkpointed).
-Injectable: `model`, `tools`, `checkpointer`, `crm`, `decider`, `retriever`, `brief_tools` (defaults: DeepSeek, the 9 BTC
-tools, no persistence, BTC `crm.get_customer`, `LLMDecider` on DeepSeek, no RAG).
+Business systems are reached through MCP (`core/mcp`): `client` holds the sessions (`in_memory_client()`
+when None); `tools`, `crm` and `brief_tools` default to that client's `mcp-catalog`.
+Injectable: `model`, `tools`, `checkpointer`, `crm`, `decider`, `retriever`, `brief_tools`, `client`.
 Agent model calls are retried (`AGENT_ATTEMPTS`): the provider sometimes returns 5xx or an empty response;
 after the last attempt the node returns a fixed apology (`guard.FALLBACK_LLM`). A turn longer than `MAX_STEPS`
 raises `GraphRecursionError` (`CallAgent.respond` turns it into the same apology). The Call Brief is built at
@@ -36,7 +37,9 @@ from core.loop.knowledge import Retriever
 from core.loop.llm import build_model
 from core.loop.nodes import after_guard, make_agent, make_guard, make_perceive, make_retrieve, make_turn
 from core.loop.state import CallState
-from core.loop.tools import build_tools, load_btc_tools
+from core.loop.tools import build_tools, in_memory_client
+from core.mcp.client import MCPClient
+from core.mcp.proxies import catalog_tools
 from core.memory.brief import Tools
 
 AGENT_ATTEMPTS = 3  # agent model calls per reply, including the first
@@ -59,12 +62,18 @@ def build_graph(
     decider: Decider | None = None,
     retriever: Retriever | None = None,
     brief_tools: Tools | None = None,
+    client: MCPClient | None = None,
 ):
-    btc = load_btc_tools() if tools is None or crm is None else None
-    tools = list(tools) if tools is not None else build_tools(btc)
-    crm = crm or btc.crm_get_customer
-    llm = ((model or build_model()).bind_tools(tools) | RunnableLambda(_require_reply)).with_retry(
-        stop_after_attempt=AGENT_ATTEMPTS)
+    client = client or (in_memory_client() if tools is None or crm is None or brief_tools is None else None)
+    catalog = catalog_tools(client) if client else {}
+    tools = list(tools) if tools is not None else build_tools(client, memory="memory" in client.servers())
+    crm = crm or catalog["crm.get_customer"]
+    brief_tools = brief_tools or catalog
+    # Tag "reply": the customer-facing model calls, so `CallAgent.respond_stream` can pick their tokens out of
+    # the graph's message stream (the identity decider runs in the same node without the tag).
+    # The tag goes after bind_tools: bind_tools returns a new runnable and would drop it.
+    llm = ((model or build_model()).bind_tools(tools).with_config(tags=["reply"])
+           | RunnableLambda(_require_reply)).with_retry(stop_after_attempt=AGENT_ATTEMPTS)
     decider = decider or LLMDecider(factory=build_model)  # model built on first identify call
 
     builder = StateGraph(CallState, context_schema=CallContext)
