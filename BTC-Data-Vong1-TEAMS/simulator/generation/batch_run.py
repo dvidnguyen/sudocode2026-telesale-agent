@@ -27,6 +27,8 @@ INDEX_FILE = "index.json"
 # Log để làm proof (provider/model sinh từng session) và lỗi; tách khỏi file session.
 RUN_LOG_FILE = "logs/run_log.jsonl"
 ERRORS_FILE = "logs/errors.jsonl"
+# --redo moves the old sessions here (one folder per run) instead of deleting them, to diagnose them later.
+ARCHIVE_DIR = "logs/archive"
 
 
 def plan_chunks(sessions: list[SessionPlan], size: int = CHUNK_SIZE) -> list[dict[str, object]]:
@@ -56,7 +58,7 @@ def run_batch(
     redo: bool = False,
 ) -> dict[str, object]:
     """Sinh hội thoại theo journey, ghi vào file của chunk chứa journey đó. Journey đã có output được bỏ qua,
-    trừ khi `redo` (chỉ với `journey_ids`): output cũ của các journey đó bị xoá rồi sinh lại."""
+    trừ khi `redo` (chỉ với `journey_ids`): output cũ của các journey đó được chuyển vào `logs/archive/<run>/` rồi sinh lại."""
     sessions = read_customer_journey(source_root)
     chunks = plan_chunks(sessions)
     order = {row["session_id"]: index for index, row in enumerate(sessions)}
@@ -67,6 +69,7 @@ def run_batch(
     if redo and journey_ids:
         done -= set(journey_ids)  # old output is dropped only after the journey was generated again
     tools = load_mock_tools(source_root)
+    archive = out_dir / ARCHIVE_DIR / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     counts = {"journeys_done": 0, "journeys_skipped": 0, "journeys_failed": 0, "sessions_written": 0}
 
     for chunk in chunks:
@@ -101,7 +104,7 @@ def run_batch(
 
             # Chỉ ghi khi cả journey xong, để session sau luôn có memory của session trước.
             if redo:
-                _drop_journeys(out_dir, [chunk], {journey_id})
+                _drop_journeys(out_dir, [chunk], {journey_id}, archive)
             for record, log in records:
                 _write_json(out_dir / str(chunk["dir"]) / f"{record['session_id']}.json", record)
                 _append_jsonl(out_dir / str(chunk["file"]), summary_record(record, chunk))
@@ -262,8 +265,12 @@ def _done_journeys(out_dir: Path, chunks: list[dict[str, object]]) -> set[str]:
     return {record["journey_id"] for chunk in chunks for record in _read_jsonl(out_dir / str(chunk["file"]))}
 
 
-def _drop_journeys(out_dir: Path, chunks: list[dict[str, object]], journey_ids: set[str]) -> None:
-    """Remove the session files and summary lines of `journey_ids` so they are generated again."""
+def _drop_journeys(out_dir: Path, chunks: list[dict[str, object]], journey_ids: set[str],
+                   archive: Path | None = None) -> None:
+    """Remove the session files and summary lines of `journey_ids` so they are generated again.
+
+    archive: folder that receives the removed session files and summary lines; None deletes them.
+    """
     for chunk in chunks:
         path = out_dir / str(chunk["file"])
         records = _read_jsonl(path)
@@ -271,8 +278,15 @@ def _drop_journeys(out_dir: Path, chunks: list[dict[str, object]], journey_ids: 
         if len(keep) == len(records):
             continue
         for r in records:
-            if r["journey_id"] in journey_ids:
-                (out_dir / str(chunk["dir"]) / f"{r['session_id']}.json").unlink(missing_ok=True)
+            if r["journey_id"] not in journey_ids:
+                continue
+            session = out_dir / str(chunk["dir"]) / f"{r['session_id']}.json"
+            if archive is not None:
+                archive.mkdir(parents=True, exist_ok=True)
+                _append_jsonl(archive / "summary.jsonl", r)
+                if session.exists():
+                    session.replace(archive / session.name)
+            session.unlink(missing_ok=True)
         path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in keep), encoding="utf-8")
 
 
@@ -303,7 +317,7 @@ def main() -> None:
     parser.add_argument("--out-dir", default=None, help=f"Mặc định: <SIM_DATA_ROOT>/{DEFAULT_OUT_DIR}")
     parser.add_argument("--chunks", default="", help="Tên chunk trong index.json, ví dụ S001-S020,S021-S040. Mặc định: tất cả")
     parser.add_argument("--journeys", default="", help="Chỉ chạy các journey này, ví dụ J007,J031")
-    parser.add_argument("--redo", action="store_true", help="Cùng --journeys: xoá output cũ của các journey đó rồi sinh lại")
+    parser.add_argument("--redo", action="store_true", help="Cùng --journeys: chuyển output cũ của các journey đó vào logs/archive/ rồi sinh lại")
     parser.add_argument("--plan-only", action="store_true", help="Chỉ scan journey file và ghi index.json, không gọi API")
     parser.add_argument("--seed", type=int, default=0, help="Ghi vào simulator_log; provider hiện chưa nhận seed")
     args = parser.parse_args()

@@ -12,15 +12,15 @@
   "target_sku": "SKU-MB-CAR",
   "audio_required": true,
   "planned_outcome": "hen_goi_lai",
-  "outcome": "chua_mua",
-  "outcome_source": "simulator",
-  "ended_by": "customer",
-  "n_turns": 9,
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
   "turns": [
     {
       "turn_id": "S059-T001",
       "speaker": "C",
-      "text": "Alo em, anh đang coi cái ghế ngồi ô tô Chicco cho bé 1 tuổi với thêm cái xe đẩy gấp gọn nữa, nhà mới nên cần mua nhiều thứ quá. Em tính giúp anh tổng tiền trước coi có vừa tầm 8 triệu hông, à mà nếu có loại nào gọn gọn dễ xếp thì nói anh luôn nha.",
+      "text": "Alo em, anh đang coi ghế ngồi ô tô cho bé Chicco với thêm cái xe đẩy gấp gọn cho bé 1 tuổi nè, nhà mới nên anh muốn biết tổng tiền trước đã.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,7 +30,7 @@
     {
       "turn_id": "S059-T002",
       "speaker": "A",
-      "text": "Dạ anh, ghế ngồi ô tô Chicco cho bé 0–4 tuổi giá 4.990.000đ, còn xe đẩy gấp gọn nhất bên em là Joie Pact, gấp một tay, nặng 6kg, giá 3.490.000đ. Cộng lại là 8.480.000đ, đơn này được miễn phí vận chuyển luôn, hơi quá ngân sách 8 triệu của anh khoảng 480 nghìn ạ. Anh muốn em lên đơn cả hai món hay để anh cân nhắc thêm ạ?",
+      "text": "Dạ anh, ghế ngồi ô tô Chicco cho bé 0–4 tuổi giá 4.990.000đ, xe đẩy gấp gọn Joie Pact 3.490.000đ, tổng hai món là 8.480.000đ, đang được miễn phí vận chuyển ạ. Anh lấy cả hai món luôn hay mình xem thêm món nào nữa ạ?",
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -56,17 +56,7 @@
         {
           "name": "catalog.search",
           "args": {
-            "category": "xe-day"
-          },
-          "result": {
-            "items": [],
-            "total": 0
-          }
-        },
-        {
-          "name": "catalog.search",
-          "args": {
-            "query": "xe đẩy"
+            "query": "xe đẩy gấp gọn"
           },
           "result": {
             "items": [
@@ -80,143 +70,16 @@
                   "warranty_months": 12
                 },
                 "variants": []
-              },
-              {
-                "sku": "SKU-MB-STR2",
-                "name": "Xe đẩy 2 chiều Combi Sugocal",
-                "category": "me-be",
-                "list_price_vnd": 6790000,
-                "attributes": {
-                  "max_weight_kg": 15,
-                  "warranty_months": 12
-                },
-                "variants": []
               }
             ],
-            "total": 2
-          }
-        },
-        {
-          "name": "catalog.search",
-          "args": {
-            "category": "me-be"
-          },
-          "result": {
-            "items": [
-              {
-                "sku": "SKU-MB-PUMP1",
-                "name": "Máy hút sữa điện đôi Spectra S1",
-                "category": "me-be",
-                "list_price_vnd": 4290000,
-                "attributes": {
-                  "warranty_months": 12
-                },
-                "variants": []
-              },
-              {
-                "sku": "SKU-MB-PUMP2",
-                "name": "Máy hút sữa điện đôi Medela Swing Maxi",
-                "category": "me-be",
-                "list_price_vnd": 5990000,
-                "attributes": {
-                  "warranty_months": 12
-                },
-                "variants": []
-              },
-              {
-                "sku": "SKU-MB-STR1",
-                "name": "Xe đẩy gấp gọn Joie Pact",
-                "category": "me-be",
-                "list_price_vnd": 3490000,
-                "attributes": {
-                  "max_weight_kg": 22,
-                  "warranty_months": 12
-                },
-                "variants": []
-              },
-              {
-                "sku": "SKU-MB-STR2",
-                "name": "Xe đẩy 2 chiều Combi Sugocal",
-                "category": "me-be",
-                "list_price_vnd": 6790000,
-                "attributes": {
-                  "max_weight_kg": 15,
-                  "warranty_months": 12
-                },
-                "variants": []
-              },
-              {
-                "sku": "SKU-MB-MON",
-                "name": "Máy hâm sữa Fatz 4 chức năng",
-                "category": "me-be",
-                "list_price_vnd": 490000,
-                "attributes": {
-                  "warranty_months": 12
-                },
-                "variants": []
-              },
-              {
-                "sku": "SKU-MB-STER",
-                "name": "Máy tiệt trùng sấy khô Moaz Bebe",
-                "category": "me-be",
-                "list_price_vnd": 1890000,
-                "attributes": {
-                  "warranty_months": 12
-                },
-                "variants": []
-              },
-              {
-                "sku": "SKU-MB-BOT",
-                "name": "Bình sữa Pigeon PPSU 240ml",
-                "category": "me-be",
-                "list_price_vnd": 289000,
-                "attributes": {
-                  "volume_ml": 240
-                },
-                "variants": []
-              },
-              {
-                "sku": "SKU-MB-CAR",
-                "name": "Ghế ngồi ô tô cho bé Chicco",
-                "category": "me-be",
-                "list_price_vnd": 4990000,
-                "attributes": {
-                  "warranty_months": 12
-                },
-                "variants": []
-              },
-              {
-                "sku": "SKU-BDL-MOM",
-                "name": "Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa",
-                "category": "me-be",
-                "list_price_vnd": 4790000,
-                "attributes": {
-                  "bundle_of": [
-                    "SKU-MB-PUMP1",
-                    "SKU-MB-MON",
-                    "SKU-MB-BAG"
-                  ],
-                  "saving_vnd": 109000,
-                  "warranty_months": 12
-                },
-                "variants": []
-              },
-              {
-                "sku": "SKU-MB-BAG",
-                "name": "Túi trữ sữa Sunmum 50 túi",
-                "category": "me-be",
-                "list_price_vnd": 119000,
-                "attributes": {},
-                "variants": []
-              }
-            ],
-            "total": 10
+            "total": 1
           }
         },
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-MB-CAR",
+            "qty": 1,
             "customer_phone": "0991280845",
             "basket_skus": [
               "SKU-MB-STR1"
@@ -249,6 +112,7 @@
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-MB-STR1",
+            "qty": 1,
             "customer_phone": "0991280845",
             "basket_skus": [
               "SKU-MB-CAR"
@@ -276,13 +140,37 @@
             "not_applied_exclusive": [],
             "freeship": true
           }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-CAR",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-CAR",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-STR1",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-STR1",
+            "in_stock": true,
+            "qty": 2
+          }
         }
       ]
     },
     {
       "turn_id": "S059-T003",
       "speaker": "C",
-      "text": "Ừ, hơi quá chút ha em. Thôi để anh coi lại cái xe đẩy trước, ghế Chicco thì anh vẫn ưu tiên nè.",
+      "text": "À mà tổng vậy hơi cao á em, anh coi thêm chút rồi tính nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -292,13 +180,13 @@
     {
       "turn_id": "S059-T004",
       "speaker": "A",
-      "text": "Dạ anh, giữ ghế Chicco 4.990.000đ thì ngân sách còn khoảng 3 triệu cho xe đẩy, mà Joie Pact 3.490.000đ là mẫu gấp gọn nhất bên em, gấp một tay, nặng 6kg. Combi Sugocal thì 6.790.000đ, gấp gọn nhưng hai chiều nên đắt hơn hẳn. Anh muốn em giữ Joie Pact để tính chung với ghế không ạ?",
+      "text": "Dạ vâng anh, em ghi nhận hai món ghế Chicco và xe đẩy Joie Pact, đang được miễn phí vận chuyển toàn quốc. Mai em gọi lại lúc mấy giờ anh tiện nghe máy ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S059-T005",
       "speaker": "C",
-      "text": "Ừ em, giữ ghế Chicco trước đi, còn xe đẩy anh coi thêm mẫu khác gọn hơn chút nữa nha.",
+      "text": "Tầm 3 giờ chiều mai em gọi lại cho anh nha, để anh coi thêm chút nữa.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -308,38 +196,27 @@
     {
       "turn_id": "S059-T006",
       "speaker": "A",
-      "text": "Dạ xe đẩy bên em có hai mẫu thôi: Joie Pact gấp một tay, nặng 6kg, gấp lại còn 52×46×25cm; Combi Sugocal nhẹ hơn 5,2kg nhưng 6.790.000đ và bên em không có số đo gấp của mẫu này. Anh muốn em lên đơn ghế Chicco giao trước rồi tính xe đẩy sau không ạ?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S059-T007",
-      "speaker": "C",
-      "text": "Alo em, vậy ghế Chicco anh lấy trước, còn xe đẩy để anh coi thêm chút nữa nha.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S059-T008",
-      "speaker": "A",
-      "text": "Dạ vâng anh, em giữ ghế Chicco 4.990.000đ ạ. Anh cho em xin địa chỉ giao hàng đầy đủ (số nhà, đường, phường/quận, tỉnh thành) để em đọc lại đơn nhé?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S059-T009",
-      "speaker": "C",
-      "text": "Cái đó anh chưa chốt địa chỉ đâu, để anh coi thêm xe đẩy rồi tính chung luôn nha.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
+      "text": "Dạ vâng anh, em đặt lịch 3 giờ chiều mai 16/10 gọi lại cho anh ạ. Anh xem thêm rồi mình chốt sau nha.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0991280845",
+            "callback_at": "2026-10-16T15:00",
+            "note": "Khách xem lại 2 món: ghế ô tô Chicco SKU-MB-CAR và xe đẩy Joie Pact SKU-MB-STR1, tổng 8.480.000đ, freeship; khách thấy hơi cao, gọi lại chốt."
+          },
+          "result": {
+            "callback_id": "CB0001",
+            "customer_phone": "0991280845",
+            "callback_at": "2026-10-16T15:00",
+            "moved_from": null,
+            "note": "Khách xem lại 2 món: ghế ô tô Chicco SKU-MB-CAR và xe đẩy Joie Pact SKU-MB-STR1, tổng 8.480.000đ, freeship; khách thấy hơi cao, gọi lại chốt."
+          }
+        }
+      ]
     }
   ],
   "warnings": [
-    "outcome chua_mua != planned hen_goi_lai",
     "S059-T002: amount 8.480.000 not found in facts/tool results"
   ],
   "simulator_log": {
@@ -351,12 +228,10 @@
       5,
       5,
       5,
-      5,
-      5,
       5
     ],
-    "outcome": "chua_mua",
-    "n_turns": 9,
-    "ended_by": "customer"
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "agent"
   }
 }

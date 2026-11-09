@@ -120,6 +120,15 @@ Simulator sinh dữ liệu: xem `docs/simulator/run_120_conversations.md` (`sim-
 .venv/bin/sim-batch --journeys J008,J030 --redo                   # sinh lại đúng các journey đó
 ```
 
+Bổ sung journey (ca khó) có người duyệt trước khi sinh:
+
+```bash
+.venv/bin/python -m simulator.journey_drafts check      # dựng + kiểm 12 journey nháp (data/journey_drafts.json)
+.venv/bin/python eval/review/server.py                  # trang duyệt: http://127.0.0.1:8765, lưu vào eval/review/journeys.json
+.venv/bin/python -m simulator.journey_drafts promote    # đưa journey ĐÃ DUYỆT vào customer_journey_final.csv
+.venv/bin/sim-batch --journeys J051,J052 --redo         # sinh hội thoại cho journey vừa đưa vào
+```
+
 Kế hoạch và tình trạng M1 theo từng mục đề: `docs/plan-m1/`.
 
 ## Nhập feedback M1

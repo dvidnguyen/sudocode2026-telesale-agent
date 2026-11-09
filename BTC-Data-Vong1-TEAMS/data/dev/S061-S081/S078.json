@@ -20,7 +20,7 @@
     {
       "turn_id": "S078-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước chị hỏi bộ lõi RO 1-2-3 rồi đó, giờ có sẵn hông em?",
+      "text": "Alo em, cái bộ lõi 1-2-3 hôm trước chị hỏi đó, giờ lên đơn luôn đi.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,13 +30,13 @@
     {
       "turn_id": "S078-T002",
       "speaker": "A",
-      "text": "Dạ chị Phương, bộ lõi lọc thay thế RO 1-2-3 bên em hiện có sẵn ạ. Chị cần em kiểm tra thêm giá hay lắp cho máy model nào không ạ?",
+      "text": "Dạ chị Phương, em cần chị xác nhận giúp em địa chỉ giao đầy đủ và mình nhận COD hay chuyển khoản ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S078-T003",
       "speaker": "C",
-      "text": "Chị lấy 1 bộ đi, giao về 12 Hoàng Diệu, phường 12, quận 4, chị trả tiền khi nhận nha em.",
+      "text": "12 Hoàng Diệu, phường 12, quận 4, TP.HCM. Giao tới đó, chị trả tiền khi nhận hàng.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -46,15 +46,27 @@
     {
       "turn_id": "S078-T004",
       "speaker": "A",
-      "text": "Dạ em đọc lại đơn chị Phương nhé: 1 bộ lõi lọc thay thế RO 1-2-3, giá 390.000đ, giao về 12 Hoàng Diệu, phường 12, quận 4, thanh toán COD ạ. Chị nghe đúng rồi em lên đơn luôn nhé?",
+      "text": "Dạ chị Phương, em đọc lại đơn giúp chị: 1 bộ lõi lọc thay thế RO 1-2-3, giá 390.000đ, giao 12 Hoàng Diệu, phường 12, quận 4, TP.HCM, thanh toán COD ạ. Chị xác nhận giúp em đúng đơn này nhé?",
       "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-CORE",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-WF-CORE",
+            "in_stock": true,
+            "qty": 60
+          }
+        },
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-WF-CORE",
-            "qty": 1,
             "customer_phone": "0949066882",
-            "address": "12 Hoàng Diệu, phường 12, quận 4",
+            "address": "12 Hoàng Diệu, phường 12, quận 4, TP.HCM",
+            "basket_skus": [],
             "on": "2026-10-22"
           },
           "result": {
@@ -63,20 +75,20 @@
             "final_price_vnd": 390000,
             "applied_promos": [
               {
+                "promo_code": "NAM-SHIP0",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
                 "promo_code": "COD-0",
                 "type": "freecod",
                 "discount_vnd": 0
               }
             ],
             "expired_promos": [],
-            "ineligible_promos": [
-              {
-                "promo_code": "NAM-SHIP0",
-                "reason": "region"
-              }
-            ],
+            "ineligible_promos": [],
             "not_applied_exclusive": [],
-            "freeship": false
+            "freeship": true
           }
         }
       ]
@@ -94,7 +106,7 @@
     {
       "turn_id": "S078-T006",
       "speaker": "A",
-      "text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn OD600007. Dự kiến giao ngày 28/10/2026, chị nhớ nghe máy giúp em khi bên giao liên hệ nha ạ.",
+      "text": "Dạ chị Phương, em đã lên đơn OD600002 cho 1 bộ lõi lọc thay thế RO 1-2-3, tổng 390.000đ, giao COD về 12 Hoàng Diệu, phường 12, quận 4, TP.HCM. Dự kiến giao ngày 24/10 ạ.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -104,15 +116,15 @@
             "qty": 1,
             "price_vnd": 390000,
             "payment": "COD",
-            "address": "12 Hoàng Diệu, phường 12, quận 4",
+            "address": "12 Hoàng Diệu, phường 12, quận 4, TP.HCM",
             "on": "2026-10-22"
           },
           "result": {
-            "order_id": "OD600007",
+            "order_id": "OD600002",
             "status": "created",
             "total_vnd": 390000,
             "needs_confirmation_call": false,
-            "estimated_delivery": "2026-10-28"
+            "estimated_delivery": "2026-10-24"
           }
         }
       ]
@@ -120,7 +132,7 @@
     {
       "turn_id": "S078-T007",
       "speaker": "C",
-      "text": "Ok em, cảm ơn nha.",
+      "text": "Ừ được rồi, cảm ơn em nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -128,7 +140,9 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked order.create: read_back_price, read_back_address"
+  ],
   "simulator_log": {
     "scenario_id": "J036",
     "call": "call_3",

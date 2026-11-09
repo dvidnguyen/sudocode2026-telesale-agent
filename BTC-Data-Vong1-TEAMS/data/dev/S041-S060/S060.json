@@ -20,7 +20,7 @@
     {
       "turn_id": "S060-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước anh có hỏi cái ghế ngồi ô tô Chicco với cái xe đẩy đó, giờ anh lấy cái ghế trước nha.",
+      "text": "Alo em, hôm trước anh có hỏi cái ghế ngồi ô tô Chicco với cái xe đẩy. Giờ anh lấy cái ghế thôi nha, xe đẩy để sau, em coi tổng tiền giúp anh.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,31 +30,26 @@
     {
       "turn_id": "S060-T002",
       "speaker": "A",
-      "text": "Dạ anh Việt, em giữ ghế Chicco cho anh ạ. Anh cho em xin địa chỉ giao hàng đầy đủ để em đọc lại đơn nhé?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S060-T003",
-      "speaker": "C",
-      "text": "Địa chỉ 140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM nha em. Mà thế là bao nhiêu tất cả?",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S060-T004",
-      "speaker": "A",
-      "text": "Dạ anh, ghế Chicco của anh là 4.990.000đ, được miễn phí vận chuyển và phí thu hộ 0đ ạ. Em đọc lại đơn: 1 ghế ngồi ô tô Chicco, giao về 140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM, thanh toán COD, dự kiến giao trong 1–2 ngày làm việc ạ. Anh xác nhận giúp em để em lên đơn nhé?",
+      "text": "Dạ anh Việt, ghế Chicco hôm nay còn hàng ạ, giá cuối là 4.990.000đ, đang được miễn phí vận chuyển và COD 0đ. Anh cho em xin địa chỉ giao đầy đủ để em đọc lại đơn rồi chốt giúp anh nhé?",
       "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-CAR",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-CAR",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-MB-CAR",
             "qty": 1,
             "customer_phone": "0991280845",
-            "address": "140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM",
             "basket_skus": [],
             "on": "2026-10-17"
           },
@@ -83,9 +78,25 @@
       ]
     },
     {
+      "turn_id": "S060-T003",
+      "speaker": "C",
+      "text": "Địa chỉ 140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM nha em. Mà tổng cộng hết bao nhiêu vậy em, có thêm gì nữa hông?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S060-T004",
+      "speaker": "A",
+      "text": "Dạ anh Việt, ghế Chicco 1 cái giá cuối 4.990.000đ, miễn phí vận chuyển và COD 0đ ạ. Em ghi nhận giao 140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM; anh xác nhận giúp em mình chốt đúng món ghế này nha?",
+      "tool_calls": []
+    },
+    {
       "turn_id": "S060-T005",
       "speaker": "C",
-      "text": "Ừ đúng rồi em, anh trả tiền lúc nhận hàng, em lên đơn đi nha.",
+      "text": "Ok em, chốt cái ghế đó thôi, anh trả tiền khi nhận hàng nha. Lên đơn giúp anh đi.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -95,7 +106,7 @@
     {
       "turn_id": "S060-T006",
       "speaker": "A",
-      "text": "Dạ anh Việt, em đã lên đơn OD600005 cho ghế Chicco rồi ạ, dự kiến giao ngày 20/10/2026. Đơn COD này bên em sẽ gọi xác nhận trước khi giao, anh để ý máy giúp em nhé.",
+      "text": "Dạ anh Việt, em đã lên đơn ghế Chicco cho anh rồi ạ, mã đơn OD600001. Dự kiến giao ngày 20/10, đơn COD nên bên em sẽ gọi xác nhận trước khi giao ạ.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -109,7 +120,7 @@
             "on": "2026-10-17"
           },
           "result": {
-            "order_id": "OD600005",
+            "order_id": "OD600001",
             "status": "created",
             "total_vnd": 4990000,
             "needs_confirmation_call": true,
@@ -121,7 +132,7 @@
     {
       "turn_id": "S060-T007",
       "speaker": "C",
-      "text": "Ok em, cái xe đẩy để anh coi thêm rồi tính sau nha. Cảm ơn em.",
+      "text": "Ừ ok em, vậy anh chờ giao nha. Cảm ơn em.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,

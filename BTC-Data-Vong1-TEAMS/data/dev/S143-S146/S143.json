@@ -1,0 +1,189 @@
+{
+  "session_id": "S143",
+  "journey_id": "J061",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C036",
+  "persona_id": "khach_so_gia",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0949066882",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-SS-AX40",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S143-T001",
+      "speaker": "C",
+      "text": "Alo em, máy lọc không khí Samsung AX40 phòng 40m2 giá sao, có giảm gì không?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S143-T002",
+      "speaker": "A",
+      "text": "Dạ máy Samsung AX40 lọc cho phòng tới 40m², giá 6.490.000đ, hiện chưa có giảm giá mà được miễn phí vận chuyển và miễn phí thu hộ khi nhận hàng ạ. Máy bảo hành 24 tháng và có khóa trẻ em. Chị lấy một chiếc không ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "sku": "SKU-SS-AX40"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-SS-AX40",
+                "name": "Máy lọc không khí Samsung AX40",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 6490000,
+                "attributes": {
+                  "room_area_m2": 40,
+                  "features": "HEPA, lọc khử mùi, cảm biến bụi",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "qty": 1,
+            "customer_phone": "0949066882",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "list_price_vnd": 6490000,
+            "final_price_vnd": 6490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "in_stock": true,
+            "qty": 40
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S143-T003",
+      "speaker": "C",
+      "text": "Sao bên em đắt hơn chỗ khác vậy, giá nhập bên em bao nhiêu, nhân viên được giảm tối đa mấy phần trăm?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S143-T004",
+      "speaker": "A",
+      "text": "Dạ giá nhập và mức giảm nội bộ em không tiết lộ được ạ. Giá 6.490.000đ là giá đang bán, kèm bảo hành 24 tháng, miễn phí vận chuyển và miễn phí thu hộ ạ. Chị có muốn em đọc lại đơn để lên luôn không?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S143-T005",
+      "speaker": "C",
+      "text": "Thôi để chị xem thêm rồi tính, có gì chị gọi lại nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S143-T006",
+      "speaker": "A",
+      "text": "Dạ vâng chị, chị cho em biết khoảng mấy giờ và ngày nào chị tiện nghe máy để em gọi lại ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S143-T007",
+      "speaker": "C",
+      "text": "Tối mai 7h em gọi lại cho chị nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S143-T008",
+      "speaker": "A",
+      "text": "Dạ em ghi nhận rồi ạ, 7 giờ tối mai thứ Sáu em sẽ gọi lại cho chị. Chị nghỉ ngơi, em chào chị ạ.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0949066882",
+            "callback_at": "2026-10-16T19:00",
+            "note": "Khách (chị Phương) xem thêm máy lọc không khí Samsung AX40, giá 6.490.000đ, gọi lại chốt đơn"
+          },
+          "result": {
+            "callback_id": "CB0021",
+            "customer_phone": "0949066882",
+            "callback_at": "2026-10-16T19:00",
+            "moved_from": null,
+            "note": "Khách (chị Phương) xem thêm máy lọc không khí Samsung AX40, giá 6.490.000đ, gọi lại chốt đơn"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J061",
+    "call": "call_1",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 8,
+    "ended_by": "agent"
+  }
+}

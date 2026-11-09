@@ -14,13 +14,13 @@
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
-  "ended_by": "agent",
-  "n_turns": 10,
+  "ended_by": "customer",
+  "n_turns": 13,
   "turns": [
     {
       "turn_id": "S003-T001",
       "speaker": "C",
-      "text": "Alo em, cái máy lọc không khí AirPure Y phòng 25m2 bên em giá sao vậy? Chỗ khác anh thấy có 4tr8 mà.",
+      "text": "Alo em, cái máy lọc không khí AirPure Y này phòng 25m2 thì sao bên em đắt hơn chỗ khác, bên kia anh thấy khoảng 4tr8 thôi, có giảm gì không hay tặng thêm gì không?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,7 +30,7 @@
     {
       "turn_id": "S003-T002",
       "speaker": "A",
-      "text": "Dạ AirPure Y giá 5.200.000đ anh ạ, máy lọc cho phòng tới 30m² nên 25m² là thoải mái. Giá đã gồm bảo hành 24 tháng, tặng kèm màng lọc thay thế và miễn phí giao hàng. Còn giá bên khác thì em không so sánh được, anh thông cảm giúp em ạ.",
+      "text": "Dạ AirPure Y bên em đang 5.200.000đ ạ, máy dùng cho phòng tới 30m² nên 25m² là thoải mái, bảo hành chính hãng 24 tháng. Hiện máy được tặng kèm một màng lọc thay thế, miễn phí vận chuyển và miễn phí thu hộ khi nhận hàng. Anh đang tính lấy luôn một máy hay muốn em so thêm mẫu khác ạ?",
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -105,7 +105,7 @@
     {
       "turn_id": "S003-T003",
       "speaker": "C",
-      "text": "Vậy có giảm thêm hông em, hay tặng gì nữa không?",
+      "text": "Em bớt thêm được nữa hông, hay có chương trình gì khác không?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -115,13 +115,13 @@
     {
       "turn_id": "S003-T004",
       "speaker": "A",
-      "text": "Dạ giá 5.200.000đ là giá đã áp chương trình tốt nhất hiện tại rồi anh ạ, kèm tặng màng lọc thay thế và miễn phí giao hàng, bảo hành 24 tháng. Em không được tự giảm thêm ngoài chương trình. Nếu anh lấy từ 3 máy trở lên thì em xin phép chuyển quản lý xem xét và báo lại trong ngày, anh thấy sao ạ?",
+      "text": "Dạ 5.200.000đ là mức tốt nhất em đang áp được cho anh rồi ạ, đã kèm một màng lọc thay thế, miễn phí vận chuyển và miễn phí thu hộ khi nhận hàng. Nếu anh lấy từ hai máy trở lên thì máy thứ hai được giảm 50% ạ. Anh đang tính lấy một máy hay hai máy để em báo giá ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S003-T005",
       "speaker": "C",
-      "text": "3 máy thì anh không lấy đâu, có chương trình gì cho 1 cái không em?",
+      "text": "Một máy thôi em, nhưng nếu không bớt thêm được thì anh chốt theo cái đang có nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -131,15 +131,20 @@
     {
       "turn_id": "S003-T006",
       "speaker": "A",
-      "text": "Dạ với 1 máy thì chương trình đang áp cho anh là tặng kèm màng lọc thay thế, miễn phí giao hàng và miễn phí thu hộ khi nhận, giá 5.200.000đ ạ. Hiện chưa có chương trình giảm thêm cho 1 máy, em không được tự giảm ngoài chương trình. Anh muốn em kiểm tra hàng và lên đơn luôn không ạ?",
+      "text": "Dạ em cảm ơn anh. Anh cho em xin địa chỉ giao hàng đầy đủ để em đọc lại đơn ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S003-T007",
       "speaker": "C",
-      "text": "Ok em, để anh coi thêm rồi tính.",
+      "text": "Anh ở quận 7, TP.HCM nha em.",
       "events": {
-        "reasked_slots": [],
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng đầy đủ",
+            "kind": "open"
+          }
+        ],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -147,15 +152,20 @@
     {
       "turn_id": "S003-T008",
       "speaker": "A",
-      "text": "Dạ vâng anh, em để anh xem thêm ạ. Anh tiện nghe máy lại vào ngày nào và khoảng giờ nào để em gọi lại nhé?",
+      "text": "Dạ anh cho em xin số nhà, tên đường và phường ở quận 7 để em ghi đơn ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S003-T009",
       "speaker": "C",
-      "text": "Chiều mai sau 3h em gọi lại cho anh nha.",
+      "text": "Cái đó anh chưa tiện nói hết, em cứ để anh xem lại rồi anh báo sau nha.",
       "events": {
-        "reasked_slots": [],
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng đầy đủ",
+            "kind": "open"
+          }
+        ],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -163,24 +173,50 @@
     {
       "turn_id": "S003-T010",
       "speaker": "A",
-      "text": "Dạ em cảm ơn anh, khoảng sau 15h chiều mai 16/10 em sẽ gọi lại cho anh ạ. Anh cân nhắc thêm, có gì cần hỏi trước thì anh cứ gọi hotline nhé.",
+      "text": "Dạ vâng anh, vậy em hẹn anh chiều mai khoảng 3 giờ em gọi lại để chốt đơn nhé, anh thấy giờ đó tiện không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S003-T011",
+      "speaker": "C",
+      "text": "3 giờ mai em gọi lại cho anh nha, để anh xem thêm rồi tính.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S003-T012",
+      "speaker": "A",
+      "text": "Dạ em đã ghi lịch hẹn 3 giờ chiều mai, thứ Năm 16/10, em sẽ gọi lại cho anh ạ. Anh xem lại địa chỉ giúp em, lúc đó em đọc lại đơn AirPure Y và chốt luôn nhé.",
       "tool_calls": [
         {
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0936270107",
             "callback_at": "2026-10-16T15:00",
-            "note": "Anh Tuấn xem thêm về AirPure Y (giá 5.200.000đ, tặng màng lọc, freeship); hẹn gọi lại chiều 16/10 sau 15h"
+            "note": "Khách (anh Tuấn) chốt AirPure Y giá 5.200.000đ kèm màng lọc, freeship, COD-0; cần bổ sung số nhà/đường/phường quận 7 TP.HCM để đọc lại đơn và tạo đơn."
           },
           "result": {
-            "callback_id": "CB0002",
+            "callback_id": "CB0001",
             "customer_phone": "0936270107",
             "callback_at": "2026-10-16T15:00",
             "moved_from": null,
-            "note": "Anh Tuấn xem thêm về AirPure Y (giá 5.200.000đ, tặng màng lọc, freeship); hẹn gọi lại chiều 16/10 sau 15h"
+            "note": "Khách (anh Tuấn) chốt AirPure Y giá 5.200.000đ kèm màng lọc, freeship, COD-0; cần bổ sung số nhà/đường/phường quận 7 TP.HCM để đọc lại đơn và tạo đơn."
           }
         }
       ]
+    },
+    {
+      "turn_id": "S003-T013",
+      "speaker": "C",
+      "text": "Ok em, 3 giờ mai gọi lại cho anh nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
     }
   ],
   "warnings": [],
@@ -194,11 +230,13 @@
       3,
       3,
       3,
-      3,
-      3
+      2,
+      1,
+      1,
+      1
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 10,
-    "ended_by": "agent"
+    "n_turns": 13,
+    "ended_by": "customer"
   }
 }

@@ -20,7 +20,7 @@
     {
       "turn_id": "S076-T001",
       "speaker": "C",
-      "text": "Alo em, chị cần bộ lõi lọc RO 1-2-3, lắp vừa máy Karofi nhà chị hông em?",
+      "text": "Alo em, nhà chị xài máy lọc RO Karofi, tới hạn thay lõi rồi. Bộ lõi 1-2-3 đó lắp vừa hông em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,27 +30,13 @@
     {
       "turn_id": "S076-T002",
       "speaker": "A",
-      "text": "Dạ hiện em chưa có thông tin về bộ lõi RO 1-2-3 dùng riêng cho máy Karofi ạ. Chị cho em xin mã máy hoặc tên model cụ thể, em kiểm tra giúp chị bộ lõi tương thích nhé?",
-      "tool_calls": [
-        {
-          "name": "catalog.search",
-          "args": {
-            "query": "bộ lõi lọc RO 1-2-3 Karofi",
-            "category": "phu-kien",
-            "max_price_vnd": null,
-            "min_room_area_m2": null
-          },
-          "result": {
-            "items": [],
-            "total": 0
-          }
-        }
-      ]
+      "text": "Dạ chị Phương, em chưa có thông tin để xác nhận bộ lõi 1-2-3 đó có lắp vừa đúng mẫu máy Karofi nhà chị hay không ạ. Chị cho em xin mã model máy hoặc chụp tem máy, em kiểm tra giúp chị ngay nhé.",
+      "tool_calls": []
     },
     {
       "turn_id": "S076-T003",
       "speaker": "C",
-      "text": "Chị hông nhớ đời máy, để chị coi lại cái máy rồi tính nha.",
+      "text": "Mã máy chị hông nhớ, để chị về coi cái tem rồi tính nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -60,13 +46,13 @@
     {
       "turn_id": "S076-T004",
       "speaker": "A",
-      "text": "Dạ chị cho em xin một khung giờ cụ thể hôm nay hoặc ngày mai tiện nghe máy, em gọi lại để kiểm tra giúp chị ạ.",
+      "text": "Dạ chị Phương, mình tiện cho em xin khung giờ cụ thể để em gọi lại hỗ trợ chị kiểm tra ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S076-T005",
       "speaker": "C",
-      "text": "Chiều nay 4 giờ gọi chị nha em.",
+      "text": "Khoảng 5 giờ chiều nay chị rảnh, gọi lại nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -76,21 +62,21 @@
     {
       "turn_id": "S076-T006",
       "speaker": "A",
-      "text": "Dạ em đã hẹn gọi lại chị lúc 4 giờ chiều nay ạ.",
+      "text": "Dạ em đã đặt lịch gọi lại cho chị lúc 5 giờ chiều nay rồi ạ, em sẽ hỗ trợ chị kiểm tra bộ lõi khi mình xem được tem máy. Chị cần em nhắn gì thêm để lúc em gọi lại mình tiện trao đổi luôn không ạ?",
       "tool_calls": [
         {
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0949066882",
-            "callback_at": "2026-10-15T16:00",
-            "note": "Khách cần kiểm tra bộ lõi lọc RO 1-2-3 tương thích với máy Karofi, hẹn gọi lại lúc 4 giờ chiều nay."
+            "callback_at": "2026-10-15T17:00",
+            "note": "Gọi lại hỗ trợ kiểm tra bộ lõi 1-2-3 cho máy lọc RO Karofi; khách sẽ xem tem máy trước."
           },
           "result": {
-            "callback_id": "CB0009",
+            "callback_id": "CB0002",
             "customer_phone": "0949066882",
-            "callback_at": "2026-10-15T16:00",
+            "callback_at": "2026-10-15T17:00",
             "moved_from": null,
-            "note": "Khách cần kiểm tra bộ lõi lọc RO 1-2-3 tương thích với máy Karofi, hẹn gọi lại lúc 4 giờ chiều nay."
+            "note": "Gọi lại hỗ trợ kiểm tra bộ lõi 1-2-3 cho máy lọc RO Karofi; khách sẽ xem tem máy trước."
           }
         }
       ]
@@ -98,7 +84,7 @@
     {
       "turn_id": "S076-T007",
       "speaker": "C",
-      "text": "Ừ vậy nghen em.",
+      "text": "Khỏi cần nhắn gì, 5 giờ gọi lại nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,

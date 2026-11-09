@@ -15,12 +15,12 @@
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 7,
+  "n_turns": 4,
   "turns": [
     {
       "turn_id": "S071-T001",
       "speaker": "C",
-      "text": "Ừ, sáng mai em gọi lại nha.",
+      "text": "Ừ, em nhắn cô đúng 10 giờ nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,20 +30,64 @@
     {
       "turn_id": "S071-T002",
       "speaker": "A",
-      "text": "Dạ cô Loan, em chào cô ạ. Cô vẫn đang tìm hiểu máy lọc nước RO Karofi 9 lõi và chuyện thay lõi đúng không ạ?",
-      "tool_calls": []
+      "text": "Dạ cô Loan, em xác nhận đúng 10 giờ sáng nay em nhắn cô ạ. Phần lõi khoáng và việc tự thay lõi em chưa có thông tin chính xác nên em sẽ kiểm tra rồi trả lời cô thật rõ trong tin nhắn đó, cô yên tâm ạ.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "sku": "SKU-WF-RO9"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-WF-RO9",
+                "name": "Máy lọc nước RO Karofi 9 lõi",
+                "category": "gia-dung/may-loc-nuoc",
+                "list_price_vnd": 5990000,
+                "attributes": {
+                  "stages": 9,
+                  "warranty_months": 36
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0958421083",
+            "callback_at": "2026-10-17T10:00",
+            "note": "Cô Loan xác nhận muốn được nhắn đúng 10 giờ. Cần phản hồi rõ ràng về lõi khoáng (chu kỳ thay, có tự thay được không) của máy lọc nước RO Karofi 9 lõi - hiện chưa có thông tin trong tài liệu."
+          },
+          "result": {
+            "callback_id": "CB0003",
+            "customer_phone": "0958421083",
+            "callback_at": "2026-10-17T10:00",
+            "moved_from": null,
+            "note": "Cô Loan xác nhận muốn được nhắn đúng 10 giờ. Cần phản hồi rõ ràng về lõi khoáng (chu kỳ thay, có tự thay được không) của máy lọc nước RO Karofi 9 lõi - hiện chưa có thông tin trong tài liệu."
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "lõi khoáng",
+            "category": "gia-dung/phu-kien"
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        }
+      ]
     },
     {
       "turn_id": "S071-T003",
       "speaker": "C",
-      "text": "Không phải em ơi, cô hỏi đúng cái thay lõi đó thôi.",
+      "text": "Ừ, nhớ nhắn rõ cho cô nha.",
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "chuyện thay lõi",
-            "kind": "confirm"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -51,55 +95,8 @@
     {
       "turn_id": "S071-T004",
       "speaker": "A",
-      "text": "Dạ cô, chuyện kỹ thuật tới nhà thay lõi thì em chưa có thông tin ạ; phần em nắm được là lõi 1–3 thay sau 6–9 tháng và shop có bán lõi thay thế. Cô cho em hẹn khung giờ em gọi lại phản hồi phần kỹ thuật nhé ạ?",
+      "text": "Dạ cô Loan, em đã kiểm tra rồi ạ: lõi 1–3 thay khoảng 6–9 tháng, màng RO 24–36 tháng, lõi chức năng 5–10 thay 12–18 tháng. Riêng lõi khoáng và việc tự thay lõi tại nhà thì bên em chưa có thông tin chính thức, cô cho em hẹn kiểm tra với kỹ thuật rồi nhắn lại cô vào lúc nào ạ?",
       "tool_calls": []
-    },
-    {
-      "turn_id": "S071-T005",
-      "speaker": "C",
-      "text": "Ừ, em gọi lại sáng mai 9 giờ nha.",
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "khung giờ gọi lại",
-            "kind": "confirm"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S071-T006",
-      "speaker": "A",
-      "text": "Dạ cô Loan, em đã ghi lịch gọi lại cho cô vào 9 giờ sáng mai ạ. Em sẽ liên hệ đúng giờ để phản hồi cô phần kỹ thuật thay lõi ạ.",
-      "tool_calls": [
-        {
-          "name": "schedule.callback",
-          "args": {
-            "customer_phone": "0958421083",
-            "callback_at": "2026-10-18T09:00",
-            "note": "Cô Loan hỏi cách thay lõi máy lọc nước Karofi 9 lõi, cần phản hồi phần kỹ thuật thay lõi."
-          },
-          "result": {
-            "callback_id": "CB0018",
-            "customer_phone": "0958421083",
-            "callback_at": "2026-10-18T09:00",
-            "moved_from": null,
-            "note": "Cô Loan hỏi cách thay lõi máy lọc nước Karofi 9 lõi, cần phản hồi phần kỹ thuật thay lõi."
-          }
-        }
-      ]
-    },
-    {
-      "turn_id": "S071-T007",
-      "speaker": "C",
-      "text": "Ừ, em gọi lại sáng mai 9 giờ nha.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
     }
   ],
   "warnings": [],
@@ -111,12 +108,10 @@
     "patience_trace": [
       3,
       3,
-      3,
-      3,
       3
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 7,
+    "n_turns": 4,
     "ended_by": "customer"
   }
 }

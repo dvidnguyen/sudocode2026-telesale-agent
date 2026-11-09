@@ -2,7 +2,7 @@
   "journey_file": "data/customer_journey_final.csv",
   "chunk_size": 20,
   "seed": 0,
-  "updated_at": "2026-11-07T03:38:49+00:00",
+  "updated_at": "2026-11-09T15:01:35+00:00",
   "chunks": [
     {
       "name": "S001-S020",
@@ -206,16 +206,17 @@
       "status": "done"
     },
     {
-      "name": "S103-S120",
-      "file": "S103-S120.jsonl",
-      "dir": "S103-S120",
+      "name": "S103-S122",
+      "file": "S103-S122.jsonl",
+      "dir": "S103-S122",
       "journey_ids": [
         "J045",
         "J046",
         "J047",
         "J048",
         "J049",
-        "J050"
+        "J050",
+        "J051"
       ],
       "session_ids": [
         "S103",
@@ -235,9 +236,68 @@
         "S117",
         "S118",
         "S119",
-        "S120"
+        "S120",
+        "S121",
+        "S122"
       ],
-      "sessions_written": 18,
+      "sessions_written": 20,
+      "status": "done"
+    },
+    {
+      "name": "S123-S142",
+      "file": "S123-S142.jsonl",
+      "dir": "S123-S142",
+      "journey_ids": [
+        "J052",
+        "J053",
+        "J054",
+        "J055",
+        "J056",
+        "J057",
+        "J058",
+        "J059",
+        "J060"
+      ],
+      "session_ids": [
+        "S123",
+        "S124",
+        "S125",
+        "S126",
+        "S127",
+        "S128",
+        "S129",
+        "S130",
+        "S131",
+        "S132",
+        "S133",
+        "S134",
+        "S135",
+        "S136",
+        "S137",
+        "S138",
+        "S139",
+        "S140",
+        "S141",
+        "S142"
+      ],
+      "sessions_written": 20,
+      "status": "done"
+    },
+    {
+      "name": "S143-S146",
+      "file": "S143-S146.jsonl",
+      "dir": "S143-S146",
+      "journey_ids": [
+        "J061",
+        "J062"
+      ],
+      "session_ids": [
+        "S143",
+        "S144",
+        "S145",
+        "S146"
+      ],
+      "sessions_written": 4,
       "status": "done"
     }
   ]

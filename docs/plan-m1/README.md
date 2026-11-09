@@ -24,6 +24,8 @@ Phần lõi của đề (Session Continuity: nhận diện khách, Call Brief, b
 
 - 2026-11-07 (chiều): C.3 xong — `mcp-catalog` + `mcp-memory` (SDK `mcp` 1.30), harness và CLI đi qua MCP, 12 test MCP (có 1 ca stdio thật), overhead p95 0,87 ms; còn reconnect giữa cuộc và chạy tay 7 kịch bản mẫu. `docs/architecture/mcp.md`.
 
+- 2026-11-09: C.1 thêm 12 journey ca khó (J051–J062, đã duyệt) → 146 phiên. Simulator kiểm luật chốt đơn / giá phiên cũ / mã SKU bằng code, kiểm tồn kho trước khi lên đơn, chặn đơn trùng; sinh lại 36 journey, 14/14 gate cứng PASS. J051 có lại đoạn đổi ý (cần duyệt lại spec). Đã commit + push `feat/hard-case-journeys` (1fd9ca9). Sau đó thêm kiểm giá theo từng sản phẩm và tổng tiền (gate `wrong_product_price`, `wrong_total`, giá phiên cũ theo sản phẩm): 16/16 gate cứng PASS, không cần sinh lại; chưa commit. Gán nhãn C.4 chưa làm.
+
 ## Thứ tự làm (chốt 2026-11-07)
 
 1. C.1 — PII (xem `c1` mục A)
