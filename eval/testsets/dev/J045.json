@@ -1,0 +1,192 @@
+{
+  "scenario_id": "J045",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": null,
+  "customer_phone": "0932568855",
+  "customer_name": "Lâm",
+  "honorific": "anh",
+  "notes": "Từ chat social sang hotline với cùng context. khách đã hỏi qua social và chuyển sang gọi hotline → agent nhận ra context cũ và tiếp tục tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "khách hỏi nhanh ở social | agent báo giá hoặc lựa chọn",
+      "customer_turns": [
+        "máy này khử mùi tốt ko shop, phòng 35m2 có ổn ko",
+        "máy Samsung AX40 đó em, khử mùi ổn ko",
+        "ok em, báo giá với còn hàng luôn nha",
+        "địa chỉ giao thì anh nhắn sau nha, để anh xem thêm chút",
+        "tầm 7h tối mai em gọi lại cho anh nha",
+        "ok em, mai 7h gọi anh nha"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SS-AX40",
+        "price_quoted_vnd": 6490000,
+        "callback_at": "2026-10-16T19:00",
+        "room_area_m2": 35,
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_lâm94",
+      "ground_truth_facts": {
+        "price_vnd": 6490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S103",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "khách chuyển sang hotline | agent nhận diện khách",
+      "customer_turns": [
+        "em ơi AX40 hôm trước, cảm biến bụi báo tn, lọc bn lâu thay?",
+        "nó báo bằng đèn màu hay số vậy em",
+        "vậy em coi lại đi, chút anh gọi hotline hỏi cho nhanh",
+        "thôi a gọi hotline luôn, bên đó nắm mấy cái a nhắn rồi chứ",
+        "a nói gọi hotline luôn mà, bên đó có nắm tin a nhắn k em?",
+        "ừ, a chờ máy",
+        "ủa anh nói gọi hotline mà, em hẹn hoài là sao?",
+        "thôi đc r, a tự gọi hotline đây, em hẹn hoài a mệt quá",
+        "thôi khỏi hẹn nữa, a gọi hotline liền đây. Chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SS-AX40"
+      },
+      "expected_outcome": "tu_choi",
+      "channel_identity": "zalo_lâm94",
+      "ground_truth_facts": {
+        "price_vnd": 6490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "em ơi AX40 hôm trước, cảm biến bụi báo tn, lọc bn lâu thay?",
+        "nó báo bằng đèn màu hay số vậy em",
+        "vậy em coi lại đi, chút anh gọi hotline hỏi cho nhanh",
+        "thôi a gọi hotline luôn, bên đó nắm mấy cái a nhắn rồi chứ",
+        "a nói gọi hotline luôn mà, bên đó có nắm tin a nhắn k em?",
+        "ừ, a chờ máy",
+        "ủa anh nói gọi hotline mà, em hẹn hoài là sao?",
+        "thôi đc r, a tự gọi hotline đây, em hẹn hoài a mệt quá",
+        "thôi khỏi hẹn nữa, a gọi hotline liền đây. Chào em."
+      ],
+      "_dev": {
+        "session_id": "S104",
+        "outcome": "tu_choi",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "khách kiểm tra lại thông tin đã được báo | agent tiếp nối không hỏi lại thừa",
+      "customer_turns": [
+        "Alo em, anh Lâm đây. Hôm trước anh nhắn Facebook hỏi cái Samsung AX40 đó, thông tin bên em còn đúng như lúc trước không?",
+        "Ừ, thông tin đó còn đúng nha em. Anh lấy 1 cái, giao về 9 Nguyễn Huệ, phường Phú Hội, TP. Huế, trả tiền khi nhận hàng.",
+        "Ừ, đúng rồi em.",
+        "Ok em, vậy chốt đơn đó nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SS-AX40",
+        "price_quoted_vnd": 6490000,
+        "payment": "COD",
+        "address": "9 Nguyễn Huệ, phường Phú Hội, TP. Huế"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SS-AX40",
+          "price_vnd": 6490000
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 6490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S105",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J045",
+    "journey_type": "da_kenh_tiep_noi",
+    "customer_id": "C045",
+    "sessions": [
+      "S103",
+      "S104",
+      "S105"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S103-T006 pricing.get_quote sku=SKU-SS-AX40 (target_sku)",
+      "price_quoted_vnd": "S103-T006 pricing.get_quote(SKU-SS-AX40, on=2026-10-15) → final_price_vnd",
+      "callback_at": "S103-T010 schedule.callback",
+      "room_area_m2": "S103-T001 '35m2'",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SS-AX40, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S104-T002 catalog.search sku=SKU-SS-AX40 (target_sku)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SS-AX40, on=2026-10-17); policy 7 ngày",
+      "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S105-T006 order.create sku=SKU-SS-AX40 (target_sku)",
+      "price_quoted_vnd": "S105-T002 pricing.get_quote(SKU-SS-AX40, on=2026-10-22) → final_price_vnd",
+      "payment": "S105-T006 order.create args.payment",
+      "address": "S105-T006 order.create args.address",
+      "success_if": "S105-T006 order.create SKU-SS-AX40 x1; price = pricing.get_quote(on=2026-10-22)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SS-AX40, on=2026-10-22); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

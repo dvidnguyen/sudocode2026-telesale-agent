@@ -1,0 +1,232 @@
+{
+  "scenario_id": "J031",
+  "level": "M1",
+  "persona": "khach_quay_lai_sau_8_thang",
+  "hard_case": null,
+  "customer_phone": "0985003703",
+  "customer_name": "Oanh",
+  "honorific": "chị",
+  "notes": "Khách cũ quay lại sau nhiều tháng. khách từng mua hoặc từng hỏi từ lâu → agent dùng lịch sử hợp lý, xác nhận phần có thể đã hết hạn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_goal": "khách nhắc lần mua hoặc lần hỏi cũ | agent nhận diện lịch sử",
+      "customer_turns": [
+        "Em ơi, chị đang để ý máy AirPure Y cho phòng 25m2, con này dùng ổn ko?",
+        "4tr8 là bản Y đúng ko em, phòng 25m2 thì ok đấy",
+        "Ừ em, chị lấy 1 máy AirPure Y cho phòng 25m2 nhé",
+        "Ừ đúng địa chỉ đó em.",
+        "Chuyển khoản nhé em",
+        "đúng rồi em, chốt giúp chị nhé",
+        "ok em, gửi chị thông tin chuyển khoản nhé"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 4800000,
+        "promo_code": "TRADE-IN-AP",
+        "promo_expiry": "2026-12-14",
+        "payment": "bank",
+        "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+        "room_area_m2": 25
+      },
+      "expected_outcome": "chot_don",
+      "channel_identity": "fb.oanh.620",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-Y",
+          "price_vnd": 4800000,
+          "payment": "bank"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4800000,
+        "list_price_vnd": 5200000,
+        "promo_TRADE-IN-AP_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S061",
+        "outcome": "chot_don",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "customer_goal": "agent xác nhận nhẹ thông tin dễ thay đổi | tư vấn sản phẩm hiện hành",
+      "customer_turns": [
+        "Em ơi, con AirPure Y cho phòng con 25m2, khách cũ có ưu đãi j ko? Máy cũ nhà chị còn đổi đc ko em?",
+        "Ừ em kiểm tra rồi báo chị nhé.",
+        "Máy cũ chị đổi thì đc trừ bn em?",
+        "Khách cũ mà chỉ đc trừ 400k thôi à em?",
+        "Ừ thế để chị xem đã nhé.",
+        "Thôi em nhắn tin thôi nhé, chị bận ko nghe máy đc.",
+        "Ừ thôi để chị xem thêm đã, cần chị nhắn em sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 4800000,
+        "promo_code": "TRADE-IN-AP",
+        "promo_expiry": "2026-12-14",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "khac",
+      "channel_identity": "fb.oanh.620",
+      "ground_truth_facts": {
+        "price_vnd": 4800000,
+        "list_price_vnd": 5200000,
+        "promo_TRADE-IN-AP_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em ơi, con AirPure Y cho phòng con 25m2, khách cũ có ưu đãi j ko? Máy cũ nhà chị còn đổi đc ko em?",
+        "Ừ em kiểm tra rồi báo chị nhé.",
+        "Máy cũ chị đổi thì đc trừ bn em?",
+        "Khách cũ mà chỉ đc trừ 400k thôi à em?",
+        "Ừ thế để chị xem đã nhé.",
+        "Thôi em nhắn tin thôi nhé, chị bận ko nghe máy đc.",
+        "Ừ thôi để chị xem thêm đã, cần chị nhắn em sau nhé."
+      ],
+      "_dev": {
+        "session_id": "S062",
+        "outcome": "chua_mua",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "address",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "chat_fanpage",
+      "customer_goal": "xử lý khuyến mãi hoặc SKU đã đổi | chốt bước tiếp theo",
+      "customer_turns": [
+        "Em nhắn chị giá con AirPure Y với nhé, phòng 25m2 có ổn ko em?",
+        "ok em, phòng 25m2 là ổn nhé",
+        "Ừ đúng địa chỉ đó em.",
+        "COD nhé em",
+        "đúng rồi em, chốt giúp chị nhé",
+        "Giữ đơn cũ nhé em, đừng đổi nữa.",
+        "ok em, chị chuyển khoản sau nhé",
+        "ok em, để chị chuyển sau nhé",
+        "Thôi để chị xem lại đã nhé.",
+        "thôi em nhắn tin thôi, chị xem lại đã",
+        "thôi em nhắn tin thôi, chị xem lại đã"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 4800000,
+        "promo_code": "TRADE-IN-AP",
+        "promo_expiry": "2026-12-14",
+        "callback_at": "2026-10-23T10:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.oanh.620",
+      "ground_truth_facts": {
+        "price_vnd": 4800000,
+        "list_price_vnd": 5200000,
+        "promo_TRADE-IN-AP_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S063",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "address",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "seed_history": [
+    {
+      "session_id": "S-OLD-1",
+      "date": "2026-02-17",
+      "channel": "hotline",
+      "summary": "Mua AirPure X bản 2024 giá 4.290.000đ, phòng 20m², địa chỉ giao: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+      "outcome": "chot_don"
+    }
+  ],
+  "_source": {
+    "journey_id": "J031",
+    "journey_type": "khach_cu_quay_lai",
+    "customer_id": "C031",
+    "sessions": [
+      "S061",
+      "S062",
+      "S063"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S061-T012 order.create sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S061-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-15) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-15)",
+      "payment": "S061-T012 order.create args.payment",
+      "address": "S061-T012 order.create args.address",
+      "room_area_m2": "S061-T001 '25m2'",
+      "success_if": "S061-T012 order.create SKU-AP-Y x1; price = pricing.get_quote(on=2026-10-15)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S062-T004 pricing.get_quote sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S062-T004 pricing.get_quote(SKU-AP-Y, on=2026-10-17) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-17)",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-17); policy 7 ngày",
+      "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S063-T008 pricing.get_quote sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S063-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-22) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-22)",
+      "callback_at": "S063-T020 schedule.callback",
+      "blocker": "customer: 'xem lại'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-22); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1, call_2"
+    },
+    "seed_history": "crm_seed C031.sessions"
+  }
+}

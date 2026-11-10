@@ -1,0 +1,176 @@
+{
+  "scenario_id": "J032",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": null,
+  "customer_phone": "0965384535",
+  "customer_name": "Tâm",
+  "honorific": "chị",
+  "notes": "Từ đơn đã mua đến đổi size hoặc đổi biến thể. khách đã mua hàng và kỳ vọng shop nhớ đơn → agent xử lý đổi size đúng đơn, đúng chính sách.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "khách gọi lại sau khi nhận hàng | agent nhận diện đơn cũ",
+      "customer_turns": [
+        "Alo em, hôm trước chị có đặt cái máy hút sữa Spectra S1 mà chưa thấy giao, em coi giúp chị tới đâu rồi.",
+        "Ừ em coi giúp chị. Mà lỡ chị dùng không hợp thì có đổi được không em?",
+        "Chị chưa nhận hàng mà, để nhận rồi tính. Vài hôm nữa chị gọi lại nha.",
+        "Mai thì chị chưa chắc nhận được hàng. Để chị nhận xong rồi gọi lại, không cần hẹn giờ đâu em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP1",
+        "order_id": "OD301177",
+        "callback_at": "2026-10-16T10:00",
+        "blocker": "cho nhan hang"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 4290000,
+        "promo_PUMP-GIFT_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S064",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "khách nêu nhu cầu đổi size | agent kiểm tra chính sách và tồn kho",
+      "customer_turns": [
+        "Alo em, chị nhận máy rồi mà hút thấy yếu quá, giờ chị muốn đổi sang cái khác thì làm sao, có mất phí gì không?",
+        "Chị chưa chốt mẫu nào đâu, em nói giúp chị thủ tục với phí đổi trước đã.",
+        "Ừ em, vậy chị muốn làm đổi sang mẫu khác thôi, em tạo giúp chị luôn nha.",
+        "Chị chưa chốt mẫu nào, em cứ tạo yêu cầu đổi trước cho chị nha.",
+        "Chị chưa chốt mẫu nào, em cho chị xem thêm vài mẫu hút mạnh hơn với.",
+        "Vậy mẫu này còn yếu hơn thì thôi, chị không đổi nữa."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP2",
+        "price_quoted_vnd": 5990000,
+        "order_id": "OD301177"
+      },
+      "expected_outcome": "tu_choi",
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S065",
+        "outcome": "tu_choi",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "order_id"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "order_id",
+        "blocker"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "xác nhận phương án đổi | cập nhật đơn",
+      "customer_turns": [
+        "Alo em, chị tính lại rồi, chị chốt đổi sang cái Medela Swing Maxi. Em làm thủ tục đổi giúp chị luôn nha.",
+        "Ừ, chênh 1 triệu 7 thì được, em làm luôn đi."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP2",
+        "order_id": "OD301177"
+      },
+      "expected_outcome": "khac",
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "exchange_product",
+          "new_variant_sku": "SKU-MB-PUMP2",
+          "order_id": "OD301177"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7,
+        "exchange_fee_vnd": 0,
+        "new_price_vnd": 5990000
+      },
+      "_dev": {
+        "session_id": "S066",
+        "outcome": "doi_size",
+        "planned_outcome": "doi_size",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "order_id",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "order_id",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J032",
+    "journey_type": "da_mua_doi_size",
+    "customer_id": "C032",
+    "sessions": [
+      "S064",
+      "S065",
+      "S066"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S064-T002 đơn CRM OD301177 → SKU-MB-PUMP1",
+      "order_id": "S064-T002 order_id from CRM orders",
+      "callback_at": "S064-T006 schedule.callback",
+      "blocker": "customer: 'nhận rồi tính'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP1, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S065-T010 pricing.get_quote sku=SKU-MB-PUMP2",
+      "price_quoted_vnd": "S065-T010 pricing.get_quote(SKU-MB-PUMP2, on=2026-10-17) → final_price_vnd",
+      "order_id": "S065-T002 order_id from CRM orders",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP2, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "S065-T002, S065-T004 khách chưa chọn mẫu đổi",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S066-T002 order.update sku=SKU-MB-PUMP2",
+      "order_id": "S066-T002 order_id from CRM orders",
+      "success_if": "S066-T002 order.update {'action': 'exchange_product', 'new_variant_sku': 'SKU-MB-PUMP2', 'order_id': 'OD301177'}",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP2, on=2026-10-22); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1, call_2",
+      "must_carry_over": "fact của call_1, call_2"
+    }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Cuộc 2 khách muốn đổi sang mẫu khác nhưng chưa chọn (S065-T002 'Chị chưa chốt mẫu nào'), nên hỏi mở 'đổi sang mẫu nào' là hợp lệ; product_advised của cuộc 1 là máy đang dùng (Spectra S1 từ đơn CRM), không phải mẫu đổi. Bỏ product_advised khỏi must_not_ask cuộc 2."
+  }
+}

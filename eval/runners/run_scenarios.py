@@ -136,7 +136,7 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
             session = f"{run_id}-{sid}-{call_name}"
             identity, channel = identity_of(scn, call)
             if first_call and scn.get("seed_history") and config == "full":
-                customer = resolve({"phone": scn["customer_phone"]}, agent.crm)
+                customer = resolve(identity, agent.crm)  # the first call's channel identity (a shared phone alone is ambiguous)
                 if customer["status"] == "known" and memory is not None:
                     n = await seed_history(memory, customer["customer_id"], scn["seed_history"], log)
                     log(f"[{config}] {sid} seed_history: {n} session(s) → {customer['customer_id']}")

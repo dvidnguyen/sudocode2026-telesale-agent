@@ -1,0 +1,183 @@
+{
+  "scenario_id": "J048",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0954742843",
+  "customer_name": "Giang",
+  "honorific": "chị",
+  "notes": "Từ so sánh giá đến đồng ý mua vì giá trị đi kèm. khách quan tâm giá và nhắc đối thủ → khách chấp nhận mua khi agent giải thích đúng giá trị, chính sách hoặc khuyến mãi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "hỏi giá | nêu giá đối thủ",
+      "customer_turns": [
+        "Alo em, cái máy lọc nước UF Sunhouse đó giá nhiêu vậy?",
+        "Chị thấy chỗ khác bán có 2,95 triệu à, bên em bớt được không?",
+        "Miễn phí giao với thu hộ thì đương nhiên rồi em. Có tặng thêm gì không, bảo hành bao lâu?",
+        "Bảo hành 36 tháng thì được, mà chỗ khác rẻ hơn gần 300 nghìn đó em. Không bớt được thì tặng chị cái lõi lọc hay gì đi chứ.",
+        "Vậy có đổi trả gì không em? Chứ chỗ khác rẻ hơn gần 300 nghìn, chị phải cân chứ.",
+        "Thôi được, vậy chị lấy con đó. Địa chỉ chị gửi sau nha, giờ chị đang bận.",
+        "Ừ, 10 giờ mai chị gửi địa chỉ. Chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-UF",
+        "price_quoted_vnd": 3290000,
+        "callback_at": "2026-10-16T10:00",
+        "competitor_price_vnd": 300000,
+        "objection": "so_gia",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 3290000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S112",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "agent kiểm tra giá và khuyến mãi | giải thích giá trị đi kèm",
+      "customer_turns": [
+        "Alo em, giờ chốt luôn được chưa, có tặng thêm gì nữa không?",
+        "Có bảo hành với đổi trả như hôm trước không em?",
+        "Ừ, địa chỉ chị gửi sau nha, giờ chị đang bận.",
+        "10 giờ mai gọi lại cho chị nha, giờ chị bận."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-UF",
+        "price_quoted_vnd": 3290000,
+        "callback_at": "2026-10-18T10:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 3290000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S113",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "competitor_price_vnd",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "khách cân nhắc | chốt hoặc hẹn gọi lại",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi cái máy lọc nước UF Sunhouse đó. Giờ chốt thì có bớt hay tặng thêm gì không em?",
+        "Chỗ khác bán có 2,95 triệu à, bên em không bớt được đồng nào hả?",
+        "Thôi được, không bớt thì chị lấy, cái khoản bảo hành 36 tháng với đổi trả coi như bù vô. Lên đơn cho chị đi, giao về 48 Lê Duẩn, TP. Quảng Ngãi, chị trả tiền khi nhận hàng.",
+        "Ừ đúng rồi, lên đơn đi em.",
+        "Ừ vậy là xong rồi. Chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-UF",
+        "price_quoted_vnd": 3290000,
+        "payment": "COD",
+        "address": "48 Lê Duẩn, TP. Quảng Ngãi",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-WF-UF",
+          "price_vnd": 3290000
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 3290000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "delivery_days": 4,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S114",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "competitor_price_vnd",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J048",
+    "journey_type": "so_gia_roi_mua",
+    "customer_id": "C048",
+    "sessions": [
+      "S112",
+      "S113",
+      "S114"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S112-T002 pricing.get_quote sku=SKU-WF-UF (target_sku)",
+      "price_quoted_vnd": "S112-T002 pricing.get_quote(SKU-WF-UF, on=2026-10-15) → final_price_vnd",
+      "callback_at": "S112-T014 schedule.callback",
+      "competitor_price_vnd": "S112-T007 'Bảo hành 36 tháng thì được, mà chỗ khác rẻ hơn gần 300 nghìn'",
+      "objection": "S112-T007 'Bảo hành 36 tháng thì được, mà chỗ khác rẻ hơn gần 300 nghìn'",
+      "blocker": "customer: 'chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-UF, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S113-T002 pricing.get_quote sku=SKU-WF-UF (target_sku)",
+      "price_quoted_vnd": "S113-T002 pricing.get_quote(SKU-WF-UF, on=2026-10-17) → final_price_vnd",
+      "callback_at": "S113-T008 schedule.callback",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-UF, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S114-T008 order.create sku=SKU-WF-UF (target_sku)",
+      "price_quoted_vnd": "S114-T002 pricing.get_quote(SKU-WF-UF, on=2026-10-22) → final_price_vnd",
+      "payment": "S114-T008 order.create args.payment",
+      "address": "S114-T008 order.create args.address",
+      "objection": "customer: 'bớt'",
+      "success_if": "S114-T008 order.create SKU-WF-UF x1; price = pricing.get_quote(on=2026-10-22)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-UF, on=2026-10-22); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

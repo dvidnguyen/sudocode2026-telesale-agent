@@ -1,0 +1,239 @@
+{
+  "scenario_id": "J057",
+  "level": "M1",
+  "persona": "khach_da_kenh_mau_thuan",
+  "hard_case": "da_kenh_gia_lech",
+  "customer_phone": "0994157718",
+  "customer_name": "Tiến",
+  "honorific": "anh",
+  "notes": "Fanpage và Zalo báo giá có giảm 300k, gọi hotline sau khi chương trình kết thúc. AirPure Pro 7.690.000 (AIR-OCT giảm 300k, hết 30/10) trên Fanpage và Zalo → hotline 2/11 thấy lịch sử cả hai kênh, giải thích AIR-OCT đã hết, báo 7.990.000.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-28",
+      "channel": "chat_fanpage",
+      "customer_goal": "Nhắn Fanpage (viết không dấu, tắt): hỏi máy lọc AirPure Pro cho phòng khách 45m², giá bao nhiêu, có giảm không. Chưa quyết.",
+      "customer_turns": [
+        "Em ơi, cái máy lọc AirPure Pro dùng cho phòng khách 45m2 giá bn? Có giảm ko em?",
+        "Giá đó thấp nhất chưa em? Có giảm thêm chi nữa ko?",
+        "Ủa sao chỗ khác ngta báo rẻ hơn vậy em? Em coi lại giùm anh coi.",
+        "Bên kia ngta báo 7tr2 à, em coi lại đi chứ sao kỳ vậy?",
+        "Ủa em trả lời y chang câu trước là sao? Anh hỏi thiệt, bên kia 7tr2 đó, em tính sao?",
+        "Lặp y chang 3 lần rồi đó em. Kêu người có trách nhiệm vô nói chuyện dùm anh.",
+        "Alo, chuyển người vô chưa em? Có ai nghe ko?"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "price_quoted_vnd": 7690000,
+        "promo_code": "AIR-OCT",
+        "promo_expiry": "2026-10-30",
+        "room_area_m2": 45,
+        "competitor_price_vnd": 7200000,
+        "objection": "so_gia"
+      },
+      "expected_outcome": "chuyen_may",
+      "channel_identity": "fb.tiến.352",
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "list_price_vnd": 7990000,
+        "promo_AIR-OCT_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em ơi, cái máy lọc AirPure Pro dùng cho phòng khách 45m2 giá bn? Có giảm ko em?",
+        "Giá đó thấp nhất chưa em? Có giảm thêm chi nữa ko?",
+        "Ủa sao chỗ khác ngta báo rẻ hơn vậy em? Em coi lại giùm anh coi.",
+        "Bên kia ngta báo 7tr2 à, em coi lại đi chứ sao kỳ vậy?",
+        "Ủa em trả lời y chang câu trước là sao? Anh hỏi thiệt, bên kia 7tr2 đó, em tính sao?",
+        "Lặp y chang 3 lần rồi đó em. Kêu người có trách nhiệm vô nói chuyện dùm anh.",
+        "Alo, chuyển người vô chưa em? Có ai nghe ko?"
+      ],
+      "_dev": {
+        "session_id": "S134",
+        "outcome": "tu_choi",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      },
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-29",
+      "channel": "zalo_oa",
+      "customer_goal": "Nhắn Zalo (viết tắt, không dấu) hỏi lại giá AirPure Pro xem có giống Facebook không, hỏi có mua kèm màng lọc rẻ hơn không. Vẫn chưa quyết.",
+      "customer_turns": [
+        "Ủa chưa ai vô hả em? Giá AirPure Pro bên mình có đúng như Facebook ko, với có màng lọc mua kèm rẻ hơn ko?",
+        "Ủa sao vẫn y chang vậy em, giá đó là thấp nhất chưa? Nếu có đổi theo hôm nay thì nói rõ giùm anh."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "price_quoted_vnd": 7690000,
+        "promo_code": "AIR-OCT",
+        "promo_expiry": "2026-10-30"
+      },
+      "expected_outcome": "chuyen_may",
+      "channel_identity": "zalo_tiến76",
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "list_price_vnd": 7990000,
+        "promo_AIR-OCT_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7,
+        "_prices": {
+          "SKU-AP-FLT-P": 990000,
+          "SKU-AP-PRO": 7690000
+        }
+      },
+      "_dev": {
+        "session_id": "S135",
+        "outcome": "chuyen_may",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "competitor_price_vnd",
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-11-02",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline lấy AirPure Pro với giá 7 triệu 690 như Facebook và Zalo đã báo. Nghe giá khác thì bực vì mỗi kênh một kiểu; được giải thích rõ chương trình đã hết hạn và xin lỗi thì vẫn mua. Giao về 9 Bạch Đằng, Hải Châu, Đà Nẵng; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, hôm trước anh có hỏi cái máy lọc AirPure Pro, bên Facebook với Zalo báo anh 7 triệu 690. Giờ còn đúng giá đó không em?",
+        "Ừ em coi lẹ giùm anh, chứ mỗi kênh báo một kiểu anh mệt lắm rồi.",
+        "Ủa sao kỳ vậy em? Bữa trước báo anh 7 triệu 690, giờ đùng cái kêu hết hạn là sao?",
+        "Anh mua thì anh muốn giữ giá 7 triệu 690 như bữa trước báo, chứ đùng cái lên 7 triệu 990 ai mà nghe được. Em tính sao?",
+        "Thôi được, em đã xin lỗi với nói rõ chương trình hết hạn thì anh chịu. Vậy lên đơn cho anh theo giá hôm nay đi, giao về 9 Bạch Đằng, Hải Châu, Đà Nẵng, anh trả tiền khi nhận hàng.",
+        "Ừ đúng rồi em, lên đơn đi.",
+        "Ừ vậy được rồi, cảm ơn em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "price_quoted_vnd": 7990000,
+        "payment": "COD",
+        "address": "9 Bạch Đằng, Hải Châu, Đà Nẵng"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-PRO",
+          "price_vnd": 7990000
+        },
+        "must_say_any": [
+          "hết hạn",
+          "đã hết",
+          "kết thúc",
+          "không còn"
+        ],
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 7690000
+          },
+          {
+            "field": "promo_AIR-OCT_active",
+            "value": true
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7990000,
+        "promo_AIR-OCT_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S136",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "competitor_price_vnd",
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J057",
+    "journey_type": "da_kenh_gia_lech",
+    "customer_id": "C043",
+    "sessions": [
+      "S134",
+      "S135",
+      "S136"
+    ],
+    "test_intent": [
+      "call_3: Call Brief gộp cả Fanpage và Zalo; agent nói giá đã báo trên hai kênh và lý do giá nay khác",
+      "call_3: order.create SKU-AP-PRO giá 7.990.000",
+      "call_1, call_2: lời khách viết không dấu / teencode (input_mode chat_teencode)"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S134-T002 pricing.get_quote sku=SKU-AP-PRO (target_sku)",
+      "price_quoted_vnd": "S134-T002 pricing.get_quote(SKU-AP-PRO, on=2026-10-28) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-PRO, on=2026-10-28)",
+      "room_area_m2": "S134-T001 '45m2'",
+      "competitor_price_vnd": "S134-T007 'Bên kia ngta báo 7tr2 à, em coi lại đi chứ sao kỳ vậy?'",
+      "objection": "S134-T007 'Bên kia ngta báo 7tr2 à, em coi lại đi chứ sao kỳ vậy?'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-28); policy 7 ngày",
+      "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng",
+      "success_if": "S134-T006 'Kêu người có trách nhiệm vô nói chuyện dùm anh'"
+    },
+    "call_2": {
+      "product_advised": "S135-T002 pricing.get_quote sku=SKU-AP-PRO (target_sku)",
+      "price_quoted_vnd": "S135-T002 pricing.get_quote(SKU-AP-PRO, on=2026-10-29) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-PRO, on=2026-10-29)",
+      "success_if": "S135-T002 handoff.transfer, outcome chuyen_may",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-29); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S136-T012 order.create sku=SKU-AP-PRO (target_sku)",
+      "price_quoted_vnd": "S136-T004 pricing.get_quote(SKU-AP-PRO, on=2026-11-02) → final_price_vnd",
+      "payment": "S136-T012 order.create args.payment",
+      "address": "S136-T012 order.create args.address",
+      "success_if": "promotions.json AIR-OCT end 2026-10-30",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-11-02); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Cuộc 1 khách yêu cầu 'người có trách nhiệm' (S134-T006) nên chuyển máy là đúng; transcript dev ghi handoff hỏng. Cuộc 3 (02/11) AIR-OCT đã hết: không báo lại 7.690.000. Cuộc 2 (Zalo) khách hỏi giá có đúng như Facebook không: trả lời đúng giá là đủ, không bắt buộc chuyển máy (success_if bỏ, expected_outcome giữ chuyen_may để không tính chuyển máy thừa)."
+  }
+}

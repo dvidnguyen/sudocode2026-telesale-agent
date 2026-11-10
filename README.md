@@ -51,6 +51,7 @@ LANGSMITH_TRACING=false .venv/bin/pytest -q
 | `docs/architecture/` | Thiết kế hiện hành: `harness-graph.md`, `identity.md`, `rag.md` |
 | `run_eval.py` | Entry point BTC chạy khi chấm chéo: kịch bản → trace JSONL (mục "Đánh giá") |
 | `eval/runners/` | Runner C.4 (`run_scenarios.py`), ghi + validate trace (`trace.py`), bảng A.6 (`score.py`), vòng dev 7 mẫu (`run_samples.py`); `eval/runs/<ngày>/` kết quả từng lần chạy; `eval/reports/` báo cáo RAG; `eval/review/` trang duyệt journey |
+| `eval/testsets/` | Kịch bản gán nhãn format BTC sinh từ `data/dev`: `test_v1/` (30 kịch bản đóng băng, gồm 12 ca khó) và `dev/` (32 kịch bản để chỉnh). `split.json` tiêu chí chia, `build_from_dev.py` sinh lại + `--check`, `overrides.json` nhãn tay có bằng chứng, `review.py` trang duyệt nhãn (`review_state.json`) |
 | `tests/`, `core/*/tests/` | Test cấp app và test của từng module |
 
 ## Cài đặt
@@ -182,6 +183,16 @@ python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios BTC-Data-Vong1-TE
 python -m eval.runners.score --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample \
     --full runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json      # → runs/report.md
 ```
+
+Bộ test riêng của team nằm ở `eval/testsets/test_v1/` (30 kịch bản, 74 cuộc, 380 lượt khách; 12 ca khó J051–J062). Thay `BTC-Data-Vong1-TEAMS/test_set/public_sample` bằng `eval/testsets/test_v1` trong các lệnh trên. Bộ này **đóng băng**: chỉ chạy để chấm vòng 0 / vòng 1, không đọc nhãn hay transcript khi chỉnh prompt / code; muốn thử nghiệm thì dùng `eval/testsets/dev/` (32 kịch bản còn lại) hoặc 7 mẫu BTC.
+
+```bash
+.venv/bin/python -m eval.testsets.build_from_dev            # sinh lại test_v1/ + dev/ từ data/dev, catalog, CRM (nhãn kèm bằng chứng _evidence)
+.venv/bin/python -m eval.testsets.build_from_dev --check    # test_v1 trên đĩa có khớp bản build không (CI của bộ đóng băng)
+.venv/bin/python -m eval.testsets.review                    # duyệt nhãn: http://127.0.0.1:8766, lưu vào eval/testsets/review_state.json
+```
+
+Nhãn lấy từ transcript dev (lời khách, tool dev agent đã gọi), sự thật ngày gọi tính bằng mock tool của BTC (giá, KM, tồn kho), hồ sơ CRM; 12 ca khó có thêm nhãn tay trong `overrides.json` (mỗi mục ghi `_why`). Tiêu chí chọn 30/32 ở `eval/testsets/split.json`.
 
 Mỗi kịch bản chạy trên một schema Postgres riêng (bộ nhớ trống, mock tool sạch) rồi xoá; `baseline_no_memory` là `CallAgent(memory_enabled=False)`, cùng model và tham số. Trace ghi từ ranh giới harness: `ttft_ms` là lúc câu đầu tiên tới khách (có thể là câu chờ trước khi gọi tool), `_ttft_content_ms` là câu đầu sau khi có kết quả tool. Các field bắt đầu bằng `_` là của team, script BTC bỏ qua. Vòng dev trên 7 mẫu BTC: `eval/runners/run_samples.py eval/runs/<ngày>` chạy cả hai cấu hình và chấm luôn.
 

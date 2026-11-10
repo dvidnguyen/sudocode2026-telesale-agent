@@ -1,0 +1,108 @@
+{
+  "scenario_id": "J009",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": null,
+  "customer_phone": "0992298369",
+  "customer_name": "Ngọc",
+  "honorific": "chị",
+  "notes": "Hỏi kỹ nhiều thông tin rồi chưa mua. khách muốn hiểu sản phẩm nhưng chưa sẵn sàng mua → khách có đủ thông tin và để lại context cho lần sau.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "hỏi thông số | so sánh lựa chọn | agent trả lời dựa trên catalog hoặc policy",
+      "customer_turns": [
+        "Em cho chị hỏi con Kangaroo 10 lõi này gồm những lõi gì, lọc được bao nhiêu lít/giờ với tỷ lệ nước thải sao em?",
+        "Cái đó chị cần thông số cụ thể hơn, em chắc không?",
+        "Chi khoảng 5h chiều nha, để chị xem thêm",
+        "ok em, để chị xem thêm"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO10",
+        "callback_at": "2026-10-15T17:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_ngọc53",
+      "ground_truth_facts": {
+        "price_vnd": 6890000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S017",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "khách hỏi thêm | agent tóm tắt | khách hẹn xem thêm",
+      "customer_turns": [
+        "Hôm trước chị có hỏi con Kangaroo 10 lõi, so với Karofi 9 lõi thì con nào hơn em?",
+        "Vậy chi phí thay lõi hằng năm của con Kangaroo đó với Karofi 9 lõi, con nào tốn hơn em?",
+        "Em chắc Karofi 9 lõi chỉ xài nước máy thôi hả?",
+        "Vậy em tra giúp chị chi phí thay lõi hằng năm của cả hai con đi.",
+        "Ừ, em tra giúp chị giá lõi thay của cả hai con đi.",
+        "Em lặp lại y chang câu trước rồi, vậy là không có số thay lõi hả em?",
+        "Vậy thôi để chị xem thêm, cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO10",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "khac",
+      "channel_identity": "zalo_ngọc53",
+      "ground_truth_facts": {
+        "price_vnd": 6890000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S018",
+        "outcome": "chua_mua",
+        "planned_outcome": "chua_mua",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J009",
+    "journey_type": "hoi_hang_roi_bo_do",
+    "customer_id": "C009",
+    "sessions": [
+      "S017",
+      "S018"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S017-T002 catalog.search sku=SKU-WF-RO10 (target_sku)",
+      "callback_at": "S017-T006 schedule.callback",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO10, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S018-T010 catalog.search sku=SKU-WF-RO10 (target_sku)",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO10, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

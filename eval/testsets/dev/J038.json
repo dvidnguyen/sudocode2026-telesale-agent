@@ -1,0 +1,149 @@
+{
+  "scenario_id": "J038",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0932448452",
+  "customer_name": "Diệp",
+  "honorific": "chị",
+  "notes": "Từ so sánh giá đến đồng ý mua vì giá trị đi kèm. khách quan tâm giá và nhắc đối thủ → khách chấp nhận mua khi agent giải thích đúng giá trị, chính sách hoặc khuyến mãi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "hỏi giá | nêu giá đối thủ",
+      "customer_turns": [
+        "Alo em, túi trữ sữa Sunmum 50 túi bên em giá bao nhiêu?",
+        "Chỗ khác bán 99 nghìn hộp 50 túi rồi, em kiểm tra giùm chị luôn được không?",
+        "Số chị 0932448452, kiểm tra rồi báo lại nha. Mà bên em có giảm chi không, chứ 99 nghìn là chị thấy được rồi.",
+        "Vậy chừng nào em báo lại chị? Chị cần dùng hằng ngày, không chờ lâu được.",
+        "Ừ, 10 giờ chị đợi. Có giá với giảm chi gì thì báo luôn nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-BAG",
+        "callback_at": "2026-10-15T10:00",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 119000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S082",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "agent kiểm tra giá và khuyến mãi | giải thích giá trị đi kèm",
+      "customer_turns": [
+        "Alo em, kiểm tra chưa, có giảm thêm hay freeship không?",
+        "Chiều nay em gọi lại cho chị nha, khoảng 3 giờ.",
+        "Ok em, 3 giờ gọi lại chị nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-BAG",
+        "callback_at": "2026-10-17T15:00",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 119000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S083",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "khách cân nhắc | chốt hoặc hẹn gọi lại",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi cái túi trữ sữa Sunmum 50 túi, em kiểm tra được chưa?",
+        "Vậy em coi giùm chị có loại túi trữ sữa nào khác không, chị cần gấp lắm rồi. Chỗ khác 99 nghìn mà có hàng sẵn kìa.",
+        "Chị chờ mấy bận rồi mà em vẫn chưa có hàng. Vậy chừng nào có thì báo chị một lần cho xong, chứ chị cần gấp lắm rồi.",
+        "Sáng mai 9 giờ em gọi chị nha. Có hàng thì báo giá luôn, đừng hẹn suông.",
+        "Ừ, 9 giờ chị đợi, đừng hẹn suông nữa nha. Chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-BAG",
+        "callback_at": "2026-10-23T09:00",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 119000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S084",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J038",
+    "journey_type": "so_gia_roi_mua",
+    "customer_id": "C038",
+    "sessions": [
+      "S082",
+      "S083",
+      "S084"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-MB-BAG; agent nhắc 'Sunmum'",
+      "callback_at": "S082-T008 schedule.callback",
+      "blocker": "customer: 'Chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-BAG, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "target_sku SKU-MB-BAG; agent nhắc 'Sunmum'",
+      "callback_at": "S083-T004 schedule.callback",
+      "objection": "customer: 'giảm thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-BAG, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "target_sku SKU-MB-BAG; agent nhắc 'Sunmum'",
+      "callback_at": "S084-T008 schedule.callback",
+      "blocker": "customer: 'Chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-BAG, on=2026-10-22); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

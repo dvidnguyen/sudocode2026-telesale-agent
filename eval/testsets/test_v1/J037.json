@@ -1,0 +1,167 @@
+{
+  "scenario_id": "J037",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": null,
+  "customer_phone": "0911265844",
+  "customer_name": "Toàn",
+  "honorific": "anh",
+  "notes": "Từ hỏi nhu cầu đến chốt đơn ở phiên sau. khách mới có nhu cầu, chưa chọn sản phẩm → khách quay lại và chốt đúng sản phẩm đã được tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_goal": "nêu nhu cầu | agent hỏi đủ thông tin cần thiết",
+      "customer_turns": [
+        "Em ơi, cái Tất thể thao RunLite này có mấy size với chất liệu gì vậy em?",
+        "Ừ em kiểm tra giúp anh nha, anh còn hỏi vợ xem lấy mấy bộ nữa.",
+        "Tầm tối em gọi lại cho anh nha, anh hỏi vợ xong rồi tính tiếp.",
+        "Ok em, tối gọi anh nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-SOCK",
+        "callback_at": "2026-10-15T19:00",
+        "decision_maker": "vợ",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.toàn.855",
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S079",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "customer_goal": "agent tư vấn sản phẩm phù hợp | khách do dự",
+      "customer_turns": [
+        "Em ơi, vợ anh muốn xem thêm màu, cái tất RunLite đó có màu gì vậy em?",
+        "Vậy là có 3 màu ha em. Mà cái tất đó giặt máy được hông em?",
+        "Ừ em kiểm tra giúp anh cái vụ giặt máy nha, để anh hỏi vợ coi chọn màu nào rồi tính.",
+        "Tối nay 8 giờ em gọi anh nha, để anh hỏi vợ coi chọn màu nào.",
+        "Ok em, tối 8 giờ anh nghe máy."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-SOCK",
+        "callback_at": "2026-10-17T20:00",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.toàn.855",
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S080",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "chat_fanpage",
+      "customer_goal": "khách quay lại | agent tiếp nối context | chốt đơn",
+      "customer_turns": [
+        "Em ơi, vợ anh chốt rồi, lấy 2 bộ nha. Giao về 77 Nguyễn Văn Cừ, phường An Khánh, Ninh Kiều, Cần Thơ, trả tiền khi nhận hàng được hông em?",
+        "Ừ đúng rồi em, lên đơn giúp anh nha.",
+        "Ok em, cảm ơn nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-SOCK",
+        "price_quoted_vnd": 149000,
+        "payment": "COD",
+        "address": "77 Nguyễn Văn Cừ, phường An Khánh, Ninh Kiều, Cần Thơ"
+      },
+      "expected_outcome": "chot_don",
+      "channel_identity": "fb.toàn.855",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-SOCK",
+          "price_vnd": 149000
+        },
+        "total_match_vnd": 298000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S081",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J037",
+    "journey_type": "hoi_hang_roi_chot",
+    "customer_id": "C037",
+    "sessions": [
+      "S079",
+      "S080",
+      "S081"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-SN-SOCK; agent nhắc 'RunLite'",
+      "callback_at": "S079-T006 schedule.callback",
+      "decision_maker": "S079-T003 'hỏi vợ'",
+      "blocker": "customer: 'hỏi vợ'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-SOCK, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "target_sku SKU-SN-SOCK; agent nhắc 'RunLite'",
+      "callback_at": "S080-T008 schedule.callback",
+      "blocker": "customer: 'hỏi vợ'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-SOCK, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S081-T004 order.create sku=SKU-SN-SOCK (target_sku)",
+      "price_quoted_vnd": "S081-T002 pricing.get_quote(SKU-SN-SOCK, on=2026-10-22) → final_price_vnd",
+      "payment": "S081-T004 order.create args.payment",
+      "address": "S081-T004 order.create args.address",
+      "success_if": "S081-T004 order.create SKU-SN-SOCK x2; price = pricing.get_quote(on=2026-10-22)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-SOCK, on=2026-10-22); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

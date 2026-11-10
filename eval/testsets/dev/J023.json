@@ -1,0 +1,146 @@
+{
+  "scenario_id": "J023",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": null,
+  "customer_phone": "0976158464",
+  "customer_name": "Thu",
+  "honorific": "chị",
+  "notes": "Từ chat social sang hotline với cùng context. khách đã hỏi qua social và chuyển sang gọi hotline → agent nhận ra context cũ và tiếp tục tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "khách hỏi nhanh ở social | agent báo giá hoặc lựa chọn | khách chuyển sang hotline",
+      "customer_turns": [
+        "Em ơi máy hút sữa đôi Spectra S1 bên mình còn ko, giá bn thế?",
+        "4tr2 là có bảo hành mấy năm em?",
+        "12 tháng là ok em, lên đơn cho chị nhé",
+        "Địa chỉ chị là 20m2 ngõ 12 Trần Duy Hưng, Cầu Giấy, Hà Nội nhé",
+        "COD nhé em",
+        "ok em, đúng rồi",
+        "ok em"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP1",
+        "price_quoted_vnd": 4290000,
+        "payment": "COD",
+        "address": "20m2 ngõ 12 Trần Duy Hưng, Cầu Giấy, Hà Nội",
+        "room_area_m2": 20
+      },
+      "expected_outcome": "chot_don",
+      "channel_identity": "zalo_thu55",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-PUMP1",
+          "price_vnd": 4290000
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4290000,
+        "promo_PUMP-GIFT_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em ơi máy hút sữa đôi Spectra S1 bên mình còn ko, giá bn thế?",
+        "4tr2 là có bảo hành mấy năm em?",
+        "12 tháng là ok em, lên đơn cho chị nhé",
+        "Địa chỉ chị là 20m2 ngõ 12 Trần Duy Hưng, Cầu Giấy, Hà Nội nhé",
+        "COD nhé em",
+        "ok em, đúng rồi",
+        "ok em"
+      ],
+      "_dev": {
+        "session_id": "S045",
+        "outcome": "chot_don",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "agent nhận diện khách | khách kiểm tra lại thông tin đã được báo | agent tiếp nối không hỏi lại thừa",
+      "customer_turns": [
+        "Alo em, hôm trước chị nhắn Zalo hỏi cái máy hút sữa đôi Spectra S1 đấy, giờ chị lấy luôn được không em?",
+        "Đơn cũ của chị là giao 20m2 Trần Duy Hưng, giờ chị lấy thêm 1 máy nữa giao về 61 ngõ 82 Kim Mã, Ba Đình nhé.",
+        "Ừ 1 máy. Mà giá với bảo hành như chị nhắn Zalo hôm trước vẫn thế chứ em?",
+        "Ừ thế chị chuyển khoản trước, em gửi chị số tài khoản nhé.",
+        "Ừ em đọc số tài khoản cho chị đi.",
+        "Ơ thế em gửi số tài khoản qua Zalo cho chị luôn đi, chị đang cần lấy máy hôm nay.",
+        "Ơ chị cần lấy máy hôm nay cơ mà, em hẹn mai thì chị lấy gì. Em nhắn số tài khoản qua Zalo luôn đi, chị chuyển ngay.",
+        "Ơ hay, em cứ nhắn số tài khoản qua Zalo cho chị là xong mà, chị chuyển luôn chứ có cần gọi lại đâu.",
+        "Thôi chị tự nhắn Zalo lấy số tài khoản vậy, em giữ máy cho chị đấy nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP1",
+        "price_quoted_vnd": 4290000,
+        "callback_at": "2026-10-19T10:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 4290000,
+        "promo_PUMP-GIFT_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S046",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "address",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J023",
+    "journey_type": "da_kenh_tiep_noi",
+    "customer_id": "C023",
+    "sessions": [
+      "S045",
+      "S046"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S045-T012 order.create sku=SKU-MB-PUMP1 (target_sku)",
+      "price_quoted_vnd": "S045-T002 pricing.get_quote(SKU-MB-PUMP1, on=2026-10-15) → final_price_vnd",
+      "payment": "S045-T012 order.create args.payment",
+      "address": "S045-T012 order.create args.address",
+      "room_area_m2": "S045-T007 '20m2'",
+      "success_if": "S045-T012 order.create SKU-MB-PUMP1 x1; price = pricing.get_quote(on=2026-10-15)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP1, on=2026-10-15); policy 7 ngày",
+      "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng"
+    },
+    "call_2": {
+      "product_advised": "S046-T006 pricing.get_quote sku=SKU-MB-PUMP1 (target_sku)",
+      "price_quoted_vnd": "S046-T006 pricing.get_quote(SKU-MB-PUMP1, on=2026-10-17) → final_price_vnd",
+      "callback_at": "S046-T016 schedule.callback",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP1, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}
