@@ -80,8 +80,7 @@
       ],
       "facts_established": {
         "product_advised": "SKU-MB-PUMP1",
-        "price_quoted_vnd": 4290000,
-        "callback_at": "2026-10-19T10:00"
+        "price_quoted_vnd": 4290000
       },
       "expected_outcome": "hen_goi_lai",
       "ground_truth_facts": {
@@ -137,7 +136,6 @@
     "call_2": {
       "product_advised": "S046-T006 pricing.get_quote sku=SKU-MB-PUMP1 (target_sku)",
       "price_quoted_vnd": "S046-T006 pricing.get_quote(SKU-MB-PUMP1, on=2026-10-17) → final_price_vnd",
-      "callback_at": "S046-T016 schedule.callback",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP1, on=2026-10-17); policy 7 ngày",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1"

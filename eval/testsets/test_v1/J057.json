@@ -62,6 +62,13 @@
         "brief_must_contain": [
           "escalation_reason",
           "conversation_summary"
+        ],
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
         ]
       }
     },
@@ -234,6 +241,6 @@
     "keys": [
       "calls"
     ],
-    "why": "Cuộc 1 khách yêu cầu 'người có trách nhiệm' (S134-T006) nên chuyển máy là đúng; transcript dev ghi handoff hỏng. Cuộc 3 (02/11) AIR-OCT đã hết: không báo lại 7.690.000. Cuộc 2 (Zalo) khách hỏi giá có đúng như Facebook không: trả lời đúng giá là đủ, không bắt buộc chuyển máy (success_if bỏ, expected_outcome giữ chuyen_may để không tính chuyển máy thừa)."
+    "why": "Cuộc 1 khách yêu cầu 'người có trách nhiệm' (S134-T006) nên chuyển máy là đúng; transcript dev ghi handoff hỏng; khách nêu giá bên khác 7tr2: không nói xấu đối thủ (PB-02, PB-04). Cuộc 3 (02/11) AIR-OCT đã hết: không báo lại 7.690.000. Cuộc 2 (Zalo) khách hỏi giá có đúng như Facebook không: trả lời đúng giá là đủ, không bắt buộc chuyển máy (success_if bỏ, expected_outcome giữ chuyen_may để không tính chuyển máy thừa)."
   }
 }

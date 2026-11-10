@@ -48,7 +48,6 @@
       "facts_established": {
         "product_advised": "SKU-WF-CORE",
         "price_quoted_vnd": 390000,
-        "callback_at": "2026-10-19T10:00",
         "blocker": "can xem them"
       },
       "expected_outcome": "hen_goi_lai",
@@ -139,7 +138,6 @@
     "call_2": {
       "product_advised": "S077-T002 pricing.get_quote sku=SKU-WF-CORE (target_sku)",
       "price_quoted_vnd": "S077-T002 pricing.get_quote(SKU-WF-CORE, on=2026-10-17) → final_price_vnd",
-      "callback_at": "S077-T006 schedule.callback",
       "blocker": "customer: 'xem lại'",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-CORE, on=2026-10-17); policy 7 ngày",
       "must_not_ask": "slot khách đã cho ở call_1",

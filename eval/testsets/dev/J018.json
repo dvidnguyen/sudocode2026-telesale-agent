@@ -73,8 +73,7 @@
         "promo_code": "RUN-10",
         "promo_expiry": "2026-10-25",
         "payment": "COD",
-        "address": "88 Cách Mạng Tháng 8, phường 6, quận 3",
-        "objection": "dat_qua"
+        "address": "88 Cách Mạng Tháng 8, phường 6, quận 3"
       },
       "expected_outcome": "chot_don",
       "success_if": {
@@ -146,7 +145,6 @@
       "promo_code": "applied_promos of pricing.get_quote(SKU-SN-RUN2-38-DEN, on=2026-10-17)",
       "payment": "S036-T018 order.create args.payment",
       "address": "S036-T018 order.create args.address",
-      "objection": "customer: 'cao hơn'",
       "success_if": "S036-T018 order.create SKU-SN-RUN2-38-DEN x1; S036-T018 order.create SKU-SN-SOCK x2; price = pricing.get_quote(on=2026-10-17)",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN2-38-DEN, on=2026-10-17); policy 7 ngày",
       "must_not_ask": "slot khách đã cho ở call_1",

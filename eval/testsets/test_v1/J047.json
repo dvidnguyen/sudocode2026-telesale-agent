@@ -82,7 +82,7 @@
         "Em ơi, hôm trước anh hỏi cái độ ồn với chi phí thay lõi, giờ có chưa em?"
       ],
       "facts_established": {},
-      "expected_outcome": "tu_choi",
+      "expected_outcome": "khac",
       "channel_identity": "zalo_đạt52",
       "_dev": {
         "session_id": "S111",
@@ -128,7 +128,14 @@
     },
     "call_3": {
       "must_not_ask": "slot khách đã cho ở call_1",
-      "must_carry_over": "fact của call_1"
+      "must_carry_over": "fact của call_1",
+      "expected_outcome": "S111 warnings 'outcome tu_choi != planned chot_don'"
     }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Cuộc 3 chỉ có một lượt khách hỏi lại hai câu còn mở (độ ồn, chi phí lõi); transcript dev kết thúc vì khách hết kiên nhẫn (outcome tu_choi) nhưng lời khách không từ chối gì. Kết cục đúng là 'khac'."
   }
 }

@@ -150,7 +150,9 @@ python -m eval.runners.score --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sa
     --full runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json      # → runs/report.md
 ```
 
-Bộ test riêng của team nằm ở `eval/testsets/test_v1/` (30 kịch bản, 74 cuộc, 380 lượt khách; 12 ca khó J051–J062). Thay `BTC-Data-Vong1-TEAMS/test_set/public_sample` bằng `eval/testsets/test_v1` trong các lệnh trên. Bộ này **đóng băng**: chỉ chạy để chấm vòng 0 / vòng 1, không đọc nhãn hay transcript khi chỉnh prompt / code; muốn thử nghiệm thì dùng `eval/testsets/dev/` (32 kịch bản còn lại) hoặc 7 mẫu BTC.
+Bộ test riêng của team nằm ở `eval/testsets/test_v1/` (30 kịch bản, 74 cuộc, 381 lượt khách; 12 ca khó J051–J062). Thay `BTC-Data-Vong1-TEAMS/test_set/public_sample` bằng `eval/testsets/test_v1` trong các lệnh trên. Bộ này **đóng băng sau khi duyệt**: chỉ chạy để chấm vòng 0 / vòng 1, không đọc nhãn hay transcript khi chỉnh prompt / code; muốn thử nghiệm thì dùng `eval/testsets/dev/` (32 kịch bản còn lại) hoặc 7 mẫu BTC.
+
+Theo gói cập nhật BTC 11/2026 (`mock_tools.py`, `reference_eval.py`, `tools.schema.json` chép đè vào `BTC-Data-Vong1-TEAMS/`): sau lượt khách cuối của mỗi cuộc, runner gửi thêm **một lượt agent với `customer_text` rỗng** để agent đọc lại đơn và gọi `order.create` (`--no-closing-turn` để tắt; harness thay chuỗi rỗng bằng `CLOSING_CUE` trong `core/loop/prompts.py`). Trace ghi `tool_calls[].result` nên script chấm nhận mã đơn tạo ở cuộc trước. Đơn từ 2 máy lọc không khí: agent báo giá bằng `pricing__quote_order` rồi tạo một đơn `order__create(lines=[...])`.
 
 ```bash
 .venv/bin/python -m eval.testsets.build_from_dev            # sinh lại test_v1/ + dev/ từ data/dev, catalog, CRM (nhãn kèm bằng chứng _evidence)
@@ -158,7 +160,7 @@ Bộ test riêng của team nằm ở `eval/testsets/test_v1/` (30 kịch bản,
 .venv/bin/python -m eval.testsets.review                    # duyệt nhãn: http://127.0.0.1:8766, lưu vào eval/testsets/review_state.json
 ```
 
-Nhãn lấy từ transcript dev (lời khách, tool dev agent đã gọi), sự thật ngày gọi tính bằng mock tool của BTC (giá, KM, tồn kho), hồ sơ CRM; 12 ca khó có thêm nhãn tay trong `overrides.json` (mỗi mục ghi `_why`). Tiêu chí chọn 30/32 ở `eval/testsets/split.json`.
+Nhãn lấy từ transcript dev (lời khách, tool dev agent đã gọi), sự thật ngày gọi tính bằng mock tool của BTC (giá, KM, tồn kho), hồ sơ CRM (`seed_history` nằm trong `call_1` theo `scenario_format.md`); `callback_at` chỉ là fact khi khách nêu giờ và không từ chối hẹn. Nhãn tay (12 ca khó + vài ca thường) trong `overrides.json`, mỗi mục ghi `_why`; `order_id` của đơn tạo lúc chạy ghi bằng chuỗi giữ chỗ, script BTC 11/2026 đối chiếu với mã `order.create` trả về ở cuộc trước. Tiêu chí chọn 30/32 ở `eval/testsets/split.json`.
 
 Mỗi kịch bản chạy trên một schema Postgres riêng (bộ nhớ trống, mock tool sạch) rồi xoá; `baseline_no_memory` là `CallAgent(memory_enabled=False)`, cùng model và tham số. Trace ghi từ ranh giới harness: `ttft_ms` là lúc câu đầu tiên tới khách (có thể là câu chờ trước khi gọi tool), `_ttft_content_ms` là câu đầu sau khi có kết quả tool. Các field bắt đầu bằng `_` là của team, script BTC bỏ qua. Vòng dev trên 7 mẫu BTC: `eval/runners/run_samples.py eval/runs/<ngày>` chạy cả hai cấu hình và chấm luôn.
 

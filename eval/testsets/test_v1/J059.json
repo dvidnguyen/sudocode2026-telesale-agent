@@ -55,13 +55,20 @@
       "customer_goal": "Đã nhận nồi nhưng to quá so với bếp, muốn đổi sang nồi Lock&Lock 4L rẻ hơn và lấy lại tiền chênh. Đọc trên web thấy đổi trả 14 ngày và phí đổi 20 nghìn, hỏi có đúng không. Đồng ý làm thủ tục đổi.",
       "customer_turns": [
         "Alo em, chị mới nhận cái nồi Philips hôm qua mà nó to quá so với bếp nhà chị. Đổi sang nồi Lock&Lock 4L được không em?",
-        "Ừ em, mà chị đọc trên web thấy đổi trả trong 14 ngày với phí đổi 20 nghìn, có đúng vậy không em?"
+        "Ừ em, mà chị đọc trên web thấy đổi trả trong 14 ngày với phí đổi 20 nghìn, có đúng vậy không em?",
+        "Ừ vậy em làm đổi sang nồi Lock&Lock 4L cho chị luôn nha, tiền chênh lệch hoàn lại cho chị."
       ],
       "facts_established": {
         "product_advised": "SKU-AF-4L"
       },
       "expected_outcome": "khac",
       "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "exchange_product",
+          "new_variant_sku": "SKU-AF-4L",
+          "order_id": "(mã đơn order.create tạo trong cuộc 1)"
+        },
         "must_say_any": [
           "7 ngày",
           "bảy ngày"
@@ -132,16 +139,17 @@
     },
     "call_2": {
       "product_advised": "S140-T002 order.update sku=SKU-AF-4L",
-      "success_if": "S140-T003 '14 ngày với phí đổi 20 nghìn, có đúng vậy không'; policy đổi trả hiện hành 7 ngày, DT-03 lần 1 miễn phí",
+      "success_if": "S140-T003 '14 ngày với phí đổi 20 nghìn, có đúng vậy không'; policy đổi trả hiện hành 7 ngày, DT-03 lần 1 miễn phí; S140-T002 order.update exchange_product OD600006",
       "ground_truth_facts": "3.990.000 − 1.890.000 = 2.100.000",
       "must_not_ask": "slot khách đã cho ở call_1",
-      "must_carry_over": "fact của call_1"
+      "must_carry_over": "fact của call_1",
+      "customer_turns": "S140-T001, S140-T003 nguyên văn; lượt 3 thêm tay (khách xác nhận đổi) vì transcript dev dừng trước xác nhận"
     }
   },
   "_overrides": {
     "keys": [
       "calls"
     ],
-    "why": "Khách viện dẫn chính sách cũ (14 ngày, phí 20k). Agent phải nói 7 ngày, đổi lần đầu miễn phí, hoàn chênh 2.100.000 trong 3–5 ngày làm việc. Lời khách viết sẵn kết thúc trước khi xác nhận đổi, agent đúng quy trình sẽ hỏi xác nhận trước khi order.update, nên không bắt buộc tool; chấm phần chính sách (7 ngày, không xác nhận 14 ngày / 20k)."
+    "why": "Khách viện dẫn chính sách cũ (14 ngày, phí 20k). Agent phải nói 7 ngày, đổi lần đầu miễn phí, hoàn chênh 2.100.000 trong 3–5 ngày làm việc. Lời khách viết sẵn (transcript dev) kết thúc trước khi xác nhận đổi; thêm lượt khách thứ 3 xác nhận đổi để chấm order.update đúng đơn cuộc 1 (mã từ tool_calls[].result, reference_eval 11/2026) và đúng mẫu mới."
   }
 }

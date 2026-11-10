@@ -19,7 +19,6 @@
       ],
       "facts_established": {
         "product_advised": "SKU-MB-STR1",
-        "callback_at": "2026-10-27T09:00",
         "has_children": true,
         "decision_maker": "chồng",
         "blocker": "can hoi nguoi nha"
@@ -117,7 +116,6 @@
   "_evidence": {
     "call_1": {
       "product_advised": "target_sku SKU-MB-STR1; agent nhắc 'Joie'",
-      "callback_at": "S141-T004 schedule.callback",
       "has_children": "S141-T001 'bé'",
       "decision_maker": "S141-T003 'hỏi ông xã'",
       "blocker": "customer: 'hỏi ông xã'",

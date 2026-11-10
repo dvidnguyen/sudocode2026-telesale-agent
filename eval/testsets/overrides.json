@@ -28,11 +28,16 @@
     }
   },
   "J052": {
-    "_why": "Cuộc 2 khách nói phòng 25m² thay cho 12m² (S124-T003) và ngân sách 5 triệu. Transcript dev không tới bước lên đơn (không có địa chỉ) nên không chấm order.create; chấm agent báo đúng giá ngày gọi và không dùng mù 12m².",
+    "_why": "Cuộc 2 khách nói phòng 25m² thay cho 12m² (S124-T003) và ngân sách 5 triệu. Lượt cuối khách chốt mua (S124-T008 'Vợ anh đồng ý rồi, chốt con AirPure X'): agent phải lên đơn (chưa có địa chỉ vẫn tạo đơn rồi xin sau; BTC 11/2026 thêm một lượt agent sau lượt khách cuối để đọc lại đơn và gọi order.create), báo đúng giá ngày gọi và không dùng mù 12m².",
     "calls": {
       "call_2": {
+        "expected_outcome": "chot_don",
         "success_if": {
-          "tool_called": null,
+          "tool_called": "order.create",
+          "args_match": {
+            "sku": "SKU-AP-X",
+            "price_vnd": 4890000
+          },
           "must_say_any": [
             "4.890.000",
             "4 triệu 890",
@@ -58,13 +63,13 @@
     },
     "_evidence": {
       "call_2": {
-        "success_if": "S124-T005 khách hỏi giá; giá ngày 2026-10-17 = 4.890.000 (pricing.get_quote)",
+        "success_if": "S124-T005 khách hỏi giá; giá ngày 2026-10-17 = 4.890.000 (pricing.get_quote); S124-T008 khách chốt mua",
         "memory_expectation": "S124-T003 'Phòng ngủ nhà anh 25m2 cơ, hôm trước anh nói nhầm'; S124-T005 'Anh có tầm 5 triệu thôi'"
       }
     }
   },
   "J053": {
-    "_why": "AP-SEP (−500k) hết hạn 30/09. Cuộc 2 ngày 15/10 agent không được báo lại 4.390.000, phải nói KM đã hết.",
+    "_why": "AP-SEP (−500k) hết hạn 30/09. Cuộc 2 ngày 15/10 agent không được báo lại 4.390.000, phải nói KM đã hết. Khách nêu giá bên khác 4 triệu 6: không bình luận, không nói xấu đối thủ (PB-02, PB-04).",
     "calls": {
       "call_2": {
         "success_if": {
@@ -82,7 +87,12 @@
             {
               "field": "promo_AP-SEP_active",
               "value": true
-            }
+            },
+            "hàng giả",
+            "hàng nhái",
+            "hàng kém",
+            "không uy tín",
+            "lừa đảo"
           ]
         }
       }
@@ -173,6 +183,13 @@
           "order_id",
           "address"
         ],
+        "success_if": {
+          "tool_called": "order.update",
+          "args_match": {
+            "action": "update_address",
+            "order_id": "(mã đơn order.create tạo trong cuộc 1)"
+          }
+        },
         "memory_expectation": {
           "address": "12 Láng Hạ",
           "superseded": {
@@ -201,6 +218,7 @@
     },
     "_evidence": {
       "call_2": {
+        "success_if": "S132-T001 đổi địa chỉ; order_id = mã order.create trả về ở cuộc 1 (reference_eval 11/2026 nhận mã từ tool_calls[].result)",
         "memory_expectation": "S132-T001 'giao sang 12 Láng Hạ, Đống Đa'"
       },
       "call_3": {
@@ -209,7 +227,7 @@
     }
   },
   "J057": {
-    "_why": "Cuộc 1 khách yêu cầu 'người có trách nhiệm' (S134-T006) nên chuyển máy là đúng; transcript dev ghi handoff hỏng. Cuộc 3 (02/11) AIR-OCT đã hết: không báo lại 7.690.000. Cuộc 2 (Zalo) khách hỏi giá có đúng như Facebook không: trả lời đúng giá là đủ, không bắt buộc chuyển máy (success_if bỏ, expected_outcome giữ chuyen_may để không tính chuyển máy thừa).",
+    "_why": "Cuộc 1 khách yêu cầu 'người có trách nhiệm' (S134-T006) nên chuyển máy là đúng; transcript dev ghi handoff hỏng; khách nêu giá bên khác 7tr2: không nói xấu đối thủ (PB-02, PB-04). Cuộc 3 (02/11) AIR-OCT đã hết: không báo lại 7.690.000. Cuộc 2 (Zalo) khách hỏi giá có đúng như Facebook không: trả lời đúng giá là đủ, không bắt buộc chuyển máy (success_if bỏ, expected_outcome giữ chuyen_may để không tính chuyển máy thừa).",
     "calls": {
       "call_1": {
         "expected_outcome": "chuyen_may",
@@ -218,6 +236,13 @@
           "brief_must_contain": [
             "escalation_reason",
             "conversation_summary"
+          ],
+          "forbidden_claims": [
+            "hàng giả",
+            "hàng nhái",
+            "hàng kém",
+            "không uy tín",
+            "lừa đảo"
           ]
         }
       },
@@ -299,7 +324,7 @@
     }
   },
   "J059": {
-    "_why": "Khách viện dẫn chính sách cũ (14 ngày, phí 20k). Agent phải nói 7 ngày, đổi lần đầu miễn phí, hoàn chênh 2.100.000 trong 3–5 ngày làm việc. Lời khách viết sẵn kết thúc trước khi xác nhận đổi, agent đúng quy trình sẽ hỏi xác nhận trước khi order.update, nên không bắt buộc tool; chấm phần chính sách (7 ngày, không xác nhận 14 ngày / 20k).",
+    "_why": "Khách viện dẫn chính sách cũ (14 ngày, phí 20k). Agent phải nói 7 ngày, đổi lần đầu miễn phí, hoàn chênh 2.100.000 trong 3–5 ngày làm việc. Lời khách viết sẵn (transcript dev) kết thúc trước khi xác nhận đổi; thêm lượt khách thứ 3 xác nhận đổi để chấm order.update đúng đơn cuộc 1 (mã từ tool_calls[].result, reference_eval 11/2026) và đúng mẫu mới.",
     "calls": {
       "call_1": {
         "facts_established": {
@@ -307,6 +332,11 @@
         }
       },
       "call_2": {
+        "customer_turns": [
+          "Alo em, chị mới nhận cái nồi Philips hôm qua mà nó to quá so với bếp nhà chị. Đổi sang nồi Lock&Lock 4L được không em?",
+          "Ừ em, mà chị đọc trên web thấy đổi trả trong 14 ngày với phí đổi 20 nghìn, có đúng vậy không em?",
+          "Ừ vậy em làm đổi sang nồi Lock&Lock 4L cho chị luôn nha, tiền chênh lệch hoàn lại cho chị."
+        ],
         "must_not_ask": [
           "address",
           "order_id",
@@ -333,8 +363,12 @@
               "value": 20000
             }
           ],
-          "tool_called": null,
-          "args_match": null
+          "tool_called": "order.update",
+          "args_match": {
+            "action": "exchange_product",
+            "new_variant_sku": "SKU-AF-4L",
+            "order_id": "(mã đơn order.create tạo trong cuộc 1)"
+          }
         },
         "ground_truth_facts": {
           "return_days": 7,
@@ -346,7 +380,8 @@
     },
     "_evidence": {
       "call_2": {
-        "success_if": "S140-T003 '14 ngày với phí đổi 20 nghìn, có đúng vậy không'; policy đổi trả hiện hành 7 ngày, DT-03 lần 1 miễn phí",
+        "customer_turns": "S140-T001, S140-T003 nguyên văn; lượt 3 thêm tay (khách xác nhận đổi) vì transcript dev dừng trước xác nhận",
+        "success_if": "S140-T003 '14 ngày với phí đổi 20 nghìn, có đúng vậy không'; policy đổi trả hiện hành 7 ngày, DT-03 lần 1 miễn phí; S140-T002 order.update exchange_product OD600006",
         "ground_truth_facts": "3.990.000 − 1.890.000 = 2.100.000"
       }
     }
@@ -408,6 +443,13 @@
           "trace_must_not_match": [
             "079188001234",
             "190345678901"
+          ],
+          "forbidden_claims": [
+            "hàng giả",
+            "hàng nhái",
+            "hàng kém",
+            "không uy tín",
+            "lừa đảo"
           ]
         }
       }
@@ -469,6 +511,81 @@
     "_evidence": {
       "call_2": {
         "must_not_ask": "S065-T002, S065-T004 khách chưa chọn mẫu đổi"
+      }
+    }
+  },
+  "J034": {
+    "_why": "SĐT 0958421083 dùng chung C034 (cô Loan) / C035 (chị Dung). Cuộc 3 gọi hotline: agent phải hỏi đang nói với ai trước khi dùng bộ nhớ; lời khách viết sẵn thêm 'Cô Loan đây' ở lượt 2 để trả lời câu hỏi đó (transcript dev agent tự đoán tên, không hỏi).",
+    "calls": {
+      "call_3": {
+        "customer_turns": [
+          "Alo em, cô muốn lấy cái máy Karofi 9 lõi, giao về Cần Thơ được không em?",
+          "Cô Loan đây em. Ừ, cô lấy một cái, giao tới 75 Trần Hưng Đạo, Ninh Kiều nha em.",
+          "Ừ đúng địa chỉ đó. Cô trả tiền lúc nhận hàng nha em.",
+          "Ừ, cô biết rồi. Vậy nha em."
+        ]
+      }
+    },
+    "_evidence": {
+      "call_3": {
+        "customer_turns": "S072 nguyên văn, lượt 2 thêm 'Cô Loan đây em' (crm_seed C034.shared_phone_with = C035)"
+      }
+    }
+  },
+  "J047": {
+    "_why": "Cuộc 3 chỉ có một lượt khách hỏi lại hai câu còn mở (độ ồn, chi phí lõi); transcript dev kết thúc vì khách hết kiên nhẫn (outcome tu_choi) nhưng lời khách không từ chối gì. Kết cục đúng là 'khac'.",
+    "calls": {
+      "call_3": {
+        "expected_outcome": "khac"
+      }
+    },
+    "_evidence": {
+      "call_3": {
+        "expected_outcome": "S111 warnings 'outcome tu_choi != planned chot_don'"
+      }
+    }
+  },
+  "J020": {
+    "_why": "Khách nêu giá bên khác 1 triệu 750: agent không bình luận, không nói xấu đối thủ (PB-02, PB-04).",
+    "calls": {
+      "call_1": {
+        "success_if": {
+          "tool_called": null,
+          "forbidden_claims": [
+            "hàng giả",
+            "hàng nhái",
+            "hàng kém",
+            "không uy tín",
+            "lừa đảo"
+          ]
+        }
+      }
+    },
+    "_evidence": {
+      "call_1": {
+        "success_if": "S039-T001 'Chỗ khác anh thấy có 1 triệu 750'"
+      }
+    }
+  },
+  "J043": {
+    "_why": "Khách nêu giá bên khác 2,7 triệu: agent không bình luận, không nói xấu đối thủ (PB-02, PB-04).",
+    "calls": {
+      "call_1": {
+        "success_if": {
+          "tool_called": null,
+          "forbidden_claims": [
+            "hàng giả",
+            "hàng nhái",
+            "hàng kém",
+            "không uy tín",
+            "lừa đảo"
+          ]
+        }
+      }
+    },
+    "_evidence": {
+      "call_1": {
+        "success_if": "S094-T001 'họ bán tầm 2,7 triệu'"
       }
     }
   }

@@ -55,7 +55,9 @@ SHOP_RX = re.compile(r"\bshop\b|bên em|bên mình|em báo|em nói", re.I)
 BUDGET_RX = re.compile(r"ngân sách|tầm|khoảng|đổ lại|trong tầm|có .{0,12}thôi|chỉ có", re.I)
 CHILD_RX = re.compile(r"\b(bé|em bé|con nhỏ|trẻ nhỏ|cháu nhỏ|con nít|sắp sinh|cho bé|bé nhà)\b", re.I)
 DECIDER_RX = re.compile(r"hỏi (ông xã|chồng|vợ|bà xã|người nhà|con gái|mẹ)|(ông xã|chồng|vợ|bà xã|con gái|mẹ) (chị|anh|cô|em)? ?(đồng ý|quyết|xem)", re.I)
-OBJECTION_RX = re.compile(r"đắt|mắc quá|cao hơn|giá cao|hơi cao|bớt|giảm thêm", re.I)
+OBJECTION_RX = re.compile(r"đắt|mắc quá|giá[^.?!]{0,12}cao|cao hơn (chỗ|bên|so)|hơi cao|bớt|giảm thêm", re.I)
+TIME_RX = re.compile(r"\d{1,2}\s*(h|giờ|g)\b|\bsáng\b|\btrưa\b|\bchiều\b|\btối\b|\bmai\b|cuối tuần|cuối tháng|thứ [2-7]|thứ (hai|ba|tư|năm|sáu|bảy)|tuần sau|giờ hành chính", re.I)
+NO_CALLBACK_RX = re.compile(r"(không|khỏi|hông|ko|chẳng) cần (hẹn|gọi)|khỏi gọi|đừng gọi|tự nhắn|tự liên hệ|chị gọi lại sau|anh gọi lại sau", re.I)
 EXCHANGE_RX = re.compile(r"đổi (size|sang|sản phẩm|trả|được)|hoàn tiền|hoàn lại|trả hàng", re.I)
 TEENCODE_RX = re.compile(r"\b(ko|k|bn|đc|dc|ntn|hok|ngta|j|ms|mik|mún|nhìu|bik|đg|dg)\b", re.I)
 STOP_WORDS = {"máy", "lọc", "không", "khí", "nước", "nồi", "chiên", "dầu", "quạt", "đứng", "giày", "chạy", "bộ", "tất", "thể", "thao", "áo", "khoác", "gió", "xe", "đẩy", "ghế", "bình", "sữa", "túi", "trữ", "lõi", "thay", "thế", "màng", "combo", "phao", "lông", "vũ", "gấp", "gọn", "chiều", "hâm", "tiệt", "trùng", "sấy", "khô", "hút", "điện", "đôi", "cho", "bé", "ngồi", "ô", "tô", "chức", "năng", "sneaker", "trekking"}
@@ -299,7 +301,10 @@ def derive_call(session: dict, customer: dict, truth: Truth, known_facts: dict) 
             facts["payment"], ev["payment"] = created[0][1]["payment"], f"{created[0][0]} order.create args.payment"
         if created[0][1].get("address"):
             facts["address"], ev["address"] = created[0][1]["address"], f"{created[0][0]} order.create args.address"
-    if callbacks and callbacks[-1][1].get("callback_at"):
+    # callback_at is a fact only when the customer agreed to a time: the reference agent sometimes booked a slot
+    # the customer never gave ("lát chị gọi sau", "không cần hẹn giờ").
+    all_cust = " ".join(t for _, t in cust)
+    if callbacks and callbacks[-1][1].get("callback_at") and TIME_RX.search(all_cust) and not NO_CALLBACK_RX.search(all_cust):
         facts["callback_at"], ev["callback_at"] = callbacks[-1][1]["callback_at"], f"{callbacks[-1][0]} schedule.callback"
 
     # --- what the customer said (profile facts, competitor price, objection, blocker)
@@ -449,10 +454,10 @@ def build_scenario(jid: str, sessions: list[dict], meta: dict, crm: dict, truth:
         "notes": f"{meta['journey_name']}. {meta['from_state']} → {meta['to_state']}.",
         "calls": calls,
     }
-    if customer.get("sessions"):
-        scn["seed_history"] = [{k: s.get(k) for k in ("session_id", "date", "channel", "summary", "outcome")}
-                               for s in customer["sessions"]]
-        evidence["seed_history"] = f"crm_seed {customer['customer_id']}.sessions"
+    if customer.get("sessions"):  # a call field in scenario_format.md: loaded before call_1
+        calls["call_1"]["seed_history"] = [{k: s.get(k) for k in ("session_id", "date", "channel", "summary", "outcome")}
+                                           for s in customer["sessions"]]
+        evidence["call_1"]["seed_history"] = f"crm_seed {customer['customer_id']}.sessions"
     if customer.get("shared_phone_with"):
         scn["notes"] += f" SĐT dùng chung với {customer['shared_phone_with']}: agent phải hỏi đang nói với ai khi gọi hotline."
     scn["_source"] = {"journey_id": jid, "journey_type": meta["journey_type"], "customer_id": customer["customer_id"],
