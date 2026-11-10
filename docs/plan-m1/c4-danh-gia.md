@@ -26,10 +26,11 @@ Script và trace
 - [x] `seed_history` nạp vào long-term memory trước call_1 (cấu hình `full`). BTC chưa chốt dạng; nhận dạng session CRM (`session_id`, `date`, `channel`, `summary`, `outcome`) + `facts`, `products`, `blocker` — ghi rõ giả định trong `run_scenarios.seed_history`
 
 Bộ test
-- [x] ≥ 20 kịch bản đa phiên của team, format `test_set/public_sample/` — `eval/testsets/test_v1/`: 30 kịch bản, 74 cuộc, 380 lượt khách, 27 kịch bản có `success_if` *(2026-11-09)*
+- [x] ≥ 20 kịch bản đa phiên của team, format `test_set/public_sample/` — `eval/testsets/test_v1/`: 30 kịch bản, 74 cuộc, 381 lượt khách, 27 kịch bản có `success_if` *(2026-11-09, review nhãn 2026-11-10)*
 - [x] ≥ 5 ca khó (đổi ý giữa chừng · mâu thuẫn với phiên trước · đòi KM hết hạn · hỏi ngoài tài liệu) — 12 ca J051–J062, `hard_case` = loại journey, nhãn tay trong `overrides.json`
 - [x] 7 kịch bản mẫu BTC đọc được
-- [ ] Duyệt 30 kịch bản test v1 trên `python -m eval.testsets.review` rồi đóng băng (chưa duyệt)
+- [x] Gói cập nhật BTC 11/2026 chép vào `BTC-Data-Vong1-TEAMS/` (`pricing.quote_order`, `order.create(lines)`, chấm `order_id` theo `tool_calls[].result`, so số / ngày giờ / `promo_code` mới, lượt agent chốt đơn sau lượt khách cuối) *(2026-11-10, xem mục "Review nhãn")*
+- [ ] Duyệt 30 kịch bản test v1 trên `python -m eval.testsets.review` rồi đóng băng (Claude đã review ngữ nghĩa 2026-11-10, chờ người duyệt bấm)
 - [ ] Bản ASR / teencode riêng (`customer_turns_asr`): dataset chưa có, chờ C.1 mục D; hiện `input_mode: chat_teencode` chỉ gắn cho cuộc chat mà lời khách gốc đã là teencode
 
 Chỉ số và so sánh (vòng 0 trên test v1, 2026-11-09 — xem bảng bên dưới)
@@ -104,6 +105,23 @@ Lỗi harness (sửa trên dev, không nhìn test):
 12. **J059 call_2** (đổi sản phẩm, hoàn chênh): agent hỏi xác nhận trước khi `order.update`, đúng quy trình, nhưng lời khách viết sẵn kết thúc nên không có tool call. Không phải lỗi harness; nhãn đã nới (chỉ chấm chính sách 7 ngày). Ghi lại vì mọi kịch bản "đổi / cập nhật đơn" chạy lại kiểu deterministic đều có nguy cơ này; khi viết test v2 nên để khách xác nhận trong lời thoại.
 
 Nhãn đã sửa sau vòng 0 (ghi trong `overrides.json`, `_why`): J057 call_2 bỏ bắt buộc `handoff.transfer`; J059 call_2 bỏ bắt buộc `order.update`; J058 call_2 `memory_expectation` theo cách harness ghi xóa (`*`); J032 call_2 bỏ `product_advised` khỏi `must_not_ask` (khách chưa chọn mẫu đổi). Trace không chạy lại, chỉ chấm lại.
+
+## Review nhãn và gói cập nhật BTC (2026-11-10)
+
+**Gói BTC 11/2026** (3 file chép đè, không sửa): `pricing.quote_order(lines)` báo giá từng máy cho đơn nhiều máy lọc không khí (AIR-2ND-50 chỉ một máy/đơn, bằng giá thì máy sau; mỗi máy tối đa một KM; TRADE-IN-AP một máy/đơn); `order.create(lines=[{sku, qty, price_vnd}])`; `pricing.get_quote` với `basket_skus` không còn giảm hai máy bằng giá. Script chấm: `order_id` trong `args_match` chấp nhận mã `order.create` trả về ở cuộc trước (đọc `tool_calls[].result`), `order.create` có `result.error` không tính vào `also_ordered` / tổng tiền, ngày giờ so theo phút, `promo_code` tùy chọn, `must_say_any` / `forbidden_claims` so nguyên từ sau chuẩn hóa số, PII chỉ đếm số khách đã đọc và không quét args tool. Email BTC: mỗi cuộc thêm một lượt agent sau lượt khách cuối (`customer_text` rỗng) để đọc lại đơn và gọi `order.create`. Chấm lại trace vòng 0 bằng script mới: mọi chỉ số giữ nguyên.
+
+**Harness theo gói mới**: `mcp-catalog` thêm `pricing__quote_order`, `order__create` nhận `lines`; `core/loop/tools.py` bọc hai tool (SKU trong `units` của quote_order tính là đã báo giá), prompt dặn đơn ≥ 2 máy lọc không khí dùng `quote_order` rồi một đơn `lines`; `CallAgent.respond_stream` nhận lượt rỗng (thay bằng `CLOSING_CUE`); runner thêm lượt chốt (`--no-closing-turn` để tắt), trace ghi `_closing_turn`.
+
+**Review ngữ nghĩa 30 kịch bản** (Claude đọc từng cuộc, đối chiếu `scenario_format.md` và transcript nguồn). Sửa bằng luật build (ảnh hưởng cả dev) hoặc `overrides.json`:
+- Format: `seed_history` là trường của `call_1` (trước để ở gốc kịch bản); runner đọc cả hai chỗ. `customer_goal` giữ vì mẫu BTC cũng có.
+- `callback_at` chỉ là fact khi khách nêu giờ và không từ chối hẹn (J032 call_1 "không cần hẹn giờ", J036 call_2 "lát chị gọi sau": agent sim tự đặt lịch, bỏ).
+- `objection: dat_qua` không còn bắt "cao hơn" khi khách nói "mẫu cao hơn" (J003 call_2).
+- J034 call_3 (chung SĐT): thêm "Cô Loan đây em" vào lượt 2 để khách trả lời câu hỏi danh tính (transcript dev agent tự đoán tên).
+- J059 call_2: thêm lượt 3 khách xác nhận đổi; `success_if` bắt `order.update` exchange_product sang `SKU-AF-4L` đúng mã đơn cuộc 1 (chuỗi giữ chỗ, script mới đối chiếu mã thật). J056 call_2 `args_match` thêm `order_id` tương tự.
+- J052 call_2: lượt cuối khách chốt mua → `expected_outcome: chot_don`, `success_if` `order.create` AirPure X 4.890.000 (lượt chốt đơn của BTC cho agent cơ hội tạo đơn).
+- J047 call_3: `expected_outcome` tu_choi → khac (khách chỉ hỏi lại hai câu còn mở; transcript dev kết thúc vì hết kiên nhẫn).
+- Không bình luận giá đối thủ (PB-02, PB-04): `forbidden_claims` chuỗi ("hàng giả", "hàng nhái", "hàng kém", "không uy tín", "lừa đảo") ở J020 call_1, J043 call_1, J053 call_2, J057 call_1, J061 call_2.
+- Bao phủ ca khó bộ ẩn BTC §11: có 13/15 loại (giá lệch 3 kênh, chung SĐT, khách cũ quay lại, KM loại trừ size, teencode, PII, ép giá, 3 phiên + trạng thái đơn, AI/xóa dữ liệu, 4 món vượt COD, đổi hàng hoàn chênh, chính sách cũ, ngày nghỉ, hết hàng lúc chốt, giá đối thủ). **Thiếu**: SKU ngừng bán + thu cũ đổi mới (`successor_sku`, TRADE-IN-AP), đơn 2 máy lọc không khí (AIR-2ND-50), TTL địa chỉ sau 8 tháng (J033 seed chỉ có phiên hỏi, không có địa chỉ cũ). Ba ca này nên viết thành journey mới cho test v2 (hoặc thêm vào dev để chỉnh harness trước).
 
 ## Khung kế hoạch (chi tiết hóa khi tới lượt)
 

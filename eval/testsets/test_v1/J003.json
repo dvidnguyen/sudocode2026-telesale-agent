@@ -68,7 +68,6 @@
       "facts_established": {
         "product_advised": "SKU-AP-MINI",
         "callback_at": "2026-10-17T15:00",
-        "objection": "dat_qua",
         "blocker": "can xem them"
       },
       "expected_outcome": "hen_goi_lai",
@@ -132,7 +131,6 @@
     "call_2": {
       "product_advised": "target_sku SKU-AP-MINI; agent nhắc 'AirPure'",
       "callback_at": "S006-T018 schedule.callback",
-      "objection": "customer: 'cao hơn'",
       "blocker": "customer: 'xem thêm'",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-MINI, on=2026-10-17); policy 7 ngày",
       "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng",

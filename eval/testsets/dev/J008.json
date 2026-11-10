@@ -112,7 +112,7 @@
       "product_advised": "S015-T002 pricing.get_quote sku=SKU-WF-RO9 (target_sku)",
       "price_quoted_vnd": "S015-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-15) → final_price_vnd",
       "callback_at": "S015-T012 schedule.callback",
-      "objection": "customer: 'cao hơn'",
+      "objection": "customer: 'Giá đó sao cao'",
       "blocker": "customer: 'chỗ khác'",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-15); policy 7 ngày"
     },

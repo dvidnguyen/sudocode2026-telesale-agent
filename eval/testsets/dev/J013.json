@@ -79,8 +79,7 @@
         "Ừ, chị cần sớm nên có hàng là nhắn Zalo cho chị liền nha em."
       ],
       "facts_established": {
-        "product_advised": "SKU-FAN-TWR",
-        "callback_at": "2026-10-17T09:00"
+        "product_advised": "SKU-FAN-TWR"
       },
       "expected_outcome": "hen_goi_lai",
       "ground_truth_facts": {
@@ -131,7 +130,6 @@
     },
     "call_2": {
       "product_advised": "target_sku SKU-FAN-TWR; agent nhắc 'Xiaomi'",
-      "callback_at": "S026-T006 schedule.callback",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-TWR, on=2026-10-17); policy 7 ngày",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1"

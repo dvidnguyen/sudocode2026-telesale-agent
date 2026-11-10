@@ -3,7 +3,8 @@
 Used by `run_eval.py` (the entry point BTC runs) and `run_samples.py`. For each scenario and each `call_n`:
 date from `call_date` / `days_later` (call_1 defaults to the BTC reference date), identity from `channel` /
 `channel_identity`, `seed_history` loaded into long-term memory before call_1 (config `full` only), then
-`start_call` → one `respond_stream` per customer turn (`customer_turns_asr` when present) → `end_call`.
+`start_call` → one `respond_stream` per customer turn (`customer_turns_asr` when present) → one closing agent turn
+with an empty `customer_text` (BTC 11/2026; `closing_turn=False` to skip) → `end_call`.
 Each scenario runs on a fresh memory (throwaway Postgres schema) and fresh mock tool state, so scenarios do
 not see each other and the baseline really has no memory.
 
@@ -89,6 +90,11 @@ def customer_turns(call: dict) -> list[str]:
 
 
 # ----------------------------------------------------------------------------- seed history
+def seed_of(scn: dict) -> list[dict]:
+    """`seed_history` of a scenario: a call_1 field (scenario_format.md) or, in older files, a top-level key."""
+    return (scn["calls"].get("call_1") or {}).get("seed_history") or scn.get("seed_history") or []
+
+
 async def seed_history(memory: LongTermMemory, customer_id: str, sessions: list[dict], log: Log) -> int:
     """Load a scenario's `seed_history` into long-term memory as closed episodes (before call_1).
 
@@ -124,8 +130,11 @@ async def seed_history(memory: LongTermMemory, customer_id: str, sessions: list[
 
 
 # ----------------------------------------------------------------------------- one scenario
-async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log) -> list[dict]:
-    """All calls of one scenario in one config → trace rows (validated)."""
+async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log, closing_turn: bool = True) -> list[dict]:
+    """All calls of one scenario in one config → trace rows (validated).
+
+    `closing_turn` (BTC 11/2026): after the last customer turn one more agent turn with an empty `customer_text`,
+    so the agent can read the order back and call `order.create`."""
     sid = scn["scenario_id"]
     dates = call_dates(scn["calls"])
     rows: list[dict] = []
@@ -135,10 +144,10 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
             on = dates[call_name]
             session = f"{run_id}-{sid}-{call_name}"
             identity, channel = identity_of(scn, call)
-            if first_call and scn.get("seed_history") and config == "full":
+            if first_call and seed_of(scn) and config == "full":
                 customer = resolve(identity, agent.crm)  # the first call's channel identity (a shared phone alone is ambiguous)
                 if customer["status"] == "known" and memory is not None:
-                    n = await seed_history(memory, customer["customer_id"], scn["seed_history"], log)
+                    n = await seed_history(memory, customer["customer_id"], seed_of(scn), log)
                     log(f"[{config}] {sid} seed_history: {n} session(s) → {customer['customer_id']}")
                 else:
                     log(f"[{config}] {sid} seed_history skipped (customer {customer['status']}, memory={'yes' if memory else 'no'})")
@@ -149,7 +158,7 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
             mode = input_mode(call)
             log(f"[{config}] {sid} {call_name} on={on} channel={channel} brief={'yes' if brief else 'no'} ({brief_ms} ms)")
             call_rows: list[dict] = []
-            for i, text in enumerate(customer_turns(call), 1):
+            for i, text in enumerate(customer_turns(call) + ([""] if closing_turn else []), 1):
                 t0, first, chunks = time.perf_counter(), None, []
                 async for chunk in agent.respond_stream(session, text):
                     if first is None:
@@ -171,7 +180,7 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                     call_brief_latency_ms=brief_ms if (i == 1 and call_name != "call_1") else None,
                     extra={"ttft_content_ms": stats.get("ttft_content_ms"),
                            "pre_tool_sentence": stats.get("pre_tool_sentence"),
-                           "intent": notes.get("intent"), "note_source": notes.get("source"),
+                           "intent": notes.get("intent"), "note_source": notes.get("source"), "closing_turn": text == "",
                            "fallback": getattr(last, "response_metadata", {}).get("fallback") if last else None})
                 call_rows.append(row)
                 log(f"    T{i} ttft {ttft_ms} / total {total_ms} ms | tools={[c['name'] for c in row['tool_calls']]} | {reply[:100]}")
@@ -186,12 +195,13 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
     return rows
 
 
-async def run_all(scenarios: list[dict], config: str, out: Path, run_id: str, make_agent, log: Log) -> list[dict]:
+async def run_all(scenarios: list[dict], config: str, out: Path, run_id: str, make_agent, log: Log,
+                  closing_turn: bool = True) -> list[dict]:
     """Every scenario in one config; the trace is written after each scenario (a crash keeps what ran)."""
     rows: list[dict] = []
     for scn in scenarios:
         try:
-            rows += await run_scenario(scn, config, run_id, make_agent, log)
+            rows += await run_scenario(scn, config, run_id, make_agent, log, closing_turn)
         except Exception as exc:  # one scenario must not take the run down
             log(f"!! {scn['scenario_id']} {config} crashed: {type(exc).__name__}: {exc}")
             logger.exception("scenario %s (%s) crashed", scn["scenario_id"], config)
@@ -224,7 +234,7 @@ def production_agents(*, retriever=None, observer=None, base_uri: str | None = N
             with MCPClient(local_servers(env_overrides={"HARNESS_POSTGRES_URI": uri}), timeout_s=timeout) as mcp:
                 agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), mcp=mcp,
                                   memory_enabled=(config == "full"), observer=observer, retriever=retriever)
-                if config == "full" and scn.get("seed_history"):
+                if config == "full" and seed_of(scn):
                     async with open_pool(uri=uri) as pool:  # same tables the mcp-memory server reads
                         await init_schema(pool)
                         yield agent, LongTermMemory(pool)

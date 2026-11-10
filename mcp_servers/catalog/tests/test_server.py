@@ -8,7 +8,7 @@ from core.btc_tools import load_btc_tools
 from core.mcp.client import MCPClient, ToolError
 from mcp_servers.catalog.server import build_server
 
-READ = {"crm__get_customer", "catalog__search", "inventory__check", "pricing__get_quote", "order__status"}
+READ = {"crm__get_customer", "catalog__search", "inventory__check", "pricing__get_quote", "pricing__quote_order", "order__status"}
 WRITE = {"order__create", "order__update", "schedule__callback", "handoff__transfer"}
 
 
@@ -97,3 +97,22 @@ async def test_call_reconnects_once_after_the_server_went_away(pair):
     client.simulate_disconnect("catalog")
     assert client.sync_tool("catalog", "pricing__get_quote")(sku="SKU-AP-Y", on="2026-10-15")["final_price_vnd"] == 5200000
     assert client.reconnects == 2
+
+
+async def test_quote_order_and_multi_line_order_follow_btc_11_2026(pair):
+    """Two AirPure Pro in one order: AIR-OCT on the first, AIR-2ND-50 on the second; one order with two lines."""
+    btc, client = pair
+    quote = await client.call("catalog", "pricing__quote_order", {"lines": [{"sku": "SKU-AP-PRO", "qty": 2}], "on": "2026-10-15"})
+    assert quote == btc.pricing_quote_order([{"sku": "SKU-AP-PRO", "qty": 2}], on="2026-10-15")
+    assert [u["final_price_vnd"] for u in quote["units"]] == [7690000, 3995000] and quote["total_vnd"] == 11685000
+    wrong = await client.call("catalog", "order__create", {"customer_phone": "0984726714", "on": "2026-10-15", "payment": "bank",
+                                                           "lines": [{"sku": "SKU-AP-PRO", "qty": 2, "price_vnd": 7690000}]})
+    assert wrong["error"] == "price_mismatch" and wrong["expected_units"]
+    lines = [{"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 7690000}, {"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 3995000}]
+    created = await client.call("catalog", "order__create", {"customer_phone": "0984726714", "on": "2026-10-15",
+                                                             "lines": lines, "payment": "bank"})
+    assert created["status"] == "created" and created["total_vnd"] == 11685000
+    # AIR-2ND-50 once per customer per day: a second order the same day gets no 50 % unit
+    again = await client.call("catalog", "order__create", {"customer_phone": "0984726714", "on": "2026-10-15", "payment": "bank",
+                                                           "lines": [{"sku": "SKU-AP-PRO", "qty": 2, "price_vnd": 7690000}]})
+    assert again["status"] == "created" and again["total_vnd"] == 15380000

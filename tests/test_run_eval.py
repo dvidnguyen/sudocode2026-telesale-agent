@@ -95,33 +95,40 @@ def test_row_validates_against_btc_schema():
 # ----------------------------------------------------------------------------- end to end (fake model)
 async def test_sample_01_runs_through_both_calls(tmp_path):
     scn = load_scenarios(SAMPLES, {"SAMPLE-01"})[0]
-    messages = [AIMessage("Dạ em chào chị Hoa ạ.")] * 4 + [
+    messages = [AIMessage("Dạ em chào chị Hoa ạ.")] * 4 + [AIMessage("Dạ em chào chị ạ.")] + [  # 4 turns + closing turn
         AIMessage("Dạ em nhớ rồi ạ."),
         AIMessage("Dạ vẫn vậy ạ."),
         AIMessage("", tool_calls=[{"name": "inventory__check", "args": {"sku": "SKU-AP-Y"}, "id": "c1"}]),
         AIMessage("Dạ còn hàng, em lên đơn ạ."),
+        AIMessage("Dạ em cảm ơn chị ạ."),  # closing turn of call_2
     ]
     log = []
     rows = await run_scenario(scn, "full", "run1", agents(messages), log.append)
 
-    assert [(r["call"], r["turn"]) for r in rows] == [("call_1", i) for i in range(1, 5)] + [("call_2", i) for i in range(1, 4)]
+    # BTC 11/2026: one extra agent turn per call after the customer's last line, customer_text ""
+    assert [(r["call"], r["turn"]) for r in rows] == [("call_1", i) for i in range(1, 6)] + [("call_2", i) for i in range(1, 5)]
     assert all(trace.problems(r) == [] for r in rows)
     assert {r["config"] for r in rows} == {"full"} and {r["customer_input_mode"] for r in rows} == {"clean"}
     assert rows[0]["customer_text"] == scn["calls"]["call_1"]["customer_turns"][0]
-    assert rows[4]["call_brief_latency_ms"] is not None and "call_brief_latency_ms" not in rows[0]
-    assert rows[-1]["tool_calls"][0]["name"] == "inventory.check"
-    assert rows[-1]["tool_calls"][0]["result"]["in_stock"] is True
-    assert rows[-1]["agent_text"] == "Dạ còn hàng, em lên đơn ạ."
+    assert rows[4]["customer_text"] == "" and rows[4]["_closing_turn"] is True and rows[3]["_closing_turn"] is False
+    assert rows[5]["call_brief_latency_ms"] is not None and "call_brief_latency_ms" not in rows[0]
+    assert rows[-2]["tool_calls"][0]["name"] == "inventory.check"
+    assert rows[-2]["tool_calls"][0]["result"]["in_stock"] is True
+    assert rows[-2]["agent_text"] == "Dạ còn hàng, em lên đơn ạ."
+    assert rows[-1]["customer_text"] == "" and rows[-1]["agent_text"] == "Dạ em cảm ơn chị ạ."
     assert any("call_2 on=2026-10-17" in line for line in log)
+
+    without = await run_scenario(scn, "full", "run2", agents(messages), log.append, closing_turn=False)
+    assert len(without) == 7 and not any(r["customer_text"] == "" for r in without)
 
 
 async def test_asr_scenario_feeds_the_asr_turns(tmp_path):
     scn = load_scenarios(SAMPLES, {"SAMPLE-06"})[0]  # both calls carry an ASR / teencode version
-    n = sum(len(customer_turns(c)) for c in scn["calls"].values())
+    n = sum(len(customer_turns(c)) + 1 for c in scn["calls"].values())  # + closing turn per call
     rows = await run_scenario(scn, "baseline_no_memory", "run1", agents([AIMessage("Dạ vâng ạ.")] * n), lambda m: None)
     for name, call in scn["calls"].items():
         call_rows = [r for r in rows if r["call"] == name]
-        assert [r["customer_text"] for r in call_rows] == call["customer_turns_asr"]
+        assert [r["customer_text"] for r in call_rows] == call["customer_turns_asr"] + [""]
         assert {r["customer_input_mode"] for r in call_rows} == {call["input_mode"]}
     assert {r["customer_input_mode"] for r in rows} == {"asr_transcript", "chat_teencode"}
 
@@ -132,8 +139,8 @@ async def test_run_all_writes_jsonl_and_survives_a_crash(tmp_path):
     scenarios[1] = {**scenarios[1], "calls": {"call_1": {}}}  # no customer_turns: KeyError inside the runner
     out = tmp_path / "full.jsonl"
     log = []
-    rows = await run_all(scenarios, "full", out, "run1", agents([AIMessage("Dạ em nghe ạ.")]), log.append)
-    assert len(rows) == 1 and trace.read_jsonl(out) == rows
+    rows = await run_all(scenarios, "full", out, "run1", agents([AIMessage("Dạ em nghe ạ."), AIMessage("Dạ em chào ạ.")]), log.append)
+    assert len(rows) == 2 and trace.read_jsonl(out) == rows  # "alo" + the closing turn
     assert any("SAMPLE-02 full crashed: KeyError" in line for line in log)
 
 

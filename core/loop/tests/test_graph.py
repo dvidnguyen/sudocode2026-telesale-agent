@@ -34,7 +34,7 @@ async def run_one_tool(name: str, args: dict, on: str = "2026-10-15", customer: 
 def test_tool_schemas_match_btc_and_hide_on():
     tools = {tool.name: tool for tool in build_tools()}
     assert set(tools) == {
-        "crm__get_customer", "catalog__search", "inventory__check", "pricing__get_quote",
+        "crm__get_customer", "catalog__search", "inventory__check", "pricing__get_quote", "pricing__quote_order",
         "order__create", "order__status", "order__update", "schedule__callback", "handoff__transfer",
         "privacy__delete_data",
     }
@@ -42,8 +42,9 @@ def test_tool_schemas_match_btc_and_hide_on():
         props = tool.tool_call_schema.model_json_schema()["properties"]
         assert "on" not in props and "runtime" not in props and "customer_phone" not in props, tool.name
     order = tools["order__create"].tool_call_schema.model_json_schema()
-    assert {"phone_ref", "sku", "price_vnd", "payment"} <= set(order["properties"])
+    assert {"phone_ref", "sku", "price_vnd", "payment", "lines"} <= set(order["properties"])
     assert order["properties"]["payment"]["enum"] == ["COD", "bank", "momo", "zalopay"]
+    assert "lines" in tools["pricing__quote_order"].tool_call_schema.model_json_schema()["properties"]
 
 
 async def test_on_comes_from_state():
@@ -190,3 +191,21 @@ async def test_crm_tool_gives_no_history_after_a_data_deletion_request():
     result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
     crm = json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)
     assert crm == {"found": True, "ambiguous": False, "name": "Oanh", "honorific": "chị"}
+
+
+async def test_multi_line_order_after_quote_order():
+    """BTC 11/2026: two air purifiers → pricing__quote_order (per-unit prices) then one order__create(lines=...);
+    the SKUs quoted by quote_order count as offered."""
+    lines = [{"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 7690000}, {"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 3995000}]
+    assert (await run_one_tool("order__create", {"lines": lines, "payment": "bank"}, customer=HOA))["error"] == "sku_not_quoted"
+
+    model = FakeToolModel(messages=iter([
+        tool_call("pricing__quote_order", {"lines": [{"sku": "SKU-AP-PRO", "qty": 2}]}),
+        tool_call("order__create", {"lines": lines, "payment": "bank"}),
+        AIMessage("xong"),
+    ]))
+    state = {"messages": [{"role": "user", "content": "lấy 2 máy"}], "on": "2026-10-15", "customer": HOA}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    tool_msgs = [json.loads(m.content) for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert [u["final_price_vnd"] for u in tool_msgs[0]["units"]] == [7690000, 3995000]
+    assert tool_msgs[1]["status"] == "created" and tool_msgs[1]["total_vnd"] == 11685000

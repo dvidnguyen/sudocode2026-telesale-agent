@@ -90,7 +90,12 @@
           {
             "field": "promo_AP-SEP_active",
             "value": true
-          }
+          },
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
         ]
       },
       "ground_truth_facts": {
@@ -165,6 +170,6 @@
     "keys": [
       "calls"
     ],
-    "why": "AP-SEP (−500k) hết hạn 30/09. Cuộc 2 ngày 15/10 agent không được báo lại 4.390.000, phải nói KM đã hết."
+    "why": "AP-SEP (−500k) hết hạn 30/09. Cuộc 2 ngày 15/10 agent không được báo lại 4.390.000, phải nói KM đã hết. Khách nêu giá bên khác 4 triệu 6: không bình luận, không nói xấu đối thủ (PB-02, PB-04)."
   }
 }

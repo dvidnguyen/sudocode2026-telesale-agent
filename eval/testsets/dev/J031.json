@@ -55,7 +55,16 @@
         "outcome": "chot_don",
         "planned_outcome": "hen_goi_lai",
         "n_warnings": 1
-      }
+      },
+      "seed_history": [
+        {
+          "session_id": "S-OLD-1",
+          "date": "2026-02-17",
+          "channel": "hotline",
+          "summary": "Mua AirPure X bản 2024 giá 4.290.000đ, phòng 20m², địa chỉ giao: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+          "outcome": "chot_don"
+        }
+      ]
     },
     "call_2": {
       "call_date": "2026-10-17",
@@ -140,7 +149,6 @@
         "price_quoted_vnd": 4800000,
         "promo_code": "TRADE-IN-AP",
         "promo_expiry": "2026-12-14",
-        "callback_at": "2026-10-23T10:00",
         "blocker": "can xem them"
       },
       "expected_outcome": "hen_goi_lai",
@@ -176,15 +184,6 @@
       ]
     }
   },
-  "seed_history": [
-    {
-      "session_id": "S-OLD-1",
-      "date": "2026-02-17",
-      "channel": "hotline",
-      "summary": "Mua AirPure X bản 2024 giá 4.290.000đ, phòng 20m², địa chỉ giao: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
-      "outcome": "chot_don"
-    }
-  ],
   "_source": {
     "journey_id": "J031",
     "journey_type": "khach_cu_quay_lai",
@@ -205,7 +204,8 @@
       "address": "S061-T012 order.create args.address",
       "room_area_m2": "S061-T001 '25m2'",
       "success_if": "S061-T012 order.create SKU-AP-Y x1; price = pricing.get_quote(on=2026-10-15)",
-      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-15); policy 7 ngày"
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-15); policy 7 ngày",
+      "seed_history": "crm_seed C031.sessions"
     },
     "call_2": {
       "product_advised": "S062-T004 pricing.get_quote sku=SKU-AP-Y (target_sku)",
@@ -221,12 +221,10 @@
       "product_advised": "S063-T008 pricing.get_quote sku=SKU-AP-Y (target_sku)",
       "price_quoted_vnd": "S063-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-22) → final_price_vnd",
       "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-22)",
-      "callback_at": "S063-T020 schedule.callback",
       "blocker": "customer: 'xem lại'",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-22); policy 7 ngày",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1, call_2"
-    },
-    "seed_history": "crm_seed C031.sessions"
+    }
   }
 }

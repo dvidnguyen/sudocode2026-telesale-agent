@@ -66,7 +66,8 @@
       "success_if": {
         "tool_called": "order.update",
         "args_match": {
-          "action": "update_address"
+          "action": "update_address",
+          "order_id": "(mã đơn order.create tạo trong cuộc 1)"
         }
       },
       "_dev": {
@@ -159,7 +160,7 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-DC1, on=2026-10-15); policy 7 ngày"
     },
     "call_2": {
-      "success_if": "S132-T002 order.update {'action': 'update_address'} (mã đơn tạo trong cuộc trước → không khớp mã)",
+      "success_if": "S132-T001 đổi địa chỉ; order_id = mã order.create trả về ở cuộc 1 (reference_eval 11/2026 nhận mã từ tool_calls[].result)",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1",
       "memory_expectation": "S132-T001 'giao sang 12 Láng Hạ, Đống Đa'"

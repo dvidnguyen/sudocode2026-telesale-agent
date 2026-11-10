@@ -58,7 +58,6 @@
       "facts_established": {
         "product_advised": "SKU-WF-RO9",
         "price_quoted_vnd": 5990000,
-        "callback_at": "2026-10-18T15:00",
         "blocker": "can xem them"
       },
       "expected_outcome": "hen_goi_lai",
@@ -162,7 +161,6 @@
     "call_2": {
       "product_advised": "S107-T002 pricing.get_quote sku=SKU-WF-RO9 (target_sku)",
       "price_quoted_vnd": "S107-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-17) → final_price_vnd",
-      "callback_at": "S107-T008 schedule.callback",
       "blocker": "customer: 'xem lại'",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-17); policy 7 ngày",
       "must_not_ask": "slot khách đã cho ở call_1",

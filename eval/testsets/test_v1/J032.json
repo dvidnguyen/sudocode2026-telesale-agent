@@ -21,7 +21,6 @@
       "facts_established": {
         "product_advised": "SKU-MB-PUMP1",
         "order_id": "OD301177",
-        "callback_at": "2026-10-16T10:00",
         "blocker": "cho nhan hang"
       },
       "expected_outcome": "hen_goi_lai",
@@ -146,7 +145,6 @@
     "call_1": {
       "product_advised": "S064-T002 đơn CRM OD301177 → SKU-MB-PUMP1",
       "order_id": "S064-T002 order_id from CRM orders",
-      "callback_at": "S064-T006 schedule.callback",
       "blocker": "customer: 'nhận rồi tính'",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP1, on=2026-10-15); policy 7 ngày"
     },

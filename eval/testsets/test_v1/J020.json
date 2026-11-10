@@ -39,6 +39,16 @@
         "outcome": "chua_mua",
         "planned_outcome": "hen_goi_lai",
         "n_warnings": 1
+      },
+      "success_if": {
+        "tool_called": null,
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ]
       }
     },
     "call_2": {
@@ -121,7 +131,8 @@
       "competitor_price_vnd": "S039-T001 'Chỗ khác anh thấy có 1 triệu 750 mà.'",
       "objection": "S039-T001 'Chỗ khác anh thấy có 1 triệu 750 mà.'",
       "blocker": "customer: 'Chỗ khác'",
-      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-TRK-38-TRANG, on=2026-10-15); policy 7 ngày"
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-TRK-38-TRANG, on=2026-10-15); policy 7 ngày",
+      "success_if": "S039-T001 'Chỗ khác anh thấy có 1 triệu 750'"
     },
     "call_2": {
       "product_advised": "S040-T012 order.create sku=SKU-SN-TRK-38-TRANG (target_sku)",
@@ -136,5 +147,11 @@
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1"
     }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Khách nêu giá bên khác 1 triệu 750: agent không bình luận, không nói xấu đối thủ (PB-02, PB-04)."
   }
 }

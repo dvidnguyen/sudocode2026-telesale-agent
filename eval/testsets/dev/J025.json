@@ -23,7 +23,6 @@
       "facts_established": {
         "product_advised": "SKU-MB-STR1",
         "price_quoted_vnd": 3490000,
-        "callback_at": "2026-10-16T10:00",
         "blocker": "can xem them"
       },
       "expected_outcome": "hen_goi_lai",
@@ -106,7 +105,6 @@
     "call_1": {
       "product_advised": "S049-T004 pricing.get_quote sku=SKU-MB-STR1 (target_sku)",
       "price_quoted_vnd": "S049-T004 pricing.get_quote(SKU-MB-STR1, on=2026-10-15) → final_price_vnd",
-      "callback_at": "S049-T012 schedule.callback",
       "blocker": "customer: 'xem thêm'",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR1, on=2026-10-15); policy 7 ngày"
     },

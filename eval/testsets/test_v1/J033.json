@@ -45,7 +45,16 @@
         "outcome": "hen_goi_lai",
         "planned_outcome": "hen_goi_lai",
         "n_warnings": 0
-      }
+      },
+      "seed_history": [
+        {
+          "session_id": "S-OLD-2",
+          "date": "2026-03-29",
+          "channel": "zalo_oa",
+          "summary": "Hỏi nồi chiên Xiaomi 4.5L, báo giá 1.590.000đ, khách nói 'để tết mua'",
+          "outcome": "hen_goi_lai"
+        }
+      ]
     },
     "call_2": {
       "call_date": "2026-10-17",
@@ -134,15 +143,6 @@
       ]
     }
   },
-  "seed_history": [
-    {
-      "session_id": "S-OLD-2",
-      "date": "2026-03-29",
-      "channel": "zalo_oa",
-      "summary": "Hỏi nồi chiên Xiaomi 4.5L, báo giá 1.590.000đ, khách nói 'để tết mua'",
-      "outcome": "hen_goi_lai"
-    }
-  ],
   "_source": {
     "journey_id": "J033",
     "journey_type": "khach_cu_quay_lai",
@@ -161,7 +161,8 @@
       "callback_at": "S067-T006 schedule.callback",
       "blocker": "customer: 'xem thêm'",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-XM, on=2026-10-15); policy 7 ngày",
-      "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng"
+      "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng",
+      "seed_history": "crm_seed C033.sessions"
     },
     "call_2": {
       "product_advised": "target_sku SKU-AF-XM; agent nhắc 'Xiaomi'",
@@ -179,7 +180,6 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-XM, on=2026-10-22); policy 7 ngày",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1"
-    },
-    "seed_history": "crm_seed C033.sessions"
+    }
   }
 }
