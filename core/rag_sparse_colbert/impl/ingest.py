@@ -1,13 +1,15 @@
-"""Chunk policy Markdown files for the sparse ColBERT pipeline."""
+"""Chunk policy and approved team knowledge Markdown for sparse ColBERT."""
 
 import json
 import re
+from collections import Counter
 from pathlib import Path
 from time import perf_counter
 
 from core.rag_sparse_colbert.config import EVALUATION_REPORT_FILE, PROJECT_ROOT
 
 POLICY_DIR = PROJECT_ROOT / "BTC-Data-Vong1-TEAMS" / "policy"
+APPROVED_KNOWLEDGE_DIR = PROJECT_ROOT / "knowledge" / "approved"
 OUTPUT_FILE = PROJECT_ROOT / "core" / "rag_sparse_colbert" / "impl" / "chunks.jsonl"
 CHUNK_HEADER = re.compile(
     r"^##\s+(\[[A-Za-z0-9]+(?:[-A-Za-z0-9]+)*-\d+\])(?:\s+(.*))?$"
@@ -63,6 +65,7 @@ def main() -> None:
     files = sorted(POLICY_DIR.glob("*.md"))
     if not files:
         raise RuntimeError("Không tìm thấy file Markdown trong policy.")
+    files += sorted(APPROVED_KNOWLEDGE_DIR.rglob("*.md"))
 
     chunks: list[dict[str, str]] = []
     ingestion_ms = 0.0
@@ -76,8 +79,10 @@ def main() -> None:
         if not file_chunks:
             files_without_chunks.append(file_path.name)
 
-    chunk_ids = [chunk["chunk_id"] for chunk in chunks]
-    duplicates = sorted({chunk_id for chunk_id in chunk_ids if chunk_ids.count(chunk_id) > 1})
+    counts = Counter(chunk["chunk_id"] for chunk in chunks)
+    duplicates = sorted(chunk_id for chunk_id, count in counts.items() if count > 1)
+    if duplicates:
+        raise ValueError(f"Duplicate chunk IDs: {duplicates}")
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     write_started_at = perf_counter()
     with OUTPUT_FILE.open("w", encoding="utf-8") as output:
@@ -100,8 +105,6 @@ def main() -> None:
         encoding="utf-8",
     )
     print(f"Files: {len(files)} | Chunks: {len(chunks)} | Duplicate IDs: {len(duplicates)}")
-    if duplicates:
-        print(f"Duplicate chunk IDs: {duplicates}")
     if files_without_chunks:
         print(f"Files without valid chunk headers: {files_without_chunks}")
     print(f"Chunks saved to: {OUTPUT_FILE}")
