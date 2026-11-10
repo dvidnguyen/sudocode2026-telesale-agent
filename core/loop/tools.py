@@ -37,6 +37,15 @@ from core.memory.consolidate import tool_calls
 PHONE_REF = "SĐT người nhận nếu khác SĐT khách, dạng [PHONE_n]; bỏ trống = SĐT khách"
 
 
+class QuoteLine(BaseModel):
+    sku: str = Field(description="SKU hoặc variant_sku")
+    qty: int = Field(default=1, description="Số máy")
+
+
+class OrderLine(QuoteLine):
+    price_vnd: int = Field(description="Giá MỘT máy sau KM, lấy từ pricing__quote_order (units[].final_price_vnd)")
+
+
 def in_memory_client() -> MCPClient:
     """Client over an in-process `mcp-catalog` with its own BTC state (tests, and callers without servers)."""
     from mcp_servers.catalog.server import build_server
@@ -50,8 +59,14 @@ def _sku(value: str | None) -> str | None:
 
 def _offered(state: CallState) -> set[str]:
     """SKUs the customer was offered: quoted in this call or listed in the Call Brief."""
-    quoted = {r["sku"] for _, name, _, r in tool_calls(state.get("messages", []))
-              if name == "pricing__get_quote" and r.get("sku") and not r.get("error")}
+    quoted = set()
+    for _, name, _, r in tool_calls(state.get("messages", [])):
+        if r.get("error"):
+            continue
+        if name == "pricing__get_quote" and r.get("sku"):
+            quoted.add(r["sku"])
+        elif name == "pricing__quote_order":
+            quoted |= {u["sku"] for u in r.get("units", []) if u.get("sku")}
     brief = state.get("brief") or {}
     return quoted | {p["sku"] for p in brief.get("products_advised", [])}
 
@@ -181,29 +196,51 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
             basket_skus=[_sku(s) for s in basket_skus] if basket_skus else None,
         )
 
+    @tool("pricing__quote_order")
+    async def pricing_quote_order(
+        lines: Annotated[list[QuoteLine], "Các dòng của đơn: [{sku, qty}]"],
+        runtime: ToolRuntime[CallContext, CallState],
+        phone_ref: Annotated[str | None, PHONE_REF] = None,
+        address: Annotated[str | None, "Địa chỉ giao (xét KM theo vùng), dạng [ADDRESS_n] nếu đã có"] = None,
+    ) -> str:
+        """Giá TỪNG MÁY của một đơn nhiều dòng tại ngày cuộc gọi. Bắt buộc dùng thay pricing__get_quote khi đơn có
+        từ 2 máy lọc không khí trở lên: chỉ một máy (rẻ nhất) được giảm 50% (AIR-2ND-50), mỗi máy tối đa một KM.
+        Trả `units` (giá từng máy), `total_vnd`; giá mỗi máy dùng cho order__create(lines=...)."""
+        return await call(
+            "pricing__quote_order", runtime, lines=[{"sku": _sku(ln.sku), "qty": ln.qty} for ln in lines],
+            on=on_of(runtime), customer_phone=phone_of(runtime, phone_ref), address=pii.restore(address, vault_of(runtime)),
+        )
+
     @tool("order__create")
     async def order_create(
-        sku: Annotated[str, "SKU hoặc variant_sku"],
         runtime: ToolRuntime[CallContext, CallState],
+        sku: Annotated[str | None, "SKU hoặc variant_sku (đơn một sản phẩm; bỏ trống khi dùng lines)"] = None,
         qty: Annotated[int, "Số lượng"] = 1,
         price_vnd: Annotated[int | None, "Giá 1 đơn vị SAU khuyến mãi, lấy từ pricing__get_quote"] = None,
+        lines: Annotated[list[OrderLine] | None, "Đơn nhiều dòng: [{sku, qty, price_vnd}], giá MỘT máy từ "
+                         "pricing__quote_order; máy cùng SKU khác giá thì mỗi máy một dòng qty=1"] = None,
         promo_code: Annotated[str | None, "Mã KM đã báo khách"] = None,
         payment: Annotated[Literal["COD", "bank", "momo", "zalopay"], "Cách thanh toán"] = "COD",
         address: Annotated[str | None, "Địa chỉ giao, dạng [ADDRESS_n] nếu đã có"] = None,
         phone_ref: Annotated[str | None, PHONE_REF] = None,
-        basket_skus: Annotated[list[str] | None, "Các SKU KHÁC trong cùng đơn"] = None,
+        basket_skus: Annotated[list[str] | None, "Chỉ khi TÁCH đơn: các máy lọc không khí ở đơn khác cùng ngày"] = None,
     ) -> str:
-        """Tạo đơn. Lỗi có thể gặp: sku_not_quoted (chưa báo giá mẫu này), out_of_stock, price_mismatch
-        (giá khác báo giá), cod_limit_exceeded (>10tr)."""
-        if not _is_offered(_sku(sku), _offered(runtime.state)):
+        """Tạo MỘT đơn: `sku + qty + price_vnd` (một sản phẩm) hoặc `lines` (nhiều dòng). Lỗi có thể gặp:
+        sku_not_quoted (chưa báo giá mẫu này), out_of_stock, price_mismatch (giá khác báo giá, kèm expected_units),
+        cod_limit_exceeded (>10tr)."""
+        wanted = [_sku(ln.sku) for ln in lines] if lines else [_sku(sku)]
+        if not wanted or not all(_is_offered(s, _offered(runtime.state)) for s in wanted):
             return dump({"error": "sku_not_quoted", "detail": "Mẫu này chưa được báo giá cho khách. Hỏi khách chọn mẫu "
-                         "nào, gọi pricing__get_quote cho đúng mẫu đó rồi mới tạo đơn."})
+                         "nào, gọi pricing__get_quote (hoặc pricing__quote_order cho đơn nhiều máy) cho đúng mẫu đó "
+                         "rồi mới tạo đơn."})
         phone = phone_of(runtime, phone_ref)
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT khách. Xin khách SĐT nhận hàng rồi truyền "
                          "phone_ref=[PHONE_n]."})
         return await call(
-            "order__create", runtime, customer_phone=phone, sku=_sku(sku), qty=qty, price_vnd=price_vnd,
+            "order__create", runtime, customer_phone=phone, sku=_sku(sku) if not lines else None, qty=qty,
+            price_vnd=price_vnd if not lines else None,
+            lines=[{"sku": _sku(ln.sku), "qty": ln.qty, "price_vnd": ln.price_vnd} for ln in lines] if lines else None,
             promo_code=promo_code, payment=payment, address=pii.restore(address, vault_of(runtime)), on=on_of(runtime),
             basket_skus=[_sku(s) for s in basket_skus] if basket_skus else None,
         )
@@ -288,7 +325,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         return dump(result, runtime)
 
     tools = [
-        crm_get_customer, catalog_search, inventory_check, pricing_get_quote, order_create,
+        crm_get_customer, catalog_search, inventory_check, pricing_get_quote, pricing_quote_order, order_create,
         order_status, order_update, schedule_callback, handoff_transfer, privacy_delete_data,
     ]
     return tools + [memory_search] if memory else tools

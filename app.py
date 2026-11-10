@@ -43,6 +43,7 @@ from core.loop.knowledge import Retriever, docs_block
 from core.loop.llm import build_model
 from core.loop.nodes import is_fallback
 from core.loop.observe import observe_turn, turn_messages
+from core.loop.prompts import CLOSING_CUE
 from core.loop.tools import build_tools, in_memory_client
 from core.mcp.client import MCPClient
 from core.mcp.proxies import MemoryProxy, catalog_tools
@@ -146,7 +147,8 @@ class CallAgent:
         await self._join(session_id)
         state = (await self.graph.aget_state(config)).values
         # Redacted before the checkpoint: raw phones / CCCD never reach it (perceive runs after the input is saved).
-        masked, vault = pii.redact(text, state.get("pii"))
+        # An empty text is the closing turn (BTC 11/2026): the model gets `CLOSING_CUE`, the trace keeps "".
+        masked, vault = pii.redact(text if text.strip() else CLOSING_CUE, state.get("pii"))
         turn = {"messages": [HumanMessage(masked)], "pii": vault}
         draft_safe = not self._decider_runs(state, masked, vault)
         # What the guard may treat as a source: earlier turns + this customer turn + tool results as they come.

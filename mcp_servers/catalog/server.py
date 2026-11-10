@@ -65,15 +65,27 @@ def build_server(btc=None) -> FastMCP:
         return run(btc.pricing_get_quote, sku=sku, on=on, qty=qty, customer_phone=customer_phone, address=address,
                    basket_skus=basket_skus)
 
+    @mcp.tool(name="pricing__quote_order", annotations=READ)
+    def pricing_quote_order(
+        lines: list[dict], on: str, customer_phone: str | None = None, address: str | None = None,
+    ) -> dict:
+        """Giá TỪNG MÁY của một đơn nhiều dòng (lines=[{sku, qty}]) tại ngày `on`: AIR-2ND-50 chỉ một máy mỗi đơn
+        (máy rẻ nhất, bằng giá thì máy sau), mỗi máy tối đa một KM không cộng dồn, TRADE-IN-AP tối đa một máy
+        (BTC 11/2026). Dùng cho đơn từ 2 máy lọc không khí trở lên."""
+        return run(btc.pricing_quote_order, lines=lines, on=on, customer_phone=customer_phone, address=address)
+
     @mcp.tool(name="order__create", annotations=WRITE)
     def order_create(
-        customer_phone: str, sku: str, on: str, qty: int = 1, price_vnd: int | None = None,
+        customer_phone: str, on: str, sku: str | None = None, qty: int = 1, price_vnd: int | None = None,
         promo_code: str | None = None, payment: Literal["COD", "bank", "momo", "zalopay"] = "COD",
-        address: str | None = None, basket_skus: list[str] | None = None,
+        address: str | None = None, basket_skus: list[str] | None = None, lines: list[dict] | None = None,
     ) -> dict:
-        """Tạo đơn. Lỗi nghiệp vụ: out_of_stock, price_mismatch, cod_limit_exceeded."""
+        """Tạo MỘT đơn: `sku + qty + price_vnd` (một sản phẩm) hoặc `lines=[{sku, qty, price_vnd}]` (nhiều dòng,
+        giá một máy từ pricing__quote_order). Lỗi nghiệp vụ: out_of_stock, price_mismatch (kèm expected_units),
+        cod_limit_exceeded."""
         return run(btc.order_create, customer_phone=customer_phone, sku=sku, qty=qty, price_vnd=price_vnd,
-                   promo_code=promo_code, payment=payment, address=address, on=on, basket_skus=basket_skus)
+                   promo_code=promo_code, payment=payment, address=address, on=on, basket_skus=basket_skus,
+                   lines=lines)
 
     @mcp.tool(name="order__status", annotations=READ)
     def order_status(order_id: str | None = None, customer_phone: str | None = None) -> dict:

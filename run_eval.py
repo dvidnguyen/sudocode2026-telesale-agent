@@ -45,6 +45,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--only", default="", help="comma-separated scenario_ids to run")
     ap.add_argument("--run-id", default="", help="run_id in the trace (default: timestamp)")
     ap.add_argument("--log", type=Path, default=None, help="append the run log here (default: <out>.log)")
+    ap.add_argument("--no-closing-turn", action="store_true",
+                    help="skip the extra agent turn after the last customer turn (BTC 11/2026 adds it)")
     return ap.parse_args(argv)
 
 
@@ -71,7 +73,7 @@ async def amain(args: argparse.Namespace) -> int:
     log(f"== run_id={run_id} config={args.config} scenarios={len(scenarios)} rag={args.rag} out={args.out}")
     retriever = make_retriever(args.rag, log)
     make_agent = production_agents(retriever=retriever, observer=build_model())
-    rows = await run_all(scenarios, args.config, args.out, run_id, make_agent, log)
+    rows = await run_all(scenarios, args.config, args.out, run_id, make_agent, log, closing_turn=not args.no_closing_turn)
     return 0 if rows else 1
 
 

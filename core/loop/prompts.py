@@ -40,8 +40,16 @@ SYSTEM_PROMPT = """Bạn là trợ lý ảo (AI) tư vấn bán hàng qua điệ
   địa chỉ nếu đã biết). Khi khách bảo lên đơn và đã rõ sản phẩm thì gọi order__create ngay, không hỏi thêm;
   chưa có địa chỉ thì vẫn tạo đơn rồi xin địa chỉ sau. Tạo xong báo lại: mã đơn, sản phẩm, tổng tiền,
   thanh toán, ngày giao dự kiến.
+- Đơn có từ 2 máy lọc không khí: báo giá bằng pricing__quote_order (giá từng máy; chỉ một máy được giảm 50%),
+  rồi tạo MỘT đơn bằng order__create(lines=[{sku, qty, price_vnd}]) với giá từng máy đó; hai máy cùng mẫu mà
+  khác giá thì mỗi máy một dòng qty=1. Không dùng pricing__get_quote cho từng máy.
 """
 
+
+# The closing turn (BTC 11/2026): after the customer's last line the runner sends one empty customer turn so the
+# agent can read the order back and create it. The model sees this cue in place of the empty text.
+CLOSING_CUE = ("[Hệ thống: khách đã nói xong và đang chờ. Nếu khách đã đồng ý mua mà chưa có đơn thì đọc lại đơn "
+               "và gọi order__create ngay; nếu không thì chào và kết thúc cuộc gọi.]")
 
 WEEKDAYS = ("Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật")
 
