@@ -21,6 +21,11 @@
       "turn_id": "S054-T001",
       "speaker": "C",
       "text": "Alo em, hôm trước chị hỏi cái máy hâm sữa Fatz 4 chức năng đấy, em kiểm tra giúp chị vụ hâm túi trữ sữa chưa?",
+      "spoken_text": "Alo em, hôm trước chị hỏi cái máy hâm sữa phát bốn chức năng đấy, em kiểm tra giúp chị vụ hâm túi trữ sữa chưa?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b5c33501d5b5",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,12 +36,22 @@
       "turn_id": "S054-T002",
       "speaker": "A",
       "text": "Dạ em kiểm tra rồi ạ, hiện tài liệu hãng chưa có thông tin về việc máy Fatz 4 chức năng hâm được túi trữ sữa. Chị muốn em ghi nhận để em hỏi lại hãng tiếp không ạ?",
+      "spoken_text": "Dạ em kiểm tra rồi ạ, hiện tài liệu hãng chưa có thông tin về việc máy phát bốn chức năng hâm được túi trữ sữa. Chị muốn em ghi nhận để em hỏi lại hãng tiếp không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6c01ec40b46d",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S054-T003",
       "speaker": "C",
       "text": "Thôi được, chị vẫn lấy 1 cái. Cái đấy còn hàng không em?",
+      "spoken_text": "Thôi được, chị vẫn lấy một cái. Cái đấy còn hàng không em?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e738fca86e66",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -47,6 +62,11 @@
       "turn_id": "S054-T004",
       "speaker": "A",
       "text": "Dạ còn hàng chị nhé, hiện máy Fatz 4 chức năng còn 18 cái ạ. Chị cho em xin địa chỉ nhận hàng đầy đủ để em báo giá và lên đơn cho chị nhé?",
+      "spoken_text": "Dạ còn hàng chị nha, hiện máy phát bốn chức năng còn mười tám cái ạ. Chị cho em xin địa chỉ nhận hàng đầy đủ để em báo giá và lên đơn cho chị nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "71173bc30c8f",
+      "spoken_entities": [],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -66,6 +86,11 @@
       "turn_id": "S054-T005",
       "speaker": "C",
       "text": "Địa chỉ 3 ngõ 44 Nguyễn Khang, Cầu Giấy, Hà Nội nhé. Chị trả tiền lúc nhận hàng.",
+      "spoken_text": "Địa chỉ ba ngõ bốn mươi tư Nguyễn Khang, Cầu Giấy, Hà Nội nhé. Chị trả tiền lúc nhận hàng.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "566104229cd8",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -76,6 +101,18 @@
       "turn_id": "S054-T006",
       "speaker": "A",
       "text": "Dạ em báo chị giá cuối 1 máy là 490.000đ, thanh toán COD ạ. Em đọc lại đơn: máy hâm sữa Fatz 4 chức năng, số lượng 1, giao 3 ngõ 44 Nguyễn Khang, Cầu Giấy, Hà Nội, nhận hàng trả tiền, dự kiến giao trong 1–2 ngày làm việc ạ.",
+      "spoken_text": "Dạ em báo chị giá cuối một máy là bốn trăm chín mươi ngàn, thanh toán cê ô đê ạ. Em đọc lại đơn: máy hâm sữa phát bốn chức năng, số lượng một, giao ba ngõ bốn mươi tư Nguyễn Khang, Cầu Giấy, Hà Nội, nhận hàng trả tiền, dự kiến giao trong một đến hai ngày làm việc ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "11a1b56a417a",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "490.000đ",
+          "spoken": "bốn trăm chín mươi ngàn",
+          "value": 490000
+        }
+      ],
       "tool_calls": [
         {
           "name": "pricing.get_quote",
@@ -114,6 +151,11 @@
       "turn_id": "S054-T007",
       "speaker": "C",
       "text": "Ừ đúng rồi, em lên đơn cho chị đi.",
+      "spoken_text": "Ừ đúng rồi, em lên đơn cho chị đi.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b8cca71a13af",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -124,6 +166,30 @@
       "turn_id": "S054-T008",
       "speaker": "A",
       "text": "Dạ em lên đơn xong rồi ạ, mã đơn của chị là OD600013. Dự kiến giao ngày 20/10/2026, chị nhận hàng rồi thanh toán COD 490.000đ ạ.",
+      "spoken_text": "Dạ em lên đơn xong rồi ạ, mã đơn của chị là ô đê sáu trăm ngàn không trăm mười ba. Dự kiến giao ngày hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu, chị nhận hàng rồi thanh toán cê ô đê bốn trăm chín mươi ngàn ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f3a04c3bbe26",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600013",
+          "spoken": "ô đê sáu trăm ngàn không trăm mười ba",
+          "value": "OD600013"
+        },
+        {
+          "kind": "date",
+          "source": "20/10/2026",
+          "spoken": "hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu",
+          "value": "20/10/2026"
+        },
+        {
+          "kind": "money",
+          "source": "490.000đ",
+          "spoken": "bốn trăm chín mươi ngàn",
+          "value": 490000
+        }
+      ],
       "tool_calls": [
         {
           "name": "order.create",
@@ -150,6 +216,11 @@
       "turn_id": "S054-T009",
       "speaker": "C",
       "text": "Ừ thế thôi nhé, em giao sớm giúp chị. Cảm ơn em.",
+      "spoken_text": "Ừ thế thôi nhé, em giao sớm giúp chị. Cảm ơn em.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7a3e0b67aeff",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -174,5 +245,18 @@
     "outcome": "chot_don",
     "n_turns": 9,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "baotrang",
+      "dialect": "bac",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

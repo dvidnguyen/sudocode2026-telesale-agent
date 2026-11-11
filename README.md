@@ -4,7 +4,7 @@ Agent telesale / call-center cho SUDO CODE 2026 vòng 1. Agent nhận diện kh�
 
 Một cuộc gọi đi qua `CallAgent` (`app.py`) theo 3 bước: `start_call` → `respond` (mỗi lượt) → `end_call`.
 
-Đọc tiếp: luồng xử lý đầy đủ `docs/architecture/pipeline.md` · MCP `docs/architecture/mcp.md` · cấu trúc repo `docs/REPO_GUIDE.md` · kế hoạch và tiến độ M1 `docs/plan-m1/`.
+Đọc tiếp: luồng xử lý đầy đủ `docs/architecture/pipeline.md` · MCP `docs/architecture/mcp.md` · audio từ kịch bản + bộ test ASR `docs/architecture/audio.md` · cấu trúc repo `docs/REPO_GUIDE.md` · kế hoạch và tiến độ M1 `docs/plan-m1/`.
 
 ## Chạy thử trong 10 phút
 
@@ -48,7 +48,9 @@ LANGSMITH_TRACING=false .venv/bin/pytest -q
 | `config/` | Đọc `.env`, cấu hình LLM provider |
 | `contracts/schemas/` | Schema dùng chung: call_brief, handoff_brief, tools, trace_log |
 | `BTC-Data-Vong1-TEAMS/` | Dữ liệu và mock tools của BTC (**không sửa**) và simulator sinh hội thoại (`simulator/`) |
-| `docs/architecture/` | Thiết kế hiện hành: `harness-graph.md`, `identity.md`, `rag.md` |
+| `docs/architecture/` | Thiết kế hiện hành: `harness-graph.md`, `identity.md`, `rag.md`, `audio.md` |
+| `core/speech/` | Chuẩn hóa trước TTS: số, mã, tên → lời đọc theo miền (`lexicon.json`) |
+| `BTC-Data-Vong1-TEAMS/data/asr_team/` | Bộ test ASR của team (format `asr/` của BTC): `ground_truth.json`, segments, manifest; WAV không vào git |
 | `run_eval.py` | Entry point BTC chạy khi chấm chéo: kịch bản → trace JSONL (mục "Đánh giá") |
 | `eval/runners/` | Runner C.4 (`run_scenarios.py`), ghi + validate trace (`trace.py`), bảng A.6 (`score.py`), vòng dev 7 mẫu (`run_samples.py`); `eval/runs/<ngày>/` kết quả từng lần chạy; `eval/reports/` báo cáo RAG; `eval/review/` trang duyệt journey |
 | `config/playbook.md` | Luật nghiệp vụ của agent (playbook BTC PB-*, QT, KM, HD) có `version`; nạp vào system prompt lúc chạy, sửa luật ở đây không sửa code; `HARNESS_PLAYBOOK` trỏ file khác. `core/loop/prompts.py` chỉ giữ khung (vai, cách nói, cơ chế câu chờ, token PII) |
@@ -133,6 +135,40 @@ Bổ sung journey (ca khó) có người duyệt trước khi sinh:
 
 Kế hoạch và tình trạng M1 theo từng mục đề: `docs/plan-m1/`.
 
+## Nhập feedback M1
+
+Sau khi cuộc gọi kết thúc và evaluator đã xuất report, người vận hành chạy import tường minh; harness/C.4 chưa tự gọi chức năng này. Cung cấp report BTC và mapping JSON nhạy cảm, do người chạy tạo riêng, ví dụ:
+
+```json
+[{"scenario_id":"SAMPLE-01","call":"call_1","session_id":"S001"}]
+```
+
+Mỗi cặp scenario/call và mỗi session phải duy nhất; không suy đoán mapping theo thứ tự. Dùng report riêng cho cấu hình tương ứng; importer chỉ đọc `system`, không đọc `baseline`. Thiết lập `HARNESS_POSTGRES_URI` và `FEEDBACK_HMAC_KEY` (ít nhất 32 byte UTF-8, lưu bí mật và ổn định nếu cần đối chiếu các lần import), rồi chạy:
+
+```bash
+python -m core.feedback --report report.json --mapping mapping.json --run-id RUN-01 --out feedback.json --synthetic-or-consented
+```
+
+Cờ xác nhận dữ liệu giả lập hoặc được phép xử lý là trách nhiệm người vận hành, không phải bằng chứng kỹ thuật về sự đồng ý. Lưu report, mapping và khóa riêng trong nơi được bảo vệ; không commit. Output không ghi đè file đã tồn tại, chỉ chứa outcome, số liệu, evidence whitelist và mã HMAC; đây là dữ liệu giả danh, không bảo đảm ẩn danh tuyệt đối. Thiếu episode/outcome được ghi `missing`, không mặc định là `khac`.
+
+Ví dụ trong report có thể bị BTC cắt ngắn (20 cho repeat/hallucination/guardrail, 40 failures); không có evidence không đồng nghĩa không có lỗi hay đạt bài. `repeat_question` chỉ nói evaluator phát hiện agent hỏi lại, không chứng minh khách đã nhắc lại. Không có feedback khách nhắc lại nếu nguồn không có tín hiệu đáng tin. Importer không gửi nội dung sang model và không triển khai đánh giá nhân viên.
+
+Có thể thêm `--customer-repeat-evidence evidence.json`: danh sách JSON các đối tượng gồm `scenario_id`, `call`, `slot`, `previous_turn`, `turn`. Đây là bằng chứng do nguồn ngoài khẳng định, không được importer tự xác minh; bỏ tùy chọn nghĩa là không biết, không phải khách không nhắc lại. File đầu vào vẫn nhạy cảm.
+
+## Knowledge Gap Loop
+
+Chạy tại thư mục repo; cần artifact `feedback.json` từ bước trên và `session_ref` của cuộc gọi trong artifact. Chỉ nhập nội dung đã được phép xử lý và đã xóa PII; kiểm tra thủ công cả tên, địa chỉ và dữ liệu định danh khác vì regex không bảo đảm phát hiện hết. Tránh đưa dữ liệu nhạy cảm vào tham số dòng lệnh, lịch sử shell hoặc log.
+
+```bash
+python -m core.knowledge_gap propose --feedback feedback.json --id G1 --session-ref <session_ref> --question "Câu hỏi đã ẩn danh?" --redacted-and-authorized
+python -m core.knowledge_gap review --id G1 --category knowledge_gap --rationale "Đã xác nhận thiếu kiến thức" --reviewer QA --answer "Nội dung đã duyệt" --source "Nguồn có thẩm quyền" --redacted-and-authorized
+python -m core.knowledge_gap publish --id G1
+python -m core.rag_sparse_colbert.impl.ingest
+python -m core.rag_sparse_colbert.impl.indexer
+python -m core.knowledge_gap check
+```
+
+Các phân loại khác: `retrieval`, `tool`, `unclear`, `handoff`; chúng không được publish thành kiến thức. `review` ghi nhận xác nhận của người vận hành, không tự xác thực nguồn hay quyền truy cập. `publish` tạo Markdown trong `knowledge/approved/` và case truy hồi trong `eval/testsets/knowledge_regression/`, không ghi đè; database `knowledge/gaps.sqlite` là dữ liệu nhạy cảm và được gitignore. `check` chỉ kiểm tra chunk được truy hồi, không đánh giá câu trả lời của agent. Ingest/index yêu cầu các phụ thuộc RAG, Qdrant và model; indexer hiện **xóa và tạo lại collection**. Candidate, duyệt, reindex và chạy regression vẫn do người vận hành thực hiện; chưa có vòng đánh giá trước/sau tự động.
 ## Đánh giá (chấm chéo theo BTC)
 
 Lệnh BTC chạy khi chấm (`BTC-Data-Vong1-TEAMS/README.md`, "Quy trình chấm chéo"). Cần `.env` có `DEEPSEEK_API_KEY`, Postgres đang chạy (`docker compose -f docker-compose.yml up -d --wait`); RAG tự bật khi có Qdrant + index, không có thì chạy không tài liệu và ghi rõ trong log (`--rag none` để tắt hẳn).

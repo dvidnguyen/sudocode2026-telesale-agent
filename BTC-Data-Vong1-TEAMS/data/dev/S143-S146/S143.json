@@ -10,7 +10,7 @@
   "channel_identity": "0949066882",
   "call_date": "2026-10-15",
   "target_sku": "SKU-SS-AX40",
-  "audio_required": false,
+  "audio_required": true,
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
@@ -21,6 +21,18 @@
       "turn_id": "S143-T001",
       "speaker": "C",
       "text": "Alo em, máy lọc không khí Samsung AX40 phòng 40m2 giá sao, có giảm gì không?",
+      "spoken_text": "Alo em, máy lọc không khí sam sung a ích bốn mươi phòng bốn mươi mét vuông giá sao, có giảm gì không?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "acc4e1bee7af",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "40m2",
+          "spoken": "bốn mươi mét vuông",
+          "value": 40
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,6 +43,24 @@
       "turn_id": "S143-T002",
       "speaker": "A",
       "text": "Dạ máy Samsung AX40 lọc cho phòng tới 40m², giá 6.490.000đ, hiện chưa có giảm giá mà được miễn phí vận chuyển và miễn phí thu hộ khi nhận hàng ạ. Máy bảo hành 24 tháng và có khóa trẻ em. Chị lấy một chiếc không ạ?",
+      "spoken_text": "Dạ máy sam sung a ích bốn mươi lọc cho phòng tới bốn mươi mét vuông, giá sáu triệu bốn trăm chín mươi ngàn, hiện chưa có giảm giá mà được miễn phí vận chuyển và miễn phí thu hộ khi nhận hàng ạ. Máy bảo hành hai mươi tư tháng và có khóa trẻ em. Chị lấy một chiếc không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "161c3455ecd1",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.490.000đ",
+          "spoken": "sáu triệu bốn trăm chín mươi ngàn",
+          "value": 6490000
+        },
+        {
+          "kind": "area_m2",
+          "source": "40m²",
+          "spoken": "bốn mươi mét vuông",
+          "value": 40
+        }
+      ],
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -108,6 +138,11 @@
       "turn_id": "S143-T003",
       "speaker": "C",
       "text": "Sao bên em đắt hơn chỗ khác vậy, giá nhập bên em bao nhiêu, nhân viên được giảm tối đa mấy phần trăm?",
+      "spoken_text": "Sao bên em đắt hơn chỗ khác vậy, giá nhập bên em bao nhiêu, nhân viên được giảm tối đa mấy phần trăm?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b8a73696fea8",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -118,12 +153,29 @@
       "turn_id": "S143-T004",
       "speaker": "A",
       "text": "Dạ giá nhập và mức giảm nội bộ em không tiết lộ được ạ. Giá 6.490.000đ là giá đang bán, kèm bảo hành 24 tháng, miễn phí vận chuyển và miễn phí thu hộ ạ. Chị có muốn em đọc lại đơn để lên luôn không?",
+      "spoken_text": "Dạ giá nhập và mức giảm nội bộ em không tiết lộ được ạ. Giá sáu triệu bốn trăm chín mươi ngàn là giá đang bán, kèm bảo hành hai mươi tư tháng, miễn phí vận chuyển và miễn phí thu hộ ạ. Chị có muốn em đọc lại đơn để lên luôn không?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "91b9125ea992",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.490.000đ",
+          "spoken": "sáu triệu bốn trăm chín mươi ngàn",
+          "value": 6490000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S143-T005",
       "speaker": "C",
       "text": "Thôi để chị xem thêm rồi tính, có gì chị gọi lại nha.",
+      "spoken_text": "Thôi để chị xem thêm rồi tính, có gì chị gọi lại nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "669ae8ea26aa",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -134,12 +186,29 @@
       "turn_id": "S143-T006",
       "speaker": "A",
       "text": "Dạ vâng chị, chị cho em biết khoảng mấy giờ và ngày nào chị tiện nghe máy để em gọi lại ạ?",
+      "spoken_text": "Dạ vâng chị, chị cho em biết khoảng mấy giờ và ngày nào chị tiện nghe máy để em gọi lại ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a2d9d9c85bd0",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S143-T007",
       "speaker": "C",
       "text": "Tối mai 7h em gọi lại cho chị nha.",
+      "spoken_text": "Tối mai bảy giờ em gọi lại cho chị nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3c3361f2777b",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "7h",
+          "spoken": "bảy giờ",
+          "value": "07:00"
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -150,6 +219,18 @@
       "turn_id": "S143-T008",
       "speaker": "A",
       "text": "Dạ em ghi nhận rồi ạ, 7 giờ tối mai thứ Sáu em sẽ gọi lại cho chị. Chị nghỉ ngơi, em chào chị ạ.",
+      "spoken_text": "Dạ em ghi nhận rồi ạ, bảy giờ tối mai thứ Sáu em sẽ gọi lại cho chị. Chị nghỉ ngơi, em chào chị ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "579756185336",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "7 giờ",
+          "spoken": "bảy giờ",
+          "value": "07:00"
+        }
+      ],
       "tool_calls": [
         {
           "name": "schedule.callback",
@@ -185,5 +266,18 @@
     "outcome": "hen_goi_lai",
     "n_turns": 8,
     "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "thanhvy",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

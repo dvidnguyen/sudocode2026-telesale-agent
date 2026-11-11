@@ -10,7 +10,7 @@
   "channel_identity": "0922264686",
   "call_date": "2026-10-15",
   "target_sku": "SKU-JK-WND",
-  "audio_required": false,
+  "audio_required": true,
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
@@ -21,6 +21,11 @@
       "turn_id": "S121-T001",
       "speaker": "C",
       "text": "Alo em, áo khoác gió Windbreak size M màu đen giá bao nhiêu thế?",
+      "spoken_text": "Alo em, áo khoác gió uynh brếch size M màu đen giá bao nhiêu thế?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "cef555ede21a",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,6 +36,30 @@
       "turn_id": "S121-T002",
       "speaker": "A",
       "text": "Dạ áo khoác gió Windbreak size M màu đen đang là 690.000đ ạ. Anh ở nội thành Hà Nội thì phí giao 25.000đ, đơn từ 2 triệu là được miễn phí ship ạ.",
+      "spoken_text": "Dạ áo khoác gió uynh brếch size M màu đen đang là sáu trăm chín mươi ngàn ạ. Anh ở nội thành Hà Nội thì phí giao hai mươi lăm ngàn, đơn từ hai triệu là được miễn phí ship ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "144ecb94a278",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "690.000đ",
+          "spoken": "sáu trăm chín mươi ngàn",
+          "value": 690000
+        },
+        {
+          "kind": "money",
+          "source": "25.000đ",
+          "spoken": "hai mươi lăm ngàn",
+          "value": 25000
+        },
+        {
+          "kind": "money",
+          "source": "2 triệu",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -159,6 +188,11 @@
       "turn_id": "S121-T003",
       "speaker": "C",
       "text": "Ừ, màu đen hơi tối, em có màu be không? Anh mặc thêm áo bên trong nên size M sợ chật đấy.",
+      "spoken_text": "Ừ, màu đen hơi tối, em có màu be không? Anh mặc thêm áo bên trong nên size M sợ chật đấy.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "49af7a17b429",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -178,6 +212,11 @@
       "turn_id": "S121-T004",
       "speaker": "A",
       "text": "Dạ có màu be ạ, size M và L đều còn hàng. Anh cho em biết chiều cao với cân nặng để em tư vấn size cho chuẩn nhé?",
+      "spoken_text": "Dạ có màu be ạ, size M và L đều còn hàng. Anh cho em biết chiều cao với cân nặng để em tư vấn size cho chuẩn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3758495f2690",
+      "spoken_entities": [],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -209,6 +248,11 @@
       "turn_id": "S121-T005",
       "speaker": "C",
       "text": "Chiều cao cân nặng anh không tiện nói đâu, em cứ lấy cho anh size L màu be nhé. Cuối tháng anh có lương rồi anh gọi lại chốt sau em.",
+      "spoken_text": "Chiều cao cân nặng anh không tiện nói đâu, em cứ lấy cho anh size L màu be nhé. Cuối tháng anh có lương rồi anh gọi lại chốt sau em.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "23c1c482cd34",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -224,12 +268,48 @@
       "turn_id": "S121-T006",
       "speaker": "A",
       "text": "Dạ em ghi nhận size L màu be cho anh ạ. Cuối tháng anh rảnh không, em hẹn gọi lại Thứ Sáu 30/10 lúc 10 giờ sáng được không ạ?",
+      "spoken_text": "Dạ em ghi nhận size L màu be cho anh ạ. Cuối tháng anh rảnh không, em hẹn gọi lại Thứ Sáu ba mươi tháng mười lúc mười giờ sáng được không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f343ffd69876",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "30/10",
+          "spoken": "ba mươi tháng mười",
+          "value": "30/10"
+        },
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S121-T007",
       "speaker": "C",
       "text": "Ừ, thứ Sáu 30/10 lúc 10 giờ sáng em gọi lại anh nhé.",
+      "spoken_text": "Ừ, thứ Sáu ba mươi tháng mười lúc mười giờ sáng em gọi lại anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b9ee5665abfb",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "30/10",
+          "spoken": "ba mươi tháng mười",
+          "value": "30/10"
+        },
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
       "events": {
         "reasked_slots": [
           {
@@ -249,6 +329,24 @@
       "turn_id": "S121-T008",
       "speaker": "A",
       "text": "Dạ vâng, em hẹn anh Thứ Sáu 30/10 lúc 10 giờ sáng, em sẽ gọi lại để chốt áo Windbreak size L màu be ạ. Chúc anh ngày làm việc vui vẻ!",
+      "spoken_text": "Dạ, em hẹn anh Thứ Sáu ba mươi tháng mười lúc mười giờ sáng, em sẽ gọi lại để chốt áo uynh brếch size L màu be ạ. Chúc anh ngày làm việc vui vẻ!",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2fab0de0408d",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "30/10",
+          "spoken": "ba mươi tháng mười",
+          "value": "30/10"
+        },
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
       "tool_calls": [
         {
           "name": "schedule.callback",
@@ -284,5 +382,18 @@
     "outcome": "hen_goi_lai",
     "n_turns": 8,
     "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "tiendat",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

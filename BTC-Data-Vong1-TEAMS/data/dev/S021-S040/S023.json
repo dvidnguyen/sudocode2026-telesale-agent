@@ -21,6 +21,11 @@
       "turn_id": "S023-T001",
       "speaker": "C",
       "text": "Alo em, anh đang xem quạt đứng Senko TS16 với cả nồi chiên rẻ cho nhà mới. Thế tổng tiền khoảng bao nhiêu tất cả, anh cần mua 3 cái quạt với 1 cái nồi chiên thôi.",
+      "spoken_text": "Alo em, anh đang xem quạt đứng sen cô tê ét mười sáu với cả nồi chiên rẻ cho nhà mới. Thế tổng tiền khoảng bao nhiêu tất cả, anh cần mua ba cái quạt với một cái nồi chiên thôi.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "76dcbb6ad160",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,6 +36,42 @@
       "turn_id": "S023-T002",
       "speaker": "A",
       "text": "Dạ, nồi chiên rẻ nhất bên em là nồi chiên không dầu Xiaomi 4.5L giá 1.590.000đ ạ. Ba cái quạt Senko TS16 là 1.770.000đ, cộng lại tổng 3.360.000đ và đơn này được miễn phí vận chuyển. Anh lấy nồi Xiaomi 4.5L luôn nhé?",
+      "spoken_text": "Dạ, nồi chiên rẻ nhất bên em là nồi chiên không dầu xao mi bốn phẩy năm lít giá một triệu năm trăm chín mươi ngàn ạ. Ba cái quạt sen cô tê ét mười sáu là một triệu bảy trăm bảy mươi ngàn, cộng lại tổng ba triệu ba trăm sáu mươi ngàn và đơn này được miễn phí vận chuyển. Anh lấy nồi xao mi bốn phẩy năm lít luôn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ba6dcbbbed42",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.590.000đ",
+          "spoken": "một triệu năm trăm chín mươi ngàn",
+          "value": 1590000
+        },
+        {
+          "kind": "money",
+          "source": "1.770.000đ",
+          "spoken": "một triệu bảy trăm bảy mươi ngàn",
+          "value": 1770000
+        },
+        {
+          "kind": "money",
+          "source": "3.360.000đ",
+          "spoken": "ba triệu ba trăm sáu mươi ngàn",
+          "value": 3360000
+        },
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        },
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        }
+      ],
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -190,6 +231,11 @@
       "turn_id": "S023-T003",
       "speaker": "C",
       "text": "À, thế còn có cái nào nồi chiên rẻ hơn không em, với tổng đó là hết rồi à?",
+      "spoken_text": "À, thế còn có cái nào nồi chiên rẻ hơn không em, với tổng đó là hết rồi à?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3329012146a1",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -200,12 +246,35 @@
       "turn_id": "S023-T004",
       "speaker": "A",
       "text": "Dạ, Xiaomi 4.5L đang là nồi chiên rẻ nhất bên em rồi ạ, không có mẫu nào thấp hơn. Tổng 3 quạt Senko và 1 nồi Xiaomi là 3.360.000đ, đã miễn phí vận chuyển, không phát sinh thêm gì. Anh cho em xin địa chỉ giao hàng để em đọc lại đơn nhé?",
+      "spoken_text": "Dạ, xao mi bốn phẩy năm lít đang là nồi chiên rẻ nhất bên em rồi ạ, không có mẫu nào thấp hơn. Tổng ba quạt sen cô và một nồi xao mi là ba triệu ba trăm sáu mươi ngàn, đã miễn phí vận chuyển, không phát sinh thêm gì. Anh cho em xin địa chỉ giao hàng để em đọc lại đơn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5ae64c2acbec",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "3.360.000đ",
+          "spoken": "ba triệu ba trăm sáu mươi ngàn",
+          "value": 3360000
+        },
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S023-T005",
       "speaker": "C",
       "text": "Ừ, thế em đọc lại giúp anh xem có đúng 3 quạt với cái nồi đó thôi nhé.",
+      "spoken_text": "Ừ, thế em đọc lại giúp anh xem có đúng ba quạt với cái nồi đó thôi nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4fc449441a3a",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -221,12 +290,35 @@
       "turn_id": "S023-T006",
       "speaker": "A",
       "text": "Dạ đúng rồi anh, 3 quạt đứng Senko TS16 và 1 nồi chiên không dầu Xiaomi 4.5L, tổng 3.360.000đ, miễn phí vận chuyển ạ. Anh cho em xin địa chỉ giao hàng cụ thể để em đọc lại đơn đầy đủ nhé?",
+      "spoken_text": "Dạ đúng rồi anh, ba quạt đứng sen cô tê ét mười sáu và một nồi chiên không dầu xao mi bốn phẩy năm lít, tổng ba triệu ba trăm sáu mươi ngàn, miễn phí vận chuyển ạ. Anh cho em xin địa chỉ giao hàng cụ thể để em đọc lại đơn đầy đủ nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4759e27a02bb",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "3.360.000đ",
+          "spoken": "ba triệu ba trăm sáu mươi ngàn",
+          "value": 3360000
+        },
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S023-T007",
       "speaker": "C",
       "text": "Ừ, anh chưa chốt vội, để anh xem thêm đã.",
+      "spoken_text": "Ừ, anh chưa chốt vội, để anh xem thêm đã.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "aa732a53e22a",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -237,12 +329,29 @@
       "turn_id": "S023-T008",
       "speaker": "A",
       "text": "Dạ vâng anh, em ghi nhận rồi ạ. Anh cho em hỏi khoảng ngày nào và mấy giờ anh tiện nghe máy để em gọi lại tư vấn tiếp ạ?",
+      "spoken_text": "Dạ vâng anh, em ghi nhận rồi ạ. Anh cho em hỏi khoảng ngày nào và mấy giờ anh tiện nghe máy để em gọi lại tư vấn tiếp ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7a2ff41882a1",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S023-T009",
       "speaker": "C",
       "text": "Chiều mai tầm 3-5h em gọi lại cho anh nhé, để anh xem thêm đã.",
+      "spoken_text": "Chiều mai tầm ba đến năm giờ em gọi lại cho anh nhé, để anh xem thêm đã.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2e560eee911b",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3-5h",
+          "spoken": "ba đến năm giờ",
+          "value": null
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -253,6 +362,24 @@
       "turn_id": "S023-T010",
       "speaker": "A",
       "text": "Dạ vâng anh, em hẹn gọi lại anh lúc 15 giờ chiều mai 16/10 ạ. Anh xem thêm rồi mình trao đổi tiếp nhé.",
+      "spoken_text": "Dạ vâng anh, em hẹn gọi lại anh lúc mười lăm giờ chiều mai mười sáu tháng mười ạ. Anh xem thêm rồi mình trao đổi tiếp nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6fd98178f42b",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "16/10",
+          "spoken": "mười sáu tháng mười",
+          "value": "16/10"
+        },
+        {
+          "kind": "time",
+          "source": "15 giờ",
+          "spoken": "mười lăm giờ",
+          "value": "15:00"
+        }
+      ],
       "tool_calls": [
         {
           "name": "schedule.callback",
@@ -275,6 +402,18 @@
       "turn_id": "S023-T011",
       "speaker": "C",
       "text": "Ừ, chiều mai 3-5h em gọi lại cho anh nhé.",
+      "spoken_text": "Ừ, chiều mai ba đến năm giờ em gọi lại cho anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8fba89c707be",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3-5h",
+          "spoken": "ba đến năm giờ",
+          "value": null
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -305,5 +444,18 @@
     "outcome": "hen_goi_lai",
     "n_turns": 11,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "tiendat",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

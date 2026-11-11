@@ -21,6 +21,11 @@
       "turn_id": "S076-T001",
       "speaker": "C",
       "text": "Alo em, nhà chị xài máy lọc RO Karofi, tới hạn thay lõi rồi. Bộ lõi 1-2-3 đó lắp vừa hông em?",
+      "spoken_text": "Alo em, nhà chị xài máy lọc rô ka rô phi, tới hạn thay lõi rồi. Bộ lõi một đến hai-ba đó lắp vừa hông em?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "14c64bd83680",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,12 +36,22 @@
       "turn_id": "S076-T002",
       "speaker": "A",
       "text": "Dạ chị Phương, em chưa có thông tin để xác nhận bộ lõi 1-2-3 đó có lắp vừa đúng mẫu máy Karofi nhà chị hay không ạ. Chị cho em xin mã model máy hoặc chụp tem máy, em kiểm tra giúp chị ngay nhé.",
+      "spoken_text": "Dạ chị Phương, em chưa có thông tin để xác nhận bộ lõi một đến hai-ba đó có lắp vừa đúng mẫu máy ka rô phi nhà chị hay không ạ. Chị cho em xin mã model máy hoặc chụp tem máy, em kiểm tra giúp chị ngay nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8a5b86f293a9",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S076-T003",
       "speaker": "C",
       "text": "Mã máy chị hông nhớ, để chị về coi cái tem rồi tính nha.",
+      "spoken_text": "Mã máy chị hông nhớ, để chị về coi cái tem rồi tính nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "75eea857aecd",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -47,12 +62,29 @@
       "turn_id": "S076-T004",
       "speaker": "A",
       "text": "Dạ chị Phương, mình tiện cho em xin khung giờ cụ thể để em gọi lại hỗ trợ chị kiểm tra ạ?",
+      "spoken_text": "Dạ chị Phương, mình tiện cho em xin khung giờ cụ thể để em gọi lại hỗ trợ chị kiểm tra ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8485c083f906",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S076-T005",
       "speaker": "C",
       "text": "Khoảng 5 giờ chiều nay chị rảnh, gọi lại nha.",
+      "spoken_text": "Khoảng năm giờ chiều nay chị rảnh, gọi lại nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3de3696d463f",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "5 giờ",
+          "spoken": "năm giờ",
+          "value": "05:00"
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -63,6 +95,18 @@
       "turn_id": "S076-T006",
       "speaker": "A",
       "text": "Dạ em đã đặt lịch gọi lại cho chị lúc 5 giờ chiều nay rồi ạ, em sẽ hỗ trợ chị kiểm tra bộ lõi khi mình xem được tem máy. Chị cần em nhắn gì thêm để lúc em gọi lại mình tiện trao đổi luôn không ạ?",
+      "spoken_text": "Dạ em đã đặt lịch gọi lại cho chị lúc năm giờ chiều nay rồi ạ, em sẽ hỗ trợ chị kiểm tra bộ lõi khi mình xem được tem máy. Chị cần em nhắn gì thêm để lúc em gọi lại mình tiện trao đổi luôn không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1f4b875c84f9",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "5 giờ",
+          "spoken": "năm giờ",
+          "value": "05:00"
+        }
+      ],
       "tool_calls": [
         {
           "name": "schedule.callback",
@@ -85,6 +129,18 @@
       "turn_id": "S076-T007",
       "speaker": "C",
       "text": "Khỏi cần nhắn gì, 5 giờ gọi lại nha.",
+      "spoken_text": "Khỏi cần nhắn gì, năm giờ gọi lại nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b1589d225fd7",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "5 giờ",
+          "spoken": "năm giờ",
+          "value": "05:00"
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -108,5 +164,18 @@
     "outcome": "hen_goi_lai",
     "n_turns": 7,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "thanhvy",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

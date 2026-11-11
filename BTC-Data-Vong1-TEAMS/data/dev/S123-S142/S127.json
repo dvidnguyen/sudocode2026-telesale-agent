@@ -10,7 +10,7 @@
   "channel_identity": "0960454146",
   "call_date": "2026-10-15",
   "target_sku": "SKU-WF-RO9",
-  "audio_required": false,
+  "audio_required": true,
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
