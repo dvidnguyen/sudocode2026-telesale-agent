@@ -299,7 +299,7 @@ async def test_turn_notes_become_writes_with_supersede_inside_the_call(pool):
     for w in result.writes:
         by_key.setdefault(w["key"], []).append((w["op"], w["value"], w["source"]))
     assert by_key["color"] == [("set", "đen", "S1#turn1"), ("supersede", "trắng", "S1#turn2")]
-    assert by_key["address"] == [("set", "[ADDRESS_1]", "S1#turn1")]  # token in the writes list
+    assert by_key["address"] == [("set", VAULT["[ADDRESS_1]"], "S1#turn1")]  # real address in memory_writes (BTC memory_expectation)
     assert by_key["room_area_m2"] == [("set", "25", "S1#end")]  # model fact kept for slots the notes did not cover
     assert by_key["order_id"] == [("set", "OD600001", "S1#turn1")]
     assert by_key["product_advised"] == [("set", "SKU-AP-Y", "S1#turn1")]

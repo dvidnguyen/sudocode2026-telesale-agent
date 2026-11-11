@@ -56,7 +56,7 @@ async def test_consolidate_then_brief_through_the_proxy(client):
                                       messages=CALL_1, turn_notes=NOTES, vault=VAULT)
     assert result.written and result.outcome == "hen_goi_lai"
     assert {w["key"] for w in result.writes} >= {"room_area_m2", "address", "product_advised", "price_quoted_vnd", "blocker"}
-    assert next(w for w in result.writes if w["key"] == "address")["value"] == "[ADDRESS_1]"
+    assert next(w for w in result.writes if w["key"] == "address")["value"] == VAULT["[ADDRESS_1]"]  # real address reported
 
     facts = {f["key"]: f["value"] for f in await memory.profile.current("C001", "2026-10-15")}
     assert facts["address"] == VAULT["[ADDRESS_1]"] and facts["room_area_m2"] == "25"  # real address stored
