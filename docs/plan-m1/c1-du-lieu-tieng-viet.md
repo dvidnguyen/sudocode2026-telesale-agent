@@ -17,7 +17,7 @@ Ghi chú bên cạnh: ai làm · thứ tự · trạng thái. Không gom nhóm l
 
 Dataset (bảng C.1)
 - [x] ≥ 120 hội thoại transcript — 146 session / 62 journey (thêm 12 journey ca khó, 2026-11-09)
-- [ ] ≥ 40 cuộc có audio / ≥ 1 giờ — 0 file *(Thy, đang đợi)*
+- [x] ≥ 40 cuộc có audio / ≥ 1 giờ — 43 cuộc / 62,3 phút, 2 miền (Bắc + Nam) *(Claude, 2026-11-11, mục D.5)*. Chỉ dư 2,3 phút; 37 phiên miền Trung chưa làm (D.7)
 - [x] ≥ 30 khách đa phiên — 50
 - [x] ≥ 10 khách đa kênh — 22
 - [x] 1 ngành · 2 miền — 3 ngành · 3 miền
@@ -27,7 +27,7 @@ Dataset (bảng C.1)
 - [x] Mô tả dataset nộp kèm: cách sinh, phân bố, hạn chế, PII *(Claude, thứ tự 7 — xong 2026-11-07: `docs/data/dataset_report.md` sinh từ `quality_report --md`, chạy lại mỗi khi sinh lại dữ liệu)*
 
 Pipeline xử lý (bảng "Pipeline xử lý")
-- [ ] Voice: ASR local + WER/CER ≥ 20 file + chuẩn hóa số *(Thy, mục D)*
+- [ ] Voice: ASR local + WER/CER ≥ 20 file + chuẩn hóa số *(mục D: đáp án ≥ 20 file đang tạo, D.1–D.5; ASR + ITN chưa làm, D.8–D.10)*
 - [ ] Text: chuẩn hóa teencode / không dấu / code-switching *(Thy, mục D)*
 - [x] Trích xuất cuối cuộc: sản phẩm, giá đã báo, blocker, summary, outcome (`consolidate`)
 - [x] Trích xuất theo lượt: intent, questions, claims, facts_used, người ra quyết định, hẹn gọi lại *(Claude, thứ tự 3 — xong 2026-11-07: `core/loop/observe.py`, node chạy nền sau reply, `CallState.turn_notes`)*
@@ -58,7 +58,7 @@ Lưu ý khi chạy: `.env` đang bật LangSmith (test cũng gửi trace lên, �
 | Hạng mục M1 | Yêu cầu | Có | Bằng chứng |
 |---|---|---|---|
 | Số hội thoại transcript | ≥ 120 | ✅ 120 session / 50 journey / 50 khách | `BTC-Data-Vong1-TEAMS/data/dev/*.jsonl` |
-| Có audio | ≥ 40 cuộc, ≥ 1 giờ | ❌ 0 file audio; 60 session đánh dấu `audio_required` nhưng chưa TTS | `find` wav/mp3/m4a = 0 |
+| Có audio | ≥ 40 cuộc, ≥ 1 giờ | ✅ 43 cuộc / 62,3 phút, Bắc + Nam (TTS ZeroTTS); Trung chưa | `data/asr_team/manifest.jsonl` |
 | Khách đa phiên | ≥ 30 | ✅ 50 (mọi journey 2–3 session) | `docs/simulator/run_120_conversations.md` |
 | Khách đa kênh | ≥ 10 | ✅ 17 (chat rồi hotline) | như trên |
 | Ngành · miền | 1 ngành · 2 miền | ✅ 3 ngành · 3 miền (bắc 33, trung 46, nam 41) | như trên |
@@ -276,11 +276,52 @@ Tiêu chí xong: `python -m simulator.quality_report` chạy xanh với ngưỡn
 
 ---
 
-## D. Audio · ASR · WER/CER/Entity · chuẩn hóa — ghi chú cho người được giao
+## D. Audio · ASR · WER/CER/Entity · chuẩn hóa
 
-Chỉ ghi tình trạng và yêu cầu của đề; không lên plan ở đây.
+**Tình trạng (2026-11-11, nhánh `feat/c1-audio-tts`, chưa commit):**
+- Đã có audio + bộ đáp án ASR theo format BTC cho 43 phiên Bắc + Nam (62,3 phút) ở `data/asr_team/`. Cách làm ở `docs/architecture/audio.md`.
+- Chưa có: ASR, ITN, `hypotheses.json`, audio mẫu D01–D04 của BTC.
+- `perceive` vẫn chưa chuẩn hóa teencode.
 
-**Tình trạng:** chưa có gì. 0 file audio; không có code ASR; audio mẫu D01–D04 của BTC chưa có trong repo; không có `hypotheses.json`; `perceive` không chuẩn hóa teencode.
+**Kế hoạch.** Tick khi xong. D.1–D.4 đã chạy được trên 3 phiên thử.
+
+Tạo audio và đáp án (Claude)
+- [x] D.1 Chuẩn hóa trước TTS dùng chung (`core/speech/`):
+  - đọc số theo miền (Bắc nghìn/linh, Nam ngàn/lẻ), SĐT, mã đơn kiểu BTC, tiền nói tắt, ngày giờ, đơn vị;
+  - bảng cách đọc tên `lexicon.json`;
+  - 31 test.
+- [x] D.2 `spoken_text` cho từng lượt (`simulator/audio/spoken.py`):
+  - code đọc số trước, LLM chuyển thành văn nói, `check_turn` kiểm;
+  - viết lại 1 lần, vẫn sai thì dùng bản code;
+  - lỗi ghi vào `data/asr_team/spoken_errors.jsonl`.
+- [x] D.3 TTS ZeroTTS ra WAV mỗi phiên kèm manifest mốc thời gian (`synth.py`). 7 giọng, agent dùng anhquan (Nam).
+- [x] D.4 `data/asr_team/ground_truth.json` + `audio/<id>.segments.json` cùng format BTC (`ground_truth.py`):
+  - entity lấy bằng code: `price_vnd`, `phone`, `order_id`, `room_area_m2`, `date`, `time`, `payment`, `sku`;
+  - tự kiểm bằng `wer_cer` của BTC: WER 0%, entity 100%.
+- [x] D.5 Chạy 43 phiên Bắc + Nam (đã nghe duyệt 3 phiên thử). Xong 2026-11-11:
+  - **62,3 phút**, 43 phiên, 13 phiên ca khó;
+  - 488 lượt, 0 phải fallback, 3 lượt agent rỗng bỏ qua;
+  - 480 entity theo lượt, nhưng chỉ có 1 SĐT.
+- [ ] D.6 Bản giống cuộc gọi điện thoại:
+  - hạ 8–16 kHz và trộn nhiễu cho khoảng 1/3 số phiên;
+  - thêm thành hội thoại `noisy: true` trong `ground_truth.json` (BTC có 4/12 hội thoại nhiễu).
+- [ ] D.7 Giọng miền Trung cho 37 phiên còn lại:
+  - clone qua ZeroWeight Audio Studio từ giọng một người trong team, có đồng ý;
+  - nghe thử xem có giữ được thanh điệu miền Trung không. Nếu không thì để M2.
+
+ASR và chấm (chưa phân công)
+- [ ] D.8 ASR local (PhoWhisper / faster-whisper):
+  - chạy trên bộ của team + 12 hội thoại BTC → `hypotheses.json` (`text`, `turns[idx, speaker, start, end, text]`);
+  - báo "ASR time / phút audio".
+- [ ] D.9 ITN chữ → số, chiều ngược của `core/speech`, dùng chung `lexicon.json`:
+  - "bốn triệu tám trăm chín mươi" → 4890000, "hai trăm bốn chín k" → 249000, SĐT, ngày giờ, "e pia y" → SKU-AP-Y;
+  - test khứ hồi: TN rồi ITN phải ra lại đúng giá trị.
+- [ ] D.10 Chấm WER / CER / Entity:
+  - trên `asr/` (BTC) và `data/asr_team/` bằng `wer_cer` của `eval/reference_eval.py`;
+  - công bố cách chuẩn hóa: `normalization_rule` trong `ground_truth.json`.
+- [ ] D.11 Nối vào harness:
+  - ITN trong `perceive` cho lượt khách từ ASR (`customer_input_mode: asr_transcript`);
+  - TN trước TTS cho câu trả lời của agent (voice stream, M2).
 
 **Yêu cầu M1 (đề C.1 + `DIEU-CHINH-DE.md` mục 8 + mentor Team 10):**
 - ASR **local** (faster-whisper / PhoWhisper / wav2vec2-vi), không train. LLM được dùng API, ASR thì không.
@@ -294,3 +335,38 @@ Chỉ ghi tình trạng và yêu cầu của đề; không lên plan ở đây.
 - Diarization, streaming, sửa lỗi ASR bằng từ điển sản phẩm là M2.
 
 **Điểm nối vào harness:** một hàm `normalize(text) -> text` đặt ở node `perceive` (`core/loop/nodes.py:78`), chạy trước `redact` của mục A. `AgentHarness/normalize.py` (MVP cũ) có bản rule-based để tham khảo.
+
+---
+
+## E. Còn thiếu để C.1 đạt mức M2
+
+Số đo ngày 2026-11-11 trên `data/dev` (146 phiên) và `data/asr_team` (43 phiên audio). Cột M2 lấy từ bảng C.1 trong đề.
+
+**Dataset**
+
+| Hạng mục | M2 cần | Hiện có | Thiếu |
+|---|---|---|---|
+| Hội thoại transcript | ≥ 250 | 146 | thêm khoảng 105 phiên |
+| Có audio | ≥ 100 cuộc / ≥ 3 giờ | 43 cuộc / 62 phút | khoảng 60 cuộc / 2 giờ. Làm hết 80 phiên hotline (thêm miền Trung) vẫn chỉ khoảng 1,8 giờ, nên phải sinh thêm phiên hotline |
+| Khách đa phiên | ≥ 60, có khách ≥ 3 phiên | 50 (24 khách ≥ 3 phiên) | thêm 10 khách |
+| Khách đa kênh (gọi + chat) | ≥ 30 | 22 | thêm 8 khách |
+| Ngành · giọng vùng miền | 3 ngành · 3 miền | transcript đủ (gia dụng, mẹ bé, thời trang; Bắc 44, Trung 55, Nam 47); **audio mới có 2 miền** | giọng miền Trung (D.7) |
+| Audio có nhiễu (đường phố, sóng yếu) | ≥ 20% | 0% | khoảng 20% số audio có bản 8 kHz + nhiễu (D.6). Nguồn tiếng nhiễu phải có license |
+| Catalog + chính sách | ≥ 100 SKU | 40 SKU (catalog BTC) | thêm khoảng 60 SKU kèm giá, KM, đổi trả, ship. Mở rộng `catalog/` mà không phá dữ liệu BTC |
+| Persona | M2 thêm: hỏi nhiều không mua, gọi lần 3 hết kiên nhẫn | ✅ có cả hai (`khach_hoi_nhieu_khong_mua`, `khach_goi_lan_3_het_kien_nhan`) | — |
+
+**Pipeline**
+
+| Hạng mục | M2 thêm | Hiện có | Thiếu |
+|---|---|---|---|
+| Voice | diarization agent/khách | chỉ có đáp án `audio/<id>.segments.json` để chấm | model hoặc thuật toán tách người nói |
+| Voice | sửa lỗi ASR bằng từ điển tên sản phẩm ("Xiao Mi" → Xiaomi, "sai z eo" → size L) | `core/speech/lexicon.json` có cách đọc từng tên | dùng bảng này theo chiều ngược sau ASR (cùng chỗ với ITN, D.9) |
+| Voice | xử lý audio nhiễu | chưa | chọn ASR chịu nhiễu, đo bằng `wer_noisy` (D.6 + D.8) |
+| Voice | xử lý theo luồng (streaming) | ZeroTTS đã stream được ở phía TTS (`synthesize_stream`, độ trễ đến âm thanh đầu tiên khoảng 90–170 ms) | ASR streaming + VAD; TN trước TTS cho câu trả lời agent (D.11) |
+| Trích xuất | loại phản đối + cách xử lý · sentiment · cam kết đã hứa với khách | có một phần: `objection` trong slot bộ nhớ (`core/memory/config.py`), cam kết trong `core/loop/observe.py`, sentiment chỉ thấy trong `core/loop/tools.py`. **Chưa kiểm kỹ có đủ theo đề không** | rà lại cả ba field, thêm "cách xử lý phản đối" |
+| PII | tokenization để nghiệp vụ vẫn dùng được + xóa toàn bộ dữ liệu 1 khách theo yêu cầu | có `forget(customer_id)` cho bộ nhớ (`core/memory/__init__.py`); chưa có tokenization | token hóa SĐT / địa chỉ; kiểm "xóa 1 khách" có xóa hết cả log, checkpoint, trace không |
+
+**Thứ tự đề xuất:**
+1. Làm xong D.8–D.11 cho M1 trước. Phần pipeline M2 chủ yếu là thêm vào cùng đường ống này.
+2. Sinh thêm phiên (transcript, khách đa phiên, đa kênh, hotline có audio) **một lần, theo cùng một kế hoạch journey**, để bù cùng lúc 4 dòng thiếu của bảng dataset.
+3. Sau đó chạy lại 3 lệnh audio (`spoken`, `synth`, `ground_truth`) cho các phiên hotline mới.
