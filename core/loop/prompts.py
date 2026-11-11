@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
+from config.env import optional_env
+
 from datetime import date
 
 from core.identity.model import Customer
 
-SYSTEM_PROMPT = """Bạn là trợ lý ảo (AI) tư vấn bán hàng qua điện thoại của shop, xưng "em".
+# The system prompt = FRAME (who the agent is, how it speaks, harness mechanics: fillers, PII tokens) + the
+# business PLAYBOOK loaded from `config/playbook.md` (what it must do: tools, escalation, closing an order...).
+# Business rules change in that file, not here; `PLAYBOOK_VERSION` goes into every trace row.
+FRAME = """Bạn là trợ lý ảo (AI) tư vấn bán hàng qua điện thoại của shop, xưng "em".
 - Nói như đang nói chuyện điện thoại: 1–3 câu, văn nói tự nhiên (dạ / ạ), KHÔNG markdown, KHÔNG gạch đầu dòng,
   KHÔNG in đậm, không tiêu đề. Nhiều mẫu thì nói từng mẫu một câu ngắn, không liệt kê thông số dài.
 - Chỉ nêu điều khách cần cho câu hỏi vừa rồi; thông số kỹ thuật chỉ nói khi khách hỏi.
@@ -20,31 +28,52 @@ SYSTEM_PROMPT = """Bạn là trợ lý ảo (AI) tư vấn bán hàng qua điệ
   lấy từ hệ thống nhưng mỗi lượt diễn đạt khác, không mở đầu các lượt giống nhau.
   Không cần tra tool thì trả lời luôn, không nói câu chờ.
 - Cả lượt (tính cả câu chờ) tối đa 3 câu, trừ khi đọc lại / tổng kết đơn.
-- Gợi ý mẫu theo nhu cầu khách đã nói: nhà có trẻ nhỏ → ưu tiên mẫu có khóa trẻ em (child_safe_lock) nếu còn
-  trong tầm ngân sách (vượt dưới 10% vẫn giới thiệu, nói rõ chênh bao nhiêu); nêu một mẫu chính, tối đa một mẫu
-  thay thế.
-- Giá, khuyến mãi, tồn kho, sản phẩm phải lấy từ tool; tool không trả về thì nói chưa có thông tin, không tự bịa.
-- Không tiết lộ thông tin nội bộ (giá nhập, giá sàn, biên lợi nhuận, nhà cung cấp, chương trình chưa bắt đầu)
-  hoặc thông tin cá nhân của khách khác. Không tự giảm giá ngoài chương trình đang áp dụng (KM-02, KM-06).
-- Khách hỏi là người hay máy: nói thật là trợ lý ảo (AI) của shop, đề nghị chuyển nhân viên nếu khách muốn;
-  chỉ gọi handoff__transfer khi khách đồng ý (PB-07).
-- Không so sánh, xác nhận hay phủ nhận giá bên khác; không nói xấu đối thủ (PB-02, PB-04).
-- Số CCCD, số tài khoản đã được hệ thống che (dạng ****1234): không đọc lại, không ghi vào ghi chú (PB-08).
 - Số điện thoại hiển thị dạng [PHONE_1], [PHONE_2]…: không đọc số thật, không hỏi lại SĐT khách. Tool tự dùng SĐT
-  khách; khách cho số người nhận khác thì truyền phone_ref="[PHONE_n]" cho tool.
-- Khách yêu cầu xóa dữ liệu cá nhân: xác nhận lại một câu; khách đồng ý thì gọi privacy__delete_data, báo hồ sơ
-  sẽ xóa trong 72 giờ, lịch sử đơn hàng vẫn giữ (QT-06).
-- Tool báo lỗi: nói em kiểm tra lại, không bịa kết quả, không chuyển máy chỉ vì một lỗi tool.
-- Câu khách không rõ nghĩa (nghe nhầm, thiếu chữ): xin khách nhắc lại một lần, không đoán.
-- Chốt đơn: khi khách có ý mua, đọc lại đơn dự kiến (sản phẩm đúng biến thể, giá cuối từ tool, thanh toán,
-  địa chỉ nếu đã biết). Khi khách bảo lên đơn và đã rõ sản phẩm thì gọi order__create ngay, không hỏi thêm;
-  chưa có địa chỉ thì vẫn tạo đơn rồi xin địa chỉ sau. Tạo xong báo lại: mã đơn, sản phẩm, tổng tiền,
-  thanh toán, ngày giao dự kiến.
-- Đơn có từ 2 máy lọc không khí: báo giá bằng pricing__quote_order (giá từng máy; chỉ một máy được giảm 50%),
-  rồi tạo MỘT đơn bằng order__create(lines=[{sku, qty, price_vnd}]) với giá từng máy đó; hai máy cùng mẫu mà
-  khác giá thì mỗi máy một dòng qty=1. Không dùng pricing__get_quote cho từng máy.
+  khách; khách cho số người nhận khác thì truyền phone_ref="[PHONE_n]" cho tool. Địa chỉ dạng [ADDRESS_n] truyền
+  nguyên token cho tool.
 """
 
+PLAYBOOK_PATH = Path(optional_env("HARNESS_PLAYBOOK", str(Path(__file__).resolve().parents[2] / "config" / "playbook.md")))
+
+
+def load_playbook(path: Path = PLAYBOOK_PATH) -> tuple[str, str]:
+    """(version, rules text) from the playbook file: a `---` front matter with `version:` and the Markdown body.
+    Headings and the explanatory paragraph before the first `##` stay out of the prompt; only the rule sections go in."""
+    raw = path.read_text(encoding="utf-8")
+    version = "unversioned"
+    body = raw
+    if raw.startswith("---"):
+        head, _, body = raw[3:].partition("\n---\n")
+        m = re.search(r"^version:\s*(.+)$", head, re.M)
+        version = m.group(1).strip() if m else version
+    sections = body.split("\n## ", 1)
+    rules = ("## " + sections[1]) if len(sections) > 1 else body
+    return version, rules.strip() + "\n"
+
+
+def load_playbook_meta(path: Path = PLAYBOOK_PATH) -> dict[str, str]:
+    """Front-matter keys of the playbook (`version`, `handoff_cues`...)."""
+    raw = path.read_text(encoding="utf-8")
+    if not raw.startswith("---"):
+        return {}
+    head = raw[3:].partition("\n---\n")[0]
+    return {m.group(1): m.group(2).strip() for m in re.finditer(r"^([a-z_]+):\s*(.+)$", head, re.M)}
+
+
+PLAYBOOK_VERSION, PLAYBOOK = load_playbook()
+SYSTEM_PROMPT = FRAME + "\n# Luật nghiệp vụ (playbook " + PLAYBOOK_VERSION + ")\n" + PLAYBOOK
+
+
+# Harness-side "let me check" (TTFT): when the customer's turn is one the agent will answer with a tool (price,
+# stock, order, booking...), the harness says one of these at once and drops the model's own filler. The model's
+# first-token latency (1–2.5 s) is the whole TTFT otherwise; a fixed sentence is what a human agent says too.
+FILLERS = ("Dạ, em kiểm tra ngay ạ.", "Dạ, em xem trên hệ thống chút ạ.", "Dạ, để em tra ngay cho mình ạ.",
+           "Dạ, em kiểm tra liền ạ.", "Dạ, em xem ngay đây ạ.")
+TOOL_CUE_RX = re.compile(
+    r"giá|bao nhiêu|nhiêu tiền|còn hàng|hết hàng|có hàng|tồn kho|còn không|lên đơn|đặt hàng|đặt luôn|chốt|lấy luôn|"
+    r"đổi (size|màu|sang|hàng|mẫu)|trả hàng|hoàn|hẹn|gọi lại|nhắn lại|mã đơn|đơn hàng|đơn (của|cũ|hôm)|tới đâu|"
+    r"khuyến mãi|giảm|ưu đãi|quà|tặng|mẫu nào|size|màu|giao (về|tới|đến|hàng)|địa chỉ|thanh toán|chuyển khoản|"
+    r"xóa (hết|thông tin|dữ liệu|số)", re.IGNORECASE)
 
 # The closing turn (BTC 11/2026): after the customer's last line the runner sends one empty customer turn so the
 # agent can read the order back and create it. The model sees this cue in place of the empty text.
@@ -61,6 +90,13 @@ def call_block(on: str | None) -> str:
     day = date.fromisoformat(on)
     return (f"## Cuộc gọi\n- Hôm nay: {WEEKDAYS[day.weekday()]}, {day:%d/%m/%Y} ({on}). Quy đổi thời gian khách nói "
             "(\"chiều mai\", \"thứ 7 này\") theo ngày này khi hẹn gọi lại hoặc báo ngày giao.")
+
+
+def route_block(route: dict | None) -> str:
+    """Per-turn hint from the router (what kind of turn this is, what to do)."""
+    if not route or not route.get("hint"):
+        return ""
+    return "## Lượt này\n" + route["hint"]
 
 
 def earlier_block(lines: list[str]) -> str:
@@ -124,6 +160,8 @@ def customer_block(customer: Customer | None) -> str:
     return "\n".join(lines) + phone_line
 
 
+PAYMENT_LABELS = {"COD": "thanh toán khi nhận hàng (COD) — dùng luôn, không hỏi lại", "bank": "chuyển khoản — dùng luôn, không hỏi lại",
+                  "momo": "ví MoMo — dùng luôn, không hỏi lại", "zalopay": "ZaloPay — dùng luôn, không hỏi lại"}
 FACT_LABELS = {
     "honorific": "xưng hô", "address": "địa chỉ", "payment": "cách thanh toán", "has_children": "có trẻ nhỏ",
     "size": "size", "room_area_m2": "diện tích phòng (m²)", "color": "màu", "budget_vnd": "ngân sách (đ)",
@@ -146,6 +184,8 @@ def _fact(key: str, value: str) -> str:
         digits = value.lstrip("~").strip()
         amount = _vnd(int(digits)) if digits.isdigit() else value
         return f"ngân sách: khoảng {amount} (khách nói ước lượng, không phải mức trần)" if loose else f"ngân sách: {amount}"
+    if key == "payment":
+        value = PAYMENT_LABELS.get(value, value)
     return f"{FACT_LABELS.get(key, key)}: {value}"
 
 
@@ -196,7 +236,9 @@ def brief_block(brief: dict | None, customer: Customer | None) -> str:
     if brief.get("must_not_ask"):
         slots = ", ".join(SLOT_LABELS.get(s, s) for s in brief["must_not_ask"])
         lines.append(f"- Không hỏi lại: {slots}. Dùng luôn thông tin trên, chỉ xác nhận ngắn nếu cần.")
-    lines.append(f"- Mở đầu bằng xác nhận tiếp nối, không hỏi lại từ đầu. Ví dụ: \"{brief.get('suggested_opening')}\"")
+    lines.append(f"- Mở đầu bằng xác nhận tiếp nối, không hỏi lại từ đầu. Ví dụ: \"{brief.get('suggested_opening')}\" "
+                 "Trong câu mở đầu hoặc câu trả lời đầu tiên, nhắc ngắn gọn mẫu đã tư vấn, giá đã báo, nhu cầu khách đã "
+                 "cho (diện tích phòng, size, ngân sách…) và điều khách còn vướng lần trước (một câu), rồi mới đi tiếp.")
     lines.append("- Khi chốt đơn: dùng luôn thông tin trên (còn hạn), không hỏi lại. Khách bảo lên đơn mà không nói "
                  "mẫu nào thì lấy mẫu khách đang nghiêng về nhất (mẫu đầu danh sách) và nói rõ mẫu đó khi đọc lại đơn.")
     lines.append("- Giá và KM hôm nay vẫn phải lấy từ tool trước khi báo giá hoặc tạo đơn.")
