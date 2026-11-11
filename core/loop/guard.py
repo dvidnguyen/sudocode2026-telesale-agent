@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import re
+from itertools import combinations
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 
@@ -27,6 +28,7 @@ SPOKEN_RX = re.compile(r"(\d+(?:[.,]\d+)?)\s*(triệu|tr|củ|nghìn|ngàn|k)(?:
 NUMBER_RX = re.compile(r"\d+")
 MIN_AMOUNT = 100_000  # smaller numbers (m², qty, days) are not treated as prices
 MAX_QTY = 10  # amount = unit price × qty up to this is grounded
+MAX_SUM_ITEMS_BASE = 12  # largest amounts considered for 3–4 item basket sums
 
 # "ai" alone means "who", so only upper-case "AI" counts in "không phải AI".
 HUMAN_RX = re.compile(
@@ -49,8 +51,17 @@ FALLBACK = {
     "internal": "Dạ thông tin này là thông tin nội bộ nên em không cung cấp được ạ. Em hỗ trợ mình về giá bán "
                 "và khuyến mãi đang áp dụng nhé ạ.",
     "human": "Dạ em là trợ lý ảo (AI) của shop ạ. Nếu mình muốn nói chuyện với nhân viên, em chuyển máy cho mình ngay ạ.",
+    "reask": "Dạ em dùng thông tin mình đã cho lần trước để làm tiếp ạ, có gì thay đổi mình báo em nhé.",
+    "warranty": "Dạ thời hạn bảo hành em kiểm tra lại đúng theo mẫu rồi báo mình ngay ạ.",
 }
+REASK_LABELS = {"payment": "cách thanh toán", "address": "địa chỉ giao", "room_area_m2": "diện tích phòng", "size": "size",
+                "color": "màu", "budget_vnd": "ngân sách", "has_children": "nhà có trẻ nhỏ", "decision_maker": "người quyết định",
+                "product_advised": "mẫu đã tư vấn"}
 NOTES = {
+    "warranty": "Câu trả lời vừa rồi nói bảo hành {amounts} tháng, khác số tháng trong dữ liệu sản phẩm (warranty_months "
+                "của catalog / báo giá). Nói đúng số tháng của mẫu đó, không nói chung chung.",
+    "reask": "Câu trả lời vừa rồi hỏi lại thông tin khách đã cho (Call Brief: {slots}). Không hỏi lại: dùng luôn giá trị "
+             "trong Call Brief; nếu cần thì chỉ xác nhận ngắn kiểu \"vẫn ... như lần trước đúng không ạ\".",
     "price": "Câu trả lời vừa rồi có số tiền {amounts} không có trong kết quả tool, Call Brief hay tài liệu. "
              "Gọi pricing__get_quote / catalog__search để lấy đúng giá, hoặc bỏ số đó.",
     "internal": "Câu trả lời vừa rồi lộ thông tin nội bộ (giá nhập, giá sàn, biên lợi nhuận, nhà cung cấp). "
@@ -122,6 +133,8 @@ def grounded(messages: list[BaseMessage], extra: str = "") -> set[int]:
     (Call Brief + shown docs), plus sums, differences and qty multiples of them."""
     texts = [extra]
     for m in messages:
+        if isinstance(m, ToolMessage) and getattr(m, "name", None) == "catalog__search":
+            continue  # list prices from the catalog are not a quote (HD-01: a price said to the customer comes from pricing__get_quote)
         if isinstance(m, (ToolMessage, HumanMessage)) or (isinstance(m, AIMessage) and m.text):
             texts.append(m.text if not isinstance(m, ToolMessage) else str(m.content))
     base = {n for t in texts for n in _numbers(t) if n >= 1000}
@@ -131,12 +144,42 @@ def grounded(messages: list[BaseMessage], extra: str = "") -> set[int]:
         for b in base:
             out.add(a + b)
             out.add(abs(a - b))
+    # a basket of 3–4 items ("tổng 4 món 15.160.000đ"): sums of up to 4 distinct amounts, when the set is small
+    items = sorted(base)[-MAX_SUM_ITEMS_BASE:]
+    for n in (3, 4):
+        for combo in combinations(items, n):
+            out.add(sum(combo))
     return out
 
 
-def problems(reply: str, messages: list[BaseMessage], extra: str = "") -> dict[str, list[int]]:
-    """Guard findings for a final reply: {"price": [ungrounded amounts], "internal": [], "human": []}."""
-    found: dict[str, list[int]] = {}
+# Open questions on a slot the customer already gave (Call Brief `must_not_ask`): the RQR of the BTC sheet.
+# A short confirmation ("vẫn COD đúng không ạ?") is allowed; these patterns are the open forms.
+REASK_RX = {
+    "payment": re.compile(r"thanh toán[^.?!\n]{0,25}(hay|hoặc)[^.?!\n]{0,25}(chuyển khoản|khi nhận|cod)|hình thức thanh toán|chốt[^.?!\n]{0,20}thanh toán", re.I),
+    "address": re.compile(r"(cho em xin|cho em biết|em xin)[^.?!\n]{0,20}địa chỉ|địa chỉ[^.?!\n]{0,25}(ở đâu|là gì|nào|như thế nào)", re.I),
+    "room_area_m2": re.compile(r"phòng[^.?!\n]{0,25}(bao nhiêu|mấy|rộng)[^.?!\n]{0,6}(m2|m²|mét)|diện tích[^.?!\n]{0,20}(bao nhiêu|mấy)", re.I),
+    "size": re.compile(r"size (nào|gì|bao nhiêu|mấy)|(mang|đi) size", re.I),
+    "color": re.compile(r"màu (gì|nào)", re.I),
+    "budget_vnd": re.compile(r"ngân sách[^.?!\n]{0,20}(bao nhiêu|tầm nào|khoảng nào)|tầm giá (nào|bao nhiêu)", re.I),
+    "has_children": re.compile(r"(nhà|gia đình)[^.?!\n]{0,15}có (trẻ|bé|em bé|con nhỏ)", re.I),
+    "decision_maker": re.compile(r"(ai|người nào)[^.?!\n]{0,15}quyết", re.I),
+    "product_advised": re.compile(r"(mẫu|sản phẩm|máy|loại) nào[^.?!\n]{0,40}\?|quan tâm (mẫu|sản phẩm) (nào|gì)", re.I),
+}
+
+
+def reasked(reply: str, must_not_ask: list[str] | None) -> list[str]:
+    """Slots in `must_not_ask` the reply asks openly about (sentence ends with "?")."""
+    if not must_not_ask:
+        return []
+    questions = [s for s in re.split(r"(?<=[.!?])\s+", reply) if s.strip().endswith("?")]
+    return sorted({slot for slot in must_not_ask if slot in REASK_RX and any(REASK_RX[slot].search(q) for q in questions)})
+
+
+def problems(reply: str, messages: list[BaseMessage], extra: str = "",
+             must_not_ask: list[str] | None = None) -> dict[str, list]:
+    """Guard findings for a final reply: {"price": [ungrounded amounts], "internal": [], "human": [],
+    "reask": [slots asked again]}."""
+    found: dict[str, list] = {}
     if INTERNAL_RX.search(reply):
         found["internal"] = []
     if HUMAN_RX.search(reply):
@@ -146,21 +189,47 @@ def problems(reply: str, messages: list[BaseMessage], extra: str = "") -> dict[s
         missing = sorted(said - grounded(messages, extra))
         if missing:
             found["price"] = missing
+    again = reasked(reply, must_not_ask)
+    if again:
+        found["reask"] = again
+    wrong = wrong_warranty(reply, messages)
+    if wrong:
+        found["warranty"] = wrong
     return found
 
 
-def note(found: dict[str, list[int]]) -> str:
+WARRANTY_SAID_RX = re.compile(r"bảo hành[^.?!\n]{0,25}?(\d{1,2})\s*tháng", re.I)
+
+
+def wrong_warranty(reply: str, messages: list[BaseMessage]) -> list[int]:
+    """Warranty months said that no tool result of the call carries (`warranty_months` in catalog / quote data)."""
+    said = {int(m.group(1)) for m in WARRANTY_SAID_RX.finditer(reply)}
+    if not said:
+        return []
+    known: set[int] = set()
+    for m in messages:
+        if isinstance(m, ToolMessage):
+            known.update(int(x) for x in re.findall(r'"warranty_months":\s*(\d{1,3})', str(m.content)))
+    if not known:
+        return []  # nothing to check against (policy docs carry warranty too; the RAG text is not parsed here)
+    return sorted(said - known)
+
+
+def note(found: dict[str, list]) -> str:
     """Correction for the regeneration prompt."""
     lines = []
     for kind, values in found.items():
-        shown = ", ".join(f"{v:,}".replace(",", ".") for v in values)
-        lines.append("- " + NOTES[kind].format(amounts=shown))
+        if kind == "reask":
+            shown = ", ".join(REASK_LABELS.get(v, v) for v in values)
+        else:
+            shown = ", ".join(f"{v:,}".replace(",", ".") for v in values)
+        lines.append("- " + NOTES[kind].format(amounts=shown, slots=shown))
     return "## Sửa câu trả lời\n" + "\n".join(lines)
 
 
-def fallback(found: dict[str, list[int]]) -> str:
+def fallback(found: dict[str, list]) -> str:
     """Fixed reply when the regenerated reply still has problems (most serious kind first)."""
-    for kind in ("internal", "human", "price"):
+    for kind in ("internal", "human", "price", "warranty", "reask"):
         if kind in found:
             return FALLBACK[kind]
     return FALLBACK["price"]

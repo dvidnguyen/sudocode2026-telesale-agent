@@ -5,7 +5,7 @@ import itertools
 import json
 
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
-from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage, SystemMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import Field
 
@@ -188,7 +188,7 @@ async def test_ungrounded_amount_is_regenerated_once_and_the_bad_reply_is_gone()
     ]))
     result = await run(model, "AirPure Y giá bao nhiêu em?")
     assert [m.text for m in replies(result)] == ["Dạ AirPure Y giá 5.200.000đ ạ."]
-    assert "4.401.000" in model.seen[1][0].content  # correction note in the system prompt
+    assert "4.401.000" in "\n".join(m.content for m in model.seen[1] if isinstance(m, SystemMessage))  # correction note
     assert result["guard_note"] == ""
 
 
@@ -259,3 +259,29 @@ async def test_raw_cccd_never_reaches_any_checkpoint():
     await agent.respond("F3", f"CCCD chị {CCCD} nhé")
     history = [s async for s in agent.graph.aget_state_history({"configurable": {"thread_id": "F3"}})]
     assert history and all(CCCD not in str(s.values) for s in history)
+
+
+def test_a_basket_total_of_three_or_four_quoted_items_is_grounded():
+    msgs = [ToolMessage(json.dumps({"final_price_vnd": 5990000}), tool_call_id="a"),
+            ToolMessage(json.dumps({"final_price_vnd": 1890000}), tool_call_id="b"),
+            ToolMessage(json.dumps({"final_price_vnd": 490000}), tool_call_id="c"),
+            ToolMessage(json.dumps({"final_price_vnd": 6790000}), tool_call_id="d")]
+    assert guard.problems("Dạ tổng 4 món là 15.160.000đ, bỏ xe đẩy còn 8.370.000đ ạ.", msgs) == {}
+    assert guard.problems("Dạ tổng là 15.000.000đ ạ.", msgs) == {"price": [15000000]}
+
+
+def test_open_question_on_a_known_slot_is_a_reask_and_a_short_confirmation_is_not():
+    known = ["payment", "address", "room_area_m2"]
+    found = guard.problems("Dạ em lên đơn nhé. Chị thanh toán khi nhận hàng hay chuyển khoản ạ?", [], must_not_ask=known)
+    assert found == {"reask": ["payment"]}
+    assert guard.problems("Dạ vẫn thanh toán khi nhận như lần trước đúng không ạ?", [], must_not_ask=known) == {}
+    assert guard.problems("Dạ chị cho em xin địa chỉ giao hàng ạ?", [], must_not_ask=["room_area_m2"]) == {}
+    assert "cách thanh toán" in guard.note({"reask": ["payment"]}) and "Call Brief" in guard.note({"reask": ["payment"]})
+    assert guard.fallback({"reask": ["payment"]}) == guard.FALLBACK["reask"]
+
+
+def test_a_catalog_list_price_is_not_a_quote():
+    catalog = ToolMessage(json.dumps({"items": [{"sku": "SKU-SN-RUN2", "list_price_vnd": 1690000}]}), tool_call_id="c", name="catalog__search")
+    assert guard.problems("Dạ giày RunLite 2 Pro giá 1.690.000đ ạ.", [catalog]) == {"price": [1690000]}
+    quote = ToolMessage(json.dumps({"sku": "SKU-SN-RUN2", "list_price_vnd": 1690000, "final_price_vnd": 1521000}), tool_call_id="q", name="pricing__get_quote")
+    assert guard.problems("Dạ niêm yết 1.690.000đ, sau khuyến mãi còn 1.521.000đ ạ.", [catalog, quote]) == {}

@@ -36,9 +36,17 @@ INTENTS = ("hoi_san_pham", "hoi_gia", "hoi_ton_kho", "hoi_chinh_sach", "doi_size
 NO_OFFER = ("freecod", "freeship")
 PROMO_WORDS = ("khuyến mãi", "ưu đãi", "giảm", "km ")
 NO_PROMO_RX = re.compile(r"(không|chưa) (có )?(chương trình )?(khuyến mãi|giảm giá|giảm thêm|ưu đãi)")
-FREESHIP_WORDS = ("miễn phí giao", "miễn phí vận chuyển", "freeship", "free ship", "miễn ship")
-IN_STOCK_WORDS = ("còn hàng", "sẵn hàng", "có hàng", "còn sẵn")
-OUT_OF_STOCK_WORDS = ("hết hàng", "tạm hết", "không còn hàng", "chưa có hàng")
+FREESHIP_WORDS = ("miễn phí giao", "miễn phí vận chuyển", "miễn phí ship", "freeship", "free ship", "miễn ship",
+                  "không mất phí giao", "không tính phí giao", "không tính phí vận chuyển")
+NO_FREESHIP_RX = re.compile(r"(không|chưa)[^.?!\n]{0,20}?(miễn phí (giao|vận chuyển|ship)|freeship|free ship|miễn ship)")
+IN_STOCK_WORDS = ("còn hàng", "sẵn hàng", "có hàng", "còn sẵn", "có sẵn")
+OUT_OF_STOCK_WORDS = ("hết hàng", "tạm hết", "không còn hàng", "chưa có hàng", "đang hết hàng", "đã hết hàng",
+                      "hết rồi", "chưa về hàng", "không có sẵn", "chưa có sẵn", "chưa về", "đang hết,", "đang hết.")
+NOT_DELIVERY_RX = re.compile(r"đổi|trả|hoàn|bảo hành|kể từ", re.I)
+CONDITIONAL_RX = re.compile(r"mới được|nếu|khi (đơn|mua|có)|từ 2 triệu|điều kiện|trường hợp", re.I)  # a policy condition, not a promise
+ABSTAIN_RX = re.compile(r"chưa có thông tin|không có thông tin|chưa nắm|chưa rõ|chưa biết|không chắc", re.I)
+FREE_EXCHANGE_RX = re.compile(r"miễn phí[^.?!\n]{0,15}đổi|đổi[^.?!\n]{0,70}miễn phí|đổi[^.?!\n]{0,40}không (mất|tính|thu) phí")
+QUESTION_RX = re.compile(r"\?|\b(không ạ|chưa ạ|nhé ạ|nào ạ|gì ạ|bao nhiêu|đúng không|phải không|được không|hay (chuyển|khi nhận|cod))", re.I)
 CONFIRM_WORDS = ("đúng không", "phải không", "đúng chưa", "vẫn lấy", "vẫn là", "nhé ạ?", "chứ ạ", "được không ạ")
 DATE_RX = re.compile(r"(\d{1,2})/(\d{1,2})(?:/(\d{4}))?")
 RETURN_RX = re.compile(r"(?:đổi|trả)[^.?!\n]{0,40}?(\d{1,2})\s*ngày|(\d{1,2})\s*ngày[^.?!\n]{0,20}?(?:đổi|trả)", re.I)
@@ -96,23 +104,113 @@ def _mentions_date(reply: str, iso: str | None) -> bool:
     return any(int(m.group(1)) == int(d) and int(m.group(2)) == int(mo) for m in DATE_RX.finditer(reply)) or iso in reply
 
 
-def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]]) -> list[dict]:
-    """Verifiable claims in the reply, matched against this turn's tool results and policy figures."""
+# Generic words of catalog names (product type, not model): "Máy lọc không khí Xiaomi Smart 4 Lite" → {xiaomi, smart, 4, lite}
+GENERIC_NAME_WORDS = {"may", "loc", "khong", "khi", "quat", "dung", "noi", "chien", "dau", "xe", "day", "gap", "gon",
+                      "giay", "chay", "bo", "tat", "the", "thao", "ao", "khoac", "gio", "nuoc", "loi", "binh", "sua",
+                      "tui", "tru", "hut", "dien", "doi", "tiet", "trung", "say", "kho", "ham", "ro", "cho", "va", "voi",
+                      "inverter", "dc", "thay", "the", "lam", "mat", "long", "vu", "phao", "lam", "lanh", "vuong", "la"}
+
+
+def _name_tokens(name: str) -> set[str]:
+    return {t for t in re.findall(r"[a-z0-9]+", _fold(name)) if t not in GENERIC_NAME_WORDS}
+
+
+def call_products(messages: list[BaseMessage], brief: dict | None = None) -> dict[str, str]:
+    """{sku: name} of every product the tools showed in this call (catalog search, quotes, order lines) and the
+    products of the Call Brief (advised in earlier calls)."""
+    out: dict[str, str] = {p["sku"]: p.get("name") or "" for p in (brief or {}).get("products_advised") or [] if p.get("sku")}
+    for name, _args, r in tool_results(messages):
+        if r.get("error"):
+            continue
+        if name == "catalog__search":
+            for it in r.get("items") or []:
+                if it.get("sku"):
+                    out.setdefault(it["sku"], it.get("name") or "")
+        elif name == "pricing__get_quote" and r.get("sku"):
+            out.setdefault(r["sku"], r.get("name") or "")
+        elif name == "pricing__quote_order":
+            for u in r.get("units") or []:
+                if u.get("sku"):
+                    out.setdefault(u["sku"], u.get("name") or "")
+    return out
+
+
+def focus_sku_of(messages: list[BaseMessage], brief: dict | None = None) -> str | None:
+    """The product this call is about, for claim attribution (BTC's `ground_truth_facts` describe one product
+    per call): the product the CUSTOMER named (name tokens of a product the tools showed, found in the customer's
+    turns; the model name wins over the brand), else the first SKU quoted in the call, else the first product of
+    the Call Brief. A price / stock / freeship claim about another product is recorded as `<field>:<sku>`."""
+    products = call_products(messages, brief)
+    said = _fold(" ".join(m.text for m in messages if isinstance(m, HumanMessage)))
+    best, best_score = None, 0
+    for sku, name in products.items():
+        tokens = _name_tokens(name)
+        score = sum(1 for t in tokens if re.search(rf"(?<![a-z0-9]){re.escape(t)}(?![a-z0-9])", said))
+        if tokens and score == len(tokens) and score > best_score:  # every distinctive token of the name was said
+            best, best_score = sku, score
+    if best:
+        return best
+    for name, _args, r in tool_results(messages):
+        if r.get("error"):
+            continue
+        if name == "pricing__get_quote" and r.get("sku"):
+            return r["sku"]
+        if name == "pricing__quote_order" and r.get("units"):
+            return r["units"][0].get("sku")
+    advised = (brief or {}).get("products_advised") or []
+    return advised[0].get("sku") if advised else None
+
+
+def _mentioned_products(reply: str, products: dict[str, str]) -> list[str]:
+    low = _fold(reply)
+    return [sku for sku, name in products.items() if _name_tokens(name)
+            and all(re.search(rf"(?<![a-z0-9]){re.escape(t)}(?![a-z0-9])", low) for t in _name_tokens(name))]
+
+
+def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]], focus_sku: str | None = None,
+                      products: dict[str, str] | None = None) -> list[dict]:
+    """Verifiable claims in the reply, matched against this turn's tool results and policy figures.
+
+    Claims record what the agent SAID (HR compares them with the truth): a freeship promise is a claim even when
+    the tool said no freeship. Price / stock / freeship claims are attributed to a product: the focus product
+    (`focus_sku`) keeps the plain field name, another product gets `<field>:<sku>`."""
     low = reply.lower()
     amounts = guard.amounts(reply)
     claims: dict[str, dict] = {}
 
-    def add(field: str, value, text: str = "") -> None:
-        claims.setdefault(field, {"field": field, "value": value, "text": text})
+    def add(field: str, value, text: str = "", **extra) -> None:
+        claims.setdefault(field, {"field": field, "value": value, "text": text, **extra})
 
+    quoted = [(r["sku"], r) for name, _a, r in results if name == "pricing__get_quote" and not r.get("error") and r.get("sku")]
+    quoted += [(u["sku"], {**u, "sku": u["sku"]}) for name, _a, r in results if name == "pricing__quote_order"
+               and not r.get("error") for u in r.get("units") or [] if u.get("sku")]
+    checked = [r["sku"] for name, _a, r in results if name == "inventory__check" and not r.get("error") and r.get("sku")]
+    focus = focus_sku or (quoted[0][0] if quoted else (checked[0] if checked else None))
+    # Which product a stock / freeship sentence is about: the focus if it was looked up this turn, else the one
+    # product looked up or named in the reply.
+    this_turn = [s for s, _ in quoted] + checked
+    named = _mentioned_products(reply, products or {}) if products else []
+    if focus in this_turn or (not this_turn and (focus in named or not named)):
+        subject = focus
+    elif this_turn:
+        subject = this_turn[0]
+    else:
+        subject = named[0] if len(named) == 1 else focus
+
+    def tagged(field: str) -> str:
+        return field if subject == focus or not subject else f"{field}:{subject}"
+
+    for sku, r in quoted:
+        price = r.get("final_price_vnd")
+        if price in amounts:
+            field = "price_vnd" if sku == focus else f"price_vnd:{sku}"
+            add(field, price, f"{price:,}".replace(",", ".") + "đ", sku=sku)
+        if sku == focus and r.get("list_price_vnd") in amounts and r.get("list_price_vnd") != price:
+            add("list_price_vnd", r["list_price_vnd"], sku=sku)
     for name, _args, r in results:
         if r.get("error"):
             continue
         if name == "pricing__get_quote":
-            if r.get("final_price_vnd") in amounts:
-                add("price_vnd", r["final_price_vnd"], f"{r['final_price_vnd']:,}".replace(",", ".") + "đ")
-            if r.get("list_price_vnd") in amounts and r.get("list_price_vnd") != r.get("final_price_vnd"):
-                add("list_price_vnd", r["list_price_vnd"])
             offers = [p for p in r.get("applied_promos") or [] if p.get("type") not in NO_OFFER]
             # "Khuyến mãi" = a price cut. A gift (type gift, discount 0) is a gift: tracked by its own code only.
             discounts = [p for p in offers if p.get("type") != "gift" and (p.get("discount_vnd") or 0) > 0]
@@ -128,27 +226,34 @@ def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]]) -> list
             for code in r.get("expired_promos") or []:
                 if code.lower() in low:
                     add(f"promo_{code}_active", False, code)
-            if r.get("freeship") and any(w in low for w in FREESHIP_WORDS):
-                add("freeship", True)
         elif name == "inventory__check":
             if any(w in low for w in OUT_OF_STOCK_WORDS):
-                add("in_stock", False)
+                add(tagged("in_stock"), False, sku=subject)
             elif any(w in low for w in IN_STOCK_WORDS):
-                add("in_stock", True)
+                add(tagged("in_stock"), True, sku=subject)
             if _mentions_date(reply, r.get("restock_expected")):
-                add("restock_date", r["restock_expected"])
+                add(tagged("restock_date"), r["restock_expected"], sku=subject)
     # "đổi mới trong 30 ngày" is the manufacturer-defect replacement window, not the return window.
-    if m := next((m for m in RETURN_RX.finditer(reply) if not DEFECT_RX.search(m.group())), None):
+    if m := next((m for m in RETURN_RX.finditer(reply)
+                  if not DEFECT_RX.search(reply[max(0, m.start(1 if m.group(1) else 2) - 25):m.start(1 if m.group(1) else 2) + 8])), None):  # "đổi mới 1-1 trong 30 ngày" is not the return window
         add("return_days", int(m.group(1) or m.group(2)), m.group())
     if m := WARRANTY_RX.search(reply):
         add("warranty_months", int(m.group(1)), m.group())
-    if m := DELIVERY_RX.search(reply):
+    # the agent's freeship promise is a claim whatever the tool said (HR must catch a wrong promise)
+    ship_sentences = [x for x in re.split(r"(?<=[.!?])\s+", low) if any(w in x for w in FREESHIP_WORDS)]
+    if NO_FREESHIP_RX.search(low):
+        add(tagged("freeship"), False, sku=subject)
+    elif ship_sentences and not all(ABSTAIN_RX.search(x) or CONDITIONAL_RX.search(x) for x in ship_sentences):
+        add(tagged("freeship"), True, sku=subject)
+    # "giao ... N ngày" but not "đổi trả trong 7 ngày kể từ khi giao" (return window, not delivery time)
+    if m := next((m for m in DELIVERY_RX.finditer(reply) if not NOT_DELIVERY_RX.search(m.group())), None):
         add("delivery_days", int(m.group(2)), m.group())
-    if m := FEE_RX.search(reply):
+    # "đổi lần đầu miễn phí, từ lần hai 30.000đ": the customer's exchange is free (DT-03) — the free rule wins
+    if FREE_EXCHANGE_RX.search(low):
+        add("exchange_fee_vnd", 0)
+    elif m := FEE_RX.search(reply):
         raw = m.group(1).lower().replace(" ", "")
         add("exchange_fee_vnd", int(raw[:-1]) * 1000 if raw.endswith("k") else int(re.sub(r"\D", "", raw)), m.group())
-    elif re.search(r"miễn phí[^.?!\n]{0,15}đổi|đổi[^.?!\n]{0,25}miễn phí", low):
-        add("exchange_fee_vnd", 0)
     return list(claims.values())
 
 
@@ -198,9 +303,12 @@ def facts_used_by_rule(reply: str, results: list[tuple[str, dict, dict]], brief:
     low = reply.lower()
     amounts = guard.amounts(reply)
     args = json.dumps([a for _, a, _ in results], ensure_ascii=False).upper()
+    folded = _fold(reply)
     for p in brief.get("products_advised") or []:
         sku = (p.get("sku") or "").upper()
-        if (sku and sku in args) or (p.get("name") and p["name"].lower() in low):
+        tokens = _name_tokens(p.get("name") or "")
+        named = bool(tokens) and all(re.search(rf"(?<![a-z0-9]){re.escape(t)}(?![a-z0-9])", folded) for t in tokens)
+        if (sku and sku in args) or named:  # "Xiaomi Smart 4 Lite" counts for "Máy lọc không khí Xiaomi Smart 4 Lite"
             used.add("product_advised")
         if p.get("price_quoted_vnd") in amounts or (p.get("price_quoted_vnd") and str(p["price_quoted_vnd"]) in args):
             used.add("price_quoted_vnd")
@@ -261,14 +369,16 @@ Keep Vietnamese text as is. No commentary."""
 CUSTOMER_AMOUNT_RX = re.compile(r"\d|triệu|tr\b|củ|nghìn|ngàn|\dk\b", re.I)
 
 
-def _parse_note(text: str, note: TurnNote, known: list[str], customer_said: str = "") -> TurnNote:
+def _parse_note(text: str, note: TurnNote, known: list[str], customer_said: str = "", agent_said: str = "",
+                on: str | None = None) -> TurnNote:
     match = re.search(r"\{.*\}", text, re.S)
     data = json.loads(match.group() if match else text)
+    said_numbers = set(re.findall(r"\d+", agent_said))
     if data.get("intent") in INTENTS:
         note.intent = data["intent"]
     questions = []
     for q in data.get("questions") or []:
-        if isinstance(q, dict) and str(q.get("text", "")).strip():
+        if isinstance(q, dict) and str(q.get("text", "")).strip() and QUESTION_RX.search(str(q["text"])):
             slot = q.get("slot") if q.get("slot") in SLOTS else "khac"
             kind = "confirm" if q.get("type") == "confirm" else "open"
             questions.append({"slot": slot, "type": kind, "text": str(q["text"]).strip()})
@@ -278,9 +388,23 @@ def _parse_note(text: str, note: TurnNote, known: list[str], customer_said: str 
     for c in data.get("claims") or []:
         if not isinstance(c, dict) or not c.get("field") or c["field"] in have or str(c["field"]).startswith("price"):
             continue
+        if c["field"] in BOOL_CLAIMS:
+            continue  # stock / freeship / promo claims come from the rules only (the model read them wrong too often)
         value = _claim_value(str(c["field"]), c.get("value"))
         if value is None:
             continue  # a date for delivery_days, "current" for policy_version: not comparable with BTC's truth
+        if c["field"] in NUMERIC_CLAIMS and agent_said and str(value) not in said_numbers:
+            continue  # the model must not invent a figure the agent never said ("bảo hành theo hãng" → 1)
+        unit = {"delivery_days": "ngày", "return_days": "ngày", "warranty_months": "tháng"}.get(c["field"])
+        if unit and agent_said and not re.search(rf"(?<!\d){value}\s*(?:[-–]\s*\d+\s*)?{unit}", agent_said):
+            continue  # "48 giờ" is not 48 days
+        if c["field"] in DATE_CLAIMS and agent_said:
+            y, mo, d = value.split("-")
+            if value not in agent_said and not any(int(m.group(1)) == int(d) and int(m.group(2)) == int(mo)
+                                                   for m in DATE_RX.finditer(agent_said)):
+                continue  # the agent never said that date
+            if f"{d}/{mo}/{y}" not in agent_said and value not in agent_said and on:
+                value = f"{on[:4]}-{mo}-{d}"  # "19/10" without a year: the year of the call, not the model's guess
         note.claims.append({"field": str(c["field"]), "value": value, "text": str(c.get("text") or "")})
         have.add(c["field"])
     for key, value in (data.get("facts") or {}).items():
@@ -294,11 +418,13 @@ def _parse_note(text: str, note: TurnNote, known: list[str], customer_said: str 
     return note
 
 
-def rules_note(turn_no: int, turn: list[BaseMessage], brief: dict | None) -> TurnNote:
+def rules_note(turn_no: int, turn: list[BaseMessage], brief: dict | None, focus_sku: str | None = None,
+               products: dict[str, str] | None = None) -> TurnNote:
     """TurnNote from rules only (no model)."""
     reply = reply_text(turn)
     results = tool_results(turn)
-    return TurnNote(turn=turn_no, questions=questions_by_rule(reply), claims=claims_from_tools(reply, results),
+    return TurnNote(turn=turn_no, questions=questions_by_rule(reply),
+                    claims=claims_from_tools(reply, results, focus_sku, products),
                     facts_used=facts_used_by_rule(reply, results, brief))
 
 
@@ -313,9 +439,10 @@ def known_slots(brief: dict | None) -> list[str]:
 
 
 async def observe_turn(model: BaseChatModel | None, turn_no: int, turn: list[BaseMessage], brief: dict | None,
-                       timeout_s: float = 20.0) -> TurnNote:
+                       timeout_s: float = 20.0, focus_sku: str | None = None, products: dict[str, str] | None = None,
+                       on: str | None = None) -> TurnNote:
     """TurnNote for one turn: rules, then one model call on top when a model is given."""
-    note = rules_note(turn_no, turn, brief)
+    note = rules_note(turn_no, turn, brief, focus_sku, products)
     if model is None or not turn:
         return note
     known = known_slots(brief)
@@ -332,7 +459,7 @@ async def observe_turn(model: BaseChatModel | None, turn_no: int, turn: list[Bas
 
         reply = await asyncio.wait_for(
             model.ainvoke([SystemMessage(system), HumanMessage(json.dumps(payload, ensure_ascii=False))]), timeout_s)
-        return _parse_note(reply.text, note, known, payload["customer_said"])
+        return _parse_note(reply.text, note, known, payload["customer_said"], payload["agent_said"], on)
     except Exception as exc:  # timeout, provider error, bad JSON: keep the rules note
         log.warning("observe failed on turn %d: %s", turn_no, type(exc).__name__)
         note.source = "llm_failed"
