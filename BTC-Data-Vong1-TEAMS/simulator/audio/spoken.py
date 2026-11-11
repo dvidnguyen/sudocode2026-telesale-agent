@@ -23,7 +23,6 @@ from pathlib import Path
 
 from config.env import load_env_file, optional_env, required_env
 from core.speech import TNResult, normalize
-from core.speech.tn import load_lexicon
 from simulator.audio.voices import AGENT_VOICE, customer_voice
 
 DATA_ROOT = Path(__file__).resolve().parents[2] / "data"
