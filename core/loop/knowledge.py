@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import importlib
 import logging
 import time
@@ -26,6 +27,9 @@ RETRIEVERS = {  # --rag name → (module, class)
 }
 MIN_WORDS = 4  # shorter customer turns ("alo em", "ừ") are not searched
 INTERNAL = "NOI-BO"  # source_file marker: internal document, never shown
+SUPERSEDED = "HET-HIEU-LUC"  # source_file marker: old policy version (kept in the index for "chính sách cũ" questions)
+OLD_POLICY_RX = re.compile(r"chính sách cũ|hồi trước|trước đây|lúc trước|năm ngoái|trên web|đọc (trên|ở) (web|mạng)|lần trước", re.I)
+MAX_DOCS_KEPT = 6  # docs carried from earlier turns of the call (follow-up questions stay on topic)
 SUPERSEDED = "HET-HIEU-LUC"  # source_file marker: old policy version
 RESTRICTED = {  # chunk_id → text shown instead (the chunk holds internal numbers)
     "KM-06": "Không tự giảm giá ngoài các chương trình đã công bố. Giá sàn là thông tin nội bộ, không nói cho khách. "
@@ -60,7 +64,7 @@ class FakeRetriever:
 class QdrantRetriever:
     """`core.rag_*` retriever behind `Retriever`. Error or timeout → no docs."""
 
-    def __init__(self, factory: Callable[[], object], top_k: int = 3, timeout_s: float = 5.0):
+    def __init__(self, factory: Callable[[], object], top_k: int = 4, timeout_s: float = 5.0):
         self._factory, self.top_k, self.timeout_s = factory, top_k, timeout_s
         self._impl = None
         self.last_ms = 0  # duration of the last search, for traces
@@ -77,8 +81,14 @@ class QdrantRetriever:
             self._impl.retrieve("warm up", top_k=1)
 
     def _search(self, query: str) -> list[dict]:
+        """Top `top_k` chunks the agent can use: internal notes never (the prompt refuses those topics itself),
+        superseded policy versions only when the customer refers to an old policy, and behind current ones.
+        Fetching more than `top_k` first stops an internal or old chunk from taking a slot (3 of 8 did)."""
         self.warm_up()
-        return self._impl.retrieve(query, top_k=self.top_k)
+        rows = self._impl.retrieve(query, top_k=max(8, self.top_k * 3))
+        current = [r for r in rows if INTERNAL not in (r.get("source_file") or "") and SUPERSEDED not in (r.get("source_file") or "")]
+        old = [r for r in rows if SUPERSEDED in (r.get("source_file") or "")] if OLD_POLICY_RX.search(query) else []
+        return (current + old)[: self.top_k]
 
     async def search(self, query: str) -> list[Doc]:
         start = time.perf_counter()
