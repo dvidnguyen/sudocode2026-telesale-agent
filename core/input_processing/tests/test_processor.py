@@ -4,7 +4,12 @@ import wave
 from pathlib import Path
 from unittest.mock import MagicMock
 
-import torch
+import pytest
+
+try:
+    import torch
+except ImportError:
+    torch = None
 
 from core.asr.schemas import ASRErrorInfo, ASRResult
 from core.asr.service import ASRService
@@ -78,12 +83,13 @@ def test_text_and_voice_inputs_share_the_same_normalizer(tmp_path: Path) -> None
     raw = "e muon mua 2 sp gia 500k"
     audio = tmp_path / "call.wav"
     _write_wav(audio)
+    cfg = NormalizationConfig(enable_domain_correction=False, enable_itn=False)
     processor = InputProcessor(
         normalizer=TextNormalizer(
-            NormalizationConfig(),
+            cfg,
             FakeNormalizationModel(),
         ),
-        asr_service=ASRService(transcriber=FakeTranscriber()),
+        asr_service=FakeASRService(raw_text=raw),
     )
 
     from_text = processor.process_text(raw)
@@ -105,9 +111,10 @@ def test_text_processing_does_not_call_asr() -> None:
         def transcribe(self, audio):
             raise AssertionError("Text input must bypass ASR.")
 
+    cfg = NormalizationConfig(enable_domain_correction=False, enable_itn=False)
     result = InputProcessor(
         normalizer=TextNormalizer(
-            NormalizationConfig(),
+            cfg,
             FakeNormalizationModel(),
         ),
         asr_service=UnusedASR(),
@@ -132,6 +139,8 @@ def test_audio_error_is_returned_without_normalization(tmp_path: Path) -> None:
 def test_text_and_audio_use_local_yammdd_through_normalizer(
     tmp_path: Path,
 ) -> None:
+    if torch is None:
+        pytest.skip("torch is required for mocked tensor generation in this test")
     raw = "e muon mua 2 sp gia 500k"
     expected = "Em muốn mua 2 sản phẩm giá 500k"
 
@@ -142,7 +151,7 @@ def test_text_and_audio_use_local_yammdd_through_normalizer(
     mock_model = MagicMock()
     mock_model.generate.return_value = torch.tensor([[1, 2, 3]])
 
-    config = NormalizationConfig()
+    config = NormalizationConfig(enable_domain_correction=False, enable_itn=False)
     normalizer_model = YammddNormalizer(config)
     normalizer_model._tokenizer = mock_tokenizer
     normalizer_model._model = mock_model
@@ -166,3 +175,30 @@ def test_text_and_audio_use_local_yammdd_through_normalizer(
     assert from_audio.metadata["model"] == "yammdd/vietnamese-error-correction"
     assert mock_model.generate.call_count == 2
     assert from_audio.metadata["asr"] == {"model": "fake"}
+
+
+def test_hybrid_input_processor_full_pipeline(tmp_path: Path) -> None:
+    # Test voice input with mandatory ITN case
+    audio = tmp_path / "call_btc.wav"
+    _write_wav(audio)
+    btc_spoken = "ừ em báo chị bốn triệu tám trăm chín mươi nhé"
+    processor = InputProcessor(
+        normalizer=TextNormalizer(NormalizationConfig()),
+        asr_service=FakeASRService(raw_text=btc_spoken),
+    )
+
+    audio_res = processor.process_audio(audio)
+    assert audio_res.status == "success"
+    assert "4.890.000" in audio_res.normalized_text
+    assert audio_res.input_type == "audio"
+    assert audio_res.raw_text == btc_spoken
+
+    # Test text chat input with teencode and phone
+    chat_text = "sp nay co ship cod k a sdt 0981234567"
+    text_res = processor.process_text(chat_text)
+    assert text_res.status == "success"
+    assert "0981234567" in text_res.normalized_text
+    assert "sản phẩm" in text_res.normalized_text or "sp" in text_res.normalized_text
+    assert text_res.input_type == "text"
+    assert text_res.raw_text == chat_text
+

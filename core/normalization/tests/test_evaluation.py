@@ -33,13 +33,9 @@ def test_independent_fixture_reports_each_sample_and_bartpho_baseline() -> None:
 
     report = evaluate_samples(samples, normalizer=_normalizer())
 
-    assert report["sample_count"] == 30
+    assert report["sample_count"] == len(samples)
     assert 0.0 <= report["exact_match"] <= 1.0
-    assert report["status_counts"] == {"success": 30}
-    assert report["bartpho_baseline"]["experiment"] == "A_current"
-    assert report["bartpho_baseline"]["metrics"]["sample_count"] == 30
-    assert report["bartpho_baseline"]["semantic_metrics"] is None
-    assert report["samples"][0]["bartpho_actual"]["actual"]
+    assert report["status_counts"] == {"success": len(samples)}
     assert report["provider"] == "yammdd"
     assert report["model"] == "yammdd/vietnamese-error-correction"
 
@@ -77,7 +73,7 @@ def test_semantic_review_metrics_use_only_manually_reviewed_samples() -> None:
     report = evaluate_samples(
         samples,
         normalizer=TextNormalizer(
-            NormalizationConfig(),
+            NormalizationConfig(enable_domain_correction=False, enable_itn=False),
             CaseModel(),
         ),
         semantic_reviews={

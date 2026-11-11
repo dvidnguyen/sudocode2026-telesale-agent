@@ -4,7 +4,7 @@ from core.asr.config import ASRConfig
 from core.asr.exceptions import AudioProcessingError
 from core.asr.preprocessor import AudioInput, AudioPreprocessor
 from core.asr.schemas import ASRErrorInfo, ASRResult
-from core.asr.transcriber import BaseTranscriber, FasterWhisperTranscriber
+from core.asr.transcriber import BaseTranscriber, FasterWhisperTranscriber, get_transcriber
 
 
 class ASRService:
@@ -16,7 +16,7 @@ class ASRService:
     ) -> None:
         selected_config = config or ASRConfig.from_env()
         self.preprocessor = preprocessor or AudioPreprocessor(selected_config)
-        self.transcriber = transcriber or FasterWhisperTranscriber(selected_config)
+        self.transcriber = transcriber or get_transcriber(selected_config)
 
     def transcribe(self, audio: AudioInput) -> ASRResult:
         try:

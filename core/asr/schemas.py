@@ -12,9 +12,16 @@ class TranscriptSegment:
     start: float
     end: float
     text: str
+    avg_logprob: float | None = None
+    no_speech_prob: float | None = None
 
-    def to_dict(self) -> dict[str, float | str]:
-        return {"start": self.start, "end": self.end, "text": self.text}
+    def to_dict(self) -> dict[str, object]:
+        data: dict[str, object] = {"start": self.start, "end": self.end, "text": self.text}
+        if self.avg_logprob is not None:
+            data["avg_logprob"] = self.avg_logprob
+        if self.no_speech_prob is not None:
+            data["no_speech_prob"] = self.no_speech_prob
+        return data
 
 
 @dataclass(frozen=True)

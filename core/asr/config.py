@@ -30,6 +30,7 @@ _SUPPORTED_FORMATS = (
 
 @dataclass(frozen=True)
 class ASRConfig:
+    backend: str = "faster_whisper"
     model_name: str = "small"
     language: str = "vi"
     device: str = "cpu"
@@ -42,6 +43,8 @@ class ASRConfig:
     supported_formats: tuple[str, ...] = _SUPPORTED_FORMATS
 
     def __post_init__(self) -> None:
+        if self.backend not in {"faster_whisper", "phowhisper"}:
+            raise ValueError("backend must be 'faster_whisper' or 'phowhisper'.")
         if not self.model_name.strip():
             raise ValueError("model_name must not be empty.")
         if not self.language.strip():
@@ -59,7 +62,8 @@ class ASRConfig:
     def from_env(cls, environ: Mapping[str, str] | None = None) -> ASRConfig:
         values = os.environ if environ is None else environ
         return cls(
-            model_name=values.get("ASR_MODEL_NAME", "small"),
+            backend=values.get("ASR_BACKEND", "faster_whisper").lower().strip(),
+            model_name=values.get("ASR_MODEL_NAME") or values.get("ASR_MODEL") or "small",
             language=values.get("ASR_LANGUAGE", "vi"),
             device=values.get("ASR_DEVICE", "cpu"),
             compute_type=values.get("ASR_COMPUTE_TYPE", "int8"),

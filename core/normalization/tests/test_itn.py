@@ -23,7 +23,7 @@ class EchoModel:
 def test_normalization_does_not_apply_deterministic_number_rewrites() -> None:
     raw = "giá năm trăm nghìn đồng"
     result = TextNormalizer(
-        NormalizationConfig(),
+        NormalizationConfig(enable_itn=False, enable_domain_correction=False),
         EchoModel(),
     ).normalize(raw)
 
@@ -42,7 +42,8 @@ def test_model_failure_does_not_trigger_lexical_fallback() -> None:
         model_used=False,
         warning="model_load_failed",
     )
-    result = TextNormalizer(NormalizationConfig(), mock_model).normalize(raw)
+    cfg = NormalizationConfig(enable_itn=False, enable_domain_correction=False)
+    result = TextNormalizer(cfg, mock_model).normalize(raw)
 
     assert result.status == "needs_review"
     assert result.normalized_text == raw

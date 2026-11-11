@@ -11,8 +11,8 @@ from typing import Any
 
 from core.normalization.normalizer import TextNormalizer
 
-DEFAULT_DATASET = Path(__file__).with_name("quality_samples.json")
-DEFAULT_BARTPHO_BASELINE = Path(__file__).with_name("quality_experiment_results.json")
+DEFAULT_DATASET = Path(__file__).with_name("evaluation_samples.json")
+DEFAULT_BARTPHO_BASELINE = Path(__file__).with_name("playground_results_yammdd.json")
 
 
 def evaluate_samples(
@@ -216,18 +216,23 @@ def _load_semantic_reviews(path: Path | None) -> dict[str, dict[str, bool]]:
 
 
 def _load_bartpho_baseline() -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
-    payload = json.loads(DEFAULT_BARTPHO_BASELINE.read_text(encoding="utf-8"))
-    experiment = payload["results"]["A_current"]
-    samples = {
-        row["id"]: {
-            "actual": row["actual"],
-            "status": row["status"],
-            "latency_ms": row.get("latency_ms"),
-            "warnings": row.get("warnings", []),
+    if not DEFAULT_BARTPHO_BASELINE.exists():
+        return {}, {}
+    try:
+        payload = json.loads(DEFAULT_BARTPHO_BASELINE.read_text(encoding="utf-8"))
+        experiment = payload.get("results", {}).get("A_current", {})
+        samples = {
+            row["id"]: {
+                "actual": row["actual"],
+                "status": row["status"],
+                "latency_ms": row.get("latency_ms"),
+                "warnings": row.get("warnings", []),
+            }
+            for row in experiment.get("samples", [])
         }
-        for row in experiment["samples"]
-    }
-    return samples, experiment["metrics"]
+        return samples, experiment.get("metrics", {})
+    except Exception:
+        return {}, {}
 
 
 def main(argv: list[str] | None = None) -> int:

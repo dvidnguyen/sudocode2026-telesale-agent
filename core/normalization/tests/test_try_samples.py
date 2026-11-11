@@ -25,7 +25,9 @@ class MockModel:
 
 
 def test_normalize_samples_returns_one_result_per_input() -> None:
-    normalizer = TextNormalizer(NormalizationConfig(), MockModel())
+    normalizer = TextNormalizer(
+        NormalizationConfig(enable_domain_correction=False, enable_itn=False), MockModel()
+    )
     results = normalize_samples(
         ["sp nay co ship cod k a", "bốn triệu tám trăm chín mươi"],
         normalizer=normalizer,

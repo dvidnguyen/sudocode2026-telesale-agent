@@ -48,7 +48,7 @@ def _config(**overrides: object) -> NormalizationConfig:
 
 def test_model_output_flows_through_normalizer() -> None:
     model = FakeNormalizationModel("Sản phẩm này có ship COD không ạ?")
-    normalizer = TextNormalizer(_config(), model)
+    normalizer = TextNormalizer(_config(enable_domain_correction=False, enable_itn=False), model)
 
     result = normalizer.normalize("sp nay co ship cod k a?")
 

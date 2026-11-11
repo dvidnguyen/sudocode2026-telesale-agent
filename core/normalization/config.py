@@ -26,6 +26,8 @@ class NormalizationConfig:
     num_beams: int = 4
     temperature: float = 0.0
     max_text_length: int = 100_000
+    enable_domain_correction: bool = True
+    enable_itn: bool = True
 
     def __post_init__(self) -> None:
         if self.provider not in SUPPORTED_PROVIDERS:

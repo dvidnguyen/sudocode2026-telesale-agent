@@ -123,3 +123,25 @@ def validate_critical_literals(raw_text: str, normalized_text: str) -> bool:
         span.casefold() for span in find_critical_literals(normalized_text)
     )
     return original == normalized
+
+
+def validate_preservation_of_raw_literals(raw_text: str, normalized_text: str) -> bool:
+    """Ensure any critical codes, phone numbers, or numbers in raw_text are preserved."""
+    raw_literals = find_critical_literals(raw_text)
+    if not raw_literals:
+        return True
+    norm_lower = normalized_text.casefold()
+    norm_nospace = norm_lower.replace(" ", "")
+    for lit in raw_literals:
+        lit_lower = lit.casefold()
+        lit_clean = lit_lower.replace(" ", "")
+        if lit_lower in norm_lower or lit_clean in norm_nospace:
+            continue
+        # Check if it was an ITN currency abbreviation like '249k' transformed to '249.000'
+        if lit_clean.endswith("k") and lit_clean[:-1].isdigit():
+            num_part = lit_clean[:-1]
+            if f"{num_part}.000" in norm_lower or f"{num_part}000" in norm_nospace:
+                continue
+        return False
+    return True
+

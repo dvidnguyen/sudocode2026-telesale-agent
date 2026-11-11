@@ -3,7 +3,8 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 import pytest
-import torch
+
+torch = pytest.importorskip("torch")
 
 from core.normalization.config import NormalizationConfig
 from core.normalization.model import get_normalization_model
