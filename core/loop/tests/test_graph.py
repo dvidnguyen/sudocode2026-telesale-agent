@@ -90,7 +90,7 @@ async def test_handoff_brief_is_valid_for_btc():
         "product_advised": "SKU-AP-Y", "price_quoted_vnd": 5200000,
         "open_questions": ["Bé bị hen dùng được không"], "next_action": "Tư vấn y tế rồi chốt đơn",
     }
-    assert (await run_one_tool("handoff__transfer", {"brief": brief}, customer=HOA))["brief_ok"] is True
+    assert (await run_one_tool("handoff__transfer", {"brief": brief}, customer=HOA))["brief_ok"] is True  # the model decides (playbook HD-04)
 
 
 async def test_graph_runs_tool_then_answers_and_keeps_history():
@@ -163,7 +163,8 @@ async def test_h20_order_status_full_only_for_the_known_customers_own_orders():
 
 async def test_order_create_needs_a_quoted_or_briefed_sku():
     order = {"sku": "SKU-AP-Y", "price_vnd": 5200000}
-    assert (await run_one_tool("order__create", order, customer=HOA))["error"] == "sku_not_quoted"
+    assert (await run_one_tool("order__create", order, customer=HOA))["status"] == "created"  # quoted by the tool itself
+    assert (await run_one_tool("order__create", {"sku": "Máy không có thật 9000"}, customer=HOA))["error"] == "unknown_sku"
 
     hanh = {**HOA, "customer_id": "C017", "name": "Hạnh", "phone": "0994893949"}
     model = FakeToolModel(messages=iter([
@@ -197,7 +198,7 @@ async def test_multi_line_order_after_quote_order():
     """BTC 11/2026: two air purifiers → pricing__quote_order (per-unit prices) then one order__create(lines=...);
     the SKUs quoted by quote_order count as offered."""
     lines = [{"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 7690000}, {"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 3995000}]
-    assert (await run_one_tool("order__create", {"lines": lines, "payment": "bank"}, customer=HOA))["error"] == "sku_not_quoted"
+    assert (await run_one_tool("order__create", {"lines": lines, "payment": "bank"}, customer=HOA))["status"] == "created"  # quoted by the tool
 
     model = FakeToolModel(messages=iter([
         tool_call("pricing__quote_order", {"lines": [{"sku": "SKU-AP-PRO", "qty": 2}]}),
@@ -209,3 +210,26 @@ async def test_multi_line_order_after_quote_order():
     tool_msgs = [json.loads(m.content) for m in result["messages"] if isinstance(m, ToolMessage)]
     assert [u["final_price_vnd"] for u in tool_msgs[0]["units"]] == [7690000, 3995000]
     assert tool_msgs[1]["status"] == "created" and tool_msgs[1]["total_vnd"] == 11685000
+
+
+async def test_second_order_for_the_same_product_in_a_call_is_a_duplicate():
+    model = FakeToolModel(messages=iter([
+        tool_call("pricing__get_quote", {"sku": "SKU-AP-Y"}),
+        tool_call("order__create", {"sku": "SKU-AP-Y", "price_vnd": 5200000}),
+        tool_call("order__create", {"sku": "SKU-AP-Y", "price_vnd": 5200000}),  # the model lost track
+        AIMessage("xong"),
+    ]))
+    state = {"messages": [{"role": "user", "content": "lên đơn"}], "on": "2026-10-15", "customer": HOA}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    orders = [json.loads(m.content) for m in result["messages"] if isinstance(m, ToolMessage) and m.name == "order__create"]
+    assert orders[0]["status"] == "created"
+    assert orders[1]["error"] == "duplicate_order" and orders[1]["order_id"] == orders[0]["order_id"]
+
+
+async def test_route_is_in_state_and_a_closing_turn_keeps_order_tools():
+    model = FakeToolModel(messages=iter([AIMessage("Dạ giá 5.200.000đ ạ."), AIMessage("Dạ em chào chị ạ.")]))
+    graph = build_graph(model=model, decider=FakeDecider())
+    out = await graph.ainvoke({"messages": [{"role": "user", "content": "AirPure Y giá bao nhiêu em"}], "on": "2026-10-15", "customer": HOA})
+    assert out["route"]["intent"] == "gia_ton_kho" and "order__create" not in out["route"]["tools"]
+    out = await graph.ainvoke({"messages": [{"role": "user", "content": "[Hệ thống: khách đã nói xong.]"}], "on": "2026-10-15", "customer": HOA})
+    assert out["route"]["intent"] == "ket_thuc" and "order__create" in out["route"]["tools"]
