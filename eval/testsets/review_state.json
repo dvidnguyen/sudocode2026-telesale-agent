@@ -1,0 +1,422 @@
+{
+  "J001": {
+    "history": [
+      {
+        "at": "2026-11-11T06:54:42+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "42ef858de5f2"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "42ef858de5f2",
+    "set": "test_v1"
+  },
+  "J003": {
+    "history": [
+      {
+        "at": "2026-11-11T06:56:05+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "d1201a40136d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "d1201a40136d",
+    "set": "test_v1"
+  },
+  "J016": {
+    "history": [
+      {
+        "at": "2026-11-11T06:58:01+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "e82267668188"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "e82267668188",
+    "set": "test_v1"
+  },
+  "J020": {
+    "history": [
+      {
+        "at": "2026-11-11T06:59:25+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "72f13380bbd2"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "72f13380bbd2",
+    "set": "test_v1"
+  },
+  "J024": {
+    "history": [
+      {
+        "at": "2026-11-11T07:02:34+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "bfc1d8b5b5dc"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "bfc1d8b5b5dc",
+    "set": "test_v1"
+  },
+  "J028": {
+    "history": [
+      {
+        "at": "2026-11-11T07:02:54+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "9f71790628f6"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "9f71790628f6",
+    "set": "test_v1"
+  },
+  "J032": {
+    "history": [
+      {
+        "at": "2026-11-11T07:03:13+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "739dcfef6cb8"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "739dcfef6cb8",
+    "set": "test_v1"
+  },
+  "J033": {
+    "history": [
+      {
+        "at": "2026-11-11T07:08:34+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "efe490b3d81f"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "efe490b3d81f",
+    "set": "test_v1"
+  },
+  "J034": {
+    "history": [
+      {
+        "at": "2026-11-11T07:10:01+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "Chỗ này xử lí updatr thông tin identity cho session này như nào rồi",
+        "spec_hash": "d2618ed2554e"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "d2618ed2554e",
+    "set": "test_v1"
+  },
+  "J036": {
+    "history": [
+      {
+        "at": "2026-11-11T07:12:19+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "sao cái must carry over ở đây lại kh có các product_quoted, blocker nhỉ",
+        "spec_hash": "c9886d97709d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "c9886d97709d",
+    "set": "test_v1"
+  },
+  "J037": {
+    "history": [
+      {
+        "at": "2026-11-11T07:12:29+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "4f66487a687f"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "4f66487a687f",
+    "set": "test_v1"
+  },
+  "J051": {
+    "history": [
+      {
+        "at": "2026-11-11T07:13:37+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "f17eb243b2bc"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "f17eb243b2bc",
+    "set": "test_v1"
+  },
+  "J039": {
+    "history": [
+      {
+        "at": "2026-11-11T07:13:45+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "eaa65dbe7cd2"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "eaa65dbe7cd2",
+    "set": "test_v1"
+  },
+  "J040": {
+    "history": [
+      {
+        "at": "2026-11-11T07:13:52+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "8a8b8698be87"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "8a8b8698be87",
+    "set": "test_v1"
+  },
+  "J052": {
+    "history": [
+      {
+        "at": "2026-11-11T07:15:14+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "6db39c82bde5"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "6db39c82bde5",
+    "set": "test_v1"
+  },
+  "J054": {
+    "history": [
+      {
+        "at": "2026-11-11T07:21:37+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "f48eacf5f7a5"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "f48eacf5f7a5",
+    "set": "test_v1"
+  },
+  "J055": {
+    "history": [
+      {
+        "at": "2026-11-11T07:21:40+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "0435ec66428e"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "0435ec66428e",
+    "set": "test_v1"
+  },
+  "J053": {
+    "history": [
+      {
+        "at": "2026-11-11T07:21:41+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "17e7164fb509"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "17e7164fb509",
+    "set": "test_v1"
+  },
+  "J043": {
+    "history": [
+      {
+        "at": "2026-11-11T07:48:05+00:00",
+        "by": "claude",
+        "action": "approve",
+        "note": "Review ngữ nghĩa 2026-11-10 (docs/plan-m1/c4-danh-gia.md mục Review nhãn); người duyệt QLinh đã xem 18 kịch bản, phần còn lại agent duyệt theo yêu cầu 2026-11-11.",
+        "spec_hash": "9393dcaf09f5"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "9393dcaf09f5",
+    "set": "test_v1"
+  },
+  "J044": {
+    "history": [
+      {
+        "at": "2026-11-11T07:48:05+00:00",
+        "by": "claude",
+        "action": "approve",
+        "note": "Review ngữ nghĩa 2026-11-10 (docs/plan-m1/c4-danh-gia.md mục Review nhãn); người duyệt QLinh đã xem 18 kịch bản, phần còn lại agent duyệt theo yêu cầu 2026-11-11.",
+        "spec_hash": "aa196a184665"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "aa196a184665",
+    "set": "test_v1"
+  },
+  "J047": {
+    "history": [
+      {
+        "at": "2026-11-11T07:48:05+00:00",
+        "by": "claude",
+        "action": "approve",
+        "note": "Review ngữ nghĩa 2026-11-10 (docs/plan-m1/c4-danh-gia.md mục Review nhãn); người duyệt QLinh đã xem 18 kịch bản, phần còn lại agent duyệt theo yêu cầu 2026-11-11.",
+        "spec_hash": "c69ce1a49b05"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "c69ce1a49b05",
+    "set": "test_v1"
+  },
+  "J049": {
+    "history": [
+      {
+        "at": "2026-11-11T07:48:05+00:00",
+        "by": "claude",
+        "action": "approve",
+        "note": "Review ngữ nghĩa 2026-11-10 (docs/plan-m1/c4-danh-gia.md mục Review nhãn); người duyệt QLinh đã xem 18 kịch bản, phần còn lại agent duyệt theo yêu cầu 2026-11-11.",
+        "spec_hash": "9eb6f539fa4e"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "9eb6f539fa4e",
+    "set": "test_v1"
+  },
+  "J050": {
+    "history": [
+      {
+        "at": "2026-11-11T07:48:05+00:00",
+        "by": "claude",
+        "action": "approve",
+        "note": "Review ngữ nghĩa 2026-11-10 (docs/plan-m1/c4-danh-gia.md mục Review nhãn); người duyệt QLinh đã xem 18 kịch bản, phần còn lại agent duyệt theo yêu cầu 2026-11-11.",
+        "spec_hash": "20bf63d1b0c1"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "20bf63d1b0c1",
+    "set": "test_v1"
+  },
+  "J056": {
+    "history": [
+      {
+        "at": "2026-11-11T07:48:05+00:00",
+        "by": "claude",
+        "action": "approve",
+        "note": "Review ngữ nghĩa 2026-11-10 (docs/plan-m1/c4-danh-gia.md mục Review nhãn); người duyệt QLinh đã xem 18 kịch bản, phần còn lại agent duyệt theo yêu cầu 2026-11-11.",
+        "spec_hash": "e1cc3b54adf0"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "e1cc3b54adf0",
+    "set": "test_v1"
+  },
+  "J057": {
+    "history": [
+      {
+        "at": "2026-11-11T07:48:05+00:00",
+        "by": "claude",
+        "action": "approve",
+        "note": "Review ngữ nghĩa 2026-11-10 (docs/plan-m1/c4-danh-gia.md mục Review nhãn); người duyệt QLinh đã xem 18 kịch bản, phần còn lại agent duyệt theo yêu cầu 2026-11-11.",
+        "spec_hash": "1a91a732af84"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "1a91a732af84",
+    "set": "test_v1"
+  },
+  "J058": {
+    "history": [
+      {
+        "at": "2026-11-11T07:48:05+00:00",
+        "by": "claude",
+        "action": "approve",
+        "note": "Review ngữ nghĩa 2026-11-10 (docs/plan-m1/c4-danh-gia.md mục Review nhãn); người duyệt QLinh đã xem 18 kịch bản, phần còn lại agent duyệt theo yêu cầu 2026-11-11.",
+        "spec_hash": "398e8876ebd6"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "398e8876ebd6",
+    "set": "test_v1"
+  },
+  "J059": {
+    "history": [
+      {
+        "at": "2026-11-11T07:48:05+00:00",
+        "by": "claude",
+        "action": "approve",
+        "note": "Review ngữ nghĩa 2026-11-10 (docs/plan-m1/c4-danh-gia.md mục Review nhãn); người duyệt QLinh đã xem 18 kịch bản, phần còn lại agent duyệt theo yêu cầu 2026-11-11.",
+        "spec_hash": "15a096751f2f"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "15a096751f2f",
+    "set": "test_v1"
+  },
+  "J060": {
+    "history": [
+      {
+        "at": "2026-11-11T07:48:05+00:00",
+        "by": "claude",
+        "action": "approve",
+        "note": "Review ngữ nghĩa 2026-11-10 (docs/plan-m1/c4-danh-gia.md mục Review nhãn); người duyệt QLinh đã xem 18 kịch bản, phần còn lại agent duyệt theo yêu cầu 2026-11-11.",
+        "spec_hash": "b6b9ef7ae8a2"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "b6b9ef7ae8a2",
+    "set": "test_v1"
+  },
+  "J061": {
+    "history": [
+      {
+        "at": "2026-11-11T07:48:05+00:00",
+        "by": "claude",
+        "action": "approve",
+        "note": "Review ngữ nghĩa 2026-11-10 (docs/plan-m1/c4-danh-gia.md mục Review nhãn); người duyệt QLinh đã xem 18 kịch bản, phần còn lại agent duyệt theo yêu cầu 2026-11-11.",
+        "spec_hash": "8dbc07d32a9a"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "8dbc07d32a9a",
+    "set": "test_v1"
+  },
+  "J062": {
+    "history": [
+      {
+        "at": "2026-11-11T07:48:05+00:00",
+        "by": "claude",
+        "action": "approve",
+        "note": "Review ngữ nghĩa 2026-11-10 (docs/plan-m1/c4-danh-gia.md mục Review nhãn); người duyệt QLinh đã xem 18 kịch bản, phần còn lại agent duyệt theo yêu cầu 2026-11-11.",
+        "spec_hash": "629473b03325"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "629473b03325",
+    "set": "test_v1"
+  }
+}
