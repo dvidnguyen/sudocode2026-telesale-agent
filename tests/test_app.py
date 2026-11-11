@@ -4,11 +4,12 @@ import asyncio
 import json
 
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
-from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.messages import AIMessage, ToolMessage, SystemMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import Field
 
 from app import CallAgent
+from core.loop.prompts import FILLERS
 from core.identity.decide import Answer, FakeDecider
 from core.loop import guard
 from core.loop.knowledge import FakeRetriever, QdrantRetriever
@@ -63,12 +64,15 @@ class RecordingModel(FakeToolModel):
 
 
 def system_prompt(model: RecordingModel, call: int = -1) -> str:
-    return model.seen[call][0].content
+    """All system text of one model call: the static head and, when present, the per-turn tail (docs, note)."""
+    return "\n".join(m.content for m in model.seen[call] if isinstance(m, SystemMessage))
 
 
 def make_agent(model, answers=None) -> CallAgent:
-    return CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
                      decider=FakeDecider(answers or {}))
+    agent.harness_filler = False  # tests of the model's own filler; the harness filler has its own tests
+    return agent
 
 
 async def test_start_call_identifies_customer_and_prompt_uses_name():
@@ -99,8 +103,9 @@ async def test_phone_typed_in_chat_identifies_before_agent_answers():
     customer = state["customer"]
     assert (customer["status"], customer["customer_id"]) == ("known", "C017")
     assert "chị Hạnh" in system_prompt(model)  # same turn: identify ran before the agent
-    # The typed phone went through the vault: token in the message, real number only in `pii`.
-    assert state["messages"][-2].text == "sdt minh [PHONE_1] de minh goi hotline sau nhe"
+    # The typed phone went through the vault: token in the message, real number only in `pii`
+    # ("sdt" → "số điện thoại" is the text normaliser, core/loop/normalize.py).
+    assert state["messages"][-2].text == "số điện thoại minh [PHONE_1] de minh goi hotline sau nhe"
     assert state["pii"] == {"[PHONE_1]": "0994893949"}
     assert "0994893949" not in "\n".join(str(m.content) for call in model.seen for m in call)
 
@@ -211,7 +216,7 @@ async def test_retrieved_docs_reach_draft_and_agent_after_tools_internal_withhel
     await agent.respond("S100", "đổi size giày có mất phí không em")
     assert retriever.queries == ["đổi size giày có mất phí không em"]
     for call in model.seen:  # draft, then agent node after the tool result
-        system = call[0].content
+        system = "\n".join(m.content for m in call if isinstance(m, SystemMessage))
         assert "[DT-03] Đổi size. Lần đầu miễn phí." in system
         assert "3.100.000" not in system and "[NB-01] Tài liệu NỘI BỘ" in system
     assert len(model.seen) == 2
@@ -226,7 +231,7 @@ async def test_short_turn_is_not_searched_and_keeps_previous_docs():
     await agent.respond("S101", "đổi size giày có mất phí không em")
     await agent.respond("S101", "alo em")
     assert retriever.queries == ["đổi size giày có mất phí không em"]
-    assert "[DT-03] Đổi size. Lần đầu miễn phí." in model.seen[-1][0].content
+    assert "[DT-03] Đổi size. Lần đầu miễn phí." in system_prompt(model)
 
 
 async def test_first_short_turn_has_no_docs():
@@ -364,3 +369,42 @@ async def test_ttft_counts_the_pre_tool_sentence_and_content_separately():
     await collect(agent, "ST7", "alo")
     stats = agent.stream_stats["ST7"]
     assert not stats["pre_tool_sentence"] and stats["ttft_ms"] == stats["ttft_content_ms"]
+
+
+async def test_harness_filler_is_said_at_once_on_a_tool_turn_and_the_models_own_filler_is_dropped():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ em kiểm tra giá cho chị ngay ạ.", tool_calls=[{"name": "pricing__get_quote", "args": {"sku": "SKU-AP-X"}, "id": "c1"}]),
+        AIMessage("Dạ AirPure X giá 4.890.000đ ạ."),
+    ]))
+    agent = make_agent(model)
+    agent.harness_filler = True
+    await agent.start_call("SF1", {"phone": "0984726714"}, "2026-10-15")
+    chunks = await collect(agent, "SF1", "AirPure X giá bao nhiêu em?")
+    assert chunks[0] in FILLERS  # said by the harness before the model answered
+    assert "em kiểm tra giá cho chị ngay" not in "".join(chunks)  # the model's own filler: dropped
+    assert "".join(chunks).endswith("Dạ AirPure X giá 4.890.000đ ạ.")
+    assert agent.stream_stats["SF1"]["pre_tool_sentence"] == "harness"
+    assert agent.stream_stats["SF1"]["ttft_ms"] < agent.stream_stats["SF1"]["ttft_content_ms"]
+
+
+async def test_no_harness_filler_without_a_tool_cue_or_on_the_closing_turn():
+    model = RecordingModel(messages=iter([AIMessage("Dạ em chào chị Hoa ạ."), AIMessage("Dạ em chào chị, hẹn gặp lại ạ.")]))
+    agent = make_agent(model)
+    agent.harness_filler = True
+    await agent.start_call("SF2", {"phone": "0984726714"}, "2026-10-15")
+    assert await collect(agent, "SF2", "alo em") == ["Dạ em chào chị Hoa ạ."]
+    assert await collect(agent, "SF2", "") == ["Dạ em chào chị, hẹn gặp lại ạ."]  # closing turn: never a filler
+
+
+async def test_docs_of_earlier_turns_are_kept_behind_the_new_ones():
+    retriever = FakeRetriever(DOCS[:1])
+    model = RecordingModel(messages=iter([AIMessage("Dạ đổi size lần đầu miễn phí ạ."), AIMessage("Dạ phí giao 25.000đ ạ.")]))
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                      decider=FakeDecider(), retriever=retriever)
+    agent.harness_filler = False
+    await agent.start_call("SD1", {"phone": "0984726714"}, "2026-10-15")
+    await agent.respond("SD1", "đổi size giày có mất phí không em")
+    retriever.docs = DOCS[1:2]
+    await agent.respond("SD1", "thế phí giao hàng về Cầu Giấy là bao nhiêu em")
+    docs = (await agent.graph.aget_state({"configurable": {"thread_id": "SD1"}})).values["docs"]
+    assert [d["chunk_id"] for d in docs] == [DOCS[1]["chunk_id"], DOCS[0]["chunk_id"]]

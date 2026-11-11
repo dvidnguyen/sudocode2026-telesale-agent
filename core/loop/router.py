@@ -1,0 +1,101 @@
+"""Router: which kind of turn this is, so the agent gets only the tools and the hint that fit (the "Orchestrator /
+Router" role of the đề's agent table, done as a rule node in the same graph — no extra model call, no latency).
+
+Rules only, on the normalised customer text (`core/loop/normalize.py`) plus two bits of state (closing turn,
+an order already created in this call). A wrong route costs little: every route keeps the lookup tools and the
+`khac` route carries everything, so the agent can still act; what the route changes is the prompt hint and the
+tool schemas sent to the model (11 schemas ≈ 2k tokens per call otherwise).
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass, field
+
+
+def fold(text: str) -> str:
+    """Lower-case, no diacritics: patterns below are written in ASCII so unaccented chat ("con hang ko") matches."""
+    text = unicodedata.normalize("NFD", (text or "").replace("đ", "d").replace("Đ", "D"))
+    return "".join(c for c in text if unicodedata.category(c) != "Mn").lower()
+
+LOOKUP = ("crm__get_customer", "catalog__search", "inventory__check", "pricing__get_quote")
+ORDER = ("pricing__quote_order", "order__create")
+AFTER_SALES = ("order__status", "order__update")
+
+
+@dataclass(frozen=True)
+class Intent:
+    name: str
+    rx: re.Pattern | None
+    tools: tuple[str, ...]
+    hint: str
+    cue: str = field(default="", compare=False)
+
+
+# Priority order: the first intent whose pattern matches wins.
+INTENTS: tuple[Intent, ...] = (
+    Intent("xoa_du_lieu", re.compile(r"xoa (het |giup |gium |ho )?(thong tin|du lieu|so|ho so)|dung (goi|lien he|nhan)|\bxoa\b", re.I),
+           ("crm__get_customer", "privacy__delete_data"),
+           "Khách yêu cầu xóa dữ liệu (QT-06): hỏi xác nhận một câu; đã đồng ý thì gọi privacy__delete_data và báo 72 giờ."),
+    Intent("chuyen_may", re.compile(r"gap (nguoi|nhan vien|ai)|nguoi that|nhan vien (that|phu trach)|chuyen (may|nguoi|cho|qua|sang)|bac si|duoc si|y te|suc khoe|\bbenh\b|\bthuoc\b|di ung|\bhen\b|ho hap|tieu duong|sinh non|mang thai|khieu nai|phap ly", re.I),
+           LOOKUP + ("handoff__transfer", "schedule__callback"),
+           "Lời khách có dấu hiệu chuyển máy (PB-06 / khách đòi gặp người): theo playbook, nếu chuyển thì nói một câu và gọi "
+           "handoff__transfer với brief đầy đủ ngay trong lượt này."),
+    Intent("don_cu", re.compile(r"ma don|don (cua|cu|hom|da|do|nay|em)|toi dau|giao (chua|toi chua|roi chua)|da giao|doi (size|mau|sang|san pham|hang)|tra hang|hoan tien|huy don|doi dia chi|cap nhat dia chi|chuyen dia chi|giao sang", re.I),
+           LOOKUP + AFTER_SALES,
+           "Khách hỏi về đơn đã có / đổi trả: tra order__status theo khách, sửa bằng order__update đúng mã đơn (lấy từ Call Brief "
+           "hoặc order__status), chính sách đổi trả theo tài liệu."),
+    Intent("chot_don", re.compile(r"len don|dat (hang|luon|don|mua)|\bchot\b|lay (luon|1|mot|cai|con|doi|bo|2|hai|ba)|mua luon|giao ve|giao toi|ship ve|thanh toan khi nhan|chuyen khoan|\bcod\b|(anh|chi|co|em) lay\b", re.I),
+           LOOKUP + ORDER + ("schedule__callback",),
+           "Khách đang chốt đơn (PB-09): giá phải từ pricing__get_quote (đơn ≥ 2 máy lọc không khí: pricing__quote_order), đọc "
+           "lại đơn một lần rồi order__create; thanh toán theo lời khách hoặc Call Brief; chưa có địa chỉ vẫn tạo đơn."),
+    Intent("hen_goi_lai", re.compile(r"goi lai|nhan lai|goi (cho|em|anh|chi|co) (luc|sau|tam|vao)|\bhen\b|de (anh|chi|co|em|toi|minh) (xem|hoi|suy nghi|tinh|ban)|hoi (vo|chong|ong xa|ba xa|nguoi nha|me|ba)|xem them|suy nghi", re.I),
+           LOOKUP + ("schedule__callback",),
+           "Khách muốn để sau / hẹn gọi lại (PB-03): chốt một khung giờ cụ thể và gọi schedule__callback; ngày nghỉ thì tool "
+           "tự dời, báo lại ngày tool trả về."),
+    Intent("gia_ton_kho", re.compile(r"\bgia\b|bao nhieu|nhieu tien|con hang|het hang|co hang|con (khong|ko|k|nao)\b|\bton\b|khuyen mai|\bgiam\b|uu dai|\bqua\b|\btang\b|re hon|\bdat\b|\bbot\b|\bbn\b", re.I),
+           LOOKUP + ("pricing__quote_order",),
+           "Khách hỏi giá / tồn kho / khuyến mãi: tra tool rồi nói đúng số tool trả; không so sánh giá bên khác."),
+    Intent("chinh_sach_thong_so", re.compile(r"bao hanh|doi tra|giao (may|bao lau|trong|nhanh)|phi (ship|giao|van chuyen)|thong so|(tieng|do) on\b|on (khong|ko|lam|qua)|cong suat|loc duoc|phong \d|m2|\bapp\b|dieu khien|hen gio|\bpin\b|chat lieu|size (nao|gi)|mau (gi|nao)|co .{0,25}(khong|ko)\?", re.I),
+           LOOKUP,
+           "Khách hỏi chính sách / thông số: trả lời theo tài liệu (mục Tài liệu chính sách) và catalog; không có trong tài liệu "
+           "thì nói chưa có thông tin và ghi nhận (PB-05)."),
+)
+FALLBACK = Intent("khac", None, LOOKUP + ORDER + AFTER_SALES + ("schedule__callback", "handoff__transfer", "privacy__delete_data"),
+                  "")
+CLOSING = Intent("ket_thuc", None, LOOKUP + ORDER + ("schedule__callback",),
+                 "Lượt chốt cuộc gọi: khách đã nói xong. Nếu khách đã đồng ý mua mà chưa có đơn thì đọc lại đơn và gọi "
+                 "order__create ngay; nếu khách hẹn lại mà chưa đặt lịch thì schedule__callback; còn lại chào và kết thúc.")
+ALL_TOOLS = tuple(dict.fromkeys(FALLBACK.tools + CLOSING.tools + tuple(t for i in INTENTS for t in i.tools)))
+
+
+BY_NAME = {i.name: i for i in INTENTS}
+SHORT_FOLLOW_UP = 6  # words: "chị ở quận 7 nha", "tầm 3h chiều" → continue the previous route (an answer, not a new topic)
+
+
+def route(customer_text: str, *, closing: bool = False, has_order: bool = False, previous: dict | None = None) -> dict:
+    """{"intent", "tools", "hint", "cue"} for one customer turn. `previous`: the route of the turn before (a short
+    answer without its own cue keeps it)."""
+    if closing:
+        chosen, cue = CLOSING, ""
+    else:
+        chosen, cue = FALLBACK, ""
+        folded = fold(customer_text)
+        for intent in INTENTS:
+            m = intent.rx.search(folded) if intent.rx else None
+            if m:
+                chosen, cue = intent, m.group(0)
+                break
+        prev = (previous or {}).get("intent")
+        if chosen is FALLBACK and prev in BY_NAME and len(folded.split()) <= SHORT_FOLLOW_UP:
+            chosen, cue = BY_NAME[prev], "tiếp lượt trước"
+        if chosen.name == "chot_don" and has_order:
+            chosen = BY_NAME["don_cu"]  # an order exists in this call: "lên đơn" again means check / amend it, not a second order
+            cue = "đơn đã tạo trong cuộc"
+    return {"intent": chosen.name, "tools": list(chosen.tools), "hint": chosen.hint, "cue": cue}
+
+
+def tool_sets() -> dict[str, tuple[str, ...]]:
+    """Intent → tool names, for binding one model per intent at graph build time."""
+    return {**{i.name: i.tools for i in INTENTS}, FALLBACK.name: FALLBACK.tools, CLOSING.name: CLOSING.tools}
