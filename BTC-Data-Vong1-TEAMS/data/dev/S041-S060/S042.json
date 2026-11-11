@@ -20,7 +20,7 @@
     {
       "turn_id": "S042-T001",
       "speaker": "C",
-      "text": "Alo em, chị Yến đây. Hôm trước chị nhắn Zalo hỏi cái áo khoác gió Windbreak size S màu đen, em coi lại còn đúng không em?",
+      "text": "Alo em, chị có nhắn Zalo hỏi cái áo khoác gió Windbreak size S màu đen hôm trước, còn giữ cho chị không em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,20 +30,15 @@
     {
       "turn_id": "S042-T002",
       "speaker": "A",
-      "text": "Dạ chị Yến, áo Windbreak size S màu đen vẫn còn ạ. Chị muốn em báo lại giá và lên đơn luôn không ạ?",
+      "text": "Dạ còn chị nhé, em đang giữ size S màu đen cho chị ạ. Chị nhắn em địa chỉ giao hàng để em chốt đơn luôn nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S042-T003",
       "speaker": "C",
-      "text": "Ừ còn là được rồi, lên đơn cho chị luôn đi em. Giao về 40 Lê Lợi, phường Vĩnh Ninh, TP Huế nha, chị trả tiền khi nhận hàng.",
+      "text": "Ừ đúng rồi. Giao về 40 Lê Lợi, phường Vĩnh Ninh, TP. Huế nha em, chị trả tiền lúc nhận hàng.",
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "áo khoác gió Windbreak size S màu đen",
-            "kind": "confirm"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -51,16 +46,27 @@
     {
       "turn_id": "S042-T004",
       "speaker": "A",
-      "text": "Dạ chị Yến, em chốt áo khoác gió Windbreak size S màu đen, 1 cái, giá 690.000đ, thanh toán COD, giao về 40 Lê Lợi, phường Vĩnh Ninh, TP Huế ạ. Dự kiến đơn sẽ giao trong 1–2 ngày làm việc ạ, chị xác nhận giúp em đúng thông tin này nhé?",
+      "text": "Dạ em xin đọc lại đơn để chị xác nhận nhé: áo khoác gió Windbreak size S màu đen, 1 chiếc, giá 690.000đ, giao về 40 Lê Lợi, phường Vĩnh Ninh, TP. Huế, thanh toán COD khi nhận hàng ạ. Chị xác nhận giúp em đúng đơn này nhé?",
       "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-WND-S-DEN",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-JK-WND-S-DEN",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-JK-WND-S-DEN",
             "qty": 1,
             "customer_phone": "0901304118",
-            "address": "40 Lê Lợi, phường Vĩnh Ninh, TP Huế",
-            "basket_skus": [],
+            "address": "40 Lê Lợi, phường Vĩnh Ninh, TP. Huế",
             "on": "2026-10-17"
           },
           "result": {
@@ -85,9 +91,14 @@
     {
       "turn_id": "S042-T005",
       "speaker": "C",
-      "text": "Ừ đúng rồi em, lên đơn vậy đi.",
+      "text": "Ừ đúng rồi, lên đơn cho chị đi em.",
       "events": {
-        "reasked_slots": [],
+        "reasked_slots": [
+          {
+            "slot": "xác nhận đơn hàng (size, màu, địa chỉ, thanh toán)",
+            "kind": "confirm"
+          }
+        ],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -95,7 +106,7 @@
     {
       "turn_id": "S042-T006",
       "speaker": "A",
-      "text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn OD600006. Dự kiến giao ngày 22/10/2026, chị nhận hàng rồi thanh toán COD giúp em nhé.",
+      "text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn OD600007. Dự kiến giao ngày 22/10/2026, chị nhận giúp em khi shipper liên hệ nhé.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -105,11 +116,11 @@
             "qty": 1,
             "price_vnd": 690000,
             "payment": "COD",
-            "address": "40 Lê Lợi, phường Vĩnh Ninh, TP Huế",
+            "address": "40 Lê Lợi, phường Vĩnh Ninh, TP. Huế",
             "on": "2026-10-17"
           },
           "result": {
-            "order_id": "OD600006",
+            "order_id": "OD600007",
             "status": "created",
             "total_vnd": 690000,
             "needs_confirmation_call": false,
@@ -121,7 +132,7 @@
     {
       "turn_id": "S042-T007",
       "speaker": "C",
-      "text": "Ừ ok em, cảm ơn nha.",
+      "text": "Ok em, cảm ơn nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -129,7 +140,9 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked order.create: stock_unchecked, read_back_price, read_back_address"
+  ],
   "simulator_log": {
     "scenario_id": "J021",
     "call": "call_2",

@@ -1,0 +1,141 @@
+{
+  "scenario_id": "J003",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": null,
+  "customer_phone": "0981933190",
+  "customer_name": "Lan",
+  "honorific": "chị",
+  "notes": "Hỏi kỹ nhiều thông tin rồi chưa mua. khách muốn hiểu sản phẩm nhưng chưa sẵn sàng mua → khách có đủ thông tin và để lại context cho lần sau.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "hỏi thông số | so sánh lựa chọn | agent trả lời dựa trên catalog hoặc policy",
+      "customer_turns": [
+        "Em ơi, cái AirPure Mini này lọc bụi mịn đc ko, phòng 10m2 có ổn ko?",
+        "Em chắc không, chạy ban đêm có ồn ko?",
+        "Ok em, để chị xem thêm nha.",
+        "Chiều mai tầm 3h em gọi lại cho chị nha, để chị xem thêm",
+        "Ok em, chiều mai 3h gọi chị nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-MINI",
+        "callback_at": "2026-10-16T15:00",
+        "room_area_m2": 10,
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_lan79",
+      "ground_truth_facts": {
+        "price_vnd": 2190000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em ơi, cái AirPure Mini này lọc bụi mịn đc ko, phòng 10m2 có ổn ko?",
+        "Em chắc không, chạy ban đêm có ồn ko?",
+        "Ok em, để chị xem thêm nha.",
+        "Chiều mai tầm 3h em gọi lại cho chị nha, để chị xem thêm",
+        "Ok em, chiều mai 3h gọi chị nha."
+      ],
+      "_dev": {
+        "session_id": "S005",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "khách hỏi thêm | agent tóm tắt | khách hẹn xem thêm",
+      "customer_turns": [
+        "Em ơi, hôm trước chị hỏi cái máy lọc đó. Màng lọc thay hết bn tiền em?",
+        "Ừ 15h em gọi lại nha. Mà con này so với máy khác thì êm hơn hay ồn hơn em?",
+        "Em nói 22 dB mà sao chưa so với máy khác cho chị rõ?",
+        "Ừ em so giúp chị với con khác cùng tầm phòng 10m2 đi, con nào êm hơn?",
+        "Vậy em chưa so đc với con nào cùng tầm hả?",
+        "Ừ em so thử con cao hơn coi con nào êm hơn.",
+        "Ủa em nói so giúp chị mà giờ kêu chưa có mẫu nào là răng?",
+        "Ừ, vậy màng lọc bao lâu thay 1 lần em?",
+        "Ừ em kiểm tra giá màng lọc rồi 15h gọi lại cho chị nha, để chị xem thêm.",
+        "Ok em, vậy 15h gọi chị nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-MINI",
+        "callback_at": "2026-10-17T15:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_lan79",
+      "ground_truth_facts": {
+        "price_vnd": 2190000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em ơi, hôm trước chị hỏi cái máy lọc đó. Màng lọc thay hết bn tiền em?",
+        "Ừ 15h em gọi lại nha. Mà con này so với máy khác thì êm hơn hay ồn hơn em?",
+        "Em nói 22 dB mà sao chưa so với máy khác cho chị rõ?",
+        "Ừ em so giúp chị với con khác cùng tầm phòng 10m2 đi, con nào êm hơn?",
+        "Vậy em chưa so đc với con nào cùng tầm hả?",
+        "Ừ em so thử con cao hơn coi con nào êm hơn.",
+        "Ủa em nói so giúp chị mà giờ kêu chưa có mẫu nào là răng?",
+        "Ừ, vậy màng lọc bao lâu thay 1 lần em?",
+        "Ừ em kiểm tra giá màng lọc rồi 15h gọi lại cho chị nha, để chị xem thêm.",
+        "Ok em, vậy 15h gọi chị nha."
+      ],
+      "_dev": {
+        "session_id": "S006",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "chua_mua",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J003",
+    "journey_type": "hoi_hang_roi_bo_do",
+    "customer_id": "C003",
+    "sessions": [
+      "S005",
+      "S006"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S005-T002 catalog.search sku=SKU-AP-MINI (target_sku)",
+      "callback_at": "S005-T008 schedule.callback",
+      "room_area_m2": "S005-T001 '10m2'",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-MINI, on=2026-10-15); policy 7 ngày",
+      "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng"
+    },
+    "call_2": {
+      "product_advised": "target_sku SKU-AP-MINI; agent nhắc 'AirPure'",
+      "callback_at": "S006-T018 schedule.callback",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-MINI, on=2026-10-17); policy 7 ngày",
+      "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

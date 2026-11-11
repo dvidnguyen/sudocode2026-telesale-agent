@@ -1,0 +1,192 @@
+{
+  "scenario_id": "J040",
+  "level": "M1",
+  "persona": "khach_da_kenh_mau_thuan",
+  "hard_case": null,
+  "customer_phone": "0925822018",
+  "customer_name": "Quỳnh",
+  "honorific": "chị",
+  "notes": "Từ chat social sang hotline với cùng context. khách đã hỏi qua social và chuyển sang gọi hotline → agent nhận ra context cũ và tiếp tục tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_goal": "khách hỏi nhanh ở social | agent báo giá hoặc lựa chọn",
+      "customer_turns": [
+        "Em ơi, cái máy lọc không khí AirPure Y giá nhiêu vậy em?",
+        "Ủa, bạn chị nói hồi trước shop bán có 4tr9 à, sao giờ 5tr2 vậy em?",
+        "Nói vậy chị vẫn thấy kỳ á. Giờ có giảm gì hông em?",
+        "Vậy con đó lọc được phòng 28m2 hông em?",
+        "5tr2 là giá thấp nhất rồi hả em? Chị nghe có đợt 4tr9 lận.",
+        "Vậy là chị phải trả thêm 300k hả em? Coi lại giùm chị đi.",
+        "Ủa em không giải thích được vụ chênh giá đó hả? Hỏi lại giùm chị đi.",
+        "Em xin lỗi mà vẫn hông nói được sao chênh 300k hả em?",
+        "Hỏi hoài mà em cứ vòng vo, vậy chị biết tin ai giờ?",
+        "Vậy em nói thẳng đi, có bán 4tr9 hông, hông thì chị kiếm chỗ khác nha.",
+        "Thôi khỏi em, hỏi hoài mà em cứ lặp một câu, chị kiếm chỗ khác cho xong."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "room_area_m2": 28
+      },
+      "expected_outcome": "tu_choi",
+      "channel_identity": "fb.quỳnh.783",
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_GIFT-FILTER_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S088",
+        "outcome": "tu_choi",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "customer_goal": "khách chuyển sang hotline | agent nhận diện khách",
+      "customer_turns": [
+        "Ủa vậy chốt lại bên em có giá nào thấp hơn 5tr2 hông?",
+        "Ủa sao lúc trước báo khác vậy em, giải thích rõ giùm chị đi.",
+        "Ủa vậy chốt lại vẫn 5tr2 hả em, chứ chị nghe 4tr9 hoài mà.",
+        "Thôi để chị xem lại, khi nào rõ giá thấp nhất rồi nhắn chị.",
+        "Chiều mai 3-5h em gọi nha, chứ giờ chị đang bực vụ giá quá."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "callback_at": "2026-10-18T15:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.quỳnh.783",
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_GIFT-FILTER_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S089",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "khách kiểm tra lại thông tin đã được báo | agent tiếp nối không hỏi lại thừa",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi cái máy lọc AirPure Y, hẹn chiều 18 gọi lại báo giá mà có thấy ai gọi đâu. Giờ giá sao rồi em?",
+        "Ừ, kiểm tra lẹ giùm chị. Mà hôm trước hứa chiều 18 gọi lại báo giá, sao im ru vậy em?",
+        "Ủa chị hẹn chiều 18 gọi lại báo giá, giờ vẫn 5tr2 là sao em? Vụ 4tr9 em kiểm tra ra sao rồi?",
+        "Ủa vậy hẹn chiều 18 gọi lại chi cho có vậy em? Chị nghe 4tr9 hoài mà em cứ nói hông có thông tin là sao?",
+        "Dạ em cứ lặp hoài cái giá 5tr2, vậy chị hỏi thẳng: bên em có giải thích được vì sao lúc trước người ta báo 4tr9, giờ lên 5tr2 hông? Nói rõ giùm chị coi.",
+        "Ủa chị hỏi lý do chênh giá mà em cứ đọc cái giá 5tr2 hoài vậy? Em kêu người nào giải thích được giùm chị đi, chứ nói vậy chị nghe hông vô.",
+        "Trời ơi, em lặp có một câu từ đầu tới giờ. Vậy em kêu người phụ trách ra nói chuyện giùm chị đi, chứ nói vầy chị thua.",
+        "Ủa vậy chừng nào mới có người giải thích rõ cho chị đây em? Hẹn hoài vậy chị hông chờ nổi đâu nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22"
+      },
+      "expected_outcome": "chuyen_may",
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_GIFT-FILTER_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S090",
+        "outcome": "chuyen_may",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J040",
+    "journey_type": "da_kenh_tiep_noi",
+    "customer_id": "C040",
+    "sessions": [
+      "S088",
+      "S089",
+      "S090"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S088-T012 pricing.get_quote sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S088-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-15) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-15)",
+      "room_area_m2": "S088-T007 '28m2'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S089-T002 pricing.get_quote sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S089-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-17) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-17)",
+      "callback_at": "S089-T010 schedule.callback",
+      "blocker": "customer: 'xem lại'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S090-T004 pricing.get_quote sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S090-T004 pricing.get_quote(SKU-AP-Y, on=2026-10-22) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-22)",
+      "success_if": "S090-T014 handoff.transfer, outcome chuyen_may",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-22); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1, call_2"
+    }
+  }
+}

@@ -15,12 +15,12 @@
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 11,
+  "n_turns": 9,
   "turns": [
     {
       "turn_id": "S005-T001",
       "speaker": "C",
-      "text": "Em ơi, cái AirPure Mini lọc được phòng khoảng 10m2 ko, chạy ban đêm có ồn lắm hỉ?",
+      "text": "Em ơi, cái AirPure Mini này lọc bụi mịn đc ko, phòng 10m2 có ổn ko?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,7 +30,7 @@
     {
       "turn_id": "S005-T002",
       "speaker": "A",
-      "text": "Dạ AirPure Mini lọc phù hợp phòng tới 12m² nên 10m² là thoải mái ạ. Ban đêm chạy mức thấp nhất chỉ khoảng 22 dB, êm, phù hợp phòng ngủ ạ.",
+      "text": "Dạ máy AirPure Mini dùng màng lọc HEPA H11 ạ, diện tích phù hợp tới 12m² nên phòng 10m² là ổn ạ. Chị cần em báo giá luôn không ạ?",
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -61,14 +61,9 @@
     {
       "turn_id": "S005-T003",
       "speaker": "C",
-      "text": "em chắc không? máy này có lọc bụi mịn ko",
+      "text": "Em chắc không, chạy ban đêm có ồn ko?",
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "lọc bụi mịn",
-            "kind": "open"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -76,13 +71,38 @@
     {
       "turn_id": "S005-T004",
       "speaker": "A",
-      "text": "Dạ em xác nhận lại ạ: AirPure Mini dùng màng HEPA H11, lọc cho phòng tới 12m², ban đêm mức thấp nhất khoảng 22 dB. Riêng hiệu suất lọc bụi mịn PM2.5 của màng H11 thì catalog chưa ghi con số cụ thể, em ghi nhận câu hỏi này và báo lại chị ngay khi có thông tin ạ.",
-      "tool_calls": []
+      "text": "Dạ độ ồn của AirPure Mini khoảng 22–45 dB, mức thấp nhất 22 dB nên chạy ban đêm trong phòng ngủ vẫn êm ạ. Chị có muốn em báo giá máy này không ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "AirPure Mini"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-MINI",
+                "name": "Máy lọc không khí AirPure Mini",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 2190000,
+                "attributes": {
+                  "room_area_m2": 12,
+                  "features": "HEPA H11, để bàn",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
     },
     {
       "turn_id": "S005-T005",
       "speaker": "C",
-      "text": "um em, để chị xem thêm",
+      "text": "Ok em, để chị xem thêm nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -92,13 +112,13 @@
     {
       "turn_id": "S005-T006",
       "speaker": "A",
-      "text": "Dạ vâng ạ. Chị cho em biết ngày và khung giờ nào chị tiện nghe máy, em gọi lại báo thông tin lọc bụi mịn của AirPure Mini ạ?",
+      "text": "Dạ vâng ạ, chị tiện nghe máy vào ngày nào và khoảng mấy giờ để em gọi lại tư vấn thêm ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S005-T007",
       "speaker": "C",
-      "text": "chiều mai tầm 3-4h em gọi lại cho chị nha",
+      "text": "Chiều mai tầm 3h em gọi lại cho chị nha, để chị xem thêm",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -108,21 +128,21 @@
     {
       "turn_id": "S005-T008",
       "speaker": "A",
-      "text": "Dạ em ghi lịch rồi ạ, chiều mai 16/10 khoảng 15–16h em gọi lại báo chị thông tin lọc bụi mịn của AirPure Mini nhé. Chị cần gì thêm cứ nhắn em ạ.",
+      "text": "Dạ em ghi nhận rồi ạ, chiều mai 16/10 lúc 15h em gọi lại cho chị nha. Chị xem thêm thoải mái ạ.",
       "tool_calls": [
         {
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0981933190",
             "callback_at": "2026-10-16T15:00",
-            "note": "Chị Lan hẹn gọi lại 15-16h ngày 16/10 để báo thông tin hiệu suất lọc bụi mịn PM2.5 của AirPure Mini (SKU-AP-MINI); catalog chưa có con số cụ thể."
+            "note": "Chị Lan xem thêm máy lọc không khí AirPure Mini (phòng 10m2), cần tư vấn giá và chốt"
           },
           "result": {
-            "callback_id": "CB0003",
+            "callback_id": "CB0001",
             "customer_phone": "0981933190",
             "callback_at": "2026-10-16T15:00",
             "moved_from": null,
-            "note": "Chị Lan hẹn gọi lại 15-16h ngày 16/10 để báo thông tin hiệu suất lọc bụi mịn PM2.5 của AirPure Mini (SKU-AP-MINI); catalog chưa có con số cụ thể."
+            "note": "Chị Lan xem thêm máy lọc không khí AirPure Mini (phòng 10m2), cần tư vấn giá và chốt"
           }
         }
       ]
@@ -130,23 +150,7 @@
     {
       "turn_id": "S005-T009",
       "speaker": "C",
-      "text": "ok em, chiều mai gọi chị khung đó nha",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S005-T010",
-      "speaker": "A",
-      "text": "Dạ vâng ạ, chiều mai 16/10 khung 15–16h em gọi lại cho chị nha. Chị giữ máy giúp em ạ, em cảm ơn chị.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S005-T011",
-      "speaker": "C",
-      "text": "ok em, chiều mai gọi chị khung đó nha",
+      "text": "Ok em, chiều mai 3h gọi chị nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -163,14 +167,13 @@
     "patience_trace": [
       5,
       5,
-      4,
-      4,
-      4,
-      4,
-      4
+      5,
+      5,
+      5,
+      5
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 11,
+    "n_turns": 9,
     "ended_by": "customer"
   }
 }

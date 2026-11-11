@@ -23,7 +23,7 @@
         {
           "idx": 2,
           "speaker": "C",
-          "text": "alo, chị muốn hỏi máy lọc không khí cho phòng ngủ, phòng chị khoảng hai mươi lăm mét vuông",
+          "text": "alo, chị muốn hỏi máy lọc không khí cho phòng ngủ, phòng chị khoảng hai mươi lăm mét vuông", 
           "entities": {
             "room_area_m2": 25
           }

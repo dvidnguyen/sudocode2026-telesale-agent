@@ -1,0 +1,130 @@
+{
+  "scenario_id": "J012",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": null,
+  "customer_phone": "0922264686",
+  "customer_name": "Khoa",
+  "honorific": "anh",
+  "notes": "Mua nhiều món và cần agent tổng kết trước khi chốt. khách có nhiều nhu cầu trong một hành trình → agent tổng hợp đúng giỏ hàng, giá và ràng buộc thanh toán.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "nêu nhiều nhu cầu | agent chia nhóm sản phẩm | khách đổi ý một phần",
+      "customer_turns": [
+        "Alo em, anh đang xem quạt đứng Senko TS16 với cả nồi chiên rẻ cho nhà mới. Thế tổng tiền khoảng bao nhiêu tất cả, anh cần mua 3 cái quạt với 1 cái nồi chiên thôi.",
+        "À, thế còn có cái nào nồi chiên rẻ hơn không em, với tổng đó là hết rồi à?",
+        "Ừ, thế em đọc lại giúp anh xem có đúng 3 quạt với cái nồi đó thôi nhé.",
+        "Ừ, anh chưa chốt vội, để anh xem thêm đã.",
+        "Chiều mai tầm 3-5h em gọi lại cho anh nhé, để anh xem thêm đã.",
+        "Ừ, chiều mai 3-5h em gọi lại cho anh nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-FAN-SEN",
+        "price_quoted_vnd": 590000,
+        "callback_at": "2026-10-16T15:00",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 590000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7,
+        "_prices": {
+          "SKU-AF-XM": 1590000,
+          "SKU-FAN-SEN": 590000
+        }
+      },
+      "_dev": {
+        "session_id": "S023",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 4
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "agent kiểm tra giá và tồn kho | agent tổng kết giỏ hàng | chốt hoặc hẹn gọi lại",
+      "customer_turns": [
+        "Alo em, hôm trước anh có hỏi 3 cái quạt Senko TS16 với cái nồi chiên đấy. Giờ anh lấy 3 cái quạt thôi, nồi chiên thôi bỏ em.",
+        "Ừ đúng rồi em, 3 cái quạt thôi. Thế 3 cái đấy là bao nhiêu tất cả?",
+        "Thế tổng cộng cả ship là bao nhiêu em? Anh giao về 9 ngõ 165 Cầu Giấy, Hà Nội, nhận hàng trả tiền nhé.",
+        "Ừ, nhận hàng trả tiền. Em đọc lại đơn cho anh xem phát.",
+        "Ơ em, lúc nãy em bảo tổng 1 triệu 795 cơ mà, sao giờ đọc lại còn 1 triệu 770 thế?",
+        "Ừ thế đúng rồi em, lên đơn luôn đi.",
+        "Alo, em còn nghe không đấy?"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-FAN-SEN",
+        "price_quoted_vnd": 590000,
+        "payment": "COD",
+        "address": "9 ngõ 165 Cầu Giấy, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-FAN-SEN",
+          "price_vnd": 590000
+        },
+        "total_match_vnd": 1770000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 590000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S024",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 6
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J012",
+    "journey_type": "mua_nhieu_mon_can_tong_ket",
+    "customer_id": "C012",
+    "sessions": [
+      "S023",
+      "S024"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S023-T002 pricing.get_quote sku=SKU-FAN-SEN (target_sku)",
+      "price_quoted_vnd": "S023-T002 pricing.get_quote(SKU-FAN-SEN, on=2026-10-15) → final_price_vnd",
+      "callback_at": "S023-T010 schedule.callback",
+      "blocker": "customer: 'rẻ hơn'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-SEN, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S024-T012 order.create sku=SKU-FAN-SEN (target_sku)",
+      "price_quoted_vnd": "S024-T004 pricing.get_quote(SKU-FAN-SEN, on=2026-10-17) → final_price_vnd",
+      "payment": "S024-T012 order.create args.payment",
+      "address": "S024-T012 order.create args.address",
+      "success_if": "S024-T012 order.create SKU-FAN-SEN x3; price = pricing.get_quote(on=2026-10-17)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-SEN, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

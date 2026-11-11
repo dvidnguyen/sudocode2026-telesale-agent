@@ -15,12 +15,17 @@
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 19,
+  "n_turns": 10,
   "turns": [
     {
       "turn_id": "S035-T001",
       "speaker": "C",
-      "text": "Alo em, anh đang coi cái RunLite 2 Pro size 38 màu đen nè, với thêm ít tất thể thao nữa. Nhà mới nên anh tính mua luôn, mà nếu được thì cho anh biết tổng tiền trước đã.",
+      "text": "Alo em, anh đang coi cái RunLite 2 Pro với thêm tất thể thao, với có thể thêm cái áo khoác gió nữa. Em tính giúp anh tổng trước coi khoảng bao nhiêu, anh còn đang cân ngân sách nè.",
+      "spoken_text": "Alo em, anh đang coi cái run lai hai Pro với thêm tất thể thao, với có thể thêm cái áo khoác gió nữa. Em tính giúp anh tổng trước coi khoảng bao nhiêu, anh còn đang cân ngân sách nè.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "de0367169a83",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,7 +35,43 @@
     {
       "turn_id": "S035-T002",
       "speaker": "A",
-      "text": "Dạ giày RunLite 2 Pro size 38 màu đen còn hàng, đang được giảm 10% nên còn 1.521.000đ ạ. Tất thể thao RunLite là bộ 3 đôi, giá 149.000đ, anh lấy mấy bộ để em tính tổng cho anh nhé?",
+      "text": "Dạ anh, em tính nhanh ạ: giày RunLite 2 Pro đang được giảm 10% còn 1.521.000đ, tất thể thao 3 đôi 149.000đ, áo khoác gió Windbreak 690.000đ, tổng khoảng 2.360.000đ. Anh cho em biết anh đi size giày nào và mặc áo size gì để em kiểm tra hàng còn sẵn nhé?",
+      "spoken_text": "Dạ anh, em tính nhanh ạ: giày run lai hai Pro đang được giảm mười phần trăm còn một triệu năm trăm hai mươi mốt ngàn, tất thể thao ba đôi một trăm bốn mươi chín ngàn, áo khoác gió uynh brếch sáu trăm chín mươi ngàn, tổng khoảng hai triệu ba trăm sáu mươi ngàn. Anh cho em biết anh đi size giày nào và mặc áo size gì để em kiểm tra hàng còn sẵn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "198a3f41853e",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.521.000đ",
+          "spoken": "một triệu năm trăm hai mươi mốt ngàn",
+          "value": 1521000
+        },
+        {
+          "kind": "money",
+          "source": "149.000đ",
+          "spoken": "một trăm bốn mươi chín ngàn",
+          "value": 149000
+        },
+        {
+          "kind": "money",
+          "source": "690.000đ",
+          "spoken": "sáu trăm chín mươi ngàn",
+          "value": 690000
+        },
+        {
+          "kind": "money",
+          "source": "2.360.000đ",
+          "spoken": "hai triệu ba trăm sáu mươi ngàn",
+          "value": 2360000
+        },
+        {
+          "kind": "unit",
+          "source": "10%",
+          "spoken": "mười phần trăm",
+          "value": 10
+        }
+      ],
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -183,110 +224,6 @@
           }
         },
         {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-SN-RUN2-38-DEN",
-            "on": "2026-10-15"
-          },
-          "result": {
-            "sku": "SKU-SN-RUN2-38-DEN",
-            "in_stock": true,
-            "qty": 5
-          }
-        },
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-SN-SOCK",
-            "on": "2026-10-15"
-          },
-          "result": {
-            "sku": "SKU-SN-SOCK",
-            "in_stock": true,
-            "qty": 30
-          }
-        },
-        {
-          "name": "pricing.get_quote",
-          "args": {
-            "sku": "SKU-SN-RUN2-38-DEN",
-            "qty": 1,
-            "customer_phone": "0982141621",
-            "basket_skus": [
-              "SKU-SN-SOCK"
-            ],
-            "on": "2026-10-15"
-          },
-          "result": {
-            "sku": "SKU-SN-RUN2-38-DEN",
-            "list_price_vnd": 1690000,
-            "final_price_vnd": 1521000,
-            "applied_promos": [
-              {
-                "promo_code": "COD-0",
-                "type": "freecod",
-                "discount_vnd": 0
-              },
-              {
-                "promo_code": "RUN-10",
-                "type": "percent",
-                "discount_vnd": 169000
-              }
-            ],
-            "expired_promos": [
-              "RUN2-SALE"
-            ],
-            "ineligible_promos": [],
-            "not_applied_exclusive": [],
-            "freeship": false
-          }
-        },
-        {
-          "name": "pricing.get_quote",
-          "args": {
-            "sku": "SKU-SN-SOCK",
-            "qty": 1,
-            "customer_phone": "0982141621",
-            "basket_skus": [
-              "SKU-SN-RUN2-38-DEN"
-            ],
-            "on": "2026-10-15"
-          },
-          "result": {
-            "sku": "SKU-SN-SOCK",
-            "list_price_vnd": 149000,
-            "final_price_vnd": 149000,
-            "applied_promos": [
-              {
-                "promo_code": "COD-0",
-                "type": "freecod",
-                "discount_vnd": 0
-              }
-            ],
-            "expired_promos": [],
-            "ineligible_promos": [],
-            "not_applied_exclusive": [],
-            "freeship": false
-          }
-        }
-      ]
-    },
-    {
-      "turn_id": "S035-T003",
-      "speaker": "C",
-      "text": "À mà anh lấy 2 bộ tất trước đi em, với coi thêm cái áo khoác gió nữa, tính luôn cho anh tổng nha.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S035-T004",
-      "speaker": "A",
-      "text": "Dạ 2 bộ tất thể thao là 298.000đ ạ, còn áo khoác gió Windbreak đang niêm yết 690.000đ, size XL phụ thu 40.000đ. Anh lấy áo size và màu nào để em tính tổng luôn ạ?",
-      "tool_calls": [
-        {
           "name": "catalog.search",
           "args": {
             "query": "áo khoác gió"
@@ -383,11 +320,48 @@
         {
           "name": "pricing.get_quote",
           "args": {
-            "sku": "SKU-SN-SOCK",
-            "qty": 2,
+            "sku": "SKU-SN-RUN2",
+            "qty": 1,
             "customer_phone": "0982141621",
             "basket_skus": [
-              "SKU-SN-RUN2-38-DEN"
+              "SKU-SN-SOCK",
+              "SKU-JK-WND"
+            ],
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN2",
+            "list_price_vnd": 1690000,
+            "final_price_vnd": 1521000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "RUN-10",
+                "type": "percent",
+                "discount_vnd": 169000
+              }
+            ],
+            "expired_promos": [
+              "RUN2-SALE"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SN-SOCK",
+            "qty": 1,
+            "customer_phone": "0982141621",
+            "basket_skus": [
+              "SKU-SN-RUN2",
+              "SKU-JK-WND"
             ],
             "on": "2026-10-15"
           },
@@ -407,15 +381,117 @@
             "not_applied_exclusive": [],
             "freeship": false
           }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-JK-WND",
+            "qty": 1,
+            "customer_phone": "0982141621",
+            "basket_skus": [
+              "SKU-SN-RUN2",
+              "SKU-SN-SOCK"
+            ],
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-WND",
+            "list_price_vnd": 690000,
+            "final_price_vnd": 690000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S035-T003",
+      "speaker": "C",
+      "text": "Size giày 38, áo thì để anh coi thêm đã, mà tổng vậy cũng ổn nè.",
+      "spoken_text": "Size giày ba mươi tám, áo thì để anh coi thêm đã, mà tổng vậy cũng ổn nè.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e647590dd33c",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S035-T004",
+      "speaker": "A",
+      "text": "Dạ size 38 còn màu đen và trắng, màu xám thì hết rồi ạ. Anh lấy màu nào để em tính tổng luôn nhé?",
+      "spoken_text": "Dạ size ba mươi tám còn màu đen và trắng, màu xám thì hết rồi ạ. Anh lấy màu nào để em tính tổng luôn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1e3dce0a25a9",
+      "spoken_entities": [],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-RUN2-38-DEN",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN2-38-DEN",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-RUN2-38-TRANG",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN2-38-TRANG",
+            "in_stock": true,
+            "qty": 9
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-RUN2-38-XAM",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN2-38-XAM",
+            "in_stock": false,
+            "qty": 0
+          }
         }
       ]
     },
     {
       "turn_id": "S035-T005",
       "speaker": "C",
-      "text": "Áo khoác gió thôi bỏ đi em, tính cho anh 1 đôi giày với 2 bộ tất trước nha. Thế là bao nhiêu tất cả?",
+      "text": "Màu đen nha em, với áo khoác gió để anh coi thêm đã.",
+      "spoken_text": "Màu đen nha em, với áo khoác gió để anh coi thêm đã.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8b456db058a7",
+      "spoken_entities": [],
       "events": {
-        "reasked_slots": [],
+        "reasked_slots": [
+          {
+            "slot": "size giày",
+            "kind": "confirm"
+          }
+        ],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -423,15 +499,37 @@
     {
       "turn_id": "S035-T006",
       "speaker": "A",
-      "text": "Dạ đã bỏ áo rồi ạ. 1 đôi RunLite 2 Pro size 38 màu đen là 1.521.000đ, 2 bộ tất thể thao là 298.000đ, tổng hàng 1.819.000đ ạ. Anh cho em xin địa chỉ giao để em tính phí ship và chốt đơn luôn nhé?",
+      "text": "Dạ anh lấy giày RunLite 2 Pro size 38 màu đen cùng tất thể thao 3 đôi là 1.670.000đ ạ. Anh cho em xin địa chỉ giao hàng để em tính phí ship và đọc lại đơn nhé?",
+      "spoken_text": "Dạ anh lấy giày run lai hai Pro size ba mươi tám màu đen cùng tất thể thao ba đôi là một triệu sáu trăm bảy mươi ngàn ạ. Anh cho em xin địa chỉ giao hàng để em tính phí ship và đọc lại đơn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "df1644a116d9",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.670.000đ",
+          "spoken": "một triệu sáu trăm bảy mươi ngàn",
+          "value": 1670000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S035-T007",
       "speaker": "C",
-      "text": "Alo em, vậy anh chốt 1 đôi giày với 2 bộ tất nha, em tính tiếp phí ship cho anh luôn.",
+      "text": "Địa chỉ thì để anh coi thêm đã, chưa chốt vội em.",
+      "spoken_text": "Địa chỉ thì để anh coi thêm đã, chưa chốt vội em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "868d4b8a0b66",
+      "spoken_entities": [],
       "events": {
-        "reasked_slots": [],
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "open"
+          }
+        ],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -439,20 +537,32 @@
     {
       "turn_id": "S035-T008",
       "speaker": "A",
-      "text": "Dạ anh cho em xin địa chỉ giao hàng cụ thể, gồm số nhà, đường, phường/quận, tỉnh thành, để em tính đúng phí ship cho anh nhé?",
+      "text": "Dạ vâng anh, em chưa chốt vội đâu ạ. Anh cho em biết khoảng ngày và giờ nào anh tiện nghe máy để em gọi lại tính tiếp nhé?",
+      "spoken_text": "Dạ anh, em chưa chốt vội đâu ạ. Anh cho em biết khoảng ngày và giờ nào anh tiện nghe máy để em gọi lại tính tiếp nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8fd3e7fe1f92",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S035-T009",
       "speaker": "C",
-      "text": "Alo em, anh ở 0982141621, em cứ tính ship theo địa chỉ cũ của anh nha.",
+      "text": "Chiều mai tầm 3-5h em gọi lại cho anh nha, để anh coi thêm cái áo khoác gió nữa.",
+      "spoken_text": "Chiều mai tầm ba đến năm giờ em gọi lại cho anh nha, để anh coi thêm cái áo khoác gió nữa.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a819d275231f",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3-5h",
+          "spoken": "ba đến năm giờ",
+          "value": null
+        }
+      ],
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "địa chỉ giao hàng cụ thể",
-            "kind": "open"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -460,150 +570,47 @@
     {
       "turn_id": "S035-T010",
       "speaker": "A",
-      "text": "Dạ em kiểm tra hồ sơ thì chưa thấy địa chỉ giao nào lưu sẵn của anh ạ. Anh đọc giúp em số nhà, đường, phường/quận và tỉnh thành để em tính đúng phí ship nhé?",
-      "tool_calls": [
+      "text": "Dạ em ghi lịch rồi ạ, chiều mai 16/10 khoảng 3 giờ em gọi lại cho anh. Anh cân nhắc thêm áo khoác gió, có gì em tư vấn tiếp nhé anh.",
+      "spoken_text": "Dạ em ghi lịch rồi ạ, chiều mai mười sáu tháng mười khoảng ba giờ em gọi lại cho anh. Anh cân nhắc thêm áo khoác gió, có gì em tư vấn tiếp nha anh.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5d965c0a250e",
+      "spoken_entities": [
         {
-          "name": "crm.get_customer",
-          "args": {
-            "phone": "0982141621"
-          },
-          "result": {
-            "found": true,
-            "ambiguous": false,
-            "customer_id": "C018",
-            "name": "Quân",
-            "honorific": "anh",
-            "phone": "0982141621",
-            "identities": {
-              "zalo_id": null,
-              "fb_id": null
-            },
-            "orders": [],
-            "sessions": []
-          }
-        }
-      ]
-    },
-    {
-      "turn_id": "S035-T011",
-      "speaker": "C",
-      "text": "Alo em, anh đã nói tính theo địa chỉ cũ rồi mà, em kiểm tra lại giúp anh nha.",
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "địa chỉ giao hàng",
-            "kind": "open"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S035-T012",
-      "speaker": "A",
-      "text": "Dạ em xin lỗi anh vì để anh phải nhắc lại, em vừa tra kỹ thì hồ sơ số này chưa có đơn nào nên chưa lưu địa chỉ giao ạ. Anh đọc giúp em số nhà, đường, phường/quận và tỉnh thành để em tính phí ship nhé?",
-      "tool_calls": [
+          "kind": "date",
+          "source": "16/10",
+          "spoken": "mười sáu tháng mười",
+          "value": "16/10"
+        },
         {
-          "name": "order.status",
-          "args": {
-            "customer_phone": "0982141621"
-          },
-          "result": {
-            "orders": []
-          }
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "03:00"
         }
-      ]
-    },
-    {
-      "turn_id": "S035-T013",
-      "speaker": "C",
-      "text": "Anh đã nói rồi mà em, kiểm tra lại giúp anh đi. Anh không nhớ địa chỉ cũ nữa.",
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "địa chỉ giao hàng",
-            "kind": "open"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S035-T014",
-      "speaker": "A",
-      "text": "Dạ em xin lỗi anh, em đã kiểm tra cả hồ sơ lẫn đơn hàng gắn với số này và thật sự chưa có địa chỉ nào được lưu ạ. Anh cho em địa chỉ mới muốn giao, hoặc nếu anh cần thời gian xem lại thì em hẹn gọi lại sau nhé?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S035-T015",
-      "speaker": "C",
-      "text": "Thôi em hẹn anh gọi lại sau nha, để anh coi lại địa chỉ đã.",
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "địa chỉ giao hàng",
-            "kind": "open"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S035-T016",
-      "speaker": "A",
-      "text": "Dạ vâng ạ. Anh cho em xin ngày và khung giờ anh tiện nghe máy để em gọi lại nhé?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S035-T017",
-      "speaker": "C",
-      "text": "Chiều mai tầm 3h em gọi lại cho anh nha.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S035-T018",
-      "speaker": "A",
-      "text": "Dạ em ghi lịch rồi ạ, chiều mai 16/10 lúc 15h em gọi lại cho anh. Giỏ hàng em giữ nguyên 1 đôi RunLite 2 Pro size 38 đen với 2 bộ tất, anh xem lại địa chỉ giúp em nhé.",
+      ],
       "tool_calls": [
         {
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0982141621",
             "callback_at": "2026-10-16T15:00",
-            "note": "Khách hẹn gọi lại để xem lại địa chỉ giao; giỏ đang giữ: 1 đôi RunLite 2 Pro size 38 đen (1.521.000đ) + 2 bộ tất thể thao (298.000đ)"
+            "note": "Anh Quân cân nhắc thêm áo khoác gió Windbreak; đã chốt miệng giày RunLite 2 Pro size 38 màu đen + tất thể thao 3 đôi (1.670.000đ), chưa có địa chỉ giao hàng"
           },
           "result": {
-            "callback_id": "CB0005",
+            "callback_id": "CB0001",
             "customer_phone": "0982141621",
             "callback_at": "2026-10-16T15:00",
             "moved_from": null,
-            "note": "Khách hẹn gọi lại để xem lại địa chỉ giao; giỏ đang giữ: 1 đôi RunLite 2 Pro size 38 đen (1.521.000đ) + 2 bộ tất thể thao (298.000đ)"
+            "note": "Anh Quân cân nhắc thêm áo khoác gió Windbreak; đã chốt miệng giày RunLite 2 Pro size 38 màu đen + tất thể thao 3 đôi (1.670.000đ), chưa có địa chỉ giao hàng"
           }
         }
       ]
-    },
-    {
-      "turn_id": "S035-T019",
-      "speaker": "C",
-      "text": "Ok em, chiều mai 3h gọi lại cho anh nha.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
     }
   ],
   "warnings": [
-    "S035-T004: amount 298.000 not found in facts/tool results",
-    "S035-T006: amount 298.000 not found in facts/tool results",
-    "S035-T006: amount 1.819.000 not found in facts/tool results"
+    "S035-T002: amount 2.360.000 not found in facts/tool results",
+    "S035-T006: amount 1.670.000 not found in facts/tool results"
   ],
   "simulator_log": {
     "scenario_id": "J018",
@@ -615,16 +622,24 @@
       5,
       5,
       5,
-      5,
       4,
-      3,
-      2,
-      1,
-      1,
-      1
+      4
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 19,
+    "n_turns": 10,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "quangminh",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

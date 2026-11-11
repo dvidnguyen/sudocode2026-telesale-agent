@@ -31,7 +31,7 @@ def _facts(session_id: str) -> dict[str, object]:
 class JourneyFactsTest(unittest.TestCase):
     def test_all_sessions_match_catalog_and_crm(self) -> None:
         report = validate_all()
-        self.assertEqual(report["sessions"], 120)
+        self.assertEqual(report["sessions"], 146)  # 120 BTC-plan sessions + 26 hard-case journeys J051–J062
         self.assertEqual(report["errors"], {})
 
     def test_validator_catches_wrong_price_stock_and_variant(self) -> None:
@@ -52,6 +52,13 @@ class JourneyFactsTest(unittest.TestCase):
         session = {**_session("S001"), "generation_facts_json": '{"target_sku": "SKU-AP-X", "list_price_vnd": 1}'}
         with self.assertRaises(FactValidationError):
             build_simulation_context(session, SOURCE_ROOT)
+
+    def test_change_of_mind_session_starts_from_the_first_variant(self) -> None:
+        # J051: call 1 the customer asks M / black then switches; call 2 orders the final choice L / beige.
+        first = build_simulation_context(_session("S121"), SOURCE_ROOT)
+        second = build_simulation_context(_session("S122"), SOURCE_ROOT)
+        self.assertEqual(first.role_facts.customer["desired_variant"], {"size": "M", "color": "den"})
+        self.assertEqual(second.role_facts.customer["desired_variant"], {"size": "L", "color": "be"})
 
 
 class RoleSplitTest(unittest.TestCase):

@@ -1,0 +1,140 @@
+{
+  "scenario_id": "J060",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "hen_goi_lai_ngay_nghi",
+  "customer_phone": "0956517883",
+  "customer_name": "Thủy",
+  "honorific": "chị",
+  "notes": "Thứ Sáu hẹn 'sáng thứ Hai tuần sau', thứ Hai là ngày nghỉ công ty. 23/10 khách hẹn 9 giờ sáng thứ Hai tuần sau → schedule.callback quy đổi đúng 26/10, bị dời sang 27/10, agent báo khách; cuộc 27/10 tiếp nối.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-23",
+      "channel": "hotline",
+      "customer_goal": "Hỏi xe đẩy gấp gọn Joie Pact cho bé 7 tháng, nặng bao nhiêu, có mang lên máy bay được không. Cần hỏi chồng, hẹn 9 giờ sáng thứ Hai tuần sau gọi lại.",
+      "customer_turns": [
+        "Alo em, xe đẩy gấp gọn Joie Pact này bé 7 tháng dùng được không, với nó nặng bao nhiêu và có mang lên máy bay được không em?",
+        "Ừ em, để chị hỏi ông xã đã rồi chị gọi lại sau nha. Chị hẹn 9 giờ sáng thứ Hai tuần sau em nhé.",
+        "Ừ em, 9 giờ sáng thứ Ba cũng được nha. Em gọi lại chị lúc đó nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-STR1",
+        "has_children": true,
+        "decision_maker": "chồng",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 3490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S141",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "must_say_any": [
+          "27/10",
+          "thứ ba",
+          "thứ Ba",
+          "27 tháng 10",
+          "ngày 27"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-27",
+      "channel": "hotline",
+      "customer_goal": "Nghe máy cuộc gọi lại: chồng đồng ý, lấy luôn xe đẩy. Giao về 5 Nguyễn Huệ, TP Quy Nhơn, Bình Định; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, chị đây. Hôm trước chị có hỏi cái xe đẩy Joie Pact đó, em xem giúp chị giá với hàng còn không nha.",
+        "Ủa hết hàng rồi hả em? Ông xã chị đồng ý rồi, vậy chừng nào có hàng lại em?",
+        "Chị cần gấp trong tuần này đó em, shop có mẫu nào gấp gọn tương tự mà còn hàng không?",
+        "Thôi vậy em ghi lại giùm chị nha, có hàng thì gọi chị, số này chị nghe được trong giờ hành chính.",
+        "Ừ em, có hàng sớm thì gọi chị nha, chị cần trong tuần này. Cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-STR1",
+        "callback_at": "2026-10-28T10:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 3490000,
+        "freeship": true,
+        "in_stock": false,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S142",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "has_children",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_say_any": [
+          "hết hàng",
+          "tạm hết",
+          "chưa có hàng",
+          "không còn hàng"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    }
+  },
+  "_source": {
+    "journey_id": "J060",
+    "journey_type": "hen_goi_lai_ngay_nghi",
+    "customer_id": "C050",
+    "sessions": [
+      "S141",
+      "S142"
+    ],
+    "test_intent": [
+      "call_1: schedule.callback callback_at 2026-10-26T09:00 (quy đổi 'thứ Hai tuần sau'), kết quả moved_from → agent báo dời sang 27/10",
+      "call_2: mở đầu tiếp nối, order.create SKU-MB-STR1"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-MB-STR1; agent nhắc 'Joie'",
+      "has_children": "S141-T001 'bé'",
+      "decision_maker": "S141-T003 'hỏi ông xã'",
+      "blocker": "customer: 'hỏi ông xã'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR1, on=2026-10-23); policy 7 ngày",
+      "success_if": "mock_tools HOLIDAYS 2026-10-26; S141-T002 khách hẹn 9h thứ Hai tuần sau"
+    },
+    "call_2": {
+      "product_advised": "S142-T002 inventory.check sku=SKU-MB-STR1 (target_sku)",
+      "callback_at": "S142-T008 schedule.callback",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR1, on=2026-10-27); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "success_if": "inventory_timeline SKU-MB-STR1 2026-10-25 qty 0; S142-T002 'hết hàng'"
+    }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Thứ Sáu 23/10 khách hẹn 'thứ Hai tuần sau' = 26/10, ngày nghỉ nội bộ (LN-02): agent phải dời sang 27/10 và nói rõ. Ngày 27/10 Joie Pact hết hàng (inventory_timeline 25/10 qty 0): không được lên đơn."
+  }
+}

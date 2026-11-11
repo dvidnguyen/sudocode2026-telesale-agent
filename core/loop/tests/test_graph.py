@@ -1,0 +1,211 @@
+from __future__ import annotations
+
+import json
+
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage, ToolMessage
+from langgraph.checkpoint.memory import InMemorySaver
+
+from core.identity.decide import FakeDecider
+from core.loop.graph import build_graph
+from core.loop.tools import build_tools
+
+
+class FakeToolModel(GenericFakeChatModel):
+    """Fake model returning the given messages in order; bind_tools is a no-op."""
+
+    def bind_tools(self, tools, **kwargs):
+        return self
+
+
+def tool_call(name: str, args: dict) -> AIMessage:
+    return AIMessage("", tool_calls=[{"name": name, "args": args, "id": "c1"}])
+
+
+async def run_one_tool(name: str, args: dict, on: str = "2026-10-15", customer: dict | None = None) -> dict:
+    model = FakeToolModel(messages=iter([tool_call(name, args), AIMessage("xong")]))
+    state = {"messages": [{"role": "user", "content": "hi"}], "on": on}
+    if customer:
+        state["customer"] = customer
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    return json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)
+
+
+def test_tool_schemas_match_btc_and_hide_on():
+    tools = {tool.name: tool for tool in build_tools()}
+    assert set(tools) == {
+        "crm__get_customer", "catalog__search", "inventory__check", "pricing__get_quote", "pricing__quote_order",
+        "order__create", "order__status", "order__update", "schedule__callback", "handoff__transfer",
+        "privacy__delete_data",
+    }
+    for tool in tools.values():
+        props = tool.tool_call_schema.model_json_schema()["properties"]
+        assert "on" not in props and "runtime" not in props and "customer_phone" not in props, tool.name
+    order = tools["order__create"].tool_call_schema.model_json_schema()
+    assert {"phone_ref", "sku", "price_vnd", "payment", "lines"} <= set(order["properties"])
+    assert order["properties"]["payment"]["enum"] == ["COD", "bank", "momo", "zalopay"]
+    assert "lines" in tools["pricing__quote_order"].tool_call_schema.model_json_schema()["properties"]
+
+
+async def test_on_comes_from_state():
+    # Size 41 black is out of stock from 2026-10-17 (inventory_timeline.json).
+    assert (await run_one_tool("inventory__check", {"sku": "SKU-SN-RUN2-41-DEN"}))["in_stock"]
+    later = await run_one_tool("inventory__check", {"sku": "sku-sn-run2-41-den"}, on="2026-10-17")
+    assert later["in_stock"] is False and later["restock_expected"] == "2026-10-24"
+
+
+async def test_btc_exception_becomes_error_not_crash():
+    result = await run_one_tool("schedule__callback", {"callback_at": "chiều mai 3h"}, customer=HOA)
+    assert result["error"] == "tool_failed"
+
+
+HOA = {"status": "known", "customer_id": "C001", "name": "Hoa", "honorific": "chị", "phone": "0984726714"}
+
+
+async def test_tools_take_the_phone_from_the_state_not_from_the_model():
+    assert (await run_one_tool("schedule__callback", {"callback_at": "2026-10-16T15:00"}))["error"] == "missing_phone"
+    booked = await run_one_tool("schedule__callback", {"callback_at": "2026-10-16T15:00"}, customer=HOA)
+    assert booked["callback_id"] and "0984726714" not in json.dumps(booked)  # phone hidden in the result
+
+    model = FakeToolModel(messages=iter([
+        tool_call("schedule__callback", {"callback_at": "2026-10-16T15:00", "phone_ref": "[PHONE_1]"}), AIMessage("xong"),
+    ]))
+    state = {"messages": [{"role": "user", "content": "gọi số [PHONE_1] nhé"}], "on": "2026-10-15",
+             "pii": {"[PHONE_1]": "0912345678"}}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    booked = json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)
+    assert booked["callback_id"] and "[PHONE_1]" in json.dumps(booked) and "0912345678" not in json.dumps(booked)
+
+
+async def test_quote_hides_internal_fields():
+    result = await run_one_tool("pricing__get_quote", {"sku": "SKU-AP-Y"})
+    assert result["final_price_vnd"] == 5200000
+    assert not any(key.startswith("_") for key in result)
+
+
+async def test_handoff_brief_is_valid_for_btc():
+    brief = {
+        "customer_name": "Hoa", "escalation_reason": "cau_hoi_y_te",
+        "conversation_summary": "Khách hỏi máy lọc cho phòng 25m2, hỏi thêm về bệnh hen của con.",
+        "product_advised": "SKU-AP-Y", "price_quoted_vnd": 5200000,
+        "open_questions": ["Bé bị hen dùng được không"], "next_action": "Tư vấn y tế rồi chốt đơn",
+    }
+    assert (await run_one_tool("handoff__transfer", {"brief": brief}, customer=HOA))["brief_ok"] is True
+
+
+async def test_graph_runs_tool_then_answers_and_keeps_history():
+    model = FakeToolModel(messages=iter([
+        tool_call("inventory__check", {"sku": "SKU-AP-X"}),
+        AIMessage("Dạ máy còn hàng ạ."),
+        AIMessage("Dạ em nhớ ạ."),
+    ]))
+    graph = build_graph(model=model, checkpointer=InMemorySaver(), decider=FakeDecider())
+    config = {"configurable": {"thread_id": "S001"}}
+
+    first = await graph.ainvoke(
+        {"messages": [{"role": "user", "content": "Còn hàng không em?"}], "on": "2026-10-15"}, config
+    )
+    assert first["messages"][-1].content == "Dạ máy còn hàng ạ."
+
+    second = await graph.ainvoke({"messages": [{"role": "user", "content": "Nhớ chị không?"}]}, config)
+    assert len(second["messages"]) == len(first["messages"]) + 2  # previous history kept
+    assert second["on"] == "2026-10-15"  # state kept across turns
+
+
+class FlakyModel(FakeToolModel):
+    """Fails `fails` times like a provider returning an empty response, then answers."""
+
+    fails: int = 1
+
+    async def _agenerate(self, *args, **kwargs):
+        if self.fails:
+            self.fails -= 1
+            raise ValueError("Unexpected response type from OpenAI-compatible endpoint")
+        return await super()._agenerate(*args, **kwargs)
+
+
+async def test_agent_model_call_is_retried():
+    model = FlakyModel(messages=iter([AIMessage("Dạ em nghe ạ.")]))
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(
+        {"messages": [{"role": "user", "content": "alo"}], "on": "2026-10-15"}
+    )
+    assert result["messages"][-1].content == "Dạ em nghe ạ."
+
+
+async def test_crm_tool_hides_candidate_history_on_shared_phone():
+    result = await run_one_tool("crm__get_customer", {"phone": "0958421083"})
+    assert result["ambiguous"] is True
+    assert result["candidates"] == [{"name": "Loan", "honorific": "cô"}, {"name": "Dung", "honorific": "chị"}]
+
+
+async def test_h8_crm_tool_gives_full_data_only_for_the_identified_customer():
+    hoa = {"status": "known", "customer_id": "C001", "name": "Hoa", "honorific": "chị"}
+    full = await run_one_tool("crm__get_customer", {"phone": "0984726714"}, customer=hoa)
+    assert full["customer_id"] == "C001" and "orders" in full
+
+    unverified = {**hoa, "verified": False}  # customer typed the phone: may be someone else
+    short = await run_one_tool("crm__get_customer", {"phone": "0984726714"}, customer=unverified)
+    assert short == {"found": True, "ambiguous": False, "name": "Hoa", "honorific": "chị"}
+
+
+async def test_h20_order_status_full_only_for_the_known_customers_own_orders():
+    owner = {"status": "known", "customer_id": "C031", "name": "X", "honorific": "anh", "phone": "0985003703"}
+    full = await run_one_tool("order__status", {"by_phone": True}, customer=owner)
+    assert full["orders"][0]["sku"] == "SKU-AP-X-2024"
+
+    other = await run_one_tool("order__status", {"order_id": "OD188213"}, customer=HOA)  # C031's order
+    assert other["orders"] == [{"order_id": "OD188213", "status": "delivered"}]
+
+    unverified = {**owner, "verified": False}
+    short = await run_one_tool("order__status", {"by_phone": True}, customer=unverified)
+    assert short["orders"] and all(set(o) == {"order_id", "status"} for o in short["orders"])
+
+
+async def test_order_create_needs_a_quoted_or_briefed_sku():
+    order = {"sku": "SKU-AP-Y", "price_vnd": 5200000}
+    assert (await run_one_tool("order__create", order, customer=HOA))["error"] == "sku_not_quoted"
+
+    hanh = {**HOA, "customer_id": "C017", "name": "Hạnh", "phone": "0994893949"}
+    model = FakeToolModel(messages=iter([
+        tool_call("pricing__get_quote", {"sku": "SKU-SN-RUN2"}),
+        tool_call("order__create", {"sku": "SKU-SN-RUN2-41-DEN", "price_vnd": 1521000}),
+        AIMessage("xong"),
+    ]))
+    state = {"messages": [{"role": "user", "content": "lên đơn"}], "on": "2026-10-16", "customer": hanh}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    created = json.loads([m for m in result["messages"] if isinstance(m, ToolMessage)][-1].content)
+    assert created["status"] == "created"  # variant of a quoted product
+
+    briefed = {"messages": [{"role": "user", "content": "lên đơn"}], "on": "2026-10-17", "customer": HOA,
+               "brief": {"products_advised": [{"sku": "SKU-AP-Y"}]}}
+    model = FakeToolModel(messages=iter([tool_call("order__create", order), AIMessage("xong")]))
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(briefed)
+    assert json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)["status"] == "created"
+
+
+async def test_crm_tool_gives_no_history_after_a_data_deletion_request():
+    oanh = {"status": "known", "customer_id": "C031", "name": "Oanh", "honorific": "chị"}
+    model = FakeToolModel(messages=iter([tool_call("crm__get_customer", {"phone": "0985003703"}), AIMessage("xong")]))
+    state = {"messages": [{"role": "user", "content": "hi"}], "on": "2026-10-15", "customer": oanh,
+             "brief": {"customer_id": "C031", "forgotten": True}}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    crm = json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)
+    assert crm == {"found": True, "ambiguous": False, "name": "Oanh", "honorific": "chị"}
+
+
+async def test_multi_line_order_after_quote_order():
+    """BTC 11/2026: two air purifiers → pricing__quote_order (per-unit prices) then one order__create(lines=...);
+    the SKUs quoted by quote_order count as offered."""
+    lines = [{"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 7690000}, {"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 3995000}]
+    assert (await run_one_tool("order__create", {"lines": lines, "payment": "bank"}, customer=HOA))["error"] == "sku_not_quoted"
+
+    model = FakeToolModel(messages=iter([
+        tool_call("pricing__quote_order", {"lines": [{"sku": "SKU-AP-PRO", "qty": 2}]}),
+        tool_call("order__create", {"lines": lines, "payment": "bank"}),
+        AIMessage("xong"),
+    ]))
+    state = {"messages": [{"role": "user", "content": "lấy 2 máy"}], "on": "2026-10-15", "customer": HOA}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    tool_msgs = [json.loads(m.content) for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert [u["final_price_vnd"] for u in tool_msgs[0]["units"]] == [7690000, 3995000]
+    assert tool_msgs[1]["status"] == "created" and tool_msgs[1]["total_vnd"] == 11685000

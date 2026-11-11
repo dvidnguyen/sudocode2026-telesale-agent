@@ -13,14 +13,26 @@
   "audio_required": true,
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
-  "outcome_source": "customer",
+  "outcome_source": "tool",
   "ended_by": "customer",
   "n_turns": 13,
   "turns": [
     {
       "turn_id": "S015-T001",
       "speaker": "C",
-      "text": "Alo em, cái máy lọc nước RO Karofi 9 lõi bên em sao cao hơn chỗ khác vậy, chỗ kia anh thấy khoảng 5,5 triệu. Có giảm gì không hay tặng thêm gì không?",
+      "text": "Alo em, máy lọc nước RO Karofi 9 lõi bên em giá sao, chỗ khác anh thấy khoảng 5tr5 mà.",
+      "spoken_text": "Alo em, máy lọc nước rô ka rô phi chín lõi bên em giá sao, chỗ khác anh thấy khoảng năm triệu năm mà.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "abb7dc2cbc77",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5tr5",
+          "spoken": "năm triệu năm",
+          "value": 5500000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,8 +42,53 @@
     {
       "turn_id": "S015-T002",
       "speaker": "A",
-      "text": "Dạ anh, máy RO 9 lõi Karofi bên em đang 5.990.000đ, đã miễn phí vận chuyển và miễn phí thu hộ khi nhận hàng ạ. Bên em bảo hành thân máy 36 tháng, đổi trả 7 ngày nếu có lỗi, hiện chưa có chương trình giảm thêm ngoài giá này ạ. Anh cho em hỏi nhà anh dùng nước máy hay nước giếng khoan ạ?",
+      "text": "Dạ máy lọc nước RO Karofi 9 lõi bên em đang là 5.990.000đ anh ạ, đã được miễn phí vận chuyển. Máy bảo hành thân máy 36 tháng, hàng chính hãng tem nhãn đầy đủ. Anh định lắp cho gia đình mấy người để em tư vấn cho phù hợp ạ?",
+      "spoken_text": "Dạ máy lọc nước rô ka rô phi chín lõi bên em đang là năm triệu chín trăm chín mươi ngàn anh ạ, đã được miễn phí vận chuyển. Máy bảo hành thân máy ba mươi sáu tháng, hàng chính hãng tem nhãn đầy đủ. Anh định lắp cho gia đình mấy người để em tư vấn cho phù hợp ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4ddbceb32d8e",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi ngàn",
+          "value": 5990000
+        }
+      ],
       "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "máy lọc nước RO Karofi 9 lõi",
+            "category": "may-loc-nuoc"
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "sku": "SKU-WF-RO9"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-WF-RO9",
+                "name": "Máy lọc nước RO Karofi 9 lõi",
+                "category": "gia-dung/may-loc-nuoc",
+                "list_price_vnd": 5990000,
+                "attributes": {
+                  "stages": 9,
+                  "warranty_months": 36
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
         {
           "name": "pricing.get_quote",
           "args": {
@@ -60,25 +117,18 @@
             "not_applied_exclusive": [],
             "freeship": true
           }
-        },
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-WF-RO9",
-            "on": "2026-10-15"
-          },
-          "result": {
-            "sku": "SKU-WF-RO9",
-            "in_stock": true,
-            "qty": 5
-          }
         }
       ]
     },
     {
       "turn_id": "S015-T003",
       "speaker": "C",
-      "text": "Nhà anh dùng nước máy thôi, mà giá đó vẫn cao hơn chỗ khác á. Có bù thêm gì nữa không em?",
+      "text": "Nhà 4 người, dùng nước máy thôi. Giá đó sao cao hơn chỗ khác vậy em, có giảm thêm hay tặng gì không?",
+      "spoken_text": "Nhà bốn người, dùng nước máy thôi. Giá đó sao cao hơn chỗ khác vậy em, có giảm thêm hay tặng gì không?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "10158ee7b3e9",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -88,13 +138,30 @@
     {
       "turn_id": "S015-T004",
       "speaker": "A",
-      "text": "Dạ em hiểu anh đang cân nhắc ạ. Với nước máy thì RO 9 lõi là đủ dùng, bên em bảo hành thân máy 36 tháng, lỗi kỹ thuật thì đổi mới 1-1 trong 30 ngày, lại được miễn phí giao hàng và miễn phí thu hộ khi nhận ạ. Anh cho em hỏi gia đình anh dùng khoảng mấy người để em xem có mẫu nào hợp hơn không ạ?",
+      "text": "Dạ giá 5.990.000đ là mức tốt nhất bên em đang áp cho máy này rồi anh ạ, hiện chưa có quà tặng kèm. Máy được miễn phí vận chuyển toàn quốc và bảo hành thân máy 36 tháng, hàng chính hãng tem nhãn đầy đủ. Anh có muốn em lên đơn luôn không ạ?",
+      "spoken_text": "Dạ giá năm triệu chín trăm chín mươi ngàn là mức tốt nhất bên em đang áp cho máy này rồi anh ạ, hiện chưa có quà tặng kèm. Máy được miễn phí vận chuyển toàn quốc và bảo hành thân máy ba mươi sáu tháng, hàng chính hãng tem nhãn đầy đủ. Anh có muốn em lên đơn luôn không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "24eb09a01aec",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi ngàn",
+          "value": 5990000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S015-T005",
       "speaker": "C",
-      "text": "Nhà anh 4 người thôi, con này nếu không bớt thêm thì có tặng gì kèm không em?",
+      "text": "Vậy có bớt thêm chút nào nữa hông em?",
+      "spoken_text": "Vậy có bớt thêm chút nào nữa hông em?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "bf540904fb8c",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -104,36 +171,30 @@
     {
       "turn_id": "S015-T006",
       "speaker": "A",
-      "text": "Dạ hiện máy RO 9 lõi Karofi chưa có chương trình tặng kèm hay giảm thêm ngoài giá 5.990.000đ ạ, giá này đã gồm miễn phí giao hàng và miễn phí thu hộ khi nhận. Nhà anh 4 người dùng nước máy thì công suất lọc 10 lít/giờ của máy này là đủ dùng ạ. Anh có muốn em xem thêm mẫu lọc nước nào khác trong tầm giá thấp hơn cho anh so sánh không ạ?",
-      "tool_calls": [
+      "text": "Dạ em xin lỗi anh, giá 5.990.000đ là mức giá bên em đang áp rồi, em không giảm thêm được nữa ạ. Bù lại máy được miễn phí vận chuyển và bảo hành thân máy 36 tháng, anh thấy ổn thì em lên đơn cho anh nhé?",
+      "spoken_text": "Dạ em xin lỗi anh, giá năm triệu chín trăm chín mươi ngàn là mức giá bên em đang áp rồi, em không giảm thêm được nữa ạ. Bù lại máy được miễn phí vận chuyển và bảo hành thân máy ba mươi sáu tháng, anh thấy ổn thì em lên đơn cho anh nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fff63ac24cf9",
+      "spoken_entities": [
         {
-          "name": "catalog.search",
-          "args": {
-            "sku": "SKU-WF-RO9"
-          },
-          "result": {
-            "items": [
-              {
-                "sku": "SKU-WF-RO9",
-                "name": "Máy lọc nước RO Karofi 9 lõi",
-                "category": "gia-dung/may-loc-nuoc",
-                "list_price_vnd": 5990000,
-                "attributes": {
-                  "stages": 9,
-                  "warranty_months": 36
-                },
-                "variants": []
-              }
-            ],
-            "total": 1
-          }
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi ngàn",
+          "value": 5990000
         }
-      ]
+      ],
+      "tool_calls": []
     },
     {
       "turn_id": "S015-T007",
       "speaker": "C",
-      "text": "Vậy em xem giúp anh mẫu nào rẻ hơn đi, tầm dưới 5,5 triệu nha.",
+      "text": "Vậy có chương trình gì bù thêm không em?",
+      "spoken_text": "Vậy có chương trình gì bù thêm không em?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b2fa3ed13eeb",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -143,78 +204,23 @@
     {
       "turn_id": "S015-T008",
       "speaker": "A",
-      "text": "Dạ có ạ, mẫu rẻ hơn là máy lọc nước UF Sunhouse giá 3.290.000đ, 5 lõi, lọc 15 lít/giờ, không cần điện và không thải nước, bảo hành thân máy 36 tháng, vẫn miễn phí giao hàng và miễn phí thu hộ ạ. Với nước máy nhà anh 4 người thì mẫu này dùng thoải mái ạ. Anh có muốn em báo chi tiết thêm mẫu này không ạ?",
-      "tool_calls": [
-        {
-          "name": "catalog.search",
-          "args": {
-            "category": "gia-dung/may-loc-nuoc",
-            "max_price_vnd": 5500000
-          },
-          "result": {
-            "items": [
-              {
-                "sku": "SKU-WF-UF",
-                "name": "Máy lọc nước UF Sunhouse",
-                "category": "gia-dung/may-loc-nuoc",
-                "list_price_vnd": 3290000,
-                "attributes": {
-                  "stages": 5,
-                  "warranty_months": 36
-                },
-                "variants": []
-              }
-            ],
-            "total": 1
-          }
-        },
-        {
-          "name": "pricing.get_quote",
-          "args": {
-            "sku": "SKU-WF-UF",
-            "customer_phone": "0975475177",
-            "on": "2026-10-15"
-          },
-          "result": {
-            "sku": "SKU-WF-UF",
-            "list_price_vnd": 3290000,
-            "final_price_vnd": 3290000,
-            "applied_promos": [
-              {
-                "promo_code": "COD-0",
-                "type": "freecod",
-                "discount_vnd": 0
-              }
-            ],
-            "expired_promos": [],
-            "ineligible_promos": [
-              {
-                "promo_code": "NAM-SHIP0",
-                "reason": "region"
-              }
-            ],
-            "not_applied_exclusive": [],
-            "freeship": true
-          }
-        },
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-WF-UF",
-            "on": "2026-10-15"
-          },
-          "result": {
-            "sku": "SKU-WF-UF",
-            "in_stock": true,
-            "qty": 20
-          }
-        }
-      ]
+      "text": "Dạ hiện máy này chỉ đang có ưu đãi miễn phí vận chuyển toàn quốc và miễn phí thu hộ khi thanh toán COD, chưa có chương trình giảm thêm giá anh ạ. Máy bảo hành thân máy 36 tháng, chính hãng tem nhãn đầy đủ. Anh cho em xin địa chỉ giao hàng để em lên đơn nhé?",
+      "spoken_text": "Dạ hiện máy này chỉ đang có ưu đãi miễn phí vận chuyển toàn quốc và miễn phí thu hộ khi thanh toán cê ô đê, chưa có chương trình giảm thêm giá anh ạ. Máy bảo hành thân máy ba mươi sáu tháng, chính hãng tem nhãn đầy đủ. Anh cho em xin địa chỉ giao hàng để em lên đơn nhé?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fae7803715e2",
+      "spoken_entities": [],
+      "tool_calls": []
     },
     {
       "turn_id": "S015-T009",
       "speaker": "C",
-      "text": "Mẫu đó khác RO hả em, anh vẫn thích con Karofi hơn. Có mẫu Karofi nào dưới 5,5 triệu không?",
+      "text": "Chưa anh, để anh xem thêm rồi tính.",
+      "spoken_text": "Chưa anh, để anh xem thêm rồi tính.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d2142b066227",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -224,26 +230,30 @@
     {
       "turn_id": "S015-T010",
       "speaker": "A",
-      "text": "Dạ UF khác RO ạ, UF lọc cơ học, không cần điện và không thải nước, còn RO dùng màng thẩm thấu ngược nên lọc được cả nước nhiễm phèn. Em vừa tra danh mục thì Karofi hiện chỉ có mẫu RO 9 lõi giá 5.990.000đ, chưa có mẫu nào dưới 5,5 triệu ạ. Anh có muốn em xem lại chi tiết mẫu RO 9 lõi đang có sẵn hàng không ạ?",
-      "tool_calls": [
-        {
-          "name": "catalog.search",
-          "args": {
-            "query": "Karofi",
-            "category": "gia-dung/may-loc-nuoc",
-            "max_price_vnd": 5500000
-          },
-          "result": {
-            "items": [],
-            "total": 0
-          }
-        }
-      ]
+      "text": "Dạ em hiểu anh. Anh cho em xin một khung giờ tiện nghe máy, khoảng chiều mai hoặc ngày kia em gọi lại trao đổi thêm nhé?",
+      "spoken_text": "Dạ em hiểu anh. Anh cho em xin một khung giờ tiện nghe máy, khoảng chiều mai hoặc ngày kia em gọi lại trao đổi thêm nhé?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6086676f68cc",
+      "spoken_entities": [],
+      "tool_calls": []
     },
     {
       "turn_id": "S015-T011",
       "speaker": "C",
-      "text": "Vậy thôi em, để anh xem thêm rồi tính.",
+      "text": "Chiều mai sau 3h em gọi lại cho anh nha.",
+      "spoken_text": "Chiều mai sau ba giờ em gọi lại cho anh nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8c728604b3ae",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3h",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -253,13 +263,53 @@
     {
       "turn_id": "S015-T012",
       "speaker": "A",
-      "text": "Dạ vâng anh, anh cứ xem thêm ạ. Anh cho em hỏi khoảng ngày nào và buổi nào anh tiện nghe máy để em gọi lại trao đổi tiếp ạ?",
-      "tool_calls": []
+      "text": "Dạ vâng, chiều mai sau 3 giờ em sẽ gọi lại cho anh ạ. Anh cân nhắc thêm, em cảm ơn anh nhiều.",
+      "spoken_text": "Dạ vâng, chiều mai sau ba giờ em sẽ gọi lại cho anh ạ. Anh cân nhắc thêm, em cảm ơn anh nhiều.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "78b48b24d8a0",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0975475177",
+            "callback_at": "2026-10-16T15:00",
+            "note": "Anh Long xem thêm máy lọc nước RO Karofi 9 lõi, hẹn gọi lại tư vấn/chốt đơn"
+          },
+          "result": {
+            "callback_id": "CB0003",
+            "customer_phone": "0975475177",
+            "callback_at": "2026-10-16T15:00",
+            "moved_from": null,
+            "note": "Anh Long xem thêm máy lọc nước RO Karofi 9 lõi, hẹn gọi lại tư vấn/chốt đơn"
+          }
+        }
+      ]
     },
     {
       "turn_id": "S015-T013",
       "speaker": "C",
-      "text": "Chiều mai sau 5h em gọi lại cho anh nha.",
+      "text": "Ok em, chiều mai sau 3h gọi anh nha.",
+      "spoken_text": "ok em, chiều mai sau ba giờ gọi anh nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "75506fd390f6",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3h",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -267,9 +317,7 @@
       }
     }
   ],
-  "warnings": [
-    "PB-03: customer asked to follow up later but no successful schedule.callback"
-  ],
+  "warnings": [],
   "simulator_log": {
     "scenario_id": "J008",
     "call": "call_1",
@@ -288,5 +336,18 @@
     "outcome": "hen_goi_lai",
     "n_turns": 13,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "quangminh",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

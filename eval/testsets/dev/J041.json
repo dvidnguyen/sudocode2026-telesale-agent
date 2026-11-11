@@ -1,0 +1,174 @@
+{
+  "scenario_id": "J041",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": null,
+  "customer_phone": "0905154382",
+  "customer_name": "Thắng",
+  "honorific": "anh",
+  "notes": "Từ chat social sang hotline với cùng context. khách đã hỏi qua social và chuyển sang gọi hotline → agent nhận ra context cũ và tiếp tục tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "khách hỏi nhanh ở social | agent báo giá hoặc lựa chọn",
+      "customer_turns": [
+        "shop ơi, cái AirPure Mini này phòng 10m2 có đủ ko",
+        "ok em, cho anh coi thêm chút",
+        "tầm 7h tối em gọi lại cho anh nha",
+        "ok em, 7h tối gọi anh nha"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-MINI",
+        "callback_at": "2026-10-15T19:00",
+        "room_area_m2": 10
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_thắng86",
+      "ground_truth_facts": {
+        "price_vnd": 2190000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S091",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "khách chuyển sang hotline | agent nhận diện khách",
+      "customer_turns": [
+        "con AirPure Mini chạy ồn k, cắm nguồn USB đc k shop",
+        "vay la ko cam usb dc ha em, co con nao cam dc k",
+        "thoi khỏi gọi lại, anh gọi hotline cho nhanh nha, bên em nắm vụ này chưa",
+        "thôi anh gọi hotline cho lẹ, số nhiêu em",
+        "ok em, anh gọi hotline liền nha"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-MINI"
+      },
+      "expected_outcome": "khac",
+      "channel_identity": "zalo_thắng86",
+      "ground_truth_facts": {
+        "price_vnd": 2190000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "con AirPure Mini chạy ồn k, cắm nguồn USB đc k shop",
+        "vay la ko cam usb dc ha em, co con nao cam dc k",
+        "thoi khỏi gọi lại, anh gọi hotline cho nhanh nha, bên em nắm vụ này chưa",
+        "thôi anh gọi hotline cho lẹ, số nhiêu em",
+        "ok em, anh gọi hotline liền nha"
+      ],
+      "_dev": {
+        "session_id": "S092",
+        "outcome": "chua_mua",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "khách kiểm tra lại thông tin đã được báo | agent tiếp nối không hỏi lại thừa",
+      "customer_turns": [
+        "Alo em, anh gọi lại vụ AirPure Mini nè, thông tin hôm trước anh nhắn bên em còn đúng không?",
+        "Ủa bên em nhắn Facebook báo vậy hả em, anh chốt lấy 1 cái AirPure Mini nha.",
+        "210 Điện Biên Phủ, phường 17, Bình Thạnh, TP.HCM nha em. Anh chuyển khoản trước.",
+        "Ok em, đúng rồi, lên đơn cho anh nha.",
+        "Ok em, anh nhận rồi nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-MINI",
+        "price_quoted_vnd": 2190000,
+        "payment": "bank",
+        "address": "210 Điện Biên Phủ, phường 17, Bình Thạnh, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-MINI",
+          "price_vnd": 2190000,
+          "payment": "bank"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 2190000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S093",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J041",
+    "journey_type": "da_kenh_tiep_noi",
+    "customer_id": "C041",
+    "sessions": [
+      "S091",
+      "S092",
+      "S093"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S091-T002 catalog.search sku=SKU-AP-MINI (target_sku)",
+      "callback_at": "S091-T006 schedule.callback",
+      "room_area_m2": "S091-T001 '10m2'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-MINI, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "target_sku SKU-AP-MINI; agent nhắc 'AirPure'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-MINI, on=2026-10-17); policy 7 ngày",
+      "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S093-T008 order.create sku=SKU-AP-MINI (target_sku)",
+      "price_quoted_vnd": "S093-T002 pricing.get_quote(SKU-AP-MINI, on=2026-10-22) → final_price_vnd",
+      "payment": "S093-T008 order.create args.payment",
+      "address": "S093-T008 order.create args.address",
+      "success_if": "S093-T008 order.create SKU-AP-MINI x1; price = pricing.get_quote(on=2026-10-22)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-MINI, on=2026-10-22); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

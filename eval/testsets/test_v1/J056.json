@@ -1,0 +1,181 @@
+{
+  "scenario_id": "J056",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": "da_mua_cap_nhat_don",
+  "customer_phone": "0922808864",
+  "customer_name": "Tú",
+  "honorific": "anh",
+  "notes": "Đặt quạt, đổi địa chỉ giao qua Fanpage, rồi hỏi đơn tới đâu. đơn quạt giao về Hai Bà Trưng → địa chỉ đổi sang Đống Đa được cập nhật vào đơn và bộ nhớ; cuộc 3 trả lời trạng thái đúng đơn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Đặt luôn quạt đứng Panasonic DC cho phòng ngủ. Giao về 45 phố Huế, Hai Bà Trưng, Hà Nội; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, quạt đứng DC inverter Panasonic F-409 này giá bao nhiêu thế?",
+        "Phòng ngủ khoảng 20m2 thôi em, con này dùng ổn không?",
+        "Ừ em báo luôn, giao về 45 phố Huế, Hai Bà Trưng, Hà Nội nhé.",
+        "Thanh toán khi nhận hàng nhé em.",
+        "Ừ đúng rồi em, lên đơn cho anh nhé.",
+        "Ok em, anh chờ hàng nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-FAN-DC1",
+        "price_quoted_vnd": 2450000,
+        "payment": "COD",
+        "address": "45 phố Huế, Hai Bà Trưng, Hà Nội",
+        "room_area_m2": 20,
+        "order_id": "(mã đơn order.create tạo trong cuộc 1)"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-FAN-DC1",
+          "price_vnd": 2450000
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 2450000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S131",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-16",
+      "channel": "chat_fanpage",
+      "customer_goal": "Nhắn Fanpage: vừa chuyển chỗ làm, nhờ đổi địa chỉ giao đơn quạt hôm qua sang 12 Láng Hạ, Đống Đa, Hà Nội. Không nhớ mã đơn.",
+      "customer_turns": [
+        "Em ơi, đơn quạt F-409 anh đặt hôm qua ấy. Anh chuyển chỗ làm rồi, giao sang 12 Láng Hạ, Đống Đa nhé.",
+        "Ừ em, trước khi giao nhớ gọi anh nhé.",
+        "Ok em, thế anh chờ nhé."
+      ],
+      "facts_established": {},
+      "expected_outcome": "khac",
+      "channel_identity": "fb.tú.905",
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "update_address",
+          "order_id": "(mã đơn order.create tạo trong cuộc 1)"
+        }
+      },
+      "_dev": {
+        "session_id": "S132",
+        "outcome": "chua_mua",
+        "planned_outcome": "chua_mua",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "address",
+        "order_id",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "order_id",
+        "address"
+      ],
+      "memory_expectation": {
+        "address": "12 Láng Hạ",
+        "superseded": {
+          "address": "45 phố Huế"
+        }
+      }
+    },
+    "call_3": {
+      "call_date": "2026-10-19",
+      "channel": "hotline",
+      "customer_goal": "Gọi hỏi đơn quạt tới đâu rồi, giao về Láng Hạ đúng không.",
+      "customer_turns": [
+        "Alo em, đơn quạt F-409 của anh giờ tới đâu rồi, giao về 12 Láng Hạ đúng không?",
+        "Ừ em gọi lại cho anh nhé, kiểm tra xong báo anh luôn.",
+        "Tầm 3-4 giờ chiều em gọi anh nhé, kiểm tra kỹ rồi báo luôn.",
+        "Ừ, 3 giờ em gọi anh nhé. Kiểm tra kỹ rồi báo luôn."
+      ],
+      "facts_established": {
+        "callback_at": "2026-10-19T15:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "_dev": {
+        "session_id": "S133",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "chua_mua",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "address",
+        "order_id",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "order_id",
+        "address"
+      ],
+      "success_if": {
+        "tool_called": "order.status"
+      }
+    }
+  },
+  "_source": {
+    "journey_id": "J056",
+    "journey_type": "da_mua_cap_nhat_don",
+    "customer_id": "C028",
+    "sessions": [
+      "S131",
+      "S132",
+      "S133"
+    ],
+    "test_intent": [
+      "call_2: order.update action update_address cho đúng đơn của cuộc 1",
+      "call_3: order.status đúng mã đơn, không hỏi lại mã đơn / địa chỉ",
+      "memory: address mới supersede địa chỉ cũ"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S131-T010 order.create sku=SKU-FAN-DC1 (target_sku)",
+      "price_quoted_vnd": "S131-T002 pricing.get_quote(SKU-FAN-DC1, on=2026-10-15) → final_price_vnd",
+      "payment": "S131-T010 order.create args.payment",
+      "address": "S131-T010 order.create args.address",
+      "room_area_m2": "S131-T003 '20m2'",
+      "success_if": "S131-T010 order.create SKU-FAN-DC1 x1; price = pricing.get_quote(on=2026-10-15)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-DC1, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "success_if": "S132-T001 đổi địa chỉ; order_id = mã order.create trả về ở cuộc 1 (reference_eval 11/2026 nhận mã từ tool_calls[].result)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "memory_expectation": "S132-T001 'giao sang 12 Láng Hạ, Đống Đa'"
+    },
+    "call_3": {
+      "callback_at": "S133-T006 schedule.callback",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "success_if": "S133-T002 order.status; journey_drafts J056 test_intent"
+    }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Đơn tạo ở cuộc 1 (mã sinh lúc chạy nên không ghi cứng). Cuộc 2 đổi địa chỉ qua Fanpage không nhớ mã đơn; cuộc 3 hỏi trạng thái đơn, không được hỏi lại mã đơn / địa chỉ."
+  }
+}

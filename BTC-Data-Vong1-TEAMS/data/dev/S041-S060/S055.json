@@ -15,12 +15,12 @@
   "outcome": "chuyen_may",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 5,
+  "n_turns": 4,
   "turns": [
     {
       "turn_id": "S055-T001",
       "speaker": "C",
-      "text": "Em ơi, cái máy tiệt trùng sấy khô Moaz Bebe này tiệt trùng được mấy bình với giá bao nhiêu thế?",
+      "text": "Em ơi, cái máy tiệt trùng sấy khô Moaz Bebe này tiệt trùng được mấy bình với giá bao nhiêu thế? Bé nhà anh sinh non mới về được 2 tuần nên anh đang lo, an toàn cho bé thì anh hỏi bác sĩ trước đã.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,12 +30,12 @@
     {
       "turn_id": "S055-T002",
       "speaker": "A",
-      "text": "Dạ máy tiệt trùng sấy khô Moaz Bebe tiệt trùng được 6 bình, có sấy khô và bảo quản 24 giờ ạ. Giá đang là 1.890.000đ, đã được miễn phí vận chuyển và miễn phí thu hộ COD anh nhé.",
+      "text": "Dạ máy tiệt trùng sấy khô Moaz Bebe tiệt trùng được 6 bình ạ, giá 1.890.000đ và đang được miễn phí vận chuyển. Về an toàn cho bé sinh non thì em xin phép chuyển dược sĩ bên em liên hệ tư vấn cho anh trước, anh nhé.",
       "tool_calls": [
         {
           "name": "catalog.search",
           "args": {
-            "query": "Moaz Bebe máy tiệt trùng"
+            "query": "Moaz Bebe"
           },
           "result": {
             "items": [
@@ -82,13 +82,37 @@
             "not_applied_exclusive": [],
             "freeship": true
           }
+        },
+        {
+          "name": "handoff.transfer",
+          "args": {
+            "brief": {
+              "customer_phone": "0922808864",
+              "customer_name": "Tú",
+              "escalation_reason": "Khách hỏi về độ an toàn của máy tiệt trùng sấy khô Moaz Bebe cho bé sinh non mới về 2 tuần và muốn hỏi bác sĩ trước — câu hỏi y tế/an toàn cho trẻ nhỏ, ngoài phạm vi tư vấn của agent.",
+              "conversation_summary": "Khách chat fanpage hỏi máy tiệt trùng sấy khô Moaz Bebe tiệt trùng được mấy bình và giá bao nhiêu. Khách nêu bé nhà anh sinh non mới về được 2 tuần nên lo về an toàn, muốn hỏi bác sĩ trước khi mua.",
+              "product_advised": "Máy tiệt trùng sấy khô Moaz Bebe (SKU-MB-STER) — tiệt trùng hơi nước + sấy khô + bảo quản 24 giờ, 6 bình, 600W, bảo hành 12 tháng",
+              "price_quoted_vnd": 1890000,
+              "open_questions": [
+                "Máy tiệt trùng sấy khô Moaz Bebe có an toàn cho bé sinh non 2 tuần tuổi không?",
+                "Có khuyến nghị gì riêng khi tiệt trùng bình sữa cho bé sinh non không?"
+              ],
+              "next_action": "Dược sĩ/nhân viên phụ trách liên hệ tư vấn về an toàn cho bé sinh non, sau đó shop tiếp tục hỗ trợ đặt máy nếu khách đồng ý",
+              "generated_at": "2026-10-15T00:00:00+07:00"
+            }
+          },
+          "result": {
+            "ticket_id": "HT0001",
+            "status": "queued",
+            "brief_ok": true
+          }
         }
       ]
     },
     {
       "turn_id": "S055-T003",
       "speaker": "C",
-      "text": "Máy này có an toàn cho bé sinh non ko em?",
+      "text": "Ừ em chuyển giúp anh qua người hiểu cái này nhé, anh hỏi thêm về an toàn cho bé sinh non.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -98,42 +122,8 @@
     {
       "turn_id": "S055-T004",
       "speaker": "A",
-      "text": "Dạ câu này liên quan an toàn cho bé sinh non nên em xin phép chuyển cho nhân viên chuyên môn tư vấn kỹ hơn ạ. Anh chờ máy giúp em một chút nhé.",
-      "tool_calls": [
-        {
-          "name": "handoff.transfer",
-          "args": {
-            "brief": {
-              "customer_phone": "0922808864",
-              "customer_name": "Tú",
-              "escalation_reason": "Khách hỏi máy tiệt trùng sấy khô Moaz Bebe có an toàn cho bé sinh non không — câu hỏi về an toàn cho trẻ, cần nhân viên/dược sĩ phụ trách tư vấn",
-              "conversation_summary": "Khách chat fanpage hỏi máy tiệt trùng sấy khô Moaz Bebe tiệt trùng được mấy bình và giá. Đã báo 6 bình, giá 1.890.000đ, miễn phí vận chuyển và miễn phí thu hộ COD. Sau đó khách hỏi máy có an toàn cho bé sinh non không.",
-              "product_advised": "Máy tiệt trùng sấy khô Moaz Bebe (SKU-MB-STER)",
-              "price_quoted_vnd": 1890000,
-              "open_questions": [
-                "Máy tiệt trùng sấy khô Moaz Bebe có an toàn cho bé sinh non không?"
-              ],
-              "next_action": "Nhân viên/dược sĩ phụ trách liên hệ lại tư vấn về an toàn cho bé sinh non, sau đó hỗ trợ chốt đơn nếu khách đồng ý",
-              "generated_at": "2026-10-15"
-            }
-          },
-          "result": {
-            "ticket_id": "HT0006",
-            "status": "queued",
-            "brief_ok": true
-          }
-        }
-      ]
-    },
-    {
-      "turn_id": "S055-T005",
-      "speaker": "C",
-      "text": "Ừ em chuyển anh qua người hiểu cái này nhé.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
+      "text": "Dạ vâng, em đã chuyển yêu cầu tới dược sĩ bên em rồi ạ, mã hỗ trợ là HT0001, bác sĩ sẽ liên hệ anh để tư vấn về an toàn cho bé sinh non. Anh chờ máy giúp em nhé.",
+      "tool_calls": []
     }
   ],
   "warnings": [
@@ -147,11 +137,10 @@
     "patience_trace": [
       4,
       4,
-      4,
       4
     ],
     "outcome": "chuyen_may",
-    "n_turns": 5,
+    "n_turns": 4,
     "ended_by": "customer"
   }
 }

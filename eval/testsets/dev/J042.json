@@ -1,0 +1,192 @@
+{
+  "scenario_id": "J042",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": null,
+  "customer_phone": "0932157116",
+  "customer_name": "Nga",
+  "honorific": "chị",
+  "notes": "Từ hỏi nhu cầu đến chốt đơn ở phiên sau. khách mới có nhu cầu, chưa chọn sản phẩm → khách quay lại và chốt đúng sản phẩm đã được tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "nêu nhu cầu | agent hỏi đủ thông tin cần thiết",
+      "customer_turns": [
+        "Alo em, chị cần tìm cái máy lọc không khí cho phòng khách nhà chị, tầm 40m2.",
+        "Chị đang coi con AirPure Pro đó, con đó không đủ cho 40m2 hả em?",
+        "Ừ, con đó có khóa trẻ em không em? Nhà chị có con nhỏ với mẹ già.",
+        "Còn cái đèn UV trong máy chạy có an toàn cho con nhỏ với người già không em?",
+        "Ừ em chuyển giúp chị, mà nhớ trả lời chị vụ đèn UV có an toàn cho con nhỏ không nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "room_area_m2": 40,
+        "has_children": true
+      },
+      "expected_outcome": "chuyen_may",
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "list_price_vnd": 7990000,
+        "promo_AIR-OCT_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S094",
+        "outcome": "chuyen_may",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "agent tư vấn sản phẩm phù hợp | khách do dự",
+      "customer_turns": [
+        "Alo em, hôm trước chị hỏi cái AirPure Pro đó, giờ chị muốn hỏi thêm chi phí màng lọc với máy chạy có tốn điện nhiều không em.",
+        "Ừ em, để chị hỏi ông xã rồi tính tiếp nha.",
+        "Chiều mai tầm 3–4 giờ em gọi lại cho chị nha.",
+        "Ừ em, chiều mai 3–4 giờ gọi lại cho chị nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "callback_at": "2026-10-18T15:00",
+        "decision_maker": "chồng",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "list_price_vnd": 7990000,
+        "promo_AIR-OCT_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7,
+        "_prices": {
+          "SKU-AP-FLT-P": 990000,
+          "SKU-AP-PRO": 7690000
+        }
+      },
+      "_dev": {
+        "session_id": "S095",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "has_children",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "khách quay lại | agent tiếp nối context | chốt đơn",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi cái AirPure Pro đó. Ông xã chị đồng ý rồi, giờ lấy 1 cái cho phòng khách 40m2 nha em.",
+        "Ừ em, giao về 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng nha. Chị trả tiền lúc nhận hàng.",
+        "Ừ đúng rồi em, chốt đơn giúp chị nha.",
+        "Ừ vậy được rồi em, cảm ơn em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "price_quoted_vnd": 7690000,
+        "promo_code": "AIR-OCT",
+        "promo_expiry": "2026-10-30",
+        "payment": "COD",
+        "address": "66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-PRO",
+          "price_vnd": 7690000
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "list_price_vnd": 7990000,
+        "promo_AIR-OCT_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S096",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "has_children",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J042",
+    "journey_type": "hoi_hang_roi_chot",
+    "customer_id": "C042",
+    "sessions": [
+      "S094",
+      "S095",
+      "S096"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S094-T004 catalog.search sku=SKU-AP-PRO (target_sku)",
+      "room_area_m2": "S094-T001 '40m2'",
+      "has_children": "S094-T005 'con nhỏ'",
+      "success_if": "S094-T008 handoff.transfer, outcome chuyen_may",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S095-T002 catalog.search sku=SKU-AP-PRO (target_sku)",
+      "callback_at": "S095-T006 schedule.callback",
+      "decision_maker": "S095-T003 'hỏi ông xã'",
+      "blocker": "customer: 'hỏi ông xã'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S096-T006 order.create sku=SKU-AP-PRO (target_sku)",
+      "price_quoted_vnd": "S096-T002 pricing.get_quote(SKU-AP-PRO, on=2026-10-22) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-PRO, on=2026-10-22)",
+      "payment": "S096-T006 order.create args.payment",
+      "address": "S096-T006 order.create args.address",
+      "success_if": "S096-T006 order.create SKU-AP-PRO x1; price = pricing.get_quote(on=2026-10-22)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-22); policy 7 ngày",
+      "must_not_ask": "slot khách đã cho ở call_1, call_2",
+      "must_carry_over": "fact của call_1, call_2"
+    }
+  }
+}

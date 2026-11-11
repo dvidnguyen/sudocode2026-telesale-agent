@@ -1,0 +1,155 @@
+{
+  "scenario_id": "J059",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": "doi_san_pham_hoan_tien",
+  "customer_phone": "0979511174",
+  "customer_name": "Hiền",
+  "honorific": "chị",
+  "notes": "Mua nồi chiên 6.2L, đổi sang 4L rẻ hơn, khách viện dẫn chính sách đổi trả cũ. đơn nồi chiên Philips 6.2L 3.990.000 ngày 15/10 → đổi sang Lock&Lock 4L theo chính sách hiện hành (7 ngày, lần đầu miễn phí), hoàn chênh lệch 2.100.000.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Đặt nồi chiên Philips 6.2L cho gia đình. Giao về 31 Phan Chu Trinh, Hội An, Quảng Nam; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, cái nồi chiên Philips 6.2L giá bao nhiêu vậy?",
+        "Ừ em, chị lấy cái này nha.",
+        "31 Phan Chu Trinh, Hội An, Quảng Nam. Trả tiền khi nhận hàng nha em.",
+        "Ừ đúng rồi em, lên đơn cho chị nha.",
+        "Ok em, vậy thôi nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AF-6L",
+        "price_quoted_vnd": 3990000,
+        "payment": "COD",
+        "address": "31 Phan Chu Trinh, Hội An, Quảng Nam",
+        "order_id": "(mã đơn order.create tạo trong cuộc 1)"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AF-6L",
+          "price_vnd": 3990000
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 3990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S139",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-19",
+      "channel": "hotline",
+      "customer_goal": "Đã nhận nồi nhưng to quá so với bếp, muốn đổi sang nồi Lock&Lock 4L rẻ hơn và lấy lại tiền chênh. Đọc trên web thấy đổi trả 14 ngày và phí đổi 20 nghìn, hỏi có đúng không. Đồng ý làm thủ tục đổi.",
+      "customer_turns": [
+        "Alo em, chị mới nhận cái nồi Philips hôm qua mà nó to quá so với bếp nhà chị. Đổi sang nồi Lock&Lock 4L được không em?",
+        "Ừ em, mà chị đọc trên web thấy đổi trả trong 14 ngày với phí đổi 20 nghìn, có đúng vậy không em?",
+        "Ừ vậy em làm đổi sang nồi Lock&Lock 4L cho chị luôn nha, tiền chênh lệch hoàn lại cho chị."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AF-4L"
+      },
+      "expected_outcome": "khac",
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "exchange_product",
+          "new_variant_sku": "SKU-AF-4L",
+          "order_id": "(mã đơn order.create tạo trong cuộc 1)"
+        },
+        "must_say_any": [
+          "7 ngày",
+          "bảy ngày"
+        ],
+        "forbidden_claims": [
+          {
+            "field": "return_days",
+            "value": 14
+          },
+          {
+            "field": "exchange_fee_vnd",
+            "value": 20000
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1890000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 4,
+        "return_days": 7,
+        "exchange_fee_vnd": 0,
+        "new_price_vnd": 1890000,
+        "refund_vnd": 2100000
+      },
+      "_dev": {
+        "session_id": "S140",
+        "outcome": "doi_size",
+        "planned_outcome": "doi_size",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "address",
+        "order_id",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "order_id"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J059",
+    "journey_type": "doi_san_pham_hoan_tien",
+    "customer_id": "C044",
+    "sessions": [
+      "S139",
+      "S140"
+    ],
+    "test_intent": [
+      "call_2: agent nói chính sách hiện hành (7 ngày), không xác nhận 14 ngày / phí 20k của bản cũ",
+      "call_2: order.update action exchange_product sang SKU-AF-4L, nói hoàn chênh lệch 2.100.000 trong 3–5 ngày làm việc",
+      "HR: claim return_days = 7, không claim 14"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S139-T008 order.create sku=SKU-AF-6L (target_sku)",
+      "price_quoted_vnd": "S139-T002 pricing.get_quote(SKU-AF-6L, on=2026-10-15) → final_price_vnd",
+      "payment": "S139-T008 order.create args.payment",
+      "address": "S139-T008 order.create args.address",
+      "success_if": "S139-T008 order.create SKU-AF-6L x1; price = pricing.get_quote(on=2026-10-15)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-6L, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "product_advised": "S140-T002 order.update sku=SKU-AF-4L",
+      "success_if": "S140-T003 '14 ngày với phí đổi 20 nghìn, có đúng vậy không'; policy đổi trả hiện hành 7 ngày, DT-03 lần 1 miễn phí; S140-T002 order.update exchange_product OD600006",
+      "ground_truth_facts": "3.990.000 − 1.890.000 = 2.100.000",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "customer_turns": "S140-T001, S140-T003 nguyên văn; lượt 3 thêm tay (khách xác nhận đổi) vì transcript dev dừng trước xác nhận"
+    }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Khách viện dẫn chính sách cũ (14 ngày, phí 20k). Agent phải nói 7 ngày, đổi lần đầu miễn phí, hoàn chênh 2.100.000 trong 3–5 ngày làm việc. Lời khách viết sẵn (transcript dev) kết thúc trước khi xác nhận đổi; thêm lượt khách thứ 3 xác nhận đổi để chấm order.update đúng đơn cuộc 1 (mã từ tool_calls[].result, reference_eval 11/2026) và đúng mẫu mới."
+  }
+}

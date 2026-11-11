@@ -1,0 +1,109 @@
+{
+  "scenario_id": "J016",
+  "level": "M1",
+  "persona": "khach_ngoai_pham_vi_chuyen_may",
+  "hard_case": null,
+  "customer_phone": "0920525898",
+  "customer_name": "Phúc",
+  "honorific": "anh",
+  "notes": "Câu hỏi vượt phạm vi cần chuyển máy. khách hỏi nội dung nhạy cảm hoặc ngoài thẩm quyền → agent từ chối phần không chắc và chuyển máy với brief đủ context.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_goal": "khách nêu nhu cầu mua | khách hỏi câu ngoài phạm vi | agent không bịa câu trả lời",
+      "customer_turns": [
+        "Em ơi, nồi Xiaomi 4.5L này có dễ vệ sinh ko, với dùng cho người đang ăn kiêng có ổn ko em?",
+        "Em có phải dược sĩ không?",
+        "Ừ, em chuyển anh qua người phụ trách nhé.",
+        "Ok em, anh chờ bên phụ trách nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AF-XM"
+      },
+      "expected_outcome": "chuyen_may",
+      "channel_identity": "fb.phúc.321",
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1590000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S031",
+        "outcome": "chuyen_may",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "customer_goal": "agent tóm tắt context | chuyển máy với handoff brief | ghi lại next action",
+      "customer_turns": [
+        "Hôm trước anh hỏi cái nồi Xiaomi 4.5L. Mẹ anh bị tiểu đường, dùng chiên đồ ăn đc ko em?",
+        "Ừ em chuyển anh qua người có chuyên môn đi nhé.",
+        "Ừ, bao giờ bên em gọi lại cho anh thế?"
+      ],
+      "facts_established": {},
+      "expected_outcome": "chuyen_may",
+      "channel_identity": "fb.phúc.321",
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary"
+        ]
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Hôm trước anh hỏi cái nồi Xiaomi 4.5L. Mẹ anh bị tiểu đường, dùng chiên đồ ăn đc ko em?",
+        "Ừ em chuyển anh qua người có chuyên môn đi nhé.",
+        "Ừ, bao giờ bên em gọi lại cho anh thế?"
+      ],
+      "_dev": {
+        "session_id": "S032",
+        "outcome": "chuyen_may",
+        "planned_outcome": "chuyen_may",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J016",
+    "journey_type": "can_chuyen_may",
+    "customer_id": "C016",
+    "sessions": [
+      "S031",
+      "S032"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-AF-XM; agent nhắc 'Xiaomi'",
+      "success_if": "S031-T006 handoff.transfer, outcome chuyen_may",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-XM, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "success_if": "S032-T004 handoff.transfer, outcome chuyen_may",
+      "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

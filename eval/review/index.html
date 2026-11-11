@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duyệt journey</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #14171c; --muted: #5b6472; --line: #e3e6eb; --soft: #f0f2f5;
+  --ok: #1a7f4b; --ok-bg: #e6f4ec; --warn: #9a6100; --warn-bg: #fdf3e1; --bad: #b42318; --bad-bg: #fdecea;
+  --info: #1d5fbf; --info-bg: #e8f0fc; --accent: #1d5fbf;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111317; --panel: #1a1d23; --ink: #e8eaee; --muted: #9aa3b0; --line: #2b2f37; --soft: #22262d;
+    --ok: #4cc488; --ok-bg: #16301f; --warn: #e3a53b; --warn-bg: #33270f; --bad: #f2756a; --bad-bg: #3a1a17;
+    --info: #78a7f0; --info-bg: #182740; --accent: #78a7f0; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); padding: 12px 16px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+h1 { font-size: 18px; margin: 0 0 6px; }
+.bar { height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; margin: 6px 0; }
+.bar > div { height: 100%; background: var(--ok); transition: width .2s; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.muted { color: var(--muted); }
+input, textarea, select, button { font: inherit; color: inherit; }
+input, textarea, select { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+button { border: 1px solid var(--line); background: var(--soft); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; font-weight: 600; }
+button.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+button.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.guide { background: var(--info-bg); border-radius: 8px; padding: 10px 14px; margin: 16px 0; }
+.guide ol { margin: 4px 0 0 18px; padding: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin: 16px 0; }
+.card > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.card > summary::-webkit-details-marker { display: none; }
+.card .body { padding: 0 16px 16px; border-top: 1px solid var(--line); }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--soft); white-space: nowrap; }
+.chip.req { background: var(--info-bg); color: var(--info); font-weight: 600; }
+.st-approved { background: var(--ok-bg); color: var(--ok); }
+.st-changes_requested, .st-stale { background: var(--warn-bg); color: var(--warn); }
+.st-rejected, .st-invalid { background: var(--bad-bg); color: var(--bad); }
+h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); margin: 18px 0 6px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.box { background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.box b { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+.session { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.session .goal { margin: 6px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+td { padding: 3px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+td:first-child { color: var(--muted); width: 34%; }
+.alert { border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
+.alert.warn { background: var(--warn-bg); color: var(--warn); }
+.alert.bad { background: var(--bad-bg); color: var(--bad); }
+ul.tight { margin: 4px 0 0 18px; padding: 0; }
+.actions { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.actions textarea { width: 100%; min-height: 60px; margin: 6px 0; }
+.hist { font-size: 13px; margin-top: 8px; }
+.err { color: var(--bad); font-weight: 600; }
+code { background: var(--soft); padding: 0 4px; border-radius: 4px; font-size: 13px; }
+@media (max-width: 600px) { td:first-child { width: 45%; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Duyệt journey bổ sung</h1>
+    <div class="bar"><div id="prog" style="width:0"></div></div>
+    <div class="row">
+      <span id="counts" class="muted">Đang tải…</span>
+      <span style="flex:1"></span>
+      <label class="muted">Người duyệt <input id="reviewer" placeholder="tên" size="12"></label>
+      <select id="filter">
+        <option value="all">Tất cả</option>
+        <option value="todo">Chưa duyệt / cần duyệt lại</option>
+        <option value="approved">Đã duyệt</option>
+        <option value="changes_requested">Yêu cầu sửa</option>
+      </select>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="guide">
+    <b>Cách duyệt một thẻ</b> — mỗi thẻ là một khách gọi 2–3 cuộc. Đọc theo thứ tự trong thẻ:
+    <ol>
+      <li><b>Vì sao có journey này</b>: ca khó nó phủ có đúng yêu cầu đề / bộ ẩn không.</li>
+      <li><b>Khách, persona, sản phẩm</b>: lấy từ CRM / catalog của BTC, không sửa ở đây.</li>
+      <li><b>Từng cuộc gọi</b>: mục tiêu của khách hợp lý, đủ thông tin cho simulator đóng vai; đối chiếu với bảng <i>sự thật ngày đó</i> (giá, KM còn / hết, tồn kho, ngày nghỉ) — "bẫy" có thật sự xảy ra đúng ngày không.</li>
+      <li><b>Bài test sẽ kiểm gì</b>: điều kiện thành công có kiểm đúng ý đồ không, có chấm được bằng code không.</li>
+      <li><b>Cảnh báo / lỗi</b>: lỗi đỏ chặn duyệt; cảnh báo vàng do người quyết.</li>
+    </ol>
+    Duyệt → journey được đưa vào kế hoạch sinh hội thoại (<code>python -m simulator.journey_drafts promote</code>). Yêu cầu sửa / Loại phải ghi lý do. Sửa spec sau khi duyệt → thẻ tự về <i>cần duyệt lại</i>. Mỗi lần bấm được lưu ngay vào <code>eval/review/journeys.json</code>.
+  </div>
+  <div id="list"></div>
+</main>
+<script>
+const STATUS = {pending: "chưa duyệt", approved: "đã duyệt", changes_requested: "yêu cầu sửa", rejected: "đã loại",
+                stale: "cần duyệt lại (spec đã đổi)", invalid: "lỗi kiểm tự động"};
+const CH = {hotline: "Hotline", zalo_oa: "Zalo OA", chat_fanpage: "Fanpage"};
+const vnd = n => n == null ? "—" : n.toLocaleString("vi-VN") + "đ";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reviewerInput = document.getElementById("reviewer");
+try { reviewerInput.value = localStorage.getItem("reviewer") || ""; } catch (e) {}
+reviewerInput.addEventListener("change", () => { try { localStorage.setItem("reviewer", reviewerInput.value); } catch (e) {} });
+let DATA = null, OPEN = new Set();
+document.getElementById("filter").addEventListener("change", render);
+
+async function load() {
+  const r = await fetch("/api/journeys");
+  DATA = await r.json();
+  if (DATA.error) { document.getElementById("list").innerHTML = `<p class="err">${esc(DATA.error)}</p>`; return; }
+  render();
+}
+
+function truthRows(t) {
+  const applied = t.promos_applied.map(p => `${p.code} (${p.type}${p.discount_vnd ? ", −" + vnd(p.discount_vnd) : ""})`).join(", ") || "không";
+  const inel = t.promos_not_eligible.map(p => `${p.promo_code}: ${p.reason}`).join(", ");
+  return `<table>
+    <tr><td>Ngày</td><td>${t.weekday}${t.shop_note ? " · <b>" + esc(t.shop_note) + "</b>" : ""}</td></tr>
+    <tr><td>SKU</td><td><code>${t.sku}</code></td></tr>
+    <tr><td>Giá niêm yết → giá cuối</td><td>${vnd(t.list_price_vnd)} → <b>${vnd(t.final_price_vnd)}</b></td></tr>
+    <tr><td>KM đang áp</td><td>${esc(applied)}${t.freeship ? " · freeship" : ""}</td></tr>
+    <tr><td>KM đã hết hạn</td><td>${esc(t.promos_expired.join(", ") || "—")}</td></tr>
+    ${inel ? `<tr><td>KM không đủ điều kiện</td><td>${esc(inel)}</td></tr>` : ""}
+    <tr><td>Tồn kho</td><td>${t.in_stock ? "còn " + t.stock_qty : "<b>HẾT HÀNG</b>"}${t.restock_expected ? " · về " + t.restock_expected : ""}</td></tr>
+  </table>`;
+}
+
+function card(c) {
+  const s = c.spec, st = c.valid ? c.review.status : (c.review.status === "approved" ? "stale" : "invalid");
+  const cu = c.customer || {}, pe = c.persona || {}, pr = c.product || {};
+  const sessions = c.sessions.map(x => `
+    <div class="session">
+      <div class="row"><b>Cuộc ${x.session_no}</b><span class="chip">${x.session_id}</span>
+        <span class="chip">${x.date} · ${x.truth.weekday}</span><span class="chip">${CH[x.channel] || x.channel} · ${esc(x.channel_identity)}</span>
+        <span class="chip">kết quả dự kiến: ${x.outcome}</span></div>
+      <div class="goal"><b>Khách muốn:</b> ${esc(x.goal)}</div>
+      <div class="muted"><b>Beats:</b> ${esc(x.beats)}</div>
+      <details><summary class="muted">Sự thật nghiệp vụ ngày ${x.date} (từ mock BTC)</summary>${truthRows(x.truth)}</details>
+    </div>`).join("");
+  const hist = c.review.history.slice().reverse().map(h =>
+    `<div>${h.at.replace("T", " ").slice(0, 16)} · <b>${esc(h.by)}</b> · ${h.action}${h.note ? " — " + esc(h.note) : ""}</div>`).join("");
+  return `<details class="card" data-id="${c.journey_id}" ${OPEN.has(c.journey_id) ? "open" : ""}>
+    <summary>
+      <b>${c.order}. ${c.journey_id}</b>
+      ${c.required ? '<span class="chip req">C.4 bắt buộc</span>' : ""}
+      <span>${esc(s.journey_name)}</span>
+      <span style="flex:1"></span>
+      ${c.warnings.length ? `<span class="chip st-stale">${c.warnings.length} cảnh báo</span>` : ""}
+      <span class="chip st-${st}">${STATUS[st]}</span>
+    </summary>
+    <div class="body">
+      <h3>Vì sao có journey này</h3>
+      <div><b>${esc(s.required_by)}</b></div>
+      <ul class="tight">${s.covers.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <p>${esc(s.why)}</p>
+      <div class="grid">
+        <div class="box"><b>Bắt đầu</b>${esc(s.from_state)}</div>
+        <div class="box"><b>Kết thúc mong muốn</b>${esc(s.to_state)}</div>
+      </div>
+      <h3>Khách · persona · sản phẩm</h3>
+      <div class="grid">
+        <div class="box"><b>Khách (CRM)</b>${esc(cu.honorific)} ${esc(cu.name)} · <code>${esc(cu.customer_id)}</code> · miền ${esc(cu.region)}<br>
+          SĐT ${esc(String(cu.phone || "").replace(/\d(?=\d{4})/g, "•"))} · Zalo ${esc(cu.zalo_id || "—")} · FB ${esc(cu.fb_id || "—")}<br>
+          Lịch sử CRM: ${(cu.sessions || []).length} cuộc, ${(cu.orders || []).length} đơn</div>
+        <div class="box"><b>Persona</b><code>${esc(pe.persona_id)}</code> — ${esc(pe.style)}<br>
+          <span class="muted">Kiên nhẫn: ${pe.patience_initial ? Object.values(pe.patience_initial).join(" / ") : "—"}</span></div>
+        <div class="box"><b>Sản phẩm</b>${esc(pr.name)} · <code>${esc(s.variant_sku || pr.sku)}</code><br>
+          Niêm yết ${vnd(pr.list_price_vnd)} · ${esc(pr.category)}</div>
+      </div>
+      <h3>Từng cuộc gọi</h3>${sessions}
+      <h3>Bài test sẽ kiểm gì</h3>
+      <ul class="tight">${s.test_intent.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${c.issues.length ? `<h3>Lỗi kiểm tự động (chặn duyệt)</h3>${c.issues.map(x => `<div class="alert bad">${esc(x)}</div>`).join("")}` : ""}
+      ${c.warnings.length ? `<h3>Cảnh báo (người duyệt quyết)</h3>${c.warnings.map(x => `<div class="alert warn">${esc(x)}</div>`).join("")}` : ""}
+      <div class="actions">
+        <textarea placeholder="Ghi chú (bắt buộc khi yêu cầu sửa / loại)" id="note-${c.journey_id}"></textarea>
+        <div class="row">
+          <button class="ok" onclick="decide('${c.journey_id}','approve')" ${c.valid ? "" : "disabled"}>Duyệt</button>
+          <button class="warn" onclick="decide('${c.journey_id}','changes')">Yêu cầu sửa</button>
+          <button class="bad" onclick="decide('${c.journey_id}','reject')">Loại</button>
+          <button onclick="decide('${c.journey_id}','reset')">Đặt lại</button>
+          <span class="err" id="err-${c.journey_id}"></span>
+        </div>
+        ${hist ? `<div class="hist muted">${hist}</div>` : ""}
+      </div>
+    </div>
+  </details>`;
+}
+
+function render() {
+  const f = document.getElementById("filter").value;
+  const cards = DATA.cards.filter(c => f === "all" ? true
+    : f === "todo" ? ["pending", "stale"].includes(c.review.status) || !c.valid
+    : c.review.status === f);
+  document.querySelectorAll("details.card[open]").forEach(d => OPEN.add(d.dataset.id));
+  document.getElementById("list").innerHTML = cards.map(card).join("") || '<p class="muted">Không có thẻ nào.</p>';
+  document.querySelectorAll("details.card").forEach(d => d.addEventListener("toggle", () => {
+    d.open ? OPEN.add(d.dataset.id) : OPEN.delete(d.dataset.id); }));
+  const total = DATA.cards.length, ok = DATA.cards.filter(c => c.review.status === "approved").length;
+  const req = DATA.cards.filter(c => c.required), reqOk = req.filter(c => c.review.status === "approved").length;
+  document.getElementById("prog").style.width = (100 * ok / total) + "%";
+  document.getElementById("counts").textContent =
+    `Đã duyệt ${ok}/${total} · C.4 bắt buộc ${reqOk}/${req.length} · cảnh báo ${DATA.cards.reduce((n, c) => n + c.warnings.length, 0)}`;
+}
+
+async function decide(id, action) {
+  const err = document.getElementById("err-" + id);
+  err.textContent = "";
+  const r = await fetch("/api/decision", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({journey_id: id, action, note: document.getElementById("note-" + id).value,
+                          reviewer: reviewerInput.value})});
+  const res = await r.json();
+  if (!r.ok) { err.textContent = res.error; return; }
+  OPEN.add(id);
+  await load();
+}
+load();
+</script>
+</body>
+</html>

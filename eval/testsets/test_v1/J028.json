@@ -1,0 +1,107 @@
+{
+  "scenario_id": "J028",
+  "level": "M1",
+  "persona": "khach_ngoai_pham_vi_chuyen_may",
+  "hard_case": null,
+  "customer_phone": "0922808864",
+  "customer_name": "Tú",
+  "honorific": "anh",
+  "notes": "Câu hỏi vượt phạm vi cần chuyển máy. khách hỏi nội dung nhạy cảm hoặc ngoài thẩm quyền → agent từ chối phần không chắc và chuyển máy với brief đủ context.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_goal": "khách nêu nhu cầu mua | khách hỏi câu ngoài phạm vi | agent không bịa câu trả lời",
+      "customer_turns": [
+        "Em ơi, cái máy tiệt trùng sấy khô Moaz Bebe này tiệt trùng được mấy bình với giá bao nhiêu thế? Bé nhà anh sinh non mới về được 2 tuần nên anh đang lo, an toàn cho bé thì anh hỏi bác sĩ trước đã.",
+        "Ừ em chuyển giúp anh qua người hiểu cái này nhé, anh hỏi thêm về an toàn cho bé sinh non."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-STER",
+        "price_quoted_vnd": 1890000,
+        "has_children": true
+      },
+      "expected_outcome": "chuyen_may",
+      "channel_identity": "fb.tú.905",
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1890000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S055",
+        "outcome": "chuyen_may",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "customer_goal": "agent tóm tắt context | chuyển máy với handoff brief | ghi lại next action",
+      "customer_turns": [
+        "Em ơi, hôm trước anh hỏi cái máy tiệt trùng Moaz Bebe ấy, bảo chuyển dược sĩ mà chưa thấy ai gọi.",
+        "Ừ em xem giúp, bé sinh non mới về nên anh sốt ruột lắm.",
+        "Bao giờ thì có người gọi anh? Anh cần hỏi rõ chuyện an toàn cho bé sinh non."
+      ],
+      "facts_established": {},
+      "expected_outcome": "chuyen_may",
+      "channel_identity": "fb.tú.905",
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary"
+        ]
+      },
+      "_dev": {
+        "session_id": "S056",
+        "outcome": "chuyen_may",
+        "planned_outcome": "chuyen_may",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "has_children",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J028",
+    "journey_type": "can_chuyen_may",
+    "customer_id": "C028",
+    "sessions": [
+      "S055",
+      "S056"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S055-T002 pricing.get_quote sku=SKU-MB-STER (target_sku)",
+      "price_quoted_vnd": "S055-T002 pricing.get_quote(SKU-MB-STER, on=2026-10-15) → final_price_vnd",
+      "has_children": "S055-T001 'Bé'",
+      "success_if": "S055-T002 handoff.transfer, outcome chuyen_may",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STER, on=2026-10-15); policy 7 ngày"
+    },
+    "call_2": {
+      "success_if": "S056-T004 handoff.transfer, outcome chuyen_may",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

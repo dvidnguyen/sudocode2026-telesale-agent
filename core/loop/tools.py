@@ -1,0 +1,331 @@
+"""The agent's tools: BTC's 9 business tools reached through the `mcp-catalog` server, plus
+`privacy__delete_data` (ours, QT-06) and `memory__search` (ours, over `mcp-memory`, read-only).
+
+This file is the harness policy layer; the servers hold no notion of a call:
+- Tool names use `__` instead of `.` (`crm.get_customer` → `crm__get_customer`); argument names follow
+  `schemas/tools.schema.json`.
+- `on` (call date) comes from `CallState.on`; hidden from the LLM.
+- PII: the LLM never sees a phone number. `customer_phone` is filled from `state.customer` (or from the vault
+  via `phone_ref="[PHONE_n]"` for another recipient); addresses are `[ADDRESS_n]` tokens restored from the
+  vault; phones in results are replaced by vault tokens (`core/loop/pii.py`).
+- `crm__get_customer` returns full data only for the customer identified in `state.customer` (known, verified);
+  otherwise names and honorifics only. `order__status` returns full orders only for that customer's orders.
+- `order__create` only takes a SKU quoted in this call (`pricing__get_quote`, a variant of a quoted product
+  counts) or in the Call Brief; otherwise `{"error": "sku_not_quoted"}`.
+- Server failures: timeout → `{"error": "tool_timeout"}`, protocol error → `{"error": "tool_error"}`; the
+  prompt tells the agent to say it will check again rather than invent a result.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from typing import Annotated, Literal
+
+from langchain.tools import ToolRuntime
+from langchain_core.tools import BaseTool, tool
+from pydantic import BaseModel, Field
+
+from core.btc_tools import load_btc_tools  # noqa: F401 (re-exported for tests)
+from core.loop import pii
+from core.loop.context import CallContext
+from core.loop.state import CallState
+from core.mcp.client import MCPClient, ToolError
+from core.mcp.proxies import CATALOG, MEMORY
+from core.memory.consolidate import tool_calls
+
+PHONE_REF = "SĐT người nhận nếu khác SĐT khách, dạng [PHONE_n]; bỏ trống = SĐT khách"
+
+
+class QuoteLine(BaseModel):
+    sku: str = Field(description="SKU hoặc variant_sku")
+    qty: int = Field(default=1, description="Số máy")
+
+
+class OrderLine(QuoteLine):
+    price_vnd: int = Field(description="Giá MỘT máy sau KM, lấy từ pricing__quote_order (units[].final_price_vnd)")
+
+
+def in_memory_client() -> MCPClient:
+    """Client over an in-process `mcp-catalog` with its own BTC state (tests, and callers without servers)."""
+    from mcp_servers.catalog.server import build_server
+
+    return MCPClient({CATALOG: build_server(load_btc_tools())}).start()
+
+
+def _sku(value: str | None) -> str | None:
+    return value.strip().upper() if isinstance(value, str) else value
+
+
+def _offered(state: CallState) -> set[str]:
+    """SKUs the customer was offered: quoted in this call or listed in the Call Brief."""
+    quoted = set()
+    for _, name, _, r in tool_calls(state.get("messages", [])):
+        if r.get("error"):
+            continue
+        if name == "pricing__get_quote" and r.get("sku"):
+            quoted.add(r["sku"])
+        elif name == "pricing__quote_order":
+            quoted |= {u["sku"] for u in r.get("units", []) if u.get("sku")}
+    brief = state.get("brief") or {}
+    return quoted | {p["sku"] for p in brief.get("products_advised", [])}
+
+
+def _is_offered(sku: str | None, offered: set[str]) -> bool:
+    return bool(sku) and any(sku == s or sku.startswith(f"{s}-") for s in offered)
+
+
+def _full_access(customer: dict) -> bool:
+    """Known and verified: tools may return that customer's orders and history."""
+    return customer.get("status") == "known" and customer.get("verified", True)
+
+
+class HandoffBrief(BaseModel):
+    """BTC `schemas/handoff_brief.schema.json`. `customer_phone`, `customer_id`, `generated_at` are set by the harness."""
+
+    customer_phone: str | None = Field(None, description="Bỏ trống: hệ thống tự điền SĐT khách")
+    customer_name: str | None = None
+    customer_id: str | None = Field(None, description="ID trong CRM nếu đã nhận diện")
+    channel: Literal["hotline", "chat_fanpage", "zalo_oa", "web_chat", "other"] | None = None
+    escalation_reason: Literal[
+        "cau_hoi_y_te", "ngoai_pham_vi_tai_lieu", "khach_yeu_cau_gap_nguoi",
+        "khieu_nai_nghiem_trong", "loi_he_thong", "khach_mat_kien_nhan", "khac",
+    ]
+    escalation_reason_detail: str | None = Field(None, description="Câu hỏi/nội dung cụ thể khiến phải chuyển")
+    conversation_summary: str = Field(
+        description="2–5 câu: khách cần gì, đã tư vấn gì, đang ở đâu trong quy trình",
+        min_length=20, max_length=800,
+    )
+    product_advised: str | None = Field(description="SKU hoặc variant_sku đã tư vấn, null nếu chưa có")
+    price_quoted_vnd: int | None = Field(description="Giá đã báo, null nếu chưa báo")
+    promo_code: str | None = None
+    facts_confirmed: dict = Field(default_factory=dict, description="Slot đã xác nhận, để người nhận không hỏi lại")
+    open_questions: list[str] = Field(description="Câu khách hỏi mà agent chưa trả lời được")
+    sentiment: Literal["binh_thuong", "hai_long", "kho_chiu", "gian"] | None = None
+    next_action: str = Field(description="Người nhận nên làm gì ngay")
+
+
+def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[BaseTool]:
+    """Tools over `client` (`in_memory_client()` when None). `memory=True` adds `memory__search` (needs the
+    `memory` server on the client)."""
+    client = client or in_memory_client()
+
+    def on_of(runtime: ToolRuntime[CallContext, CallState]) -> str:
+        return runtime.state.get("on") or "2026-10-15"
+
+    def vault_of(runtime: ToolRuntime[CallContext, CallState]) -> dict:
+        return runtime.state.get("pii") or {}
+
+    def phone_of(runtime: ToolRuntime[CallContext, CallState], ref: str | None = None) -> str | None:
+        """Real phone for a tool call: `ref` (vault token, or a raw phone) or the identified customer's phone."""
+        if ref:
+            value = pii.restore(ref, vault_of(runtime))
+            return value if pii.is_phone(value) else None
+        return (runtime.state.get("customer") or {}).get("phone")
+
+    async def run(name: str, **kwargs) -> dict:
+        try:
+            return await client.call(CATALOG, name, {k: v for k, v in kwargs.items() if v is not None})
+        except ToolError as exc:
+            return {"error": "tool_error", "detail": str(exc)[:200]}
+
+    def dump(result: dict, runtime: ToolRuntime[CallContext, CallState] | None = None) -> str:
+        text = json.dumps(result, ensure_ascii=False)
+        return pii.hide(text, vault_of(runtime)) if runtime is not None else text
+
+    async def call(name: str, runtime: ToolRuntime[CallContext, CallState] | None = None, **kwargs) -> str:
+        return dump(await run(name, **kwargs), runtime)
+
+    @tool("crm__get_customer")
+    async def crm_get_customer(
+        runtime: ToolRuntime[CallContext, CallState],
+        phone: Annotated[str | None, "SĐT khách, dạng [PHONE_n]"] = None,
+        zalo_id: Annotated[str | None, "Zalo ID"] = None,
+        fb_id: Annotated[str | None, "Facebook ID"] = None,
+    ) -> str:
+        """Tra khách theo SĐT hoặc định danh kênh. Trả về customer + đơn và phiên cũ.
+        `ambiguous=true` khi SĐT thuộc ≥2 hồ sơ: phải hỏi xác nhận danh tính."""
+        result = await run("crm__get_customer", phone=phone_of(runtime, phone) if phone else None,
+                           zalo_id=zalo_id, fb_id=fb_id)
+        current = runtime.state.get("customer") or {}
+        forgotten = (runtime.state.get("brief") or {}).get("forgotten")  # QT-06: treated as a new customer
+        if result.get("ambiguous"):
+            names = [{"name": c["name"], "honorific": c["honorific"]} for c in result["candidates"]]
+            result = {"found": True, "ambiguous": True, "candidates": names}
+        elif result.get("found") and (forgotten or not (
+            _full_access(current) and current.get("customer_id") == result["customer_id"]
+        )):
+            result = {"found": True, "ambiguous": False, "name": result["name"], "honorific": result["honorific"]}
+        return dump(result, runtime)
+
+    @tool("catalog__search")
+    async def catalog_search(
+        query: Annotated[str | None, "Từ khóa có dấu, mọi từ phải có trong tên/hãng/danh mục/SKU"] = None,
+        category: Annotated[str | None, "Tiền tố danh mục, vd 'gia-dung/may-loc-khong-khi'"] = None,
+        sku: Annotated[str | None, "SKU hoặc variant_sku"] = None,
+        max_price_vnd: Annotated[int | None, "Giá niêm yết tối đa"] = None,
+        min_room_area_m2: Annotated[int | None, "Diện tích phòng tối thiểu (máy lọc)"] = None,
+        include_discontinued: Annotated[bool, "Lấy cả SKU ngừng bán"] = False,
+    ) -> str:
+        """Tìm sản phẩm trong catalog. Giá ở đây là giá niêm yết, chưa có khuyến mãi."""
+        return await call(
+            "catalog__search", query=query, category=category, sku=_sku(sku), max_price_vnd=max_price_vnd,
+            min_room_area_m2=min_room_area_m2, include_discontinued=include_discontinued,
+        )
+
+    @tool("inventory__check")
+    async def inventory_check(sku: Annotated[str, "SKU hoặc variant_sku"], runtime: ToolRuntime[CallContext, CallState]) -> str:
+        """Kiểm tra tồn kho tại ngày cuộc gọi. Hết hàng có thể kèm `restock_expected`;
+        SKU ngừng bán kèm `successor_sku`."""
+        return await call("inventory__check", sku=_sku(sku), on=on_of(runtime))
+
+    @tool("pricing__get_quote")
+    async def pricing_get_quote(
+        sku: Annotated[str, "SKU hoặc variant_sku"],
+        runtime: ToolRuntime[CallContext, CallState],
+        qty: Annotated[int, "Số lượng"] = 1,
+        phone_ref: Annotated[str | None, PHONE_REF] = None,
+        address: Annotated[str | None, "Địa chỉ giao (xét KM theo vùng), dạng [ADDRESS_n] nếu đã có"] = None,
+        basket_skus: Annotated[list[str] | None, "Các SKU KHÁC trong cùng đơn, không gồm `sku`"] = None,
+    ) -> str:
+        """Giá cuối 1 đơn vị sau khuyến mãi còn hiệu lực tại ngày cuộc gọi (chọn KM có lợi nhất).
+        Phải gọi tool này trước khi báo giá hoặc tạo đơn."""
+        return await call(
+            "pricing__get_quote", runtime, sku=_sku(sku), on=on_of(runtime), qty=qty,
+            customer_phone=phone_of(runtime, phone_ref), address=pii.restore(address, vault_of(runtime)),
+            basket_skus=[_sku(s) for s in basket_skus] if basket_skus else None,
+        )
+
+    @tool("pricing__quote_order")
+    async def pricing_quote_order(
+        lines: Annotated[list[QuoteLine], "Các dòng của đơn: [{sku, qty}]"],
+        runtime: ToolRuntime[CallContext, CallState],
+        phone_ref: Annotated[str | None, PHONE_REF] = None,
+        address: Annotated[str | None, "Địa chỉ giao (xét KM theo vùng), dạng [ADDRESS_n] nếu đã có"] = None,
+    ) -> str:
+        """Giá TỪNG MÁY của một đơn nhiều dòng tại ngày cuộc gọi. Bắt buộc dùng thay pricing__get_quote khi đơn có
+        từ 2 máy lọc không khí trở lên: chỉ một máy (rẻ nhất) được giảm 50% (AIR-2ND-50), mỗi máy tối đa một KM.
+        Trả `units` (giá từng máy), `total_vnd`; giá mỗi máy dùng cho order__create(lines=...)."""
+        return await call(
+            "pricing__quote_order", runtime, lines=[{"sku": _sku(ln.sku), "qty": ln.qty} for ln in lines],
+            on=on_of(runtime), customer_phone=phone_of(runtime, phone_ref), address=pii.restore(address, vault_of(runtime)),
+        )
+
+    @tool("order__create")
+    async def order_create(
+        runtime: ToolRuntime[CallContext, CallState],
+        sku: Annotated[str | None, "SKU hoặc variant_sku (đơn một sản phẩm; bỏ trống khi dùng lines)"] = None,
+        qty: Annotated[int, "Số lượng"] = 1,
+        price_vnd: Annotated[int | None, "Giá 1 đơn vị SAU khuyến mãi, lấy từ pricing__get_quote"] = None,
+        lines: Annotated[list[OrderLine] | None, "Đơn nhiều dòng: [{sku, qty, price_vnd}], giá MỘT máy từ "
+                         "pricing__quote_order; máy cùng SKU khác giá thì mỗi máy một dòng qty=1"] = None,
+        promo_code: Annotated[str | None, "Mã KM đã báo khách"] = None,
+        payment: Annotated[Literal["COD", "bank", "momo", "zalopay"], "Cách thanh toán"] = "COD",
+        address: Annotated[str | None, "Địa chỉ giao, dạng [ADDRESS_n] nếu đã có"] = None,
+        phone_ref: Annotated[str | None, PHONE_REF] = None,
+        basket_skus: Annotated[list[str] | None, "Chỉ khi TÁCH đơn: các máy lọc không khí ở đơn khác cùng ngày"] = None,
+    ) -> str:
+        """Tạo MỘT đơn: `sku + qty + price_vnd` (một sản phẩm) hoặc `lines` (nhiều dòng). Lỗi có thể gặp:
+        sku_not_quoted (chưa báo giá mẫu này), out_of_stock, price_mismatch (giá khác báo giá, kèm expected_units),
+        cod_limit_exceeded (>10tr)."""
+        wanted = [_sku(ln.sku) for ln in lines] if lines else [_sku(sku)]
+        if not wanted or not all(_is_offered(s, _offered(runtime.state)) for s in wanted):
+            return dump({"error": "sku_not_quoted", "detail": "Mẫu này chưa được báo giá cho khách. Hỏi khách chọn mẫu "
+                         "nào, gọi pricing__get_quote (hoặc pricing__quote_order cho đơn nhiều máy) cho đúng mẫu đó "
+                         "rồi mới tạo đơn."})
+        phone = phone_of(runtime, phone_ref)
+        if not phone:
+            return dump({"error": "missing_phone", "detail": "Chưa có SĐT khách. Xin khách SĐT nhận hàng rồi truyền "
+                         "phone_ref=[PHONE_n]."})
+        return await call(
+            "order__create", runtime, customer_phone=phone, sku=_sku(sku) if not lines else None, qty=qty,
+            price_vnd=price_vnd if not lines else None,
+            lines=[{"sku": _sku(ln.sku), "qty": ln.qty, "price_vnd": ln.price_vnd} for ln in lines] if lines else None,
+            promo_code=promo_code, payment=payment, address=pii.restore(address, vault_of(runtime)), on=on_of(runtime),
+            basket_skus=[_sku(s) for s in basket_skus] if basket_skus else None,
+        )
+
+    @tool("order__status")
+    async def order_status(
+        runtime: ToolRuntime[CallContext, CallState],
+        order_id: Annotated[str | None, "Mã đơn"] = None,
+        by_phone: Annotated[bool, "True = tra theo SĐT khách đang nói chuyện"] = False,
+    ) -> str:
+        """Tra đơn theo mã đơn hoặc theo SĐT khách (gồm đơn cũ trong CRM và đơn vừa tạo)."""
+        current = runtime.state.get("customer") or {}
+        result = await run("order__status", order_id=order_id, customer_phone=current.get("phone") if by_phone else None)
+        mine = set()
+        if _full_access(current) and current.get("phone"):
+            own = await run("order__status", customer_phone=current["phone"])
+            mine = {o["order_id"] for o in own.get("orders", [])}
+        result["orders"] = [o if o.get("order_id") in mine else {"order_id": o.get("order_id"), "status": o.get("status")}
+                            for o in result.get("orders", [])]
+        return dump(result, runtime)
+
+    @tool("order__update")
+    async def order_update(
+        order_id: Annotated[str, "Mã đơn"],
+        action: Annotated[Literal["exchange_size", "exchange_product", "return", "update_address"], "Việc cần làm"],
+        runtime: ToolRuntime[CallContext, CallState],
+        new_variant_sku: Annotated[str | None, "variant_sku mới, bắt buộc khi đổi size/sản phẩm"] = None,
+        reason: Annotated[str | None, "Lý do"] = None,
+    ) -> str:
+        """Đổi size/sản phẩm hoặc trả hàng theo chính sách DT-03/DT-07. Trả phí, chênh lệch, tiền hoàn."""
+        return await call(
+            "order__update", runtime, order_id=order_id, action=action, new_variant_sku=_sku(new_variant_sku),
+            reason=reason, on=on_of(runtime),
+        )
+
+    @tool("schedule__callback")
+    async def schedule_callback(
+        callback_at: Annotated[str, "Thời điểm ISO 'YYYY-MM-DDTHH:MM', đã quy đổi từ lời khách theo ngày cuộc gọi"],
+        runtime: ToolRuntime[CallContext, CallState],
+        note: Annotated[str | None, "Ghi chú cho lần gọi lại"] = None,
+        phone_ref: Annotated[str | None, PHONE_REF] = None,
+    ) -> str:
+        """Đặt lịch gọi lại. Nếu rơi vào ngày nghỉ/ngoài giờ, lịch bị dời (`moved_from`) và phải báo khách."""
+        phone = phone_of(runtime, phone_ref)
+        if not phone:
+            return dump({"error": "missing_phone", "detail": "Chưa có SĐT để gọi lại. Xin khách SĐT rồi truyền phone_ref."})
+        return await call("schedule__callback", runtime, customer_phone=phone, callback_at=callback_at,
+                          note=pii.restore(note, vault_of(runtime)))
+
+    @tool("handoff__transfer")
+    async def handoff_transfer(brief: HandoffBrief, runtime: ToolRuntime[CallContext, CallState]) -> str:
+        """Chuyển máy cho người thật kèm handoff brief. Chỉ dùng khi ngoài phạm vi (y tế, khiếu nại nặng,
+        khách đòi gặp người...)."""
+        payload = brief.model_dump()
+        payload["customer_phone"] = phone_of(runtime, payload.get("customer_phone")) or ""
+        current = runtime.state.get("customer") or {}
+        payload["customer_id"] = payload.get("customer_id") or (current.get("customer_id") if not current.get("provisional") else None)
+        payload["generated_at"] = datetime.now().isoformat(timespec="seconds")
+        return await call("handoff__transfer", runtime, brief=payload)
+
+    @tool("privacy__delete_data")
+    def privacy_delete_data(reason: Annotated[str | None, "Lời khách, ngắn"] = None) -> str:
+        """Ghi nhận yêu cầu xóa dữ liệu cá nhân (QT-06). Chỉ gọi sau khi đã hỏi xác nhận lại một câu và khách
+        đồng ý. Hồ sơ và lịch sử tư vấn bị xóa khi kết thúc cuộc gọi; lịch sử đơn hàng vẫn giữ."""
+        return dump({"ok": True, "delete_within_hours": 72, "kept": "lịch sử đơn hàng (SĐT ẩn danh)",
+                     "after": "khách gọi lại được coi là khách mới"})
+
+    @tool("memory__search")
+    async def memory_search(
+        query: Annotated[str, "Từ khóa: sản phẩm, đơn, điều khách từng nói"],
+        runtime: ToolRuntime[CallContext, CallState],
+    ) -> str:
+        """Tìm trong lịch sử các cuộc trước của chính khách này (chỉ đọc). Dùng khi khách nhắc chuyện cũ mà
+        Call Brief không có."""
+        current = runtime.state.get("customer") or {}
+        if not _full_access(current):
+            return dump({"hits": [], "detail": "Chưa xác định khách, không tra lịch sử."})
+        try:
+            result = await client.call(MEMORY, "memory__search", {"customer_id": current["customer_id"], "query": query})
+        except ToolError as exc:
+            result = {"hits": [], "error": "tool_error", "detail": str(exc)[:200]}
+        return dump(result, runtime)
+
+    tools = [
+        crm_get_customer, catalog_search, inventory_check, pricing_get_quote, pricing_quote_order, order_create,
+        order_status, order_update, schedule_callback, handoff_transfer, privacy_delete_data,
+    ]
+    return tools + [memory_search] if memory else tools

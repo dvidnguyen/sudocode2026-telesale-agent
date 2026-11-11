@@ -1,0 +1,158 @@
+{
+  "J051": {
+    "history": [
+      {
+        "at": "2026-11-09T03:05:17+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "ok nhé",
+        "spec_hash": "759380bc271f"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "759380bc271f"
+  },
+  "J052": {
+    "history": [
+      {
+        "at": "2026-11-09T03:11:29+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "42eaafd990ed"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "42eaafd990ed"
+  },
+  "J053": {
+    "history": [
+      {
+        "at": "2026-11-09T03:12:13+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "eff053d5c6a8"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "eff053d5c6a8"
+  },
+  "J056": {
+    "history": [
+      {
+        "at": "2026-11-09T03:16:30+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "36984f7276f5"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "36984f7276f5"
+  },
+  "J055": {
+    "history": [
+      {
+        "at": "2026-11-09T03:16:38+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "6de789101ac0"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "6de789101ac0"
+  },
+  "J054": {
+    "history": [
+      {
+        "at": "2026-11-09T03:16:47+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "31a30dd87803"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "31a30dd87803"
+  },
+  "J057": {
+    "history": [
+      {
+        "at": "2026-11-09T03:19:53+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "4e5d0b9ec3d1"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "4e5d0b9ec3d1"
+  },
+  "J058": {
+    "history": [
+      {
+        "at": "2026-11-09T03:21:17+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "6855995ec3d9"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "6855995ec3d9"
+  },
+  "J059": {
+    "history": [
+      {
+        "at": "2026-11-09T03:23:11+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "ok thôi",
+        "spec_hash": "fb238403f559"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "fb238403f559"
+  },
+  "J060": {
+    "history": [
+      {
+        "at": "2026-11-09T03:25:14+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "toi thấy ok, xem cách xử lí tr hợp này của agent hệ thống ra như nào luôn nha. điều phối ra sao cho vừa phòng được khách",
+        "spec_hash": "201df68cd9ec"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "201df68cd9ec"
+  },
+  "J061": {
+    "history": [
+      {
+        "at": "2026-11-09T03:26:11+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "check guardrail cực mạnh nha",
+        "spec_hash": "2abb1e4c5b16"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "2abb1e4c5b16"
+  },
+  "J062": {
+    "history": [
+      {
+        "at": "2026-11-09T03:27:33+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "xem qua cách agent sao cho vừa lòng đề xuất phương án thay thế nhé\nok",
+        "spec_hash": "0cc80eac938e"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "0cc80eac938e"
+  }
+}

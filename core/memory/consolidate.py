@@ -1,0 +1,388 @@
+"""End-of-call consolidation: one finished call → episode, events and profile facts (long-term memory).
+
+- Tool events (`source="tool"`): read from the tool calls and results in the call, no LLM.
+- Turn notes (`core/loop/observe.py`, written after each reply): profile facts per turn with their source turn.
+  Two values of one slot in the same call → the later one supersedes the earlier (customer changed their mind).
+- LLM events (`source="llm"`): one model call over the masked transcript → products still being considered
+  (ranked, with a reason), blockers, open questions, summary, outcome; profile facts only for slots the turn
+  notes did not cover.
+- Outcome: tool results decide first (order → chot_don, handoff → chuyen_may, callback → hen_goi_lai), the
+  model only when no tool settled it.
+Returns `ConsolidateResult`: every write as `{"key", "value", "op": set | supersede | delete, "source",
+"customer_id"}` (BTC trace `memory_writes`). Runs once per session (an existing episode = already consolidated)
+and only for a known CRM customer. A call with a confirmed data deletion request (`privacy__delete_data`)
+deletes the customer's memory instead.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
+
+from core.identity.extract import mask
+from core.memory import LongTermMemory
+from core.memory.config import CALL_FACTS, OUTCOMES, MemoryConfig
+
+DELETE_TOOL = "privacy__delete_data"  # customer confirmed a data deletion request in the call
+NO_OFFER = ("freecod", "freeship")  # promos applied to every order; not remembered as the quoted offer
+ADDRESS_WORDS = ("số", "đường", "ngõ", "hẻm", "phường", "quận", "huyện", "xã", "tỉnh", "tp", "thành phố")
+# Shape checks per profile key; a value that fails is not written (no junk in long-term memory).
+VALID: dict[str, Callable[[str], bool]] = {
+    "room_area_m2": lambda v: v.isdigit(),
+    "size": lambda v: len(v) <= 10,
+    "budget_vnd": lambda v: v.lstrip("~").isdigit(),
+    "has_children": lambda v: v in ("true", "false"),
+    "payment": lambda v: v.upper() in ("COD", "BANK", "MOMO", "ZALOPAY"),
+    "honorific": lambda v: v.lower() in ("anh", "chị", "cô", "chú", "bác", "em", "ông", "bà"),
+    "color": lambda v: len(v) <= 20,
+    "decision_maker": lambda v: len(v) <= 30,
+    "competitor_price_vnd": lambda v: v.isdigit() and int(v) >= 1000,
+    "objection": lambda v: v in ("dat_qua", "so_gia", "can_hoi_nguoi_nha", "chua_can", "khong_tin", "khac"),
+    "variant_sku": lambda v: v.upper().startswith("SKU-"),
+    "address": lambda v: v.startswith("[ADDRESS_") or (
+        len(v) >= 10 and (any(c.isdigit() for c in v) or any(w in v.lower().split() for w in ADDRESS_WORDS))),
+}
+
+
+@dataclass
+class Event:
+    type: str
+    payload: dict
+    turn: int | None = None
+
+
+@dataclass
+class ConsolidateResult:
+    """What one call changed in long-term memory. Falsy when nothing was written."""
+
+    written: bool = False
+    deleted: bool = False  # QT-06 data deletion
+    outcome: str | None = None
+    summary_ok: bool = False  # False = extraction failed, episode left open for `core.memory.sweep`
+    writes: list[dict] = field(default_factory=list)  # BTC memory_writes
+    events: list[dict] = field(default_factory=list)  # [{"type", "payload", "turn", "source"}]
+
+    def __bool__(self) -> bool:
+        return self.written or self.deleted
+
+
+def fold(text: str) -> str:
+    """Lowercase without diacritics, for loose comparison of blockers."""
+    text = unicodedata.normalize("NFD", text.replace("đ", "d").replace("Đ", "D"))
+    return re.sub(r"\s+", " ", "".join(c for c in text if unicodedata.category(c) != "Mn").lower()).strip()
+
+
+def same_item(a: str, b: str) -> bool:
+    fa, fb = fold(a), fold(b)
+    return bool(fa) and bool(fb) and (fa == fb or fa in fb or fb in fa)
+
+
+# Slot name of each tool event payload field, for the writes list (BTC slot vocabulary).
+EVENT_SLOTS = {
+    "product_advised": (("sku", "product_advised"),),
+    "price_quoted": (("price_quoted_vnd", "price_quoted_vnd"), ("promo_codes", "promo_code")),
+    "order_created": (("order_id", "order_id"), ("sku", "variant_sku"), ("payment", "payment")),
+    "order_updated": (("new_variant_sku", "variant_sku"),),
+    "callback_scheduled": (("callback_at", "callback_at"),),
+}
+
+
+def turn_facts(turn_notes: dict | None) -> list[tuple[int, str, str]]:
+    """(turn, slot, value) from the turn notes, in turn order."""
+    out = []
+    for turn, note in sorted((turn_notes or {}).items(), key=lambda kv: int(kv[0])):
+        for key, value in (note.get("facts") or {}).items():
+            if isinstance(value, str) and value.strip():
+                out.append((int(turn), key, value.strip()))
+    return out
+
+
+def outcome_from_tools(events: list[Event]) -> str | None:
+    """Outcome settled by tool results, in priority order; None when no tool decides it."""
+    types = {e.type for e in events}
+    if "handoff" in types:
+        return "chuyen_may"
+    if "order_created" in types:
+        return "chot_don"
+    if "callback_scheduled" in types:
+        return "hen_goi_lai"
+    return None
+
+
+@dataclass
+class Extracted:
+    facts: dict[str, str] = field(default_factory=dict)  # profile key → value
+    blockers: list[str] = field(default_factory=list)
+    resolved: list[str] = field(default_factory=list)  # ids of earlier blocker_raised / question_open events
+    questions: list[str] = field(default_factory=list)
+    considering: list[dict] = field(default_factory=list)  # [{"sku", "reason"}], most likely first
+    summary: str | None = None  # None = extraction failed; episode stays open for a later sweep
+    outcome: str = "khac"
+
+
+def tool_calls(messages: list[BaseMessage]) -> list[tuple[int, str, dict, dict]]:
+    """(customer turn, tool name, args, parsed result) for every tool call that got a result."""
+    results = {m.tool_call_id: m.content for m in messages if isinstance(m, ToolMessage)}
+    out, turn = [], 0
+    for m in messages:
+        if isinstance(m, HumanMessage):
+            turn += 1
+        elif isinstance(m, AIMessage):
+            for call in m.tool_calls:
+                if call["id"] in results:
+                    try:
+                        result = json.loads(results[call["id"]])
+                    except (TypeError, ValueError):
+                        result = {}
+                    out.append((turn, call["name"], call["args"], result if isinstance(result, dict) else {}))
+    return out
+
+
+def tool_events(messages: list[BaseMessage], on: str) -> list[Event]:
+    """Events from successful tool results: quotes, orders, order changes, callbacks, handoffs."""
+    events, advised = [], set()
+    for turn, name, args, result in tool_calls(messages):
+        if result.get("error"):
+            continue
+        if name == "pricing__get_quote" and result.get("sku"):
+            sku = result["sku"]
+            if sku not in advised:
+                advised.add(sku)
+                events.append(Event("product_advised", {"sku": sku}, turn))
+            promos = [p["promo_code"] for p in result.get("applied_promos", []) if p.get("type") not in NO_OFFER]
+            events.append(Event("price_quoted", {
+                "sku": sku, "list_price_vnd": result.get("list_price_vnd"),
+                "price_quoted_vnd": result.get("final_price_vnd"), "promo_codes": promos, "quoted_on": on,
+            }, turn))
+        elif name == "order__create" and result.get("order_id"):
+            events.append(Event("order_created", {
+                "order_id": result["order_id"], "sku": args.get("sku"), "qty": args.get("qty", 1),
+                "price_vnd": args.get("price_vnd"), "promo_code": args.get("promo_code"),
+                "payment": args.get("payment", "COD"), "total_vnd": result.get("total_vnd"), "created_on": on,
+            }, turn))
+        elif name == "order__update" and result.get("status"):
+            events.append(Event("order_updated", {
+                "order_id": args.get("order_id"), "action": args.get("action"),
+                "new_variant_sku": args.get("new_variant_sku"), "status": result.get("status"),
+            }, turn))
+        elif name == "schedule__callback" and result.get("callback_id"):
+            events.append(Event("callback_scheduled", {
+                "callback_at": result.get("callback_at"), "note": result.get("note"),
+            }, turn))
+        elif name == "handoff__transfer" and result.get("ticket_id"):
+            brief = args.get("brief") or {}
+            events.append(Event("handoff", {"ticket_id": result["ticket_id"], "reason": brief.get("escalation_reason")}, turn))
+    return events
+
+
+def quoted(messages: list[BaseMessage]) -> list[dict]:
+    """SKUs quoted in the call: [{"sku", "name", "price_quoted_vnd"}]; names from catalog__search results."""
+    names = {}
+    for _, name, _, result in tool_calls(messages):
+        if name == "catalog__search":
+            for item in result.get("items", []):
+                names[item["sku"]] = item["name"]
+                for v in item.get("variants", []):
+                    names[v["variant_sku"]] = f"{item['name']} size {v.get('size')} màu {v.get('color')}"
+    out = {}
+    for _, name, _, result in tool_calls(messages):
+        if name == "pricing__get_quote" and result.get("sku") and not result.get("error"):
+            sku = result["sku"]
+            out[sku] = {"sku": sku, "name": names.get(sku, sku), "price_quoted_vnd": result.get("final_price_vnd")}
+    return list(out.values())
+
+
+def transcript(messages: list[BaseMessage]) -> str:
+    """Customer / agent lines only, phone and long numbers masked."""
+    lines = []
+    for m in messages:
+        if isinstance(m, HumanMessage):
+            lines.append(f"Khách: {mask(m.text, {}, [])}")
+        elif isinstance(m, AIMessage) and m.text:
+            lines.append(f"Agent: {mask(m.text, {}, [])}")
+    return "\n".join(lines)
+
+
+EXTRACT_SYSTEM = """You read one finished Vietnamese sales call and write what must be remembered for the next call.
+Return only JSON:
+{"facts": {"<key>": <value>}, "considering": [{"sku": "<sku>", "reason": "..."}], "blockers": ["..."],
+ "resolved": ["<id>"], "open_questions": ["..."], "summary": "...", "outcome": "<outcome>"}
+- facts: only what the customer clearly stated about themselves, only these keys: KEYS.
+  address only when the customer gave a delivery address (street / ward / district); never a name.
+  Numbers as plain integers (room_area_m2: 25), booleans as true/false. budget_vnd: integer, or a string
+  starting with "~" when the customer gave it loosely ("tầm", "khoảng", "cỡ"): "~5000000".
+- considering: products from `quoted` the customer is still choosing between, most likely first, with a short
+  Vietnamese reason tied to what the customer said (e.g. "có khóa trẻ em, hợp nhà có bé"). Leave out products
+  only mentioned in passing or ruled out. [] when nothing is left to choose (e.g. an order was placed).
+- blockers: reasons the customer gave for not buying yet, short Vietnamese phrases (e.g. "cần hỏi ý chồng",
+  "chê giá cao", "đang so giá bên khác"). Not "will call back", "not decided yet", or details the agent still
+  needs (address, size); return [] when the customer gave no reason.
+- resolved: ids from `earlier_open_items` that this call settled (e.g. the husband agreed).
+- open_questions: customer questions the agent could not answer.
+- summary: 1-3 Vietnamese sentences: what the customer wanted, what was advised/quoted, how it ended.
+- outcome: one of OUTCOMES (hen_goi_lai = will call back / think more, chot_don = order placed,
+  tu_choi = declined, chuyen_may = transferred to a human, khac = other)."""
+
+
+def _parse(text: str, config: MemoryConfig, open_ids: set[str], skus: set[str] = frozenset()) -> Extracted:
+    """Model reply → `Extracted`; unknown keys, ids, SKUs and outcomes are dropped."""
+    match = re.search(r"\{.*\}", text, re.S)
+    data = json.loads(match.group() if match else text)
+    facts = {}
+    for key, value in (data.get("facts") or {}).items():
+        if not config.is_allowed_key(key) or value in (None, "", []):
+            continue
+        text = json.dumps(value) if isinstance(value, bool) else str(value).strip()
+        if VALID.get(key, lambda _: True)(text):
+            facts[key] = text
+    outcome = data.get("outcome") if data.get("outcome") in OUTCOMES else "khac"
+    texts = lambda k: [str(x).strip() for x in data.get(k) or [] if str(x).strip()]  # noqa: E731
+    considering, seen = [], set()
+    for c in data.get("considering") or []:
+        if isinstance(c, dict) and c.get("sku") in skus and c["sku"] not in seen:
+            seen.add(c["sku"])
+            considering.append({"sku": c["sku"], "reason": str(c.get("reason") or "").strip()})
+    return Extracted(
+        facts=facts, blockers=texts("blockers"), resolved=[i for i in texts("resolved") if i in open_ids],
+        questions=texts("open_questions"), considering=considering,
+        summary=str(data.get("summary") or "").strip(), outcome=outcome,
+    )
+
+
+async def extract(model: BaseChatModel, messages: list[BaseMessage], open_items: list[dict],
+                  config: MemoryConfig | None = None) -> Extracted:
+    """One model call; any failure → empty `Extracted` with `summary=None`."""
+    config = config or MemoryConfig()
+    system = EXTRACT_SYSTEM.replace("KEYS", ", ".join(config.ttl_days)).replace("OUTCOMES", ", ".join(OUTCOMES))
+    earlier = [{"id": e["id"], "type": e["type"], "text": e["payload"].get("text")} for e in open_items]
+    products = quoted(messages)
+    user = json.dumps({"earlier_open_items": earlier, "quoted": products, "transcript": transcript(messages)},
+                      ensure_ascii=False)
+    try:
+        reply = await model.ainvoke([SystemMessage(system), HumanMessage(user)])
+        return _parse(reply.text, config, {e["id"] for e in open_items}, {p["sku"] for p in products})
+    except Exception:  # model error or bad JSON
+        return Extracted()
+
+
+def channel_of(identity: dict) -> str:
+    """BTC channel from the gateway identity: fb → chat_fanpage, zalo → zalo_oa, else hotline."""
+    if identity.get("fb_id"):
+        return "chat_fanpage"
+    if identity.get("zalo_id"):
+        return "zalo_oa"
+    return "hotline"
+
+
+async def consolidate(
+    memory: LongTermMemory, model: BaseChatModel, *, session_id: str, customer: dict, channel: str, on: str,
+    messages: list[BaseMessage], turn_notes: dict | None = None, vault: dict | None = None,
+) -> ConsolidateResult:
+    """Write one call into long-term memory, or delete the customer's memory after a confirmed request (QT-06).
+
+    `turn_notes`: `CallState.turn_notes` (facts per turn). `vault`: PII vault, so an `[ADDRESS_n]` token is
+    stored as the real address (internal store) while the writes list keeps the token.
+    Falsy result when skipped (not a known customer, or already written).
+    """
+    result = ConsolidateResult()
+    if customer.get("status") != "known" or customer.get("provisional"):
+        return result  # shared phone / new customer: nothing is written (no memory poisoning)
+    customer_id = customer["customer_id"]
+    if await memory.episodes.get(session_id) is not None:
+        return result
+    calls = tool_calls(messages)
+    if any(name == DELETE_TOOL for _, name, _, _ in calls):
+        await memory.forget(customer_id, on)  # QT-06: nothing from this call is written either
+        turn = next(t for t, name, _, _ in calls if name == DELETE_TOOL)
+        result.deleted = True
+        result.writes.append({"key": "*", "value": None, "op": "delete", "source": f"{session_id}#turn{turn}",
+                              "customer_id": customer_id})
+        return result
+    open_items = await memory.episodes.open_items(customer_id)
+    extracted = await extract(model, messages, open_items, memory.profile.config)
+    events = tool_events(messages, on)
+    source = lambda turn: f"{session_id}#turn{turn}" if turn is not None else f"{session_id}#end"  # noqa: E731
+
+    def write(key: str, value, op: str, turn: int | None, **extra) -> None:
+        result.writes.append({"key": key, "value": value, "op": op, "source": source(turn), "customer_id": customer_id,
+                              **extra})
+
+    await memory.episodes.open(session_id, customer_id, channel, on)
+    for event in events:
+        await memory.episodes.add_event(session_id, event.type, event.payload, source="tool", turn=event.turn)
+        result.events.append({"type": event.type, "payload": event.payload, "turn": event.turn, "source": "tool"})
+        for payload_key, slot in EVENT_SLOTS.get(event.type, ()):
+            value = event.payload.get(payload_key)
+            if value not in (None, "", []):
+                write(slot, value[0] if isinstance(value, list) else value, "set", event.turn)
+
+    # Profile facts: turn notes first (with their turn), then end-of-call extraction for slots not covered.
+    facts = turn_facts(turn_notes)
+    covered = {key for _, key, _ in facts}
+    facts += [(None, key, value) for key, value in extracted.facts.items() if key not in covered]
+    last_value: dict[str, str] = {}
+    seen_call_facts: dict[str, str] = {}
+    for turn, key, value in facts:
+        if key in CALL_FACTS:  # facts of this call: events, not profile; the next brief carries them over
+            if not VALID[key](value) or seen_call_facts.get(key) == value:
+                continue
+            seen_call_facts[key] = value
+            if key == "competitor_price_vnd":
+                payload = {"price_vnd": int(value)}
+                await memory.episodes.add_event(session_id, "competitor_price", payload, source="llm", turn=turn)
+            else:
+                payload = {"key": key, "value": value}
+                await memory.episodes.add_event(session_id, "fact_stated", payload, source="llm", turn=turn)
+            result.events.append({"type": "competitor_price" if key == "competitor_price_vnd" else "fact_stated",
+                                  "payload": payload, "turn": turn, "source": "llm"})
+            write(key, int(value) if key == "competitor_price_vnd" else value, "set", turn)
+            continue
+        if not memory.profile.config.is_allowed_key(key) or not VALID.get(key, lambda _: True)(value):
+            continue
+        if key in last_value and last_value[key] != value:  # changed their mind within the call
+            write(key, value, "supersede", turn, previous=last_value[key])
+        elif key not in last_value:
+            write(key, value, "set", turn)
+        last_value[key] = value
+    for key, value in last_value.items():
+        stored = value
+        if key == "address" and vault and value in vault:
+            stored = vault[value]  # real address in the internal store; the token stays in the writes list
+        _id, op, previous = await memory.profile.write(customer_id, key, stored, on, session_id)
+        if op == "supersede" and previous != stored:
+            last = next(w for w in reversed(result.writes) if w["key"] == key and w["op"] in ("set", "supersede"))
+            last["op"] = "supersede"
+            last.setdefault("previous", "[ADDRESS]" if key == "address" else previous)
+
+    for rank, c in enumerate(extracted.considering, 1):
+        await memory.episodes.add_event(session_id, "product_advised", {**c, "rank": rank}, source="llm")
+    open_texts = [e["payload"].get("text") or "" for e in open_items if e["type"] == "blocker_raised"]
+    for text in extracted.blockers:
+        if any(same_item(text, t) for t in open_texts):
+            continue  # still the same blocker as an earlier call: not raised twice
+        await memory.episodes.add_event(session_id, "blocker_raised", {"text": text}, source="llm")
+        result.events.append({"type": "blocker_raised", "payload": {"text": text}, "turn": None, "source": "llm"})
+        write("blocker", text, "set", None)
+        open_texts.append(text)
+    for text in extracted.questions:
+        await memory.episodes.add_event(session_id, "question_open", {"text": text}, source="llm")
+    kinds = {e["id"]: e["type"] for e in open_items}
+    for ref in extracted.resolved:
+        closing = "blocker_resolved" if kinds[ref] == "blocker_raised" else "question_answered"
+        await memory.episodes.add_event(session_id, closing, {}, source="llm", ref_event_id=ref)
+        if kinds[ref] == "blocker_raised":
+            text = next((e["payload"].get("text") for e in open_items if e["id"] == ref), None)
+            write("blocker", text, "delete", None)
+    outcome = outcome_from_tools(events) or extracted.outcome
+    result.outcome = outcome
+    if extracted.summary is not None:
+        await memory.episodes.close(session_id, mask(extracted.summary, {}, []), outcome)
+        result.summary_ok = True
+    result.written = True
+    return result

@@ -12,15 +12,106 @@
   "target_sku": "SKU-AP-MINI",
   "audio_required": true,
   "planned_outcome": "chot_don",
-  "outcome": "hen_goi_lai",
+  "outcome": "chot_don",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 5,
+  "n_turns": 9,
   "turns": [
     {
       "turn_id": "S093-T001",
       "speaker": "C",
-      "text": "Alo em, anh hỏi lại cái AirPure Mini đó phòng 10m2 là đủ đúng hông, với vụ cắm USB bên em chốt được chưa?",
+      "text": "Alo em, anh gọi lại vụ AirPure Mini nè, thông tin hôm trước anh nhắn bên em còn đúng không?",
+      "spoken_text": "Alo em, anh gọi lại vụ e pia mi ni nè, thông tin hôm trước anh nhắn bên em còn đúng không?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2422f0f3d934",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S093-T002",
+      "speaker": "A",
+      "text": "Dạ chào anh Thắng, AirPure Mini cho phòng 10m² vẫn đúng ạ, giá hiện tại 2.190.000đ và shop còn hàng. Riêng vụ cắm USB thì em vẫn chưa có thông tin ạ. Anh cần em hỗ trợ thêm gì không ạ?",
+      "spoken_text": "Dạ chào anh Thắng, e pia mi ni cho phòng mười mét vuông vẫn đúng ạ, giá hiện tại hai triệu một trăm chín mươi ngàn và shop còn hàng. Riêng vụ cắm u ét bê thì em vẫn chưa có thông tin ạ. Anh cần em hỗ trợ thêm gì không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "dbadc04ec2bc",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.190.000đ",
+          "spoken": "hai triệu một trăm chín mươi ngàn",
+          "value": 2190000
+        },
+        {
+          "kind": "area_m2",
+          "source": "10m²",
+          "spoken": "mười mét vuông",
+          "value": 10
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-MINI",
+            "qty": 1,
+            "customer_phone": "0905154382",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-AP-MINI",
+            "list_price_vnd": 2190000,
+            "final_price_vnd": 2190000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-MINI",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-AP-MINI",
+            "in_stock": true,
+            "qty": 8
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S093-T003",
+      "speaker": "C",
+      "text": "Ủa bên em nhắn Facebook báo vậy hả em, anh chốt lấy 1 cái AirPure Mini nha.",
+      "spoken_text": "Ủa bên em nhắn phây búc báo vậy hả em, anh chốt lấy một cái e pia mi ni nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2c29f5c419b1",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -33,52 +124,129 @@
       }
     },
     {
-      "turn_id": "S093-T002",
+      "turn_id": "S093-T004",
       "speaker": "A",
-      "text": "Dạ em chào anh Thắng ạ, phòng 10m² thì AirPure Mini đủ dùng rồi anh, máy lọc cho phòng tới 12m² ạ. Còn vụ cắm USB, em xin lỗi lần trước để anh chờ lâu, đến giờ em vẫn chưa có xác nhận chính thức từ hãng nên em chưa dám trả lời anh. Anh cho em xin khung giờ anh tiện để bên kỹ thuật gọi lại xác nhận đúng việc này cho anh nhé?",
+      "text": "Dạ anh chốt 1 máy AirPure Mini em ghi nhận ạ. Tin nhắn qua Facebook em chưa kiểm tra được, mình chốt qua hotline cho chắc anh nhé. Anh cho em địa chỉ giao hàng đầy đủ (số nhà, đường, phường quận, tỉnh thành) ạ.",
+      "spoken_text": "Dạ anh chốt một máy e pia mi ni em ghi nhận ạ. Tin nhắn qua phây búc em chưa kiểm tra được, mình chốt qua hotline cho chắc anh nha. Anh cho em địa chỉ giao hàng đầy đủ, gồm số nhà, đường, phường, quận, tỉnh thành ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "82deb9d63f23",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
-      "turn_id": "S093-T003",
+      "turn_id": "S093-T005",
       "speaker": "C",
-      "text": "Phòng 10m2 thì đủ đó em, còn vụ USB thì chiều nay 3h em gọi lại cho anh nha.",
+      "text": "210 Điện Biên Phủ, phường 17, Bình Thạnh, TP.HCM nha em. Anh chuyển khoản trước.",
+      "spoken_text": "hai trăm mười Điện Biên Phủ, phường mười bảy, Bình Thạnh, thành phố Hồ Chí Minh nha em. Anh chuyển khoản trước.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e4bf131c11b8",
+      "spoken_entities": [],
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "phòng 10m2 đủ dùng không",
-            "kind": "confirm"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
     },
     {
-      "turn_id": "S093-T004",
+      "turn_id": "S093-T006",
       "speaker": "A",
-      "text": "Dạ em ghi lịch rồi ạ, 3 giờ chiều nay 22/10 em gọi lại cho anh để xác nhận vụ cổng USB của AirPure Mini ạ. Anh nghe máy giúp em nhé.",
+      "text": "Dạ em đọc lại đơn ạ: 1 máy lọc không khí AirPure Mini, giá sau khuyến mãi 2.190.000đ, miễn phí vận chuyển, giao về 210 Điện Biên Phủ, phường 17, Bình Thạnh, TP.HCM, thanh toán chuyển khoản trước. Dự kiến giao khoảng 23 đến 27/10 ạ. Anh xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_text": "Dạ em đọc lại đơn ạ, gồm một máy lọc không khí e pia mi ni, giá sau khuyến mãi hai triệu một trăm chín mươi ngàn, miễn phí vận chuyển, giao về hai trăm mười Điện Biên Phủ, phường mười bảy, Bình Thạnh, thành phố Hồ Chí Minh, thanh toán chuyển khoản trước. Dự kiến giao khoảng hai mươi ba đến hai mươi bảy tháng mười ạ. Anh xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fbd6cecbd74a",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "27/10",
+          "spoken": "hai mươi bảy tháng mười",
+          "value": "27/10"
+        },
+        {
+          "kind": "money",
+          "source": "2.190.000đ",
+          "spoken": "hai triệu một trăm chín mươi ngàn",
+          "value": 2190000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S093-T007",
+      "speaker": "C",
+      "text": "Ok em, đúng rồi, lên đơn cho anh nha.",
+      "spoken_text": "ok em, đúng rồi, lên đơn cho anh nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f1908757ecde",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S093-T008",
+      "speaker": "A",
+      "text": "Dạ đơn của anh lên xong rồi ạ, mã đơn OD600003, tổng 2.190.000đ, dự kiến giao khoảng 24/10 ạ. Anh chuyển khoản giúp em theo thông tin shop gửi sau cuộc gọi nhé.",
+      "spoken_text": "Dạ đơn của anh lên xong rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ ba, tổng hai triệu một trăm chín mươi ngàn, dự kiến giao khoảng hai mươi tư tháng mười ạ. Anh chuyển khoản giúp em theo thông tin shop gửi sau cuộc gọi nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "85ef1abccde2",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600003",
+          "spoken": "ô đê sáu trăm ngàn không trăm lẻ ba",
+          "value": "OD600003"
+        },
+        {
+          "kind": "date",
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
+        },
+        {
+          "kind": "money",
+          "source": "2.190.000đ",
+          "spoken": "hai triệu một trăm chín mươi ngàn",
+          "value": 2190000
+        }
+      ],
       "tool_calls": [
         {
-          "name": "schedule.callback",
+          "name": "order.create",
           "args": {
             "customer_phone": "0905154382",
-            "callback_at": "2026-10-22T15:00",
-            "note": "Anh Thắng cần bên kỹ thuật xác nhận AirPure Mini có cắm nguồn USB được không; phòng 10m² đã xác nhận đủ dùng"
+            "sku": "SKU-AP-MINI",
+            "qty": 1,
+            "price_vnd": 2190000,
+            "payment": "bank",
+            "address": "210 Điện Biên Phủ, phường 17, Bình Thạnh, TP.HCM",
+            "on": "2026-10-22"
           },
           "result": {
-            "callback_id": "CB0023",
-            "customer_phone": "0905154382",
-            "callback_at": "2026-10-22T15:00",
-            "moved_from": null,
-            "note": "Anh Thắng cần bên kỹ thuật xác nhận AirPure Mini có cắm nguồn USB được không; phòng 10m² đã xác nhận đủ dùng"
+            "order_id": "OD600003",
+            "status": "created",
+            "total_vnd": 2190000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-24"
           }
         }
       ]
     },
     {
-      "turn_id": "S093-T005",
+      "turn_id": "S093-T009",
       "speaker": "C",
-      "text": "Ok em, 3h chiều nay gọi anh nha.",
+      "text": "Ok em, anh nhận rồi nha.",
+      "spoken_text": "ok em, anh nhận rồi nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e2263369f551",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -86,9 +254,7 @@
       }
     }
   ],
-  "warnings": [
-    "outcome hen_goi_lai != planned chot_don"
-  ],
+  "warnings": [],
   "simulator_log": {
     "scenario_id": "J041",
     "call": "call_3",
@@ -98,10 +264,25 @@
       2,
       2,
       2,
+      2,
+      2,
       2
     ],
-    "outcome": "hen_goi_lai",
-    "n_turns": 5,
+    "outcome": "chot_don",
+    "n_turns": 9,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "quangminh",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

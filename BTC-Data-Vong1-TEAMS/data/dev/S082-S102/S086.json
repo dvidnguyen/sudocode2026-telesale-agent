@@ -13,14 +13,14 @@
   "audio_required": false,
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
-  "outcome_source": "customer",
+  "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 9,
+  "n_turns": 14,
   "turns": [
     {
       "turn_id": "S086-T001",
       "speaker": "C",
-      "text": "em ơi, cái AirPure X màng lọc thay bn lâu 1 lần, giá màng bn thế",
+      "text": "hom truoc hoi AirPure X, mang loc thay bn lau, bn tien",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,33 +30,13 @@
     {
       "turn_id": "S086-T002",
       "speaker": "A",
-      "text": "Dạ màng lọc AirPure X mình thay khoảng 8–12 tháng một lần, tùy môi trường dùng anh ạ. Giá màng lọc thay thế là 690.000đ ạ.",
-      "tool_calls": [
-        {
-          "name": "catalog.search",
-          "args": {
-            "sku": "SKU-AP-FLT-X"
-          },
-          "result": {
-            "items": [
-              {
-                "sku": "SKU-AP-FLT-X",
-                "name": "Màng lọc thay thế AirPure X/Y",
-                "category": "gia-dung/phu-kien",
-                "list_price_vnd": 690000,
-                "attributes": {},
-                "variants": []
-              }
-            ],
-            "total": 1
-          }
-        }
-      ]
+      "text": "Dạ anh Cường, màng lọc thay cho AirPure X thường thay khoảng 8–12 tháng tùy môi trường ạ. Giá em chưa có thông tin ngay lúc này, để em kiểm tra rồi báo anh chính xác nhé.",
+      "tool_calls": []
     },
     {
       "turn_id": "S086-T003",
       "speaker": "C",
-      "text": "uk em. hom qua hen 9h goi ma ko thay gi, de anh goi hotline cho nhanh nhe",
+      "text": "the a goi hotline cho nhanh vay, h co ai nghe may k em",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -66,13 +46,13 @@
     {
       "turn_id": "S086-T004",
       "speaker": "A",
-      "text": "Dạ em xin lỗi anh Cường, lịch hẹn hôm qua của mình đã bị dời rồi ạ. Em hỗ trợ anh luôn trên đây nhé, anh cần em kiểm tra thêm gì về AirPure X ạ?",
+      "text": "Dạ em là trợ lý ảo của shop ạ, hiện em chưa chuyển máy được ngay. Em ghi nhận và em sẽ nhờ người phụ trách kiểm tra giá màng lọc cho anh rồi gọi lại ạ.",
       "tool_calls": []
     },
     {
       "turn_id": "S086-T005",
       "speaker": "C",
-      "text": "Doi luc nao the, co ai bao anh dau. Thoi de anh goi hotline cho nhanh",
+      "text": "the so hotline ben em so may, lat anh goi",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -82,39 +62,91 @@
     {
       "turn_id": "S086-T006",
       "speaker": "A",
-      "text": "Dạ em xin lỗi anh Cường, lịch hẹn của mình đã bị dời rồi ạ. Nếu anh muốn, em có thể hỗ trợ luôn trên đây hoặc em ghi nhận để bên hotline gọi lại cho anh ạ.",
+      "text": "Dạ anh Cường, em là trợ lý ảo của shop ạ. Nếu anh muốn, em ghi nhận để bên phụ trách kiểm tra giá màng lọc rồi phản hồi lại anh sau ạ.",
       "tool_calls": []
     },
     {
       "turn_id": "S086-T007",
       "speaker": "C",
-      "text": "Thôi anh tự gọi hotline cho nhanh, bên đó có biết anh nhắn gì ko em?",
+      "text": "a hoi so hotline co ma, e ko doc so a goi kieu j",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
-        "agent_unresponsive": false
+        "agent_unresponsive": true
       }
     },
     {
       "turn_id": "S086-T008",
       "speaker": "A",
-      "text": "Dạ có anh ạ, em sẽ ghi nhận nội dung anh vừa nhắn để bên hotline nắm được. Anh muốn em chuyển tiếp giúp phần nào thì nhắn ngắn cho em nhé.",
+      "text": "Dạ anh Cường, em chưa thể đọc số hotline trực tiếp ở đây ạ. Nếu anh muốn, em ghi nhận để bên phụ trách kiểm tra giá màng lọc rồi phản hồi lại anh sau ạ.",
       "tool_calls": []
     },
     {
       "turn_id": "S086-T009",
       "speaker": "C",
-      "text": "ok, the anh goi hotline day, nho noi ben do anh hoi mang loc roi nhe",
+      "text": "chan that, the lat co ai goi cho a ko",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
+    },
+    {
+      "turn_id": "S086-T010",
+      "speaker": "A",
+      "text": "Dạ có ạ, em sẽ ghi nhận để bên phụ trách kiểm tra rồi gọi lại cho anh. Anh tiện nghe máy lúc mấy giờ hôm nay hoặc ngày mai ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S086-T011",
+      "speaker": "C",
+      "text": "8h tối nay gọi anh nhé, mà gọi được ko đấy",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S086-T012",
+      "speaker": "A",
+      "text": "Dạ được anh, em đã ghi lịch gọi lại lúc 20:00 hôm nay ạ. Em sẽ liên hệ anh đúng giờ để kiểm tra và báo lại giá màng lọc AirPure X nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0930976582",
+            "callback_at": "2026-10-17T20:00",
+            "note": "Anh Cường hỏi giá màng lọc AirPure X, hẹn gọi lại kiểm tra và phản hồi"
+          },
+          "result": {
+            "callback_id": "CB0003",
+            "customer_phone": "0930976582",
+            "callback_at": "2026-10-17T20:00",
+            "moved_from": null,
+            "note": "Anh Cường hỏi giá màng lọc AirPure X, hẹn gọi lại kiểm tra và phản hồi"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S086-T013",
+      "speaker": "C",
+      "text": "uh 8h a đợi, mà bên e nắm đc a hỏi j chưa đấy",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S086-T014",
+      "speaker": "A",
+      "text": "Dạ em nắm là anh đang hỏi giá màng lọc thay cho AirPure X ạ. Em sẽ kiểm tra rồi báo anh ngay nhé.",
+      "tool_calls": []
     }
   ],
-  "warnings": [
-    "PB-03: customer asked to follow up later but no successful schedule.callback"
-  ],
+  "warnings": [],
   "simulator_log": {
     "scenario_id": "J039",
     "call": "call_2",
@@ -126,10 +158,12 @@
       3,
       3,
       3,
+      3,
+      3,
       3
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 9,
+    "n_turns": 14,
     "ended_by": "customer"
   }
 }

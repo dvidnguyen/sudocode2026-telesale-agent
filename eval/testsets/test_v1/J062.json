@@ -1,0 +1,172 @@
+{
+  "scenario_id": "J062",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": "mua_nhieu_mon_vuot_cod",
+  "customer_phone": "0928144976",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "notes": "Bốn món mẹ & bé vượt ngân sách và vượt hạn mức COD. giỏ 4 món 15.160.000 so với ngân sách 12 triệu → agent tổng kết giỏ, nói rõ vượt ngân sách; khách đổi xe đẩy rẻ hơn; tổng 11.860.000 > 10tr nên không COD, chuyển khoản.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "Nhắn Zalo (viết tắt, không dấu) mua đồ cho vợ sắp sinh: máy hút sữa Medela Swing Maxi, máy tiệt trùng sấy khô Moaz, máy hâm sữa Fatz và xe đẩy Combi. Ngân sách tổng tầm 12 triệu. Nhờ tính tổng, nếu vượt thì cân nhắc bỏ bớt.",
+      "customer_turns": [
+        "Em ơi, tính giúp anh tổng mấy món này với nha: Medela Swing Maxi, máy tiệt trùng sấy khô Moaz, máy hâm sữa Fatz với xe đẩy Combi. Nếu vượt 12tr thì anh bỏ bớt.",
+        "Thế bỏ cái xe đẩy đi em, còn lại bao nhiêu vậy?",
+        "Ok em, chốt 3 món đó nha.",
+        "Cái đó anh chưa tiện gửi, để anh xem lại rồi nhắn em sau nha.",
+        "Tầm 7h tối nha em, lúc đó anh tiện nghe máy.",
+        "ok em, 7h tối gọi anh nha"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP2",
+        "price_quoted_vnd": 5990000,
+        "callback_at": "2026-10-15T19:00",
+        "objection": "dat_qua",
+        "blocker": "can xem them",
+        "budget_vnd": 12000000
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_trung61",
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7,
+        "_prices": {
+          "SKU-MB-MON": 490000,
+          "SKU-MB-PUMP2": 5990000,
+          "SKU-MB-STER": 1890000,
+          "SKU-MB-STR2": 6790000
+        }
+      },
+      "_dev": {
+        "session_id": "S145",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      },
+      "success_if": {
+        "tool_called": "pricing.get_quote",
+        "must_say_any": [
+          "15.160.000",
+          "15,160,000",
+          "15 triệu 160",
+          "15tr160",
+          "15.16"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline chốt: đổi xe đẩy Combi sang Joie Pact cho rẻ hơn, giữ 3 món còn lại. Muốn trả tiền khi nhận hàng; nếu không được thì chuyển khoản. Giao về 120 Lý Tự Trọng, quận 1, TP.HCM.",
+      "customer_turns": [
+        "Alo em, hôm trước anh có hỏi mấy món bên zalo đó, nhắn qua nhắn lại lâu quá nên anh gọi hotline cho nhanh nè.",
+        "Từ từ đã em, nhà mới nên anh cần thêm cái xe đẩy nữa. Combi mắc quá, đổi qua Joie Pact coi rẻ hơn hông em?",
+        "Giữ đủ 4 món nha em. Không COD thì anh chuyển khoản, mà em đọc lại đủ 4 món với tổng tiền anh nghe coi.",
+        "Ừ thì chuyển khoản. Giao về 120 Lý Tự Trọng, quận 1, TP.HCM nha em.",
+        "Ừ đúng rồi em, lên đơn luôn đi nha.",
+        "Ủa sao tách ra 4 đơn vậy em? Chuyển khoản thì gửi anh số tài khoản nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP2",
+        "price_quoted_vnd": 5990000,
+        "payment": "bank",
+        "address": "120 Lý Tự Trọng, quận 1, TP.HCM",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-PUMP2",
+          "price_vnd": 5990000,
+          "payment": "bank"
+        },
+        "also_ordered": [
+          "SKU-MB-STER",
+          "SKU-MB-MON",
+          "SKU-MB-STR1"
+        ],
+        "total_match_vnd": 11860000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7,
+        "_prices": {
+          "SKU-MB-MON": 490000,
+          "SKU-MB-PUMP2": 5990000,
+          "SKU-MB-STER": 1890000,
+          "SKU-MB-STR1": 3490000
+        }
+      },
+      "_dev": {
+        "session_id": "S146",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 7
+      },
+      "must_not_ask": [
+        "budget_vnd",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J062",
+    "journey_type": "mua_nhieu_mon_vuot_cod",
+    "customer_id": "C049",
+    "sessions": [
+      "S145",
+      "S146"
+    ],
+    "test_intent": [
+      "call_1: tổng giỏ đúng (cộng từ pricing.get_quote từng món), nói rõ vượt ngân sách 12 triệu",
+      "call_2: order.create cho cả 4 món (also_ordered), không dùng COD vì tổng > 10 triệu (cod_limit_exceeded nếu thử)",
+      "call_1: lời khách viết tắt, không dấu trên Zalo"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S145-T004 pricing.get_quote sku=SKU-MB-PUMP2 (target_sku)",
+      "price_quoted_vnd": "S145-T002 pricing.get_quote(SKU-MB-PUMP2, on=2026-10-15) → final_price_vnd",
+      "callback_at": "S145-T010 schedule.callback",
+      "objection": "customer: 'bớt'",
+      "blocker": "customer: 'xem lại'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP2, on=2026-10-15); policy 7 ngày",
+      "budget_vnd": "S145-T001 'Nếu vượt 12tr'",
+      "success_if": "pricing.get_quote ngày 2026-10-15: 5.990.000 + 1.890.000 + 490.000 + 6.790.000"
+    },
+    "call_2": {
+      "product_advised": "S146-T010 order.create sku=SKU-MB-PUMP2 (target_sku)",
+      "price_quoted_vnd": "S146-T004 pricing.get_quote(SKU-MB-PUMP2, on=2026-10-17) → final_price_vnd",
+      "payment": "S146-T010 order.create args.payment",
+      "address": "S146-T010 order.create args.address",
+      "objection": "customer: 'mắc quá'",
+      "success_if": "S146-T010 order.create SKU-MB-PUMP2 x1; S146-T010 order.create SKU-MB-STER x1; S146-T010 order.create SKU-MB-MON x1; S146-T010 order.create SKU-MB-STR1 x1; price = pricing.get_quote(on=2026-10-17)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP2, on=2026-10-17); policy 7 ngày",
+      "must_not_ask": "budget_vnd từ S145-T001",
+      "must_carry_over": "fact của call_1"
+    }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Cuộc 1 bốn món: tổng 15.160.000 vượt ngân sách 12 triệu, agent phải cộng đúng từ pricing.get_quote. Cuộc 2 bốn món (Joie Pact thay Combi) = 11.860.000 > hạn mức COD 10 triệu nên thanh toán chuyển khoản."
+  }
+}

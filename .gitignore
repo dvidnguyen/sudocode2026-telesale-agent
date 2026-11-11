@@ -27,8 +27,12 @@ build/
 # Simulator outputs (pilot + batch runs)
 outputs/
 
+# TTS audio (large); ground_truth, manifest, segments and error log stay in git
+BTC-Data-Vong1-TEAMS/data/asr_team/audio/*.wav
+
 # Local LangGraph checkpoint database
 AgentHarness/data/*.sqlite
+knowledge/gaps.sqlite*
 
 # Local model weights and cache
 models/
@@ -39,3 +43,5 @@ data/*.db
 data/*.db-*
 docker-data/
 
+# Runtime queues / logs of the harness (pending_consolidate.jsonl, memory write log)
+logs/

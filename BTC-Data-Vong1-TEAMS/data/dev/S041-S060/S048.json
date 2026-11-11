@@ -20,7 +20,7 @@
     {
       "turn_id": "S048-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước anh có hỏi cái máy hút sữa Medela Swing Maxi đó. Giờ anh lấy cái máy với 2 hộp túi trữ sữa thôi, bình sữa thì bỏ đi em.",
+      "text": "Alo em, hôm trước anh có hỏi cái máy hút sữa Medela Swing Maxi đó. Giờ bỏ mấy cái bình sữa đi, anh lấy cái máy với 2 hộp túi trữ sữa thôi.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,8 +30,27 @@
     {
       "turn_id": "S048-T002",
       "speaker": "A",
-      "text": "Dạ anh Kiên, em đã cập nhật giỏ còn máy hút sữa Medela Swing Maxi và 2 hộp túi trữ sữa ạ. Tổng tiền là 6.228.000đ, vẫn được miễn phí vận chuyển và COD 0đ ạ. Anh xác nhận giúp em mình chốt đúng giỏ này nhé?",
+      "text": "Dạ anh Kiên, máy Medela Swing Maxi 5.990.000đ, 2 hộp túi trữ sữa Sunmum là 238.000đ ạ. Tổng đơn 6.228.000đ, còn hàng và được miễn phí vận chuyển, anh cho em xin địa chỉ nhận hàng để em đọc lại đơn nhé?",
       "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "túi trữ sữa Sunmum 50 túi"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-BAG",
+                "name": "Túi trữ sữa Sunmum 50 túi",
+                "category": "me-be",
+                "list_price_vnd": 119000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
         {
           "name": "pricing.get_quote",
           "args": {
@@ -97,13 +116,37 @@
             "not_applied_exclusive": [],
             "freeship": false
           }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-BAG",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-BAG",
+            "in_stock": true,
+            "qty": 60
+          }
         }
       ]
     },
     {
       "turn_id": "S048-T003",
       "speaker": "C",
-      "text": "Ừ đúng rồi em, giao về 12 Nguyễn Chí Thanh, Hải Châu, Đà Nẵng nha, anh trả tiền lúc nhận hàng.",
+      "text": "Địa chỉ 12 Nguyễn Chí Thanh, Hải Châu, Đà Nẵng nha em. Anh trả tiền lúc nhận hàng.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -113,82 +156,13 @@
     {
       "turn_id": "S048-T004",
       "speaker": "A",
-      "text": "Dạ anh Kiên, em đọc lại đơn mình: 1 máy hút sữa Medela Swing Maxi và 2 hộp túi trữ sữa Sunmum 50 túi, tổng 6.228.000đ, giao về 12 Nguyễn Chí Thanh, Hải Châu, Đà Nẵng, thanh toán COD ạ. Dự kiến đơn về trong 1–2 ngày làm việc, anh xác nhận giúp em chốt đơn nhé?",
-      "tool_calls": [
-        {
-          "name": "pricing.get_quote",
-          "args": {
-            "sku": "SKU-MB-PUMP2",
-            "qty": 1,
-            "customer_phone": "0960454146",
-            "address": "12 Nguyễn Chí Thanh, Hải Châu, Đà Nẵng",
-            "basket_skus": [
-              "SKU-MB-BAG"
-            ],
-            "on": "2026-10-17"
-          },
-          "result": {
-            "sku": "SKU-MB-PUMP2",
-            "list_price_vnd": 5990000,
-            "final_price_vnd": 5990000,
-            "applied_promos": [
-              {
-                "promo_code": "MOM-FREESHIP",
-                "type": "freeship",
-                "discount_vnd": 0
-              },
-              {
-                "promo_code": "COD-0",
-                "type": "freecod",
-                "discount_vnd": 0
-              }
-            ],
-            "expired_promos": [],
-            "ineligible_promos": [],
-            "not_applied_exclusive": [],
-            "freeship": true
-          }
-        },
-        {
-          "name": "pricing.get_quote",
-          "args": {
-            "sku": "SKU-MB-BAG",
-            "qty": 2,
-            "customer_phone": "0960454146",
-            "address": "12 Nguyễn Chí Thanh, Hải Châu, Đà Nẵng",
-            "basket_skus": [
-              "SKU-MB-PUMP2"
-            ],
-            "on": "2026-10-17"
-          },
-          "result": {
-            "sku": "SKU-MB-BAG",
-            "list_price_vnd": 119000,
-            "final_price_vnd": 119000,
-            "applied_promos": [
-              {
-                "promo_code": "COD-0",
-                "type": "freecod",
-                "discount_vnd": 0
-              }
-            ],
-            "expired_promos": [],
-            "ineligible_promos": [
-              {
-                "promo_code": "MOM-FREESHIP",
-                "reason": "min_order"
-              }
-            ],
-            "not_applied_exclusive": [],
-            "freeship": false
-          }
-        }
-      ]
+      "text": "Dạ anh Kiên, em đọc lại đơn nhé: 1 máy hút sữa Medela Swing Maxi và 2 hộp túi trữ sữa Sunmum 50 túi, tổng 6.228.000đ, giao về 12 Nguyễn Chí Thanh, Hải Châu, Đà Nẵng, thanh toán COD ạ. Anh xác nhận giúp em đúng đơn này nhé?",
+      "tool_calls": []
     },
     {
       "turn_id": "S048-T005",
       "speaker": "C",
-      "text": "Ừ chốt đi em, số anh 0960454146 nha.",
+      "text": "Ừ đúng rồi em, lên đơn luôn đi.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -198,7 +172,7 @@
     {
       "turn_id": "S048-T006",
       "speaker": "A",
-      "text": "Dạ em lên đơn cho anh rồi ạ: OD600009 là máy hút sữa Medela Swing Maxi, OD600010 là 2 hộp túi trữ sữa Sunmum. Đơn COD tổng 6.228.000đ, dự kiến giao 20/10; riêng đơn máy trên 2 triệu em sẽ gọi xác nhận trước khi giao ạ.",
+      "text": "Dạ anh Kiên, em đã lên đơn rồi ạ. Mã đơn của anh là OD600001 và OD600002, dự kiến giao ngày 20/10/2026. Anh nhớ để máy nghe máy giúp em khi shop gọi xác nhận đơn COD ạ.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -212,7 +186,7 @@
             "on": "2026-10-17"
           },
           "result": {
-            "order_id": "OD600009",
+            "order_id": "OD600001",
             "status": "created",
             "total_vnd": 5990000,
             "needs_confirmation_call": true,
@@ -231,7 +205,7 @@
             "on": "2026-10-17"
           },
           "result": {
-            "order_id": "OD600010",
+            "order_id": "OD600002",
             "status": "created",
             "total_vnd": 238000,
             "needs_confirmation_call": false,
@@ -252,9 +226,9 @@
     }
   ],
   "warnings": [
+    "S048-T002: amount 238.000 not found in facts/tool results",
     "S048-T002: amount 6.228.000 not found in facts/tool results",
-    "S048-T004: amount 6.228.000 not found in facts/tool results",
-    "S048-T006: amount 6.228.000 not found in facts/tool results"
+    "S048-T004: amount 6.228.000 not found in facts/tool results"
   ],
   "simulator_log": {
     "scenario_id": "J024",

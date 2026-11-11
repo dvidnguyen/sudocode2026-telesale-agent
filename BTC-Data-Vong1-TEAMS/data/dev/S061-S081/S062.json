@@ -12,15 +12,15 @@
   "target_sku": "SKU-AP-Y",
   "audio_required": false,
   "planned_outcome": "hen_goi_lai",
-  "outcome": "hen_goi_lai",
-  "outcome_source": "customer",
+  "outcome": "chua_mua",
+  "outcome_source": "simulator",
   "ended_by": "customer",
-  "n_turns": 11,
+  "n_turns": 13,
   "turns": [
     {
       "turn_id": "S062-T001",
       "speaker": "C",
-      "text": "Em ơi, AirPure Y phòng 25m2, khách cũ có ưu đãi j ko?",
+      "text": "Em ơi, con AirPure Y cho phòng con 25m2, khách cũ có ưu đãi j ko? Máy cũ nhà chị còn đổi đc ko em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,13 +30,13 @@
     {
       "turn_id": "S062-T002",
       "speaker": "A",
-      "text": "Dạ chị Oanh, AirPure Y phòng 25m² dùng ổn ạ. Chị là khách cũ nên em đang áp được ưu đãi thu cũ đổi mới cho máy AirPure X bản 2024, giá còn 4.800.000đ ạ.",
+      "text": "Dạ chị Oanh, máy AirPure Y của chị vẫn đang có ưu đãi thu cũ đổi mới ạ. Máy AirPure X bản 2024 nhà mình vẫn đổi được, em kiểm tra lại giá và tồn kho cho chị ngay nhé.",
       "tool_calls": []
     },
     {
       "turn_id": "S062-T003",
       "speaker": "C",
-      "text": "Ừ. Thế cái AirPure X bản 2024 giờ còn mua đc ko em?",
+      "text": "Ừ em kiểm tra rồi báo chị nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -46,24 +46,20 @@
     {
       "turn_id": "S062-T004",
       "speaker": "A",
-      "text": "Dạ AirPure X bản 2024 hiện đã ngừng bán rồi chị ạ. Em có thể gửi chị mẫu thay thế phù hợp hơn là AirPure Y, nếu chị muốn em báo giá lại cho chị luôn ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S062-T005",
-      "speaker": "C",
-      "text": "Thế cái thu cũ đổi mới tính sao em?",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S062-T006",
-      "speaker": "A",
-      "text": "Dạ thu cũ đổi mới AirPure Y thì em đang áp được 400.000đ cho máy AirPure X bản 2024 của chị, nên giá còn 4.800.000đ ạ. Chương trình này áp theo đơn đã giao chứa máy cũ trong CRM, máy cũ không cần còn hoạt động ạ. Nếu chị muốn, em báo luôn cách chốt đơn cho chị nhé ạ.",
+      "text": "Dạ chị Oanh, AirPure Y hôm nay vẫn còn hàng ạ. Giá sau ưu đãi vẫn là 4.800.000đ, và máy AirPure X bản 2024 của chị vẫn đổi cũ được ạ.",
       "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "in_stock": true,
+            "qty": 15
+          }
+        },
         {
           "name": "pricing.get_quote",
           "args": {
@@ -112,9 +108,25 @@
       ]
     },
     {
+      "turn_id": "S062-T005",
+      "speaker": "C",
+      "text": "Máy cũ chị đổi thì đc trừ bn em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S062-T006",
+      "speaker": "A",
+      "text": "Dạ chị, máy AirPure X bản 2024 nhà mình được trừ 400.000đ theo chương trình thu cũ đổi mới ạ. Nếu chị muốn em chốt luôn AirPure Y thì em kiểm tra lại đơn cho chị nhé?",
+      "tool_calls": []
+    },
+    {
       "turn_id": "S062-T007",
       "speaker": "C",
-      "text": "Thế chị có phải trả lại máy cũ ko em?",
+      "text": "Khách cũ mà chỉ đc trừ 400k thôi à em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -124,13 +136,13 @@
     {
       "turn_id": "S062-T008",
       "speaker": "A",
-      "text": "Dạ có chị, máy cũ AirPure X bản 2024 sẽ được đơn vị vận chuyển thu lại khi giao máy mới ạ. Chị muốn em lên đơn AirPure Y luôn không ạ?",
+      "text": "Dạ đúng rồi chị, chương trình thu cũ đổi mới hiện trừ 400.000đ cho máy AirPure X bản 2024 ạ. Nếu chị muốn em kiểm tra thêm phương án khác cho chị thì em xem tiếp nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S062-T009",
       "speaker": "C",
-      "text": "ừ thế à. Thôi để chị xem đã nhé",
+      "text": "Ừ thế để chị xem đã nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -140,13 +152,29 @@
     {
       "turn_id": "S062-T010",
       "speaker": "A",
-      "text": "Dạ vâng chị Oanh, em ghi nhận mình xem thêm ạ. Khi nào chị tiện, em gọi lại theo lịch cũ nhé.",
+      "text": "Dạ chị Oanh, em ghi nhận mình đang xem thêm ạ. Khi nào chị tiện, em gọi lại cho chị vào khung giờ nào ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S062-T011",
       "speaker": "C",
-      "text": "Ừ thôi để chị xem đã, có j chị nhắn lại sau nhé",
+      "text": "Thôi em nhắn tin thôi nhé, chị bận ko nghe máy đc.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S062-T012",
+      "speaker": "A",
+      "text": "Dạ em nhắn chị luôn ạ. Em ghi nhận mình chưa tiện nghe máy, khi nào chị muốn em nhắn lại tiếp thì chị nhắn em khung giờ cụ thể giúp em nhé.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S062-T013",
+      "speaker": "C",
+      "text": "Ừ thôi để chị xem thêm đã, cần chị nhắn em sau nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -155,7 +183,7 @@
     }
   ],
   "warnings": [
-    "PB-03: customer asked to follow up later but no successful schedule.callback"
+    "outcome chua_mua != planned hen_goi_lai"
   ],
   "simulator_log": {
     "scenario_id": "J031",
@@ -169,10 +197,11 @@
       3,
       3,
       3,
+      3,
       3
     ],
-    "outcome": "hen_goi_lai",
-    "n_turns": 11,
+    "outcome": "chua_mua",
+    "n_turns": 13,
     "ended_by": "customer"
   }
 }

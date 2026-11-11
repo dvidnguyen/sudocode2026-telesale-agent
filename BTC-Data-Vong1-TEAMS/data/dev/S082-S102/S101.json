@@ -14,13 +14,13 @@
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
-  "ended_by": "customer",
-  "n_turns": 9,
+  "ended_by": "agent",
+  "n_turns": 8,
   "turns": [
     {
       "turn_id": "S101-T001",
       "speaker": "C",
-      "text": "Em ơi, con Xiaomi Smart 4 Pro này lọc mùi với khử mùi có ổn hơn Samsung AX40 không?",
+      "text": "Alo em, so với Samsung AX40 thì con Xiaomi Smart 4 Pro này lọc mùi tốt hơn không?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,7 +30,7 @@
     {
       "turn_id": "S101-T002",
       "speaker": "A",
-      "text": "Dạ chị Hiền, Samsung AX40 có lớp lọc khử mùi còn Xiaomi Smart 4 Pro thì catalog chỉ ghi màng HEPA nên về khử mùi em chưa có thông tin để so sánh ạ. Chị đang cần xử lý mùi gì trong phòng khách vậy ạ?",
+      "text": "Dạ chị Hiền, theo thông tin em tra thì Samsung AX40 có lớp lọc khử mùi kèm cảm biến bụi, còn Xiaomi Smart 4 Pro chỉ ghi bộ lọc HEPA, màn OLED và app Mi Home ạ. Về khả năng lọc mùi cụ thể của Xiaomi thì hiện em chưa có thông tin để so sánh chính xác ạ.",
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -85,7 +85,7 @@
     {
       "turn_id": "S101-T003",
       "speaker": "C",
-      "text": "Mùi thức ăn với mùi ẩm thôi em, vậy con Xiaomi này chắc không mạnh bằng AX40 hả?",
+      "text": "Em chắc không? Vậy con Xiaomi này có than hoạt tính không em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -95,39 +95,13 @@
     {
       "turn_id": "S101-T004",
       "speaker": "A",
-      "text": "Dạ, AX40 có lớp lọc khử mùi than hoạt tính nên xử lý mùi thức ăn và mùi ẩm tốt, nhưng máy chỉ phù hợp phòng tới 40m² nên chưa đủ cho phòng khách 55m² của chị. Còn Xiaomi 4 Pro catalog chỉ ghi màng HEPA, em không có cơ sở nói mạnh hay yếu hơn ạ.",
-      "tool_calls": [
-        {
-          "name": "catalog.search",
-          "args": {
-            "category": "gia-dung/may-loc-khong-khi",
-            "min_room_area_m2": 55
-          },
-          "result": {
-            "items": [
-              {
-                "sku": "SKU-XM-4P",
-                "name": "Máy lọc không khí Xiaomi Smart 4 Pro",
-                "category": "gia-dung/may-loc-khong-khi",
-                "list_price_vnd": 5490000,
-                "attributes": {
-                  "room_area_m2": 60,
-                  "features": "HEPA, màn OLED, app Mi Home",
-                  "warranty_months": 24,
-                  "child_safe_lock": false
-                },
-                "variants": []
-              }
-            ],
-            "total": 1
-          }
-        }
-      ]
+      "text": "Dạ chị Hiền, trong thông tin em tra được thì Xiaomi Smart 4 Pro ghi bộ lọc HEPA, màn hình OLED và app Mi Home, không thấy ghi có than hoạt tính ạ. Nếu chị cần chắc chắn về lớp lọc than, em ghi nhận và phản hồi lại chị sau nhé.",
+      "tool_calls": []
     },
     {
       "turn_id": "S101-T005",
       "speaker": "C",
-      "text": "Vậy để chị xem thêm đã, em.",
+      "text": "Vậy con này lọc mùi chắc không bằng Samsung AX40 hả em, để chị xem thêm nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -137,13 +111,13 @@
     {
       "turn_id": "S101-T006",
       "speaker": "A",
-      "text": "Dạ vâng chị, chị cứ xem thêm ạ. Chị tiện nghe máy vào ngày nào và khoảng mấy giờ để em gọi lại trao đổi tiếp ạ?",
+      "text": "Dạ vâng chị Hiền, em không dám khẳng định hơn những gì đã tra được ạ. Chị cho em xin một khung giờ cụ thể chị tiện nghe máy để em gọi lại trao đổi tiếp nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S101-T007",
       "speaker": "C",
-      "text": "Chiều mai tầm 3 giờ em gọi lại cho chị nha.",
+      "text": "Tầm 3 giờ chiều mai em gọi lại cho chị nha, để chị xem thêm.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -153,34 +127,24 @@
     {
       "turn_id": "S101-T008",
       "speaker": "A",
-      "text": "Dạ vâng chị Hiền, em ghi lịch chiều mai 18/10 lúc 15 giờ em gọi lại trao đổi tiếp ạ. Chị nghỉ ngơi, em cảm ơn chị.",
+      "text": "Dạ vâng, em hẹn chị 3 giờ chiều mai 18/10 em gọi lại ạ. Chúc chị một ngày tốt lành.",
       "tool_calls": [
         {
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0979511174",
             "callback_at": "2026-10-18T15:00",
-            "note": "Chị Hiền xem thêm máy lọc không khí Xiaomi Smart 4 Pro cho phòng khách 55m2, cần tư vấn thêm khử mùi"
+            "note": "Chị Hiền xem thêm, so sánh Xiaomi Smart 4 Pro và Samsung AX40 về lọc mùi; cần phản hồi thông tin lớp lọc than hoạt tính của Xiaomi 4 Pro"
           },
           "result": {
-            "callback_id": "CB0025",
+            "callback_id": "CB0005",
             "customer_phone": "0979511174",
             "callback_at": "2026-10-18T15:00",
             "moved_from": null,
-            "note": "Chị Hiền xem thêm máy lọc không khí Xiaomi Smart 4 Pro cho phòng khách 55m2, cần tư vấn thêm khử mùi"
+            "note": "Chị Hiền xem thêm, so sánh Xiaomi Smart 4 Pro và Samsung AX40 về lọc mùi; cần phản hồi thông tin lớp lọc than hoạt tính của Xiaomi 4 Pro"
           }
         }
       ]
-    },
-    {
-      "turn_id": "S101-T009",
-      "speaker": "C",
-      "text": "Ok em, chiều mai 3 giờ gọi chị nha.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
     }
   ],
   "warnings": [],
@@ -194,11 +158,10 @@
       4,
       4,
       4,
-      4,
       4
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 9,
-    "ended_by": "customer"
+    "n_turns": 8,
+    "ended_by": "agent"
   }
 }

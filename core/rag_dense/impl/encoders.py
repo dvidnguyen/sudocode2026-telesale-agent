@@ -5,9 +5,6 @@ from typing import Any
 from FlagEmbedding import BGEM3FlagModel
 
 from core.rag_dense.config import BGE_MAX_SEQ_LENGTH, BGE_MODEL_NAME
-from core.rag_hybric_colbert.impl.encoders import format_chunk_text
-
-
 def load_bge_model() -> BGEM3FlagModel:
     return BGEM3FlagModel(BGE_MODEL_NAME, use_fp16=False)
 

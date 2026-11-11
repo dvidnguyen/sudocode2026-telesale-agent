@@ -1,71 +1,74 @@
-"""Một file SQLite giữ toàn bộ memory. Mở bằng tay: sqlite3 data/memory.db '.tables'
+"""Long-term memory schema and connection pool (Postgres, shared with the LangGraph checkpointer).
 
-Ngày lưu dạng TEXT YYYY-MM-DD, luôn là ngày của cuộc gọi (`on`), không phải giờ máy.
-Id do mình sinh là UUID (`new_id()`), lưu TEXT vì SQLite không có kiểu UUID. customer_id và
-session_id giữ nguyên mã của BTC (C001, S001...) để khớp CRM và kịch bản.
+Dates are DATE columns holding the call date (`on`); `plain()` returns them as YYYY-MM-DD strings.
+Ids are UUIDv7 strings (`new_id()`). customer_id / session_id are BTC codes (C001, S001...).
 """
 
 from __future__ import annotations
 
 import os
-import sqlite3
 import time
 import uuid
-from pathlib import Path
+from datetime import date
+
+from psycopg.rows import dict_row
+from psycopg_pool import AsyncConnectionPool
+
+from core.memory.config import MemoryConfig
 
 SCHEMA = """
--- Định danh theo kênh → khách. Không UNIQUE(kind, value): 2 người có thể dùng chung một SĐT.
-CREATE TABLE IF NOT EXISTS customer_identities (
-    customer_id TEXT NOT NULL,
-    kind TEXT NOT NULL,            -- 'phone' | 'zalo_id' | 'fb_id'
-    value TEXT NOT NULL,
-    UNIQUE (kind, value, customer_id)
-);
-
--- Log thô từng lượt, ghi ngay trong cuộc gọi. Consolidation đọc các dòng consolidated = 0.
-CREATE TABLE IF NOT EXISTS chat_log (
-    id TEXT PRIMARY KEY NOT NULL,  -- UUID; SQLite cho TEXT PRIMARY KEY nhận NULL nếu thiếu NOT NULL
-    session_id TEXT NOT NULL,
-    customer_id TEXT,              -- NULL khi chưa xác định được khách (SĐT chung)
-    turn INTEGER NOT NULL,
-    role TEXT NOT NULL,            -- 'customer' | 'agent'
-    content TEXT NOT NULL,         -- đã mask PII
-    call_date TEXT NOT NULL,
-    consolidated INTEGER NOT NULL DEFAULT 0
-);
-CREATE INDEX IF NOT EXISTS idx_chat_session ON chat_log (session_id, turn);
-
--- Semantic / profile: fact bền về khách. Không UPDATE đè: giá trị mới là dòng mới,
--- dòng cũ trỏ superseded_by sang nó, nên vẫn còn lịch sử cho timeline bộ nhớ.
+-- Profile: durable facts about the customer. New value = new row, old row points superseded_by to it.
 CREATE TABLE IF NOT EXISTS profile_facts (
-    id TEXT PRIMARY KEY NOT NULL,  -- UUID; SQLite cho TEXT PRIMARY KEY nhận NULL nếu thiếu NOT NULL
+    id TEXT PRIMARY KEY,           -- UUIDv7
     customer_id TEXT NOT NULL,
-    key TEXT NOT NULL,             -- chỉ key có trong MemoryConfig.ttl_days
-    value TEXT NOT NULL,           -- đã mask PII
-    observed_at TEXT NOT NULL,
-    ttl_days INTEGER,              -- NULL = không hết hạn
+    key TEXT NOT NULL,             -- only keys in MemoryConfig.ttl_days; TTL looked up from config on read
+    value TEXT NOT NULL,           -- PII masked
+    observed_at DATE NOT NULL,
     source_session_id TEXT,
     superseded_by TEXT REFERENCES profile_facts (id) ON DELETE SET NULL
 );
 CREATE INDEX IF NOT EXISTS idx_facts_customer ON profile_facts (customer_id, key);
 
--- Episodic: mỗi cuộc gọi một dòng, viết lúc kết thúc cuộc gọi.
+-- Episodic: one row per call, written at call end by consolidate.
 CREATE TABLE IF NOT EXISTS episodes (
     session_id TEXT PRIMARY KEY,
     customer_id TEXT NOT NULL,
-    channel TEXT,                  -- 'hotline' | 'zalo' | 'fb' ...
-    call_date TEXT NOT NULL,
-    summary TEXT NOT NULL,
-    open_items TEXT NOT NULL DEFAULT '[]',  -- JSON: giá đã báo, SKU đang cân nhắc, hẹn gọi lại
-    outcome TEXT                   -- 'chot_don' | 'hen_goi_lai' | 'chuyen_may' | 'tu_choi'
+    channel TEXT NOT NULL,
+    call_date DATE NOT NULL,
+    summary TEXT,                  -- NULL until consolidated
+    outcome TEXT,
+    seq BIGINT GENERATED ALWAYS AS IDENTITY  -- open order; orders calls on the same day
 );
 CREATE INDEX IF NOT EXISTS idx_episodes_customer ON episodes (customer_id, call_date);
+
+-- What happened during a call, append-only; written at call end (tool results + LLM extraction).
+CREATE TABLE IF NOT EXISTS episode_events (
+    id TEXT PRIMARY KEY,           -- UUIDv7
+    session_id TEXT NOT NULL REFERENCES episodes (session_id) ON DELETE CASCADE,
+    customer_id TEXT,
+    channel TEXT NOT NULL,
+    call_date DATE NOT NULL,
+    turn INTEGER,
+    type TEXT NOT NULL,
+    payload JSONB NOT NULL DEFAULT '{}',
+    source TEXT NOT NULL,          -- 'tool' | 'llm'
+    ref_event_id TEXT REFERENCES episode_events (id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_events_customer ON episode_events (customer_id, type);
+CREATE INDEX IF NOT EXISTS idx_events_session ON episode_events (session_id, turn);
+
+-- Data deletion requests (QT-06): profile and episodes are deleted; this row stays so CRM seed history
+-- from before `requested_on` is not loaded again (the customer is treated as new).
+CREATE TABLE IF NOT EXISTS forgotten (
+    customer_id TEXT PRIMARY KEY,
+    requested_on DATE NOT NULL
+);
 """
 
 
 def _uuid7_fallback() -> uuid.UUID:
-    """UUIDv7 theo RFC 9562 cho Python < 3.14: 48 bit mili giây Unix + 74 bit ngẫu nhiên.
-    Hai id trong cùng một mili giây không đảm bảo tăng dần (bản 3.14 có counter nên đảm bảo)."""
+    """UUIDv7 per RFC 9562 for Python < 3.14: 48-bit Unix ms + 74 random bits.
+    Not monotonic within the same ms (3.14's uuid7 has a counter, so it is)."""
     value = (time.time_ns() // 1_000_000) << 80 | int.from_bytes(os.urandom(10), "big")
     value = (value & ~(0xF << 76)) | (0x7 << 76)  # version 7
     value = (value & ~(0x3 << 62)) | (0x2 << 62)  # variant RFC 9562
@@ -73,18 +76,34 @@ def _uuid7_fallback() -> uuid.UUID:
 
 
 def new_id() -> str:
-    """UUIDv7 cho chat_log.id và profile_facts.id: phần đầu là thời gian nên id sinh sau
-    lớn hơn, ORDER BY id ra đúng thứ tự ghi. Thứ tự lượt trong một cuộc vẫn lấy theo chat_log.turn."""
+    """UUIDv7: time prefix, so ORDER BY id = insert order."""
     return str(uuid.uuid7() if hasattr(uuid, "uuid7") else _uuid7_fallback())
 
 
-def connect(path: Path | str) -> sqlite3.Connection:
-    """Mở (hoặc tạo) DB và đảm bảo đủ bảng. Gọi nhiều lần trên cùng file vẫn an toàn."""
-    if str(path) != ":memory:":
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
-    conn.row_factory = sqlite3.Row  # đọc row như dict: row["value"]
-    conn.execute("PRAGMA foreign_keys = ON")  # SQLite mặc định tắt
-    conn.execute("PRAGMA busy_timeout = 3000")  # chờ thay vì báo "database is locked"
-    conn.executescript(SCHEMA)
-    return conn
+def plain(row: dict) -> dict:
+    """Postgres row → dict with DATE values as YYYY-MM-DD strings."""
+    return {k: v.isoformat() if isinstance(v, date) else v for k, v in row.items()}
+
+
+def open_pool(config: MemoryConfig | None = None, uri: str | None = None) -> AsyncConnectionPool:
+    """Unopened pool shared by the checkpointer and long-term memory (opened with `async with`).
+
+    Connection kwargs required by the LangGraph checkpointer: autocommit, dict rows, prepare_threshold=0.
+    """
+    config = config or MemoryConfig()
+    uri = uri or config.postgres_uri
+    if not uri:
+        raise RuntimeError("Missing required env var: HARNESS_POSTGRES_URI")
+    return AsyncConnectionPool(
+        uri,
+        max_size=config.pool_size,
+        open=False,
+        kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+    )
+
+
+async def init_schema(pool: AsyncConnectionPool) -> None:
+    """Create tables if missing. Safe to call repeatedly."""
+    async with pool.connection() as conn:
+        # Multi-statement execute needs prepare=False.
+        await conn.execute(SCHEMA, prepare=False)

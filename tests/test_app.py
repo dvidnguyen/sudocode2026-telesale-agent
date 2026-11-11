@@ -1,0 +1,366 @@
+from __future__ import annotations
+
+import asyncio
+import json
+
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage, ToolMessage
+from langgraph.checkpoint.memory import InMemorySaver
+from pydantic import Field
+
+from app import CallAgent
+from core.identity.decide import Answer, FakeDecider
+from core.loop import guard
+from core.loop.knowledge import FakeRetriever, QdrantRetriever
+from core.memory.connect import MemoryDB
+from tests.fakes import StreamToolCalls
+
+
+class FakeToolModel(StreamToolCalls, GenericFakeChatModel):
+    """Fake model returning the given messages in order; bind_tools is a no-op."""
+
+    def bind_tools(self, tools, **kwargs):
+        return self
+
+
+async def test_call_state_lives_in_checkpoint_not_ram():
+    model = FakeToolModel(messages=iter([
+        AIMessage("", tool_calls=[{"name": "inventory__check", "args": {"sku": "SKU-SN-RUN2-41-DEN"}, "id": "c1"}]),
+        AIMessage("Dạ size 41 đen tạm hết ạ."),
+        AIMessage("Dạ vâng ạ."),
+    ]))
+    agent = make_agent(model)
+    config = {"configurable": {"thread_id": "S001"}}
+
+    await agent.start_call("S001", {"phone": "0984726714"}, "2026-10-17")
+    assert await agent.respond("S001", "Còn size 41 đen không em?") == "Dạ size 41 đen tạm hết ạ."
+    state = (await agent.graph.aget_state(config)).values
+    stock = json.loads(next(m for m in state["messages"] if isinstance(m, ToolMessage)).content)
+    assert stock["in_stock"] is False  # out of stock from 2026-10-17: `on` from start_call reached the tool
+
+    assert await agent.respond("S001", "Ok em") == "Dạ vâng ạ."
+    state = (await agent.graph.aget_state(config)).values
+    assert len(state["messages"]) == 6
+    assert state["on"] == "2026-10-17" and state["identity"] == {"phone": "0984726714"}
+    await agent.end_call("S001")
+
+
+def test_baseline_no_memory_drops_long_term():
+    db = MemoryDB(checkpointer=InMemorySaver(), long_term_memory=object())
+    model = FakeToolModel(messages=iter([]))
+    assert CallAgent(db, model=model, memory_enabled=False, decider=FakeDecider()).context.long_term_memory is None
+    assert CallAgent(db, model=model, decider=FakeDecider()).context.long_term_memory is not None
+
+
+class RecordingModel(FakeToolModel):
+    """Fake model that also records the messages it receives."""
+
+    seen: list = Field(default_factory=list)
+
+    async def ainvoke(self, input, config=None, **kwargs):
+        self.seen.append(input)
+        return await super().ainvoke(input, config, **kwargs)
+
+
+def system_prompt(model: RecordingModel, call: int = -1) -> str:
+    return model.seen[call][0].content
+
+
+def make_agent(model, answers=None) -> CallAgent:
+    return CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                     decider=FakeDecider(answers or {}))
+
+
+async def test_start_call_identifies_customer_and_prompt_uses_name():
+    model = RecordingModel(messages=iter([AIMessage("Dạ em chào chị Hoa ạ.")]))
+    agent = make_agent(model)
+
+    await agent.start_call("S001", {"phone": "0984726714"}, "2026-10-15")
+    customer = (await agent.graph.aget_state({"configurable": {"thread_id": "S001"}})).values["customer"]
+    assert (customer["status"], customer["customer_id"]) == ("known", "C001")
+
+    await agent.respond("S001", "alo shop ơi")
+    prompt = system_prompt(model)
+    assert "chị Hoa" in prompt and "0984726714" not in prompt  # phone known to the harness, never shown to the model
+    assert "không hỏi lại" in prompt
+
+
+async def test_phone_typed_in_chat_identifies_before_agent_answers():
+    model = RecordingModel(messages=iter([AIMessage("Dạ em hỏi chị ạ."), AIMessage("Dạ em cảm ơn chị Hạnh.")]))
+    agent = make_agent(model, {"phone_owner": Answer("self", 0.9)})
+    config = {"configurable": {"thread_id": "S004"}}
+
+    await agent.start_call("S004", {"fb_id": "fb.hạnh.274"}, "2026-10-15")  # SAMPLE-04: not in CRM
+    await agent.respond("S004", "shop oi giay RunLite 2 Pro gia bn v")
+    assert "Khách mới" in system_prompt(model)
+
+    await agent.respond("S004", "sdt minh 0994893949 de minh goi hotline sau nhe")
+    state = (await agent.graph.aget_state(config)).values
+    customer = state["customer"]
+    assert (customer["status"], customer["customer_id"]) == ("known", "C017")
+    assert "chị Hạnh" in system_prompt(model)  # same turn: identify ran before the agent
+    # The typed phone went through the vault: token in the message, real number only in `pii`.
+    assert state["messages"][-2].text == "sdt minh [PHONE_1] de minh goi hotline sau nhe"
+    assert state["pii"] == {"[PHONE_1]": "0994893949"}
+    assert "0994893949" not in "\n".join(str(m.content) for call in model.seen for m in call)
+
+
+async def test_shared_phone_asks_once_without_history():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ cho em hỏi mình là cô Loan hay chị Dung ạ?"), AIMessage("Dạ máy còn khuyến mãi ạ."),
+    ]))
+    agent = make_agent(model)
+    await agent.start_call("S034", {"phone": "0958421083"}, "2026-10-15")
+    await agent.respond("S034", "alo em ơi")
+    prompt = system_prompt(model)
+    assert "mình là cô Loan hay chị Dung" in prompt
+    assert "Cần Thơ" not in prompt and "Karofi" not in prompt  # C034's old session stays out of the prompt
+
+    await agent.respond("S034", "ừ em, giờ còn khuyến mãi không")  # unclear answer
+    prompt = system_prompt(model)
+    assert "không hỏi lại" in prompt and "mình là cô Loan hay chị Dung" not in prompt
+
+
+async def test_start_call_on_existing_session_keeps_identity():
+    model = RecordingModel(messages=iter([AIMessage("Dạ cho em hỏi mình là cô Loan hay chị Dung ạ?")]))
+    agent = make_agent(model)
+    config = {"configurable": {"thread_id": "S034"}}
+    await agent.start_call("S034", {"phone": "0958421083"}, "2026-10-15")
+    await agent.respond("S034", "alo em ơi")
+    before = (await agent.graph.aget_state(config)).values["customer"]
+
+    await agent.start_call("S034", {"phone": "0958421083"}, "2026-10-15")  # CLI rerun with the same --session-id
+    assert (await agent.graph.aget_state(config)).values["customer"] == before
+
+
+async def test_conflicting_identities_ask_without_shared_phone_wording():
+    model = RecordingModel(messages=iter([AIMessage("Dạ cho em hỏi mình là chị Hoa, cô Loan hay chị Dung ạ?")]))
+    agent = make_agent(model)
+    await agent.start_call("S100", {"phone": "0958421083", "zalo_id": "zalo_hoa73"}, "2026-10-15")
+    await agent.respond("S100", "alo em ơi")
+    prompt = system_prompt(model)
+    assert "khớp với nhiều hồ sơ khác nhau" in prompt and "chị Hoa, cô Loan, chị Dung hay ai khác" in prompt
+    assert "cùng dùng" not in prompt
+
+
+class SlowDecider(FakeDecider):
+    """FakeDecider that yields first, so the agent draft starts before identification ends."""
+
+    async def ask(self, situation, questions):
+        await asyncio.sleep(0.01)
+        return await super().ask(situation, questions)
+
+
+def slow_agent(model, answers) -> CallAgent:
+    return CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                     decider=SlowDecider(answers))
+
+
+async def test_draft_is_kept_when_the_customer_block_does_not_change():
+    model = RecordingModel(messages=iter([AIMessage("Dạ em chào chị Hoa ạ.")]))
+    agent = slow_agent(model, {})
+    await agent.start_call("S001", {"phone": "0984726714"}, "2026-10-15")
+    assert await agent.respond("S001", "alo em") == "Dạ em chào chị Hoa ạ."
+    assert len(model.seen) == 1
+
+
+async def test_draft_is_redone_when_identity_changes():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ cho em hỏi mình là ai ạ?"),  # draft, dropped
+        AIMessage("Dạ em chào cô Loan ạ."),
+    ]))
+    agent = slow_agent(model, {"speaker": Answer("A", 0.95)})  # A = C034 Loan
+    await agent.start_call("S034", {"phone": "0958421083"}, "2026-10-15")
+    assert await agent.respond("S034", "cô Loan đây em") == "Dạ em chào cô Loan ạ."
+    assert "cô Loan (mã C034)" not in system_prompt(model, 0)
+    assert "cô Loan (mã C034)" in system_prompt(model, 1)
+    state = (await agent.graph.aget_state({"configurable": {"thread_id": "S034"}})).values
+    assert (state["customer"]["status"], state["customer"]["customer_id"]) == ("known", "C034")
+
+
+async def test_agent_that_did_not_ask_is_told_to_ask_again():
+    model = RecordingModel(messages=iter([AIMessage("Dạ mẫu này còn hàng ạ."), AIMessage("draft"), AIMessage("Dạ cho em hỏi…")]))
+    agent = slow_agent(model, {"agent_asked_who": Answer("yes", 0.1)})
+    await agent.start_call("S034", {"phone": "0958421083"}, "2026-10-15")
+    await agent.respond("S034", "còn máy lọc không em")
+    await agent.respond("S034", "ok em")
+    assert "mình là cô Loan hay chị Dung" in system_prompt(model)
+    customer = (await agent.graph.aget_state({"configurable": {"thread_id": "S034"}})).values["customer"]
+    assert (customer["asked"], customer["ask_turn"], customer["evidence"][-1]["effect"]) == (False, 2, "not_asked")
+
+
+# --- policy RAG ------------------------------------------------------------------------------
+
+DOCS = [
+    {"chunk_id": "DT-03", "source_file": "chinh-sach-doi-tra.md", "title": "Đổi size", "text": "Lần đầu miễn phí.",
+     "score": 0.9},
+    {"chunk_id": "NB-01", "source_file": "ghi-chu-nhap-hang-NOI-BO.md", "title": "Giá nhập", "text": "AirPure X 3.100.000",
+     "score": 0.5},
+]
+
+
+async def test_retrieved_docs_reach_draft_and_agent_after_tools_internal_withheld():
+    model = RecordingModel(messages=iter([
+        AIMessage("", tool_calls=[{"name": "inventory__check", "args": {"sku": "SKU-SN-RUN2-41-DEN"}, "id": "c1"}]),
+        AIMessage("Dạ đổi size lần đầu miễn phí ạ."),
+    ]))
+    retriever = FakeRetriever(DOCS)
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                      decider=FakeDecider(), retriever=retriever)
+    await agent.start_call("S100", {"phone": "0984726714"}, "2026-10-15")
+    await agent.respond("S100", "đổi size giày có mất phí không em")
+    assert retriever.queries == ["đổi size giày có mất phí không em"]
+    for call in model.seen:  # draft, then agent node after the tool result
+        system = call[0].content
+        assert "[DT-03] Đổi size. Lần đầu miễn phí." in system
+        assert "3.100.000" not in system and "[NB-01] Tài liệu NỘI BỘ" in system
+    assert len(model.seen) == 2
+
+
+async def test_short_turn_is_not_searched_and_keeps_previous_docs():
+    retriever = FakeRetriever(DOCS)
+    model = RecordingModel(messages=iter([AIMessage("Dạ lần đầu miễn phí ạ."), AIMessage("Dạ em nghe ạ.")]))
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                      decider=FakeDecider(), retriever=retriever)
+    await agent.start_call("S101", {"phone": "0984726714"}, "2026-10-15")
+    await agent.respond("S101", "đổi size giày có mất phí không em")
+    await agent.respond("S101", "alo em")
+    assert retriever.queries == ["đổi size giày có mất phí không em"]
+    assert "[DT-03] Đổi size. Lần đầu miễn phí." in model.seen[-1][0].content
+
+
+async def test_first_short_turn_has_no_docs():
+    retriever = FakeRetriever(DOCS)
+    model = RecordingModel(messages=iter([AIMessage("Dạ em nghe ạ.")]))
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                      decider=FakeDecider(), retriever=retriever)
+    await agent.start_call("S102", {"phone": "0984726714"}, "2026-10-15")
+    await agent.respond("S102", "alo em")
+    assert retriever.queries == [] and "Tài liệu chính sách" not in model.seen[0][0].content
+
+
+def test_retrieve_node_only_when_retriever_given():
+    db = MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None)
+    model = RecordingModel(messages=iter([]))
+    with_rag = CallAgent(db, model=model, decider=FakeDecider(), retriever=FakeRetriever()).graph
+    without = CallAgent(db, model=model, decider=FakeDecider()).graph
+    assert "retrieve" in with_rag.nodes and "retrieve" not in without.nodes
+
+
+async def test_failed_search_gives_no_docs():
+
+    def broken():
+        raise ConnectionError("qdrant down")
+
+    assert await QdrantRetriever(broken).search("đổi trả bao lâu") == []
+
+
+# --- streaming ---------------------------------------------------------------------------------
+
+async def collect(agent: CallAgent, session: str, text: str) -> list[str]:
+    return [c async for c in agent.respond_stream(session, text)]
+
+
+async def test_reply_streams_in_chunks_and_matches_the_final_reply():
+    model = RecordingModel(messages=iter([AIMessage("Dạ em chào chị Hoa, em nghe ạ.")]))
+    agent = make_agent(model)
+    await agent.start_call("ST1", {"phone": "0984726714"}, "2026-10-15")
+    chunks = await collect(agent, "ST1", "alo em")
+    assert "".join(chunks) == "Dạ em chào chị Hoa, em nghe ạ."
+    state = (await agent.graph.aget_state({"configurable": {"thread_id": "ST1"}})).values
+    assert state["messages"][-1].text == "Dạ em chào chị Hoa, em nghe ạ."
+
+
+async def test_reply_is_sent_sentence_by_sentence():
+    model = RecordingModel(messages=iter([AIMessage("Dạ em chào chị ạ. Em là trợ lý ảo của shop. Chị cần gì ạ?")]))
+    agent = make_agent(model)
+    await agent.start_call("ST4", {"phone": "0984726714"}, "2026-10-15")
+    chunks = await collect(agent, "ST4", "alo em")
+    assert chunks == ["Dạ em chào chị ạ.", " Em là trợ lý ảo của shop.", " Chị cần gì ạ?"]  # last one at the end
+
+
+async def test_an_amount_the_customer_said_is_not_cut():
+    model = RecordingModel(messages=iter([AIMessage("Dạ ngân sách 5.000.000đ thì em gợi ý mẫu này ạ.")]))
+    agent = make_agent(model)
+    await agent.start_call("ST5", {"phone": "0984726714"}, "2026-10-15")
+    assert "".join(await collect(agent, "ST5", "ngân sách chị 5 triệu")) == "Dạ ngân sách 5.000.000đ thì em gợi ý mẫu này ạ."
+
+
+async def test_streamed_text_is_cut_at_an_ungrounded_amount_and_the_fixed_reply_follows():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ máy còn hàng ạ. Giá chỉ 4.401.000đ thôi ạ. Chị lấy nhé?"),  # 2nd sentence: no tool source
+        AIMessage("Dạ giá 4.402.000đ ạ."),  # regeneration still ungrounded → fixed fallback
+    ]))
+    agent = make_agent(model)
+    await agent.start_call("ST2", {"phone": "0984726714"}, "2026-10-15")
+    chunks = await collect(agent, "ST2", "AirPure X giá bao nhiêu em?")
+    streamed = "".join(chunks)
+    assert streamed.startswith("Dạ máy còn hàng ạ.")  # the safe first sentence reached the customer
+    assert "4.401" not in streamed and "4.402" not in streamed  # not even half of the amount leaked
+    assert streamed.endswith("\n" + guard.FALLBACK["price"])
+
+
+async def test_draft_is_not_streamed_when_the_decider_may_change_the_prompt():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ cho em hỏi mình là ai ạ?"),  # draft: dropped after the decider confirms Loan
+        AIMessage("Dạ em chào cô Loan ạ."),
+    ]))
+    agent = slow_agent(model, {"speaker": Answer("A", 0.95)})
+    await agent.start_call("ST3", {"phone": "0958421083"}, "2026-10-15")
+    chunks = await collect(agent, "ST3", "cô Loan đây em")
+    assert "".join(chunks) == "Dạ em chào cô Loan ạ." and "mình là ai" not in "".join(chunks)
+
+
+async def test_text_before_a_tool_call_is_sent_once_and_the_answer_is_not_repeated():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ để em kiểm tra giá ạ.",
+                  tool_calls=[{"name": "pricing__get_quote", "args": {"sku": "SKU-AP-Y"}, "id": "q1"}]),
+        AIMessage("Dạ AirPure Y giá 5.200.000đ ạ. Chị lấy nhé?"),
+    ]))
+    agent = make_agent(model)
+    await agent.start_call("ST6", {"phone": "0984726714"}, "2026-10-15")
+    heard = "".join(await collect(agent, "ST6", "AirPure Y giá sao em"))
+    assert heard == "Dạ để em kiểm tra giá ạ. Dạ AirPure Y giá 5.200.000đ ạ. Chị lấy nhé?"
+
+
+async def test_only_one_wait_sentence_per_turn():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ chị chờ em chút ạ.",
+                  tool_calls=[{"name": "catalog__search", "args": {"query": "AirPure Y"}, "id": "s1"}]),
+        AIMessage("Dạ em xem thêm chút nữa ạ.",  # a second wait sentence: never heard
+                  tool_calls=[{"name": "pricing__get_quote", "args": {"sku": "SKU-AP-Y"}, "id": "q1"}]),
+        AIMessage("Dạ em xem xong rồi ạ. AirPure Y giá 5.200.000đ ạ."),  # short opening held, then sent with the rest
+    ]))
+    agent = make_agent(model)
+    await agent.start_call("ST8", {"phone": "0984726714"}, "2026-10-15")
+    heard = "".join(await collect(agent, "ST8", "AirPure Y giá sao em"))
+    assert heard == "Dạ chị chờ em chút ạ. Dạ em xem xong rồi ạ. AirPure Y giá 5.200.000đ ạ."
+
+
+async def test_short_answer_after_a_wait_sentence_is_still_sent():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ chị chờ em chút ạ.",
+                  tool_calls=[{"name": "inventory__check", "args": {"sku": "SKU-AP-Y"}, "id": "i1"}]),
+        AIMessage("Dạ mẫu này còn hàng ạ."),
+    ]))
+    agent = make_agent(model)
+    await agent.start_call("ST9", {"phone": "0984726714"}, "2026-10-15")
+    heard = "".join(await collect(agent, "ST9", "còn hàng không em"))
+    assert heard == "Dạ chị chờ em chút ạ. Dạ mẫu này còn hàng ạ."
+
+
+async def test_ttft_counts_the_pre_tool_sentence_and_content_separately():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ để em kiểm tra giá AirPure Y cho chị ạ.",
+                  tool_calls=[{"name": "pricing__get_quote", "args": {"sku": "SKU-AP-Y"}, "id": "q1"}]),
+        AIMessage("Dạ AirPure Y giá 5.200.000đ ạ."),
+        AIMessage("Dạ em nghe ạ."),
+    ]))
+    agent = make_agent(model)
+    await agent.start_call("ST7", {"phone": "0984726714"}, "2026-10-15")
+    await collect(agent, "ST7", "AirPure Y giá sao em")
+    stats = agent.stream_stats["ST7"]
+    assert stats["pre_tool_sentence"] and stats["ttft_ms"] <= stats["ttft_content_ms"]
+    await collect(agent, "ST7", "alo")
+    stats = agent.stream_stats["ST7"]
+    assert not stats["pre_tool_sentence"] and stats["ttft_ms"] == stats["ttft_content_ms"]
