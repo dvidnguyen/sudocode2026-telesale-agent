@@ -1,0 +1,41 @@
+from __future__ import annotations
+
+from core.asr.config import ASRConfig
+from core.asr.exceptions import AudioProcessingError
+from core.asr.preprocessor import AudioInput, AudioPreprocessor
+from core.asr.schemas import ASRErrorInfo, ASRResult
+from core.asr.transcriber import BaseTranscriber, FasterWhisperTranscriber
+
+
+class ASRService:
+    def __init__(
+        self,
+        transcriber: BaseTranscriber | None = None,
+        preprocessor: AudioPreprocessor | None = None,
+        config: ASRConfig | None = None,
+    ) -> None:
+        selected_config = config or ASRConfig.from_env()
+        self.preprocessor = preprocessor or AudioPreprocessor(selected_config)
+        self.transcriber = transcriber or FasterWhisperTranscriber(selected_config)
+
+    def transcribe(self, audio: AudioInput) -> ASRResult:
+        try:
+            with self.preprocessor.preprocess(audio) as prepared:
+                return self.transcriber.transcribe(prepared)
+        except AudioProcessingError as exc:
+            return ASRResult(
+                status="error",
+                raw_text=None,
+                language=None,
+                error=ASRErrorInfo(exc.code, str(exc)),
+            )
+        except Exception:
+            return ASRResult(
+                status="error",
+                raw_text=None,
+                language=None,
+                error=ASRErrorInfo(
+                    "transcription_failed",
+                    "Audio transcription failed.",
+                ),
+            )

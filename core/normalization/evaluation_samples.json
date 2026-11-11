@@ -1,0 +1,26 @@
+{
+  "samples": [
+    {"id":"sample-01","category":"currency","input_text":"e muon mua 2 sp gia 500k","expected_normalized_text":"Em muốn mua 2 sản phẩm giá 500.000 đồng"},
+    {"id":"sample-02","category":"abbreviation","input_text":"sp nay co ship cod k a","expected_normalized_text":"Sản phẩm này có ship COD không ạ"},
+    {"id":"sample-03","category":"abbreviation","input_text":"ko","expected_normalized_text":"Không"},
+    {"id":"sample-04","category":"abbreviation","input_text":"khum","expected_normalized_text":"Không"},
+    {"id":"sample-05","category":"abbreviation","input_text":"dc","expected_normalized_text":"Được"},
+    {"id":"sample-06","category":"abbreviation","input_text":"mk","expected_normalized_text":"Mình"},
+    {"id":"sample-07","category":"abbreviation","input_text":"mn ơi","expected_normalized_text":"Mọi người ơi"},
+    {"id":"sample-08","category":"abbreviation","input_text":"ib","expected_normalized_text":"Inbox"},
+    {"id":"sample-09","category":"cleanup","input_text":"  Xin   chào\t bạn! ","expected_normalized_text":"Xin chào bạn!"},
+    {"id":"sample-10","category":"punctuation","input_text":"Chào bạn !!!","expected_normalized_text":"Chào bạn!"},
+    {"id":"sample-11","category":"currency","input_text":"giá năm trăm nghìn đồng","expected_normalized_text":"Giá 500.000 đồng"},
+    {"id":"sample-12","category":"currency","input_text":"giá 500k","expected_normalized_text":"Giá 500.000 đồng"},
+    {"id":"sample-13","category":"currency","input_text":"hai triệu rưỡi","expected_normalized_text":"2.500.000 đồng"},
+    {"id":"sample-14","category":"number","input_text":"hai mươi lăm","expected_normalized_text":"25"},
+    {"id":"sample-15","category":"number","input_text":"một trăm linh năm","expected_normalized_text":"105"},
+    {"id":"sample-16","category":"phone","input_text":"số điện thoại không chín tám một hai ba bốn năm sáu bảy","expected_normalized_text":"Số điện thoại 0981234567"},
+    {"id":"sample-17","category":"date","input_text":"ngày mười hai tháng mười một","expected_normalized_text":"Ngày 12/11"},
+    {"id":"sample-18","category":"time","input_text":"tám giờ ba mươi","expected_normalized_text":"08:30"},
+    {"id":"sample-19","category":"measurement","input_text":"hai ki lô gam","expected_normalized_text":"2 kg"},
+    {"id":"sample-20","category":"measurement","input_text":"năm mươi xen ti mét","expected_normalized_text":"50 cm"},
+    {"id":"sample-21","category":"ambiguity","input_text":"bốn triệu tám trăm chín mươi","expected_normalized_text":"Bốn triệu tám trăm chín mươi","must_preserve":true},
+    {"id":"sample-22","category":"ambiguity","input_text":"ngày ba mươi hai tháng mười ba","expected_normalized_text":"Ngày ba mươi hai tháng mười ba","must_preserve":true}
+  ]
+}

@@ -30,6 +30,10 @@ outputs/
 # Local LangGraph checkpoint database
 AgentHarness/data/*.sqlite
 
+# Local model weights and cache
+models/
+**/models/
+
 # Memory DB (core/memory) — tạo lại được, không commit
 data/*.db
 data/*.db-*
