@@ -21,6 +21,18 @@
       "turn_id": "S011-T001",
       "speaker": "C",
       "text": "Alo em, anh đang xem cái máy lọc không khí Xiaomi Smart 4 Pro cho phòng khách khoảng 55m2 với thêm 1 cái quạt đứng và 1 nồi chiên không dầu. Em tính giúp anh tổng tiền trước xem có vừa tầm 9 triệu không nhé, à mà nếu không ổn thì anh đổi sang mẫu khác cũng được.",
+      "spoken_text": "Alo em, anh đang xem cái máy lọc không khí xao mi smart bốn pro cho phòng khách khoảng năm mươi lăm mét vuông với thêm một cái quạt đứng và một nồi chiên không dầu. Em tính giúp anh tổng tiền trước xem có vừa tầm chín triệu không nhé, à mà nếu không ổn thì anh đổi sang mẫu khác cũng được.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d71de04efdf2",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "55m2",
+          "spoken": "năm mươi lăm mét vuông",
+          "value": 55
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,6 +43,60 @@
       "turn_id": "S011-T002",
       "speaker": "A",
       "text": "Dạ anh, phòng 55m² thì Xiaomi Smart 4 Pro (60m²) hợp rồi ạ, giá 5.490.000đ và đang được tặng kèm màng lọc. Ghép với quạt đứng Senko TS16 590.000đ và nồi chiên Xiaomi 4.5L 1.590.000đ thì tổng là 7.670.000đ, miễn phí vận chuyển, vẫn trong tầm 9 triệu của anh. Anh chốt quạt Senko hay muốn lên quạt Panasonic DC inverter 2.450.000đ ạ?",
+      "spoken_text": "Dạ anh, phòng năm mươi lăm mét vuông thì xao mi smart bốn pro, sáu mươi mét vuông, hợp rồi ạ, giá năm triệu bốn trăm chín mươi ngàn và đang được tặng kèm màng lọc. Ghép với quạt đứng sen cô tê ét mười sáu năm trăm chín mươi ngàn và nồi chiên xao mi bốn phẩy năm lít một triệu năm trăm chín mươi ngàn thì tổng là bảy triệu sáu trăm bảy mươi ngàn, miễn phí vận chuyển, vẫn trong tầm chín triệu của anh. Anh chốt quạt sen cô hay muốn lên quạt pa na sô níc đê xê in vớc tơ hai triệu bốn trăm năm mươi ngàn ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "retry_ok",
+      "spoken_src_sha1": "0c2c32f1be66",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.490.000đ",
+          "spoken": "năm triệu bốn trăm chín mươi ngàn",
+          "value": 5490000
+        },
+        {
+          "kind": "money",
+          "source": "590.000đ",
+          "spoken": "năm trăm chín mươi ngàn",
+          "value": 590000
+        },
+        {
+          "kind": "money",
+          "source": "1.590.000đ",
+          "spoken": "một triệu năm trăm chín mươi ngàn",
+          "value": 1590000
+        },
+        {
+          "kind": "money",
+          "source": "7.670.000đ",
+          "spoken": "bảy triệu sáu trăm bảy mươi ngàn",
+          "value": 7670000
+        },
+        {
+          "kind": "money",
+          "source": "2.450.000đ",
+          "spoken": "hai triệu bốn trăm năm mươi ngàn",
+          "value": 2450000
+        },
+        {
+          "kind": "area_m2",
+          "source": "55m²",
+          "spoken": "năm mươi lăm mét vuông",
+          "value": 55
+        },
+        {
+          "kind": "area_m2",
+          "source": "60m²",
+          "spoken": "sáu mươi mét vuông",
+          "value": 60
+        },
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        }
+      ],
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -300,6 +366,11 @@
       "turn_id": "S011-T003",
       "speaker": "C",
       "text": "Ừ, quạt Senko thôi em, nhưng anh muốn em cộng lại cả 3 món cho anh xem tổng cuối thế nào nhé.",
+      "spoken_text": "Ừ, quạt sen cô thôi em, nhưng anh muốn em cộng lại cả ba món cho anh xem tổng cuối thế nào nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ac3b392f375a",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -310,12 +381,53 @@
       "turn_id": "S011-T004",
       "speaker": "A",
       "text": "Dạ anh, ba món gồm máy lọc Xiaomi Smart 4 Pro 5.490.000đ, quạt đứng Senko TS16 590.000đ và nồi chiên Xiaomi 4.5L 1.590.000đ, tổng cộng 7.670.000đ, đã miễn phí vận chuyển và máy lọc được tặng kèm màng lọc ạ. Anh cho em xin địa chỉ giao hàng để em đọc lại đơn nhé?",
+      "spoken_text": "Dạ anh, ba món gồm máy lọc xao mi smart bốn pro năm triệu bốn trăm chín mươi ngàn, quạt đứng sen cô tê ét mười sáu năm trăm chín mươi ngàn và nồi chiên xao mi bốn phẩy năm lít một triệu năm trăm chín mươi ngàn, tổng cộng bảy triệu sáu trăm bảy mươi ngàn, đã miễn phí vận chuyển và máy lọc được tặng kèm màng lọc ạ. Anh cho em xin địa chỉ giao hàng để em đọc lại đơn nha ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5ad031377150",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.490.000đ",
+          "spoken": "năm triệu bốn trăm chín mươi ngàn",
+          "value": 5490000
+        },
+        {
+          "kind": "money",
+          "source": "590.000đ",
+          "spoken": "năm trăm chín mươi ngàn",
+          "value": 590000
+        },
+        {
+          "kind": "money",
+          "source": "1.590.000đ",
+          "spoken": "một triệu năm trăm chín mươi ngàn",
+          "value": 1590000
+        },
+        {
+          "kind": "money",
+          "source": "7.670.000đ",
+          "spoken": "bảy triệu sáu trăm bảy mươi ngàn",
+          "value": 7670000
+        },
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S011-T005",
       "speaker": "C",
       "text": "Ừ, anh chốt 3 món này nhé, em lấy đơn cho anh.",
+      "spoken_text": "Ừ, anh chốt ba món này nhé, em lấy đơn cho anh.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f3fa7b6bec7f",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -326,12 +438,29 @@
       "turn_id": "S011-T006",
       "speaker": "A",
       "text": "Dạ anh, anh cho em xin địa chỉ giao hàng đầy đủ gồm số nhà, đường, phường/quận, tỉnh thành để em đọc lại đơn nhé ạ?",
+      "spoken_text": "Dạ anh, anh cho em xin địa chỉ giao hàng đầy đủ gồm số nhà, đường, phường, quận, tỉnh thành để em đọc lại đơn nha ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c7482bdf886b",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S011-T007",
       "speaker": "C",
       "text": "Alo em, anh ở Hà Nội nhé, địa chỉ anh gửi em ngay đây: 0929486628. Em lên đơn luôn cho anh nhé.",
+      "spoken_text": "Alo em, anh ở Hà Nội nhé, địa chỉ anh gửi em ngay đây: không chín hai chín bốn tám sáu sáu hai tám. Em lên đơn luôn cho anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b6e38cc20712",
+      "spoken_entities": [
+        {
+          "kind": "phone",
+          "source": "0929486628",
+          "spoken": "không chín hai chín bốn tám sáu sáu hai tám",
+          "value": "0929486628"
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -342,12 +471,22 @@
       "turn_id": "S011-T008",
       "speaker": "A",
       "text": "Dạ anh, em có số liên hệ của anh rồi ạ. Anh cho em xin địa chỉ cụ thể gồm số nhà, đường, phường/quận ở Hà Nội để em đọc lại đơn nhé?",
+      "spoken_text": "Dạ anh, em có số liên hệ của anh rồi ạ. Anh cho em xin địa chỉ cụ thể gồm số nhà, đường, phường, quận ở Hà Nội để em đọc lại đơn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0334fe975334",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S011-T009",
       "speaker": "C",
       "text": "À anh gửi nhầm số rồi, anh ở Hà Nội thôi, địa chỉ cụ thể anh nhắn em ngay đây nhé.",
+      "spoken_text": "À anh gửi nhầm số rồi, anh ở Hà Nội thôi, địa chỉ cụ thể anh nhắn em ngay đây nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "eb40f364dcf6",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -363,12 +502,22 @@
       "turn_id": "S011-T010",
       "speaker": "A",
       "text": "Dạ không sao ạ, anh nhắn giúp em số nhà, tên đường, phường/quận ở Hà Nội để em đọc lại đơn nhé ạ?",
+      "spoken_text": "Dạ không sao ạ, anh nhắn giúp em số nhà, tên đường, phường, quận ở Hà Nội để em đọc lại đơn nha ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4d159b040f63",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S011-T011",
       "speaker": "C",
       "text": "Anh ở Hà Nội thôi, địa chỉ cụ thể anh nhắn em ngay đây nhé.",
+      "spoken_text": "Anh ở Hà Nội thôi, địa chỉ cụ thể anh nhắn em ngay đây nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "495389beb8b7",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -384,12 +533,22 @@
       "turn_id": "S011-T012",
       "speaker": "A",
       "text": "Dạ anh, em cần số nhà và tên đường cụ thể ở Hà Nội thì mới lên đơn giao đúng được ạ. Anh nhắn giúp em ngay ở đây hoặc qua Zalo OA của shop cũng được ạ.",
+      "spoken_text": "Dạ anh, em cần số nhà và tên đường cụ thể ở Hà Nội thì mới lên đơn giao đúng được ạ. Anh nhắn giúp em ngay ở đây hoặc qua da lô ô a của shop cũng được ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8970bc85596c",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S011-T013",
       "speaker": "C",
       "text": "Anh ở Hà Nội thôi, địa chỉ cụ thể anh nhắn em ngay đây nhé.",
+      "spoken_text": "Anh ở Hà Nội thôi, địa chỉ cụ thể anh nhắn em ngay đây nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "495389beb8b7",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -405,12 +564,22 @@
       "turn_id": "S011-T014",
       "speaker": "A",
       "text": "Dạ anh, chưa có số nhà với tên đường thì em chưa lên đơn giao được ạ. Anh nhắn giúp em qua Zalo OA của shop nhé, còn nếu hôm nay chưa tiện thì em gọi lại anh lúc mấy giờ ạ?",
+      "spoken_text": "Dạ anh, chưa có số nhà với tên đường thì em chưa lên đơn giao được ạ. Anh nhắn giúp em qua da lô ô a của shop nha, còn nếu hôm nay chưa tiện thì em gọi lại anh lúc mấy giờ ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7f14103f1ff4",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S011-T015",
       "speaker": "C",
       "text": "Anh ở Hà Nội thôi, địa chỉ cụ thể anh nhắn em ngay đây nhé.",
+      "spoken_text": "Anh ở Hà Nội thôi, địa chỉ cụ thể anh nhắn em ngay đây nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "495389beb8b7",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -426,6 +595,18 @@
       "turn_id": "S011-T016",
       "speaker": "A",
       "text": "Dạ anh, em đã ghi lịch gọi lại cho anh lúc 10 giờ sáng mai 16/10 ạ. Anh nhắn giúp em số nhà, tên đường, phường/quận ở Hà Nội qua Zalo OA trước thì mai em đọc lại đơn và lên đơn luôn cho anh nhé.",
+      "spoken_text": "Dạ anh, em đã ghi lịch gọi lại cho anh lúc mười giờ sáng mai mười sáu tháng mười ạ. Anh nhắn giúp em số nhà, tên đường, phường, quận ở Hà Nội qua da lô ô a trước thì mai em đọc lại đơn và lên đơn luôn cho anh nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c15965b4e417",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "16/10",
+          "spoken": "mười sáu tháng mười",
+          "value": "16/10"
+        }
+      ],
       "tool_calls": [
         {
           "name": "schedule.callback",
@@ -448,6 +629,11 @@
       "turn_id": "S011-T017",
       "speaker": "C",
       "text": "Ừ, mai 10 giờ sáng em gọi lại anh nhé.",
+      "spoken_text": "Ừ, mai mười giờ sáng em gọi lại anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a4bdc67ad579",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -485,5 +671,18 @@
     "outcome": "hen_goi_lai",
     "n_turns": 17,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "tiendat",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

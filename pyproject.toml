@@ -44,8 +44,11 @@ where = [".", "BTC-Data-Vong1-TEAMS"]
 include = ["config", "config.*", "core", "core.*", "gateway", "gateway.*", "simulator", "simulator.*"]
 exclude = ["core.*.tests*","simulator.tests*"]
 
+[tool.setuptools.package-data]
+"core.speech" = ["lexicon.json"]
+
 [tool.pytest.ini_options]
-testpaths = ["BTC-Data-Vong1-TEAMS/simulator/tests", "core/memory/tests", "core/loop/tests", "core/identity/tests", "mcp_servers", "tests"] 
+testpaths = ["BTC-Data-Vong1-TEAMS/simulator/tests", "core/memory/tests", "core/loop/tests", "core/identity/tests", "core/speech/tests", "mcp_servers", "tests"]
 asyncio_mode = "auto"
 pythonpath = ["."]
 

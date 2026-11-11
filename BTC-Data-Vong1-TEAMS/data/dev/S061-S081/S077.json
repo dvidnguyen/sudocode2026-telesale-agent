@@ -21,6 +21,11 @@
       "turn_id": "S077-T001",
       "speaker": "C",
       "text": "Alo em, chị coi tem rồi, máy Karofi 9 lõi đó. Bộ lõi 1-2-3 có vừa hông, với giao mấy ngày?",
+      "spoken_text": "Alo em, chị coi tem rồi, máy ka rô phi chín lõi đó. Bộ lõi một đến hai-ba có vừa hông, với giao mấy ngày?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "72c913863d57",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,6 +36,18 @@
       "turn_id": "S077-T002",
       "speaker": "A",
       "text": "Dạ chị Phương, bộ lõi lọc thay thế RO 1-2-3 lắp vừa cho máy Karofi 9 lõi nhà mình ạ, hiện còn hàng, giá 390.000đ. Chị cho em biết mình nhận hàng ở khu vực nào để em báo thời gian giao chính xác ạ?",
+      "spoken_text": "Dạ chị Phương, bộ lõi lọc thay thế rô một hai ba lắp vừa cho máy ka rô phi chín lõi nhà mình ạ, hiện còn hàng, giá ba trăm chín mươi ngàn. Chị cho em biết mình nhận hàng ở khu vực nào để em báo thời gian giao chính xác ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "57fe2e195526",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "390.000đ",
+          "spoken": "ba trăm chín mươi ngàn",
+          "value": 390000
+        }
+      ],
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -98,6 +115,11 @@
       "turn_id": "S077-T003",
       "speaker": "C",
       "text": "Địa chỉ chị lát nhắn sau, giờ em nói giao mấy ngày thôi.",
+      "spoken_text": "Địa chỉ chị lát nhắn sau, giờ em nói giao mấy ngày thôi.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "530c5b2c7446",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -113,12 +135,22 @@
       "turn_id": "S077-T004",
       "speaker": "A",
       "text": "Dạ tùy khu vực ạ: nội thành Hà Nội, TP.HCM, Đà Nẵng thì 1–2 ngày làm việc, ngoại thành và các tỉnh lân cận 2–3 ngày, tỉnh khác 2–4 ngày. Chị cho em biết mình ở tỉnh/thành nào để em báo chính xác hơn nhé.",
+      "spoken_text": "Dạ tùy khu vực ạ: nội thành Hà Nội, thành phố Hồ Chí Minh, Đà Nẵng thì một đến hai ngày làm việc, ngoại thành và các tỉnh lân cận hai đến ba ngày, tỉnh khác hai đến bốn ngày. Chị cho em biết mình ở tỉnh, thành nào để em báo chính xác hơn nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e3be876df4da",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S077-T005",
       "speaker": "C",
       "text": "Thôi để chị xem lại đã, lát chị gọi sau.",
+      "spoken_text": "Thôi để chị xem lại đã, lát chị gọi sau.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a8ea8074e460",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -129,6 +161,24 @@
       "turn_id": "S077-T006",
       "speaker": "A",
       "text": "Dạ vâng chị Phương, em đã hẹn gọi lại cho chị lúc 10 giờ sáng Thứ Hai 19/10 để mình chốt bộ lõi lọc và địa chỉ giao ạ. Chị xem lại giúp em nhé.",
+      "spoken_text": "Dạ chị Phương, em đã hẹn gọi lại cho chị lúc mười giờ sáng Thứ Hai mười chín tháng mười để mình chốt bộ lõi lọc và địa chỉ giao ạ. Chị xem lại giúp em nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4e03fe99bcf9",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "19/10",
+          "spoken": "mười chín tháng mười",
+          "value": "19/10"
+        },
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
       "tool_calls": [
         {
           "name": "schedule.callback",
@@ -163,5 +213,18 @@
     "outcome": "hen_goi_lai",
     "n_turns": 6,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "thanhvy",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

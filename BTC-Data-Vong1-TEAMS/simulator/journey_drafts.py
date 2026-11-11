@@ -158,7 +158,10 @@ def build(source_root: Path | None = None) -> dict:
                     "call_date": s["date"], "channel": s["channel"], "channel_identity": ident or "",
                     "generation_facts_json": json.dumps(facts, ensure_ascii=False, separators=(",", ":")),
                     "session_goal": s["session_goal"], "session_role": s["session_role"], "session_outcome": s["outcome"],
-                    "beats": s["beats"], "customer_state": s["customer_state"], "audio_required": "No", "target_audio_sec": "",
+                    "beats": s["beats"], "customer_state": s["customer_state"],
+                    # Hotline sessions get TTS audio, same as the original 60.
+                    "audio_required": "Yes" if s["channel"] == "hotline" else "No",
+                    "target_audio_sec": "90.0" if s["channel"] == "hotline" else "",
                 })
                 row = {k: str(v) for k, v in row.items()}
                 problems = validate_generation_facts(row, facts, customer, tools)

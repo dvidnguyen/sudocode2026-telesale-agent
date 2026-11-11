@@ -21,6 +21,11 @@
       "turn_id": "S050-T001",
       "speaker": "C",
       "text": "Alo em, hôm trước chị nhắn Facebook hỏi cái xe Joie Pact, em báo giá với cân nặng cho chị rồi đấy. Giờ thông tin đó còn đúng không em?",
+      "spoken_text": "Alo em, hôm trước chị nhắn phây búc hỏi cái xe giôi pắc, em báo giá với cân nặng cho chị rồi đấy. Giờ thông tin đó còn đúng không em?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a59118b0a1ba",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,6 +36,30 @@
       "turn_id": "S050-T002",
       "speaker": "A",
       "text": "Dạ đúng rồi chị, giá xe Joie Pact hôm nay vẫn là 3.490.000đ ạ. Mẫu này nặng 6kg, gấp gọn một tay, chịu tải 22kg. Em giữ nguyên thông tin đó cho chị nhé.",
+      "spoken_text": "Dạ đúng rồi chị, giá xe giôi pắc hôm nay vẫn là ba triệu bốn trăm chín mươi ngàn ạ. Mẫu này nặng sáu ký, gấp gọn một tay, chịu tải hai mươi hai ký. Em giữ nguyên thông tin đó cho chị nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "dd3fe568b58e",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "3.490.000đ",
+          "spoken": "ba triệu bốn trăm chín mươi ngàn",
+          "value": 3490000
+        },
+        {
+          "kind": "unit",
+          "source": "6kg",
+          "spoken": "sáu ký",
+          "value": 6
+        },
+        {
+          "kind": "unit",
+          "source": "22kg",
+          "spoken": "hai mươi hai ký",
+          "value": 22
+        }
+      ],
       "tool_calls": [
         {
           "name": "pricing.get_quote",
@@ -67,6 +96,11 @@
       "turn_id": "S050-T003",
       "speaker": "C",
       "text": "Ừ thế lấy cho chị 1 chiếc nhé, giao về 19 ngõ 12 Láng Hạ, Đống Đa.",
+      "spoken_text": "Ừ thế lấy cho chị một chiếc nhé, giao về mười chín ngõ mười hai Láng Hạ, Đống Đa.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "44b78380db42",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -77,12 +111,22 @@
       "turn_id": "S050-T004",
       "speaker": "A",
       "text": "Dạ chị cho em xin xác nhận lại, chị lấy 1 xe Joie Pact giao về 19 ngõ 12 Láng Hạ, Đống Đa đúng không ạ?",
+      "spoken_text": "Dạ chị cho em xin xác nhận lại, chị lấy một xe giôi pắc giao về mười chín ngõ mười hai Láng Hạ, Đống Đa đúng không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d8f12e5316cf",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S050-T005",
       "speaker": "C",
       "text": "Ừ đúng rồi, giao về đấy, chị trả tiền khi nhận hàng nhé.",
+      "spoken_text": "Ừ đúng rồi, giao về đấy, chị trả tiền khi nhận hàng nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6c47cde53549",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -98,6 +142,18 @@
       "turn_id": "S050-T006",
       "speaker": "A",
       "text": "Dạ em xin đọc lại đơn với chị: 1 xe đẩy Joie Pact, giá 3.490.000đ, giao về 19 ngõ 12 Láng Hạ, Đống Đa, thanh toán COD ạ. Hàng hiện còn 2 chiếc, chị nghe giúp em đúng chưa ạ?",
+      "spoken_text": "Dạ em xin đọc lại đơn với chị, gồm một xe đẩy giôi pắc, giá ba triệu bốn trăm chín mươi ngàn, giao về mười chín ngõ mười hai Láng Hạ, Đống Đa, thanh toán cê ô đê ạ. Hàng hiện còn hai chiếc, chị nghe giúp em đúng chưa ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "768cd2207583",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "3.490.000đ",
+          "spoken": "ba triệu bốn trăm chín mươi ngàn",
+          "value": 3490000
+        }
+      ],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -117,6 +173,11 @@
       "turn_id": "S050-T007",
       "speaker": "C",
       "text": "Đúng rồi, lên đơn cho chị đi.",
+      "spoken_text": "Đúng rồi, lên đơn cho chị đi.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6f8fd0806393",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -127,6 +188,30 @@
       "turn_id": "S050-T008",
       "speaker": "A",
       "text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn OD600008. Dự kiến giao ngày 22/10/2026, bên em sẽ gọi xác nhận trước khi giao vì đơn COD trên 2 triệu ạ.",
+      "spoken_text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ tám. Dự kiến giao ngày hai mươi hai tháng mười năm hai ngàn không trăm hai mươi sáu, bên em sẽ gọi xác nhận trước khi giao vì đơn cê ô đê trên hai triệu ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5a54476a25d8",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600008",
+          "spoken": "ô đê sáu trăm ngàn không trăm lẻ tám",
+          "value": "OD600008"
+        },
+        {
+          "kind": "date",
+          "source": "22/10/2026",
+          "spoken": "hai mươi hai tháng mười năm hai ngàn không trăm hai mươi sáu",
+          "value": "22/10/2026"
+        },
+        {
+          "kind": "money",
+          "source": "2 triệu",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
       "tool_calls": [
         {
           "name": "order.create",
@@ -153,6 +238,11 @@
       "turn_id": "S050-T009",
       "speaker": "C",
       "text": "Ừ ok em, thế nhé.",
+      "spoken_text": "Ừ ok em, thế nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "531017ffd13b",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -180,5 +270,18 @@
     "outcome": "chot_don",
     "n_turns": 9,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "baotrang",
+      "dialect": "bac",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

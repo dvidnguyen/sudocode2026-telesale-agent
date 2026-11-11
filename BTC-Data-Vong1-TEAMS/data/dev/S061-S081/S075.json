@@ -21,6 +21,11 @@
       "turn_id": "S075-T001",
       "speaker": "C",
       "text": "Alo em, chị hỏi lại cái Joie Pact đó giao về 30 Võ Văn Tần, phường 6, quận 3, TP.HCM được hông?",
+      "spoken_text": "Alo em, chị hỏi lại cái giôi pắc đó giao về ba mươi Võ Văn Tần, phường sáu, quận ba, thành phố Hồ Chí Minh được hông?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ccef9967f662",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,12 +36,22 @@
       "turn_id": "S075-T002",
       "speaker": "A",
       "text": "Dạ em chào anh/chị ạ. Mình là chị Dung, người trước có hỏi em về xe đẩy Joie Pact, đúng không ạ?",
+      "spoken_text": "Dạ em chào chị ạ. Mình là chị Dung, người trước có hỏi em về xe đẩy giôi pắc, đúng không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "24e8a17464ec",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S075-T003",
       "speaker": "C",
       "text": "Không phải em ơi, đó là người nhà chị. Chị hỏi giao về địa chỉ đó được hông?",
+      "spoken_text": "Không phải em ơi, đó là người nhà chị. Chị hỏi giao về địa chỉ đó được hông?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fce6d88a7dbe",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -47,12 +62,29 @@
       "turn_id": "S075-T004",
       "speaker": "A",
       "text": "Dạ được ạ, nội thành TP.HCM giao trong 1–2 ngày làm việc, đơn từ 2 triệu là miễn phí vận chuyển nên giao về địa chỉ đó thoải mái ạ. Mình cần em báo giá và lên đơn luôn chiếc Joie Pact này không ạ?",
+      "spoken_text": "Dạ được ạ, nội thành thành phố Hồ Chí Minh giao trong một đến hai ngày làm việc, đơn từ hai triệu là miễn phí vận chuyển nên giao về địa chỉ đó thoải mái ạ. Mình cần em báo giá và lên đơn luôn chiếc giôi pắc này không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1202ae030f43",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2 triệu",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S075-T005",
       "speaker": "C",
       "text": "Ừ, em lên đơn cho chị luôn nha.",
+      "spoken_text": "Ừ, em lên đơn cho chị luôn nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "67de676ff3a4",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -63,6 +95,18 @@
       "turn_id": "S075-T006",
       "speaker": "A",
       "text": "Dạ chiếc xe đẩy Joie Pact đang có hàng, giá 3.490.000đ và đã được miễn phí vận chuyển ạ. Chị cho em biết mình muốn thanh toán khi nhận hàng hay chuyển khoản trước ạ?",
+      "spoken_text": "Dạ chiếc xe đẩy giôi pắc đang có hàng, giá ba triệu bốn trăm chín mươi ngàn và đã được miễn phí vận chuyển ạ. Chị cho em biết mình muốn thanh toán khi nhận hàng hay chuyển khoản trước ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "877aeb9b03a5",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "3.490.000đ",
+          "spoken": "ba triệu bốn trăm chín mươi ngàn",
+          "value": 3490000
+        }
+      ],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -113,6 +157,11 @@
       "turn_id": "S075-T007",
       "speaker": "C",
       "text": "Thanh toán khi nhận hàng nha em.",
+      "spoken_text": "Thanh toán khi nhận hàng nha em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6f1d18b367db",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -123,12 +172,35 @@
       "turn_id": "S075-T008",
       "speaker": "A",
       "text": "Dạ em đọc lại đơn ạ: 1 xe đẩy Joie Pact, giá 3.490.000đ đã miễn phí vận chuyển, giao về 30 Võ Văn Tần, phường 6, quận 3, TP.HCM, thanh toán khi nhận hàng. Thời gian giao dự kiến 23–27/10, mình xác nhận giúp em như vậy là đúng ạ?",
+      "spoken_text": "Dạ em đọc lại đơn ạ: một xe đẩy giôi pắc, giá ba triệu bốn trăm chín mươi ngàn đã miễn phí vận chuyển, giao về ba mươi Võ Văn Tần, phường sáu, quận ba, thành phố Hồ Chí Minh, thanh toán khi nhận hàng. Thời gian giao dự kiến hai mươi ba đến hai mươi bảy tháng mười, mình xác nhận giúp em như vậy là đúng ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ff7b043630b5",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "23–27/10",
+          "spoken": "hai mươi ba đến hai mươi bảy tháng mười",
+          "value": "23–27/10"
+        },
+        {
+          "kind": "money",
+          "source": "3.490.000đ",
+          "spoken": "ba triệu bốn trăm chín mươi ngàn",
+          "value": 3490000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S075-T009",
       "speaker": "C",
       "text": "Đúng rồi em, chốt vậy nha.",
+      "spoken_text": "Đúng rồi em, chốt vậy nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "53e28d681805",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -148,6 +220,30 @@
       "turn_id": "S075-T010",
       "speaker": "A",
       "text": "Dạ em lên đơn xong rồi ạ, mã đơn OD600019, dự kiến giao ngày 24/10 ạ. Vì đơn COD trên 2 triệu nên shop sẽ gọi xác nhận trước khi giao, mình chú ý giúp em nhé.",
+      "spoken_text": "Dạ em lên đơn xong rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm mười chín, dự kiến giao ngày hai mươi tư tháng mười ạ. Vì đơn cê ô đê trên hai triệu nên shop sẽ gọi xác nhận trước khi giao, mình chú ý giúp em nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ae40260ff709",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600019",
+          "spoken": "ô đê sáu trăm ngàn không trăm mười chín",
+          "value": "OD600019"
+        },
+        {
+          "kind": "date",
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
+        },
+        {
+          "kind": "money",
+          "source": "2 triệu",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
       "tool_calls": [
         {
           "name": "order.create",
@@ -174,6 +270,11 @@
       "turn_id": "S075-T011",
       "speaker": "C",
       "text": "Ok em, vậy chốt vậy nha.",
+      "spoken_text": "ok em, vậy chốt vậy nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ab8b58403217",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -199,5 +300,18 @@
     "outcome": "chot_don",
     "n_turns": 11,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "thanhvy",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

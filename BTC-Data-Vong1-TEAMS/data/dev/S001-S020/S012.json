@@ -21,6 +21,11 @@
       "turn_id": "S012-T001",
       "speaker": "C",
       "text": "Alo em, hôm trước anh có hỏi cái máy lọc Xiaomi Smart 4 Pro. Giờ anh chỉ lấy con đó thôi, mấy món kia để sau, em xem còn hàng không.",
+      "spoken_text": "Alo em, hôm trước anh có hỏi cái máy lọc xao mi smart bốn pro. Giờ anh chỉ lấy con đó thôi, mấy món kia để sau, em xem còn hàng không.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "030cea4716d1",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,6 +36,24 @@
       "turn_id": "S012-T002",
       "speaker": "A",
       "text": "Dạ anh, mẫu Xiaomi Smart 4 Pro hiện đang hết hàng ạ. Em xin phép ghi nhận và hẹn anh 10 giờ sáng ngày 19/10 để em báo lại khi có hàng nhé?",
+      "spoken_text": "Dạ anh, mẫu xao mi smart bốn pro hiện đang hết hàng ạ. Em xin phép ghi nhận và hẹn anh mười giờ sáng ngày mười chín tháng mười để em báo lại khi có hàng nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1d6c31664e0c",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "19/10",
+          "spoken": "mười chín tháng mười",
+          "value": "19/10"
+        },
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -51,6 +74,11 @@
       "turn_id": "S012-T003",
       "speaker": "C",
       "text": "Hết hàng à em. Thế chừng nào có lại? Em giữ hàng cho anh được không?",
+      "spoken_text": "Hết hàng à em. Thế chừng nào có lại? Em giữ hàng cho anh được không?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "126ed4c091e3",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -61,12 +89,42 @@
       "turn_id": "S012-T004",
       "speaker": "A",
       "text": "Dạ anh, hiện em chưa giữ hàng chờ được ạ. Mẫu này dự kiến có lại ngày 19/10, em ghi nhận và em gọi lại anh lúc 10 giờ sáng ngày đó nhé?",
+      "spoken_text": "Dạ anh, hiện em chưa giữ hàng chờ được ạ. Mẫu này dự kiến có lại ngày mười chín tháng mười, em ghi nhận và em gọi lại anh lúc mười giờ sáng ngày đó nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "809031ee68f9",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "19/10",
+          "spoken": "mười chín tháng mười",
+          "value": "19/10"
+        },
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S012-T005",
       "speaker": "C",
       "text": "Ừ, 19/10 em gọi lại anh nhé. Mà có hàng thì tổng bao nhiêu tất cả?",
+      "spoken_text": "Ừ, mười chín tháng mười em gọi lại anh nhé. Mà có hàng thì tổng bao nhiêu tất cả?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7203e42f0fd9",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "19/10",
+          "spoken": "mười chín tháng mười",
+          "value": "19/10"
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -77,12 +135,42 @@
       "turn_id": "S012-T006",
       "speaker": "A",
       "text": "Dạ anh, khi có hàng em báo lại ngay ạ. Giá con Xiaomi Smart 4 Pro em sẽ kiểm tra lại đúng theo ngày có hàng rồi báo anh luôn nhé, em hẹn anh 10 giờ sáng 19/10 ạ.",
+      "spoken_text": "Dạ anh, khi có hàng em báo lại ngay ạ. Giá con xao mi smart bốn pro em sẽ kiểm tra lại đúng theo ngày có hàng rồi báo anh luôn nha, em hẹn anh mười giờ sáng mười chín tháng mười ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f78c35a38d8d",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "19/10",
+          "spoken": "mười chín tháng mười",
+          "value": "19/10"
+        },
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S012-T007",
       "speaker": "C",
       "text": "Ơ hôm trước em báo anh con này 5 triệu 490 mà, có hàng thì vẫn giá đấy chứ?",
+      "spoken_text": "Ơ hôm trước em báo anh con này năm triệu bốn trăm chín mươi mà, có hàng thì vẫn giá đấy chứ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9c3b25db9868",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5 triệu",
+          "spoken": "năm triệu",
+          "value": 5000000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -93,6 +181,30 @@
       "turn_id": "S012-T008",
       "speaker": "A",
       "text": "Dạ anh, giá hiện tại của Xiaomi Smart 4 Pro vẫn là 5.490.000đ ạ, kèm quà tặng màng lọc và miễn phí thu hộ. Khi hàng về em báo anh đúng lịch đã hẹn 10 giờ sáng 19/10 nhé?",
+      "spoken_text": "Dạ anh, giá hiện tại của xao mi smart bốn pro vẫn là năm triệu bốn trăm chín mươi ngàn ạ, kèm quà tặng màng lọc và miễn phí thu hộ. Khi hàng về em báo anh đúng lịch đã hẹn mười giờ sáng mười chín tháng mười nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fca904efcc00",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "19/10",
+          "spoken": "mười chín tháng mười",
+          "value": "19/10"
+        },
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        },
+        {
+          "kind": "money",
+          "source": "5.490.000đ",
+          "spoken": "năm triệu bốn trăm chín mươi ngàn",
+          "value": 5490000
+        }
+      ],
       "tool_calls": [
         {
           "name": "pricing.get_quote",
@@ -140,6 +252,18 @@
       "turn_id": "S012-T009",
       "speaker": "C",
       "text": "Ừ, thế 19/10 có hàng thì em lên đơn luôn cho anh nhé. Giao về 18 ngõ 120 Trần Duy Hưng, Cầu Giấy, Hà Nội, anh trả tiền khi nhận.",
+      "spoken_text": "Ừ, thế mười chín tháng mười có hàng thì em lên đơn luôn cho anh nhé. Giao về mười tám ngõ một trăm hai mươi Trần Duy Hưng, Cầu Giấy, Hà Nội, anh trả tiền khi nhận.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "adf433e3c0b1",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "19/10",
+          "spoken": "mười chín tháng mười",
+          "value": "19/10"
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -150,12 +274,36 @@
       "turn_id": "S012-T010",
       "speaker": "A",
       "text": "Dạ anh, em đọc lại đơn để anh xác nhận nhé: 1 máy Xiaomi Smart 4 Pro, giá 5.490.000đ, giao về 18 ngõ 120 Trần Duy Hưng, Cầu Giấy, Hà Nội, thanh toán COD ạ. Anh xác nhận giúp em là đúng rồi mình lên đơn nhé?",
+      "spoken_text": "Dạ anh, em đọc lại đơn để anh xác nhận nha: gồm một máy xao mi smart bốn pro, giá năm triệu bốn trăm chín mươi ngàn, giao về mười tám ngõ một trăm hai mươi Trần Duy Hưng, Cầu Giấy, Hà Nội, thanh toán cê ô đê ạ. Anh xác nhận giúp em là đúng rồi mình lên đơn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3a97ab52e773",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.490.000đ",
+          "spoken": "năm triệu bốn trăm chín mươi ngàn",
+          "value": 5490000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S012-T011",
       "speaker": "C",
       "text": "Ừ đúng rồi em, 19/10 có hàng thì lên đơn luôn cho anh nhé.",
+      "spoken_text": "Ừ đúng rồi em, mười chín tháng mười có hàng thì lên đơn luôn cho anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "82b7a5502200",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "19/10",
+          "spoken": "mười chín tháng mười",
+          "value": "19/10"
+        }
+      ],
       "events": {
         "reasked_slots": [
           {
@@ -193,5 +341,18 @@
     "outcome": "chua_mua",
     "n_turns": 11,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "tiendat",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

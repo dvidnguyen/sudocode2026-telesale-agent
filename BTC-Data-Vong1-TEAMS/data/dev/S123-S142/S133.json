@@ -10,7 +10,7 @@
   "channel_identity": "0922808864",
   "call_date": "2026-10-19",
   "target_sku": "SKU-FAN-DC1",
-  "audio_required": false,
+  "audio_required": true,
   "planned_outcome": "chua_mua",
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
@@ -21,6 +21,11 @@
       "turn_id": "S133-T001",
       "speaker": "C",
       "text": "Alo em, đơn quạt F-409 của anh giờ tới đâu rồi, giao về 12 Láng Hạ đúng không?",
+      "spoken_text": "Alo em, đơn quạt ép bốn trăm linh chín của anh giờ tới đâu rồi, giao về mười hai Láng Hạ đúng không?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "669dac73a7d3",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,6 +36,24 @@
       "turn_id": "S133-T002",
       "speaker": "A",
       "text": "Dạ đơn quạt F-409 mã OD600016 đang ở trạng thái đã tạo, chưa bàn giao cho đơn vị vận chuyển nên chưa có mã vận đơn ạ. Về địa chỉ thì hệ thống em đang hiển thị địa chỉ cũ ở phố Huế, chưa hiện 12 Láng Hạ, em xin kiểm tra lại phần cập nhật hôm 16/10 rồi báo anh ngay trong hôm nay. Anh muốn em phản hồi qua Zalo hay gọi lại cho anh ạ?",
+      "spoken_text": "Dạ đơn quạt ép bốn trăm lẻ chín mã ô đê sáu trăm ngàn không trăm mười sáu đang ở trạng thái đã tạo, chưa bàn giao cho đơn vị vận chuyển nên chưa có mã vận đơn ạ. Về địa chỉ thì hệ thống em đang hiển thị địa chỉ cũ ở phố Huế, chưa hiện mười hai Láng Hạ, em xin kiểm tra lại phần cập nhật hôm mười sáu tháng mười rồi báo anh ngay trong hôm nay. Anh muốn em phản hồi qua da lô hay gọi lại cho anh ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d29303250f8f",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600016",
+          "spoken": "ô đê sáu trăm ngàn không trăm mười sáu",
+          "value": "OD600016"
+        },
+        {
+          "kind": "date",
+          "source": "16/10",
+          "spoken": "mười sáu tháng mười",
+          "value": "16/10"
+        }
+      ],
       "tool_calls": [
         {
           "name": "order.status",
@@ -63,6 +86,11 @@
       "turn_id": "S133-T003",
       "speaker": "C",
       "text": "Ừ em gọi lại cho anh nhé, kiểm tra xong báo anh luôn.",
+      "spoken_text": "Ừ em gọi lại cho anh nhé, kiểm tra xong báo anh luôn.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b18b18e0ab1e",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -78,12 +106,29 @@
       "turn_id": "S133-T004",
       "speaker": "A",
       "text": "Dạ vâng, anh cho em xin khung giờ anh tiện nghe máy để em gọi lại báo kết quả ạ?",
+      "spoken_text": "Dạ, anh cho em xin khung giờ anh tiện nghe máy để em gọi lại báo kết quả ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c6f5e40161c0",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S133-T005",
       "speaker": "C",
       "text": "Tầm 3-4 giờ chiều em gọi anh nhé, kiểm tra kỹ rồi báo luôn.",
+      "spoken_text": "Tầm ba bốn giờ chiều em gọi anh nhé, kiểm tra kỹ rồi báo luôn.",
+      "spoken_dialect": "bac",
+      "spoken_status": "retry_ok",
+      "spoken_src_sha1": "e7882c72149b",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "4 giờ",
+          "spoken": "bốn giờ",
+          "value": "04:00"
+        }
+      ],
       "events": {
         "reasked_slots": [
           {
@@ -99,6 +144,18 @@
       "turn_id": "S133-T006",
       "speaker": "A",
       "text": "Dạ vâng, 3 giờ chiều nay em gọi lại anh ạ. Em sẽ kiểm tra kỹ phần địa chỉ rồi báo anh ngay trong cuộc gọi đó. Anh chú ý điện thoại giúp em nhé.",
+      "spoken_text": "Dạ, ba giờ chiều nay em gọi lại anh ạ. Em sẽ kiểm tra kỹ phần địa chỉ rồi báo anh ngay trong cuộc gọi đó. Anh chú ý điện thoại giúp em nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c824642de9ff",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
       "tool_calls": [
         {
           "name": "schedule.callback",
@@ -121,6 +178,18 @@
       "turn_id": "S133-T007",
       "speaker": "C",
       "text": "Ừ, 3 giờ em gọi anh nhé. Kiểm tra kỹ rồi báo luôn.",
+      "spoken_text": "Ừ, ba giờ em gọi anh nhé. Kiểm tra kỹ rồi báo luôn.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e266b62b135e",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -131,6 +200,24 @@
       "turn_id": "S133-T008",
       "speaker": "A",
       "text": "Dạ vâng, em ghi lịch 3 giờ chiều nay gọi lại báo anh ạ. Em sẽ kiểm tra kỹ phần địa chỉ đơn OD600016 rồi thông tin đầy đủ cho anh. Anh chú ý điện thoại giúp em nhé.",
+      "spoken_text": "Dạ, em ghi lịch ba giờ chiều nay gọi lại báo anh ạ. Em sẽ kiểm tra kỹ phần địa chỉ đơn ô đê sáu trăm ngàn không trăm mười sáu rồi thông tin đầy đủ cho anh. Anh chú ý điện thoại giúp em nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "22460e53b5b3",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600016",
+          "spoken": "ô đê sáu trăm ngàn không trăm mười sáu",
+          "value": "OD600016"
+        },
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
       "tool_calls": []
     }
   ],
@@ -152,5 +239,18 @@
     "outcome": "hen_goi_lai",
     "n_turns": 8,
     "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "giahuy",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

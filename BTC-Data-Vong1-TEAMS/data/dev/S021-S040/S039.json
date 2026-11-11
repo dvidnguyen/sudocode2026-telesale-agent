@@ -21,6 +21,18 @@
       "turn_id": "S039-T001",
       "speaker": "C",
       "text": "Alo em, giày trekking HikePro size 38 màu trắng bên em bao nhiêu thế? Chỗ khác anh thấy có 1 triệu 750 mà.",
+      "spoken_text": "Alo em, giày trekking hai pro size ba mươi tám màu trắng bên em bao nhiêu thế? Chỗ khác anh thấy có một triệu bảy trăm năm mươi mà.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "91da89099991",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1 triệu",
+          "spoken": "một triệu",
+          "value": 1000000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,6 +43,18 @@
       "turn_id": "S039-T002",
       "speaker": "A",
       "text": "Dạ giày trekking HikePro size 38 màu trắng bên em đang là 1.990.000đ anh ạ, hàng chính hãng và được đổi trả trong 7 ngày nếu còn nguyên tem nhãn. Anh lấy đôi này luôn không ạ?",
+      "spoken_text": "Dạ giày trekking hai pro size ba mươi tám màu trắng bên em đang là một triệu chín trăm chín mươi ngàn anh ạ, hàng chính hãng và được đổi trả trong bảy ngày nếu còn nguyên tem nhãn. Anh lấy đôi này luôn không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e98d10b8c00d",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.990.000đ",
+          "spoken": "một triệu chín trăm chín mươi ngàn",
+          "value": 1990000
+        }
+      ],
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -194,6 +218,11 @@
       "turn_id": "S039-T003",
       "speaker": "C",
       "text": "Sao bên em đắt hơn thế, có giảm thêm được không hay tặng gì kèm không?",
+      "spoken_text": "Sao bên em đắt hơn thế, có giảm thêm được không hay tặng gì kèm không?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "56947567c3ac",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -204,12 +233,29 @@
       "turn_id": "S039-T004",
       "speaker": "A",
       "text": "Dạ em hiểu ạ, nhưng giá 1.990.000đ đang là giá tốt nhất em áp được cho đôi HikePro này rồi, hiện chưa có chương trình giảm thêm hay quà kèm cho mẫu giày ạ. Đổi lại bên em hàng chính hãng, hỗ trợ đổi trả trong 7 ngày nếu còn nguyên tem nhãn. Anh chốt đôi size 38 màu trắng này không ạ?",
+      "spoken_text": "Dạ em hiểu ạ, nhưng giá một triệu chín trăm chín mươi ngàn đang là giá tốt nhất em áp được cho đôi hai pro này rồi, hiện chưa có chương trình giảm thêm hay quà kèm cho mẫu giày ạ. Đổi lại bên em hàng chính hãng, hỗ trợ đổi trả trong bảy ngày nếu còn nguyên tem nhãn. Anh chốt đôi size ba mươi tám màu trắng này không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e6d4f6190199",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.990.000đ",
+          "spoken": "một triệu chín trăm chín mươi ngàn",
+          "value": 1990000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S039-T005",
       "speaker": "C",
       "text": "Thế thôi anh xem thêm đã nhé, khi nào cần anh gọi lại.",
+      "spoken_text": "Thế thôi anh xem thêm đã nhé, khi nào cần anh gọi lại.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "59944cd4c1d5",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -234,5 +280,18 @@
     "outcome": "chua_mua",
     "n_turns": 5,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "giahuy",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

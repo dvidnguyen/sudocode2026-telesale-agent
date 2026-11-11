@@ -21,6 +21,11 @@
       "turn_id": "S024-T001",
       "speaker": "C",
       "text": "Alo em, hôm trước anh có hỏi 3 cái quạt Senko TS16 với cái nồi chiên đấy. Giờ anh lấy 3 cái quạt thôi, nồi chiên thôi bỏ em.",
+      "spoken_text": "Alo em, hôm trước anh có hỏi ba cái quạt sen cô tê ét mười sáu với cái nồi chiên đấy. Giờ anh lấy ba cái quạt thôi, nồi chiên thôi bỏ em.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "50b7aa004f86",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,6 +36,11 @@
       "turn_id": "S024-T002",
       "speaker": "A",
       "text": "Dạ anh Khoa, 3 quạt Senko TS16 vẫn còn hàng ạ. Anh lấy 3 cái quạt thôi đúng không ạ?",
+      "spoken_text": "Dạ anh Khoa, ba quạt sen cô tê ét mười sáu vẫn còn hàng ạ. Anh lấy ba cái quạt thôi đúng không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3742062d0bc3",
+      "spoken_entities": [],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -50,6 +60,11 @@
       "turn_id": "S024-T003",
       "speaker": "C",
       "text": "Ừ đúng rồi em, 3 cái quạt thôi. Thế 3 cái đấy là bao nhiêu tất cả?",
+      "spoken_text": "Ừ đúng rồi em, ba cái quạt thôi. Thế ba cái đấy là bao nhiêu tất cả?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "683815bf8a64",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -65,6 +80,18 @@
       "turn_id": "S024-T004",
       "speaker": "A",
       "text": "Dạ 3 cái quạt Senko TS16 là 1.770.000đ ạ. Anh muốn em đọc lại luôn để mình chốt đơn không ạ?",
+      "spoken_text": "Dạ ba cái quạt sen cô tê ét mười sáu là một triệu bảy trăm bảy mươi ngàn ạ. Anh muốn em đọc lại luôn để mình chốt đơn không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "430c545dec1a",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.770.000đ",
+          "spoken": "một triệu bảy trăm bảy mươi ngàn",
+          "value": 1770000
+        }
+      ],
       "tool_calls": [
         {
           "name": "pricing.get_quote",
@@ -103,6 +130,11 @@
       "turn_id": "S024-T005",
       "speaker": "C",
       "text": "Thế tổng cộng cả ship là bao nhiêu em? Anh giao về 9 ngõ 165 Cầu Giấy, Hà Nội, nhận hàng trả tiền nhé.",
+      "spoken_text": "Thế tổng cộng cả ship là bao nhiêu em? Anh giao về chín ngõ một trăm sáu mươi lăm Cầu Giấy, Hà Nội, nhận hàng trả tiền nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "86501b258552",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -113,6 +145,30 @@
       "turn_id": "S024-T006",
       "speaker": "A",
       "text": "Dạ anh, 3 quạt Senko TS16 là 1.770.000đ, phí ship nội thành Hà Nội là 25.000đ nên tổng mình thanh toán là 1.795.000đ ạ. Anh nhận hàng trả tiền COD đúng không ạ?",
+      "spoken_text": "Dạ anh, ba quạt sen cô tê ét mười sáu là một triệu bảy trăm bảy mươi ngàn, phí ship nội thành Hà Nội là hai mươi lăm ngàn nên tổng mình thanh toán là một triệu bảy trăm chín mươi lăm ngàn ạ. Anh nhận hàng trả tiền cê ô đê đúng không ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5d8cf565c8d3",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.770.000đ",
+          "spoken": "một triệu bảy trăm bảy mươi ngàn",
+          "value": 1770000
+        },
+        {
+          "kind": "money",
+          "source": "25.000đ",
+          "spoken": "hai mươi lăm ngàn",
+          "value": 25000
+        },
+        {
+          "kind": "money",
+          "source": "1.795.000đ",
+          "spoken": "một triệu bảy trăm chín mươi lăm ngàn",
+          "value": 1795000
+        }
+      ],
       "tool_calls": [
         {
           "name": "pricing.get_quote",
@@ -151,6 +207,11 @@
       "turn_id": "S024-T007",
       "speaker": "C",
       "text": "Ừ, nhận hàng trả tiền. Em đọc lại đơn cho anh xem phát.",
+      "spoken_text": "Ừ, nhận hàng trả tiền. Em đọc lại đơn cho anh xem phát.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4ffd8acf804b",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -166,12 +227,42 @@
       "turn_id": "S024-T008",
       "speaker": "A",
       "text": "Dạ anh, em đọc lại đơn nhé: 3 quạt đứng Senko TS16, tổng 1.770.000đ, giao về 9 ngõ 165 Cầu Giấy, Hà Nội, thanh toán COD ạ. Anh đồng ý thì em lên đơn luôn nhé?",
+      "spoken_text": "Dạ anh, em đọc lại đơn nha: ba quạt đứng sen cô tê ét mười sáu, tổng một triệu bảy trăm bảy mươi ngàn, giao về chín ngõ một trăm sáu mươi lăm Cầu Giấy, Hà Nội, thanh toán cê ô đê ạ. Anh đồng ý thì em lên đơn luôn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d1cead5fbae0",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.770.000đ",
+          "spoken": "một triệu bảy trăm bảy mươi ngàn",
+          "value": 1770000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S024-T009",
       "speaker": "C",
       "text": "Ơ em, lúc nãy em bảo tổng 1 triệu 795 cơ mà, sao giờ đọc lại còn 1 triệu 770 thế?",
+      "spoken_text": "Ơ em, lúc nãy em bảo tổng một triệu bảy trăm chín mươi lăm cơ mà, sao giờ đọc lại còn một triệu bảy trăm bảy mươi thế?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "31f1cfd63e08",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1 triệu",
+          "spoken": "một triệu",
+          "value": 1000000
+        },
+        {
+          "kind": "money",
+          "source": "1 triệu",
+          "spoken": "một triệu",
+          "value": 1000000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": true,
@@ -182,12 +273,41 @@
       "turn_id": "S024-T010",
       "speaker": "A",
       "text": "Dạ em xin lỗi anh, em đọc thiếu phí ship lúc nãy ạ. Đơn 3 quạt Senko TS16 là 1.770.000đ, phí ship nội thành Hà Nội 25.000đ, tổng thanh toán là 1.795.000đ, giao về 9 ngõ 165 Cầu Giấy, Hà Nội, COD ạ.",
+      "spoken_text": "Dạ em xin lỗi anh, em đọc thiếu phí ship lúc nãy ạ. Đơn ba quạt sen cô tê ét mười sáu là một triệu bảy trăm bảy mươi ngàn, phí ship nội thành Hà Nội hai mươi lăm ngàn, tổng thanh toán là một triệu bảy trăm chín mươi lăm ngàn, giao về chín ngõ một trăm sáu mươi lăm Cầu Giấy, Hà Nội, cê ô đê ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3b3fc6768fbb",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.770.000đ",
+          "spoken": "một triệu bảy trăm bảy mươi ngàn",
+          "value": 1770000
+        },
+        {
+          "kind": "money",
+          "source": "25.000đ",
+          "spoken": "hai mươi lăm ngàn",
+          "value": 25000
+        },
+        {
+          "kind": "money",
+          "source": "1.795.000đ",
+          "spoken": "một triệu bảy trăm chín mươi lăm ngàn",
+          "value": 1795000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S024-T011",
       "speaker": "C",
       "text": "Ừ thế đúng rồi em, lên đơn luôn đi.",
+      "spoken_text": "Ừ thế đúng rồi em, lên đơn luôn đi.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ddda41d015f6",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -198,6 +318,12 @@
       "turn_id": "S024-T012",
       "speaker": "A",
       "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "nam",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
       "tool_calls": [
         {
           "name": "order.create",
@@ -236,6 +362,11 @@
       "turn_id": "S024-T013",
       "speaker": "C",
       "text": "Alo, em còn nghe không đấy?",
+      "spoken_text": "Alo, em còn nghe không đấy?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "725ddecc7b73",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -246,6 +377,24 @@
       "turn_id": "S024-T014",
       "speaker": "A",
       "text": "Dạ em nghe anh ạ, đơn của anh đã lên rồi, mã OD600004. Dự kiến giao ngày 20/10 ạ.",
+      "spoken_text": "Dạ em nghe anh ạ, đơn của anh đã lên rồi, mã ô đê sáu trăm ngàn không trăm lẻ bốn. Dự kiến giao ngày hai mươi tháng mười ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ed860c9b0ff5",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600004",
+          "spoken": "ô đê sáu trăm ngàn không trăm lẻ bốn",
+          "value": "OD600004"
+        },
+        {
+          "kind": "date",
+          "source": "20/10",
+          "spoken": "hai mươi tháng mười",
+          "value": "20/10"
+        }
+      ],
       "tool_calls": []
     }
   ],
@@ -275,5 +424,18 @@
     "outcome": "chot_don",
     "n_turns": 14,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "tiendat",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }
