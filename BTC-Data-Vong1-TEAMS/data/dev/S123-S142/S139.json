@@ -10,7 +10,7 @@
   "channel_identity": "0979511174",
   "call_date": "2026-10-15",
   "target_sku": "SKU-AF-6L",
-  "audio_required": false,
+  "audio_required": true,
   "planned_outcome": "chot_don",
   "outcome": "chot_don",
   "outcome_source": "tool",

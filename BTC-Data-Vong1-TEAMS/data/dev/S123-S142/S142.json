@@ -10,7 +10,7 @@
   "channel_identity": "0956517883",
   "call_date": "2026-10-27",
   "target_sku": "SKU-MB-STR1",
-  "audio_required": false,
+  "audio_required": true,
   "planned_outcome": "chot_don",
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",

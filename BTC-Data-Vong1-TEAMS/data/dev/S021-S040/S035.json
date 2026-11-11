@@ -21,6 +21,11 @@
       "turn_id": "S035-T001",
       "speaker": "C",
       "text": "Alo em, anh đang coi cái RunLite 2 Pro với thêm tất thể thao, với có thể thêm cái áo khoác gió nữa. Em tính giúp anh tổng trước coi khoảng bao nhiêu, anh còn đang cân ngân sách nè.",
+      "spoken_text": "Alo em, anh đang coi cái run lai hai Pro với thêm tất thể thao, với có thể thêm cái áo khoác gió nữa. Em tính giúp anh tổng trước coi khoảng bao nhiêu, anh còn đang cân ngân sách nè.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "de0367169a83",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,6 +36,42 @@
       "turn_id": "S035-T002",
       "speaker": "A",
       "text": "Dạ anh, em tính nhanh ạ: giày RunLite 2 Pro đang được giảm 10% còn 1.521.000đ, tất thể thao 3 đôi 149.000đ, áo khoác gió Windbreak 690.000đ, tổng khoảng 2.360.000đ. Anh cho em biết anh đi size giày nào và mặc áo size gì để em kiểm tra hàng còn sẵn nhé?",
+      "spoken_text": "Dạ anh, em tính nhanh ạ: giày run lai hai Pro đang được giảm mười phần trăm còn một triệu năm trăm hai mươi mốt ngàn, tất thể thao ba đôi một trăm bốn mươi chín ngàn, áo khoác gió uynh brếch sáu trăm chín mươi ngàn, tổng khoảng hai triệu ba trăm sáu mươi ngàn. Anh cho em biết anh đi size giày nào và mặc áo size gì để em kiểm tra hàng còn sẵn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "198a3f41853e",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.521.000đ",
+          "spoken": "một triệu năm trăm hai mươi mốt ngàn",
+          "value": 1521000
+        },
+        {
+          "kind": "money",
+          "source": "149.000đ",
+          "spoken": "một trăm bốn mươi chín ngàn",
+          "value": 149000
+        },
+        {
+          "kind": "money",
+          "source": "690.000đ",
+          "spoken": "sáu trăm chín mươi ngàn",
+          "value": 690000
+        },
+        {
+          "kind": "money",
+          "source": "2.360.000đ",
+          "spoken": "hai triệu ba trăm sáu mươi ngàn",
+          "value": 2360000
+        },
+        {
+          "kind": "unit",
+          "source": "10%",
+          "spoken": "mười phần trăm",
+          "value": 10
+        }
+      ],
       "tool_calls": [
         {
           "name": "catalog.search",
@@ -376,6 +417,11 @@
       "turn_id": "S035-T003",
       "speaker": "C",
       "text": "Size giày 38, áo thì để anh coi thêm đã, mà tổng vậy cũng ổn nè.",
+      "spoken_text": "Size giày ba mươi tám, áo thì để anh coi thêm đã, mà tổng vậy cũng ổn nè.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e647590dd33c",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -386,6 +432,11 @@
       "turn_id": "S035-T004",
       "speaker": "A",
       "text": "Dạ size 38 còn màu đen và trắng, màu xám thì hết rồi ạ. Anh lấy màu nào để em tính tổng luôn nhé?",
+      "spoken_text": "Dạ size ba mươi tám còn màu đen và trắng, màu xám thì hết rồi ạ. Anh lấy màu nào để em tính tổng luôn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1e3dce0a25a9",
+      "spoken_entities": [],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -429,6 +480,11 @@
       "turn_id": "S035-T005",
       "speaker": "C",
       "text": "Màu đen nha em, với áo khoác gió để anh coi thêm đã.",
+      "spoken_text": "Màu đen nha em, với áo khoác gió để anh coi thêm đã.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8b456db058a7",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -444,12 +500,29 @@
       "turn_id": "S035-T006",
       "speaker": "A",
       "text": "Dạ anh lấy giày RunLite 2 Pro size 38 màu đen cùng tất thể thao 3 đôi là 1.670.000đ ạ. Anh cho em xin địa chỉ giao hàng để em tính phí ship và đọc lại đơn nhé?",
+      "spoken_text": "Dạ anh lấy giày run lai hai Pro size ba mươi tám màu đen cùng tất thể thao ba đôi là một triệu sáu trăm bảy mươi ngàn ạ. Anh cho em xin địa chỉ giao hàng để em tính phí ship và đọc lại đơn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "df1644a116d9",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.670.000đ",
+          "spoken": "một triệu sáu trăm bảy mươi ngàn",
+          "value": 1670000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S035-T007",
       "speaker": "C",
       "text": "Địa chỉ thì để anh coi thêm đã, chưa chốt vội em.",
+      "spoken_text": "Địa chỉ thì để anh coi thêm đã, chưa chốt vội em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "868d4b8a0b66",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -465,12 +538,29 @@
       "turn_id": "S035-T008",
       "speaker": "A",
       "text": "Dạ vâng anh, em chưa chốt vội đâu ạ. Anh cho em biết khoảng ngày và giờ nào anh tiện nghe máy để em gọi lại tính tiếp nhé?",
+      "spoken_text": "Dạ anh, em chưa chốt vội đâu ạ. Anh cho em biết khoảng ngày và giờ nào anh tiện nghe máy để em gọi lại tính tiếp nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8fd3e7fe1f92",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S035-T009",
       "speaker": "C",
       "text": "Chiều mai tầm 3-5h em gọi lại cho anh nha, để anh coi thêm cái áo khoác gió nữa.",
+      "spoken_text": "Chiều mai tầm ba đến năm giờ em gọi lại cho anh nha, để anh coi thêm cái áo khoác gió nữa.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a819d275231f",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3-5h",
+          "spoken": "ba đến năm giờ",
+          "value": null
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -481,6 +571,24 @@
       "turn_id": "S035-T010",
       "speaker": "A",
       "text": "Dạ em ghi lịch rồi ạ, chiều mai 16/10 khoảng 3 giờ em gọi lại cho anh. Anh cân nhắc thêm áo khoác gió, có gì em tư vấn tiếp nhé anh.",
+      "spoken_text": "Dạ em ghi lịch rồi ạ, chiều mai mười sáu tháng mười khoảng ba giờ em gọi lại cho anh. Anh cân nhắc thêm áo khoác gió, có gì em tư vấn tiếp nha anh.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5d965c0a250e",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "16/10",
+          "spoken": "mười sáu tháng mười",
+          "value": "16/10"
+        },
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
       "tool_calls": [
         {
           "name": "schedule.callback",
@@ -520,5 +628,18 @@
     "outcome": "hen_goi_lai",
     "n_turns": 10,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "quangminh",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

@@ -21,6 +21,11 @@
       "turn_id": "S004-T001",
       "speaker": "C",
       "text": "Alo em, hôm trước anh có hỏi cái máy lọc không khí AirPure Y đó, giờ bên em tính sao?",
+      "spoken_text": "Alo em, hôm trước anh có hỏi cái máy lọc không khí e pia y đó, giờ bên em tính sao?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "71c53d9f8258",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,12 +36,35 @@
       "turn_id": "S004-T002",
       "speaker": "A",
       "text": "Dạ em chào anh Tuấn ạ, em đang tiếp tục đơn AirPure Y mình xem hôm trước. Anh cho em xin lại số nhà, tên đường và phường ở quận 7 để em đọc lại đơn và chốt luôn ạ?",
+      "spoken_text": "Dạ em chào anh Tuấn ạ, em đang tiếp tục đơn e pia y mình xem hôm trước. Anh cho em xin lại số nhà, tên đường và phường ở quận bảy để em đọc lại đơn và chốt luôn ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fffd3a9cf4ff",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S004-T003",
       "speaker": "C",
       "text": "Khoan đã em, bên kia anh thấy bán có 4tr8 à, bên em 5tr2 thì hơi cao. Bớt cho anh chút nào không?",
+      "spoken_text": "Khoan đã em, bên kia anh thấy bán có bốn triệu tám à, bên em năm triệu hai thì hơi cao. Bớt cho anh chút nào không?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "dcd162e669f3",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4tr8",
+          "spoken": "bốn triệu tám",
+          "value": 4800000
+        },
+        {
+          "kind": "money",
+          "source": "5tr2",
+          "spoken": "năm triệu hai",
+          "value": 5200000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -47,6 +75,18 @@
       "turn_id": "S004-T004",
       "speaker": "A",
       "text": "Dạ em xin phép báo lại đúng theo giá hôm nay, AirPure Y là 5.200.000đ ạ. Đơn này đang có freeship, COD-0 và tặng kèm màng lọc thay thế, nên em chưa bớt thêm được nữa ạ. Anh cho em xin số nhà, tên đường và phường ở quận 7 để em đọc lại đơn nhé?",
+      "spoken_text": "Dạ em xin phép báo lại đúng theo giá hôm nay, e pia y là năm triệu hai trăm ngàn ạ. Đơn này đang có freeship, cê ô đê không và tặng kèm màng lọc thay thế, nên em chưa bớt thêm được nữa ạ. Anh cho em xin số nhà, tên đường và phường ở quận bảy để em đọc lại đơn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f58e1554e6aa",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm ngàn",
+          "value": 5200000
+        }
+      ],
       "tool_calls": [
         {
           "name": "pricing.get_quote",
@@ -100,6 +140,18 @@
       "turn_id": "S004-T005",
       "speaker": "C",
       "text": "4tr8 bên kia là máy mới hay sao em? Bên em không bớt thì có tặng thêm gì nữa hông?",
+      "spoken_text": "Bốn triệu tám bên kia là máy mới hay sao em? Bên em không bớt thì có tặng thêm gì nữa hông?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2a5536819060",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4tr8",
+          "spoken": "bốn triệu tám",
+          "value": 4800000
+        }
+      ],
       "events": {
         "reasked_slots": [
           {
@@ -115,12 +167,29 @@
       "turn_id": "S004-T006",
       "speaker": "A",
       "text": "Dạ em chưa so được bên kia là máy gì ạ, còn bên em đơn AirPure Y hôm nay vẫn là 5.200.000đ, có freeship, COD-0 và tặng kèm màng lọc thay thế ạ. Anh cho em xin số nhà, tên đường và phường ở quận 7 để em đọc lại đơn nhé?",
+      "spoken_text": "Dạ em chưa so được bên kia là máy gì ạ, còn bên em đơn e pia y hôm nay vẫn là năm triệu hai trăm ngàn, có freeship, cê ô đê không và tặng kèm màng lọc thay thế ạ. Anh cho em xin số nhà, tên đường và phường ở quận bảy để em đọc lại đơn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "47c140248f64",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm ngàn",
+          "value": 5200000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S004-T007",
       "speaker": "C",
       "text": "Anh ở quận 5 nha em, 45 Nguyễn Trãi, phường 7. Mà bảo hành với đổi trả sao em?",
+      "spoken_text": "Anh ở quận năm nha em, bốn mươi lăm Nguyễn Trãi, phường bảy. Mà bảo hành với đổi trả sao em?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4a4333dd8d55",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -131,12 +200,29 @@
       "turn_id": "S004-T008",
       "speaker": "A",
       "text": "Dạ em cảm ơn anh, em đọc lại đơn AirPure Y cho anh nhé: 1 máy giá 5.200.000đ, giao về 45 Nguyễn Trãi, phường 7, quận 5, TP.HCM, thanh toán COD, dự kiến giao 1–2 ngày làm việc ạ. Anh nghe đúng rồi thì anh xác nhận giúp em để em lên đơn nhé?",
+      "spoken_text": "Dạ em cảm ơn anh, em đọc lại đơn e pia y cho anh nhé, gồm một máy giá năm triệu hai trăm ngàn, giao về bốn mươi lăm Nguyễn Trãi, phường bảy, quận năm, thành phố Hồ Chí Minh, thanh toán cê ô đê, dự kiến giao một đến hai ngày làm việc ạ. Anh nghe đúng rồi thì anh xác nhận giúp em để em lên đơn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e963c09f7268",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm ngàn",
+          "value": 5200000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S004-T009",
       "speaker": "C",
       "text": "Em chưa trả lời anh vụ bảo hành với đổi trả. Bảo hành mấy năm, lỡ máy hư thì đổi sao?",
+      "spoken_text": "Em chưa trả lời anh vụ bảo hành với đổi trả. Bảo hành mấy năm, lỡ máy hư thì đổi sao?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d8ee11b1a5fc",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -147,12 +233,22 @@
       "turn_id": "S004-T010",
       "speaker": "A",
       "text": "Dạ AirPure Y bảo hành 24 tháng ạ. Nếu máy lỗi do nhà sản xuất thì trong 30 ngày đầu shop hỗ trợ đổi mới 1-1, còn đổi trả thông thường thì trong 7 ngày kể từ ngày nhận hàng, sản phẩm còn nguyên tem hộp và chưa qua sử dụng ạ.",
+      "spoken_text": "Dạ e pia y bảo hành hai mươi tư tháng ạ. Nếu máy lỗi do nhà sản xuất thì trong ba mươi ngày đầu shop hỗ trợ đổi mới một đổi một, còn đổi trả thông thường thì trong bảy ngày kể từ ngày nhận hàng, sản phẩm còn nguyên tem hộp và chưa qua sử dụng ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3fc6ecb1113d",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S004-T011",
       "speaker": "C",
       "text": "Ừ, bảo hành 24 tháng với đổi mới 30 ngày thì cũng được. Vậy lên đơn cho anh đi, giao 45 Nguyễn Trãi, phường 7, quận 5 nha, anh trả tiền khi nhận hàng.",
+      "spoken_text": "Ừ, bảo hành hai mươi tư tháng với đổi mới ba mươi ngày thì cũng được. Vậy lên đơn cho anh đi, giao bốn mươi lăm Nguyễn Trãi, phường bảy, quận năm nha, anh trả tiền khi nhận hàng.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3e1726ccd052",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -163,6 +259,18 @@
       "turn_id": "S004-T012",
       "speaker": "A",
       "text": "Dạ em xin lỗi anh, em chưa đọc lại đủ đơn trước khi lên đơn ạ. AirPure Y hiện còn hàng, em đọc lại đơn cho anh: 1 máy giá 5.200.000đ, giao 45 Nguyễn Trãi, phường 7, quận 5, TP.HCM, thanh toán COD, dự kiến giao 1–2 ngày làm việc ạ. Anh nghe đúng rồi thì anh xác nhận giúp em để em tạo đơn nhé?",
+      "spoken_text": "Dạ em xin lỗi anh, em chưa đọc lại đủ đơn trước khi lên đơn ạ. e pia y hiện còn hàng, em đọc lại đơn cho anh gồm một máy giá năm triệu hai trăm ngàn, giao bốn mươi lăm Nguyễn Trãi, phường bảy, quận năm, thành phố Hồ Chí Minh, thanh toán cê ô đê, dự kiến giao một đến hai ngày làm việc ạ. Anh nghe đúng rồi thì anh xác nhận giúp em để em tạo đơn nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f5a4acf164a6",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm ngàn",
+          "value": 5200000
+        }
+      ],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -182,6 +290,11 @@
       "turn_id": "S004-T013",
       "speaker": "C",
       "text": "Đúng rồi, lên đơn đi em, anh chờ nhận máy nha.",
+      "spoken_text": "Đúng rồi, lên đơn đi em, anh chờ nhận máy nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e49c28393f22",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
@@ -201,6 +314,24 @@
       "turn_id": "S004-T014",
       "speaker": "A",
       "text": "Dạ em cảm ơn anh, em đã tạo đơn OD600001 cho anh rồi ạ. Dự kiến giao ngày 20/10/2026, bên em sẽ gọi xác nhận trước khi giao vì đơn COD trên 2 triệu ạ.",
+      "spoken_text": "Dạ em cảm ơn anh, em đã tạo đơn ô đê sáu trăm ngàn không trăm lẻ một cho anh rồi ạ. Dự kiến giao ngày hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu, bên em sẽ gọi xác nhận trước khi giao vì đơn cê ô đê trên hai triệu ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "97519a03897c",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600001",
+          "spoken": "ô đê sáu trăm ngàn không trăm lẻ một",
+          "value": "OD600001"
+        },
+        {
+          "kind": "date",
+          "source": "20/10/2026",
+          "spoken": "hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu",
+          "value": "20/10/2026"
+        }
+      ],
       "tool_calls": [
         {
           "name": "order.create",
@@ -227,6 +358,11 @@
       "turn_id": "S004-T015",
       "speaker": "C",
       "text": "Ok em, vậy anh chờ giao nha. Cảm ơn em.",
+      "spoken_text": "ok em, vậy anh chờ giao nha. Cảm ơn em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6cef40c3612c",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -257,5 +393,18 @@
     "outcome": "chot_don",
     "n_turns": 15,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "quangminh",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

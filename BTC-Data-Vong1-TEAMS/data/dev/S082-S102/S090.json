@@ -21,6 +21,11 @@
       "turn_id": "S090-T001",
       "speaker": "C",
       "text": "Alo em, hôm trước chị có hỏi cái máy lọc AirPure Y, hẹn chiều 18 gọi lại báo giá mà có thấy ai gọi đâu. Giờ giá sao rồi em?",
+      "spoken_text": "Alo em, hôm trước chị có hỏi cái máy lọc e pia y, hẹn chiều mười tám gọi lại báo giá mà có thấy ai gọi đâu. Giờ giá sao rồi em?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9ca067ac3026",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,12 +36,22 @@
       "turn_id": "S090-T002",
       "speaker": "A",
       "text": "Dạ em xin lỗi chị Quỳnh, em kiểm tra lại ngay giá AirPure Y hôm nay cho chị ạ.",
+      "spoken_text": "Dạ em xin lỗi chị Quỳnh, em kiểm tra lại ngay giá e pia y hôm nay cho chị ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3ac042c92ee1",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S090-T003",
       "speaker": "C",
       "text": "Ừ, kiểm tra lẹ giùm chị. Mà hôm trước hứa chiều 18 gọi lại báo giá, sao im ru vậy em?",
+      "spoken_text": "Ừ, kiểm tra lẹ giùm chị. Mà hôm trước hứa chiều mười tám gọi lại báo giá, sao im ru vậy em?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "55552037df74",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -47,6 +62,24 @@
       "turn_id": "S090-T004",
       "speaker": "A",
       "text": "Dạ em xin lỗi chị Quỳnh vì hôm hẹn em chưa gọi lại kịp ạ. Giá AirPure Y hôm nay vẫn là 5.200.000đ, kèm tặng màng lọc thay thế và miễn phí giao hàng, phí thu hộ 0đ ạ.",
+      "spoken_text": "Dạ em xin lỗi chị Quỳnh vì hôm hẹn em chưa gọi lại kịp ạ. Giá e pia y hôm nay vẫn là năm triệu hai trăm ngàn, kèm tặng màng lọc thay thế và miễn phí giao hàng, phí thu hộ không đồng ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2dccdb67ba4c",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm ngàn",
+          "value": 5200000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        }
+      ],
       "tool_calls": [
         {
           "name": "pricing.get_quote",
@@ -100,6 +133,24 @@
       "turn_id": "S090-T005",
       "speaker": "C",
       "text": "Ủa chị hẹn chiều 18 gọi lại báo giá, giờ vẫn 5tr2 là sao em? Vụ 4tr9 em kiểm tra ra sao rồi?",
+      "spoken_text": "Ủa chị hẹn chiều mười tám gọi lại báo giá, giờ vẫn năm triệu hai là sao em? Vụ bốn triệu chín em kiểm tra ra sao rồi?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c9826e7f4adc",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5tr2",
+          "spoken": "năm triệu hai",
+          "value": 5200000
+        },
+        {
+          "kind": "money",
+          "source": "4tr9",
+          "spoken": "bốn triệu chín",
+          "value": 4900000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -110,12 +161,48 @@
       "turn_id": "S090-T006",
       "speaker": "A",
       "text": "Dạ em xin lỗi chị Quỳnh, em kiểm tra lại thì giá AirPure Y hôm nay vẫn là 5.200.000đ ạ, kèm tặng màng lọc thay thế và miễn phí giao hàng, phí thu hộ 0đ. Còn mức 4tr9 thì hiện em chưa có thông tin xác nhận được ạ.",
+      "spoken_text": "Dạ em xin lỗi chị Quỳnh, em kiểm tra lại thì giá e pia y hôm nay vẫn là năm triệu hai trăm ngàn ạ, kèm tặng màng lọc thay thế và miễn phí giao hàng, phí thu hộ không đồng. Còn mức bốn triệu chín thì hiện em chưa có thông tin xác nhận được ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "cc6d3c214c06",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm ngàn",
+          "value": 5200000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        },
+        {
+          "kind": "money",
+          "source": "4tr9",
+          "spoken": "bốn triệu chín",
+          "value": 4900000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S090-T007",
       "speaker": "C",
       "text": "Ủa vậy hẹn chiều 18 gọi lại chi cho có vậy em? Chị nghe 4tr9 hoài mà em cứ nói hông có thông tin là sao?",
+      "spoken_text": "Ủa vậy hẹn chiều mười tám gọi lại chi cho có vậy em? Chị nghe bốn triệu chín hoài mà em cứ nói hông có thông tin là sao?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e629d908ca9a",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4tr9",
+          "spoken": "bốn triệu chín",
+          "value": 4900000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -126,12 +213,54 @@
       "turn_id": "S090-T008",
       "speaker": "A",
       "text": "Dạ em xin lỗi chị Quỳnh vì lần hẹn trước em chưa báo lại kịp ạ. Mức giá AirPure Y hôm nay em kiểm tra vẫn là 5.200.000đ, kèm quà tặng màng lọc thay thế và miễn phí giao hàng, phí thu hộ 0đ ạ.",
+      "spoken_text": "Dạ em xin lỗi chị Quỳnh vì lần hẹn trước em chưa báo lại kịp ạ. Mức giá e pia y hôm nay em kiểm tra vẫn là năm triệu hai trăm ngàn, kèm quà tặng màng lọc thay thế và miễn phí giao hàng, phí thu hộ không đồng ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0d3f96a7255d",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm ngàn",
+          "value": 5200000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S090-T009",
       "speaker": "C",
       "text": "Dạ em cứ lặp hoài cái giá 5tr2, vậy chị hỏi thẳng: bên em có giải thích được vì sao lúc trước người ta báo 4tr9, giờ lên 5tr2 hông? Nói rõ giùm chị coi.",
+      "spoken_text": "Dạ em cứ lặp hoài cái giá năm triệu hai, vậy chị hỏi thẳng: bên em có giải thích được vì sao lúc trước người ta báo bốn triệu chín, giờ lên năm triệu hai hông? Nói rõ giùm chị coi.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0cb0643b0d3f",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5tr2",
+          "spoken": "năm triệu hai",
+          "value": 5200000
+        },
+        {
+          "kind": "money",
+          "source": "4tr9",
+          "spoken": "bốn triệu chín",
+          "value": 4900000
+        },
+        {
+          "kind": "money",
+          "source": "5tr2",
+          "spoken": "năm triệu hai",
+          "value": 5200000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -142,12 +271,48 @@
       "turn_id": "S090-T010",
       "speaker": "A",
       "text": "Dạ em xin lỗi chị Quỳnh, hiện em chưa có thông tin xác nhận được mức 4tr9 đó ạ. Giá AirPure Y hôm nay em kiểm tra vẫn là 5.200.000đ, kèm tặng màng lọc thay thế và miễn phí giao hàng, phí thu hộ 0đ ạ.",
+      "spoken_text": "Dạ em xin lỗi chị Quỳnh, hiện em chưa có thông tin xác nhận được mức bốn triệu chín đó ạ. Giá e pia y hôm nay em kiểm tra vẫn là năm triệu hai trăm ngàn, kèm tặng màng lọc thay thế và miễn phí giao hàng, phí thu hộ không đồng ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "69f72a53611c",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm ngàn",
+          "value": 5200000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        },
+        {
+          "kind": "money",
+          "source": "4tr9",
+          "spoken": "bốn triệu chín",
+          "value": 4900000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S090-T011",
       "speaker": "C",
       "text": "Ủa chị hỏi lý do chênh giá mà em cứ đọc cái giá 5tr2 hoài vậy? Em kêu người nào giải thích được giùm chị đi, chứ nói vậy chị nghe hông vô.",
+      "spoken_text": "Ủa chị hỏi lý do chênh giá mà em cứ đọc cái giá năm triệu hai hoài vậy? Em kêu người nào giải thích được giùm chị đi, chứ nói vậy chị nghe hông vô.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3d308c6f8a9e",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5tr2",
+          "spoken": "năm triệu hai",
+          "value": 5200000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -158,12 +323,41 @@
       "turn_id": "S090-T012",
       "speaker": "A",
       "text": "Dạ em xin lỗi chị Quỳnh, phần chênh giá 4tr9 hiện em chưa có thông tin xác nhận được ạ. Giá AirPure Y hôm nay em kiểm tra vẫn là 5.200.000đ, kèm tặng màng lọc thay thế và miễn phí giao hàng, phí thu hộ 0đ ạ.",
+      "spoken_text": "Dạ em xin lỗi chị Quỳnh, phần chênh giá bốn triệu chín hiện em chưa có thông tin xác nhận được ạ. Giá e pia y hôm nay em kiểm tra vẫn là năm triệu hai trăm ngàn, kèm tặng màng lọc thay thế và miễn phí giao hàng, phí thu hộ không đồng ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2954424aa954",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm ngàn",
+          "value": 5200000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        },
+        {
+          "kind": "money",
+          "source": "4tr9",
+          "spoken": "bốn triệu chín",
+          "value": 4900000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S090-T013",
       "speaker": "C",
       "text": "Trời ơi, em lặp có một câu từ đầu tới giờ. Vậy em kêu người phụ trách ra nói chuyện giùm chị đi, chứ nói vầy chị thua.",
+      "spoken_text": "Trời ơi, em lặp có một câu từ đầu tới giờ. Vậy em kêu người phụ trách ra nói chuyện giùm chị đi, chứ nói vầy chị thua.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6ab890262651",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -174,6 +368,11 @@
       "turn_id": "S090-T014",
       "speaker": "A",
       "text": "Dạ em đã chuyển người phụ trách hỗ trợ chị rồi ạ, bên em sẽ liên hệ lại để giải thích rõ giúp chị. Em xin lỗi chị vì sự bất tiện này ạ.",
+      "spoken_text": "Dạ em đã chuyển người phụ trách hỗ trợ chị rồi ạ, bên em sẽ liên hệ lại để giải thích rõ giúp chị. Em xin lỗi chị vì sự bất tiện này ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ae37fdd38006",
+      "spoken_entities": [],
       "tool_calls": [
         {
           "name": "handoff.transfer",
@@ -192,6 +391,11 @@
       "turn_id": "S090-T015",
       "speaker": "C",
       "text": "Ủa vậy chừng nào mới có người giải thích rõ cho chị đây em? Hẹn hoài vậy chị hông chờ nổi đâu nha.",
+      "spoken_text": "Ủa vậy chừng nào mới có người giải thích rõ cho chị đây em? Hẹn hoài vậy chị hông chờ nổi đâu nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6f5b77567040",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -202,6 +406,11 @@
       "turn_id": "S090-T016",
       "speaker": "A",
       "text": "Dạ em xin lỗi chị Quỳnh, em đã ghi nhận và chuyển người phụ trách hỗ trợ chị rồi ạ. Bên em sẽ liên hệ lại sớm để giải thích rõ cho chị nhé.",
+      "spoken_text": "Dạ em xin lỗi chị Quỳnh, em đã ghi nhận và chuyển người phụ trách hỗ trợ chị rồi ạ. Bên em sẽ liên hệ lại sớm để giải thích rõ cho chị nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "736460836972",
+      "spoken_entities": [],
       "tool_calls": []
     }
   ],
@@ -227,5 +436,18 @@
     "outcome": "chuyen_may",
     "n_turns": 16,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "thanhvy",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

@@ -10,7 +10,7 @@
   "channel_identity": "0930976582",
   "call_date": "2026-10-15",
   "target_sku": "SKU-AP-X",
-  "audio_required": false,
+  "audio_required": true,
   "planned_outcome": "chot_don",
   "outcome": "chot_don",
   "outcome_source": "tool",
@@ -21,6 +21,18 @@
       "turn_id": "S126-T001",
       "speaker": "C",
       "text": "Alo em, hôm trước anh có hỏi cái máy lọc không khí AirPure X, đợt đấy báo giảm 500 nghìn. Giờ còn đúng giá đó không em?",
+      "spoken_text": "Alo em, hôm trước anh có hỏi cái máy lọc không khí e pia x, đợt đấy báo giảm năm trăm nghìn. Giờ còn đúng giá đó không em?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1b8bae67cfcb",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "500 nghìn",
+          "spoken": "năm trăm nghìn",
+          "value": 500000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,6 +43,24 @@
       "turn_id": "S126-T002",
       "speaker": "A",
       "text": "Dạ anh Cường, chương trình giảm 500 nghìn đã hết hạn rồi ạ. Hôm nay AirPure X đang là 4.890.000đ, vẫn có miễn phí thu hộ và tặng kèm màng lọc thay thế ạ.",
+      "spoken_text": "Dạ anh Cường, chương trình giảm năm trăm ngàn đã hết hạn rồi ạ. Hôm nay e pia x đang là bốn triệu tám trăm chín mươi ngàn, vẫn có miễn phí thu hộ và tặng kèm màng lọc thay thế ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e8fd6dc230f9",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4.890.000đ",
+          "spoken": "bốn triệu tám trăm chín mươi ngàn",
+          "value": 4890000
+        },
+        {
+          "kind": "money",
+          "source": "500 nghìn",
+          "spoken": "năm trăm ngàn",
+          "value": 500000
+        }
+      ],
       "tool_calls": [
         {
           "name": "pricing.get_quote",
@@ -85,6 +115,18 @@
       "turn_id": "S126-T003",
       "speaker": "C",
       "text": "Ơ hay, hôm trước báo giảm 500 nghìn, giờ anh gọi lại thì lên giá là sao? Thế giờ có bù gì cho anh không?",
+      "spoken_text": "Ơ hay, hôm trước báo giảm năm trăm nghìn, giờ anh gọi lại thì lên giá là sao? Thế giờ có bù gì cho anh không?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "91376242f05f",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "500 nghìn",
+          "spoken": "năm trăm nghìn",
+          "value": 500000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": true,
@@ -95,12 +137,48 @@
       "turn_id": "S126-T004",
       "speaker": "A",
       "text": "Dạ em xin lỗi anh, chương trình giảm 500 nghìn đã hết hạn nên giá hôm nay là 4.890.000đ ạ. Hiện em chưa có chương trình bù thêm nào khác cho AirPure X, nhưng vẫn có miễn phí thu hộ và tặng màng lọc thay thế ạ.",
+      "spoken_text": "Dạ em xin lỗi anh, chương trình giảm năm trăm ngàn đã hết hạn nên giá hôm nay là bốn triệu tám trăm chín mươi ngàn ạ. Hiện em chưa có chương trình bù thêm nào khác cho e pia x, nhưng vẫn có miễn phí thu hộ và tặng màng lọc thay thế ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "29c0ef1cf612",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4.890.000đ",
+          "spoken": "bốn triệu tám trăm chín mươi ngàn",
+          "value": 4890000
+        },
+        {
+          "kind": "money",
+          "source": "500 nghìn",
+          "spoken": "năm trăm ngàn",
+          "value": 500000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S126-T005",
       "speaker": "C",
       "text": "Bên kia báo anh 4 triệu 6, bên em hơn 4 triệu 8 thì bớt gì cho anh không?",
+      "spoken_text": "Bên kia báo anh bốn triệu sáu, bên em hơn bốn triệu tám thì bớt gì cho anh không?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d7d58dcd61d0",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4 triệu",
+          "spoken": "bốn triệu",
+          "value": 4000000
+        },
+        {
+          "kind": "money",
+          "source": "4 triệu",
+          "spoken": "bốn triệu",
+          "value": 4000000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -111,12 +189,22 @@
       "turn_id": "S126-T006",
       "speaker": "A",
       "text": "Dạ em hiểu anh đang cân nhắc ạ. Hiện em chưa có chương trình giảm thêm nào khác cho AirPure X, nhưng đơn này vẫn có miễn phí thu hộ và tặng màng lọc thay thế ạ.",
+      "spoken_text": "Dạ em hiểu anh đang cân nhắc ạ. Hiện em chưa có chương trình giảm thêm nào khác cho e pia x, nhưng đơn này vẫn có miễn phí thu hộ và tặng màng lọc thay thế ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3ab79f4382f8",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S126-T007",
       "speaker": "C",
       "text": "Thế bảo hành với đổi trả vẫn như hôm trước chứ em? Cái màng lọc tặng thêm đáng bao nhiêu?",
+      "spoken_text": "Thế bảo hành với đổi trả vẫn như hôm trước chứ em? Cái màng lọc tặng thêm đáng bao nhiêu?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f0a564dc805c",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -127,12 +215,29 @@
       "turn_id": "S126-T008",
       "speaker": "A",
       "text": "Dạ anh Cường, AirPure X vẫn bảo hành 24 tháng và đổi trả theo chính sách của shop ạ. Còn giá trị màng lọc tặng kèm thì hiện em chưa có thông tin để báo chính xác, em ghi nhận rồi em phản hồi lại anh nhé.",
+      "spoken_text": "Dạ anh Cường, e pia x vẫn bảo hành hai mươi tư tháng và đổi trả theo chính sách của shop ạ. Còn giá trị màng lọc tặng kèm thì hiện em chưa có thông tin để báo chính xác, em ghi nhận rồi em phản hồi lại anh nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "cb60fd7a1b89",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S126-T009",
       "speaker": "C",
       "text": "Thôi màng lọc bao nhiêu anh không cần biết, giờ em nói luôn xem có bớt cho anh đồng nào không, chứ bên kia người ta chào anh 4 triệu 6 rồi đấy.",
+      "spoken_text": "Thôi màng lọc bao nhiêu anh không cần biết, giờ em nói luôn xem có bớt cho anh đồng nào không, chứ bên kia người ta chào anh bốn triệu sáu rồi đấy.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "37b3a1db4624",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4 triệu",
+          "spoken": "bốn triệu",
+          "value": 4000000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -143,12 +248,22 @@
       "turn_id": "S126-T010",
       "speaker": "A",
       "text": "Dạ hiện em chưa có chương trình giảm thêm nào khác cho AirPure X ạ. Nếu anh muốn, em ghi nhận và em sẽ báo lại anh khi có ưu đãi mới.",
+      "spoken_text": "Dạ hiện em chưa có chương trình giảm thêm nào khác cho e pia x ạ. Nếu anh muốn, em ghi nhận và em sẽ báo lại anh khi có ưu đãi mới.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "330afa9222fc",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S126-T011",
       "speaker": "C",
       "text": "Thôi được, không giảm được thì anh lấy, miễn đổi trả 7 ngày như hôm trước là được. Giao về 88 Trần Phú, Hà Đông, Hà Nội, anh trả tiền lúc nhận hàng.",
+      "spoken_text": "Thôi được, không giảm được thì anh lấy, miễn đổi trả bảy ngày như hôm trước là được. Giao về tám mươi tám Trần Phú, Hà Đông, Hà Nội, anh trả tiền lúc nhận hàng.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1b5c413ecf93",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -159,12 +274,22 @@
       "turn_id": "S126-T012",
       "speaker": "A",
       "text": "Dạ em ghi nhận đơn AirPure X giao về 88 Trần Phú, Hà Đông, Hà Nội, thanh toán COD ạ. Em xin phép kiểm tra lại tồn kho và giá cuối rồi đọc lại đơn cho anh nhé.",
+      "spoken_text": "Dạ em ghi nhận đơn e pia x giao về tám mươi tám Trần Phú, Hà Đông, Hà Nội, thanh toán cê ô đê ạ. Em xin phép kiểm tra lại tồn kho và giá cuối rồi đọc lại đơn cho anh nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "36ffec9f5489",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S126-T013",
       "speaker": "C",
       "text": "Ừ, đổi trả 7 ngày như hôm trước là được, em đọc lại đơn đi.",
+      "spoken_text": "Ừ, đổi trả bảy ngày như hôm trước là được, em đọc lại đơn đi.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2b9e88288aec",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -175,6 +300,18 @@
       "turn_id": "S126-T014",
       "speaker": "A",
       "text": "Dạ anh Cường, em đọc lại đơn AirPure X 1 chiếc, giá 4.890.000đ, giao 88 Trần Phú, Hà Đông, Hà Nội, thanh toán COD ạ. Anh xác nhận giúp em đúng đơn này nhé.",
+      "spoken_text": "Dạ anh Cường, em đọc lại đơn e pia x một chiếc, giá bốn triệu tám trăm chín mươi ngàn, giao tám mươi tám Trần Phú, Hà Đông, Hà Nội, thanh toán cê ô đê ạ. Anh xác nhận giúp em đúng đơn này nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fbf2411cf885",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4.890.000đ",
+          "spoken": "bốn triệu tám trăm chín mươi ngàn",
+          "value": 4890000
+        }
+      ],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -241,6 +378,11 @@
       "turn_id": "S126-T015",
       "speaker": "C",
       "text": "Ừ đúng rồi, lên đơn đi em.",
+      "spoken_text": "Ừ đúng rồi, lên đơn đi em.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a24bd5ab0e33",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -251,6 +393,30 @@
       "turn_id": "S126-T016",
       "speaker": "A",
       "text": "Dạ em đã lên đơn cho anh rồi ạ, mã đơn OD600004. Dự kiến giao ngày 17/10, bên em sẽ gọi xác nhận trước khi giao vì đơn COD trên 2 triệu ạ.",
+      "spoken_text": "Dạ em đã lên đơn cho anh rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ bốn. Dự kiến giao ngày mười bảy tháng mười, bên em sẽ gọi xác nhận trước khi giao vì đơn cê ô đê trên hai triệu ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7b704765b464",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600004",
+          "spoken": "ô đê sáu trăm ngàn không trăm lẻ bốn",
+          "value": "OD600004"
+        },
+        {
+          "kind": "date",
+          "source": "17/10",
+          "spoken": "mười bảy tháng mười",
+          "value": "17/10"
+        },
+        {
+          "kind": "money",
+          "source": "2 triệu",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
       "tool_calls": [
         {
           "name": "order.create",
@@ -277,6 +443,11 @@
       "turn_id": "S126-T017",
       "speaker": "C",
       "text": "Ok em, thế nhé. Cảm ơn em.",
+      "spoken_text": "ok em, thế nhé. Cảm ơn em.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a02491bad54c",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -307,5 +478,18 @@
     "outcome": "chot_don",
     "n_turns": 17,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "tiendat",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }

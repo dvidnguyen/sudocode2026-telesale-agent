@@ -21,6 +21,11 @@
       "turn_id": "S078-T001",
       "speaker": "C",
       "text": "Alo em, cái bộ lõi 1-2-3 hôm trước chị hỏi đó, giờ lên đơn luôn đi.",
+      "spoken_text": "Alo em, cái bộ lõi một đến hai ba hôm trước chị hỏi đó, giờ lên đơn luôn đi.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6d28ae3e1f83",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -31,12 +36,22 @@
       "turn_id": "S078-T002",
       "speaker": "A",
       "text": "Dạ chị Phương, em cần chị xác nhận giúp em địa chỉ giao đầy đủ và mình nhận COD hay chuyển khoản ạ?",
+      "spoken_text": "Dạ chị Phương, em cần chị xác nhận giúp em địa chỉ giao đầy đủ và mình nhận cê ô đê hay chuyển khoản ạ?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "363b5d6d33ff",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S078-T003",
       "speaker": "C",
       "text": "12 Hoàng Diệu, phường 12, quận 4, TP.HCM. Giao tới đó, chị trả tiền khi nhận hàng.",
+      "spoken_text": "mười hai Hoàng Diệu, phường mười hai, quận bốn, thành phố Hồ Chí Minh. Giao tới đó, chị trả tiền khi nhận hàng.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "84371017e1d8",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -47,6 +62,18 @@
       "turn_id": "S078-T004",
       "speaker": "A",
       "text": "Dạ chị Phương, em đọc lại đơn giúp chị: 1 bộ lõi lọc thay thế RO 1-2-3, giá 390.000đ, giao 12 Hoàng Diệu, phường 12, quận 4, TP.HCM, thanh toán COD ạ. Chị xác nhận giúp em đúng đơn này nhé?",
+      "spoken_text": "Dạ chị Phương, em đọc lại đơn giúp chị: một bộ lõi lọc thay thế rô một hai ba, giá ba trăm chín mươi ngàn, giao mười hai Hoàng Diệu, phường mười hai, quận bốn, thành phố Hồ Chí Minh, thanh toán cê ô đê ạ. Chị xác nhận giúp em đúng đơn này nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "42c8427c5ef4",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "390.000đ",
+          "spoken": "ba trăm chín mươi ngàn",
+          "value": 390000
+        }
+      ],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -97,6 +124,11 @@
       "turn_id": "S078-T005",
       "speaker": "C",
       "text": "Ừ đúng rồi, lên đơn đi em.",
+      "spoken_text": "Ừ đúng rồi, lên đơn đi em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a24bd5ab0e33",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -107,6 +139,30 @@
       "turn_id": "S078-T006",
       "speaker": "A",
       "text": "Dạ chị Phương, em đã lên đơn OD600002 cho 1 bộ lõi lọc thay thế RO 1-2-3, tổng 390.000đ, giao COD về 12 Hoàng Diệu, phường 12, quận 4, TP.HCM. Dự kiến giao ngày 24/10 ạ.",
+      "spoken_text": "Dạ chị Phương, em đã lên đơn ô đê sáu trăm ngàn không trăm lẻ hai cho một bộ lõi lọc thay thế rô một hai ba, tổng ba trăm chín mươi ngàn, giao cê ô đê về mười hai Hoàng Diệu, phường mười hai, quận bốn, thành phố Hồ Chí Minh. Dự kiến giao ngày hai mươi tư tháng mười ạ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7206240fbdd4",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600002",
+          "spoken": "ô đê sáu trăm ngàn không trăm lẻ hai",
+          "value": "OD600002"
+        },
+        {
+          "kind": "date",
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
+        },
+        {
+          "kind": "money",
+          "source": "390.000đ",
+          "spoken": "ba trăm chín mươi ngàn",
+          "value": 390000
+        }
+      ],
       "tool_calls": [
         {
           "name": "order.create",
@@ -133,6 +189,11 @@
       "turn_id": "S078-T007",
       "speaker": "C",
       "text": "Ừ được rồi, cảm ơn em nha.",
+      "spoken_text": "Ừ được rồi, cảm ơn em nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "407e2f173167",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -158,5 +219,18 @@
     "outcome": "chot_don",
     "n_turns": 7,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "anhquan",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "thanhvy",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-6-luna"
   }
 }
