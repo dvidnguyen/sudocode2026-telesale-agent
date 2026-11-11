@@ -120,7 +120,8 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         """Real phone for a tool call: `ref` (vault token, or a raw phone) or the identified customer's phone."""
         if ref:
             value = pii.restore(ref, vault_of(runtime))
-            return value if pii.is_phone(value) else None
+            if pii.is_phone(value):
+                return value
         return (runtime.state.get("customer") or {}).get("phone")
 
     async def run(name: str, **kwargs) -> dict:
@@ -135,6 +136,17 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
 
     async def call(name: str, runtime: ToolRuntime[CallContext, CallState] | None = None, **kwargs) -> str:
         return dump(await run(name, **kwargs), runtime)
+
+    async def _resolve_sku(value: str | None) -> str | None:
+        """`SKU-...` as given; a product name ("Combi Sugocal") → its SKU when the catalog has exactly one match."""
+        text = _sku(value)
+        if not text:
+            return None
+        if text.startswith("SKU-"):
+            return text
+        found = await run("catalog__search", query=value)
+        items = found.get("items") or []
+        return items[0]["sku"] if len(items) == 1 else None
 
     @tool("crm__get_customer")
     async def crm_get_customer(
@@ -190,8 +202,11 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
     ) -> str:
         """Giá cuối 1 đơn vị sau khuyến mãi còn hiệu lực tại ngày cuộc gọi (chọn KM có lợi nhất).
         Phải gọi tool này trước khi báo giá hoặc tạo đơn."""
+        resolved = await _resolve_sku(sku)
+        if not resolved:
+            return dump({"error": "unknown_sku", "detail": "Không tìm thấy mẫu này trong catalog. Gọi catalog__search để lấy đúng SKU."})
         return await call(
-            "pricing__get_quote", runtime, sku=_sku(sku), on=on_of(runtime), qty=qty,
+            "pricing__get_quote", runtime, sku=resolved, on=on_of(runtime), qty=qty,
             customer_phone=phone_of(runtime, phone_ref), address=pii.restore(address, vault_of(runtime)),
             basket_skus=[_sku(s) for s in basket_skus] if basket_skus else None,
         )
@@ -228,22 +243,53 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         """Tạo MỘT đơn: `sku + qty + price_vnd` (một sản phẩm) hoặc `lines` (nhiều dòng). Lỗi có thể gặp:
         sku_not_quoted (chưa báo giá mẫu này), out_of_stock, price_mismatch (giá khác báo giá, kèm expected_units),
         cod_limit_exceeded (>10tr)."""
-        wanted = [_sku(ln.sku) for ln in lines] if lines else [_sku(sku)]
-        if not wanted or not all(_is_offered(s, _offered(runtime.state)) for s in wanted):
-            return dump({"error": "sku_not_quoted", "detail": "Mẫu này chưa được báo giá cho khách. Hỏi khách chọn mẫu "
-                         "nào, gọi pricing__get_quote (hoặc pricing__quote_order cho đơn nhiều máy) cho đúng mẫu đó "
-                         "rồi mới tạo đơn."})
         phone = phone_of(runtime, phone_ref)
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT khách. Xin khách SĐT nhận hàng rồi truyền "
                          "phone_ref=[PHONE_n]."})
-        return await call(
-            "order__create", runtime, customer_phone=phone, sku=_sku(sku) if not lines else None, qty=qty,
-            price_vnd=price_vnd if not lines else None,
-            lines=[{"sku": _sku(ln.sku), "qty": ln.qty, "price_vnd": ln.price_vnd} for ln in lines] if lines else None,
+        items = [{"sku": await _resolve_sku(ln.sku), "qty": ln.qty, "price_vnd": ln.price_vnd} for ln in lines] if lines \
+            else [{"sku": await _resolve_sku(sku), "qty": qty, "price_vnd": price_vnd}]
+        if any(not it["sku"] for it in items):
+            return dump({"error": "unknown_sku", "detail": "Không tìm thấy mẫu này trong catalog. Gọi catalog__search để lấy "
+                         "đúng SKU rồi tạo đơn lại."})
+        # one order per product per call: lines already ordered in this call are dropped (the model lost track);
+        # nothing new left → the existing order id is handed back instead of a second order
+        done, existing = set(), None
+        for _t, name, _a, r in tool_calls(runtime.state.get("messages", [])):
+            if name == "order__create" and r.get("order_id") and not r.get("error"):
+                done |= {r.get("sku")} | {ln.get("sku") for ln in r.get("lines") or []} | set(r.get("_skus") or [])
+                existing = r["order_id"]
+        fresh = [it for it in items if it["sku"] not in done]
+        if not fresh:
+            return dump({"error": "duplicate_order", "order_id": existing, "detail": "Đơn cho mẫu này đã tạo trong cuộc "
+                         "gọi này rồi. Không tạo lại; đọc lại mã đơn đã có cho khách, cần đổi thì dùng order__update."})
+        # a SKU the customer was never quoted in this call: quote it now (the price check below still applies), so a
+        # model that goes straight to order__create does not stall on "sku_not_quoted"
+        offered = _offered(runtime.state)
+        for it in fresh:
+            if not _is_offered(it["sku"], offered):
+                q = await run("pricing__get_quote", sku=it["sku"], on=on_of(runtime), customer_phone=phone,
+                              address=pii.restore(address, vault_of(runtime)))
+                if q.get("error"):
+                    return dump({"error": "sku_not_quoted", "detail": f"Không báo giá được mẫu {it['sku']}: {q.get('error')}."})
+                if it["price_vnd"] is None:
+                    it["price_vnd"] = q.get("final_price_vnd")
+        single = len(fresh) == 1 and not lines
+        created = await run(
+            "order__create", customer_phone=phone, sku=fresh[0]["sku"] if single else None, qty=fresh[0]["qty"] if single else 1,
+            price_vnd=fresh[0]["price_vnd"] if single else None, lines=None if single else fresh,
             promo_code=promo_code, payment=payment, address=pii.restore(address, vault_of(runtime)), on=on_of(runtime),
             basket_skus=[_sku(s) for s in basket_skus] if basket_skus else None,
         )
+        if isinstance(created, dict) and created.get("error") == "price_mismatch":
+            units = created.get("expected_units") or []
+            if len(units) == 1:
+                created = {**created, "expected_price_vnd": units[0].get("price_vnd")}
+            created["detail"] = ("Giá trong đơn khác giá hiện hành. Tạo lại đơn với đúng giá trong expected_units / "
+                                 "expected_price_vnd và nói giá đó cho khách.")
+        if isinstance(created, dict) and created.get("order_id") and not created.get("error"):
+            created = {**created, "_skus": [it["sku"] for it in fresh]}
+        return dump(created, runtime)
 
     @tool("order__status")
     async def order_status(

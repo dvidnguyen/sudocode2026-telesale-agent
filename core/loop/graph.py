@@ -1,6 +1,6 @@
 """Graph wiring for one call: nodes, edges and checkpointer. No business logic here.
 
-    START → perceive → [retrieve] → turn ─(tool_calls)→ tools → agent ─(tool_calls)→ tools ...
+    START → perceive → [retrieve] → route → turn ─(tool_calls)→ tools → agent ─(tool_calls)→ tools ...
                                      turn / agent ─(no tool_calls)→ guard ─(ok)→ END
                                                                     guard ─(regenerate)→ agent
 
@@ -35,7 +35,8 @@ from core.identity.model import CrmLookup
 from core.loop.context import CallContext
 from core.loop.knowledge import Retriever
 from core.loop.llm import build_model
-from core.loop.nodes import after_guard, make_agent, make_guard, make_perceive, make_retrieve, make_turn
+from core.loop.router import tool_sets
+from core.loop.nodes import after_guard, make_agent, make_guard, make_perceive, make_retrieve, make_route, make_turn
 from core.loop.state import CallState
 from core.loop.tools import build_tools, in_memory_client
 from core.mcp.client import MCPClient
@@ -72,12 +73,21 @@ def build_graph(
     # Tag "reply": the customer-facing model calls, so `CallAgent.respond_stream` can pick their tokens out of
     # the graph's message stream (the identity decider runs in the same node without the tag).
     # The tag goes after bind_tools: bind_tools returns a new runnable and would drop it.
-    llm = ((model or build_model()).bind_tools(tools).with_config(tags=["reply"])
-           | RunnableLambda(_require_reply)).with_retry(stop_after_attempt=AGENT_ATTEMPTS)
+    base = model or build_model()
+    by_name = {t.name: t for t in tools}
+
+    def bound(names: tuple[str, ...]):
+        subset = [by_name[n] for n in names if n in by_name] or tools
+        return ((base.bind_tools(subset).with_config(tags=["reply"]) | RunnableLambda(_require_reply))
+                .with_retry(stop_after_attempt=AGENT_ATTEMPTS))
+
+    # One model binding per route (core/loop/router.py): the turn only carries the tool schemas it can use.
+    llm = {intent: bound(names) for intent, names in tool_sets().items()}
     decider = decider or LLMDecider(factory=build_model)  # model built on first identify call
 
     builder = StateGraph(CallState, context_schema=CallContext)
     builder.add_node("perceive", make_perceive())
+    builder.add_node("route", make_route())
     builder.add_node("turn", make_turn(llm, crm, decider, brief_tools))
     builder.add_node("agent", make_agent(llm))
     builder.add_node("tools", ToolNode(tools))
@@ -86,9 +96,10 @@ def build_graph(
     if retriever:
         builder.add_node("retrieve", make_retrieve(retriever))
         builder.add_edge("perceive", "retrieve")
-        builder.add_edge("retrieve", "turn")
+        builder.add_edge("retrieve", "route")
     else:
-        builder.add_edge("perceive", "turn")
+        builder.add_edge("perceive", "route")
+    builder.add_edge("route", "turn")
     builder.add_conditional_edges("turn", tools_condition, ROUTES)
     builder.add_conditional_edges("agent", tools_condition, ROUTES)
     builder.add_edge("tools", "agent")

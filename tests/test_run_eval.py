@@ -35,6 +35,7 @@ def agents(messages):
         model = FakeToolModel(messages=iter(messages))
         agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
                           decider=FakeDecider(), memory_enabled=(config == "full"))
+        agent.harness_filler = False  # scripted model: deterministic replies
         yield agent, None
 
     return make_agent

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
 from core.loop.nodes import _prompt, window
 from core.loop.prompts import call_block
@@ -31,11 +31,24 @@ def test_long_call_keeps_recent_turns_and_older_text_without_tool_results():
 
 def test_prompt_has_call_date_with_weekday_and_older_turns():
     prompt = _prompt(None, call(20), on="2026-10-17")
-    system = prompt[0].content
-    assert "Thứ Bảy, 17/10/2026" in system
-    assert "KH: khách 0" in system and '{"in_stock"' not in system.split("## Đầu cuộc gọi")[1]
+    head, tail = prompt[0].content, prompt[-1].content  # static head; per-turn tail (older turns, docs, note) last
+    assert "Thứ Bảy, 17/10/2026" in head and "## Đầu cuộc gọi" not in head
+    assert isinstance(prompt[-1], SystemMessage) and "KH: khách 0" in tail and '{"in_stock"' not in tail
     assert sum(isinstance(m, HumanMessage) for m in prompt) == 16
 
 
 def test_no_date_no_block():
     assert call_block(None) == ""
+
+
+def test_system_prompt_is_frame_plus_versioned_playbook(tmp_path):
+    from core.loop import prompts
+
+    assert prompts.SYSTEM_PROMPT.startswith(prompts.FRAME)
+    assert f"playbook {prompts.PLAYBOOK_VERSION}" in prompts.SYSTEM_PROMPT and prompts.PLAYBOOK_VERSION != "unversioned"
+    assert "handoff__transfer NGAY" in prompts.SYSTEM_PROMPT  # a rule that lives in config/playbook.md, not in code
+    assert "File này là luật nghiệp vụ" not in prompts.SYSTEM_PROMPT  # the explanatory paragraph stays out
+    custom = tmp_path / "pb.md"
+    custom.write_text("---\nversion: test.1\n---\n# x\nmở đầu\n\n## Luật A\n- chỉ nói một câu\n", encoding="utf-8")
+    version, rules = prompts.load_playbook(custom)
+    assert version == "test.1" and rules == "## Luật A\n- chỉ nói một câu\n"

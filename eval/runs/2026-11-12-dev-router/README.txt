@@ -1,0 +1,1 @@
+baseline_no_memory.jsonl copied from eval/runs/2026-11-11-dev-openai (gpt-5.4-mini, 2026-11-11) for the RQR-reduction row; not rerun on 2026-11-12 to save cost. full.jsonl: gpt-4.1-mini + router, parallel 2; latency in ../2026-11-12-dev-router-seq (parallel 1, 8 scenarios).

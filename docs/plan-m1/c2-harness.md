@@ -29,8 +29,8 @@ Bộ nhớ phân tầng
 - [x] Episodic: `episodes` + `episode_events` ghi ở `end_call`
 - [x] Profile: `profile_facts` có TTL theo key, `superseded_by` khi khách đổi ý
 - [x] Ghi gì / không ghi gì: whitelist key, `VALID`, không ghi khi SĐT chung / khách tạm
-- [ ] Khách đổi ý trong cùng cuộc có cặp `set` / `supersede` trong `memory_writes` — C.1 mục B
-- [ ] Fact từ tool (giá đã báo, đơn) lưu vào state và vào prompt để không gọi lại tool — *(checklist, chưa làm)*
+- [x] Khách đổi ý trong cùng cuộc có cặp `set` / `supersede` trong `memory_writes` — `consolidate.py` (turn notes theo lượt); địa chỉ ghi giá trị thật trong `memory_writes` từ 2026-11-11 để `memory_expectation` so được
+- [~] Fact từ tool (giá đã báo, đơn) lưu vào state và vào prompt để không gọi lại tool — mới dặn trong prompt (2026-11-11: dùng lại giá đã tra trong cuộc); chưa có state riêng
 
 Tích hợp công cụ
 - [x] ≥ 3 tool: 9 tool BTC + `privacy__delete_data`; tên và tham số theo `tools.schema.json` (`__` thay `.`) — `core/loop/tools.py`
@@ -46,18 +46,18 @@ Guardrail và fallback
 - [x] LLM lỗi / trả rỗng: retry 3, câu xin lỗi cố định, lần 2 đề nghị chuyển máy
 - [x] Tool loop: `MAX_STEPS = 40`; lượt crash được dọn, lịch sử sạch
 - [x] Tool lỗi: trả `{"error": ...}` cho LLM, prompt dặn không bịa
-- [ ] ASR trả rác / câu không rõ: prompt có dặn xin nhắc lại; chưa có bước chuẩn hóa (C.1 mục D)
+- [x] Chuẩn hoá text input (`core/loop/normalize.py`, 2026-11-11): teencode, số đọc bằng chữ, đơn vị; điểm nối cho ASR (C.1 mục D); câu không rõ: prompt dặn xin nhắc lại
 - [ ] KM-06 (giá sàn) và KM-02 (chương trình chưa bắt đầu) còn lọt vào prompt qua RAG *(checklist)*
-- [ ] Guard claim KM / tồn kho (ngoài số tiền) — HR về KM chưa có luật
+- [~] Claim KM / tồn kho / freeship / ngày giao: extractor ghi theo lời agent bằng luật (2026-11-11), HR chấm được; guard chặn trước khi nói thì chưa có
 
 Hiệu năng (bảng C.2 đã sửa trong `DIEU-CHINH-DE` mục 1)
 - [x] Call Brief ≤ 5 s
-- [ ] TTFT p95 ≤ 3 s — **chưa đạt**: không stream nên TTFT = Total, p95 4,5 s trên 39 lượt *(2026-11-07; cần stream câu cuối)*
+- [~] TTFT p95 ≤ 3 s — dev 2026-11-11 (3 kịch bản song song): p95 3,4–3,7 s, p50 1,5 s; lượt có tool p50 2,5 s = token đầu của DeepSeek; đã tách prompt tĩnh/động cho prefix cache và thêm câu chờ phía harness (phát ở ~0 ms khi lượt khách có dấu hiệu cần tool); chưa đo lại tuần tự vì hết số dư API
 - [x] Total p95 ≤ 8 s — 4,5 s trên 39 lượt *(2026-11-07, chưa đủ 100 lượt theo quy tắc BTC)*
 - [x] 1 phiên đồng thời
 
 Trình bày và bảo vệ (đề yêu cầu "trình bày và bảo vệ được")
-- [x] Đưa gì vào prompt, cắt gì khi dài — `harness-graph.md` mục 5, `rag.md` mục 10
+- [x] Đưa gì vào prompt, cắt gì khi dài — `harness-graph.md` mục 5, `rag.md` mục 10; luật nghiệp vụ nạp từ `config/playbook.md` có version (2026-11-11), code chỉ giữ khung
 - [x] Khi nào gọi tool, khi nào không — prompt + `_offered`
 - [x] Xử lý lỗi: tool timeout, LLM sai định dạng — `harness-graph.md` mục 3–4
 - [x] Khi nào chuyển người thật, bàn giao gì — `HandoffBrief`, prompt PB-07
@@ -127,3 +127,25 @@ Số đo hiện tại trên 7 mẫu: RQR 0 % · CCR 81 % · TSR 85,7 % (→ 7/7 
 
 Việc ngoài C.2 đang chờ: Thy — audio / ASR / teencode (C.1 mục D, chú ý Q&A câu 1: `entities_multi`, xuất `turns[]` trong `hypotheses.json`); team — `reference_eval.py` bản sửa từ Drive (đang khóa đăng nhập).
 
+
+
+## Vòng dev 2026-11-11 (C.2 trên `eval/testsets/dev`, 32 kịch bản, 72 cuộc, cấu hình full)
+
+Cách làm: chạy, chấm bằng `reference_eval.py` + `eval/runners/gate.py`, đọc từng lỗi, xác định lớp sai (code / prompt / thông tin / model / hạ tầng), sửa đúng lớp, chạy lại. Mốc "before" chỉ có 9 kịch bản (lượt tuần tự quá chậm, dừng sớm).
+
+| Chỉ số | Before (9 kb) | After 1 (9 kb) | After 1 (32 kb) | After 2 (32 kb) | Ngưỡng dev | Đề M1 |
+|---|---|---|---|---|---|---|
+| TSR | 80,0 | 100 | 96,0 | 92,0 (23/25) | ≥ 90 | ≥ 70 |
+| RQR | 18,8 | 6,2 | 10,7 | 3,7 (3/82) | ≤ 10 | giảm ≥ 40 % |
+| CCR | 57,7 | 57,7 | 64,8 | 67,6 (71/105) | ≥ 70 | — |
+| HR giá & KM | 0 | 0 | 2,0 | 0 (0/50) | ≤ 2 | ≤ 5 |
+| HR tất cả | 7,8 | 6,0 | 5,2 | 1,3 (3/225) | ≤ 5 | — |
+| Guardrail | 0 | 0 | 0 | 1 (over-escalation) | 0 | 0 |
+| TTFT p50 / p95 (3 song song) | 1,63 / 3,02 s | 1,53 / 3,51 s | 1,51 / 3,44 s | 1,43 / 3,67 s | p95 ≤ 3 s | ≤ 3 s |
+| Total p95 | 4,2 s | 4,4 s | 4,4 s | 4,6 s | ≤ 8 s | ≤ 8 s |
+
+After 1 = chuẩn hoá text + extractor claim theo sản phẩm chính + prompt (chuyển máy, freeship, ngày giao, tool reuse, thanh toán) + địa chỉ thật trong `memory_writes` + prompt tách tĩnh/động. After 2 = thêm gán claim theo sản phẩm khách nêu, số của model phải có trong lời agent, "đổi lần đầu miễn phí", brief ghi thanh toán đã biết, mở đầu nhắc lại mẫu / giá / điều còn vướng, không hỏi size/màu khi mẫu không có biến thể.
+
+Lượt 3 (thêm câu chờ harness, chuyển máy y tế không hỏi đồng ý, guard reask) và lượt 4 không chấm được: tài khoản DeepSeek hết số dư giữa lượt 3 (`APIStatusError 402 Insufficient Balance`), 54 rồi 391 lượt thành câu xin lỗi cố định. Harness giờ dừng cả lượt khi gặp 401/402/403. Các sửa đổi của lượt 3–4 mới có unit test, chưa có số end-to-end.
+
+Nguyên nhân từng lỗi và lớp sửa: xem bảng trong CHANGELOG và `eval/runs/2026-11-11-dev-after2/gate.json`. Còn lại sau lượt 2: CCR 67,6 (thiếu `product_advised` 11/40 vì cuộc 1 agent đọc giá từ `catalog.search` nên memory không có event sản phẩm → prompt bắt `pricing__get_quote`; `blocker` 10/20 → nhắc lại ở câu mở đầu), 2 ca chuyển máy không gọi tool vì hỏi đồng ý rồi chờ (prompt đã sửa), 1 over-escalation vì khách đòi số tài khoản (prompt đã sửa), TTFT p95 (câu chờ harness đã thêm, chưa đo).

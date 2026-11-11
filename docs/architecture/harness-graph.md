@@ -116,3 +116,8 @@ Ba tình huống của đề:
 | Mở DB (pool, tạo bảng), schema long-term | `core/memory/connect.py` (`open_db`), `core/memory/db.py` (`SCHEMA`) |
 | Xoá dữ liệu, cảnh báo lịch sử cũ | `core/memory/__init__.py` (`forget`), `core/memory/consolidate.py`, `core/memory/brief.py` |
 | Test | `core/loop/tests/test_guard.py`, `core/loop/tests/test_short_term.py`, `core/memory/tests/test_brief.py` |
+
+
+## Router (2026-11-12)
+
+Node `route` (`core/loop/router.py`) chạy sau `perceive` / `retrieve`, bằng luật trên text khách đã chuẩn hoá, không gọi model. Nó quyết hai thứ cho lượt: **bộ tool** model được thấy (một binding riêng mỗi route, dựng lúc build graph) và **gợi ý "## Lượt này"** ở cuối prompt. Đây là vai Orchestrator / Router trong bảng agent của đề, làm trong cùng graph thay vì A2A: không thêm hop, không thêm latency. Các vai khác của bảng đã là node sẵn: Context & Memory = `brief` + `consolidate`, Policy & Compliance = `guard`, Sales Advisor = `turn` / `agent` (model). Route sai không chặn việc: mọi route giữ tool tra cứu, route `khac` có đủ tool.

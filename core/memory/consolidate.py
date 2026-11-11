@@ -287,7 +287,7 @@ async def consolidate(
     """Write one call into long-term memory, or delete the customer's memory after a confirmed request (QT-06).
 
     `turn_notes`: `CallState.turn_notes` (facts per turn). `vault`: PII vault, so an `[ADDRESS_n]` token is
-    stored as the real address (internal store) while the writes list keeps the token.
+    stored and reported (writes list = BTC `memory_writes`) as the real address; messages keep the token.
     Falsy result when skipped (not a known customer, or already written).
     """
     result = ConsolidateResult()
@@ -310,6 +310,12 @@ async def consolidate(
     source = lambda turn: f"{session_id}#turn{turn}" if turn is not None else f"{session_id}#end"  # noqa: E731
 
     def write(key: str, value, op: str, turn: int | None, **extra) -> None:
+        # The writes list is the BTC trace `memory_writes`: `memory_expectation` compares real values ("12 Láng Hạ"),
+        # so an address token is restored from the vault here (messages and turn notes keep the token).
+        if key == "address" and vault:
+            value = vault.get(value, value)
+            if "previous" in extra:
+                extra["previous"] = vault.get(extra["previous"], extra["previous"])
         result.writes.append({"key": key, "value": value, "op": op, "source": source(turn), "customer_id": customer_id,
                               **extra})
 
@@ -353,12 +359,12 @@ async def consolidate(
     for key, value in last_value.items():
         stored = value
         if key == "address" and vault and value in vault:
-            stored = vault[value]  # real address in the internal store; the token stays in the writes list
+            stored = vault[value]  # real address in the internal store (and in the writes list, see `write`)
         _id, op, previous = await memory.profile.write(customer_id, key, stored, on, session_id)
         if op == "supersede" and previous != stored:
             last = next(w for w in reversed(result.writes) if w["key"] == key and w["op"] in ("set", "supersede"))
             last["op"] = "supersede"
-            last.setdefault("previous", "[ADDRESS]" if key == "address" else previous)
+            last.setdefault("previous", previous)
 
     for rank, c in enumerate(extracted.considering, 1):
         await memory.episodes.add_event(session_id, "product_advised", {**c, "rank": rank}, source="llm")

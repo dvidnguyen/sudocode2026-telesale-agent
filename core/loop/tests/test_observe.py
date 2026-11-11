@@ -99,7 +99,7 @@ async def test_observe_turn_merges_model_output_on_top_of_rules():
                       "claims": [{"field": "return_days", "value": 7, "text": "7 ngày"},
                                  {"field": "price_vnd", "value": 1, "text": "ignored: rules own prices"}],
                       "facts": {"color": "trắng", "shoe": "no"}, "facts_used": ["product_advised", "unknown_slot"]})
-    note = await observe.observe_turn(model, 2, turn("Dạ AirPure Y 5.200.000đ ạ. Chị lấy màu gì ạ?",
+    note = await observe.observe_turn(model, 2, turn("Dạ AirPure Y 5.200.000đ, đổi trả 7 ngày ạ. Chị lấy màu gì ạ?",
                                                      ("pricing__get_quote", QUOTE)), BRIEF)
     assert note.source == "llm" and note.intent == "hoi_gia"
     assert note.questions == [{"slot": "color", "type": "open", "text": "Chị lấy màu gì ạ?"}]
@@ -117,7 +117,7 @@ async def test_observe_falls_back_to_rules_when_the_model_fails():
     note = await observe.observe_turn(BrokenObserver(messages=iter([])), 1,
                                       turn("Dạ giá 5.200.000đ ạ. Phòng mình bao nhiêu m² ạ?", ("pricing__get_quote", QUOTE)), None)
     assert note.source == "llm_failed" and note.questions[0]["type"] == "open"
-    assert note.claims == [{"field": "price_vnd", "value": 5200000, "text": "5.200.000đ"}]
+    assert note.claims == [{"field": "price_vnd", "value": 5200000, "text": "5.200.000đ", "sku": "SKU-AP-Y"}]
 
 
 class FakeToolModel(StreamToolCalls, GenericFakeChatModel):
@@ -179,9 +179,13 @@ async def test_model_claims_are_typed_like_btc_truth_or_dropped():
         {"field": "in_stock", "value": "yes"},                        # → dropped
         {"field": "restock_date", "value": "2026-10-19"},             # kept
     ]})
-    note = await observe.observe_turn(model, 1, turn("Dạ bảo hành 24 tháng, hàng về 19/10 ạ."), None)
+    note = await observe.observe_turn(model, 1, turn("Dạ bảo hành 24 tháng, hàng về 19/10, giao 1–2 ngày ạ."), None, on="2026-10-15")
     assert {c["field"]: c["value"] for c in note.claims} == {
         "warranty_months": 24, "restock_date": "2026-10-19", "delivery_days": 2}
+    # a figure the agent never said is dropped; a date said without a year takes the year of the call
+    model = observer({"claims": [{"field": "warranty_months", "value": 1}, {"field": "restock_date", "value": "2024-10-19"}]})
+    note = await observe.observe_turn(model, 1, turn("Dạ máy bảo hành theo hãng, hàng về 19/10 ạ."), None, on="2026-10-15")
+    assert {c["field"]: c["value"] for c in note.claims} == {"restock_date": "2026-10-19"}
 
 
 async def test_budget_fact_only_from_the_customers_own_words():
@@ -202,3 +206,67 @@ async def test_call_facts_are_extracted_and_count_as_known_slots():
     assert note.facts == {"competitor_price_vnd": "4590000", "objection": "dat_qua"}
     brief = {**BRIEF, "call_facts": {"competitor_price_vnd": {"value": 4590000}, "objection": {"value": "dat_qua"}}}
     assert {"competitor_price_vnd", "objection"} <= set(observe.known_slots(brief))
+
+
+FILTER = {"sku": "SKU-AP-FLT-Y", "list_price_vnd": 690000, "final_price_vnd": 690000, "freeship": False, "applied_promos": []}
+
+
+def test_price_claims_carry_the_sku_and_only_the_focus_product_is_price_vnd():
+    reply = "Dạ AirPure Y giá 5.200.000đ, màng lọc thay 690.000đ ạ."
+    results = [("pricing__get_quote", {}, QUOTE), ("pricing__get_quote", {}, FILTER)]
+    claims = {c["field"]: c for c in observe.claims_from_tools(reply, results)}
+    assert claims["price_vnd"]["value"] == 5200000 and claims["price_vnd"]["sku"] == "SKU-AP-Y"  # first quoted = focus
+    assert claims["price_vnd:SKU-AP-FLT-Y"]["value"] == 690000
+    flipped = {c["field"]: c["value"] for c in observe.claims_from_tools(reply, results, focus_sku="SKU-AP-FLT-Y")}
+    assert flipped["price_vnd"] == 690000 and flipped["price_vnd:SKU-AP-Y"] == 5200000
+    # focus from the call: the first quote of the call, then the Call Brief
+    msgs = turn("ok", ("pricing__get_quote", FILTER), ("pricing__get_quote", QUOTE))
+    assert observe.focus_sku_of(msgs) == "SKU-AP-FLT-Y"
+    assert observe.focus_sku_of([HumanMessage("alo")], BRIEF) == "SKU-AP-Y"
+
+
+def test_freeship_is_what_the_agent_said_not_what_the_tool_said():
+    said = {c["field"]: c["value"] for c in observe.claims_from_tools(
+        "Dạ 690.000đ, miễn phí vận chuyển ạ.", [("pricing__get_quote", {}, FILTER)])}
+    assert said["freeship"] is True  # a wrong promise: the tool said no freeship, HR must see the claim
+    denied = {c["field"]: c["value"] for c in observe.claims_from_tools(
+        "Dạ đơn này chưa được miễn phí vận chuyển ạ.", [("pricing__get_quote", {}, FILTER)])}
+    assert denied["freeship"] is False
+
+
+def test_return_window_near_the_word_giao_is_not_a_delivery_time():
+    none = observe.claims_from_tools("Dạ anh được đổi hoặc trả trong 7 ngày kể từ khi giao hàng ạ.", [])
+    assert "delivery_days" not in {c["field"] for c in none}
+    assert {c["field"]: c["value"] for c in none}["return_days"] == 7
+    rng = {c["field"]: c["value"] for c in observe.claims_from_tools("Dạ giao trong 1–2 ngày làm việc ạ.", [])}
+    assert rng["delivery_days"] == 2
+
+
+def test_out_of_stock_wordings_and_model_bool_claims_are_rules_only():
+    out = {c["field"]: c["value"] for c in observe.claims_from_tools(
+        "Dạ mẫu này đang hết, dự kiến về ngày 19/10 ạ.", [("inventory__check", {}, STOCK)])}
+    assert out["in_stock"] is False and out["restock_date"] == "2026-10-19"
+    note = observe.TurnNote(turn=1)
+    parsed = observe._parse_note(json.dumps({"intent": "hoi_ton_kho", "claims": [{"field": "in_stock", "value": True},
+                                                                                  {"field": "warranty_months", "value": 24}]}),
+                                 note, [])
+    assert {c["field"] for c in parsed.claims} == {"warranty_months"}
+
+
+def test_facts_used_matches_a_brief_product_by_its_distinctive_name_tokens():
+    brief = {"products_advised": [{"sku": "SKU-XM-4L", "name": "Máy lọc không khí Xiaomi Smart 4 Lite", "price_quoted_vnd": 2990000}]}
+    used = observe.facts_used_by_rule("Dạ hôm trước mình có trao đổi về Xiaomi Smart 4 Lite ạ.", [], brief)
+    assert used == ["product_advised"]
+    assert observe.facts_used_by_rule("Dạ con Xiaomi Smart 4 Pro thì khác ạ.", [], brief) == []
+
+
+def test_model_numeric_claims_need_the_unit_the_agent_said():
+    note = observe._parse_note(json.dumps({"claims": [{"field": "return_days", "value": 48}, {"field": "warranty_months", "value": 12}]}),
+                               observe.TurnNote(turn=1), [], agent_said="Dạ có gì anh báo trong 48 giờ, máy bảo hành 12 tháng ạ.")
+    assert {c["field"]: c["value"] for c in note.claims} == {"warranty_months": 12}
+
+
+def test_a_freeship_condition_is_not_a_freeship_promise():
+    claims = {c["field"]: c["value"] for c in observe.claims_from_tools(
+        "Dạ phí ship em sẽ báo khi lên đơn ạ. Đơn từ 2 triệu hoặc có khuyến mãi freeship mới được miễn phí giao ạ.", [])}
+    assert "freeship" not in claims

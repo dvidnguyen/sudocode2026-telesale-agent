@@ -6,7 +6,6 @@ import asyncio
 import logging
 import time
 
-from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, RemoveMessage, SystemMessage
 from langchain_core.runnables import Runnable
 from langgraph.runtime import Runtime
@@ -15,16 +14,26 @@ from core.identity import identify_turn
 from core.identity.decide import Decider
 from core.identity.evidence import mark_asked
 from core.identity.model import CrmLookup, Customer
-from core.loop.knowledge import Doc, Retriever, docs_block, wants_docs
-from core.loop.prompts import SYSTEM_PROMPT, brief_block, call_block, customer_block, earlier_block
+from core.loop.knowledge import MAX_DOCS_KEPT, Doc, Retriever, docs_block, wants_docs
+from core.loop.prompts import SYSTEM_PROMPT, brief_block, call_block, customer_block, earlier_block, route_block
+from core.loop.router import route as route_turn
 from core.loop import guard, pii
 from core.loop.context import CallContext
+from core.loop.normalize import normalize_text
 from core.loop.state import CallState
+from core.memory.consolidate import tool_calls
 from core.memory.brief import Tools, build_brief
 from core.memory.config import MemoryConfig
 
 log = logging.getLogger(__name__)
 HISTORY_TURNS = MemoryConfig().history_turns  # customer turns kept as messages in the prompt
+class ProviderUnavailable(RuntimeError):
+    """The LLM provider refused the request for a reason a retry cannot fix (no balance, bad key). The eval runner
+    stops the run on it instead of writing hundreds of apology turns."""
+
+
+MODEL_RETRIES = 2  # extra attempts after a provider error, with backoff (the client's own retries are immediate)
+MODEL_BACKOFF_S = 1.5
 
 
 def window(messages: list[BaseMessage], turns: int = HISTORY_TURNS) -> tuple[list[str], list[BaseMessage]]:
@@ -43,15 +52,18 @@ def window(messages: list[BaseMessage], turns: int = HISTORY_TURNS) -> tuple[lis
 
 def _prompt(
     customer: Customer | None, messages: list[BaseMessage], docs: list[Doc] | None = None, brief: dict | None = None,
-    note: str = "", on: str | None = None,
+    note: str = "", on: str | None = None, route: dict | None = None,
 ) -> list[BaseMessage]:
-    """System prompt + call date + customer + Call Brief + docs + older turns + guard note, then the recent
-    history (static parts first)."""
+    """[system: prompt + call date + customer + Call Brief] + recent history + [system: docs + older turns + guard
+    note] (only when there is any).
+
+    The first system message is the same for every turn of a call, and the history only grows, so the provider's
+    prefix cache (DeepSeek caches the longest common prefix) covers all of it; the per-turn parts (retrieved docs,
+    guard note) come last. TTFT on tool turns is mostly prefill time."""
     earlier, recent = window(messages)
-    parts = (SYSTEM_PROMPT, call_block(on), customer_block(customer), brief_block(brief, customer),
-             docs_block(docs or []), earlier_block(earlier), note)
-    system = "\n".join(p for p in parts if p)
-    return [SystemMessage(system), *recent]
+    head = "\n".join(p for p in (SYSTEM_PROMPT, call_block(on), customer_block(customer), brief_block(brief, customer)) if p)
+    tail = "\n".join(p for p in (docs_block(docs or []), earlier_block(earlier), route_block(route), note) if p)
+    return [SystemMessage(head), *recent, *([SystemMessage(tail)] if tail else [])]
 
 
 def is_fallback(message: BaseMessage) -> bool:
@@ -60,13 +72,23 @@ def is_fallback(message: BaseMessage) -> bool:
 
 async def _invoke(llm: Runnable, prompt: list[BaseMessage]) -> AIMessage:
     """Model reply; a fixed apology (`fallback` in response_metadata) when the model still fails after retries."""
-    try:
-        return await llm.ainvoke(prompt)
-    except Exception as exc:  # provider down, empty replies after all retries
-        log.warning("agent model failed: %s", type(exc).__name__)
-        again = any(is_fallback(m) for m in prompt)
-        text = guard.FALLBACK_LLM_AGAIN if again else guard.FALLBACK_LLM
-        return AIMessage(text, response_metadata={"fallback": "llm_error"})
+    last: Exception | None = None
+    for attempt in range(MODEL_RETRIES + 1):
+        try:
+            return await llm.ainvoke(prompt)
+        except Exception as exc:  # provider error (5xx / 429 / timeout): wait, then try again
+            last = exc
+            status = getattr(exc, "status_code", None)
+            if status in (401, 402, 403):  # key / balance / permission: retrying cannot help
+                raise ProviderUnavailable(f"{type(exc).__name__} {status}: {str(exc)[:160]}") from exc
+            if status == 400:  # the request itself is refused (unsupported parameter, bad input): no point retrying
+                break
+            if attempt < MODEL_RETRIES:
+                await asyncio.sleep(MODEL_BACKOFF_S * (attempt + 1))
+    log.warning("agent model failed: %s", type(last).__name__)  # all attempts failed: fixed apology
+    again = any(is_fallback(m) for m in prompt)
+    text = guard.FALLBACK_LLM_AGAIN if again else guard.FALLBACK_LLM
+    return AIMessage(text, response_metadata={"fallback": "llm_error"})
 
 
 def _drop(task: asyncio.Task) -> None:
@@ -87,8 +109,10 @@ def make_perceive():
         last = messages[-1] if messages else None
         if isinstance(last, HumanMessage):
             masked, vault = pii.redact(last.text, state.get("pii"))
+            normalized = normalize_text(masked)  # teencode, numbers in words, units (C.1 mục D, text)
+            if normalized != last.text:
+                update["messages"] = [HumanMessage(normalized, id=last.id)]
             if masked != last.text:
-                update["messages"] = [HumanMessage(masked, id=last.id)]
                 update["pii"] = vault
         return update
 
@@ -109,7 +133,7 @@ def make_guard(attempts: int = 1):
             return {"guard_note": ""}
         text = guard.mask_output(reply.text)
         extra = guard.extra_of(state.get("brief"), docs_block(state.get("docs") or []))
-        found = guard.problems(text, messages[:-1], extra)
+        found = guard.problems(text, messages[:-1], extra, (state.get("brief") or {}).get("must_not_ask"))
         if not found:
             update: dict = {"guard_note": ""}
             if text != reply.text:
@@ -140,12 +164,39 @@ def make_retrieve(retriever: Retriever):
     async def retrieve(state: CallState) -> dict:
         messages = state["messages"]
         text = messages[-1].text if messages and isinstance(messages[-1], HumanMessage) else ""
-        return {"docs": await retriever.search(text)} if wants_docs(text) else {}
+        if not wants_docs(text):
+            return {}
+        fresh = await retriever.search(text)
+        # keep the docs of earlier turns behind the new ones: "đổi size thì sao?" → "thế phí đổi là bao nhiêu?"
+        seen = {d["chunk_id"] for d in fresh}
+        kept = [d for d in state.get("docs") or [] if d["chunk_id"] not in seen]
+        return {"docs": (fresh + kept)[:MAX_DOCS_KEPT]}
 
     return retrieve
 
 
-def make_turn(llm: BaseChatModel, crm: CrmLookup, decider: Decider, brief_tools: Tools | None = None):
+def make_route():
+    """Route node: classify the customer turn (rules) → `route` = intent, tool subset, prompt hint."""
+
+    async def route_node(state: CallState) -> dict:
+        messages = state["messages"]
+        text = messages[-1].text if messages and isinstance(messages[-1], HumanMessage) else ""
+        closing = text.startswith("[Hệ thống:")
+        has_order = any(name == "order__create" and r.get("order_id") and not r.get("error")
+                        for _, name, _, r in tool_calls(messages))
+        return {"route": route_turn(text, closing=closing, has_order=has_order, previous=state.get("route"))}
+
+    return route_node
+
+
+def _pick(llms: dict[str, Runnable] | Runnable, state: CallState) -> Runnable:
+    """The model bound to this turn's tool subset (`llms` by intent), or the single model given."""
+    if not isinstance(llms, dict):
+        return llms
+    return llms.get((state.get("route") or {}).get("intent", "khac"), llms["khac"])
+
+
+def make_turn(llms: dict[str, Runnable] | Runnable, crm: CrmLookup, decider: Decider, brief_tools: Tools | None = None):
     """Turn node: identify the speaker while the agent drafts a reply (docs/architecture/identity.md §6.5).
 
     The draft uses the customer block before identification (and `docs` from the retrieve node, if any);
@@ -170,12 +221,14 @@ def make_turn(llm: BaseChatModel, crm: CrmLookup, decider: Decider, brief_tools:
         docs = state.get("docs") or []
         brief = state.get("brief")
         on = state.get("on")
+        rt = state.get("route")
+        llm = _pick(llms, state)
         if not customer or not messages or not isinstance(messages[-1], HumanMessage):
-            return {"messages": [await _invoke(llm, _prompt(customer, messages, docs, brief, on=on))]}
+            return {"messages": [await _invoke(llm, _prompt(customer, messages, docs, brief, on=on, route=rt))]}
         n = sum(isinstance(m, HumanMessage) for m in messages)
         agent_asked = next((m.text for m in reversed(messages[:-1]) if isinstance(m, AIMessage) and m.text), "")
         assumed = mark_asked(customer, n)
-        draft = asyncio.create_task(_invoke(llm, _prompt(assumed, messages, docs, brief, on=on)))
+        draft = asyncio.create_task(_invoke(llm, _prompt(assumed, messages, docs, brief, on=on, route=rt)))
         try:
             updated, slots = await identify_turn(customer, messages[-1].text, agent_asked, crm, decider, turn=n,
                                                  vault=state.get("pii"))
@@ -192,7 +245,7 @@ def make_turn(llm: BaseChatModel, crm: CrmLookup, decider: Decider, brief_tools:
             reply = await draft
         else:
             _drop(draft)
-            reply = await _invoke(llm, _prompt(updated, messages, docs, new_brief, on=on))
+            reply = await _invoke(llm, _prompt(updated, messages, docs, new_brief, on=on, route=rt))
         update: dict = {"messages": [reply]}
         if new_brief is not brief:
             update["brief"] = new_brief
@@ -205,13 +258,13 @@ def make_turn(llm: BaseChatModel, crm: CrmLookup, decider: Decider, brief_tools:
     return turn
 
 
-def make_agent(llm: BaseChatModel):
+def make_agent(llms: dict[str, Runnable] | Runnable):
     """Agent node (after tool results or a guard note): system prompt + customer, brief, docs blocks + guard note
-    + history → LLM with tools."""
+    + history → LLM with the tools of this turn's route."""
 
     async def agent(state: CallState) -> dict:
         prompt = _prompt(state.get("customer"), state["messages"], state.get("docs"), state.get("brief"),
-                         state.get("guard_note") or "", on=state.get("on"))
-        return {"messages": [await _invoke(llm, prompt)]}
+                         state.get("guard_note") or "", on=state.get("on"), route=state.get("route"))
+        return {"messages": [await _invoke(_pick(llms, state), prompt)]}
 
     return agent

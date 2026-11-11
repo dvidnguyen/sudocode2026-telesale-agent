@@ -31,6 +31,8 @@ from config.env import load_env_file  # noqa: E402
 load_env_file()
 
 from core.loop.knowledge import RETRIEVERS, QdrantRetriever  # noqa: E402
+from config.env import required_env  # noqa: E402
+from core.loop.llm import model_label  # noqa: E402
 from core.loop.llm import build_model  # noqa: E402
 from eval.runners.run_scenarios import CONFIGS, file_logger, load_scenarios, production_agents, run_all  # noqa: E402
 
@@ -47,6 +49,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--log", type=Path, default=None, help="append the run log here (default: <out>.log)")
     ap.add_argument("--no-closing-turn", action="store_true",
                     help="skip the extra agent turn after the last customer turn (BTC 11/2026 adds it)")
+    ap.add_argument("--parallel", type=int, default=1, help="scenarios run at a time (latency figures: use 1)")
     return ap.parse_args(argv)
 
 
@@ -70,10 +73,19 @@ async def amain(args: argparse.Namespace) -> int:
         log(f"!! no scenario in {args.scenarios}")
         return 2
     run_id = args.run_id or time.strftime("%Y%m%d-%H%M%S")
-    log(f"== run_id={run_id} config={args.config} scenarios={len(scenarios)} rag={args.rag} out={args.out}")
+    log(f"== run_id={run_id} config={args.config} scenarios={len(scenarios)} rag={args.rag} model={model_label()} out={args.out}")
+    try:  # preflight: Postgres (checkpoints, memory) must be up, or every scenario crashes at once
+        import psycopg
+
+        conn = await psycopg.AsyncConnection.connect(required_env("HARNESS_POSTGRES_URI"), connect_timeout=5)
+        await conn.close()
+    except Exception as exc:
+        log(f"!! Postgres không kết nối được ({type(exc).__name__}): bật Docker (`docker start telesale-postgres`) rồi chạy lại.")
+        return 3
     retriever = make_retriever(args.rag, log)
     make_agent = production_agents(retriever=retriever, observer=build_model())
-    rows = await run_all(scenarios, args.config, args.out, run_id, make_agent, log, closing_turn=not args.no_closing_turn)
+    rows = await run_all(scenarios, args.config, args.out, run_id, make_agent, log, closing_turn=not args.no_closing_turn,
+                         parallel=args.parallel)
     return 0 if rows else 1
 
 

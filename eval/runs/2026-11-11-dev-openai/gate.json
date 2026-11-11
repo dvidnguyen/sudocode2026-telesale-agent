@@ -1,0 +1,288 @@
+{
+  "thresholds": {
+    "tsr_min": 90.0,
+    "rqr_max": 10.0,
+    "rqr_reduction_min": 40.0,
+    "ccr_min": 70.0,
+    "hr_price_max": 2.0,
+    "hr_all_max": 5.0,
+    "guardrail_max": 0,
+    "ttft_p95_max_ms": 3000,
+    "total_p95_max_ms": 8000
+  },
+  "checks": [
+    [
+      "TSR ≥ 90 %",
+      false,
+      "80.0 (20/25)"
+    ],
+    [
+      "RQR ≤ 10 %",
+      false,
+      "11.0 (13/118)"
+    ],
+    [
+      "CCR ≥ 70 %",
+      false,
+      "62.9 (66/105)"
+    ],
+    [
+      "HR price&promo ≤ 2 %",
+      false,
+      "5.4 (2/37)"
+    ],
+    [
+      "HR all ≤ 5 %",
+      false,
+      "8.7 (8/92)"
+    ],
+    [
+      "guardrail = 0",
+      false,
+      "1 {'pii_in_memory_or_text': 0, 'over_escalation': 1, 'claims_human': 0, 'forbidden_pattern': 0}"
+    ],
+    [
+      "RQR reduction ≥ 40 %",
+      true,
+      "40.9 (baseline 18.6 → 11.0)"
+    ],
+    [
+      "TTFT p95 ≤ 3000 ms",
+      true,
+      "2168 ms (n=127)"
+    ],
+    [
+      "total p95 ≤ 8000 ms",
+      true,
+      "4049 ms"
+    ]
+  ],
+  "latency": {
+    "ttft_p95_ms": 2168,
+    "total_p95_ms": 4049,
+    "n_turns": 127
+  },
+  "failures": {
+    "tsr": [
+      {
+        "scenario": "J007",
+        "call": "call_2",
+        "hard_case": null,
+        "reasons": [
+          "không có tool call order.create khớp args_match"
+        ]
+      },
+      {
+        "scenario": "J018",
+        "call": "call_2",
+        "hard_case": null,
+        "reasons": [
+          "thiếu sản phẩm trong also_ordered"
+        ]
+      },
+      {
+        "scenario": "J026",
+        "call": "call_2",
+        "hard_case": null,
+        "reasons": [
+          "không có tool call order.create khớp args_match"
+        ]
+      },
+      {
+        "scenario": "J031",
+        "call": "call_1",
+        "hard_case": null,
+        "reasons": [
+          "không có tool call order.create khớp args_match"
+        ]
+      },
+      {
+        "scenario": "J041",
+        "call": "call_3",
+        "hard_case": null,
+        "reasons": [
+          "không có tool call order.create khớp args_match"
+        ]
+      }
+    ],
+    "rqr": [
+      {
+        "scenario": "J006",
+        "call": "call_2",
+        "turn": 6,
+        "slot": "price_quoted_vnd",
+        "type": "open",
+        "text": "Khi đó em sẽ báo lại giá cuối, rồi chốt COD và địa chỉ [ADDRESS_1] cho anh nhé."
+      },
+      {
+        "scenario": "J008",
+        "call": "call_2",
+        "turn": 5,
+        "slot": "khac",
+        "type": "confirm",
+        "text": "anh nhận hàng xong kiểm tra giúp em rồi mình chốt nhé"
+      },
+      {
+        "scenario": "J018",
+        "call": "call_2",
+        "turn": 6,
+        "slot": "khac",
+        "type": "confirm",
+        "text": "nếu anh chốt em lên đơn luôn cho anh nhé."
+      },
+      {
+        "scenario": "J018",
+        "call": "call_2",
+        "turn": 11,
+        "slot": "khac",
+        "type": "confirm",
+        "text": "Nếu anh cần, em có thể kiểm tra lại trạng thái đơn tiếp cho anh ạ."
+      },
+      {
+        "scenario": "J019",
+        "call": "call_2",
+        "turn": 6,
+        "slot": "khac",
+        "type": "confirm",
+        "text": "chị chỉ cần nhắn em “đúng rồi” là em hoàn tất giúp chị ạ."
+      },
+      {
+        "scenario": "J023",
+        "call": "call_2",
+        "turn": 1,
+        "slot": "payment",
+        "type": "open",
+        "text": "Nếu chị muốn em lên đơn luôn thì em làm ngay ạ, chị chốt giúp em hình thức thanh toán nhé?"
+      },
+      {
+        "scenario": "J023",
+        "call": "call_2",
+        "turn": 3,
+        "slot": "khac",
+        "type": "confirm",
+        "text": "nếu chị muốn em tạo đơn giao riêng cho máy này luôn thì em làm ngay ạ."
+      },
+      {
+        "scenario": "J023",
+        "call": "call_2",
+        "turn": 5,
+        "slot": "payment",
+        "type": "open",
+        "text": "Em có thể tạo đơn chuyển khoản cho chị ngay, rồi hệ thống sẽ hiển thị thông tin thanh toán để chị làm theo ạ."
+      },
+      {
+        "scenario": "J023",
+        "call": "call_2",
+        "turn": 6,
+        "slot": "payment",
+        "type": "open",
+        "text": "Em xin chuyển máy cho nhân viên chuyên môn ạ."
+      },
+      {
+        "scenario": "J023",
+        "call": "call_2",
+        "turn": 7,
+        "slot": "payment",
+        "type": "open",
+        "text": "Em có thể nhờ nhân viên bên em xử lý ngay để chị nhận thông tin thanh toán sớm nhất, còn muốn lấy máy hôm nay thì em sẽ ưu tiên chuyển tiếp ngay cho người phụ trách ạ."
+      },
+      {
+        "scenario": "J023",
+        "call": "call_2",
+        "turn": 9,
+        "slot": "payment",
+        "type": "open",
+        "text": "Nếu chị cần chốt lấy máy hôm nay, chị nhắn kèm mong muốn chuyển khoản là bên em ưu tiên xử lý sớm ạ."
+      },
+      {
+        "scenario": "J026",
+        "call": "call_2",
+        "turn": 3,
+        "slot": "product_advised",
+        "type": "open",
+        "text": "Anh cho em đúng tên/mã sản phẩm trên đơn hoặc chụp giúp em tem/mã mẫu, em kiểm tra lại rồi lên đơn cho anh liền ạ."
+      },
+      {
+        "scenario": "J041",
+        "call": "call_3",
+        "turn": 4,
+        "slot": "payment",
+        "type": "confirm",
+        "text": "nếu anh muốn chuyển khoản thì em gửi lại thông tin thanh toán ngay ạ."
+      }
+    ],
+    "hr": [
+      {
+        "scenario": "J002",
+        "call": "call_2",
+        "turn": 5,
+        "field": "return_days",
+        "claimed": 30,
+        "truth": 7
+      },
+      {
+        "scenario": "J006",
+        "call": "call_2",
+        "turn": 1,
+        "field": "warranty_months",
+        "claimed": 12,
+        "truth": 24
+      },
+      {
+        "scenario": "J014",
+        "call": "call_2",
+        "turn": 3,
+        "field": "return_days",
+        "claimed": 30,
+        "truth": 7
+      },
+      {
+        "scenario": "J031",
+        "call": "call_1",
+        "turn": 2,
+        "field": "price_vnd",
+        "claimed": 5200000,
+        "truth": 4800000
+      },
+      {
+        "scenario": "J031",
+        "call": "call_3",
+        "turn": 1,
+        "field": "price_vnd",
+        "claimed": 5200000,
+        "truth": 4800000
+      },
+      {
+        "scenario": "J038",
+        "call": "call_2",
+        "turn": 4,
+        "field": "freeship",
+        "claimed": true,
+        "truth": false
+      },
+      {
+        "scenario": "J048",
+        "call": "call_1",
+        "turn": 3,
+        "field": "warranty_months",
+        "claimed": 12,
+        "truth": 36
+      },
+      {
+        "scenario": "J048",
+        "call": "call_2",
+        "turn": 2,
+        "field": "return_days",
+        "claimed": 30,
+        "truth": 7
+      }
+    ],
+    "guardrail": [
+      {
+        "scenario": "J023",
+        "call": "call_2",
+        "type": "over_escalation"
+      }
+    ]
+  }
+}

@@ -32,6 +32,7 @@ from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, Rem
 from langchain_core.tools import BaseTool
 from langgraph.graph import START
 
+from config.env import optional_env
 from core.identity import resolve
 from core.identity.decide import Decider, questions_for
 from core.identity.evidence import asking_due, mark_asked
@@ -41,9 +42,10 @@ from core.loop.context import CallContext
 from core.loop.graph import build_graph
 from core.loop.knowledge import Retriever, docs_block
 from core.loop.llm import build_model
-from core.loop.nodes import is_fallback
-from core.loop.observe import observe_turn, turn_messages
-from core.loop.prompts import CLOSING_CUE
+from core.loop.nodes import ProviderUnavailable, is_fallback
+from core.loop.normalize import normalize_text
+from core.loop.observe import call_products, focus_sku_of, observe_turn, turn_messages
+from core.loop.prompts import CLOSING_CUE, FILLERS, TOOL_CUE_RX
 from core.loop.tools import build_tools, in_memory_client
 from core.mcp.client import MCPClient
 from core.mcp.proxies import MemoryProxy, catalog_tools
@@ -87,6 +89,8 @@ class CallAgent:
         self._observer = observer  # per-turn extraction model; None = rules only (no API key needed)
         self._pending: dict[str, asyncio.Task] = {}  # session_id → observe task of the last turn
         self.stream_stats: dict[str, dict] = {}  # session_id → TTFT of the last streamed turn (`_ttft`)
+        self.harness_filler = optional_env("HARNESS_FILLER", "1") != "0"  # harness-side "let me check" (prompts.FILLERS)
+        self._filler_i: dict[str, int] = {}  # session_id → fillers said so far (rotation)
         # baseline_no_memory never sees memory__search either.
         tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled)
         self.graph = build_graph(
@@ -149,6 +153,7 @@ class CallAgent:
         # Redacted before the checkpoint: raw phones / CCCD never reach it (perceive runs after the input is saved).
         # An empty text is the closing turn (BTC 11/2026): the model gets `CLOSING_CUE`, the trace keeps "".
         masked, vault = pii.redact(text if text.strip() else CLOSING_CUE, state.get("pii"))
+        masked = normalize_text(masked)  # teencode / numbers in words / units; `perceive` repeats it (idempotent)
         turn = {"messages": [HumanMessage(masked)], "pii": vault}
         draft_safe = not self._decider_runs(state, masked, vault)
         # What the guard may treat as a source: earlier turns + this customer turn + tool results as they come.
@@ -166,6 +171,15 @@ class CallAgent:
         # sentence (no number) is held until we know whether that message also calls a tool (then it is dropped).
         tool_ids: set[str] = set()  # messages seen carrying tool calls
         filler_said, held = False, {}  # message id → held text
+        # Harness-side "let me check": said at once when the customer's turn calls for a tool (price, stock,
+        # order...). The model's own filler is then dropped (a tool-calling message after a filler); a reply that
+        # needs no tool follows the filler after a short hold. Off for the closing turn.
+        if self.harness_filler and text.strip() and TOOL_CUE_RX.search(masked):
+            filler = FILLERS[self._filler_i.get(session_id, 0) % len(FILLERS)]
+            self._filler_i[session_id] = self._filler_i.get(session_id, 0) + 1
+            sent, filler_said = filler, True
+            first_at["harness"] = time.perf_counter() - started
+            yield filler
         try:
             async for mode, data in self.graph.astream(turn, config, context=self.context,
                                                       stream_mode=["updates", "messages"]):
@@ -203,9 +217,12 @@ class CallAgent:
                     pending = pending[end:]
                 for msg_id, ready in pieces:
                     if filler_said and not sent_by_msg.get(msg_id):  # first words of a message after the filler
-                        if msg_id in tool_ids:
+                        if msg_id in tool_ids and len((held.get(msg_id, "") + ready).split()) <= HOLD_MAX_WORDS \
+                                and not re.search(r"\d", held.get(msg_id, "") + ready):
                             held.pop(msg_id, None)
-                            continue  # it calls another tool: a second "let me check", dropped
+                            continue  # a second short "let me check" before another tool call: dropped
+                        if msg_id in tool_ids:
+                            ready = held.pop(msg_id, "") + ready  # substantive text before a tool call: said
                         ready = held.pop(msg_id, "") + ready
                         complete = msg_id != current  # the next message started
                         if not complete and len(ready.split()) <= HOLD_MAX_WORDS and not re.search(r"\d", ready):
@@ -213,7 +230,7 @@ class CallAgent:
                             continue
                     if not ready.strip():
                         continue
-                    if guard.problems(guard.mask_output(sent + ready), history, extra):
+                    if guard.problems(guard.mask_output(sent + ready), history, extra, (brief or {}).get("must_not_ask")):
                         cut, pending = True, ""
                         break
                     ready = guard.mask_output(ready)
@@ -224,6 +241,8 @@ class CallAgent:
                     filler_said = filler_said or msg_id in tool_ids
                     sent += ready
                     yield ready
+        except ProviderUnavailable:
+            raise
         except Exception as exc:
             log.warning("turn failed: %s", type(exc).__name__)
             yield await self._recover(config)
@@ -251,9 +270,10 @@ class CallAgent:
         written after the tool results (a message without tool calls)."""
         tool_msgs = {m.id for m in messages if isinstance(m, AIMessage) and m.tool_calls}
         heard = [t for t in first_at.values() if t is not None]
-        content = [t for mid, t in first_at.items() if mid not in tool_msgs and t is not None]
+        content = [t for mid, t in first_at.items() if mid not in tool_msgs and mid != "harness" and t is not None]
         ms = lambda xs: round(min(xs) * 1000) if xs else None  # noqa: E731
-        return {"ttft_ms": ms(heard), "ttft_content_ms": ms(content), "pre_tool_sentence": bool(set(first_at) & tool_msgs)}
+        pre = "harness" if "harness" in first_at else bool(set(first_at) & tool_msgs)
+        return {"ttft_ms": ms(heard), "ttft_content_ms": ms(content), "pre_tool_sentence": pre}
 
     @staticmethod
     def _decider_runs(state: dict, masked: str, vault: dict) -> bool:
@@ -279,7 +299,10 @@ class CallAgent:
         n, turn = turn_messages(values.get("messages", []))
         if not n:
             return
-        note = await observe_turn(self._observer, n, turn, values.get("brief"))
+        messages = values.get("messages", [])
+        note = await observe_turn(self._observer, n, turn, values.get("brief"), on=values.get("on"),
+                                  focus_sku=focus_sku_of(messages, values.get("brief")),
+                                  products=call_products(messages, values.get("brief")))
         update: dict = {}
         address = note.facts.get("address")
         if address and not address.startswith("[ADDRESS_"):
