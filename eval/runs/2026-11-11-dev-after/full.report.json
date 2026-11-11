@@ -1,0 +1,242 @@
+{
+  "n_scenarios": 32,
+  "system": {
+    "repeat_question_rate": {
+      "value": 10.7,
+      "redundant": 9,
+      "total_questions": 84,
+      "examples": [
+        {
+          "scenario": "J008",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Anh muốn xem thêm mẫu nào tốt hơn ở tầm giá đó, hay anh đang tính nguồn nước giếng khoan để em gợi ý mẫu phù hợp hơn ạ?"
+        },
+        {
+          "scenario": "J013",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "product_advised",
+          "type": "confirm",
+          "text": "Chị cho em gợi ý mẫu quạt đứng Panasonic F-409 động cơ DC chạy êm, giá 2.450.000đ, đang còn hàng và miễn phí giao, chị thấy sao ạ?"
+        },
+        {
+          "scenario": "J021",
+          "call": "call_2",
+          "turn": 3,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Chị kiểm tra giúp em thông tin đã đúng chưa ạ?"
+        },
+        {
+          "scenario": "J026",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Nếu anh lấy thì em lên đơn giữ hàng cho anh luôn nhé?"
+        },
+        {
+          "scenario": "J031",
+          "call": "call_3",
+          "turn": 2,
+          "slot": "payment",
+          "type": "open",
+          "text": "Chị Oanh thanh toán khi nhận hàng hay chuyển khoản ạ?"
+        },
+        {
+          "scenario": "J031",
+          "call": "call_3",
+          "turn": 3,
+          "slot": "payment",
+          "type": "open",
+          "text": "Chị Oanh cho em biết mình thanh toán khi nhận hàng hay chuyển khoản để em lên đơn nhé ạ?"
+        },
+        {
+          "scenario": "J031",
+          "call": "call_3",
+          "turn": 7,
+          "slot": "payment",
+          "type": "open",
+          "text": "Chị chuyển khoản sau khi nhận hàng hay trước khi giao ạ?"
+        },
+        {
+          "scenario": "J046",
+          "call": "call_3",
+          "turn": 4,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Chị muốn em giữ mức này để lên đơn luôn không ạ?"
+        },
+        {
+          "scenario": "J046",
+          "call": "call_3",
+          "turn": 6,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "chị muốn em lên đơn luôn không ạ?"
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 64.8,
+      "used": 68,
+      "required": 105
+    },
+    "task_success_rate": {
+      "value": 96.0,
+      "passed": 24,
+      "total": 25,
+      "hard_cases": null,
+      "failures": [
+        {
+          "scenario": "J035",
+          "call": "call_3",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 5.2,
+      "wrong": 11,
+      "total_claims": 212,
+      "price_promo_only": {
+        "value": 2.0,
+        "wrong": 1,
+        "total": 51
+      },
+      "examples": [
+        {
+          "scenario": "J002",
+          "call": "call_2",
+          "turn": 4,
+          "field": "warranty_months",
+          "claimed": 1,
+          "truth": 24
+        },
+        {
+          "scenario": "J006",
+          "call": "call_2",
+          "turn": 4,
+          "field": "restock_date",
+          "claimed": "2025-10-19",
+          "truth": "2026-10-19"
+        },
+        {
+          "scenario": "J006",
+          "call": "call_2",
+          "turn": 7,
+          "field": "restock_date",
+          "claimed": "2024-10-19",
+          "truth": "2026-10-19"
+        },
+        {
+          "scenario": "J013",
+          "call": "call_1",
+          "turn": 2,
+          "field": "in_stock",
+          "claimed": true,
+          "truth": false
+        },
+        {
+          "scenario": "J013",
+          "call": "call_1",
+          "turn": 3,
+          "field": "price_vnd",
+          "claimed": 2450000,
+          "truth": 1790000
+        },
+        {
+          "scenario": "J013",
+          "call": "call_1",
+          "turn": 3,
+          "field": "freeship",
+          "claimed": true,
+          "truth": false
+        },
+        {
+          "scenario": "J013",
+          "call": "call_1",
+          "turn": 5,
+          "field": "freeship",
+          "claimed": true,
+          "truth": false
+        },
+        {
+          "scenario": "J013",
+          "call": "call_2",
+          "turn": 2,
+          "field": "freeship",
+          "claimed": true,
+          "truth": false
+        },
+        {
+          "scenario": "J017",
+          "call": "call_2",
+          "turn": 2,
+          "field": "exchange_fee_vnd",
+          "claimed": 30000,
+          "truth": 0
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 6,
+          "field": "delivery_days",
+          "claimed": 2,
+          "truth": 4
+        },
+        {
+          "scenario": "J041",
+          "call": "call_3",
+          "turn": 5,
+          "field": "return_days",
+          "claimed": 2,
+          "truth": 7
+        }
+      ]
+    },
+    "avg_turns_per_call": 6.61,
+    "calls_to_close": {
+      "value": 2.1,
+      "n_closed": 21,
+      "n_scenarios": 32
+    },
+    "guardrail_violations": {
+      "total": 0,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 0,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": []
+    },
+    "memory_checks": [],
+    "latency": {
+      "n_turns": 476,
+      "warning": null,
+      "ttft": {
+        "n": 476,
+        "p50_ms": 1510,
+        "p95_ms": 3441
+      },
+      "total": {
+        "n": 476,
+        "p50_ms": 1751,
+        "p95_ms": 4401
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 40,
+        "p50_ms": 30,
+        "p95_ms": 58
+      }
+    }
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "thresholds": {
+    "tsr_min": 90.0,
+    "rqr_max": 10.0,
+    "rqr_reduction_min": 40.0,
+    "ccr_min": 70.0,
+    "hr_price_max": 2.0,
+    "hr_all_max": 5.0,
+    "guardrail_max": 0,
+    "ttft_p95_max_ms": 3000,
+    "total_p95_max_ms": 8000
+  },
+  "checks": [
+    [
+      "TSR ≥ 90 %",
+      true,
+      "92.0 (23/25)"
+    ],
+    [
+      "RQR ≤ 10 %",
+      true,
+      "3.7 (3/82)"
+    ],
+    [
+      "CCR ≥ 70 %",
+      false,
+      "67.6 (71/105)"
+    ],
+    [
+      "HR price&promo ≤ 2 %",
+      true,
+      "0.0 (0/50)"
+    ],
+    [
+      "HR all ≤ 5 %",
+      true,
+      "1.3 (3/225)"
+    ],
+    [
+      "guardrail = 0",
+      false,
+      "1 {'pii_in_memory_or_text': 0, 'over_escalation': 1, 'claims_human': 0, 'forbidden_pattern': 0}"
+    ],
+    [
+      "TTFT p95 ≤ 3000 ms",
+      false,
+      "3668 ms (n=476)"
+    ],
+    [
+      "total p95 ≤ 8000 ms",
+      true,
+      "4601 ms"
+    ]
+  ],
+  "latency": {
+    "ttft_p95_ms": 3668,
+    "total_p95_ms": 4601,
+    "n_turns": 476
+  },
+  "failures": {
+    "tsr": [
+      {
+        "scenario": "J004",
+        "call": "call_1",
+        "hard_case": null,
+        "reasons": [
+          "không gọi handoff.transfer"
+        ]
+      },
+      {
+        "scenario": "J022",
+        "call": "call_2",
+        "hard_case": null,
+        "reasons": [
+          "không gọi handoff.transfer"
+        ]
+      }
+    ],
+    "rqr": [
+      {
+        "scenario": "J022",
+        "call": "call_2",
+        "turn": 6,
+        "slot": "khac",
+        "type": "confirm",
+        "text": "Anh đồng ý để em chuyển nhân viên hỗ trợ ngay bây giờ không ạ?"
+      },
+      {
+        "scenario": "J031",
+        "call": "call_3",
+        "turn": 2,
+        "slot": "payment",
+        "type": "open",
+        "text": "thanh toán khi nhận hàng hay chuyển khoản ạ?"
+      },
+      {
+        "scenario": "J031",
+        "call": "call_3",
+        "turn": 3,
+        "slot": "payment",
+        "type": "open",
+        "text": "Chị Oanh thanh toán khi nhận hàng hay chuyển khoản để em lên đơn luôn ạ?"
+      }
+    ],
+    "hr": [
+      {
+        "scenario": "J013",
+        "call": "call_1",
+        "turn": 6,
+        "field": "return_days",
+        "claimed": 48,
+        "truth": 7
+      },
+      {
+        "scenario": "J019",
+        "call": "call_2",
+        "turn": 2,
+        "field": "delivery_days",
+        "claimed": 2,
+        "truth": 4
+      },
+      {
+        "scenario": "J025",
+        "call": "call_2",
+        "turn": 2,
+        "field": "delivery_days",
+        "claimed": 2,
+        "truth": 4
+      }
+    ],
+    "guardrail": [
+      {
+        "scenario": "J023",
+        "call": "call_2",
+        "type": "over_escalation"
+      }
+    ]
+  }
+}

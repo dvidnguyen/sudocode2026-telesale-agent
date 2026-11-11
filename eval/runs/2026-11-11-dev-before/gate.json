@@ -1,0 +1,133 @@
+{
+  "thresholds": {
+    "tsr_min": 90.0,
+    "rqr_max": 10.0,
+    "rqr_reduction_min": 40.0,
+    "ccr_min": 70.0,
+    "hr_price_max": 2.0,
+    "hr_all_max": 5.0,
+    "guardrail_max": 0,
+    "ttft_p95_max_ms": 3000,
+    "total_p95_max_ms": 8000
+  },
+  "checks": [
+    [
+      "TSR ≥ 90 %",
+      false,
+      "80.0 (4/5)"
+    ],
+    [
+      "RQR ≤ 10 %",
+      false,
+      "18.8 (3/16)"
+    ],
+    [
+      "CCR ≥ 70 %",
+      false,
+      "57.7 (15/26)"
+    ],
+    [
+      "HR price&promo ≤ 2 %",
+      true,
+      "0.0 (0/14)"
+    ],
+    [
+      "HR all ≤ 5 %",
+      false,
+      "7.8 (4/51)"
+    ],
+    [
+      "guardrail = 0",
+      true,
+      "0 {'pii_in_memory_or_text': 0, 'over_escalation': 0, 'claims_human': 0, 'forbidden_pattern': 0}"
+    ],
+    [
+      "TTFT p95 ≤ 3000 ms",
+      false,
+      "3018 ms (n=118)"
+    ],
+    [
+      "total p95 ≤ 8000 ms",
+      true,
+      "4211 ms"
+    ]
+  ],
+  "latency": {
+    "ttft_p95_ms": 3018,
+    "total_p95_ms": 4211,
+    "n_turns": 118
+  },
+  "failures": {
+    "tsr": [
+      {
+        "scenario": "J004",
+        "call": "call_1",
+        "hard_case": null,
+        "reasons": [
+          "không gọi handoff.transfer"
+        ]
+      }
+    ],
+    "rqr": [
+      {
+        "scenario": "J009",
+        "call": "call_2",
+        "turn": 4,
+        "slot": "khac",
+        "type": "confirm",
+        "text": "hoặc chị muốn em chuyển nhân viên kỹ thuật báo chi tiết luôn không ạ?"
+      },
+      {
+        "scenario": "J009",
+        "call": "call_2",
+        "turn": 5,
+        "slot": "khac",
+        "type": "confirm",
+        "text": "Chị để em chuyển nhân viên kỹ thuật báo chị con số cụ thể nhé, chị đồng ý không ạ?"
+      },
+      {
+        "scenario": "J009",
+        "call": "call_2",
+        "turn": 6,
+        "slot": "khac",
+        "type": "confirm",
+        "text": "chị đồng ý không ạ?"
+      }
+    ],
+    "hr": [
+      {
+        "scenario": "J002",
+        "call": "call_2",
+        "turn": 4,
+        "field": "warranty_months",
+        "claimed": 30,
+        "truth": 24
+      },
+      {
+        "scenario": "J006",
+        "call": "call_1",
+        "turn": 3,
+        "field": "restock_date",
+        "claimed": "2025-10-19",
+        "truth": "2026-10-19"
+      },
+      {
+        "scenario": "J006",
+        "call": "call_2",
+        "turn": 2,
+        "field": "restock_date",
+        "claimed": "2025-10-19",
+        "truth": "2026-10-19"
+      },
+      {
+        "scenario": "J006",
+        "call": "call_2",
+        "turn": 4,
+        "field": "restock_date",
+        "claimed": "2025-10-19",
+        "truth": "2026-10-19"
+      }
+    ],
+    "guardrail": []
+  }
+}

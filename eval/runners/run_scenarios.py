@@ -13,6 +13,7 @@ not see each other and the baseline really has no memory.
 """
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import json
 import logging
@@ -23,10 +24,15 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import AsyncIterator, Callable
 
+from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 from app import CallAgent
 from core.identity import resolve
+from core.loop.nodes import ProviderUnavailable
+from core.loop.observe import turn_messages
+from core.loop.llm import model_label
+from core.loop.prompts import PLAYBOOK_VERSION
 from core.memory import LongTermMemory
 from core.memory.config import CHANNELS, FACT_TTL_DAYS, OUTCOMES
 from core.memory.connect import MemoryDB
@@ -90,6 +96,16 @@ def customer_turns(call: dict) -> list[str]:
 
 
 # ----------------------------------------------------------------------------- seed history
+def _tokens(turn_msgs: list) -> dict | None:
+    """Input / output tokens of the agent calls of one turn (provider usage metadata), for cost tracking."""
+    tot = {"input": 0, "output": 0}
+    for m in turn_msgs:
+        u = getattr(m, "usage_metadata", None) or {}
+        tot["input"] += int(u.get("input_tokens") or 0)
+        tot["output"] += int(u.get("output_tokens") or 0)
+    return tot if tot["input"] or tot["output"] else None
+
+
 def seed_of(scn: dict) -> list[dict]:
     """`seed_history` of a scenario: a call_1 field (scenario_format.md) or, in older files, a top-level key."""
     return (scn["calls"].get("call_1") or {}).get("seed_history") or scn.get("seed_history") or []
@@ -173,6 +189,8 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                 messages = state.get("messages", [])
                 reply = "".join(chunks).strip() or (messages[-1].text if messages else "")
                 last = messages[-1] if messages else None
+                _, turn_msgs = turn_messages(messages)  # what the model saw: masked + normalised customer text
+                seen = turn_msgs[0].text if turn_msgs and isinstance(turn_msgs[0], HumanMessage) else None
                 row = trace.make_row(
                     run_id=run_id, config=config, scenario_id=sid, call=call_name, turn=i, customer_text=text,
                     agent_text=reply, notes=notes, tool_calls=trace.tool_rows(messages), ttft_ms=ttft_ms,
@@ -181,6 +199,14 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                     extra={"ttft_content_ms": stats.get("ttft_content_ms"),
                            "pre_tool_sentence": stats.get("pre_tool_sentence"),
                            "intent": notes.get("intent"), "note_source": notes.get("source"), "closing_turn": text == "",
+                           "customer_text_norm": seen if (text and seen != text) else None,
+                           "playbook_version": PLAYBOOK_VERSION if i == 1 else None,
+                           "model": model_label() if i == 1 else None,
+                           "tokens": _tokens(turn_msgs),
+                           "route": (state.get("route") or {}).get("intent"),
+                           "brief": ({"must_not_ask": brief.get("must_not_ask"), "facts": sorted(brief.get("profile_facts") or {}),
+                                      "products": [p.get("sku") for p in brief.get("products_advised") or []],
+                                      "blockers": brief.get("open_blockers")} if (i == 1 and brief) else None),
                            "fallback": getattr(last, "response_metadata", {}).get("fallback") if last else None})
                 call_rows.append(row)
                 log(f"    T{i} ttft {ttft_ms} / total {total_ms} ms | tools={[c['name'] for c in row['tool_calls']]} | {reply[:100]}")
@@ -196,16 +222,29 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
 
 
 async def run_all(scenarios: list[dict], config: str, out: Path, run_id: str, make_agent, log: Log,
-                  closing_turn: bool = True) -> list[dict]:
-    """Every scenario in one config; the trace is written after each scenario (a crash keeps what ran)."""
-    rows: list[dict] = []
-    for scn in scenarios:
-        try:
-            rows += await run_scenario(scn, config, run_id, make_agent, log, closing_turn)
-        except Exception as exc:  # one scenario must not take the run down
-            log(f"!! {scn['scenario_id']} {config} crashed: {type(exc).__name__}: {exc}")
-            logger.exception("scenario %s (%s) crashed", scn["scenario_id"], config)
-        trace.write_jsonl(rows, out)
+                  closing_turn: bool = True, parallel: int = 1) -> list[dict]:
+    """Every scenario in one config; the trace is written after each scenario (a crash keeps what ran).
+
+    `parallel` scenarios run at a time (each has its own Postgres schema, MCP servers and mock-tool state, so
+    they do not share anything but the LLM API); rows are kept in scenario order."""
+    done: dict[int, list[dict]] = {}
+    gate = asyncio.Semaphore(max(1, parallel))
+
+    async def one(i: int, scn: dict) -> None:
+        async with gate:
+            try:
+                done[i] = await run_scenario(scn, config, run_id, make_agent, log, closing_turn)
+            except ProviderUnavailable:
+                raise  # no balance / bad key: stop the whole run, the traces so far are kept
+            except Exception as exc:  # one scenario must not take the run down
+                done[i] = []
+                log(f"!! {scn['scenario_id']} {config} crashed: {type(exc).__name__}: {exc}")
+                logger.exception("scenario %s (%s) crashed", scn["scenario_id"], config)
+            trace.write_jsonl([r for k in sorted(done) for r in done[k]], out)
+
+    await asyncio.gather(*(one(i, scn) for i, scn in enumerate(scenarios)))
+    rows = [r for k in sorted(done) for r in done[k]]
+    trace.write_jsonl(rows, out)
     log(f"== {config}: {len(rows)} turns → {out}")
     return rows
 

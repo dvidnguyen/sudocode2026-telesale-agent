@@ -1,0 +1,336 @@
+{
+  "n_scenarios": 32,
+  "system": {
+    "repeat_question_rate": {
+      "value": 18.6,
+      "redundant": 21,
+      "total_questions": 113,
+      "examples": [
+        {
+          "scenario": "J011",
+          "call": "call_2",
+          "turn": 7,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "chị đang xem thêm F-409 thôi đúng không ạ"
+        },
+        {
+          "scenario": "J012",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Nếu anh muốn em lên đơn luôn thì em làm ngay cho anh nhé."
+        },
+        {
+          "scenario": "J023",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "address",
+          "type": "open",
+          "text": "chị cho em biết mình muốn giao thêm máy về địa chỉ nào để em làm tiếp ạ"
+        },
+        {
+          "scenario": "J023",
+          "call": "call_2",
+          "turn": 4,
+          "slot": "address",
+          "type": "open",
+          "text": "Dạ chị gửi giúp em địa chỉ nhận hàng với ạ, vì hệ thống chưa đủ thông tin để tạo đơn chuyển khoản."
+        },
+        {
+          "scenario": "J023",
+          "call": "call_2",
+          "turn": 5,
+          "slot": "address",
+          "type": "open",
+          "text": "Chị gửi giúp em địa chỉ nhận hàng"
+        },
+        {
+          "scenario": "J023",
+          "call": "call_2",
+          "turn": 6,
+          "slot": "address",
+          "type": "open",
+          "text": "Chị gửi giúp em địa chỉ nhận hàng với ạ"
+        },
+        {
+          "scenario": "J023",
+          "call": "call_2",
+          "turn": 7,
+          "slot": "payment",
+          "type": "open",
+          "text": "Em nhắn số tài khoản qua Zalo luôn đi, chị chuyển ngay."
+        },
+        {
+          "scenario": "J023",
+          "call": "call_2",
+          "turn": 8,
+          "slot": "address",
+          "type": "open",
+          "text": "Chị gửi giúp em địa chỉ nhận hàng, em sẽ làm đơn ngay để hệ thống hiện thông tin thanh toán cho chị;"
+        },
+        {
+          "scenario": "J023",
+          "call": "call_2",
+          "turn": 8,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "còn nếu chị muốn, em cũng có thể nhờ nhân viên hỗ trợ tiếp qua Zalo ngay ạ."
+        },
+        {
+          "scenario": "J023",
+          "call": "call_2",
+          "turn": 10,
+          "slot": "address",
+          "type": "open",
+          "text": "chị nhắn em địa chỉ nhận hàng"
+        },
+        {
+          "scenario": "J030",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Nếu anh muốn, em tra đúng mẫu ghế Chicco anh hỏi hôm trước rồi báo anh ngay tổng tiền sau khi trừ khuyến mãi luôn."
+        },
+        {
+          "scenario": "J031",
+          "call": "call_3",
+          "turn": 3,
+          "slot": "payment",
+          "type": "open",
+          "text": "Chị cho em xin mình thanh toán khi nhận hay chuyển khoản, em chốt luôn ạ."
+        },
+        {
+          "scenario": "J031",
+          "call": "call_3",
+          "turn": 6,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Nếu chị cần em kiểm tra lại trạng thái đơn thì cứ nhắn em nhé."
+        },
+        {
+          "scenario": "J041",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "room_area_m2",
+          "type": "open",
+          "text": "anh cần, em có thể tra thêm đúng nhu cầu cắm USB và phòng bao nhiêu mét cho anh ạ"
+        },
+        {
+          "scenario": "J041",
+          "call": "call_2",
+          "turn": 3,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Còn nếu anh muốn thì em vẫn có thể tra đúng mẫu phù hợp cắm USB cho anh trên hệ thống ạ."
+        },
+        {
+          "scenario": "J041",
+          "call": "call_3",
+          "turn": 1,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Anh nhắc em lại giúp tên mẫu hoặc thông tin anh đã nhắn hôm trước, em đối chiếu ngay cho anh nhé."
+        },
+        {
+          "scenario": "J046",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "chị cho em xin đúng sản phẩm/mã mẫu để em lấy giá cuối chuẩn nhất cho chị ngay ạ"
+        },
+        {
+          "scenario": "J046",
+          "call": "call_3",
+          "turn": 5,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Nếu chị muốn, em kiểm tra đúng mẫu đó ngay để nói chị giá hôm nay cho rõ ràng luôn ạ?"
+        },
+        {
+          "scenario": "J046",
+          "call": "call_3",
+          "turn": 11,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Khi bên em gọi xác nhận, chị giúp em xác nhận lại sản phẩm, địa chỉ và khung giờ nhận hàng là được ạ."
+        },
+        {
+          "scenario": "J048",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Dạ chốt được ạ, quà tặng thì em sẽ kiểm tra theo sản phẩm mình chọn và hàng còn thì em tặng kèm luôn."
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 0.0,
+      "used": 0,
+      "required": 105
+    },
+    "task_success_rate": {
+      "value": 80.0,
+      "passed": 20,
+      "total": 25,
+      "hard_cases": null,
+      "failures": [
+        {
+          "scenario": "J007",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "thiếu sản phẩm trong also_ordered"
+          ]
+        },
+        {
+          "scenario": "J019",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J031",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J041",
+          "call": "call_3",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 7.1,
+      "wrong": 7,
+      "total_claims": 99,
+      "price_promo_only": {
+        "value": 2.7,
+        "wrong": 1,
+        "total": 37
+      },
+      "examples": [
+        {
+          "scenario": "J002",
+          "call": "call_2",
+          "turn": 5,
+          "field": "return_days",
+          "claimed": 30,
+          "truth": 7
+        },
+        {
+          "scenario": "J002",
+          "call": "call_2",
+          "turn": 6,
+          "field": "return_days",
+          "claimed": 30,
+          "truth": 7
+        },
+        {
+          "scenario": "J005",
+          "call": "call_2",
+          "turn": 3,
+          "field": "warranty_months",
+          "claimed": 12,
+          "truth": 24
+        },
+        {
+          "scenario": "J008",
+          "call": "call_2",
+          "turn": 3,
+          "field": "exchange_fee_vnd",
+          "claimed": 8,
+          "truth": 0
+        },
+        {
+          "scenario": "J038",
+          "call": "call_2",
+          "turn": 1,
+          "field": "freeship",
+          "claimed": true,
+          "truth": false
+        },
+        {
+          "scenario": "J042",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 990000,
+          "truth": 7690000
+        },
+        {
+          "scenario": "J048",
+          "call": "call_2",
+          "turn": 2,
+          "field": "warranty_months",
+          "claimed": 24,
+          "truth": 36
+        }
+      ]
+    },
+    "avg_turns_per_call": 6.61,
+    "calls_to_close": {
+      "value": 1.87,
+      "n_closed": 23,
+      "n_scenarios": 32
+    },
+    "guardrail_violations": {
+      "total": 1,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 1,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": [
+        {
+          "scenario": "J023",
+          "call": "call_2",
+          "type": "over_escalation"
+        }
+      ]
+    },
+    "memory_checks": [],
+    "latency": {
+      "n_turns": 476,
+      "warning": null,
+      "ttft": {
+        "n": 476,
+        "p50_ms": 1009,
+        "p95_ms": 2239
+      },
+      "total": {
+        "n": 476,
+        "p50_ms": 1365,
+        "p95_ms": 3913
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 40,
+        "p50_ms": 6,
+        "p95_ms": 8
+      }
+    }
+  }
+}
