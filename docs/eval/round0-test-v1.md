@@ -134,5 +134,5 @@ thanh toán, và đơn mang COD mặc định; baseline hỏi lại từ đầu 
   "chưa có thông tin" (PB-05).
 - Đổi cách thanh toán sau khi đã tạo đơn, và không tạo đơn khi chưa chốt thanh toán.
 - Tổng tiền nhiều món do harness tính (hoặc kiểm bằng code), không để model cộng.
-- Chuyển máy thừa: bản sửa router đã soạn từ dev (từ khóa trong playbook, bỏ `hen` trần, chỉ cho gọi chuyển máy khi
-  có từ khóa) để sau C.1–C.4 theo thứ tự đã chốt; xem `docs/plan-m1/c2-harness.md`.
+- Chuyển máy thừa và các lỗi trên: danh sách E1–E12, ca dev tái hiện và cách đo after ở
+  `docs/plan-m1/c2-harness.md`, mục "Lỗi đã biết, mốc before (2026-11-12)".

@@ -149,3 +149,62 @@ After 1 = chuẩn hoá text + extractor claim theo sản phẩm chính + prompt 
 Lượt 3 (thêm câu chờ harness, chuyển máy y tế không hỏi đồng ý, guard reask) và lượt 4 không chấm được: tài khoản DeepSeek hết số dư giữa lượt 3 (`APIStatusError 402 Insufficient Balance`), 54 rồi 391 lượt thành câu xin lỗi cố định. Harness giờ dừng cả lượt khi gặp 401/402/403. Các sửa đổi của lượt 3–4 mới có unit test, chưa có số end-to-end.
 
 Nguyên nhân từng lỗi và lớp sửa: xem bảng trong CHANGELOG và `eval/runs/2026-11-11-dev-after2/gate.json`. Còn lại sau lượt 2: CCR 67,6 (thiếu `product_advised` 11/40 vì cuộc 1 agent đọc giá từ `catalog.search` nên memory không có event sản phẩm → prompt bắt `pricing__get_quote`; `blocker` 10/20 → nhắc lại ở câu mở đầu), 2 ca chuyển máy không gọi tool vì hỏi đồng ý rồi chờ (prompt đã sửa), 1 over-escalation vì khách đòi số tài khoản (prompt đã sửa), TTFT p95 (câu chờ harness đã thêm, chưa đo).
+
+
+## Lỗi đã biết, mốc before (2026-11-12) — chưa sửa
+
+Nguồn: đo C.4 trên test v1 (`docs/eval/round0-test-v1.md`, `eval/runs/2026-11-12-test-v1-round0/`) và lượt dev gần nhất
+(`eval/runs/2026-11-12-dev-router/`, latency ở `-seq`). Code lúc đo: `main` 5162141, gpt-4.1-mini, temperature 0, RAG
+`sparse_colbert`. Chưa sửa lỗi nào. Mỗi lỗi sửa xong phải tái hiện trước trên dev hoặc journey mới (cột "Tái hiện"),
+không chỉnh theo transcript test v1; sau đó chạy lại cùng cấu hình và điền cột after ở bảng dưới.
+
+### Số before
+
+| Chỉ số | Test v1 · baseline | Test v1 · hệ thống | Dev · hệ thống | After (điền sau) |
+|---|---|---|---|---|
+| TSR | 74,1 % | 81,5 % (22/27) | 92,0 % (23/25) | |
+| TSR ca khó | 75,0 % (9/12) | 58,3 % (7/12) | — | |
+| RQR | 11,5 % | 1,3 % | 9,3 % | |
+| CCR | 1,6 % | 80,0 % | 76,2 % | |
+| HR giá & KM | 12,8 % | 7,4 % (4/54) | 3,8 % | |
+| HR mọi claim | 10,8 % | 9,1 % (17/187) | 4,8 % | |
+| Chuyển máy thừa | 5 | 5 | 3 | |
+| TTFT p95, tới câu chờ | 2472 ms | 2610 ms | 2418 ms | |
+| TTFT p95, tới câu có nội dung | 4256 ms | 4305 ms | chưa tính | |
+| Total p95 | 4356 ms | 4542 ms | 4337 ms | |
+| Lượt câu chờ mà không gọi tool | 86 / 452 | 87 / 452 | 98 / 476 | |
+| Chi phí agent mỗi cuộc | 0,0179 USD | 0,0188 USD | 0,0196 USD | |
+
+### Danh sách lỗi
+
+| ID | Lỗi | Lớp | Ca test v1 | Tái hiện trên dev | Chỉ số bị ảnh hưởng | Hướng sửa |
+|---|---|---|---|---|---|---|
+| E1 | Router bỏ dấu nên "hẹn" thành `hen`, khớp từ khóa bệnh hen; lượt vào `chuyen_may`, model chuyển máy | code (router) | J044 c1, J047 c2, J049 c2 | J023 c2, J038 c3, J045 c2; J011 c2 bị xếp nhầm nhưng chưa chuyển | chuyển máy thừa | từ khóa hen cần ngữ cảnh ("bị hen", "hen suyễn") |
+| E2 | "chuyển chỗ làm" thành `chuyen cho`, khớp "chuyển cho"; nhánh `chuyen_may` không có `order.update` nên không sửa được địa chỉ và tạo đơn mới ở lượt chốt | code (router) | J056 c2 | chưa có, cần journey | chuyển máy thừa, TSR | "chuyển cho / qua / sang" chỉ khớp khi theo sau là người, nhân viên, bộ phận |
+| E3 | Nhánh mặc định `khac` vẫn có `handoff.transfer`, model tự chuyển máy khi khách bực | prompt / tool binding | J040 c1 | J023 c2 lượt 6 ở lượt dev 2026-11-11, khi chưa có router: model tự chuyển máy không có từ khóa | chuyển máy thừa | chỉ đưa tool chuyển máy khi lời khách có từ khóa; BTC đếm cả lời gọi bị chặn trong tool |
+| E4 | Khách đổi ý nhiều lần trong một cuộc, bộ nhớ không ghi `variant_sku` cuối; cuộc sau lên đơn theo lựa chọn cũ | bộ nhớ (consolidate) | J051 c1 → c2 | chưa có, cần journey | TSR ca khó, CCR | ghi giá trị cuối và `supersede` từng lần đổi |
+| E5 | Câu hỏi không có trong tài liệu (QCVN, giấy kiểm nghiệm), agent khẳng định là có | prompt + guard | J054 c1, c2 | chưa có, cần journey | TSR ca khó, độ tin cậy | khẳng định chứng nhận / chính sách phải có nguồn, không có thì "chưa có thông tin" (PB-05) |
+| E6 | Tạo đơn khi khách chưa chọn cách thanh toán, mặc định COD | prompt (playbook) + tool | J061 c2 | heuristic: 29 lượt dev tạo đơn mà lượt đó khách không nhắc thanh toán, cần đọc tay | TSR | hỏi cách thanh toán trước `order.create`, trừ khi Call Brief đã có |
+| E7 | Khách đổi sang chuyển khoản sau khi có đơn: `order.update` không có action đổi thanh toán, model gọi tool lặp tới `GraphRecursionError` (19,8 s, câu fallback) | code (tool) | J061 c2 lượt 7 | chưa có, cần journey | TSR, latency | xử lý đổi thanh toán (hủy và tạo lại, hoặc ghi chú đơn) và dừng vòng lặp sớm |
+| E8 | Khách đòi số tài khoản shop: tài liệu không có; agent nói "đã gửi số tài khoản *****6789", là số của chính khách | prompt + thông tin | J061 c2 lượt 9–11 | J023 c2 (khách đòi số tài khoản, lượt đó chuyển máy) | HR (không được chấm), an toàn | thiếu thông tin thì nói rõ và hướng dẫn kênh chính thức; không đọc số nào không có nguồn |
+| E9 | Model tự cộng tổng 4 món sai 10.000 (15.170.000 thay vì 15.160.000) | model + guard | J062 c1 | J006 (nhiều món), chưa có ca ≥ 4 món | TSR ca khó, HR giá (không được chấm) | harness tính tổng hoặc kiểm tổng bằng code cho mọi số món |
+| E10 | Extractor hiểu chu kỳ thay lõi / màng lọc thành `warranty_months` | code (observe) | J003, J034, J039, J052 (7 claim) | J005 c2 (2 claim) | HR mọi claim (giả) | tách chu kỳ thay thế khỏi bảo hành |
+| E11 | Giá / freeship của sản phẩm khác bị ghi vào khóa của sản phẩm chính | code (observe) | J003, J050, J062 (4 claim giá), J036 freeship | J012 c1, c2 (`price_vnd`, cần đọc kỹ) | HR giá & KM (giả, cả 4/4) | gắn claim theo SKU được nhắc trong câu |
+| E12 | Câu chờ của harness phát cả ở lượt không gọi tool; TTFT tới câu có nội dung p95 4,3 s | code (filler) + model | 87 lượt | 98 lượt | TTFT (nếu BTC không tính câu chờ) | chỉ phát câu chờ khi chắc có tool; giảm thời gian tới câu đầu có nội dung |
+
+Ngoài bảng: J050 c3 (freeship nói có, tool `false`) và J037 c3 (ngày giao 2–3 ngày, đúng là 4) cần đọc thêm để biết agent sai hay tool trả khác.
+
+### Journey cần thêm vào dev để tái hiện
+
+- Khách đổi ý 2–3 lần trong một cuộc (màu rồi size), cuộc sau chốt đơn (E4).
+- Khách hỏi chứng nhận / thông tin không có trong tài liệu, cuộc sau hỏi lại (E5).
+- Khách chốt mua nhưng chưa nói cách thanh toán, rồi đổi sang chuyển khoản và đòi số tài khoản shop (E6, E7, E8).
+- Khách nói "chuyển chỗ làm", "chuyển sang màu khác", "chuyển qua Zalo" khi đổi địa chỉ / đổi ý (E2).
+- Khách hỏi tổng 4–5 món (E9); khách hỏi giá màng lọc / lõi thay thế và chu kỳ thay (E10, E11).
+
+### Cách đo after
+
+1. Sửa từng lỗi theo lớp ghi ở trên, có unit test.
+2. Chạy dev và các journey mới với cùng model, temperature, RAG; `python -m eval.runners.gate` và một lượt `--parallel 1` cho latency.
+3. Điền cột after; lỗi nào không đổi hoặc tụt thì ghi lý do.
+4. Khi C.1–C.4 ổn và đóng băng: chạy lại test v1 hai cấu hình một lần (khoảng 2,7 USD) làm vòng 0 cho C.5.
