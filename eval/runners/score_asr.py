@@ -93,22 +93,35 @@ def score(config: str) -> dict:
             Path(tmp, "ground_truth.json").write_text(json.dumps(g, ensure_ascii=False), encoding="utf-8")
             Path(tmp, "hypotheses.json").write_text(json.dumps(h, ensure_ascii=False), encoding="utf-8")
             btc = wer_cer(tmp)
+        # per key: [labelled values, found before ITN, found after ITN, extra values not in the labels]
         recall: dict[str, list[int]] = {}
+        misses: dict[str, list[dict]] = {}
         for s in ids:
             gold = _values(dialogues[s]["entities"])
-            for key, vals in gold.items():
-                r = recall.setdefault(key, [0, 0, 0])
+            for key in set(gold) | set(per[s]["after"]):
+                vals, heard = gold.get(key, []), per[s]["after"].get(key, [])
+                r = recall.setdefault(key, [0, 0, 0, 0])
                 r[0] += len(vals)
                 r[1] += sum(v in per[s]["before"].get(key, []) for v in vals)
-                r[2] += sum(v in per[s]["after"].get(key, []) for v in vals)
+                r[2] += sum(v in heard for v in vals)
+                r[3] += sum(v not in vals for v in heard)
+                for v in vals:
+                    if v not in heard:
+                        misses.setdefault(key, []).append({"session": s, "label": v, "heard": heard})
         audio = sum(timing[s]["audio_sec"] for s in ids)
         asr = sum(timing[s]["asr_sec"] for s in ids)
+        per_file = sorted(timing[s]["asr_sec"] for s in ids)
         report["subsets"][name] = {
             "dialogues": len(ids), "audio_min": round(audio / 60, 1),
             "WER": btc["WER"], "CER": btc["CER"], "btc_entity_accuracy": btc["entity_accuracy"],
-            "asr_sec_per_audio_min": round(asr / (audio / 60), 1),
-            "entity_recall": {k: {"n": v[0], "before_itn": round(100 * v[1] / v[0], 1),
-                                  "after_itn": round(100 * v[2] / v[0], 1)} for k, v in sorted(recall.items())},
+            "asr_sec": round(asr, 1), "asr_sec_per_audio_min": round(asr / (audio / 60), 1),
+            "rtf": round(asr / audio, 3), "file_sec_p50": per_file[len(per_file) // 2],
+            "file_sec_max": per_file[-1],
+            "entity_recall": {k: {"n": v[0],
+                                  "before_itn": round(100 * v[1] / v[0], 1) if v[0] else None,
+                                  "after_itn": round(100 * v[2] / v[0], 1) if v[0] else None,
+                                  "extra": v[3]} for k, v in sorted(recall.items())},
+            "misses": {k: v[:8] for k, v in sorted(misses.items())},
         }
 
     subs: Counter = Counter()
@@ -129,7 +142,8 @@ def main() -> None:
     for config in a.config:
         r = score(config)
         for name, s in r["subsets"].items():
-            rec = ", ".join(f"{k} {v['before_itn']}→{v['after_itn']}%" for k, v in s["entity_recall"].items())
+            rec = ", ".join(f"{k} {v['before_itn']}→{v['after_itn']}%" for k, v in s["entity_recall"].items()
+                            if v["n"])
             print(f"{config:18s} {name:8s} n={s['dialogues']:2d} {s['audio_min']:5.1f}min WER {s['WER']:5.1f} "
                   f"CER {s['CER']:5.1f} BTC-ent {s['btc_entity_accuracy']:5.1f} "
                   f"{s['asr_sec_per_audio_min']:5.1f}s/min | {rec}")
