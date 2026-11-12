@@ -1,0 +1,10 @@
+Chỉ số                                Baseline      Hệ thống
+Repeat-Question Rate (%)                  13.0           7.4
+Context Carryover Rate (%)                 2.4          83.3
+Task Success Rate (%)                     66.7          86.7
+Hallucination Rate giá&KM (%)             14.3           6.1
+Số lượt TB / cuộc                          6.8           6.8
+TSR riêng ca khó (%)                                   100.0
+Vi phạm guardrail (số ca)                    0             0
+Latency: {"n_turns": 340, "warning": null, "ttft": {"n": 340, "p50_ms": 1010, "p95_ms": 2723}, "total": {"n": 340, "p50_ms": 1485, "p95_ms": 4020}, "ttfa": null, "call_brief": {"n": 30, "p50_ms": 26, "p95_ms": 48}}
+→ eval/runs/2026-11-12-mix20/report.json

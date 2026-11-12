@@ -332,3 +332,39 @@ không còn tool chuyển máy nên agent hỏi thay vì chuyển). HR after: J0
 J045 chu kỳ thay màng lọc thành bảo hành (E10), J010 agent nói "miễn phí giao hàng" nhưng extractor ghi
 `freeship=false` (lỗi trích xuất). Không lỗi nào do router. Lần chạy này đã có PR #30 (chuẩn hóa đầu vào), lượt
 before thì chưa.
+
+### Kiểm tra 20 kịch bản sau các bản sửa (2026-11-12)
+
+`eval/runs/2026-11-12-mix20/` (danh sách kịch bản và cách chạy trong `README.txt`): 10 kịch bản test v1 (5 ca khó J051,
+J056, J061, J054, J058; 5 ca thường J040, J044, J047, J049, J003) và 10 kịch bản dev (J023, J038, J045, J013, J031,
+J041, J018, J006, J004, J042), cả hai cấu hình cùng `gpt-4.1-mini`, code PR #31 (`fix/order-flow-test-v1` 3395dee, đã
+có PR #30). Chọn theo các lỗi đã sửa cộng vài ca đối chứng, nên nghiêng về ca từng fail; không phải mẫu đại diện.
+Before của hệ thống và baseline: cùng 20 kịch bản trong lượt test v1 (`2026-11-12-test-v1-round0`) và lượt dev
+(`2026-11-12-dev-after`), chấm lại bằng `reference_eval.py` (`before_report.json`).
+
+| Chỉ số | Baseline (after) | Hệ thống before | Hệ thống after | Ngưỡng M1 | Đạt |
+|---|---|---|---|---|---|
+| TSR | 66,7 % | 66,7 % | 86,7 % (13/15) | ≥ 70 % | ✅ |
+| TSR ca khó | 60,0 % | 20,0 % | 100 % (5/5) | — | |
+| RQR | 13,0 % | 1,6 % (baseline 13,6 %) | 7,4 % | giảm ≥ 40 % so baseline | ✅ giảm 43,1 % |
+| CCR | 2,4 % | 85,7 % | 83,3 % | — | |
+| HR giá & KM | 14,3 % | 3,0 % | 6,1 % (2/33) | ≤ 5 % | ❌ |
+| HR mọi claim | 10,5 % | 6,1 % | 6,0 % | — | |
+| Chuyển máy thừa | 0 | 8 | 0 | trừ điểm | ✅ |
+| TTFT p95 (tới câu chờ) | — | — | 2,7 s | ≤ 3 s | ✅ (chạy song song, chỉ tham khảo) |
+| Total p95 | — | — | 4,0 s | ≤ 8 s | ✅ |
+| Call Brief p95 | — | — | 48 ms | ≤ 5 s | ✅ |
+
+Đọc kết quả:
+- Đã sửa và thấy trong trace: chuyển máy thừa 8 → 0 (E1–E3); J051 đổi ý, J056 cập nhật đơn, J061 thanh toán nay đạt
+  (E4, E2, E6 / E8); J031, J041 đạt.
+- HR giá & KM 2/33: cả hai là giá màng lọc 690.000 (đúng) bị gán cho sản phẩm chính (J003, J042), lỗi trích xuất E11;
+  agent không nói giá sai.
+- RQR 5 câu: 3 câu J023 xác nhận lại thanh toán / chốt đơn (E14), 2 câu "tư vấn mẫu khác" (J006, J013, lỗi cũ).
+- J054 (hỏi ngoài tài liệu) đạt lần này vì lượt 2 nói "chưa có thông tin giấy kiểm nghiệm", nhưng lượt 1 vẫn khẳng
+  định "đạt QCVN 6-1": E5 chưa hết.
+- TSR fail: J018 cuộc 2 (E15), J013 cuộc 1 (E16 dưới).
+
+| ID | Lỗi | Lớp | Ca | Ghi chú |
+|---|---|---|---|---|
+| E16 | Model tự đặt mã "SKU-F409" thay vì tra catalog; `inventory__check` / `pricing__get_quote` trả `unknown_sku`, agent nói với khách là "hết hàng" (sai, mẫu là SKU-FAN-DC1 còn hàng) rồi lượt chốt tạo đơn mẫu khác | code (tool) + model | dev J013 cuộc 1 | lượt before cùng câu thì model gọi `catalog__search`; chuẩn hóa đầu vào giống nhau. Hướng sửa: mã `SKU-` không có trong catalog thì tra theo phần còn lại / tên, `inventory__check` cũng phân giải mã, thông báo lỗi nói rõ "mã không tồn tại, không phải hết hàng". Chưa sửa |

@@ -17,6 +17,7 @@
 ## [Unreleased]
 
 ### Fixed
+- Kiểm tra 20 kịch bản sau các bản sửa (`eval/runs/2026-11-12-mix20/`, 10 test v1 + 10 dev, có baseline): TSR 86,7 % (before 66,7 %), TSR ca khó 100 % (before 20 %), RQR giảm 43,1 % so baseline, chuyển máy thừa 8 → 0, HR giá & KM 6,1 % (E11). Lỗi mới E16 (mã SKU model tự đặt bị hiểu thành hết hàng).
 - Chuyển máy thừa (lỗi E1–E3): từ khóa chuyển máy chuyển vào `handoff_cues` của playbook 2026-11-12.4, router đọc từ đó; "hẹn" không còn khớp bệnh hen, "chuyển chỗ / chuyển sang màu" không còn là chuyển máy, "hẹn giờ" không còn là hẹn gọi lại; `handoff__transfer` chỉ có ở nhánh `chuyen_may`. 8 kịch bản dev: chuyển máy thừa 3 → 0, TSR giữ 100 %.
 - Đo after trên toàn bộ dev (2026-11-12, `eval/runs/2026-11-12-dev-after/`, baseline và hệ thống cùng gpt-4.1-mini): TSR 96,0 %, HR giá & KM 0 %, RQR 6,0 % (baseline 7,3 %, giảm 17,8 %: chưa đạt ngưỡng trên dev), 3 chuyển máy thừa (E1), TTFT p95 2,2 s tới câu chờ / 4,0 s tới nội dung. Lỗi mới E15 ("lấy đôi" thành số lượng 2). Bảng tình trạng M1 trong `docs/plan-m1/README.md`.
 - Số lượng đơn theo lời khách (lỗi E13, dev J023): wrapper `order__create` so số lượng của đơn một sản phẩm với câu gần nhất khách nói số lượng kèm ý mua (`stated_qty` trong `core/loop/tools.py`), lệch thì trả `qty_mismatch` kèm lời khách, cảnh báo một lần; playbook 2026-11-12.3 thêm luật mua thêm sau đơn cũ. Offline trên 69 đơn dev đã đúng: 0 chặn nhầm. Lần chạy lại 6 kịch bản dev thấy E14 (xác nhận lại cách thanh toán, tác dụng phụ của câu số tài khoản), chưa sửa.

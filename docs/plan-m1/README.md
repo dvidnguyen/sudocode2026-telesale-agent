@@ -18,10 +18,14 @@ thống cùng model `gpt-4.1-mini`, temperature 0. Lỗi đã biết E1–E15 v�
 | Total p95 ≤ 8 s, Call Brief ≤ 5 s | ✅ | ✅ |
 | Chuyển máy thừa (trừ điểm tiêu chí 2, 8) | 5 | 3; sau bản sửa E1–E3: 0 trên 8 kịch bản liên quan |
 
+Kiểm tra 20 kịch bản sau các bản sửa (10 test v1 gồm 5 ca khó, 10 dev, có baseline; `c2-harness.md` mục Kiểm tra 20
+kịch bản): TSR 86,7 % (baseline 66,7 %), TSR ca khó 100 %, RQR giảm 43,1 % so baseline, chuyển máy thừa 0, HR giá & KM
+6,1 % (hai claim gán nhầm sản phẩm, E11), TTFT p95 2,7 s, Call Brief p95 48 ms.
+
 | Mục | Tình trạng | Còn thiếu cho M1 |
 |---|---|---|
 | C.1 Dữ liệu | Dataset vượt mọi ngưỡng; PII, trích xuất, bộ nhớ, chuẩn hóa đủ; ASR local + WER / CER trên 43 phiên của team (`docs/architecture/asr-benchmark.md`) | Audio D01–D04 của BTC (đã hỏi BTC) |
-| C.2 Harness | Session Continuity, tool, guardrail, fallback đủ; lỗi E1–E4, E6, E8, E13 đã sửa | E14 xác nhận lặp, E5 hỏi ngoài tài liệu, E10–E11 trích xuất claim, E15 |
+| C.2 Harness | Session Continuity, tool, guardrail, fallback đủ; lỗi E1–E4, E6, E8, E13 đã sửa | E14 xác nhận lặp, E5 hỏi ngoài tài liệu, E10–E11 trích xuất claim, E15, E16 mã SKU tự đặt |
 | C.3 MCP | `mcp-memory`, `mcp-catalog` | — |
 | C.4 Đánh giá | `run_eval.py`, test v1 đóng băng, baseline cùng model, A.6 từ script, phân tích ≥ 10 ca, chi phí mỗi cuộc | Chạy lại test v1 khi C.1–C.4 đóng băng; xác nhận cách tính TTFT với BTC |
 | C.5 Cải tiến | Importer feedback, Knowledge Gap Loop (CLI) | Bạn phụ trách: vòng 0 → vòng 1 trên test v1, quy định người duyệt |
