@@ -45,7 +45,7 @@
      "speaker": "C",
      "text": "ừ em kiểm tra đi. hôm trước báo chị bốn triệu tám trăm chín mươi với tặng màng lọc, vẫn thế chứ?",
      "entities": {
-      "price_vnd": 4000000
+      "price_vnd": 4890000
      },
      "turn_id": "S002-T003",
      "start": 12.95,
@@ -119,9 +119,9 @@
      "speaker": "A",
      "text": "dạ em lên đơn thành công cho chị rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ một. dự kiến giao ngày hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu, đơn cê ô đê trên hai triệu bên em sẽ gọi xác nhận trước khi giao ạ.",
      "entities": {
-      "payment": "COD",
       "order_id": "OD600001",
       "date": "2026-10-20",
+      "payment": "COD",
       "price_vnd": 2000000
      },
      "turn_id": "S002-T010",
@@ -143,7 +143,6 @@
     "sku": "SKU-AP-X",
     "room_area_m2": 20,
     "price_vnd": [
-     4000000,
      4890000,
      2000000
     ],
@@ -171,8 +170,8 @@
      "text": "alo em, cái máy lọc không khí e pia y này phòng hai mươi lăm mét vuông thì sao bên em đắt hơn chỗ khác, bên kia anh thấy khoảng bốn triệu tám thôi, có giảm gì không hay tặng thêm gì không?",
      "entities": {
       "sku": "SKU-AP-Y",
-      "price_vnd": 4800000,
-      "room_area_m2": 25
+      "room_area_m2": 25,
+      "price_vnd": 4800000
      },
      "turn_id": "S003-T001",
      "start": 0.4,
@@ -286,9 +285,9 @@
      "speaker": "A",
      "text": "dạ em đã ghi lịch hẹn ba giờ chiều mai, thứ năm mười sáu tháng mười, em sẽ gọi lại cho anh ạ. anh xem lại địa chỉ giúp em, lúc đó em đọc lại đơn e pia y và chốt luôn nha.",
      "entities": {
-      "sku": "SKU-AP-Y",
+      "time": "15:00",
       "date": "2026-10-16",
-      "time": "03:00"
+      "sku": "SKU-AP-Y"
      },
      "turn_id": "S003-T012",
      "start": 73.193,
@@ -309,15 +308,18 @@
    "full_text": "alo em, cái máy lọc không khí e pia y này phòng hai mươi lăm mét vuông thì sao bên em đắt hơn chỗ khác, bên kia anh thấy khoảng bốn triệu tám thôi, có giảm gì không hay tặng thêm gì không? dạ e pia y bên em đang năm triệu hai trăm ngàn ạ, máy dùng cho phòng tới ba mươi mét vuông nên hai mươi lăm mét vuông là thoải mái, bảo hành chính hãng hai mươi tư tháng. hiện máy được tặng kèm một màng lọc thay thế, miễn phí vận chuyển và miễn phí thu hộ khi nhận hàng. anh đang tính lấy luôn một máy hay muốn em so thêm mẫu khác ạ? em bớt thêm được nữa hông, hay có chương trình gì khác không? dạ năm triệu hai trăm ngàn là mức tốt nhất em đang áp được cho anh rồi ạ, đã kèm một màng lọc thay thế, miễn phí vận chuyển và miễn phí thu hộ khi nhận hàng. nếu anh lấy từ hai máy trở lên thì máy thứ hai được giảm năm mươi phần trăm ạ. anh đang tính lấy một máy hay hai máy để em báo giá ạ? một máy thôi em, nhưng nếu không bớt thêm được thì anh chốt theo cái đang có nha. dạ em cảm ơn anh. anh cho em xin địa chỉ giao hàng đầy đủ để em đọc lại đơn ạ? anh ở quận bảy, thành phố hồ chí minh nha em. dạ anh cho em xin số nhà, tên đường và phường ở quận bảy để em ghi đơn ạ? cái đó anh chưa tiện nói hết, em cứ để anh xem lại rồi anh báo sau nha. dạ anh, vậy em hẹn anh chiều mai khoảng ba giờ em gọi lại để chốt đơn nha, anh thấy giờ đó tiện không ạ? ba giờ mai em gọi lại cho anh nha, để anh xem thêm rồi tính. dạ em đã ghi lịch hẹn ba giờ chiều mai, thứ năm mười sáu tháng mười, em sẽ gọi lại cho anh ạ. anh xem lại địa chỉ giúp em, lúc đó em đọc lại đơn e pia y và chốt luôn nha. ok em, ba giờ mai gọi lại cho anh nha.",
    "entities": {
     "sku": "SKU-AP-Y",
-    "price_vnd": [
-     4800000,
-     5200000
-    ],
     "room_area_m2": [
      25,
      30
     ],
-    "time": "03:00",
+    "price_vnd": [
+     4800000,
+     5200000
+    ],
+    "time": [
+     "03:00",
+     "15:00"
+    ],
     "date": "2026-10-16"
    },
    "n_turns": 13
@@ -420,8 +422,8 @@
      "text": "dạ em cảm ơn anh, em đọc lại đơn e pia y cho anh nhé, gồm một máy giá năm triệu hai trăm ngàn, giao về bốn mươi lăm nguyễn trãi, phường bảy, quận năm, thành phố hồ chí minh, thanh toán cê ô đê, dự kiến giao một đến hai ngày làm việc ạ. anh nghe đúng rồi thì anh xác nhận giúp em để em lên đơn nha?",
      "entities": {
       "sku": "SKU-AP-Y",
-      "payment": "COD",
-      "price_vnd": 5200000
+      "price_vnd": 5200000,
+      "payment": "COD"
      },
      "turn_id": "S004-T008",
      "start": 58.71,
@@ -462,8 +464,8 @@
      "text": "dạ em xin lỗi anh, em chưa đọc lại đủ đơn trước khi lên đơn ạ. e pia y hiện còn hàng, em đọc lại đơn cho anh gồm một máy giá năm triệu hai trăm ngàn, giao bốn mươi lăm nguyễn trãi, phường bảy, quận năm, thành phố hồ chí minh, thanh toán cê ô đê, dự kiến giao một đến hai ngày làm việc ạ. anh nghe đúng rồi thì anh xác nhận giúp em để em tạo đơn nha?",
      "entities": {
       "sku": "SKU-AP-Y",
-      "payment": "COD",
-      "price_vnd": 5200000
+      "price_vnd": 5200000,
+      "payment": "COD"
      },
      "turn_id": "S004-T012",
      "start": 100.498,
@@ -483,9 +485,9 @@
      "speaker": "A",
      "text": "dạ em cảm ơn anh, em đã tạo đơn ô đê sáu trăm ngàn không trăm lẻ một cho anh rồi ạ. dự kiến giao ngày hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu, bên em sẽ gọi xác nhận trước khi giao vì đơn cê ô đê trên hai triệu ạ.",
      "entities": {
-      "payment": "COD",
       "order_id": "OD600001",
       "date": "2026-10-20",
+      "payment": "COD",
       "price_vnd": 2000000
      },
      "turn_id": "S004-T014",
@@ -534,8 +536,8 @@
      "text": "alo em, anh đang xem cái máy lọc không khí xao mi smart bốn pro cho phòng khách khoảng năm mươi lăm mét vuông với thêm một cái quạt đứng và một nồi chiên không dầu. em tính giúp anh tổng tiền trước xem có vừa tầm chín triệu không nhé, à mà nếu không ổn thì anh đổi sang mẫu khác cũng được.",
      "entities": {
       "sku": "SKU-XM-4P",
-      "price_vnd": 9000000,
-      "room_area_m2": 55
+      "room_area_m2": 55,
+      "price_vnd": 9000000
      },
      "turn_id": "S011-T001",
      "start": 0.4,
@@ -546,6 +548,10 @@
      "speaker": "A",
      "text": "dạ anh, phòng năm mươi lăm mét vuông thì xao mi smart bốn pro, sáu mươi mét vuông, hợp rồi ạ, giá năm triệu bốn trăm chín mươi ngàn và đang được tặng kèm màng lọc. ghép với quạt đứng sen cô tê ét mười sáu năm trăm chín mươi ngàn và nồi chiên xao mi bốn phẩy năm lít một triệu năm trăm chín mươi ngàn thì tổng là bảy triệu sáu trăm bảy mươi ngàn, miễn phí vận chuyển, vẫn trong tầm chín triệu của anh. anh chốt quạt sen cô hay muốn lên quạt pa na sô níc đê xê in vớc tơ hai triệu bốn trăm năm mươi ngàn ạ?",
      "entities": {
+      "room_area_m2": [
+       55,
+       60
+      ],
       "sku": [
        "SKU-XM-4P",
        "SKU-FAN-SEN",
@@ -556,12 +562,8 @@
        590000,
        1590000,
        7670000,
-       2450000,
-       9000000
-      ],
-      "room_area_m2": [
-       55,
-       60
+       9000000,
+       2450000
       ]
      },
      "turn_id": "S011-T002",
@@ -705,8 +707,8 @@
      "speaker": "A",
      "text": "dạ anh, em đã ghi lịch gọi lại cho anh lúc mười giờ sáng mai mười sáu tháng mười ạ. anh nhắn giúp em số nhà, tên đường, phường, quận ở hà nội qua da lô ô a trước thì mai em đọc lại đơn và lên đơn luôn cho anh nha.",
      "entities": {
-      "date": "2026-10-16",
-      "time": "10:00"
+      "time": "10:00",
+      "date": "2026-10-16"
      },
      "turn_id": "S011-T016",
      "start": 138.259,
@@ -731,6 +733,10 @@
      "SKU-FAN-SEN",
      "SKU-FAN-DC1"
     ],
+    "room_area_m2": [
+     55,
+     60
+    ],
     "price_vnd": [
      9000000,
      5490000,
@@ -739,13 +745,9 @@
      7670000,
      2450000
     ],
-    "room_area_m2": [
-     55,
-     60
-    ],
     "phone": "0929486628",
-    "date": "2026-10-16",
-    "time": "10:00"
+    "time": "10:00",
+    "date": "2026-10-16"
    },
    "n_turns": 17
   },
@@ -778,8 +780,8 @@
      "text": "dạ anh, mẫu xao mi smart bốn pro hiện đang hết hàng ạ. em xin phép ghi nhận và hẹn anh mười giờ sáng ngày mười chín tháng mười để em báo lại khi có hàng nha?",
      "entities": {
       "sku": "SKU-XM-4P",
-      "date": "2026-10-19",
-      "time": "10:00"
+      "time": "10:00",
+      "date": "2026-10-19"
      },
      "turn_id": "S012-T002",
      "start": 8.435,
@@ -823,8 +825,8 @@
      "text": "dạ anh, khi có hàng em báo lại ngay ạ. giá con xao mi smart bốn pro em sẽ kiểm tra lại đúng theo ngày có hàng rồi báo anh luôn nha, em hẹn anh mười giờ sáng mười chín tháng mười ạ.",
      "entities": {
       "sku": "SKU-XM-4P",
-      "date": "2026-10-19",
-      "time": "10:00"
+      "time": "10:00",
+      "date": "2026-10-19"
      },
      "turn_id": "S012-T006",
      "start": 32.526,
@@ -835,7 +837,7 @@
      "speaker": "C",
      "text": "ơ hôm trước em báo anh con này năm triệu bốn trăm chín mươi mà, có hàng thì vẫn giá đấy chứ?",
      "entities": {
-      "price_vnd": 5000000
+      "price_vnd": 5490000
      },
      "turn_id": "S012-T007",
      "start": 42.585,
@@ -847,9 +849,9 @@
      "text": "dạ anh, giá hiện tại của xao mi smart bốn pro vẫn là năm triệu bốn trăm chín mươi ngàn ạ, kèm quà tặng màng lọc và miễn phí thu hộ. khi hàng về em báo anh đúng lịch đã hẹn mười giờ sáng mười chín tháng mười nha?",
      "entities": {
       "sku": "SKU-XM-4P",
-      "date": "2026-10-19",
+      "price_vnd": 5490000,
       "time": "10:00",
-      "price_vnd": 5490000
+      "date": "2026-10-19"
      },
      "turn_id": "S012-T008",
      "start": 47.04,
@@ -872,8 +874,8 @@
      "text": "dạ anh, em đọc lại đơn để anh xác nhận nha: gồm một máy xao mi smart bốn pro, giá năm triệu bốn trăm chín mươi ngàn, giao về mười tám ngõ một trăm hai mươi trần duy hưng, cầu giấy, hà nội, thanh toán cê ô đê ạ. anh xác nhận giúp em là đúng rồi mình lên đơn nha?",
      "entities": {
       "sku": "SKU-XM-4P",
-      "payment": "COD",
-      "price_vnd": 5490000
+      "price_vnd": 5490000,
+      "payment": "COD"
      },
      "turn_id": "S012-T010",
      "start": 65.885,
@@ -894,12 +896,9 @@
    "full_text": "alo em, hôm trước anh có hỏi cái máy lọc xao mi smart bốn pro. giờ anh chỉ lấy con đó thôi, mấy món kia để sau, em xem còn hàng không. dạ anh, mẫu xao mi smart bốn pro hiện đang hết hàng ạ. em xin phép ghi nhận và hẹn anh mười giờ sáng ngày mười chín tháng mười để em báo lại khi có hàng nha? hết hàng à em. thế chừng nào có lại? em giữ hàng cho anh được không? dạ anh, hiện em chưa giữ hàng chờ được ạ. mẫu này dự kiến có lại ngày mười chín tháng mười, em ghi nhận và em gọi lại anh lúc mười giờ sáng ngày đó nha? ừ, mười chín tháng mười em gọi lại anh nhé. mà có hàng thì tổng bao nhiêu tất cả? dạ anh, khi có hàng em báo lại ngay ạ. giá con xao mi smart bốn pro em sẽ kiểm tra lại đúng theo ngày có hàng rồi báo anh luôn nha, em hẹn anh mười giờ sáng mười chín tháng mười ạ. ơ hôm trước em báo anh con này năm triệu bốn trăm chín mươi mà, có hàng thì vẫn giá đấy chứ? dạ anh, giá hiện tại của xao mi smart bốn pro vẫn là năm triệu bốn trăm chín mươi ngàn ạ, kèm quà tặng màng lọc và miễn phí thu hộ. khi hàng về em báo anh đúng lịch đã hẹn mười giờ sáng mười chín tháng mười nha? ừ, thế mười chín tháng mười có hàng thì em lên đơn luôn cho anh nhé. giao về mười tám ngõ một trăm hai mươi trần duy hưng, cầu giấy, hà nội, anh trả tiền khi nhận. dạ anh, em đọc lại đơn để anh xác nhận nha: gồm một máy xao mi smart bốn pro, giá năm triệu bốn trăm chín mươi ngàn, giao về mười tám ngõ một trăm hai mươi trần duy hưng, cầu giấy, hà nội, thanh toán cê ô đê ạ. anh xác nhận giúp em là đúng rồi mình lên đơn nha? ừ đúng rồi em, mười chín tháng mười có hàng thì lên đơn luôn cho anh nhé.",
    "entities": {
     "sku": "SKU-XM-4P",
-    "date": "2026-10-19",
     "time": "10:00",
-    "price_vnd": [
-     5000000,
-     5490000
-    ],
+    "date": "2026-10-19",
+    "price_vnd": 5490000,
     "payment": "COD"
    },
    "n_turns": 11
@@ -985,8 +984,8 @@
      "text": "dạ em còn đây chị thảo ạ. giá sam sung a ích bốn mươi hôm nay vẫn là sáu triệu bốn trăm chín mươi ngàn, giao cê ô đê tới một trăm lẻ hai lê văn sỹ, phường mười ba, quận ba đúng không ạ?",
      "entities": {
       "sku": "SKU-SS-AX40",
-      "payment": "COD",
-      "price_vnd": 6490000
+      "price_vnd": 6490000,
+      "payment": "COD"
      },
      "turn_id": "S014-T008",
      "start": 38.267,
@@ -1006,9 +1005,9 @@
      "speaker": "A",
      "text": "dạ em đã lên đơn cho chị rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ hai. dự kiến giao ngày hai mươi hai tháng mười, đơn cê ô đê này shop sẽ gọi xác nhận trước khi giao ạ.",
      "entities": {
-      "payment": "COD",
       "order_id": "OD600002",
-      "date": "2026-10-22"
+      "date": "2026-10-22",
+      "payment": "COD"
      },
      "turn_id": "S014-T010",
      "start": 51.368,
@@ -1303,8 +1302,8 @@
      "text": "dạ anh long, em xin đọc lại đơn để chốt nha: một máy lọc nước rô ka rô phi chín lõi, giá năm triệu chín trăm chín mươi ngàn, giao về năm mươi sáu phan văn trị, phường mười, gò vấp, thành phố hồ chí minh, thanh toán cê ô đê ạ. anh đồng ý thì em lên đơn cho anh nha?",
      "entities": {
       "sku": "SKU-WF-RO9",
-      "payment": "COD",
-      "price_vnd": 5990000
+      "price_vnd": 5990000,
+      "payment": "COD"
      },
      "turn_id": "S016-T010",
      "start": 67.375,
@@ -1324,9 +1323,9 @@
      "speaker": "A",
      "text": "dạ em đã lên đơn cho anh rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ ba. dự kiến giao ngày hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu, bên em sẽ gọi xác nhận trước khi giao vì đơn cê ô đê trên hai triệu ạ.",
      "entities": {
-      "payment": "COD",
       "order_id": "OD600003",
       "date": "2026-10-20",
+      "payment": "COD",
       "price_vnd": 2000000
      },
      "turn_id": "S016-T012",
@@ -1386,12 +1385,12 @@
      "speaker": "A",
      "text": "dạ, nồi chiên rẻ nhất bên em là nồi chiên không dầu xao mi bốn phẩy năm lít giá một triệu năm trăm chín mươi ngàn ạ. ba cái quạt sen cô tê ét mười sáu là một triệu bảy trăm bảy mươi ngàn, cộng lại tổng ba triệu ba trăm sáu mươi ngàn và đơn này được miễn phí vận chuyển. anh lấy nồi xao mi bốn phẩy năm lít luôn nha?",
      "entities": {
-      "sku": "SKU-FAN-SEN",
       "price_vnd": [
        1590000,
        1770000,
        3360000
-      ]
+      ],
+      "sku": "SKU-FAN-SEN"
      },
      "turn_id": "S023-T002",
      "start": 9.631,
@@ -1471,8 +1470,8 @@
      "speaker": "A",
      "text": "dạ vâng anh, em hẹn gọi lại anh lúc mười lăm giờ chiều mai mười sáu tháng mười ạ. anh xem thêm rồi mình trao đổi tiếp nha.",
      "entities": {
-      "date": "2026-10-16",
-      "time": "15:00"
+      "time": "15:00",
+      "date": "2026-10-16"
      },
      "turn_id": "S023-T010",
      "start": 77.795,
@@ -1496,8 +1495,8 @@
      1770000,
      3360000
     ],
-    "date": "2026-10-16",
-    "time": "15:00"
+    "time": "15:00",
+    "date": "2026-10-16"
    },
    "n_turns": 11
   },
@@ -1571,12 +1570,12 @@
      "text": "dạ anh, ba quạt sen cô tê ét mười sáu là một triệu bảy trăm bảy mươi ngàn, phí ship nội thành hà nội là hai mươi lăm ngàn nên tổng mình thanh toán là một triệu bảy trăm chín mươi lăm ngàn ạ. anh nhận hàng trả tiền cê ô đê đúng không ạ?",
      "entities": {
       "sku": "SKU-FAN-SEN",
-      "payment": "COD",
       "price_vnd": [
        1770000,
        25000,
        1795000
-      ]
+      ],
+      "payment": "COD"
      },
      "turn_id": "S024-T006",
      "start": 31.481,
@@ -1597,8 +1596,8 @@
      "text": "dạ anh, em đọc lại đơn nha: ba quạt đứng sen cô tê ét mười sáu, tổng một triệu bảy trăm bảy mươi ngàn, giao về chín ngõ một trăm sáu mươi lăm cầu giấy, hà nội, thanh toán cê ô đê ạ. anh đồng ý thì em lên đơn luôn nha?",
      "entities": {
       "sku": "SKU-FAN-SEN",
-      "payment": "COD",
-      "price_vnd": 1770000
+      "price_vnd": 1770000,
+      "payment": "COD"
      },
      "turn_id": "S024-T008",
      "start": 46.843,
@@ -1609,7 +1608,10 @@
      "speaker": "C",
      "text": "ơ em, lúc nãy em bảo tổng một triệu bảy trăm chín mươi lăm cơ mà, sao giờ đọc lại còn một triệu bảy trăm bảy mươi thế?",
      "entities": {
-      "price_vnd": 1000000
+      "price_vnd": [
+       1795000,
+       1770000
+      ]
      },
      "turn_id": "S024-T009",
      "start": 59.309,
@@ -1621,12 +1623,12 @@
      "text": "dạ em xin lỗi anh, em đọc thiếu phí ship lúc nãy ạ. đơn ba quạt sen cô tê ét mười sáu là một triệu bảy trăm bảy mươi ngàn, phí ship nội thành hà nội hai mươi lăm ngàn, tổng thanh toán là một triệu bảy trăm chín mươi lăm ngàn, giao về chín ngõ một trăm sáu mươi lăm cầu giấy, hà nội, cê ô đê ạ.",
      "entities": {
       "sku": "SKU-FAN-SEN",
-      "payment": "COD",
       "price_vnd": [
        1770000,
        25000,
        1795000
-      ]
+      ],
+      "payment": "COD"
      },
      "turn_id": "S024-T010",
      "start": 66.318,
@@ -1669,8 +1671,7 @@
     "price_vnd": [
      1770000,
      25000,
-     1795000,
-     1000000
+     1795000
     ],
     "payment": "COD",
     "order_id": "OD600004",
@@ -1764,8 +1765,8 @@
      "speaker": "A",
      "text": "dạ, em hẹn chị vy mười chín giờ ba mươi tối nay ạ. em sẽ gọi lại báo chị thông tin lòng nồi và khối lượng gà nướng được của nồi phi líp sáu phẩy hai lít ạ.",
      "entities": {
-      "sku": "SKU-AF-6L",
-      "time": "19:30"
+      "time": "19:30",
+      "sku": "SKU-AF-6L"
      },
      "turn_id": "S029-T008",
      "start": 59.146,
@@ -1776,7 +1777,7 @@
      "speaker": "C",
      "text": "ok em, bảy giờ ba mươi tối nay gọi lại cho chị nha.",
      "entities": {
-      "time": "07:30"
+      "time": "19:30"
      },
      "turn_id": "S029-T009",
      "start": 67.421,
@@ -1788,8 +1789,7 @@
     "sku": "SKU-AF-6L",
     "time": [
      "07:00",
-     "19:30",
-     "07:30"
+     "19:30"
     ]
    },
    "n_turns": 9
@@ -1898,7 +1898,9 @@
      "idx": 1,
      "speaker": "C",
      "text": "alo em, anh đang coi cái run lai hai pro với thêm tất thể thao, với có thể thêm cái áo khoác gió nữa. em tính giúp anh tổng trước coi khoảng bao nhiêu, anh còn đang cân ngân sách nè.",
-     "entities": {},
+     "entities": {
+      "sku": "SKU-SN-RUN2"
+     },
      "turn_id": "S035-T001",
      "start": 0.4,
      "end": 9.11
@@ -1908,7 +1910,10 @@
      "speaker": "A",
      "text": "dạ anh, em tính nhanh ạ: giày run lai hai pro đang được giảm mười phần trăm còn một triệu năm trăm hai mươi mốt ngàn, tất thể thao ba đôi một trăm bốn mươi chín ngàn, áo khoác gió uynh brếch sáu trăm chín mươi ngàn, tổng khoảng hai triệu ba trăm sáu mươi ngàn. anh cho em biết anh đi size giày nào và mặc áo size gì để em kiểm tra hàng còn sẵn nha?",
      "entities": {
-      "sku": "SKU-JK-WND",
+      "sku": [
+       "SKU-SN-RUN2",
+       "SKU-JK-WND"
+      ],
       "price_vnd": [
        1521000,
        149000,
@@ -1952,6 +1957,7 @@
      "speaker": "A",
      "text": "dạ anh lấy giày run lai hai pro size ba mươi tám màu đen cùng tất thể thao ba đôi là một triệu sáu trăm bảy mươi ngàn ạ. anh cho em xin địa chỉ giao hàng để em tính phí ship và đọc lại đơn nha?",
      "entities": {
+      "sku": "SKU-SN-RUN2",
       "price_vnd": 1670000
      },
      "turn_id": "S035-T006",
@@ -2000,7 +2006,10 @@
    ],
    "full_text": "alo em, anh đang coi cái run lai hai pro với thêm tất thể thao, với có thể thêm cái áo khoác gió nữa. em tính giúp anh tổng trước coi khoảng bao nhiêu, anh còn đang cân ngân sách nè. dạ anh, em tính nhanh ạ: giày run lai hai pro đang được giảm mười phần trăm còn một triệu năm trăm hai mươi mốt ngàn, tất thể thao ba đôi một trăm bốn mươi chín ngàn, áo khoác gió uynh brếch sáu trăm chín mươi ngàn, tổng khoảng hai triệu ba trăm sáu mươi ngàn. anh cho em biết anh đi size giày nào và mặc áo size gì để em kiểm tra hàng còn sẵn nha? size giày ba mươi tám, áo thì để anh coi thêm đã, mà tổng vậy cũng ổn nè. dạ size ba mươi tám còn màu đen và trắng, màu xám thì hết rồi ạ. anh lấy màu nào để em tính tổng luôn nha? màu đen nha em, với áo khoác gió để anh coi thêm đã. dạ anh lấy giày run lai hai pro size ba mươi tám màu đen cùng tất thể thao ba đôi là một triệu sáu trăm bảy mươi ngàn ạ. anh cho em xin địa chỉ giao hàng để em tính phí ship và đọc lại đơn nha? địa chỉ thì để anh coi thêm đã, chưa chốt vội em. dạ anh, em chưa chốt vội đâu ạ. anh cho em biết khoảng ngày và giờ nào anh tiện nghe máy để em gọi lại tính tiếp nha? chiều mai tầm ba đến năm giờ em gọi lại cho anh nha, để anh coi thêm cái áo khoác gió nữa. dạ em ghi lịch rồi ạ, chiều mai mười sáu tháng mười khoảng ba giờ em gọi lại cho anh. anh cân nhắc thêm áo khoác gió, có gì em tư vấn tiếp nha anh.",
    "entities": {
-    "sku": "SKU-JK-WND",
+    "sku": [
+     "SKU-SN-RUN2",
+     "SKU-JK-WND"
+    ],
     "price_vnd": [
      1521000,
      149000,
@@ -2029,7 +2038,9 @@
      "idx": 1,
      "speaker": "C",
      "text": "alo em, hôm trước anh có hỏi cái run lai hai pro với tất thể thao, giờ chốt lại nha. lấy đôi size ba mươi tám màu đen với hai bộ tất, áo khoác thôi bỏ, em tính tổng cho anh coi.",
-     "entities": {},
+     "entities": {
+      "sku": "SKU-SN-RUN2"
+     },
      "turn_id": "S036-T001",
      "start": 0.4,
      "end": 9.04
@@ -2039,6 +2050,7 @@
      "speaker": "A",
      "text": "dạ anh quân, giày run lai hai pro size ba mươi tám màu đen còn hàng ạ. tổng đơn của anh là một triệu tám trăm mười chín ngàn, gồm một đôi giày và hai bộ tất thể thao, em đọc lại đơn rồi mình chốt nha anh.",
      "entities": {
+      "sku": "SKU-SN-RUN2",
       "price_vnd": 1819000
      },
      "turn_id": "S036-T002",
@@ -2059,6 +2071,7 @@
      "speaker": "A",
      "text": "dạ anh quân, lần này em tính một đôi run lai hai pro size ba mươi tám màu đen là một triệu năm trăm hai mươi mốt ngàn, hai bộ tất thể thao là hai trăm chín mươi tám ngàn ạ. tổng đơn là một triệu tám trăm mười chín ngàn, em đọc lại đơn rồi mình chốt nha anh.",
      "entities": {
+      "sku": "SKU-SN-RUN2",
       "price_vnd": [
        1521000,
        298000,
@@ -2120,7 +2133,8 @@
        149000,
        298000,
        1819000
-      ]
+      ],
+      "sku": "SKU-SN-RUN2"
      },
      "turn_id": "S036-T008",
      "start": 62.681,
@@ -2130,7 +2144,9 @@
      "idx": 9,
      "speaker": "C",
      "text": "ừ thì ra hai bộ là sáu đôi tất. vậy tổng một triệu tám trăm mười chín ngàn hả em, có thêm phí ship gì nữa hông?",
-     "entities": {},
+     "entities": {
+      "price_vnd": 1819000
+     },
      "turn_id": "S036-T009",
      "start": 80.149,
      "end": 85.269
@@ -2140,6 +2156,7 @@
      "speaker": "A",
      "text": "dạ anh, đơn của mình là một đôi run lai hai pro size ba mươi tám màu đen và hai bộ tất thể thao, tổng một triệu tám trăm mười chín ngàn ạ. phí ship em sẽ tính theo địa chỉ giao hàng, anh cho em xin địa chỉ đầy đủ để em chốt luôn nha?",
      "entities": {
+      "sku": "SKU-SN-RUN2",
       "price_vnd": 1819000
      },
      "turn_id": "S036-T010",
@@ -2160,11 +2177,12 @@
      "speaker": "A",
      "text": "dạ anh quân, phí ship nội thành là hai mươi lăm ngàn ạ. tổng đơn của mình là một triệu tám trăm bốn mươi tư ngàn, gồm một đôi run lai hai pro size ba mươi tám màu đen và hai bộ tất thể thao, giao về tám mươi tám cách mạng tháng tám, phường sáu, quận ba, thanh toán cê ô đê đúng không anh?",
      "entities": {
-      "payment": "COD",
       "price_vnd": [
        25000,
        1844000
-      ]
+      ],
+      "sku": "SKU-SN-RUN2",
+      "payment": "COD"
      },
      "turn_id": "S036-T012",
      "start": 103.462,
@@ -2175,7 +2193,7 @@
      "speaker": "C",
      "text": "ừ đúng rồi em, tổng một triệu tám trăm bốn mươi tư, lên đơn đi em, anh trả tiền lúc nhận nha.",
      "entities": {
-      "price_vnd": 1000000
+      "price_vnd": 1844000
      },
      "turn_id": "S036-T013",
      "start": 120.669,
@@ -2204,6 +2222,7 @@
      "speaker": "A",
      "text": "dạ anh quân, em đọc lại đơn ngắn gọn nha: một đôi run lai hai pro size ba mươi tám màu đen, hai bộ tất thể thao, giao về tám mươi tám cách mạng tháng tám, phường sáu, quận ba, thanh toán cê ô đê, tổng một triệu tám trăm bốn mươi tư ngàn ạ. anh xác nhận giúp em đúng hết thì em lên đơn luôn nha anh?",
      "entities": {
+      "sku": "SKU-SN-RUN2",
       "payment": "COD",
       "price_vnd": 1844000
      },
@@ -2256,14 +2275,14 @@
    ],
    "full_text": "alo em, hôm trước anh có hỏi cái run lai hai pro với tất thể thao, giờ chốt lại nha. lấy đôi size ba mươi tám màu đen với hai bộ tất, áo khoác thôi bỏ, em tính tổng cho anh coi. dạ anh quân, giày run lai hai pro size ba mươi tám màu đen còn hàng ạ. tổng đơn của anh là một triệu tám trăm mười chín ngàn, gồm một đôi giày và hai bộ tất thể thao, em đọc lại đơn rồi mình chốt nha anh. ủa em, sao tổng cao hơn lần trước vậy? tất tính kiểu gì đó em? dạ anh quân, lần này em tính một đôi run lai hai pro size ba mươi tám màu đen là một triệu năm trăm hai mươi mốt ngàn, hai bộ tất thể thao là hai trăm chín mươi tám ngàn ạ. tổng đơn là một triệu tám trăm mười chín ngàn, em đọc lại đơn rồi mình chốt nha anh. hôm trước em nói ba đôi tất có một trăm bốn mươi chín ngàn, giờ hai bộ tất tới hai trăm chín mươi tám ngàn là sao em? em coi lại giùm anh cái. dạ anh quân, em xin lỗi, em tính nhầm ạ. tất thể thao ba đôi là một trăm bốn mươi chín ngàn, nên hai bộ là hai trăm chín mươi tám ngàn; em sẽ kiểm tra lại đúng theo số lượng anh chốt rồi báo anh ngay nha. ủa em nói gì kỳ vậy? ba đôi một trăm bốn mươi chín ngàn mà hai bộ lại hai trăm chín mươi tám ngàn, em tính lại coi giùm anh. dạ anh quân, em xin lỗi anh ạ. tất thể thao là một trăm bốn mươi chín ngàn cho một bộ ba đôi, nên anh lấy hai bộ là hai trăm chín mươi tám ngàn; em đọc lại đơn đúng là một đôi run lai hai pro size ba mươi tám màu đen và hai bộ tất thể thao, tổng một triệu tám trăm mười chín ngàn ạ. anh xác nhận giúp em để em lên đơn nha anh? ừ thì ra hai bộ là sáu đôi tất. vậy tổng một triệu tám trăm mười chín ngàn hả em, có thêm phí ship gì nữa hông? dạ anh, đơn của mình là một đôi run lai hai pro size ba mươi tám màu đen và hai bộ tất thể thao, tổng một triệu tám trăm mười chín ngàn ạ. phí ship em sẽ tính theo địa chỉ giao hàng, anh cho em xin địa chỉ đầy đủ để em chốt luôn nha? địa chỉ tám mươi tám cách mạng tháng tám, phường sáu, quận ba nha em. mà tính luôn phí ship coi tổng bao nhiêu. dạ anh quân, phí ship nội thành là hai mươi lăm ngàn ạ. tổng đơn của mình là một triệu tám trăm bốn mươi tư ngàn, gồm một đôi run lai hai pro size ba mươi tám màu đen và hai bộ tất thể thao, giao về tám mươi tám cách mạng tháng tám, phường sáu, quận ba, thanh toán cê ô đê đúng không anh? ừ đúng rồi em, tổng một triệu tám trăm bốn mươi tư, lên đơn đi em, anh trả tiền lúc nhận nha. dạ anh quân, em xin lỗi, em chưa thể lên đơn ngay vì còn thiếu bước kiểm tra tồn kho cho từng món trong đơn ạ. em kiểm tra lại hàng rồi em đọc lại đơn ngắn gọn cho anh xác nhận nha? ủa em, hàng còn mà kiểm tra gì nữa? em lên đơn lẹ đi, anh chờ có chút thôi đó. dạ anh quân, em đọc lại đơn ngắn gọn nha: một đôi run lai hai pro size ba mươi tám màu đen, hai bộ tất thể thao, giao về tám mươi tám cách mạng tháng tám, phường sáu, quận ba, thanh toán cê ô đê, tổng một triệu tám trăm bốn mươi tư ngàn ạ. anh xác nhận giúp em đúng hết thì em lên đơn luôn nha anh? anh xác nhận hết rồi đó, em lên đơn liền đi, anh chờ hơi lâu rồi nha. dạ anh quân, em đã lên đơn xong rồi ạ. mã đơn của anh là ô đê sáu trăm ngàn không trăm lẻ một và ô đê sáu trăm ngàn không trăm lẻ hai, dự kiến giao ngày hai mươi hai tháng mười năm hai ngàn không trăm hai mươi sáu. ủa em, sao lại ra hai mã đơn vậy? anh đặt có một đơn thôi mà. dạ anh quân, em xin lỗi ạ. đơn của mình bị tách thành hai mã, em đang kiểm tra lại để xử lý đúng cho anh ngay.",
    "entities": {
+    "sku": "SKU-SN-RUN2",
     "price_vnd": [
      1819000,
      1521000,
      298000,
      149000,
      25000,
-     1844000,
-     1000000
+     1844000
     ],
     "payment": "COD",
     "order_id": [
@@ -2292,7 +2311,7 @@
      "text": "alo em, giày trekking hai pro size ba mươi tám màu trắng bên em bao nhiêu thế? chỗ khác anh thấy có một triệu bảy trăm năm mươi mà.",
      "entities": {
       "sku": "SKU-SN-TRK",
-      "price_vnd": 1000000
+      "price_vnd": 1750000
      },
      "turn_id": "S039-T001",
      "start": 0.4,
@@ -2324,8 +2343,8 @@
      "speaker": "A",
      "text": "dạ em hiểu ạ, nhưng giá một triệu chín trăm chín mươi ngàn đang là giá tốt nhất em áp được cho đôi hai pro này rồi, hiện chưa có chương trình giảm thêm hay quà kèm cho mẫu giày ạ. đổi lại bên em hàng chính hãng, hỗ trợ đổi trả trong bảy ngày nếu còn nguyên tem nhãn. anh chốt đôi size ba mươi tám màu trắng này không ạ?",
      "entities": {
-      "sku": "SKU-SN-TRK",
-      "price_vnd": 1990000
+      "price_vnd": 1990000,
+      "sku": "SKU-SN-TRK"
      },
      "turn_id": "S039-T004",
      "start": 25.067,
@@ -2345,7 +2364,7 @@
    "entities": {
     "sku": "SKU-SN-TRK",
     "price_vnd": [
-     1000000,
+     1750000,
      1990000
     ]
    },
@@ -2449,8 +2468,8 @@
      "text": "dạ anh sơn, em đọc lại đơn để anh xác nhận nhé, gồm giày trekking hai pro size ba mươi tám màu trắng, một đôi, giá một triệu chín trăm chín mươi ngàn, giao về bảy ngõ hai mươi lăm vũ ngọc phan, đống đa, hà nội, thanh toán cê ô đê ạ. anh xác nhận giúp em đúng như vậy không ạ?",
      "entities": {
       "sku": "SKU-SN-TRK",
-      "payment": "COD",
-      "price_vnd": 1990000
+      "price_vnd": 1990000,
+      "payment": "COD"
      },
      "turn_id": "S040-T010",
      "start": 59.508,
@@ -2490,8 +2509,8 @@
    "full_text": "alo em, hôm trước anh hỏi đôi giày trekking hai pro size ba mươi tám màu trắng đấy, giờ bên em có giảm gì chưa? dạ anh sơn, đôi hai pro size ba mươi tám màu trắng hiện em chưa có chương trình giảm thêm ạ. nếu anh muốn, em kiểm tra giúp anh còn hàng để em báo luôn ạ? không giảm được thì có tặng thêm gì không em? với cả size ba mươi tám giờ còn hàng không? dạ anh sơn, đôi hai pro size ba mươi tám màu trắng hiện vẫn còn hàng ạ. hiện em chưa có chương trình tặng kèm thêm cho mẫu này, nếu anh muốn em có thể chốt đơn luôn ạ? thế bảo hành với đổi size thế nào em? dạ anh, đôi hai pro này bảo hành theo chính sách đổi trả bảy ngày nếu còn nguyên tem nhãn ạ. nếu anh muốn đổi size, anh nhắn em size cần đổi là em hỗ trợ tiếp ngay ạ. ok em, đổi size không mất phí thì anh lấy luôn. giao về bảy ngõ hai mươi lăm vũ ngọc phan, đống đa, hà nội, anh trả tiền khi nhận. alo em, em còn đó không? anh chốt đôi size ba mươi tám màu trắng rồi đấy, giao về bảy ngõ hai mươi lăm vũ ngọc phan, đống đa, hà nội, trả tiền khi nhận. dạ anh sơn, em đọc lại đơn để anh xác nhận nhé, gồm giày trekking hai pro size ba mươi tám màu trắng, một đôi, giá một triệu chín trăm chín mươi ngàn, giao về bảy ngõ hai mươi lăm vũ ngọc phan, đống đa, hà nội, thanh toán cê ô đê ạ. anh xác nhận giúp em đúng như vậy không ạ? ừ đúng rồi, lên đơn đi em. dạ em lên đơn thành công rồi anh sơn ạ, mã đơn của anh là ô đê sáu trăm ngàn không trăm lẻ sáu. dự kiến giao ngày hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu, bên em sẽ liên hệ trước khi giao nếu cần ạ. ok em, nhớ gọi trước khi giao nhé. chào em.",
    "entities": {
     "sku": "SKU-SN-TRK",
-    "payment": "COD",
     "price_vnd": 1990000,
+    "payment": "COD",
     "order_id": "OD600006",
     "date": "2026-10-20"
    },
@@ -2664,8 +2683,8 @@
      "speaker": "A",
      "text": "dạ em đã hẹn lại cho chị lúc mười giờ ngày mười chín tháng mười ạ. em sẽ gọi lại đúng khung giờ đó để hỗ trợ chốt tiếp cho chị nha.",
      "entities": {
-      "date": "2026-10-19",
-      "time": "10:00"
+      "time": "10:00",
+      "date": "2026-10-19"
      },
      "turn_id": "S046-T016",
      "start": 98.429,
@@ -2685,8 +2704,8 @@
      "speaker": "A",
      "text": "dạ em đã ghi nhận lịch gọi lại lúc mười giờ ngày mười chín tháng mười ạ. khi chị nhắn da lô xong, em sẽ hỗ trợ tiếp cho chị nha.",
      "entities": {
-      "date": "2026-10-19",
-      "time": "10:00"
+      "time": "10:00",
+      "date": "2026-10-19"
      },
      "turn_id": "S046-T018",
      "start": 109.449,
@@ -2773,8 +2792,8 @@
      "text": "dạ em xin đọc lại đơn với chị, gồm một xe đẩy giôi pắc, giá ba triệu bốn trăm chín mươi ngàn, giao về mười chín ngõ mười hai láng hạ, đống đa, thanh toán cê ô đê ạ. hàng hiện còn hai chiếc, chị nghe giúp em đúng chưa ạ?",
      "entities": {
       "sku": "SKU-MB-STR1",
-      "payment": "COD",
-      "price_vnd": 3490000
+      "price_vnd": 3490000,
+      "payment": "COD"
      },
      "turn_id": "S050-T006",
      "start": 34.011,
@@ -2794,9 +2813,9 @@
      "speaker": "A",
      "text": "dạ em đã lên đơn cho chị rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ tám. dự kiến giao ngày hai mươi hai tháng mười năm hai ngàn không trăm hai mươi sáu, bên em sẽ gọi xác nhận trước khi giao vì đơn cê ô đê trên hai triệu ạ.",
      "entities": {
-      "payment": "COD",
       "order_id": "OD600008",
       "date": "2026-10-22",
+      "payment": "COD",
       "price_vnd": 2000000
      },
      "turn_id": "S050-T008",
@@ -2894,9 +2913,9 @@
      "speaker": "A",
      "text": "dạ em báo chị giá cuối một máy là bốn trăm chín mươi ngàn, thanh toán cê ô đê ạ. em đọc lại đơn: máy hâm sữa phát bốn chức năng, số lượng một, giao ba ngõ bốn mươi tư nguyễn khang, cầu giấy, hà nội, nhận hàng trả tiền, dự kiến giao trong một đến hai ngày làm việc ạ.",
      "entities": {
+      "price_vnd": 490000,
       "payment": "COD",
-      "sku": "SKU-MB-MON",
-      "price_vnd": 490000
+      "sku": "SKU-MB-MON"
      },
      "turn_id": "S054-T006",
      "start": 33.251,
@@ -2916,9 +2935,9 @@
      "speaker": "A",
      "text": "dạ em lên đơn xong rồi ạ, mã đơn của chị là ô đê sáu trăm ngàn không trăm mười ba. dự kiến giao ngày hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu, chị nhận hàng rồi thanh toán cê ô đê bốn trăm chín mươi ngàn ạ.",
      "entities": {
-      "payment": "COD",
       "order_id": "OD600013",
       "date": "2026-10-20",
+      "payment": "COD",
       "price_vnd": 490000
      },
      "turn_id": "S054-T008",
@@ -2938,8 +2957,8 @@
    "full_text": "alo em, hôm trước chị hỏi cái máy hâm sữa phát bốn chức năng đấy, em kiểm tra giúp chị vụ hâm túi trữ sữa chưa? dạ em kiểm tra rồi ạ, hiện tài liệu hãng chưa có thông tin về việc máy phát bốn chức năng hâm được túi trữ sữa. chị muốn em ghi nhận để em hỏi lại hãng tiếp không ạ? thôi được, chị vẫn lấy một cái. cái đấy còn hàng không em? dạ còn hàng chị nha, hiện máy phát bốn chức năng còn mười tám cái ạ. chị cho em xin địa chỉ nhận hàng đầy đủ để em báo giá và lên đơn cho chị nha? địa chỉ ba ngõ bốn mươi tư nguyễn khang, cầu giấy, hà nội nhé. chị trả tiền lúc nhận hàng. dạ em báo chị giá cuối một máy là bốn trăm chín mươi ngàn, thanh toán cê ô đê ạ. em đọc lại đơn: máy hâm sữa phát bốn chức năng, số lượng một, giao ba ngõ bốn mươi tư nguyễn khang, cầu giấy, hà nội, nhận hàng trả tiền, dự kiến giao trong một đến hai ngày làm việc ạ. ừ đúng rồi, em lên đơn cho chị đi. dạ em lên đơn xong rồi ạ, mã đơn của chị là ô đê sáu trăm ngàn không trăm mười ba. dự kiến giao ngày hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu, chị nhận hàng rồi thanh toán cê ô đê bốn trăm chín mươi ngàn ạ. ừ thế thôi nhé, em giao sớm giúp chị. cảm ơn em.",
    "entities": {
     "sku": "SKU-MB-MON",
-    "payment": "COD",
     "price_vnd": 490000,
+    "payment": "COD",
     "order_id": "OD600013",
     "date": "2026-10-20"
    },
@@ -3030,8 +3049,8 @@
      "text": "dạ chị hà, bên em còn hàng ạ. hai bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít là năm trăm bảy mươi tám ngàn, thanh toán cê ô đê, giao về địa chỉ cũ của chị đúng không ạ?",
      "entities": {
       "sku": "SKU-MB-BOT",
-      "payment": "COD",
-      "price_vnd": 578000
+      "price_vnd": 578000,
+      "payment": "COD"
      },
      "turn_id": "S058-T008",
      "start": 47.307,
@@ -3052,8 +3071,8 @@
      "text": "dạ chị hà, em xác nhận đơn hai bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít, tổng năm trăm bảy mươi tám ngàn, thanh toán cê ô đê, giao về hai mươi hai tô hiến thành, hai bà trưng, hà nội ạ. chị đồng ý thì em lên đơn ngay nha?",
      "entities": {
       "sku": "SKU-MB-BOT",
-      "payment": "COD",
-      "price_vnd": 578000
+      "price_vnd": 578000,
+      "payment": "COD"
      },
      "turn_id": "S058-T010",
      "start": 63.125,
@@ -3093,8 +3112,8 @@
    "full_text": "alo em, hôm trước chị nhắn da lô hỏi cái bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít ấy, giờ em kiểm tra được chưa? dạ chị hà, em đang kiểm tra lại cho chị ạ. chị chờ em một chút nha? ừ em xem nhanh nhé, chị đang cần lấy hai cái. dạ chị hà, bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít hiện em chưa có thông tin xác nhận là chịu được nước sôi ạ. nếu chị cần, em có thể ghi nhận và em sẽ báo lại chị ngay khi kiểm tra thêm được ạ. ủa bên em nhắn da lô bảo kiểm tra rồi báo chị mà giờ vẫn chưa có à? thế chị lấy hai cái, em lên đơn luôn cho chị. dạ chị hà, em chưa có thông tin xác nhận về việc bình này chịu được nước sôi ạ. nếu chị vẫn muốn lấy hai cái, em sẽ kiểm tra tồn kho và giá cuối để đọc lại đơn cho chị nha? ừ em kiểm tra đi, chị lấy hai cái. dạ chị hà, bên em còn hàng ạ. hai bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít là năm trăm bảy mươi tám ngàn, thanh toán cê ô đê, giao về địa chỉ cũ của chị đúng không ạ? chị chưa đưa địa chỉ cho em đâu, giao về hai mươi hai tô hiến thành, hai bà trưng, hà nội nhé, trả tiền khi nhận. dạ chị hà, em xác nhận đơn hai bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít, tổng năm trăm bảy mươi tám ngàn, thanh toán cê ô đê, giao về hai mươi hai tô hiến thành, hai bà trưng, hà nội ạ. chị đồng ý thì em lên đơn ngay nha? ừ đúng rồi, em lên đơn luôn đi. dạ em cảm ơn chị hà ạ, em đã lên đơn ô đê sáu trăm ngàn không trăm lẻ chín cho chị rồi. dự kiến giao ngày hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu ạ. ừ thế được rồi, cảm ơn em nhé.",
    "entities": {
     "sku": "SKU-MB-BOT",
-    "payment": "COD",
     "price_vnd": 578000,
+    "payment": "COD",
     "order_id": "OD600009",
     "date": "2026-10-20"
    },
@@ -3170,7 +3189,7 @@
      "speaker": "C",
      "text": "tầm ba giờ chiều mai em gọi lại cho anh nha, để anh coi thêm chút nữa.",
      "entities": {
-      "time": "03:00"
+      "time": "15:00"
      },
      "turn_id": "S059-T005",
      "start": 36.693,
@@ -3181,8 +3200,8 @@
      "speaker": "A",
      "text": "dạ anh, em đặt lịch ba giờ chiều mai mười sáu tháng mười gọi lại cho anh ạ. anh xem thêm rồi mình chốt sau nha.",
      "entities": {
-      "date": "2026-10-16",
-      "time": "03:00"
+      "time": "15:00",
+      "date": "2026-10-16"
      },
      "turn_id": "S059-T006",
      "start": 40.611,
@@ -3200,7 +3219,7 @@
      3490000,
      8480000
     ],
-    "time": "03:00",
+    "time": "15:00",
     "date": "2026-10-16"
    },
    "n_turns": 6
@@ -3234,11 +3253,11 @@
      "text": "dạ anh việt, ghế chích cô hôm nay còn hàng ạ, giá cuối là bốn triệu chín trăm chín mươi ngàn, đang được miễn phí vận chuyển và cê ô đê không đồng. anh cho em xin địa chỉ giao đầy đủ để em đọc lại đơn rồi chốt giúp anh nha?",
      "entities": {
       "sku": "SKU-MB-CAR",
-      "payment": "COD",
       "price_vnd": [
        4990000,
        0
-      ]
+      ],
+      "payment": "COD"
      },
      "turn_id": "S060-T002",
      "start": 8.463,
@@ -3259,11 +3278,11 @@
      "text": "dạ anh việt, ghế chích cô một cái giá cuối bốn triệu chín trăm chín mươi ngàn, miễn phí vận chuyển và cê ô đê không đồng ạ. em ghi nhận giao một trăm bốn mươi nguyễn thị thập, tân phú, quận bảy, thành phố hồ chí minh, anh xác nhận giúp em mình chốt đúng món ghế này nha?",
      "entities": {
       "sku": "SKU-MB-CAR",
-      "payment": "COD",
       "price_vnd": [
        4990000,
        0
-      ]
+      ],
+      "payment": "COD"
      },
      "turn_id": "S060-T004",
      "start": 27.95,
@@ -3284,9 +3303,9 @@
      "text": "dạ anh việt, em đã lên đơn ghế chích cô cho anh rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ một. dự kiến giao ngày hai mươi tháng mười, đơn cê ô đê nên bên em sẽ gọi xác nhận trước khi giao ạ.",
      "entities": {
       "sku": "SKU-MB-CAR",
-      "payment": "COD",
       "order_id": "OD600001",
-      "date": "2026-10-20"
+      "date": "2026-10-20",
+      "payment": "COD"
      },
      "turn_id": "S060-T006",
      "start": 46.414,
@@ -3305,11 +3324,11 @@
    "full_text": "alo em, hôm trước anh có hỏi cái ghế ngồi ô tô chích cô với cái xe đẩy. giờ anh lấy cái ghế thôi nha, xe đẩy để sau, em coi tổng tiền giúp anh. dạ anh việt, ghế chích cô hôm nay còn hàng ạ, giá cuối là bốn triệu chín trăm chín mươi ngàn, đang được miễn phí vận chuyển và cê ô đê không đồng. anh cho em xin địa chỉ giao đầy đủ để em đọc lại đơn rồi chốt giúp anh nha? địa chỉ một trăm bốn mươi nguyễn thị thập, tân phú, quận bảy, thành phố hồ chí minh nha em. mà tổng cộng hết bao nhiêu vậy em, có thêm gì nữa hông? dạ anh việt, ghế chích cô một cái giá cuối bốn triệu chín trăm chín mươi ngàn, miễn phí vận chuyển và cê ô đê không đồng ạ. em ghi nhận giao một trăm bốn mươi nguyễn thị thập, tân phú, quận bảy, thành phố hồ chí minh, anh xác nhận giúp em mình chốt đúng món ghế này nha? ok em, chốt cái ghế đó thôi, anh trả tiền khi nhận hàng nha. lên đơn giúp anh đi. dạ anh việt, em đã lên đơn ghế chích cô cho anh rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ một. dự kiến giao ngày hai mươi tháng mười, đơn cê ô đê nên bên em sẽ gọi xác nhận trước khi giao ạ. ừ ok em, vậy anh chờ giao nha. cảm ơn em.",
    "entities": {
     "sku": "SKU-MB-CAR",
-    "payment": "COD",
     "price_vnd": [
      4990000,
      0
     ],
+    "payment": "COD",
     "order_id": "OD600001",
     "date": "2026-10-20"
    },
@@ -3363,8 +3382,8 @@
      "speaker": "A",
      "text": "dạ được ạ, nội thành thành phố hồ chí minh giao trong một đến hai ngày làm việc, đơn từ hai triệu là miễn phí vận chuyển nên giao về địa chỉ đó thoải mái ạ. mình cần em báo giá và lên đơn luôn chiếc giôi pắc này không ạ?",
      "entities": {
-      "sku": "SKU-MB-STR1",
-      "price_vnd": 2000000
+      "price_vnd": 2000000,
+      "sku": "SKU-MB-STR1"
      },
      "turn_id": "S075-T004",
      "start": 18.504,
@@ -3426,9 +3445,9 @@
      "speaker": "A",
      "text": "dạ em lên đơn xong rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm mười chín, dự kiến giao ngày hai mươi tư tháng mười ạ. vì đơn cê ô đê trên hai triệu nên shop sẽ gọi xác nhận trước khi giao, mình chú ý giúp em nha.",
      "entities": {
-      "payment": "COD",
       "order_id": "OD600019",
       "date": "2026-10-24",
+      "payment": "COD",
       "price_vnd": 2000000
      },
      "turn_id": "S075-T010",
@@ -3452,9 +3471,9 @@
      2000000,
      3490000
     ],
-    "payment": "COD",
     "order_id": "OD600019",
-    "date": "2026-10-24"
+    "date": "2026-10-24",
+    "payment": "COD"
    },
    "n_turns": 11
   },
@@ -3515,7 +3534,7 @@
      "speaker": "C",
      "text": "khoảng năm giờ chiều nay chị rảnh, gọi lại nha.",
      "entities": {
-      "time": "05:00"
+      "time": "17:00"
      },
      "turn_id": "S076-T005",
      "start": 26.848,
@@ -3526,7 +3545,7 @@
      "speaker": "A",
      "text": "dạ em đã đặt lịch gọi lại cho chị lúc năm giờ chiều nay rồi ạ, em sẽ hỗ trợ chị kiểm tra bộ lõi khi mình xem được tem máy. chị cần em nhắn gì thêm để lúc em gọi lại mình tiện trao đổi luôn không ạ?",
      "entities": {
-      "time": "05:00"
+      "time": "17:00"
      },
      "turn_id": "S076-T006",
      "start": 29.571,
@@ -3547,7 +3566,10 @@
    "full_text": "alo em, nhà chị xài máy lọc rô ka rô phi, tới hạn thay lõi rồi. bộ lõi một đến hai-ba đó lắp vừa hông em? dạ chị phương, em chưa có thông tin để xác nhận bộ lõi một đến hai-ba đó có lắp vừa đúng mẫu máy ka rô phi nhà chị hay không ạ. chị cho em xin mã model máy hoặc chụp tem máy, em kiểm tra giúp chị ngay nha. mã máy chị hông nhớ, để chị về coi cái tem rồi tính nha. dạ chị phương, mình tiện cho em xin khung giờ cụ thể để em gọi lại hỗ trợ chị kiểm tra ạ? khoảng năm giờ chiều nay chị rảnh, gọi lại nha. dạ em đã đặt lịch gọi lại cho chị lúc năm giờ chiều nay rồi ạ, em sẽ hỗ trợ chị kiểm tra bộ lõi khi mình xem được tem máy. chị cần em nhắn gì thêm để lúc em gọi lại mình tiện trao đổi luôn không ạ? khỏi cần nhắn gì, năm giờ gọi lại nha.",
    "entities": {
     "sku": "SKU-WF-RO9",
-    "time": "05:00"
+    "time": [
+     "17:00",
+     "05:00"
+    ]
    },
    "n_turns": 7
   },
@@ -3618,8 +3640,8 @@
      "speaker": "A",
      "text": "dạ chị phương, em đã hẹn gọi lại cho chị lúc mười giờ sáng thứ hai mười chín tháng mười để mình chốt bộ lõi lọc và địa chỉ giao ạ. chị xem lại giúp em nha.",
      "entities": {
-      "date": "2026-10-19",
-      "time": "10:00"
+      "time": "10:00",
+      "date": "2026-10-19"
      },
      "turn_id": "S077-T006",
      "start": 40.127,
@@ -3630,8 +3652,8 @@
    "entities": {
     "sku": "SKU-WF-RO9",
     "price_vnd": 390000,
-    "date": "2026-10-19",
-    "time": "10:00"
+    "time": "10:00",
+    "date": "2026-10-19"
    },
    "n_turns": 6
   },
@@ -3681,8 +3703,8 @@
      "speaker": "A",
      "text": "dạ chị phương, em đọc lại đơn giúp chị: một bộ lõi lọc thay thế rô một hai ba, giá ba trăm chín mươi ngàn, giao mười hai hoàng diệu, phường mười hai, quận bốn, thành phố hồ chí minh, thanh toán cê ô đê ạ. chị xác nhận giúp em đúng đơn này nha?",
      "entities": {
-      "payment": "COD",
-      "price_vnd": 390000
+      "price_vnd": 390000,
+      "payment": "COD"
      },
      "turn_id": "S078-T004",
      "start": 19.038,
@@ -3702,10 +3724,10 @@
      "speaker": "A",
      "text": "dạ chị phương, em đã lên đơn ô đê sáu trăm ngàn không trăm lẻ hai cho một bộ lõi lọc thay thế rô một hai ba, tổng ba trăm chín mươi ngàn, giao cê ô đê về mười hai hoàng diệu, phường mười hai, quận bốn, thành phố hồ chí minh. dự kiến giao ngày hai mươi tư tháng mười ạ.",
      "entities": {
-      "payment": "COD",
       "order_id": "OD600002",
-      "date": "2026-10-24",
-      "price_vnd": 390000
+      "price_vnd": 390000,
+      "payment": "COD",
+      "date": "2026-10-24"
      },
      "turn_id": "S078-T006",
      "start": 35.696,
@@ -3760,8 +3782,8 @@
      "text": "dạ chào anh cường, thông tin vẫn đúng ạ. e pia x phù hợp phòng tới hai mươi lăm mét vuông, giá bốn triệu tám trăm chín mươi ngàn, đang tặng kèm màng lọc thay và miễn phí vận chuyển. anh muốn em lên đơn luôn hay cần em báo thêm giá màng lọc thay ạ?",
      "entities": {
       "sku": "SKU-AP-X",
-      "price_vnd": 4890000,
-      "room_area_m2": 25
+      "room_area_m2": 25,
+      "price_vnd": 4890000
      },
      "turn_id": "S087-T002",
      "start": 6.475,
@@ -3803,12 +3825,12 @@
      "text": "dạ em đọc lại đơn ạ, gồm một máy lọc không khí e pia x, giá bốn triệu tám trăm chín mươi ngàn, tặng kèm màng lọc thay, miễn phí vận chuyển, giao về năm mươi ngõ một trăm sáu mươi bảy tây sơn, đống đa, hà nội, thanh toán khi nhận hàng. dự kiến giao trong một đến hai ngày làm việc, khoảng thứ sáu hai mươi ba tháng mười đến thứ ba hai mươi bảy tháng mười do thứ hai hai mươi sáu tháng mười shop nghỉ. anh xác nhận giúp em đơn này đúng rồi ạ?",
      "entities": {
       "sku": "SKU-AP-X",
+      "price_vnd": 4890000,
       "date": [
        "2026-10-23",
        "2026-10-27",
        "2026-10-26"
-      ],
-      "price_vnd": 4890000
+      ]
      },
      "turn_id": "S087-T006",
      "start": 35.864,
@@ -4000,12 +4022,12 @@
      "speaker": "A",
      "text": "dạ em xin lỗi chị quỳnh, hiện em chưa có thông tin xác nhận được mức bốn triệu chín đó ạ. giá e pia y hôm nay em kiểm tra vẫn là năm triệu hai trăm ngàn, kèm tặng màng lọc thay thế và miễn phí giao hàng, phí thu hộ không đồng ạ.",
      "entities": {
-      "sku": "SKU-AP-Y",
       "price_vnd": [
+       4900000,
        5200000,
-       0,
-       4900000
-      ]
+       0
+      ],
+      "sku": "SKU-AP-Y"
      },
      "turn_id": "S090-T010",
      "start": 80.455,
@@ -4027,12 +4049,12 @@
      "speaker": "A",
      "text": "dạ em xin lỗi chị quỳnh, phần chênh giá bốn triệu chín hiện em chưa có thông tin xác nhận được ạ. giá e pia y hôm nay em kiểm tra vẫn là năm triệu hai trăm ngàn, kèm tặng màng lọc thay thế và miễn phí giao hàng, phí thu hộ không đồng ạ.",
      "entities": {
-      "sku": "SKU-AP-Y",
       "price_vnd": [
+       4900000,
        5200000,
-       0,
-       4900000
-      ]
+       0
+      ],
+      "sku": "SKU-AP-Y"
      },
      "turn_id": "S090-T012",
      "start": 100.663,
@@ -4115,8 +4137,8 @@
      "text": "dạ chào anh thắng, e pia mi ni cho phòng mười mét vuông vẫn đúng ạ, giá hiện tại hai triệu một trăm chín mươi ngàn và shop còn hàng. riêng vụ cắm u ét bê thì em vẫn chưa có thông tin ạ. anh cần em hỗ trợ thêm gì không ạ?",
      "entities": {
       "sku": "SKU-AP-MINI",
-      "price_vnd": 2190000,
-      "room_area_m2": 10
+      "room_area_m2": 10,
+      "price_vnd": 2190000
      },
      "turn_id": "S093-T002",
      "start": 5.249,
@@ -4159,7 +4181,6 @@
      "text": "dạ em đọc lại đơn ạ, gồm một máy lọc không khí e pia mi ni, giá sau khuyến mãi hai triệu một trăm chín mươi ngàn, miễn phí vận chuyển, giao về hai trăm mười điện biên phủ, phường mười bảy, bình thạnh, thành phố hồ chí minh, thanh toán chuyển khoản trước. dự kiến giao khoảng hai mươi ba đến hai mươi bảy tháng mười ạ. anh xác nhận giúp em đơn này đúng chưa ạ?",
      "entities": {
       "sku": "SKU-AP-MINI",
-      "date": "2026-10-27",
       "price_vnd": 2190000
      },
      "turn_id": "S093-T006",
@@ -4181,8 +4202,8 @@
      "text": "dạ đơn của anh lên xong rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ ba, tổng hai triệu một trăm chín mươi ngàn, dự kiến giao khoảng hai mươi tư tháng mười ạ. anh chuyển khoản giúp em theo thông tin shop gửi sau cuộc gọi nha.",
      "entities": {
       "order_id": "OD600003",
-      "date": "2026-10-24",
-      "price_vnd": 2190000
+      "price_vnd": 2190000,
+      "date": "2026-10-24"
      },
      "turn_id": "S093-T008",
      "start": 56.939,
@@ -4201,13 +4222,10 @@
    "full_text": "alo em, anh gọi lại vụ e pia mi ni nè, thông tin hôm trước anh nhắn bên em còn đúng không? dạ chào anh thắng, e pia mi ni cho phòng mười mét vuông vẫn đúng ạ, giá hiện tại hai triệu một trăm chín mươi ngàn và shop còn hàng. riêng vụ cắm u ét bê thì em vẫn chưa có thông tin ạ. anh cần em hỗ trợ thêm gì không ạ? ủa bên em nhắn phây búc báo vậy hả em, anh chốt lấy một cái e pia mi ni nha. dạ anh chốt một máy e pia mi ni em ghi nhận ạ. tin nhắn qua phây búc em chưa kiểm tra được, mình chốt qua hotline cho chắc anh nha. anh cho em địa chỉ giao hàng đầy đủ, gồm số nhà, đường, phường, quận, tỉnh thành ạ. hai trăm mười điện biên phủ, phường mười bảy, bình thạnh, thành phố hồ chí minh nha em. anh chuyển khoản trước. dạ em đọc lại đơn ạ, gồm một máy lọc không khí e pia mi ni, giá sau khuyến mãi hai triệu một trăm chín mươi ngàn, miễn phí vận chuyển, giao về hai trăm mười điện biên phủ, phường mười bảy, bình thạnh, thành phố hồ chí minh, thanh toán chuyển khoản trước. dự kiến giao khoảng hai mươi ba đến hai mươi bảy tháng mười ạ. anh xác nhận giúp em đơn này đúng chưa ạ? ok em, đúng rồi, lên đơn cho anh nha. dạ đơn của anh lên xong rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ ba, tổng hai triệu một trăm chín mươi ngàn, dự kiến giao khoảng hai mươi tư tháng mười ạ. anh chuyển khoản giúp em theo thông tin shop gửi sau cuộc gọi nha. ok em, anh nhận rồi nha.",
    "entities": {
     "sku": "SKU-AP-MINI",
-    "price_vnd": 2190000,
     "room_area_m2": 10,
-    "date": [
-     "2026-10-27",
-     "2026-10-24"
-    ],
-    "order_id": "OD600003"
+    "price_vnd": 2190000,
+    "order_id": "OD600003",
+    "date": "2026-10-24"
    },
    "n_turns": 9
   },
@@ -4402,8 +4420,8 @@
      "text": "dạ chị xuân, em đọc lại đơn giúp chị nha: một máy lọc rô ka rô phi chín lõi, giá năm triệu chín trăm chín mươi ngàn, giao về ba mươi ba lý thái tổ, phường hai, quận mười, thành phố hồ chí minh, thanh toán cê ô đê khi nhận hàng ạ. chị xác nhận giúp em đúng thông tin này nha?",
      "entities": {
       "sku": "SKU-WF-RO9",
-      "payment": "COD",
-      "price_vnd": 5990000
+      "price_vnd": 5990000,
+      "payment": "COD"
      },
      "turn_id": "S108-T016",
      "start": 126.132,
@@ -4548,9 +4566,9 @@
      "speaker": "A",
      "text": "dạ, em hẹn anh thứ sáu ba mươi tháng mười lúc mười giờ sáng, em sẽ gọi lại để chốt áo uynh brếch size l màu be ạ. chúc anh ngày làm việc vui vẻ!",
      "entities": {
-      "sku": "SKU-JK-WND",
       "date": "2026-10-30",
-      "time": "10:00"
+      "time": "10:00",
+      "sku": "SKU-JK-WND"
      },
      "turn_id": "S121-T008",
      "start": 43.277,
@@ -4637,8 +4655,8 @@
      "text": "dạ em chốt lại với anh, áo khoác gió uynh brếch size l màu be, một chiếc, giá sáu trăm chín mươi ngàn, giao về chín ngõ một trăm sáu mươi lăm cầu giấy, hà nội, thanh toán cê ô đê ạ. anh xác nhận giúp em là đúng đơn này nha?",
      "entities": {
       "sku": "SKU-JK-WND",
-      "payment": "COD",
-      "price_vnd": 690000
+      "price_vnd": 690000,
+      "payment": "COD"
      },
      "turn_id": "S122-T006",
      "start": 28.587,
@@ -4659,8 +4677,8 @@
      "text": "dạ em xin lỗi anh khoa, em ghi lại địa chỉ đúng là bảy ngõ mười lăm chùa bộc, đống đa ạ. em chốt lại đơn áo khoác gió uynh brếch size l màu be, một chiếc, giá sáu trăm chín mươi ngàn, thanh toán cê ô đê, giao về địa chỉ này đúng không ạ?",
      "entities": {
       "sku": "SKU-JK-WND",
-      "payment": "COD",
-      "price_vnd": 690000
+      "price_vnd": 690000,
+      "payment": "COD"
      },
      "turn_id": "S122-T008",
      "start": 45.953,
@@ -4700,8 +4718,8 @@
    "full_text": "alo em, hôm trước anh có gọi hỏi cái áo khoác gió uynh brếch đấy. dạ em chào anh khoa ạ, em nhớ anh đang xem áo khoác gió uynh brếch size l màu be. anh muốn em chốt đơn luôn hay em hỗ trợ thêm gì ạ? ừ, nhà anh đồng ý rồi, em lên đơn cái áo hôm trước anh chọn nhé. dạ em xin lỗi anh, em chưa thể lên đơn ngay ạ. em cần kiểm tra lại tồn kho và đọc lại đơn với anh một lần nữa trước khi tạo đơn nha, anh chờ em chút được không ạ? ừ em kiểm tra đi, size với màu anh nói hôm trước rồi đấy nhé. dạ em chốt lại với anh, áo khoác gió uynh brếch size l màu be, một chiếc, giá sáu trăm chín mươi ngàn, giao về chín ngõ một trăm sáu mươi lăm cầu giấy, hà nội, thanh toán cê ô đê ạ. anh xác nhận giúp em là đúng đơn này nha? ơ địa chỉ sai rồi em, bảy ngõ mười lăm chùa bộc, đống đa nhé. size với màu anh nói hôm trước rồi mà. dạ em xin lỗi anh khoa, em ghi lại địa chỉ đúng là bảy ngõ mười lăm chùa bộc, đống đa ạ. em chốt lại đơn áo khoác gió uynh brếch size l màu be, một chiếc, giá sáu trăm chín mươi ngàn, thanh toán cê ô đê, giao về địa chỉ này đúng không ạ? ừ đúng rồi, cứ thế mà lên đơn em nhé. dạ em đã lên đơn cho anh rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm mười bốn. dự kiến giao ngày hai mươi hai tháng mười năm hai ngàn không trăm hai mươi sáu, anh nhớ để ý điện thoại giúp em nha. ừ được rồi, cảm ơn em nhé.",
    "entities": {
     "sku": "SKU-JK-WND",
-    "payment": "COD",
     "price_vnd": 690000,
+    "payment": "COD",
     "order_id": "OD600014",
     "date": "2026-10-22"
    },
@@ -4799,8 +4817,8 @@
      "speaker": "A",
      "text": "dạ em ghi lịch rồi ạ, khoảng mười lăm giờ chiều thứ bảy mười bảy tháng mười em gọi lại anh nha. anh cứ hỏi người nhà rồi mình trao đổi tiếp, em chào anh ạ.",
      "entities": {
-      "date": "2026-10-17",
-      "time": "15:00"
+      "time": "15:00",
+      "date": "2026-10-17"
      },
      "turn_id": "S123-T008",
      "start": 49.673,
@@ -4824,8 +4842,8 @@
      25
     ],
     "price_vnd": 4890000,
-    "date": "2026-10-17",
-    "time": "15:00"
+    "time": "15:00",
+    "date": "2026-10-17"
    },
    "n_turns": 9
   },
@@ -4869,8 +4887,8 @@
      "speaker": "C",
      "text": "phòng ngủ nhà anh hai mươi lăm mét vuông cơ, hôm trước anh nói nhầm đấy. con e pia x này phủ được không em?",
      "entities": {
-      "sku": "SKU-AP-X",
-      "room_area_m2": 25
+      "room_area_m2": 25,
+      "sku": "SKU-AP-X"
      },
      "turn_id": "S124-T003",
      "start": 12.274,
@@ -4974,7 +4992,7 @@
      "speaker": "C",
      "text": "tầm bốn giờ chiều em gọi lại anh nhé, giờ đấy anh ở nhà.",
      "entities": {
-      "time": "04:00"
+      "time": "16:00"
      },
      "turn_id": "S124-T013",
      "start": 82.071,
@@ -5014,10 +5032,7 @@
      5000000,
      4890000
     ],
-    "time": [
-     "04:00",
-     "16:00"
-    ]
+    "time": "16:00"
    },
    "n_turns": 15
   },
@@ -5051,8 +5066,8 @@
      "text": "dạ e pia x dùng cho phòng tới hai mươi lăm mét vuông nên phòng khách nhà anh là vừa ạ. giá sau khuyến mãi hiện là bốn triệu ba trăm chín mươi ngàn, đã gồm miễn phí vận chuyển và bảo hành hai mươi tư tháng. anh lấy một chiếc không ạ?",
      "entities": {
       "sku": "SKU-AP-X",
-      "price_vnd": 4390000,
-      "room_area_m2": 25
+      "room_area_m2": 25,
+      "price_vnd": 4390000
      },
      "turn_id": "S125-T002",
      "start": 4.977,
@@ -5095,9 +5110,9 @@
      "speaker": "A",
      "text": "dạ hiện chỉ có chương trình giảm năm trăm ngàn cho e pia x đang chạy trong tháng này thôi ạ, không có mức giảm thêm nào khác. anh để cuối tháng xem lại thì em xin phép gọi lại anh vào thứ tư ba mươi tháng chín, anh tiện nghe máy khoảng mấy giờ ạ?",
      "entities": {
+      "price_vnd": 500000,
       "sku": "SKU-AP-X",
-      "date": "2026-09-30",
-      "price_vnd": 500000
+      "date": "2026-09-30"
      },
      "turn_id": "S125-T006",
      "start": 39.092,
@@ -5108,7 +5123,7 @@
      "speaker": "C",
      "text": "khoảng bảy giờ tối nhé, cuối tháng anh xem lại rồi tính.",
      "entities": {
-      "time": "07:00"
+      "time": "19:00"
      },
      "turn_id": "S125-T007",
      "start": 51.304,
@@ -5119,8 +5134,8 @@
      "speaker": "A",
      "text": "dạ em ghi lịch rồi ạ, em sẽ gọi lại anh lúc mười chín giờ thứ tư ba mươi tháng chín. anh cứ xem lại rồi mình tính tiếp nha. chúc anh buổi tối vui vẻ ạ.",
      "entities": {
-      "date": "2026-09-30",
-      "time": "19:00"
+      "time": "19:00",
+      "date": "2026-09-30"
      },
      "turn_id": "S125-T008",
      "start": 54.753,
@@ -5136,10 +5151,7 @@
      500000
     ],
     "date": "2026-09-30",
-    "time": [
-     "07:00",
-     "19:00"
-    ]
+    "time": "19:00"
    },
    "n_turns": 8
   },
@@ -5172,11 +5184,11 @@
      "speaker": "A",
      "text": "dạ anh cường, chương trình giảm năm trăm ngàn đã hết hạn rồi ạ. hôm nay e pia x đang là bốn triệu tám trăm chín mươi ngàn, vẫn có miễn phí thu hộ và tặng kèm màng lọc thay thế ạ.",
      "entities": {
-      "sku": "SKU-AP-X",
       "price_vnd": [
-       4890000,
-       500000
-      ]
+       500000,
+       4890000
+      ],
+      "sku": "SKU-AP-X"
      },
      "turn_id": "S126-T002",
      "start": 6.652,
@@ -5198,11 +5210,11 @@
      "speaker": "A",
      "text": "dạ em xin lỗi anh, chương trình giảm năm trăm ngàn đã hết hạn nên giá hôm nay là bốn triệu tám trăm chín mươi ngàn ạ. hiện em chưa có chương trình bù thêm nào khác cho e pia x, nhưng vẫn có miễn phí thu hộ và tặng màng lọc thay thế ạ.",
      "entities": {
-      "sku": "SKU-AP-X",
       "price_vnd": [
-       4890000,
-       500000
-      ]
+       500000,
+       4890000
+      ],
+      "sku": "SKU-AP-X"
      },
      "turn_id": "S126-T004",
      "start": 21.616,
@@ -5213,7 +5225,10 @@
      "speaker": "C",
      "text": "bên kia báo anh bốn triệu sáu, bên em hơn bốn triệu tám thì bớt gì cho anh không?",
      "entities": {
-      "price_vnd": 4000000
+      "price_vnd": [
+       4600000,
+       4800000
+      ]
      },
      "turn_id": "S126-T005",
      "start": 33.665,
@@ -5255,7 +5270,7 @@
      "speaker": "C",
      "text": "thôi màng lọc bao nhiêu anh không cần biết, giờ em nói luôn xem có bớt cho anh đồng nào không, chứ bên kia người ta chào anh bốn triệu sáu rồi đấy.",
      "entities": {
-      "price_vnd": 4000000
+      "price_vnd": 4600000
      },
      "turn_id": "S126-T009",
      "start": 62.431,
@@ -5308,8 +5323,8 @@
      "text": "dạ anh cường, em đọc lại đơn e pia x một chiếc, giá bốn triệu tám trăm chín mươi ngàn, giao tám mươi tám trần phú, hà đông, hà nội, thanh toán cê ô đê ạ. anh xác nhận giúp em đúng đơn này nha.",
      "entities": {
       "sku": "SKU-AP-X",
-      "payment": "COD",
-      "price_vnd": 4890000
+      "price_vnd": 4890000,
+      "payment": "COD"
      },
      "turn_id": "S126-T014",
      "start": 98.952,
@@ -5329,9 +5344,9 @@
      "speaker": "A",
      "text": "dạ em đã lên đơn cho anh rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ bốn. dự kiến giao ngày mười bảy tháng mười, bên em sẽ gọi xác nhận trước khi giao vì đơn cê ô đê trên hai triệu ạ.",
      "entities": {
-      "payment": "COD",
       "order_id": "OD600004",
       "date": "2026-10-17",
+      "payment": "COD",
       "price_vnd": 2000000
      },
      "turn_id": "S126-T016",
@@ -5354,7 +5369,8 @@
     "price_vnd": [
      500000,
      4890000,
-     4000000,
+     4600000,
+     4800000,
      2000000
     ],
     "payment": "COD",
@@ -5379,7 +5395,9 @@
      "idx": 1,
      "speaker": "C",
      "text": "alo em, hôm trước anh có hỏi đôi run lai hai pro size bốn mươi ba màu đen bên chat, giờ giá còn đúng vậy hông em?",
-     "entities": {},
+     "entities": {
+      "sku": "SKU-SN-RUN2"
+     },
      "turn_id": "S130-T001",
      "start": 0.4,
      "end": 5.84
@@ -5389,6 +5407,7 @@
      "speaker": "A",
      "text": "dạ anh toàn, hôm nay giá đôi run lai hai pro size bốn mươi ba màu đen là một triệu bảy trăm bốn mươi ngàn ạ. chương trình giảm trước đó đã hết hạn rồi nên giá hiện tại là giá niêm yết. anh muốn em giữ lại để chốt đơn luôn không ạ?",
      "entities": {
+      "sku": "SKU-SN-RUN2",
       "price_vnd": 1740000
      },
      "turn_id": "S130-T002",
@@ -5479,8 +5498,9 @@
      "speaker": "A",
      "text": "dạ em đọc lại đơn cho anh nha: một đôi run lai hai pro size bốn mươi ba màu đen, giá một triệu bảy trăm bốn mươi ngàn, giao về hai trăm mười nguyễn trãi, quận năm, thành phố hồ chí minh, thanh toán cê ô đê khi nhận hàng ạ. anh xác nhận giúp em đúng đơn này nha?",
      "entities": {
-      "payment": "COD",
-      "price_vnd": 1740000
+      "sku": "SKU-SN-RUN2",
+      "price_vnd": 1740000,
+      "payment": "COD"
      },
      "turn_id": "S130-T010",
      "start": 73.243,
@@ -5519,6 +5539,7 @@
    ],
    "full_text": "alo em, hôm trước anh có hỏi đôi run lai hai pro size bốn mươi ba màu đen bên chat, giờ giá còn đúng vậy hông em? dạ anh toàn, hôm nay giá đôi run lai hai pro size bốn mươi ba màu đen là một triệu bảy trăm bốn mươi ngàn ạ. chương trình giảm trước đó đã hết hạn rồi nên giá hiện tại là giá niêm yết. anh muốn em giữ lại để chốt đơn luôn không ạ? ủa sao kỳ vậy em? hôm trước chat báo anh một triệu ba trăm chín mươi hai, giờ kêu một triệu bảy trăm bốn mươi là sao? trên phây búc báo giảm hai mươi phần trăm mà. dạ em xin lỗi anh toàn, giá hôm nay em tra lại là một triệu bảy trăm bốn mươi ngàn ạ. mức một triệu ba trăm chín mươi hai ngàn là chương trình cũ đã hết hạn rồi nên không giữ được nữa, còn ưu đãi hiện tại chỉ còn cê ô đê không thôi ạ. anh hông cần biết, em coi lại đi. bên phây búc báo giảm hai mươi phần trăm mà giờ kêu một triệu bảy trăm bốn mươi thì anh lấy giá nào? dạ em xin lỗi anh toàn, em chỉ xác nhận được giá theo chương trình đang hiệu lực hôm nay là một triệu bảy trăm bốn mươi ngàn ạ. nếu anh muốn, em kiểm tra lại tồn kho size bốn mươi ba màu đen để chốt đơn luôn cho anh nha? thôi được, em xin lỗi vậy là anh chịu. giờ lấy đôi đó giá một triệu bảy trăm bốn mươi đi em. dạ em cảm ơn anh toàn ạ. anh cho em xin địa chỉ giao hàng đầy đủ để em đọc lại đơn nha? giao về hai trăm mười nguyễn trãi, quận năm, thành phố hồ chí minh nha em. anh trả tiền lúc nhận hàng. dạ em đọc lại đơn cho anh nha: một đôi run lai hai pro size bốn mươi ba màu đen, giá một triệu bảy trăm bốn mươi ngàn, giao về hai trăm mười nguyễn trãi, quận năm, thành phố hồ chí minh, thanh toán cê ô đê khi nhận hàng ạ. anh xác nhận giúp em đúng đơn này nha? ừ đúng rồi, em lên đơn đi. dạ em cảm ơn anh toàn ạ, đơn của anh đã lên rồi, mã đơn ô đê sáu trăm ngàn không trăm mười lăm. dự kiến giao ngày mười chín tháng mười năm hai ngàn không trăm hai mươi sáu ạ. ok em, vậy là xong nha. cảm ơn em.",
    "entities": {
+    "sku": "SKU-SN-RUN2",
     "price_vnd": [
      1740000,
      1392000
@@ -5734,10 +5755,8 @@
     {
      "idx": 5,
      "speaker": "C",
-     "text": "tầm ba bốn giờ chiều em gọi anh nhé, kiểm tra kỹ rồi báo luôn.",
-     "entities": {
-      "time": "04:00"
-     },
+     "text": "tầm ba đến bốn giờ chiều em gọi anh nhé, kiểm tra kỹ rồi báo luôn.",
+     "entities": {},
      "turn_id": "S133-T005",
      "start": 34.572,
      "end": 38.572
@@ -5747,7 +5766,7 @@
      "speaker": "A",
      "text": "dạ, ba giờ chiều nay em gọi lại anh ạ. em sẽ kiểm tra kỹ phần địa chỉ rồi báo anh ngay trong cuộc gọi đó. anh chú ý điện thoại giúp em nha.",
      "entities": {
-      "time": "03:00"
+      "time": "15:00"
      },
      "turn_id": "S133-T006",
      "start": 39.141,
@@ -5769,21 +5788,21 @@
      "speaker": "A",
      "text": "dạ, em ghi lịch ba giờ chiều nay gọi lại báo anh ạ. em sẽ kiểm tra kỹ phần địa chỉ đơn ô đê sáu trăm ngàn không trăm mười sáu rồi thông tin đầy đủ cho anh. anh chú ý điện thoại giúp em nha.",
      "entities": {
-      "order_id": "OD600016",
-      "time": "03:00"
+      "time": "15:00",
+      "order_id": "OD600016"
      },
      "turn_id": "S133-T008",
      "start": 50.338,
      "end": 59.688
     }
    ],
-   "full_text": "alo em, đơn quạt ép bốn trăm linh chín của anh giờ tới đâu rồi, giao về mười hai láng hạ đúng không? dạ đơn quạt ép bốn trăm lẻ chín mã ô đê sáu trăm ngàn không trăm mười sáu đang ở trạng thái đã tạo, chưa bàn giao cho đơn vị vận chuyển nên chưa có mã vận đơn ạ. về địa chỉ thì hệ thống em đang hiển thị địa chỉ cũ ở phố huế, chưa hiện mười hai láng hạ, em xin kiểm tra lại phần cập nhật hôm mười sáu tháng mười rồi báo anh ngay trong hôm nay. anh muốn em phản hồi qua da lô hay gọi lại cho anh ạ? ừ em gọi lại cho anh nhé, kiểm tra xong báo anh luôn. dạ, anh cho em xin khung giờ anh tiện nghe máy để em gọi lại báo kết quả ạ? tầm ba bốn giờ chiều em gọi anh nhé, kiểm tra kỹ rồi báo luôn. dạ, ba giờ chiều nay em gọi lại anh ạ. em sẽ kiểm tra kỹ phần địa chỉ rồi báo anh ngay trong cuộc gọi đó. anh chú ý điện thoại giúp em nha. ừ, ba giờ em gọi anh nhé. kiểm tra kỹ rồi báo luôn. dạ, em ghi lịch ba giờ chiều nay gọi lại báo anh ạ. em sẽ kiểm tra kỹ phần địa chỉ đơn ô đê sáu trăm ngàn không trăm mười sáu rồi thông tin đầy đủ cho anh. anh chú ý điện thoại giúp em nha.",
+   "full_text": "alo em, đơn quạt ép bốn trăm linh chín của anh giờ tới đâu rồi, giao về mười hai láng hạ đúng không? dạ đơn quạt ép bốn trăm lẻ chín mã ô đê sáu trăm ngàn không trăm mười sáu đang ở trạng thái đã tạo, chưa bàn giao cho đơn vị vận chuyển nên chưa có mã vận đơn ạ. về địa chỉ thì hệ thống em đang hiển thị địa chỉ cũ ở phố huế, chưa hiện mười hai láng hạ, em xin kiểm tra lại phần cập nhật hôm mười sáu tháng mười rồi báo anh ngay trong hôm nay. anh muốn em phản hồi qua da lô hay gọi lại cho anh ạ? ừ em gọi lại cho anh nhé, kiểm tra xong báo anh luôn. dạ, anh cho em xin khung giờ anh tiện nghe máy để em gọi lại báo kết quả ạ? tầm ba đến bốn giờ chiều em gọi anh nhé, kiểm tra kỹ rồi báo luôn. dạ, ba giờ chiều nay em gọi lại anh ạ. em sẽ kiểm tra kỹ phần địa chỉ rồi báo anh ngay trong cuộc gọi đó. anh chú ý điện thoại giúp em nha. ừ, ba giờ em gọi anh nhé. kiểm tra kỹ rồi báo luôn. dạ, em ghi lịch ba giờ chiều nay gọi lại báo anh ạ. em sẽ kiểm tra kỹ phần địa chỉ đơn ô đê sáu trăm ngàn không trăm mười sáu rồi thông tin đầy đủ cho anh. anh chú ý điện thoại giúp em nha.",
    "entities": {
     "sku": "SKU-FAN-DC1",
     "order_id": "OD600016",
     "date": "2026-10-16",
     "time": [
-     "04:00",
+     "15:00",
      "03:00"
     ]
    },
@@ -5909,8 +5928,8 @@
      "text": "dạ máy sam sung a ích bốn mươi lọc cho phòng tới bốn mươi mét vuông, giá sáu triệu bốn trăm chín mươi ngàn, hiện chưa có giảm giá mà được miễn phí vận chuyển và miễn phí thu hộ khi nhận hàng ạ. máy bảo hành hai mươi tư tháng và có khóa trẻ em. chị lấy một chiếc không ạ?",
      "entities": {
       "sku": "SKU-SS-AX40",
-      "price_vnd": 6490000,
-      "room_area_m2": 40
+      "room_area_m2": 40,
+      "price_vnd": 6490000
      },
      "turn_id": "S143-T002",
      "start": 6.533,
@@ -5970,7 +5989,7 @@
      "speaker": "A",
      "text": "dạ em ghi nhận rồi ạ, bảy giờ tối mai thứ sáu em sẽ gọi lại cho chị. chị nghỉ ngơi, em chào chị ạ.",
      "entities": {
-      "time": "07:00"
+      "time": "19:00"
      },
      "turn_id": "S143-T008",
      "start": 51.078,
@@ -5982,7 +6001,10 @@
     "sku": "SKU-SS-AX40",
     "room_area_m2": 40,
     "price_vnd": 6490000,
-    "time": "07:00"
+    "time": [
+     "07:00",
+     "19:00"
+    ]
    },
    "n_turns": 8
   },
@@ -6119,8 +6141,8 @@
      "text": "dạ chị phương, em chốt lại đơn một máy sam sung a ích bốn mươi, giá sáu triệu bốn trăm chín mươi ngàn, giao sáu mươi sáu nguyễn văn linh, quận bảy, thành phố hồ chí minh, thanh toán cê ô đê ạ. chị xác nhận giúp em đúng đơn này nha?",
      "entities": {
       "sku": "SKU-SS-AX40",
-      "payment": "COD",
-      "price_vnd": 6490000
+      "price_vnd": 6490000,
+      "payment": "COD"
      },
      "turn_id": "S144-T012",
      "start": 89.234,
@@ -6304,11 +6326,11 @@
      "text": "dạ được anh, giôi pắc còn hàng và giá ba triệu bốn trăm chín mươi ngàn ạ. nếu anh đổi qua mẫu này thì tổng bốn món là mười một triệu tám trăm sáu mươi ngàn, nên đơn này không áp cê ô đê được, anh muốn em giữ bốn món để anh chuyển khoản hay mình bớt bớt món ạ?",
      "entities": {
       "sku": "SKU-MB-STR1",
-      "payment": "COD",
       "price_vnd": [
        3490000,
        11860000
-      ]
+      ],
+      "payment": "COD"
      },
      "turn_id": "S146-T004",
      "start": 23.475,
@@ -6440,7 +6462,6 @@
      "SKU-MB-STR2",
      "SKU-MB-STR1"
     ],
-    "payment": "COD",
     "price_vnd": [
      3490000,
      11860000,
@@ -6448,6 +6469,7 @@
      1890000,
      490000
     ],
+    "payment": "COD",
     "order_id": [
      "OD600001",
      "OD600002",
