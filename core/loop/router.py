@@ -48,8 +48,8 @@ INTENTS: tuple[Intent, ...] = (
            "hoặc order__status), chính sách đổi trả theo tài liệu."),
     Intent("chot_don", re.compile(r"len don|dat (hang|luon|don|mua)|\bchot\b|lay (luon|1|mot|cai|con|doi|bo|2|hai|ba)|mua luon|giao ve|giao toi|ship ve|thanh toan khi nhan|chuyen khoan|\bcod\b|(anh|chi|co|em) lay\b", re.I),
            LOOKUP + ORDER + ("schedule__callback",),
-           "Khách đang chốt đơn (PB-09): giá phải từ pricing__get_quote (đơn ≥ 2 máy lọc không khí: pricing__quote_order), đọc "
-           "lại đơn một lần rồi order__create; thanh toán theo lời khách hoặc Call Brief; chưa có địa chỉ vẫn tạo đơn."),
+           "Khách có ý mua (PB-09): làm theo mục Chốt đơn của playbook. Giá từ pricing__get_quote (đơn ≥ 2 máy lọc không khí: "
+           "pricing__quote_order); chưa rõ cách thanh toán thì hỏi trong lượt đọc lại đơn; order__create sau khi khách xác nhận."),
     Intent("hen_goi_lai", re.compile(r"goi lai|nhan lai|goi (cho|em|anh|chi|co) (luc|sau|tam|vao)|\bhen\b|de (anh|chi|co|em|toi|minh) (xem|hoi|suy nghi|tinh|ban)|hoi (vo|chong|ong xa|ba xa|nguoi nha|me|ba)|xem them|suy nghi", re.I),
            LOOKUP + ("schedule__callback",),
            "Khách muốn để sau / hẹn gọi lại (PB-03): chốt một khung giờ cụ thể và gọi schedule__callback; ngày nghỉ thì tool "
