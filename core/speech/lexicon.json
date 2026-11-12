@@ -1,5 +1,5 @@
 {
-  "_doc": "Spoken forms for names, codes and abbreviations. Keys are matched case-sensitively, longest first. Values may contain digits; the number pass reads them by dialect. Spelling follows BTC asr/ground_truth.json (e pia x, ka rô phi, run lai, cê ô đê).",
+  "_doc": "Spoken forms for names, codes and abbreviations. Keys are matched case-sensitively, longest first. Values may contain digits; the number pass reads them by dialect. Spelling follows BTC asr/ground_truth.json (e pia x, ka rô phi, run lai, cê ô đê). ITN reverses terms whose spoken form has 2+ words, except itn_skip (common phrases); itn_aliases adds other ways people or ASR say a name. Only add aliases seen in the đề, BTC samples or the model-selection subset (D.8), never from the held-out sessions.",
   "terms": {
     "AirPure X": "e pia x",
     "AirPure Y": "e pia y",
@@ -33,6 +33,8 @@
     "TS16": "tê ét 16",
     "Lock&Lock": "lóc en lóc",
     "Philips": "phi líp",
+    "RunLite 2 Pro": "run lai 2 pro",
+    "RunLite 1": "run lai 1",
     "RunLite": "run lai",
     "Urban Classic": "ơ bần cla xích",
     "HikePro": "hai pro",
@@ -46,6 +48,7 @@
     "Joie": "giôi",
     "Combi Sugocal": "com bi su gô can",
     "Combi": "com bi",
+    "Fatz 4 chức năng": "phát 4 chức năng",
     "Fatz": "phát",
     "Moaz Bebe": "mo át bê bê",
     "Pigeon": "pi giơn",
@@ -81,6 +84,26 @@
     "OK": "ok",
     "Ok": "ok"
   },
+  "itn_skip": ["11-11", "TP.", "SĐT", "sđt", "GHN", "CCCD", "QCVN", "OK", "Ok", "COD-0"],
+  "itn_aliases": {
+    "xiao mi bốn pờ rô": "Xiaomi Smart 4 Pro",
+    "xiao mi": "Xiaomi",
+    "sai z eo": "size L",
+    "hâm sữa phát": "hâm sữa Fatz",
+    "e pi x": "AirPure X",
+    "e pi y": "AirPure Y",
+    "e pi mi ni": "AirPure Mini",
+    "e pi pro": "AirPure Pro",
+    "senco": "Senko",
+    "senkô": "Senko",
+    "senkos": "Senko",
+    "junlight": "RunLite",
+    "run lai hai bờ rồ": "RunLite 2 Pro",
+    "fpe": "AirPure Y",
+    "epe": "AirPure Y",
+    "epx": "AirPure X"
+  },
+  "itn_aliases_source": "đề C.1 (Xiao Mi, sai z eo), SAMPLE-06 (xiao mi bốn pờ rô), and ASR errors seen on the D.8 model-selection subset S002 S003 S004 S011 S012 S015 S023 S036 S040 S090 (e pi, senco, junlight, bờ rồ). Never add aliases from held-out sessions.",
   "letters": {
     "A": "a", "B": "bê", "C": "xê", "D": "đê", "E": "e", "F": "ép", "G": "gờ", "H": "hát",
     "I": "i", "J": "gi", "K": "ca", "L": "eo", "M": "em", "N": "en", "O": "ô", "P": "pê",
