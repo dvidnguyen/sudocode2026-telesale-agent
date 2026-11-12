@@ -21,7 +21,8 @@ BEGIN, END = "<!-- BEGIN AUTO: eval.runners.asr_report -->", "<!-- END AUTO -->"
 # (config, label, device / decoding); the first two are the models compared, the rest are references.
 CONFIGS = [
     ("core-fasterwhisper-small", "faster-whisper small", "CPU int8, beam 5 (core.asr mặc định)"),
-    ("core-phowhisper-small", "PhoWhisper-small", "CPU, transformers mặc định (core.asr)"),
+    ("core-phowhisper-small-v2", "PhoWhisper-small", "device=auto, cắt đoạn 30 s (core.asr sau khi sửa)"),
+    ("core-phowhisper-small", "PhoWhisper-small *(adapter cũ)*", "CPU, cả file một lần (core.asr trước khi sửa)"),
     ("phowhisper-small", "PhoWhisper-small *(tham khảo)*", "GPU Mac (MPS) fp16, greedy, chunk 30 s"),
     ("whispercpp-turbo", "whisper.cpp large-v3-turbo *(tham khảo)*", "GPU Mac (Metal), greedy"),
     ("phowhisper-medium", "PhoWhisper-medium *(tham khảo, 10 phiên)*", "GPU Mac (MPS) fp16, greedy, chunk 30 s"),

@@ -313,7 +313,7 @@ ASR và chấm (Claude, từ 2026-11-12). Thứ tự làm: **D.9 → D.8 → D.1
 
 Vì sao làm ITN trước: SAMPLE-06 của BTC (`test_set/public_sample/`) đưa vào agent text kiểu ASR, không phải audio, ví dụ "xiao mi bốn pờ rô", "năm triệu rưỡi". Như vậy ngay ở M1, bộ test ẩn đã chấm khả năng agent hiểu text kiểu này, chứ không chỉ chấm ASR.
 
-- [ ] D.9 ITN chữ → số, tên (`core/speech/itn.py`), chiều ngược của TN, dùng chung `lexicon.json`:
+- [x] D.9 ITN chữ → số, tên (`core/speech/itn.py`), chiều ngược của TN, dùng chung `lexicon.json`. **Xong 2026-11-12:** test cận trên 490/491 (chỉ sót "Fatz" đọc là "phát"); khứ hồi pass; SAMPLE-06 pass.
   - số theo cả hai miền (nghìn/ngàn, linh/lẻ, mốt, lăm, tư), kiểu nói tắt ("bốn triệu tám", "năm triệu rưỡi", "hai trăm bốn chín k"), SĐT đọc từng số, "ô đê …" → OD…, ngày, giờ kèm buổi ("bảy giờ tối" → 19:00), "cê ô đê" → COD;
   - tên sản phẩm: thêm **alias** vào `lexicon.json` (nhiều cách đọc cho một tên, ví dụ "xiao mi" / "xao mi", "pờ rô" / "pro"), cộng so khớp gần đúng (đây cũng là mục "sửa lỗi ASR bằng từ điển" của M2);
   - **chỉ đổi những cụm chắc chắn là số hoặc mã**: chuỗi số dài từ 9 chữ số, tiền có đơn vị (triệu, nghìn, k, rưỡi), "X tháng Y", "X giờ", "mét vuông", mã đơn, alias. Không đổi số lẻ loi như "hai người", "một chút";
@@ -322,7 +322,7 @@ Vì sao làm ITN trước: SAMPLE-06 của BTC (`test_set/public_sample/`) đưa
     - test khứ hồi: số ngẫu nhiên đi qua TN rồi ITN phải ra lại đúng giá trị, cho cả hai miền;
     - test cận trên: ITN chạy trên `spoken_text` của 43 phiên lấy lại đúng **480/480** entity trong đáp án;
     - các ca trong đề và trong SAMPLE-06 đều qua.
-- [ ] D.8 ASR local, chọn bằng số đo thật. whisper.cpp là phần mềm chạy model, PhoWhisper là model, nên so 3 cấu hình:
+- [x] D.8 ASR local, chọn bằng số đo thật. **Xong 2026-11-12:** chọn PhoWhisper-small qua `core.asr` (adapter đã sửa: cắt đoạn 30 s, `device=auto`). Held-out WER 7,6%, entity 85,5%; faster-whisper small WER 8,8%, entity 67,5%. Chi tiết ở `docs/architecture/asr-benchmark.md`. Kế hoạch ban đầu:
   - (a) whisper.cpp + large-v3-turbo (nhanh);
   - (b) PhoWhisper small / medium chạy qua transformers (chuyên tiếng Việt);
   - (c) PhoWhisper chuyển sang ggml rồi chạy trên whisper.cpp, chỉ làm nếu (b) chính xác hơn nhưng chậm;
@@ -335,7 +335,7 @@ Vì sao làm ITN trước: SAMPLE-06 của BTC (`test_set/public_sample/`) đưa
   - lưu kết quả thô của từng cấu hình vào `data/asr_team/runs/<config>/`, để chấm lại không phải chạy ASR lại;
   - `turns` để sau: M1 chỉ chấm cấp hội thoại. **Không** dùng segments của đáp án để cắt audio rồi báo cáo như kết quả hệ thống;
   - audio D01–D04 của BTC chưa có trong repo, nên bảng so sánh hiện chỉ có bộ của team.
-- [ ] D.10 Chấm WER / CER / Entity (`eval/runners/score_asr.py`):
+- [x] D.10 Chấm WER / CER / Entity (`eval/runners/score_asr.py`, bảng sinh bằng `asr_report.py`). **Xong 2026-11-12** trên bộ của team; bộ `asr/` của BTC còn chờ audio D01–D04:
   - **trường `text` của `hypotheses.json`** = kết quả ASR đã chạy qua TN, để chữ số thành chữ và cùng dạng với đáp án. Với bộ của BTC thì TN theo kiểu Bắc, vì đáp án BTC ghi "nghìn" kể cả với giọng Nam;
   - **bộ của team:** trước khi gọi `wer_cer`, đổi cả đáp án lẫn hypotheses (trên bản sao tạm) về một dạng: ngàn → nghìn, và "trăm lẻ" → "trăm linh" (chỉ khi đứng sau "trăm", vì "lẻ" còn là từ thường). File `ground_truth.json` giữ nguyên đúng lời đã nói. Ghi quy tắc này vào `normalization_rule`;
   - **entity** lấy từ ITN chạy trên kết quả ASR **thô** (chưa qua TN). Ngoài cách chấm cấp hội thoại của BTC (mỗi key chỉ cần trúng một giá trị), báo thêm tỷ lệ bắt đúng từng entity theo key (tiền, SĐT, mã đơn…);
@@ -345,7 +345,7 @@ Vì sao làm ITN trước: SAMPLE-06 của BTC (`test_set/public_sample/`) đưa
     - entity theo key, so trước và sau ITN;
     - thời gian ASR trên mỗi phút audio;
     - các cặp từ ASR hay nhầm nhất.
-- [ ] D.11 Nối vào harness: **cần chốt trước khi làm**, vì `app.py` và `core/loop/nodes.py` đang được session C2 sửa:
+- [x] D.11 Nối vào harness. **Xong 2026-11-12:** `normalize_text` (teencode → `core.normalization` → số còn sót → đơn vị) chạy trước khi che PII ở `respond_stream` và `perceive`. ASR 85,7% entity (bản cũ 52,8%); chat 0 entity bị mất; model seq2seq mặc định tắt (viết sai chữ khi bật). Kế hoạch ban đầu:
   - lượt khách có `input_mode == "asr_transcript"` → chạy ITN **trước** bước che PII, ở cả `CallAgent.respond` (bản che trước khi ghi checkpoint) lẫn `perceive`. Lý do: `pii.redact` chỉ bắt chuỗi chữ số, nên SĐT dạng chữ ("không chín một bảy…") hiện đang lọt sang DeepSeek và vào bộ nhớ;
   - chỉ bật theo cờ `input_mode`, không đoán từ nội dung text;
   - ví dụ trước / sau trên SAMPLE-06 chỉ là một ca minh họa, không phải bằng chứng agent tốt hơn;

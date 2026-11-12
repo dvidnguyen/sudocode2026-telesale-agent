@@ -17,6 +17,13 @@
 ## [Unreleased]
 
 ### Added
+- D.11 một đường chuẩn hóa cho cả chat và ASR (PR #29). Gồm:
+  - `core/loop/normalize.normalize_text` chạy teencode → `core.normalization` (ITN `core.speech`, sửa domain, kiểm literal) → số còn sót → đơn vị;
+  - `respond_stream` và `perceive` chuẩn hóa **trước** khi che PII, nên SĐT đọc bằng chữ cũng bị che;
+  - model seq2seq yammdd mặc định tắt (`HARNESS_NORMALIZATION_MODEL=on` để bật), vì trên chat không dấu nó chèn từ tục và đổi nghĩa ("tắt" → "tốt", "kg" → "không").
+  - Adapter PhoWhisper cắt đoạn 30 s (`ASR_CHUNK_LENGTH_S`) và `device=auto` (CUDA, rồi MPS, rồi CPU): WER held-out 12,5 → 7,6%, entity 79,5 → 85,5%.
+  - Sửa thêm: bộ sửa domain giữ nguyên mã viết hoa ("DC inverter" từng bị đổi thành "được inverter"); "có ship COD không ạ" là câu hỏi, không phải mã COD-0.
+  - Đo bằng `eval/runners/normalize_check.py`: ASR 85,7% entity (bản cũ 52,8%); chat 785 lượt, 0 entity bị mất.
 - ASR và chuẩn hóa đầu vào (C.1 D.8–D.10, PR #29). Gồm:
   - merge nhánh `feat/ASR-text-normalization` của Thy (`core/asr`, `core/normalization`, `core/input_processing`);
   - `core.speech.itn` / `entities`: đổi lời nói về tiền, SĐT, mã đơn, ngày giờ, diện tích, COD, tên sản phẩm; lấy entity theo key của BTC;
