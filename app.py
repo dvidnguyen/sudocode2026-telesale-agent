@@ -152,8 +152,9 @@ class CallAgent:
         state = (await self.graph.aget_state(config)).values
         # Redacted before the checkpoint: raw phones / CCCD never reach it (perceive runs after the input is saved).
         # An empty text is the closing turn (BTC 11/2026): the model gets `CLOSING_CUE`, the trace keeps "".
-        masked, vault = pii.redact(text if text.strip() else CLOSING_CUE, state.get("pii"))
-        masked = normalize_text(masked)  # teencode / numbers in words / units; `perceive` repeats it (idempotent)
+        # Normalized first, then redacted: a phone said in words becomes digits and gets masked too.
+        normalized = normalize_text(text) if text.strip() else CLOSING_CUE  # `perceive` repeats it (idempotent)
+        masked, vault = pii.redact(normalized, state.get("pii"))
         turn = {"messages": [HumanMessage(masked)], "pii": vault}
         draft_safe = not self._decider_runs(state, masked, vault)
         # What the guard may treat as a source: earlier turns + this customer turn + tool results as they come.

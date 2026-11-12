@@ -18,13 +18,23 @@ def test_letters_in_codes_sizes_and_units_are_kept():
 
 
 def test_numbers_in_words_become_digits():
+    # Amounts are written out by core.speech ITN (was "4 triệu 890 nghìn"); guard.amounts reads both forms.
     assert n("phòng hai mươi mét vuông") == "phòng 20m2"
     assert n("phòng tầm hai lăm m vuông") == "phòng tầm 25m2"
-    assert n("giá bốn triệu tám trăm chín mươi nghìn") == "giá 4 triệu 890 nghìn"
-    assert n("tầm năm triệu thôi") == "tầm 5 triệu thôi"
-    assert n("một trăm linh năm nghìn") == "105 nghìn"
+    assert n("giá bốn triệu tám trăm chín mươi nghìn") == "giá 4.890.000đ"
+    assert n("tầm năm triệu thôi") == "tầm 5.000.000đ thôi"
+    assert n("một trăm linh năm nghìn") == "105.000đ"
     assert n("ba mươi") == "30"
     assert n("hai mươi mốt") == "21"
+
+
+def test_asr_style_turns():
+    # SAMPLE-06 customer_turns_asr and ASR-style phones / order ids / COD
+    assert n("máy lọc không khí xiao mi bốn pờ rô giá bao nhiêu") == "máy lọc không khí Xiaomi Smart 4 Pro giá bao nhiêu"
+    assert n("ngân sách anh tầm năm triệu rưỡi thôi") == "ngân sách anh tầm 5.500.000đ thôi"
+    assert n("số anh không chín một bảy hai hai ba bốn năm sáu nhé") == "số anh 0917223456 nhé"
+    assert n("mã đơn ô đê sáu trăm ngàn không trăm lẻ một") == "mã đơn OD600001"
+    assert n("sp nay co ship cod k a") == "sản phẩm nay co ship COD không a"  # a question, not the COD-0 promo
 
 
 def test_time_words_are_not_numbers():
@@ -32,7 +42,7 @@ def test_time_words_are_not_numbers():
     assert n("năm nay chưa mua, năm sau tính") == "năm nay chưa mua, năm sau tính"
     assert n("em tư vấn giúp") == "em tư vấn giúp"
     assert n("không biết nữa, một chút nữa gọi") == "không biết nữa, một chút nữa gọi"
-    assert n("thứ năm em gọi, hai mươi lăm tháng mười") == "thứ năm em gọi, 25 tháng 10"
+    assert n("thứ năm em gọi, hai mươi lăm tháng mười") == "thứ năm em gọi, 25/10"  # date written by core.speech
 
 
 def test_units_and_idempotence():
@@ -41,3 +51,18 @@ def test_units_and_idempotence():
         assert n(n(s)) == n(s)
     assert n("[Hệ thống: khách đã nói xong và đang chờ.]") == "[Hệ thống: khách đã nói xong và đang chờ.]"
     assert n("") == ""
+
+
+def test_perceive_masks_a_phone_said_in_words():
+    """Normalization runs before PII redaction, so a phone said in words ends up as a vault token."""
+    import asyncio
+
+    from langchain_core.messages import HumanMessage
+
+    from core.loop.nodes import make_perceive
+
+    perceive = make_perceive()
+    update = asyncio.run(perceive({"messages": [HumanMessage("số anh không chín một bảy hai hai ba bốn năm sáu nhé", id="m1")]}))
+    text = update["messages"][0].text
+    assert "0917223456" not in text and "[PHONE_1]" in text
+    assert update["pii"]
