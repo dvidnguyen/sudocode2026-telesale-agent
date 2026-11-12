@@ -133,7 +133,7 @@ Có 2 loại lượt **không được đọc**, ghi `spoken_status: skipped`:
 | Khách nữ | Nam | thanhvy, ngocanh |
 | Khách nam | Nam | quangminh |
 
-- Nhãn miền là do team nghe rồi tự gán, nhà cung cấp không ghi. anhquan, thanhvy, ngocanh là gói giọng tải từ ZeroWeight, cài vào `~/.zerotts/voices/`.
+- Nhãn miền là do team nghe rồi tự gán, nhà cung cấp không ghi. anhquan, thanhvy, ngocanh là gói giọng tải từ ZeroWeight, cài vào `~/.zerotts/voices/`. ZeroTTS (model và 4 giọng có sẵn trên Hugging Face) theo license MIT; điều khoản phát tán audio tạo từ 3 gói giọng ZeroWeight chưa kiểm chứng. Dataset audio được mở public ngày 2026-11-12 theo quyết định của team để mọi người tải không cần token.
 - **Miền được chọn theo giọng sẽ đọc lượt đó, không theo phiên.** Agent luôn viết kiểu Nam kể cả trong phiên của khách Bắc, vì đáp án phải khớp với tiếng thật sự phát ra.
 - Giới tính lấy theo xưng hô trong journey sheet (chị/cô → nữ, anh/chú → nam). Mỗi khách giữ **cùng một giọng qua mọi phiên** (chọn theo `customer_id`), giống người thật gọi lại.
 - **Miền Trung chưa có giọng.** 37/80 phiên audio là khách miền Trung, hiện chưa làm. Đề chỉ cần ≥ 2 miền nên Bắc + Nam đã đủ.
@@ -185,21 +185,24 @@ Một key nhắc nhiều lần với giá trị khác nhau thì thành **list**.
 | Ai nói lúc nào | `BTC-Data-Vong1-TEAMS/data/asr_team/audio/Sxxx.segments.json` | ✅ |
 | Giọng, thời lượng, mốc thời gian từng lượt, RTF | `BTC-Data-Vong1-TEAMS/data/asr_team/manifest.jsonl` | ✅ |
 | Log lỗi LLM khi viết lời nói | `BTC-Data-Vong1-TEAMS/data/asr_team/spoken_errors.jsonl` | ✅ |
-| **File audio** | `BTC-Data-Vong1-TEAMS/data/asr_team/audio/Sxxx.wav` (43 file, 342 MB) | ❌ không vào git. Nằm trên HF dataset [`dvidnguyen/sudocode2026-asr-audio`](https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio) (public nhưng gated: xin quyền, chủ repo duyệt tay), revision `7d087c0` (S133 làm lại audio 2026-11-12). Hoặc tự tạo lại theo mục 8 (seed cố định nên ra đúng file cũ) |
+| **File audio** | `BTC-Data-Vong1-TEAMS/data/asr_team/audio/Sxxx.wav` (43 file, 342 MB) | ❌ không vào git. Nằm trên HF dataset [`dvidnguyen/sudocode2026-asr-audio`](https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio) (public từ 2026-11-12, không cần đăng nhập), revision `7d087c0` (S133 làm lại audio 2026-11-12; các commit sau chỉ sửa README). Hoặc tự tạo lại theo mục 8 (seed cố định nên ra đúng file cũ) |
 | Tổng hợp số liệu | mục 9 bên dưới; tick tiến độ ở `docs/plan-m1/c1-du-lieu-tieng-viet.md` mục D, phần còn thiếu cho M2 ở mục E | ✅ |
 
-**Tải audio về đúng chỗ** (bản ngắn ở README mục Cài đặt):
-1. Vào trang dataset, bấm **Request access**, điền họ tên trong team, rồi chờ chủ repo duyệt. Ai cũng xem được trang và danh sách file, nhưng chỉ người đã được duyệt mới tải được.
-2. Chạy `pip install -U huggingface_hub`, rồi `hf auth login` bằng tài khoản HF của chính bạn (token quyền read là đủ; không dùng chung token).
-3. Tải:
+**Tải audio về đúng chỗ** (cũng ở README mục Cài đặt), một lệnh, không cần tài khoản Hugging Face:
+
+```bash
+bash scripts/download_asr_audio.sh
+```
+
+Script dùng `hf` của venv repo (hoặc `hf` trên PATH, hoặc `uvx`), tải `audio/*` của revision `7d087c0` vào
+`BTC-Data-Vong1-TEAMS/data/asr_team`, rồi kiểm đủ 43 file. Lệnh tương đương:
 
 ```bash
 hf download dvidnguyen/sudocode2026-asr-audio --repo-type dataset --revision 7d087c0 --include "audio/*" \
   --local-dir BTC-Data-Vong1-TEAMS/data/asr_team
-ls BTC-Data-Vong1-TEAMS/data/asr_team/audio/*.wav | wc -l   # phải ra 43
 ```
 
-Lệnh này đặt file vào `data/asr_team/audio/Sxxx.wav`, cạnh các file segments. Bản trên HF khớp từng byte với audio của commit `c235412` (đã so sha256 cả 43 file). Khi tạo lại audio thì upload bản mới lên HF và cập nhật revision ở bảng trên.
+Hai cách đều đặt file vào `data/asr_team/audio/Sxxx.wav`, cạnh các file segments. Bản trên HF khớp từng byte với audio của commit `c235412` (đã so sha256 cả 43 file). Khi tạo lại audio thì upload bản mới lên HF và cập nhật revision ở bảng trên.
 
 Phiên nào đã có audio thì xem `manifest.jsonl`: mỗi dòng là một phiên. Phiên nào có lượt phải dùng bản code thì tìm `"spoken_status": "fallback_tn"` trong file phiên.
 

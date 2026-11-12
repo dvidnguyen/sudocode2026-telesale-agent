@@ -17,7 +17,7 @@
 ## [Unreleased]
 
 ### Docs
-- README mục Cài đặt: cách tải 43 file audio bộ test ASR từ dataset Hugging Face `dvidnguyen/sudocode2026-asr-audio` (xin quyền, `hf auth login`, `hf download` cố định revision `7d087c0`, kiểm 43 file); `docs/architecture/audio.md` cố định revision trong lệnh.
+- Audio bộ test ASR tải bằng một lệnh, không cần token: `bash scripts/download_asr_audio.sh` (43 WAV từ dataset Hugging Face public `dvidnguyen/sudocode2026-asr-audio`, revision `7d087c0`, kiểm đủ 43 file; dùng `hf` của venv, trên PATH hoặc `uvx`). Dataset chuyển từ gated sang public ngày 2026-11-12; README mục Cài đặt và `docs/architecture/audio.md` cập nhật theo.
 - Kiến trúc vòng lặp theo code PR #31 (2026-11-12): viết lại `docs/architecture/harness-graph.md` (sơ đồ một lượt, chuẩn hóa và PII trước graph, câu chờ và stream qua guard, route và bộ tool từng route, prompt và playbook, kiểm tra trong tool, luật guard, fallback, short-term / long-term, chỗ sửa); cập nhật `docs/architecture/pipeline.md` và sinh lại `pipeline/pipeline-overview.svg`, `pipeline/pipeline-turn.svg`. Ghi nhận: `memory__search` không nằm trong bộ tool của route nào nên model không gọi được.
 
 ### Fixed
