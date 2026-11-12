@@ -149,3 +149,37 @@ After 1 = chuẩn hoá text + extractor claim theo sản phẩm chính + prompt 
 Lượt 3 (thêm câu chờ harness, chuyển máy y tế không hỏi đồng ý, guard reask) và lượt 4 không chấm được: tài khoản DeepSeek hết số dư giữa lượt 3 (`APIStatusError 402 Insufficient Balance`), 54 rồi 391 lượt thành câu xin lỗi cố định. Harness giờ dừng cả lượt khi gặp 401/402/403. Các sửa đổi của lượt 3–4 mới có unit test, chưa có số end-to-end.
 
 Nguyên nhân từng lỗi và lớp sửa: xem bảng trong CHANGELOG và `eval/runs/2026-11-11-dev-after2/gate.json`. Còn lại sau lượt 2: CCR 67,6 (thiếu `product_advised` 11/40 vì cuộc 1 agent đọc giá từ `catalog.search` nên memory không có event sản phẩm → prompt bắt `pricing__get_quote`; `blocker` 10/20 → nhắc lại ở câu mở đầu), 2 ca chuyển máy không gọi tool vì hỏi đồng ý rồi chờ (prompt đã sửa), 1 over-escalation vì khách đòi số tài khoản (prompt đã sửa), TTFT p95 (câu chờ harness đã thêm, chưa đo).
+
+### After lần 1 (2026-11-12): E4, E6, E8 — nhóm nhỏ 6 kịch bản dev
+
+Nhánh `fix/c2-order-flow`. E4 sửa ở lớp bộ nhớ (`core/memory/variants.py`, `consolidate`, brief); E6 và E8 sửa ở
+playbook 2026-11-12.2 (mục Chốt đơn). Đo trên dev J006, J013, J021, J031, J041, J023, cùng model gpt-4.1-mini,
+temperature 0, RAG `sparse_colbert`; before là các kịch bản đó trong `eval/runs/2026-11-12-dev-router/`, after ở
+`eval/runs/2026-11-12-dev-orderflow/` (J023 chạy lại sau khi sửa câu số tài khoản: `-j023`). Chấm bằng
+`reference_eval.py` trên đúng 6 kịch bản.
+
+| Chỉ số (6 kịch bản dev) | Before | After |
+|---|---|---|
+| TSR | 60,0 % (3/5) | 100 % (5/5) |
+| RQR | 21,1 % | 0 % |
+| CCR | 87,0 % | 87,0 % |
+| HR giá & KM | 0 % | 0 % |
+| Chuyển máy thừa | 1 (J023, lỗi E1) | 1 (J023, lỗi E1, chưa sửa) |
+
+Hành vi thấy trong trace:
+- Tạo đơn sớm: before J013 tạo COD ngay khi khách nói "lấy 1 cái", J023 cuộc 1 tạo đơn không có thanh toán,
+  J031 tạo COD trong khi khách muốn chuyển khoản. After: agent hỏi cách thanh toán trong lượt đọc lại, tạo đơn
+  theo câu trả lời (J013 COD, J023 COD, J031 chuyển khoản).
+- Số tài khoản shop (J023 cuộc 2): before agent nói "đã gửi số tài khoản qua Zalo". After bản 2026-11-12.1 agent
+  hứa "em sẽ gửi qua Zalo OA" (không có tool gửi); bản 2026-11-12.2 nói không có số tài khoản, mời khách nhắn
+  Zalo OA, đề nghị lên đơn chuyển khoản.
+- E4 chỉ có unit test; dev chưa có journey khách đổi ý sau báo giá, chưa đo end-to-end.
+
+Giới hạn: 6 kịch bản, một lần chạy; TSR đổi một ca là ±20 %. Đây là tín hiệu, chưa phải số after chính thức;
+số after đầy đủ điền vào bảng "Số before" khi chạy cả dev và các journey mới.
+
+Lỗi mới thấy khi đo after:
+
+| ID | Lỗi | Lớp | Ca | Ghi chú |
+|---|---|---|---|---|
+| E13 | Khách "lấy thêm 1 máy" sau đơn cũ, lượt chốt cuộc tạo đơn số lượng 2 (cộng cả máy đã mua) | model / prompt | dev J023 cuộc 2, 1 trong 2 lần chạy | lúc có lúc không; lần chạy lại tạo đúng 1 máy |
