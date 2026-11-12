@@ -84,6 +84,19 @@ docker compose -f compose.yaml up -d --wait                 # Qdrant
 .venv/bin/python -m core.rag_sparse_colbert.impl.indexer    # encode BGE-M3, ghi vào Qdrant (lần đầu tải model)
 ```
 
+Tải audio bộ test ASR (tùy chọn, chỉ cần khi chạy hoặc chấm ASR): 43 file WAV, khoảng 342 MB, không nằm trong git mà ở
+dataset Hugging Face public [`dvidnguyen/sudocode2026-asr-audio`](https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio).
+Không cần tài khoản hay token:
+
+```bash
+bash scripts/download_asr_audio.sh
+```
+
+Script đặt file vào `BTC-Data-Vong1-TEAMS/data/asr_team/audio/`, cạnh `ground_truth.json` và các file
+`Sxxx.segments.json`, rồi kiểm đủ 43 file; chạy lại thì bỏ qua file đã có. Revision mặc định `7d087c0` khớp với đáp án
+hiện tại (S133 làm lại audio ngày 2026-11-12). Cách tạo lại audio: `docs/architecture/audio.md` mục 8; chạy và chấm ASR:
+`docs/architecture/asr-benchmark.md`.
+
 ## Chạy
 
 ```bash
