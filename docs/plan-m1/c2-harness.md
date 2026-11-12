@@ -182,4 +182,30 @@ Lỗi mới thấy khi đo after:
 
 | ID | Lỗi | Lớp | Ca | Ghi chú |
 |---|---|---|---|---|
-| E13 | Khách "lấy thêm 1 máy" sau đơn cũ, lượt chốt cuộc tạo đơn số lượng 2 (cộng cả máy đã mua) | model / prompt | dev J023 cuộc 2, 1 trong 2 lần chạy | lúc có lúc không; lần chạy lại tạo đúng 1 máy |
+| E13 | Khách "lấy thêm 1 máy" sau đơn cũ, lượt chốt cuộc tạo đơn số lượng 2 (cộng cả máy đã mua) | model | dev J023 cuộc 2, 1 trong 2 lần chạy | lượt 2 model tự đọc lại "lên đơn gồm 2 máy", lượt 3 khách sửa "Ừ 1 máy", lượt chốt model vẫn truyền `qty` 2; wrapper không đổi số lượng. Đã sửa, xem After lần 2 |
+| E14 | Khách đã nói "chị chuyển khoản trước", agent lặp "em hỗ trợ chị lên đơn chuyển khoản luôn ạ?" ở các lượt sau khi khách vẫn đòi số tài khoản; RQR tính là xác nhận lại slot `payment` | prompt (playbook 2026-11-12.2, câu số tài khoản) | dev J023 cuộc 2 lượt 5, 6 | tác dụng phụ của bản sửa E8; chưa sửa: khách đã nói cách thanh toán thì không xác nhận lại, đã đồng ý mua thì đọc lại đơn một lần rồi tạo |
+
+### After lần 2 (2026-11-12): E13
+
+Sửa ở hai lớp. Code: wrapper `order__create` so tổng số lượng của đơn một sản phẩm với câu gần nhất khách nói số
+lượng kèm ý mua (`stated_qty`; "thêm N" ngay sau một số khác trong cuộc thì cho cả tổng); lệch thì trả
+`qty_mismatch` kèm lời khách, chỉ cảnh báo một lần (model gọi lại cùng số lượng thì cho qua, tránh lặp như E7).
+Câu có nhiều số khác nhau và đơn nhiều sản phẩm không kiểm. Playbook 2026-11-12.3: mua thêm sau đơn cũ thì số lượng
+là số khách nói thêm; khách sửa số lượng thì đọc lại theo số mới.
+
+Kiểm chứng: unit test (`test_stated_qty_reads_the_latest_buying_turn`,
+`test_order_quantity_must_match_what_the_customer_said_warned_once`); chạy offline trên 69 đơn một sản phẩm đã tạo
+đúng ở ba lượt dev: 0 đơn bị chặn nhầm, chặn đúng đơn 2 máy của J023. Chạy lại 6 kịch bản dev
+(`eval/runs/2026-11-12-dev-orderflow-qty/`): mọi đơn đúng số lượng, bước kiểm tra không phải chặn lần nào.
+
+| Chỉ số (6 kịch bản dev) | Before | After lần 1 | After lần 2 |
+|---|---|---|---|
+| TSR | 60,0 % | 100 % | 100 % |
+| RQR | 21,1 % | 0 % | 26,1 % (6/23) |
+| CCR | 87,0 % | 87,0 % | 78,3 % |
+| Chuyển máy thừa | 1 | 1 | 1 |
+
+RQR lần 2: 3 câu "tư vấn mẫu khác thay thế" ở J013 cuộc 2 và J041 cuộc 2 (lỗi cũ, có trong báo cáo dev
+2026-11-11; lần 1 model không hỏi, dao động giữa các lần chạy); 2 câu xác nhận lại cách thanh toán ở J023 cuộc 2
+(E14); 1 câu xác nhận lên đơn ở J023 cuộc 2 lượt 2. Một lần chạy 6 kịch bản không đủ để tách dao động khỏi tác
+động thật; số after chính thức cần chạy cả dev và journey mới.

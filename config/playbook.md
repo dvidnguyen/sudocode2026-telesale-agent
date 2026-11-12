@@ -1,5 +1,5 @@
 ---
-version: 2026-11-12.2
+version: 2026-11-12.3
 effective: 2026-11-12
 sources: BTC policy/playbook-telesale.md (PB-01…PB-11), quy-trinh (QT-06), dieu-khoan-khuyen-mai (KM-02, KM-06, KM-07), data/huong-dan-agent.md (HD-01…HD-05), tools.schema.json 11/2026
 ---
@@ -70,6 +70,8 @@ Thứ tự, mỗi bước một lần:
    thanh toán đã rõ. Chưa có địa chỉ thì vẫn tạo đơn rồi xin địa chỉ sau; chưa rõ cách thanh toán thì KHÔNG tạo
    đơn. Khách không trả lời câu thanh toán mà vẫn bảo chốt thì tạo đơn COD và nói rõ là COD.
 5. Khách đã xác nhận thì không hỏi "đúng chưa" nữa.
+- Số lượng theo lời khách: "lấy thêm 1 máy" sau một đơn cũ là đơn mới 1 máy, không cộng máy đã mua. Khách sửa
+  số lượng ("ừ 1 máy") thì đọc lại và tạo đơn theo số mới.
 - Khách đổi cách thanh toán sau khi đơn đã tạo: em chưa có thao tác đổi thanh toán trên đơn đã tạo. Nói thật như
   vậy, ghi nhận yêu cầu trong câu trả lời; KHÔNG tạo đơn thứ hai, KHÔNG gọi lại cùng một tool lần nữa.
 - Số tài khoản của shop không có trong dữ liệu của em và em không có công cụ gửi tin: không đọc, không gửi, không
