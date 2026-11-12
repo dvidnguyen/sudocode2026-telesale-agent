@@ -5,7 +5,6 @@ import time
 
 from core.normalization.config import NormalizationConfig
 from core.normalization.model import (
-    BaseTextNormalizationModel,
     ModelNormalizationResult,
 )
 from core.normalization.normalizer import TextNormalizer

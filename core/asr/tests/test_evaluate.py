@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from types import SimpleNamespace
 
 from core.asr.evaluate import evaluate_asr_dataset
 from core.asr.schemas import ASRErrorInfo, ASRResult

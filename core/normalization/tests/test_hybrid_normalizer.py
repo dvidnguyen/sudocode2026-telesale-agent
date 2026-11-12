@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from core.normalization.config import NormalizationConfig
-from core.normalization.model import BaseTextNormalizationModel, ModelNormalizationResult
+from core.normalization.model import ModelNormalizationResult
 from core.normalization.normalizer import TextNormalizer
 
 VIETNAM_TZ = ZoneInfo("Asia/Ho_Chi_Minh")

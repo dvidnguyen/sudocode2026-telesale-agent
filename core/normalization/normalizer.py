@@ -154,7 +154,6 @@ class TextNormalizer:
 
         pre_model_text = current
         model_used = False
-        model_accepted = False
         model_latency_ms = 0.0
         client_init_latency_ms = 0.0
         device = "cpu"
@@ -207,7 +206,6 @@ class TextNormalizer:
                     )
 
                 current = restored_text
-                model_accepted = True
                 if current != pre_model_text:
                     events.append(NormalizationEvent("model_correction", pre_model_text, current))
 

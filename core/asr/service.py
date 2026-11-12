@@ -4,7 +4,7 @@ from core.asr.config import ASRConfig
 from core.asr.exceptions import AudioProcessingError
 from core.asr.preprocessor import AudioInput, AudioPreprocessor
 from core.asr.schemas import ASRErrorInfo, ASRResult
-from core.asr.transcriber import BaseTranscriber, FasterWhisperTranscriber, get_transcriber
+from core.asr.transcriber import BaseTranscriber, get_transcriber
 
 
 class ASRService:

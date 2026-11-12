@@ -4,7 +4,6 @@ import wave
 from pathlib import Path
 from unittest.mock import MagicMock
 
-import pytest
 
 from core.asr.config import ASRConfig
 from core.asr.evaluate import evaluate_asr_dataset
@@ -69,7 +68,7 @@ def test_phowhisper_transcriber_with_mocked_pipeline(tmp_path: Path) -> None:
 
 
 def test_evaluate_asr_with_normalized_metrics(tmp_path: Path) -> None:
-    audio1 = _create_wav(tmp_path / "a1.wav")
+    _create_wav(tmp_path / "a1.wav")  # the dataset below points at this file
     dataset_file = tmp_path / "eval.json"
     dataset_file.write_text(
         """{

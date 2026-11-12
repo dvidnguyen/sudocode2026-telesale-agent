@@ -4,7 +4,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 import pytest
 
-from core.normalization.structured_itn import StructuredITN, parse_spoken_number
+from core.normalization.structured_itn import StructuredITN
 
 VIETNAM_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 FIXED_REF = datetime(2026, 11, 12, 10, 0, tzinfo=VIETNAM_TZ)

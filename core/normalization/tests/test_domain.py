@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from core.normalization.domain import DomainCorrector, DomainLexicon
+from core.normalization.domain import DomainCorrector
 
 
 @pytest.fixture

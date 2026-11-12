@@ -12,7 +12,6 @@ except ImportError:
     torch = None
 
 from core.asr.schemas import ASRErrorInfo, ASRResult
-from core.asr.service import ASRService
 from core.input_processing.processor import InputProcessor
 from core.normalization.config import NormalizationConfig
 from core.normalization.normalizer import TextNormalizer

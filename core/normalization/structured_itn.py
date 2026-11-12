@@ -56,8 +56,6 @@ def parse_under_thousand(text: str) -> int | None:
 
     total = 0
     hundreds = 0
-    i = 0
-    n = len(tokens)
 
     # 1. Look for 'trăm'
     if "trăm" in tokens:
@@ -91,7 +89,6 @@ def parse_under_thousand(text: str) -> int | None:
         if not tokens:
             return total
 
-    rem_text = " ".join(tokens)
     rem_val = _parse_two_digit(tokens)
     if rem_val is not None:
         return total + rem_val
