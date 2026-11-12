@@ -116,10 +116,12 @@ class PhoWhisperTranscriber(BaseTranscriber):
 
         started = perf_counter()
         try:
+            chunking = {"chunk_length_s": self.config.chunk_length_s} if self.config.chunk_length_s > 0 else {}
             output = pipe(
                 str(audio.path),
                 return_timestamps=True,
                 generate_kwargs={"language": self.config.language, "task": "transcribe"},
+                **chunking,
             )
             raw_text = output.get("text", "")
             chunks = output.get("chunks", [])
@@ -184,11 +186,12 @@ class PhoWhisperTranscriber(BaseTranscriber):
                 if "/" not in model_id and "\\" not in model_id:
                     model_id = f"vinai/PhoWhisper-{model_id}"
 
-                device = 0 if (self.config.device == "cuda" and torch.cuda.is_available()) else -1
+                device, dtype = _torch_device(self.config.device, torch)
                 self._pipe = pipeline(
                     task="automatic-speech-recognition",
                     model=model_id,
                     device=device,
+                    dtype=dtype,
                 )
             except Exception as exc:
                 raise ASRModelError(
@@ -215,6 +218,16 @@ def _create_model(config: ASRConfig) -> Any:
         device=config.device,
         compute_type=config.compute_type,
     )
+
+
+def _torch_device(requested: str, torch: Any) -> tuple[Any, Any]:
+    """(device, dtype) for a transformers pipeline. "cuda" uses CUDA when present; "auto" picks CUDA, then
+    Apple GPU (MPS), then CPU; GPUs run fp16, CPU fp32."""
+    if requested in ("cuda", "auto") and torch.cuda.is_available():
+        return 0, torch.float16
+    if requested == "auto" and getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        return "mps", torch.float16
+    return -1, torch.float32
 
 
 def _read_pcm16(path: Any) -> Any:
