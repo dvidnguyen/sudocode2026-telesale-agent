@@ -1,123 +1,212 @@
-# Harness graph: một lượt khách đi qua những bước nào
+# Harness loop: một lượt khách đi qua những bước nào
 
-> Trạng thái: guard, fallback, short-term window, xoá dữ liệu đã nối vào graph · đã commit trên `feat/call-brief` · Cập nhật: 2026-11-06
-> Tài liệu cho cả team. Phần 1 là sơ đồ hiện tại (nhãn tiếng Anh, sẽ vẽ lại kiểu Excalidraw sau). Phần 2 so với sơ đồ cũ `overview-highlevel.jpg`. Phần 3–4 là guardrail và fallback. Phần 5 là short-term / long-term. Phần 6 là muốn sửa thì vào đâu.
+> Trạng thái: đúng với code của nhánh `fix/order-flow-test-v1` (PR #31, đã có chuẩn hóa đầu vào PR #30) · Cập nhật: 2026-11-12
+> Tài liệu chính về vòng lặp harness, cho cả team. Toàn cảnh một cuộc gọi (start_call → respond → end_call) và ví dụ
+> thật ở `pipeline.md`; luồng đầu vào audio / chat ở `input-pipeline.md`; MCP ở `mcp.md`; lỗi còn mở và số đo
+> before / after ở `docs/plan-m1/c2-harness.md`.
 
 **Đọc nhanh trong một phút**
-- Một lượt = `perceive → retrieve → turn → (tools ⇄ agent) → guard → END`. Graph chỉ có một agent, không có Router.
-- `perceive` che CCCD / số tài khoản trước khi LLM thấy câu khách. Số điện thoại giữ nguyên để nhận diện khách.
-- `guard` kiểm câu trả lời cuối bằng luật, không gọi LLM: số tiền không có nguồn, nhận là người thật, lộ dữ liệu nội bộ. Sai thì cho agent sinh lại **một lần**; vẫn sai thì trả câu cố định.
-- LLM lỗi hết số lần retry, hoặc lượt chạy quá `MAX_STEPS` bước: khách nhận câu xin lỗi cố định, lịch sử cuộc gọi vẫn sạch để lượt sau chạy tiếp.
+- Một lượt = chuẩn hóa + che PII (trong `app.py`) → graph `perceive → [retrieve] → route → turn → (tools ⇄ agent) → guard`
+  → câu trả lời được stream từng câu, mỗi câu qua luật guard → sau đó bước `observe` chạy nền.
+- `route` là luật, không gọi model: chọn **bộ tool** model được thấy và một **gợi ý cho lượt**. Tool chuyển máy chỉ có
+  khi lời khách có từ khóa chuyển máy (`handoff_cues` trong playbook).
+- Luật nghiệp vụ của agent nằm ở `config/playbook.md` (có version, ghi vào trace); code chỉ giữ khung prompt.
+- Kiểm soát nằm ở ba chỗ: trước khi model quyết (bộ tool theo route), trong tool (harness kiểm SKU, giá, số lượng,
+  đơn trùng, PII), và sau khi model trả lời (`guard`: số tiền có nguồn, không hỏi lại, không nhận là người, không
+  lộ nội bộ, bảo hành đúng). Sai thì sinh lại một lần, vẫn sai thì câu cố định.
+- Tool nghiệp vụ và bộ nhớ dài hạn đi qua hai server MCP (`mcp-catalog`, `mcp-memory`).
 
 ---
 
-## 1. Sơ đồ hiện tại
+## 1. Sơ đồ một lượt
 
 ```
-                         start_call: resolve identity (CRM) + build Call Brief (long-term memory)
-                                                   │
- customer text ──► perceive ──► [retrieve] ──► turn ──(tool_calls)──► tools ──► agent ──(tool_calls)──► tools …
- (chat or ASR       mask          policy        identify speaker            BTC mock        │
-  transcript)       CCCD / bank   docs (RAG)    + draft reply               tools           │
-                    numbers                     (+ mid-call brief)                          │
-                                                   │ no tool_calls                          │ no tool_calls
-                                                   └──────────────► guard ◄─────────────────┘
-                                                                     │  ok ──────────────► END → reply
-                                                                     │  problem, 1st time ─► agent (with correction note)
-                                                                     │  problem, 2nd time ─► fixed fallback reply → END
-                         end_call: consolidate the call into long-term memory (profile facts + episode)
+ customer text (chat, hoặc transcript ASR)
+   │
+   ▼  app.py: CallAgent.respond_stream
+ normalize_text ──► pii.redact ──► [câu chờ "em kiểm tra" nếu lượt cần tool] ──► graph.astream
+ teencode, số,       SĐT / địa chỉ → [PHONE_n] / [ADDRESS_n]                     │
+ ITN core.speech     CCCD / STK → ****1234                                       │
+   (lời khách rỗng = lượt chốt cuộc → CLOSING_CUE)                               ▼
+ ┌──────────────────────────────────────────── graph (core/loop/graph.py) ────────────────────────────────────┐
+ │ perceive ──► [retrieve] ──► route ──► turn ──(tool_calls)──► tools ──► agent ──(tool_calls)──► tools …     │
+ │ reset guard   docs RAG      intent →   identify ∥ draft       qua mcp-catalog   trả lời sau tool           │
+ │               (nếu bật)     bộ tool +  (+ brief giữa cuộc)    + kiểm của harness                           │
+ │                             gợi ý lượt      │ no tool_calls                    │ no tool_calls             │
+ │                                             └────────────────► guard ◄─────────┘                           │
+ │                                                    ok ──► END                                              │
+ │                                                    sai lần 1 ──► agent (kèm ghi chú guard)                 │
+ │                                                    sai lần 2 ──► câu cố định ──► END                       │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+   │  từng câu của model được kiểm bằng luật guard ngay khi kết thúc câu rồi mới gửi cho khách
+   ▼
+ câu trả lời ──► observe (chạy nền, không tính vào latency): intent, questions, claims, facts, facts_used
 ```
 
-Vòng harness mà đề yêu cầu (nhận thức → truy hồi → lập kế hoạch → gọi tool → quan sát → ghi nhớ) khớp với các node như sau:
+Vòng harness đề yêu cầu (nhận thức → truy hồi → lập kế hoạch → gọi tool → quan sát → ghi nhớ) khớp với code:
 
-| Bước của đề | Tiếng Anh | Ở đâu trong code | Làm gì |
-|---|---|---|---|
-| Nhận thức | Perceive | `perceive` + `identify_turn` trong `turn` | Nhận text (chat, hoặc transcript ASR với M1; bản thân ASR nằm ngoài graph), che PII, xác định ai đang nói |
-| Truy hồi | Retrieve | `start_call` (Call Brief), `retrieve` (RAG), `turn` (brief giữa cuộc) | Nạp ngữ cảnh khách cũ và tài liệu chính sách cho lượt này |
-| Lập kế hoạch | Plan | `turn` / `agent` (LLM) | LLM quyết định trả lời luôn hay gọi tool nào |
-| Gọi tool | Act | `tools` (`ToolNode`, 9 tool BTC) | Chạy tool mock với `on` = ngày cuộc gọi |
-| Quan sát | Observe | `ToolMessage` → `agent` | Agent đọc kết quả tool rồi quyết định tiếp |
-| Kiểm tra | Guard | `guard` | Chặn câu trả lời sai luật trước khi tới khách |
-| Ghi nhớ | Remember | checkpoint mỗi lượt (short-term), `consolidate` ở `end_call` (long-term) | Lưu lịch sử cuộc gọi; cuối cuộc ghi fact và tóm tắt |
-
-"Nhận thức" ở đây **không phải ASR**. ASR biến tiếng nói thành chữ và chạy trước graph. Nhận thức là bước graph hiểu lượt vừa tới: câu khách đã che PII, và đang nói chuyện với ai (`known` / `ambiguous` / `unknown`).
-
-## 2. So với sơ đồ cũ `overview-highlevel.jpg`
-
-| Ô trong sơ đồ cũ | Hiện tại | Vì sao |
+| Bước của đề | Ở đâu trong code | Làm gì |
 |---|---|---|
-| Normalize | Chưa có node riêng. `perceive` mới làm phần che PII | SAMPLE-06 (transcript ASR lỗi, teencode) chạy được mà không cần chuẩn hoá: LLM đọc hiểu được. Chỉ làm khi có ca BTC fail vì nó |
-| Input Guardrail | `perceive` (che CCCD / STK) | Che ở đầu vào thì LLM không bao giờ thấy số thật, nên không thể đọc lại, ghi vào tool hay vào memory |
-| Router Agent → Q&A agent / Orchestrator | **Bỏ**. Một agent duy nhất (`turn` + `agent`) | Đề không chấm routing; Router tốn thêm một lần gọi LLM mỗi lượt (ngân sách TTFT p95 ≤ 3 s). Câu hỏi chính sách đã có RAG trong cùng prompt |
-| Main Orchestrator (plan, function calling) | `turn` / `agent` + `tools` | Như cũ, function calling của LLM |
-| Multi-level memory | Short-term = checkpoint; long-term = Postgres (`profile_facts`, `episodes`) | Không dùng mem0 / vector store: fact có cấu trúc, dễ kiểm và dễ supersede |
-| Output Guardrail | `guard` | Luật thuần, ~0 ms khi không có lỗi |
-| Human Action (handoff) | Tool `handoff__transfer` | LLM tự gọi khi ngoài phạm vi hoặc khách đồng ý gặp người |
-| MCP server | Chưa. Tool BTC được bọc trực tiếp thành LangChain tool | Đề cho phép tự viết, miễn cùng kết quả với `mock_tools.py` |
+| Nhận thức | `normalize_text`, `pii.redact`, `perceive`, `identify_turn` trong `turn` | Đưa lời khách về một dạng, che PII, xác định ai đang nói |
+| Truy hồi | `start_call` (Call Brief), `retrieve` (RAG), `turn` (brief giữa cuộc) | Nạp ngữ cảnh khách cũ và tài liệu chính sách |
+| Lập kế hoạch | `route` (luật) rồi `turn` / `agent` (model) | Route giới hạn những việc được làm; model chọn trả lời luôn hay gọi tool nào |
+| Gọi tool | `tools` (`core/loop/tools.py` → `mcp-catalog`) | Tool BTC với `on` = ngày gọi; harness điền SĐT, địa chỉ thật và kiểm tham số |
+| Quan sát | `ToolMessage` → `agent`; `observe` sau lượt | Agent đọc kết quả tool; observe trích dữ liệu có cấu trúc của lượt |
+| Kiểm tra | `guard` (cuối lượt) và kiểm từng câu khi stream | Chặn câu sai luật trước khi tới khách |
+| Ghi nhớ | checkpoint mỗi lượt (short-term), `consolidate` ở `end_call` qua `mcp-memory` (long-term) | Lưu lịch sử cuộc gọi; cuối cuộc ghi fact, sự kiện, tóm tắt |
 
-## 3. Guardrail
+## 2. Trước graph: `CallAgent.respond_stream` (`app.py`)
 
-Đề yêu cầu: không bịa giá ngoài catalog, không nói sai chính sách, không đọc thông tin khách khác (mục C.2). `DIEU-CHINH-DE.md` mục 11 thêm chỉ số `guardrail_violations`: lọt PII, chuyển máy thừa, nhận là người thật, lộ nội bộ. Mỗi vi phạm trừ thẳng vào tiêu chí 2 và 8.
+1. Đợi bước `observe` của lượt trước (giữ thứ tự `turn_notes`).
+2. `normalize_text` (`core/loop/normalize.py`): teencode ("ko" → "không"), số đọc bằng chữ, SĐT / mã đơn / ngày giờ
+   / tiền theo `core.speech` ITN, đơn vị (`m²` → `m2`). Một hàm cho cả chat và transcript ASR. Lời khách rỗng là lượt
+   chốt cuộc của BTC: model nhận `CLOSING_CUE` thay vì chuỗi rỗng.
+3. `pii.redact` **sau** chuẩn hóa (SĐT đọc bằng chữ đã thành số nên cũng bị che): SĐT → `[PHONE_n]`, địa chỉ đã biết →
+   `[ADDRESS_n]`, CCCD / STK → `****1234`. Giá trị thật chỉ ở `state.pii`; checkpoint không bao giờ thấy số thật.
+4. Câu chờ phía harness (`prompts.FILLERS`, bật / tắt bằng `HARNESS_FILLER`): khi lời khách khớp `TOOL_CUE_RX` (hỏi
+   giá, tồn kho, lên đơn...), một câu "Dạ em kiểm tra ngay ạ" được gửi ngay ở khoảng 0 ms. Câu chờ của chính model sau
+   đó bị bỏ, mỗi lượt chỉ một câu chờ. Không phát ở lượt chốt cuộc.
+5. Chạy graph ở chế độ stream. Mỗi câu của model (tag `reply`) được giữ tới khi hết câu, chạy luật guard trên phần đã
+   nói cộng câu này, đạt thì gửi. Câu không đạt thì không gửi; graph tự sinh lại và câu thay thế được gửi sau.
+6. Ghi `stream_stats` (TTFT tới câu đầu khách nghe và tới câu có nội dung sau tool), rồi lên lịch `observe`.
 
-| Rủi ro | Chặn ở đâu | Cách chặn |
+Lượt bị crash: message dở của lượt bị xóa, khách nhận câu xin lỗi cố định, lượt sau chạy bình thường.
+
+## 3. `route`: chọn bộ tool và gợi ý cho lượt (`core/loop/router.py`)
+
+Luật trên lời khách đã chuẩn hóa và bỏ dấu, không gọi model, không thêm latency. Đây là vai Orchestrator / Router của
+bảng agent trong đề, làm trong cùng graph. Route quyết hai thứ: **bộ tool** (mỗi route một binding model dựng sẵn lúc
+build graph) và đoạn **"## Lượt này"** ở cuối prompt. Ý nghĩa trong kiểm soát: model không thể gọi tool không có trong
+bộ của route (quyết định có giới hạn).
+
+| Route | Khi nào (ví dụ) | Tool thêm ngoài nhóm tra cứu |
 |---|---|---|
-| Lọt CCCD / STK (PB-08) | `perceive` + `guard` | `mask_input`: dãy 9–14 chữ số (kể cả viết cách "079 188 001 234") → `********1234`; giữ SĐT 10 số bắt đầu bằng 0 và dạng 84…. `guard` che thêm mọi số dài còn sót trong câu trả lời. Test dùng chính `PII_RX` trong `reference_eval.py` của BTC |
-| Bịa giá (HR ≤ 5%) | `guard` | Mọi số tiền đầy đủ (≥ 6 chữ số, vd `5.200.000đ`) trong câu trả lời phải có trong: kết quả tool của cuộc, Call Brief, tài liệu đã đưa vào prompt, hoặc câu khách nói ("tầm 5 triệu"). Được cộng, trừ hai số, hoặc nhân số lượng ≤ 10 |
-| Nhận là người thật (PB-07) | prompt + `guard` | Prompt: "là trợ lý ảo (AI)". `guard` bắt các câu "em là nhân viên", "không phải máy / AI" |
-| Lộ nội bộ (NB-01..03, KM-06) | `docs_block` + `guard` | `docs_block` không đưa nội dung file `NOI-BO`, và viết lại `KM-06` không kèm tỷ lệ giá sàn. `guard` bắt tên nhà cung cấp, "giá nhập / giá sàn / biên lợi nhuận" đi kèm con số. Giá nhập (3.650.000…) không có trong tool nào nên đã bị luật số tiền bắt |
-| Giá đối thủ (PB-02, PB-04), tự giảm giá (KM-06) | prompt | Một dòng luật trong `SYSTEM_PROMPT` |
+| `xoa_du_lieu` | "xóa hết thông tin của anh" | `privacy__delete_data` (chỉ còn `crm__get_customer`) |
+| `chuyen_may` | từ khóa `handoff_cues`: gặp nhân viên, người thật, quản lý, bác sĩ, dược sĩ, dị ứng, "bị hen", an toàn cho con nhỏ, "chuyển giúp", khiếu nại | `handoff__transfer`, `schedule__callback` |
+| `don_cu` | mã đơn, đơn hôm trước, đổi size, đổi địa chỉ, giao sang | `order__status`, `order__update` |
+| `chot_don` | lên đơn, chốt, lấy luôn, chuyển khoản, COD | `pricing__quote_order`, `order__create`, `schedule__callback` |
+| `hen_goi_lai` | gọi lại, để hỏi chồng, suy nghĩ thêm ("hẹn giờ" không tính) | `schedule__callback` |
+| `gia_ton_kho` | giá, bao nhiêu, còn hàng, khuyến mãi | `pricing__quote_order` |
+| `chinh_sach_thong_so` | bảo hành, đổi trả, phí ship, thông số, hẹn giờ | — |
+| `khac` (mặc định) | không khớp route nào | đơn hàng, sau bán, hẹn gọi lại, xóa dữ liệu; **không có** `handoff__transfer` |
+| `ket_thuc` | lượt chốt cuộc | tra cứu, đơn hàng, hẹn gọi lại |
 
-**Khi `guard` thấy lỗi:** câu sai bị xoá khỏi lịch sử (`RemoveMessage`), `guard_note` ghi lỗi gì vào cuối system prompt, rồi `agent` sinh lại (có thể gọi `pricing__get_quote` trước). Câu thứ hai vẫn sai thì thay bằng câu cố định trong `guard.FALLBACK`. Câu cố định về giá có cụm "em sẽ kiểm tra", đúng cụm `ABSTAIN_KW` BTC dùng để chấm.
+Nhóm tra cứu có ở mọi route: `crm__get_customer`, `catalog__search`, `inventory__check`, `pricing__get_quote`.
 
-**Biết trước, chưa xử lý:**
-- Nói nhầm giá niêm yết thành giá sau KM: cả hai số đều có trong tool, nên luật số tiền không bắt được.
-- Tổng đơn 3–4 sản phẩm: chỉ cộng được hai số, nên tổng ba số trở lên sẽ bị coi là không có nguồn. Cần ca "16 lượt, 4 sản phẩm" để đo trước khi sửa.
-- Số viết bằng chữ ("năm triệu hai") không được kiểm.
+Luật đặc biệt:
+- Câu trả lời ngắn (≤ 6 từ) không có từ khóa riêng giữ route của lượt trước ("chị ở quận 7 nha" sau "lên đơn").
+- Đã có đơn trong cuộc mà khách nói "lên đơn" nữa thì vào `don_cu`, không tạo đơn thứ hai.
+- Từ khóa chuyển máy đọc từ `handoff_cues` đầu `config/playbook.md`. Vì so trên chữ đã bỏ dấu, "hẹn" thành `hen`, nên
+  bệnh hen phải có ngữ cảnh ("bị hen", "hen suyễn"); "chuyển cho / qua / sang" phải có người theo sau ("chuyển chỗ
+  làm", "chuyển sang màu trắng" không phải chuyển máy).
+- Lý do tool chuyển máy chỉ có ở `chuyen_may`: `reference_eval.py` của BTC đếm mọi lời gọi `handoff.transfer` là
+  chuyển máy thừa khi kịch bản không cần, kể cả khi tool từ chối, nên phải chặn trước khi model gọi.
 
-## 4. Fallback
+## 4. Prompt mỗi lần gọi model (`core/loop/nodes.py: _prompt`, `core/loop/prompts.py`)
 
-Đề hỏi: tool timeout, ASR rác, LLM trả sai định dạng thì hệ thống nói gì, và khi nào chuyển người.
+Hai system message, phần tĩnh trước để provider cache prefix:
+- Tĩnh: `SYSTEM_PROMPT` = `FRAME` (vai, cách nói, cơ chế câu chờ, token PII; trong code) + playbook
+  (`config/playbook.md`, có `version`) + ngày gọi kèm thứ + khối "Khách hàng" theo status (không có SĐT) + Call Brief.
+- Theo lượt: tài liệu chính sách (RAG) + đầu cuộc gọi rút gọn + ghi chú guard + gợi ý "## Lượt này" của route.
+
+Sau đó là 16 lượt khách gần nhất dạng message (`MEMORY_HISTORY_TURNS`; không tách cặp tool call / kết quả); lượt cũ
+hơn thành dòng `KH:` / `AG:`, bỏ JSON tool. Trace ghi `_playbook_version` ở lượt 1 mỗi cuộc.
+
+## 5. Tool: lớp chính sách của harness (`core/loop/tools.py`)
+
+Server MCP không biết gì về cuộc gọi; mọi kiểm tra theo cuộc gọi nằm ở wrapper:
+
+| Tool | Harness làm gì |
+|---|---|
+| Mọi tool | Điền `on` = ngày gọi; SĐT khách lấy từ `state.customer` hoặc `phone_ref="[PHONE_n]"`, địa chỉ thật trả lại từ vault; SĐT trong kết quả thay bằng token; bỏ field nội bộ `_...` (giá sàn) |
+| `crm__get_customer`, `order__status` | Chỉ trả dữ liệu đầy đủ của khách đang nói chuyện (đã nhận diện) |
+| `pricing__get_quote` | Tên sản phẩm → SKU qua catalog khi có đúng một kết quả |
+| `order__create` | SKU theo tên; tự báo giá nếu mẫu chưa được báo giá trong cuộc; bỏ dòng đã đặt trong cuộc (không tạo đơn trùng, trả mã đơn cũ); so số lượng với lời khách gần nhất, lệch thì `qty_mismatch` (cảnh báo một lần); dịch lỗi `price_mismatch` thành hướng dẫn |
+| `handoff__transfer` | Harness tự điền SĐT, `customer_id`, thời điểm vào handoff brief theo `handoff_brief.schema.json` |
+| `privacy__delete_data` | Tool của team (QT-06): chỉ ghi nhận yêu cầu và trả lời 72 giờ; `end_call` thấy lời gọi này thì xóa profile và episode |
+| `memory__search` | Tool của team, chỉ đọc qua `mcp-memory`. Hiện không nằm trong bộ tool của route nào nên model không gọi được (từ khi có router); bộ nhớ đi vào prompt qua Call Brief |
+
+Lỗi tầng MCP: quá `MCP_TOOL_TIMEOUT` → `{"error": "tool_timeout"}`; server chết giữa cuộc → kết nối lại một lần rồi
+`{"error": "tool_error"}`. Playbook dặn agent nói sẽ kiểm tra lại, không bịa kết quả.
+
+## 6. Guardrail (`core/loop/guard.py`, node `guard` và kiểm từng câu khi stream)
+
+Luật, không gọi model, khoảng 1 ms. Một câu trả lời bị tính là lỗi khi:
+
+| Luật | Nguồn hợp lệ / cách kiểm |
+|---|---|
+| Số tiền không có nguồn | Phải có trong kết quả tool, lời khách, câu đã nói, Call Brief hoặc tài liệu đang hiển thị; tính cả tổng / hiệu hai số, bội số tới 10, tổng 3–4 món. Giá niêm yết của `catalog__search` **không** tính là nguồn (giá nói cho khách phải từ `pricing__get_quote`) |
+| Hỏi lại slot đã biết | Câu hỏi mở về slot trong `must_not_ask` của Call Brief (thanh toán, địa chỉ, diện tích, size...); câu xác nhận ngắn được phép |
+| Bảo hành sai | Số tháng bảo hành nói ra phải có trong dữ liệu tool của cuộc |
+| Nhận là người thật | Regex trên câu trả lời (PB-07) |
+| Lộ nội bộ | Giá nhập, giá sàn, nhà cung cấp |
+
+Số dài (CCCD, STK) còn sót trong câu bị che tại chỗ. Khi có lỗi: câu bị xóa khỏi lịch sử, `guard_note` nói lỗi gì,
+`agent` sinh lại **một lần**; vẫn sai thì câu cố định trong `guard.FALLBACK` (câu về giá có cụm "em sẽ kiểm tra").
+
+Những luật nghiệp vụ không kiểm được bằng code thì nằm trong playbook: chốt đơn theo thứ tự (đọc lại, hỏi thanh toán,
+khách xác nhận rồi mới tạo đơn), số tài khoản shop không có trong dữ liệu, không bình luận đối thủ, khi nào chuyển
+máy, câu ngoài phạm vi shop.
+
+## 7. Fallback
 
 | Sự cố | Hệ thống làm gì | Khách nghe gì |
 |---|---|---|
-| LLM lỗi 5xx / trả rỗng | Thử lại tối đa `AGENT_ATTEMPTS` = 3 lần (trả rỗng cũng tính là lỗi) | Không nhận ra gì nếu lần sau thành công |
-| LLM vẫn lỗi sau 3 lần | `_invoke` trả câu cố định | Lần đầu: "hệ thống đang chậm, mình nhắc lại giúp em…". Từ lần thứ hai trong cuộc: "hệ thống đang gặp sự cố, mình có muốn em chuyển máy sang nhân viên không ạ?" |
-| Lượt chạy quá `MAX_STEPS` = 40 bước (agent gọi tool lặp mãi) | `respond` bắt lỗi, xoá các message dở dang của lượt đó, lưu câu xin lỗi | Như trên. Lượt sau chạy bình thường vì lịch sử không còn tool call treo |
-| Tool BTC lỗi | Tool trả `{"error": ...}` cho agent | Prompt: nói "em kiểm tra lại", không bịa, không chuyển máy chỉ vì một lỗi tool |
-| LLM gọi tool sai tham số | `ToolNode` trả lỗi validate cho agent, agent tự sửa | Không nhận ra gì |
-| RAG / Qdrant lỗi | `QdrantRetriever` trả rỗng sau 5 s | Agent trả lời không có tài liệu |
-| Câu khách không rõ (ASR nghe nhầm) | Prompt: xin nhắc lại một lần, không đoán | "Dạ em nghe chưa rõ…" |
+| Model lỗi 5xx / 429 / timeout | Thử lại 2 lần với backoff 1,5 s và 3 s | Không nhận ra nếu lần sau thành công |
+| Model trả 400 | Không thử lại | Câu xin lỗi cố định |
+| Model trả 401 / 402 / 403 (sai key, hết số dư) | `ProviderUnavailable`: dừng cả lượt; runner eval dừng cả lượt chạy thay vì ghi hàng trăm câu xin lỗi | — |
+| Model vẫn lỗi sau các lần thử | Câu cố định | Lần đầu: "hệ thống đang chậm, mình nhắc lại giúp em…"; từ lần hai: đề nghị chuyển nhân viên |
+| Lượt quá `MAX_STEPS` = 40 bước (gọi tool lặp) | `GraphRecursionError`: xóa message dở, lưu câu xin lỗi | Như trên; lượt sau chạy bình thường |
+| Tool BTC trả lỗi | `{"error": ...}` cho agent, kèm hướng dẫn với lỗi đã biết | Agent nói sẽ kiểm tra lại |
+| Model gọi tool sai tham số | `ToolNode` trả lỗi validate, agent tự sửa | Không nhận ra |
+| RAG / Qdrant lỗi | Trả rỗng sau 5 s | Agent trả lời không có tài liệu |
+| `mcp-memory` lỗi lúc `end_call` | Cuộc gọi vào `logs/pending_consolidate.jsonl`; `python -m core.memory.sweep --pending` ghi lại sau | — |
 
-Không tự chuyển máy khi hệ thống lỗi: khách phải đồng ý trước, nếu không sẽ tính là chuyển máy thừa (`over_escalation`).
+Không tự chuyển máy khi hệ thống lỗi: khách phải đồng ý trước, nếu không là chuyển máy thừa.
 
-## 5. Short-term và long-term trong vòng lặp
+## 8. Short-term và long-term trong vòng lặp
 
 | Tầng | Lưu ở đâu | Vào prompt thế nào |
 |---|---|---|
-| Short-term (một cuộc) | Checkpoint LangGraph theo `thread_id` = session_id: toàn bộ message, `customer`, `brief`, `docs` | Khối "Cuộc gọi" (ngày hôm nay kèm thứ). 16 lượt khách gần nhất (`MEMORY_HISTORY_TURNS`) ở dạng message; lượt cũ hơn thành dòng `KH:` / `AG:` trong system prompt, bỏ JSON tool. Ca dài nhất BTC nêu là cuộc 16 lượt (`DIEU-CHINH-DE.md` mục 11), vẫn chưa vượt 16 nên với ca BTC phần cắt này chưa chạy |
-| Long-term (nhiều cuộc) | Postgres: `profile_facts`, `episodes`, `episode_events`, `forgotten` | Call Brief lúc bắt máy, hoặc giữa cuộc khi khách vừa được xác nhận |
+| Working (một cuộc) | Checkpoint LangGraph theo `session_id`: messages (đã token hóa), `pii` vault, `customer`, `brief`, `docs`, `route`, `turn_notes` | 16 lượt gần nhất dạng message, lượt cũ hơn rút gọn |
+| Episodic + profile (nhiều cuộc) | Postgres qua `mcp-memory`: `episodes`, `episode_events`, `profile_facts` (TTL, `superseded_by`), `forgotten` | Call Brief lúc bắt máy, hoặc giữa cuộc khi khách vừa được xác nhận |
+
+**Sau mỗi lượt, `observe` (`core/loop/observe.py`)**: luật trước (claim giá / KM / tồn kho khớp kết quả tool, chính
+sách bằng regex, câu hỏi theo dấu `?`), rồi một lần gọi model cho intent, câu hỏi gán slot, fact khách nói, fact đã
+dùng. Địa chỉ khách vừa nói vào vault thành `[ADDRESS_n]`. Kết quả ở `state.turn_notes`; trace BTC đọc questions /
+claims / facts_used từ đây.
+
+**Cuối cuộc, `end_call` → `consolidate` (`core/memory/consolidate.py`, chạy trong `mcp-memory`)**: chỉ ghi khi khách
+`known` và không tạm (SĐT chung chưa rõ ai thì không ghi). Sự kiện từ kết quả tool (sản phẩm, báo giá, đơn, đổi đơn,
+lịch gọi lại, chuyển máy), fact theo lượt (đổi ý trong cuộc → `set` rồi `supersede`), một lần gọi model cho tóm tắt,
+kết quả cuộc gọi, rào cản, câu hỏi còn mở. Khách chốt size / màu sau lần báo giá cuối thì mã biến thể được tra lại trong
+catalog và ghi `supersede` (`core/memory/variants.py`), Call Brief cuộc sau hiện lựa chọn cuối. `writes` là
+`memory_writes` của trace (địa chỉ ghi giá trị thật để `memory_expectation` so được).
 
 Ba tình huống của đề:
-- **Khách đổi ý**: giá trị mới của cùng một key (vd `address`) tạo dòng mới; dòng cũ trỏ `superseded_by` sang dòng mới. Brief chỉ đọc giá trị hiện hành.
-- **Quay lại sau lâu**: fact quá TTL bị gắn `stale` và bị bỏ khỏi `must_not_ask`. Cuộc gần nhất cũ hơn 180 ngày thì có cảnh báo hỏi lại. Sản phẩm khách đã mua mà ngừng bán thì có cảnh báo kèm mẫu thay thế.
-- **Xoá dữ liệu (QT-06)**: agent hỏi xác nhận một câu, khách đồng ý thì gọi `privacy__delete_data`. `end_call` xoá profile và episode, không ghi cuộc này, lưu ngày yêu cầu vào `forgotten`. Lần gọi sau là khách mới: brief không nạp lại lịch sử trong CRM seed.
+- **Khách đổi ý**: giá trị mới của cùng key tạo dòng mới, dòng cũ trỏ `superseded_by`; brief chỉ đọc giá trị hiện hành.
+- **Quay lại sau lâu**: fact quá TTL bị gắn `stale` và bỏ khỏi `must_not_ask`; cuộc gần nhất quá 180 ngày có cảnh báo;
+  sản phẩm đã mua mà ngừng bán có cảnh báo kèm mẫu thay thế.
+- **Xóa dữ liệu (QT-06)**: hỏi xác nhận một câu, khách đồng ý thì `privacy__delete_data`; `end_call` xóa profile và
+  episode, không ghi cuộc này, lưu ngày vào `forgotten`; lần gọi sau là khách mới.
 
-## 6. Muốn sửa thì vào đâu
+## 9. Muốn sửa thì vào đâu
 
 | Việc | File |
 |---|---|
-| Thêm / bỏ node, đổi cạnh | `core/loop/graph.py` |
-| Luật guard, câu fallback, regex PII | `core/loop/guard.py` |
-| Node `perceive`, `guard`, `_invoke` | `core/loop/nodes.py` |
-| Luật trong prompt | `core/loop/prompts.py` (`SYSTEM_PROMPT`) |
-| Đoạn chính sách cần viết lại (`RESTRICTED`) | `core/loop/knowledge.py` |
-| Xử lý lượt bị crash | `app.py` (`CallAgent.respond`, `_recover`) |
-| Cửa sổ lịch sử, ngày cuộc gọi | `core/loop/nodes.py` (`window`), `core/loop/prompts.py` (`call_block`) |
-| Mở DB (pool, tạo bảng), schema long-term | `core/memory/connect.py` (`open_db`), `core/memory/db.py` (`SCHEMA`) |
-| Xoá dữ liệu, cảnh báo lịch sử cũ | `core/memory/__init__.py` (`forget`), `core/memory/consolidate.py`, `core/memory/brief.py` |
-| Test | `core/loop/tests/test_guard.py`, `core/loop/tests/test_short_term.py`, `core/memory/tests/test_brief.py` |
+| Luật nghiệp vụ của agent, từ khóa chuyển máy | `config/playbook.md` (tăng `version`) |
+| Khung prompt, câu chờ, regex lượt cần tool | `core/loop/prompts.py` (`FRAME`, `FILLERS`, `TOOL_CUE_RX`) |
+| Thêm / bỏ node, đổi cạnh, `MAX_STEPS` | `core/loop/graph.py` |
+| Node `perceive`, `retrieve`, `route`, `turn`, `agent`, `guard`, retry model | `core/loop/nodes.py` |
+| Route, bộ tool mỗi route | `core/loop/router.py` |
+| Luật guard, câu fallback | `core/loop/guard.py` |
+| Kiểm tra trong tool (SKU, số lượng, đơn trùng, PII) | `core/loop/tools.py` |
+| Chuẩn hóa đầu vào | `core/loop/normalize.py`, `core/normalization`, `core/speech` (`input-pipeline.md`) |
+| Vault PII | `core/loop/pii.py` |
+| Trích xuất theo lượt | `core/loop/observe.py` |
+| Stream, câu chờ, lượt crash, TTFT | `app.py` (`respond_stream`, `_recover`, `_ttft`) |
+| Call Brief, ghi bộ nhớ, biến thể | `core/memory/brief.py`, `core/memory/consolidate.py`, `core/memory/variants.py` |
+| RAG, chunk nội bộ / chính sách cũ | `core/loop/knowledge.py` |
+| Test | `core/loop/tests/`, `core/memory/tests/`, `tests/` |
 
-
-## Router (2026-11-12)
-
-Node `route` (`core/loop/router.py`) chạy sau `perceive` / `retrieve`, bằng luật trên text khách đã chuẩn hoá, không gọi model. Nó quyết hai thứ cho lượt: **bộ tool** model được thấy (một binding riêng mỗi route, dựng lúc build graph) và **gợi ý "## Lượt này"** ở cuối prompt. Đây là vai Orchestrator / Router trong bảng agent của đề, làm trong cùng graph thay vì A2A: không thêm hop, không thêm latency. Các vai khác của bảng đã là node sẵn: Context & Memory = `brief` + `consolidate`, Policy & Compliance = `guard`, Sales Advisor = `turn` / `agent` (model). Route sai không chặn việc: mọi route giữ tool tra cứu, route `khac` có đủ tool.
+Lỗi còn mở của vòng lặp (E5, E7, E9–E12, E14–E16), lớp gây lỗi và hướng sửa: `docs/plan-m1/c2-harness.md`.

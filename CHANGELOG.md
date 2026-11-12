@@ -16,6 +16,9 @@
 
 ## [Unreleased]
 
+### Docs
+- Kiến trúc vòng lặp theo code PR #31 (2026-11-12): viết lại `docs/architecture/harness-graph.md` (sơ đồ một lượt, chuẩn hóa và PII trước graph, câu chờ và stream qua guard, route và bộ tool từng route, prompt và playbook, kiểm tra trong tool, luật guard, fallback, short-term / long-term, chỗ sửa); cập nhật `docs/architecture/pipeline.md` và sinh lại `pipeline/pipeline-overview.svg`, `pipeline/pipeline-turn.svg`. Ghi nhận: `memory__search` không nằm trong bộ tool của route nào nên model không gọi được.
+
 ### Fixed
 - Kiểm tra 20 kịch bản sau các bản sửa (`eval/runs/2026-11-12-mix20/`, 10 test v1 + 10 dev, có baseline): TSR 86,7 % (before 66,7 %), TSR ca khó 100 % (before 20 %), RQR giảm 43,1 % so baseline, chuyển máy thừa 8 → 0, HR giá & KM 6,1 % (E11). Lỗi mới E16 (mã SKU model tự đặt bị hiểu thành hết hàng).
 - Chuyển máy thừa (lỗi E1–E3): từ khóa chuyển máy chuyển vào `handoff_cues` của playbook 2026-11-12.4, router đọc từ đó; "hẹn" không còn khớp bệnh hen, "chuyển chỗ / chuyển sang màu" không còn là chuyển máy, "hẹn giờ" không còn là hẹn gọi lại; `handoff__transfer` chỉ có ở nhánh `chuyen_may`. 8 kịch bản dev: chuyển máy thừa 3 → 0, TSR giữ 100 %.

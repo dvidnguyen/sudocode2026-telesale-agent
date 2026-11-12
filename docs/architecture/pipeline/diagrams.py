@@ -23,9 +23,9 @@ s.block(335, 170, 470, 230, "1 · start_call", [
     "ghi state: on · identity · customer · brief",
 ])
 s.block(335, 440, 470, 290, "2 · respond — mỗi lượt khách", [
-    "pii.redact: SĐT / địa chỉ → [PHONE_n] / [ADDRESS_n]",
-    "graph: perceive → retrieve → turn → tools ⇄ agent → guard",
-    "trả câu trả lời cho khách",
+    "normalize_text → pii.redact: SĐT / địa chỉ → token",
+    "graph: perceive → retrieve → route → turn ⇄ tools → guard",
+    "stream từng câu qua luật guard (câu chờ trước tool)",
     "observe (chạy nền): intent · questions · claims · facts",
 ], color=CYAN)
 s.block(335, 770, 470, 170, "3 · end_call", [
@@ -39,8 +39,8 @@ s.edge([(335, 600), (300, 600), (300, 470), (335, 470)], label="lặp mỗi lư�
 s.frame(880, 150, 540, 560, "Dữ liệu")
 stores = [
     ("Postgres · checkpoint CallState\nmessages (token hóa) · pii vault · brief · turn_notes", BLUE),
-    ("Postgres · long-term memory\nprofile_facts (supersede, TTL) · episodes · episode_events", BLUE),
-    ("CRM + mock tools BTC\nkhách, giá, KM, tồn kho, đơn — theo ngày `on`", BLUE),
+    ("mcp-memory → Postgres long-term memory\nprofile_facts (supersede, TTL) · episodes · episode_events", BLUE),
+    ("mcp-catalog → CRM + mock tools BTC\nkhách, giá, KM, tồn kho, đơn — theo ngày `on`", BLUE),
     ("Qdrant · chunk chính sách (RAG, tùy chọn)", GRAY),
 ]
 for i, (lab, c) in enumerate(stores):
@@ -50,7 +50,7 @@ s.edge([(805, 585), (905, 585)], label="checkpoint · tools · docs", at=(855, 5
 s.edge([(805, 900), (830, 900), (830, 955), (1440, 955), (1440, 400), (1395, 400)], label="ghi long-term", at=(1130, 955), ldy=18, lsize=13)
 
 s.frame(880, 740, 540, 200, "Bên ngoài")
-s.text(1150, 800, "DeepSeek (API): agent · decider nhận diện · observer · extractor cuối cuộc", size=15)
+s.text(1150, 800, "LLM qua API (HARNESS_PROVIDER): agent · decider · observer · extractor", size=15)
 s.text(1150, 840, "chỉ thấy token [PHONE_n] / [ADDRESS_n], CCCD/STK đã che ****1234", size=14, color="#374151")
 s.text(1150, 880, "LangSmith: tắt khi chấm điểm", size=14, color="#6B7280")
 s.edge([(805, 700), (880, 800)], dash=True)
@@ -63,40 +63,40 @@ s.save(OUT / "pipeline-overview.svg")
 # 2. One respond turn -----------------------------------------------------------------------
 s = Svg(1800, 1150, "02 · Một lượt respond — từ câu khách đến bộ nhớ")
 s.pill(300, 130, 260, 56, "Khách nói một câu")
-s.box(170, 210, 260, 76, "pii.redact (app.py)\nSĐT → [PHONE_n], CCCD → ****1234", size=14)
+s.box(170, 210, 260, 76, "normalize_text → pii.redact (app.py)\nSĐT → [PHONE_n], CCCD → ****1234", size=13)
 s.edge([(300, 158), (300, 210)])
 s.box(170, 320, 260, 60, "perceive · reset guard", size=15)
 s.edge([(300, 286), (300, 320)])
 s.box(170, 414, 260, 70, "retrieve (nếu bật RAG)\ncâu ≥ 4 từ → docs", stroke=GRAY, dash="6 4", size=14)
 s.edge([(300, 380), (300, 414)])
-s.box(130, 520, 340, 96, "turn\nnháp câu trả lời  ∥  identify (decider, chỉ khi cần)\nđổi khối Khách hàng / Call Brief → sinh lại", stroke=CYAN, size=14)
+s.box(130, 520, 340, 96, "route (luật): bộ tool + gợi ý lượt\nturn: nháp  ∥  identify (decider, chỉ khi cần)\nđổi Khách hàng / Call Brief → sinh lại", stroke=CYAN, size=14)
 s.edge([(300, 484), (300, 520)])
 s.diamond(300, 690, 110, 50, "có tool_calls?")
 s.edge([(300, 616), (300, 640)])
-s.box(520, 650, 300, 80, "tools (BTC mock)\nharness điền on · SĐT · địa chỉ thật\nkết quả che SĐT, bỏ field nội bộ", size=13)
+s.box(520, 650, 300, 80, "tools (qua mcp-catalog)\nharness điền on · SĐT · địa chỉ thật\nkiểm SKU · số lượng · đơn trùng", size=13)
 s.edge([(410, 690), (520, 690)], label="có", at=(465, 672), ldy=0)
 s.box(520, 770, 300, 60, "agent · trả lời sau tool", stroke=CYAN, size=15)
 s.edge([(670, 730), (670, 770)])
 s.edge([(820, 800), (860, 800), (860, 690), (820, 690)], label="tool_calls nữa", at=(880, 672), ldy=0, lanchor="start")
 s.edge([(520, 800), (300, 800), (300, 740)], arrow=False)
-s.diamond(300, 900, 130, 56, "guard: giá có nguồn?\nkhông nhận là người?\nkhông lộ nội bộ?", size=12)
+s.diamond(300, 900, 130, 56, "guard: giá có nguồn?\nkhông hỏi lại · bảo hành đúng?\nkhông nhận là người · nội bộ?", size=11)
 s.edge([(300, 740), (300, 844)], label="không", at=(312, 790), ldy=0, lanchor="start")
 s.box(520, 870, 260, 60, "sinh lại 1 lần (ghi chú guard)", stroke=PEACH, size=14)
 s.edge([(430, 900), (520, 900)], label="sai", at=(475, 882), ldy=0)
 s.edge([(780, 900), (930, 900), (930, 800), (820, 800)], arrow=True)
 s.box(520, 960, 260, 60, "vẫn sai → câu cố định", stroke=RED, size=14)
 s.edge([(650, 930), (650, 960)], dash=True)
-s.pill(300, 1050, 260, 56, "Trả lời khách")
+s.pill(300, 1050, 260, 56, "Trả lời (stream)")
 s.edge([(300, 956), (300, 1022)], label="ok", at=(312, 990), ldy=0, lanchor="start")
 s.edge([(520, 990), (440, 990), (440, 1050), (430, 1050)], arrow=True)
 
 s.frame(1000, 120, 760, 420, "Prompt mỗi lần gọi agent (nodes.py: _prompt)")
 rows = [
-    "SYSTEM_PROMPT: trợ lý ảo, giá từ tool, PB-07, QT-06, token SĐT",
+    "SYSTEM_PROMPT = FRAME (code) + playbook (config/playbook.md)",
     "Ngày gọi `on` + thứ (quy đổi 'chiều mai')",
     "Khách hàng: tên / xưng hô theo status — KHÔNG có SĐT",
     "Khách quay lại (Call Brief): sản phẩm, giá cũ vs hôm nay, must_not_ask",
-    "Tài liệu chính sách (docs) · lịch sử cũ rút gọn · ghi chú guard",
+    "Docs RAG · lịch sử cũ rút gọn · ghi chú guard · gợi ý lượt (route)",
     "16 lượt gần nhất dạng message (không tách tool call / result)",
 ]
 for i, r in enumerate(rows):

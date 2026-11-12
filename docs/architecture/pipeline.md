@@ -1,11 +1,11 @@
 # Pipeline đầy đủ: từ lúc nhận input đến khi ghi bộ nhớ
 
-> Trạng thái: đúng với code trên nhánh `feat/c1-pii-observe-dataset-quality` · Cập nhật: 2026-11-07
+> Trạng thái: đúng với code trên nhánh `fix/order-flow-test-v1` (PR #31, đã có PR #30) · Cập nhật: 2026-11-12
 > Tài liệu cho cả team. Đọc từ trên xuống: toàn cảnh một cuộc gọi, rồi từng bước với file / hàm, dữ liệu vào ra và ví dụ thật. Chi tiết từng phần có tài liệu riêng: `harness-graph.md` (graph, guard, fallback), `identity.md` (khách là ai), `rag.md` (RAG chính sách).
 
 **Đọc nhanh trong một phút**
 - Một cuộc gọi = `start_call` (khách là ai + Call Brief) → nhiều lần `respond` (mỗi lượt khách) → `end_call` (ghi long-term memory). Tất cả qua `CallAgent` trong `app.py`; CLI, runner eval, UI sau này chỉ là adapter gọi ba hàm đó.
-- Mỗi `respond`: che PII → graph LangGraph (`perceive → [retrieve] → turn → tools ⇄ agent → guard`) → trả câu trả lời → **sau đó** chạy nền bước `observe` trích intent / questions / claims / facts của lượt.
+- Mỗi `respond`: chuẩn hóa → che PII → graph LangGraph (`perceive → [retrieve] → route → turn → tools ⇄ agent → guard`) → câu trả lời stream từng câu, mỗi câu qua luật guard → **sau đó** chạy nền bước `observe` trích intent / questions / claims / facts của lượt. Chi tiết vòng lặp (route, tool, guard, fallback): `harness-graph.md`.
 - Dữ liệu cá nhân: SĐT và địa chỉ thành token `[PHONE_n]`, `[ADDRESS_n]` ngay trước checkpoint; số thật chỉ nằm trong `state.pii`, được trả lại đúng lúc gọi tool. CCCD / STK che vĩnh viễn (`****1234`).
 - Bộ nhớ ba tầng: working = `CallState` checkpoint Postgres theo `session_id`; episodic + profile = bảng Postgres ghi ở `end_call`; Call Brief đọc hai tầng đó ở `start_call`.
 
@@ -27,20 +27,20 @@ Sơ đồ sinh bằng `python docs/architecture/pipeline/diagrams.py docs/archit
  └──────────────────────────────────────────────────────────────────────────────────────────────────┘
                                      │  (mỗi lượt khách)
  ┌─ respond(text) ────────────────────▼───────────────────────────────────────────────────────────┐
- │  đợi observe lượt trước  →  pii.redact(text, state.pii)  →  HumanMessage("… [PHONE_1] …")       │
+ │  đợi observe lượt trước → normalize_text → pii.redact(text, state.pii) → HumanMessage(token)    │
  │                                                                                                 │
- │  graph:  perceive ──► [retrieve] ──► turn ──(tool_calls)──► tools ──► agent ──(tool_calls)──► … │
- │          reset guard    docs RAG      identify ∥ draft        BTC mock   trả lời sau tool        │
+ │  graph:  perceive ─► [retrieve] ─► route ─► turn ──(tool_calls)──► tools ──► agent ──► …        │
+ │          reset guard  docs RAG     bộ tool   identify ∥ draft      mcp-catalog trả lời sau tool │
  │                                           │ no tool_calls                 │ no tool_calls       │
  │                                           └──────────► guard ◄────────────┘                     │
  │                                                        │ ok → END → câu trả lời cho khách        │
  │                                                        │ sai → agent sinh lại 1 lần → câu cố định│
- │  trả reply  ──►  observe (nền): intent, questions, claims, facts, facts_used → state.turn_notes  │
+ │  stream reply ─► observe (nền): intent, questions, claims, facts, facts_used → state.turn_notes │
  │                  địa chỉ khách vừa nói → state.pii["[ADDRESS_1]"], message đổi sang token        │
  └──────────────────────────────────────────────────────────────────────────────────────────────────┘
                                      │
  ┌─ end_call ─────────────────────────▼───────────────────────────────────────────────────────────┐
- │  đợi observe  →  consolidate: tool events + turn_notes facts + 1 lần LLM (summary, considering)  │
+ │  đợi observe → mcp-memory consolidate: tool events + turn_notes facts + 1 lần LLM (summary…)    │
  │  → episodes / episode_events / profile_facts (Postgres)  →  ConsolidateResult.writes            │
  └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -66,8 +66,10 @@ Latency Call Brief đo từ `started` (lúc nhận SĐT) đến khi dict xong: 4
 
 **(a) Trước graph — `app.py: respond`**
 1. `_join`: đợi task `observe` của lượt trước (giữ thứ tự ghi `turn_notes`).
-2. `pii.redact(text, state.pii)` (`core/loop/pii.py`): SĐT (`0xxx`, `+84…`, có dấu chấm / cách) → `[PHONE_n]`, cùng số thì cùng token trong suốt cuộc; địa chỉ đã có trong vault → `[ADDRESS_n]`; dãy 9–14 chữ số khác → `****1234`. Vault mới ghi vào `state.pii`.
-3. `graph.ainvoke({"messages": [HumanMessage(masked)], "pii": vault})`. Checkpoint lưu input này, nên **số thật không bao giờ vào checkpoint**.
+2. `normalize_text` (`core/loop/normalize.py`, `input-pipeline.md`): teencode, số / SĐT / tiền / ngày giờ đọc bằng chữ (ITN `core.speech`), đơn vị. Chạy **trước** khi che nên SĐT đọc bằng chữ cũng bị che. Lời khách rỗng = lượt chốt cuộc (BTC 11/2026), model nhận `CLOSING_CUE`.
+3. `pii.redact(text, state.pii)` (`core/loop/pii.py`): SĐT (`0xxx`, `+84…`, có dấu chấm / cách) → `[PHONE_n]`, cùng số thì cùng token trong suốt cuộc; địa chỉ đã có trong vault → `[ADDRESS_n]`; dãy 9–14 chữ số khác → `****1234`. Vault mới ghi vào `state.pii`.
+4. Câu chờ phía harness (`prompts.FILLERS`) gửi ngay khi lời khách khớp `TOOL_CUE_RX` (hỏi giá, tồn kho, lên đơn); mỗi lượt một câu chờ.
+5. `graph.astream({"messages": [HumanMessage(masked)], "pii": vault})`. Checkpoint lưu input này, nên **số thật không bao giờ vào checkpoint**. Mỗi câu của model được kiểm bằng luật guard ngay khi hết câu rồi mới gửi.
 
 **(b) Trong graph — `core/loop/graph.py`, node ở `core/loop/nodes.py`**
 
@@ -75,20 +77,21 @@ Latency Call Brief đo từ `started` (lúc nhận SĐT) đến khi dict xong: 4
 |---|---|---|
 | `perceive` | Che lại lần nữa (cho caller gọi graph trực tiếp), reset `guard_note` / `guard_attempts` | không |
 | `retrieve` (chỉ khi có retriever) | Câu ≥ 4 từ → tìm chunk chính sách (BM25 + ColBERT, Qdrant) → `state.docs`; câu ngắn giữ docs lượt trước | không (encoder local) |
+| `route` | Luật trên lời khách đã bỏ dấu (`core/loop/router.py`): chọn bộ tool model được thấy và gợi ý "## Lượt này"; tool chuyển máy chỉ có khi lời khách có từ khóa `handoff_cues` của playbook | không |
 | `turn` | Chạy **song song**: (1) bản nháp câu trả lời với prompt hiện tại; (2) `identify_turn` — chỉ khi cần (SĐT chung chưa rõ ai, hoặc câu có `[PHONE_n]`) gọi decider LLM với văn bản đã che tên / số. Nếu nhận diện làm đổi khối "Khách hàng" hoặc Call Brief (khách vừa thành `known` giữa cuộc → `build_brief` ngay) thì bỏ nháp, sinh lại | 1 (+1 decider khi cần) |
-| `tools` | `ToolNode` với 10 tool (`core/loop/tools.py`): 9 tool BTC bọc lại + `privacy__delete_data`. Harness điền `on`, `customer_phone` (từ `state.customer` hoặc `phone_ref` → vault), địa chỉ thật từ vault; chặn `order__create` cho SKU chưa báo giá; lọc `crm__get_customer` / `order__status` theo khách đang nói; kết quả che SĐT bằng token, bỏ field `_…` nội bộ | không |
+| `tools` | `ToolNode` (`core/loop/tools.py`) qua `mcp-catalog`: 10 tool BTC (gồm `pricing__quote_order`) + `privacy__delete_data`; model chỉ thấy bộ tool của route. Harness điền `on`, `customer_phone` (từ `state.customer` hoặc `phone_ref` → vault), địa chỉ thật từ vault; `order__create` phân giải SKU theo tên, tự báo giá mẫu chưa báo, bỏ dòng đã đặt trong cuộc, so số lượng với lời khách; lọc `crm__get_customer` / `order__status` theo khách đang nói; kết quả che SĐT bằng token, bỏ field `_…` nội bộ | không |
 | `agent` | Trả lời sau khi có kết quả tool, hoặc sinh lại theo `guard_note` | 1 mỗi vòng |
-| `guard` | Luật, không LLM (`core/loop/guard.py`): số tiền trong câu phải có trong tool / brief / docs / lời khách (kể cả tổng, hiệu, bội số); không nhận là người thật; không lộ giá nhập / giá sàn / nhà cung cấp. Sai → xoá câu, `agent` sinh lại 1 lần với ghi chú; vẫn sai → câu cố định. Số dài sót trong câu bị che tại chỗ | không |
+| `guard` | Luật, không LLM (`core/loop/guard.py`): số tiền trong câu phải có trong tool / brief / docs / lời khách (kể cả tổng, hiệu, bội số, tổng 3–4 món; giá niêm yết của `catalog__search` không tính); không hỏi mở lại slot trong `must_not_ask`; số tháng bảo hành phải có trong dữ liệu tool; không nhận là người thật; không lộ giá nhập / giá sàn / nhà cung cấp. Sai → xoá câu, `agent` sinh lại 1 lần với ghi chú; vẫn sai → câu cố định. Số dài sót trong câu bị che tại chỗ | không |
 
-Prompt mỗi lần gọi `turn` / `agent` (`nodes.py: _prompt`): `SYSTEM_PROMPT` + khối ngày gọi + khối "Khách hàng" (theo status; **không có SĐT**) + khối "Khách quay lại (Call Brief)" + docs + lịch sử cũ rút gọn + ghi chú guard, rồi 16 lượt gần nhất dạng message. Phần tĩnh đứng trước để provider cache.
+Prompt mỗi lần gọi `turn` / `agent` (`nodes.py: _prompt`): `SYSTEM_PROMPT` (= `FRAME` trong code + luật nghiệp vụ từ `config/playbook.md`) + khối ngày gọi + khối "Khách hàng" (theo status; **không có SĐT**) + khối "Khách quay lại (Call Brief)", rồi phần theo lượt: docs + lịch sử cũ rút gọn + ghi chú guard + gợi ý của route, rồi 16 lượt gần nhất dạng message. Phần tĩnh đứng trước để provider cache.
 
-Fallback: LLM lỗi / trả rỗng → retry 3 lần → câu xin lỗi cố định (lần 2 trong cuộc đề nghị chuyển máy); lượt quá `MAX_STEPS=40` bước → `respond` dọn message dở và trả câu xin lỗi.
+Fallback (chi tiết `harness-graph.md` mục 7): LLM lỗi 5xx / 429 / timeout → thử lại 2 lần có backoff → câu xin lỗi cố định (lần 2 trong cuộc đề nghị chuyển máy); 401 / 402 / 403 → `ProviderUnavailable`, dừng cả lượt; lượt quá `MAX_STEPS=40` bước → dọn message dở và trả câu xin lỗi.
 
 **(c) Sau graph — `app.py: _observe` chạy nền, `core/loop/observe.py`**
 
 Đầu vào: message của lượt vừa xong (câu khách, tool call + kết quả, câu trả lời) và Call Brief.
 1. Luật trước: `claims_from_tools` — giá / giá niêm yết / KM còn-hết / tồn kho / ngày về hàng khớp giữa câu trả lời và kết quả tool; `return_days`, `warranty_months`, `delivery_days`, `exchange_fee_vnd` bằng regex. `questions_by_rule` (câu `?` → open / confirm). `facts_used_by_rule` (slot trong brief xuất hiện ở câu trả lời hay tham số tool).
-2. Nếu có `observer` (DeepSeek, thinking tắt): một lần gọi JSON bổ sung `intent`, `questions` gán đúng slot, claim chính sách, `facts` khách nói về mình, `facts_used` (chỉ trong slot đã biết). Lỗi → giữ bản luật, `source="llm_failed"`.
+2. Nếu có `observer` (model theo `HARNESS_PROVIDER`): một lần gọi JSON bổ sung `intent`, `questions` gán đúng slot, claim chính sách, `facts` khách nói về mình, `facts_used` (chỉ trong slot đã biết). Lỗi → giữ bản luật, `source="llm_failed"`.
 3. `facts.address` có chuỗi thật → `pii.add` vào vault, thay bằng `[ADDRESS_n]` trong facts và trong các message của lượt (cùng id), ghi `state.pii`.
 4. `aupdate_state({"turn_notes": {"<n>": note}, …})`.
 
@@ -96,12 +99,12 @@ Không cộng vào TTFT / total latency vì câu trả lời đã trả trước
 
 ### 2.3 `end_call(session_id)` — `core/memory/consolidate.py`
 
-Chỉ ghi khi `customer.status == known` và không `provisional` (SĐT chung chưa rõ ai thì không ghi: chống memory poisoning), và mỗi session một lần.
+Chạy trong server `mcp-memory` (`MemoryProxy`); server lỗi thì cuộc gọi vào `logs/pending_consolidate.jsonl`, `python -m core.memory.sweep --pending` ghi lại sau. Chỉ ghi khi `customer.status == known` và không `provisional` (SĐT chung chưa rõ ai thì không ghi: chống memory poisoning), và mỗi session một lần.
 
 | Nguồn | Thành | Ghi vào |
 |---|---|---|
 | Kết quả tool (`tool_events`, không LLM) | `product_advised`, `price_quoted`, `order_created`, `order_updated`, `callback_scheduled`, `handoff` | `episode_events` (`source="tool"`, kèm `turn`) |
-| `turn_notes[*].facts` theo thứ tự lượt | fact profile; cùng slot đổi giá trị trong cuộc → `set` rồi `supersede` | `profile_facts` (giá trị cuối; địa chỉ lưu chuỗi thật từ vault) |
+| `turn_notes[*].facts` theo thứ tự lượt | fact profile; cùng slot đổi giá trị trong cuộc → `set` rồi `supersede`; size / màu chốt sau lần báo giá cuối → mã biến thể tra lại trong catalog, `variant_sku` ghi `supersede` (`core/memory/variants.py`) | `profile_facts` (giá trị cuối; địa chỉ lưu chuỗi thật từ vault), `episode_events` (`fact_stated`) |
 | 1 lần LLM (`extract`) trên transcript đã che | `summary`, `outcome` (chỉ dùng khi tool không quyết), `considering` xếp hạng, `blockers` (không ghi trùng với blocker đang mở), `open_questions`, `resolved`, fact cho slot `turn_notes` chưa có | `episodes.summary / outcome`, `episode_events` (`source="llm"`) |
 | `privacy__delete_data` trong cuộc | xoá profile + episodes, ghi `forgotten` | QT-06; `writes = [{"op": "delete"}]` |
 
@@ -109,7 +112,7 @@ Trả `ConsolidateResult`: `writes` = `memory_writes` của trace BTC (`key`, `v
 
 ### 2.4 Cuộc gọi sau: Call Brief đọc gì
 
-`build_brief` ghép: episodes gần nhất (summary, outcome, kênh) + CRM seed sessions → `last_session`, `n_previous_sessions`; event `price_quoted` / `product_advised` (xếp hạng từ LLM lần trước) → `products_advised` tối đa 3 mẫu, **tra lại giá / KM / tồn kho hôm nay** → `stale_warnings` ("KM GIFT-FILTER báo ngày 15/10 không còn áp dụng hôm nay"); `profile_facts` còn hạn TTL → `must_not_ask`; blocker / câu hỏi còn mở; đơn + trạng thái hôm nay; cuộc gần nhất quá 180 ngày → cảnh báo địa chỉ cũ. `prompts.py: brief_block` đưa vào prompt kèm câu mở đầu đề xuất và luật "không hỏi lại".
+`build_brief` ghép: episodes gần nhất (summary, outcome, kênh) + CRM seed sessions → `last_session`, `n_previous_sessions`; event `price_quoted` / `product_advised` (xếp hạng từ LLM lần trước) → `products_advised` tối đa 3 mẫu (khách đổi biến thể sau lần báo giá thì hiện biến thể đã chọn, `quoted_sku` giữ mã đã báo), **tra lại giá / KM / tồn kho hôm nay** → `stale_warnings` ("KM GIFT-FILTER báo ngày 15/10 không còn áp dụng hôm nay"); `profile_facts` còn hạn TTL → `must_not_ask`; blocker / câu hỏi còn mở; đơn + trạng thái hôm nay; cuộc gần nhất quá 180 ngày → cảnh báo địa chỉ cũ. `prompts.py: brief_block` đưa vào prompt kèm câu mở đầu đề xuất và luật "không hỏi lại".
 
 ## 3. Ví dụ thật: SAMPLE-01 (chị Hoa, C001)
 
@@ -123,11 +126,10 @@ Cuộc 1 (`on=2026-10-15`, hotline `0984726714`):
 Cuộc 2 (`on=2026-10-17`):
 - brief: `products_advised=[AirPure Y 5.200.000đ, KM còn]`, `must_not_ask=[room_area_m2, has_children, budget_vnd, product_advised, price_quoted_vnd]`, `open_blockers=["cần hỏi ý chồng"]`, `suggested_opening="Dạ em chào chị Hoa ạ. Hôm 15/10 chị có trao đổi với bên em về Máy lọc không khí AirPure Y…"`.
 - Khách: "ok chốt đi em, giao về 12 ngõ 38 Hoàng Cầu". Agent `pricing__get_quote` (giá hôm nay) → đọc lại đơn → `order__create(sku=SKU-AP-Y, price_vnd=5200000, address=…)`. observe: `facts.address` → vault `[ADDRESS_1]`; `facts_used=[product_advised, price_quoted_vnd, blocker]`; `questions` không có slot nào trong `must_not_ask` → RQR 0.
-- `end_call`: `order_created` → outcome `chot_don`; writes `order_id`, `address` (token), blocker `delete` nếu LLM thấy đã giải quyết.
+- `end_call`: `order_created` → outcome `chot_don`; writes `order_id`, `address` (chuỗi thật từ vault, để `memory_expectation` so được), blocker `delete` nếu LLM thấy đã giải quyết.
 
-## 4. Những gì chưa nối vào pipeline (xem `docs/plan-m1/`)
+## 4. Đã nối và còn mở
 
-- Trace JSONL theo `trace_log.schema.json` + `run_eval.py` (C.4): đọc `turn_notes`, `ConsolidateResult.writes`, latency.
-- Chuẩn hóa teencode / ASR → text trước `pii.redact` (C.1 mục D, node `perceive`).
-- MCP: `mcp-memory` (brief, consolidate, search) và `mcp-catalog` (9 tool BTC) thay cho gọi trực tiếp (C.3).
-- Stream câu trả lời cuối để có TTFT thật (C.2).
+Đã nối từ bản 2026-11-07: trace JSONL + `run_eval.py` (C.4), chuẩn hóa đầu vào trước `pii.redact` (C.1 mục D, PR #30),
+MCP `mcp-memory` / `mcp-catalog` (C.3), stream câu trả lời với TTFT đo tại harness (C.2), router, playbook tách khỏi
+code, lượt chốt cuộc. Lỗi còn mở và số đo before / after: `docs/plan-m1/c2-harness.md`.
