@@ -7,6 +7,16 @@
 > 2. Mở rộng `core/asr` với kiến trúc đa backend: **Faster-Whisper** (baseline int8 CPU) và adapter **PhoWhisper** (`vinai/PhoWhisper-small`), hỗ trợ đo đạc RTF (Real-Time Factor), confidence logprob, và đánh giá phân biệt giữa Raw WER/CER và Normalized WER/CER.
 > 3. Hợp nhất `core/input_processing` điều phối xuyên suốt cả hai nguồn dữ liệu đầu vào (Voice & Chat text) với khả năng bảo vệ tính toàn vẹn 100% dữ liệu nghiệp vụ khách hàng (giá tiền, SĐT, ngày hẹn, SKU).
 
+> **Cập nhật sau khi ghép với `core/speech` (2026-11-12, nhánh `feat/c1-asr-merge`).** Báo cáo bên dưới vẫn là bản gốc của Thy. Những chỗ đã đổi:
+> - **Stage 2:** gọi `core.speech.itn` thay cho `StructuredITN`. Đo trên 586 giá trị entity của bộ 43 phiên: 99,8% so với 53,9%.
+>   - Lỗi của `StructuredITN` đã gặp: "bốn triệu tám" → 4.008.000; SĐT đọc từng số không được đổi; mã "ô đê …" bị vỡ; "mét vuông" không được đổi; "bảo hành chính hãng" → "bảo hành 09:00 hãng"; "giá hôm nay" bị đổi thành một ngày.
+>   - Module `StructuredITN` và test của nó vẫn giữ nguyên, chỉ không còn nằm trong pipeline.
+>   - Số đếm ("hai sản phẩm") giữ nguyên chữ.
+> - **Stage 4:** model seq2seq chỉ chạy khi text thật sự thiếu dấu (`accented_ratio` < 0,2, hoặc có từ teencode và < 0,45). Trước đó model bị kích hoạt ở 197/485 lượt text ASR có dấu, vì các từ "nha", "shop", "e".
+> - **Stage 5:** bước kiểm literal nhận đủ `4.890.000đ` và `35m²`. Trước đó `4.890.000đ` bị cắt còn "4.890", còn `35m²` thì bị bỏ sót.
+> - **`core/speech`** giờ có cả chiều vào (ITN, entity), không chỉ có chiều ra (TN).
+> - **`core/asr`:** faster-whisper 1.2 lỗi với `av` ≥ 15 (bản duy nhất có wheel cho Python 3.14). Adapter đọc PCM rồi truyền mảng số. Kết quả so sánh 2 model xem ở `docs/architecture/audio.md`.
+
 ---
 
 ## 1. Tổng Quan Kiến Trúc Hệ Thống (End-to-End System Flow)

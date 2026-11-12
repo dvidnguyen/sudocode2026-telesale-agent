@@ -185,7 +185,7 @@ Một key nhắc nhiều lần với giá trị khác nhau thì thành **list**.
 | Ai nói lúc nào | `BTC-Data-Vong1-TEAMS/data/asr_team/audio/Sxxx.segments.json` | ✅ |
 | Giọng, thời lượng, mốc thời gian từng lượt, RTF | `BTC-Data-Vong1-TEAMS/data/asr_team/manifest.jsonl` | ✅ |
 | Log lỗi LLM khi viết lời nói | `BTC-Data-Vong1-TEAMS/data/asr_team/spoken_errors.jsonl` | ✅ |
-| **File audio** | `BTC-Data-Vong1-TEAMS/data/asr_team/audio/Sxxx.wav` (43 file, 342 MB) | ❌ không vào git. Nằm trên HF dataset [`dvidnguyen/sudocode2026-asr-audio`](https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio) (public nhưng gated: xin quyền, chủ repo duyệt tay), revision `5f69a87`. Hoặc tự tạo lại theo mục 8 (seed cố định nên ra đúng file cũ) |
+| **File audio** | `BTC-Data-Vong1-TEAMS/data/asr_team/audio/Sxxx.wav` (43 file, 342 MB) | ❌ không vào git. Nằm trên HF dataset [`dvidnguyen/sudocode2026-asr-audio`](https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio) (public nhưng gated: xin quyền, chủ repo duyệt tay), revision `7d087c0` (S133 làm lại audio 2026-11-12). Hoặc tự tạo lại theo mục 8 (seed cố định nên ra đúng file cũ) |
 | Tổng hợp số liệu | mục 9 bên dưới; tick tiến độ ở `docs/plan-m1/c1-du-lieu-tieng-viet.md` mục D, phần còn thiếu cho M2 ở mục E | ✅ |
 
 **Tải audio về đúng chỗ:**

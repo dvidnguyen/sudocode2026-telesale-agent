@@ -20,6 +20,10 @@ flowchart LR
 - Các mô hình TTS tiếng Việt (Vbee, FPT, Coqui, ElevenLabs, v.v.) thường phát âm kém hoặc đọc sai các định dạng: số tiền (`5.200.000đ`, `4tr8`, `500k`), số điện thoại (`0917223456`), mã đơn hàng / SKU (`OD600001`, `AIR-2ND-50`), đơn vị đo (`m²`, `kg`, `ml`, `dB`), ngày giờ (`20/10/2026`, `19:30`, `9-11h`) và tên thương hiệu tiếng Anh (`AirPure X`, `Xiaomi`, `Lock&Lock`).
 - Module này chuyển đổi triệt để các ký hiệu và từ viết tắt thành **chữ viết phát âm tự nhiên (spoken words)**, đồng thời hỗ trợ linh hoạt **phương ngữ Bắc - Nam**.
 
+### Cả hai chiều dùng chung một bảng (cập nhật 2026-11-12)
+
+`core/speech` không còn chỉ có chiều ra. Nó có cả **chiều vào**: `itn.py` đổi lời nói (kết quả ASR) về số, mã và tên (`"năm triệu rưỡi"` → `5.500.000đ`, `"ô đê sáu trăm ngàn không trăm lẻ một"` → `OD600001`). `core/normalization` gọi bước này ở stage 2, thay cho `StructuredITN`. Hai chiều dùng chung `lexicon.json`, nên tên nào đọc được thì cũng đổi ngược lại được. `entities.py` lấy entity theo đúng key trong `asr/ground_truth.json` của BTC. Hàm này dùng cho cả đáp án lẫn kết quả ASR. Cách đo và kết quả xem ở `docs/architecture/audio.md`.
+
 ---
 
 ## 2. Cấu trúc thư mục
@@ -27,11 +31,14 @@ flowchart LR
 ```
 core/speech/
 ├── __init__.py           # Export API công khai (normalize, read_int, Dialect, TNResult...)
-├── lexicon.json          # Từ điển thương hiệu, mã, chữ cái & từ mượn
+├── lexicon.json          # Từ điển thương hiệu, mã, chữ cái & từ mượn; itn_aliases, itn_skip cho chiều ngược
 ├── numbers.py            # Thuật toán chuyển số thành chữ theo phương ngữ Bắc/Nam
 ├── tn.py                 # Engine chuẩn hoá chính (Regex rules + Token replacement)
+├── itn.py                # Chiều ngược: lời nói → số, mã, tên (ITN)
+├── entities.py           # Entity (price_vnd, phone, order_id, date, time, room_area_m2, payment, sku)
 └── tests/
-    └── test_tn.py        # 31 unit tests bao quát toàn bộ quy tắc chuẩn hoá
+    ├── test_tn.py
+    └── test_itn.py       # gồm test khứ hồi TN → ITN
 ```
 
 ---
