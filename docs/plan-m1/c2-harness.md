@@ -151,7 +151,7 @@ Lượt 3 (thêm câu chờ harness, chuyển máy y tế không hỏi đồng �
 Nguyên nhân từng lỗi và lớp sửa: xem bảng trong CHANGELOG và `eval/runs/2026-11-11-dev-after2/gate.json`. Còn lại sau lượt 2: CCR 67,6 (thiếu `product_advised` 11/40 vì cuộc 1 agent đọc giá từ `catalog.search` nên memory không có event sản phẩm → prompt bắt `pricing__get_quote`; `blocker` 10/20 → nhắc lại ở câu mở đầu), 2 ca chuyển máy không gọi tool vì hỏi đồng ý rồi chờ (prompt đã sửa), 1 over-escalation vì khách đòi số tài khoản (prompt đã sửa), TTFT p95 (câu chờ harness đã thêm, chưa đo).
 
 
-## Lỗi đã biết, mốc before (2026-11-12) — chưa sửa
+## Lỗi đã biết, mốc before (2026-11-12): E4, E6, E8, E13 đã sửa (xem After), còn lại chưa sửa
 
 Nguồn: đo C.4 trên test v1 (`docs/eval/round0-test-v1.md`, `eval/runs/2026-11-12-test-v1-round0/`) và lượt dev gần nhất
 (`eval/runs/2026-11-12-dev-router/`, latency ở `-seq`). Code lúc đo: `main` 5162141, gpt-4.1-mini, temperature 0, RAG
