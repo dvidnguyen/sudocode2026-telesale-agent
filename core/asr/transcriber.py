@@ -30,14 +30,18 @@ class FasterWhisperTranscriber(BaseTranscriber):
             return _error_result(exc.code, str(exc))
 
         started = perf_counter()
+        options = {"language": self.config.language, "task": "transcribe",
+                   "beam_size": self.config.beam_size, "vad_filter": self.config.vad_filter}
         try:
-            model_segments, info = model.transcribe(
-                str(audio.path),
-                language=self.config.language,
-                task="transcribe",
-                beam_size=self.config.beam_size,
-                vad_filter=self.config.vad_filter,
-            )
+            try:
+                model_segments, info = model.transcribe(str(audio.path), **options)
+            except TypeError as exc:
+                # faster-whisper 1.2 decodes files with av.open(metadata_errors=...), gone in av >= 15
+                # (the only versions with Python 3.14 wheels). The prepared file is 16 kHz mono PCM,
+                # so read it here and hand faster-whisper the samples instead.
+                if "metadata_errors" not in str(exc):
+                    raise
+                model_segments, info = model.transcribe(_read_pcm16(audio.path), **options)
             segments = tuple(
                 TranscriptSegment(
                     start=float(segment.start),
@@ -211,6 +215,17 @@ def _create_model(config: ASRConfig) -> Any:
         device=config.device,
         compute_type=config.compute_type,
     )
+
+
+def _read_pcm16(path: Any) -> Any:
+    """Mono 16-bit PCM WAV as float32 samples in [-1, 1] (the preprocessor's output format)."""
+    import wave
+
+    import numpy as np
+
+    with wave.open(str(path)) as wav:
+        frames = wav.readframes(wav.getnframes())
+    return np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
 
 
 def _is_out_of_memory(error: Exception) -> bool:
