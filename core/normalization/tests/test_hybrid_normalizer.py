@@ -46,9 +46,10 @@ def test_hybrid_voice_itn_pipeline(normalizer: TextNormalizer) -> None:
     assert "0981234567" in res3.normalized_text
     assert res3.status == "success"
 
-    # 4. Quantity + Size
+    # 4. Size (bare counts stay as words: core.speech ITN only rewrites money, phone, codes,
+    #    dates, times, areas and names, so "hai người" / "một chút" are never touched)
     res4 = normalizer.normalize("cho anh mua hai sản phẩm size m")
-    assert "mua 2 sản phẩm" in res4.normalized_text
+    assert "mua hai sản phẩm" in res4.normalized_text
     assert "size M" in res4.normalized_text
     assert "mình" not in res4.normalized_text
 

@@ -73,7 +73,8 @@ def test_model_output_flows_through_normalizer() -> None:
 
 
 def test_critical_literal_changes_preserve_original_and_require_review() -> None:
-    original = "em gọi số 0912345678 lúc 14:30, mua 2 sản phẩm size M giá 500k"
+    # Unaccented input, so the model stage runs (accented text no longer triggers it).
+    original = "e goi so 0912345678 luc 14:30, mua 2 sp size M gia 500k"
     changed = "em gọi số 0912345679 lúc 14:30, mua 3 sản phẩm size L giá 500k"
     model = FakeNormalizationModel(changed)
     result = TextNormalizer(_config(), model).normalize(original)

@@ -42,7 +42,7 @@ _SIZE_RE = re.compile(
     re.IGNORECASE,
 )
 _NUMBER_OR_CODE_RE = re.compile(
-    r"(?<!\w)(?:[a-z]{1,8}[-_]?)?\d+(?:[.,]\d+)*(?:[a-z]+)?(?:[-_][a-z0-9]+)*(?!\w)",
+    r"(?<!\w)(?:[a-z]{1,8}[-_]?)?\d+(?:[.,]\d+)*(?:[a-zđ²]+)?(?:[-_][a-z0-9]+)*(?!\w)",  # 4.890.000đ, 35m²
     re.IGNORECASE,
 )
 

@@ -16,7 +16,7 @@ from core.normalization.model import (
     get_normalization_model,
 )
 from core.normalization.schemas import NormalizationEvent, NormalizationResult
-from core.normalization.structured_itn import StructuredITN
+from core.speech.itn import itn as speech_itn
 from core.normalization.validators import (
     validate_critical_literals,
     validate_preservation_of_raw_literals,
@@ -39,12 +39,25 @@ _PROTECTED_LITERAL_RE = re.compile(
     r"0\d{9,10}|"                                      # Phone number
     r"\d{1,3}(?:\.\d{3})+(?:\s*(?:đồng|đ|vnd|vnđ))?|"  # Formatted currency
     r"SKU-[\w-]+|OD\d+|"                              # SKU / Order ID
+    r"\d+(?:[.,]\d+)?m²|"                             # Area (core.speech ITN writes 35m²)
     r"size\s+[SMLX\d]+|"                              # Size
     r"\d{1,2}/\d{1,2}(?:/\d{4})?|"                    # Date
     r"\d{1,2}:\d{2}"                                  # Time
     r")\b",
     re.IGNORECASE,
 )
+
+
+_VN_DIACRITICS = frozenset("àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ")
+
+
+def accented_ratio(text: str) -> float:
+    """Share of words with a Vietnamese diacritic. Normal text (and ASR output) is >= 0.25; unaccented
+    chat ("sp nay co ship cod k a") is ~0."""
+    words = re.findall(r"[^\W\d_]+", text.lower())
+    if not words:
+        return 1.0
+    return sum(any(c in _VN_DIACRITICS for c in w) for w in words) / len(words)
 
 
 class TextNormalizerProtocol(Protocol):
@@ -75,6 +88,7 @@ class TextNormalizer:
     def normalize(
         self, text: str, reference_datetime: datetime | None = None
     ) -> NormalizationResult:
+        """reference_datetime is kept for callers; no stage uses it since StructuredITN left stage 2."""
         started = time.perf_counter()
         events: list[NormalizationEvent] = []
 
@@ -116,12 +130,15 @@ class TextNormalizer:
         itn_latency_ms = 0.0
         if self.config.enable_itn:
             t_itn_start = time.perf_counter()
-            itn = StructuredITN(reference_datetime=reference_datetime)
-            itn_res = itn.normalize(current)
+            # Money, phone, order id, date, time, area, COD and product names: core.speech ITN,
+            # the same rules and lexicon as TN before TTS (checked on the 43-session ASR set).
+            # StructuredITN (relative dates, counts) is not chained after it: on the ASR set it turned
+            # "bảo hành chính hãng" into "bảo hành 09:00 hãng" and "giá hôm nay" into a date.
+            spoken = speech_itn(current)
             itn_latency_ms = (time.perf_counter() - t_itn_start) * 1000.0
-            if itn_res.text != current:
-                events.append(NormalizationEvent("structured_itn", current, itn_res.text))
-                current = itn_res.text
+            if spoken != current:
+                events.append(NormalizationEvent("speech_itn", current, spoken))
+                current = spoken
 
         # -------------------------------------------------------------
         # Stage 3: Domain-aware Correction (Lexicon, Brands, Size, Color)
@@ -238,8 +255,12 @@ class TextNormalizer:
         )
 
     def _should_run_model(self, text: str) -> bool:
-        """Conditionally determine if model inference is needed (teencode or unaccented)."""
-        return bool(_TEENCODE_INDICATOR_RE.search(text) or _UNACCENTED_INDICATOR_RE.search(text))
+        """Run the seq2seq model only on text that really lacks diacritics. A trigger word alone is not
+        enough: "nha", "shop", "e" are in almost every spoken turn (197/485 ASR-set turns triggered).
+        With this rule: 0/485 ground-truth turns, 0/966 ASR sentences, all teencode samples."""
+        ratio = accented_ratio(text)
+        has_indicator = bool(_TEENCODE_INDICATOR_RE.search(text) or _UNACCENTED_INDICATOR_RE.search(text))
+        return ratio < 0.2 or (has_indicator and ratio < 0.45)
 
     def _mask_critical_spans(self, text: str) -> tuple[str, dict[str, str]]:
         placeholders: dict[str, str] = {}
