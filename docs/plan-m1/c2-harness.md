@@ -151,7 +151,7 @@ Lượt 3 (thêm câu chờ harness, chuyển máy y tế không hỏi đồng �
 Nguyên nhân từng lỗi và lớp sửa: xem bảng trong CHANGELOG và `eval/runs/2026-11-11-dev-after2/gate.json`. Còn lại sau lượt 2: CCR 67,6 (thiếu `product_advised` 11/40 vì cuộc 1 agent đọc giá từ `catalog.search` nên memory không có event sản phẩm → prompt bắt `pricing__get_quote`; `blocker` 10/20 → nhắc lại ở câu mở đầu), 2 ca chuyển máy không gọi tool vì hỏi đồng ý rồi chờ (prompt đã sửa), 1 over-escalation vì khách đòi số tài khoản (prompt đã sửa), TTFT p95 (câu chờ harness đã thêm, chưa đo).
 
 
-## Lỗi đã biết, mốc before (2026-11-12): E4, E6, E8, E13 đã sửa (xem After), còn lại chưa sửa
+## Lỗi đã biết, mốc before (2026-11-12): E1–E4, E6, E8, E13 đã sửa (xem After), còn lại chưa sửa
 
 Nguồn: đo C.4 trên test v1 (`docs/eval/round0-test-v1.md`, `eval/runs/2026-11-12-test-v1-round0/`) và lượt dev gần nhất
 (`eval/runs/2026-11-12-dev-router/`, latency ở `-seq`). Code lúc đo: `main` 5162141, gpt-4.1-mini, temperature 0, RAG
@@ -301,3 +301,34 @@ Theo ngưỡng M1 của đề:
 | ID | Lỗi | Lớp | Ca | Ghi chú |
 |---|---|---|---|---|
 | E15 | Khách "lấy đôi size 38" (một đôi giày), model báo giá và tạo đơn số lượng 2; tổng 3.340.000 thay vì 1.819.000 | model | dev J018 cuộc 2 | lượt before cùng câu thì đúng 1; kiểm tra số lượng (E13) không bắt vì đơn hai sản phẩm và khách không nói số |
+
+### After lần 3 (2026-11-12): E1–E3 chuyển máy thừa
+
+Nguyên nhân (trace dev và test v1): 7/8 ca do router so từ khóa trên chữ đã bỏ dấu ("hẹn" thành `hen` khớp bệnh hen;
+"chuyển chỗ làm" thành `chuyen cho`), router xếp lượt vào `chuyen_may` và gợi ý của nhánh này đẩy model gọi
+`handoff.transfer`; 1/8 (J040 test v1) model tự đề nghị chuyển máy ở nhánh `khac` khi khách bực.
+
+Sửa:
+- Từ khóa chuyển máy nằm ở `handoff_cues` đầu `config/playbook.md` (2026-11-12.4), router đọc từ đó: bệnh hen cần ngữ
+  cảnh ("bị hen", "hen suyễn", "người hen"); "chuyển cho / qua / sang" cần người theo sau; thêm "chuyển giúp",
+  "quản lý", "nói chuyện với nhân viên", "an toàn cho con / bé / người già".
+- `handoff__transfer` chỉ có ở nhánh `chuyen_may`; nhánh `khac` không còn tool này. BTC đếm mọi lời gọi
+  `handoff.transfer` là chuyển máy thừa khi kịch bản không cần, nên phải chặn trước khi model gọi.
+- "hẹn giờ" (tính năng hẹn giờ tắt) không còn bị xếp vào nhánh hẹn gọi lại.
+
+Kiểm chứng: test router mới; quét router trên 443 lượt khách của dev và 7 mẫu BTC: 16 lượt vào `chuyen_may`, tất cả
+thuộc cuộc cần chuyển máy, không cuộc cần chuyển nào bị sót. Chạy 8 kịch bản dev (`eval/runs/2026-11-12-dev-handoff/`:
+J023, J038, J045, J011 từng bị xếp nhầm; J004, J010, J022, J042 cần chuyển máy thật):
+
+| 8 kịch bản dev | Before (`2026-11-12-dev-after`) | After |
+|---|---|---|
+| Chuyển máy thừa | 3 (J023, J038, J045) | 0 |
+| TSR | 100 % | 100 % |
+| RQR | 0 % | 12,5 % (3/24) |
+| HR giá & KM | 0 % | 8,3 % (1/12) |
+
+RQR after: 2 câu là E14 (J023 xác nhận lại cách thanh toán), 1 câu J045 "anh có muốn em chuyển luôn không" (nhánh
+không còn tool chuyển máy nên agent hỏi thay vì chuyển). HR after: J042 giá màng lọc gán cho sản phẩm chính (E11),
+J045 chu kỳ thay màng lọc thành bảo hành (E10), J010 agent nói "miễn phí giao hàng" nhưng extractor ghi
+`freeship=false` (lỗi trích xuất). Không lỗi nào do router. Lần chạy này đã có PR #30 (chuẩn hóa đầu vào), lượt
+before thì chưa.

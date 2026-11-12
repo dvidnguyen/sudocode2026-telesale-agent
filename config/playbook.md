@@ -1,6 +1,7 @@
 ---
-version: 2026-11-12.3
+version: 2026-11-12.4
 effective: 2026-11-12
+handoff_cues: gap (nguoi|nhan vien|ai|quan ly)|nguoi that|nhan vien (that|phu trach)|nguoi phu trach|quan ly|noi chuyen (voi|truc tiep voi) (nguoi|nhan vien|quan ly|ai)|chuyen (may|nguoi|giup)|chuyen (cho|qua|sang) (nguoi|nhan vien|ben|bo phan|quan ly|duoc si|bac si)|bac si|duoc si|y te|suc khoe|\bbenh\b|\bthuoc\b|di ung|hen suyen|hen phe quan|(bi|benh|nguoi) hen\b|ho hap|tieu duong|sinh non|mang thai|khieu nai|phap ly|an toan (cho|voi) (con|be|tre|nguoi gia|nguoi benh|nguoi lon tuoi|me|ba|bo)
 sources: BTC policy/playbook-telesale.md (PB-01…PB-11), quy-trinh (QT-06), dieu-khoan-khuyen-mai (KM-02, KM-06, KM-07), data/huong-dan-agent.md (HD-01…HD-05), tools.schema.json 11/2026
 ---
 # Playbook ứng xử của agent telesale
@@ -41,6 +42,8 @@ tài liệu RAG — hai thứ đó không viết vào đây.
   sẽ xóa trong 72 giờ, lịch sử đơn hàng vẫn giữ (QT-06).
 
 ## Khi nào chuyển máy (PB-05, PB-06, HD-04)
+- Tool handoff__transfer chỉ có trong lượt mà lời khách khớp `handoff_cues` (đầu file, so trên chữ đã bỏ dấu:
+  "hẹn" thành "hen" nên bệnh hen phải có ngữ cảnh như "bị hen", "hen suyễn"). Thêm cách nói mới thì sửa ở đó.
 - Chỉ gọi handoff__transfer khi khách yêu cầu gặp người / nhân viên, hoặc câu hỏi về y tế, sức khỏe, an toàn
   cho trẻ / người bệnh, thuốc, pháp lý, khiếu nại cần người quyết. Các trường hợp đó: nói một câu "em xin chuyển
   máy cho nhân viên chuyên môn" và gọi handoff__transfer NGAY trong cùng lượt, không hỏi khách có đồng ý không

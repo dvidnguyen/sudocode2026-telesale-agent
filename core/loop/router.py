@@ -13,6 +13,8 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
+from core.loop.prompts import load_playbook_meta
+
 
 def fold(text: str) -> str:
     """Lower-case, no diacritics: patterns below are written in ASCII so unaccented chat ("con hang ko") matches."""
@@ -33,12 +35,25 @@ class Intent:
     cue: str = field(default="", compare=False)
 
 
+# Handoff cues live in the playbook front matter (`handoff_cues`), folded like the text. The fallback is the same list.
+# "hẹn" folds to "hen", so asthma needs its context ("bị hen", "hen suyễn"); "chuyển cho / qua / sang" needs a person
+# after it ("chuyển chỗ làm", "chuyển sang màu trắng" are not transfers).
+DEFAULT_HANDOFF_CUES = (
+    r"gap (nguoi|nhan vien|ai|quan ly)|nguoi that|nhan vien (that|phu trach)|nguoi phu trach|quan ly"
+    r"|noi chuyen (voi|truc tiep voi) (nguoi|nhan vien|quan ly|ai)"
+    r"|chuyen (may|nguoi|giup)|chuyen (cho|qua|sang) (nguoi|nhan vien|ben|bo phan|quan ly|duoc si|bac si)"
+    r"|bac si|duoc si|y te|suc khoe|\bbenh\b|\bthuoc\b|di ung|hen suyen|hen phe quan|(bi|benh|nguoi) hen\b"
+    r"|ho hap|tieu duong|sinh non|mang thai|khieu nai|phap ly"
+    r"|an toan (cho|voi) (con|be|tre|nguoi gia|nguoi benh|nguoi lon tuoi|me|ba|bo)"
+)
+HANDOFF_RX = re.compile(load_playbook_meta().get("handoff_cues") or DEFAULT_HANDOFF_CUES, re.I)
+
 # Priority order: the first intent whose pattern matches wins.
 INTENTS: tuple[Intent, ...] = (
     Intent("xoa_du_lieu", re.compile(r"xoa (het |giup |gium |ho )?(thong tin|du lieu|so|ho so)|dung (goi|lien he|nhan)|\bxoa\b", re.I),
            ("crm__get_customer", "privacy__delete_data"),
            "Khách yêu cầu xóa dữ liệu (QT-06): hỏi xác nhận một câu; đã đồng ý thì gọi privacy__delete_data và báo 72 giờ."),
-    Intent("chuyen_may", re.compile(r"gap (nguoi|nhan vien|ai)|nguoi that|nhan vien (that|phu trach)|chuyen (may|nguoi|cho|qua|sang)|bac si|duoc si|y te|suc khoe|\bbenh\b|\bthuoc\b|di ung|\bhen\b|ho hap|tieu duong|sinh non|mang thai|khieu nai|phap ly", re.I),
+    Intent("chuyen_may", HANDOFF_RX,
            LOOKUP + ("handoff__transfer", "schedule__callback"),
            "Lời khách có dấu hiệu chuyển máy (PB-06 / khách đòi gặp người): theo playbook, nếu chuyển thì nói một câu và gọi "
            "handoff__transfer với brief đầy đủ ngay trong lượt này."),
@@ -50,7 +65,7 @@ INTENTS: tuple[Intent, ...] = (
            LOOKUP + ORDER + ("schedule__callback",),
            "Khách có ý mua (PB-09): làm theo mục Chốt đơn của playbook. Giá từ pricing__get_quote (đơn ≥ 2 máy lọc không khí: "
            "pricing__quote_order); chưa rõ cách thanh toán thì hỏi trong lượt đọc lại đơn; order__create sau khi khách xác nhận."),
-    Intent("hen_goi_lai", re.compile(r"goi lai|nhan lai|goi (cho|em|anh|chi|co) (luc|sau|tam|vao)|\bhen\b|de (anh|chi|co|em|toi|minh) (xem|hoi|suy nghi|tinh|ban)|hoi (vo|chong|ong xa|ba xa|nguoi nha|me|ba)|xem them|suy nghi", re.I),
+    Intent("hen_goi_lai", re.compile(r"goi lai|nhan lai|goi (cho|em|anh|chi|co) (luc|sau|tam|vao)|\bhen\b(?!\s+gio\b)|de (anh|chi|co|em|toi|minh) (xem|hoi|suy nghi|tinh|ban)|hoi (vo|chong|ong xa|ba xa|nguoi nha|me|ba)|xem them|suy nghi", re.I),
            LOOKUP + ("schedule__callback",),
            "Khách muốn để sau / hẹn gọi lại (PB-03): chốt một khung giờ cụ thể và gọi schedule__callback; ngày nghỉ thì tool "
            "tự dời, báo lại ngày tool trả về."),
@@ -62,8 +77,9 @@ INTENTS: tuple[Intent, ...] = (
            "Khách hỏi chính sách / thông số: trả lời theo tài liệu (mục Tài liệu chính sách) và catalog; không có trong tài liệu "
            "thì nói chưa có thông tin và ghi nhận (PB-05)."),
 )
-FALLBACK = Intent("khac", None, LOOKUP + ORDER + AFTER_SALES + ("schedule__callback", "handoff__transfer", "privacy__delete_data"),
-                  "")
+# No handoff__transfer here: a transfer is only possible on a turn with a cue (bounded action). BTC counts every
+# handoff.transfer call in the trace as over-escalation when the scenario needs none, blocked or not.
+FALLBACK = Intent("khac", None, LOOKUP + ORDER + AFTER_SALES + ("schedule__callback", "privacy__delete_data"), "")
 CLOSING = Intent("ket_thuc", None, LOOKUP + ORDER + ("schedule__callback",),
                  "Lượt chốt cuộc gọi: khách đã nói xong. Nếu khách đã đồng ý mua mà chưa có đơn thì đọc lại đơn và gọi "
                  "order__create ngay; nếu khách hẹn lại mà chưa đặt lịch thì schedule__callback; còn lại chào và kết thúc.")
