@@ -11,7 +11,7 @@ import time
 from collections.abc import Callable
 from datetime import date, datetime
 
-from core.memory import LongTermMemory
+from core.memory import LongTermMemory, variants
 from core.memory.config import FACT_TTL_DAYS
 
 Tools = dict[str, Callable[..., dict]]  # BTC `mock_tools.TOOLS`, e.g. tools["pricing.get_quote"]
@@ -107,6 +107,7 @@ def _products(focus: list[tuple[dict, str]], tools: Tools, on: str, phone: str |
         products.append({
             "sku": sku, "name": name, "reason": reason, "price_quoted_vnd": q.get("price_quoted_vnd"), "promo_code": promo,
             "promo_still_active": active, "quoted_on": q.get("quoted_on"),
+            **({"quoted_sku": q["quoted_sku"]} if q.get("quoted_sku") else {}),  # customer changed variant after the quote
             "price_today_vnd": today.get("final_price_vnd"), "promos_today": sorted(today_codes),
             "in_stock_today": stock.get("in_stock"),
         })
@@ -156,6 +157,32 @@ def _call_facts(events: list[dict]) -> dict[str, dict]:
     return out
 
 
+def _when(e: dict, i: int) -> tuple:
+    """Order of an event in the customer's history: call date, turn (end of call last), then write order."""
+    return (str(e.get("call_date")), e["turn"] if e.get("turn") is not None else 10**6, i)
+
+
+def _chosen_variants(focus: list[tuple[dict, str]], events: list[dict]) -> list[tuple[dict, str]]:
+    """A quoted variant the customer later changed (`fact_stated` `variant_sku` of the same product, said after the
+    quote) is shown as the variant they chose; the old quote stays as `quoted_sku` / `price_quoted_vnd`."""
+    quoted_at: dict[str, tuple] = {}
+    chosen: dict[str, tuple[tuple, str]] = {}  # parent product → (when, variant SKU)
+    for i, e in enumerate(events):
+        p = e["payload"]
+        if e["type"] == "price_quoted" and p.get("sku"):
+            quoted_at[p["sku"]] = _when(e, i)
+        elif e["type"] == "fact_stated" and p.get("key") == "variant_sku" and (v := variants.variant_of(p.get("value"))):
+            chosen[v["parent"]] = (_when(e, i), p["value"])
+    out = []
+    for q, reason in focus:
+        v = variants.variant_of(q["sku"])
+        pick = chosen.get(v["parent"]) if v else None
+        if pick and pick[1] != q["sku"] and pick[0] > quoted_at.get(q["sku"], ()):
+            q = {**q, "sku": pick[1], "quoted_sku": q["sku"]}
+        out.append((q, reason))
+    return out
+
+
 async def read_memory(memory: LongTermMemory, customer_id: str, on: str) -> dict:
     """Everything the brief takes from long-term memory alone (the precomputed part): no CRM, no tools.
 
@@ -171,8 +198,8 @@ async def read_memory(memory: LongTermMemory, customer_id: str, on: str) -> dict
         "episodes": episodes,
         "facts": facts,
         "events": events,
-        "focus": _focus([e for e in events if e["type"] == "price_quoted"],
-                        [e for e in events if e["type"] == "product_advised"]),
+        "focus": _chosen_variants(_focus([e for e in events if e["type"] == "price_quoted"],
+                                         [e for e in events if e["type"] == "product_advised"]), events),
         "blockers": [e["payload"].get("text") for e in open_items if e["type"] == "blocker_raised"],
         "questions": [e["payload"].get("text") for e in open_items if e["type"] == "question_open"],
         "callbacks": [e["payload"] for e in events if e["type"] == "callback_scheduled"],
