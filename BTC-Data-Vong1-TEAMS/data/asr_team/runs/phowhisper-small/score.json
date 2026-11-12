@@ -1,0 +1,818 @@
+{
+ "config": "phowhisper-small",
+ "canonicalization": "Ngoài normalization_rule của BTC, cả đáp án lẫn hypotheses đổi về một dạng vùng miền trước khi tính: ngàn → nghìn, 'trăm lẻ' → 'trăm linh'. Kết quả ASR thô chạy TN (chữ số → chữ, đọc kiểu Bắc) trước khi so.",
+ "subsets": {
+  "all": {
+   "dialogues": 43,
+   "audio_min": 62.3,
+   "WER": 10.5,
+   "CER": 6.4,
+   "btc_entity_accuracy": 77.7,
+   "asr_sec": 513.6,
+   "asr_sec_per_audio_min": 8.2,
+   "rtf": 0.137,
+   "file_sec_p50": 9.74,
+   "file_sec_max": 32.87,
+   "entity_recall": {
+    "date": {
+     "n": 37,
+     "before_itn": 0.0,
+     "after_itn": 91.9,
+     "extra": 0
+    },
+    "order_id": {
+     "n": 27,
+     "before_itn": 0.0,
+     "after_itn": 66.7,
+     "extra": 1
+    },
+    "payment": {
+     "n": 21,
+     "before_itn": 0.0,
+     "after_itn": 81.0,
+     "extra": 0
+    },
+    "phone": {
+     "n": 1,
+     "before_itn": 0.0,
+     "after_itn": 0.0,
+     "extra": 1
+    },
+    "price_vnd": {
+     "n": 91,
+     "before_itn": 0.0,
+     "after_itn": 98.9,
+     "extra": 15
+    },
+    "room_area_m2": {
+     "n": 16,
+     "before_itn": 0.0,
+     "after_itn": 87.5,
+     "extra": 0
+    },
+    "sku": {
+     "n": 50,
+     "before_itn": 0.0,
+     "after_itn": 46.0,
+     "extra": 1
+    },
+    "time": {
+     "n": 22,
+     "before_itn": 0.0,
+     "after_itn": 95.5,
+     "extra": 0
+    }
+   },
+   "misses": {
+    "date": [
+     {
+      "session": "S046",
+      "label": "2026-10-19",
+      "heard": []
+     },
+     {
+      "session": "S087",
+      "label": "2026-10-23",
+      "heard": [
+       "2026-10-26",
+       "2026-10-24"
+      ]
+     },
+     {
+      "session": "S087",
+      "label": "2026-10-27",
+      "heard": [
+       "2026-10-26",
+       "2026-10-24"
+      ]
+     }
+    ],
+    "order_id": [
+     {
+      "session": "S016",
+      "label": "OD600003",
+      "heard": []
+     },
+     {
+      "session": "S040",
+      "label": "OD600006",
+      "heard": []
+     },
+     {
+      "session": "S050",
+      "label": "OD600008",
+      "heard": []
+     },
+     {
+      "session": "S054",
+      "label": "OD600013",
+      "heard": []
+     },
+     {
+      "session": "S058",
+      "label": "OD600009",
+      "heard": [
+       "OD600000"
+      ]
+     },
+     {
+      "session": "S060",
+      "label": "OD600001",
+      "heard": []
+     },
+     {
+      "session": "S131",
+      "label": "OD600016",
+      "heard": []
+     },
+     {
+      "session": "S133",
+      "label": "OD600016",
+      "heard": []
+     }
+    ],
+    "payment": [
+     {
+      "session": "S012",
+      "label": "COD",
+      "heard": []
+     },
+     {
+      "session": "S040",
+      "label": "COD",
+      "heard": []
+     },
+     {
+      "session": "S122",
+      "label": "COD",
+      "heard": []
+     },
+     {
+      "session": "S144",
+      "label": "COD",
+      "heard": []
+     }
+    ],
+    "phone": [
+     {
+      "session": "S011",
+      "label": "0929486628",
+      "heard": []
+     }
+    ],
+    "price_vnd": [
+     {
+      "session": "S016",
+      "label": 0,
+      "heard": [
+       5500000,
+       5900000,
+       5990000,
+       600003,
+       2000000
+      ]
+     }
+    ],
+    "room_area_m2": [
+     {
+      "session": "S123",
+      "label": 12,
+      "heard": []
+     },
+     {
+      "session": "S123",
+      "label": 25,
+      "heard": []
+     }
+    ],
+    "sku": [
+     {
+      "session": "S002",
+      "label": "SKU-AP-X",
+      "heard": []
+     },
+     {
+      "session": "S003",
+      "label": "SKU-AP-Y",
+      "heard": []
+     },
+     {
+      "session": "S004",
+      "label": "SKU-AP-Y",
+      "heard": []
+     },
+     {
+      "session": "S011",
+      "label": "SKU-XM-4P",
+      "heard": [
+       "SKU-FAN-SEN",
+       "SKU-FAN-DC1"
+      ]
+     },
+     {
+      "session": "S015",
+      "label": "SKU-WF-RO9",
+      "heard": []
+     },
+     {
+      "session": "S016",
+      "label": "SKU-WF-RO9",
+      "heard": []
+     },
+     {
+      "session": "S035",
+      "label": "SKU-SN-RUN2",
+      "heard": []
+     },
+     {
+      "session": "S035",
+      "label": "SKU-JK-WND",
+      "heard": []
+     }
+    ],
+    "time": [
+     {
+      "session": "S015",
+      "label": "03:00",
+      "heard": []
+     }
+    ]
+   }
+  },
+  "select": {
+   "dialogues": 10,
+   "audio_min": 18.9,
+   "WER": 10.6,
+   "CER": 6.4,
+   "btc_entity_accuracy": 74.5,
+   "asr_sec": 159.5,
+   "asr_sec_per_audio_min": 8.4,
+   "rtf": 0.14,
+   "file_sec_p50": 11.34,
+   "file_sec_max": 32.87,
+   "entity_recall": {
+    "date": {
+     "n": 8,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    },
+    "order_id": {
+     "n": 5,
+     "before_itn": 0.0,
+     "after_itn": 80.0,
+     "extra": 0
+    },
+    "payment": {
+     "n": 6,
+     "before_itn": 0.0,
+     "after_itn": 66.7,
+     "extra": 0
+    },
+    "phone": {
+     "n": 1,
+     "before_itn": 0.0,
+     "after_itn": 0.0,
+     "extra": 0
+    },
+    "price_vnd": {
+     "n": 29,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 4
+    },
+    "room_area_m2": {
+     "n": 5,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    },
+    "sku": {
+     "n": 12,
+     "before_itn": 0.0,
+     "after_itn": 50.0,
+     "extra": 0
+    },
+    "time": {
+     "n": 6,
+     "before_itn": 0.0,
+     "after_itn": 83.3,
+     "extra": 0
+    }
+   },
+   "misses": {
+    "order_id": [
+     {
+      "session": "S040",
+      "label": "OD600006",
+      "heard": []
+     }
+    ],
+    "payment": [
+     {
+      "session": "S012",
+      "label": "COD",
+      "heard": []
+     },
+     {
+      "session": "S040",
+      "label": "COD",
+      "heard": []
+     }
+    ],
+    "phone": [
+     {
+      "session": "S011",
+      "label": "0929486628",
+      "heard": []
+     }
+    ],
+    "sku": [
+     {
+      "session": "S002",
+      "label": "SKU-AP-X",
+      "heard": []
+     },
+     {
+      "session": "S003",
+      "label": "SKU-AP-Y",
+      "heard": []
+     },
+     {
+      "session": "S004",
+      "label": "SKU-AP-Y",
+      "heard": []
+     },
+     {
+      "session": "S011",
+      "label": "SKU-XM-4P",
+      "heard": [
+       "SKU-FAN-SEN",
+       "SKU-FAN-DC1"
+      ]
+     },
+     {
+      "session": "S015",
+      "label": "SKU-WF-RO9",
+      "heard": []
+     },
+     {
+      "session": "S040",
+      "label": "SKU-SN-TRK",
+      "heard": []
+     }
+    ],
+    "time": [
+     {
+      "session": "S015",
+      "label": "03:00",
+      "heard": []
+     }
+    ]
+   }
+  },
+  "heldout": {
+   "dialogues": 20,
+   "audio_min": 24.1,
+   "WER": 10.0,
+   "CER": 6.1,
+   "btc_entity_accuracy": 81.9,
+   "asr_sec": 224.3,
+   "asr_sec_per_audio_min": 9.3,
+   "rtf": 0.155,
+   "file_sec_p50": 11.69,
+   "file_sec_max": 31.61,
+   "entity_recall": {
+    "date": {
+     "n": 19,
+     "before_itn": 0.0,
+     "after_itn": 84.2,
+     "extra": 0
+    },
+    "order_id": {
+     "n": 12,
+     "before_itn": 0.0,
+     "after_itn": 58.3,
+     "extra": 1
+    },
+    "payment": {
+     "n": 10,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    },
+    "price_vnd": {
+     "n": 34,
+     "before_itn": 0.0,
+     "after_itn": 97.1,
+     "extra": 5
+    },
+    "room_area_m2": {
+     "n": 4,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    },
+    "sku": {
+     "n": 21,
+     "before_itn": 0.0,
+     "after_itn": 47.6,
+     "extra": 0
+    },
+    "time": {
+     "n": 8,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    }
+   },
+   "misses": {
+    "date": [
+     {
+      "session": "S046",
+      "label": "2026-10-19",
+      "heard": []
+     },
+     {
+      "session": "S087",
+      "label": "2026-10-23",
+      "heard": [
+       "2026-10-26",
+       "2026-10-24"
+      ]
+     },
+     {
+      "session": "S087",
+      "label": "2026-10-27",
+      "heard": [
+       "2026-10-26",
+       "2026-10-24"
+      ]
+     }
+    ],
+    "order_id": [
+     {
+      "session": "S016",
+      "label": "OD600003",
+      "heard": []
+     },
+     {
+      "session": "S050",
+      "label": "OD600008",
+      "heard": []
+     },
+     {
+      "session": "S054",
+      "label": "OD600013",
+      "heard": []
+     },
+     {
+      "session": "S058",
+      "label": "OD600009",
+      "heard": [
+       "OD600000"
+      ]
+     },
+     {
+      "session": "S060",
+      "label": "OD600001",
+      "heard": []
+     }
+    ],
+    "price_vnd": [
+     {
+      "session": "S016",
+      "label": 0,
+      "heard": [
+       5500000,
+       5900000,
+       5990000,
+       600003,
+       2000000
+      ]
+     }
+    ],
+    "sku": [
+     {
+      "session": "S016",
+      "label": "SKU-WF-RO9",
+      "heard": []
+     },
+     {
+      "session": "S035",
+      "label": "SKU-SN-RUN2",
+      "heard": []
+     },
+     {
+      "session": "S035",
+      "label": "SKU-JK-WND",
+      "heard": []
+     },
+     {
+      "session": "S046",
+      "label": "SKU-MB-PUMP1",
+      "heard": []
+     },
+     {
+      "session": "S050",
+      "label": "SKU-MB-STR1",
+      "heard": []
+     },
+     {
+      "session": "S059",
+      "label": "SKU-MB-STR1",
+      "heard": [
+       "SKU-MB-CAR"
+      ]
+     },
+     {
+      "session": "S075",
+      "label": "SKU-MB-STR1",
+      "heard": []
+     },
+     {
+      "session": "S076",
+      "label": "SKU-WF-RO9",
+      "heard": []
+     }
+    ]
+   }
+  },
+  "hard": {
+   "dialogues": 13,
+   "audio_min": 19.2,
+   "WER": 11.2,
+   "CER": 6.8,
+   "btc_entity_accuracy": 74.1,
+   "asr_sec": 129.8,
+   "asr_sec_per_audio_min": 6.8,
+   "rtf": 0.113,
+   "file_sec_p50": 9.74,
+   "file_sec_max": 27.2,
+   "entity_recall": {
+    "date": {
+     "n": 10,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    },
+    "order_id": {
+     "n": 10,
+     "before_itn": 0.0,
+     "after_itn": 70.0,
+     "extra": 0
+    },
+    "payment": {
+     "n": 5,
+     "before_itn": 0.0,
+     "after_itn": 60.0,
+     "extra": 0
+    },
+    "phone": {
+     "n": 0,
+     "before_itn": null,
+     "after_itn": null,
+     "extra": 1
+    },
+    "price_vnd": {
+     "n": 28,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 6
+    },
+    "room_area_m2": {
+     "n": 7,
+     "before_itn": 0.0,
+     "after_itn": 71.4,
+     "extra": 0
+    },
+    "sku": {
+     "n": 17,
+     "before_itn": 0.0,
+     "after_itn": 41.2,
+     "extra": 1
+    },
+    "time": {
+     "n": 8,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    }
+   },
+   "misses": {
+    "order_id": [
+     {
+      "session": "S131",
+      "label": "OD600016",
+      "heard": []
+     },
+     {
+      "session": "S133",
+      "label": "OD600016",
+      "heard": []
+     },
+     {
+      "session": "S144",
+      "label": "OD600017",
+      "heard": []
+     }
+    ],
+    "payment": [
+     {
+      "session": "S122",
+      "label": "COD",
+      "heard": []
+     },
+     {
+      "session": "S144",
+      "label": "COD",
+      "heard": []
+     }
+    ],
+    "room_area_m2": [
+     {
+      "session": "S123",
+      "label": 12,
+      "heard": []
+     },
+     {
+      "session": "S123",
+      "label": 25,
+      "heard": []
+     }
+    ],
+    "sku": [
+     {
+      "session": "S121",
+      "label": "SKU-JK-WND",
+      "heard": []
+     },
+     {
+      "session": "S122",
+      "label": "SKU-JK-WND",
+      "heard": []
+     },
+     {
+      "session": "S123",
+      "label": "SKU-AP-X",
+      "heard": []
+     },
+     {
+      "session": "S124",
+      "label": "SKU-AP-X",
+      "heard": []
+     },
+     {
+      "session": "S125",
+      "label": "SKU-AP-X",
+      "heard": []
+     },
+     {
+      "session": "S126",
+      "label": "SKU-AP-X",
+      "heard": []
+     },
+     {
+      "session": "S130",
+      "label": "SKU-SN-RUN2",
+      "heard": [
+       "SKU-SN-TRK"
+      ]
+     },
+     {
+      "session": "S143",
+      "label": "SKU-SS-AX40",
+      "heard": []
+     }
+    ]
+   }
+  }
+ },
+ "top_substitutions": [
+  {
+   "ref": "alo",
+   "hyp": "a lô",
+   "count": 38
+  },
+  {
+   "ref": "hông",
+   "hyp": "không",
+   "count": 28
+  },
+  {
+   "ref": "màng",
+   "hyp": "màn",
+   "count": 17
+  },
+  {
+   "ref": "ạ",
+   "hyp": "à",
+   "count": 15
+  },
+  {
+   "ref": "size",
+   "hyp": "sai",
+   "count": 13
+  },
+  {
+   "ref": "chị",
+   "hyp": "chỉ",
+   "count": 12
+  },
+  {
+   "ref": "cê",
+   "hyp": "xê",
+   "count": 12
+  },
+  {
+   "ref": "nha",
+   "hyp": "nhé",
+   "count": 11
+  },
+  {
+   "ref": "giôi pắc",
+   "hyp": "dôi bắt",
+   "count": 10
+  },
+  {
+   "ref": "cê ô đê",
+   "hyp": "c o d",
+   "count": 8
+  },
+  {
+   "ref": "cảm",
+   "hyp": "cám",
+   "count": 8
+  },
+  {
+   "ref": "đê",
+   "hyp": "d",
+   "count": 7
+  },
+  {
+   "ref": "pia",
+   "hyp": "pi",
+   "count": 7
+  },
+  {
+   "ref": "pia x",
+   "hyp": "pi ích",
+   "count": 6
+  },
+  {
+   "ref": "xao",
+   "hyp": "sao",
+   "count": 6
+  },
+  {
+   "ref": "giao",
+   "hyp": "dao",
+   "count": 6
+  },
+  {
+   "ref": "nha",
+   "hyp": "nhá",
+   "count": 5
+  },
+  {
+   "ref": "nhé",
+   "hyp": "nhá",
+   "count": 5
+  },
+  {
+   "ref": "cê ô",
+   "hyp": "seo",
+   "count": 5
+  },
+  {
+   "ref": "sam sung",
+   "hyp": "samsung",
+   "count": 5
+  },
+  {
+   "ref": "chín",
+   "hyp": "chính",
+   "count": 5
+  },
+  {
+   "ref": "ka",
+   "hyp": "ca",
+   "count": 5
+  },
+  {
+   "ref": "e pia x",
+   "hyp": "air bi ét",
+   "count": 5
+  },
+  {
+   "ref": "ích",
+   "hyp": "ít",
+   "count": 5
+  },
+  {
+   "ref": "sao",
+   "hyp": "sau",
+   "count": 4
+  }
+ ]
+}

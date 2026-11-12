@@ -1,0 +1,8 @@
+{
+ "config": "whispercpp-turbo",
+ "backend": "whispercpp",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "vi",
+ "decoding": "greedy, temperature 0, no prompt",
+ "machine": "macOS-26.5.1-arm64-arm-64bit-Mach-O"
+}

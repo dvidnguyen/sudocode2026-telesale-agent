@@ -56,18 +56,18 @@ def build() -> str:
     runs = _load()
     parts = []
 
-    parts.append("### 1. Chép lời: WER / CER (%)\n")
+    parts.append("### 3.1. Chép lời: WER / CER (%)\n")
     rows = [[label] + [f"{_cell(r['subsets'], n, 'WER')} / {_cell(r['subsets'], n, 'CER')}" for n, _ in SUBSETS]
             for _, label, _, r in runs]
     parts.append(_table(rows, ["Model"] + [f"WER / CER {t}" for _, t in SUBSETS]))
 
-    parts.append("\n### 2. Entity theo cách BTC chấm (%)\n")
+    parts.append("\n### 3.2. Entity theo cách BTC chấm (%)\n")
     parts.append("Cấp hội thoại: mỗi key, model chỉ cần đoán trúng một giá trị trong đáp án.\n")
     rows = [[label] + [_cell(r["subsets"], n, "btc_entity_accuracy") for n, _ in SUBSETS] for _, label, _, r in runs]
     parts.append(_table(rows, ["Model"] + [t for _, t in SUBSETS]))
 
     for name, title in (("heldout", "held-out"), ("hard", "ca khó")):
-        parts.append(f"\n### 3{'a' if name == 'heldout' else 'b'}. Từng loại entity, nhóm {title}: "
+        parts.append(f"\n### 3.3{'a' if name == 'heldout' else 'b'}. Từng loại entity, nhóm {title}: "
                      "tỷ lệ bắt đúng sau ITN % (trước ITN) · số giá trị thừa\n")
         any_run = next((r for *_, r in runs if name in r["subsets"]), None)
         ns = {k: v["n"] for k, v in any_run["subsets"][name]["entity_recall"].items()} if any_run else {}
@@ -84,7 +84,7 @@ def build() -> str:
             rows.append(row)
         parts.append(_table(rows, header))
 
-    parts.append("\n### 4. Thời gian chạy\n")
+    parts.append("\n### 3.4. Thời gian chạy\n")
     rows = []
     for config, label, device, r in runs:
         a = r["subsets"].get("all", {})
@@ -94,7 +94,7 @@ def build() -> str:
     parts.append(_table(rows, ["Model", "Thiết bị / giải mã", "Audio (phút)", "Tổng ASR (s)",
                                "s / phút audio", "RTF", "s mỗi phiên p50 / max"]))
 
-    parts.append("\n### 5. Ví dụ entity sai (nhóm held-out + ca khó)\n")
+    parts.append("\n### 3.5. Ví dụ entity sai (nhóm held-out + ca khó)\n")
     parts.append("`đáp án` → `model nghe ra` (giá trị lấy sau ITN; rỗng = không bắt được).\n")
     for config, label, _, r in runs[:2]:
         parts.append(f"\n**{label}**\n")
@@ -105,7 +105,7 @@ def build() -> str:
                                   for m in ex)
                 parts.append(f"- {KEY_VI[k]}: {shown}")
 
-    parts.append("\n### 6. Cặp từ hay nghe nhầm (đáp án → model, cả 43 phiên)\n")
+    parts.append("\n### 3.6. Cặp từ hay nghe nhầm (đáp án → model, cả 43 phiên)\n")
     for config, label, _, r in runs[:2]:
         subs = ", ".join(f"`{s['ref']}`→`{s['hyp']}` ×{s['count']}" for s in r["top_substitutions"][:10])
         parts.append(f"- **{label}:** {subs}")

@@ -1,0 +1,174 @@
+{
+ "S002": {
+  "asr_sec": 12.97,
+  "audio_sec": 78.85
+ },
+ "S003": {
+  "asr_sec": 16.06,
+  "audio_sec": 85.45
+ },
+ "S004": {
+  "asr_sec": 24.4,
+  "audio_sec": 138.92
+ },
+ "S011": {
+  "asr_sec": 25.95,
+  "audio_sec": 151.46
+ },
+ "S012": {
+  "asr_sec": 13.56,
+  "audio_sec": 84.52
+ },
+ "S014": {
+  "asr_sec": 9.74,
+  "audio_sec": 63.62
+ },
+ "S015": {
+  "asr_sec": 18.02,
+  "audio_sec": 93.34
+ },
+ "S016": {
+  "asr_sec": 19.77,
+  "audio_sec": 99.86
+ },
+ "S023": {
+  "asr_sec": 15.71,
+  "audio_sec": 87.85
+ },
+ "S024": {
+  "asr_sec": 16.26,
+  "audio_sec": 92.93
+ },
+ "S029": {
+  "asr_sec": 15.17,
+  "audio_sec": 70.7
+ },
+ "S030": {
+  "asr_sec": 8.07,
+  "audio_sec": 44.36
+ },
+ "S035": {
+  "asr_sec": 14.07,
+  "audio_sec": 73.13
+ },
+ "S036": {
+  "asr_sec": 34.47,
+  "audio_sec": 181.47
+ },
+ "S039": {
+  "asr_sec": 8.25,
+  "audio_sec": 44.32
+ },
+ "S040": {
+  "asr_sec": 18.37,
+  "audio_sec": 92.98
+ },
+ "S046": {
+  "asr_sec": 24.4,
+  "audio_sec": 116.33
+ },
+ "S050": {
+  "asr_sec": 10.48,
+  "audio_sec": 62.41
+ },
+ "S054": {
+  "asr_sec": 12.39,
+  "audio_sec": 64.68
+ },
+ "S058": {
+  "asr_sec": 15.77,
+  "audio_sec": 88.76
+ },
+ "S059": {
+  "asr_sec": 14.21,
+  "audio_sec": 45.97
+ },
+ "S060": {
+  "asr_sec": 12.36,
+  "audio_sec": 60.38
+ },
+ "S075": {
+  "asr_sec": 14.1,
+  "audio_sec": 75.82
+ },
+ "S076": {
+  "asr_sec": 8.11,
+  "audio_sec": 42.9
+ },
+ "S077": {
+  "asr_sec": 8.81,
+  "audio_sec": 47.57
+ },
+ "S078": {
+  "asr_sec": 8.93,
+  "audio_sec": 52.55
+ },
+ "S087": {
+  "asr_sec": 13.89,
+  "audio_sec": 75.6
+ },
+ "S090": {
+  "asr_sec": 25.96,
+  "audio_sec": 141.93
+ },
+ "S093": {
+  "asr_sec": 13.56,
+  "audio_sec": 71.22
+ },
+ "S108": {
+  "asr_sec": 26.21,
+  "audio_sec": 155.24
+ },
+ "S121": {
+  "asr_sec": 10.42,
+  "audio_sec": 50.72
+ },
+ "S122": {
+  "asr_sec": 14.54,
+  "audio_sec": 72.76
+ },
+ "S123": {
+  "asr_sec": 11.03,
+  "audio_sec": 60.81
+ },
+ "S124": {
+  "asr_sec": 17.07,
+  "audio_sec": 98.09
+ },
+ "S125": {
+  "asr_sec": 12.4,
+  "audio_sec": 63.71
+ },
+ "S126": {
+  "asr_sec": 24.21,
+  "audio_sec": 125.11
+ },
+ "S130": {
+  "asr_sec": 18.88,
+  "audio_sec": 100.97
+ },
+ "S131": {
+  "asr_sec": 16.75,
+  "audio_sec": 99.38
+ },
+ "S133": {
+  "asr_sec": 12.33,
+  "audio_sec": 60.09
+ },
+ "S137": {
+  "asr_sec": 9.46,
+  "audio_sec": 47.31
+ },
+ "S143": {
+  "asr_sec": 11.04,
+  "audio_sec": 56.44
+ },
+ "S144": {
+  "asr_sec": 32.6,
+  "audio_sec": 187.3
+ },
+ "S146": {
+  "asr_sec": 24.56,
+  "audio_sec": 130.0
+ }
+}
