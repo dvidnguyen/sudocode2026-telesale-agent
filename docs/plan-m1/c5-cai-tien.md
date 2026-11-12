@@ -4,6 +4,56 @@
 >
 > Phân biệt: checklist ghi yêu cầu của BTC; lựa chọn Knowledge Gap Loop và Reflection bên dưới là hướng team dự kiến thực hiện, không phải hai cơ chế duy nhất BTC cho phép.
 
+## Vấn đề
+
+BTC nêu trong case study: call center có nhiều cuộc gọi nhưng QA chỉ nghe được một phần nhỏ. Nếu không thu feedback và cải tiến, những lỗi và kinh nghiệm hữu ích tiếp tục bị bỏ qua. Các case dưới đây dùng dữ liệu giả lập; kết quả thực tế của từng lần chạy có thể khác nhau.
+
+### 1. Câu hỏi chưa trả lời được không được tổng hợp
+
+**Case đã ghi nhận — `J061 call_2`:** khách quay lại mua máy lọc Samsung AX40 giá 6.490.000đ và muốn chuyển khoản trước.
+
+- **Khách hỏi:** “Đọc lại đơn coi đúng hông rồi gửi số tài khoản shop cho chị nha.”
+- **Agent trả lời:** “Còn số tài khoản của shop thì em chưa có thông tin để đọc cho chị, em sẽ nhờ bộ phận xử lý đơn gửi chị ngay ạ.”
+- Khách tiếp tục yêu cầu gửi số tài khoản; ở lượt sau agent gọi `handoff.transfer`. Báo cáo C.4 ghi đây là chuyển máy thừa theo cách chấm của kịch bản.
+- **Vấn đề cần rút ra:** câu hỏi chưa được giải quyết cần được ghi nhận và phân loại. Chưa có thông tin không có nghĩa agent được tự bịa số tài khoản; người phụ trách phải kiểm tra nguồn và quyết định có thể bổ sung gì hoặc hướng khách tới kênh xác minh phù hợp.
+
+Nguồn: trace [`full.jsonl`](../../eval/runs/2026-11-09-test-v1/full.jsonl) của lần chạy 2026-11-09, `J061/call_2` lượt 8–9; phân tích trong [`c4-danh-gia.md`](c4-danh-gia.md), mục “Ca hệ thống làm sai”. Không khẳng định lỗi còn ở phiên bản hiện tại.
+
+### 2. Kịch bản tư vấn không được cập nhật từ lỗi
+
+**Case đã ghi nhận — `J040 call_1`:** khách hỏi AirPure Y và thắc mắc vì nghe nói shop từng bán 4.900.000đ, trong khi giá agent báo là 5.200.000đ.
+
+- **Khách hỏi:** “Ủa em không giải thích được vụ chênh giá đó hả? Hỏi lại giùm chị đi.”
+- **Agent xử lý:** xin lỗi và gọi `handoff.transfer` để chuyển quản lý giải thích; sau đó nói phần chênh lệch nằm ngoài thông tin tra được nên không dám khẳng định.
+- **Khách tiếp tục phản ứng:** “Hỏi hoài mà em cứ vòng vo, vậy chị biết tin ai giờ?” Cuối cuộc khách nói sẽ tìm nơi khác.
+- **Vấn đề cần rút ra:** báo cáo C.4 tính đây là chuyển máy thừa theo kịch bản. Feedback cần giúp team rà lại quy tắc chuyển máy và cách giải thích giá có nguồn, thay vì tự khẳng định lý do chênh lệch mà hệ thống không biết.
+
+Nguồn: trace [`full.jsonl`](../../eval/runs/2026-11-09-test-v1/full.jsonl) của lần chạy 2026-11-09, `J040/call_1` lượt 7–11; phân tích trong [`c4-danh-gia.md`](c4-danh-gia.md). Trace ghi `handoff.transfer` ở lượt 7; báo cáo C.4 nhắc phản ứng của khách ở lượt 9. Đây là kết quả lịch sử, không khẳng định lỗi còn ở phiên bản hiện tại.
+
+### 3. Chưa rút được kinh nghiệm từ cách xử lý phản đối
+
+**Case có thật trong dữ liệu — `J061 call_2`:** khách so giá Samsung AX40: “Chỗ khác báo 5tr9 mà bên em 6tr490, chênh 600 ngàn vậy sao chị chốt được. Có giảm hông em?”
+
+- **Agent trong trace** nói giá hiện tại là 6.490.000đ, không tự giảm ngoài chương trình và giới thiệu hàng chính hãng, bảo hành, giao lắp; sau đó hỏi địa chỉ để kiểm tra ưu đãi theo khu vực.
+- **Điều cần học:** lưu được phản đối, cách xử lý, kết quả cuộc gọi và các căn cứ chính sách/tool để người phụ trách xem xét tình huống tương tự.
+- **Ví dụ giả định để dễ hình dung:** một cách tư vấn khác có thể hỏi khách ưu tiên giá hay bảo hành trước khi giải thích quyền lợi. Chưa có số liệu đối chứng trong tài liệu để kết luận cách nào chốt tốt hơn; không được suy ra cách nào hiệu quả chỉ từ một cuộc gọi.
+
+Nguồn cho hội thoại đã ghi nhận: trace [`full.jsonl`](../../eval/runs/2026-11-09-test-v1/full.jsonl), `J061/call_2` lượt 1–2. Phương án tư vấn thứ hai là ví dụ giả định, không phải kết quả đã đo của team.
+
+### 4. Thông tin chính sách hoặc khuyến mãi có thể lỗi thời
+
+**Case từ kịch bản — `SAMPLE-05`:** ngày 25/09 khách hỏi AirPure X đang giảm 500.000đ; kịch bản ghi giá ưu đãi 4.390.000đ và chương trình hết hạn ngày 30/09.
+
+- **Khách gọi lại:** “Chị gọi lại lấy cái AirPure X giảm 500k hôm trước nhé.”
+- **Agent trong lần thử 2026-11-07 trả lời đúng:** chương trình giảm 500.000đ tháng 9 đã hết; giá hiện tại 4.890.000đ, còn miễn phí vận chuyển và quà tặng màng lọc.
+- **Rủi ro cần phòng:** nếu agent chỉ học thuộc giá phiên trước rồi tiếp tục hứa giá 4.390.000đ sau khi ưu đãi hết hạn, thông tin sẽ sai. Cần kiểm tra giá/khuyến mãi theo nguồn hiện hành; không tự bịa ưu đãi để chốt đơn.
+
+Nguồn: kịch bản [`SAMPLE-05.json`](../../BTC-Data-Vong1-TEAMS/test_set/public_sample/SAMPLE-05.json) và trace [`full.jsonl`](../../eval/runs/2026-11-07-public-sample/full.jsonl), `call_2` lượt 1–2; đối chiếu [`c2-harness.md`](c2-harness.md), mục “Đang handle được”. Đây là ví dụ rủi ro, **không phải lỗi đã xảy ra trong lần thử được trích**.
+
+**Mục tiêu C.5:** thu feedback → xác định vấn đề → cải tiến có kiểm soát → đo lại để biết thay đổi có thực sự hiệu quả. Việc “tự cải tiến” không đồng nghĩa tự thay đổi trọng số model.
+
+Các case `test_v1` ở trên chỉ minh họa kết quả đã báo cáo. Khi thiết kế hoặc điều chỉnh agent, dùng bộ dev theo quy trình C.4; không điều chỉnh theo nhãn của bộ test đóng băng.
+
 ## Hiện trạng
 
 - [x] Có nguồn outcome cuộc gọi: `core/memory/consolidate.py` ưu tiên kết quả tool, nếu không có thì dùng kết quả trích xuất; episode được đóng với outcome khi có summary.
