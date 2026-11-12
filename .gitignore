@@ -29,6 +29,7 @@ outputs/
 
 # TTS audio (large); ground_truth, manifest, segments and error log stay in git
 BTC-Data-Vong1-TEAMS/data/asr_team/audio/*.wav
+BTC-Data-Vong1-TEAMS/data/asr_team/audio16k/
 
 # Local LangGraph checkpoint database
 AgentHarness/data/*.sqlite
