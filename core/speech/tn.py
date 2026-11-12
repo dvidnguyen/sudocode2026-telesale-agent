@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from core.speech.numbers import Dialect, read_digits, read_int, read_number
+from core.speech.numbers import Dialect, is_grouped_int, read_digits, read_int, read_number
 
 LEXICON_PATH = Path(__file__).with_name("lexicon.json")
 _MARK_BASE = 0xF0000  # placeholder chars from a private-use plane, never digits or letters
@@ -191,8 +191,9 @@ def _range(m: re.Match, d: Dialect) -> Span:
 
 def _plain_number(m: re.Match, d: Dialect) -> Span:
     s = m.group(0)
-    if "." in s and re.fullmatch(r"\d{1,3}(?:\.\d{3})+", s):  # "1.819.000" without đ is still a price here
-        return Span("money", s, read_int(int(s.replace(".", "")), d), int(s.replace(".", "")))
+    if is_grouped_int(s):  # "1.819.000" (or ASR's "1,819,000") without đ is still a price here
+        value = int(re.sub(r"[.,]", "", s))
+        return Span("money", s, read_int(value, d), value)
     if s.isdigit() and len(s) >= 7:
         return Span("digits", s, read_digits(s), s)
     return Span("number", s, read_number(s, d), s)
@@ -227,6 +228,9 @@ def _rules(d: Dialect) -> list[tuple[re.Pattern, object]]:
         (re.compile(_NB + r"(\d+(?:[.,]\d+)?)\s?(tỷ|triệu)\s(\d{1,3})(?!\w|[.,]\d|\s?(?:%|" + _COUNT_WORDS
                     + r"|nghìn|ngàn|k)(?!\w))"), lambda m: _scaled_money(m, d)),
         (re.compile(_NB + r"(\d+(?:[.,]\d+)?)\s?(tỷ|triệu|nghìn|ngàn)()(?!\w)"), lambda m: _scaled_money(m, d)),
+        (re.compile(_NB + r"(\d+(?:[.,]\d+)?)\s?(?:m|mét)\s?vuông(?!\w)"),  # ASR: "55m vuông", "20 mét vuông"
+         lambda m: Span("area_m2", m.group(0), f"{read_number(m.group(1), d)} mét vuông",
+                        float(m.group(1).replace(",", ".")) if re.search(r"[.,]", m.group(1)) else int(m.group(1)))),
         (re.compile(_NB + r"(\d+(?:[.,]\d+)?)\s?(m²|m2|ml|kg|cm|mm|dB|W|L|l|g|m|%)(?![\w²])"), lambda m: _unit(m, d)),
         (re.compile(_NB + r"(\d+(?:[.,]\d+)?)\s?[–-]\s?(\d+(?:[.,]\d+)?)" + _NA), lambda m: _range(m, d)),
         (re.compile(_NB + r"\d+(?:[.,]\d+)*" + _NA), lambda m: _plain_number(m, d)),

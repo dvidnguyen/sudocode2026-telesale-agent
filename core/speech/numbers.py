@@ -6,6 +6,7 @@ filler (Bắc "linh", Nam "lẻ"). Everything else is shared.
 
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 Dialect = Literal["bac", "nam"]
@@ -76,11 +77,20 @@ def read_digits(s: str) -> str:
     return " ".join(DIGITS[int(c)] for c in s if c.isdigit())
 
 
+def is_grouped_int(s: str) -> bool:
+    """Thousands groups with "." or "," as ASR writes them: 1.590.000, 1,590,000, 4,890.000."""
+    return re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", s) is not None
+
+
 def read_number(s: str, dialect: Dialect = "bac") -> str:
-    """Integer or decimal with "," or "." as the decimal mark. "6.2" -> "sáu phẩy hai"."""
+    """Integer or decimal with "," or "." as the decimal mark. "6.2" -> "sáu phẩy hai".
+    Groups of exactly three digits are thousands separators, not decimals."""
+    if is_grouped_int(s):
+        return read_int(int(re.sub(r"[.,]", "", s)), dialect)
     for mark in (",", "."):
         if mark in s:
             whole, frac = s.split(mark, 1)
+            frac = re.sub(r"\D", "", frac)
             frac_words = read_int(int(frac), dialect) if not frac.startswith("0") else read_digits(frac)
             return f"{read_int(int(whole or 0), dialect)} phẩy {frac_words}"
     if len(s) > 1 and s.startswith("0"):
