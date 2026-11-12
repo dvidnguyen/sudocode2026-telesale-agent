@@ -27,3 +27,18 @@ def test_unaccented_chat_and_short_answers_route_too():
     assert route("chị ở quận 7, TP.HCM nha", previous=prev)["intent"] == "chot_don"  # an answer continues the route
     assert route("Ok em, cảm ơn em nha", previous=prev)["intent"] == "chot_don"
     assert route("Em ơi cho chị hỏi một chuyện khác hoàn toàn về cái máy kia nữa", previous=prev)["intent"] == "khac"  # long, no cue
+
+
+def test_handoff_cues_need_context_and_only_the_handoff_route_can_transfer():
+    for text in ("Con F-409 có hẹn giờ tắt không em?", "em hẹn hoài là sao", "Đừng hẹn suông nữa nha",
+                 "Anh chuyển chỗ làm rồi, giao sang 12 Láng Hạ nhé", "thôi chuyển sang màu trắng nha",
+                 "em chuyển cho chị số tài khoản đi", "chị biết tin ai giờ"):
+        r = route(text)
+        assert r["intent"] != "chuyen_may" and "handoff__transfer" not in r["tools"], text
+    for text in ("Mẹ anh bị hen, máy này dùng có an toàn không", "bé bị hen suyễn dùng được không",
+                 "Ừ em chuyển giúp chị nha", "cho chị nói chuyện với quản lý", "em là người thật hay máy vậy",
+                 "đèn UV có an toàn cho con nhỏ không em", "chuyển qua dược sĩ giúp anh"):
+        r = route(text)
+        assert r["intent"] == "chuyen_may" and "handoff__transfer" in r["tools"], text
+    assert route("Con F-409 có hẹn giờ tắt không em?")["intent"] == "chinh_sach_thong_so"  # a timer, not a callback
+    assert "handoff__transfer" not in tool_sets()["khac"]

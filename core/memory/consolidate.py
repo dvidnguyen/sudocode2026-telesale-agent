@@ -27,6 +27,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 
 from core.identity.extract import mask
 from core.memory import LongTermMemory
+from core.memory import variants
 from core.memory.config import CALL_FACTS, OUTCOMES, MemoryConfig
 
 DELETE_TOOL = "privacy__delete_data"  # customer confirmed a data deletion request in the call
@@ -280,6 +281,36 @@ def channel_of(identity: dict) -> str:
     return "hotline"
 
 
+END = 10**6  # turn of facts from the end-of-call extraction: after every turn
+
+
+async def _reconcile_variant(memory: LongTermMemory, session_id: str, variant_at: list[tuple[int, str]],
+                             last_value: dict[str, str], last_turn: dict[str, int], result, write) -> None:
+    """Keep one chosen variant: a size / colour the customer settled on after the latest variant SKU of the call
+    replaces that SKU (J051: "M đen" quoted at turn 1, "L be" chosen at turn 3, the next call must not order M đen).
+
+    The matching variant of the same product is written as a `fact_stated` `variant_sku` event (the brief shows the
+    latest one) and a `supersede` write with `previous`, at the turn of the change. Nothing is written when the
+    variant already matches, when the change came before the latest SKU (the agent quoted the new choice), or when
+    the catalog has no such variant (size and colour in the profile still hold the customer's choice).
+    """
+    if not variant_at:
+        return
+    at, current = max(variant_at, key=lambda x: x[0])
+    size, color = last_value.get("size"), last_value.get("color")
+    changed = max((last_turn[k] for k in ("size", "color") if k in last_turn), default=-1)
+    if changed < at or variants.matches(current, size, color):
+        return
+    chosen = variants.resolve(current, size, color)
+    if not chosen or chosen == current:
+        return
+    turn = None if changed == END else changed
+    payload = {"key": "variant_sku", "value": chosen, "previous": current, "why": "size_color_changed"}
+    await memory.episodes.add_event(session_id, "fact_stated", payload, source="llm", turn=turn)
+    result.events.append({"type": "fact_stated", "payload": payload, "turn": turn, "source": "llm"})
+    write("variant_sku", chosen, "supersede", turn, previous=current)
+
+
 async def consolidate(
     memory: LongTermMemory, model: BaseChatModel, *, session_id: str, customer: dict, channel: str, on: str,
     messages: list[BaseMessage], turn_notes: dict | None = None, vault: dict | None = None,
@@ -333,12 +364,18 @@ async def consolidate(
     covered = {key for _, key, _ in facts}
     facts += [(None, key, value) for key, value in extracted.facts.items() if key not in covered]
     last_value: dict[str, str] = {}
+    last_turn: dict[str, int] = {}  # turn the final value was said (END for the end-of-call extraction)
     seen_call_facts: dict[str, str] = {}
+    # Variant SKUs of this call with their turn: quotes, orders, exchanges and what the agent said.
+    variant_at = [(e.turn if e.turn is not None else END, sku) for e in events
+                  for sku in (e.payload.get("sku"), e.payload.get("new_variant_sku")) if variants.variant_of(sku)]
     for turn, key, value in facts:
         if key in CALL_FACTS:  # facts of this call: events, not profile; the next brief carries them over
             if not VALID[key](value) or seen_call_facts.get(key) == value:
                 continue
             seen_call_facts[key] = value
+            if key == "variant_sku" and variants.variant_of(value):
+                variant_at.append((turn if turn is not None else END, value))
             if key == "competitor_price_vnd":
                 payload = {"price_vnd": int(value)}
                 await memory.episodes.add_event(session_id, "competitor_price", payload, source="llm", turn=turn)
@@ -355,6 +392,8 @@ async def consolidate(
             write(key, value, "supersede", turn, previous=last_value[key])
         elif key not in last_value:
             write(key, value, "set", turn)
+        if last_value.get(key) != value:
+            last_turn[key] = turn if turn is not None else END
         last_value[key] = value
     for key, value in last_value.items():
         stored = value
@@ -365,6 +404,8 @@ async def consolidate(
             last = next(w for w in reversed(result.writes) if w["key"] == key and w["op"] in ("set", "supersede"))
             last["op"] = "supersede"
             last.setdefault("previous", previous)
+
+    await _reconcile_variant(memory, session_id, variant_at, last_value, last_turn, result, write)
 
     for rank, c in enumerate(extracted.considering, 1):
         await memory.episodes.add_event(session_id, "product_advised", {**c, "rank": rank}, source="llm")

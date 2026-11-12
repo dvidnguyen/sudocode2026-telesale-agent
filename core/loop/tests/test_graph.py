@@ -233,3 +233,39 @@ async def test_route_is_in_state_and_a_closing_turn_keeps_order_tools():
     assert out["route"]["intent"] == "gia_ton_kho" and "order__create" not in out["route"]["tools"]
     out = await graph.ainvoke({"messages": [{"role": "user", "content": "[Hệ thống: khách đã nói xong.]"}], "on": "2026-10-15", "customer": HOA})
     assert out["route"]["intent"] == "ket_thuc" and "order__create" in out["route"]["tools"]
+
+
+def test_stated_qty_reads_the_latest_buying_turn():
+    from core.loop.tools import stated_qty
+    assert stated_qty(["Giờ chị lấy thêm 1 máy nữa giao về Kim Mã nhé.", "Ừ 1 máy. Giá vẫn thế chứ em?"])[0] == {1}
+    assert stated_qty(["anh lấy 2 cái nha", "thêm 1 cái nữa em"])[0] == {1, 3}  # "thêm" after a quantity: maybe the sum
+    assert stated_qty(["lên đơn hai bộ lõi giúp chị"])[0] == {2}
+    assert stated_qty(["lấy 4 cái quạt với 1 cái nồi"]) is None  # several quantities: not checked
+    assert stated_qty(["nhà có 2 máy lạnh rồi"]) is None  # no buying word
+    assert stated_qty(["Máy hút sữa đôi còn không em", "[Hệ thống: khách đã nói xong]"]) is None
+
+
+async def test_order_quantity_must_match_what_the_customer_said_warned_once():
+    model = FakeToolModel(messages=iter([
+        tool_call("pricing__get_quote", {"sku": "SKU-AP-Y"}),
+        tool_call("order__create", {"sku": "SKU-AP-Y", "qty": 2, "price_vnd": 5200000}),  # counted the old order too
+        tool_call("order__create", {"sku": "SKU-AP-Y", "qty": 1, "price_vnd": 5200000}),
+        AIMessage("xong"),
+    ]))
+    state = {"messages": [{"role": "user", "content": "Chị lấy thêm 1 máy nữa, lên đơn nhé"}], "on": "2026-10-15",
+             "customer": HOA}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    orders = [json.loads(m.content) for m in result["messages"] if isinstance(m, ToolMessage) and m.name == "order__create"]
+    assert orders[0]["error"] == "qty_mismatch" and orders[0]["qty"] == 2 and "thêm 1 máy" in orders[0]["customer_said"]
+    assert orders[1]["status"] == "created"
+
+    model = FakeToolModel(messages=iter([
+        tool_call("pricing__get_quote", {"sku": "SKU-AP-Y"}),
+        tool_call("order__create", {"sku": "SKU-AP-Y", "qty": 2, "price_vnd": 5200000}),
+        tool_call("order__create", {"sku": "SKU-AP-Y", "qty": 2, "price_vnd": 5200000}),  # insists: passes (no loop)
+        AIMessage("xong"),
+    ]))
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    orders = [json.loads(m.content) for m in result["messages"] if isinstance(m, ToolMessage) and m.name == "order__create"]
+    # the quantity check does not block twice (the mock then applies its own rules: 2nd air purifier at -50 %)
+    assert orders[0]["error"] == "qty_mismatch" and orders[1].get("error") != "qty_mismatch"

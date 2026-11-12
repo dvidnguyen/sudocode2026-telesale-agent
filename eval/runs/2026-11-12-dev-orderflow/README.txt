@@ -1,0 +1,1 @@
+Dev subset after fixes E4 (variant) + E6/E8 (playbook 2026-11-12.1). Branch fix/c2-order-flow 742de2f. gpt-4.1-mini, temp 0, RAG sparse_colbert, --parallel 2. Before = same scenarios in eval/runs/2026-11-12-dev-router/full.jsonl.

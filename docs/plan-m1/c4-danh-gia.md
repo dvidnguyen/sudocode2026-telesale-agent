@@ -68,7 +68,11 @@ Chỉ số và so sánh (vòng 0 trên test v1, 2026-11-09 — xem bảng bên d
 - Baseline TSR 57,1 % (lần 2026-11-07 là 42,9 %): baseline không bộ nhớ vẫn chốt được khi khách tự nhắc lại đủ; 7 kịch bản quá ít để kết luận.
 - TTFT p95 vẫn trên 3 s ở lượt có tool (câu chờ p95 3,7 s). Việc của C.2.
 
-## Vòng 0 trên test v1 (2026-11-09)
+## Đo C.4 trên test v1 với harness hiện tại (2026-11-12)
+
+Bảng A.6, chi phí mỗi cuộc, bảng ca khó và phân tích 12 ca sai: `docs/eval/round0-test-v1.md`. Nhãn đã duyệt 30/30, cùng model gpt-4.1-mini cho hai cấu hình. Đạt RQR, TSR, total, Call Brief. TTFT p95 2,6 s chỉ đạt nếu câu chờ của harness được tính; tới câu có nội dung là 4,3 s. Chưa đạt HR giá & KM 7,4 % (cả 4 claim do gán nhầm sản phẩm) và 5 chuyển máy thừa (router). TSR ca khó 58,3 % thấp hơn baseline 75 % (J051 đổi ý, J061 tạo đơn trước khi chốt thanh toán). Chưa dùng làm vòng 0 của C.5: chạy lại khi C.1–C.4 đóng băng.
+
+## Lượt chạy thử trên test v1 (2026-11-09, không phải vòng 0 chính thức: nhãn chưa duyệt, harness cũ DeepSeek)
 
 `eval/runs/2026-11-09-test-v1/`: `run_eval.py` hai cấu hình trên `eval/testsets/test_v1/` (30 kịch bản, 74 cuộc, 380 lượt khách / cấu hình), RAG sparse_colbert bật, DeepSeek, không kịch bản nào crash, 0 lỗi schema. Chấm bằng `reference_eval.py` qua `score.py` → `report.json`, `report.md`. Đây là mốc so sánh cho C.2 (tối ưu) và C.5 (vòng 1); nhãn test v1 chưa qua duyệt tay trên trang review nên con số còn có thể lệch vài phần trăm sau khi duyệt.
 

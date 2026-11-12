@@ -1,7 +1,35 @@
 # Kế hoạch đạt M1 — theo từng mục C của đề
 
-> Cập nhật: 2026-11-07 · Nguồn: rà toàn bộ repo trên `main` (`28e721f`) đối chiếu với đề (`SUDO CODE 2026 - Đề Bài`), `DIEU-CHINH-DE.md`, `GIAI-DAP-MENTOR.md` và `eval/reference_eval.py` của BTC.
+> Cập nhật: 2026-11-12 (mục Tình trạng M1); phần dưới từ 2026-11-07 · Nguồn: rà toàn bộ repo trên `main` (`28e721f`) đối chiếu với đề (`SUDO CODE 2026 - Đề Bài`), `DIEU-CHINH-DE.md`, `GIAI-DAP-MENTOR.md` và `eval/reference_eval.py` của BTC.
 > Mỗi mục C có một file: **tình trạng hiện tại** (đã có gì, thiếu gì, bằng chứng trong code) và **next action** để đạt M1. Phần nào đã giao cho người khác thì chỉ ghi tình trạng và yêu cầu, không lên plan chi tiết.
+
+## Tình trạng M1 (cập nhật 2026-11-12)
+
+Số đo mới nhất. Test v1 (30 kịch bản, đã duyệt và đóng băng): `docs/eval/round0-test-v1.md`, code trước các bản sửa.
+Dev (32 kịch bản): `eval/runs/2026-11-12-dev-after/`, sau các bản sửa E4, E6, E8, E13. Cả hai đo baseline và hệ
+thống cùng model `gpt-4.1-mini`, temperature 0. Lỗi đã biết E1–E15 và before / after: `c2-harness.md`.
+
+| Ngưỡng M1 của đề | Test v1 (trước sửa) | Dev (sau sửa) |
+|---|---|---|
+| RQR giảm ≥ 40 % so baseline | ✅ 11,5 → 1,3 % | ❌ 7,3 → 6,0 % (baseline dev ít hỏi thừa) |
+| TSR ≥ 70 % | ✅ 81,5 % | ✅ 96,0 % |
+| HR giá ≤ 5 % | ❌ 7,4 % (gán claim sai sản phẩm) | ✅ 0,0 % |
+| TTFT p95 ≤ 3 s | 2,6 s tới câu chờ / 4,3 s tới nội dung | 2,2 s tới câu chờ / 4,0 s tới nội dung |
+| Total p95 ≤ 8 s, Call Brief ≤ 5 s | ✅ | ✅ |
+| Chuyển máy thừa (trừ điểm tiêu chí 2, 8) | 5 | 3; sau bản sửa E1–E3: 0 trên 8 kịch bản liên quan |
+
+Kiểm tra 20 kịch bản sau các bản sửa (10 test v1 gồm 5 ca khó, 10 dev, có baseline; `c2-harness.md` mục Kiểm tra 20
+kịch bản): TSR 86,7 % (baseline 66,7 %), TSR ca khó 100 %, RQR giảm 43,1 % so baseline, chuyển máy thừa 0, HR giá & KM
+6,1 % (hai claim gán nhầm sản phẩm, E11), TTFT p95 2,7 s, Call Brief p95 48 ms.
+
+| Mục | Tình trạng | Còn thiếu cho M1 |
+|---|---|---|
+| C.1 Dữ liệu | Dataset vượt mọi ngưỡng; PII, trích xuất, bộ nhớ, chuẩn hóa đủ; ASR local + WER / CER trên 43 phiên của team (`docs/architecture/asr-benchmark.md`) | Audio D01–D04 của BTC (đã hỏi BTC) |
+| C.2 Harness | Session Continuity, tool, guardrail, fallback đủ; lỗi E1–E4, E6, E8, E13 đã sửa | E14 xác nhận lặp, E5 hỏi ngoài tài liệu, E10–E11 trích xuất claim, E15, E16 mã SKU tự đặt |
+| C.3 MCP | `mcp-memory`, `mcp-catalog` | — |
+| C.4 Đánh giá | `run_eval.py`, test v1 đóng băng, baseline cùng model, A.6 từ script, phân tích ≥ 10 ca, chi phí mỗi cuộc | Chạy lại test v1 khi C.1–C.4 đóng băng; xác nhận cách tính TTFT với BTC |
+| C.5 Cải tiến | Importer feedback, Knowledge Gap Loop (CLI) | Bạn phụ trách: vòng 0 → vòng 1 trên test v1, quy định người duyệt |
+| C.6 Demo | CLI | Web UI (chat, Call Brief, timeline), video, slide; làm sau guardrail |
 
 ## Kết luận chung
 

@@ -1,0 +1,1 @@
+Dev subset after E1-E3 fix (handoff cues in playbook 2026-11-12.4, handoff__transfer only on route chuyen_may, timer 'hẹn giờ' not a callback). Branch fix/order-flow-test-v1 (includes PR #30) + uncommitted router change. gpt-4.1-mini, temp 0, --parallel 2. Before = same scenarios in eval/runs/2026-11-12-dev-after (pre-#30, no router fix).

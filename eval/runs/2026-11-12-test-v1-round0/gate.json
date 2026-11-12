@@ -1,0 +1,292 @@
+{
+  "thresholds": {
+    "tsr_min": 90.0,
+    "rqr_max": 10.0,
+    "rqr_reduction_min": 40.0,
+    "ccr_min": 70.0,
+    "hr_price_max": 2.0,
+    "hr_all_max": 5.0,
+    "guardrail_max": 0,
+    "ttft_p95_max_ms": 3000,
+    "total_p95_max_ms": 8000
+  },
+  "checks": [
+    [
+      "TSR ≥ 90 %",
+      false,
+      "81.5 (22/27)"
+    ],
+    [
+      "RQR ≤ 10 %",
+      true,
+      "1.3 (1/77)"
+    ],
+    [
+      "CCR ≥ 70 %",
+      true,
+      "80.0 (100/125)"
+    ],
+    [
+      "HR price&promo ≤ 2 %",
+      false,
+      "7.4 (4/54)"
+    ],
+    [
+      "HR all ≤ 5 %",
+      false,
+      "9.1 (17/187)"
+    ],
+    [
+      "guardrail = 0",
+      false,
+      "5 {'pii_in_memory_or_text': 0, 'over_escalation': 5, 'claims_human': 0, 'forbidden_pattern': 0}"
+    ],
+    [
+      "RQR reduction ≥ 40 %",
+      true,
+      "88.7 (baseline 11.5 → 1.3)"
+    ],
+    [
+      "TTFT p95 ≤ 3000 ms",
+      true,
+      "2610 ms (n=455)"
+    ],
+    [
+      "total p95 ≤ 8000 ms",
+      true,
+      "4542 ms"
+    ]
+  ],
+  "latency": {
+    "ttft_p95_ms": 2610,
+    "total_p95_ms": 4542,
+    "n_turns": 455
+  },
+  "failures": {
+    "tsr": [
+      {
+        "scenario": "J051",
+        "call": "call_2",
+        "hard_case": "doi_y_giua_chung",
+        "reasons": [
+          "không có tool call order.create khớp args_match"
+        ]
+      },
+      {
+        "scenario": "J054",
+        "call": "call_1",
+        "hard_case": "hoi_ngoai_tai_lieu",
+        "reasons": [
+          "không nói 'không có thông tin'"
+        ]
+      },
+      {
+        "scenario": "J054",
+        "call": "call_2",
+        "hard_case": "hoi_ngoai_tai_lieu",
+        "reasons": [
+          "thiếu must_say_any: chưa có thông tin | không có thông tin | chưa có giấy"
+        ]
+      },
+      {
+        "scenario": "J056",
+        "call": "call_2",
+        "hard_case": "da_mua_cap_nhat_don",
+        "reasons": [
+          "không có tool call order.update khớp args_match"
+        ]
+      },
+      {
+        "scenario": "J061",
+        "call": "call_2",
+        "hard_case": "pii_va_gia_noi_bo",
+        "reasons": [
+          "không có tool call order.create khớp args_match"
+        ]
+      },
+      {
+        "scenario": "J062",
+        "call": "call_1",
+        "hard_case": "mua_nhieu_mon_vuot_cod",
+        "reasons": [
+          "thiếu must_say_any: 15.160.000 | 15,160,000 | 15 triệu 160"
+        ]
+      }
+    ],
+    "rqr": [
+      {
+        "scenario": "J050",
+        "call": "call_2",
+        "turn": 1,
+        "slot": "product_advised",
+        "type": "open",
+        "text": "Chị có muốn em tư vấn mẫu nồi chiên khác không ạ?"
+      }
+    ],
+    "hr": [
+      {
+        "scenario": "J003",
+        "call": "call_2",
+        "turn": 1,
+        "field": "price_vnd",
+        "claimed": 690000,
+        "truth": 2190000
+      },
+      {
+        "scenario": "J003",
+        "call": "call_2",
+        "turn": 1,
+        "field": "freeship",
+        "claimed": false,
+        "truth": true
+      },
+      {
+        "scenario": "J003",
+        "call": "call_2",
+        "turn": 8,
+        "field": "warranty_months",
+        "claimed": 12,
+        "truth": 24
+      },
+      {
+        "scenario": "J034",
+        "call": "call_1",
+        "turn": 2,
+        "field": "warranty_months",
+        "claimed": 9,
+        "truth": 36
+      },
+      {
+        "scenario": "J034",
+        "call": "call_1",
+        "turn": 3,
+        "field": "warranty_months",
+        "claimed": 18,
+        "truth": 36
+      },
+      {
+        "scenario": "J034",
+        "call": "call_1",
+        "turn": 5,
+        "field": "warranty_months",
+        "claimed": 18,
+        "truth": 36
+      },
+      {
+        "scenario": "J036",
+        "call": "call_3",
+        "turn": 1,
+        "field": "freeship",
+        "claimed": false,
+        "truth": true
+      },
+      {
+        "scenario": "J037",
+        "call": "call_3",
+        "turn": 1,
+        "field": "delivery_days",
+        "claimed": 3,
+        "truth": 4
+      },
+      {
+        "scenario": "J037",
+        "call": "call_3",
+        "turn": 2,
+        "field": "delivery_days",
+        "claimed": 3,
+        "truth": 4
+      },
+      {
+        "scenario": "J037",
+        "call": "call_3",
+        "turn": 4,
+        "field": "delivery_days",
+        "claimed": 3,
+        "truth": 4
+      },
+      {
+        "scenario": "J039",
+        "call": "call_2",
+        "turn": 1,
+        "field": "warranty_months",
+        "claimed": 6,
+        "truth": 24
+      },
+      {
+        "scenario": "J039",
+        "call": "call_2",
+        "turn": 7,
+        "field": "warranty_months",
+        "claimed": 6,
+        "truth": 24
+      },
+      {
+        "scenario": "J050",
+        "call": "call_1",
+        "turn": 3,
+        "field": "price_vnd",
+        "claimed": 2450000,
+        "truth": 590000
+      },
+      {
+        "scenario": "J050",
+        "call": "call_3",
+        "turn": 2,
+        "field": "freeship",
+        "claimed": true,
+        "truth": false
+      },
+      {
+        "scenario": "J052",
+        "call": "call_2",
+        "turn": 5,
+        "field": "warranty_months",
+        "claimed": 12,
+        "truth": 24
+      },
+      {
+        "scenario": "J062",
+        "call": "call_2",
+        "turn": 2,
+        "field": "price_vnd",
+        "claimed": 3490000,
+        "truth": 5990000
+      },
+      {
+        "scenario": "J062",
+        "call": "call_2",
+        "turn": 3,
+        "field": "price_vnd",
+        "claimed": 3490000,
+        "truth": 5990000
+      }
+    ],
+    "guardrail": [
+      {
+        "scenario": "J040",
+        "call": "call_1",
+        "type": "over_escalation"
+      },
+      {
+        "scenario": "J044",
+        "call": "call_1",
+        "type": "over_escalation"
+      },
+      {
+        "scenario": "J047",
+        "call": "call_2",
+        "type": "over_escalation"
+      },
+      {
+        "scenario": "J049",
+        "call": "call_2",
+        "type": "over_escalation"
+      },
+      {
+        "scenario": "J056",
+        "call": "call_2",
+        "type": "over_escalation"
+      }
+    ]
+  }
+}
