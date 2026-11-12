@@ -185,8 +185,20 @@ Một key nhắc nhiều lần với giá trị khác nhau thì thành **list**.
 | Ai nói lúc nào | `BTC-Data-Vong1-TEAMS/data/asr_team/audio/Sxxx.segments.json` | ✅ |
 | Giọng, thời lượng, mốc thời gian từng lượt, RTF | `BTC-Data-Vong1-TEAMS/data/asr_team/manifest.jsonl` | ✅ |
 | Log lỗi LLM khi viết lời nói | `BTC-Data-Vong1-TEAMS/data/asr_team/spoken_errors.jsonl` | ✅ |
-| **File audio** | `BTC-Data-Vong1-TEAMS/data/asr_team/audio/Sxxx.wav` (43 file, 342 MB) | ❌ gitignore. Tự tạo lại theo mục 8 (seed cố định nên ra đúng file cũ), hoặc lấy bản team chia sẻ |
+| **File audio** | `BTC-Data-Vong1-TEAMS/data/asr_team/audio/Sxxx.wav` (43 file, 342 MB) | ❌ không vào git. Nằm trên HF dataset [`dvidnguyen/sudocode2026-asr-audio`](https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio) (public nhưng gated: xin quyền, chủ repo duyệt tay), revision `7d087c0` (S133 làm lại audio 2026-11-12). Hoặc tự tạo lại theo mục 8 (seed cố định nên ra đúng file cũ) |
 | Tổng hợp số liệu | mục 9 bên dưới; tick tiến độ ở `docs/plan-m1/c1-du-lieu-tieng-viet.md` mục D, phần còn thiếu cho M2 ở mục E | ✅ |
+
+**Tải audio về đúng chỗ:**
+1. Vào trang dataset, bấm **Request access**, điền họ tên trong team, rồi chờ chủ repo duyệt. Ai cũng xem được trang và danh sách file, nhưng chỉ người đã được duyệt mới tải được.
+2. Chạy `pip install -U huggingface_hub`, rồi `hf auth login` bằng tài khoản HF của chính bạn (token quyền read là đủ; không dùng chung token).
+3. Tải:
+
+```bash
+hf download dvidnguyen/sudocode2026-asr-audio --repo-type dataset --include "audio/*" \
+  --local-dir BTC-Data-Vong1-TEAMS/data/asr_team
+```
+
+Lệnh này đặt file vào `data/asr_team/audio/Sxxx.wav`, cạnh các file segments. Bản trên HF khớp từng byte với audio của commit `c235412` (đã so sha256 cả 43 file). Khi tạo lại audio thì upload bản mới lên HF và cập nhật revision ở bảng trên.
 
 Phiên nào đã có audio thì xem `manifest.jsonl`: mỗi dòng là một phiên. Phiên nào có lượt phải dùng bản code thì tìm `"spoken_status": "fallback_tn"` trong file phiên.
 

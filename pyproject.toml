@@ -12,6 +12,7 @@ dependencies = [
   "langchain>=1.4.7,<1.5",
   "langchain-core>=1.0,<2",
   "langchain-google-genai>=4,<5",
+  "google-genai>=2,<3",
   "langchain-openai>=1,<2",
   "langgraph>=1.0,<2",
   "mcp>=1.30,<2",
@@ -27,6 +28,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.25"]
+# Local ASR (core/asr): faster-whisper on CPU int8, PhoWhisper via transformers + torch.
+asr = ["faster-whisper>=1.1,<2", "av>=12", "transformers>=4.44", "torch>=2.4"]
 
 [project.scripts]
 sim-sample = "simulator.generation.sample_run:main"
@@ -48,7 +51,7 @@ exclude = ["core.*.tests*","simulator.tests*"]
 "core.speech" = ["lexicon.json"]
 
 [tool.pytest.ini_options]
-testpaths = ["BTC-Data-Vong1-TEAMS/simulator/tests", "core/memory/tests", "core/loop/tests", "core/identity/tests", "core/speech/tests", "mcp_servers", "tests"]
+testpaths = ["BTC-Data-Vong1-TEAMS/simulator/tests", "core/memory/tests", "core/loop/tests", "core/identity/tests", "core/speech/tests", "core/asr/tests", "core/normalization/tests", "core/input_processing/tests", "mcp_servers", "tests"]
 asyncio_mode = "auto"
 pythonpath = ["."]
 

@@ -62,8 +62,27 @@ def test_spans_carry_entity_values():
     assert ("money", 5200000) in values
     assert ("order_id", "OD600001") in values
     assert ("phone", "0936270107") in values
-    times = {s.value for s in normalize("hẹn 19:30, hoặc 7h, hoặc 10 giờ", "bac").spans if s.kind == "time"}
-    assert times == {"19:30", "07:00", "10:00"}
+    times = [s.value for s in normalize("hẹn 19:30, hoặc 7h tối, hoặc 10 giờ sáng", "bac").spans if s.kind == "time"]
+    assert times == ["19:30", "19:00", "10:00"]
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [("báo chị 4 triệu 890 với", 4890000), ("tổng 1 triệu 844, lên đơn", 1844000),
+     ("bên kia 4 triệu 6, bên em", 4600000), ("tầm 9 triệu thôi", 9000000)],
+)
+def test_short_price_tail_after_trieu(text, value):
+    assert [s.value for s in normalize(text, "bac").spans if s.kind == "money"] == [value]
+
+
+def test_count_after_trieu_is_not_a_price_tail():
+    spans = normalize("2 triệu 3 cái", "bac").spans
+    assert [s.value for s in spans if s.kind == "money"] == [2000000]
+
+
+def test_spans_follow_text_order():
+    spans = normalize("tầm 9 triệu, máy 5.490.000đ", "bac").spans
+    assert [s.value for s in spans if s.kind == "money"] == [9000000, 5490000]
 
 
 def test_no_digits_left_on_mixed_turn():

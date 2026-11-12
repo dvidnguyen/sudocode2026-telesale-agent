@@ -1,6 +1,55 @@
 """Entities for the team ASR ground truth come from the source text by code."""
 
-from simulator.audio.ground_truth import gt_text, sku_by_term, turn_entities
+import json
+
+from core.speech.entities import extract_entities
+from core.speech.itn import itn
+from simulator.audio.ground_truth import ASR_DIR, DEV_DIR, gt_text, sku_by_term, turn_entities
+
+# Only known miss: "Fatz" alone is read "phát", an ordinary word, so ITN cannot tell it is a product.
+KNOWN_ITN_MISSES = {"S146-T010": {"sku": "SKU-MB-MON"}}
+
+
+def test_merged_normalizer_keeps_speech_itn_entities():
+    """The full input pipeline (core.normalization, stages 1-5) gives the same entities as core.speech ITN,
+    and never sends this accented spoken text to the seq2seq model."""
+    from core.normalization.config import NormalizationConfig
+    from core.normalization.model import ModelNormalizationResult
+    from core.normalization.normalizer import TextNormalizer
+
+    class Echo:
+        model_name = "echo"
+
+        def normalize(self, text):
+            return ModelNormalizationResult(text=text, success=True, model_used=True)
+
+    norm = TextNormalizer(NormalizationConfig(), model=Echo())
+    gt = json.loads((ASR_DIR / "ground_truth.json").read_text(encoding="utf-8"))
+    skus = sku_by_term()
+    for d in gt["dialogues"][:12]:
+        call_date = json.loads(next(DEV_DIR.glob(f"*/{d['id']}.json")).read_text(encoding="utf-8"))["call_date"]
+        for t in d["turns"]:
+            res = norm.normalize(t["text"])
+            assert res.status == "success"
+            assert extract_entities(res.normalized_text, call_date, skus) == \
+                extract_entities(itn(t["text"]), call_date, skus), t["turn_id"]
+
+
+def test_itn_recovers_ground_truth_entities_from_spoken_text():
+    """Upper bound for ASR entity accuracy: with a perfect transcript, ITN gets every entity back."""
+    gt = json.loads((ASR_DIR / "ground_truth.json").read_text(encoding="utf-8"))
+    skus, misses = sku_by_term(), {}
+    for d in gt["dialogues"]:
+        call_date = json.loads(next(DEV_DIR.glob(f"*/{d['id']}.json")).read_text(encoding="utf-8"))["call_date"]
+        for t in d["turns"]:
+            got = extract_entities(itn(t["text"]), call_date, skus)
+            for key, want in t["entities"].items():
+                have = got.get(key)
+                if have != want:
+                    lost = [v for v in (want if isinstance(want, list) else [want])
+                            if v not in (have if isinstance(have, list) else [have])]
+                    misses.setdefault(t["turn_id"], {})[key] = lost[0] if len(lost) == 1 else lost
+    assert misses == KNOWN_ITN_MISSES
 
 
 def test_sku_only_for_unambiguous_names():

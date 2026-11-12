@@ -309,19 +309,47 @@ Tạo audio và đáp án (Claude)
   - clone qua ZeroWeight Audio Studio từ giọng một người trong team, có đồng ý;
   - nghe thử xem có giữ được thanh điệu miền Trung không. Nếu không thì để M2.
 
-ASR và chấm (chưa phân công)
-- [ ] D.8 ASR local (PhoWhisper / faster-whisper):
-  - chạy trên bộ của team + 12 hội thoại BTC → `hypotheses.json` (`text`, `turns[idx, speaker, start, end, text]`);
-  - báo "ASR time / phút audio".
-- [ ] D.9 ITN chữ → số, chiều ngược của `core/speech`, dùng chung `lexicon.json`:
-  - "bốn triệu tám trăm chín mươi" → 4890000, "hai trăm bốn chín k" → 249000, SĐT, ngày giờ, "e pia y" → SKU-AP-Y;
-  - test khứ hồi: TN rồi ITN phải ra lại đúng giá trị.
-- [ ] D.10 Chấm WER / CER / Entity:
-  - trên `asr/` (BTC) và `data/asr_team/` bằng `wer_cer` của `eval/reference_eval.py`;
-  - công bố cách chuẩn hóa: `normalization_rule` trong `ground_truth.json`.
-- [ ] D.11 Nối vào harness:
-  - ITN trong `perceive` cho lượt khách từ ASR (`customer_input_mode: asr_transcript`);
-  - TN trước TTS cho câu trả lời của agent (voice stream, M2).
+ASR và chấm (Claude, từ 2026-11-12). Thứ tự làm: **D.9 → D.8 → D.10 → D.11**.
+
+Vì sao làm ITN trước: SAMPLE-06 của BTC (`test_set/public_sample/`) đưa vào agent text kiểu ASR, không phải audio, ví dụ "xiao mi bốn pờ rô", "năm triệu rưỡi". Như vậy ngay ở M1, bộ test ẩn đã chấm khả năng agent hiểu text kiểu này, chứ không chỉ chấm ASR.
+
+- [ ] D.9 ITN chữ → số, tên (`core/speech/itn.py`), chiều ngược của TN, dùng chung `lexicon.json`:
+  - số theo cả hai miền (nghìn/ngàn, linh/lẻ, mốt, lăm, tư), kiểu nói tắt ("bốn triệu tám", "năm triệu rưỡi", "hai trăm bốn chín k"), SĐT đọc từng số, "ô đê …" → OD…, ngày, giờ kèm buổi ("bảy giờ tối" → 19:00), "cê ô đê" → COD;
+  - tên sản phẩm: thêm **alias** vào `lexicon.json` (nhiều cách đọc cho một tên, ví dụ "xiao mi" / "xao mi", "pờ rô" / "pro"), cộng so khớp gần đúng (đây cũng là mục "sửa lỗi ASR bằng từ điển" của M2);
+  - **chỉ đổi những cụm chắc chắn là số hoặc mã**: chuỗi số dài từ 9 chữ số, tiền có đơn vị (triệu, nghìn, k, rưỡi), "X tháng Y", "X giờ", "mét vuông", mã đơn, alias. Không đổi số lẻ loi như "hai người", "một chút";
+  - đầu ra: text đã chuẩn hóa + entity theo đúng key của `ground_truth.json`;
+  - **tiêu chí xong:**
+    - test khứ hồi: số ngẫu nhiên đi qua TN rồi ITN phải ra lại đúng giá trị, cho cả hai miền;
+    - test cận trên: ITN chạy trên `spoken_text` của 43 phiên lấy lại đúng **480/480** entity trong đáp án;
+    - các ca trong đề và trong SAMPLE-06 đều qua.
+- [ ] D.8 ASR local, chọn bằng số đo thật. whisper.cpp là phần mềm chạy model, PhoWhisper là model, nên so 3 cấu hình:
+  - (a) whisper.cpp + large-v3-turbo (nhanh);
+  - (b) PhoWhisper small / medium chạy qua transformers (chuyên tiếng Việt);
+  - (c) PhoWhisper chuyển sang ggml rồi chạy trên whisper.cpp, chỉ làm nếu (b) chính xác hơn nhưng chậm;
+  - **so cho công bằng:**
+    - hạ audio về 16 kHz mono một lần rồi dùng chung;
+    - `language=vi`, temperature 0, không dùng prompt mồi;
+    - đo thời gian khi model đã nạp sẵn (không tính lúc nạp model);
+    - báo số giây ASR trên mỗi phút audio;
+  - chọn model trên một **nhóm cố định khoảng 8–10 phiên** (cả Bắc lẫn Nam, có giá và mã đơn); chạy model được chọn trên đủ 43 phiên;
+  - lưu kết quả thô của từng cấu hình vào `data/asr_team/runs/<config>/`, để chấm lại không phải chạy ASR lại;
+  - `turns` để sau: M1 chỉ chấm cấp hội thoại. **Không** dùng segments của đáp án để cắt audio rồi báo cáo như kết quả hệ thống;
+  - audio D01–D04 của BTC chưa có trong repo, nên bảng so sánh hiện chỉ có bộ của team.
+- [ ] D.10 Chấm WER / CER / Entity (`eval/runners/score_asr.py`):
+  - **trường `text` của `hypotheses.json`** = kết quả ASR đã chạy qua TN, để chữ số thành chữ và cùng dạng với đáp án. Với bộ của BTC thì TN theo kiểu Bắc, vì đáp án BTC ghi "nghìn" kể cả với giọng Nam;
+  - **bộ của team:** trước khi gọi `wer_cer`, đổi cả đáp án lẫn hypotheses (trên bản sao tạm) về một dạng: ngàn → nghìn, và "trăm lẻ" → "trăm linh" (chỉ khi đứng sau "trăm", vì "lẻ" còn là từ thường). File `ground_truth.json` giữ nguyên đúng lời đã nói. Ghi quy tắc này vào `normalization_rule`;
+  - **entity** lấy từ ITN chạy trên kết quả ASR **thô** (chưa qua TN). Ngoài cách chấm cấp hội thoại của BTC (mỗi key chỉ cần trúng một giá trị), báo thêm tỷ lệ bắt đúng từng entity theo key (tiền, SĐT, mã đơn…);
+  - **tránh tự chấm cho mình:** alias chỉ được tinh chỉnh trên nhóm chọn model ở D.8; kết quả báo trên các phiên còn lại, trong đó 13 phiên ca khó là một nhóm riêng không dùng để tinh chỉnh;
+  - báo cáo:
+    - WER / CER tổng và theo miền;
+    - entity theo key, so trước và sau ITN;
+    - thời gian ASR trên mỗi phút audio;
+    - các cặp từ ASR hay nhầm nhất.
+- [ ] D.11 Nối vào harness: **cần chốt trước khi làm**, vì `app.py` và `core/loop/nodes.py` đang được session C2 sửa:
+  - lượt khách có `input_mode == "asr_transcript"` → chạy ITN **trước** bước che PII, ở cả `CallAgent.respond` (bản che trước khi ghi checkpoint) lẫn `perceive`. Lý do: `pii.redact` chỉ bắt chuỗi chữ số, nên SĐT dạng chữ ("không chín một bảy…") hiện đang lọt sang DeepSeek và vào bộ nhớ;
+  - chỉ bật theo cờ `input_mode`, không đoán từ nội dung text;
+  - ví dụ trước / sau trên SAMPLE-06 chỉ là một ca minh họa, không phải bằng chứng agent tốt hơn;
+  - TN trước TTS cho câu trả lời agent (voice stream) để M2.
 
 **Yêu cầu M1 (đề C.1 + `DIEU-CHINH-DE.md` mục 8 + mentor Team 10):**
 - ASR **local** (faster-whisper / PhoWhisper / wav2vec2-vi), không train. LLM được dùng API, ASR thì không.

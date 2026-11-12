@@ -117,16 +117,16 @@
       "turn_id": "S133-T005",
       "speaker": "C",
       "text": "Tầm 3-4 giờ chiều em gọi anh nhé, kiểm tra kỹ rồi báo luôn.",
-      "spoken_text": "Tầm ba bốn giờ chiều em gọi anh nhé, kiểm tra kỹ rồi báo luôn.",
+      "spoken_text": "Tầm ba đến bốn giờ chiều em gọi anh nhé, kiểm tra kỹ rồi báo luôn.",
       "spoken_dialect": "bac",
-      "spoken_status": "retry_ok",
+      "spoken_status": "ok",
       "spoken_src_sha1": "e7882c72149b",
       "spoken_entities": [
         {
           "kind": "time",
-          "source": "4 giờ",
-          "spoken": "bốn giờ",
-          "value": "04:00"
+          "source": "3-4 giờ",
+          "spoken": "ba đến bốn giờ",
+          "value": null
         }
       ],
       "events": {
@@ -153,7 +153,7 @@
           "kind": "time",
           "source": "3 giờ",
           "spoken": "ba giờ",
-          "value": "03:00"
+          "value": "15:00"
         }
       ],
       "tool_calls": [
@@ -206,16 +206,16 @@
       "spoken_src_sha1": "22460e53b5b3",
       "spoken_entities": [
         {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "15:00"
+        },
+        {
           "kind": "order_id",
           "source": "OD600016",
           "spoken": "ô đê sáu trăm ngàn không trăm mười sáu",
           "value": "OD600016"
-        },
-        {
-          "kind": "time",
-          "source": "3 giờ",
-          "spoken": "ba giờ",
-          "value": "03:00"
         }
       ],
       "tool_calls": []
