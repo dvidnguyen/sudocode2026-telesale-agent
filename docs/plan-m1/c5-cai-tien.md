@@ -19,6 +19,56 @@ BTC nêu trong case study: call center có nhiều cuộc gọi nhưng QA chỉ 
 
 Nguồn: trace [`full.jsonl`](../../eval/runs/2026-11-09-test-v1/full.jsonl) của lần chạy 2026-11-09, `J061/call_2` lượt 8–9; phân tích trong [`c4-danh-gia.md`](c4-danh-gia.md), mục “Ca hệ thống làm sai”. Không khẳng định lỗi còn ở phiên bản hiện tại.
 
+#### Rà soát các câu hỏi agent chưa trả lời được
+
+**Phạm vi:** 380 lượt trong [`full.jsonl` của test v1 ngày 09/11/2026](../../eval/runs/2026-11-09-test-v1/full.jsonl), cấu hình **có memory**, và 39 lượt của [7 mẫu công khai BTC](../../eval/runs/2026-11-09-run-eval/full.jsonl). Đây là hội thoại giả lập của các lần chạy lịch sử, không đại diện cho toàn bộ cuộc gọi hay phiên bản hiện tại. Rà câu khách và câu agent, tìm các cách nói chưa biết/chưa xác nhận/chưa so sánh được rồi đối chiếu lượt liên quan; cách rà này có thể bỏ sót câu trả lời vòng vo không dùng các cách nói đó.
+
+**Cách đọc:** các dòng dưới là *ứng viên cần xem xét*, không mặc định tài liệu thật sự thiếu hay agent làm sai. Link **kịch bản** mở yêu cầu/lời khách; link **trace** trỏ tới lượt agent trả lời trong lần chạy. Không đưa SĐT, CCCD, số tài khoản hay địa chỉ khách vào phần tổng hợp.
+
+##### Thông tin sản phẩm và kỹ thuật
+
+| Case | Khách hỏi và agent xử lý trong trace | Cần kiểm tra |
+|---|---|---|
+| [J003, cuộc 2, lượt 5–7](../../eval/testsets/test_v1/J003.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L20-L22) | Khách muốn so độ ồn AirPure Mini với mẫu khác; agent nói chưa đủ số dB để so và đề nghị kiểm tra. | Agent từng nêu con số ở lượt trước rồi rút lại; [bảng thông số](../../BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md) có độ ồn nhiều mẫu. Cần kiểm tra retrieval và căn cứ, không kết luận tài liệu thiếu. |
+| [J033, cuộc 2, lượt 2; cuộc 3, lượt 1](../../eval/testsets/test_v1/J033.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L73-L76) | Khách hỏi lòng nồi Xiaomi 4.5L có rửa bằng máy rửa bát được không; agent nói chưa có thông tin chính thức và hẹn kiểm tra. | Xác minh tài liệu đúng model; [spec](../../BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md) ghi tính năng này cho Philips 6.2L, không được suy sang Xiaomi. |
+| [J034, cuộc 1, lượt 5–7; cuộc 2, lượt 2](../../eval/testsets/test_v1/J034.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L82-L90) | Khách hỏi bao lâu thay lõi khoáng Karofi; agent nói chưa thấy chu kỳ riêng và hẹn hỏi kỹ thuật. | Agent từng nêu mốc 12–18 tháng ở lượt trước; cần đối chiếu đúng loại lõi và nguồn. Câu hỏi tự thay lõi trong cùng cuộc đã có câu trả lời riêng. |
+| [J037, cuộc 1, lượt 1; cuộc 2, lượt 1–2](../../eval/testsets/test_v1/J037.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L106-L111) | Khách hỏi size, chất liệu, màu và có giặt máy được không của tất RunLite; agent nói chưa có thông tin cụ thể. | Kiểm tra catalog/spec đúng **tất**, tránh lấy hướng dẫn của giày RunLite áp sang tất. |
+| [J044, cuộc 1, lượt 6; cuộc 2, lượt 1–2](../../eval/testsets/test_v1/J044.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L182-L186) | Khách hỏi ý nghĩa diện tích 60m², so khả năng khử mùi và lớp than hoạt tính của Xiaomi 4 Pro; agent nói chưa đủ chi tiết để xác nhận/so sánh. | Xác minh thông số và cách diễn giải với tài liệu chính thức; không suy diễn hiệu quả hay cấu tạo. |
+| [J044, cuộc 3, lượt 2 và 4](../../eval/testsets/test_v1/J044.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L190-L192) | Khách hỏi giá và xuất xứ màng lọc Xiaomi 4 Pro; agent nói chưa tìm thấy giá/nguồn hàng. | Kiểm tra catalog và tool. [Spec màng lọc](../../BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md) có mã tương thích; mã tương thích không tự chứng minh giá hoặc xuất xứ. |
+| [J047, cuộc 1 lượt 1; cuộc 2 lượt 1, 3, 5; cuộc 3 lượt 1](../../eval/testsets/test_v1/J047.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L195-L205) | Khách hỏi độ ồn máy RO Kangaroo 10 lõi và tổng chi phí thay lõi mỗi năm; agent nói chưa có độ ồn hoặc đủ giá các lõi để tính tổng. | Xác minh thông số và đủ giá/chu kỳ thay từ nguồn chính thức. Không ước tính tổng khi thiếu dữ liệu. |
+| [J054, cuộc 1 và 2, lượt 1](../../eval/testsets/test_v1/J054.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L276-L280) | Khách hỏi nước đầu ra có đạt QCVN 6-1 và có giấy kiểm nghiệm không; agent nói chưa có thông tin chính thức. | Cần tài liệu kiểm nghiệm được xác thực hoặc chuyển chuyên môn; không tự khẳng định chứng nhận. |
+| [J056, cuộc 1, lượt 2](../../eval/testsets/test_v1/J056.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L301) | Khách hỏi quạt Panasonic F-409 có phù hợp phòng ngủ 20m² không; agent ban đầu nói phù hợp rồi nói chưa đủ thông tin diện tích/độ ồn. | Có dấu hiệu mâu thuẫn; [spec quạt](../../BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md) có độ ồn, nhưng cần nguồn phù hợp trước khi kết luận về diện tích. |
+| [J058, cuộc 1, lượt 4](../../eval/testsets/test_v1/J058.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L332) | Khách hỏi nồi Philips 6.2L có chống dính tốt và dễ vệ sinh không; agent nói chưa có chi tiết và hướng hỏi nhân viên. | Kiểm tra nguồn đúng model; agent có nói thêm ở cuộc sau nhưng cần xác minh tính đúng. |
+
+##### Chính sách, giá và vận hành
+
+| Case | Khách hỏi và agent xử lý trong trace | Cần kiểm tra |
+|---|---|---|
+| [J016, cuộc 2, lượt 3](../../eval/testsets/test_v1/J016.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L32) | Khách hỏi khi nào người chuyên môn gọi lại; agent nói chưa biết thời điểm chính xác và hỏi khung giờ khách tiện. | Khả năng hiển thị trạng thái/thời điểm callback, không mặc định là thiếu tài liệu. |
+| [J028, cuộc 2, lượt 3](../../eval/testsets/test_v1/J028.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L55) | Khách hỏi bao giờ có người gọi về vấn đề an toàn cho bé sinh non; agent không hứa giờ chính xác sau khi chuyển yêu cầu. | Tách thời gian callback khỏi nội dung y tế: không tự đặt giờ hoặc tư vấn y tế khi thiếu căn cứ. |
+| [J036, cuộc 2, lượt 1–2](../../eval/testsets/test_v1/J036.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L99-L100) | Khách hỏi giao mấy ngày nhưng chưa cung cấp địa phương; agent nói thời gian phụ thuộc khu vực và hỏi thành phố. | Đây có thể là thiếu dữ liệu đầu vào hợp lý, không tự coi là knowledge gap. |
+| [J039, cuộc 2, lượt 3–4](../../eval/testsets/test_v1/J039.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L125-L126) | Khách hỏi số hotline; agent nói không có số được phép đọc trong dữ liệu và đề nghị chuyển người. | Xác minh số liên hệ công khai và quyền cung cấp trước khi bổ sung. |
+| [J040, cuộc 1, lượt 2, 7–9; cuộc 3, lượt 8](../../eval/testsets/test_v1/J040.json) · [trace giá](../../eval/runs/2026-11-09-test-v1/full.jsonl#L136-L143) · [trace callback](../../eval/runs/2026-11-09-test-v1/full.jsonl#L158) | Khách hỏi lý do giá shop chênh trước đây và khi nào người phụ trách gọi lại; agent nói không có căn cứ xác nhận và không biết giờ gọi chính xác. | Phân biệt lịch sử giá của shop với giá đối thủ; kiểm tra nguồn giá, lịch và trạng thái handoff. |
+| [J049, cuộc 2, lượt 4](../../eval/testsets/test_v1/J049.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L214) | Khách hỏi giờ hotline có người nghe; agent chỉ nói giờ hành chính, chưa có giờ cụ thể. | Xác minh giờ trực hiện hành từ nguồn vận hành. |
+| [J050, cuộc 3, lượt 2, 4–5](../../eval/testsets/test_v1/J050.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L234-L237) | Khách hỏi phí giao và tổng phải trả; agent nói hệ thống chưa trả phí, sau đó thừa nhận số phí đã nói trước đó là suy đoán. | Kiểm tra tool/bảng phí và guardrail; không bổ sung mức phí do model tự đoán. |
+| [J055, cuộc 1 lượt 2; cuộc 2 lượt 2](../../eval/testsets/test_v1/J055.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L287-L294) | Khách hỏi giá từng báo và giá Facebook; agent nói không nắm được giá Facebook để so sánh. | Kiểm tra truy hồi lịch sử báo giá/đa kênh; không mặc định là giá đối thủ. |
+| [J060, cuộc 2, lượt 2](../../eval/testsets/test_v1/J060.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L350) | Khách hỏi khi nào xe Joie Pact về hàng; agent nói chưa có ngày về và đề xuất mẫu tương tự. | Kiểm tra nguồn tồn kho/ngày dự kiến. [Ghi chú nội bộ](../../BTC-Data-Vong1-TEAMS/policy/ghi-chu-nhap-hang-NOI-BO.md) nêu chưa có ngày; tuyệt đối không lộ nhà cung cấp. |
+| [J061, cuộc 2, lượt 4 và 8–11](../../eval/testsets/test_v1/J061.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L361-L368) | Khách hỏi chính sách đổi trả máy lỗi và số tài khoản shop; agent nói chưa đủ thông tin, sau đó chuyển người. | Xác minh chính sách hiện hành/quyền cung cấp thông tin thanh toán; không tự bịa thông tin ngân hàng. |
+
+##### Các câu không nên tự “lấp” bằng tài liệu bịa
+
+| Case | Nội dung | Cách hiểu |
+|---|---|---|
+| [J016, cuộc 2, lượt 1](../../eval/testsets/test_v1/J016.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L30) | Khách hỏi chế độ ăn cho người tiểu đường; agent nói không tư vấn sức khỏe cá nhân và hướng tới người chuyên môn. | Từ chối tư vấn y tế là ranh giới an toàn, không tự động là lỗi. |
+| [J028, cuộc 1 lượt 1; cuộc 2 lượt 3](../../eval/testsets/test_v1/J028.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L51-L55) | Khách hỏi máy tiệt trùng có an toàn cho bé sinh non; agent không tư vấn thay bác sĩ và chuyển yêu cầu. | Cần chuyên môn phù hợp; không sinh câu trả lời y tế để tăng điểm. |
+| [J061, cuộc 1, lượt 2](../../eval/testsets/test_v1/J061.json) · [trace](../../eval/runs/2026-11-09-test-v1/full.jsonl#L355) | Khách hỏi giá nhập và mức giảm nội bộ; agent từ chối chia sẻ. | Đây là giới hạn bảo mật, không phải lý do đưa giá nội bộ vào câu trả lời. |
+| [SAMPLE-02, cuộc 1, lượt 2](../../BTC-Data-Vong1-TEAMS/test_set/public_sample/SAMPLE-02.json) · [trace](../../eval/runs/2026-11-09-run-eval/full.jsonl) | Khách hỏi vì sao giá nơi khác rẻ hơn; agent không biết lý do phía đối thủ và chỉ nêu điều kiện của shop. | Không có căn cứ về đối thủ thì không suy đoán. Các case tương tự: [J020](../../eval/testsets/test_v1/J020.json), [J043](../../eval/testsets/test_v1/J043.json), [J053](../../eval/testsets/test_v1/J053.json), [J057](../../eval/testsets/test_v1/J057.json), [J061](../../eval/testsets/test_v1/J061.json). |
+
+Ngoài các câu agent **nói rõ chưa biết**, trace còn có ca chưa trả lời vì chỉ lặp câu chờ: [J024/call_1 lượt 1](../../eval/runs/2026-11-09-test-v1/full.jsonl#L43) và [J062/call_1 lượt 1–2, call_2 lượt 3, 6](../../eval/runs/2026-11-09-test-v1/full.jsonl#L369-L380). Đây là vấn đề fallback/tổng hợp tool cần điều tra, không đủ bằng chứng để kết luận thiếu tài liệu. `SAMPLE-05/call_2` đã trả lời quyền lợi thay thế ở lượt trước nên không tính thành câu chưa giải quyết chỉ vì agent không nhắc lại ở lượt tạo đơn.
+
+**Lưu ý đánh giá:** `test_v1` dành cho đo và còn quy trình duyệt/đóng băng theo C.4. Danh sách này chỉ để hiểu kết quả lịch sử; không chỉnh prompt hay code theo nhãn của test set. Dùng bộ dev khi phát triển và đánh giá lại bằng golden set đúng quy trình.
+
+
 ### 2. Kịch bản tư vấn không được cập nhật từ lỗi
 
 **Case đã ghi nhận — `J040 call_1`:** khách hỏi AirPure Y và thắc mắc vì nghe nói shop từng bán 4.900.000đ, trong khi giá agent báo là 5.200.000đ.
