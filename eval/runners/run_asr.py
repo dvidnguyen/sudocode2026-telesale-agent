@@ -38,6 +38,11 @@ CONFIGS = {
     "whispercpp-turbo": {"backend": "whispercpp", "model": MODELS / "whisper.cpp" / "ggml-large-v3-turbo.bin"},
     "phowhisper-small": {"backend": "transformers", "model": MODELS / "PhoWhisper-small"},
     "phowhisper-medium": {"backend": "transformers", "model": MODELS / "PhoWhisper-medium"},
+    # As deployed through core.asr.ASRService with its own defaults (see meta.json "asr_config").
+    "core-fasterwhisper-small": {"backend": "core_asr", "model": Path("small"),
+                                 "asr": {"backend": "faster_whisper", "model_name": "small"}},
+    "core-phowhisper-small": {"backend": "core_asr", "model": MODELS / "PhoWhisper-small",
+                              "asr": {"backend": "phowhisper", "model_name": str(MODELS / "PhoWhisper-small")}},
 }
 
 
@@ -97,6 +102,28 @@ def run_transformers(model: Path, files: list[Path]) -> dict[str, tuple[str, flo
     return out
 
 
+def run_core_asr(asr: dict, files: list[Path]) -> tuple[dict[str, tuple[str, float]], dict]:
+    """{id: (text, asr_sec)} through core.asr.ASRService; the first call (model load) is a warm-up."""
+    from dataclasses import asdict
+
+    from core.asr.config import ASRConfig
+    from core.asr.service import ASRService
+
+    config = ASRConfig(**asr)
+    service = ASRService(config=config)
+    warm = service.transcribe(files[0])
+    if warm.status != "success":
+        raise SystemExit(f"ASR failed on warm-up: {warm.error}")
+    out = {}
+    for f in files:
+        t0 = time.perf_counter()
+        res = service.transcribe(f)
+        if res.status != "success":
+            raise SystemExit(f"{f.stem}: {res.error}")
+        out[f.stem] = (res.raw_text.strip(), time.perf_counter() - t0)
+    return out, {k: v for k, v in asdict(config).items() if k != "supported_formats"}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config", required=True, choices=sorted(CONFIGS))
@@ -106,8 +133,12 @@ def main() -> None:
     cfg = CONFIGS[a.config]
     ids = a.sessions or (SELECT if a.subset == "select" else sorted(p.stem for p in AUDIO_48K.glob("S*.wav")))
     files = [to_16k(i) for i in ids]
-    runner = run_whispercpp if cfg["backend"] == "whispercpp" else run_transformers
-    results = runner(cfg["model"], files)
+    asr_config = None
+    if cfg["backend"] == "core_asr":
+        results, asr_config = run_core_asr(cfg["asr"], files)
+    else:
+        runner = run_whispercpp if cfg["backend"] == "whispercpp" else run_transformers
+        results = runner(cfg["model"], files)
 
     out_dir = RUNS / a.config
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -118,7 +149,8 @@ def main() -> None:
         timing[sid] = {"audio_sec": round(duration(AUDIO_16K / f"{sid}.wav"), 2), "asr_sec": round(sec, 2)}
     timing_path.write_text(json.dumps(timing, indent=1, sort_keys=True) + "\n")
     meta = {"config": a.config, "backend": cfg["backend"], "model": cfg["model"].name, "language": "vi",
-            "decoding": "greedy, temperature 0, no prompt", "machine": platform.platform()}
+            "decoding": "core.asr defaults (asr_config)" if asr_config else "greedy, temperature 0, no prompt",
+            "asr_config": asr_config, "machine": platform.platform()}
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     audio = sum(timing[s]["audio_sec"] for s in results)
     asr = sum(timing[s]["asr_sec"] for s in results)
