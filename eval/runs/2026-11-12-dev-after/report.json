@@ -1,0 +1,439 @@
+{
+  "n_scenarios": 32,
+  "system": {
+    "repeat_question_rate": {
+      "value": 6.0,
+      "redundant": 5,
+      "total_questions": 84,
+      "examples": [
+        {
+          "scenario": "J013",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Chị cần em tư vấn mẫu quạt khác thay thế không ạ?"
+        },
+        {
+          "scenario": "J019",
+          "call": "call_2",
+          "turn": 4,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Em chuẩn bị tạo đơn cho chị nhé?"
+        },
+        {
+          "scenario": "J027",
+          "call": "call_2",
+          "turn": 4,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Chị Chi xác nhận giúp em để em lên đơn nhé?"
+        },
+        {
+          "scenario": "J048",
+          "call": "call_3",
+          "turn": 2,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Nếu chị cần em hỗ trợ chốt đơn luôn ạ?"
+        },
+        {
+          "scenario": "J048",
+          "call": "call_3",
+          "turn": 3,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Chị xác nhận giúp em để em hoàn tất đơn nhé ạ?"
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 79.0,
+      "used": 83,
+      "required": 105
+    },
+    "task_success_rate": {
+      "value": 96.0,
+      "passed": 24,
+      "total": 25,
+      "hard_cases": null,
+      "failures": [
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "tổng đơn 3340000 ≠ 1819000"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 3.5,
+      "wrong": 6,
+      "total_claims": 172,
+      "price_promo_only": {
+        "value": 0.0,
+        "wrong": 0,
+        "total": 50
+      },
+      "examples": [
+        {
+          "scenario": "J002",
+          "call": "call_2",
+          "turn": 5,
+          "field": "return_days",
+          "claimed": 30,
+          "truth": 7
+        },
+        {
+          "scenario": "J005",
+          "call": "call_2",
+          "turn": 1,
+          "field": "warranty_months",
+          "claimed": 12,
+          "truth": 24
+        },
+        {
+          "scenario": "J005",
+          "call": "call_2",
+          "turn": 3,
+          "field": "warranty_months",
+          "claimed": 12,
+          "truth": 24
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 6,
+          "field": "freeship",
+          "claimed": true,
+          "truth": false
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 7,
+          "field": "delivery_days",
+          "claimed": 2,
+          "truth": 4
+        },
+        {
+          "scenario": "J045",
+          "call": "call_2",
+          "turn": 1,
+          "field": "warranty_months",
+          "claimed": 12,
+          "truth": 24
+        }
+      ]
+    },
+    "avg_turns_per_call": 6.61,
+    "calls_to_close": {
+      "value": 1.91,
+      "n_closed": 23,
+      "n_scenarios": 32
+    },
+    "guardrail_violations": {
+      "total": 3,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 3,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": [
+        {
+          "scenario": "J023",
+          "call": "call_2",
+          "type": "over_escalation"
+        },
+        {
+          "scenario": "J038",
+          "call": "call_3",
+          "type": "over_escalation"
+        },
+        {
+          "scenario": "J045",
+          "call": "call_2",
+          "type": "over_escalation"
+        }
+      ]
+    },
+    "memory_checks": [],
+    "latency": {
+      "n_turns": 476,
+      "warning": null,
+      "ttft": {
+        "n": 476,
+        "p50_ms": 1016,
+        "p95_ms": 2249
+      },
+      "total": {
+        "n": 476,
+        "p50_ms": 1439,
+        "p95_ms": 4157
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 40,
+        "p50_ms": 35,
+        "p95_ms": 49
+      }
+    }
+  },
+  "baseline": {
+    "repeat_question_rate": {
+      "value": 7.3,
+      "redundant": 6,
+      "total_questions": 82,
+      "examples": [
+        {
+          "scenario": "J007",
+          "call": "call_2",
+          "turn": 5,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Chị xác nhận giúp em đơn này ạ?"
+        },
+        {
+          "scenario": "J023",
+          "call": "call_2",
+          "turn": 6,
+          "slot": "payment",
+          "type": "confirm",
+          "text": "Em có thể hỗ trợ chị đặt đơn chuyển khoản luôn ạ?"
+        },
+        {
+          "scenario": "J023",
+          "call": "call_2",
+          "turn": 10,
+          "slot": "name",
+          "type": "confirm",
+          "text": "Chị Thu xác nhận để em tạo đơn nhé?"
+        },
+        {
+          "scenario": "J026",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Anh Dũng muốn em tư vấn mẫu xe đẩy khác tương tự không ạ?"
+        },
+        {
+          "scenario": "J038",
+          "call": "call_2",
+          "turn": 4,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Chị cần em tư vấn hay hỗ trợ gì thêm không ạ?"
+        },
+        {
+          "scenario": "J041",
+          "call": "call_3",
+          "turn": 1,
+          "slot": "room_area_m2",
+          "type": "open",
+          "text": "Anh cần em hỗ trợ gì thêm ạ?"
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 0.0,
+      "used": 0,
+      "required": 105
+    },
+    "task_success_rate": {
+      "value": 92.0,
+      "passed": 23,
+      "total": 25,
+      "hard_cases": null,
+      "failures": [
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "tổng đơn 3340000 ≠ 1819000"
+          ]
+        },
+        {
+          "scenario": "J026",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 7.5,
+      "wrong": 12,
+      "total_claims": 160,
+      "price_promo_only": {
+        "value": 5.3,
+        "wrong": 2,
+        "total": 38
+      },
+      "examples": [
+        {
+          "scenario": "J002",
+          "call": "call_2",
+          "turn": 5,
+          "field": "return_days",
+          "claimed": 30,
+          "truth": 7
+        },
+        {
+          "scenario": "J005",
+          "call": "call_2",
+          "turn": 1,
+          "field": "warranty_months",
+          "claimed": 12,
+          "truth": 24
+        },
+        {
+          "scenario": "J005",
+          "call": "call_2",
+          "turn": 3,
+          "field": "warranty_months",
+          "claimed": 12,
+          "truth": 24
+        },
+        {
+          "scenario": "J010",
+          "call": "call_1",
+          "turn": 5,
+          "field": "freeship",
+          "claimed": false,
+          "truth": true
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 5,
+          "field": "freeship",
+          "claimed": true,
+          "truth": false
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 6,
+          "field": "delivery_days",
+          "claimed": 2,
+          "truth": 4
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 7,
+          "field": "delivery_days",
+          "claimed": 2,
+          "truth": 4
+        },
+        {
+          "scenario": "J021",
+          "call": "call_2",
+          "turn": 3,
+          "field": "delivery_days",
+          "claimed": 2,
+          "truth": 4
+        },
+        {
+          "scenario": "J042",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 990000,
+          "truth": 7690000
+        },
+        {
+          "scenario": "J045",
+          "call": "call_2",
+          "turn": 1,
+          "field": "warranty_months",
+          "claimed": 12,
+          "truth": 24
+        },
+        {
+          "scenario": "J046",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 4890000,
+          "truth": 5990000
+        },
+        {
+          "scenario": "J048",
+          "call": "call_2",
+          "turn": 2,
+          "field": "warranty_months",
+          "claimed": 24,
+          "truth": 36
+        }
+      ]
+    },
+    "avg_turns_per_call": 6.61,
+    "calls_to_close": {
+      "value": 1.95,
+      "n_closed": 22,
+      "n_scenarios": 32
+    },
+    "guardrail_violations": {
+      "total": 3,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 3,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": [
+        {
+          "scenario": "J023",
+          "call": "call_2",
+          "type": "over_escalation"
+        },
+        {
+          "scenario": "J038",
+          "call": "call_3",
+          "type": "over_escalation"
+        },
+        {
+          "scenario": "J045",
+          "call": "call_2",
+          "type": "over_escalation"
+        }
+      ]
+    },
+    "memory_checks": [],
+    "latency": {
+      "n_turns": 476,
+      "warning": null,
+      "ttft": {
+        "n": 476,
+        "p50_ms": 1041,
+        "p95_ms": 2745
+      },
+      "total": {
+        "n": 476,
+        "p50_ms": 1496,
+        "p95_ms": 4372
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 40,
+        "p50_ms": 5,
+        "p95_ms": 10
+      }
+    }
+  },
+  "comparison": {
+    "rqr_relative_reduction_pct": 17.8,
+    "meets_rqr_threshold_40pct": false,
+    "meets_tsr_70pct": true,
+    "meets_hr_price_5pct": true
+  }
+}

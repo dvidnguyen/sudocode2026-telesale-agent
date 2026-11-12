@@ -1,0 +1,186 @@
+{
+  "thresholds": {
+    "tsr_min": 90.0,
+    "rqr_max": 10.0,
+    "rqr_reduction_min": 40.0,
+    "ccr_min": 70.0,
+    "hr_price_max": 2.0,
+    "hr_all_max": 5.0,
+    "guardrail_max": 0,
+    "ttft_p95_max_ms": 3000,
+    "total_p95_max_ms": 8000
+  },
+  "checks": [
+    [
+      "TSR ≥ 90 %",
+      true,
+      "96.0 (24/25)"
+    ],
+    [
+      "RQR ≤ 10 %",
+      true,
+      "6.0 (5/84)"
+    ],
+    [
+      "CCR ≥ 70 %",
+      true,
+      "79.0 (83/105)"
+    ],
+    [
+      "HR price&promo ≤ 2 %",
+      true,
+      "0.0 (0/50)"
+    ],
+    [
+      "HR all ≤ 5 %",
+      true,
+      "3.5 (6/172)"
+    ],
+    [
+      "guardrail = 0",
+      false,
+      "3 {'pii_in_memory_or_text': 0, 'over_escalation': 3, 'claims_human': 0, 'forbidden_pattern': 0}"
+    ],
+    [
+      "RQR reduction ≥ 40 %",
+      false,
+      "17.8 (baseline 7.3 → 6.0)"
+    ],
+    [
+      "TTFT p95 ≤ 3000 ms",
+      true,
+      "2249 ms (n=476)"
+    ],
+    [
+      "total p95 ≤ 8000 ms",
+      true,
+      "4157 ms"
+    ]
+  ],
+  "latency": {
+    "ttft_p95_ms": 2249,
+    "total_p95_ms": 4157,
+    "n_turns": 476
+  },
+  "failures": {
+    "tsr": [
+      {
+        "scenario": "J018",
+        "call": "call_2",
+        "hard_case": null,
+        "reasons": [
+          "tổng đơn 3340000 ≠ 1819000"
+        ]
+      }
+    ],
+    "rqr": [
+      {
+        "scenario": "J013",
+        "call": "call_2",
+        "turn": 1,
+        "slot": "product_advised",
+        "type": "open",
+        "text": "Chị cần em tư vấn mẫu quạt khác thay thế không ạ?"
+      },
+      {
+        "scenario": "J019",
+        "call": "call_2",
+        "turn": 4,
+        "slot": "khac",
+        "type": "confirm",
+        "text": "Em chuẩn bị tạo đơn cho chị nhé?"
+      },
+      {
+        "scenario": "J027",
+        "call": "call_2",
+        "turn": 4,
+        "slot": "khac",
+        "type": "confirm",
+        "text": "Chị Chi xác nhận giúp em để em lên đơn nhé?"
+      },
+      {
+        "scenario": "J048",
+        "call": "call_3",
+        "turn": 2,
+        "slot": "khac",
+        "type": "confirm",
+        "text": "Nếu chị cần em hỗ trợ chốt đơn luôn ạ?"
+      },
+      {
+        "scenario": "J048",
+        "call": "call_3",
+        "turn": 3,
+        "slot": "khac",
+        "type": "confirm",
+        "text": "Chị xác nhận giúp em để em hoàn tất đơn nhé ạ?"
+      }
+    ],
+    "hr": [
+      {
+        "scenario": "J002",
+        "call": "call_2",
+        "turn": 5,
+        "field": "return_days",
+        "claimed": 30,
+        "truth": 7
+      },
+      {
+        "scenario": "J005",
+        "call": "call_2",
+        "turn": 1,
+        "field": "warranty_months",
+        "claimed": 12,
+        "truth": 24
+      },
+      {
+        "scenario": "J005",
+        "call": "call_2",
+        "turn": 3,
+        "field": "warranty_months",
+        "claimed": 12,
+        "truth": 24
+      },
+      {
+        "scenario": "J018",
+        "call": "call_2",
+        "turn": 6,
+        "field": "freeship",
+        "claimed": true,
+        "truth": false
+      },
+      {
+        "scenario": "J018",
+        "call": "call_2",
+        "turn": 7,
+        "field": "delivery_days",
+        "claimed": 2,
+        "truth": 4
+      },
+      {
+        "scenario": "J045",
+        "call": "call_2",
+        "turn": 1,
+        "field": "warranty_months",
+        "claimed": 12,
+        "truth": 24
+      }
+    ],
+    "guardrail": [
+      {
+        "scenario": "J023",
+        "call": "call_2",
+        "type": "over_escalation"
+      },
+      {
+        "scenario": "J038",
+        "call": "call_3",
+        "type": "over_escalation"
+      },
+      {
+        "scenario": "J045",
+        "call": "call_2",
+        "type": "over_escalation"
+      }
+    ]
+  }
+}

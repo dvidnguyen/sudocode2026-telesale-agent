@@ -160,20 +160,23 @@ không chỉnh theo transcript test v1; sau đó chạy lại cùng cấu hình 
 
 ### Số before
 
-| Chỉ số | Test v1 · baseline | Test v1 · hệ thống | Dev · hệ thống | After (điền sau) |
-|---|---|---|---|---|
-| TSR | 74,1 % | 81,5 % (22/27) | 92,0 % (23/25) | |
-| TSR ca khó | 75,0 % (9/12) | 58,3 % (7/12) | — | |
-| RQR | 11,5 % | 1,3 % | 9,3 % | |
-| CCR | 1,6 % | 80,0 % | 76,2 % | |
-| HR giá & KM | 12,8 % | 7,4 % (4/54) | 3,8 % | |
-| HR mọi claim | 10,8 % | 9,1 % (17/187) | 4,8 % | |
-| Chuyển máy thừa | 5 | 5 | 3 | |
-| TTFT p95, tới câu chờ | 2472 ms | 2610 ms | 2418 ms | |
-| TTFT p95, tới câu có nội dung | 4256 ms | 4305 ms | chưa tính | |
-| Total p95 | 4356 ms | 4542 ms | 4337 ms | |
-| Lượt câu chờ mà không gọi tool | 86 / 452 | 87 / 452 | 98 / 476 | |
-| Chi phí agent mỗi cuộc | 0,0179 USD | 0,0188 USD | 0,0196 USD | |
+| Chỉ số | Test v1 · baseline | Test v1 · hệ thống | Dev · hệ thống before | Dev · baseline after | Dev · hệ thống after |
+|---|---|---|---|---|---|
+| TSR | 74,1 % | 81,5 % (22/27) | 92,0 % (23/25) | 92,0 % | 96,0 % (24/25) |
+| TSR ca khó | 75,0 % (9/12) | 58,3 % (7/12) | — | — | — |
+| RQR | 11,5 % | 1,3 % | 9,3 % | 7,3 % | 6,0 % (5/84) |
+| CCR | 1,6 % | 80,0 % | 76,2 % | 0,0 % | 79,0 % |
+| HR giá & KM | 12,8 % | 7,4 % (4/54) | 3,8 % | 5,3 % | 0,0 % (0/50) |
+| HR mọi claim | 10,8 % | 9,1 % (17/187) | 4,8 % | 7,5 % | 3,5 % (6/172) |
+| Chuyển máy thừa | 5 | 5 | 3 | 3 | 3 |
+| TTFT p95, tới câu chờ | 2472 ms | 2610 ms | 2418 ms | 2745 ms | 2249 ms |
+| TTFT p95, tới câu có nội dung | 4256 ms | 4305 ms | chưa tính | 3928 ms | 3958 ms |
+| Total p95 | 4356 ms | 4542 ms | 4337 ms | 4372 ms | 4157 ms |
+| Lượt câu chờ mà không gọi tool | 86 / 452 | 87 / 452 | 98 / 476 | 103 / 473 | 111 / 473 |
+| Chi phí agent mỗi cuộc | 0,0179 USD | 0,0188 USD | 0,0196 USD | 0,0190 USD | 0,0196 USD |
+
+Cột after: `eval/runs/2026-11-12-dev-after/` (32 kịch bản, code `fix/c2-order-flow` 931d1f6, tức `main` 5162141 cộng E4,
+E6, E8, E13; chưa có PR #30). Dev chưa có baseline cùng model trước đó nên cột before chỉ có hệ thống.
 
 ### Danh sách lỗi
 
@@ -267,3 +270,34 @@ RQR lần 2: 3 câu "tư vấn mẫu khác thay thế" ở J013 cuộc 2 và J04
 2026-11-11; lần 1 model không hỏi, dao động giữa các lần chạy); 2 câu xác nhận lại cách thanh toán ở J023 cuộc 2
 (E14); 1 câu xác nhận lên đơn ở J023 cuộc 2 lượt 2. Một lần chạy 6 kịch bản không đủ để tách dao động khỏi tác
 động thật; số after chính thức cần chạy cả dev và journey mới.
+
+### After trên toàn bộ dev (2026-11-12): E4, E6, E8, E13
+
+32 kịch bản, 476 lượt mỗi cấu hình, cùng `gpt-4.1-mini`, temperature 0, RAG `sparse_colbert`; baseline `--parallel 2`,
+hệ thống `--parallel 1`. Bảng A.6: `eval/runs/2026-11-12-dev-after/report.md`, ngưỡng dev: `gate.stdout`.
+
+Theo ngưỡng M1 của đề:
+
+| Ngưỡng M1 | Dev after | Đạt |
+|---|---|---|
+| TSR ≥ 70 % | 96,0 % | ✅ |
+| HR giá ≤ 5 % | 0,0 % | ✅ |
+| RQR giảm ≥ 40 % so baseline | giảm 17,8 % (7,3 → 6,0 %) | ❌ trên dev |
+| TTFT p95 ≤ 3 s | 2,2 s tới câu chờ; 4,0 s tới câu có nội dung | ✅ nếu BTC tính câu chờ |
+| Total p95 ≤ 8 s | 4,2 s | ✅ |
+| Call Brief ≤ 5 s | p95 49 ms | ✅ |
+
+Đọc kết quả:
+- RQR trên dev không phân biệt được hai cấu hình: baseline cùng model chỉ hỏi thừa 6/82 câu (lượt baseline
+  gpt-5.4-mini ngày 2026-11-11: 21/113), vì lời khách trong kịch bản dev tự nhắc lại thông tin. Trên test v1 RQR giảm
+  88,7 %. Ngưỡng M1 chấm trên bộ test của team; dev chỉ để phát triển.
+- 4/5 câu hỏi thừa của hệ thống là xác nhận lên đơn lặp lại ("chị xác nhận giúp em để em lên đơn nhé", J019, J027,
+  J048 ×2): cùng loại E14, nhiều khả năng do bước "đọc lại rồi hỏi xác nhận" của playbook 2026-11-12.x. Câu còn lại là
+  "tư vấn mẫu khác" ở J013 (lỗi cũ).
+- 3 chuyển máy thừa đúng là J023, J038, J045 của E1 (router "hẹn"), chưa sửa.
+- TSR: J031 và J041 trước đây fail nay đạt; J018 cuộc 2 fail mới (E15 dưới).
+- HR giá & KM 0/50, HR mọi claim 3,5 %.
+
+| ID | Lỗi | Lớp | Ca | Ghi chú |
+|---|---|---|---|---|
+| E15 | Khách "lấy đôi size 38" (một đôi giày), model báo giá và tạo đơn số lượng 2; tổng 3.340.000 thay vì 1.819.000 | model | dev J018 cuộc 2 | lượt before cùng câu thì đúng 1; kiểm tra số lượng (E13) không bắt vì đơn hai sản phẩm và khách không nói số |
