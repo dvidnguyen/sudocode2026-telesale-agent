@@ -141,6 +141,10 @@ def rewrites() -> dict[tuple[str, ...], str]:
     return out
 
 
+_QUESTION_END = {None, "đồng", "?", ".", ",", "ạ", "a", "à", "ha", "hả", "hở", "nhỉ", "nhé", "nha", "vậy", "em",
+                 "anh", "chị", "shop", "bạn", "ơi", "hông", "hen"}
+
+
 def _cod_words(ws: list[str], i: int) -> int:
     """How many words at i spell COD the way people or ASR write it: cê ô đê, xê ô đê, c o d, co đê, cod."""
     if ws[i] == "cod":
@@ -178,8 +182,9 @@ def itn(text: str) -> str:
         # COD: "cê ô đê không đồng" = COD 0đ, "cê ô đê không?" = asking about COD, else COD-0 promo
         if n := _cod_words(ws, i):
             after = ws[i + n + 1] if i + n + 1 < len(ws) else None
-            # "không đồng" is the 0đ fee; "không" at the end or before "?" is a question
-            promo = i + n < len(ws) and ws[i + n] == "không" and after not in (None, "đồng", "?")
+            # "không đồng" is the 0đ fee; "không" at the end, before "?" or before a question particle
+            # ("có ship COD không ạ / a / em") is a question; otherwise ("COD-0 và tặng") the promo code
+            promo = i + n < len(ws) and ws[i + n] == "không" and after not in _QUESTION_END
             edits.append((i, i + n + 1, "COD-0") if promo else (i, i + n, "COD"))
             i += n + 1 if promo else n
             continue

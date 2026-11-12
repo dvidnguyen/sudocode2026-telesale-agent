@@ -37,6 +37,9 @@ class ASRConfig:
     compute_type: str = "int8"
     beam_size: int = 5
     vad_filter: bool = False
+    # PhoWhisper: audio fed in 30 s windows. Whole long files made the model repeat and invent sentences
+    # (docs/architecture/asr-benchmark.md). 0 = no chunking.
+    chunk_length_s: float = 30.0
     sample_rate: int = 16_000
     max_duration_seconds: float = 3_600
     max_file_size_bytes: int = 100 * 1024 * 1024
@@ -69,6 +72,7 @@ class ASRConfig:
             compute_type=values.get("ASR_COMPUTE_TYPE", "int8"),
             beam_size=_positive_int(values.get("ASR_BEAM_SIZE", "5"), "ASR_BEAM_SIZE"),
             vad_filter=_boolean(values.get("ASR_VAD_FILTER", "false"), "ASR_VAD_FILTER"),
+            chunk_length_s=float(values.get("ASR_CHUNK_LENGTH_S", "30")),
             sample_rate=_positive_int(values.get("ASR_SAMPLE_RATE", "16000"), "ASR_SAMPLE_RATE"),
             max_duration_seconds=_positive_float(
                 values.get("ASR_MAX_DURATION_SECONDS", "3600"),

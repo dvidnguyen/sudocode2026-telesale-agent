@@ -33,6 +33,9 @@ from core.speech.itn import itn
         ("thanh toán cê ô đê, có cê ô đê không?", "thanh toán COD, có COD không?"),
         ("freeship, cê ô đê không và tặng", "freeship, COD-0 và tặng"),
         ("cê ô đê không đồng ạ", "COD 0đ ạ"),
+        ("có ship cod không a", "có ship COD không a"),
+        ("ship cê ô đê không em", "ship COD không em"),
+        ("ưu đãi chỉ còn cê ô đê không thôi ạ", "ưu đãi chỉ còn COD-0 thôi ạ"),
         # names
         ("e pia y bảo hành hai mươi tư tháng", "AirPure Y bảo hành hai mươi tư tháng"),
         ("quạt pa na sô níc ép bốn trăm lẻ chín", "quạt Panasonic F-409"),

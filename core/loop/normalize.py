@@ -6,19 +6,29 @@ Vietnamese chat well; a wrong rewrite is worse than none.
 
 - Teencode / chat shorthand: standalone tokens only (`ko` → `không`, `bn` → `bao nhiêu`, `đc` → `được`...).
   Single letters that collide with product codes or sizes (`a`, `e`, `s`, `m`, `x`) are never touched.
-- Numbers said in words: `hai mươi` → `20`, `bốn triệu tám trăm chín mươi nghìn` → `4 triệu 890 nghìn`
-  (unit words stay, the amount regexes already read `4 triệu 890`). `năm` is a number only next to other
-  number words or a unit (`năm triệu`), never alone (`năm nay`, `năm sau`).
+- Amounts, phones, order ids, dates, times, areas said in words: core.speech ITN writes them out
+  (`bốn triệu tám trăm chín mươi nghìn` → `4.890.000đ`, `ô đê sáu trăm ngàn không trăm lẻ một` → `OD600001`).
+  Other number words: `hai mươi` → `20`. `năm` is a number only next to other number words or a unit
+  (`năm triệu`), never alone (`năm nay`, `năm sau`).
 - Units: `mét vuông` / `m vuông` / `m²` → `m2`; `20 m2` → `20m2`.
 - Idempotent: `normalize_text(normalize_text(x)) == normalize_text(x)`. PII tokens (`[PHONE_1]`,
   `[ADDRESS_1]`) and the closing cue are left as they are.
 
-Entry point for the ASR post-processing of team-mate Thy: replace / extend `normalize_text`, keep the name.
+One function for both channels (chat text and ASR transcripts), in this order:
+teencode (rules here) -> core.normalization (core.speech ITN for money / phone / order id / date / time /
+area / COD / product names, domain correction, seq2seq only for text without diacritics, literal checks)
+-> remaining number words -> units (`m²` -> `m2`). Callers run it BEFORE PII redaction, so a phone said in
+words ("không chín một bảy...") becomes digits and gets masked.
 """
 
 from __future__ import annotations
 
+import logging
+import os
 import re
+from functools import lru_cache
+
+log = logging.getLogger(__name__)
 
 # ----------------------------------------------------------------------------- teencode
 TEENCODE: dict[str, str] = {
@@ -156,11 +166,43 @@ def _units(text: str) -> str:
 
 
 # ----------------------------------------------------------------------------- entry point
+@lru_cache(maxsize=1)
+def _pipeline():
+    """core.normalization.TextNormalizer, built once. The seq2seq model (yammdd, ~800 MB, text without
+    diacritics only) is OFF unless HARNESS_NORMALIZATION_MODEL=on: on the test-set chat turns it wrote
+    "lát" as a swear word, "nghe máy" as "nghe mày", "tắt" as "tốt" and "kg" as "không" (2026-11-12,
+    data/asr_team/runs/normalize_check.json); the agent LLM reads unaccented chat well enough."""
+    from core.normalization.config import NormalizationConfig
+    from core.normalization.model import ModelNormalizationResult
+    from core.normalization.normalizer import TextNormalizer
+
+    if os.getenv("HARNESS_NORMALIZATION_MODEL", "off").lower() in ("off", "0", "false"):
+        class _NoModel:
+            model_name = "off"
+
+            def normalize(self, text: str) -> ModelNormalizationResult:
+                return ModelNormalizationResult(text=text, success=True, model_used=False)
+
+        return TextNormalizer(NormalizationConfig(), model=_NoModel())
+    return TextNormalizer()
+
+
+def _input_pipeline(text: str) -> str:
+    """core.normalization result, or the input unchanged when it fails or asks for review."""
+    try:
+        res = _pipeline().normalize(text)
+    except Exception as exc:  # never block a customer turn on normalization
+        log.warning("input normalization failed: %s", type(exc).__name__)
+        return text
+    return res.normalized_text if res.status == "success" and res.normalized_text else text
+
+
 def normalize_text(text: str) -> str:
-    """Canonical form of one customer turn (see module docstring)."""
+    """Canonical form of one customer turn, chat or ASR (see module docstring). Idempotent."""
     if not text or text.startswith("[Hệ thống:"):
         return text
     out = _teencode(text)
-    out = _numbers(out)
+    out = _input_pipeline(out)
+    out = _numbers(out)  # number words core.speech leaves alone ("hai mươi tư tháng" -> 24 tháng)
     out = _units(out)
     return re.sub(r"[ \t]{2,}", " ", out).strip()

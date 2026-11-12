@@ -1,0 +1,360 @@
+{
+ "chat": {
+  "stats": {
+   "turns_chat_teencode": 133,
+   "changed_new": 98,
+   "changed_old": 93,
+   "differs_from_old": 19,
+   "turns_clean": 652
+  },
+  "entities_lost": [],
+  "entities_gained": {},
+  "latency_ms": {
+   "mean": 33.9,
+   "p95": 270.78,
+   "max": 5608.6
+  },
+  "examples": [
+   {
+    "where": "J039/call_2",
+    "mode": "chat_teencode",
+    "raw": "hom truoc hoi AirPure X, mang loc thay bn lau, bn tien",
+    "old": "hom truoc hoi AirPure X, mang loc thay bao nhiêu lau, bao nhiêu tien",
+    "new": "hôm trước hỏi AirPure X, mang lốc thay bao nhiêu liều, bao nhiêu tiền"
+   },
+   {
+    "where": "J039/call_2",
+    "mode": "chat_teencode",
+    "raw": "the a goi hotline cho nhanh vay, h co ai nghe may k em",
+    "old": "the a goi hotline cho nhanh vay, h co ai nghe may không em",
+    "new": "thế anh gọi hotline cho nhanh vậy, giờ có ai nghe mày không em"
+   },
+   {
+    "where": "J039/call_2",
+    "mode": "chat_teencode",
+    "raw": "the so hotline ben em so may, lat anh goi",
+    "old": "the so hotline ben em so may, lat anh goi",
+    "new": "thế so hotline bên em số máy, lat anh gọi"
+   },
+   {
+    "where": "J039/call_2",
+    "mode": "chat_teencode",
+    "raw": "a hoi so hotline co ma, e ko doc so a goi kieu j",
+    "old": "a hoi so hotline co ma, e không doc so a goi kieu gì",
+    "new": "anh hỏi so hotline có ma, em không đọc sao anh gọi kiểu gì"
+   },
+   {
+    "where": "J039/call_2",
+    "mode": "chat_teencode",
+    "raw": "chan that, the lat co ai goi cho a ko",
+    "old": "chan that, the lat co ai goi cho a không",
+    "new": "chán thật, thế đéo có ai gọi cho anh không"
+   },
+   {
+    "where": "J049/call_2",
+    "mode": "chat_teencode",
+    "raw": "con F-409 do co hen gio tat k em",
+    "old": "con F-409 do co hen gio tat không em",
+    "new": "con F-409 do có hen gió tốt không em"
+   },
+   {
+    "where": "J049/call_2",
+    "mode": "chat_teencode",
+    "raw": "anh hoi may co hen gio tat k ma, sao noi chuyen hen goi hoai vay",
+    "old": "anh hoi may co hen gio tat không ma, sao noi chuyen hen goi hoai vay",
+    "new": "anh hỏi mày có hẹn giờ tốt không mà, sao nói chuyện hẹn gọi hoài vậy"
+   },
+   {
+    "where": "J049/call_2",
+    "mode": "chat_teencode",
+    "raw": "u co remote k em",
+    "old": "u co remote không em",
+    "new": "u có remote không em"
+   },
+   {
+    "where": "J049/call_2",
+    "mode": "chat_teencode",
+    "raw": "uk vay anh goi hotline cho nhanh nha, ben em nghe may gio do k",
+    "old": "ừ vay anh goi hotline cho nhanh nha, ben em nghe may gio do không",
+    "new": "ừ vậy anh gọi hotline cho nhanh nha, bên em nghe máy giò đó không"
+   },
+   {
+    "where": "J049/call_2",
+    "mode": "chat_teencode",
+    "raw": "ok em, vay anh goi hotline lien nha",
+    "old": "ok em, vay anh goi hotline lien nha",
+    "new": "ok em, vậy anh gọi hotline liên nha"
+   },
+   {
+    "where": "J049/call_3",
+    "mode": "clean",
+    "raw": "thu tien khi nhan hang nha em",
+    "old": "thu tien khi nhan hang nha em",
+    "new": "thu tiền khi nhận hàng nha em"
+   },
+   {
+    "where": "J013/call_1",
+    "mode": "chat_teencode",
+    "raw": "co mau tuong duong nao con ko em",
+    "old": "co mau tuong duong nao con không em",
+    "new": "có mẫu tượng nào con không em"
+   },
+   {
+    "where": "J013/call_1",
+    "mode": "chat_teencode",
+    "raw": "thu tien khi nhan hang nha em",
+    "old": "thu tien khi nhan hang nha em",
+    "new": "thu tiền khi nhận hàng nha em"
+   },
+   {
+    "where": "J018/call_1",
+    "mode": "clean",
+    "raw": "Màu đen nha em, với áo khoác gió để anh coi thêm đã.",
+    "old": "Màu đen nha em, với áo khoác gió để anh coi thêm đã.",
+    "new": "màu đen nha em, với áo khoác gió để anh coi thêm đã."
+   },
+   {
+    "where": "J019/call_1",
+    "mode": "clean",
+    "raw": "size 38 con trang ko shop",
+    "old": "size 38 con trang không shop",
+    "new": "size 38 con màu trắng không shop"
+   },
+   {
+    "where": "J019/call_1",
+    "mode": "clean",
+    "raw": "em check giup chi size 38 mau trang con ko nha",
+    "old": "em check giup chi size 38 mau trang con không nha",
+    "new": "em check giúp chị size 38 màu trắng con không nha"
+   },
+   {
+    "where": "J025/call_1",
+    "mode": "clean",
+    "raw": "xe nay nang bn kg shop, gia sao",
+    "old": "xe nay nang bao nhiêu kg shop, gia sao",
+    "new": "xe này nặng bao nhiêu không shop, giá sao"
+   },
+   {
+    "where": "J031/call_2",
+    "mode": "chat_teencode",
+    "raw": "Thôi em nhắn tin thôi nhé, chị bận ko nghe máy đc.",
+    "old": "Thôi em nhắn tin thôi nhé, chị bận không nghe máy đc.",
+    "new": "Thôi em nhắn tin thôi nhé, chị bận không nghe máy được."
+   },
+   {
+    "where": "J041/call_2",
+    "mode": "chat_teencode",
+    "raw": "vay la ko cam usb dc ha em, co con nao cam dc k",
+    "old": "vay la không cam usb được ha em, co con nao cam được không",
+    "new": "vậy là không cam usb được hả em, có còn nào cam được không"
+   }
+  ]
+ },
+ "public_asr": [
+  {
+   "sample": "SAMPLE-06",
+   "clean": "Alo cho anh hỏi máy lọc không khí Xiaomi 4 Pro giá bao nhiêu?",
+   "asr": "a lô cho anh hỏi máy lọc không khí xiao mi bốn pờ rô giá bao nhiêu",
+   "old": "a lô cho anh hỏi máy lọc không khí xiao mi 4 pờ rô giá bao nhiêu",
+   "new": "a lô cho anh hỏi máy lọc không khí Xiaomi Smart 4 Pro giá bao nhiêu",
+   "entities_clean": [],
+   "entities_asr_old": [],
+   "entities_asr_new": [
+    [
+     "sku",
+     "SKU-XM-4P"
+    ]
+   ]
+  },
+  {
+   "sample": "SAMPLE-06",
+   "clean": "Phòng anh 35m² có được không?",
+   "asr": "phòng anh ba mươi lăm mét vuông có được không",
+   "old": "phòng anh 35m2 có được không",
+   "new": "phòng anh 35m2 có được không",
+   "entities_clean": [
+    [
+     "room_area_m2",
+     "35"
+    ]
+   ],
+   "entities_asr_old": [
+    [
+     "room_area_m2",
+     "35"
+    ]
+   ],
+   "entities_asr_new": [
+    [
+     "room_area_m2",
+     "35"
+    ]
+   ]
+  },
+  {
+   "sample": "SAMPLE-06",
+   "clean": "Ngân sách anh tầm 5,5 triệu thôi, để anh hỏi vợ đã.",
+   "asr": "ngân sách anh tầm năm triệu rưỡi thôi, để anh hỏi vợ đã",
+   "old": "ngân sách anh tầm 5 triệu rưỡi thôi, để anh hỏi vợ đã",
+   "new": "ngân sách anh tầm 5.500.000đ thôi, để anh hỏi vợ đã",
+   "entities_clean": [
+    [
+     "price_vnd",
+     "5500000"
+    ]
+   ],
+   "entities_asr_old": [
+    [
+     "price_vnd",
+     "5000000"
+    ]
+   ],
+   "entities_asr_new": [
+    [
+     "price_vnd",
+     "5500000"
+    ]
+   ]
+  },
+  {
+   "sample": "SAMPLE-06",
+   "clean": "Em ơi hôm trước anh hỏi cái Xiaomi 4 Pro.",
+   "asr": "e oi hom truoc a hoi cai xiaomi 4 pro",
+   "old": "e oi hom truoc a hoi cai xiaomi 4 pro",
+   "new": "em ơi hôm trước anh hỏi cái xiaomi 4 pro",
+   "entities_clean": [],
+   "entities_asr_old": [],
+   "entities_asr_new": []
+  },
+  {
+   "sample": "SAMPLE-06",
+   "clean": "Vợ anh ok rồi, sản phẩm này có ship COD không, anh ở quận 7 HCM.",
+   "asr": "vo a ok r, sp nay co ship cod k, a o q7 hcm",
+   "old": "vo a ok rồi, sp nay co ship cod không, a o q7 hcm",
+   "new": "vậy anh ok rồi, sản phẩm này có ship COD không, anh ở q7 hcm",
+   "entities_clean": [
+    [
+     "payment",
+     "COD"
+    ]
+   ],
+   "entities_asr_old": [],
+   "entities_asr_new": [
+    [
+     "payment",
+     "COD"
+    ]
+   ]
+  },
+  {
+   "sample": "SAMPLE-06",
+   "clean": "Ok lên đơn cho anh nhé.",
+   "asr": "ok len don cho a nhe",
+   "old": "ok len don cho a nhe",
+   "new": "ok lên đồn cho anh nhé",
+   "entities_clean": [],
+   "entities_asr_old": [],
+   "entities_asr_new": []
+  }
+ ],
+ "team_asr": {
+  "core-fasterwhisper-small": {
+   "per_key": {
+    "date": {
+     "n": 37,
+     "old": 97.3,
+     "new": 97.3
+    },
+    "order_id": {
+     "n": 27,
+     "old": 74.1,
+     "new": 74.1
+    },
+    "payment": {
+     "n": 21,
+     "old": 95.2,
+     "new": 95.2
+    },
+    "phone": {
+     "n": 1,
+     "old": 100.0,
+     "new": 100.0
+    },
+    "price_vnd": {
+     "n": 91,
+     "old": 80.2,
+     "new": 83.5
+    },
+    "room_area_m2": {
+     "n": 16,
+     "old": 50.0,
+     "new": 50.0
+    },
+    "sku": {
+     "n": 50,
+     "old": 26.0,
+     "new": 28.0
+    },
+    "time": {
+     "n": 22,
+     "old": 100.0,
+     "new": 100.0
+    }
+   },
+   "total": {
+    "n": 265,
+    "old": 72.8,
+    "new": 74.3
+   }
+  },
+  "core-phowhisper-small-v2": {
+   "per_key": {
+    "date": {
+     "n": 37,
+     "old": 45.9,
+     "new": 100.0
+    },
+    "order_id": {
+     "n": 27,
+     "old": 0.0,
+     "new": 81.5
+    },
+    "payment": {
+     "n": 21,
+     "old": 0.0,
+     "new": 81.0
+    },
+    "phone": {
+     "n": 1,
+     "old": 0.0,
+     "new": 0.0
+    },
+    "price_vnd": {
+     "n": 91,
+     "old": 96.7,
+     "new": 100.0
+    },
+    "room_area_m2": {
+     "n": 16,
+     "old": 100.0,
+     "new": 100.0
+    },
+    "sku": {
+     "n": 50,
+     "old": 0.0,
+     "new": 46.0
+    },
+    "time": {
+     "n": 22,
+     "old": 86.4,
+     "new": 95.5
+    }
+   },
+   "total": {
+    "n": 265,
+    "old": 52.8,
+    "new": 85.7
+   }
+  }
+ }
+}

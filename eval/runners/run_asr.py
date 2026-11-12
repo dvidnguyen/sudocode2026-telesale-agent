@@ -42,7 +42,11 @@ CONFIGS = {
     "core-fasterwhisper-small": {"backend": "core_asr", "model": Path("small"),
                                  "asr": {"backend": "faster_whisper", "model_name": "small"}},
     "core-phowhisper-small": {"backend": "core_asr", "model": MODELS / "PhoWhisper-small",
-                              "asr": {"backend": "phowhisper", "model_name": str(MODELS / "PhoWhisper-small")}},
+                              "asr": {"backend": "phowhisper", "model_name": str(MODELS / "PhoWhisper-small"),
+                                      "chunk_length_s": 0}},  # adapter before the fix: whole file, CPU
+    "core-phowhisper-small-v2": {"backend": "core_asr", "model": MODELS / "PhoWhisper-small",
+                                 "asr": {"backend": "phowhisper", "model_name": str(MODELS / "PhoWhisper-small"),
+                                         "device": "auto"}},  # 30 s chunks, Apple GPU / CUDA when present
 }
 
 
