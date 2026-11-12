@@ -35,6 +35,13 @@ BTC-Data-Vong1-TEAMS/data/asr_team/audio16k/
 AgentHarness/data/*.sqlite
 knowledge/gaps.sqlite*
 
+# Local model weights and cache
+models/
+**/models/
+
+# Memory DB (core/memory) — tạo lại được, không commit
+data/*.db
+data/*.db-*
 docker-data/
 
 # Runtime queues / logs of the harness (pending_consolidate.jsonl, memory write log)
