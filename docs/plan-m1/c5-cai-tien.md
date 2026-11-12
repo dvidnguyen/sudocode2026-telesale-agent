@@ -106,11 +106,45 @@ Các case `test_v1` ở trên chỉ minh họa kết quả đã báo cáo. Khi t
 
 ## Hiện trạng
 
-- [x] Có nguồn outcome cuộc gọi: `core/memory/consolidate.py` ưu tiên kết quả tool, nếu không có thì dùng kết quả trích xuất; episode được đóng với outcome khi có summary.
-- [x] Có event `question_open` được trích xuất và ghi vào episode. Đây là **câu hỏi còn mở**, không tự chứng minh agent thiếu kiến thức; cần phân loại và xác nhận trước khi coi là knowledge gap.
-- [x] Có cơ chế truy hồi tài liệu `Retriever` / `QdrantRetriever` trong `core/loop/knowledge.py`; có retrieval không có nghĩa đã có vòng feedback hay tự cập nhật tri thức.
-- [x] Có importer thủ công nối outcome và metadata evaluator qua mapping tường minh: `core/feedback/collect.py`, `python -m core.feedback`; xem hướng dẫn và giới hạn trong README. Đây chưa phải vòng cải tiến có duyệt hay kết quả đo trước/sau.
-- [ ] Runner, trace, bộ test riêng và so sánh baseline còn phụ thuộc C.4; xem `c4-danh-gia.md`. Chưa coi điểm hay cải thiện nào là đã đạt khi chưa chạy được và lưu kết quả.
+Phần này mô tả những thành phần **đang có trong code** và giới hạn của chúng đối với C.5. “Đã có” không có nghĩa toàn bộ vòng cải tiến đã chạy xong.
+
+### 1. Kết quả cuộc gọi — đã có nguồn dữ liệu
+
+- Khi cuộc gọi kết thúc, [`CallAgent.end_call()`](../../app.py) chuyển nội dung cho memory xử lý; tùy cấu hình, việc consolidate có thể đi qua MCP hoặc gọi trực tiếp.
+- [`consolidate.py`](../../core/memory/consolidate.py) ưu tiên kết quả tool: tạo đơn → `chot_don`, đặt lịch → `hen_goi_lai`, chuyển người → `chuyen_may`; nếu tool không quyết định được thì dùng outcome trích xuất từ hội thoại.
+- Outcome được lưu vào episode khi có summary. Nếu chưa có outcome, không thể mặc định cuộc gọi là thành công hay thất bại. Consolidate không ghi cho khách chưa được nhận diện chắc chắn hoặc khi memory tắt.
+- **Liên quan C.5:** outcome có thể là một nguồn feedback, nhưng **chốt đơn không tự chứng minh agent tư vấn đúng chính sách**.
+
+### 2. Câu hỏi còn mở — đã có tín hiệu, chưa tự thành knowledge gap
+
+- Bước consolidate trích xuất câu hỏi agent chưa giải quyết và ghi event `question_open` vào episode. Ví dụ, một câu hỏi về thông số sản phẩm chưa có câu trả lời có thể được lưu để cuộc sau tiếp tục xử lý.
+- Đây là **tín hiệu để xem xét**, không chứng minh tài liệu thiếu: có thể RAG tìm sai, tool lỗi, khách chưa cung cấp đủ thông tin hoặc câu hỏi phải chuyển người chuyên môn.
+- **Chưa có trong luồng này:** tự lấy các event đó đưa vào hàng chờ candidate để người phụ trách phân loại; lệnh tạo candidate hiện cần người nhập thủ công.
+
+### 3. Thu hai nguồn feedback — đã có importer thủ công
+
+- [`core/feedback/collect.py`](../../core/feedback/collect.py) nhận outcome từ database và metadata từ report evaluator; mapping do người vận hành cung cấp nối `scenario_id`, cuộc gọi và `session_id`.
+- Chạy bằng `python -m core.feedback` sau khi có report và mapping; nếu outcome thiếu thì ghi `missing`. Report có thể chỉ chứa một phần ví dụ lỗi.
+- **Chưa có:** harness/C.4 tự tạo mapping và gọi importer sau cuộc gọi hoặc sau đánh giá. Vì vậy chưa thể nói hai nguồn đã được thu tự động end-to-end.
+- Output dùng ID giả danh HMAC và metadata whitelist. Report, mapping và khóa vẫn nhạy cảm; xác nhận của người vận hành không tự chứng minh dữ liệu thật đã được phép sử dụng.
+
+### 4. Knowledge Gap Loop — có các bước thủ công, chưa khép vòng
+
+- [`core/knowledge_gap.py`](../../core/knowledge_gap.py) có lệnh tạo candidate từ feedback artifact, cho người phụ trách phân loại/duyệt và publish tài liệu cùng regression case.
+- Candidate hiện cần **feedback artifact và câu hỏi do người vận hành cung cấp**; chưa tự được tạo từ `question_open` hoặc evaluator. `review` lưu người duyệt và nguồn nhưng không tự xác minh nguồn hay nội dung đúng.
+- `check` hiện kiểm tra chunk mong đợi có được truy hồi, **chưa kiểm tra agent trả lời đúng**. Chưa có bằng chứng một case đi từ cuộc gọi qua duyệt, áp dụng và đo lại trên hệ thống thật.
+
+### 5. RAG và tài liệu — có nền tảng, chưa kiểm chứng vòng áp dụng
+
+- [`core/loop/knowledge.py`](../../core/loop/knowledge.py) có `Retriever` / `QdrantRetriever`; ingest của [`rag_sparse_colbert`](../../core/rag_sparse_colbert/impl/ingest.py) đọc thêm tài liệu được duyệt trong `knowledge/approved/`.
+- Người vận hành vẫn phải kiểm tra nguồn, chạy ingest/index và kiểm chứng agent sử dụng kiến thức đúng. **Chưa có bằng chứng end-to-end** cho luồng tài liệu mới → Qdrant → câu trả lời của agent.
+- Cần bảo vệ PII trước khi lưu/gửi model; không coi bộ lọc hiện tại hoặc ID giả danh là bảo đảm ẩn danh tuyệt đối.
+
+### 6. Đánh giá C.4 — đã có nền tảng để kết nối, C.5 chưa đo trước/sau
+
+- [`run_eval.py`](../../run_eval.py), runner/trace và [`eval/runners/score.py`](../../eval/runners/score.py) là các thành phần C.4 để chạy kịch bản và tính chỉ số. [`c4-danh-gia.md`](c4-danh-gia.md) ghi nhận các lần chạy lịch sử và bộ `test_v1` 30 kịch bản.
+- Theo tài liệu C.4, bộ test v1 còn bước người duyệt trước khi đóng băng; khi phát triển dùng bộ dev, không chỉnh theo nhãn test. Số trong báo cáo là kết quả của lần chạy được nêu, không mặc định là kết quả phiên bản hiện tại.
+- **C.5 vẫn thiếu:** chạy vòng 0 → áp dụng cải tiến → vòng 1 trên cùng bộ test đã chốt và in chênh lệch. So sánh này khác baseline có/không memory của C.4.
 
 ## Checklist M1 — bắt buộc
 
@@ -179,4 +213,4 @@ Ví dụ giả định: khách hỏi cách đổi size sau khi nhận giày, nh�
 6. **Phiên bản và rollback:** lưu phiên bản từng thay đổi, chốt ngưỡng trước khi đo và cách khôi phục. **Xong khi:** xác định được phiên bản đã chạy và khôi phục, kiểm tra được phiên bản trước trong một tình huống chỉ số tụt hoặc vi phạm ngưỡng.
 7. **Đo và báo cáo:** sau khi C.4 có runner, trace và golden set, chạy vòng 0, 1, 2 trên cùng bộ test; chạy thêm regression suite, in bảng chênh lệch và phân tích ca gây hại. **Xong khi:** người khác chạy lại được quy trình và đối chiếu kết quả với phiên bản/config đã lưu.
 
-Các bước thu feedback, hàng chờ duyệt, kiến thức và reflection có thể phát triển trước khi C.4 hoàn tất bằng dữ liệu đầu vào phù hợp; **đo chính thức và chứng minh cải tiến phụ thuộc C.4**. Bảng so sánh có/không bộ nhớ của C.4 là phép đo riêng, không thay thế so sánh vòng 0/1/2 của C.5.
+Các bước thu feedback, hàng chờ duyệt, kiến thức và reflection có thể phát triển dựa trên C.4 hiện có; **đo chính thức và chứng minh cải tiến cần runner, trace và golden set được xác minh/duyệt**. Bảng so sánh có/không bộ nhớ của C.4 là phép đo riêng, không thay thế so sánh vòng 0/1/2 của C.5.
