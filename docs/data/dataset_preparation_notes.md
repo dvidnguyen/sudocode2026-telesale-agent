@@ -52,7 +52,7 @@ customer journey
 
 ## 3. Dataset generation implications
 
-- `BTC-Data-Vong1-TEAMS/data/customer_journey.csv` chỉ nên mô tả business journey và session plan ở mức vừa đủ.
+- `data/customer_journey_final.csv` chỉ nên mô tả business journey và session plan ở mức vừa đủ.
 - Không đưa answer key hoặc eval-only labels vào customer journey sheet.
 - Các field như `must_not_ask`, `must_remember`, `success_if`, `ground_truth_facts` nên derive sau khi đã có transcript/session plan.
 - Khi sinh transcript, LLM không được tự bịa giá, promo, tồn kho, chính sách hoặc SKU.

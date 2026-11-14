@@ -1,7 +1,7 @@
 # Tài liệu chính sách cho agent (RAG)
 
 > Trạng thái: đã nối vào graph với bản **Sparse BM25 + ColBERT** (`core/rag_sparse_colbert`, Thy làm) · CLI bật mặc định · chưa commit · Cập nhật: 2026-11-03
-> Tài liệu này dành cho mọi người trong team, kể cả người chưa từng làm phần này. Đọc từ trên xuống: phần đầu đi theo một câu hỏi thật của khách để thấy vấn đề, phần giữa kể Thy đã thử những cách tìm nào và vì sao chọn cách này, phần cuối là RAG được lắp vào harness thế nào và muốn sửa thì vào đâu. Cách cài Qdrant và chạy pipeline nằm ở `docs/rag_docker.md`.
+> Tài liệu này dành cho mọi người trong team, kể cả người chưa từng làm phần này. Đọc từ trên xuống: phần đầu đi theo một câu hỏi thật của khách để thấy vấn đề, phần giữa kể Thy đã thử những cách tìm nào và vì sao chọn cách này, phần cuối là RAG được lắp vào harness thế nào và muốn sửa thì vào đâu. Cách cài Qdrant và chạy pipeline nằm ở phụ lục B cuối file.
 
 **Đọc nhanh trong một phút**
 - Mỗi lượt khách nói (từ 4 từ trở lên), hệ thống tìm **3 đoạn** chính sách liên quan nhất trong 99 đoạn và đưa vào prompt của agent.
@@ -233,7 +233,7 @@ Có 6 câu trượt: Q22, Q29, Q37, Q52, Q53, Q54. Với câu multi-hop, cả ha
 
 | Muốn làm | Vào đây |
 |---|---|
-| Đổi cách tìm, số ứng viên, index lại | `core/rag_sparse_colbert/` (`ingest`, `indexer`, `impl/retriever.py`, `config.py`); lệnh ở `docs/rag_docker.md` |
+| Đổi cách tìm, số ứng viên, index lại | `core/rag_sparse_colbert/` (`ingest`, `indexer`, `impl/retriever.py`, `config.py`); lệnh ở Phụ lục B |
 | Đổi luật 4 từ, số trang lấy về, timeout | `core/loop/knowledge.py` (`MIN_WORDS`, `QdrantRetriever(top_k, timeout_s)`) |
 | Đổi cách viết tài liệu vào prompt, che hoặc gắn nhãn | `core/loop/knowledge.py`, hàm `docs_block` |
 | Đổi chỗ đặt tài liệu trong prompt | `core/loop/nodes.py`, hàm `_prompt` |
@@ -242,7 +242,7 @@ Có 6 câu trượt: Q22, Q29, Q37, Q52, Q53, Q54. Với câu multi-hop, cả ha
 | Test không cần Qdrant | `FakeRetriever` trong `core/loop/knowledge.py`; ví dụ ở `tests/test_app.py` |
 | Vẽ lại sơ đồ | `python docs/architecture/rag/diagrams.py docs/architecture/rag` |
 
-Trên `main` còn 3 bản RAG khác (`core/rag_dense`, `core/rag_hybric`, `core/rag_hybric_colbert`). Gộp hay xoá các bản này cần bàn với Thy trước.
+`core/` giữ 2 bản CLI chọn được trong `RETRIEVERS`: `rag_sparse_colbert` (mặc định) và `rag_hybric_colbert`. Hai bản chỉ còn để so sánh (`rag_dense`, `rag_hybric`) nằm ở `experiments/rag/`; phần chấm chung của cả 4 bản là `core/rag_eval.py`.
 
 ---
 
@@ -263,5 +263,34 @@ Trên `main` còn 3 bản RAG khác (`core/rag_dense`, `core/rag_hybric`, `core/
 - Kịch bản chính sách cũ: `BTC-Data-Vong1-TEAMS/test_set/public_sample/SAMPLE-07.json`.
 - Ngưỡng latency: `BTC-Data-Vong1-TEAMS/eval/huong-dan-do-latency.md` (TTFT p95 ≤ 3 s, Total p95 ≤ 8 s).
 - Báo cáo của Thy, gồm cả ứng viên ở bước 1 của từng câu (`retrieval_stages`): `eval/reports/rag_eval_{sparse_colbert,hybric_colbert,dense,hybric}_ver_report.json`.
-- Cài đặt và lệnh chạy pipeline: `docs/rag_docker.md`.
+- Cài đặt và lệnh chạy pipeline: Phụ lục B bên dưới; hai bản thử nghiệm: `experiments/rag/README.md`.
 - Nhận diện khách và cơ chế bản nháp song song: `docs/architecture/identity.md` mục 5 và 6.5.
+
+## Phụ lục B. Cài đặt và lệnh chạy
+
+Chạy từ thư mục gốc repo. Qdrant chạy trong Docker (`compose.yaml`, volume `qdrant-data`); pipeline Python chạy trên máy,
+nối tới `http://localhost:6333`. Mỗi bản có chunks, collection và report riêng.
+
+```bash
+uv pip install --python .venv/bin/python "FlagEmbedding>=1.3.5,<2" "qdrant-client>=1.15,<2" fastembed pyvi
+docker compose up -d --wait qdrant
+
+# Bản đang dùng: BM25 (PyVi + FastEmbed) lấy ứng viên → BGE-M3 ColBERT MaxSim xếp lại
+.venv/bin/python -m core.rag_sparse_colbert.impl.ingest      # 14 file policy → chunks.jsonl (99 chunk)
+.venv/bin/python -m core.rag_sparse_colbert.impl.indexer     # encode BGE-M3, ghi vào Qdrant (lần đầu tải model)
+.venv/bin/python -m core.rag_sparse_colbert.impl.evaluate    # Recall@k theo công thức reference_eval.py → eval/reports/
+
+# Bản dự phòng (--rag hybrid_colbert): ứng viên từ dense + sparse BGE-M3, bỏ RRF, ColBERT MaxSim xếp lại
+.venv/bin/python -m core.rag_hybric_colbert.impl.ingest
+.venv/bin/python -m core.rag_hybric_colbert.impl.indexer
+.venv/bin/python -m core.rag_hybric_colbert.impl.evaluate
+```
+
+Ghi chú khi đo:
+
+- Report ghi `offline_efficiency` ở đầu file (thời gian ingestion, chunking, embedding, indexing, ms). Mỗi câu có
+  `retrieval_time_ms`: từ ngay trước khi gọi `retrieve(query, top_k)` tới khi có danh sách kết quả; không tính khởi tạo
+  model / client, bước offline, network / HTTP hay bước sinh câu trả lời.
+- Evaluator chạy một truy vấn warm-up không tính vào kết quả, để cold-start không làm Q01 chậm bất thường.
+- ColBERT vectors có payload lớn nên indexer gửi từng point riêng, timeout Qdrant mặc định 300 giây
+  (`QDRANT_TIMEOUT_SECONDS` để đổi). Evaluator báo lỗi nếu collection rỗng thay vì ghi report toàn câu không có kết quả.

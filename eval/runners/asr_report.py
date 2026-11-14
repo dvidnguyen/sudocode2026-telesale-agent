@@ -1,6 +1,6 @@
 """Write the ASR model comparison tables into docs/architecture/asr-benchmark.md.
 
-    PYTHONPATH=.:BTC-Data-Vong1-TEAMS python -m eval.runners.asr_report
+    PYTHONPATH=. python -m eval.runners.asr_report
 
 Reads data/asr_team/runs/<config>/{score.json, meta.json, timing.json} (run score_asr first) and replaces
 the text between the AUTO markers; the hand-written parts of the doc stay as they are.

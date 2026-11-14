@@ -1,6 +1,6 @@
 # Dataset hội thoại của team — mô tả nộp kèm
 
-> Sinh từ `python -m simulator.quality_report --md` trên `/Users/mac/Personal/vibing/sudocode2026/callcenter-agent-data/BTC-Data-Vong1-TEAMS/data/dev`; số liệu lấy từ file, không chép tay.
+> Sinh từ `python -m simulator.quality_report --md` trên `data/dev`; số liệu lấy từ file, không chép tay.
 
 ## 1. Cách sinh
 

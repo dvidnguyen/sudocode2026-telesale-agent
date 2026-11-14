@@ -180,12 +180,12 @@ Một key nhắc nhiều lần với giá trị khác nhau thì thành **list**.
 
 | Kết quả | Vị trí | Có trên GitHub |
 |---|---|---|
-| Lời nói từng lượt (`spoken_text`, `spoken_status`, `spoken_entities`…) + giọng của phiên (`audio`) | trong chính file phiên `BTC-Data-Vong1-TEAMS/data/dev/<chunk>/Sxxx.json` | ✅ |
-| Đáp án ASR (43 hội thoại) | `BTC-Data-Vong1-TEAMS/data/asr_team/ground_truth.json` | ✅ |
-| Ai nói lúc nào | `BTC-Data-Vong1-TEAMS/data/asr_team/audio/Sxxx.segments.json` | ✅ |
-| Giọng, thời lượng, mốc thời gian từng lượt, RTF | `BTC-Data-Vong1-TEAMS/data/asr_team/manifest.jsonl` | ✅ |
-| Log lỗi LLM khi viết lời nói | `BTC-Data-Vong1-TEAMS/data/asr_team/spoken_errors.jsonl` | ✅ |
-| **File audio** | `BTC-Data-Vong1-TEAMS/data/asr_team/audio/Sxxx.wav` (43 file, 342 MB) | ❌ không vào git. Nằm trên HF dataset [`dvidnguyen/sudocode2026-asr-audio`](https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio) (public từ 2026-11-12, không cần đăng nhập), revision `7d087c0` (S133 làm lại audio 2026-11-12; các commit sau chỉ sửa README). Hoặc tự tạo lại theo mục 8 (seed cố định nên ra đúng file cũ) |
+| Lời nói từng lượt (`spoken_text`, `spoken_status`, `spoken_entities`…) + giọng của phiên (`audio`) | trong chính file phiên `data/dev/<chunk>/Sxxx.json` | ✅ |
+| Đáp án ASR (43 hội thoại) | `data/asr_team/ground_truth.json` | ✅ |
+| Ai nói lúc nào | `data/asr_team/audio/Sxxx.segments.json` | ✅ |
+| Giọng, thời lượng, mốc thời gian từng lượt, RTF | `data/asr_team/manifest.jsonl` | ✅ |
+| Log lỗi LLM khi viết lời nói | `data/asr_team/spoken_errors.jsonl` | ✅ |
+| **File audio** | `data/asr_team/audio/Sxxx.wav` (43 file, 342 MB) | ❌ không vào git. Nằm trên HF dataset [`dvidnguyen/sudocode2026-asr-audio`](https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio) (public từ 2026-11-12, không cần đăng nhập), revision `7d087c0` (S133 làm lại audio 2026-11-12; các commit sau chỉ sửa README). Hoặc tự tạo lại theo mục 8 (seed cố định nên ra đúng file cũ) |
 | Tổng hợp số liệu | mục 9 bên dưới; tick tiến độ ở `docs/plan-m1/c1-du-lieu-tieng-viet.md` mục D, phần còn thiếu cho M2 ở mục E | ✅ |
 
 **Tải audio về đúng chỗ** (cũng ở README mục Cài đặt), một lệnh, không cần tài khoản Hugging Face:
@@ -195,11 +195,11 @@ bash scripts/download_asr_audio.sh
 ```
 
 Script dùng `hf` của venv repo (hoặc `hf` trên PATH, hoặc `uvx`), tải `audio/*` của revision `7d087c0` vào
-`BTC-Data-Vong1-TEAMS/data/asr_team`, rồi kiểm đủ 43 file. Lệnh tương đương:
+`data/asr_team`, rồi kiểm đủ 43 file. Lệnh tương đương:
 
 ```bash
 hf download dvidnguyen/sudocode2026-asr-audio --repo-type dataset --revision 7d087c0 --include "audio/*" \
-  --local-dir BTC-Data-Vong1-TEAMS/data/asr_team
+  --local-dir data/asr_team
 ```
 
 Hai cách đều đặt file vào `data/asr_team/audio/Sxxx.wav`, cạnh các file segments. Bản trên HF khớp từng byte với audio của commit `c235412` (đã so sha256 cả 43 file). Khi tạo lại audio thì upload bản mới lên HF và cập nhật revision ở bảng trên.
@@ -219,14 +219,14 @@ Phiên nào đã có audio thì xem `manifest.jsonl`: mỗi dòng là một phi�
 ```bash
 # 1. Lời nói cho từng lượt (gọi LLM), ghi vào data/dev/.../Sxxx.json
 #    Nên ghi rõ --model: .env dùng chung hay bị đổi. Cả 43 phiên hiện có được làm bằng gpt-6-luna.
-PYTHONPATH=.:BTC-Data-Vong1-TEAMS .venv/bin/python -m simulator.audio.spoken \
+PYTHONPATH=. .venv/bin/python -m simulator.audio.spoken \
   --sessions S011 S004 S146 --provider openai --model gpt-6-luna --env-file .env
 
 # 2. TTS ra WAV + manifest (venv của zero-tts)
-../zero-tts/.venv/bin/python BTC-Data-Vong1-TEAMS/simulator/audio/synth.py --sessions S011 S004 S146
+../zero-tts/.venv/bin/python simulator/audio/synth.py --sessions S011 S004 S146
 
 # 3. Đáp án ASR + segments
-PYTHONPATH=.:BTC-Data-Vong1-TEAMS .venv/bin/python -m simulator.audio.ground_truth
+PYTHONPATH=. .venv/bin/python -m simulator.audio.ground_truth
 
 # 4. Chấm (khi đã có data/asr_team/hypotheses.json): hàm wer_cer(asr_dir) trong eval/reference_eval.py
 ```

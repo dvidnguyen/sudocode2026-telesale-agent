@@ -6,7 +6,7 @@ Mỗi vai nhận thông tin gì thì xem `docs/simulator/injection.md`.
 ## 1. Pipeline
 
 ```text
-BTC-Data-Vong1-TEAMS/data/customer_journey_final.csv   (120 session / 50 journey)
+data/customer_journey_final.csv   (120 session / 50 journey)
    + nguồn BTC: catalog/, policy/, simulator/personas.json, eval/mock_tools.py
    + file team: data/persona_profiles.json (C), data/huong-dan-agent.md (A)
         │  context_loader + role_facts: validate facts với catalog / tồn kho / CRM, lệch là dừng
@@ -16,7 +16,7 @@ C (khách)  ⇄  A (nhân viên, gọi tool trên BTC mock_tools)
         ▼
 batch_run: chạy theo journey, session sau nhận memory của session trước
         ▼
-BTC-Data-Vong1-TEAMS/data/dev/   index.json + <chunk>.jsonl + <chunk>/<session_id>.json + logs/
+data/dev/   index.json + <chunk>.jsonl + <chunk>/<session_id>.json + logs/
 ```
 
 ## 2. Dữ liệu đầu vào
@@ -60,23 +60,23 @@ Outcome kế hoạch: `hen_goi_lai` 70, `chot_don` 37, `chua_mua` 7, `chuyen_may
 
 ## 3. Code
 
-Package `simulator` nằm trong `BTC-Data-Vong1-TEAMS/simulator/`, cạnh `personas.json` và spec của BTC; import vẫn là `simulator.*`.
+Package `simulator` nằm ở `simulator/` (root repo). Nó đọc source facts BTC từ `SIM_DATA_ROOT` (mặc định `BTC-Data-Vong1-TEAMS/`: catalog, policy, `simulator/personas.json`, `eval/mock_tools.py`) và data của team từ `data/`.
 
 | File | Vai trò |
 |---|---|
 | `config/` (root, dùng chung) | đọc `.env`, model, temperature, thứ tự provider |
-| `BTC-Data-Vong1-TEAMS/simulator/llm/` | interface `LLMClient`, adapter OpenAI (Responses API) và DeepSeek (Chat Completions) |
-| `BTC-Data-Vong1-TEAMS/simulator/context_loader.py` | đọc journey, CRM, persona, profile, KB của A, `mock_tools` |
-| `BTC-Data-Vong1-TEAMS/simulator/role_facts.py` | validate facts, tách facts của C, Call Brief của A |
-| `BTC-Data-Vong1-TEAMS/simulator/prompt_builder.py` | dựng prompt C và A mỗi lượt |
-| `BTC-Data-Vong1-TEAMS/simulator/actors.py` | gọi LLM, parse JSON, retry 1 lần |
-| `BTC-Data-Vong1-TEAMS/simulator/customer_state.py` | patience, tâm trạng, quy tắc kết thúc của BTC |
-| `BTC-Data-Vong1-TEAMS/simulator/agent_tools.py` | chạy tool của A trên BTC `mock_tools` (gắn `on = call_date`, lọc field nội bộ) |
-| `BTC-Data-Vong1-TEAMS/simulator/generation/conversation_loop.py` | vòng lặp 1 session, outcome, warning |
-| `BTC-Data-Vong1-TEAMS/simulator/generation/batch_run.py` | chia chunk, chạy journey, xoay provider, ghi output (`sim-batch`) |
-| `BTC-Data-Vong1-TEAMS/simulator/generation/sample_run.py` | chạy thử 1 session hoặc `--dry-run` xem prompt (`sim-sample`) |
-| `BTC-Data-Vong1-TEAMS/simulator/generation/preflight.py` | kiểm tra data, key, ping provider (`sim-preflight`) |
-| `BTC-Data-Vong1-TEAMS/simulator/tests/` | test bằng LLM giả, không cần key |
+| `simulator/llm/` | interface `LLMClient`, adapter OpenAI (Responses API) và DeepSeek (Chat Completions) |
+| `simulator/context_loader.py` | đọc journey, CRM, persona, profile, KB của A, `mock_tools` |
+| `simulator/role_facts.py` | validate facts, tách facts của C, Call Brief của A |
+| `simulator/prompt_builder.py` | dựng prompt C và A mỗi lượt |
+| `simulator/actors.py` | gọi LLM, parse JSON, retry 1 lần |
+| `simulator/customer_state.py` | patience, tâm trạng, quy tắc kết thúc của BTC |
+| `simulator/agent_tools.py` | chạy tool của A trên BTC `mock_tools` (gắn `on = call_date`, lọc field nội bộ) |
+| `simulator/generation/conversation_loop.py` | vòng lặp 1 session, outcome, warning |
+| `simulator/generation/batch_run.py` | chia chunk, chạy journey, xoay provider, ghi output (`sim-batch`) |
+| `simulator/generation/sample_run.py` | chạy thử 1 session hoặc `--dry-run` xem prompt (`sim-sample`) |
+| `simulator/generation/preflight.py` | kiểm tra data, key, ping provider (`sim-preflight`) |
+| `simulator/tests/` | test bằng LLM giả, không cần key |
 
 ## 4. Setup
 
@@ -137,7 +137,7 @@ Chunk gom journey theo thứ tự tới khi ≥ 20 session; journey không bị 
 - Sửa prompt, KB hay `customer_goal` thì sinh lại các chunk liên quan để không trộn hai phiên bản.
 - SDK `openai` tự retry 2 lần khi gặp 429/5xx.
 
-## 6. Output (`BTC-Data-Vong1-TEAMS/data/dev/`)
+## 6. Output (`data/dev/`)
 
 ```text
 index.json            # kế hoạch chunk + trạng thái todo / partial / done, seed
@@ -175,7 +175,7 @@ Warning có thể gặp:
 | `… reply was not JSON` / `empty text` / `agent exceeded 3 tool rounds` | lỗi định dạng của LLM |
 
 Gom `simulator_log` thành file riêng khi cần:
-`jq -c '.simulator_log' BTC-Data-Vong1-TEAMS/data/dev/S*/S*.json > simulator_log.jsonl`
+`jq -c '.simulator_log' data/dev/S*/S*.json > simulator_log.jsonl`
 
 ## 7. Checklist review mỗi chunk
 

@@ -51,7 +51,7 @@ for name in HARNESS_POSTGRES_URI DEEPSEEK_API_KEY; do
 done
 
 if [ "$WITH_DB" = 1 ]; then
-  echo "== 3/4 Docker: postgres"
+  echo "== 3/4 Docker: postgres + qdrant (compose.yaml)"
   command -v docker >/dev/null 2>&1 || { echo "Chưa cài Docker" >&2; exit 1; }
   docker info >/dev/null 2>&1 || { echo "Docker daemon chưa chạy (mở Docker Desktop rồi chạy lại)" >&2; exit 1; }
   # --remove-orphans: removes the old sqlite-web container if present.
@@ -61,10 +61,10 @@ if [ "$WITH_DB" = 1 ]; then
   "$PY" -c "
 import asyncio, sys
 from config.env import load_env_file
-from core.loop.stores import open_stores
+from core.memory.connect import open_db
 load_env_file()
 async def main():
-    async with open_stores():
+    async with open_db():
         print('OK: Postgres đã sẵn sàng (checkpoint + long-term memory)')
 asyncio.run(main(), loop_factory=asyncio.SelectorEventLoop if sys.platform == 'win32' else None)"
 else
