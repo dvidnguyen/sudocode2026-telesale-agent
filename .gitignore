@@ -41,3 +41,8 @@ models/
 # Runtime queues / logs of the harness (pending_consolidate.jsonl, memory write log)
 logs/
 eval/runs/**/*.stdout
+
+# Web UI (ui/)
+.next/
+ui/out/
+next-env.d.ts
