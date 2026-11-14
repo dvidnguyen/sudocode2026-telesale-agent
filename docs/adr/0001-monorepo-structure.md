@@ -1,6 +1,6 @@
 # ADR 0001: Monorepo chia theo module
 
-**Ngày:** 2026-10-20 · **Trạng thái:** accepted
+**Ngày:** 2026-10-20 · **Trạng thái:** accepted, một phần bị thay bởi ADR 0002 (`contracts/`, bố cục `interface/ impl/ mock/`)
 
 ## Bối cảnh
 

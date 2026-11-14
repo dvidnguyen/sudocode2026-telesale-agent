@@ -12,9 +12,9 @@ Một cuộc gọi đi qua `CallAgent` (`app.py`) theo 3 bước: `start_call` �
 # 1. Cài (cần Python ≥ 3.11, uv, Docker) — chi tiết ở mục "Cài đặt"
 uv venv .venv --python ">=3.11" && uv pip install --python .venv/bin/python -e '.[dev]'
 cp .env.example .env                      # điền DEEPSEEK_API_KEY
-docker compose -f docker-compose.yml up -d --wait
+docker compose up -d --wait               # Postgres + Qdrant (compose.yaml)
 
-# 2. Test không cần API key (159 test, ~20 s)
+# 2. Test không cần API key (409 pass; 43 skip: 41 cần HARNESS_POSTGRES_URI, 2 cần API key / model ASR)
 LANGSMITH_TRACING=false .venv/bin/pytest -q
 
 # 3. Cuộc 1: chị Hoa (C001) gọi hotline, hỏi máy lọc, hẹn hỏi chồng
@@ -44,13 +44,15 @@ LANGSMITH_TRACING=false .venv/bin/pytest -q
 | `core/mcp/` | Client MCP của harness (`MCPClient`), proxy giữ dáng cũ cho brief / identity, danh sách server local |
 | `core/memory/` | Long-term memory trên Postgres. Gồm Call Brief lúc bắt máy, consolidate lúc kết thúc cuộc (trả `memory_writes` theo BTC) và `sweep.py` đóng cuộc bị lỗi trích xuất |
 | `core/rag_sparse_colbert/` | RAG policy đang dùng: BM25 + ColBERT rerank (BGE-M3) trên Qdrant |
-| `core/rag_dense/`, `rag_hybric*/` | Các biến thể RAG đã thử, dùng để so sánh (`eval/reports/rag_comparison_report.md`) |
+| `core/rag_hybric_colbert/` | RAG dự phòng (`--rag hybrid_colbert`); `core/rag_eval.py` chấm retrieval chung cho mọi bản |
+| `experiments/` | Bản đã thử, không chạy trong agent: RAG dense / hybrid RRF, playground chuẩn hóa (`experiments/README.md`) |
 | `config/` | Đọc `.env`, cấu hình LLM provider |
-| `contracts/schemas/` | Schema dùng chung: call_brief, handoff_brief, tools, trace_log |
-| `BTC-Data-Vong1-TEAMS/` | Dữ liệu và mock tools của BTC (**không sửa**) và simulator sinh hội thoại (`simulator/`) |
+| `BTC-Data-Vong1-TEAMS/` | Gói BTC phát: dữ liệu, policy, schema, mock tools, script chấm (**không sửa**, gói mới thì chép đè) |
+| `data/` | Data team tự tạo: kế hoạch journey, `dev/` (146 hội thoại đã sinh), `asr_team/` (`data/README.md`) |
+| `simulator/` | Sinh hội thoại C-A từ journey (`sim-batch`, `sim-sample`), audio + ground truth ASR (`simulator/audio/`) |
 | `docs/architecture/` | Thiết kế hiện hành: `harness-graph.md`, `identity.md`, `rag.md`, `audio.md`, `input-pipeline.md`, `asr-benchmark.md` |
 | `core/speech/` | Chuẩn hóa trước TTS: số, mã, tên → lời đọc theo miền (`lexicon.json`) |
-| `BTC-Data-Vong1-TEAMS/data/asr_team/` | Bộ test ASR của team (format `asr/` của BTC): `ground_truth.json`, segments, manifest; WAV không vào git |
+| `data/asr_team/` | Bộ test ASR của team (format `asr/` của BTC): `ground_truth.json`, segments, manifest; WAV không vào git |
 | `run_eval.py` | Entry point BTC chạy khi chấm chéo: kịch bản → trace JSONL (mục "Đánh giá") |
 | `eval/runners/` | Runner C.4 (`run_scenarios.py`), ghi + validate trace (`trace.py`), bảng A.6 (`score.py`), vòng dev 7 mẫu (`run_samples.py`); `eval/runs/<ngày>/` kết quả từng lần chạy; `eval/reports/` báo cáo RAG; `eval/review/` trang duyệt journey |
 | `config/playbook.md` | Luật nghiệp vụ của agent (playbook BTC PB-*, QT, KM, HD) có `version`; nạp vào system prompt lúc chạy, sửa luật ở đây không sửa code; `HARNESS_PLAYBOOK` trỏ file khác. `core/loop/prompts.py` chỉ giữ khung (vai, cách nói, cơ chế câu chờ, token PII) |
@@ -72,14 +74,13 @@ uv pip install --python .venv/bin/python "FlagEmbedding>=1.3.5,<2" "qdrant-clien
 # 3. Biến môi trường: điền DEEPSEEK_API_KEY, các giá trị khác đã có mặc định
 cp .env.example .env
 
-# 4. Postgres: short-term (checkpoint) + long-term memory. Bảng được tạo khi agent chạy lần đầu
-docker compose -f docker-compose.yml up -d --wait
+# 4. Postgres (short-term checkpoint + long-term memory) và Qdrant (RAG). Bảng được tạo khi agent chạy lần đầu
+docker compose up -d --wait
 ```
 
 Bật RAG (tùy chọn):
 
 ```bash
-docker compose -f compose.yaml up -d --wait                 # Qdrant
 .venv/bin/python -m core.rag_sparse_colbert.impl.ingest     # chia chunk từ policy/
 .venv/bin/python -m core.rag_sparse_colbert.impl.indexer    # encode BGE-M3, ghi vào Qdrant (lần đầu tải model)
 ```
@@ -92,7 +93,7 @@ Không cần tài khoản hay token:
 bash scripts/download_asr_audio.sh
 ```
 
-Script đặt file vào `BTC-Data-Vong1-TEAMS/data/asr_team/audio/`, cạnh `ground_truth.json` và các file
+Script đặt file vào `data/asr_team/audio/`, cạnh `ground_truth.json` và các file
 `Sxxx.segments.json`, rồi kiểm đủ 43 file; chạy lại thì bỏ qua file đã có. Revision mặc định `7d087c0` khớp với đáp án
 hiện tại (S133 làm lại audio ngày 2026-11-12). Cách tạo lại audio: `docs/architecture/audio.md` mục 8; chạy và chấm ASR:
 `docs/architecture/asr-benchmark.md`.
@@ -184,7 +185,7 @@ python -m core.knowledge_gap check
 Các phân loại khác: `retrieval`, `tool`, `unclear`, `handoff`; chúng không được publish thành kiến thức. `review` ghi nhận xác nhận của người vận hành, không tự xác thực nguồn hay quyền truy cập. `publish` tạo Markdown trong `knowledge/approved/` và case truy hồi trong `eval/testsets/knowledge_regression/`, không ghi đè; database `knowledge/gaps.sqlite` là dữ liệu nhạy cảm và được gitignore. `check` chỉ kiểm tra chunk được truy hồi, không đánh giá câu trả lời của agent. Ingest/index yêu cầu các phụ thuộc RAG, Qdrant và model; indexer hiện **xóa và tạo lại collection**. Candidate, duyệt, reindex và chạy regression vẫn do người vận hành thực hiện; chưa có vòng đánh giá trước/sau tự động.
 ## Đánh giá (chấm chéo theo BTC)
 
-Lệnh BTC chạy khi chấm (`BTC-Data-Vong1-TEAMS/README.md`, "Quy trình chấm chéo"). Cần `.env` có `DEEPSEEK_API_KEY`, Postgres đang chạy (`docker compose -f docker-compose.yml up -d --wait`); RAG tự bật khi có Qdrant + index, không có thì chạy không tài liệu và ghi rõ trong log (`--rag none` để tắt hẳn).
+Lệnh BTC chạy khi chấm (`BTC-Data-Vong1-TEAMS/README.md`, "Quy trình chấm chéo"). Cần `.env` có `DEEPSEEK_API_KEY`, Postgres đang chạy (`docker compose up -d --wait`); RAG tự bật khi có Qdrant + index, không có thì chạy không tài liệu và ghi rõ trong log (`--rag none` để tắt hẳn).
 
 ```bash
 # 1. Chạy bộ kịch bản ở hai cấu hình → trace JSONL đúng schemas/trace_log.schema.json (mỗi lượt một dòng)
@@ -213,11 +214,6 @@ Theo gói cập nhật BTC 11/2026 (`mock_tools.py`, `reference_eval.py`, `tools
 Nhãn lấy từ transcript dev (lời khách, tool dev agent đã gọi), sự thật ngày gọi tính bằng mock tool của BTC (giá, KM, tồn kho), hồ sơ CRM (`seed_history` nằm trong `call_1` theo `scenario_format.md`); `callback_at` chỉ là fact khi khách nêu giờ và không từ chối hẹn. Nhãn tay (12 ca khó + vài ca thường) trong `overrides.json`, mỗi mục ghi `_why`; `order_id` của đơn tạo lúc chạy ghi bằng chuỗi giữ chỗ, script BTC 11/2026 đối chiếu với mã `order.create` trả về ở cuộc trước. Tiêu chí chọn 30/32 ở `eval/testsets/split.json`.
 
 Mỗi kịch bản chạy trên một schema Postgres riêng (bộ nhớ trống, mock tool sạch) rồi xoá; `baseline_no_memory` là `CallAgent(memory_enabled=False)`, cùng model và tham số. Trace ghi từ ranh giới harness: `ttft_ms` là lúc câu đầu tiên tới khách (có thể là câu chờ trước khi gọi tool), `_ttft_content_ms` là câu đầu sau khi có kết quả tool. Các field bắt đầu bằng `_` là của team, script BTC bỏ qua. Vòng dev trên 7 mẫu BTC: `eval/runners/run_samples.py eval/runs/<ngày>` chạy cả hai cấu hình và chấm luôn.
-
-## Lưu ý (2026-11-06)
-
-- `scripts/install.sh` đang lỗi. `docker compose up` không có `-f` sẽ chọn `compose.yaml` (Qdrant) thay vì Postgres, và bước tạo bảng còn import `core.loop.stores` (đã đổi thành `core.memory.connect`). Hãy cài theo các bước ở trên.
-- `requirements.txt` không cài được (`fsspec` xung đột với `FlagEmbedding`). Bước 2 ở trên chỉ cài những gói RAG thật sự cần.
 
 ## Quy ước
 

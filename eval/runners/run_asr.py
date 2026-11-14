@@ -25,7 +25,7 @@ import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ASR_DIR = ROOT / "BTC-Data-Vong1-TEAMS" / "data" / "asr_team"
+ASR_DIR = ROOT / "data" / "asr_team"
 AUDIO_48K = ASR_DIR / "audio"
 AUDIO_16K = ASR_DIR / "audio16k"
 RUNS = ASR_DIR / "runs"

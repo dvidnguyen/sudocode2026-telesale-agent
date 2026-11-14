@@ -42,8 +42,7 @@ include-package-data = false
 py-modules = ["app"]
 
 [tool.setuptools.packages.find]
-
-where = [".", "BTC-Data-Vong1-TEAMS"]
+where = ["."]
 include = ["config", "config.*", "core", "core.*", "gateway", "gateway.*", "simulator", "simulator.*"]
 exclude = ["core.*.tests*","simulator.tests*"]
 
@@ -51,25 +50,15 @@ exclude = ["core.*.tests*","simulator.tests*"]
 "core.speech" = ["lexicon.json"]
 
 [tool.pytest.ini_options]
-testpaths = ["BTC-Data-Vong1-TEAMS/simulator/tests", "core/memory/tests", "core/loop/tests", "core/identity/tests", "core/speech/tests", "core/asr/tests", "core/normalization/tests", "core/input_processing/tests", "mcp_servers", "tests"]
+testpaths = ["simulator/tests", "core/memory/tests", "core/loop/tests", "core/identity/tests", "core/speech/tests", "core/asr/tests", "core/normalization/tests", "core/input_processing/tests", "mcp_servers", "tests", "experiments/normalization/tests"]
 asyncio_mode = "auto"
 pythonpath = ["."]
 
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-# Skip BTC data/code; still lint BTC-Data-Vong1-TEAMS/simulator (team code)
-extend-exclude = [
-  "BTC-Data-Vong1-TEAMS/asr",
-  "BTC-Data-Vong1-TEAMS/catalog",
-  "BTC-Data-Vong1-TEAMS/data",
-  "BTC-Data-Vong1-TEAMS/eval",
-  "BTC-Data-Vong1-TEAMS/policy",
-  "BTC-Data-Vong1-TEAMS/rag",
-  "BTC-Data-Vong1-TEAMS/schemas",
-  "BTC-Data-Vong1-TEAMS/test_set",
-  "BTC-Data-Vong1-TEAMS/tmp",
-]
+# BTC package (read-only, as delivered) and team data are not linted
+extend-exclude = ["BTC-Data-Vong1-TEAMS", "data"]
 
 [tool.ruff.lint]
 # Real errors only: syntax errors (E9) and pyflakes (F: unused import, undefined name...)

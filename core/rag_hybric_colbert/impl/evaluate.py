@@ -13,7 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from core.rag_hybric.impl.evaluate import evaluate_retrieval, load_questions  # noqa: E402
+from core.rag_eval import evaluate_retrieval, load_questions  # noqa: E402
 from core.rag_hybric_colbert.config import (  # noqa: E402
     BGE_MAX_SEQ_LENGTH,
     BGE_MODEL_NAME,

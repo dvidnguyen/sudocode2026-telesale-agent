@@ -274,7 +274,7 @@ def dev_identity(session: dict, crm_rows: dict) -> dict:
 
 async def run_dev(decider, btc, concurrency: int) -> list[dict]:
     crm, crm_rows = btc.crm_get_customer, {c["customer_id"]: c for c in btc.CRM}
-    paths = sorted((btc_dir() / "data" / "dev").glob("S*/S*.json"))
+    paths = sorted((ROOT / "data" / "dev").glob("S*/S*.json"))
     gate, done, rows = asyncio.Semaphore(concurrency), [0], []
 
     async def one(path: Path) -> dict:

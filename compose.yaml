@@ -1,4 +1,35 @@
+# Local services of the harness. Run: docker compose up -d --wait
+#
+# postgres: short-term memory (LangGraph checkpointer, state per thread_id) and long-term memory
+#           (core/memory: profile_facts, episodes, episode_events...). Required.
+# qdrant:   policy RAG index (core/rag_sparse_colbert, docs/architecture/rag.md). Without it the agent runs
+#           without documents (`--rag none`). Only Qdrant: docker compose up -d qdrant
+#
+# Values come from .env (read by compose), with the defaults below as fallback.
+# HARNESS_POSTGRES_URI in .env must match user/password/db/port here.
+
+# Fixed project name: same volumes (and data) whatever folder or worktree compose runs from.
+name: callcenter-agent-data
+
 services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: telesale-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-telesale}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-telesale}
+      POSTGRES_DB: ${POSTGRES_DB:-telesale}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   qdrant:
     image: qdrant/qdrant:v1.15.4
     ports:
@@ -13,4 +44,5 @@ services:
       retries: 20
 
 volumes:
+  postgres_data:
   qdrant-data:
