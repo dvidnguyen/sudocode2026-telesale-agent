@@ -16,6 +16,10 @@
 
 ## [Unreleased]
 
+### Added
+- Web UI (C.6) khởi tạo trong `ui/`: Next.js 16 (App Router, Tailwind v4, pnpm) + shadcn/ui style `base-nova` trên Base UI, đã add component cho layout 3 cột (sidebar, avatar, badge, card, tabs, dropdown-menu, select, scroll-area, textarea, collapsible, dialog, sheet, kbd, spinner, empty, input-group, field, tooltip). `hooks/use-mobile.ts` viết lại bằng `useSyncExternalStore` để qua rule `react-hooks/set-state-in-effect` của eslint-config-next 16. `pnpm lint` và `pnpm build` pass. Chưa có màn hình, chưa có gateway API; hợp đồng API và cấu trúc dự kiến ghi trong `ui/CLAUDE.md`.
+- `CLAUDE.md` ở root (ba nhóm thư mục, lệnh, quy ước) và `ui/CLAUDE.md` (stack, API contract với gateway, skills, animation). Skills cho Claude Code trong `ui/.claude/skills`: `shadcn`, `vercel-react-best-practices`, `ui-ux-pro-max`, `ui-taste`, `ios-design` (lock `ui/skills-lock.json`).
+
 ### Docs
 - Audio bộ test ASR tải bằng một lệnh, không cần token: `bash scripts/download_asr_audio.sh` (43 WAV từ dataset Hugging Face public `dvidnguyen/sudocode2026-asr-audio`, revision `7d087c0`, kiểm đủ 43 file; dùng `hf` của venv, trên PATH hoặc `uvx`). Dataset chuyển từ gated sang public ngày 2026-11-12; README mục Cài đặt và `docs/architecture/audio.md` cập nhật theo.
 - Kiến trúc vòng lặp theo code PR #31 (2026-11-12): viết lại `docs/architecture/harness-graph.md` (sơ đồ một lượt, chuẩn hóa và PII trước graph, câu chờ và stream qua guard, route và bộ tool từng route, prompt và playbook, kiểm tra trong tool, luật guard, fallback, short-term / long-term, chỗ sửa); cập nhật `docs/architecture/pipeline.md` và sinh lại `pipeline/pipeline-overview.svg`, `pipeline/pipeline-turn.svg`. Ghi nhận: `memory__search` không nằm trong bộ tool của route nào nên model không gọi được.
