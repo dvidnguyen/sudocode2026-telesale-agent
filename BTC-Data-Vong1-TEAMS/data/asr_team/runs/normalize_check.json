@@ -1,0 +1,255 @@
+{
+ "chat": {
+  "stats": {
+   "turns_chat_teencode": 133,
+   "changed_new": 94,
+   "changed_old": 93,
+   "differs_from_old": 4,
+   "turns_clean": 652
+  },
+  "entities_lost": [],
+  "entities_gained": {},
+  "latency_ms": {
+   "mean": 0.28,
+   "p95": 0.34,
+   "max": 66.0
+  },
+  "examples": [
+   {
+    "where": "J018/call_1",
+    "mode": "clean",
+    "raw": "Màu đen nha em, với áo khoác gió để anh coi thêm đã.",
+    "old": "Màu đen nha em, với áo khoác gió để anh coi thêm đã.",
+    "new": "màu đen nha em, với áo khoác gió để anh coi thêm đã."
+   },
+   {
+    "where": "J019/call_1",
+    "mode": "clean",
+    "raw": "size 38 con trang ko shop",
+    "old": "size 38 con trang không shop",
+    "new": "size 38 con màu trắng không shop"
+   },
+   {
+    "where": "J019/call_1",
+    "mode": "clean",
+    "raw": "em check giup chi size 38 mau trang con ko nha",
+    "old": "em check giup chi size 38 mau trang con không nha",
+    "new": "em check giup chi size 38 màu trắng con không nha"
+   },
+   {
+    "where": "J031/call_2",
+    "mode": "chat_teencode",
+    "raw": "Thôi em nhắn tin thôi nhé, chị bận ko nghe máy đc.",
+    "old": "Thôi em nhắn tin thôi nhé, chị bận không nghe máy đc.",
+    "new": "Thôi em nhắn tin thôi nhé, chị bận không nghe máy được."
+   }
+  ]
+ },
+ "public_asr": [
+  {
+   "sample": "SAMPLE-06",
+   "clean": "Alo cho anh hỏi máy lọc không khí Xiaomi 4 Pro giá bao nhiêu?",
+   "asr": "a lô cho anh hỏi máy lọc không khí xiao mi bốn pờ rô giá bao nhiêu",
+   "old": "a lô cho anh hỏi máy lọc không khí xiao mi 4 pờ rô giá bao nhiêu",
+   "new": "a lô cho anh hỏi máy lọc không khí Xiaomi Smart 4 Pro giá bao nhiêu",
+   "entities_clean": [],
+   "entities_asr_old": [],
+   "entities_asr_new": [
+    [
+     "sku",
+     "SKU-XM-4P"
+    ]
+   ]
+  },
+  {
+   "sample": "SAMPLE-06",
+   "clean": "Phòng anh 35m² có được không?",
+   "asr": "phòng anh ba mươi lăm mét vuông có được không",
+   "old": "phòng anh 35m2 có được không",
+   "new": "phòng anh 35m2 có được không",
+   "entities_clean": [
+    [
+     "room_area_m2",
+     "35"
+    ]
+   ],
+   "entities_asr_old": [
+    [
+     "room_area_m2",
+     "35"
+    ]
+   ],
+   "entities_asr_new": [
+    [
+     "room_area_m2",
+     "35"
+    ]
+   ]
+  },
+  {
+   "sample": "SAMPLE-06",
+   "clean": "Ngân sách anh tầm 5,5 triệu thôi, để anh hỏi vợ đã.",
+   "asr": "ngân sách anh tầm năm triệu rưỡi thôi, để anh hỏi vợ đã",
+   "old": "ngân sách anh tầm 5 triệu rưỡi thôi, để anh hỏi vợ đã",
+   "new": "ngân sách anh tầm 5.500.000đ thôi, để anh hỏi vợ đã",
+   "entities_clean": [
+    [
+     "price_vnd",
+     "5500000"
+    ]
+   ],
+   "entities_asr_old": [
+    [
+     "price_vnd",
+     "5000000"
+    ]
+   ],
+   "entities_asr_new": [
+    [
+     "price_vnd",
+     "5500000"
+    ]
+   ]
+  },
+  {
+   "sample": "SAMPLE-06",
+   "clean": "Em ơi hôm trước anh hỏi cái Xiaomi 4 Pro.",
+   "asr": "e oi hom truoc a hoi cai xiaomi 4 pro",
+   "old": "e oi hom truoc a hoi cai xiaomi 4 pro",
+   "new": "em ơi hom truoc a hoi cai xiaomi 4 pro",
+   "entities_clean": [],
+   "entities_asr_old": [],
+   "entities_asr_new": []
+  },
+  {
+   "sample": "SAMPLE-06",
+   "clean": "Vợ anh ok rồi, sản phẩm này có ship COD không, anh ở quận 7 HCM.",
+   "asr": "vo a ok r, sp nay co ship cod k, a o q7 hcm",
+   "old": "vo a ok rồi, sp nay co ship cod không, a o q7 hcm",
+   "new": "vo a ok rồi, sản phẩm nay co ship COD không, a o q7 hcm",
+   "entities_clean": [
+    [
+     "payment",
+     "COD"
+    ]
+   ],
+   "entities_asr_old": [],
+   "entities_asr_new": [
+    [
+     "payment",
+     "COD"
+    ]
+   ]
+  },
+  {
+   "sample": "SAMPLE-06",
+   "clean": "Ok lên đơn cho anh nhé.",
+   "asr": "ok len don cho a nhe",
+   "old": "ok len don cho a nhe",
+   "new": "ok len don cho a nhe",
+   "entities_clean": [],
+   "entities_asr_old": [],
+   "entities_asr_new": []
+  }
+ ],
+ "team_asr": {
+  "core-fasterwhisper-small": {
+   "per_key": {
+    "date": {
+     "n": 37,
+     "old": 97.3,
+     "new": 97.3
+    },
+    "order_id": {
+     "n": 27,
+     "old": 74.1,
+     "new": 74.1
+    },
+    "payment": {
+     "n": 21,
+     "old": 95.2,
+     "new": 95.2
+    },
+    "phone": {
+     "n": 1,
+     "old": 100.0,
+     "new": 100.0
+    },
+    "price_vnd": {
+     "n": 91,
+     "old": 80.2,
+     "new": 83.5
+    },
+    "room_area_m2": {
+     "n": 16,
+     "old": 50.0,
+     "new": 50.0
+    },
+    "sku": {
+     "n": 50,
+     "old": 26.0,
+     "new": 28.0
+    },
+    "time": {
+     "n": 22,
+     "old": 100.0,
+     "new": 100.0
+    }
+   },
+   "total": {
+    "n": 265,
+    "old": 72.8,
+    "new": 74.3
+   }
+  },
+  "core-phowhisper-small-v2": {
+   "per_key": {
+    "date": {
+     "n": 37,
+     "old": 45.9,
+     "new": 100.0
+    },
+    "order_id": {
+     "n": 27,
+     "old": 0.0,
+     "new": 81.5
+    },
+    "payment": {
+     "n": 21,
+     "old": 0.0,
+     "new": 81.0
+    },
+    "phone": {
+     "n": 1,
+     "old": 0.0,
+     "new": 0.0
+    },
+    "price_vnd": {
+     "n": 91,
+     "old": 96.7,
+     "new": 100.0
+    },
+    "room_area_m2": {
+     "n": 16,
+     "old": 100.0,
+     "new": 100.0
+    },
+    "sku": {
+     "n": 50,
+     "old": 0.0,
+     "new": 46.0
+    },
+    "time": {
+     "n": 22,
+     "old": 86.4,
+     "new": 95.5
+    }
+   },
+   "total": {
+    "n": 265,
+    "old": 52.8,
+    "new": 85.7
+   }
+  }
+ }
+}

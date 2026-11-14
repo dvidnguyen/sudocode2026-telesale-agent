@@ -1,0 +1,20 @@
+{
+ "config": "core-fasterwhisper-small",
+ "backend": "core_asr",
+ "model": "small",
+ "language": "vi",
+ "decoding": "core.asr defaults (asr_config)",
+ "asr_config": {
+  "backend": "faster_whisper",
+  "model_name": "small",
+  "language": "vi",
+  "device": "cpu",
+  "compute_type": "int8",
+  "beam_size": 5,
+  "vad_filter": false,
+  "sample_rate": 16000,
+  "max_duration_seconds": 3600,
+  "max_file_size_bytes": 104857600
+ },
+ "machine": "macOS-26.5.1-arm64-arm-64bit-Mach-O"
+}

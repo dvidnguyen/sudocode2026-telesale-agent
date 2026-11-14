@@ -1,0 +1,42 @@
+{
+ "S002": {
+  "asr_sec": 8.71,
+  "audio_sec": 78.85
+ },
+ "S003": {
+  "asr_sec": 8.95,
+  "audio_sec": 85.45
+ },
+ "S004": {
+  "asr_sec": 15.76,
+  "audio_sec": 138.92
+ },
+ "S011": {
+  "asr_sec": 17.45,
+  "audio_sec": 151.46
+ },
+ "S012": {
+  "asr_sec": 8.64,
+  "audio_sec": 84.52
+ },
+ "S015": {
+  "asr_sec": 10.42,
+  "audio_sec": 93.34
+ },
+ "S023": {
+  "asr_sec": 9.29,
+  "audio_sec": 87.85
+ },
+ "S036": {
+  "asr_sec": 21.77,
+  "audio_sec": 181.47
+ },
+ "S040": {
+  "asr_sec": 10.02,
+  "audio_sec": 92.98
+ },
+ "S090": {
+  "asr_sec": 15.62,
+  "audio_sec": 141.93
+ }
+}

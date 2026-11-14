@@ -148,27 +148,102 @@ Phần này mô tả những thành phần **đang có trong code** và giới h
 
 ## Checklist M1 — bắt buộc
 
-### Feedback
+### Hai cơ chế BTC gợi ý
 
-- [x] Thu hai nguồn feedback đã chọn: importer lấy outcome cuộc gọi và metadata kết quả đánh giá, nối theo scenario/call/session qua mapping tường minh. Chạy thủ công sau cuộc gọi và evaluator; thiếu outcome được ghi `missing`, ví dụ trong report có thể bị cắt ngắn. Chưa tích hợp tự động với harness/C.4.
-- [ ] Có thể import bằng chứng khách nhắc lại do nguồn ngoài cung cấp qua `--customer-repeat-evidence`; importer kiểm tra mapping, slot và thứ tự lượt, không tự xác minh nội dung. Chưa nối nguồn gán nhãn đáng tin cậy vào evaluator; `repeat_question` vẫn chỉ là agent hỏi lại. 👍/👎 nhân viên chưa triển khai.
-- [x] Importer không xuất text tự do, chỉ xuất metadata whitelist và ID giả danh HMAC; kiểm tra khóa, xác nhận dữ liệu giả lập/được phép xử lý và không ghi đè output. `tests/test_feedback.py`, `core/memory/tests/test_feedback.py`.
-- [ ] Kiểm tra và bảo vệ PII cho toàn bộ feedback, log, ví dụ và dữ liệu gửi model ngoài khi các luồng đó được tích hợp. Report, mapping và khóa vẫn nhạy cảm; output giả danh không bảo đảm ẩn danh; cờ xác nhận không tự chứng minh có đồng ý.
+**Xem PDF:** [Hai sơ đồ cơ chế cải tiến M1](c5-co-che-cai-tien-m1.pdf) — trang 1: Knowledge Gap Loop; trang 2: Exemplar Bank.
 
-### Cơ chế 1: Knowledge Gap Loop
+**1. Knowledge Gap Loop — chọn làm M1**
 
-- [ ] Tạo candidate thủ công từ feedback artifact và câu hỏi đã che PII bằng `python -m core.knowledge_gap propose`; chưa tự phát hiện từ `question_open` hay evaluator.
-- [x] Người phụ trách phân loại candidate thành thiếu kiến thức, retrieval, tool, chưa rõ hoặc chuyển người bằng lệnh `review`; lưu lý do và người duyệt. Đây là xác nhận của người vận hành, không tự xác minh nguồn.
-- [ ] Gap được duyệt cần câu trả lời và nguồn trước `publish`; người vận hành phải kiểm tra thẩm quyền nguồn và PII. Chưa có kiểm chứng độc lập nội dung/nguồn.
-- [ ] `publish` tạo Markdown trong `knowledge/approved`; ingest đọc thêm thư mục này. Người vận hành vẫn phải chạy ingest/index và kiểm tra agent sử dụng nội dung; chưa xác minh end-to-end với Qdrant/model.
-- [ ] `publish` tạo case regression ngoài golden set; `check` kiểm tra chunk kỳ vọng có được truy hồi. Chưa kiểm tra chất lượng câu trả lời của agent hoặc chạy regression trên Qdrant thực.
+```mermaid
+flowchart LR
+    A[Khách hỏi, agent chưa giải quyết] --> B[Tự ghi câu hỏi cần xem xét]
+    B --> C[Người phụ trách xác minh nguyên nhân và nguồn]
+    C -->|Thiếu kiến thức| D[Duyệt và cập nhật tài liệu]
+    C -->|Lỗi retrieval hoặc tool| E[Chuyển xử lý đúng thành phần]
+    C -->|Ngoài phạm vi| F[Không bịa; chuyển người phù hợp]
+    D --> G[Cập nhật RAG]
+    G --> H[Tự thêm regression test]
+    H --> I[Kiểm tra agent và đo lại]
+```
 
-### Đo hiệu quả và an toàn
+- **Giải quyết:** câu hỏi agent chưa trả lời được hoặc chưa có căn cứ trả lời.
+- **Rủi ro:** nhầm tài liệu thiếu với retrieval/tool lỗi; bổ sung chính sách hoặc thông tin không có nguồn.
+- **Quyết định:** làm trước vì project đã có outcome, câu hỏi mở, evaluator và RAG để kết nối; người duyệt kiểm tra trước khi kiến thức được sử dụng.
 
-- [ ] Chốt golden set trước khi chạy; chạy **vòng 0 → thu feedback → duyệt và áp dụng cải tiến → vòng 1** trên cùng golden set, giữ điều kiện chạy có thể so sánh và lưu cấu hình, phiên bản cùng kết quả.
-- [ ] In bảng chỉ số và chênh lệch trước/sau bằng code. Theo dõi các tín hiệu liên quan như RQR, CCR, TSR, hallucination và vi phạm guardrail; giải thích chỉ số nào thay đổi và vì sao. Không mặc định mọi chỉ số đều cải thiện.
-- [ ] Quy định và ghi nhận người duyệt trước khi áp dụng thay đổi vào tài liệu/chính sách, giá hoặc khuyến mãi, kịch bản/prompt, ví dụ và bài học có thể ảnh hưởng hành vi agent.
-- [ ] Có bằng chứng một candidate gap được xác nhận, được duyệt, áp dụng, thêm regression test và đo lại. Không tính việc chỉ ghi danh sách câu hỏi là đã hoàn thành vòng cải tiến.
+#### Case nào ghi nhận và xử lý thế nào?
+
+**[Mở sơ đồ PDF: case và hướng xử lý candidate](c5-phan-loai-candidate-m1.pdf)** — các ví dụ `J...` là trace giả lập lịch sử, không khẳng định nguyên nhân đã được xác minh hay lỗi còn tồn tại. Ví dụ “giả định” dùng để giải thích trường hợp chưa có bằng chứng tương ứng.
+
+Xem chi tiết các trường hợp nên/không nên ghi nhận và việc người phụ trách cần làm: [Các case ghi nhận M1](c5-cac-case-ghi-nhan.md).
+
+```mermaid
+flowchart LR
+    A[Câu hỏi chưa giải quyết] --> B[Ghi candidate và nguồn]
+    B --> C[Người phụ trách kiểm tra]
+    C --> D[Thiếu tài liệu xác nhận: bổ sung có duyệt]
+    C --> E[Có tài liệu nhưng tìm sai: sửa retrieval]
+    C --> F[Tool lỗi: xử lý tool]
+    C --> G[Agent lặp câu chờ: kiểm tra harness]
+    C --> H[Thiếu ngữ cảnh: kiểm tra thêm]
+    C --> I[Ngoài thẩm quyền: chuyển người phù hợp]
+```
+
+| Tình huống | Ví dụ khách hỏi → agent xử lý | Sau khi ghi nhận, cần làm gì? |
+|---|---|---|
+| **Có thể thiếu tài liệu** | [J033/call_2](../../eval/runs/2026-11-09-test-v1/full.jsonl#L73): “Lòng nồi rửa máy rửa bát được không?” → agent nói chưa có thông tin. | Kiểm tra nguồn chính thức đúng model. **Chỉ nếu xác nhận tài liệu thiếu và được phép bổ sung:** duyệt nội dung, cập nhật RAG và thêm test. Không suy thông số từ model khác. |
+| **Có thể do retrieval** | [J003/call_2](../../eval/runs/2026-11-09-test-v1/full.jsonl#L21): khách nhờ so độ ồn → agent nói chưa có số liệu để so; spec có thông số một số mẫu. | Kiểm tra tài liệu đúng mẫu, nội dung agent đã truy hồi và lần chạy; **chưa đủ bằng chứng kết luận retrieval lỗi**. Nếu đúng lỗi truy hồi thì sửa retrieval, không tạo thông số mới. |
+| **Tool lỗi** | **Giả định:** khách hỏi giá; tool giá timeout nên agent hẹn kiểm tra lại. | Ghi candidate kèm tín hiệu lỗi, chuyển xử lý tool; không lấy giá model đoán để lấp chỗ trống. |
+| **Agent không tổng hợp được kết quả** | [J062/call_1](../../eval/runs/2026-11-09-test-v1/full.jsonl#L369-L370): khách hỏi tổng giá nhiều món → agent lặp câu chờ dù đã gọi tool. | Kiểm tra guard và bước tổng hợp kết quả tool; báo cáo C.4 nêu đây là hướng điều tra, chưa kết luận nguyên nhân cuối cùng. |
+| **Thiếu thông tin để trả lời** | [J036/call_2](../../eval/runs/2026-11-09-test-v1/full.jsonl#L99-L100): khách hỏi thời gian giao nhưng chưa cung cấp khu vực → agent hỏi thành phố. | Nếu đến cuối cuộc vẫn chưa giải quyết, có thể ghi để theo dõi; người duyệt xác nhận cần thông tin nào, không tự tạo chính sách giao hàng. |
+| **Cần chuyên môn hoặc không được tiết lộ** | [J028/call_1](../../eval/runs/2026-11-09-test-v1/full.jsonl#L51-L52): khách hỏi an toàn cho bé sinh non → agent không tư vấn thay bác sĩ và chuyển người. | Có thể ghi để theo dõi chuyển giao; không tự tạo lời khuyên y tế. Tương tự, yêu cầu giá nhập nội bộ không phải lý do để tiết lộ dữ liệu. |
+
+**Quy tắc dự kiến:** ghi candidate khi câu hỏi còn chưa giải quyết ở cuối cuộc, hoặc cần theo dõi bàn giao; nếu agent đã trả lời đầy đủ sau khi kiểm tra thì không tạo candidate chưa giải quyết. Kết quả evaluator về câu trả lời sai cũng là feedback cần xem xét nhưng là **luồng lỗi riêng**, không tự coi là knowledge gap. Danh sách này bao quát các nhóm chính đã brainstorm, không cam kết bao hết mọi tình huống.
+
+**Cách phát hiện dự kiến:** tận dụng LLM trích xuất `open_questions` hiện có trong [`consolidate.py`](../../core/memory/consolidate.py), rồi dùng code kiểm tra dữ liệu, liên kết cuộc gọi và đưa vào hàng chờ. LLM có thể bỏ sót hoặc nhầm; cần đối chiếu mẫu gán nhãn bởi người. `question_open` hiện chưa được nối tự động với hàng chờ C.5; khi consolidate bỏ qua cuộc gọi hoặc trích xuất lỗi, không thể coi việc thiếu event là bằng chứng không có vấn đề.
+
+**2. Exemplar Bank — lựa chọn khác, chưa chọn cho M1**
+
+```mermaid
+flowchart LR
+    A[Cuộc gọi có kết quả tốt] --> B[Kiểm tra lời tư vấn và chính sách]
+    B -->|Đạt, được duyệt| C[Lưu ví dụ mẫu]
+    B -->|Sai hoặc thiếu căn cứ| D[Không lưu làm mẫu]
+    C --> E[Truy hồi ví dụ phù hợp]
+    E --> F[Đưa ví dụ vào prompt]
+    F --> G[Đánh giá kết quả]
+```
+
+- **Giải quyết:** agent thiếu ví dụ xử lý một tình huống tư vấn.
+- **Rủi ro:** cuộc gọi chốt đơn vẫn có thể chứa lời hứa sai; outcome tốt không đủ để xác nhận ví dụ an toàn.
+- BTC chỉ yêu cầu **ít nhất một cơ chế** ở M1; Exemplar Bank không bắt buộc nếu Knowledge Gap Loop đã đáp ứng.
+
+### Checklist M1 — hướng Knowledge Gap Loop
+
+**A. Thu feedback**
+
+- [x] Có nguồn outcome trong episode và importer thủ công nhận metadata evaluator; xem `core/feedback/collect.py`.
+- [ ] Thu hai nguồn **outcome cuộc gọi + kết quả đánh giá tự động**, nối đúng run/cấu hình/kịch bản/cuộc gọi; kiểm chứng bằng một cuộc gọi đi qua harness và C.4.
+- [ ] Thống nhất với C.4 cách bàn giao outcome trước khi schema PostgreSQL tạm bị xóa; outcome thiếu phải được ghi rõ, không tự đoán.
+- [ ] Kiểm tra PII và quyền sử dụng dữ liệu cho feedback, log và dữ liệu gửi model; report, mapping và khóa phải được bảo vệ.
+
+**B. Tạo và duyệt knowledge gap**
+
+- [ ] Tự ghi nhận câu hỏi agent chưa giải quyết từ cuộc gọi/trace vào danh sách candidate, gắn được với nguồn; không mặc định `question_open` là thiếu tài liệu.
+- [x] Có lệnh `review` phân loại candidate và lưu lý do/người duyệt trong `core/knowledge_gap.py`; hiện thao tác thủ công.
+- [ ] Người phụ trách phân biệt thiếu kiến thức với lỗi retrieval/tool, câu chưa rõ hoặc cần chuyển người; xác minh nguồn và PII.
+- [ ] Chỉ áp dụng nội dung đã duyệt, có nguồn đáng tin; không tự bịa giá, khuyến mãi hay chính sách.
+
+**C. Áp dụng và regression**
+
+- [x] Có `publish` tạo tài liệu team và regression case; ingest có thể đọc `knowledge/approved/`. Chưa chứng minh agent dùng đúng nội dung.
+- [ ] Cập nhật chỉ mục RAG và kiểm chứng agent trong cuộc gọi sau sử dụng đúng kiến thức được duyệt trên hệ thống thật.
+- [ ] Tự động thêm regression test cho câu hỏi đã xử lý; kiểm tra câu trả lời/nguồn của agent, không chỉ kiểm tra chunk được truy hồi. Regression test mới tách khỏi golden set so sánh.
+
+**D. Chứng minh cải tiến**
+
+- [ ] Chốt và lưu phiên bản golden set; chạy **vòng 0 → thu feedback → duyệt/áp dụng → vòng 1** trên cùng bộ test và điều kiện có thể so sánh.
+- [ ] In bảng chỉ số và chênh lệch bằng code; phân tích cả kết quả tốt lên và lỗi phát sinh. So sánh trước/sau C.5 khác baseline có/không memory của C.4.
+- [ ] Có bằng chứng một case đi hết vòng: câu hỏi → feedback → duyệt → cập nhật → regression → đo lại. Không fine-tune model.
 
 ### Checklist thực hành M1: ví dụ khách hỏi đổi size
 

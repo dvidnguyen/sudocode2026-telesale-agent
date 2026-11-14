@@ -164,8 +164,8 @@ class DomainCorrector:
             applied.append(("tt", "thanh toán"))
             out = out_tt
 
-        # "sp" -> "sản phẩm"
-        out_sp = re.sub(r"(?i)\bsp\b", "sản phẩm", out)
+        # "sp" -> "sản phẩm" (an all-caps token such as "SP" or "DC inverter" is a code, kept as is)
+        out_sp = re.sub(r"(?i)\bsp\b", lambda m: m.group(0) if m.group(0).isupper() else "sản phẩm", out)
         if out_sp != out:
             applied.append(("sp", "sản phẩm"))
             out = out_sp
@@ -177,13 +177,13 @@ class DomainCorrector:
             out = out_cod
 
         # "ib" -> "inbox"
-        out_ib = re.sub(r"(?i)\bib\b", "inbox", out)
+        out_ib = re.sub(r"(?i)\bib\b", lambda m: m.group(0) if m.group(0).isupper() else "inbox", out)
         if out_ib != out:
             applied.append(("ib", "inbox"))
             out = out_ib
 
         # "dc" / "đc" -> "được"
-        out_dc = re.sub(r"(?i)\b(dc|đc)\b", "được", out)
+        out_dc = re.sub(r"(?i)\b(dc|đc)\b", lambda m: m.group(0) if m.group(0).isupper() else "được", out)
         if out_dc != out:
             applied.append(("dc", "được"))
             out = out_dc

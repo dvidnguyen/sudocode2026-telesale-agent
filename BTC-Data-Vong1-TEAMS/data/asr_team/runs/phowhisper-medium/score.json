@@ -1,0 +1,401 @@
+{
+ "config": "phowhisper-medium",
+ "canonicalization": "Ngoài normalization_rule của BTC, cả đáp án lẫn hypotheses đổi về một dạng vùng miền trước khi tính: ngàn → nghìn, 'trăm lẻ' → 'trăm linh'. Kết quả ASR thô chạy TN (chữ số → chữ, đọc kiểu Bắc) trước khi so.",
+ "subsets": {
+  "all": {
+   "dialogues": 10,
+   "audio_min": 18.9,
+   "WER": 9.6,
+   "CER": 6.2,
+   "btc_entity_accuracy": 76.6,
+   "asr_sec": 126.6,
+   "asr_sec_per_audio_min": 6.7,
+   "rtf": 0.111,
+   "file_sec_p50": 10.42,
+   "file_sec_max": 21.77,
+   "entity_recall": {
+    "date": {
+     "n": 8,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    },
+    "order_id": {
+     "n": 5,
+     "before_itn": 0.0,
+     "after_itn": 60.0,
+     "extra": 0
+    },
+    "payment": {
+     "n": 6,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    },
+    "phone": {
+     "n": 1,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    },
+    "price_vnd": {
+     "n": 29,
+     "before_itn": 0.0,
+     "after_itn": 96.6,
+     "extra": 6
+    },
+    "room_area_m2": {
+     "n": 5,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    },
+    "sku": {
+     "n": 12,
+     "before_itn": 0.0,
+     "after_itn": 25.0,
+     "extra": 1
+    },
+    "time": {
+     "n": 6,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    }
+   },
+   "misses": {
+    "order_id": [
+     {
+      "session": "S004",
+      "label": "OD600001",
+      "heard": []
+     },
+     {
+      "session": "S036",
+      "label": "OD600002",
+      "heard": [
+       "OD600001"
+      ]
+     }
+    ],
+    "price_vnd": [
+     {
+      "session": "S011",
+      "label": 590000,
+      "heard": [
+       9000000,
+       5490000,
+       16590,
+       1590000,
+       7670000,
+       2450000
+      ]
+     }
+    ],
+    "sku": [
+     {
+      "session": "S002",
+      "label": "SKU-AP-X",
+      "heard": []
+     },
+     {
+      "session": "S003",
+      "label": "SKU-AP-Y",
+      "heard": []
+     },
+     {
+      "session": "S011",
+      "label": "SKU-XM-4P",
+      "heard": []
+     },
+     {
+      "session": "S011",
+      "label": "SKU-FAN-SEN",
+      "heard": []
+     },
+     {
+      "session": "S011",
+      "label": "SKU-FAN-DC1",
+      "heard": []
+     },
+     {
+      "session": "S012",
+      "label": "SKU-XM-4P",
+      "heard": []
+     },
+     {
+      "session": "S015",
+      "label": "SKU-WF-RO9",
+      "heard": []
+     },
+     {
+      "session": "S040",
+      "label": "SKU-SN-TRK",
+      "heard": []
+     }
+    ]
+   }
+  },
+  "select": {
+   "dialogues": 10,
+   "audio_min": 18.9,
+   "WER": 9.6,
+   "CER": 6.2,
+   "btc_entity_accuracy": 76.6,
+   "asr_sec": 126.6,
+   "asr_sec_per_audio_min": 6.7,
+   "rtf": 0.111,
+   "file_sec_p50": 10.42,
+   "file_sec_max": 21.77,
+   "entity_recall": {
+    "date": {
+     "n": 8,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    },
+    "order_id": {
+     "n": 5,
+     "before_itn": 0.0,
+     "after_itn": 60.0,
+     "extra": 0
+    },
+    "payment": {
+     "n": 6,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    },
+    "phone": {
+     "n": 1,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    },
+    "price_vnd": {
+     "n": 29,
+     "before_itn": 0.0,
+     "after_itn": 96.6,
+     "extra": 6
+    },
+    "room_area_m2": {
+     "n": 5,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    },
+    "sku": {
+     "n": 12,
+     "before_itn": 0.0,
+     "after_itn": 25.0,
+     "extra": 1
+    },
+    "time": {
+     "n": 6,
+     "before_itn": 0.0,
+     "after_itn": 100.0,
+     "extra": 0
+    }
+   },
+   "misses": {
+    "order_id": [
+     {
+      "session": "S004",
+      "label": "OD600001",
+      "heard": []
+     },
+     {
+      "session": "S036",
+      "label": "OD600002",
+      "heard": [
+       "OD600001"
+      ]
+     }
+    ],
+    "price_vnd": [
+     {
+      "session": "S011",
+      "label": 590000,
+      "heard": [
+       9000000,
+       5490000,
+       16590,
+       1590000,
+       7670000,
+       2450000
+      ]
+     }
+    ],
+    "sku": [
+     {
+      "session": "S002",
+      "label": "SKU-AP-X",
+      "heard": []
+     },
+     {
+      "session": "S003",
+      "label": "SKU-AP-Y",
+      "heard": []
+     },
+     {
+      "session": "S011",
+      "label": "SKU-XM-4P",
+      "heard": []
+     },
+     {
+      "session": "S011",
+      "label": "SKU-FAN-SEN",
+      "heard": []
+     },
+     {
+      "session": "S011",
+      "label": "SKU-FAN-DC1",
+      "heard": []
+     },
+     {
+      "session": "S012",
+      "label": "SKU-XM-4P",
+      "heard": []
+     },
+     {
+      "session": "S015",
+      "label": "SKU-WF-RO9",
+      "heard": []
+     },
+     {
+      "session": "S040",
+      "label": "SKU-SN-TRK",
+      "heard": []
+     }
+    ]
+   }
+  }
+ },
+ "top_substitutions": [
+  {
+   "ref": "cê ô đê",
+   "hyp": "c o d",
+   "count": 9
+  },
+  {
+   "ref": "xao",
+   "hyp": "sao",
+   "count": 8
+  },
+  {
+   "ref": "hông",
+   "hyp": "không",
+   "count": 7
+  },
+  {
+   "ref": "e pia y",
+   "hyp": "epe",
+   "count": 6
+  },
+  {
+   "ref": "size",
+   "hyp": "sai",
+   "count": 6
+  },
+  {
+   "ref": "màng",
+   "hyp": "màn",
+   "count": 5
+  },
+  {
+   "ref": "pia",
+   "hyp": "pi",
+   "count": 4
+  },
+  {
+   "ref": "ship",
+   "hyp": "síp",
+   "count": 4
+  },
+  {
+   "ref": "e pia x",
+   "hyp": "mpx",
+   "count": 3
+  },
+  {
+   "ref": "xao mi smart",
+   "hyp": "sao mysmart",
+   "count": 3
+  },
+  {
+   "ref": "nha",
+   "hyp": "nhé",
+   "count": 2
+  },
+  {
+   "ref": "ô",
+   "hyp": "o",
+   "count": 2
+  },
+  {
+   "ref": "alo",
+   "hyp": "a lô",
+   "count": 2
+  },
+  {
+   "ref": "vậy",
+   "hyp": "dạy",
+   "count": 2
+  },
+  {
+   "ref": "pia y",
+   "hyp": "pi i",
+   "count": 2
+  },
+  {
+   "ref": "à",
+   "hyp": "ạ",
+   "count": 2
+  },
+  {
+   "ref": "cảm",
+   "hyp": "cám",
+   "count": 2
+  },
+  {
+   "ref": "sen cô",
+   "hyp": "senkô",
+   "count": 2
+  },
+  {
+   "ref": "xao mi",
+   "hyp": "sao my",
+   "count": 2
+  },
+  {
+   "ref": "nha ạ",
+   "hyp": "nhé",
+   "count": 2
+  },
+  {
+   "ref": "ô a",
+   "hyp": "oa",
+   "count": 2
+  },
+  {
+   "ref": "pro",
+   "hyp": "pờ rồ",
+   "count": 2
+  },
+  {
+   "ref": "đang",
+   "hyp": "đăng",
+   "count": 2
+  },
+  {
+   "ref": "lai",
+   "hyp": "lại",
+   "count": 2
+  },
+  {
+   "ref": "pro size",
+   "hyp": "pờ rồ sai",
+   "count": 2
+  }
+ ]
+}

@@ -22,7 +22,10 @@ import json
 from datetime import datetime
 from typing import Annotated, Literal
 
+import re
+
 from langchain.tools import ToolRuntime
+from langchain_core.messages import HumanMessage
 from langchain_core.tools import BaseTool, tool
 from pydantic import BaseModel, Field
 
@@ -32,6 +35,7 @@ from core.loop.context import CallContext
 from core.loop.state import CallState
 from core.mcp.client import MCPClient, ToolError
 from core.mcp.proxies import CATALOG, MEMORY
+from core.loop.router import fold
 from core.memory.consolidate import tool_calls
 
 PHONE_REF = "SĐT người nhận nếu khác SĐT khách, dạng [PHONE_n]; bỏ trống = SĐT khách"
@@ -103,6 +107,35 @@ class HandoffBrief(BaseModel):
     open_questions: list[str] = Field(description="Câu khách hỏi mà agent chưa trả lời được")
     sentiment: Literal["binh_thuong", "hai_long", "kho_chiu", "gian"] | None = None
     next_action: str = Field(description="Người nhận nên làm gì ngay")
+
+
+# How many items the customer asked for, in their own words ("lấy thêm 1 máy", "ừ 2 cái"): folded text, a number
+# (digits or a word) before a unit, in a turn with a buying word. Ambiguous words ("sáu" = "sau", "tư" = "từ") are left out.
+QTY_WORDS = {"mot": 1, "hai": 2, "ba": 3, "bon": 4, "nam": 5, "bay": 7, "tam": 8, "chin": 9, "muoi": 10}
+QTY_RX = re.compile(r"\b(them\s+)?(\d{1,2}|" + "|".join(QTY_WORDS) + r")\s+(may|cai|chiec|bo|doi|hop|goi|chai|tui|thung|con)\b")
+BUY_RX = re.compile(r"\b(lay|mua|dat|len don|chot|them|u|ok|dung|giao|ship)\b")
+
+
+def stated_qty(texts: list[str]) -> tuple[set[int], str] | None:
+    """(quantities the order may have, the customer's words) from the latest customer turn that states one quantity
+    with a buying word; None when no turn does or that turn names several quantities ("4 cái quạt với 1 cái nồi").
+    "thêm N" right after another quantity in this call also allows the sum (2 cái, then "thêm 1 cái" = 3)."""
+    said = []
+    for text in texts:
+        folded = fold(text)
+        if text.startswith("[Hệ thống:") or not BUY_RX.search(folded):
+            continue
+        found = {(int(m.group(2)) if m.group(2).isdigit() else QTY_WORDS[m.group(2)], bool(m.group(1)))
+                 for m in QTY_RX.finditer(folded)}
+        if found:
+            said.append((found, text))
+    if not said or len({n for n, _ in said[-1][0]}) != 1:
+        return None
+    n, more = next(iter(said[-1][0]))
+    allowed = {n}
+    if more and len(said) > 1 and len({m for m, _ in said[-2][0]}) == 1:
+        allowed.add(next(iter(said[-2][0]))[0] + n)
+    return allowed, said[-1][1]
 
 
 def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[BaseTool]:
@@ -260,6 +293,17 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
                 done |= {r.get("sku")} | {ln.get("sku") for ln in r.get("lines") or []} | set(r.get("_skus") or [])
                 existing = r["order_id"]
         fresh = [it for it in items if it["sku"] not in done]
+        # quantity against the customer's words (E13: "lấy thêm 1 máy" ordered as 2): one product only, warned once
+        if fresh and len({it["sku"] for it in fresh}) == 1:
+            total = sum(it["qty"] for it in fresh)
+            stated = stated_qty([m.text for m in runtime.state.get("messages", []) if isinstance(m, HumanMessage)])
+            warned = any(name == "order__create" and r.get("error") == "qty_mismatch" and r.get("qty") == total
+                         for _t, name, _a, r in tool_calls(runtime.state.get("messages", [])))
+            if stated and total not in stated[0] and not warned:
+                return dump({"error": "qty_mismatch", "qty": total, "customer_said": stated[1],
+                             "detail": f"Đơn có {total} sản phẩm nhưng lời khách gần nhất là \"{stated[1]}\". Mua thêm sau "
+                                       "đơn cũ thì số lượng là số khách nói mua thêm, không cộng máy đã mua. Tạo lại đơn "
+                                       "đúng số khách nói; nếu khách thật sự muốn số khác thì đọc lại và hỏi xác nhận."})
         if not fresh:
             return dump({"error": "duplicate_order", "order_id": existing, "detail": "Đơn cho mẫu này đã tạo trong cuộc "
                          "gọi này rồi. Không tạo lại; đọc lại mã đơn đã có cho khách, cần đổi thì dùng order__update."})

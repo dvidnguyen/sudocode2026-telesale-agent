@@ -108,11 +108,13 @@ def make_perceive():
         messages = state["messages"]
         last = messages[-1] if messages else None
         if isinstance(last, HumanMessage):
-            masked, vault = pii.redact(last.text, state.get("pii"))
-            normalized = normalize_text(masked)  # teencode, numbers in words, units (C.1 mục D, text)
-            if normalized != last.text:
-                update["messages"] = [HumanMessage(normalized, id=last.id)]
+            # Normalized first (teencode, numbers / phones in words, units), then redacted: a phone said in
+            # words is digits by the time pii.redact runs.
+            normalized = normalize_text(last.text)
+            masked, vault = pii.redact(normalized, state.get("pii"))
             if masked != last.text:
+                update["messages"] = [HumanMessage(masked, id=last.id)]
+            if masked != normalized:
                 update["pii"] = vault
         return update
 
