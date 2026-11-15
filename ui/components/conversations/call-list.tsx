@@ -68,8 +68,8 @@ export function CallList({
   const [status, setStatus] = React.useState<Status>("all")
   const [channel, setChannel] = React.useState<string>("all")
   const channels = React.useMemo(() => [...new Set((calls ?? []).map((c) => c.channel))], [calls])
-  const statusItems: Record<Status, string> = { all: "Tất cả trạng thái", open: STATUS_LABEL.open, ended: STATUS_LABEL.ended }
-  const channelItems = Object.fromEntries([["all", "Tất cả kênh"], ...channels.map((ch) => [ch, CHANNEL_LABEL[ch] ?? ch])]) as Record<string, string>
+  const statusItems: Record<Status, string> = { all: "Mọi trạng thái", open: STATUS_LABEL.open, ended: STATUS_LABEL.ended }
+  const channelItems = Object.fromEntries([["all", "Mọi kênh"], ...channels.map((ch) => [ch, CHANNEL_LABEL[ch] ?? ch])]) as Record<string, string>
   const q = query.trim().toLowerCase()
   const shown = (calls ?? []).filter(
     (c) =>
@@ -99,9 +99,9 @@ export function CallList({
           </InputGroupAddon>
           <InputGroupInput type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm hội thoại, khách hàng…" aria-label="Tìm hội thoại" />
         </InputGroup>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid min-w-0 grid-cols-2 gap-2">
           <Select items={statusItems} value={status} onValueChange={(v) => setStatus((v as Status) ?? "all")}>
-            <SelectTrigger size="sm" aria-label="Lọc trạng thái">
+            <SelectTrigger size="sm" className="w-full min-w-0" aria-label="Lọc trạng thái">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -115,7 +115,7 @@ export function CallList({
             </SelectContent>
           </Select>
           <Select items={channelItems} value={channel} onValueChange={(v) => setChannel(v ?? "all")}>
-            <SelectTrigger size="sm" aria-label="Lọc kênh">
+            <SelectTrigger size="sm" className="w-full min-w-0" aria-label="Lọc kênh">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
