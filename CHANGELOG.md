@@ -16,6 +16,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Schema tool gửi model gọn hơn (schema đi kèm mọi lần gọi model): `HandoffBrief` chỉ còn các trường model phải viết (lý do, tóm tắt, SKU, giá, câu hỏi mở, việc kế), harness điền `customer_phone`, `customer_id`, `customer_name`, `channel`, `facts_confirmed`, `generated_at` từ state (735 → 541 token); mô tả tham số `order__create` rút gọn (676 → 625). Đo A/B thật với gpt-5.4-mini: cache prefix của OpenAI trúng gần hết phần tĩnh nên cắt playbook / docstring không đổi TTFT khi cache ấm (~0,9–1,0 s cho cả prompt 5,4k lẫn 2,2k token), chỉ giảm token; playbook giữ nguyên vì tách theo route sẽ phá cache.
+
 ### Added
 
 - `docs/architecture/pipeline.md` và `pipeline/pipeline-overview.svg` (sinh lại từ `diagrams.py`) có hai chỗ Jev: node `approve` trước `tools` và verify trong `observe`, khung "Bên ngoài" ghi Jev chỉ thấy state đã che PII.

@@ -91,6 +91,9 @@ async def test_handoff_brief_is_valid_for_btc():
         "open_questions": ["Bé bị hen dùng được không"], "next_action": "Tư vấn y tế rồi chốt đơn",
     }
     assert (await run_one_tool("handoff__transfer", {"brief": brief}, customer=HOA))["brief_ok"] is True  # the model decides (playbook HD-04)
+    # the model's schema is short: name, channel, facts_confirmed, phone, id and timestamp come from the call state
+    short = {k: v for k, v in brief.items() if k != "customer_name"}
+    assert (await run_one_tool("handoff__transfer", {"brief": short}, customer=HOA))["brief_ok"] is True
 
 
 async def test_graph_runs_tool_then_answers_and_keeps_history():
