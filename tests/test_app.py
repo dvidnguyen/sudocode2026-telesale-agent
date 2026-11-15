@@ -325,14 +325,14 @@ async def test_an_amount_the_customer_said_is_not_cut():
 
 async def test_streamed_text_is_cut_at_an_ungrounded_amount_and_the_fixed_reply_follows():
     model = RecordingModel(messages=iter([
-        AIMessage("Dạ máy còn hàng ạ. Giá chỉ 4.401.000đ thôi ạ. Chị lấy nhé?"),  # 2nd sentence: no tool source
+        AIMessage("Dạ mẫu này đang được chuộng lắm ạ. Giá chỉ 4.401.000đ thôi ạ. Chị lấy nhé?"),  # 2nd sentence: no tool source
         AIMessage("Dạ giá 4.402.000đ ạ."),  # regeneration still ungrounded → fixed fallback
     ]))
     agent = make_agent(model)
     await agent.start_call("ST2", {"phone": "0984726714"}, "2026-10-15")
     chunks = await collect(agent, "ST2", "AirPure X giá bao nhiêu em?")
     streamed = "".join(chunks)
-    assert streamed.startswith("Dạ máy còn hàng ạ.")  # the safe first sentence reached the customer
+    assert streamed.startswith("Dạ mẫu này đang được chuộng lắm ạ.")  # the safe first sentence reached the customer
     assert "4.401" not in streamed and "4.402" not in streamed  # not even half of the amount leaked
     assert streamed.endswith("\n" + guard.FALLBACK["price"])
 
@@ -452,6 +452,8 @@ async def test_a_waiting_phrase_with_no_tool_call_is_regenerated_by_the_guard():
     heard = "".join(await collect(agent, "ST9", "giao về Cần Thơ mấy ngày em"))
     assert heard == "Dạ về Cần Thơ thường 2–3 ngày làm việc ạ."
     assert "policy__search" in system_prompt(model)  # the correction note is in the second prompt
+    state = agent.graph.get_state({"configurable": {"thread_id": "ST9"}}).values
+    assert state["guard_events"] == [{"kinds": ["stall"], "removed": "Dạ em kiểm tra giúp chị ngay ạ.", "action": "regenerate"}]
 
 
 async def test_an_order_date_in_the_turn_puts_the_policy_version_in_the_prompt_and_trace():

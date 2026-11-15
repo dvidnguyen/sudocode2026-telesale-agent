@@ -52,7 +52,7 @@ Ba nhóm, không trộn lẫn:
 ├── pyproject.toml, uv.lock  Package, entry points (harness-chat, sim-*), pytest, ruff
 ├── .github/workflows/     ci.yml: import entry points, ruff, gitleaks · pr-title.yml: conventional commits
 ├── docs/
-│   ├── architecture/      Thiết kế hiện hành + sơ đồ (pipeline, harness-graph, identity, rag, mcp, audio, input-pipeline, asr-benchmark)
+│   ├── architecture/      Thiết kế hiện hành + sơ đồ (pipeline, harness-graph, guardrail, identity, rag, mcp, audio, input-pipeline, asr-benchmark)
 │   ├── plan-m1/           Tình trạng + kế hoạch M1 theo từng mục C của đề
 │   ├── eval/              Báo cáo các lượt đo (dev, round 0) và báo cáo ASR / chuẩn hóa
 │   ├── data/              btc-data-guide.md (bản đồ gói BTC), dataset_report.md (sinh từ quality_report), ghi chú chuẩn bị data
@@ -68,7 +68,7 @@ Ba nhóm, không trộn lẫn:
 |---|---|
 | Thêm / đổi luật nghiệp vụ của agent | `config/playbook.md` (có `version`); khung prompt ở `core/loop/prompts.py` |
 | Thêm / sửa tool, cách điền tham số từ state | `core/loop/tools.py`; schema tham chiếu `BTC-Data-Vong1-TEAMS/schemas/tools.schema.json` |
-| Thêm luật chặn câu trả lời | `core/loop/guard.py` + test trong `core/loop/tests/test_guard.py` |
+| Thêm luật chặn câu trả lời | `core/loop/guard.py` + test trong `core/loop/tests/test_guard.py`; thiết kế ba lớp và bảng luật ở `docs/architecture/guardrail.md`, spec Jev ở `docs/specs/guard-*.md` |
 | Che thêm loại PII | `core/loop/pii.py`, token trong `core/identity/extract.py` |
 | Chuẩn hóa lời khách (teencode, số, đơn vị) | `core/loop/normalize.py`; ITN ở `core/speech/itn.py` |
 | Thêm slot bộ nhớ hoặc đổi TTL | `core/memory/config.py`, nhãn ở `core/loop/prompts.py`, kiểm giá trị ở `core/memory/consolidate.py` |

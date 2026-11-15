@@ -80,9 +80,11 @@ async def answer_questions(agent, questions: list[dict], log: Log, run_id: str, 
             "retrieved_chunk_ids": retrieved, "abstained": abstained(answer), "answer": answer,
             "retrieval_time_ms": retrieval.get("ms"), "query": retrieval.get("query"),
             "policy_search_chunk_ids": fetched, "tool_calls": tools, "total_ms": total_ms,
+            "guard": state.get("guard_events") or [],
         }
         await agent.end_call(session)
-        log(f"{q['qid']} [{q['type']}] top={retrieved[:3]} tools={tools} abstain={abstained(answer)} {total_ms} ms | {answer[:90]}")
+        kinds = [k for e in state.get("guard_events") or [] for k in e["kinds"]]
+        log(f"{q['qid']} [{q['type']}] top={retrieved[:3]} tools={tools} guard={kinds or '-'} abstain={abstained(answer)} {total_ms} ms | {answer[:90]}")
     return results
 
 
@@ -113,6 +115,9 @@ def answers_markdown(questions: list[dict], results: dict[str, dict[str, Any]], 
 def write_outputs(out: Path, questions: list[dict], results: dict[str, dict[str, Any]], meta: dict[str, Any]) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
     report = evaluate_retrieval(questions, results)
+    for row in report["per_question"]:  # evidence next to the scores: tools called, guard events, query
+        r = results.get(row["qid"]) or {}
+        row.update({k: r.get(k) for k in ("tool_calls", "guard", "query", "total_ms")})
     report = {**meta, **report}
     btc_results = {qid: {k: r[k] for k in ("retrieved_chunk_ids", "abstained", "answer")} for qid, r in results.items()}
     (out / "rag_results.json").write_text(json.dumps(btc_results, ensure_ascii=False, indent=2), encoding="utf-8")

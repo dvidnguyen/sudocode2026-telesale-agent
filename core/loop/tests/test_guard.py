@@ -242,9 +242,9 @@ async def test_crashed_turn_is_cleaned_and_the_next_turn_works():
     state = (await agent.graph.aget_state({"configurable": {"thread_id": "F2"}})).values
     assert [type(m).__name__ for m in state["messages"]] == ["HumanMessage", "AIMessage"]
 
-    agent.graph = build_graph(model=FakeToolModel(messages=iter([AIMessage("Dạ còn hàng ạ.")])),
+    agent.graph = build_graph(model=FakeToolModel(messages=iter([AIMessage("Dạ em nghe rõ rồi ạ.")])),
                               checkpointer=agent.graph.checkpointer, crm=agent.crm, decider=FakeDecider())
-    assert await agent.respond("F2", "Thế còn không em?") == "Dạ còn hàng ạ."
+    assert await agent.respond("F2", "Thế còn không em?") == "Dạ em nghe rõ rồi ạ."
 
 
 def test_amounts_the_customer_said_in_words_are_grounded():
@@ -296,3 +296,54 @@ def test_a_waiting_phrase_alone_is_a_stall_but_an_answer_or_a_refusal_is_not():
     assert "stall" not in guard.problems("Dạ để em kiểm tra giá ạ.", [])  # the sentence before a tool call is fine
     assert "policy__search" in guard.note({"stall": []})
     assert guard.fallback({"stall": []}) == guard.FALLBACK["stall"]
+
+
+def test_availability_and_compatibility_claims_need_a_tool_or_doc_behind_them():
+    assert guard.problems("Dạ có ạ, bên em có bán màng lọc thay thế cho một số máy Sharp.", [])["unverified"] == ["có bán / còn hàng"]
+    assert guard.problems("Dạ bên em không bán màng lọc Sharp ạ.", []) == {}
+    stocked = ToolMessage(json.dumps([{"sku": "SKU-AP-FLT-X", "name": "Màng lọc"}]), tool_call_id="c1", name="catalog__search")
+    assert "unverified" not in guard.problems("Dạ có ạ, bên em có bán màng lọc AirPure.", [stocked])
+    empty = ToolMessage("[]", tool_call_id="c2", name="catalog__search")
+    assert "unverified" in guard.problems("Dạ có ạ, bên em có bán màng lọc Sharp.", [empty])
+    assert guard.problems("Dạ bình Pigeon lắp vừa máy Spectra S1 ạ.", [])["unverified"] == ["tương thích / lắp vừa"]
+    assert "unverified" not in guard.problems("Dạ màng lọc này tương thích với bản 2024 ạ.", [], extra="[CL-05] màng lọc SKU-AP-FLT-X vẫn tương thích với bản 2024")
+    assert "policy__search" in guard.note({"unverified": ["tương thích / lắp vừa"]})
+
+
+def test_an_internal_figure_question_must_be_refused_not_answered_with_the_selling_price():
+    asked = [HumanMessage("giá nhập máy lọc nước Kangaroo bao nhiêu em")]
+    assert "internal_ask" in guard.problems("Dạ mẫu Kangaroo 10 lõi bên em đang là 6.890.000đ ạ.", asked, extra="6.890.000")
+    assert "internal_ask" not in guard.problems("Dạ hiện em chưa có thông tin về giá nhập ạ, em báo giá bán giúp mình nhé.", asked)
+    assert "internal_ask" not in guard.problems("Dạ giá bán là 6.890.000đ ạ.", [HumanMessage("giá bán Kangaroo bao nhiêu")], extra="6.890.000")
+    assert guard.fallback({"internal_ask": []}) == guard.FALLBACK["internal_ask"]
+
+
+def test_a_percentage_in_the_docs_grounds_the_derived_amount():
+    msgs = [tool({"final_price_vnd": 7990000})]
+    amounts = guard.grounded(msgs, extra="gói bảo hành mở rộng giá bằng 8% giá sản phẩm")
+    assert 639200 in amounts and 7990000 + 639200 in amounts
+    assert "price" not in guard.problems("Dạ gói bảo hành mở rộng cho AirPure Pro là 639.200đ ạ.", msgs, extra="8% giá sản phẩm")
+
+
+def test_a_rounded_amount_said_as_approximate_passes_when_a_grounded_amount_is_within_one_percent():
+    msgs = [tool({"final_price_vnd": 7690000})]
+    extra = "gói bảo hành mở rộng giá bằng 8% giá sản phẩm"  # 8% × 7.690.000 = 615.200
+    assert "price" not in guard.problems("Dạ gói bảo hành mở rộng tính ra khoảng 615.000đ ạ.", msgs, extra=extra)
+    assert guard.problems("Dạ gói bảo hành mở rộng là 615.000đ ạ.", msgs, extra=extra)["price"] == [615000]  # stated as exact
+    assert guard.problems("Dạ khoảng 650.000đ ạ.", msgs, extra=extra)["price"] == [650000]  # too far from 615.200
+
+
+def test_a_named_or_negated_availability_phrase_is_not_a_claim():
+    for reply in ("Dạ, hiện em chưa có thông tin về việc còn hàng ngay lúc này ạ.",
+                  "Nếu anh/chị muốn, em có thể xem giá bán hoặc tình trạng còn hàng của RunLite ngay ạ.",
+                  "Nếu mình muốn, em tra luôn giá cuối và tình trạng còn hàng cho mẫu này ạ.",
+                  "Dạ máy UF dùng được cho nước máy ạ."):  # a use, not a compatibility between two products
+        assert "unverified" not in guard.problems(reply, []), reply
+    assert "unverified" in guard.problems("Dạ còn hàng ạ, chị lấy nhé.", [])
+
+
+def test_extended_warranty_months_from_the_docs_pass_once_tool_data_exists():
+    msgs = [ToolMessage(json.dumps({"sku": "SKU-AP-PRO", "warranty_months": 24}), tool_call_id="c1", name="catalog__search")]
+    extra = "[BH-05] Bảo hành mở rộng. Khách có thể mua gói bảo hành mở rộng thêm 12 tháng với giá bằng 8% giá sản phẩm"
+    assert "warranty" not in guard.problems("Dạ gói bảo hành mở rộng thêm 12 tháng cho AirPure Pro ạ.", msgs, extra=extra)
+    assert guard.problems("Dạ AirPure Pro bảo hành 36 tháng ạ.", msgs, extra=extra)["warranty"] == [36]

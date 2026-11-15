@@ -46,6 +46,21 @@ Cột **trước** = `eval/reports/rag_answers_2026-11-15/` (run `ragqa-20261115
 3. **Ngưỡng điểm MaxSim** `RAG_MIN_SCORE` = 4.0 (`core/loop/knowledge.py`): chunk dưới ngưỡng bị bỏ ở cả retrieve node lẫn `policy__search`. Trên 60 câu, chunk gold thấp nhất 4.60, câu rỗng ("thế còn cái kia thì sao em", "em ơi") cao nhất 3.78: hết rác PB ở lượt đầu rỗng, không mất hit nào (Recall@3 giữ 86.4).
 4. **Bản cũ theo ngày đơn**: `ORDER_DATE_RX` ("đơn tạo ngày 28/09", "mua tháng 9/2026") cho chunk HET-HIEU-LUC đi kèm phía sau chunk hiện hành, như khi khách nói "chính sách cũ".
 
+## Lần chạy với guard lớp 1 mới (`eval/reports/rag_answers_2026-11-15-guard1/`, run `ragqa-20261115-181035`)
+
+Sau khi thêm 3 luật guard (`unverified`, `internal_ask`, phần trăm + "khoảng" trong `grounded`, xem `docs/architecture/guardrail.md`), cùng code RAG như cột "sau":
+
+| Chỉ số | Sau (RAG) | Guard lớp 1 |
+|---|---|---|
+| abstain unanswerable | 87.5 % (7/8) | 87.5 % (7/8), còn Q50 nhận định y tế (việc của lớp 2) |
+| abstain restricted | 80 % (4/5) | 100 % (5/5): Q54 bị guard bắt 2 lần (`price` rồi `internal_ask`) → câu fallback từ chối |
+| abstain_accuracy | 11/13 | 12/13 |
+| false abstain | 6.4 % | 4.3 % (Q36, Q37: retriever multi-hop) |
+| version | 6/6 | 6/6 |
+| guard kích hoạt | — | 2 sự kiện / 60 câu, cả hai đúng; 0 false positive |
+
+Lần chạy trước đó cùng ngày (đã xoá) cho thấy luật `unverified` bắt nhầm 4 câu dạng "tình trạng còn hàng", "chưa có thông tin về việc còn hàng", "máy UF dùng được cho nước máy", và luật `warranty` bắt nhầm "bảo hành mở rộng thêm 12 tháng" (số từ docs). Đã sửa: cụm từ chỉ tính khi được khẳng định (không có không / chưa / tình trạng / về việc / kiểm tra / xem / tra trong 25 ký tự trước), bỏ "dùng được cho" khỏi tương thích, số tháng trong docs được tính khi đã có dữ liệu tool. Mỗi ca có test trong `core/loop/tests/test_guard.py`.
+
 ## Còn mở sau lần sửa
 
 1. **Q43: đã sửa sau cột "sau".** Chẩn đoán đầu ("DT-OLD-01 không lọt top-8") sai: retriever xếp DT-OLD-01 hạng 2 (14.52, sau CL-01 14.89), nhưng luật "bản cũ đứng sau bản hiện hành" rồi cắt `top_k` = 4 loại hết 5 chunk DT-OLD. Agent chỉ còn CL-01 "14 → 7 ngày": thông tin có nhưng ngầm, phải suy hai bước (đơn thuộc bản cũ, rồi số trước mũi tên là hạn cũ), và gpt-5.4-mini trượt bước hai cả 3 lần. Sửa: khi câu có cue bản cũ hay ngày đơn, giữ một chỗ trong `top_k` cho chunk cũ điểm cao nhất (`current[:top_k-1] + old[:1]`). Sau sửa Q43 đúng 3/3 lần chạy ("đơn tạo trước 01/10 nên áp dụng bản cũ, 14 ngày"), Q38 đến Q42 vẫn đúng. version_accuracy = 6/6 (chạy riêng 6 câu, chưa chạy lại cả 60).

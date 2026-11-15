@@ -105,7 +105,7 @@ def make_perceive():
     """
 
     async def perceive(state: CallState) -> dict:
-        update: dict = {"guard_note": "", "guard_attempts": 0}
+        update: dict = {"guard_note": "", "guard_attempts": 0, "guard_events": []}
         messages = state["messages"]
         last = messages[-1] if messages else None
         if isinstance(last, HumanMessage):
@@ -146,11 +146,14 @@ def make_guard(attempts: int = 1):
             return update
         log.info("guard: %s", found)
         tried = state.get("guard_attempts", 0)
+        event = {"kinds": sorted(found), "removed": text[:200], "action": "regenerate" if tried < attempts else "fallback"}
+        events = [*(state.get("guard_events") or []), event]
         if tried < attempts:
             return {"messages": [RemoveMessage(id=reply.id)], "guard_note": guard.note(found),
-                    "guard_attempts": tried + 1}
+                    "guard_attempts": tried + 1, "guard_events": events}
         meta = {**reply.response_metadata, "fallback": "guard", "guard": sorted(found)}
-        return {"messages": [AIMessage(guard.fallback(found), id=reply.id, response_metadata=meta)], "guard_note": ""}
+        return {"messages": [AIMessage(guard.fallback(found), id=reply.id, response_metadata=meta)], "guard_note": "",
+                "guard_events": events}
 
     return check
 
