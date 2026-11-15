@@ -68,7 +68,7 @@ Ba nhóm, không trộn lẫn:
 |---|---|
 | Thêm / đổi luật nghiệp vụ của agent | `config/playbook.md` (có `version`); khung prompt ở `core/loop/prompts.py` |
 | Thêm / sửa tool, cách điền tham số từ state | `core/loop/tools.py`; schema tham chiếu `BTC-Data-Vong1-TEAMS/schemas/tools.schema.json` |
-| Thêm luật chặn câu trả lời | `core/loop/guard.py` + test trong `core/loop/tests/test_guard.py`; thiết kế ba lớp và bảng luật ở `docs/architecture/guardrail.md`, spec Jev ở `docs/specs/guard-*.md` |
+| Thêm luật chặn câu trả lời | `core/loop/guard.py` + test trong `core/loop/tests/test_guard.py`; thiết kế ba lớp và bảng luật ở `docs/architecture/guardrail.md`, spec Jev ở `docs/specs/guard-*.md`; lớp 2 Jev: câu hỏi ở `core/loop/judge/questions.py`, bảng quyết định `decide.py`, hiệu chuẩn `eval/runners/run_judge_cases.py` |
 | Che thêm loại PII | `core/loop/pii.py`, token trong `core/identity/extract.py` |
 | Chuẩn hóa lời khách (teencode, số, đơn vị) | `core/loop/normalize.py`; ITN ở `core/speech/itn.py` |
 | Thêm slot bộ nhớ hoặc đổi TTL | `core/memory/config.py`, nhãn ở `core/loop/prompts.py`, kiểm giá trị ở `core/memory/consolidate.py` |

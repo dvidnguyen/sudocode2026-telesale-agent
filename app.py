@@ -40,6 +40,7 @@ from core.identity.extract import phones_in
 from core.loop import guard, pii
 from core.loop.context import CallContext
 from core.loop.graph import build_graph
+from core.loop.judge import Judge, verify_state
 from core.loop.knowledge import Retriever, docs_block
 from core.loop.llm import build_model
 from core.loop.nodes import ProviderUnavailable, is_fallback
@@ -79,6 +80,7 @@ class CallAgent:
         extractor: BaseChatModel | None = None,
         observer: BaseChatModel | None = None,
         mcp: MCPClient | None = None,
+        judge: Judge | None = None,
     ):
         # One catalog session: tools, identification and the brief see the same CRM and orders.
         self.mcp = mcp or in_memory_client()
@@ -87,6 +89,7 @@ class CallAgent:
         self.crm = self.btc_tools["crm.get_customer"]
         self._extractor = extractor  # end-of-call extraction model; built on first end_call
         self._observer = observer  # per-turn extraction model; None = rules only (no API key needed)
+        self._judge = judge or Judge()  # guard layer 2, HARNESS_JUDGE=off by default; runs in the observe step
         self._pending: dict[str, asyncio.Task] = {}  # session_id → observe task of the last turn
         self.stream_stats: dict[str, dict] = {}  # session_id → TTFT of the last streamed turn (`_ttft`)
         self.harness_filler = optional_env("HARNESS_FILLER", "1") != "0"  # harness-side "let me check" (prompts.FILLERS)
@@ -304,6 +307,10 @@ class CallAgent:
         note = await observe_turn(self._observer, n, turn, values.get("brief"), on=values.get("on"),
                                   focus_sku=focus_sku_of(messages, values.get("brief")),
                                   products=call_products(messages, values.get("brief")))
+        if self._judge.enabled:
+            state = verify_state(messages, turn, docs_block(values.get("docs") or []), values.get("version_note") or "")
+            if state:
+                note.judge = await self._judge.verify(state)
         update: dict = {}
         address = note.facts.get("address")
         if address and not address.startswith("[ADDRESS_"):

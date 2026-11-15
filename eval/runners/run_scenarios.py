@@ -206,6 +206,7 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                            "route": (state.get("route") or {}).get("intent"),
                            "retrieval": state.get("retrieval") or None,
                            "guard": state.get("guard_events") or None,
+                           "judge": notes.get("judge"),
                            "brief": ({"must_not_ask": brief.get("must_not_ask"), "facts": sorted(brief.get("profile_facts") or {}),
                                       "products": [p.get("sku") for p in brief.get("products_advised") or []],
                                       "blockers": brief.get("open_blockers")} if (i == 1 and brief) else None),

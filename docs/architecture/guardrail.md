@@ -1,6 +1,6 @@
 # Guardrail — ba lớp kiểm câu trả lời
 
-> Trạng thái 2026-11-15: lớp 1 (luật code) đang chạy, có 9 luật · lớp 2 (Jev) có spec, chưa code · lớp 3 (đo) ghi trace `guard`, chưa có dashboard. Spec từng checkpoint trong `docs/specs/guard-*.md`.
+> Trạng thái 2026-11-15: lớp 1 (luật code) đang chạy, có 9 luật · lớp 2 (Jev) checkpoint Verify đã code ở chế độ shadow (`core/loop/judge`, `HARNESS_JUDGE=off|shadow|on`, mặc định off), A và B mới có spec · lớp 3 (đo) ghi trace `guard` và `judge`, chưa có dashboard. Spec từng checkpoint trong `docs/specs/guard-*.md`.
 
 Guard là chỗ harness quyết định một câu của model có được tới khách hay không. Nguyên tắc: **code quyết, model chỉ chấm**. Luật nào code kiểm được chính xác (số tiền, ngày, có tool hay chưa) thì để code. Nhận định cần hiểu nghĩa ("câu này có phải nhận định y tế không") thì hỏi Jev, lấy xác suất về, rồi code vẫn là nơi quyết định.
 
@@ -42,7 +42,7 @@ Thêm một luật: (1) regex hoặc hàm trong `guard.py` + dòng trong `proble
 
 Các luật mới nhất học từ `docs/eval/rag-answers-2026-11-15.md`: Q51 nói "có bán màng lọc Sharp" mà không gọi tool (`unverified`), Q52 trả giá bán khi khách hỏi giá nhập (`internal_ask`), Q60 bị chặn oan số 8 % × giá (`price` với phần trăm), Q26 "em kiểm tra" rồi dừng (`stall`).
 
-## 3. Lớp 2 — Jev (TypeSafe System One), chưa code
+## 3. Lớp 2 — Jev (TypeSafe System One)
 
 Jev trả lời câu hỏi có đáp án đóng (`noul` = xác suất đúng, `choice`, `score`) về một `state` do code gửi, mọi câu trong một request chạy song song, 70–500 ms theo hãng. Dùng ở ba checkpoint A, B, C; chi tiết trong spec. Nguyên tắc chung (theo skill chính thức `typesafe-ai`):
 
@@ -52,15 +52,18 @@ Jev trả lời câu hỏi có đáp án đóng (`noul` = xác suất đúng, `c
 - Lỗi API là lỗi (không chặn, chỉ ghi), không phải "no". Key `TYPESAFE_API_KEY` chỉ ở server.
 - Rollout: shadow (ghi xác suất, không đổi hành vi) → đặt ngưỡng từ dữ liệu → cắm cờ cho QA → chặn nhánh an toàn nhất. Tiếng Việt chưa được docs xác nhận; shadow là để đo.
 
-Chỗ để code:
+Code (`core/loop/judge/`):
 
 ```text
 core/loop/judge/
-├── client.py     JevClient (typesafe-sdk, model jev-1.14.0), HARNESS_JUDGE=off|shadow|on, timeout, log payload
-├── questions.py  câu hỏi, criteria, ngưỡng của A, B, C — file duy nhất người review sửa
-├── decide.py     bảng quyết định thuần code: route_decision, tool_decision, verify_decision
-└── tests/        bảng quyết định với xác suất giả; "API lỗi thì không chặn"
+├── questions.py  câu hỏi, criteria, ngưỡng (YES 0.7 / NO 0.3), VERSION — file duy nhất người review sửa; mới có nhóm VERIFY
+├── decide.py     bảng quyết định thuần code: verify_decision (findings, unsettled, risk, action none | flag | regenerate)
+├── state.py      verify_state: customer_turn, agent_reply, previous_agent_turn, evidence.{tool_results, docs, version_note}
+├── client.py     Judge: typesafe-sdk AsyncTypeSafeClient (jev-1.14.0, timeout 3 s), HARNESS_JUDGE=off|shadow|on; lỗi API → {"error"}, không bao giờ làm hỏng lượt
+└── tests/        bảng quyết định, state, client với `ask` giả
 ```
+
+Chạy ở đâu: trong bước `observe` nền của `app.py` (`CallAgent._observe`), sau khi câu trả lời đã stream, nên không chạm TTFT; kết quả vào `turn_notes[n]["judge"]`, trace `judge`, report của `run_rag_qa.py` (`judge` từng câu, log `judge:<finding>`). Chế độ `on` (chặn / cờ) chưa nối vào graph: mới chỉ tính `action`, chưa hành động. Key `TYPESAFE_API_KEY` trong `.env`; `.env` được nạp bởi `config.env.load_env_file` nên mọi tiến trình harness đều thấy.
 
 ## 4. Lớp 3 — đo
 

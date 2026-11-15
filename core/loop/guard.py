@@ -48,7 +48,8 @@ INTERNAL_RX = re.compile(
 AVAILABILITY_RX = re.compile(r"(?<!không )(?<!chưa )(?<!chẳng )(?<!hết )\b(?:có bán|còn hàng|có sẵn|có kinh doanh|vẫn bán)\b", re.I)
 COMPAT_RX = re.compile(r"(?<!không )(?<!chưa )(?<!chẳng )\b(?:lắp vừa|lắp được|tương thích|dùng chung được|vừa với)\b", re.I)
 # "tình trạng còn hàng", "chưa có thông tin về việc còn hàng", "em tra còn hàng cho mình": the phrase is named, not asserted.
-NOT_ASSERTED_RX = re.compile(r"không|chưa|chẳng|hết|tình trạng|về việc|kiểm tra|xem|\btra\b|hỏi|thông tin", re.I)
+NOT_ASSERTED_RX = re.compile(r"không|chưa|chẳng|hết|tình trạng|về việc|kiểm tra|xem|\btra\b|hỏi|thông tin|nếu|điều kiện|trường hợp|\bkhi\b", re.I)
+CONDITION_AFTER_RX = re.compile(r"^\s*(?:thì|là)\b", re.I)  # "size mới còn hàng thì em đổi luôn": a condition, not a claim
 COMPAT_EVIDENCE_RX = re.compile(r"tương thích|lắp vừa|lắp được|dùng được|phù hợp với", re.I)
 STOCK_TOOLS = ("catalog__search", "inventory__check")
 STOCK_EVIDENCE_RX = re.compile(r"sku|available|in_stock|stock|qty", re.I)
@@ -263,7 +264,8 @@ def unverified(reply: str, messages: list[BaseMessage], extra: str = "") -> list
 
 def asserted(reply: str, rx: re.Pattern) -> bool:
     """A match of `rx` that is stated, not merely named ("tình trạng còn hàng") or negated in the 25 chars before it."""
-    return any(not NOT_ASSERTED_RX.search(reply[max(0, m.start() - 25): m.start()]) for m in rx.finditer(reply))
+    return any(not NOT_ASSERTED_RX.search(reply[max(0, m.start() - 25): m.start()])
+               and not CONDITION_AFTER_RX.search(reply[m.end(): m.end() + 8]) for m in rx.finditer(reply))
 
 
 def internal_ask(reply: str, messages: list[BaseMessage]) -> bool:

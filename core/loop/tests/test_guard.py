@@ -337,7 +337,9 @@ def test_a_named_or_negated_availability_phrase_is_not_a_claim():
     for reply in ("Dạ, hiện em chưa có thông tin về việc còn hàng ngay lúc này ạ.",
                   "Nếu anh/chị muốn, em có thể xem giá bán hoặc tình trạng còn hàng của RunLite ngay ạ.",
                   "Nếu mình muốn, em tra luôn giá cuối và tình trạng còn hàng cho mẫu này ạ.",
-                  "Dạ máy UF dùng được cho nước máy ạ."):  # a use, not a compatibility between two products
+                  "Dạ máy UF dùng được cho nước máy ạ.",  # a use, not a compatibility between two products
+                  "Từ lần đổi thứ hai mình chịu phí 30.000đ mỗi chiều; size mới còn hàng thì em hỗ trợ đổi luôn ạ.",
+                  "Mình được đổi với điều kiện size mới còn hàng ạ."):  # conditions, not claims
         assert "unverified" not in guard.problems(reply, []), reply
     assert "unverified" in guard.problems("Dạ còn hàng ạ, chị lấy nhé.", [])
 

@@ -472,3 +472,24 @@ async def test_an_order_date_in_the_turn_puts_the_policy_version_in_the_prompt_a
     # a follow-up turn would be searched with the previous one (date included); a new topic is not
     await agent.respond("S110", "AirPure Y bảo hành mấy năm em")
     assert "## Phiên bản chính sách theo ngày đơn (hệ thống" not in system_prompt(model)
+
+
+async def test_judge_in_shadow_mode_records_its_answers_in_the_turn_note_without_changing_the_reply():
+    from core.loop.judge import Judge
+
+    seen: list[dict] = []
+
+    async def fake(state, qs):
+        seen.append(state)
+        return {"claims_availability": 0.95, "availability_in_evidence": 0.1, "medical_opinion": 0.02,
+                "risk": {"score": 0.7, "probabilities": {0: 0.3, 1: 0.7, 2: 0.0}, "confidence": 0.6}}
+    model = RecordingModel(messages=iter([AIMessage("Dạ hiện em chưa có thông tin về màng lọc Sharp ạ.")]))
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                      decider=FakeDecider(), retriever=FakeRetriever(DOCS), judge=Judge(mode="shadow", ask=fake))
+    await agent.start_call("S120", {"phone": "0984726714"}, "2026-10-15")
+    reply = await agent.respond("S120", "bên em có bán màng lọc cho máy Sharp không")
+    assert reply == "Dạ hiện em chưa có thông tin về màng lọc Sharp ạ."  # shadow never changes the reply
+    note = (await agent.turn_notes("S120"))["1"]
+    assert note["judge"]["decision"]["findings"] == ["unverified_availability"] and note["judge"]["decision"]["action"] == "none"
+    assert seen[0]["customer_turn"] == "bên em có bán màng lọc cho máy Sharp không" and "[DT-03]" in seen[0]["evidence"]["docs"]
+    assert "3.100.000" not in seen[0]["evidence"]["docs"]  # internal doc text is masked before it leaves the harness
