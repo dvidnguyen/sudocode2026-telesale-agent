@@ -47,7 +47,7 @@ export function NewCallDialog({ onStart, pending, error }: { onStart: (identity:
           <FieldGroup className="py-4">
             <Field>
               <FieldLabel htmlFor="kind">Kênh định danh</FieldLabel>
-              <Select value={kind} onValueChange={(v) => setKind((v as Kind) ?? "phone")}>
+              <Select items={KIND_LABEL} value={kind} onValueChange={(v) => setKind((v as Kind) ?? "phone")}>
                 <SelectTrigger id="kind" className="w-full">
                   <SelectValue />
                 </SelectTrigger>

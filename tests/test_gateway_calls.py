@@ -80,6 +80,9 @@ def test_call_lifecycle_over_http(client):
 
     calls = client.get("/calls").json()["calls"]
     assert [c["session_id"] for c in calls] == [sid] and calls[0]["n_turns"] == 1 and calls[0]["ended"] is False
+    assert calls[0]["last_text"] == "Dạ mẫu này đang có sẵn ạ." and calls[0]["assignee"] is None
+    assert client.patch(f"/calls/{sid}", json={"assignee": "Nguyễn Văn An"}).json()["assignee"] == "Nguyễn Văn An"
+    assert client.patch(f"/calls/{sid}", json={"assignee": None}).json()["assignee"] is None
 
     trace = client.get(f"/calls/{sid}/trace").json()
     assert trace["turns"][0]["agent_text"] == "Dạ mẫu này đang có sẵn ạ." and trace["turns"][0]["intent"] is not None

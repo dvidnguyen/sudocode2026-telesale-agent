@@ -45,6 +45,10 @@ export function startCall(identity: Identity, on?: string) {
   })
 }
 
+export function patchCall(sessionId: string, body: { assignee: string | null }) {
+  return json<CallSummary>(`/calls/${encodeURIComponent(sessionId)}`, { method: "PATCH", body: JSON.stringify(body) })
+}
+
 export function endCall(sessionId: string) {
   return json<EndCallResult>(`/calls/${encodeURIComponent(sessionId)}/end`, { method: "POST" })
 }

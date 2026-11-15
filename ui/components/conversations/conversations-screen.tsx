@@ -1,27 +1,34 @@
 "use client"
 
 import * as React from "react"
-import { PhoneOff, RefreshCw } from "lucide-react"
+import { CircleCheck, PanelRightClose, PanelRightOpen, UserRoundPlus } from "lucide-react"
 
-import { CallBriefPanel } from "@/components/brief/call-brief-panel"
 import { Composer } from "@/components/chat/composer"
 import { MessageList, type ChatMessage } from "@/components/chat/message-list"
+import { CallList } from "@/components/conversations/call-list"
+import { CallPanel } from "@/components/conversations/call-panel"
 import { EndCallSummary } from "@/components/conversations/end-call-summary"
 import { NewCallDialog } from "@/components/conversations/new-call-dialog"
-import { MemoryTimeline } from "@/components/timeline/memory-timeline"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ApiError, endCall, getCall, getTimeline, listCalls, startCall, streamTurn } from "@/lib/api"
-import { CHANNEL_LABEL, OUTCOME_LABEL, identityLabel, who } from "@/lib/format"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { initials } from "@/components/user-menu"
+import { ApiError, endCall, getCall, getTimeline, listCalls, patchCall, startCall, streamTurn } from "@/lib/api"
+import { STATUS_LABEL, who } from "@/lib/format"
 import type { CallBrief, CallSummary, CustomerPublic, EndCallResult, Identity, Timeline, TurnRow } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
+export type StaffUser = { name: string }
+
 type Active = {
   sessionId: string
+  identity: Identity
+  on: string
+  channel: string
+  startedAt: string
+  assignee: string | null
   customer: CustomerPublic | null
   brief: CallBrief
   messages: ChatMessage[]
@@ -34,34 +41,16 @@ function errorText(e: unknown): string {
   return "Có lỗi xảy ra."
 }
 
-function CallListItem({ call, selected, onSelect }: { call: CallSummary; selected: boolean; onSelect: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className={cn(
-        "flex w-full flex-col gap-1 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted",
-        selected && "bg-primary/10 text-primary",
-      )}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="truncate font-medium">{who(call.customer)}</span>
-        <span className="shrink-0 text-xs text-muted-foreground">{call.started_at.slice(11, 16)}</span>
-      </div>
-      <div className="truncate text-xs text-muted-foreground">
-        {identityLabel(call.identity)} · {CHANNEL_LABEL[call.channel] ?? call.channel} · {call.n_turns} lượt
-      </div>
-      {call.ended ? (
-        <Badge variant="outline" className="w-fit">
-          {call.outcome ? (OUTCOME_LABEL[call.outcome] ?? call.outcome) : "đã kết thúc"}
-        </Badge>
-      ) : null}
-    </button>
-  )
+function messagesOf(turns: TurnRow[]): ChatMessage[] {
+  return turns.flatMap((t) => [
+    ...(t.customer_text ? [{ id: `${t.turn}-c`, role: "customer" as const, text: t.customer_text, at: t.at }] : []),
+    { id: `${t.turn}-a`, role: "agent" as const, text: t.agent_text, at: t.at },
+  ])
 }
 
-// Inbox: calls opened on this gateway (left), the live chat (middle), Call Brief + memory timeline (right).
-export function ConversationsScreen() {
+// Inbox: calls opened on this gateway (left), the live chat (middle), customer + call facts, Call Brief and
+// memory timeline (right). `user` is the logged-in staff member (null when the auth gate is off).
+export function ConversationsScreen({ user }: { user: StaffUser | null }) {
   const [calls, setCalls] = React.useState<CallSummary[] | null>(null)
   const [active, setActive] = React.useState<Active | null>(null)
   // Timeline of the customer of the active call; `for` says which customer it belongs to (stale while loading).
@@ -70,6 +59,7 @@ export function ConversationsScreen() {
   const [starting, setStarting] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [startError, setStartError] = React.useState<string | null>(null)
+  const [panelOpen, setPanelOpen] = React.useState(true)
 
   const refreshCalls = React.useCallback(async () => {
     try {
@@ -117,12 +107,11 @@ export function ConversationsScreen() {
 
   async function open(sessionId: string) {
     try {
-      const detail = await getCall(sessionId)
-      const messages: ChatMessage[] = detail.turns.flatMap((t) => [
-        ...(t.customer_text ? [{ id: `${t.turn}-c`, role: "customer" as const, text: t.customer_text }] : []),
-        { id: `${t.turn}-a`, role: "agent" as const, text: t.agent_text },
-      ])
-      setActive({ sessionId, customer: detail.customer, brief: detail.brief, messages, turns: detail.turns, result: detail.result })
+      const d = await getCall(sessionId)
+      setActive({
+        sessionId, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
+        customer: d.customer, brief: d.brief, messages: messagesOf(d.turns), turns: d.turns, result: d.result,
+      })
       setError(null)
     } catch (e) {
       setError(errorText(e))
@@ -134,8 +123,13 @@ export function ConversationsScreen() {
     setStartError(null)
     try {
       const started = await startCall(identity, on)
-      setActive({ sessionId: started.session_id, customer: started.customer, brief: started.brief, messages: [], turns: [], result: null })
-      await refreshCalls()
+      const list = await listCalls()
+      setCalls(list)
+      const summary = list.find((c) => c.session_id === started.session_id)
+      setActive({
+        sessionId: started.session_id, identity, on, channel: summary?.channel ?? "hotline", startedAt: summary?.started_at ?? new Date().toISOString(),
+        assignee: null, customer: started.customer, brief: started.brief, messages: [], turns: [], result: null,
+      })
       return true
     } catch (e) {
       setStartError(errorText(e))
@@ -149,8 +143,9 @@ export function ConversationsScreen() {
     if (!active || busy) return
     const sessionId = active.sessionId
     const n = active.turns.length + 1
+    const now = new Date().toISOString()
     setBusy(true)
-    setActive((a) => a && { ...a, messages: [...a.messages, { id: `${n}-c`, role: "customer", text }, { id: `${n}-a`, role: "agent", text: "", pending: true }] })
+    setActive((a) => a && { ...a, messages: [...a.messages, { id: `${n}-c`, role: "customer", text, at: now }, { id: `${n}-a`, role: "agent", text: "", pending: true }] })
     try {
       for await (const ev of streamTurn(sessionId, text)) {
         if ("chunk" in ev) {
@@ -164,7 +159,7 @@ export function ConversationsScreen() {
                 turns: [...a.turns, row],
                 customer: row.customer ?? a.customer,
                 brief: row.brief ?? a.brief,
-                messages: a.messages.map((m) => (m.id === `${n}-a` ? { ...m, text: row.agent_text || m.text, pending: false } : m)),
+                messages: a.messages.map((m) => (m.id === `${n}-a` ? { ...m, text: row.agent_text || m.text, at: row.at, pending: false } : m)),
               },
           )
         } else {
@@ -195,91 +190,103 @@ export function ConversationsScreen() {
     }
   }
 
+  async function onAssign(assignee: string | null) {
+    if (!active) return
+    try {
+      const summary = await patchCall(active.sessionId, { assignee })
+      setActive((a) => a && { ...a, assignee: summary.assignee })
+      await refreshCalls()
+    } catch (e) {
+      setError(errorText(e))
+    }
+  }
+
+  const mine = Boolean(user && active?.assignee === user.name)
+
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_380px]">
-      <aside className="flex min-h-0 flex-col border-r">
-        <div className="flex h-12 items-center justify-between gap-2 border-b px-3">
-          <span className="text-sm font-semibold">Cuộc gọi</span>
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon-sm" onClick={() => void refreshCalls()} aria-label="Tải lại">
-              <RefreshCw />
-            </Button>
-            <NewCallDialog onStart={onStart} pending={starting} error={startError} />
-          </div>
-        </div>
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="flex flex-col gap-0.5 p-2">
-            {calls === null ? (
-              <>
-                <Skeleton className="h-12 w-full" />
-                <Skeleton className="h-12 w-full" />
-              </>
-            ) : calls.length === 0 ? (
-              <p className="p-3 text-sm text-muted-foreground">Chưa có cuộc nào. Bấm “Cuộc mới”.</p>
-            ) : (
-              calls.map((c) => <CallListItem key={c.session_id} call={c} selected={c.session_id === active?.sessionId} onSelect={() => void open(c.session_id)} />)
-            )}
-          </div>
-        </ScrollArea>
-      </aside>
+    <div className={cn("grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[300px_minmax(0,1fr)]", panelOpen && "xl:grid-cols-[300px_minmax(0,1fr)_360px]")}>
+      <CallList
+        calls={calls}
+        selectedId={active?.sessionId ?? null}
+        onSelect={(id) => void open(id)}
+        onRefresh={() => void refreshCalls()}
+        action={<NewCallDialog onStart={onStart} pending={starting} error={startError} />}
+      />
 
       <section className="flex min-h-0 flex-col">
         {active ? (
           <>
-            <div className="flex h-12 items-center justify-between gap-2 border-b px-4">
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="truncate text-sm font-semibold">{who(active.customer)}</span>
-                {active.customer?.status === "known" ? <Badge variant="outline" className="font-mono">{active.customer.customer_id}</Badge> : null}
-                {Object.keys(active.brief).length ? <Badge variant="secondary">Call Brief</Badge> : null}
+            <div className="flex min-h-14 items-center justify-between gap-2 border-b px-4 py-2">
+              <div className="flex min-w-0 items-center gap-3">
+                <Avatar className="size-9">
+                  <AvatarFallback>{active.customer?.name ? initials(active.customer.name) : "?"}</AvatarFallback>
+                </Avatar>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <span className="truncate text-sm font-semibold">{who(active.customer)}</span>
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Badge variant={active.result ? "secondary" : "default"}>{active.result ? STATUS_LABEL.ended : STATUS_LABEL.open}</Badge>
+                    <span className="truncate">{active.assignee ?? "Chưa phân công"}</span>
+                  </div>
+                </div>
               </div>
-              {!active.result ? (
-                <Button variant="outline" size="sm" onClick={() => void onEnd()} disabled={busy}>
-                  <PhoneOff data-icon="inline-start" />
-                  Kết thúc
+              <div className="flex shrink-0 items-center gap-1.5">
+                {!active.result ? (
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={<Button variant="outline" size="sm" onClick={() => void onAssign(mine ? null : user?.name ?? null)} disabled={!user} />}
+                    >
+                      <UserRoundPlus data-icon="inline-start" />
+                      {mine ? "Bỏ nhận" : "Nhận xử lý"}
+                    </TooltipTrigger>
+                    <TooltipContent>{user ? (mine ? "Trả lại hàng chờ" : `Phân công cho ${user.name}`) : "Đăng nhập để nhận xử lý"}</TooltipContent>
+                  </Tooltip>
+                ) : null}
+                {!active.result ? (
+                  <Button size="sm" onClick={() => void onEnd()} disabled={busy}>
+                    <CircleCheck data-icon="inline-start" />
+                    Xử lý xong
+                  </Button>
+                ) : null}
+                <Button variant="ghost" size="icon-sm" className="hidden xl:inline-flex" onClick={() => setPanelOpen((o) => !o)} aria-label={panelOpen ? "Ẩn bảng bên phải" : "Hiện bảng bên phải"}>
+                  {panelOpen ? <PanelRightClose /> : <PanelRightOpen />}
                 </Button>
-              ) : null}
+              </div>
             </div>
             {error ? <p className="border-b bg-destructive/5 px-4 py-2 text-sm text-destructive">{error}</p> : null}
-            <MessageList messages={active.messages} />
+            <MessageList messages={active.messages} customerName={who(active.customer)} />
             {active.result ? <EndCallSummary result={active.result} /> : <Composer onSend={onSend} busy={busy} disabled={false} />}
           </>
         ) : (
           <Empty className="flex-1">
             <EmptyHeader>
-              <EmptyTitle>Chọn một cuộc gọi</EmptyTitle>
+              <EmptyTitle>Chọn một hội thoại</EmptyTitle>
               <EmptyDescription>{error ?? "Hoặc bắt đầu cuộc mới bằng số điện thoại, Zalo ID hay Facebook ID của khách."}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         )}
       </section>
 
-      <aside className="hidden min-h-0 flex-col border-l xl:flex">
-        <Tabs defaultValue="brief" className="flex min-h-0 flex-1 flex-col gap-0">
-          <TabsList className="m-2 shrink-0">
-            <TabsTrigger value="brief">Call Brief</TabsTrigger>
-            <TabsTrigger value="timeline">Dòng thời gian</TabsTrigger>
-          </TabsList>
-          <TabsContent value="brief" className="min-h-0 flex-1">
-            <ScrollArea className="h-full">{active ? <CallBriefPanel brief={active.brief} /> : <p className="p-4 text-sm text-muted-foreground">Chưa chọn cuộc gọi.</p>}</ScrollArea>
-          </TabsContent>
-          <TabsContent value="timeline" className="min-h-0 flex-1">
-            <ScrollArea className="h-full">
-              {!active ? (
-                <p className="p-4 text-sm text-muted-foreground">Chưa chọn cuộc gọi.</p>
-              ) : !customerId ? (
-                <p className="p-4 text-sm text-muted-foreground">Khách chưa nhận diện, chưa có bộ nhớ.</p>
-              ) : timeline?.for !== customerId ? (
-                <div className="flex flex-col gap-2 p-4">
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
-                </div>
-              ) : (
-                <MemoryTimeline timeline={timeline.data} />
-              )}
-            </ScrollArea>
-          </TabsContent>
-        </Tabs>
-      </aside>
+      {panelOpen ? (
+        <aside className="hidden min-h-0 border-l xl:block">
+          {active ? (
+            <CallPanel
+              identity={active.identity}
+              customer={active.customer}
+              channel={active.channel}
+              on={active.on}
+              startedAt={active.startedAt}
+              assignee={active.assignee}
+              ended={Boolean(active.result)}
+              nTurns={active.turns.length}
+              brief={active.brief}
+              timeline={timeline?.for === customerId ? timeline.data : null}
+              customerId={customerId}
+            />
+          ) : (
+            <p className="p-4 text-sm text-muted-foreground">Chưa chọn hội thoại.</p>
+          )}
+        </aside>
+      ) : null}
     </div>
   )
 }

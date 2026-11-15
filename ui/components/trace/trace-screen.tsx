@@ -119,7 +119,11 @@ export function TraceScreen() {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex h-12 items-center gap-2 border-b px-4">
         <span className="text-sm font-semibold">Trace</span>
-        <Select value={sessionId} onValueChange={(v) => setSessionId(v ?? "")}>
+        <Select
+          items={Object.fromEntries((calls ?? []).map((c) => [c.session_id, `${who(c.customer)} · ${identityLabel(c.identity)} · ${c.started_at.slice(11, 16)}`]))}
+          value={sessionId}
+          onValueChange={(v) => setSessionId(v ?? "")}
+        >
           <SelectTrigger className="w-72" aria-label="Chọn cuộc gọi">
             <SelectValue placeholder="Chọn cuộc gọi" />
           </SelectTrigger>

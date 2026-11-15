@@ -36,3 +36,25 @@ export function who(customer: { name?: string; honorific?: string; status?: stri
   if (customer.status === "ambiguous") return "Chưa rõ ai gọi"
   return "Khách mới"
 }
+
+// "vừa xong", "5 phút trước", "3 ngày trước" for list rows; the exact time stays in the tooltip / detail.
+export function relativeTime(iso: string | null | undefined, now = Date.now()): string {
+  if (!iso) return ""
+  const t = new Date(iso).getTime()
+  if (Number.isNaN(t)) return iso
+  const s = Math.max(0, Math.round((now - t) / 1000))
+  if (s < 60) return "vừa xong"
+  const m = Math.round(s / 60)
+  if (m < 60) return `${m} phút trước`
+  const h = Math.round(m / 60)
+  if (h < 24) return `${h} giờ trước`
+  return `${Math.round(h / 24)} ngày trước`
+}
+
+export function timeOfDay(iso: string | null | undefined): string {
+  if (!iso) return ""
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime()) ? iso.slice(11, 16) : d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+}
+
+export const STATUS_LABEL = { open: "Đang mở", ended: "Xử lý xong" } as const

@@ -100,6 +100,9 @@ export type CallSummary = {
   n_turns: number
   outcome: string | null
   has_brief: boolean
+  assignee: string | null
+  updated_at: string
+  last_text: string | null
 }
 
 export type CallDetail = CallSummary & { brief: CallBrief; turns: TurnRow[]; result: EndCallResult | null }

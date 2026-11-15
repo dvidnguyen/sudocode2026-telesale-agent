@@ -49,6 +49,10 @@ class TurnBody(BaseModel):
     text: str = Field(max_length=2000)
 
 
+class PatchBody(BaseModel):
+    assignee: str | None = Field(None, max_length=80, description="staff display name; null = unassigned")
+
+
 def get_agent(request: Request) -> CallAgent:
     agent = getattr(request.app.state, "agent", None)
     if agent is None:
@@ -70,9 +74,12 @@ def _customer_public(customer: dict | None) -> dict | None:
 
 
 def _summary(info: dict) -> dict:
+    last = info["turns"][-1] if info["turns"] else None
     return {k: info[k] for k in ("session_id", "identity", "on", "channel", "started_at", "customer", "ended")} | {
         "n_turns": len(info["turns"]), "outcome": (info.get("result") or {}).get("outcome"),
-        "has_brief": bool(info.get("brief")),
+        "has_brief": bool(info.get("brief")), "assignee": info.get("assignee"),
+        "updated_at": last["at"] if last else info["started_at"],
+        "last_text": (last["agent_text"] or last["customer_text"])[:120] if last else None,
     }
 
 
@@ -129,6 +136,7 @@ async def start_call(body: StartBody, request: Request) -> dict:
     info = registry(request).setdefault(session_id, {
         "session_id": session_id, "identity": identity, "on": on, "channel": body.channel or channel_of(identity),
         "started_at": datetime.now().isoformat(timespec="seconds"), "turns": [], "ended": False, "result": None,
+        "assignee": None,
     })
     info["brief"] = brief or {}
     info["customer"] = _customer_public(values.get("customer"))
@@ -141,6 +149,16 @@ async def get_call(session_id: str, request: Request) -> dict:
     if not info:
         raise HTTPException(404, {"code": "not_found", "message": "không có cuộc gọi này"})
     return {**_summary(info), "brief": info.get("brief") or {}, "turns": info["turns"], "result": info.get("result")}
+
+
+@router.patch("/calls/{session_id}")
+async def patch_call(session_id: str, body: PatchBody, request: Request) -> dict:
+    """Assign the call to a staff member (or clear it). Gateway-side registry only; no AI involved."""
+    info = registry(request).get(session_id)
+    if not info:
+        raise HTTPException(404, {"code": "not_found", "message": "không có cuộc gọi này"})
+    info["assignee"] = body.assignee or None
+    return _summary(info)
 
 
 @router.post("/calls/{session_id}/turns")

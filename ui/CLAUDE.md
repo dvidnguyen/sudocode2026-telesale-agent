@@ -50,9 +50,13 @@ ui/
 │   ├── user-menu.tsx             Client: avatar (2 chữ cái cuối của display_name) → dropdown tên + email + Đăng xuất (POST /api/auth/logout → /login); user null → GuestMenu
 │   ├── login-form.tsx            Client: FieldGroup + Field, lỗi theo `code` của gateway (invalid_credentials, user_disabled, gateway_down)
 │   ├── section-placeholder.tsx   Empty "Chưa có nội dung" cho route chưa làm
-│   ├── conversations/            ConversationsScreen (client, state của phiên: cuộc đang mở, message, turn rows), NewCallDialog (SĐT / Zalo / FB + ngày gọi),
-│   │                             EndCallSummary (ConsolidateResult: outcome, writes, summary_ok)
-│   ├── chat/                     MessageList (khách bên trái, agent bên phải như inbox; con trỏ khi đang stream), Composer (Enter gửi, Shift+Enter xuống dòng)
+│   ├── conversations/            ConversationsScreen (client, state của phiên; prop `user` = nhân sự đang đăng nhập từ page.tsx qua getCurrentUser),
+│   │                             CallList (tìm, lọc trạng thái / kênh, hàng = avatar, tên, snippet, chip kênh + trạng thái, phụ trách, thời gian tương đối),
+│   │                             CallPanel (thẻ khách, liên hệ, thông tin hội thoại, rồi tab Call Brief / Dòng thời gian),
+│   │                             NewCallDialog (SĐT / Zalo / FB + ngày gọi), EndCallSummary (ConsolidateResult: outcome, writes, summary_ok).
+│   │                             Header chat: trạng thái Đang mở / Xử lý xong, phụ trách, nút Nhận xử lý (PATCH /calls/{id}, cần đăng nhập), Xử lý xong (= end_call), ẩn / hiện panel phải.
+│   │                             Bố cục theo inbox AcoLeads (tham chiếu 2026-11-15): khách bên trái, bên mình bên phải, tên người gửi nhỏ trên bubble
+│   ├── chat/                     MessageList (bubble + dòng tên người gửi: Khách / Agent AI / Nhân sự · giờ · dấu đã gửi; con trỏ khi đang stream), Composer (Enter gửi, Shift+Enter xuống dòng, dòng gợi ý phím)
 │   ├── brief/call-brief-panel.tsx  Map từng field của call_brief.schema.json; field thiếu thì ẩn; profile_facts {value, observed_at, stale}
 │   ├── timeline/memory-timeline.tsx  episodes (mới nhất trước) + episode_events gộp theo session
 │   ├── trace/trace-screen.tsx    Bảng trace (shadcn table) từ GET /calls/{id}/trace
@@ -100,6 +104,7 @@ M1 làm trước: Hội thoại, Khách hàng, Trace. Sau: Lịch gọi lại. �
 | GET | `/calls` | → `{calls: [{session_id, identity, on, channel, started_at, customer, ended, n_turns, outcome, has_brief}]}` | registry trong RAM của gateway (cuộc mở trên tiến trình này) |
 | POST | `/calls` | `{identity: {phone?, zalo_id?, fb_id?}, on?: "YYYY-MM-DD", channel?, session_id?}` → `{session_id, brief, customer}` | `start_call`; `brief = {}` khi khách mới; `customer` = {status, customer_id, name, honorific}, không có SĐT |
 | GET | `/calls/{id}` | → summary + `brief`, `turns` (quick row từng lượt), `result` | registry |
+| PATCH | `/calls/{id}` | `{assignee: string \| null}` → summary (summary có thêm `assignee`, `updated_at`, `last_text`) | registry (phân công nhân sự, chỉ trong RAM) |
 | POST | `/calls/{id}/turns` | `{text}` → SSE: `data: {"chunk": "..."}` …, cuối `data: {"done": true, "turn": row}` (row: tool_calls, ttft_ms, ttft_content_ms, total_ms, route, retrieval, guard, judge_tool; kèm `customer` / `brief` nếu vừa nhận diện giữa cuộc); lỗi → `data: {"error"}` | `respond_stream` + `stream_stats`, state checkpoint |
 | GET | `/calls/{id}/trace` | → turns kèm `intent, questions, claims, facts, facts_used, judge` (đợi observe xong) | `turn_notes` |
 | POST | `/calls/{id}/end` | → `{written, deleted, outcome, summary_ok, writes: [...], events: [...]}`; cuộc đã kết thúc thì `/turns` trả 409 `call_ended` | `end_call` → `ConsolidateResult` |
