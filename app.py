@@ -308,6 +308,16 @@ class CallAgent:
                                   focus_sku=focus_sku_of(messages, values.get("brief")),
                                   products=call_products(messages, values.get("brief")))
         update: dict = {}
+        address = note.facts.get("address")
+        if address and not address.startswith("[ADDRESS_"):  # into the vault before anything else sees the turn
+            vault, token = pii.add(values.get("pii"), "ADDRESS", address)
+            note.facts["address"] = token
+            update["pii"] = vault
+            update["messages"] = [m.model_copy(update={"content": m.text.replace(address, token)})
+                                  for m in turn if isinstance(m, (HumanMessage, AIMessage)) and address in m.text]
+            masked = {m.id: m.text.replace(address, token) for m in update["messages"]}
+            messages = [m.model_copy(update={"content": masked[m.id]}) if m.id in masked else m for m in messages]
+            turn = messages[len(messages) - len(turn):]
         if self._judge.enabled:
             state = verify_state(messages, turn, docs_block(values.get("docs") or []), values.get("version_note") or "")
             if state:
@@ -318,13 +328,6 @@ class CallAgent:
                     update["guard_events"] = [*(values.get("guard_events") or []),
                                               {"kinds": [f"judge:{f}" for f in decision["findings"]], "removed": "",
                                                "action": "flag", "risk": decision.get("risk")}]
-        address = note.facts.get("address")
-        if address and not address.startswith("[ADDRESS_"):
-            vault, token = pii.add(values.get("pii"), "ADDRESS", address)
-            note.facts["address"] = token
-            update["pii"] = vault
-            update["messages"] = [m.model_copy(update={"content": m.text.replace(address, token)})
-                                  for m in turn if isinstance(m, (HumanMessage, AIMessage)) and address in m.text]
         update["turn_notes"] = {str(n): note.to_dict()}
         await self.graph.aupdate_state(config, update, as_node="guard")
 

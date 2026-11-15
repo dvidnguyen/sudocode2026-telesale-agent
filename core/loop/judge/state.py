@@ -5,6 +5,7 @@ the turn, so the approve state keeps a whitelist of tool args and never the addr
 from __future__ import annotations
 
 import json
+import re
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 
@@ -18,6 +19,13 @@ APPROVE_ARGS = {
     "privacy__delete_data": ("reason",),
 }
 HANDOFF_BRIEF_KEYS = ("escalation_reason", "escalation_reason_detail", "open_questions", "next_action")
+# An address the customer says in the current turn is tokenised only after the turn (the observer finds it), so the
+# judge states scrub it by rule: a clause with an address word, or a house number before a capitalised name,
+# and the clauses between two such clauses, become [ADDRESS]. Best effort; the questions never need the address.
+ADDRESS_WORD_RX = re.compile(r"\b(?:phường|quận|huyện|xã|thị trấn|tỉnh|thành phố|tp\.?\s?hcm|hà nội|đà nẵng|cần thơ|đường|ngõ|ngách|hẻm|số nhà|tòa|chung cư|khu phố|kp|lô)\b", re.I)
+# "giao 45 Nguyễn Trãi", "ở số 12 Láng Hạ": a place cue, a house number, then a capitalised name (case-sensitive)
+HOUSE_NO_RX = re.compile(r"(?i:\b(?:số nhà|số|giao(?: về| tới| đến)?|ở|tại|về|địa chỉ|nhà))\s+(?:(?i:số)\s*)?\d{1,4}[a-zA-Z]?(?:/\d+)*\s+[A-ZĐÀ-Ỹ]")
+SENTENCE_RX = re.compile(r"(?<=[.!?])\s+")
 
 
 def _trim(content, limit: int) -> str:
@@ -33,15 +41,30 @@ def verify_state(messages: list[BaseMessage], turn: list[BaseMessage], docs_text
         return None
     start = len(messages) - len(turn)
     previous = next((m.text for m in reversed(messages[:start]) if isinstance(m, AIMessage) and m.text), "")
-    tools = [{"tool": getattr(m, "name", None) or "tool", "result": _trim(m.content, TOOL_RESULT_CHARS)}
+    tools = [{"tool": getattr(m, "name", None) or "tool", "result": scrub_address(_trim(m.content, TOOL_RESULT_CHARS))}
              for m in turn if isinstance(m, ToolMessage)]
-    state: dict = {"customer_turn": customer, "agent_reply": replies[-1].text,
+    state: dict = {"customer_turn": scrub_address(customer), "agent_reply": scrub_address(replies[-1].text),
                    "evidence": {"tool_results": tools, "docs": _trim(docs_text or "", DOCS_CHARS)}}
     if previous:
-        state["previous_agent_turn"] = previous
+        state["previous_agent_turn"] = scrub_address(previous)
     if version_note:
         state["evidence"]["version_note"] = version_note
     return state
+
+
+def scrub_address(text: str) -> str:
+    """`text` with address clauses replaced by [ADDRESS] (see ADDRESS_WORD_RX)."""
+    out = []
+    for sentence in SENTENCE_RX.split(text):
+        clauses = sentence.split(",")
+        hit = [bool(ADDRESS_WORD_RX.search(c) or HOUSE_NO_RX.search(c)) for c in clauses]
+        if not any(hit):
+            out.append(sentence)
+            continue
+        first, last = hit.index(True), len(hit) - 1 - hit[::-1].index(True)
+        kept = [c.strip() for c in clauses[:first]] + ["[ADDRESS]"] + [c.strip() for c in clauses[last + 1:]]
+        out.append(", ".join(c for c in kept if c))
+    return " ".join(out)
 
 
 def _args_of(name: str, args: dict) -> dict:
@@ -57,14 +80,15 @@ def approve_state(messages: list[BaseMessage], call: dict, brief: dict | None = 
     humans = [i for i, m in enumerate(messages) if isinstance(m, HumanMessage)]
     last_h = humans[-1] if humans else 0
     recap_at = next((i for i in range(last_h - 1, -1, -1) if isinstance(messages[i], AIMessage) and messages[i].text), None)
-    after = [m.text for m in messages[(recap_at + 1 if recap_at is not None else 0):] if isinstance(m, HumanMessage) and m.text]
+    after = [scrub_address(m.text) for m in messages[(recap_at + 1 if recap_at is not None else 0):]
+             if isinstance(m, HumanMessage) and m.text]
     state: dict = {"tool_call": {"name": call["name"], "args": _args_of(call["name"], call.get("args") or {})},
                    "customer_turns_after": after[-CUSTOMER_TURNS_AFTER:]}
     if recap_at is not None:
-        state["agent_recap"] = messages[recap_at].text
+        state["agent_recap"] = scrub_address(messages[recap_at].text)
     now = messages[-1].text if messages and isinstance(messages[-1], AIMessage) else ""
     if now:
-        state["agent_now"] = now
+        state["agent_now"] = scrub_address(now)
     products = [{"sku": p.get("sku"), "name": p.get("name")} for p in (brief or {}).get("products_advised") or [] if p.get("sku")]
     if products:
         state["brief_products"] = products

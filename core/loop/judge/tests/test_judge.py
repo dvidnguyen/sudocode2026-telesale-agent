@@ -1,6 +1,6 @@
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from core.loop.judge import Judge, verify_decision, verify_state
+from core.loop.judge import Judge, approve_state, verify_decision, verify_state
 from core.loop.judge.questions import VERIFY, VERSION
 
 
@@ -143,3 +143,17 @@ def test_checkpoint_modes_can_differ_from_the_global_mode(monkeypatch):
         pass
     else:
         raise AssertionError("expected ValueError")
+
+
+def test_judge_states_scrub_an_address_said_in_the_turn():
+    from core.loop.judge.state import scrub_address
+
+    assert scrub_address("Ok em, lên đơn cho anh nha. Giao 45 Nguyễn Trãi, phường 7, quận 5, TP.HCM, anh trả tiền khi nhận hàng.") \
+        == "Ok em, lên đơn cho anh nha. [ADDRESS], anh trả tiền khi nhận hàng."
+    assert scrub_address("Chị ở số 12 ngõ 34 Láng Hạ nhé, gọi lại chiều mai.") == "[ADDRESS], gọi lại chiều mai."
+    assert scrub_address("Giao về địa chỉ cũ nha em, 2 máy.") == "Giao về địa chỉ cũ nha em, 2 máy."  # no address: untouched
+    assert scrub_address("Dạ AirPure Y 5.200.000đ, đang tặng 1 lõi lọc ạ.") == "Dạ AirPure Y 5.200.000đ, đang tặng 1 lõi lọc ạ."
+    assert scrub_address("Lấy 2 AirPure Y, 1 máy AirPure X nha.") == "Lấy 2 AirPure Y, 1 máy AirPure X nha."  # products, not a house number
+    messages = [HumanMessage("Ok em, giao 45 Nguyễn Trãi, phường 7, quận 5 nha."),
+                AIMessage("Dạ em lên đơn ạ.", tool_calls=[{"name": "order__create", "id": "c1", "args": {"sku": "SKU-AP-Y"}}])]
+    assert approve_state(messages, messages[-1].tool_calls[0])["customer_turns_after"] == ["Ok em, [ADDRESS]"]
