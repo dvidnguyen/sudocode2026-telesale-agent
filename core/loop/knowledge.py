@@ -102,8 +102,8 @@ class QdrantRetriever:
 
     def _search(self, query: str) -> list[dict]:
         """Top `top_k` chunks the agent can use: internal notes never (the prompt refuses those topics itself),
-        superseded policy versions only when the customer refers to an old policy or names an order date, and
-        behind current ones; chunks under `MIN_SCORE` never. Fetching more than `top_k` first stops an internal
+        superseded policy versions only when the customer refers to an old policy or names an order date (the
+        best one keeps a slot, behind current ones); chunks under `MIN_SCORE` never. Fetching more than `top_k` first stops an internal
         or old chunk from taking a slot (3 of 8 did)."""
         self.warm_up()
         rows = self._impl.retrieve(query, top_k=max(8, self.top_k * 3))
@@ -111,7 +111,11 @@ class QdrantRetriever:
         current = [r for r in rows if INTERNAL not in (r.get("source_file") or "") and SUPERSEDED not in (r.get("source_file") or "")]
         old_wanted = OLD_POLICY_RX.search(query) or ORDER_DATE_RX.search(query)
         old = [r for r in rows if SUPERSEDED in (r.get("source_file") or "")] if old_wanted else []
-        return (current + old)[: self.top_k]
+        if not old:
+            return current[: self.top_k]
+        # One slot for the best old chunk, behind the current ones: "đơn tạo 28/09, đổi trả 09/10" needs the old
+        # 14-day rule itself, and the changelog line "14 → 7 ngày" alone was not enough for the model (Q43).
+        return current[: self.top_k - 1] + old[:1]
 
     async def search(self, query: str) -> list[Doc]:
         start = time.perf_counter()
