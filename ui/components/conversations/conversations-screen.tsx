@@ -267,7 +267,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
       </section>
 
       {panelOpen ? (
-        <aside className="hidden min-h-0 border-l xl:block">
+        <aside className="hidden min-h-0 flex-col border-l xl:flex">
           {active ? (
             <CallPanel
               identity={active.identity}

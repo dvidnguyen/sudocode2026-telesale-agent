@@ -52,12 +52,12 @@ ui/
 │   ├── section-placeholder.tsx   Empty "Chưa có nội dung" cho route chưa làm
 │   ├── conversations/            ConversationsScreen (client, state của phiên; prop `user` = nhân sự đang đăng nhập từ page.tsx qua getCurrentUser),
 │   │                             CallList (tìm, lọc trạng thái / kênh, hàng = avatar, tên, snippet, chip kênh + trạng thái, phụ trách, thời gian tương đối),
-│   │                             CallPanel (thẻ khách, liên hệ, thông tin hội thoại, rồi tab Call Brief / Dòng thời gian),
+│   │                             CallPanel (3 dòng gọn: tên + trạng thái · SĐT · mã khách · kênh · phụ trách · giờ · ngày gọi · lượt; rồi tab Call Brief / Dòng thời gian tự cuộn, panel không cuộn cả cột),
 │   │                             NewCallDialog (SĐT / Zalo / FB + ngày gọi), EndCallSummary (ConsolidateResult: outcome, writes, summary_ok).
 │   │                             Header chat: trạng thái Đang mở / Xử lý xong, phụ trách, nút Nhận xử lý (PATCH /calls/{id}, cần đăng nhập), Xử lý xong (= end_call), ẩn / hiện panel phải.
 │   │                             Bố cục theo inbox AcoLeads (tham chiếu 2026-11-15): khách bên trái, bên mình bên phải, tên người gửi nhỏ trên bubble
 │   ├── chat/                     MessageList (bubble + dòng tên người gửi: Khách / Agent AI / Nhân sự · giờ · dấu đã gửi; con trỏ khi đang stream), Composer (Enter gửi, Shift+Enter xuống dòng, dòng gợi ý phím)
-│   ├── brief/call-brief-panel.tsx  Map từng field của call_brief.schema.json; field thiếu thì ẩn; profile_facts {value, observed_at, stale}
+│   ├── brief/call-brief-panel.tsx  Map từng field của call_brief.schema.json theo thứ tự sale cần: cảnh báo cũ → câu mở đầu → việc nên làm → sản phẩm → facts → rào cản / câu hỏi → đơn → lần trước → không hỏi lại; field thiếu thì ẩn; profile_facts {value, observed_at, stale}
 │   ├── timeline/memory-timeline.tsx  episodes (mới nhất trước) + episode_events gộp theo session
 │   ├── trace/trace-screen.tsx    Bảng trace (shadcn table) từ GET /calls/{id}/trace
 │   ├── ui/                       shadcn, 2 file đã sửa tay (xem Quy ước) (đã add: sidebar, avatar, badge, card, tabs, dropdown-menu, select, scroll-area,

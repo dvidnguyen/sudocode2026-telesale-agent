@@ -1,7 +1,5 @@
 "use client"
 
-import { Clock, Hash, MessageSquare, Phone, UserRound } from "lucide-react"
-
 import { CallBriefPanel } from "@/components/brief/call-brief-panel"
 import { MemoryTimeline } from "@/components/timeline/memory-timeline"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -13,20 +11,8 @@ import { initials } from "@/components/user-menu"
 import { CHANNEL_LABEL, STATUS_LABEL, identityLabel, timeOfDay, who } from "@/lib/format"
 import type { CallBrief, CustomerPublic, Identity, Timeline } from "@/lib/types"
 
-function Row({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string }>; label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex items-start gap-2.5 text-sm">
-      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      <div className="flex min-w-0 flex-col">
-        <span className="text-xs text-muted-foreground">{label}</span>
-        <span className="truncate">{value}</span>
-      </div>
-    </div>
-  )
-}
-
-// Right column: who the customer is and the call's facts (from the gateway), then the Call Brief and the
-// memory timeline (from the agent). Nothing here is computed on the UI side.
+// Right column. Three dense lines about the customer and the call (gateway facts), then the part a seller reads
+// during the call, the Call Brief, with its own scroll; the memory timeline sits behind a tab.
 export function CallPanel({
   identity,
   customer,
@@ -52,66 +38,52 @@ export function CallPanel({
   timeline: Timeline | null
   customerId?: string
 }) {
-  const name = who(customer)
   return (
-    <ScrollArea className="h-full">
-      <div className="flex flex-col gap-4 p-4">
-        <div className="flex items-center gap-3">
-          <Avatar className="size-11">
-            <AvatarFallback className="text-base">{customer?.name ? initials(customer.name) : "?"}</AvatarFallback>
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex flex-col gap-1.5 border-b p-3">
+        <div className="flex items-center gap-2.5">
+          <Avatar className="size-9">
+            <AvatarFallback>{customer?.name ? initials(customer.name) : "?"}</AvatarFallback>
           </Avatar>
-          <div className="flex min-w-0 flex-col">
-            <span className="truncate font-semibold">{name}</span>
-            <span className="text-xs text-muted-foreground">
-              {customer?.status === "known" ? "Khách trong CRM" : customer?.status === "ambiguous" ? "SĐT dùng chung, chưa rõ ai" : "Chưa có trong CRM"}
-            </span>
-          </div>
+          <span className="min-w-0 flex-1 truncate font-semibold">{who(customer)}</span>
+          <Badge variant={ended ? "secondary" : "default"}>{ended ? STATUS_LABEL.ended : STATUS_LABEL.open}</Badge>
         </div>
-        <div className="rounded-lg bg-muted px-3 py-2 text-center text-sm font-medium">{ended ? STATUS_LABEL.ended : "Khách đang trên máy"}</div>
+        <p className="truncate text-xs text-muted-foreground">
+          {identityLabel(identity)}
+          {customer?.customer_id ? <> · <span className="font-mono">{customer.customer_id}</span></> : <> · chưa có trong CRM</>}
+          {" · "}
+          {CHANNEL_LABEL[channel] ?? channel}
+        </p>
+        <p className="truncate text-xs text-muted-foreground">
+          {assignee ?? "Chưa phân công"} · {timeOfDay(startedAt)} · ngày gọi {on} · {nTurns} lượt
+        </p>
+      </div>
 
-        <section className="flex flex-col gap-2.5">
-          <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Thông tin liên hệ</h3>
-          <Row icon={Phone} label={identity.phone ? "Điện thoại" : identity.zalo_id ? "Zalo ID" : "Facebook ID"} value={identityLabel(identity)} />
-          {customer?.customer_id ? <Row icon={Hash} label="Mã khách" value={<span className="font-mono">{customer.customer_id}</span>} /> : null}
-        </section>
-
-        <section className="flex flex-col gap-2.5">
-          <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Hội thoại</h3>
-          <Row icon={MessageSquare} label="Kênh" value={CHANNEL_LABEL[channel] ?? channel} />
-          <Row icon={UserRound} label="Phụ trách" value={assignee ?? "Chưa phân công"} />
-          <Row icon={Clock} label="Bắt đầu" value={`${timeOfDay(startedAt)} · ngày gọi ${on} · ${nTurns} lượt`} />
-          <div className="flex items-center gap-1.5">
-            <Badge variant={ended ? "secondary" : "default"}>{ended ? STATUS_LABEL.ended : STATUS_LABEL.open}</Badge>
-            {Object.keys(brief).length ? <Badge variant="outline">có Call Brief</Badge> : null}
-          </div>
-        </section>
-
-        <Tabs defaultValue="brief" className="gap-0">
-          <TabsList className="w-full">
-            <TabsTrigger value="brief" className="flex-1">
-              Call Brief
-            </TabsTrigger>
-            <TabsTrigger value="timeline" className="flex-1">
-              Dòng thời gian
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="brief" className="-mx-4">
+      <Tabs defaultValue="brief" className="flex min-h-0 flex-1 flex-col gap-0">
+        <TabsList className="mx-3 mt-2 shrink-0">
+          <TabsTrigger value="brief">Call Brief</TabsTrigger>
+          <TabsTrigger value="timeline">Dòng thời gian</TabsTrigger>
+        </TabsList>
+        <TabsContent value="brief" className="min-h-0 flex-1">
+          <ScrollArea className="h-full">
             <CallBriefPanel brief={brief} />
-          </TabsContent>
-          <TabsContent value="timeline" className="-mx-4">
+          </ScrollArea>
+        </TabsContent>
+        <TabsContent value="timeline" className="min-h-0 flex-1">
+          <ScrollArea className="h-full">
             {!customerId ? (
-              <p className="p-4 text-sm text-muted-foreground">Khách chưa nhận diện, chưa có bộ nhớ.</p>
+              <p className="p-3 text-sm text-muted-foreground">Khách chưa nhận diện, chưa có bộ nhớ.</p>
             ) : timeline === null ? (
-              <div className="flex flex-col gap-2 p-4">
+              <div className="flex flex-col gap-2 p-3">
                 <Skeleton className="h-10 w-full" />
                 <Skeleton className="h-10 w-full" />
               </div>
             ) : (
               <MemoryTimeline timeline={timeline} />
             )}
-          </TabsContent>
-        </Tabs>
-      </div>
-    </ScrollArea>
+          </ScrollArea>
+        </TabsContent>
+      </Tabs>
+    </div>
   )
 }

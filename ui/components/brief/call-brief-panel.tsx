@@ -2,7 +2,6 @@ import { AlertTriangle } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { Separator } from "@/components/ui/separator"
 import { CHANNEL_LABEL, OUTCOME_LABEL, ms, vnd } from "@/lib/format"
 import type { CallBrief } from "@/lib/types"
 
@@ -57,8 +56,8 @@ export function CallBriefPanel({ brief }: { brief: CallBrief }) {
   const facts = Object.entries(brief.profile_facts ?? {})
   const last = brief.last_session
   return (
-    <div className="flex flex-col gap-4 p-4 text-sm">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-col gap-3 p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-1.5">
         {brief.is_returning ? <Badge>Khách quay lại</Badge> : <Badge variant="outline">Lần đầu</Badge>}
         {typeof brief.n_previous_sessions === "number" ? <Badge variant="outline">{brief.n_previous_sessions} cuộc trước</Badge> : null}
         {typeof brief.latency_ms === "number" ? <Badge variant="outline">brief {ms(brief.latency_ms)}</Badge> : null}
@@ -78,26 +77,21 @@ export function CallBriefPanel({ brief }: { brief: CallBrief }) {
           <p className="rounded-lg bg-muted p-2.5 italic">“{brief.suggested_opening}”</p>
         </Section>
       ) : null}
-      {last ? (
-        <Section title="Lần trước">
-          <p>
-            {last.date ? <span className="font-medium">{last.date}</span> : null}
-            {last.channel ? <span className="text-muted-foreground"> · {CHANNEL_LABEL[last.channel] ?? last.channel}</span> : null}
-            {last.outcome ? <Badge variant="outline" className="ml-2">{OUTCOME_LABEL[last.outcome] ?? last.outcome}</Badge> : null}
-          </p>
-          {last.summary ? <p className="text-muted-foreground">{last.summary}</p> : null}
+      {brief.suggested_next_action ? (
+        <Section title="Việc nên làm">
+          <p>{brief.suggested_next_action}</p>
         </Section>
       ) : null}
       {brief.products_advised?.length ? (
         <Section title="Sản phẩm đã tư vấn">
           <ul className="flex flex-col gap-1.5">
             {brief.products_advised.map((p) => (
-              <li key={p.sku} className="rounded-lg border p-2.5">
+              <li key={p.sku} className="rounded-lg border p-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium">{p.name ?? p.sku}</span>
-                  {typeof p.price_quoted_vnd === "number" ? <span className="tabular-nums">{vnd(p.price_quoted_vnd)}</span> : null}
+                  <span className="truncate font-medium">{p.name ?? p.sku}</span>
+                  {typeof p.price_quoted_vnd === "number" ? <span className="shrink-0 tabular-nums">{vnd(p.price_quoted_vnd)}</span> : null}
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="font-mono">{p.sku}</span>
                   {p.quoted_on ? <span>· báo {p.quoted_on}</span> : null}
                   {p.promo_code ? (
@@ -107,19 +101,6 @@ export function CallBriefPanel({ brief }: { brief: CallBrief }) {
                     </Badge>
                   ) : null}
                 </div>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
-      {brief.orders?.length ? (
-        <Section title="Đơn hàng">
-          <ul className="flex flex-col gap-1">
-            {brief.orders.map((o, i) => (
-              <li key={o.order_id ?? i} className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs">{o.order_id}</span>
-                <span className="text-muted-foreground">{o.variant_sku}</span>
-                {o.status ? <Badge variant="outline">{o.status}</Badge> : null}
               </li>
             ))}
           </ul>
@@ -139,11 +120,6 @@ export function CallBriefPanel({ brief }: { brief: CallBrief }) {
           </dl>
         </Section>
       ) : null}
-      {brief.must_not_ask?.length ? (
-        <Section title="Không hỏi lại">
-          <Chips items={brief.must_not_ask} variant="outline" />
-        </Section>
-      ) : null}
       {brief.open_blockers?.length ? (
         <Section title="Rào cản còn mở">
           <Chips items={brief.open_blockers} />
@@ -158,13 +134,33 @@ export function CallBriefPanel({ brief }: { brief: CallBrief }) {
           </ul>
         </Section>
       ) : null}
-      {brief.suggested_next_action ? (
-        <>
-          <Separator />
-          <Section title="Việc nên làm">
-            <p>{brief.suggested_next_action}</p>
-          </Section>
-        </>
+      {brief.orders?.length ? (
+        <Section title="Đơn hàng">
+          <ul className="flex flex-col gap-1">
+            {brief.orders.map((o, i) => (
+              <li key={o.order_id ?? i} className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs">{o.order_id}</span>
+                <span className="truncate text-muted-foreground">{o.variant_sku}</span>
+                {o.status ? <Badge variant="outline">{o.status}</Badge> : null}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+      {last ? (
+        <Section title="Lần trước">
+          <p>
+            {last.date ? <span className="font-medium">{last.date}</span> : null}
+            {last.channel ? <span className="text-muted-foreground"> · {CHANNEL_LABEL[last.channel] ?? last.channel}</span> : null}
+            {last.outcome ? <Badge variant="outline" className="ml-2">{OUTCOME_LABEL[last.outcome] ?? last.outcome}</Badge> : null}
+          </p>
+          {last.summary ? <p className="text-muted-foreground">{last.summary}</p> : null}
+        </Section>
+      ) : null}
+      {brief.must_not_ask?.length ? (
+        <Section title="Không hỏi lại">
+          <Chips items={brief.must_not_ask} variant="outline" />
+        </Section>
       ) : null}
     </div>
   )
