@@ -75,7 +75,7 @@ Ba nhóm, không trộn lẫn:
 | Call Brief hiện thêm gì | `core/memory/brief.py` + `core/loop/prompts.py` |
 | Ghi gì vào long-term memory ở cuối cuộc | `core/memory/consolidate.py` |
 | Nhận diện khách (SĐT chung, kênh) | `core/identity/evidence.py`, câu hỏi ở `decide.py` |
-| RAG: chunk, index, retriever | `core/rag_sparse_colbert/`, đưa vào prompt ở `core/loop/knowledge.py`, lệnh ở `docs/architecture/rag.md` phụ lục B |
+| RAG: chunk, index, retriever | `core/rag_sparse_colbert/`, đưa vào prompt ở `core/loop/knowledge.py`; phiên bản chính sách theo ngày đơn (đọc changelog BTC, so ngày trong code, sinh mục prompt) ở `core/loop/versions.py`, lệnh ở `docs/architecture/rag.md` phụ lục B |
 | Sinh lại hội thoại, sửa hành vi agent sim | `simulator/prompt_builder.py`, `data/huong-dan-agent.md`, chạy `sim-batch --journeys … --redo` |
 | Kiểm chất lượng dataset | `python -m simulator.quality_report` |
 | Sinh lại / kiểm bộ kịch bản gán nhãn | `python -m eval.testsets.build_from_dev [--check]` |

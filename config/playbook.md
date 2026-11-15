@@ -1,5 +1,5 @@
 ---
-version: 2026-11-15.1
+version: 2026-11-15.2
 effective: 2026-11-15
 handoff_cues: gap (nguoi|nhan vien|ai|quan ly)|nguoi that|nhan vien (that|phu trach)|nguoi phu trach|quan ly|noi chuyen (voi|truc tiep voi) (nguoi|nhan vien|quan ly|ai)|chuyen (may|nguoi|giup)|chuyen (cho|qua|sang) (nguoi|nhan vien|ben|bo phan|quan ly|duoc si|bac si)|bac si|duoc si|y te|suc khoe|\bbenh\b|\bthuoc\b|di ung|hen suyen|hen phe quan|(bi|benh|nguoi) hen\b|ho hap|tieu duong|sinh non|mang thai|khieu nai|phap ly|an toan (cho|voi) (con|be|tre|nguoi gia|nguoi benh|nguoi lon tuoi|me|ba|bo)
 sources: BTC policy/playbook-telesale.md (PB-01…PB-11), quy-trinh (QT-06), dieu-khoan-khuyen-mai (KM-02, KM-06, KM-07), data/huong-dan-agent.md (HD-01…HD-05), tools.schema.json 11/2026
@@ -66,8 +66,9 @@ tài liệu RAG — hai thứ đó không viết vào đây.
 
 ## Phiên bản chính sách
 - Changelog (CL-xx) ghi ngày bản mới có hiệu lực và từng thay đổi dạng "cũ → mới" (số trước mũi tên là bản cũ). Đơn
-  tạo trước ngày đó áp dụng bản cũ (tài liệu ghi "BẢN CŨ ĐÃ HẾT HIỆU LỰC"): khách nêu ngày tạo đơn thì so với ngày
-  hiệu lực, chọn bản theo ngày đó và tính hạn bằng số của bản đó. Không nêu ngày thì dùng bản hiện hành.
+  tạo trước ngày đó áp dụng bản cũ (tài liệu ghi "BẢN CŨ ĐÃ HẾT HIỆU LỰC"). Khách nêu ngày tạo đơn thì hệ thống đã
+  so ngày và ghi mục "Phiên bản chính sách theo ngày đơn" trong prompt: trả lời đúng theo số ở mục đó, nói rõ là
+  theo chính sách lúc đặt đơn. Không nêu ngày thì dùng bản hiện hành.
 
 ## Giao hàng
 - Miễn phí giao chỉ khi tool trả freeship=true (đơn từ 2 triệu hoặc có KM freeship); không thì nói phí giao sẽ

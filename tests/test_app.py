@@ -452,3 +452,21 @@ async def test_a_waiting_phrase_with_no_tool_call_is_regenerated_by_the_guard():
     heard = "".join(await collect(agent, "ST9", "giao về Cần Thơ mấy ngày em"))
     assert heard == "Dạ về Cần Thơ thường 2–3 ngày làm việc ạ."
     assert "policy__search" in system_prompt(model)  # the correction note is in the second prompt
+
+
+async def test_an_order_date_in_the_turn_puts_the_policy_version_in_the_prompt_and_trace():
+    model = RecordingModel(messages=iter([AIMessage("Dạ đơn trước 01/10 nên vẫn trong 14 ngày đổi trả ạ."),
+                                           AIMessage("Dạ AirPure Y bảo hành 12 tháng ạ.")]))
+    retriever = FakeRetriever(DOCS)
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                      decider=FakeDecider(), retriever=retriever)
+    await agent.start_call("S110", {"phone": "0984726714"}, "2026-10-15")
+    await agent.respond("S110", "đơn chị tạo ngày 28/09, giờ 09/10 đổi trả được không em")
+    system = system_prompt(model)
+    assert "## Phiên bản chính sách theo ngày đơn (hệ thống" in system  # the generated section, not the playbook rule
+    assert "Đơn tạo 28/09 là trước 01/10/2026" in system and "thời hạn đổi trả 14 ngày (bản mới: 7 ngày)" in system
+    state = agent.graph.get_state({"configurable": {"thread_id": "S110"}}).values
+    assert state["retrieval"]["version_note"].startswith("## Phiên bản chính sách")
+    # a follow-up turn would be searched with the previous one (date included); a new topic is not
+    await agent.respond("S110", "AirPure Y bảo hành mấy năm em")
+    assert "## Phiên bản chính sách theo ngày đơn (hệ thống" not in system_prompt(model)

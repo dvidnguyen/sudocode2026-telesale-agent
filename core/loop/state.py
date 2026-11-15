@@ -22,6 +22,7 @@ class CallState(MessagesState):
     slots: dict  # facts collected in this call, e.g. {"delivery_phone": ...}
     docs: list[dict]  # policy docs retrieved for the current turn (RAG on only)
     retrieval: dict  # {"query", "chunk_ids", "ms"} of this turn's retrieve step, for the trace; {} when not searched
+    version_note: str  # which policy version applies to the order date the customer named (core/loop/versions.py); ""
     channel: str  # hotline | chat_fanpage | zalo_oa ...
     brief: dict  # Call Brief built at start_call (core/memory/brief.py); {} when none
     guard_note: str  # correction for the regenerated reply; "" when the last reply passed the guard
