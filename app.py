@@ -98,7 +98,7 @@ class CallAgent:
         tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled)
         self.graph = build_graph(
             model=model, tools=tools, checkpointer=db.checkpointer, crm=self.crm, decider=decider,
-            retriever=retriever, brief_tools=self.btc_tools, client=self.mcp,
+            retriever=retriever, brief_tools=self.btc_tools, client=self.mcp, judge=self._judge,
         )
         # baseline_no_memory: no long-term memory in the context; graph and state are unchanged.
         memory = MemoryProxy(self.mcp) if with_memory_server else db.long_term_memory
@@ -307,11 +307,17 @@ class CallAgent:
         note = await observe_turn(self._observer, n, turn, values.get("brief"), on=values.get("on"),
                                   focus_sku=focus_sku_of(messages, values.get("brief")),
                                   products=call_products(messages, values.get("brief")))
+        update: dict = {}
         if self._judge.enabled:
             state = verify_state(messages, turn, docs_block(values.get("docs") or []), values.get("version_note") or "")
             if state:
                 note.judge = await self._judge.verify(state)
-        update: dict = {}
+                decision = note.judge.get("decision") or {}
+                if decision.get("action") in ("flag", "regenerate"):  # mode on: the reply is already out, so a flag
+                    # for QA next to the layer-1 events; a real regenerate needs the synchronous path (spec step 4)
+                    update["guard_events"] = [*(values.get("guard_events") or []),
+                                              {"kinds": [f"judge:{f}" for f in decision["findings"]], "removed": "",
+                                               "action": "flag", "risk": decision.get("risk")}]
         address = note.facts.get("address")
         if address and not address.startswith("[ADDRESS_"):
             vault, token = pii.add(values.get("pii"), "ADDRESS", address)

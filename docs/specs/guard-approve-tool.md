@@ -1,6 +1,6 @@
 # Spec: checkpoint (B) Approve tool — Jev duyệt trước khi chạy tool khó hoàn tác
 
-Trạng thái: duyệt 2026-11-15, chưa code. Áp cho `order__create`, `handoff__transfer`, `privacy__delete_data`. Tool tra cứu (catalog, pricing, inventory, policy__search, crm, order__status) không qua checkpoint này.
+Trạng thái: duyệt 2026-11-15; code cùng ngày ở node `approve` (`core/loop/nodes.py`, `core/loop/judge/`), chế độ theo `HARNESS_JUDGE_APPROVE`; chặn chỉ với tool trong `judge.decide.BLOCKING_TOOLS` (rỗng cho tới khi shadow trên dev set cho số). Hiệu chuẩn `eval/judge/approve_cases.json` 14/14. Áp cho `order__create`, `handoff__transfer`, `privacy__delete_data`. Tool tra cứu (catalog, pricing, inventory, policy__search, crm, order__status) không qua checkpoint này.
 
 ## Vì sao
 
@@ -14,9 +14,10 @@ Trước `ToolNode`, chỉ khi tool call thuộc danh sách trên. Chặn đồn
 
 | Trường | Nội dung |
 |---|---|
-| `agent_recap` | lượt agent đọc lại đơn / đề nghị chuyển máy / xác nhận xoá, nếu có |
-| `customer_turns_after` | tối đa 2 lượt khách sau lượt đó |
-| `tool_call` | tên tool + args đã che PII (sku, qty, payment, phone_ref…) |
+| `agent_recap` | lượt agent gần nhất trước lượt khách hiện tại (đọc lại đơn / đề nghị chuyển máy / hỏi xác nhận xoá), nếu có |
+| `customer_turns_after` | tối đa 2 lượt khách sau lượt đó (lượt hiện tại là cuối; lượt kết thúc là câu `CLOSING_CUE`) |
+| `agent_now` | chữ agent nói trong chính message gọi tool, nếu có |
+| `tool_call` | tên tool + args theo whitelist (`state.APPROVE_ARGS`): sku, qty, price_vnd, lines, promo_code, payment; brief chỉ giữ lý do; không địa chỉ, không phone_ref (có thể còn là PII thô giữa lượt) |
 | `brief_products` | mẫu đã tư vấn trong Call Brief (sku, name), nếu có |
 
 ## Câu hỏi (nhóm `approve_tool`)
@@ -38,7 +39,7 @@ Trước `ToolNode`, chỉ khi tool call thuộc danh sách trên. Chặn đồn
 | `privacy__delete_data` | `delete_consent ≥ 0.9` | agent sinh lại với note "xác nhận lại một câu" |
 | mọi tool | API lỗi | chạy tool như hiện nay, ghi lỗi (Jev không phải điều kiện cần) |
 
-Ngưỡng cao hơn (C) vì hành động khó hoàn tác, theo pattern intent-routing của TypeSafe.
+Ngưỡng cao hơn (C) vì hành động khó hoàn tác, theo pattern intent-routing của TypeSafe. Code: `decide.tool_decision` trả `{approved, below, unsettled, action}`; `action = block` chỉ khi chế độ `on` **và** tool nằm trong `BLOCKING_TOOLS`. Mỗi tool chỉ bị chặn một lần trong một lượt; lần gọi lại được qua (`allowed_after_block`), tránh vòng lặp model cố chấp. Jev không trả đủ câu hỏi → coi như duyệt.
 
 ## Xoá dữ liệu: đề xuất thêm người duyệt
 
@@ -46,4 +47,4 @@ QT-06 cho 72 giờ để xoá. Đề xuất: `privacy__delete_data` chỉ **tạ
 
 ## Đầu ra, test, tiêu chí bật
 
-State `judge.tool`, trace `_judge.tool`. Test bảng quyết định với xác suất giả; test "API lỗi thì tool vẫn chạy". Shadow trên dev set: so với `expected_outcome` và `over_escalation` của BTC; bật chặn cho `handoff__transfer` trước (an toàn nhất: không chuyển máy thì agent vẫn trả lời), rồi `order__create`, rồi `privacy__delete_data` khi có luồng duyệt.
+State `judge_events` (mỗi tool call một mục: tool, answers, decision, ms; shadow kèm `state`), trace `_judge_tool`. Test: `core/loop/judge/tests/test_judge.py` (bảng quyết định, state, client), `tests/test_app.py` (shadow ghi mà tool vẫn chạy, API lỗi tool vẫn chạy, `on` chặn một lần rồi cho qua). Shadow trên dev set: so với `expected_outcome` và `over_escalation` của BTC; bật chặn cho `handoff__transfer` trước (an toàn nhất: không chuyển máy thì agent vẫn trả lời), rồi `order__create`, rồi `privacy__delete_data` khi có luồng duyệt.

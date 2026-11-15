@@ -1,6 +1,6 @@
 # Spec: checkpoint (C) Verify — Jev chấm câu trả lời cuối
 
-Trạng thái: duyệt 2026-11-15; code ở `core/loop/judge/` chế độ shadow cùng ngày, kết quả ở `docs/eval/judge-shadow-2026-11-15.md`; chế độ `on` chưa nối vào graph. Lớp 1 (luật code) của cùng checkpoint đã chạy, xem `docs/architecture/guardrail.md` mục 2.
+Trạng thái: duyệt 2026-11-15; code ở `core/loop/judge/` chế độ shadow cùng ngày, kết quả ở `docs/eval/judge-shadow-2026-11-15.md`; chế độ `on` = cờ `judge:<finding>` vào `guard_events` từ bước observe (tối 2026-11-15); sinh lại khi `risk = 2` chưa nối (cần đường đồng bộ, xem bước 4). Lớp 1 (luật code) của cùng checkpoint đã chạy, xem `docs/architecture/guardrail.md` mục 2.
 
 ## Mục tiêu
 

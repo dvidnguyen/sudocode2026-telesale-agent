@@ -59,3 +59,87 @@ def test_judge_is_off_by_default_and_rejects_unknown_modes():
         pass
     else:
         raise AssertionError("expected ValueError")
+
+
+def test_tool_decision_follows_the_approve_table():
+    from core.loop.judge import decide
+    from core.loop.judge.decide import tool_decision
+
+    ok = {"confirmed": 0.9, "same_order": 0.85}
+    assert tool_decision("order__create", ok) == {"approved": True, "below": [], "unsettled": [], "action": "none"}
+    not_yet = {"confirmed": 0.2, "same_order": 0.9}
+    assert tool_decision("order__create", not_yet)["approved"] is False and tool_decision("order__create", not_yet)["below"] == ["confirmed"]
+    assert tool_decision("order__create", {"confirmed": 0.75, "same_order": 0.9})["approved"] is False  # 0.8 for orders, not 0.7
+    # handoff: either reason is enough
+    assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.9})["approved"] is True
+    refused = tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2})
+    assert refused["approved"] is False and refused["below"] == ["asked_person", "medical_or_legal"]
+    assert tool_decision("privacy__delete_data", {"delete_consent": 0.85})["approved"] is False  # 0.9 for deletion
+    assert tool_decision("privacy__delete_data", {"delete_consent": 0.5})["unsettled"] == ["delete_consent"]
+    # a block needs mode on AND the tool in BLOCKING_TOOLS (rollout one tool at a time)
+    assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2}, "on")["action"] == "none"
+    old = decide.BLOCKING_TOOLS
+    decide.BLOCKING_TOOLS = ("handoff__transfer",)
+    try:
+        assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2}, "on")["action"] == "block"
+        assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2}, "shadow")["action"] == "none"
+    finally:
+        decide.BLOCKING_TOOLS = old
+    # unknown tool or a missing answer: approved, the judge is not a condition
+    assert tool_decision("catalog__search", {})["approved"] is True
+    assert tool_decision("order__create", {"confirmed": 0.1})["approved"] is True
+
+
+def test_approve_state_shows_the_read_back_the_answers_and_the_call_args_only():
+    from core.loop.judge import approve_state
+
+    messages = [HumanMessage("lấy 1 máy AirPure Y nha em"),
+                AIMessage("Dạ em đọc lại đơn: 1 máy AirPure Y, 5.200.000đ, thanh toán COD, giao về [ADDRESS_1]. Mình xác nhận giúp em ạ?"),
+                HumanMessage("ok em"),
+                AIMessage("Dạ em lên đơn ngay ạ.", tool_calls=[{"name": "order__create", "id": "c1", "args": {
+                    "sku": "SKU-AP-Y", "qty": 1, "price_vnd": 5200000, "payment": "COD", "address": "12 Nguyễn Huệ", "phone_ref": "[PHONE_1]"}}])]
+    brief = {"products_advised": [{"sku": "SKU-AP-Y", "name": "AirPure Y", "price_quoted_vnd": 5200000}]}
+    state = approve_state(messages, messages[-1].tool_calls[0], brief)
+    assert state == {"tool_call": {"name": "order__create", "args": {"sku": "SKU-AP-Y", "qty": 1, "price_vnd": 5200000, "payment": "COD"}},
+                     "customer_turns_after": ["ok em"],
+                     "agent_recap": messages[1].text, "agent_now": "Dạ em lên đơn ngay ạ.",
+                     "brief_products": [{"sku": "SKU-AP-Y", "name": "AirPure Y"}]}
+    assert "12 Nguyễn Huệ" not in str(state) and "[PHONE_1]" not in str(state)
+    # handoff in the first turn: no read-back, the customer's turn is the evidence, the brief keeps only the reason
+    first = [HumanMessage("bé nhà chị bị hen dùng máy này được không"),
+             AIMessage("", tool_calls=[{"name": "handoff__transfer", "id": "h1", "args": {"brief": {
+                 "customer_name": "Hoa", "escalation_reason": "cau_hoi_y_te", "conversation_summary": "x" * 30,
+                 "escalation_reason_detail": "bé bị hen"}}}])]
+    state = approve_state(first, first[-1].tool_calls[0])
+    assert state == {"tool_call": {"name": "handoff__transfer", "args": {"brief": {"escalation_reason": "cau_hoi_y_te", "escalation_reason_detail": "bé bị hen"}}},
+                     "customer_turns_after": ["bé nhà chị bị hen dùng máy này được không"]}
+
+
+async def test_judge_approve_asks_only_the_tools_questions_and_reports_errors():
+    from core.loop.judge.questions import APPROVE_QUESTIONS
+
+    async def fake(state, qs):
+        assert tuple(qs) == APPROVE_QUESTIONS["handoff__transfer"]
+        return {"asked_person": 0.05, "medical_or_legal": 0.92}
+    out = await Judge(mode="shadow", ask=fake).approve({"customer_turns_after": ["x"]}, "handoff__transfer")
+    assert out["tool"] == "handoff__transfer" and out["decision"]["approved"] is True and out["state"] == {"customer_turns_after": ["x"]}
+
+    async def broken(state, qs):
+        raise TimeoutError
+    out = await Judge(mode="on", ask=broken).approve({}, "order__create")
+    assert out["error"] == "TimeoutError" and "decision" not in out
+
+
+def test_checkpoint_modes_can_differ_from_the_global_mode(monkeypatch):
+    monkeypatch.setenv("HARNESS_JUDGE", "shadow")
+    monkeypatch.setenv("HARNESS_JUDGE_APPROVE", "off")
+    judge = Judge()
+    assert judge.enabled and not judge.approve_enabled and judge.verify_mode == "shadow"
+    monkeypatch.setenv("HARNESS_JUDGE_VERIFY", "on")
+    assert Judge().verify_mode == "on" and Judge(approve_mode="on").approve_mode == "on"
+    try:
+        Judge(approve_mode="later")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError")

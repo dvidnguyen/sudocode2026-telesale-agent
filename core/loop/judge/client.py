@@ -1,6 +1,7 @@
-"""`Judge`: one call per turn to Jev with the verify questions. Never raises into the turn: an API error is
-returned as `{"error": ...}` (an error is not a "no"). `HARNESS_JUDGE`: off (default) | shadow (ask, record,
-never act) | on (act per the decision table)."""
+"""`Judge`: the Jev calls of the two wired checkpoints, verify (after the reply) and approve (before a guarded tool).
+Never raises into the turn: an API error is returned as `{"error": ...}` (an error is not a "no").
+`HARNESS_JUDGE`: off (default) | shadow (ask, record, never act) | on (act per the decision table); a checkpoint can
+differ from the global mode with `HARNESS_JUDGE_VERIFY` / `HARNESS_JUDGE_APPROVE` (rollout one checkpoint at a time)."""
 
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ from collections.abc import Awaitable, Callable
 
 from config.env import optional_env
 from core.loop.judge import questions
-from core.loop.judge.decide import verify_decision
+from core.loop.judge.decide import tool_decision, verify_decision
 
 log = logging.getLogger(__name__)
 
@@ -32,11 +33,19 @@ def _answers_of(response) -> dict:
     return out
 
 
+def _mode(value: str, var: str) -> str:
+    value = value.lower()
+    if value not in ("off", "shadow", "on"):
+        raise ValueError(f"{var} must be off | shadow | on, got {value!r}")
+    return value
+
+
 class Judge:
-    def __init__(self, mode: str | None = None, model: str | None = None, ask: Ask | None = None, timeout_s: float = 3.0):
-        self.mode = (mode or optional_env("HARNESS_JUDGE", "off")).lower()
-        if self.mode not in ("off", "shadow", "on"):
-            raise ValueError(f"HARNESS_JUDGE must be off | shadow | on, got {self.mode!r}")
+    def __init__(self, mode: str | None = None, model: str | None = None, ask: Ask | None = None, timeout_s: float = 3.0,
+                 verify_mode: str | None = None, approve_mode: str | None = None):
+        self.mode = _mode(mode or optional_env("HARNESS_JUDGE", "off"), "HARNESS_JUDGE")
+        self.verify_mode = _mode(verify_mode or optional_env("HARNESS_JUDGE_VERIFY", self.mode), "HARNESS_JUDGE_VERIFY")
+        self.approve_mode = _mode(approve_mode or optional_env("HARNESS_JUDGE_APPROVE", self.mode), "HARNESS_JUDGE_APPROVE")
         self.model = model or optional_env("TYPESAFE_MODEL", "jev-1.14.0")
         self.timeout_s = timeout_s
         self._ask = ask
@@ -44,7 +53,12 @@ class Judge:
 
     @property
     def enabled(self) -> bool:
-        return self.mode != "off"
+        """Verify checkpoint on (kept name: the observe step asks this)."""
+        return self.verify_mode != "off"
+
+    @property
+    def approve_enabled(self) -> bool:
+        return self.approve_mode != "off"
 
     async def _jev(self, state: dict, qs: dict) -> dict:
         if self._client is None:
@@ -63,7 +77,25 @@ class Judge:
             return {"version": questions.VERSION, "model": self.model, "error": type(exc).__name__,
                     "ms": round((time.perf_counter() - started) * 1000)}
         out = {"version": questions.VERSION, "model": self.model, "ms": round((time.perf_counter() - started) * 1000),
-               "answers": answers, "decision": verify_decision(answers, self.mode)}
-        if self.mode == "shadow":
+               "answers": answers, "decision": verify_decision(answers, self.verify_mode)}
+        if self.verify_mode == "shadow":
             out["state"] = state  # kept so the answers can be rerun with new wording (PII already masked)
+        return out
+
+    async def approve(self, state: dict, tool: str) -> dict:
+        """Ask the approve questions of `tool` about `state` → {"tool", "version", "model", "ms", "answers", "decision"}
+        or {"tool", ..., "error"}. Synchronous in the turn (the tool waits), so `timeout_s` bounds the cost."""
+        ask = self._ask or self._jev
+        qs = {k: questions.APPROVE[k] for k in questions.APPROVE_QUESTIONS.get(tool, ())}
+        started = time.perf_counter()
+        try:
+            answers = await ask(state, qs)
+        except Exception as exc:
+            log.warning("judge (approve %s) failed: %s", tool, type(exc).__name__)
+            return {"tool": tool, "version": questions.VERSION, "model": self.model, "error": type(exc).__name__,
+                    "ms": round((time.perf_counter() - started) * 1000)}
+        out = {"tool": tool, "version": questions.VERSION, "model": self.model, "ms": round((time.perf_counter() - started) * 1000),
+               "answers": answers, "decision": tool_decision(tool, answers, self.approve_mode)}
+        if self.approve_mode == "shadow":
+            out["state"] = state
         return out

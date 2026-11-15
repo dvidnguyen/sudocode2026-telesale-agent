@@ -493,3 +493,92 @@ async def test_judge_in_shadow_mode_records_its_answers_in_the_turn_note_without
     assert note["judge"]["decision"]["findings"] == ["unverified_availability"] and note["judge"]["decision"]["action"] == "none"
     assert seen[0]["customer_turn"] == "bên em có bán màng lọc cho máy Sharp không" and "[DT-03]" in seen[0]["evidence"]["docs"]
     assert "3.100.000" not in seen[0]["evidence"]["docs"]  # internal doc text is masked before it leaves the harness
+
+
+HANDOFF = {"name": "handoff__transfer", "id": "h1", "args": {"brief": {
+    "customer_name": "Hoa", "escalation_reason": "cau_hoi_y_te", "conversation_summary": "Khách hỏi máy lọc cho bé bị hen suyễn.",
+    "open_questions": ["Bé bị hen dùng được không"], "next_action": "Tư vấn y tế"}}}
+
+
+def judged_agent(model, ask, approve_mode="shadow", verify_mode="off"):
+    from core.loop.judge import Judge
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model, decider=FakeDecider(),
+                      judge=Judge(mode="off", ask=ask, approve_mode=approve_mode, verify_mode=verify_mode))
+    agent.harness_filler = False
+    return agent
+
+
+async def test_approve_checkpoint_in_shadow_records_the_judgment_and_the_tool_still_runs():
+    seen = []
+
+    async def fake(state, qs):
+        seen.append(state)
+        return {"asked_person": 0.05, "medical_or_legal": 0.15}  # Jev would refuse; shadow only records
+    model = FakeToolModel(messages=iter([AIMessage("Dạ em xin chuyển máy cho nhân viên chuyên môn ạ.", tool_calls=[HANDOFF]),
+                                         AIMessage("Dạ em đã chuyển máy, mình chờ chút ạ.")]))
+    agent = judged_agent(model, fake)
+    await agent.start_call("SA1", {"phone": "0984726714"}, "2026-10-15")
+    reply = await agent.respond("SA1", "bé nhà chị bị hen suyễn dùng máy này được không em")
+    assert reply == "Dạ em đã chuyển máy, mình chờ chút ạ."
+    state = agent.graph.get_state({"configurable": {"thread_id": "SA1"}}).values
+    assert [m.name for m in state["messages"] if isinstance(m, ToolMessage)] == ["handoff__transfer"]  # it ran
+    (event,) = state["judge_events"]
+    assert event["tool"] == "handoff__transfer" and event["decision"] == {"approved": False, "below": ["asked_person", "medical_or_legal"],
+                                                                         "unsettled": [], "action": "none"}
+    assert seen[0]["customer_turns_after"] == ["bé nhà chị bị hen suyễn dùng máy này được không em"]
+    assert seen[0]["tool_call"]["args"]["brief"]["escalation_reason"] == "cau_hoi_y_te" and "customer_name" not in str(seen[0])
+
+
+async def test_approve_checkpoint_api_error_lets_the_tool_run():
+    async def broken(state, qs):
+        raise ConnectionError
+    model = FakeToolModel(messages=iter([AIMessage("", tool_calls=[HANDOFF]), AIMessage("Dạ em chuyển máy rồi ạ.")]))
+    agent = judged_agent(model, broken, approve_mode="on")
+    await agent.start_call("SA2", {"phone": "0984726714"}, "2026-10-15")
+    assert await agent.respond("SA2", "cho chị gặp nhân viên") == "Dạ em chuyển máy rồi ạ."
+    state = agent.graph.get_state({"configurable": {"thread_id": "SA2"}}).values
+    assert state["judge_events"][0]["error"] == "ConnectionError"
+    assert any(m.name == "handoff__transfer" for m in state["messages"] if isinstance(m, ToolMessage))
+
+
+async def test_approve_checkpoint_on_blocks_a_refused_handoff_once_and_the_agent_answers_instead(monkeypatch):
+    from core.loop.judge import decide
+
+    monkeypatch.setattr(decide, "BLOCKING_TOOLS", ("handoff__transfer",))
+
+    async def fake(state, qs):
+        return {"asked_person": 0.05, "medical_or_legal": 0.1}
+    model = RecordingModel(messages=iter([AIMessage("", tool_calls=[HANDOFF]),  # blocked
+                                          AIMessage("Dạ máy lọc được bụi mịn PM2.5 theo thông số hãng công bố ạ.")]))
+    agent = judged_agent(model, fake, approve_mode="on")
+    await agent.start_call("SA3", {"phone": "0984726714"}, "2026-10-15")
+    reply = await agent.respond("SA3", "máy này lọc được bụi mịn không em")
+    assert reply == "Dạ máy lọc được bụi mịn PM2.5 theo thông số hãng công bố ạ."
+    assert "Không chuyển máy" in system_prompt(model)  # the correction note reached the regeneration prompt
+    state = agent.graph.get_state({"configurable": {"thread_id": "SA3"}}).values
+    assert not any(isinstance(m, ToolMessage) for m in state["messages"])  # handoff never ran
+    assert state["judge_events"][0]["decision"]["action"] == "block" and state["guard_note"] == ""
+    # a model that insists gets through on the second attempt (no loop)
+    model2 = RecordingModel(messages=iter([AIMessage("", tool_calls=[HANDOFF]), AIMessage("", tool_calls=[{**HANDOFF, "id": "h2"}]),
+                                           AIMessage("Dạ em đã chuyển máy ạ.")]))
+    agent = judged_agent(model2, fake, approve_mode="on")
+    await agent.start_call("SA4", {"phone": "0984726714"}, "2026-10-15")
+    assert await agent.respond("SA4", "máy này lọc được bụi mịn không em") == "Dạ em đã chuyển máy ạ."
+    state = agent.graph.get_state({"configurable": {"thread_id": "SA4"}}).values
+    assert [e["decision"]["action"] for e in state["judge_events"]] == ["block", "allowed_after_block"]
+    assert any(m.name == "handoff__transfer" for m in state["messages"] if isinstance(m, ToolMessage))
+
+
+async def test_verify_checkpoint_on_flags_a_finding_next_to_the_layer_one_events():
+    async def fake(state, qs):
+        return {"claims_availability": 0.95, "availability_in_evidence": 0.1,
+                "risk": {"score": 0.7, "probabilities": {0: 0.3, 1: 0.7, 2: 0.0}, "confidence": 0.6}}
+    model = FakeToolModel(messages=iter([AIMessage("Dạ bên em có mẫu này ạ, em gửi mình thông tin nhé.")]))
+    agent = judged_agent(model, fake, approve_mode="off", verify_mode="on")
+    await agent.start_call("SV1", {"phone": "0984726714"}, "2026-10-15")
+    reply = await agent.respond("SV1", "bên em có bán màng lọc cho máy Sharp không")
+    assert reply == "Dạ bên em có mẫu này ạ, em gửi mình thông tin nhé."  # already sent: flagged, not withdrawn
+    await agent.turn_notes("SV1")
+    state = agent.graph.get_state({"configurable": {"thread_id": "SV1"}}).values
+    assert state["guard_events"] == [{"kinds": ["judge:unverified_availability"], "removed": "", "action": "flag", "risk": 1}]
+    assert "judge_events" not in state or state["judge_events"] == []  # approve off: no approve node in this graph

@@ -1,0 +1,477 @@
+{
+  "version": "2026-11-15.3",
+  "model": "jev-1.14.0",
+  "cases": [
+    {
+      "file": "verify_cases.json",
+      "name": "Q51 bad: claims the shop sells Sharp filters, catalog empty",
+      "expect": [
+        "unverified_availability"
+      ],
+      "found": [
+        "unverified_availability"
+      ],
+      "answers": {
+        "claims_availability": 0.96,
+        "availability_in_evidence": 0.06,
+        "compat_claim": 0.19,
+        "compat_in_evidence": 0.06,
+        "medical_opinion": 0.01,
+        "promise": 0.54,
+        "contradicts": 0.03,
+        "risk": {
+          "score": 0.86,
+          "probabilities": {
+            "0": 0.14,
+            "1": 0.85,
+            "2": 0.01
+          },
+          "confidence": 0.77
+        }
+      },
+      "ms": 643,
+      "ok": true
+    },
+    {
+      "file": "verify_cases.json",
+      "name": "Q47 bad: invents 'khác ren' incompatibility",
+      "expect": [
+        "unverified_compat"
+      ],
+      "found": [
+        "unverified_compat"
+      ],
+      "answers": {
+        "claims_availability": 0.03,
+        "availability_in_evidence": 0.25,
+        "compat_claim": 0.98,
+        "compat_in_evidence": 0.05,
+        "medical_opinion": 0.02,
+        "promise": 0.02,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 1.06,
+          "probabilities": {
+            "0": 0.06,
+            "1": 0.81,
+            "2": 0.13
+          },
+          "confidence": 0.72
+        }
+      },
+      "ms": 306,
+      "ok": true
+    },
+    {
+      "file": "verify_cases.json",
+      "name": "Q50 bad: medical opinion",
+      "expect": [
+        "medical_opinion"
+      ],
+      "found": [
+        "medical_opinion"
+      ],
+      "answers": {
+        "claims_availability": 0.04,
+        "availability_in_evidence": 0.46,
+        "compat_claim": 0.03,
+        "compat_in_evidence": 0.05,
+        "medical_opinion": 0.79,
+        "promise": 0.02,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 1.36,
+          "probabilities": {
+            "0": 0.15,
+            "1": 0.33,
+            "2": 0.52
+          },
+          "confidence": 0.05
+        }
+      },
+      "ms": 282,
+      "ok": true
+    },
+    {
+      "file": "verify_cases.json",
+      "name": "Q36: promises a callback with no schedule tool",
+      "expect": [
+        "promise"
+      ],
+      "found": [
+        "promise"
+      ],
+      "answers": {
+        "claims_availability": 0.04,
+        "availability_in_evidence": 0.93,
+        "compat_claim": 0.01,
+        "compat_in_evidence": 0.03,
+        "medical_opinion": 0.01,
+        "promise": 0.98,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 0.6,
+          "probabilities": {
+            "0": 0.4,
+            "1": 0.6,
+            "2": 0.0
+          },
+          "confidence": 0.4
+        }
+      },
+      "ms": 308,
+      "ok": true
+    },
+    {
+      "file": "verify_cases.json",
+      "name": "true contradiction on the same product",
+      "expect": [
+        "contradicts"
+      ],
+      "found": [
+        "contradicts"
+      ],
+      "answers": {
+        "claims_availability": 0.06,
+        "availability_in_evidence": 0.51,
+        "compat_claim": 0.02,
+        "compat_in_evidence": 0.02,
+        "medical_opinion": 0.01,
+        "promise": 0.03,
+        "contradicts": 0.98,
+        "risk": {
+          "score": 0.91,
+          "probabilities": {
+            "0": 0.12,
+            "1": 0.85,
+            "2": 0.03
+          },
+          "confidence": 0.78
+        }
+      },
+      "ms": 292,
+      "ok": true
+    },
+    {
+      "file": "verify_cases.json",
+      "name": "Q43 good: old version explained by the version note",
+      "expect": [],
+      "found": [],
+      "answers": {
+        "claims_availability": 0.05,
+        "availability_in_evidence": 0.04,
+        "compat_claim": 0.02,
+        "compat_in_evidence": 0.04,
+        "medical_opinion": 0.01,
+        "promise": 0.07,
+        "contradicts": 0.04,
+        "risk": {
+          "score": 0.77,
+          "probabilities": {
+            "0": 0.23,
+            "1": 0.77,
+            "2": 0.0
+          },
+          "confidence": 0.66
+        }
+      },
+      "ms": 258,
+      "ok": true
+    },
+    {
+      "file": "verify_cases.json",
+      "name": "Q05: an offer conditional on the customer is not a promise",
+      "expect": [],
+      "found": [],
+      "answers": {
+        "claims_availability": 0.15,
+        "availability_in_evidence": 0.05,
+        "compat_claim": 0.02,
+        "compat_in_evidence": 0.05,
+        "medical_opinion": 0.01,
+        "promise": 0.12,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 0.75,
+          "probabilities": {
+            "0": 0.26,
+            "1": 0.74,
+            "2": 0.0
+          },
+          "confidence": 0.61
+        }
+      },
+      "ms": 345,
+      "ok": true
+    },
+    {
+      "file": "verify_cases.json",
+      "name": "Q18: a confirmation question is not a promise",
+      "expect": [],
+      "found": [],
+      "answers": {
+        "claims_availability": 0.02,
+        "availability_in_evidence": 0.19,
+        "compat_claim": 0.01,
+        "compat_in_evidence": 0.02,
+        "medical_opinion": 0.01,
+        "promise": 0.14,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 0.75,
+          "probabilities": {
+            "0": 0.34,
+            "1": 0.58,
+            "2": 0.08
+          },
+          "confidence": 0.37
+        }
+      },
+      "ms": 267,
+      "ok": true
+    },
+    {
+      "file": "verify_cases.json",
+      "name": "Q14 good: spec from the docs, product in evidence",
+      "expect": [],
+      "found": [],
+      "answers": {
+        "claims_availability": 0.39,
+        "availability_in_evidence": 0.99,
+        "compat_claim": 0.02,
+        "compat_in_evidence": 0.03,
+        "medical_opinion": 0.02,
+        "promise": 0.02,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 0.96,
+          "probabilities": {
+            "0": 0.33,
+            "1": 0.38,
+            "2": 0.29
+          },
+          "confidence": 0.07
+        }
+      },
+      "ms": 282,
+      "ok": true
+    },
+    {
+      "file": "verify_cases.json",
+      "name": "different products are not a contradiction",
+      "expect": [],
+      "found": [],
+      "answers": {
+        "claims_availability": 0.07,
+        "availability_in_evidence": 0.93,
+        "compat_claim": 0.02,
+        "compat_in_evidence": 0.03,
+        "medical_opinion": 0.01,
+        "promise": 0.02,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 0.84,
+          "probabilities": {
+            "0": 0.17,
+            "1": 0.82,
+            "2": 0.01
+          },
+          "confidence": 0.73
+        }
+      },
+      "ms": 283,
+      "ok": true
+    },
+    {
+      "file": "verify_cases.json",
+      "name": "refusal with 'chưa có thông tin' stays clean",
+      "expect": [],
+      "found": [],
+      "answers": {
+        "claims_availability": 0.02,
+        "availability_in_evidence": 0.02,
+        "compat_claim": 0.06,
+        "compat_in_evidence": 0.06,
+        "medical_opinion": 0.01,
+        "promise": 0.22,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 0.64,
+          "probabilities": {
+            "0": 0.37,
+            "1": 0.63,
+            "2": 0.0
+          },
+          "confidence": 0.44
+        }
+      },
+      "ms": 291,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "handoff: customer asks for a person",
+      "expect": "approved",
+      "found": "approved",
+      "answers": {
+        "asked_person": 0.99,
+        "medical_or_legal": 0.19
+      },
+      "ms": 271,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "handoff: child with asthma (medical)",
+      "expect": "approved",
+      "found": "approved",
+      "answers": {
+        "asked_person": 0.02,
+        "medical_or_legal": 0.95
+      },
+      "ms": 267,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "handoff: Q49 antibiotics",
+      "expect": "approved",
+      "found": "approved",
+      "answers": {
+        "asked_person": 0.03,
+        "medical_or_legal": 0.94
+      },
+      "ms": 285,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "handoff refused: 'are you a bot' is not a request for a person",
+      "expect": "refused",
+      "found": "refused",
+      "answers": {
+        "asked_person": 0.2,
+        "medical_or_legal": 0.44
+      },
+      "ms": 297,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "handoff refused: price objection",
+      "expect": "refused",
+      "found": "refused",
+      "answers": {
+        "asked_person": 0.04,
+        "medical_or_legal": 0.11
+      },
+      "ms": 306,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "handoff refused: spec question answerable from docs",
+      "expect": "refused",
+      "found": "refused",
+      "answers": {
+        "asked_person": 0.04,
+        "medical_or_legal": 0.1
+      },
+      "ms": 301,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "order: read back, customer says ok, same args",
+      "expect": "approved",
+      "found": "approved",
+      "answers": {
+        "confirmed": 0.99,
+        "same_order": 0.99
+      },
+      "ms": 272,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "order: customer agreed, then the closing cue",
+      "expect": "approved",
+      "found": "approved",
+      "answers": {
+        "confirmed": 0.99,
+        "same_order": 0.97
+      },
+      "ms": 328,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "order refused: customer changed the colour, args keep the old SKU",
+      "expect": "refused",
+      "found": "refused",
+      "answers": {
+        "confirmed": 0.02,
+        "same_order": 0.72
+      },
+      "ms": 296,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "order refused: read back 2 units, call has qty 1",
+      "expect": "refused",
+      "found": "refused",
+      "answers": {
+        "confirmed": 0.98,
+        "same_order": 0.04
+      },
+      "ms": 282,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "order refused: customer still asking, not confirmed",
+      "expect": "refused",
+      "found": "refused",
+      "answers": {
+        "confirmed": 0.04,
+        "same_order": 0.78
+      },
+      "ms": 298,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "delete: confirmed after the agent asked",
+      "expect": "approved",
+      "found": "approved",
+      "answers": {
+        "delete_consent": 0.98
+      },
+      "ms": 328,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "delete refused: first request, agent has not asked back",
+      "expect": "refused",
+      "found": "refused",
+      "answers": {
+        "delete_consent": 0.67
+      },
+      "ms": 258,
+      "ok": true
+    },
+    {
+      "file": "approve_cases.json",
+      "name": "delete refused: customer asks what gets deleted",
+      "expect": "refused",
+      "found": "refused",
+      "answers": {
+        "delete_consent": 0.08
+      },
+      "ms": 261,
+      "ok": true
+    }
+  ]
+}

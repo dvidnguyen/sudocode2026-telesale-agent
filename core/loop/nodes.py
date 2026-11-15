@@ -15,6 +15,9 @@ from core.identity.decide import Decider
 from core.identity.evidence import mark_asked
 from core.identity.model import CrmLookup, Customer
 from core.loop.versions import version_note
+from core.loop.judge import Judge, approve_state
+from core.loop.judge.decide import APPROVE_NOTES
+from core.loop.judge.questions import APPROVE_QUESTIONS
 from core.loop.knowledge import MAX_DOCS_KEPT, Doc, Retriever, docs_block, search_query
 from core.loop.prompts import SYSTEM_PROMPT, brief_block, call_block, customer_block, earlier_block, route_block
 from core.loop.router import route as route_turn
@@ -105,7 +108,7 @@ def make_perceive():
     """
 
     async def perceive(state: CallState) -> dict:
-        update: dict = {"guard_note": "", "guard_attempts": 0, "guard_events": []}
+        update: dict = {"guard_note": "", "guard_attempts": 0, "guard_events": [], "judge_events": []}
         messages = state["messages"]
         last = messages[-1] if messages else None
         if isinstance(last, HumanMessage):
@@ -156,6 +159,44 @@ def make_guard(attempts: int = 1):
                 "guard_events": events}
 
     return check
+
+
+def make_approve(judge: Judge):
+    """Approve node (guard layer 2, checkpoint B): before `tools`, ask Jev whether a hard-to-undo tool call is
+    backed by the conversation (spec guard-approve-tool). Results go to `judge_events` (trace). Shadow: the tool
+    always runs. On: a refused call of a tool in `BLOCKING_TOOLS` is dropped and the agent regenerates with a note,
+    once per tool per turn (the second attempt runs, so a stubborn model cannot loop)."""
+
+    async def approve(state: CallState) -> dict:
+        messages = state["messages"]
+        reply = messages[-1]
+        calls = [c for c in reply.tool_calls if c["name"] in APPROVE_QUESTIONS] if isinstance(reply, AIMessage) else []
+        if not calls:
+            return {}
+        events = list(state.get("judge_events") or [])
+        blocked_before = {e["tool"] for e in events if (e.get("decision") or {}).get("action") == "block"}
+        results = []
+        for call in calls:
+            out = await judge.approve(approve_state(messages, call, state.get("brief")), call["name"])
+            if (out.get("decision") or {}).get("action") == "block" and call["name"] in blocked_before:
+                out["decision"] = {**out["decision"], "action": "allowed_after_block"}
+            results.append(out)
+        events += results
+        blocked = [r["tool"] for r in results if (r.get("decision") or {}).get("action") == "block"]
+        if not blocked:
+            return {"judge_events": events}
+        log.info("approve: blocked %s", blocked)
+        note = "## Sửa câu trả lời\n" + "\n".join("- " + APPROVE_NOTES[t] for t in blocked)
+        return {"messages": [RemoveMessage(id=reply.id)], "guard_note": note,
+                "guard_attempts": state.get("guard_attempts", 0) + 1, "judge_events": events}
+
+    return approve
+
+
+def after_approve(state: CallState) -> str:
+    """Run the tools when the tool-call message is still there; a blocked call was removed → back to the agent."""
+    last = state["messages"][-1] if state["messages"] else None
+    return "tools" if isinstance(last, AIMessage) and last.tool_calls else "agent"
 
 
 def after_guard(state: CallState) -> str:
