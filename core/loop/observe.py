@@ -65,6 +65,7 @@ class TurnNote:
     facts: dict[str, str] = field(default_factory=dict)  # profile slot → value said by the customer this turn
     facts_used: list[str] = field(default_factory=list)  # slots from earlier calls used in this turn
     source: str = "rules"  # rules | llm | llm_failed
+    judge: dict | None = None  # guard layer 2 (core/loop/judge) result for this turn, when enabled
 
     def to_dict(self) -> dict:
         return asdict(self)

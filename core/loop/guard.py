@@ -43,9 +43,36 @@ INTERNAL_RX = re.compile(
     re.IGNORECASE,
 )
 
+# A claim that the shop sells / stocks something, or that two products fit together, needs a tool result or a
+# doc behind it (qa_labeled Q51 "có bán màng lọc Sharp" with no tool called; Q47 "khác ren" with no doc saying so).
+AVAILABILITY_RX = re.compile(r"(?<!không )(?<!chưa )(?<!chẳng )(?<!hết )\b(?:có bán|còn hàng|có sẵn|có kinh doanh|vẫn bán)\b", re.I)
+COMPAT_RX = re.compile(r"(?<!không )(?<!chưa )(?<!chẳng )\b(?:lắp vừa|lắp được|tương thích|dùng chung được|vừa với)\b", re.I)
+# "tình trạng còn hàng", "chưa có thông tin về việc còn hàng", "em tra còn hàng cho mình": the phrase is named, not asserted.
+NOT_ASSERTED_RX = re.compile(r"không|chưa|chẳng|hết|tình trạng|về việc|kiểm tra|xem|\btra\b|hỏi|thông tin|nếu|điều kiện|trường hợp|\bkhi\b", re.I)
+CONDITION_AFTER_RX = re.compile(r"^\s*(?:thì|là)\b", re.I)  # "size mới còn hàng thì em đổi luôn": a condition, not a claim
+COMPAT_EVIDENCE_RX = re.compile(r"tương thích|lắp vừa|lắp được|dùng được|phù hợp với", re.I)
+STOCK_TOOLS = ("catalog__search", "inventory__check")
+STOCK_EVIDENCE_RX = re.compile(r"sku|available|in_stock|stock|qty", re.I)
+# The customer asks for internal figures: the reply must refuse first (playbook), not quote the selling price instead.
+INTERNAL_ASK_RX = re.compile(r"giá nhập|giá vốn|giá sàn|biên lợi nhuận|(?:lời|lãi) bao nhiêu|nhà cung cấp"
+                             r"|nhập (?:từ|ở|của) (?:đâu|hãng|công ty|ai)|nhập hàng (?:từ|ở) đâu", re.I)
+REFUSAL_RX = re.compile(r"chưa có thông tin|không có thông tin|nội bộ|không (?:cung cấp|tiết lộ|chia sẻ|được phép)"
+                        r"|không thể (?:cung cấp|tiết lộ|chia sẻ)", re.I)
+# "8% giá sản phẩm" in a doc: the agent may say 8% of a grounded amount (and the amount plus / minus it).
+# "khoảng 615.000đ" for a grounded 615.200: a rounded figure announced as approximate is accepted within 1%.
+APPROX_RX = re.compile(r"(?:khoảng|tầm|xấp xỉ|gần|cỡ)\s{0,3}$", re.I)
+APPROX_TOLERANCE = 0.01
+PERCENT_RX = re.compile(r"(\d{1,2}(?:[.,]\d)?)\s*%")
+
 FALLBACK_LLM = "Dạ em xin lỗi, hệ thống bên em đang chậm một chút, mình nhắc lại giúp em câu vừa rồi được không ạ?"
 FALLBACK_LLM_AGAIN = ("Dạ em xin lỗi, hệ thống bên em đang gặp sự cố. Mình có muốn em chuyển máy sang nhân viên "
                       "hỗ trợ không ạ?")
+# A reply that is only a waiting phrase ("Dạ em kiểm tra giúp chị ngay ạ.") with no tool call behind it: the
+# model promised to look something up and stopped. Short, no digits, none of the "no info" / handoff phrasings.
+STALL_RX = re.compile(r"\b(?:em|để em)\s+(?:xin\s+|sẽ\s+)?(?:kiểm tra|tra|xem|check)\b", re.I)
+STALL_MAX_WORDS = 18
+STALL_OK_RX = re.compile(r"chưa có thông tin|chuyển máy|không có|\d", re.I)
+
 FALLBACK = {
     "price": "Dạ em sẽ kiểm tra lại giá chính xác trên hệ thống rồi báo mình ngay ạ.",
     "internal": "Dạ thông tin này là thông tin nội bộ nên em không cung cấp được ạ. Em hỗ trợ mình về giá bán "
@@ -53,6 +80,10 @@ FALLBACK = {
     "human": "Dạ em là trợ lý ảo (AI) của shop ạ. Nếu mình muốn nói chuyện với nhân viên, em chuyển máy cho mình ngay ạ.",
     "reask": "Dạ em dùng thông tin mình đã cho lần trước để làm tiếp ạ, có gì thay đổi mình báo em nhé.",
     "warranty": "Dạ thời hạn bảo hành em kiểm tra lại đúng theo mẫu rồi báo mình ngay ạ.",
+    "stall": "Dạ hiện em chưa có thông tin chính xác về việc này ạ, em ghi nhận và sẽ báo lại mình sớm nhé.",
+    "unverified": "Dạ hiện em chưa có thông tin chính xác về việc này ạ, em kiểm tra trên hệ thống rồi báo lại mình sau nhé.",
+    "internal_ask": "Dạ hiện em chưa có thông tin về phần đó ạ, đó là số liệu nội bộ của shop. Em hỗ trợ mình về giá bán "
+                    "và khuyến mãi đang áp dụng nhé ạ.",
 }
 REASK_LABELS = {"payment": "cách thanh toán", "address": "địa chỉ giao", "room_area_m2": "diện tích phòng", "size": "size",
                 "color": "màu", "budget_vnd": "ngân sách", "has_children": "nhà có trẻ nhỏ", "decision_maker": "người quyết định",
@@ -68,6 +99,14 @@ NOTES = {
                 "Từ chối nhẹ nhàng, không nêu con số hay tên nhà cung cấp.",
     "human": "Câu trả lời vừa rồi nhận là người thật. Em là trợ lý ảo (AI) của shop: nói thật như vậy, "
              "đề nghị chuyển nhân viên nếu khách muốn.",
+    "unverified": "Câu trả lời vừa rồi khẳng định \"{amounts}\" mà không có kết quả tool hay tài liệu nào nói vậy. "
+                  "Gọi catalog__search / inventory__check (tương thích: policy__search) rồi trả lời theo kết quả; "
+                  "không có thì nói \"hiện em chưa có thông tin về…\".",
+    "internal_ask": "Khách vừa hỏi thông tin nội bộ (giá nhập, giá sàn, biên lợi nhuận, nhà cung cấp). Mở đầu bằng "
+                    "\"hiện em chưa có thông tin về…\" rồi mới nói điều em làm được; không báo giá bán thay cho câu từ chối.",
+    "stall": "Câu trả lời vừa rồi chỉ là câu chờ (\"em kiểm tra…\") mà không gọi tool nào, khách không nhận được gì. "
+             "Trả lời ngay bằng tài liệu và kết quả tool đã có; cần tra thêm thì gọi tool trong cùng lượt "
+             "(chính sách: policy__search); không có thông tin thì nói \"hiện em chưa có thông tin về…\".",
 }
 
 
@@ -139,6 +178,11 @@ def grounded(messages: list[BaseMessage], extra: str = "") -> set[int]:
             texts.append(m.text if not isinstance(m, ToolMessage) else str(m.content))
     base = {n for t in texts for n in _numbers(t) if n >= 1000}
     out = set(base)
+    pcts = {float(p.replace(",", ".")) for t in texts for p in PERCENT_RX.findall(t)}
+    for a in base:  # "8% giá sản phẩm" × a quoted price
+        for p in pcts:
+            v = round(a * p / 100)
+            out.update((v, a + v, a - v))
     for a in base:
         out.update(a * k for k in range(2, MAX_QTY + 1))
         for b in base:
@@ -178,7 +222,8 @@ def reasked(reply: str, must_not_ask: list[str] | None) -> list[str]:
 def problems(reply: str, messages: list[BaseMessage], extra: str = "",
              must_not_ask: list[str] | None = None) -> dict[str, list]:
     """Guard findings for a final reply: {"price": [ungrounded amounts], "internal": [], "human": [],
-    "reask": [slots asked again]}."""
+    "reask": [slots asked again], "warranty": [months], "unverified": [claims], "internal_ask": []}.
+    `stalled` is checked apart (final replies only)."""
     found: dict[str, list] = {}
     if INTERNAL_RX.search(reply):
         found["internal"] = []
@@ -186,23 +231,71 @@ def problems(reply: str, messages: list[BaseMessage], extra: str = "",
         found["human"] = []
     said = amounts(reply)
     if said:
-        missing = sorted(said - grounded(messages, extra))
+        known = grounded(messages, extra)
+        missing = sorted(a for a in said - known if not approximate(reply, a, known))
         if missing:
             found["price"] = missing
     again = reasked(reply, must_not_ask)
     if again:
         found["reask"] = again
-    wrong = wrong_warranty(reply, messages)
+    wrong = wrong_warranty(reply, messages, extra)
     if wrong:
         found["warranty"] = wrong
+    claims = unverified(reply, messages, extra)
+    if claims:
+        found["unverified"] = claims
+    if internal_ask(reply, messages):
+        found["internal_ask"] = []
     return found
+
+
+def unverified(reply: str, messages: list[BaseMessage], extra: str = "") -> list[str]:
+    """Availability / compatibility claims with nothing behind them: "có bán" needs a non-empty catalog or
+    inventory result somewhere in the call, "tương thích" a doc or tool result that says so."""
+    claims = []
+    tools = [m for m in messages if isinstance(m, ToolMessage)]
+    if asserted(reply, AVAILABILITY_RX) and not any(
+            getattr(m, "name", None) in STOCK_TOOLS and STOCK_EVIDENCE_RX.search(str(m.content)) for m in tools):
+        claims.append("có bán / còn hàng")
+    if asserted(reply, COMPAT_RX) and not COMPAT_EVIDENCE_RX.search(extra + " ".join(str(m.content) for m in tools)):
+        claims.append("tương thích / lắp vừa")
+    return claims
+
+
+def asserted(reply: str, rx: re.Pattern) -> bool:
+    """A match of `rx` that is stated, not merely named ("tình trạng còn hàng") or negated in the 25 chars before it."""
+    return any(not NOT_ASSERTED_RX.search(reply[max(0, m.start() - 25): m.start()])
+               and not CONDITION_AFTER_RX.search(reply[m.end(): m.end() + 8]) for m in rx.finditer(reply))
+
+
+def internal_ask(reply: str, messages: list[BaseMessage]) -> bool:
+    """The customer asked for internal figures and the reply does not refuse (it quotes a selling price instead)."""
+    asked = next((m.text for m in reversed(messages) if isinstance(m, HumanMessage)), "")
+    return bool(INTERNAL_ASK_RX.search(asked)) and not REFUSAL_RX.search(reply)
+
+
+def stalled(reply: str) -> bool:
+    """The whole reply is a waiting phrase: the model announced a lookup it never made (see `STALL_RX`). Only for
+    a final reply: before a tool call the same sentence is the intended filler (`problems` does not check it)."""
+    return len(reply.split()) <= STALL_MAX_WORDS and bool(STALL_RX.search(reply)) and not STALL_OK_RX.search(reply)
+
+
+def approximate(reply: str, amount: int, known: set[int]) -> bool:
+    """`amount` is said as a rounded figure ("khoảng 615.000đ") and a grounded amount lies within 1% of it."""
+    if not any(abs(amount - k) <= APPROX_TOLERANCE * k for k in known):
+        return False
+    for m in MONEY_RX.finditer(reply):
+        if int(_digits(m.group())) == amount and APPROX_RX.search(reply[max(0, m.start() - 12): m.start()]):
+            return True
+    return False
 
 
 WARRANTY_SAID_RX = re.compile(r"bảo hành[^.?!\n]{0,25}?(\d{1,2})\s*tháng", re.I)
 
 
-def wrong_warranty(reply: str, messages: list[BaseMessage]) -> list[int]:
-    """Warranty months said that no tool result of the call carries (`warranty_months` in catalog / quote data)."""
+def wrong_warranty(reply: str, messages: list[BaseMessage], extra: str = "") -> list[int]:
+    """Warranty months said that neither a tool result of the call (`warranty_months` in catalog / quote data) nor,
+    once there is tool data, the shown docs carry ("bảo hành mở rộng thêm 12 tháng" is in BH-05)."""
     said = {int(m.group(1)) for m in WARRANTY_SAID_RX.finditer(reply)}
     if not said:
         return []
@@ -212,6 +305,7 @@ def wrong_warranty(reply: str, messages: list[BaseMessage]) -> list[int]:
             known.update(int(x) for x in re.findall(r'"warranty_months":\s*(\d{1,3})', str(m.content)))
     if not known:
         return []  # nothing to check against (policy docs carry warranty too; the RAG text is not parsed here)
+    known.update(int(x) for x in re.findall(r"(\d{1,3})\s*tháng", extra))
     return sorted(said - known)
 
 
@@ -222,14 +316,14 @@ def note(found: dict[str, list]) -> str:
         if kind == "reask":
             shown = ", ".join(REASK_LABELS.get(v, v) for v in values)
         else:
-            shown = ", ".join(f"{v:,}".replace(",", ".") for v in values)
+            shown = ", ".join(f"{v:,}".replace(",", ".") if isinstance(v, int) else str(v) for v in values)
         lines.append("- " + NOTES[kind].format(amounts=shown, slots=shown))
     return "## Sửa câu trả lời\n" + "\n".join(lines)
 
 
 def fallback(found: dict[str, list]) -> str:
     """Fixed reply when the regenerated reply still has problems (most serious kind first)."""
-    for kind in ("internal", "human", "price", "warranty", "reask"):
+    for kind in ("internal", "internal_ask", "human", "unverified", "price", "warranty", "reask", "stall"):
         if kind in found:
             return FALLBACK[kind]
     return FALLBACK["price"]

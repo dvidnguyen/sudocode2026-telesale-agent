@@ -1,0 +1,141 @@
+# ui/CLAUDE.md — Web UI cho telesale (C.6)
+
+> Đọc `../CLAUDE.md` và `../docs/plan-m1/c6-san-pham-demo.md` trước. UI **không có logic AI**: mọi thứ đi qua gateway API bọc `CallAgent`.
+
+## Mục tiêu (checklist C.6)
+
+1. Khung hội thoại: khách nhắn, agent trả lời stream từng câu (như CLI `harness-chat`).
+2. Call Brief hiện ngay khi khách quen gọi / nhắn lại (dữ liệu `start_call` trả về, đúng `BTC-Data-Vong1-TEAMS/schemas/call_brief.schema.json`, hiển thị thẳng).
+3. Dòng thời gian bộ nhớ của khách: các cuộc trước (`episodes`) và sự kiện (`episode_events`), đã có trong Postgres, chưa có view.
+4. Kết thúc cuộc gọi: hiện kết quả ghi memory (`outcome`, số `writes`, `summary_ok`).
+
+Demo 3 cuộc trong video (xem c6): lần đầu → quay lại có Brief → gọi lại đổi size / hỏi vận đơn.
+
+## Stack
+
+- Next.js 16 (App Router, RSC) + TypeScript + Tailwind v4. Package manager: **pnpm** (Node 26, pnpm 11 có sẵn).
+- shadcn/ui style `base-nova`, base **Base UI** (`@base-ui/react`, không phải Radix): trigger tuỳ biến dùng `render`, không `asChild`. Icon `lucide-react`. Đọc `.claude/skills/shadcn/rules/base-vs-radix.md` khi viết component.
+- `AGENTS.md` do `next dev` sinh: Next 16 khác bản cũ, đọc `node_modules/next/dist/docs/` trước khi viết code route / data fetching.
+- Backend: FastAPI trong `../gateway/api.py` (entry point `harness-api`), chạy cùng Postgres + Qdrant như CLI. Trình duyệt gọi gateway qua rewrite same-origin `/api/gw/*` → `API_URL` (biến server-side, không `NEXT_PUBLIC_`), cookie đi theo request nên gateway tự xác thực.
+- Auth: JWT do gateway phát (`core/auth`), Next chỉ giữ token trong cookie httpOnly và kiểm chữ ký bằng `jose` (cùng `AUTH_JWT_SECRET`). Xem mục Auth bên dưới.
+- Stream trả lời qua SSE (`text/event-stream`), không WebSocket. Không dùng server actions của Next để gọi Python.
+- Không thêm state manager, không thêm UI kit nặng. Fetch + React state đủ cho demo. Component tự viết, Tailwind thuần.
+
+## Cấu trúc
+
+```text
+ui/
+├── app/
+│   ├── layout.tsx                Root: font Geist (biến `--font-sans` / `--font-mono` theo preset shadcn, subset vietnamese), TooltipProvider
+│   ├── globals.css               Theme shadcn (base-nova). `--font-sans` phải do next/font đặt trên <html>, không tự khai lại
+│   ├── login/page.tsx            Đăng nhập (ngoài group (app), không sidebar). `?next=` chỉ nhận path cùng site; đọc searchParams trong <Suspense>
+│   ├── api/auth/{login,logout,refresh}/route.ts  BFF: gọi gateway /auth/*, đặt / xoá cookie `access` + `refresh` (httpOnly, Lax). Browser không bao giờ thấy token
+│   └── (app)/                    Màn hình có sidebar. Trang khách (`/chat`, sau này) nằm ngoài group này
+│       ├── layout.tsx            SidebarProvider + AppSidebar + SidebarInset + AppHeader
+│       ├── conversations/        Hội thoại (inbox): list cuộc · chat · Call Brief + timeline — màn hình demo chính
+│       ├── customers/            Khách hàng: CRM + bộ nhớ dài hạn (profile có TTL, episodes, open items, xoá dữ liệu)
+│       ├── callbacks/            Lịch gọi lại (event callback_scheduled, outcome hen_goi_lai)
+│       ├── trace/                Trace từng lượt: tool, guard, TTFT / total
+│       ├── knowledge/            Tri thức: playbook (version), tài liệu RAG, catalog + khuyến mãi (read-only)
+│       ├── knowledge-gaps/       Lỗ hổng kiến thức: propose → review → publish (M2)
+│       └── settings/             Cài đặt: provider, memory on/off (= baseline), biến thể RAG
+├── components/
+│   ├── nav.ts                    NAV_GROUPS: 3 nhóm (Vận hành · Agent · Hệ thống) → item {title, href, icon}. Thêm mục = thêm ở đây + 1 folder route
+│   ├── app-sidebar.tsx           Sidebar collapsible="icon": nhóm là Collapsible (ở chế độ icon mọi nhóm bị ép mở), nút thu / mở ở góc phải header, ⌘B
+│   ├── app-header.tsx            Thanh trên vùng content: GlobalSearch ở giữa · phải: Tin nhắn (chấm đỏ nếu có), Thông báo, Trợ giúp, Cài đặt | Avatar.
+│   │                             Chấm đỏ là placeholder tới khi gateway có API. Mobile ẩn Cài đặt + Trợ giúp
+│   ├── global-search.tsx         Ô tìm kiếm ⌘K (focus); focus chỉ đậm viền, không ring 3px; `type="text"` để tránh nút X của trình duyệt; tìm thật đi cùng command palette sau
+│   ├── current-user-menu.tsx     Server: `getCurrentUser()` rồi render UserMenu; header bọc trong <Suspense> vì đọc cookie (cacheComponents)
+│   ├── user-menu.tsx             Client: avatar (2 chữ cái cuối của display_name) → dropdown tên + email + Đăng xuất (POST /api/auth/logout → /login); user null → GuestMenu
+│   ├── login-form.tsx            Client: FieldGroup + Field, lỗi theo `code` của gateway (invalid_credentials, user_disabled, gateway_down)
+│   ├── section-placeholder.tsx   Empty "Chưa có nội dung" cho route chưa làm
+│   ├── ui/                       shadcn, 2 file đã sửa tay (xem Quy ước) (đã add: sidebar, avatar, badge, card, tabs, dropdown-menu, select, scroll-area,
+│   │                             textarea, collapsible, dialog, sheet, kbd, spinner, empty, input-group, field, tooltip…)
+│   ├── chat/                     (sắp) MessageList, Composer, StreamingBubble
+│   ├── brief/                    (sắp) CallBriefPanel (map từng field của call_brief.schema.json)
+│   └── timeline/                 (sắp) MemoryTimeline (episodes + events)
+├── lib/
+│   ├── utils.ts                  cn()
+│   ├── auth/config.ts            `AUTH_REQUIRED` (env, mặc định false): công tắc gate
+│   ├── auth/cookies.ts           Tên cookie + set / clear (dùng chung route handler và proxy). Cookie access sống bằng refresh để proxy phân biệt "hết hạn" với "chưa đăng nhập"
+│   ├── auth/token.ts             `verifyAccessToken` (jose, HS256) → `SessionUser` | expired | invalid. Chạy ở proxy và server component
+│   ├── auth/gateway.ts           fetch server-side tới gateway /auth/login | refresh | logout; lỗi trả `{code, message}`
+│   ├── auth/session.ts           DAL `getCurrentUser()` (server-only, đọc cookies()) → user, hoặc null khi gate tắt, hoặc redirect /login khi gate bật
+│   ├── api.ts                    (sắp) Client gọi gateway: startCall, streamTurn (SSE), endCall, timeline
+│   └── types.ts                  (sắp) Type từ schema BTC (CallBrief, Episode, EpisodeEvent, ConsolidateResult)
+├── proxy.ts                      Gate trang (Next 16 đổi tên middleware): access hợp lệ → đi; hết hạn + có refresh → gọi gateway đổi token, ghi cookie mới
+│                                 và sửa header Cookie của request cho server component; còn lại → /login?next=…, xoá cookie. Không chạy cho /api, _next, file tĩnh
+├── next.config.ts                cacheComponents on; redirect `/` → `/conversations`; rewrite `/api/gw/:path*` → `API_URL/:path*`
+├── .env.example                  API_URL, AUTH_JWT_SECRET (copy sang `.env.local`, cùng secret với `../.env`), AUTH_REQUIRED
+└── package.json
+```
+
+M1 làm trước: Hội thoại, Khách hàng, Trace. Sau: Lịch gọi lại. Để M2: Lỗ hổng kiến thức, Cài đặt.
+
+## Auth (đã làm, `../core/auth` + `../gateway/auth_routes.py`)
+
+- **Đang tắt gate** (`AUTH_REQUIRED=false` trong `ui/.env.local`, `lib/auth/config.ts`): proxy cho qua mọi trang, `getCurrentUser()` trả `null`, menu avatar hiện "Chưa đăng nhập" + nút Đăng nhập; đăng nhập vẫn chạy được. Bật lại khi làm phân quyền: `AUTH_REQUIRED=true`, restart dev server.
+- Users và sessions trong Postgres (bảng `users`, `sessions`, schema ở `core/auth/db.py`). Tạo tài khoản bằng CLI `harness-user add` (không có màn đăng ký). Role `staff | supervisor` mới chỉ lưu, chưa phân quyền.
+- Access JWT HS256 30 phút (claims `sub, sid, username, email, name, role`), refresh token random 7 ngày, chỉ lưu SHA-256; mỗi lần refresh xoay token, dùng lại token cũ = thu hồi cả session; logout = `revoked_at`.
+- Lỗi gateway: `{"detail": {"code", "message"}}`, code ổn định: `unauthenticated`, `invalid_token`, `token_expired`, `invalid_credentials`, `user_disabled`, `session_revoked`, `token_reused`. Client fetch `/api/gw/*` gặp 401 `token_expired` thì POST `/api/auth/refresh` rồi gọi lại (sẽ nằm trong `lib/api.ts`).
+- Thêm endpoint cần đăng nhập: `Depends(current_user)` từ `gateway/deps.py`.
+
+## API contract (gateway/api.py — làm cùng UI, cùng PR)
+
+| Method | Path | Body / trả về | Bọc gì trong `CallAgent` |
+|---|---|---|---|
+| POST | `/auth/login` | `{login, password}` → `{session_id, access_token, access_exp_at, refresh_token, refresh_exp_at, user}` | `AuthService.login` (không qua CallAgent) |
+| POST | `/auth/refresh` | `{refresh_token}` → như login (token mới, session cũ) | `AuthService.refresh` |
+| POST | `/auth/logout` | Bearer hoặc `{refresh_token}` → `{revoked}` | `AuthService.logout` |
+| GET | `/auth/me` | Bearer / cookie `access` → user | `AuthService.get_user` |
+| POST | `/calls` | `{identity: {phone?, zalo_id?, fb_id?}, on?: "YYYY-MM-DD"}` → `{session_id, brief}` | `start_call`; `brief = {}` khi khách mới |
+| POST | `/calls/{id}/turns` | `{text}` → SSE: `data: {"chunk": "..."}` …, cuối `data: {"done": true}` | `respond_stream` |
+| POST | `/calls/{id}/end` | → `{written, outcome, summary_ok, writes: [...], events: [...]}` | `end_call` → `ConsolidateResult` |
+| GET | `/customers/{customer_id}/timeline` | → `{episodes: [...], events: [...]}` | `episodes.recent(limit)` + `episodes.events` (qua `mcp-memory` nếu C.3 xong) |
+
+Ngày cuộc gọi mặc định là `reference_date` của BTC (`2026-10-15`), giống CLI `--on`. Text rỗng là lượt chào kết thúc (CLOSING_CUE), UI không tự gửi.
+
+## Lệnh
+
+```bash
+pnpm install
+pnpm dev                                   # http://localhost:3000
+pnpm lint && pnpm build                    # chạy trước khi báo xong
+# Chụp màn hình kiểm tra: dev server + playwright-core với Chrome có sẵn trên máy (không có chromium-cli); macOS không có `timeout`, poll bằng vòng lặp
+# backend, từ root repo (cần AUTH_JWT_SECRET trong .env, cùng giá trị với ui/.env.local):
+docker compose up -d --wait && .venv/bin/harness-api   # http://localhost:8000 (API_HOST / API_PORT)
+.venv/bin/harness-user add --username an --email an@example.com --name "Nguyễn Văn An"   # hỏi mật khẩu; list | disable | enable
+```
+
+## Skills (ui/.claude/skills, lock ở ui/skills-lock.json)
+
+| Skill | Dùng khi | Nguồn |
+|---|---|---|
+| `shadcn` | Thêm / compose component shadcn, rule styling (semantic token, `cn()`, không `space-y-*`), forms | copy từ pack `clouds-f` (bản chính thức shadcn) |
+| `vercel-react-best-practices` | Viết / review component, data fetching, bundle, RSC vs client | vercel-labs/agent-skills |
+| `ui-ux-pro-max` | Chọn palette / typography / layout, checklist UX, `prefers-reduced-motion` | nextlevelbuilder |
+| `ui-taste` | Review visual cuối, chống "AI slop" | uizze.sh |
+| `ios-design` | Không dùng (đi kèm uizze.sh, cho SwiftUI); xoá được bằng `npx skills remove ios-design` | uizze.sh |
+
+Cập nhật: `npx skills update -p`. Pack `clouds-f` đầy đủ ở `~/Downloads/clouds-f/skills/` (không commit vào repo), cần thêm skill nào thì copy thư mục đó.
+
+## Animation
+
+- Lớp nền: shadcn (Base UI) + `motion` (`motion/react`). Mọi animation tôn trọng `prefers-reduced-motion`.
+- Trên đó dùng **animate-ui v2** (`@animate-ui/react` + `@animate-ui/cli`): CLI `animate all` sửa import của component shadcn đã cài sang primitive có Motion bên trong (Dropdown, Tabs, Tooltip, Dialog, Sidebar, Accordion…), giữ nguyên API / props / markup. Không phải bộ component thay shadcn.
+- Thứ tự bắt buộc: `shadcn add` các component → commit → `npx @animate-ui/cli@latest animate all` → đọc diff (CLI xoá class `animate-in` / keyframes của shadcn) → commit riêng `feat(ui): animate shadcn primitives`.
+- Phiên bản ghim trong `package.json`; animate-ui ra bản mới hàng tuần (2.2.0 từng bị deprecate), không `update` tuỳ tiện. License MIT + Commons Clause: dùng trong sản phẩm được, không bán lại component.
+- Skill: `npx skills add imskyleen/animate-ui` (clone lớn, có thể quá 3 phút; thử lại nếu lỗi). Docs: animate-ui.com/docs/cli, /docs/skills.
+- Spec chuyển động lấy theo animate-ui (animate-ui.com/docs/primitives/base-ui/dropdown-menu, mục Animation): popup fade + scale từ 0.9 trong 220ms; hàng stagger 33ms (quá 10 hàng thì 33 × √(10/n)), mỗi hàng trượt 8px + xoá blur 4px + fade trong 0.3s, ease `cubic-bezier(0.215, 0.61, 0.355, 1)`; đóng không stagger; reduced motion tắt stagger. Nhóm sidebar đã áp spec này bằng CSS keyframes `--animate-sidebar-row-in` trong `globals.css` (chưa cần Motion).
+- Hiệu ứng tự viết bằng `motion` (sau): bubble khi stream, panel Brief trượt vào, stagger timeline, highlight trượt theo item active (spring stiffness 500 / damping 40 như menu animate-ui).
+
+## Quy ước
+
+- Tiếng Việt trên UI, giọng telesale tự nhiên (xưng hô theo Brief: `honorific`). Field BTC giữ nguyên tên trong code (`must_not_ask`, `open_blockers`, …).
+- Hiện đúng dữ liệu backend trả về, không tự suy diễn / tự tính trên UI. Thiếu field thì ẩn, không hiện placeholder giả.
+- Không lưu PII phía client ngoài state của phiên; không log SĐT ra console. Không hardcode key hay URL production.
+- Code: TypeScript strict, không `any`, component function. Comment tiếng Anh ngắn. Docs tiếng Việt.
+- Commit `feat(ui): …`, `feat(gateway): …`. Thêm dòng vào `../CHANGELOG.md` khi xong một màn hình.
+- Màu: sidebar `--sidebar` 0.975 tách khỏi content trắng, hover `--sidebar-accent` 0.94; header ngăn với content bằng `border-b`. `SidebarGroupContent` có `ml-2.5` (đường kẻ nhóm) nên phải kèm `w-auto`, không thì `w-full` mặc định tràn 10px và góc phải item bị cắt. Đổi brand thì sửa token trong `globals.css`, không hardcode màu trong component.
+- Component shadcn đã sửa tay, không `shadcn add --overwrite` đè lên: `ui/collapsible.tsx` (animate chiều cao panel bằng `--collapsible-panel-height` + `data-starting-style` / `data-ending-style` của Base UI), `ui/sidebar.tsx` (item active: `bg-sidebar-primary/10` + `text-sidebar-primary` + semibold, tách khỏi hover). Khi cần update từ upstream dùng `--diff` rồi merge tay.
+- `ui/node_modules`, `ui/.next`, `ui/.env*` đã ignore ở `.gitignore` root; không commit.

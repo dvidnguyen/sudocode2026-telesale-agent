@@ -21,10 +21,14 @@ class CallState(MessagesState):
     customer: Customer  # who is speaking: known | ambiguous | unknown
     slots: dict  # facts collected in this call, e.g. {"delivery_phone": ...}
     docs: list[dict]  # policy docs retrieved for the current turn (RAG on only)
+    retrieval: dict  # {"query", "chunk_ids", "ms"} of this turn's retrieve step, for the trace; {} when not searched
+    version_note: str  # which policy version applies to the order date the customer named (core/loop/versions.py); ""
     channel: str  # hotline | chat_fanpage | zalo_oa ...
     brief: dict  # Call Brief built at start_call (core/memory/brief.py); {} when none
     guard_note: str  # correction for the regenerated reply; "" when the last reply passed the guard
     guard_attempts: int  # regenerations asked by the guard in this turn
+    guard_events: list  # what the guard did this turn: [{"kinds", "removed", "action": regenerate | fallback | flag}], for the trace
+    judge_events: list  # approve checkpoint results this turn: [{"tool", "answers", "decision", ...}] (core/loop/judge), for the trace
     pii: dict  # PII vault: "[PHONE_1]" → "0984726714"; the only place real phones / addresses are kept
     turn_notes: Annotated[dict, merge_dicts]  # "<turn>" → TurnNote dict (core/loop/observe.py), written after the reply
     route: dict  # {"intent", "tools", "hint", "cue"} of the current turn (core/loop/router.py)

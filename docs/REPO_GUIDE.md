@@ -13,11 +13,13 @@ Ba nhóm, không trộn lẫn:
 .
 ├── app.py                 CallAgent: start_call → respond → end_call. Composition root, lắp DB + graph + tools
 ├── run_eval.py            Entry point BTC chạy khi chấm chéo: kịch bản → trace JSONL
-├── gateway/cli.py         `harness-chat`: chat trên terminal, mỗi lần chạy = một cuộc gọi
+├── gateway/               cli.py `harness-chat` (chat terminal, mỗi lần chạy = một cuộc gọi); api.py `harness-api` (FastAPI cho web UI:
+│                          /auth/* trong auth_routes.py, dependency current_user trong deps.py; /calls/* sắp)
 ├── config/                Đọc .env, cấu hình provider LLM; playbook.md = luật nghiệp vụ nạp vào system prompt
 ├── core/                  Logic agent
 │   ├── loop/              Vòng lặp một lượt (LangGraph): graph, nodes, prompts, tools, guard, pii, observe,
 │   │                      knowledge (RAG vào prompt), normalize (chuẩn hóa lời khách), router
+│   ├── auth/              Tài khoản nhân viên cho web UI: users + sessions (Postgres), scrypt, JWT access 30' + refresh 7 ngày xoay vòng, CLI harness-user
 │   ├── identity/          "Khách là ai": resolve lúc bắt máy, evidence mỗi lượt, decider; bench/ đo decider
 │   ├── memory/            Long-term memory trên Postgres: connect, profile/, episodic/, brief, consolidate, sweep
 │   ├── mcp/               Client MCP của harness (MCPClient, proxies, danh sách server local)
@@ -37,7 +39,8 @@ Ba nhóm, không trộn lẫn:
 ├── data/                  Data team tự tạo (data/README.md): customer_journey_final.csv, persona_profiles.json,
 │                          huong-dan-agent.md, journey_drafts.json, EDA; dev/ = 146 hội thoại đã sinh; asr_team/ = bộ test ASR
 ├── eval/
-│   ├── runners/           run_scenarios, trace, score, gate, run_samples, cost; ASR: run_asr, score_asr, asr_report, normalize_check
+│   ├── runners/           run_scenarios, trace, score, gate, run_samples, cost, run_rag_qa (agent trả lời 60 câu RAG, abstain / version);
+│   │                      ASR: run_asr, score_asr, asr_report, normalize_check
 │   ├── testsets/          Kịch bản gán nhãn format BTC: test_v1/ (đóng băng), dev/; build_from_dev, review (port 8766)
 │   ├── runs/<ngày>/       Kết quả từng lần chạy
 │   ├── reports/           Recall@k các bản RAG, bảng so sánh
@@ -49,7 +52,7 @@ Ba nhóm, không trộn lẫn:
 ├── pyproject.toml, uv.lock  Package, entry points (harness-chat, sim-*), pytest, ruff
 ├── .github/workflows/     ci.yml: import entry points, ruff, gitleaks · pr-title.yml: conventional commits
 ├── docs/
-│   ├── architecture/      Thiết kế hiện hành + sơ đồ (pipeline, harness-graph, identity, rag, mcp, audio, input-pipeline, asr-benchmark)
+│   ├── architecture/      Thiết kế hiện hành + sơ đồ (pipeline, harness-graph, guardrail, identity, rag, mcp, audio, input-pipeline, asr-benchmark)
 │   ├── plan-m1/           Tình trạng + kế hoạch M1 theo từng mục C của đề
 │   ├── eval/              Báo cáo các lượt đo (dev, round 0) và báo cáo ASR / chuẩn hóa
 │   ├── data/              btc-data-guide.md (bản đồ gói BTC), dataset_report.md (sinh từ quality_report), ghi chú chuẩn bị data
@@ -65,14 +68,14 @@ Ba nhóm, không trộn lẫn:
 |---|---|
 | Thêm / đổi luật nghiệp vụ của agent | `config/playbook.md` (có `version`); khung prompt ở `core/loop/prompts.py` |
 | Thêm / sửa tool, cách điền tham số từ state | `core/loop/tools.py`; schema tham chiếu `BTC-Data-Vong1-TEAMS/schemas/tools.schema.json` |
-| Thêm luật chặn câu trả lời | `core/loop/guard.py` + test trong `core/loop/tests/test_guard.py` |
+| Thêm luật chặn câu trả lời | `core/loop/guard.py` + test trong `core/loop/tests/test_guard.py`; thiết kế ba lớp và bảng luật ở `docs/architecture/guardrail.md`, spec Jev ở `docs/specs/guard-*.md`; lớp 2 Jev: câu hỏi ở `core/loop/judge/questions.py`, bảng quyết định `decide.py` (`BLOCKING_TOOLS` = tool được chặn), node `approve` trong `core/loop/nodes.py`, hiệu chuẩn `eval/runners/run_judge_cases.py` (`eval/judge/*_cases.json`) |
 | Che thêm loại PII | `core/loop/pii.py`, token trong `core/identity/extract.py` |
 | Chuẩn hóa lời khách (teencode, số, đơn vị) | `core/loop/normalize.py`; ITN ở `core/speech/itn.py` |
 | Thêm slot bộ nhớ hoặc đổi TTL | `core/memory/config.py`, nhãn ở `core/loop/prompts.py`, kiểm giá trị ở `core/memory/consolidate.py` |
 | Call Brief hiện thêm gì | `core/memory/brief.py` + `core/loop/prompts.py` |
 | Ghi gì vào long-term memory ở cuối cuộc | `core/memory/consolidate.py` |
 | Nhận diện khách (SĐT chung, kênh) | `core/identity/evidence.py`, câu hỏi ở `decide.py` |
-| RAG: chunk, index, retriever | `core/rag_sparse_colbert/`, đưa vào prompt ở `core/loop/knowledge.py`, lệnh ở `docs/architecture/rag.md` phụ lục B |
+| RAG: chunk, index, retriever | `core/rag_sparse_colbert/`, đưa vào prompt ở `core/loop/knowledge.py`; phiên bản chính sách theo ngày đơn (đọc changelog BTC, so ngày trong code, sinh mục prompt) ở `core/loop/versions.py`, lệnh ở `docs/architecture/rag.md` phụ lục B |
 | Sinh lại hội thoại, sửa hành vi agent sim | `simulator/prompt_builder.py`, `data/huong-dan-agent.md`, chạy `sim-batch --journeys … --redo` |
 | Kiểm chất lượng dataset | `python -m simulator.quality_report` |
 | Sinh lại / kiểm bộ kịch bản gán nhãn | `python -m eval.testsets.build_from_dev [--check]` |

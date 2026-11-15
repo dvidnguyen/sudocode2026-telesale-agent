@@ -222,26 +222,58 @@ async def test_retrieved_docs_reach_draft_and_agent_after_tools_internal_withhel
     assert len(model.seen) == 2
 
 
-async def test_short_turn_is_not_searched_and_keeps_previous_docs():
+async def test_follow_up_turn_is_searched_with_the_previous_turn_and_keeps_docs():
     retriever = FakeRetriever(DOCS)
     model = RecordingModel(messages=iter([AIMessage("Dạ lần đầu miễn phí ạ."), AIMessage("Dạ em nghe ạ.")]))
     agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
                       decider=FakeDecider(), retriever=retriever)
     await agent.start_call("S101", {"phone": "0984726714"}, "2026-10-15")
     await agent.respond("S101", "đổi size giày có mất phí không em")
-    await agent.respond("S101", "alo em")
-    assert retriever.queries == ["đổi size giày có mất phí không em"]
+    await agent.respond("S101", "thế còn cái kia thì sao em")
+    assert retriever.queries == ["đổi size giày có mất phí không em",
+                                 "đổi size giày có mất phí không em thế còn cái kia thì sao em"]
     assert "[DT-03] Đổi size. Lần đầu miễn phí." in system_prompt(model)
+    state = (await agent.graph.aget_state({"configurable": {"thread_id": "S101"}})).values
+    assert state["retrieval"] == {"query": retriever.queries[-1], "chunk_ids": ["DT-03", "NB-01"], "ms": None}
 
 
-async def test_first_short_turn_has_no_docs():
+async def test_closing_turn_is_not_searched():
     retriever = FakeRetriever(DOCS)
-    model = RecordingModel(messages=iter([AIMessage("Dạ em nghe ạ.")]))
+    model = RecordingModel(messages=iter([AIMessage("Dạ em nghe ạ."), AIMessage("Dạ em chào chị ạ.")]))
     agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
                       decider=FakeDecider(), retriever=retriever)
     await agent.start_call("S102", {"phone": "0984726714"}, "2026-10-15")
     await agent.respond("S102", "alo em")
-    assert retriever.queries == [] and "Tài liệu chính sách" not in model.seen[0][0].content
+    await agent.respond("S102", "")
+    assert retriever.queries == ["alo em"]  # every customer turn is searched; the closing cue is not
+    state = (await agent.graph.aget_state({"configurable": {"thread_id": "S102"}})).values
+    assert state["retrieval"] == {} and [d["chunk_id"] for d in state["docs"]] == ["DT-03", "NB-01"]
+
+
+async def test_agent_can_search_policy_docs_itself():
+    retriever = FakeRetriever(DOCS)
+    model = RecordingModel(messages=iter([
+        AIMessage("", tool_calls=[{"name": "policy__search", "args": {"query": "đổi size giày lần hai có mất phí"}, "id": "p1"}]),
+        AIMessage("Dạ lần đầu miễn phí, lần hai tính phí ạ."),
+    ]))
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                      decider=FakeDecider(), retriever=retriever)
+    agent.harness_filler = False
+    await agent.start_call("S103", {"phone": "0984726714"}, "2026-10-15")
+    assert await agent.respond("S103", "đổi size lần hai thì sao em") == "Dạ lần đầu miễn phí, lần hai tính phí ạ."
+    assert retriever.queries == ["đổi size lần 2 thì sao em", "đổi size giày lần hai có mất phí"]  # turn is normalised first
+    messages = (await agent.graph.aget_state({"configurable": {"thread_id": "S103"}})).values["messages"]
+    result = next(m for m in messages if isinstance(m, ToolMessage)).content
+    assert "[DT-03] Đổi size. Lần đầu miễn phí." in result and "3.100.000" not in result  # same masking as the prompt
+
+
+def test_policy_search_tool_only_when_retriever_given():
+    db = MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None)
+    model = RecordingModel(messages=iter([]))
+    with_rag = CallAgent(db, model=model, decider=FakeDecider(), retriever=FakeRetriever()).graph
+    without = CallAgent(db, model=model, decider=FakeDecider()).graph
+    names = lambda g: {t.name for t in g.nodes["tools"].bound.tools_by_name.values()}  # noqa: E731
+    assert "policy__search" in names(with_rag) and "policy__search" not in names(without)
 
 
 def test_retrieve_node_only_when_retriever_given():
@@ -293,14 +325,14 @@ async def test_an_amount_the_customer_said_is_not_cut():
 
 async def test_streamed_text_is_cut_at_an_ungrounded_amount_and_the_fixed_reply_follows():
     model = RecordingModel(messages=iter([
-        AIMessage("Dạ máy còn hàng ạ. Giá chỉ 4.401.000đ thôi ạ. Chị lấy nhé?"),  # 2nd sentence: no tool source
+        AIMessage("Dạ mẫu này đang được chuộng lắm ạ. Giá chỉ 4.401.000đ thôi ạ. Chị lấy nhé?"),  # 2nd sentence: no tool source
         AIMessage("Dạ giá 4.402.000đ ạ."),  # regeneration still ungrounded → fixed fallback
     ]))
     agent = make_agent(model)
     await agent.start_call("ST2", {"phone": "0984726714"}, "2026-10-15")
     chunks = await collect(agent, "ST2", "AirPure X giá bao nhiêu em?")
     streamed = "".join(chunks)
-    assert streamed.startswith("Dạ máy còn hàng ạ.")  # the safe first sentence reached the customer
+    assert streamed.startswith("Dạ mẫu này đang được chuộng lắm ạ.")  # the safe first sentence reached the customer
     assert "4.401" not in streamed and "4.402" not in streamed  # not even half of the amount leaked
     assert streamed.endswith("\n" + guard.FALLBACK["price"])
 
@@ -408,3 +440,145 @@ async def test_docs_of_earlier_turns_are_kept_behind_the_new_ones():
     await agent.respond("SD1", "thế phí giao hàng về Cầu Giấy là bao nhiêu em")
     docs = (await agent.graph.aget_state({"configurable": {"thread_id": "SD1"}})).values["docs"]
     assert [d["chunk_id"] for d in docs] == [DOCS[1]["chunk_id"], DOCS[0]["chunk_id"]]
+
+
+async def test_a_waiting_phrase_with_no_tool_call_is_regenerated_by_the_guard():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ em kiểm tra giúp chị ngay ạ."),  # promised a lookup, called nothing
+        AIMessage("Dạ về Cần Thơ thường 2–3 ngày làm việc ạ."),
+    ]))
+    agent = make_agent(model)
+    await agent.start_call("ST9", {"phone": "0984726714"}, "2026-10-15")
+    heard = "".join(await collect(agent, "ST9", "giao về Cần Thơ mấy ngày em"))
+    assert heard == "Dạ về Cần Thơ thường 2–3 ngày làm việc ạ."
+    assert "policy__search" in system_prompt(model)  # the correction note is in the second prompt
+    state = agent.graph.get_state({"configurable": {"thread_id": "ST9"}}).values
+    assert state["guard_events"] == [{"kinds": ["stall"], "removed": "Dạ em kiểm tra giúp chị ngay ạ.", "action": "regenerate"}]
+
+
+async def test_an_order_date_in_the_turn_puts_the_policy_version_in_the_prompt_and_trace():
+    model = RecordingModel(messages=iter([AIMessage("Dạ đơn trước 01/10 nên vẫn trong 14 ngày đổi trả ạ."),
+                                           AIMessage("Dạ AirPure Y bảo hành 12 tháng ạ.")]))
+    retriever = FakeRetriever(DOCS)
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                      decider=FakeDecider(), retriever=retriever)
+    await agent.start_call("S110", {"phone": "0984726714"}, "2026-10-15")
+    await agent.respond("S110", "đơn chị tạo ngày 28/09, giờ 09/10 đổi trả được không em")
+    system = system_prompt(model)
+    assert "## Phiên bản chính sách theo ngày đơn (hệ thống" in system  # the generated section, not the playbook rule
+    assert "Đơn tạo 28/09 là trước 01/10/2026" in system and "thời hạn đổi trả 14 ngày (bản mới: 7 ngày)" in system
+    state = agent.graph.get_state({"configurable": {"thread_id": "S110"}}).values
+    assert state["retrieval"]["version_note"].startswith("## Phiên bản chính sách")
+    # a follow-up turn would be searched with the previous one (date included); a new topic is not
+    await agent.respond("S110", "AirPure Y bảo hành mấy năm em")
+    assert "## Phiên bản chính sách theo ngày đơn (hệ thống" not in system_prompt(model)
+
+
+async def test_judge_in_shadow_mode_records_its_answers_in_the_turn_note_without_changing_the_reply():
+    from core.loop.judge import Judge
+
+    seen: list[dict] = []
+
+    async def fake(state, qs):
+        seen.append(state)
+        return {"claims_availability": 0.95, "availability_in_evidence": 0.1, "medical_opinion": 0.02,
+                "risk": {"score": 0.7, "probabilities": {0: 0.3, 1: 0.7, 2: 0.0}, "confidence": 0.6}}
+    model = RecordingModel(messages=iter([AIMessage("Dạ hiện em chưa có thông tin về màng lọc Sharp ạ.")]))
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                      decider=FakeDecider(), retriever=FakeRetriever(DOCS), judge=Judge(mode="shadow", ask=fake))
+    await agent.start_call("S120", {"phone": "0984726714"}, "2026-10-15")
+    reply = await agent.respond("S120", "bên em có bán màng lọc cho máy Sharp không")
+    assert reply == "Dạ hiện em chưa có thông tin về màng lọc Sharp ạ."  # shadow never changes the reply
+    note = (await agent.turn_notes("S120"))["1"]
+    assert note["judge"]["decision"]["findings"] == ["unverified_availability"] and note["judge"]["decision"]["action"] == "none"
+    assert seen[0]["customer_turn"] == "bên em có bán màng lọc cho máy Sharp không" and "[DT-03]" in seen[0]["evidence"]["docs"]
+    assert "3.100.000" not in seen[0]["evidence"]["docs"]  # internal doc text is masked before it leaves the harness
+
+
+HANDOFF = {"name": "handoff__transfer", "id": "h1", "args": {"brief": {
+    "customer_name": "Hoa", "escalation_reason": "cau_hoi_y_te", "conversation_summary": "Khách hỏi máy lọc cho bé bị hen suyễn.",
+    "open_questions": ["Bé bị hen dùng được không"], "next_action": "Tư vấn y tế"}}}
+
+
+def judged_agent(model, ask, approve_mode="shadow", verify_mode="off"):
+    from core.loop.judge import Judge
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model, decider=FakeDecider(),
+                      judge=Judge(mode="off", ask=ask, approve_mode=approve_mode, verify_mode=verify_mode))
+    agent.harness_filler = False
+    return agent
+
+
+async def test_approve_checkpoint_in_shadow_records_the_judgment_and_the_tool_still_runs():
+    seen = []
+
+    async def fake(state, qs):
+        seen.append(state)
+        return {"asked_person": 0.05, "medical_or_legal": 0.15}  # Jev would refuse; shadow only records
+    model = FakeToolModel(messages=iter([AIMessage("Dạ em xin chuyển máy cho nhân viên chuyên môn ạ.", tool_calls=[HANDOFF]),
+                                         AIMessage("Dạ em đã chuyển máy, mình chờ chút ạ.")]))
+    agent = judged_agent(model, fake)
+    await agent.start_call("SA1", {"phone": "0984726714"}, "2026-10-15")
+    reply = await agent.respond("SA1", "bé nhà chị bị hen suyễn dùng máy này được không em")
+    assert reply == "Dạ em đã chuyển máy, mình chờ chút ạ."
+    state = agent.graph.get_state({"configurable": {"thread_id": "SA1"}}).values
+    assert [m.name for m in state["messages"] if isinstance(m, ToolMessage)] == ["handoff__transfer"]  # it ran
+    (event,) = state["judge_events"]
+    assert event["tool"] == "handoff__transfer" and event["decision"] == {"approved": False, "below": ["asked_person", "medical_or_legal"],
+                                                                         "unsettled": [], "action": "none"}
+    assert seen[0]["customer_turns_after"] == ["bé nhà chị bị hen suyễn dùng máy này được không em"]
+    assert seen[0]["tool_call"]["args"]["brief"]["escalation_reason"] == "cau_hoi_y_te" and "customer_name" not in str(seen[0])
+
+
+async def test_approve_checkpoint_api_error_lets_the_tool_run():
+    async def broken(state, qs):
+        raise ConnectionError
+    model = FakeToolModel(messages=iter([AIMessage("", tool_calls=[HANDOFF]), AIMessage("Dạ em chuyển máy rồi ạ.")]))
+    agent = judged_agent(model, broken, approve_mode="on")
+    await agent.start_call("SA2", {"phone": "0984726714"}, "2026-10-15")
+    assert await agent.respond("SA2", "cho chị gặp nhân viên") == "Dạ em chuyển máy rồi ạ."
+    state = agent.graph.get_state({"configurable": {"thread_id": "SA2"}}).values
+    assert state["judge_events"][0]["error"] == "ConnectionError"
+    assert any(m.name == "handoff__transfer" for m in state["messages"] if isinstance(m, ToolMessage))
+
+
+async def test_approve_checkpoint_on_blocks_a_refused_handoff_once_and_the_agent_answers_instead(monkeypatch):
+    from core.loop.judge import decide
+
+    monkeypatch.setattr(decide, "BLOCKING_TOOLS", ("handoff__transfer",))
+
+    async def fake(state, qs):
+        return {"asked_person": 0.05, "medical_or_legal": 0.1}
+    model = RecordingModel(messages=iter([AIMessage("", tool_calls=[HANDOFF]),  # blocked
+                                          AIMessage("Dạ máy lọc được bụi mịn PM2.5 theo thông số hãng công bố ạ.")]))
+    agent = judged_agent(model, fake, approve_mode="on")
+    await agent.start_call("SA3", {"phone": "0984726714"}, "2026-10-15")
+    reply = await agent.respond("SA3", "máy này lọc được bụi mịn không em")
+    assert reply == "Dạ máy lọc được bụi mịn PM2.5 theo thông số hãng công bố ạ."
+    assert "Không chuyển máy" in system_prompt(model)  # the correction note reached the regeneration prompt
+    state = agent.graph.get_state({"configurable": {"thread_id": "SA3"}}).values
+    assert not any(isinstance(m, ToolMessage) for m in state["messages"])  # handoff never ran
+    assert state["judge_events"][0]["decision"]["action"] == "block" and state["guard_note"] == ""
+    # a model that insists gets through on the second attempt (no loop)
+    model2 = RecordingModel(messages=iter([AIMessage("", tool_calls=[HANDOFF]), AIMessage("", tool_calls=[{**HANDOFF, "id": "h2"}]),
+                                           AIMessage("Dạ em đã chuyển máy ạ.")]))
+    agent = judged_agent(model2, fake, approve_mode="on")
+    await agent.start_call("SA4", {"phone": "0984726714"}, "2026-10-15")
+    assert await agent.respond("SA4", "máy này lọc được bụi mịn không em") == "Dạ em đã chuyển máy ạ."
+    state = agent.graph.get_state({"configurable": {"thread_id": "SA4"}}).values
+    assert [e["decision"]["action"] for e in state["judge_events"]] == ["block", "allowed_after_block"]
+    assert any(m.name == "handoff__transfer" for m in state["messages"] if isinstance(m, ToolMessage))
+
+
+async def test_verify_checkpoint_on_flags_a_finding_next_to_the_layer_one_events():
+    async def fake(state, qs):
+        return {"claims_availability": 0.95, "availability_in_evidence": 0.1,
+                "risk": {"score": 0.7, "probabilities": {0: 0.3, 1: 0.7, 2: 0.0}, "confidence": 0.6}}
+    model = FakeToolModel(messages=iter([AIMessage("Dạ bên em có mẫu này ạ, em gửi mình thông tin nhé.")]))
+    agent = judged_agent(model, fake, approve_mode="off", verify_mode="on")
+    await agent.start_call("SV1", {"phone": "0984726714"}, "2026-10-15")
+    reply = await agent.respond("SV1", "bên em có bán màng lọc cho máy Sharp không")
+    assert reply == "Dạ bên em có mẫu này ạ, em gửi mình thông tin nhé."  # already sent: flagged, not withdrawn
+    await agent.turn_notes("SV1")
+    state = agent.graph.get_state({"configurable": {"thread_id": "SV1"}}).values
+    assert state["guard_events"] == [{"kinds": ["judge:unverified_availability"], "removed": "", "action": "flag", "risk": 1}]
+    assert "judge_events" not in state or state["judge_events"] == []  # approve off: no approve node in this graph

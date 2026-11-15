@@ -9,31 +9,33 @@ OUT = Path(sys.argv[1])
 OUT.mkdir(parents=True, exist_ok=True)
 
 # 1. One call, end to end -------------------------------------------------------------------
-s = Svg(1700, 1000, "01 · Một cuộc gọi — Toàn cảnh")
+s = Svg(1700, 1040, "01 · Một cuộc gọi — Toàn cảnh")
 s.frame(40, 150, 230, 300, "Khách / Gateway")
 s.pill(155, 230, 190, 56, "Khách gọi / nhắn")
 s.box(62, 300, 186, 110, "gateway/cli.py\nđịnh danh kênh\n(SĐT / Zalo / FB)\n+ ngày gọi `on`", size=14)
 s.edge([(155, 258), (155, 300)])
 s.edge([(248, 355), (300, 355), (300, 245), (330, 245)])
 
-s.frame(310, 120, 520, 850, "Harness · CallAgent (app.py)")
+s.frame(310, 120, 520, 890, "Harness · CallAgent (app.py)")
 s.block(335, 170, 470, 230, "1 · start_call", [
     "resolve: khách là ai? CRM, không LLM",
     "build_brief: Call Brief + kiểm tra tính mới theo `on`",
     "ghi state: on · identity · customer · brief",
 ])
-s.block(335, 440, 470, 290, "2 · respond — mỗi lượt khách", [
+s.block(335, 440, 470, 350, "2 · respond — mỗi lượt khách", [
     "normalize_text → pii.redact: SĐT / địa chỉ → token",
     "graph: perceive → retrieve → route → turn ⇄ tools → guard",
-    "stream từng câu qua luật guard (câu chờ trước tool)",
-    "observe (chạy nền): intent · questions · claims · facts",
+    "trước tools: approve (Jev) duyệt order · handoff · xóa dữ liệu",
+    "guard lớp 1: 9 luật code trên từng câu khi stream",
+    "observe (nền): intent · questions · claims · facts",
+    "+ Jev verify: 8 câu hỏi về câu cuối → cờ judge:* cho QA",
 ], color=CYAN)
-s.block(335, 770, 470, 170, "3 · end_call", [
+s.block(335, 830, 470, 160, "3 · end_call", [
     "consolidate: tool events + turn_notes + 1 lần LLM",
     "ConsolidateResult.writes = memory_writes (BTC)",
 ], color=TEAL)
 s.edge([(570, 400), (570, 440)], label="lượt đầu", at=(620, 420), ldy=0)
-s.edge([(570, 730), (570, 770)], label="khách cúp máy", at=(650, 750), ldy=0)
+s.edge([(570, 790), (570, 830)], label="khách cúp máy", at=(650, 810), ldy=0)
 s.edge([(335, 600), (300, 600), (300, 470), (335, 470)], label="lặp mỗi lượt", at=(295, 535), ldy=0, lanchor="end")
 
 s.frame(880, 150, 540, 560, "Dữ liệu")
@@ -47,12 +49,14 @@ for i, (lab, c) in enumerate(stores):
     s.box(905, 200 + i * 120, 490, 90, lab, stroke=c, size=14)
 s.edge([(805, 285), (905, 285)], label="đọc CRM + long-term", at=(855, 285), ldy=-12, lsize=13)
 s.edge([(805, 585), (905, 585)], label="checkpoint · tools · docs", at=(855, 585), ldy=-12, lsize=13)
-s.edge([(805, 900), (830, 900), (830, 955), (1440, 955), (1440, 400), (1395, 400)], label="ghi long-term", at=(1130, 955), ldy=18, lsize=13)
+s.edge([(805, 910), (830, 910), (830, 1015), (1440, 1015), (1440, 400), (1395, 400)], label="ghi long-term", at=(1130, 1015), ldy=18, lsize=13)
 
-s.frame(880, 740, 540, 200, "Bên ngoài")
-s.text(1150, 800, "LLM qua API (HARNESS_PROVIDER): agent · decider · observer · extractor", size=15)
-s.text(1150, 840, "chỉ thấy token [PHONE_n] / [ADDRESS_n], CCCD/STK đã che ****1234", size=14, color="#374151")
-s.text(1150, 880, "LangSmith: tắt khi chấm điểm", size=14, color="#6B7280")
+s.frame(880, 740, 540, 240, "Bên ngoài")
+s.text(1150, 795, "LLM qua API (HARNESS_PROVIDER): agent · decider · observer · extractor", size=15)
+s.text(1150, 830, "Jev (TypeSafe, HARNESS_JUDGE): duyệt tool khó hoàn tác · chấm câu trả lời", size=15)
+s.text(1150, 865, "chỉ thấy token [PHONE_n] / [ADDRESS_n], CCCD/STK đã che ****1234", size=14, color="#374151")
+s.text(1150, 900, "Jev trả xác suất, code quyết (core/loop/judge/decide.py) · lỗi API = chỉ ghi", size=14, color="#374151")
+s.text(1150, 935, "LangSmith: tắt khi chấm điểm", size=14, color="#6B7280")
 s.edge([(805, 700), (880, 800)], dash=True)
 
 s.box(1450, 200, 210, 130, "Khách gọi lại\nstart_call lần sau đọc\nđúng những gì end_call\nlần trước đã ghi", stroke=TEAL, size=14, weight=600)
