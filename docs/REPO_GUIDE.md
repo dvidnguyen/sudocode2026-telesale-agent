@@ -13,11 +13,13 @@ Ba nhóm, không trộn lẫn:
 .
 ├── app.py                 CallAgent: start_call → respond → end_call. Composition root, lắp DB + graph + tools
 ├── run_eval.py            Entry point BTC chạy khi chấm chéo: kịch bản → trace JSONL
-├── gateway/cli.py         `harness-chat`: chat trên terminal, mỗi lần chạy = một cuộc gọi
+├── gateway/               cli.py `harness-chat` (chat terminal, mỗi lần chạy = một cuộc gọi); api.py `harness-api` (FastAPI cho web UI:
+│                          /auth/* trong auth_routes.py, dependency current_user trong deps.py; /calls/* sắp)
 ├── config/                Đọc .env, cấu hình provider LLM; playbook.md = luật nghiệp vụ nạp vào system prompt
 ├── core/                  Logic agent
 │   ├── loop/              Vòng lặp một lượt (LangGraph): graph, nodes, prompts, tools, guard, pii, observe,
 │   │                      knowledge (RAG vào prompt), normalize (chuẩn hóa lời khách), router
+│   ├── auth/              Tài khoản nhân viên cho web UI: users + sessions (Postgres), scrypt, JWT access 30' + refresh 7 ngày xoay vòng, CLI harness-user
 │   ├── identity/          "Khách là ai": resolve lúc bắt máy, evidence mỗi lượt, decider; bench/ đo decider
 │   ├── memory/            Long-term memory trên Postgres: connect, profile/, episodic/, brief, consolidate, sweep
 │   ├── mcp/               Client MCP của harness (MCPClient, proxies, danh sách server local)
@@ -37,7 +39,8 @@ Ba nhóm, không trộn lẫn:
 ├── data/                  Data team tự tạo (data/README.md): customer_journey_final.csv, persona_profiles.json,
 │                          huong-dan-agent.md, journey_drafts.json, EDA; dev/ = 146 hội thoại đã sinh; asr_team/ = bộ test ASR
 ├── eval/
-│   ├── runners/           run_scenarios, trace, score, gate, run_samples, cost; ASR: run_asr, score_asr, asr_report, normalize_check
+│   ├── runners/           run_scenarios, trace, score, gate, run_samples, cost, run_rag_qa (agent trả lời 60 câu RAG, abstain / version);
+│   │                      ASR: run_asr, score_asr, asr_report, normalize_check
 │   ├── testsets/          Kịch bản gán nhãn format BTC: test_v1/ (đóng băng), dev/; build_from_dev, review (port 8766)
 │   ├── runs/<ngày>/       Kết quả từng lần chạy
 │   ├── reports/           Recall@k các bản RAG, bảng so sánh

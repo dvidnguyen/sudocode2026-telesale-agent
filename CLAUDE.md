@@ -7,16 +7,17 @@ Agent telesale tiếng Việt có long-term memory. Đọc `docs/REPO_GUIDE.md` 
 - **Code agent:** `app.py` (`CallAgent`: `start_call` → `respond` / `respond_stream` → `end_call`), `gateway/`, `config/`, `core/`, `mcp_servers/`.
 - **Data:** `BTC-Data-Vong1-TEAMS/` là gói BTC phát, **không sửa**. Data team tự tạo ở `data/`.
 - **Đo và thử:** `eval/`, `simulator/`, `experiments/` (agent không import từ `experiments/`).
-- **Web UI:** `ui/` (Next.js) + gateway API trong `gateway/`. Xem `ui/CLAUDE.md`.
+- **Web UI:** `ui/` (Next.js) + gateway API trong `gateway/` (`api.py`, `auth_routes.py`, `deps.py`) + auth nhân viên trong `core/auth/`. Xem `ui/CLAUDE.md`.
 
 ## Lệnh
 
 ```bash
 docker compose up -d --wait                                  # Postgres 17 (memory) + Qdrant (RAG)
-uv pip install --python .venv/bin/python -e '.[dev]'         # editable, entry points harness-chat / sim-*
+uv pip install --python .venv/bin/python -e '.[dev]'         # editable, entry points harness-chat / harness-api / harness-user / sim-*
 .venv/bin/python -m pytest -q                                # test (testpaths trong pyproject)
 .venv/bin/ruff check .                                       # lint, CI chạy đúng lệnh này
 .venv/bin/harness-chat --phone 0901234567                    # một cuộc gọi trên terminal, /quit để kết thúc
+.venv/bin/harness-api                                        # gateway HTTP cho web UI (cần AUTH_JWT_SECRET); harness-user add … tạo tài khoản
 ```
 
 Python 3.11+, venv ở `.venv/`. Cấu hình qua `.env` (mẫu `.env.example`); không commit `.env`, không dán key vào chat hay file.
