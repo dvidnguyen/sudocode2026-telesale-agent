@@ -1,5 +1,5 @@
-import { SectionPlaceholder } from "@/components/section-placeholder"
+import { TraceScreen } from "@/components/trace/trace-screen"
 
 export default function Page() {
-  return <SectionPlaceholder title="Trace" />
+  return <TraceScreen />
 }

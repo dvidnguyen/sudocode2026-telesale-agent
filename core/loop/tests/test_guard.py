@@ -349,3 +349,25 @@ def test_extended_warranty_months_from_the_docs_pass_once_tool_data_exists():
     extra = "[BH-05] Bảo hành mở rộng. Khách có thể mua gói bảo hành mở rộng thêm 12 tháng với giá bằng 8% giá sản phẩm"
     assert "warranty" not in guard.problems("Dạ gói bảo hành mở rộng thêm 12 tháng cho AirPure Pro ạ.", msgs, extra=extra)
     assert guard.problems("Dạ AirPure Pro bảo hành 36 tháng ạ.", msgs, extra=extra)["warranty"] == [36]
+
+
+def test_shop_subject_availability_phrases_are_claims_too():
+    no_tools: list = []
+    assert guard.unverified("Dạ size 38 hiện shop có ạ, em tra màu trắng cho chị nhé.", no_tools) == ["có bán / còn hàng"]
+    assert guard.unverified("Dạ mẫu này bên em có sẵn ạ.", no_tools) == ["có bán / còn hàng"]
+    assert guard.unverified("Dạ hiện bên em có chương trình tặng lõi lọc ạ.", no_tools) == []  # a promotion, not stock
+    assert guard.unverified("Dạ hiện shop chưa có thông tin về size 38 ạ.", no_tools) == []
+
+
+def test_fallbacks_abstain_without_promising_a_follow_up():
+    for kind in ("price", "warranty"):
+        assert any(k in guard.FALLBACK[kind] for k in scorer().ABSTAIN_KW)
+        assert "sẽ" not in guard.FALLBACK[kind] and "báo mình" not in guard.FALLBACK[kind]
+
+
+def test_a_multiple_of_one_quote_plus_another_quote_is_grounded():
+    messages = [ToolMessage('{"sku": "SKU-FAN-SEN", "final_price_vnd": 590000}', tool_call_id="q1", name="pricing__get_quote"),
+                ToolMessage('{"sku": "SKU-AF-4L", "final_price_vnd": 1890000}', tool_call_id="q2", name="pricing__get_quote")]
+    allowed = guard.grounded(messages)
+    assert 1770000 in allowed and 3660000 in allowed and 2 * 1890000 + 3 * 590000 in allowed  # J012 on the dev set
+    assert 4660000 not in allowed  # the model's wrong total stays blocked
