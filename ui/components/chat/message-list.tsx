@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils"
 
 export type ChatMessage = { id: string; role: "customer" | "agent"; text: string; pending?: boolean }
 
-// Bubbles for one call. The last agent bubble grows sentence by sentence while the gateway streams.
+// Bubbles for one call, inbox convention: the customer (the other party) on the left, our agent on the right.
+// The last agent bubble grows sentence by sentence while the gateway streams.
 export function MessageList({ messages, className }: { messages: ChatMessage[]; className?: string }) {
   const endRef = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
@@ -19,11 +20,11 @@ export function MessageList({ messages, className }: { messages: ChatMessage[]; 
     <ScrollArea className={cn("min-h-0 flex-1", className)}>
       <div className="flex flex-col gap-3 p-4">
         {messages.map((m) => (
-          <div key={m.id} className={cn("flex items-end gap-2", m.role === "customer" ? "flex-row-reverse" : "flex-row")}>
+          <div key={m.id} className={cn("flex items-end gap-2", m.role === "agent" ? "flex-row-reverse" : "flex-row")}>
             <div
               className={cn(
                 "flex size-7 shrink-0 items-center justify-center rounded-full",
-                m.role === "customer" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                m.role === "agent" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
               )}
               aria-hidden
             >
@@ -32,7 +33,7 @@ export function MessageList({ messages, className }: { messages: ChatMessage[]; 
             <div
               className={cn(
                 "max-w-[78%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed whitespace-pre-wrap",
-                m.role === "customer" ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm bg-muted text-foreground",
+                m.role === "agent" ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm bg-muted text-foreground",
               )}
             >
               {m.text}

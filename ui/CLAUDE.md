@@ -52,7 +52,7 @@ ui/
 │   ├── section-placeholder.tsx   Empty "Chưa có nội dung" cho route chưa làm
 │   ├── conversations/            ConversationsScreen (client, state của phiên: cuộc đang mở, message, turn rows), NewCallDialog (SĐT / Zalo / FB + ngày gọi),
 │   │                             EndCallSummary (ConsolidateResult: outcome, writes, summary_ok)
-│   ├── chat/                     MessageList (bubble, con trỏ khi đang stream), Composer (Enter gửi, Shift+Enter xuống dòng)
+│   ├── chat/                     MessageList (khách bên trái, agent bên phải như inbox; con trỏ khi đang stream), Composer (Enter gửi, Shift+Enter xuống dòng)
 │   ├── brief/call-brief-panel.tsx  Map từng field của call_brief.schema.json; field thiếu thì ẩn; profile_facts {value, observed_at, stale}
 │   ├── timeline/memory-timeline.tsx  episodes (mới nhất trước) + episode_events gộp theo session
 │   ├── trace/trace-screen.tsx    Bảng trace (shadcn table) từ GET /calls/{id}/trace
