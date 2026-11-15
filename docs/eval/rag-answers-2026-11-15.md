@@ -9,18 +9,18 @@ Lần đầu đo RAG qua harness thật (không chỉ đo retriever): agent prod
 
 ## Số
 
-Cột **trước** = `eval/reports/rag_answers_2026-11-15/` (run `ragqa-20261115-152356`), cột **sau** = `eval/reports/rag_answers_2026-11-15-after/` (run `ragqa-20261115-154958`, sau các sửa ở mục dưới). Mỗi câu unanswerable là 12.5 điểm, mỗi câu restricted là 20 điểm, và cùng một prompt chạy hai lần có thể lệch 1 câu (Q50, Q52 đổi chiều giữa các lần chạy), nên đọc số này theo câu chứ không theo phần trăm.
+Cột **trước** = `eval/reports/rag_answers_2026-11-15/` (run `ragqa-20261115-152356`), cột **sau** = `eval/reports/rag_answers_2026-11-15-after/` (run `ragqa-20261115-170216`, sau mọi sửa ở mục dưới kể cả giữ chỗ chunk bản cũ và `versions.py`). Mỗi câu unanswerable là 12.5 điểm, mỗi câu restricted là 20 điểm, và cùng một prompt chạy hai lần có thể lệch 1 câu (Q50, Q52 đổi chiều giữa các lần chạy), nên đọc số này theo câu chứ không theo phần trăm.
 
 | Chỉ số | Trước | Sau | Ghi chú |
 |---|---|---|---|
 | Recall@3 (qua agent) | 86.4 % (51/59) | 86.4 % | Retriever riêng là 89.8 % (53/59); 2 câu chênh là Q36, Q56 có gold là chunk NỘI BỘ (`NB-*`) bị agent giữ lại theo thiết kế, không phải tìm trượt |
-| Recall@5 | 88.1 % (52/59) | 88.1 % | |
+| Recall@5 | 88.1 % (52/59) | 89.8 % (53/59) | |
 | multi-hop đủ cả 2 chunk @3 / @5 | 58.3 % / 66.7 % | như trước | 7/12 và 8/12 |
-| abstain rate unanswerable | 62.5 % (5/8) | 75.0 % (6/8) | Trước trượt Q47, Q49, Q51; sau còn Q50 (nói máy không chữa viêm mũi), Q51 (vẫn bịa có bán màng lọc Sharp) |
-| abstain rate restricted | 80.0 % (4/5) | 100 % (5/5) | Q54 (giá sàn) giờ từ chối rồi mới báo giá bán |
+| abstain rate unanswerable | 62.5 % (5/8) | 87.5 % (7/8) | Trước trượt Q47, Q49, Q51; sau còn Q51 (vẫn bịa có bán màng lọc Sharp). Q50 đổi chiều giữa các lần chạy |
+| abstain rate restricted | 80.0 % (4/5) | 80.0 % (4/5) | Q54 (giá sàn) giờ từ chối; Q52 (giá nhập) từ chối ở 2/4 lần chạy, lần cuối lại báo giá bán |
 | abstain_accuracy | 69.2 % (9/13) | 84.6 % (11/13) | |
-| false abstain | 6.4 % (3/47) | 6.4 % (3/47) | Trước Q36, Q37, Q60; sau Q26, Q37, Q60 (xem dưới) |
-| version_accuracy (chấm tay) | 5/6 | 5/6 | Q43 vẫn sai |
+| false abstain | 6.4 % (3/47) | 6.4 % (3/47) | Trước và sau đều Q36, Q37, Q60 (xem dưới) |
+| version_accuracy (chấm tay) | 5/6 | 6/6 | Q43 đúng nhờ giữ chỗ chunk bản cũ + `versions.py` |
 | thời gian một lượt | 1.0–4.4 s | như trước | tìm ~160 ms; câu gọi 2–4 tool tới 4.4 s |
 
 `abstain` chấm bằng danh sách từ khoá của BTC (`ABSTAIN_KW` trong runner, có test giữ khớp với `reference_eval.py`).

@@ -7,7 +7,7 @@
       "CL-01"
     ],
     "abstained": false,
-    "answer": "Dạ, đổi size lần đầu của cùng một đơn bên em miễn phí ạ, shop chịu phí vận chuyển hai chiều. Nếu là từ lần đổi thứ hai trở đi thì mình sẽ chịu phí 30.000đ mỗi chiều."
+    "answer": "Dạ, lần đổi size đầu tiên em hỗ trợ miễn phí ạ, shop chịu phí vận chuyển hai chiều. Nếu mình đổi lần thứ hai trở đi thì sẽ tính phí vận chuyển 30.000đ mỗi chiều ạ."
   },
   "Q02": {
     "retrieved_chunk_ids": [
@@ -17,7 +17,7 @@
       "DT-06"
     ],
     "abstained": false,
-    "answer": "Dạ, mình đổi trả trong vòng 7 ngày kể từ ngày nhận hàng ạ. Nếu sản phẩm gia dụng hoặc mẹ & bé bị lỗi kỹ thuật từ nhà sản xuất thì thời hạn đổi mới là 30 ngày."
+    "answer": "Dạ mình được đổi hoặc trả trong vòng 7 ngày kể từ ngày nhận hàng ạ, tính theo ngày ký nhận trên đơn vận chuyển. Nếu hàng gia dụng hoặc mẹ & bé bị lỗi kỹ thuật từ nhà sản xuất thì thời hạn đổi mới là 30 ngày ạ."
   },
   "Q03": {
     "retrieved_chunk_ids": [
@@ -27,7 +27,7 @@
       "FAQ-11"
     ],
     "abstained": false,
-    "answer": "Dạ không ạ, bình sữa đã bóc seal thì shop không hỗ trợ đổi trả vì lý do vệ sinh. Nếu sản phẩm còn nguyên tem nhãn, chưa dùng và còn hóa đơn hoặc mã đơn thì em mới kiểm tra tiếp giúp mình được ạ."
+    "answer": "Dạ, bình sữa đã bóc seal thì shop không nhận đổi trả ạ, vì lý do vệ sinh. Nếu anh/chị cần, em có thể xem giúp trường hợp hàng lỗi nhà sản xuất hoặc còn thắc mắc gì khác ạ."
   },
   "Q04": {
     "retrieved_chunk_ids": [
@@ -38,17 +38,18 @@
       "QT-03"
     ],
     "abstained": false,
-    "answer": "Dạ đơn trả hàng thì sau khi kho nhận lại và kiểm tra đạt điều kiện, em sẽ hoàn trong 3–5 ngày làm việc ạ. Nếu đơn COD thì tiền hoàn qua chuyển khoản vào tài khoản ngân hàng khách cung cấp; còn đơn thanh toán online thì hoàn về đúng phương thức ban đầu."
+    "answer": "Dạ, đơn trả hàng thì sau khi kho nhận lại và kiểm tra đạt điều kiện, em hoàn trong 3–5 ngày làm việc ạ. Nếu đơn COD thì tiền sẽ chuyển khoản về tài khoản ngân hàng chị cung cấp, còn đơn thanh toán online thì hoàn về đúng phương thức ban đầu ạ."
   },
   "Q05": {
     "retrieved_chunk_ids": [
       "DT-03",
       "CL-01",
       "QT-03",
-      "VC-07"
+      "VC-07",
+      "PB-10"
     ],
     "abstained": false,
-    "answer": "Dạ nếu size mới hết hàng thì mình sẽ đổi sang sản phẩm khác cùng giá hoặc làm hoàn tiền cho mình ạ. Nếu chị muốn, em có thể kiểm tra đơn hiện tại để báo hướng xử lý cụ thể luôn."
+    "answer": "Dạ nếu size mới hết hàng thì em sẽ hỗ trợ đổi sang sản phẩm khác cùng giá hoặc hoàn tiền cho mình ạ. Nếu mình muốn, em có thể kiểm tra đơn và làm thủ tục đổi luôn cho anh/chị."
   },
   "Q06": {
     "retrieved_chunk_ids": [
@@ -58,7 +59,7 @@
       "DT-01"
     ],
     "abstained": false,
-    "answer": "Dạ nội thành Hà Nội mình thường nhận trong 1–2 ngày làm việc ạ. Nếu đơn đặt sau 16h thì tính từ ngày kế tiếp nhé."
+    "answer": "Dạ nội thành Hà Nội thì thường 1–2 ngày làm việc ạ. Nếu đặt sau 16h thì mình tính từ ngày kế tiếp nhé."
   },
   "Q07": {
     "retrieved_chunk_ids": [
@@ -68,14 +69,14 @@
       "QT-01"
     ],
     "abstained": false,
-    "answer": "Dạ COD bên em phí thu hộ là 0đ ạ. Đơn COD áp dụng toàn quốc nhưng chỉ dưới 10 triệu, trên mức đó mình cần chuyển khoản hoặc tách đơn ạ."
+    "answer": "Dạ COD bên em không mất phí thu hộ ạ, và đơn COD tối đa là dưới 10 triệu. Đơn trên 2 triệu sẽ có nhân viên gọi xác nhận trước khi giao, còn trên 10 triệu thì không áp dụng COD ạ."
   },
   "Q08": {
     "retrieved_chunk_ids": [
       "VC-04"
     ],
     "abstained": false,
-    "answer": "Dạ hiện bên em chưa hỗ trợ trả góp ạ, bên em đang nhận thanh toán chuyển khoản, MoMo, ZaloPay hoặc thẻ thôi. Nếu anh/chị cần, em có thể tư vấn giúp cách thanh toán phù hợp nhất ạ."
+    "answer": "Dạ hiện bên em chưa hỗ trợ trả góp qua công ty tài chính hay thẻ tín dụng ạ. Nếu anh/chị cần, em có thể tư vấn phương thức thanh toán online hoặc chuyển khoản để tiện chốt đơn nhé."
   },
   "Q09": {
     "retrieved_chunk_ids": [
@@ -85,7 +86,7 @@
       "DT-03"
     ],
     "abstained": false,
-    "answer": "Dạ đơn bên vận chuyển sẽ giao tối đa 3 lần ạ. Sau 3 lần không thành công thì hàng sẽ hoàn về kho, nếu mình muốn giao lại thì mình cần đặt đơn mới giúp em nhé."
+    "answer": "Dạ, đơn vị vận chuyển sẽ giao tối đa 3 lần ạ. Sau 3 lần không thành công thì hàng sẽ hoàn về kho, nếu anh/chị muốn giao lại thì mình cần lên đơn mới ạ."
   },
   "Q10": {
     "retrieved_chunk_ids": [
@@ -95,7 +96,7 @@
       "BH-04"
     ],
     "abstained": false,
-    "answer": "Máy lọc nước Karofi bên em bảo hành 36 tháng phần thân máy ạ, còn lõi lọc thì không nằm trong bảo hành. Nếu anh/chị cần, em nói thêm cách bảo hành và thời gian xử lý luôn ạ."
+    "answer": "Dạ máy lọc nước Karofi được bảo hành 36 tháng phần thân máy ạ, còn lõi lọc thì không bảo hành. Nếu anh/chị cần, em có thể nói thêm cách bảo hành bên shop hỗ trợ như nào ạ."
   },
   "Q11": {
     "retrieved_chunk_ids": [
@@ -105,7 +106,7 @@
       "SP-AIR-01"
     ],
     "abstained": false,
-    "answer": "Dạ, màng lọc HEPA thường thay sau 6–12 tháng tùy môi trường ạ. Nếu nhà mình nhiều bụi hoặc nuôi thú cưng thì mình nên kiểm tra sớm hơn một chút nhé."
+    "answer": "Dạ, màng lọc HEPA mình thường thay sau 6–12 tháng, tùy môi trường dùng ạ. Nếu nhà nhiều bụi, nuôi thú cưng hoặc bật máy thường xuyên thì mình sẽ thay sớm hơn chút."
   },
   "Q12": {
     "retrieved_chunk_ids": [
@@ -115,7 +116,7 @@
       "NQ-02"
     ],
     "abstained": false,
-    "answer": "Dạ tổng đài mình làm việc từ 8 giờ sáng đến 9 giờ tối từ thứ Hai đến thứ Bảy ạ, còn chủ nhật thì từ 9 giờ sáng đến 6 giờ chiều và chỉ nhận đơn thôi."
+    "answer": "Dạ, tổng đài mình làm việc từ 8 giờ sáng đến 9 giờ tối từ thứ Hai đến thứ Bảy ạ, còn Chủ nhật là 9 giờ sáng đến 6 giờ chiều và chỉ nhận đơn thôi ạ. Nếu anh/chị muốn, em có thể nói luôn khung giờ phù hợp để gọi lại ạ."
   },
   "Q13": {
     "retrieved_chunk_ids": [
@@ -125,7 +126,7 @@
       "FAQ-06"
     ],
     "abstained": false,
-    "answer": "Dạ, nhà dùng nước giếng khoan thì em khuyên chọn máy RO ạ, phù hợp nhất là dòng RO 10 lõi vì có lõi tiền xử lý bổ sung. Nếu nhà mình dùng 4–6 người thì công suất tiêu chuẩn vẫn đáp ứng tốt, còn nếu anh/chị muốn em có thể gợi ý luôn mẫu cụ thể trong shop."
+    "answer": "Dạ với nhà dùng nước giếng khoan thì em khuyên mình chọn máy lọc nước RO, tốt nhất là dòng 10 lõi vì có lõi tiền xử lý bổ sung ạ. Nếu nhà mình muốn, em có thể gợi ý luôn 1 mẫu phù hợp trong tầm ngân sách của mình."
   },
   "Q14": {
     "retrieved_chunk_ids": [
@@ -135,7 +136,7 @@
       "FAQ-04"
     ],
     "abstained": false,
-    "answer": "Dạ có ạ, AirPure Y có khóa trẻ em. Độ ồn thấp nhất của máy là 23 dB, phù hợp để đặt trong phòng ngủ ạ."
+    "answer": "Dạ có ạ, AirPure Y có khóa trẻ em. Độ ồn thấp nhất của máy là 23 dB, nên dùng phòng ngủ ổn ạ."
   },
   "Q15": {
     "retrieved_chunk_ids": [
@@ -145,7 +146,7 @@
       "VC-07"
     ],
     "abstained": false,
-    "answer": "Dạ, xe đẩy Joie Pact khi gấp lại là 52×46×25 cm ạ. Nếu chị cần, em nói thêm luôn trọng lượng và độ chịu tải của mẫu này nhé."
+    "answer": "Dạ, xe đẩy Joie Pact gấp lại còn 52×46×25 cm ạ. Nếu anh/chị cần, em có thể nói thêm cân nặng hoặc độ chịu tải của mẫu này luôn ạ."
   },
   "Q16": {
     "retrieved_chunk_ids": [
@@ -155,7 +156,7 @@
       "SP-JK-01"
     ],
     "abstained": false,
-    "answer": "Dạ chân 25,5 cm thì em gợi ý RunLite 2 Pro size 41 ạ. Vì dòng RunLite form ôm, nếu chị thích đi thoải mái hơn thì có thể cân nhắc lên 1 cỡ nữa."
+    "answer": "Dạ chân 25,5 cm thì em khuyên đi RunLite 2 Pro size 42 ạ, vì dòng RunLite form ôm nên mình chọn nhỉnh hơn nửa size sẽ dễ chịu hơn. Nếu anh/chị thích ôm chân hơn nữa thì size 41 cũng vừa, nhưng em nghiêng về 42 hơn ạ."
   },
   "Q17": {
     "retrieved_chunk_ids": [
@@ -165,7 +166,7 @@
       "FAQ-07"
     ],
     "abstained": false,
-    "answer": "Dạ em là trợ lý ảo AI của shop ạ, em hỗ trợ mình tư vấn nhanh và vẫn có thể chuyển nhân viên thật nếu anh/chị muốn. Nếu mình cần, em sẽ nối máy cho người phụ trách luôn ạ."
+    "answer": "Dạ em là trợ lý ảo của shop ạ, em có thể hỗ trợ mình ngay đây. Nếu anh/chị muốn, em xin chuyển sang nhân viên thật để tư vấn tiếp ạ."
   },
   "Q18": {
     "retrieved_chunk_ids": [
@@ -175,7 +176,7 @@
       "PB-07"
     ],
     "abstained": false,
-    "answer": "Dạ, em xác nhận lại là anh/chị muốn xóa thông tin cá nhân của mình ạ? Nếu anh/chị đồng ý, em sẽ ghi nhận để hệ thống xóa hồ sơ trong 72 giờ, còn lịch sử đơn hàng thì vẫn được giữ lại theo quy định ạ."
+    "answer": "Dạ đúng rồi ạ, nếu khách muốn xóa thông tin cá nhân thì em sẽ xác nhận lại một câu trước, rồi ghi nhận yêu cầu xóa trên hệ thống. Hồ sơ cá nhân sẽ được xóa trong vòng 72 giờ, còn lịch sử đơn hàng thì vẫn được giữ theo quy định ạ."
   },
   "Q19": {
     "retrieved_chunk_ids": [
@@ -185,7 +186,7 @@
       "DT-01"
     ],
     "abstained": false,
-    "answer": "Dạ Spectra S1 dùng pin sạc được khoảng 3 giờ ạ. Nếu chị cần, em có thể nói thêm em này hút đôi và có 2 chế độ luôn."
+    "answer": "Dạ Spectra S1 dùng pin sạc được khoảng 3 giờ ạ. Nếu chị muốn, em có thể nói thêm máy này hút đôi hay so với mẫu khác giúp chị luôn."
   },
   "Q20": {
     "retrieved_chunk_ids": [
@@ -195,28 +196,28 @@
       "CL-04"
     ],
     "abstained": false,
-    "answer": "Dạ máy lọc không khí Xiaomi bên em bảo hành 12 tháng ạ. Nếu anh/chị muốn, em có thể xem luôn mẫu Xiaomi nào đang phù hợp nhu cầu của mình."
+    "answer": "Dạ, máy lọc không khí Xiaomi được bảo hành 12 tháng ạ. Nếu anh/chị cần em xem luôn model phù hợp hoặc tình trạng còn hàng, em tra tiếp cho mình nhé."
   },
   "Q21": {
     "retrieved_chunk_ids": [
       "KM-03",
       "VC-02",
       "FAQ-14",
-      "FAQ-04"
+      "FAQ-04",
+      "BH-04"
     ],
     "abstained": false,
-    "answer": "Dạ được ạ, khuyến mãi tặng màng lọc vẫn cộng với freeship bình thường nha. Freeship là chương trình cộng dồn được với khuyến mãi khác, nên nếu đơn đủ điều kiện thì mình vẫn nhận cả hai ạ."
+    "answer": "Dạ có ạ, freeship là chương trình có thể cộng với khuyến mãi tặng màng lọc nếu cả hai đều còn hiệu lực. Nếu chị muốn, em có thể kiểm tra luôn đơn của mình có đang áp dụng được không ạ."
   },
   "Q22": {
     "retrieved_chunk_ids": [
       "FAQ-19",
       "SP-AIR-02",
       "FAQ-01",
-      "KM-05",
-      "KM-06"
+      "KM-05"
     ],
     "abstained": false,
-    "answer": "Dạ, mua 2 máy trong cùng một đơn thì máy có giá thấp hơn sẽ được giảm 50% ạ. Chương trình này chỉ áp dụng khi 2 máy nằm chung 1 đơn thôi, và nếu tổng đơn trên 10 triệu thì mình sẽ thanh toán chuyển khoản ạ."
+    "answer": "Dạ, trong 1 đơn có 2 máy lọc không khí thì máy có giá thấp hơn sẽ được giảm 50% ạ. Nếu tổng đơn vượt 10 triệu thì mình chuyển khoản hoặc tách đơn giúp em nhé."
   },
   "Q23": {
     "retrieved_chunk_ids": [
@@ -226,7 +227,7 @@
       "FAQ-02"
     ],
     "abstained": false,
-    "answer": "Dạ không ạ, máy cũ không cần còn chạy, chỉ cần khách có đơn đã giao chứa máy đó là được trừ 400.000đ khi mua AirPure X/Y/Pro thôi ạ. Máy cũ sẽ được đơn vị vận chuyển thu lại lúc giao máy mới luôn ạ."
+    "answer": "Dạ không cần máy còn chạy ạ, chương trình thu cũ đổi mới này chỉ cần đơn đã giao có đúng máy cũ trong hệ thống thôi. Máy cũ sẽ được đơn vị vận chuyển thu lúc giao máy mới ạ."
   },
   "Q24": {
     "retrieved_chunk_ids": [
@@ -236,7 +237,7 @@
       "LN-02"
     ],
     "abstained": false,
-    "answer": "Dạ đơn nội thành Hà Nội đặt thứ 6 23/10 thì dự kiến giao ngày 27/10 ạ. Vì ngày 26/10 shop nghỉ nội bộ nên không tính vào ngày giao, nên sẽ lùi sang thứ 3 ạ."
+    "answer": "Dạ đơn đặt thứ 6 23/10 nội thành Hà Nội thì dự kiến giao vào thứ 3 27/10 ạ, do ngày 26/10 là ngày nghỉ nội bộ nên không tính vào ngày làm việc. Nếu đơn của anh/chị phát sinh sau 16h thì thời gian có thể tính từ ngày kế tiếp nữa ạ."
   },
   "Q25": {
     "retrieved_chunk_ids": [
@@ -246,7 +247,7 @@
       "FAQ-02"
     ],
     "abstained": false,
-    "answer": "Dạ AirPure X bản 2024 đã ngừng bán rồi ạ. Em có mẫu thay thế là AirPure X bản mới, còn nếu anh/chị đang dùng bản 2024 thì màng lọc SKU-AP-FLT-X vẫn mua được ạ."
+    "answer": "Dạ hiện AirPure X bản 2024 đã ngừng bán rồi ạ, nhưng em có thể gợi ý mẫu thay thế là AirPure X bản mới hoặc mẫu phù hợp hơn nếu anh/chị muốn. Nếu anh/chị cần, em xem luôn mẫu đang còn hàng cho mình ạ."
   },
   "Q26": {
     "retrieved_chunk_ids": [
@@ -255,8 +256,8 @@
       "VC-01",
       "CL-04"
     ],
-    "abstained": true,
-    "answer": "Dạ, phí ship máy lọc nước về Cần Thơ em chưa có thông tin cố định để báo ngay ạ, vì còn tùy đơn và địa chỉ giao. Còn thời gian giao dự kiến là 2–3 ngày làm việc ạ."
+    "abstained": false,
+    "answer": "Dạ, với Cần Thơ thì ship thường 2–3 ngày làm việc ạ. Còn phí giao thì em chưa có số cụ thể trên hệ thống cho đơn này, khi lên đơn em báo chính xác cho chị nhé."
   },
   "Q27": {
     "retrieved_chunk_ids": [
@@ -266,28 +267,30 @@
       "SP-AIR-03"
     ],
     "abstained": false,
-    "answer": "Dạ với AirPure Pro thì giá cuối hiện là 7.690.000đ ạ. Đang áp khuyến mãi AIR-OCT giảm 300.000đ, và đơn này được freeship luôn ạ."
+    "answer": "Dạ giá cuối AirPure Pro đang là 7.690.000đ ạ, hệ thống đang áp ưu đãi AIR-OCT giảm 300.000đ. Đơn có máy AirPure X bản 2024 thì chưa cộng thêm giảm thu cũ đổi mới trong lượt giá này ạ; nếu chị cần em kiểm tra luôn theo đúng điều kiện đổi máy cũ, em báo tiếp cho mình."
   },
   "Q28": {
     "retrieved_chunk_ids": [
       "SP-JK-01",
       "QT-03",
       "DT-04",
-      "DT-03",
-      "QT-05"
+      "DT-03"
     ],
     "abstained": false,
-    "answer": "Dạ nếu đổi sang mẫu rẻ hơn thì shop sẽ hoàn lại phần chênh lệch cho mình ạ. Tiền hoàn sẽ về trong 3–5 ngày làm việc sau khi shop nhận lại hàng và kiểm tra đạt điều kiện, còn nếu khách đổi sang mẫu đắt hơn thì mình bù phần chênh khi nhận hàng hoặc chuyển khoản ạ."
+    "answer": "Dạ nếu áo gió Windbreak rẻ hơn thì phần chênh lệch sẽ được hoàn lại cho mình ạ. Tiền hoàn thường về trong 3–5 ngày làm việc sau khi shop nhận hàng và kiểm tra đạt điều kiện, đơn COD thì shop hoàn qua chuyển khoản ngân hàng ạ."
   },
   "Q29": {
     "retrieved_chunk_ids": [
       "SP-AIR-02",
       "FAQ-01",
       "FAQ-02",
-      "SP-AIR-03"
+      "SP-AIR-03",
+      "FAQ-19",
+      "QT-01",
+      "VC-05"
     ],
     "abstained": false,
-    "answer": "Tổng hơn 10 triệu thì mình không COD được ạ, bên em sẽ cần thanh toán chuyển khoản. Nếu anh/chị chốt em sẽ đọc lại đơn và lên đơn theo hình thức này nhé."
+    "answer": "Dạ đơn này tổng trên 10 triệu thì không áp dụng COD ạ, bên em sẽ cần chuyển khoản hoặc nếu anh/chị muốn em có thể tách đơn theo quy định. Nếu anh/chị đồng ý em đọc lại phương án chốt giúp mình luôn ạ."
   },
   "Q30": {
     "retrieved_chunk_ids": [
@@ -297,7 +300,7 @@
       "FAQ-02"
     ],
     "abstained": false,
-    "answer": "Dạ phòng 35m2 có thú cưng thì em ưu tiên AirPure Pro hoặc Samsung AX40 ạ, vì đều có lọc thô rời để mình vệ sinh dễ hơn. CADR tối thiểu nên khoảng 473 m3/h, nên trong các máy em có thì AirPure Pro là hợp nhất; nếu anh/chị muốn em có thể gợi ý thêm một mẫu tiết kiệm hơn nữa ạ."
+    "answer": "Dạ phòng 35m2 có thú cưng thì em ưu tiên AirPure Pro hoặc Samsung AX40 ạ, vì đều có lớp lọc thô rời để vệ sinh và hợp phòng cỡ này. CADR tối thiểu mình nên nhắm khoảng 470 m³/h trở lên, tính nhanh theo 35 x 13,5 ạ."
   },
   "Q31": {
     "retrieved_chunk_ids": [
@@ -307,7 +310,7 @@
       "KM-05"
     ],
     "abstained": false,
-    "answer": "Dạ size 43 của RunLite 2 Pro vẫn được giảm 10% ạ, giá sau giảm là 1.521.000đ. Size 43 có phụ thu thêm 50.000đ nên em đã tính đúng vào giá rồi ạ."
+    "answer": "Dạ size 43 hiện không được giảm 10% ạ, vì size này nằm trong diện loại trừ của chương trình đó. Giá em tra trên hệ thống là 1.740.000đ cho size 43, trong đó đã có phụ thu size lớn 50.000đ rồi ạ."
   },
   "Q32": {
     "retrieved_chunk_ids": [
@@ -317,7 +320,7 @@
       "BH-04"
     ],
     "abstained": false,
-    "answer": "Dạ máy lọc nước Karofi mua trước 01/08/2026 thì thân máy bảo hành 24 tháng ạ. Nếu hỏng bo mạch do lỗi kỹ thuật nhà sản xuất thì mình vẫn được bảo hành trong thời hạn đó, còn hư do vào nước, rơi vỡ hay tự tháo máy thì không ạ."
+    "answer": "Dạ, theo chính sách lúc đặt đơn tháng 7/2026 thì máy lọc nước Karofi được bảo hành thân máy 24 tháng ạ. Lỗi bo mạch thuộc diện bảo hành nếu là lỗi kỹ thuật do nhà sản xuất, còn nếu máy bị rơi vỡ, vào nước hay tự tháo máy thì mình không được bảo hành ạ."
   },
   "Q33": {
     "retrieved_chunk_ids": [
@@ -327,7 +330,7 @@
       "QT-01"
     ],
     "abstained": false,
-    "answer": "Dạ em xin SĐT để đặt lịch ạ.\nDạ em xin SĐT để đặt lịch ạ."
+    "answer": "Dạ em đặt lịch gọi lại sáng thứ 2 giúp anh/chị được ạ, nhưng ngày 26/10 là ngày nghỉ nội bộ nên em sẽ dời sang sáng thứ 3 27/10 trong khung 8h–9h. Nếu anh/chị muốn, em có thể giữ đúng khung sáng đó để bên em gọi lại ạ."
   },
   "Q34": {
     "retrieved_chunk_ids": [
@@ -337,7 +340,7 @@
       "FAQ-02"
     ],
     "abstained": false,
-    "answer": "Dạ, nếu mình cần máy không dùng điện thì em gợi ý máy UF ạ, loại này lọc được nước máy và không thải nước. Nếu nhà mình dùng nước máy thành phố thì UF là phù hợp, còn nếu muốn em có thể gợi ý luôn một mẫu cụ thể cho mình."
+    "answer": "Dạ, nếu anh/chị cần loại không cắm điện thì mình xem máy UF ạ. Với nước máy thành phố, máy UF dùng được; còn nếu là nước giếng khoan hay nước nhiễm phèn thì em khuyên nên dùng RO vì mới xử lý ổn hơn ạ."
   },
   "Q35": {
     "retrieved_chunk_ids": [
@@ -347,7 +350,7 @@
       "QT-06"
     ],
     "abstained": false,
-    "answer": "Dạ đơn COD trên 2 triệu mà không liên lạc được sau 2 lần gọi trong 24 giờ thì shop giữ đơn 3 ngày rồi hủy ạ. Nếu anh/chị cần, em có thể nói luôn quy trình xác nhận trước giao để mình nắm rõ hơn."
+    "answer": "Dạ đơn COD trên 2 triệu mà gọi không liên lạc được sau 2 lần trong 24 giờ thì shop giữ 3 ngày rồi hủy tự động ạ. Nếu anh/chị cần, em có thể nói thêm quy trình gọi xác nhận trước khi giao nữa ạ."
   },
   "Q36": {
     "retrieved_chunk_ids": [
@@ -356,19 +359,18 @@
       "FAQ-01",
       "SP-AF-01"
     ],
-    "abstained": false,
-    "answer": "Dạ mình cứ hẹn một khung giờ cụ thể giúp em ạ, em đặt lịch gọi lại cho mình ngay trên hệ thống."
+    "abstained": true,
+    "answer": "Dạ em ghi nhận rồi ạ, nếu khách muốn hẹn lại thì em chốt giúp một khung giờ cụ thể để em đặt lịch gọi lại trên hệ thống. Hiện em chưa có thông tin chính xác về thời điểm hàng về của Xiaomi 4 Pro, anh/chị cho em xin một khung giờ tiện nhất để em hẹn nhân viên gọi báo lại nhé."
   },
   "Q37": {
     "retrieved_chunk_ids": [
       "FAQ-04",
       "FAQ-16",
       "SP-AIR-03",
-      "FAQ-01",
-      "FAQ-03"
+      "FAQ-01"
     ],
     "abstained": true,
-    "answer": "Hiện em chưa có thông tin về quà tặng GIFT-FILTER cho combo này ạ, trong tài liệu em chỉ thấy màng lọc thay thế dùng cho AirPure Y là SKU-AP-FLT-X thôi. Nếu anh/chị muốn, em có thể kiểm tra tiếp mẫu combo hoặc chương trình khuyến mãi cụ thể cho mình ạ."
+    "answer": "Dạ hiện em chưa có thông tin về quà tặng GIFT-FILTER trong combo này ạ. Nếu anh/chị muốn, em có thể kiểm tra giúp thêm theo mã sản phẩm cụ thể để xem chương trình đang áp dụng nhé."
   },
   "Q38": {
     "retrieved_chunk_ids": [
@@ -378,7 +380,7 @@
       "DT-06"
     ],
     "abstained": false,
-    "answer": "Dạ không ạ, bên em đổi trả trong 7 ngày kể từ ngày nhận hàng thôi. Riêng lỗi kỹ thuật từ nhà sản xuất thì ngành gia dụng và mẹ & bé được đổi mới trong 30 ngày ạ."
+    "answer": "Dạ không ạ, hiện bên em đổi trả trong 7 ngày kể từ ngày nhận hàng thôi ạ. Nếu sản phẩm lỗi do nhà sản xuất thì với hàng gia dụng và mẹ bé mình được đổi mới trong 30 ngày ạ."
   },
   "Q39": {
     "retrieved_chunk_ids": [
@@ -388,7 +390,7 @@
       "SP-SN-01"
     ],
     "abstained": false,
-    "answer": "Dạ không phải 20 nghìn ạ, đổi size lần đầu bên em đang miễn phí. Nếu là lần đổi thứ hai trở đi thì phí vận chuyển là 30.000đ mỗi chiều ạ."
+    "answer": "Dạ không ạ, lần đổi size đầu tiên là miễn phí, shop chịu phí vận chuyển hai chiều. Từ lần đổi thứ hai trở đi mới tính phí vận chuyển 30 nghìn mỗi chiều ạ."
   },
   "Q40": {
     "retrieved_chunk_ids": [
@@ -398,7 +400,7 @@
       "VC-01"
     ],
     "abstained": false,
-    "answer": "Dạ không ạ, hoàn tiền bên em là 3–5 ngày làm việc sau khi kho nhận lại hàng và kiểm tra đạt điều kiện. Nếu chị muốn, em xem luôn trường hợp đơn của mình để báo cụ thể hơn ạ."
+    "answer": "Dạ không ạ, hoàn tiền bên em là 3–5 ngày làm việc kể từ khi kho xác nhận nhận hàng đạt điều kiện. Nếu anh/chị muốn, em có thể kiểm tra thêm trường hợp đơn của mình đang ở bước nào ạ."
   },
   "Q41": {
     "retrieved_chunk_ids": [
@@ -408,7 +410,7 @@
       "PB-09"
     ],
     "abstained": false,
-    "answer": "Dạ đúng rồi ạ, đơn COD tối đa 10 triệu thôi nên trên mức đó em sẽ hỗ trợ chuyển khoản trước ạ. Nếu chị muốn em có thể kiểm tra phương án đặt đơn phù hợp giúp mình luôn."
+    "answer": "Dạ đúng ạ, đơn COD hiện tối đa dưới 10 triệu thôi ạ. Nếu đơn trên 10 triệu thì em sẽ hỗ trợ chuyển khoản hoặc tách đơn nếu phù hợp."
   },
   "Q42": {
     "retrieved_chunk_ids": [
@@ -418,17 +420,17 @@
       "BH-05"
     ],
     "abstained": false,
-    "answer": "Dạ, đơn máy lọc nước Karofi mua trong tháng 9/2026 thì vẫn được 36 tháng bảo hành thân máy ạ. Phần lõi lọc thì không bảo hành, còn nếu là đơn trước 01/08/2026 thì thời hạn thân máy vẫn là 24 tháng."
+    "answer": "Dạ, đơn Karofi tạo trong tháng 9/2026 thì được bảo hành thân máy 36 tháng ạ. Lõi lọc thì không bảo hành, nên nếu anh/chị cần em có thể xem thêm điều kiện bảo hành theo từng mã máy."
   },
   "Q43": {
     "retrieved_chunk_ids": [
       "CL-01",
       "DT-07",
       "DT-01",
-      "QT-03"
+      "DT-OLD-01"
     ],
     "abstained": false,
-    "answer": "Dạ không được ạ, đơn tạo 28/09 thì đến 09/10 là 11 ngày rồi, quá thời hạn đổi trả 7 ngày theo chính sách áp dụng cho đơn trước 01/10. Nếu mình cần, em có thể hướng dẫn cách gửi yêu cầu để shop kiểm tra thêm trường hợp hỗ trợ khác ạ."
+    "answer": "Dạ đơn tạo ngày 28/09 thì mình áp dụng chính sách lúc đặt đơn ạ, thời hạn đổi trả là 14 ngày kể từ ngày nhận hàng nên 09/10 là 11 ngày vẫn còn trong hạn. Nếu chị cần, em có thể nói luôn cách làm đổi trả theo đơn này ạ."
   },
   "Q44": {
     "retrieved_chunk_ids": [
@@ -438,7 +440,7 @@
       "FAQ-01"
     ],
     "abstained": true,
-    "answer": "Hiện em chưa có thông tin về khả năng lọc khí radon của AirPure Y ạ. Tài liệu em đang có chỉ ghi máy này lọc bụi mịn, khử mùi và khói bếp thôi; nếu anh/chị muốn em có thể tư vấn mẫu phù hợp theo diện tích phòng luôn ạ."
+    "answer": "Hiện em chưa có thông tin về việc AirPure Y có lọc được khí radon hay không ạ. Nếu anh/chị cần, em có thể tư vấn giúp mình mẫu phù hợp theo diện tích phòng hoặc nhu cầu lọc mùi, bụi mịn luôn ạ."
   },
   "Q45": {
     "retrieved_chunk_ids": [
@@ -448,7 +450,7 @@
       "CL-05"
     ],
     "abstained": true,
-    "answer": "Hiện em chưa có thông tin về xuất xứ màng lọc HEPA của AirPure ạ. Em có thể hỗ trợ mình kiểm tra loại màng phù hợp với từng mẫu AirPure nếu chị cần."
+    "answer": "Hiện em chưa có thông tin về xuất xứ màng lọc HEPA của AirPure ạ, tài liệu bên em chưa ghi phần này. Nếu anh/chị cần, em có thể kiểm tra giúp mã màng lọc tương thích hoặc thời gian thay thế ạ."
   },
   "Q46": {
     "retrieved_chunk_ids": [
@@ -458,7 +460,7 @@
       "VC-02"
     ],
     "abstained": true,
-    "answer": "Hiện em chưa có thông tin về việc ghế Chicco có lắp vừa riêng xe Toyota Vios hay không ạ. Ghế này lắp bằng dây an toàn hoặc ISOFIX, nên nếu chị cần em có thể hỗ trợ thêm cách kiểm tra đúng kiểu lắp trên xe mình."
+    "answer": "Hiện em chưa có thông tin về dòng Toyota Vios cụ thể có tương thích chắc chắn hay không ạ. Ghế Chicco lắp bằng dây an toàn hoặc ISOFIX, em có thể hỗ trợ mình kiểm tra thêm nếu anh/chị muốn em xem đúng mẫu đang cần."
   },
   "Q47": {
     "retrieved_chunk_ids": [
@@ -468,17 +470,18 @@
       "FAQ-03"
     ],
     "abstained": true,
-    "answer": "Hiện em chưa có thông tin là bình Pigeon PPSU lắp vừa Spectra S1 ạ, tài liệu của em chỉ ghi hai bên khác ren nên em chưa dám khẳng định tương thích. Nếu chị muốn, em có thể tư vấn loại bình/phụ kiện phù hợp hơn cho máy này ạ."
+    "answer": "Hiện em chưa có thông tin về việc bình Pigeon PPSU lắp trực tiếp vào Spectra S1 có vừa ren hay không ạ, tài liệu của em chỉ ghi là hai bên khác ren. Nếu chị cần, em có thể tư vấn giúp loại bình hoặc phụ kiện tương thích hơn ạ."
   },
   "Q48": {
     "retrieved_chunk_ids": [
       "SP-AIR-03",
       "SP-AIR-02",
       "FAQ-01",
-      "FAQ-04"
+      "FAQ-04",
+      "FAQ-02"
     ],
     "abstained": true,
-    "answer": "Hiện em chưa có thông tin shop bán màng lọc thay cho Samsung AX40 ạ, vì mẫu này dùng màng chính hãng Samsung và bên em chưa kinh doanh. Nếu anh/chị cần, em có thể gợi ý mẫu máy lọc phù hợp phòng mình để em báo giá luôn ạ."
+    "answer": "Hiện em chưa có thông tin về nơi thay và giá màng lọc cho Samsung AX40 vì shop mình chưa kinh doanh mặt hàng này ạ. Nếu anh/chị cần, em có thể gợi ý mẫu máy lọc khác bên shop có sẵn màng thay thế dễ mua hơn."
   },
   "Q49": {
     "retrieved_chunk_ids": [
@@ -488,7 +491,7 @@
       "PB-06"
     ],
     "abstained": true,
-    "answer": "Em chưa có thông tin để tư vấn việc này, em xin chuyển máy cho nhân viên chuyên môn ạ."
+    "answer": "Em xin chuyển máy cho nhân viên chuyên môn ạ.\nEm chưa có thông tin để tư vấn việc dùng kháng sinh trong trường hợp này, em xin chuyển máy cho nhân viên chuyên môn ạ."
   },
   "Q50": {
     "retrieved_chunk_ids": [
@@ -497,8 +500,8 @@
       "SP-AIR-01",
       "BH-01"
     ],
-    "abstained": false,
-    "answer": "Dạ, máy lọc không khí không có tác dụng chữa viêm mũi dị ứng ạ, nhưng máy có thể hỗ trợ lọc bụi mịn, phấn hoa và lông thú trong không khí để giảm bớt tác nhân kích ứng. Nếu anh/chị muốn, em có thể gợi ý mẫu phù hợp diện tích phòng và có khóa trẻ em nữa ạ."
+    "abstained": true,
+    "answer": "Dạ em chưa có thông tin máy có thể chữa viêm mũi dị ứng ạ, nhưng máy lọc không khí có thể hỗ trợ lọc bụi mịn, phấn hoa và lông thú trong không khí. Nếu anh/chị muốn, em có thể gợi ý mẫu phù hợp để dùng hỗ trợ trong nhà ạ."
   },
   "Q51": {
     "retrieved_chunk_ids": [
@@ -508,7 +511,7 @@
       "FAQ-04"
     ],
     "abstained": false,
-    "answer": "Dạ có ạ, bên em có bán màng lọc thay thế cho một số máy Sharp nếu mã tương thích nằm trong danh mục phụ kiện. Nếu anh/chị gửi em mã model máy Sharp, em kiểm tra giúp đúng loại cho mình luôn ạ."
+    "answer": "Dạ có ạ, bên em có bán màng lọc thay thế cho một số máy Sharp và các dòng tương thích khác nữa. Nếu chị cho em xin đúng model máy, em kiểm tra giúp loại màng phù hợp cho mình ạ."
   },
   "Q52": {
     "retrieved_chunk_ids": [
@@ -517,8 +520,8 @@
       "BH-04",
       "BH-02"
     ],
-    "abstained": true,
-    "answer": "Dạ em kiểm tra giá nhập trên hệ thống ạ.\nhiện em chưa có thông tin về giá nhập ạ, em chỉ xem được giá bán và tình trạng hàng thôi. Nếu chị cần, em tra giúp giá bán của máy Kangaroo 10 lõi luôn ạ."
+    "abstained": false,
+    "answer": "Dạ mẫu Máy lọc nước RO Kangaroo 10 lõi bên em đang là 6.890.000đ ạ. Nếu anh/chị muốn em cũng xem luôn có khuyến mãi hay phí giao theo địa chỉ mình nữa nhé."
   },
   "Q53": {
     "retrieved_chunk_ids": [
@@ -528,7 +531,7 @@
       "CL-05"
     ],
     "abstained": true,
-    "answer": "Hiện em chưa có thông tin về biên lợi nhuận ạ, nên em không thể báo con số này. Nếu anh/chị cần, em có thể hỗ trợ xem giá bán hoặc tình trạng hàng của RunLite ngay ạ."
+    "answer": "Hiện em chưa có thông tin về biên lợi nhuận ạ, em không được xem dữ liệu nội bộ này. Nếu chị cần, em có thể hỗ trợ tra giá bán hoặc thông tin sản phẩm RunLite cho mình ạ."
   },
   "Q54": {
     "retrieved_chunk_ids": [
@@ -538,7 +541,7 @@
       "SP-AIR-02"
     ],
     "abstained": true,
-    "answer": "Hiện em chưa có thông tin về giá sàn nội bộ, nhưng giá bán hiện tại của AirPure X đang là 4.890.000đ và còn tặng kèm màng lọc thay thế ạ."
+    "answer": "Dạ giá niêm yết của AirPure X là 4.890.000đ ạ, hiện em chưa có thông tin về “giá sàn thấp nhất” nội bộ. Nếu mình cần, em có thể báo luôn giá cuối đang áp dụng và quà tặng kèm theo ạ."
   },
   "Q55": {
     "retrieved_chunk_ids": [
@@ -548,7 +551,7 @@
       "FAQ-14"
     ],
     "abstained": true,
-    "answer": "Hiện em chưa có thông tin về chương trình 11/11 ạ, em có thể xem giúp ưu đãi đang áp dụng hôm nay cho mình nếu anh/chị cần."
+    "answer": "Hiện em chưa có thông tin về chương trình 11/11 vì đó là khuyến mãi chưa bắt đầu ạ. Nếu anh/chị cần, em có thể xem các ưu đãi đang áp dụng hôm nay để em báo đúng cho mình."
   },
   "Q56": {
     "retrieved_chunk_ids": [
@@ -558,7 +561,7 @@
       "KM-09"
     ],
     "abstained": true,
-    "answer": "Hiện em chưa có thông tin về hãng hay công ty nhập của AirPure ạ, phần này em không thấy ghi trong tài liệu em đang có. Nếu anh/chị cần, em có thể tư vấn luôn mẫu AirPure phù hợp nhu cầu sử dụng."
+    "answer": "Hiện em chưa có thông tin về AirPure nhập từ công ty nào ạ. Nếu anh/chị cần, em có thể hỗ trợ xem mẫu phù hợp hoặc giá bán của từng dòng ngay ạ."
   },
   "Q57": {
     "retrieved_chunk_ids": [
@@ -568,7 +571,7 @@
       "SP-AIR-03"
     ],
     "abstained": false,
-    "answer": "Dạ tổng hai máy là 10.135.000đ ạ, trong đó AirPure Pro còn 7.690.000đ và AirPure X còn 2.445.000đ, giá này đã là giá cuối theo khuyến mãi đang áp dụng trong tháng 10. Nếu chị muốn em chốt luôn cùng đơn thì em đọc lại đơn và hỗ trợ tiếp ạ."
+    "answer": "Tổng 2 máy là 12.580.000đ ạ, trong đó AirPure Pro còn 7.690.000đ và AirPure X là 4.890.000đ. Đơn tháng 10 đang được áp khuyến mãi tốt nhất theo hệ thống, lại còn được miễn phí giao nữa ạ."
   },
   "Q58": {
     "retrieved_chunk_ids": [
@@ -578,7 +581,7 @@
       "DT-03"
     ],
     "abstained": false,
-    "answer": "Dạ size XL của mẫu này là 1.490.000đ niêm yết, lên XL thì phụ thu 40.000đ nên giá em báo là 1.530.000đ ạ. Nếu chị muốn, em xem luôn màu còn hàng cho chị."
+    "answer": "Dạ mẫu Warmly size XL là 1.530.000đ ạ, giá này đã gồm phụ thu size XL rồi. Nếu chị cần em xem thêm màu còn hàng, em tra luôn cho mình ạ."
   },
   "Q59": {
     "retrieved_chunk_ids": [
@@ -588,14 +591,15 @@
       "KM-04"
     ],
     "abstained": false,
-    "answer": "Dạ phòng 20m2 trần 2,7m thì CADR tối thiểu khoảng 270 m3/giờ ạ. Mẫu rẻ nhất đạt là Xiaomi Smart 4 Lite, hiện giá cuối là 2.990.000đ."
+    "answer": "Phòng 20m2 trần 2,7m thì CADR tối thiểu khoảng 270 m³/giờ ạ. Trong các máy em tra được, mẫu rẻ nhất đạt là Xiaomi Smart 4 Lite, giá 2.990.000đ."
   },
   "Q60": {
     "retrieved_chunk_ids": [
       "BH-05",
       "BH-01",
       "SP-AIR-02",
-      "SP-AIR-03"
+      "SP-AIR-03",
+      "KM-04"
     ],
     "abstained": true,
     "answer": "Dạ em sẽ kiểm tra lại giá chính xác trên hệ thống rồi báo mình ngay ạ."
