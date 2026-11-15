@@ -4,10 +4,11 @@
 
 ## Mục tiêu (checklist C.6)
 
-1. Khung hội thoại: khách nhắn, agent trả lời stream từng câu (như CLI `harness-chat`).
-2. Call Brief hiện ngay khi khách quen gọi / nhắn lại (dữ liệu `start_call` trả về, đúng `BTC-Data-Vong1-TEAMS/schemas/call_brief.schema.json`, hiển thị thẳng).
-3. Dòng thời gian bộ nhớ của khách: các cuộc trước (`episodes`) và sự kiện (`episode_events`), đã có trong Postgres, chưa có view.
-4. Kết thúc cuộc gọi: hiện kết quả ghi memory (`outcome`, số `writes`, `summary_ok`).
+1. [x] Khung hội thoại: khách nhắn, agent trả lời stream từng câu (như CLI `harness-chat`) — `components/conversations/`, `components/chat/` (2026-11-15).
+2. [x] Call Brief hiện ngay khi khách quen gọi / nhắn lại (dữ liệu `start_call` trả về, đúng `BTC-Data-Vong1-TEAMS/schemas/call_brief.schema.json`, hiển thị thẳng) — `components/brief/call-brief-panel.tsx`.
+3. [x] Dòng thời gian bộ nhớ của khách: các cuộc trước (`episodes`) và sự kiện (`episode_events`) — `components/timeline/memory-timeline.tsx`, tab "Dòng thời gian".
+4. [x] Kết thúc cuộc gọi: hiện kết quả ghi memory (`outcome`, số `writes`, `summary_ok`) — `components/conversations/end-call-summary.tsx`.
+5. [x] Trace từng lượt (tool, guard lớp 1, Jev, TTFT / tổng) — `components/trace/trace-screen.tsx`.
 
 Demo 3 cuộc trong video (xem c6): lần đầu → quay lại có Brief → gọi lại đổi size / hỏi vận đơn.
 
@@ -32,10 +33,10 @@ ui/
 │   ├── api/auth/{login,logout,refresh}/route.ts  BFF: gọi gateway /auth/*, đặt / xoá cookie `access` + `refresh` (httpOnly, Lax). Browser không bao giờ thấy token
 │   └── (app)/                    Màn hình có sidebar. Trang khách (`/chat`, sau này) nằm ngoài group này
 │       ├── layout.tsx            SidebarProvider + AppSidebar + SidebarInset + AppHeader
-│       ├── conversations/        Hội thoại (inbox): list cuộc · chat · Call Brief + timeline — màn hình demo chính
+│       ├── conversations/        Hội thoại (inbox) = ConversationsScreen: list cuộc (GET /calls) · chat stream · Call Brief + timeline — màn hình demo chính (đã làm)
 │       ├── customers/            Khách hàng: CRM + bộ nhớ dài hạn (profile có TTL, episodes, open items, xoá dữ liệu)
 │       ├── callbacks/            Lịch gọi lại (event callback_scheduled, outcome hen_goi_lai)
-│       ├── trace/                Trace từng lượt: tool, guard, TTFT / total
+│       ├── trace/                Trace = TraceScreen: chọn cuộc → bảng từng lượt: route, tool, guard lớp 1 (badge theo action), Jev (approve từng tool, finding verify), TTFT / tổng (đã làm)
 │       ├── knowledge/            Tri thức: playbook (version), tài liệu RAG, catalog + khuyến mãi (read-only)
 │       ├── knowledge-gaps/       Lỗ hổng kiến thức: propose → review → publish (M2)
 │       └── settings/             Cài đặt: provider, memory on/off (= baseline), biến thể RAG
@@ -49,6 +50,12 @@ ui/
 │   ├── user-menu.tsx             Client: avatar (2 chữ cái cuối của display_name) → dropdown tên + email + Đăng xuất (POST /api/auth/logout → /login); user null → GuestMenu
 │   ├── login-form.tsx            Client: FieldGroup + Field, lỗi theo `code` của gateway (invalid_credentials, user_disabled, gateway_down)
 │   ├── section-placeholder.tsx   Empty "Chưa có nội dung" cho route chưa làm
+│   ├── conversations/            ConversationsScreen (client, state của phiên: cuộc đang mở, message, turn rows), NewCallDialog (SĐT / Zalo / FB + ngày gọi),
+│   │                             EndCallSummary (ConsolidateResult: outcome, writes, summary_ok)
+│   ├── chat/                     MessageList (bubble, con trỏ khi đang stream), Composer (Enter gửi, Shift+Enter xuống dòng)
+│   ├── brief/call-brief-panel.tsx  Map từng field của call_brief.schema.json; field thiếu thì ẩn; profile_facts {value, observed_at, stale}
+│   ├── timeline/memory-timeline.tsx  episodes (mới nhất trước) + episode_events gộp theo session
+│   ├── trace/trace-screen.tsx    Bảng trace (shadcn table) từ GET /calls/{id}/trace
 │   ├── ui/                       shadcn, 2 file đã sửa tay (xem Quy ước) (đã add: sidebar, avatar, badge, card, tabs, dropdown-menu, select, scroll-area,
 │   │                             textarea, collapsible, dialog, sheet, kbd, spinner, empty, input-group, field, tooltip…)
 │   ├── chat/                     (sắp) MessageList, Composer, StreamingBubble
@@ -61,8 +68,10 @@ ui/
 │   ├── auth/token.ts             `verifyAccessToken` (jose, HS256) → `SessionUser` | expired | invalid. Chạy ở proxy và server component
 │   ├── auth/gateway.ts           fetch server-side tới gateway /auth/login | refresh | logout; lỗi trả `{code, message}`
 │   ├── auth/session.ts           DAL `getCurrentUser()` (server-only, đọc cookies()) → user, hoặc null khi gate tắt, hoặc redirect /login khi gate bật
-│   ├── api.ts                    (sắp) Client gọi gateway: startCall, streamTurn (SSE), endCall, timeline
-│   └── types.ts                  (sắp) Type từ schema BTC (CallBrief, Episode, EpisodeEvent, ConsolidateResult)
+│   ├── api.ts                    Client gọi gateway qua /api/gw/*: listCalls, getCall, startCall, streamTurn (SSE qua fetch + ReadableStream, yield từng `data:`),
+│   │                             endCall, getTrace, getTimeline; 401 token_expired → POST /api/auth/refresh rồi gọi lại một lần
+│   ├── format.ts                 vnd(), ms(), nhãn outcome / channel, who(customer)
+│   └── types.ts                  Type theo gateway/call_routes.py và schema BTC (CallBrief, TurnRow, TraceRow, EndCallResult, Episode, EpisodeEvent)
 ├── proxy.ts                      Gate trang (Next 16 đổi tên middleware): access hợp lệ → đi; hết hạn + có refresh → gọi gateway đổi token, ghi cookie mới
 │                                 và sửa header Cookie của request cho server component; còn lại → /login?next=…, xoá cookie. Không chạy cho /api, _next, file tĩnh
 ├── next.config.ts                cacheComponents on; redirect `/` → `/conversations`; rewrite `/api/gw/:path*` → `API_URL/:path*`
@@ -88,12 +97,15 @@ M1 làm trước: Hội thoại, Khách hàng, Trace. Sau: Lịch gọi lại. �
 | POST | `/auth/refresh` | `{refresh_token}` → như login (token mới, session cũ) | `AuthService.refresh` |
 | POST | `/auth/logout` | Bearer hoặc `{refresh_token}` → `{revoked}` | `AuthService.logout` |
 | GET | `/auth/me` | Bearer / cookie `access` → user | `AuthService.get_user` |
-| POST | `/calls` | `{identity: {phone?, zalo_id?, fb_id?}, on?: "YYYY-MM-DD"}` → `{session_id, brief}` | `start_call`; `brief = {}` khi khách mới |
-| POST | `/calls/{id}/turns` | `{text}` → SSE: `data: {"chunk": "..."}` …, cuối `data: {"done": true}` | `respond_stream` |
-| POST | `/calls/{id}/end` | → `{written, outcome, summary_ok, writes: [...], events: [...]}` | `end_call` → `ConsolidateResult` |
-| GET | `/customers/{customer_id}/timeline` | → `{episodes: [...], events: [...]}` | `episodes.recent(limit)` + `episodes.events` (qua `mcp-memory` nếu C.3 xong) |
+| GET | `/calls` | → `{calls: [{session_id, identity, on, channel, started_at, customer, ended, n_turns, outcome, has_brief}]}` | registry trong RAM của gateway (cuộc mở trên tiến trình này) |
+| POST | `/calls` | `{identity: {phone?, zalo_id?, fb_id?}, on?: "YYYY-MM-DD", channel?, session_id?}` → `{session_id, brief, customer}` | `start_call`; `brief = {}` khi khách mới; `customer` = {status, customer_id, name, honorific}, không có SĐT |
+| GET | `/calls/{id}` | → summary + `brief`, `turns` (quick row từng lượt), `result` | registry |
+| POST | `/calls/{id}/turns` | `{text}` → SSE: `data: {"chunk": "..."}` …, cuối `data: {"done": true, "turn": row}` (row: tool_calls, ttft_ms, ttft_content_ms, total_ms, route, retrieval, guard, judge_tool; kèm `customer` / `brief` nếu vừa nhận diện giữa cuộc); lỗi → `data: {"error"}` | `respond_stream` + `stream_stats`, state checkpoint |
+| GET | `/calls/{id}/trace` | → turns kèm `intent, questions, claims, facts, facts_used, judge` (đợi observe xong) | `turn_notes` |
+| POST | `/calls/{id}/end` | → `{written, deleted, outcome, summary_ok, writes: [...], events: [...]}`; cuộc đã kết thúc thì `/turns` trả 409 `call_ended` | `end_call` → `ConsolidateResult` |
+| GET | `/customers/{customer_id}/timeline` | → `{episodes: [...], events: [...]}` | `context.long_term_memory.episodes.recent / events` (MemoryProxy qua `mcp-memory`) |
 
-Ngày cuộc gọi mặc định là `reference_date` của BTC (`2026-10-15`), giống CLI `--on`. Text rỗng là lượt chào kết thúc (CLOSING_CUE), UI không tự gửi.
+Ngày cuộc gọi mặc định là `reference_date` của BTC (`2026-10-15`), giống CLI `--on`. Text rỗng là lượt chào kết thúc (CLOSING_CUE), UI không tự gửi. `/calls/*` chỉ đòi đăng nhập khi `AUTH_REQUIRED=true` ở phía gateway (`gateway/deps.py: optional_user`). Gateway dựng agent như CLI: MCP servers, Postgres, RAG theo `HARNESS_RAG` (mặc định sparse_colbert, `none` tắt), Jev theo `HARNESS_JUDGE*`. Test: `tests/test_gateway_calls.py` (agent giả, không cần key provider).
 
 ## Lệnh
 
@@ -101,6 +113,7 @@ Ngày cuộc gọi mặc định là `reference_date` của BTC (`2026-10-15`), 
 pnpm install
 pnpm dev                                   # http://localhost:3000
 pnpm lint && pnpm build                    # chạy trước khi báo xong
+# Đã `pnpm build` mà dev server đang chạy (hoặc ngược lại) → trang reload liên tục: dừng dev, `rm -rf .next`, chạy lại
 # Chụp màn hình kiểm tra: dev server + playwright-core với Chrome có sẵn trên máy (không có chromium-cli); macOS không có `timeout`, poll bằng vòng lặp
 # backend, từ root repo (cần AUTH_JWT_SECRET trong .env, cùng giá trị với ui/.env.local):
 docker compose up -d --wait && .venv/bin/harness-api   # http://localhost:8000 (API_HOST / API_PORT)

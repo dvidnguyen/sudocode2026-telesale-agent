@@ -1,5 +1,5 @@
-import { SectionPlaceholder } from "@/components/section-placeholder"
+import { ConversationsScreen } from "@/components/conversations/conversations-screen"
 
 export default function Page() {
-  return <SectionPlaceholder title="Hội thoại" />
+  return <ConversationsScreen />
 }

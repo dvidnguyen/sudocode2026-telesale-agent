@@ -14,7 +14,8 @@ Ba nhóm, không trộn lẫn:
 ├── app.py                 CallAgent: start_call → respond → end_call. Composition root, lắp DB + graph + tools
 ├── run_eval.py            Entry point BTC chạy khi chấm chéo: kịch bản → trace JSONL
 ├── gateway/               cli.py `harness-chat` (chat terminal, mỗi lần chạy = một cuộc gọi); api.py `harness-api` (FastAPI cho web UI:
-│                          /auth/* trong auth_routes.py, dependency current_user trong deps.py; /calls/* sắp)
+│                          /auth/* trong auth_routes.py; /calls/* + /customers/*/timeline trong call_routes.py bọc CallAgent,
+│                          agent dựng trong lifespan như CLI; deps.py: current_user, optional_user theo AUTH_REQUIRED)
 ├── config/                Đọc .env, cấu hình provider LLM; playbook.md = luật nghiệp vụ nạp vào system prompt
 ├── core/                  Logic agent
 │   ├── loop/              Vòng lặp một lượt (LangGraph): graph, nodes, prompts, tools, guard, pii, observe,
