@@ -46,7 +46,7 @@ from core.loop.llm import build_model
 from core.loop.nodes import ProviderUnavailable, is_fallback
 from core.loop.normalize import normalize_text
 from core.loop.observe import call_products, focus_sku_of, observe_turn, turn_messages
-from core.loop.prompts import CLOSING_CUE, FILLERS, TOOL_CUE_RX
+from core.loop.prompts import CLOSING_CUE, FILLERS, tool_cue
 from core.loop.tools import build_tools, in_memory_client
 from core.mcp.client import MCPClient
 from core.mcp.proxies import MemoryProxy, catalog_tools
@@ -178,7 +178,7 @@ class CallAgent:
         # Harness-side "let me check": said at once when the customer's turn calls for a tool (price, stock,
         # order...). The model's own filler is then dropped (a tool-calling message after a filler); a reply that
         # needs no tool follows the filler after a short hold. Off for the closing turn.
-        if self.harness_filler and text.strip() and TOOL_CUE_RX.search(masked):
+        if self.harness_filler and text.strip() and tool_cue(masked):
             filler = FILLERS[self._filler_i.get(session_id, 0) % len(FILLERS)]
             self._filler_i[session_id] = self._filler_i.get(session_id, 0) + 1
             sent, filler_said = filler, True

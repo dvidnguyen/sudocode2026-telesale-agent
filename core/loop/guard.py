@@ -45,7 +45,12 @@ INTERNAL_RX = re.compile(
 
 # A claim that the shop sells / stocks something, or that two products fit together, needs a tool result or a
 # doc behind it (qa_labeled Q51 "có bán màng lọc Sharp" with no tool called; Q47 "khác ren" with no doc saying so).
-AVAILABILITY_RX = re.compile(r"(?<!không )(?<!chưa )(?<!chẳng )(?<!hết )\b(?:có bán|còn hàng|có sẵn|có kinh doanh|vẫn bán)\b", re.I)
+# "hiện shop có ạ", "bên em có sẵn", "shop còn hàng": the shop-subject forms too (J019 on the dev set said
+# "size 38 hiện shop có ạ" with no inventory check); "hiện bên em có chương trình…" is not one (needs a closing word).
+AVAILABILITY_RX = re.compile(
+    r"(?<!không )(?<!chưa )(?<!chẳng )(?<!hết )\b(?:có bán|còn hàng|có sẵn|có kinh doanh|vẫn bán"
+    r"|(?:shop|bên em|bên mình) (?:có|còn) (?:sẵn|hàng|bán)"
+    r"|hiện (?:tại )?(?:shop|bên em|bên mình) (?:có|còn)(?= ?(?:ạ|nha|nhé|rồi|đó|luôn|,|\.|$)))\b", re.I)
 COMPAT_RX = re.compile(r"(?<!không )(?<!chưa )(?<!chẳng )\b(?:lắp vừa|lắp được|tương thích|dùng chung được|vừa với)\b", re.I)
 # "tình trạng còn hàng", "chưa có thông tin về việc còn hàng", "em tra còn hàng cho mình": the phrase is named, not asserted.
 NOT_ASSERTED_RX = re.compile(r"không|chưa|chẳng|hết|tình trạng|về việc|kiểm tra|xem|\btra\b|hỏi|thông tin|nếu|điều kiện|trường hợp|\bkhi\b", re.I)
@@ -74,12 +79,14 @@ STALL_MAX_WORDS = 18
 STALL_OK_RX = re.compile(r"chưa có thông tin|chuyển máy|không có|\d", re.I)
 
 FALLBACK = {
-    "price": "Dạ em sẽ kiểm tra lại giá chính xác trên hệ thống rồi báo mình ngay ạ.",
+    "price": "Dạ hiện em chưa có thông tin giá chính xác của mẫu này ạ, mình cho em xin đúng tên hoặc mã mẫu để em tra "
+             "trên hệ thống nhé.",
     "internal": "Dạ thông tin này là thông tin nội bộ nên em không cung cấp được ạ. Em hỗ trợ mình về giá bán "
                 "và khuyến mãi đang áp dụng nhé ạ.",
     "human": "Dạ em là trợ lý ảo (AI) của shop ạ. Nếu mình muốn nói chuyện với nhân viên, em chuyển máy cho mình ngay ạ.",
     "reask": "Dạ em dùng thông tin mình đã cho lần trước để làm tiếp ạ, có gì thay đổi mình báo em nhé.",
-    "warranty": "Dạ thời hạn bảo hành em kiểm tra lại đúng theo mẫu rồi báo mình ngay ạ.",
+    "warranty": "Dạ hiện em chưa có thông tin chính xác về thời hạn bảo hành của mẫu này ạ, mình cho em xin đúng mã mẫu "
+                "để em tra trên hệ thống nhé.",
     "stall": "Dạ hiện em chưa có thông tin chính xác về việc này ạ, em ghi nhận và sẽ báo lại mình sớm nhé.",
     "unverified": "Dạ hiện em chưa có thông tin chính xác về việc này ạ, em kiểm tra trên hệ thống rồi báo lại mình sau nhé.",
     "internal_ask": "Dạ hiện em chưa có thông tin về phần đó ạ, đó là số liệu nội bộ của shop. Em hỗ trợ mình về giá bán "

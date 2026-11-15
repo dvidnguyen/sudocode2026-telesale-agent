@@ -69,11 +69,29 @@ SYSTEM_PROMPT = FRAME + "\n# Luật nghiệp vụ (playbook " + PLAYBOOK_VERSION
 # first-token latency (1–2.5 s) is the whole TTFT otherwise; a fixed sentence is what a human agent says too.
 FILLERS = ("Dạ, em kiểm tra ngay ạ.", "Dạ, em xem trên hệ thống chút ạ.", "Dạ, để em tra ngay cho mình ạ.",
            "Dạ, em kiểm tra liền ạ.", "Dạ, em xem ngay đây ạ.")
+# Customer turns that almost always need a tool (price, stock, order, callback time, address, a product to look up):
+# the harness says a filler at once instead of waiting for the model's first token. Matched on folded text
+# (`normalize.fold`: lower-case, no diacritics) so "goi lai", "len don", "chot" in unaccented chat count too.
+# Every pattern kept has precision ≥ 0.6 on the dev set of 2026-11-15 (eval/runs/2026-11-15-dev-judge-shadow);
+# "để chị xem thêm", "phòng 25m2", "lấy thông tin ở đâu" were dropped: the model answers those without a tool as
+# often as not. Result there: tool turns hit 125 → 165 of 183, no-tool turns hit 21 → 33 of 114.
 TOOL_CUE_RX = re.compile(
-    r"giá|bao nhiêu|nhiêu tiền|còn hàng|hết hàng|có hàng|tồn kho|còn không|lên đơn|đặt hàng|đặt luôn|chốt|lấy luôn|"
-    r"đổi (size|màu|sang|hàng|mẫu)|trả hàng|hoàn|hẹn|gọi lại|nhắn lại|mã đơn|đơn hàng|đơn (của|cũ|hôm)|tới đâu|"
-    r"khuyến mãi|giảm|ưu đãi|quà|tặng|mẫu nào|size|màu|giao (về|tới|đến|hàng)|địa chỉ|thanh toán|chuyển khoản|"
-    r"xóa (hết|thông tin|dữ liệu|số)", re.IGNORECASE)
+    r"(?<!me )(?<!nguoi )(?<!ong )(?<!ba )\bgia\b(?! dinh| su| nhu)|bao nhieu|nhieu tien|bao gia|con hang|het hang|ton kho|con (khong|ko|k)\b|"
+    r"len don|dat hang|dat luon|chot|lay luon|lay them|lay \d|"
+    r"doi (size|mau|sang|hang)|tra hang|hoan|goi lai|nhan lai|ma don|don hang|don (cua|cu|hom)|toi dau|"
+    r"khuyen mai|giam|uu dai|\bqua\b|tang|mau nao|\bsize\b|\bmau\b|"
+    r"giao (ve|toi|den|hang)|dia chi|thanh toan|chuyen khoan|tra tien|thu tien|nhan hang|xoa (het|thong tin|du lieu|so)|"
+    r"\b\d{1,2}\s?h\b|\b\d{1,2}:\d{2}\b|\d{1,2} gio|(sang|chieu|toi|trua) (mai|nay)|ngay mai|ngay \d{1,2}/\d{1,2}|"
+    r"dang xem|xem cai|con nao|cai (may|quat|noi|binh|xe|ghe|tui|ao|giay)|tam \d|khu mui|chac (khong|ko|k|chua)\b|"
+    r"tim (tiep|giup)|gui (chi|anh|em|c|a) xem|\bphuong\b|\bquan \d|\bhuyen\b|\btp\.|thanh pho",
+    re.IGNORECASE)
+
+
+def tool_cue(text: str) -> bool:
+    """Whether the customer turn calls for a tool, by rule (see TOOL_CUE_RX)."""
+    from core.loop.normalize import fold  # local: normalize is imported lazily elsewhere too
+    return bool(TOOL_CUE_RX.search(fold(text)))
+
 
 # The closing turn (BTC 11/2026): after the customer's last line the runner sends one empty customer turn so the
 # agent can read the order back and create it. The model sees this cue in place of the empty text.

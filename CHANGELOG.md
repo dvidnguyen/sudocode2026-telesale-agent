@@ -18,6 +18,7 @@
 
 ### Changed
 
+- Câu chờ của harness (`prompts.tool_cue`, thay `TOOL_CUE_RX.search` trực tiếp): so trên chữ đã bỏ dấu (`normalize.fold`, chuyển từ `router.py`) nên chat không dấu "goi lai", "len don", "chot" cũng khớp; thêm cue giờ hẹn (10h, chiều mai, 20/10), địa chỉ (phường, quận, trả tiền khi nhận), mẫu đang xem ("cái quạt", "tầm 1 triệu"); mỗi mẫu giữ lại có precision ≥ 0,6 trên dev set, bỏ "để chị xem thêm" / "phòng 25m2". Trên trace dev set 2026-11-15: lượt có tool phát được câu chờ 125 → 165 / 183, lượt không tool bị phát nhầm 21 → 33 / 114. Câu fallback `price` và `warranty` của guard lớp 1 không còn hứa "em sẽ kiểm tra rồi báo" (Jev cờ chính câu đó là hứa suông), vẫn chứa từ khoá abstain của BTC. `AVAILABILITY_RX` bắt thêm "hiện shop có ạ", "bên em có sẵn" (ca J019).
 - Schema tool gửi model gọn hơn (schema đi kèm mọi lần gọi model): `HandoffBrief` chỉ còn các trường model phải viết (lý do, tóm tắt, SKU, giá, câu hỏi mở, việc kế), harness điền `customer_phone`, `customer_id`, `customer_name`, `channel`, `facts_confirmed`, `generated_at` từ state (735 → 541 token); mô tả tham số `order__create` rút gọn (676 → 625). Đo A/B thật với gpt-5.4-mini: cache prefix của OpenAI trúng gần hết phần tĩnh nên cắt playbook / docstring không đổi TTFT khi cache ấm (~0,9–1,0 s cho cả prompt 5,4k lẫn 2,2k token), chỉ giảm token; playbook giữ nguyên vì tách theo route sẽ phá cache.
 
 ### Added
