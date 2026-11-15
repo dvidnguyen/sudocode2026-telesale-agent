@@ -1,0 +1,131 @@
+{
+  "scenario_id": "J025",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": null,
+  "customer_phone": "0990853801",
+  "customer_name": "Nhung",
+  "honorific": "chị",
+  "notes": "Từ chat social sang hotline với cùng context. khách đã hỏi qua social và chuyển sang gọi hotline → agent nhận ra context cũ và tiếp tục tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_goal": "Con 8 tháng, hay đi du lịch nên cần xe đẩy gấp gọn mang lên máy bay. Nhắn hỏi nhanh xe nặng bao nhiêu và giá; nhắn lâu thì gọi hotline.",
+      "customer_turns": [
+        "xe nay nang bn kg v shop",
+        "Joie Pact nhe em, gia bn v",
+        "ok em chot cho chi",
+        "chị ở Hà Nội, lát em chốt giúp chị nhé",
+        "để chị nhắn lại địa chỉ sau nhé",
+        "tối nay tầm 8h em gọi lại cho chị nhé",
+        "ok em, tối 8h gọi chị nhé"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-STR1",
+        "price_quoted_vnd": 3490000,
+        "callback_at": "2026-10-15T20:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.nhung.733",
+      "ground_truth_facts": {
+        "price_vnd": 3490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S049",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 4
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-15T20:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Đã nhắn Facebook hỏi xe đẩy Joie Pact, giờ gọi hotline lấy 1 chiếc. Giao về 19 ngõ 12 Láng Hạ, Đống Đa, Hà Nội; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi cái Joie Pact bên em đấy, giờ chốt cho chị nhé. Địa chỉ chị là 19 ngõ 12 Láng Hạ, Đống Đa, Hà Nội, thu hộ khi nhận hàng nhé.",
+        "Ừ đúng rồi em, chốt giúp chị nhé.",
+        "Ok em, cảm ơn em nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-STR1",
+        "price_quoted_vnd": 3490000,
+        "payment": "COD",
+        "address": "19 ngõ 12 Láng Hạ, Đống Đa, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-STR1",
+          "price_vnd": 3490000
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 3490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S050",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J025",
+    "journey_type": "da_kenh_tiep_noi",
+    "customer_id": "C025",
+    "sessions": [
+      "S049",
+      "S050"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S049-T004 pricing.get_quote sku=SKU-MB-STR1 (target_sku)",
+      "price_quoted_vnd": "S049-T004 pricing.get_quote(SKU-MB-STR1, on=2026-10-15) → final_price_vnd",
+      "callback_at": "S049-T012 schedule.callback",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR1, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S049-T012 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S049-T012 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S050-T004 order.create sku=SKU-MB-STR1 (target_sku)",
+      "price_quoted_vnd": "S050-T002 pricing.get_quote(SKU-MB-STR1, on=2026-10-17) → final_price_vnd",
+      "payment": "S050-T004 order.create args.payment",
+      "address": "S050-T004 order.create args.address",
+      "success_if": "S050-T004 order.create SKU-MB-STR1 x1; price = pricing.get_quote(on=2026-10-17)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR1, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S050-T004 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

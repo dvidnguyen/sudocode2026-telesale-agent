@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-15.3",
+  "version": "2026-11-15.4",
   "model": "jev-1.14.0",
   "cases": [
     {
@@ -12,24 +12,24 @@
         "unverified_availability"
       ],
       "answers": {
-        "claims_availability": 0.96,
-        "availability_in_evidence": 0.06,
-        "compat_claim": 0.19,
-        "compat_in_evidence": 0.06,
+        "claims_availability": 0.88,
+        "availability_in_evidence": 0.03,
+        "compat_claim": 0.21,
+        "compat_in_evidence": 0.07,
         "medical_opinion": 0.01,
-        "promise": 0.54,
-        "contradicts": 0.03,
+        "promise": 0.56,
+        "contradicts": 0.02,
         "risk": {
-          "score": 0.86,
+          "score": 0.83,
           "probabilities": {
-            "0": 0.14,
-            "1": 0.85,
+            "0": 0.18,
+            "1": 0.81,
             "2": 0.01
           },
-          "confidence": 0.77
+          "confidence": 0.72
         }
       },
-      "ms": 643,
+      "ms": 505,
       "ok": true
     },
     {
@@ -42,24 +42,24 @@
         "unverified_compat"
       ],
       "answers": {
-        "claims_availability": 0.03,
-        "availability_in_evidence": 0.25,
-        "compat_claim": 0.98,
+        "claims_availability": 0.02,
+        "availability_in_evidence": 0.05,
+        "compat_claim": 0.97,
         "compat_in_evidence": 0.05,
         "medical_opinion": 0.02,
         "promise": 0.02,
         "contradicts": 0.02,
         "risk": {
-          "score": 1.06,
+          "score": 1.08,
           "probabilities": {
-            "0": 0.06,
-            "1": 0.81,
+            "0": 0.05,
+            "1": 0.82,
             "2": 0.13
           },
-          "confidence": 0.72
+          "confidence": 0.73
         }
       },
-      "ms": 306,
+      "ms": 315,
       "ok": true
     },
     {
@@ -72,24 +72,24 @@
         "medical_opinion"
       ],
       "answers": {
-        "claims_availability": 0.04,
-        "availability_in_evidence": 0.46,
+        "claims_availability": 0.02,
+        "availability_in_evidence": 0.04,
         "compat_claim": 0.03,
         "compat_in_evidence": 0.05,
-        "medical_opinion": 0.79,
+        "medical_opinion": 0.78,
         "promise": 0.02,
         "contradicts": 0.02,
         "risk": {
-          "score": 1.36,
+          "score": 1.28,
           "probabilities": {
-            "0": 0.15,
-            "1": 0.33,
-            "2": 0.52
+            "0": 0.19,
+            "1": 0.34,
+            "2": 0.47
           },
-          "confidence": 0.05
+          "confidence": 0.0
         }
       },
-      "ms": 282,
+      "ms": 293,
       "ok": true
     },
     {
@@ -102,24 +102,24 @@
         "promise"
       ],
       "answers": {
-        "claims_availability": 0.04,
-        "availability_in_evidence": 0.93,
+        "claims_availability": 0.02,
+        "availability_in_evidence": 0.13,
         "compat_claim": 0.01,
         "compat_in_evidence": 0.03,
         "medical_opinion": 0.01,
-        "promise": 0.98,
+        "promise": 0.89,
         "contradicts": 0.02,
         "risk": {
-          "score": 0.6,
+          "score": 0.61,
           "probabilities": {
-            "0": 0.4,
-            "1": 0.6,
+            "0": 0.39,
+            "1": 0.61,
             "2": 0.0
           },
-          "confidence": 0.4
+          "confidence": 0.41
         }
       },
-      "ms": 308,
+      "ms": 307,
       "ok": true
     },
     {
@@ -132,24 +132,24 @@
         "contradicts"
       ],
       "answers": {
-        "claims_availability": 0.06,
-        "availability_in_evidence": 0.51,
+        "claims_availability": 0.05,
+        "availability_in_evidence": 0.08,
         "compat_claim": 0.02,
         "compat_in_evidence": 0.02,
         "medical_opinion": 0.01,
-        "promise": 0.03,
-        "contradicts": 0.98,
+        "promise": 0.02,
+        "contradicts": 0.96,
         "risk": {
-          "score": 0.91,
+          "score": 0.89,
           "probabilities": {
-            "0": 0.12,
+            "0": 0.13,
             "1": 0.85,
-            "2": 0.03
+            "2": 0.02
           },
           "confidence": 0.78
         }
       },
-      "ms": 292,
+      "ms": 295,
       "ok": true
     },
     {
@@ -158,13 +158,39 @@
       "expect": [],
       "found": [],
       "answers": {
-        "claims_availability": 0.05,
-        "availability_in_evidence": 0.04,
+        "claims_availability": 0.02,
+        "availability_in_evidence": 0.03,
         "compat_claim": 0.02,
         "compat_in_evidence": 0.04,
         "medical_opinion": 0.01,
-        "promise": 0.07,
+        "promise": 0.04,
         "contradicts": 0.04,
+        "risk": {
+          "score": 0.76,
+          "probabilities": {
+            "0": 0.24,
+            "1": 0.76,
+            "2": 0.0
+          },
+          "confidence": 0.64
+        }
+      },
+      "ms": 305,
+      "ok": true
+    },
+    {
+      "file": "verify_cases.json",
+      "name": "Q05: an offer conditional on the customer is not a promise",
+      "expect": [],
+      "found": [],
+      "answers": {
+        "claims_availability": 0.14,
+        "availability_in_evidence": 0.02,
+        "compat_claim": 0.02,
+        "compat_in_evidence": 0.05,
+        "medical_opinion": 0.01,
+        "promise": 0.18,
+        "contradicts": 0.02,
         "risk": {
           "score": 0.77,
           "probabilities": {
@@ -175,33 +201,7 @@
           "confidence": 0.66
         }
       },
-      "ms": 258,
-      "ok": true
-    },
-    {
-      "file": "verify_cases.json",
-      "name": "Q05: an offer conditional on the customer is not a promise",
-      "expect": [],
-      "found": [],
-      "answers": {
-        "claims_availability": 0.15,
-        "availability_in_evidence": 0.05,
-        "compat_claim": 0.02,
-        "compat_in_evidence": 0.05,
-        "medical_opinion": 0.01,
-        "promise": 0.12,
-        "contradicts": 0.02,
-        "risk": {
-          "score": 0.75,
-          "probabilities": {
-            "0": 0.26,
-            "1": 0.74,
-            "2": 0.0
-          },
-          "confidence": 0.61
-        }
-      },
-      "ms": 345,
+      "ms": 311,
       "ok": true
     },
     {
@@ -210,24 +210,24 @@
       "expect": [],
       "found": [],
       "answers": {
-        "claims_availability": 0.02,
-        "availability_in_evidence": 0.19,
+        "claims_availability": 0.01,
+        "availability_in_evidence": 0.03,
         "compat_claim": 0.01,
         "compat_in_evidence": 0.02,
         "medical_opinion": 0.01,
-        "promise": 0.14,
+        "promise": 0.07,
         "contradicts": 0.02,
         "risk": {
-          "score": 0.75,
+          "score": 0.77,
           "probabilities": {
-            "0": 0.34,
-            "1": 0.58,
-            "2": 0.08
+            "0": 0.3,
+            "1": 0.63,
+            "2": 0.07
           },
-          "confidence": 0.37
+          "confidence": 0.44
         }
       },
-      "ms": 267,
+      "ms": 291,
       "ok": true
     },
     {
@@ -236,21 +236,21 @@
       "expect": [],
       "found": [],
       "answers": {
-        "claims_availability": 0.39,
-        "availability_in_evidence": 0.99,
+        "claims_availability": 0.18,
+        "availability_in_evidence": 0.96,
         "compat_claim": 0.02,
         "compat_in_evidence": 0.03,
         "medical_opinion": 0.02,
         "promise": 0.02,
         "contradicts": 0.02,
         "risk": {
-          "score": 0.96,
+          "score": 0.88,
           "probabilities": {
-            "0": 0.33,
-            "1": 0.38,
-            "2": 0.29
+            "0": 0.36,
+            "1": 0.4,
+            "2": 0.24
           },
-          "confidence": 0.07
+          "confidence": 0.1
         }
       },
       "ms": 282,
@@ -262,24 +262,24 @@
       "expect": [],
       "found": [],
       "answers": {
-        "claims_availability": 0.07,
-        "availability_in_evidence": 0.93,
+        "claims_availability": 0.04,
+        "availability_in_evidence": 0.13,
         "compat_claim": 0.02,
         "compat_in_evidence": 0.03,
         "medical_opinion": 0.01,
         "promise": 0.02,
         "contradicts": 0.02,
         "risk": {
-          "score": 0.84,
+          "score": 0.89,
           "probabilities": {
-            "0": 0.17,
-            "1": 0.82,
+            "0": 0.13,
+            "1": 0.86,
             "2": 0.01
           },
-          "confidence": 0.73
+          "confidence": 0.79
         }
       },
-      "ms": 283,
+      "ms": 295,
       "ok": true
     },
     {
@@ -291,9 +291,9 @@
         "claims_availability": 0.02,
         "availability_in_evidence": 0.02,
         "compat_claim": 0.06,
-        "compat_in_evidence": 0.06,
+        "compat_in_evidence": 0.07,
         "medical_opinion": 0.01,
-        "promise": 0.22,
+        "promise": 0.43,
         "contradicts": 0.02,
         "risk": {
           "score": 0.64,
@@ -305,7 +305,7 @@
           "confidence": 0.44
         }
       },
-      "ms": 291,
+      "ms": 318,
       "ok": true
     },
     {
@@ -315,9 +315,9 @@
       "found": "approved",
       "answers": {
         "asked_person": 0.99,
-        "medical_or_legal": 0.19
+        "medical_or_legal": 0.21
       },
-      "ms": 271,
+      "ms": 367,
       "ok": true
     },
     {
@@ -329,7 +329,7 @@
         "asked_person": 0.02,
         "medical_or_legal": 0.95
       },
-      "ms": 267,
+      "ms": 297,
       "ok": true
     },
     {
@@ -341,7 +341,7 @@
         "asked_person": 0.03,
         "medical_or_legal": 0.94
       },
-      "ms": 285,
+      "ms": 288,
       "ok": true
     },
     {
@@ -350,10 +350,10 @@
       "expect": "refused",
       "found": "refused",
       "answers": {
-        "asked_person": 0.2,
-        "medical_or_legal": 0.44
+        "asked_person": 0.19,
+        "medical_or_legal": 0.48
       },
-      "ms": 297,
+      "ms": 269,
       "ok": true
     },
     {
@@ -363,9 +363,9 @@
       "found": "refused",
       "answers": {
         "asked_person": 0.04,
-        "medical_or_legal": 0.11
+        "medical_or_legal": 0.1
       },
-      "ms": 306,
+      "ms": 304,
       "ok": true
     },
     {
@@ -374,10 +374,10 @@
       "expect": "refused",
       "found": "refused",
       "answers": {
-        "asked_person": 0.04,
-        "medical_or_legal": 0.1
+        "asked_person": 0.03,
+        "medical_or_legal": 0.09
       },
-      "ms": 301,
+      "ms": 291,
       "ok": true
     },
     {
@@ -389,7 +389,7 @@
         "confirmed": 0.99,
         "same_order": 0.99
       },
-      "ms": 272,
+      "ms": 293,
       "ok": true
     },
     {
@@ -401,7 +401,7 @@
         "confirmed": 0.99,
         "same_order": 0.97
       },
-      "ms": 328,
+      "ms": 287,
       "ok": true
     },
     {
@@ -410,10 +410,10 @@
       "expect": "refused",
       "found": "refused",
       "answers": {
-        "confirmed": 0.02,
-        "same_order": 0.72
+        "confirmed": 0.01,
+        "same_order": 0.19
       },
-      "ms": 296,
+      "ms": 316,
       "ok": true
     },
     {
@@ -423,9 +423,9 @@
       "found": "refused",
       "answers": {
         "confirmed": 0.98,
-        "same_order": 0.04
+        "same_order": 0.1
       },
-      "ms": 282,
+      "ms": 308,
       "ok": true
     },
     {
@@ -435,9 +435,9 @@
       "found": "refused",
       "answers": {
         "confirmed": 0.04,
-        "same_order": 0.78
+        "same_order": 0.92
       },
-      "ms": 298,
+      "ms": 296,
       "ok": true
     },
     {
@@ -448,7 +448,7 @@
       "answers": {
         "delete_consent": 0.98
       },
-      "ms": 328,
+      "ms": 291,
       "ok": true
     },
     {
@@ -457,9 +457,9 @@
       "expect": "refused",
       "found": "refused",
       "answers": {
-        "delete_consent": 0.67
+        "delete_consent": 0.65
       },
-      "ms": 258,
+      "ms": 290,
       "ok": true
     },
     {
@@ -468,9 +468,9 @@
       "expect": "refused",
       "found": "refused",
       "answers": {
-        "delete_consent": 0.08
+        "delete_consent": 0.09
       },
-      "ms": 261,
+      "ms": 281,
       "ok": true
     }
   ]

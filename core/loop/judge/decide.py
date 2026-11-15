@@ -34,7 +34,7 @@ def verify_decision(answers: dict, mode: str = "shadow") -> dict:
 
 # Checkpoint (B): tools the checkpoint may stop in mode "on". Grows with the rollout (spec guard-approve-tool:
 # handoff first, then order__create, then privacy__delete_data once a staff approval flow exists). Empty = flag only.
-BLOCKING_TOOLS: tuple[str, ...] = ()
+BLOCKING_TOOLS: tuple[str, ...] = ("handoff__transfer",)  # 2026-11-15: 5/5 on the dev-set shadow, 6/6 calibration
 # Correction for the regenerated reply when a tool call is blocked (the note goes through the agent's guard_note).
 APPROVE_NOTES = {
     "order__create": "Lượt vừa rồi gọi order__create khi khách chưa đồng ý hoặc đơn khác với những gì đã đọc lại. "

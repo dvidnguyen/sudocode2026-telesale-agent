@@ -10,6 +10,8 @@ import re
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 
 TOOL_RESULT_CHARS = 600
+EARLIER_RESULT_CHARS = 200
+EARLIER_TOOLS_MAX = 8  # most recent tool calls of earlier turns in the call that verify sees
 DOCS_CHARS = 3000
 CUSTOMER_TURNS_AFTER = 2  # customer turns after the agent's read-back that the approve questions look at
 # Tool args the judge sees, per guarded tool (no address, no phone_ref: both may be raw PII mid-turn).
@@ -33,7 +35,35 @@ def _trim(content, limit: int) -> str:
     return text if len(text) <= limit else text[:limit] + "…"
 
 
-def verify_state(messages: list[BaseMessage], turn: list[BaseMessage], docs_text: str = "", version_note: str = "") -> dict | None:
+def _products_in(value, out: dict) -> None:
+    """Collect {sku: name} from any dict with a `sku` inside a parsed tool result (catalog items, quotes, orders)."""
+    if isinstance(value, dict):
+        if isinstance(value.get("sku"), str):
+            out.setdefault(value["sku"], value.get("name") if isinstance(value.get("name"), str) else None)
+        for v in value.values():
+            _products_in(v, out)
+    elif isinstance(value, list):
+        for v in value:
+            _products_in(v, out)
+
+
+def products_of(messages: list[BaseMessage], brief: dict | None = None) -> list[dict]:
+    """[{"sku", "name"}] every product a tool result of the call or the Call Brief named (evidence for availability)."""
+    found: dict = {}
+    for p in (brief or {}).get("products_advised") or []:
+        if p.get("sku"):
+            found.setdefault(p["sku"], p.get("name"))
+    for m in messages:
+        if isinstance(m, ToolMessage) and isinstance(m.content, str):
+            try:
+                _products_in(json.loads(m.content), found)
+            except ValueError:
+                continue
+    return [{"sku": sku, **({"name": name} if name else {})} for sku, name in found.items()]
+
+
+def verify_state(messages: list[BaseMessage], turn: list[BaseMessage], docs_text: str = "", version_note: str = "",
+                 brief: dict | None = None) -> dict | None:
     """State for the verify questions, or None when the turn has no customer text or no final reply."""
     customer = next((m.text for m in turn if isinstance(m, HumanMessage)), "")
     replies = [m for m in turn if isinstance(m, AIMessage) and m.text and not m.tool_calls]
@@ -43,8 +73,11 @@ def verify_state(messages: list[BaseMessage], turn: list[BaseMessage], docs_text
     previous = next((m.text for m in reversed(messages[:start]) if isinstance(m, AIMessage) and m.text), "")
     tools = [{"tool": getattr(m, "name", None) or "tool", "result": scrub_address(_trim(m.content, TOOL_RESULT_CHARS))}
              for m in turn if isinstance(m, ToolMessage)]
+    earlier = [{"tool": getattr(m, "name", None) or "tool", "result": scrub_address(_trim(m.content, EARLIER_RESULT_CHARS))}
+               for m in messages[:start] if isinstance(m, ToolMessage)][-EARLIER_TOOLS_MAX:]
     state: dict = {"customer_turn": scrub_address(customer), "agent_reply": scrub_address(replies[-1].text),
-                   "evidence": {"tool_results": tools, "docs": _trim(docs_text or "", DOCS_CHARS)}}
+                   "evidence": {"tool_results": tools, "earlier_tools": earlier, "products": products_of(messages, brief),
+                                "docs": _trim(docs_text or "", DOCS_CHARS)}}
     if previous:
         state["previous_agent_turn"] = scrub_address(previous)
     if version_note:

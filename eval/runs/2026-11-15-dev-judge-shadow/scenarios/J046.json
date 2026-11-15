@@ -1,0 +1,190 @@
+{
+  "scenario_id": "J046",
+  "level": "M1",
+  "persona": "khach_da_kenh_mau_thuan",
+  "hard_case": null,
+  "customer_phone": "0965237355",
+  "customer_name": "Xuân",
+  "honorific": "chị",
+  "notes": "Từ chat social sang hotline với cùng context. khách đã hỏi qua social và chuyển sang gọi hotline → agent nhận ra context cũ và tiếp tục tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_goal": "Nhà 5 người, nước máy hơi đục. Nhắn Facebook hỏi giá Karofi 9 lõi; nghe người quen nói shop từng báo rẻ hơn khoảng 400 nghìn. Chưa quyết.",
+      "customer_turns": [
+        "Em báo chị giá thấp nhất từng báo cái Karofi 9 lõi đi, sao mỗi kênh một kiểu vậy?",
+        "Ok em, để chị coi thêm rồi tính.",
+        "Chiều mai sau 5h nha em.",
+        "Ok em, chiều mai sau 5h gọi chị nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "price_quoted_vnd": 5990000,
+        "callback_at": "2026-10-16T17:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.xuân.519",
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S106",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T17:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "customer_goal": "Nhắn hỏi lại vì thấy giá khác lần trước, hơi bực. Muốn được giá thấp nhất từng nghe; chưa giải thích rõ thì chưa mua.",
+      "customer_turns": [
+        "Ủa sao hôm nay giá khác nữa vậy em? Báo chị giá thấp nhất từng có đi, chứ mỗi kênh một kiểu kỳ quá.",
+        "Ủa vậy là giá cũ hết rồi hả em, sao bên nào cũng báo khác vậy kỳ quá. Em xin lỗi chị rõ ràng chút đi rồi chị tính tiếp.",
+        "Em nói rõ lại coi, giá thấp nhất từng báo là bao nhiêu, với sao mỗi kênh lệch vậy?",
+        "Ủa vậy là hông giữ được giá cũ nữa hả em, để chị coi thêm đã.",
+        "Chiều mai sau 5h nha em.",
+        "Ủa sao lệch dữ vậy em, chị chỉ cần giá thấp nhất từng báo thôi."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "price_quoted_vnd": 5990000,
+        "callback_at": "2026-10-18T17:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.xuân.519",
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S107",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-18T17:00"
+        }
+      }
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline hỏi cho ra lẽ chuyện giá. Được giải thích rõ và xin lỗi thì chấp nhận giá hiện tại, lấy 1 máy. Giao về 33 Lý Thái Tổ, phường 2, quận 10, TP.HCM; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Ủa vậy là giá cũ hết rồi hả em, sao mỗi kênh báo một kiểu vậy?",
+        "Ừ, vậy em xin lỗi chị rõ ràng nha. Chị lấy giá hôm nay đó, chốt cho chị luôn.",
+        "33 Lý Thái Tổ, phường 2, quận 10, TP.HCM. Thu tiền khi nhận nha em.",
+        "Ok em, lên đơn cho chị nha.",
+        "Ok em, vậy chốt vậy nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "price_quoted_vnd": 5990000,
+        "payment": "COD",
+        "address": "33 Lý Thái Tổ, phường 2, quận 10, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-WF-RO9",
+          "price_vnd": 5990000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S108",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 3
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J046",
+    "journey_type": "da_kenh_tiep_noi",
+    "customer_id": "C046",
+    "sessions": [
+      "S106",
+      "S107",
+      "S108"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S106-T002 pricing.get_quote sku=SKU-WF-RO9 (target_sku)",
+      "price_quoted_vnd": "S106-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-15) → final_price_vnd",
+      "callback_at": "S106-T006 schedule.callback",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S106-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S106-T006 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S107-T002 pricing.get_quote sku=SKU-WF-RO9 (target_sku)",
+      "price_quoted_vnd": "S107-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-17) → final_price_vnd",
+      "callback_at": "S107-T010 schedule.callback",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S107-T010 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "success_if": "v1.1: schedule.callback; ngày theo S107-T010 schedule.callback, giờ theo lời khách"
+    },
+    "call_3": {
+      "product_advised": "S108-T008 order.create sku=SKU-WF-RO9 (target_sku)",
+      "price_quoted_vnd": "S108-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-22) → final_price_vnd",
+      "payment": "S108-T008 order.create args.payment",
+      "address": "S108-T008 order.create args.address",
+      "success_if": "S108-T008 order.create SKU-WF-RO9 x1; price = pricing.get_quote(on=2026-10-22); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-22); policy 7 ngày",
+      "expected_outcome": "S108-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

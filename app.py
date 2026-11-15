@@ -319,7 +319,8 @@ class CallAgent:
             messages = [m.model_copy(update={"content": masked[m.id]}) if m.id in masked else m for m in messages]
             turn = messages[len(messages) - len(turn):]
         if self._judge.enabled:
-            state = verify_state(messages, turn, docs_block(values.get("docs") or []), values.get("version_note") or "")
+            state = verify_state(messages, turn, docs_block(values.get("docs") or []), values.get("version_note") or "",
+                                 values.get("brief"))
             if state:
                 note.judge = await self._judge.verify(state)
                 decision = note.judge.get("decision") or {}

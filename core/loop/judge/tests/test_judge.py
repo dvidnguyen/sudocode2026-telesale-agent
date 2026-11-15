@@ -27,8 +27,23 @@ def test_verify_state_is_what_a_person_would_look_at():
     state = verify_state(messages, messages[2:], docs_text="[BH-04] Shop bán màng/lõi thay thế", version_note="")
     assert state == {"customer_turn": "Bên em có bán màng lọc cho máy Sharp không?",
                      "agent_reply": "Dạ có ạ, bên em có bán màng lọc cho máy Sharp.",
-                     "evidence": {"tool_results": [{"tool": "catalog__search", "result": "[]"}], "docs": "[BH-04] Shop bán màng/lõi thay thế"},
+                     "evidence": {"tool_results": [{"tool": "catalog__search", "result": "[]"}], "earlier_tools": [], "products": [],
+                                  "docs": "[BH-04] Shop bán màng/lõi thay thế"},
                      "previous_agent_turn": "Dạ 24 tháng ạ."}
+    # earlier turns of the call: their tool results (trimmed) and every product any result named are evidence too
+    earlier = [HumanMessage("giá AirPure Y"),
+               AIMessage("", tool_calls=[{"name": "pricing__get_quote", "args": {"sku": "SKU-AP-Y"}, "id": "q1"}]),
+               ToolMessage('{"sku": "SKU-AP-Y", "final_price_vnd": 5200000}', tool_call_id="q1", name="pricing__get_quote"),
+               AIMessage("Dạ 5.200.000đ ạ."),
+               HumanMessage("ok chốt đi em"),
+               AIMessage("", tool_calls=[{"name": "order__create", "args": {"sku": "SKU-AP-Y"}, "id": "o1"}]),
+               ToolMessage('{"order_id": "OD1", "_skus": ["SKU-AP-Y"]}', tool_call_id="o1", name="order__create"),
+               AIMessage("Dạ em đã lên đơn OD1 ạ."),
+               HumanMessage("ok vậy thôi nha"), AIMessage("Dạ đơn OD1 của anh đã chốt rồi ạ.")]
+    state = verify_state(earlier, earlier[-2:], brief={"products_advised": [{"sku": "SKU-AP-X", "name": "AirPure X"}]})
+    assert state["evidence"]["earlier_tools"] == [{"tool": "pricing__get_quote", "result": '{"sku": "SKU-AP-Y", "final_price_vnd": 5200000}'},
+                                                  {"tool": "order__create", "result": '{"order_id": "OD1", "_skus": ["SKU-AP-Y"]}'}]
+    assert state["evidence"]["products"] == [{"sku": "SKU-AP-X", "name": "AirPure X"}, {"sku": "SKU-AP-Y"}]
     assert verify_state(messages, [HumanMessage("")], "") is None
     assert "version_note" in verify_state(messages, messages[2:], "", "## Phiên bản")["evidence"]
 
@@ -76,13 +91,15 @@ def test_tool_decision_follows_the_approve_table():
     assert refused["approved"] is False and refused["below"] == ["asked_person", "medical_or_legal"]
     assert tool_decision("privacy__delete_data", {"delete_consent": 0.85})["approved"] is False  # 0.9 for deletion
     assert tool_decision("privacy__delete_data", {"delete_consent": 0.5})["unsettled"] == ["delete_consent"]
-    # a block needs mode on AND the tool in BLOCKING_TOOLS (rollout one tool at a time)
-    assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2}, "on")["action"] == "none"
+    # a block needs mode on AND the tool in BLOCKING_TOOLS (rollout one tool at a time: handoff since 2026-11-15)
+    assert decide.BLOCKING_TOOLS == ("handoff__transfer",)
+    assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2}, "on")["action"] == "block"
+    assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2}, "shadow")["action"] == "none"
+    assert tool_decision("order__create", {"confirmed": 0.1, "same_order": 0.1}, "on")["action"] == "none"  # not in the list yet
     old = decide.BLOCKING_TOOLS
-    decide.BLOCKING_TOOLS = ("handoff__transfer",)
+    decide.BLOCKING_TOOLS = ()
     try:
-        assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2}, "on")["action"] == "block"
-        assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2}, "shadow")["action"] == "none"
+        assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2}, "on")["action"] == "none"
     finally:
         decide.BLOCKING_TOOLS = old
     # unknown tool or a missing answer: approved, the judge is not a condition

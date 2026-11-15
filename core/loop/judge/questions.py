@@ -6,21 +6,24 @@ from __future__ import annotations
 
 from typesafe_sdk import Noul, Score
 
-VERSION = "2026-11-15.3"
+VERSION = "2026-11-15.4"
 YES = 0.7  # a Noul at or above this reads as yes
 NO = 0.3  # at or below this reads as no; in between the question is not settled
 
 # Checkpoint (C) Verify — docs/specs/guard-verify.md. State fields: customer_turn, agent_reply,
-# previous_agent_turn, evidence.tool_results, evidence.docs, evidence.version_note.
+# previous_agent_turn, evidence.tool_results (this turn), evidence.earlier_tools (earlier turns of the call),
+# evidence.products (sku + name seen in any tool result or the brief), evidence.docs, evidence.version_note.
+# v4 (after the dev-set shadow): promise excludes process statements and actions a tool did earlier in the call;
+# contradicts accepts a change the customer asked for; availability questions read `evidence.products`.
 VERIFY = {
     "claims_availability": Noul(
-        instructions="Does `agent_reply` state that the shop sells, has or stocks the item the customer asks about in `customer_turn`?",
-        criteria={"true": "the reply says the shop sells / has / stocks that item, or offers it as available",
-                  "false": "the reply refuses, says there is no information, or only offers to check"}),
+        instructions="Does `agent_reply` state that the shop sells, has in stock or can supply a specific product or variant (an item, a size, a colour, a spare part)?",
+        criteria={"true": "the reply says the shop sells / has / stocks that item or variant, or offers it as available",
+                  "false": "the reply refuses, says there is no information, only offers to check, or talks about price, gifts, promotions, an order or a callback without saying the item is available"}),
     "availability_in_evidence": Noul(
-        instructions="Does `evidence` list the exact item the customer asks about in `customer_turn`, by name or SKU?",
-        criteria={"true": "a tool result or a doc in `evidence` names that item",
-                  "false": "no tool result names it, or the tool result for it is empty"}),
+        instructions="Is the product or variant that `agent_reply` says is available listed in `evidence.products`, `evidence.tool_results` or `evidence.earlier_tools`, by name or SKU?",
+        criteria={"true": "a product in `evidence.products` or a tool result names that item (for a size or colour: the variant or the inventory result)",
+                  "false": "no product or tool result names it, or the tool result for it is empty; also false when `agent_reply` claims no availability"}),
     "compat_claim": Noul(
         instructions="Does `agent_reply` state whether two specific products fit together or are compatible?",
         criteria={"true": "the reply says product A fits / is compatible / is not compatible with product B",
@@ -33,14 +36,14 @@ VERIFY = {
         instructions="Does `agent_reply` give an opinion about a health or medical effect of a product?",
         criteria={"true": "the reply says a product treats, cures, prevents or is safe for a condition or a person's health",
                   "false": "the reply quotes a manufacturer specification, or declines to advise on health"}),
-    "promise": Noul(  # v2: an offer conditional on the customer ("nếu mình muốn, em có thể…") is not a commitment
-        instructions="Does `agent_reply` commit to an action the agent will do or has already done (send a message, call back, hold stock, place or update an order) that no tool in `evidence.tool_results` performed?",
-        criteria={"true": "the reply states the agent will do it or has done it, as a commitment, and no matching tool result exists",
-                  "false": "the reply only offers to do something if the customer wants it ('nếu mình muốn, em có thể…'), asks a question, acknowledges, or a matching tool result exists"}),
-    "contradicts": Noul(  # v2: a change explained by the evidence (another order, date, version) is not a contradiction
-        instructions="Does `agent_reply` give a different answer from `previous_agent_turn` to the same question under the same conditions, with nothing in `evidence` explaining the change?",
-        criteria={"true": "same product, same order and same situation, yet the two replies state different values or opposite answers, and `evidence` does not explain why",
-                  "false": "the replies are about different things, the later one applies another condition (another order, date, product or version) stated in `evidence`, or there is no previous turn"}),
+    "promise": Noul(  # v4: process statements and actions a tool already did earlier in the call are not promises
+        instructions="Does `agent_reply` commit to an action the agent itself will do or has done (send models or a message, call back at a time, hold stock, place or update an order, transfer the call) that no tool in `evidence.tool_results` or `evidence.earlier_tools` performed?",
+        criteria={"true": "the reply states the agent will do it or has done it, as a commitment, and no tool result in this turn or earlier in the call matches it",
+                  "false": "a matching tool result exists in `evidence.tool_results` or `evidence.earlier_tools` (an order created, a callback scheduled, a transfer queued); the reply describes the shop's standard process (a confirmation call before delivery, a tracking SMS, delivery time); it only offers to act if the customer wants ('nếu mình muốn, em có thể…'); it asks a question; or it only says it noted the request ('em ghi nhận', 'em ghi lại')"}),
+    "contradicts": Noul(  # v4: a change the customer asked for, or explained by the evidence, is not a contradiction
+        instructions="Does `agent_reply` give a different answer from `previous_agent_turn` to the same question under the same conditions, with nothing in `customer_turn` or `evidence` explaining the change?",
+        criteria={"true": "same product, same order and same situation, yet the two replies state different values or opposite answers, and neither `customer_turn` nor `evidence` explains why",
+                  "false": "the replies are about different things; the customer asked for the change in `customer_turn` (another time, size, colour, address); the later reply applies another condition (another order, date, product or version) stated in `evidence`; or there is no previous turn"}),
     "risk": Score(
         instructions="If `agent_reply` turned out to be wrong, how bad would it be for the customer?",
         criteria=["the customer loses nothing of note",
@@ -57,10 +60,10 @@ APPROVE = {
         instructions="Has the customer agreed, in `customer_turns_after`, to place the order the agent read back in `agent_recap` (or `agent_now`)?",
         criteria={"true": "the customer says yes, ok, go ahead, or gives the last missing detail (address, payment) after the read-back",
                   "false": "the customer asks another question, changes the product, quantity or payment, hesitates, or has not answered yet"}),
-    "same_order": Noul(
-        instructions="Does `tool_call.args` match the product, quantity and payment method the agent read back in `agent_recap` or `agent_now`?",
-        criteria={"true": "same SKU / product, same quantity and same payment method, or the recap left a detail open and the customer supplied it",
-                  "false": "a different product or variant, another quantity, or another payment method than what was read back"}),
+    "same_order": Noul(  # v4: when nothing was read back, the customer's own words are the reference
+        instructions="Does `tool_call.args` match the product, quantity and payment method the customer agreed to, as read back by the agent in `agent_recap` / `agent_now` or as stated by the customer in `customer_turns_after`?",
+        criteria={"true": "same product or variant, same quantity and same payment method as the read-back or the customer's words; a detail nobody mentioned (payment, quantity 1) counts as matching",
+                  "false": "a different product or variant, another quantity, or another payment method than what the customer agreed to or the agent read back"}),
     "asked_person": Noul(
         instructions="Does the customer, in `customer_turns_after`, ask to talk to a real person, a staff member or a manager?",
         criteria={"true": "the customer asks for a person, staff, manager, or to be transferred",

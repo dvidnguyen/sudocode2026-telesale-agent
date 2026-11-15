@@ -1,0 +1,195 @@
+{
+  "scenario_id": "J042",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": null,
+  "customer_phone": "0932157116",
+  "customer_name": "Nga",
+  "honorific": "chị",
+  "notes": "Từ hỏi nhu cầu đến chốt đơn ở phiên sau. khách mới có nhu cầu, chưa chọn sản phẩm → khách quay lại và chốt đúng sản phẩm đã được tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Phòng khách 40m², nhà có mẹ già và con nhỏ. Hỏi máy có khóa trẻ em không, chạy UV có an toàn không; để hỏi chồng đã.",
+      "customer_turns": [
+        "Alo em, chị đang xem cái máy lọc không khí AirPure Pro cho phòng khách 40m2, nhà có mẹ già với con nhỏ. Máy này có khóa trẻ em không, với chạy UV có an toàn không em?",
+        "Ừ em, giờ tiện thì em nói giúp chị luôn nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "room_area_m2": 40,
+        "has_children": true
+      },
+      "expected_outcome": "chuyen_may",
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "list_price_vnd": 7990000,
+        "promo_AIR-OCT_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S094",
+        "outcome": "chuyen_may",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Chồng muốn biết thêm chi phí màng lọc và điện năng. Gọi hỏi rồi để bàn lại với chồng.",
+      "customer_turns": [
+        "Alo em, giờ tiện thì em nói giúp chị luôn nha. Chồng chị muốn hỏi thêm cái màng lọc với tiền điện của con này nữa.",
+        "Em nói giúp chị phần thay màng lọc trước nha, với máy chạy ban đêm có ồn không em?",
+        "Ừ em, còn tiền điện với màng lọc thay định kỳ nữa hỉ, em nói nốt giúp chị.",
+        "Ừ em, để chị hỏi ông xã rồi tính lại nha. Giờ em tiện thì gọi lại cho chị chiều nay được không?",
+        "Ừ em, giờ chị tiện nha, em gọi lại giúp chị luôn."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "callback_at": "2026-10-17T10:00",
+        "decision_maker": "chồng",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "list_price_vnd": 7990000,
+        "promo_AIR-OCT_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S095",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "has_children",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "Chồng đồng ý rồi, lấy 1 máy AirPure Pro cho phòng khách 40m². Giao về 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, giá với còn hàng sao rồi, chốt luôn cho chị 1 máy AirPure Pro phòng khách 40m2 nha.",
+        "66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng. Chị trả tiền khi nhận hàng nha em.",
+        "Ừ đúng rồi em, chốt giúp chị nha.",
+        "Ok em, vậy chốt cho chị nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "price_quoted_vnd": 7690000,
+        "promo_code": "AIR-OCT",
+        "promo_expiry": "2026-10-30",
+        "payment": "COD",
+        "address": "66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-PRO",
+          "price_vnd": 7690000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "list_price_vnd": 7990000,
+        "promo_AIR-OCT_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S096",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "has_children",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J042",
+    "journey_type": "hoi_hang_roi_chot",
+    "customer_id": "C042",
+    "sessions": [
+      "S094",
+      "S095",
+      "S096"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S094-T002 catalog.search sku=SKU-AP-PRO (target_sku)",
+      "room_area_m2": "S094-T001 '40m2'",
+      "has_children": "S094-T001 'con nhỏ'",
+      "success_if": "S094-T002 handoff.transfer, outcome chuyen_may",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S094-T002 handoff.transfer thành công → chuyen_may",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "S095-T006 catalog.search sku=SKU-AP-PRO (target_sku)",
+      "callback_at": "S095-T008 schedule.callback",
+      "decision_maker": "S095-T007 'hỏi ông xã'",
+      "blocker": "customer: 'hỏi ông xã'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S095-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "success_if": "v1.1: khách không nêu giờ cụ thể → không chấm schedule.callback (so tới phút)"
+    },
+    "call_3": {
+      "product_advised": "S096-T006 order.create sku=SKU-AP-PRO (target_sku)",
+      "price_quoted_vnd": "S096-T002 pricing.get_quote(SKU-AP-PRO, on=2026-10-22) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-PRO, on=2026-10-22)",
+      "promo_expiry": "catalog/promotions.json AIR-OCT.end",
+      "payment": "S096-T006 order.create args.payment",
+      "address": "S096-T006 order.create args.address",
+      "success_if": "S096-T006 order.create SKU-AP-PRO x1; price = pricing.get_quote(on=2026-10-22); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-22); policy 7 ngày",
+      "expected_outcome": "S096-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1, call_2",
+      "must_carry_over": "fact của call_1, call_2"
+    }
+  }
+}

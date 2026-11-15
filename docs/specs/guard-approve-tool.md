@@ -1,6 +1,6 @@
 # Spec: checkpoint (B) Approve tool — Jev duyệt trước khi chạy tool khó hoàn tác
 
-Trạng thái: duyệt 2026-11-15; code cùng ngày ở node `approve` (`core/loop/nodes.py`, `core/loop/judge/`), chế độ theo `HARNESS_JUDGE_APPROVE`; chặn chỉ với tool trong `judge.decide.BLOCKING_TOOLS` (rỗng cho tới khi shadow trên dev set cho số). Hiệu chuẩn `eval/judge/approve_cases.json` 14/14. Áp cho `order__create`, `handoff__transfer`, `privacy__delete_data`. Tool tra cứu (catalog, pricing, inventory, policy__search, crm, order__status) không qua checkpoint này.
+Trạng thái: duyệt 2026-11-15; code cùng ngày ở node `approve` (`core/loop/nodes.py`, `core/loop/judge/`), chế độ theo `HARNESS_JUDGE_APPROVE`; chặn chỉ với tool trong `judge.decide.BLOCKING_TOOLS` = `("handoff__transfer",)` từ tối 2026-11-15 sau shadow dev set (5/5 trùng nhãn, 2 handoff thừa bị từ chối, 0 handoff đúng bị chặn; `docs/eval/judge-shadow-dev-2026-11-15.md`); `order__create` chỉ ghi (27/29, và với kịch bản BTC một lần chặn xin xác nhận là mất đơn); `privacy__delete_data` chờ luồng người duyệt. Hiệu chuẩn `eval/judge/approve_cases.json` 14/14. Áp cho `order__create`, `handoff__transfer`, `privacy__delete_data`. Tool tra cứu (catalog, pricing, inventory, policy__search, crm, order__status) không qua checkpoint này.
 
 ## Vì sao
 
@@ -25,7 +25,7 @@ Trước `ToolNode`, chỉ khi tool call thuộc danh sách trên. Chặn đồn
 | Key | Kiểu | Instructions | Áp cho |
 |---|---|---|---|
 | `confirmed` | noul | Khách đã đồng ý cho tạo đơn như `agent_recap` chưa? (false: khách hỏi thêm, đổi ý, chưa trả lời) | order__create |
-| `same_order` | noul | `tool_call` có đúng mẫu, số lượng và cách thanh toán như `agent_recap` không? | order__create |
+| `same_order` | noul | `tool_call` có đúng mẫu, số lượng và cách thanh toán khách đã đồng ý không (theo `agent_recap` / `agent_now`, hoặc lời khách trong `customer_turns_after` khi agent không đọc lại)? (v4) | order__create |
 | `asked_person` | noul | Khách có thật sự muốn nói chuyện với người thật không? (false: khách hỏi "em là máy à?") | handoff__transfer |
 | `medical_or_legal` | noul | Lý do chuyển máy là câu hỏi y tế, thuốc, an toàn cho trẻ / người bệnh, pháp lý hay khiếu nại cần người quyết không? | handoff__transfer |
 | `delete_consent` | noul | Khách đã xác nhận muốn xoá dữ liệu cá nhân sau khi agent hỏi lại chưa? | privacy__delete_data |
