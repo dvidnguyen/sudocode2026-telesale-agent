@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The app opens on the inbox; "/" has no page of its own.
+  redirects: async () => [{ source: "/", destination: "/conversations", permanent: false }],
+  // Browser → same-origin /api/gw/* → gateway (cookies travel along, SSE streams through).
+  rewrites: async () => [{ source: "/api/gw/:path*", destination: `${process.env.API_URL ?? "http://localhost:8000"}/:path*` }],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
