@@ -195,6 +195,12 @@ def grounded(messages: list[BaseMessage], extra: str = "") -> set[int]:
         for b in base:
             out.add(a + b)
             out.add(abs(a - b))
+    # "3 quạt 1.770.000đ + 1 nồi 1.890.000đ = 3.660.000đ": a multiple of one quote plus another quote (or its multiple)
+    quotes = sorted(base)[-MAX_SUM_ITEMS_BASE:]
+    for a in quotes:
+        for b in quotes:
+            if a < b:
+                out.update(a * ka + b * kb for ka in range(1, MAX_QTY + 1) for kb in range(1, MAX_QTY + 1))
     # a basket of 3–4 items ("tổng 4 món 15.160.000đ"): sums of up to 4 distinct amounts, when the set is small
     items = sorted(base)[-MAX_SUM_ITEMS_BASE:]
     for n in (3, 4):

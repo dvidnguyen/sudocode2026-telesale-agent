@@ -363,3 +363,11 @@ def test_fallbacks_abstain_without_promising_a_follow_up():
     for kind in ("price", "warranty"):
         assert any(k in guard.FALLBACK[kind] for k in scorer().ABSTAIN_KW)
         assert "sẽ" not in guard.FALLBACK[kind] and "báo mình" not in guard.FALLBACK[kind]
+
+
+def test_a_multiple_of_one_quote_plus_another_quote_is_grounded():
+    messages = [ToolMessage('{"sku": "SKU-FAN-SEN", "final_price_vnd": 590000}', tool_call_id="q1", name="pricing__get_quote"),
+                ToolMessage('{"sku": "SKU-AF-4L", "final_price_vnd": 1890000}', tool_call_id="q2", name="pricing__get_quote")]
+    allowed = guard.grounded(messages)
+    assert 1770000 in allowed and 3660000 in allowed and 2 * 1890000 + 3 * 590000 in allowed  # J012 on the dev set
+    assert 4660000 not in allowed  # the model's wrong total stays blocked
