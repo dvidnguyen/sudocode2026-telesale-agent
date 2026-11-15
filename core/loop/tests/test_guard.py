@@ -285,3 +285,14 @@ def test_a_catalog_list_price_is_not_a_quote():
     assert guard.problems("Dạ giày RunLite 2 Pro giá 1.690.000đ ạ.", [catalog]) == {"price": [1690000]}
     quote = ToolMessage(json.dumps({"sku": "SKU-SN-RUN2", "list_price_vnd": 1690000, "final_price_vnd": 1521000}), tool_call_id="q", name="pricing__get_quote")
     assert guard.problems("Dạ niêm yết 1.690.000đ, sau khuyến mãi còn 1.521.000đ ạ.", [catalog, quote]) == {}
+
+
+def test_a_waiting_phrase_alone_is_a_stall_but_an_answer_or_a_refusal_is_not():
+    assert guard.stalled("Dạ em kiểm tra giúp chị ngay ạ.")
+    assert guard.stalled("Dạ em xin kiểm tra phí giao và thời gian ạ.")
+    assert not guard.stalled("Dạ em kiểm tra rồi ạ, về Cần Thơ 2–3 ngày làm việc, phí giao 30.000đ ạ.")
+    assert not guard.stalled("Dạ hiện em chưa có thông tin về việc này ạ, em ghi nhận và báo lại mình sau.")
+    assert not guard.stalled("Dạ em xin chuyển máy cho nhân viên chuyên môn ạ.")
+    assert "stall" not in guard.problems("Dạ để em kiểm tra giá ạ.", [])  # the sentence before a tool call is fine
+    assert "policy__search" in guard.note({"stall": []})
+    assert guard.fallback({"stall": []}) == guard.FALLBACK["stall"]

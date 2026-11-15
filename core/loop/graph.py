@@ -33,7 +33,7 @@ from langgraph.types import Checkpointer
 from core.identity.decide import Decider, LLMDecider
 from core.identity.model import CrmLookup
 from core.loop.context import CallContext
-from core.loop.knowledge import Retriever
+from core.loop.knowledge import Retriever, policy_search_tool
 from core.loop.llm import build_model
 from core.loop.router import tool_sets
 from core.loop.nodes import after_guard, make_agent, make_guard, make_perceive, make_retrieve, make_route, make_turn
@@ -68,6 +68,8 @@ def build_graph(
     client = client or (in_memory_client() if tools is None or crm is None or brief_tools is None else None)
     catalog = catalog_tools(client) if client else {}
     tools = list(tools) if tools is not None else build_tools(client, memory="memory" in client.servers())
+    if retriever and not any(t.name == "policy__search" for t in tools):
+        tools.append(policy_search_tool(retriever))  # the agent can search the policy docs itself (RAG on only)
     crm = crm or catalog["crm.get_customer"]
     brief_tools = brief_tools or catalog
     # Tag "reply": the customer-facing model calls, so `CallAgent.respond_stream` can pick their tokens out of

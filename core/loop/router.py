@@ -21,7 +21,8 @@ def fold(text: str) -> str:
     text = unicodedata.normalize("NFD", (text or "").replace("đ", "d").replace("Đ", "D"))
     return "".join(c for c in text if unicodedata.category(c) != "Mn").lower()
 
-LOOKUP = ("crm__get_customer", "catalog__search", "inventory__check", "pricing__get_quote")
+LOOKUP = ("crm__get_customer", "catalog__search", "inventory__check", "pricing__get_quote",
+          "policy__search")  # policy__search exists only when RAG is on (core/loop/graph.py); else skipped
 ORDER = ("pricing__quote_order", "order__create")
 AFTER_SALES = ("order__status", "order__update")
 

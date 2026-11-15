@@ -14,7 +14,7 @@ from core.identity import identify_turn
 from core.identity.decide import Decider
 from core.identity.evidence import mark_asked
 from core.identity.model import CrmLookup, Customer
-from core.loop.knowledge import MAX_DOCS_KEPT, Doc, Retriever, docs_block, wants_docs
+from core.loop.knowledge import MAX_DOCS_KEPT, Doc, Retriever, docs_block, search_query
 from core.loop.prompts import SYSTEM_PROMPT, brief_block, call_block, customer_block, earlier_block, route_block
 from core.loop.router import route as route_turn
 from core.loop import guard, pii
@@ -136,6 +136,8 @@ def make_guard(attempts: int = 1):
         text = guard.mask_output(reply.text)
         extra = guard.extra_of(state.get("brief"), docs_block(state.get("docs") or []))
         found = guard.problems(text, messages[:-1], extra, (state.get("brief") or {}).get("must_not_ask"))
+        if guard.stalled(text):  # "em kiểm tra…" and no tool call: the lookup never happened
+            found["stall"] = []
         if not found:
             update: dict = {"guard_note": ""}
             if text != reply.text:
@@ -158,21 +160,26 @@ def after_guard(state: CallState) -> str:
 
 
 def make_retrieve(retriever: Retriever):
-    """Retrieve node: policy docs for the last customer turn → `docs`.
+    """Retrieve node: policy docs for the last customer turn → `docs`; what was searched → `retrieval` (trace).
 
-    Short turns ("ừ", "thế à") are not searched and keep the previous docs (follow-ups on the same topic).
+    Every customer turn is searched (`search_query` adds the previous turn when this one leans on it); only the
+    closing turn is not. Docs of earlier turns stay behind the new ones (`MAX_DOCS_KEPT`).
     """
 
     async def retrieve(state: CallState) -> dict:
         messages = state["messages"]
-        text = messages[-1].text if messages and isinstance(messages[-1], HumanMessage) else ""
-        if not wants_docs(text):
+        if not (messages and isinstance(messages[-1], HumanMessage)):
             return {}
-        fresh = await retriever.search(text)
+        query = search_query(messages)
+        if not query:
+            return {"retrieval": {}}
+        fresh = await retriever.search(query)
         # keep the docs of earlier turns behind the new ones: "đổi size thì sao?" → "thế phí đổi là bao nhiêu?"
         seen = {d["chunk_id"] for d in fresh}
         kept = [d for d in state.get("docs") or [] if d["chunk_id"] not in seen]
-        return {"docs": (fresh + kept)[:MAX_DOCS_KEPT]}
+        return {"docs": (fresh + kept)[:MAX_DOCS_KEPT],
+                "retrieval": {"query": query, "chunk_ids": [d["chunk_id"] for d in fresh],
+                              "ms": getattr(retriever, "last_ms", None)}}
 
     return retrieve
 

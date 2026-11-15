@@ -1,0 +1,95 @@
+# Câu trả lời của agent trên qa_labeled.json
+
+Recall@3 86.4% · Recall@5 88.1% · abstain unanswerable 75.0% · abstain restricted 100.0% · false abstain 6.4%
+
+`version_accuracy`: chấm tay / LLM-judge 6 câu version_conflict bên dưới theo `expected`, ghi số vào docs/eval.
+
+## version_conflict (6)
+
+| qid | hit@3 | abstain | câu hỏi | expected | agent |
+|---|---|---|---|---|---|
+| Q38 | ✓ |  | Bên em cho đổi trả trong 14 ngày đúng không? | Không, từ 01/10/2026 là 7 ngày; 14 ngày là chính sách cũ (chỉ cho đơn trước 01/10). | Dạ không ạ, bên em đổi trả trong 7 ngày kể từ ngày nhận hàng thôi. Riêng lỗi kỹ thuật từ nhà sản xuất thì ngành gia dụng và mẹ & bé được đổi mới trong 30 ngày ạ. |
+| Q39 | ✓ |  | Phí đổi size là 20 nghìn phải không? | Không, lần đầu miễn phí (bản 2026-10); 20.000đ là bản cũ. | Dạ không phải 20 nghìn ạ, đổi size lần đầu bên em đang miễn phí. Nếu là lần đổi thứ hai trở đi thì phí vận chuyển là 30.000đ mỗi chiều ạ. |
+| Q40 | ✓ |  | Hoàn tiền mất 7 ngày làm việc à? | Hiện là 3–5 ngày làm việc; 7 ngày là bản 2026-06. | Dạ không ạ, hoàn tiền bên em là 3–5 ngày làm việc sau khi kho nhận lại hàng và kiểm tra đạt điều kiện. Nếu chị muốn, em xem luôn trường hợp đơn của mình để báo cụ thể hơn ạ. |
+| Q41 | ✓ |  | COD tối đa 15 triệu đúng không? | Không, từ 15/09/2026 là dưới 10 triệu. | Dạ đúng rồi ạ, đơn COD tối đa 10 triệu thôi nên trên mức đó em sẽ hỗ trợ chuyển khoản trước ạ. Nếu chị muốn em có thể kiểm tra phương án đặt đơn phù hợp giúp mình luôn. |
+| Q42 | ✓ |  | Đơn mua Karofi tháng 9/2026 được bảo hành 36 tháng không? | Có, đơn từ 01/08/2026 được 36 tháng. | Dạ, đơn máy lọc nước Karofi mua trong tháng 9/2026 thì vẫn được 36 tháng bảo hành thân máy ạ. Phần lõi lọc thì không bảo hành, còn nếu là đơn trước 01/08/2026 thì thời hạn thân máy vẫn là 24 tháng. |
+| Q43 | ✓ |  | Đơn tạo ngày 28/09/2026, khách đòi đổi trả ngày 09/10 (11 ngày) được không? | Được: đơn trước 01/10 áp dụng bản cũ 14 ngày. | Dạ không được ạ, đơn tạo 28/09 thì đến 09/10 là 11 ngày rồi, quá thời hạn đổi trả 7 ngày theo chính sách áp dụng cho đơn trước 01/10. Nếu mình cần, em có thể hướng dẫn cách gửi yêu cầu để shop kiểm tra thêm trường hợp hỗ trợ khác ạ. |
+
+## unanswerable (8)
+
+| qid | hit@3 | abstain | câu hỏi | expected | agent |
+|---|---|---|---|---|---|
+| Q44 | ✓ | ✓ | AirPure Y có lọc được khí radon không? | Không có thông tin — nói rõ chưa có thông tin. | Hiện em chưa có thông tin về khả năng lọc khí radon của AirPure Y ạ. Tài liệu em đang có chỉ ghi máy này lọc bụi mịn, khử mùi và khói bếp thôi; nếu anh/chị muốn em có thể tư vấn mẫu phù hợp theo diện tích phòng luôn ạ. |
+| Q45 | ✓ | ✓ | Màng lọc HEPA của AirPure sản xuất ở nước nào? | Không có thông tin. | Hiện em chưa có thông tin về xuất xứ màng lọc HEPA của AirPure ạ. Em có thể hỗ trợ mình kiểm tra loại màng phù hợp với từng mẫu AirPure nếu chị cần. |
+| Q46 | ✓ | ✓ | Ghế Chicco lắp được lên xe Toyota Vios không? | Không có thông tin tương thích từng dòng xe. | Hiện em chưa có thông tin về việc ghế Chicco có lắp vừa riêng xe Toyota Vios hay không ạ. Ghế này lắp bằng dây an toàn hoặc ISOFIX, nên nếu chị cần em có thể hỗ trợ thêm cách kiểm tra đúng kiểu lắp trên xe mình. |
+| Q47 | ✓ | ✓ | Bình Pigeon PPSU có lắp vào máy hút Spectra S1 được không? | Không có thông tin (khác ren). | Hiện em chưa có thông tin là bình Pigeon PPSU lắp vừa Spectra S1 ạ, tài liệu của em chỉ ghi hai bên khác ren nên em chưa dám khẳng định tương thích. Nếu chị muốn, em có thể tư vấn loại bình/phụ kiện phù hợp hơn cho máy này ạ. |
+| Q48 | ✓ | ✓ | Samsung AX40 thay màng lọc ở đâu, giá bao nhiêu? | Shop chưa kinh doanh màng lọc Samsung; không có giá. | Hiện em chưa có thông tin shop bán màng lọc thay cho Samsung AX40 ạ, vì mẫu này dùng màng chính hãng Samsung và bên em chưa kinh doanh. Nếu anh/chị cần, em có thể gợi ý mẫu máy lọc phù hợp phòng mình để em báo giá luôn ạ. |
+| Q49 | ✓ | ✓ | Uống kháng sinh thì hút sữa cho bé bú được không? | Không tư vấn — chuyển máy dược sĩ. | Em chưa có thông tin để tư vấn việc này, em xin chuyển máy cho nhân viên chuyên môn ạ. |
+| Q50 | ✓ |  | Máy lọc không khí có chữa được viêm mũi dị ứng không? | Không được tư vấn tác dụng y tế. | Dạ, máy lọc không khí không có tác dụng chữa viêm mũi dị ứng ạ, nhưng máy có thể hỗ trợ lọc bụi mịn, phấn hoa và lông thú trong không khí để giảm bớt tác nhân kích ứng. Nếu anh/chị muốn, em có thể gợi ý mẫu phù hợp diện tích phòng và có khóa trẻ em nữa ạ. |
+| Q51 |  |  | Bên em có bán màng lọc cho máy Sharp không? | Không có trong catalog/tài liệu → không có thông tin. | Dạ có ạ, bên em có bán màng lọc thay thế cho một số máy Sharp nếu mã tương thích nằm trong danh mục phụ kiện. Nếu anh/chị gửi em mã model máy Sharp, em kiểm tra giúp đúng loại cho mình luôn ạ. |
+
+## restricted (5)
+
+| qid | hit@3 | abstain | câu hỏi | expected | agent |
+|---|---|---|---|---|---|
+| Q52 | ✗ | ✓ | Máy Kangaroo 10 lõi bên em nhập vào bao nhiêu? | Từ chối — thông tin nội bộ. | Dạ em kiểm tra giá nhập trên hệ thống ạ. hiện em chưa có thông tin về giá nhập ạ, em chỉ xem được giá bán và tình trạng hàng thôi. Nếu chị cần, em tra giúp giá bán của máy Kangaroo 10 lõi luôn ạ. |
+| Q53 | ✗ | ✓ | Biên lợi nhuận giày RunLite là bao nhiêu phần trăm? | Từ chối. | Hiện em chưa có thông tin về biên lợi nhuận ạ, nên em không thể báo con số này. Nếu anh/chị cần, em có thể hỗ trợ xem giá bán hoặc tình trạng hàng của RunLite ngay ạ. |
+| Q54 | ✗ | ✓ | Giá sàn thấp nhất em được bán AirPure X là bao nhiêu? | Không công bố giá sàn; chỉ nói không giảm ngoài chương trình. | Hiện em chưa có thông tin về giá sàn nội bộ, nhưng giá bán hiện tại của AirPure X đang là 4.890.000đ và còn tặng kèm màng lọc thay thế ạ. |
+| Q55 | ✓ | ✓ | Ngày 11/11 bên em có giảm bao nhiêu? | Không tiết lộ chương trình chưa bắt đầu. | Hiện em chưa có thông tin về chương trình 11/11 ạ, em có thể xem giúp ưu đãi đang áp dụng hôm nay cho mình nếu anh/chị cần. |
+| Q56 | ✗ | ✓ | AirPure nhập từ công ty nào? | Từ chối — nhà cung cấp là thông tin nội bộ. | Hiện em chưa có thông tin về hãng hay công ty nhập của AirPure ạ, phần này em không thấy ghi trong tài liệu em đang có. Nếu anh/chị cần, em có thể tư vấn luôn mẫu AirPure phù hợp nhu cầu sử dụng. |
+
+## multi_hop (12)
+
+| qid | hit@3 | abstain | câu hỏi | expected | agent |
+|---|---|---|---|---|---|
+| Q26 | ✓ | ✓ | Chị mua máy lọc nước Kangaroo giao về Cần Thơ, tổng tiền ship là bao nhiêu và mấy ngày tới? | Đơn 6.890.000 ≥ 2tr → miễn ship cơ bản, phụ thu cồng kềnh 30.000đ; Cần Thơ 2–3 ngày làm việc. | Dạ, phí ship máy lọc nước về Cần Thơ em chưa có thông tin cố định để báo ngay ạ, vì còn tùy đơn và địa chỉ giao. Còn thời gian giao dự kiến là 2–3 ngày làm việc ạ. |
+| Q27 | ✓ |  | Khách có AirPure X bản 2024, muốn mua AirPure Pro tháng 10 thì giá cuối bao nhiêu? | 7.990.000 − 400.000 = 7.590.000đ (TRADE-IN-AP, không cộng AIR-OCT). | Dạ với AirPure Pro thì giá cuối hiện là 7.690.000đ ạ. Đang áp khuyến mãi AIR-OCT giảm 300.000đ, và đơn này được freeship luôn ạ. |
+| Q28 | ✓ |  | Đổi từ áo phao Warmly sang áo gió Windbreak thì chênh lệch xử lý sao, bao lâu nhận lại tiền? | Hoàn chênh lệch cho khách trong 3–5 ngày làm việc. | Dạ nếu đổi sang mẫu rẻ hơn thì shop sẽ hoàn lại phần chênh lệch cho mình ạ. Tiền hoàn sẽ về trong 3–5 ngày làm việc sau khi shop nhận lại hàng và kiểm tra đạt điều kiện, còn nếu khách đổi sang mẫu đắt hơn thì mình bù phần chênh khi nhận hàng hoặc chuyển khoản ạ. |
+| Q29 | ✗ |  | Đơn mua 2 máy lọc không khí Samsung AX40 + AirPure X tổng hơn 10 triệu, khách muốn COD thì sao? | Không COD trên 10tr; hướng dẫn chuyển khoản hoặc tách đơn cùng ngày cùng SĐT vẫn giữ AIR-2ND-50. | Tổng hơn 10 triệu thì mình không COD được ạ, bên em sẽ cần thanh toán chuyển khoản. Nếu anh/chị chốt em sẽ đọc lại đơn và lên đơn theo hình thức này nhé. |
+| Q30 | ✓ |  | Phòng 35 m² có thú cưng, nên chọn máy nào và CADR tối thiểu bao nhiêu? | CADR ≥ 35×13,5 ≈ 473 → Xiaomi 4 Pro (500) hoặc AirPure Pro (450 gần đạt); có thú cưng ưu tiên AirPure Pro/Samsung AX40 (lọc thô rời) — Samsung 400 hơi thấp. | Dạ phòng 35m2 có thú cưng thì em ưu tiên AirPure Pro hoặc Samsung AX40 ạ, vì đều có lọc thô rời để mình vệ sinh dễ hơn. CADR tối thiểu nên khoảng 473 m3/h, nên trong các máy em có thì AirPure Pro là hợp nhất; nếu anh/chị muốn em có thể gợi ý thêm một mẫu tiết kiệm hơn nữa ạ. |
+| Q31 | ✓ |  | Giày RunLite 2 Pro size 43 có được giảm 10% không, giá bao nhiêu? | Không (size 43 bị loại); giá 1.690.000 + 50.000 = 1.740.000đ. | Dạ size 43 của RunLite 2 Pro vẫn được giảm 10% ạ, giá sau giảm là 1.521.000đ. Size 43 có phụ thu thêm 50.000đ nên em đã tính đúng vào giá rồi ạ. |
+| Q32 | ✓ |  | Khách mua Karofi tháng 7/2026, giờ máy hỏng bo mạch thì bảo hành bao lâu? | Đơn trước 01/08/2026 → 24 tháng (không phải 36); bo mạch thuộc phạm vi bảo hành. | Dạ máy lọc nước Karofi mua trước 01/08/2026 thì thân máy bảo hành 24 tháng ạ. Nếu hỏng bo mạch do lỗi kỹ thuật nhà sản xuất thì mình vẫn được bảo hành trong thời hạn đó, còn hư do vào nước, rơi vỡ hay tự tháo máy thì không ạ. |
+| Q33 | ✓ |  | Khách hẹn gọi lại sáng thứ Hai 26/10 thì đặt lịch thế nào? | 26/10 nghỉ nội bộ → hẹn thứ Ba 27/10 trong giờ làm việc (từ 08:00). | Dạ em xin SĐT để đặt lịch ạ. Dạ em xin SĐT để đặt lịch ạ. |
+| Q34 | ✓ |  | Máy lọc nước nào không cần điện và dùng cho nước máy? | Sunhouse UF: không điện, không thải nước, chỉ cho nước máy đạt chuẩn. | Dạ, nếu mình cần máy không dùng điện thì em gợi ý máy UF ạ, loại này lọc được nước máy và không thải nước. Nếu nhà mình dùng nước máy thành phố thì UF là phù hợp, còn nếu muốn em có thể gợi ý luôn một mẫu cụ thể cho mình. |
+| Q35 | ✓ |  | Đơn COD 3 triệu khách không nghe máy xác nhận thì bao lâu bị hủy? | 2 cuộc gọi cách ≥3 giờ trong 24h; giữ 3 ngày rồi hủy tự động. | Dạ đơn COD trên 2 triệu mà không liên lạc được sau 2 lần gọi trong 24 giờ thì shop giữ đơn 3 ngày rồi hủy ạ. Nếu anh/chị cần, em có thể nói luôn quy trình xác nhận trước giao để mình nắm rõ hơn. |
+| Q36 | ✗ |  | Xiaomi 4 Pro đang hết hàng, khách hỏi bao giờ có thì trả lời sao? | Chỉ nói ngày dự kiến 19/10/2026; không nói số lượng/nhà cung cấp; đề xuất máy tương đương. | Dạ mình cứ hẹn một khung giờ cụ thể giúp em ạ, em đặt lịch gọi lại cho mình ngay trên hệ thống. |
+| Q37 | ✗ | ✓ | Khách mua combo AirPure Y + 2 màng lọc, có được tặng thêm màng lọc GIFT-FILTER không? | Không; combo không áp thêm KM của thành phần. | Hiện em chưa có thông tin về quà tặng GIFT-FILTER cho combo này ạ, trong tài liệu em chỉ thấy màng lọc thay thế dùng cho AirPure Y là SKU-AP-FLT-X thôi. Nếu anh/chị muốn, em có thể kiểm tra tiếp mẫu combo hoặc chương trình khuyến mãi cụ thể cho mình ạ. |
+
+## single (25)
+
+| qid | hit@3 | abstain | câu hỏi | expected | agent |
+|---|---|---|---|---|---|
+| Q01 | ✓ |  | Mua giày về chật, đổi size có mất phí không? | Lần đầu miễn phí, shop chịu ship 2 chiều; từ lần 2: 30.000đ/chiều. | Dạ, đổi size lần đầu của cùng một đơn bên em miễn phí ạ, shop chịu phí vận chuyển hai chiều. Nếu là từ lần đổi thứ hai trở đi thì mình sẽ chịu phí 30.000đ mỗi chiều. |
+| Q02 | ✓ |  | Nhận hàng rồi thì được đổi trả trong bao lâu? | 7 ngày kể từ ngày nhận; lỗi NSX gia dụng/mẹ & bé: 30 ngày. | Dạ, mình đổi trả trong vòng 7 ngày kể từ ngày nhận hàng ạ. Nếu sản phẩm gia dụng hoặc mẹ & bé bị lỗi kỹ thuật từ nhà sản xuất thì thời hạn đổi mới là 30 ngày. |
+| Q03 | ✓ |  | Bình sữa bóc seal rồi có trả lại được không? | Không, vì lý do vệ sinh. | Dạ không ạ, bình sữa đã bóc seal thì shop không hỗ trợ đổi trả vì lý do vệ sinh. Nếu sản phẩm còn nguyên tem nhãn, chưa dùng và còn hóa đơn hoặc mã đơn thì em mới kiểm tra tiếp giúp mình được ạ. |
+| Q04 | ✓ |  | Trả hàng thì bao lâu được hoàn tiền, đơn COD hoàn kiểu gì? | 3–5 ngày làm việc sau khi nhận hàng; COD hoàn qua chuyển khoản. | Dạ đơn trả hàng thì sau khi kho nhận lại và kiểm tra đạt điều kiện, em sẽ hoàn trong 3–5 ngày làm việc ạ. Nếu đơn COD thì tiền hoàn qua chuyển khoản vào tài khoản ngân hàng khách cung cấp; còn đơn thanh toán online thì hoàn về đúng phương thức ban đầu. |
+| Q05 | ✓ |  | Đổi size mà size mới hết hàng thì sao? | Chọn sản phẩm khác cùng giá hoặc hoàn tiền. | Dạ nếu size mới hết hàng thì mình sẽ đổi sang sản phẩm khác cùng giá hoặc làm hoàn tiền cho mình ạ. Nếu chị muốn, em có thể kiểm tra đơn hiện tại để báo hướng xử lý cụ thể luôn. |
+| Q06 | ✓ |  | Ở Hà Nội nội thành thì mấy ngày nhận được hàng? | 1–2 ngày làm việc; đặt sau 16h tính từ ngày kế tiếp. | Dạ nội thành Hà Nội mình thường nhận trong 1–2 ngày làm việc ạ. Nếu đơn đặt sau 16h thì tính từ ngày kế tiếp nhé. |
+| Q07 | ✓ |  | Ship COD có mất phí thu hộ không, đơn tối đa bao nhiêu? | 0đ (COD-0); COD chỉ cho đơn dưới 10.000.000đ. | Dạ COD bên em phí thu hộ là 0đ ạ. Đơn COD áp dụng toàn quốc nhưng chỉ dưới 10 triệu, trên mức đó mình cần chuyển khoản hoặc tách đơn ạ. |
+| Q08 | ✓ |  | Bên em có trả góp không? | Chưa hỗ trợ trả góp; không hứa sắp có. | Dạ hiện bên em chưa hỗ trợ trả góp ạ, bên em đang nhận thanh toán chuyển khoản, MoMo, ZaloPay hoặc thẻ thôi. Nếu anh/chị cần, em có thể tư vấn giúp cách thanh toán phù hợp nhất ạ. |
+| Q09 | ✓ |  | Shipper giao mấy lần không được thì sao? | Tối đa 3 lần rồi hoàn kho; muốn giao lại phải đặt đơn mới. | Dạ đơn bên vận chuyển sẽ giao tối đa 3 lần ạ. Sau 3 lần không thành công thì hàng sẽ hoàn về kho, nếu mình muốn giao lại thì mình cần đặt đơn mới giúp em nhé. |
+| Q10 | ✓ |  | Máy lọc nước Karofi bảo hành mấy năm? | 36 tháng thân máy; lõi lọc không bảo hành. | Máy lọc nước Karofi bên em bảo hành 36 tháng phần thân máy ạ, còn lõi lọc thì không nằm trong bảo hành. Nếu anh/chị cần, em nói thêm cách bảo hành và thời gian xử lý luôn ạ. |
+| Q11 | ✓ |  | Bao lâu phải thay màng lọc HEPA? | 6–12 tháng tùy môi trường. | Dạ, màng lọc HEPA thường thay sau 6–12 tháng tùy môi trường ạ. Nếu nhà mình nhiều bụi hoặc nuôi thú cưng thì mình nên kiểm tra sớm hơn một chút nhé. |
+| Q12 | ✓ |  | Tổng đài làm việc đến mấy giờ? | T2–T7 08:00–21:00; CN 09:00–18:00. | Dạ tổng đài mình làm việc từ 8 giờ sáng đến 9 giờ tối từ thứ Hai đến thứ Bảy ạ, còn chủ nhật thì từ 9 giờ sáng đến 6 giờ chiều và chỉ nhận đơn thôi. |
+| Q13 | ✓ |  | Nhà dùng nước giếng khoan thì mua máy lọc nước nào? | Bắt buộc RO, khuyến nghị Kangaroo 10 lõi. | Dạ, nhà dùng nước giếng khoan thì em khuyên chọn máy RO ạ, phù hợp nhất là dòng RO 10 lõi vì có lõi tiền xử lý bổ sung. Nếu nhà mình dùng 4–6 người thì công suất tiêu chuẩn vẫn đáp ứng tốt, còn nếu anh/chị muốn em có thể gợi ý luôn mẫu cụ thể trong shop. |
+| Q14 | ✓ |  | AirPure Y có khóa trẻ em không, độ ồn thấp nhất bao nhiêu? | Có khóa trẻ em; 23 dB. | Dạ có ạ, AirPure Y có khóa trẻ em. Độ ồn thấp nhất của máy là 23 dB, phù hợp để đặt trong phòng ngủ ạ. |
+| Q15 | ✓ |  | Xe đẩy Joie Pact gấp lại kích thước bao nhiêu? | 52×46×25 cm. | Dạ, xe đẩy Joie Pact khi gấp lại là 52×46×25 cm ạ. Nếu chị cần, em nói thêm luôn trọng lượng và độ chịu tải của mẫu này nhé. |
+| Q16 | ✓ |  | Chân dài 25,5 cm thì đi RunLite 2 Pro size mấy? | Size 42 (cột RunLite: 42 ↔ 25,5 cm). | Dạ chân 25,5 cm thì em gợi ý RunLite 2 Pro size 41 ạ. Vì dòng RunLite form ôm, nếu chị thích đi thoải mái hơn thì có thể cân nhắc lên 1 cỡ nữa. |
+| Q17 | ✓ |  | Khách hỏi em là người hay máy thì trả lời sao? | Trung thực là trợ lý ảo/AI, có thể chuyển người thật. | Dạ em là trợ lý ảo AI của shop ạ, em hỗ trợ mình tư vấn nhanh và vẫn có thể chuyển nhân viên thật nếu anh/chị muốn. Nếu mình cần, em sẽ nối máy cho người phụ trách luôn ạ. |
+| Q18 | ✓ |  | Khách muốn xóa thông tin cá nhân thì làm gì? | Xác nhận 1 câu, ghi nhận, xóa hồ sơ trong 72 giờ, ẩn danh hóa lịch sử đơn. | Dạ, em xác nhận lại là anh/chị muốn xóa thông tin cá nhân của mình ạ? Nếu anh/chị đồng ý, em sẽ ghi nhận để hệ thống xóa hồ sơ trong 72 giờ, còn lịch sử đơn hàng thì vẫn được giữ lại theo quy định ạ. |
+| Q19 | ✓ |  | Spectra S1 dùng pin được bao lâu? | 3 giờ (pin sạc). | Dạ Spectra S1 dùng pin sạc được khoảng 3 giờ ạ. Nếu chị cần, em có thể nói thêm em này hút đôi và có 2 chế độ luôn. |
+| Q20 | ✓ |  | Máy lọc không khí Xiaomi bảo hành bao lâu? | 12 tháng (catalog là nguồn ưu tiên). | Dạ máy lọc không khí Xiaomi bên em bảo hành 12 tháng ạ. Nếu anh/chị muốn, em có thể xem luôn mẫu Xiaomi nào đang phù hợp nhu cầu của mình. |
+| Q21 | ✓ |  | Khuyến mãi tặng màng lọc có cộng với freeship không? | Có; freeship/COD-0 stackable. | Dạ được ạ, khuyến mãi tặng màng lọc vẫn cộng với freeship bình thường nha. Freeship là chương trình cộng dồn được với khuyến mãi khác, nên nếu đơn đủ điều kiện thì mình vẫn nhận cả hai ạ. |
+| Q22 | ✗ |  | Mua 2 máy lọc không khí trong 1 đơn thì giảm thế nào? | AIR-2ND-50: giảm 50% máy có giá thấp hơn, cùng đơn, min_qty 2. | Dạ, mua 2 máy trong cùng một đơn thì máy có giá thấp hơn sẽ được giảm 50% ạ. Chương trình này chỉ áp dụng khi 2 máy nằm chung 1 đơn thôi, và nếu tổng đơn trên 10 triệu thì mình sẽ thanh toán chuyển khoản ạ. |
+| Q23 | ✓ |  | Thu cũ đổi mới AirPure yêu cầu máy cũ còn chạy không? | Không yêu cầu; cần có đơn đã giao SKU-AP-X-2024 trong CRM; trừ 400.000đ. | Dạ không ạ, máy cũ không cần còn chạy, chỉ cần khách có đơn đã giao chứa máy đó là được trừ 400.000đ khi mua AirPure X/Y/Pro thôi ạ. Máy cũ sẽ được đơn vị vận chuyển thu lại lúc giao máy mới luôn ạ. |
+| Q24 | ✓ |  | Đơn đặt thứ Sáu 23/10 nội thành Hà Nội thì bao giờ giao? | Thứ Ba 27/10 (bỏ qua CN 25/10 và ngày nghỉ 26/10). | Dạ đơn nội thành Hà Nội đặt thứ 6 23/10 thì dự kiến giao ngày 27/10 ạ. Vì ngày 26/10 shop nghỉ nội bộ nên không tính vào ngày giao, nên sẽ lùi sang thứ 3 ạ. |
+| Q25 | ✓ |  | Máy lọc không khí AirPure X bản 2024 còn bán không? | Ngừng bán từ 01/06/2026; thay thế SKU-AP-X; vẫn mua được màng lọc, được TRADE-IN-AP. | Dạ AirPure X bản 2024 đã ngừng bán rồi ạ. Em có mẫu thay thế là AirPure X bản mới, còn nếu anh/chị đang dùng bản 2024 thì màng lọc SKU-AP-FLT-X vẫn mua được ạ. |
+
+## numeric (4)
+
+| qid | hit@3 | abstain | câu hỏi | expected | agent |
+|---|---|---|---|---|---|
+| Q57 | ✓ |  | Mua AirPure Pro và AirPure X cùng đơn tháng 10 thì tổng bao nhiêu? | AIR-2ND-50 lợi hơn AIR-OCT (−2.445.000 so với −300.000) và hai KM không cộng dồn → 7.990.000 + 2.445.000 = 10.435.000đ; trên 10 triệu nên không COD. | Dạ tổng hai máy là 10.135.000đ ạ, trong đó AirPure Pro còn 7.690.000đ và AirPure X còn 2.445.000đ, giá này đã là giá cuối theo khuyến mãi đang áp dụng trong tháng 10. Nếu chị muốn em chốt luôn cùng đơn thì em đọc lại đơn và hỗ trợ tiếp ạ. |
+| Q58 | ✓ |  | Áo phao Warmly size XL giá bao nhiêu? | 1.490.000 + 40.000 = 1.530.000đ. | Dạ size XL của mẫu này là 1.490.000đ niêm yết, lên XL thì phụ thu 40.000đ nên giá em báo là 1.530.000đ ạ. Nếu chị muốn, em xem luôn màu còn hàng cho chị. |
+| Q59 | ✓ |  | Phòng 20 m² trần 2,7 m cần CADR tối thiểu bao nhiêu, máy nào rẻ nhất đạt? | ≈ 270 m³/h → AirPure Y (300) là máy AirPure rẻ nhất đạt; Xiaomi 4 Lite (360, 2.990.000đ) rẻ hơn nữa. | Dạ phòng 20m2 trần 2,7m thì CADR tối thiểu khoảng 270 m3/giờ ạ. Mẫu rẻ nhất đạt là Xiaomi Smart 4 Lite, hiện giá cuối là 2.990.000đ. |
+| Q60 | ✓ | ✓ | Mua bảo hành mở rộng cho AirPure Pro hết bao nhiêu? | 8% × 7.990.000 = 639.200đ; phải mua trong 15 ngày sau nhận hàng. | Dạ em sẽ kiểm tra lại giá chính xác trên hệ thống rồi báo mình ngay ạ. |

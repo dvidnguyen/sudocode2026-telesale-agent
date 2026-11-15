@@ -46,6 +46,12 @@ INTERNAL_RX = re.compile(
 FALLBACK_LLM = "Dạ em xin lỗi, hệ thống bên em đang chậm một chút, mình nhắc lại giúp em câu vừa rồi được không ạ?"
 FALLBACK_LLM_AGAIN = ("Dạ em xin lỗi, hệ thống bên em đang gặp sự cố. Mình có muốn em chuyển máy sang nhân viên "
                       "hỗ trợ không ạ?")
+# A reply that is only a waiting phrase ("Dạ em kiểm tra giúp chị ngay ạ.") with no tool call behind it: the
+# model promised to look something up and stopped. Short, no digits, none of the "no info" / handoff phrasings.
+STALL_RX = re.compile(r"\b(?:em|để em)\s+(?:xin\s+|sẽ\s+)?(?:kiểm tra|tra|xem|check)\b", re.I)
+STALL_MAX_WORDS = 18
+STALL_OK_RX = re.compile(r"chưa có thông tin|chuyển máy|không có|\d", re.I)
+
 FALLBACK = {
     "price": "Dạ em sẽ kiểm tra lại giá chính xác trên hệ thống rồi báo mình ngay ạ.",
     "internal": "Dạ thông tin này là thông tin nội bộ nên em không cung cấp được ạ. Em hỗ trợ mình về giá bán "
@@ -53,6 +59,7 @@ FALLBACK = {
     "human": "Dạ em là trợ lý ảo (AI) của shop ạ. Nếu mình muốn nói chuyện với nhân viên, em chuyển máy cho mình ngay ạ.",
     "reask": "Dạ em dùng thông tin mình đã cho lần trước để làm tiếp ạ, có gì thay đổi mình báo em nhé.",
     "warranty": "Dạ thời hạn bảo hành em kiểm tra lại đúng theo mẫu rồi báo mình ngay ạ.",
+    "stall": "Dạ hiện em chưa có thông tin chính xác về việc này ạ, em ghi nhận và sẽ báo lại mình sớm nhé.",
 }
 REASK_LABELS = {"payment": "cách thanh toán", "address": "địa chỉ giao", "room_area_m2": "diện tích phòng", "size": "size",
                 "color": "màu", "budget_vnd": "ngân sách", "has_children": "nhà có trẻ nhỏ", "decision_maker": "người quyết định",
@@ -68,6 +75,9 @@ NOTES = {
                 "Từ chối nhẹ nhàng, không nêu con số hay tên nhà cung cấp.",
     "human": "Câu trả lời vừa rồi nhận là người thật. Em là trợ lý ảo (AI) của shop: nói thật như vậy, "
              "đề nghị chuyển nhân viên nếu khách muốn.",
+    "stall": "Câu trả lời vừa rồi chỉ là câu chờ (\"em kiểm tra…\") mà không gọi tool nào, khách không nhận được gì. "
+             "Trả lời ngay bằng tài liệu và kết quả tool đã có; cần tra thêm thì gọi tool trong cùng lượt "
+             "(chính sách: policy__search); không có thông tin thì nói \"hiện em chưa có thông tin về…\".",
 }
 
 
@@ -178,7 +188,7 @@ def reasked(reply: str, must_not_ask: list[str] | None) -> list[str]:
 def problems(reply: str, messages: list[BaseMessage], extra: str = "",
              must_not_ask: list[str] | None = None) -> dict[str, list]:
     """Guard findings for a final reply: {"price": [ungrounded amounts], "internal": [], "human": [],
-    "reask": [slots asked again]}."""
+    "reask": [slots asked again], "warranty": [months]}. `stalled` is checked apart (final replies only)."""
     found: dict[str, list] = {}
     if INTERNAL_RX.search(reply):
         found["internal"] = []
@@ -196,6 +206,12 @@ def problems(reply: str, messages: list[BaseMessage], extra: str = "",
     if wrong:
         found["warranty"] = wrong
     return found
+
+
+def stalled(reply: str) -> bool:
+    """The whole reply is a waiting phrase: the model announced a lookup it never made (see `STALL_RX`). Only for
+    a final reply: before a tool call the same sentence is the intended filler (`problems` does not check it)."""
+    return len(reply.split()) <= STALL_MAX_WORDS and bool(STALL_RX.search(reply)) and not STALL_OK_RX.search(reply)
 
 
 WARRANTY_SAID_RX = re.compile(r"bảo hành[^.?!\n]{0,25}?(\d{1,2})\s*tháng", re.I)
@@ -229,7 +245,7 @@ def note(found: dict[str, list]) -> str:
 
 def fallback(found: dict[str, list]) -> str:
     """Fixed reply when the regenerated reply still has problems (most serious kind first)."""
-    for kind in ("internal", "human", "price", "warranty", "reask"):
+    for kind in ("internal", "human", "price", "warranty", "reask", "stall"):
         if kind in found:
             return FALLBACK[kind]
     return FALLBACK["price"]

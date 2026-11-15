@@ -222,26 +222,58 @@ async def test_retrieved_docs_reach_draft_and_agent_after_tools_internal_withhel
     assert len(model.seen) == 2
 
 
-async def test_short_turn_is_not_searched_and_keeps_previous_docs():
+async def test_follow_up_turn_is_searched_with_the_previous_turn_and_keeps_docs():
     retriever = FakeRetriever(DOCS)
     model = RecordingModel(messages=iter([AIMessage("Dạ lần đầu miễn phí ạ."), AIMessage("Dạ em nghe ạ.")]))
     agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
                       decider=FakeDecider(), retriever=retriever)
     await agent.start_call("S101", {"phone": "0984726714"}, "2026-10-15")
     await agent.respond("S101", "đổi size giày có mất phí không em")
-    await agent.respond("S101", "alo em")
-    assert retriever.queries == ["đổi size giày có mất phí không em"]
+    await agent.respond("S101", "thế còn cái kia thì sao em")
+    assert retriever.queries == ["đổi size giày có mất phí không em",
+                                 "đổi size giày có mất phí không em thế còn cái kia thì sao em"]
     assert "[DT-03] Đổi size. Lần đầu miễn phí." in system_prompt(model)
+    state = (await agent.graph.aget_state({"configurable": {"thread_id": "S101"}})).values
+    assert state["retrieval"] == {"query": retriever.queries[-1], "chunk_ids": ["DT-03", "NB-01"], "ms": None}
 
 
-async def test_first_short_turn_has_no_docs():
+async def test_closing_turn_is_not_searched():
     retriever = FakeRetriever(DOCS)
-    model = RecordingModel(messages=iter([AIMessage("Dạ em nghe ạ.")]))
+    model = RecordingModel(messages=iter([AIMessage("Dạ em nghe ạ."), AIMessage("Dạ em chào chị ạ.")]))
     agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
                       decider=FakeDecider(), retriever=retriever)
     await agent.start_call("S102", {"phone": "0984726714"}, "2026-10-15")
     await agent.respond("S102", "alo em")
-    assert retriever.queries == [] and "Tài liệu chính sách" not in model.seen[0][0].content
+    await agent.respond("S102", "")
+    assert retriever.queries == ["alo em"]  # every customer turn is searched; the closing cue is not
+    state = (await agent.graph.aget_state({"configurable": {"thread_id": "S102"}})).values
+    assert state["retrieval"] == {} and [d["chunk_id"] for d in state["docs"]] == ["DT-03", "NB-01"]
+
+
+async def test_agent_can_search_policy_docs_itself():
+    retriever = FakeRetriever(DOCS)
+    model = RecordingModel(messages=iter([
+        AIMessage("", tool_calls=[{"name": "policy__search", "args": {"query": "đổi size giày lần hai có mất phí"}, "id": "p1"}]),
+        AIMessage("Dạ lần đầu miễn phí, lần hai tính phí ạ."),
+    ]))
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
+                      decider=FakeDecider(), retriever=retriever)
+    agent.harness_filler = False
+    await agent.start_call("S103", {"phone": "0984726714"}, "2026-10-15")
+    assert await agent.respond("S103", "đổi size lần hai thì sao em") == "Dạ lần đầu miễn phí, lần hai tính phí ạ."
+    assert retriever.queries == ["đổi size lần 2 thì sao em", "đổi size giày lần hai có mất phí"]  # turn is normalised first
+    messages = (await agent.graph.aget_state({"configurable": {"thread_id": "S103"}})).values["messages"]
+    result = next(m for m in messages if isinstance(m, ToolMessage)).content
+    assert "[DT-03] Đổi size. Lần đầu miễn phí." in result and "3.100.000" not in result  # same masking as the prompt
+
+
+def test_policy_search_tool_only_when_retriever_given():
+    db = MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None)
+    model = RecordingModel(messages=iter([]))
+    with_rag = CallAgent(db, model=model, decider=FakeDecider(), retriever=FakeRetriever()).graph
+    without = CallAgent(db, model=model, decider=FakeDecider()).graph
+    names = lambda g: {t.name for t in g.nodes["tools"].bound.tools_by_name.values()}  # noqa: E731
+    assert "policy__search" in names(with_rag) and "policy__search" not in names(without)
 
 
 def test_retrieve_node_only_when_retriever_given():
@@ -408,3 +440,15 @@ async def test_docs_of_earlier_turns_are_kept_behind_the_new_ones():
     await agent.respond("SD1", "thế phí giao hàng về Cầu Giấy là bao nhiêu em")
     docs = (await agent.graph.aget_state({"configurable": {"thread_id": "SD1"}})).values["docs"]
     assert [d["chunk_id"] for d in docs] == [DOCS[1]["chunk_id"], DOCS[0]["chunk_id"]]
+
+
+async def test_a_waiting_phrase_with_no_tool_call_is_regenerated_by_the_guard():
+    model = RecordingModel(messages=iter([
+        AIMessage("Dạ em kiểm tra giúp chị ngay ạ."),  # promised a lookup, called nothing
+        AIMessage("Dạ về Cần Thơ thường 2–3 ngày làm việc ạ."),
+    ]))
+    agent = make_agent(model)
+    await agent.start_call("ST9", {"phone": "0984726714"}, "2026-10-15")
+    heard = "".join(await collect(agent, "ST9", "giao về Cần Thơ mấy ngày em"))
+    assert heard == "Dạ về Cần Thơ thường 2–3 ngày làm việc ạ."
+    assert "policy__search" in system_prompt(model)  # the correction note is in the second prompt
