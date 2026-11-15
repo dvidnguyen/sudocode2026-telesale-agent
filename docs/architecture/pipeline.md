@@ -1,11 +1,11 @@
 # Pipeline đầy đủ: từ lúc nhận input đến khi ghi bộ nhớ
 
-> Trạng thái: đúng với code trên nhánh `fix/order-flow-test-v1` (PR #31, đã có PR #30) · Cập nhật: 2026-11-12
+> Trạng thái: đúng với code trên nhánh `feat/web-ui` (sau PR #33) · Cập nhật: 2026-11-15 (RAG theo ngữ cảnh + phiên bản theo ngày đơn, guard ba lớp, Jev shadow, gateway + auth)
 > Tài liệu cho cả team. Đọc từ trên xuống: toàn cảnh một cuộc gọi, rồi từng bước với file / hàm, dữ liệu vào ra và ví dụ thật. Chi tiết từng phần có tài liệu riêng: `harness-graph.md` (graph, guard, fallback), `identity.md` (khách là ai), `rag.md` (RAG chính sách).
 
 **Đọc nhanh trong một phút**
 - Một cuộc gọi = `start_call` (khách là ai + Call Brief) → nhiều lần `respond` (mỗi lượt khách) → `end_call` (ghi long-term memory). Tất cả qua `CallAgent` trong `app.py`; CLI, runner eval, UI sau này chỉ là adapter gọi ba hàm đó.
-- Mỗi `respond`: chuẩn hóa → che PII → graph LangGraph (`perceive → [retrieve] → route → turn → tools ⇄ agent → guard`) → câu trả lời stream từng câu, mỗi câu qua luật guard → **sau đó** chạy nền bước `observe` trích intent / questions / claims / facts của lượt. Chi tiết vòng lặp (route, tool, guard, fallback): `harness-graph.md`.
+- Mỗi `respond`: chuẩn hóa → che PII → graph LangGraph (`perceive → [retrieve] → route → turn → tools ⇄ agent → guard`) → câu trả lời stream từng câu, mỗi câu qua luật guard (lớp 1) → **sau đó** chạy nền bước `observe` trích intent / questions / claims / facts của lượt, và trong cùng bước đó **Jev** (guard lớp 2, `core/loop/judge`, `HARNESS_JUDGE=shadow`) chấm câu trả lời cuối bằng 8 câu hỏi đóng, ghi xác suất vào `turn_notes[n].judge`. Chi tiết vòng lặp (route, tool, guard, fallback): `harness-graph.md`; ba lớp guard: `guardrail.md`.
 - Dữ liệu cá nhân: SĐT và địa chỉ thành token `[PHONE_n]`, `[ADDRESS_n]` ngay trước checkpoint; số thật chỉ nằm trong `state.pii`, được trả lại đúng lúc gọi tool. CCCD / STK che vĩnh viễn (`****1234`).
 - Bộ nhớ ba tầng: working = `CallState` checkpoint Postgres theo `session_id`; episodic + profile = bảng Postgres ghi ở `end_call`; Call Brief đọc hai tầng đó ở `start_call`.
 
@@ -30,12 +30,16 @@ Sơ đồ sinh bằng `python docs/architecture/pipeline/diagrams.py docs/archit
  │  đợi observe lượt trước → normalize_text → pii.redact(text, state.pii) → HumanMessage(token)    │
  │                                                                                                 │
  │  graph:  perceive ─► [retrieve] ─► route ─► turn ──(tool_calls)──► tools ──► agent ──► …        │
- │          reset guard  docs RAG     bộ tool   identify ∥ draft      mcp-catalog trả lời sau tool │
+ │          reset guard  docs RAG +   bộ tool   identify ∥ draft      mcp-catalog trả lời sau tool │
+ │                       version_note (regex)                         (có policy__search)         │
  │                                           │ no tool_calls                 │ no tool_calls       │
  │                                           └──────────► guard ◄────────────┘                     │
+ │                                                   lớp 1 luật code (9 luật, ~1 ms) → guard_events  │
  │                                                        │ ok → END → câu trả lời cho khách        │
  │                                                        │ sai → agent sinh lại 1 lần → câu cố định│
  │  stream reply ─► observe (nền): intent, questions, claims, facts, facts_used → state.turn_notes │
+ │                  + Jev verify (guard lớp 2, shadow): 8 câu hỏi đóng về câu cuối + bằng chứng     │
+ │                    → turn_notes[n].judge {answers, decision}; chưa đổi hành vi, chỉ ghi        │
  │                  địa chỉ khách vừa nói → state.pii["[ADDRESS_1]"], message đổi sang token        │
  └──────────────────────────────────────────────────────────────────────────────────────────────────┘
                                      │
@@ -76,12 +80,12 @@ Latency Call Brief đo từ `started` (lúc nhận SĐT) đến khi dict xong: 4
 | Node | Làm gì | Gọi LLM? |
 |---|---|---|
 | `perceive` | Che lại lần nữa (cho caller gọi graph trực tiếp), reset `guard_note` / `guard_attempts` | không |
-| `retrieve` (chỉ khi có retriever) | Câu ≥ 4 từ → tìm chunk chính sách (BM25 + ColBERT, Qdrant) → `state.docs`; câu ngắn giữ docs lượt trước | không (encoder local) |
+| `retrieve` (chỉ khi có retriever) | Mọi lượt khách (trừ lượt chốt) → `search_query` (ghép lượt trước khi câu dựa vào nó: "thế còn cái kia thì sao") → BM25 + ColBERT (Qdrant), bỏ chunk điểm < 4.0, chunk nội bộ không bao giờ, chunk bản cũ giữ 1 chỗ khi có ngày đơn / cue "chính sách cũ" → `state.docs` (giữ docs lượt trước, tối đa 6); `versions.py` so ngày đơn với changelog → `state.version_note`; `state.retrieval` cho trace | không (encoder local) |
 | `route` | Luật trên lời khách đã bỏ dấu (`core/loop/router.py`): chọn bộ tool model được thấy và gợi ý "## Lượt này"; tool chuyển máy chỉ có khi lời khách có từ khóa `handoff_cues` của playbook | không |
 | `turn` | Chạy **song song**: (1) bản nháp câu trả lời với prompt hiện tại; (2) `identify_turn` — chỉ khi cần (SĐT chung chưa rõ ai, hoặc câu có `[PHONE_n]`) gọi decider LLM với văn bản đã che tên / số. Nếu nhận diện làm đổi khối "Khách hàng" hoặc Call Brief (khách vừa thành `known` giữa cuộc → `build_brief` ngay) thì bỏ nháp, sinh lại | 1 (+1 decider khi cần) |
 | `tools` | `ToolNode` (`core/loop/tools.py`) qua `mcp-catalog`: 10 tool BTC (gồm `pricing__quote_order`) + `privacy__delete_data`; model chỉ thấy bộ tool của route. Harness điền `on`, `customer_phone` (từ `state.customer` hoặc `phone_ref` → vault), địa chỉ thật từ vault; `order__create` phân giải SKU theo tên, tự báo giá mẫu chưa báo, bỏ dòng đã đặt trong cuộc, so số lượng với lời khách; lọc `crm__get_customer` / `order__status` theo khách đang nói; kết quả che SĐT bằng token, bỏ field `_…` nội bộ | không |
 | `agent` | Trả lời sau khi có kết quả tool, hoặc sinh lại theo `guard_note` | 1 mỗi vòng |
-| `guard` | Luật, không LLM (`core/loop/guard.py`): số tiền trong câu phải có trong tool / brief / docs / lời khách (kể cả tổng, hiệu, bội số, tổng 3–4 món; giá niêm yết của `catalog__search` không tính); không hỏi mở lại slot trong `must_not_ask`; số tháng bảo hành phải có trong dữ liệu tool; không nhận là người thật; không lộ giá nhập / giá sàn / nhà cung cấp. Sai → xoá câu, `agent` sinh lại 1 lần với ghi chú; vẫn sai → câu cố định. Số dài sót trong câu bị che tại chỗ | không |
+| `guard` | Luật, không LLM (`core/loop/guard.py`): số tiền trong câu phải có trong tool / brief / docs / lời khách (kể cả tổng, hiệu, bội số, tổng 3–4 món; giá niêm yết của `catalog__search` không tính); không hỏi mở lại slot trong `must_not_ask`; số tháng bảo hành phải có trong dữ liệu tool; không nhận là người thật; không lộ giá nhập / giá sàn / nhà cung cấp. Thêm 2026-11-15: câu chờ suông ("em kiểm tra…" không gọi tool), khẳng định "có bán / còn hàng / tương thích" không có tool hay docs, hỏi giá nhập mà không từ chối, số = phần trăm trong docs × số có nguồn. Sai → xoá câu, `agent` sinh lại 1 lần với ghi chú; vẫn sai → câu cố định; mỗi lần ghi `state.guard_events`. Số dài sót trong câu bị che tại chỗ. Agent cũng có tool `policy__search` để tự tìm thêm tài liệu giữa lượt | không |
 
 Prompt mỗi lần gọi `turn` / `agent` (`nodes.py: _prompt`): `SYSTEM_PROMPT` (= `FRAME` trong code + luật nghiệp vụ từ `config/playbook.md`) + khối ngày gọi + khối "Khách hàng" (theo status; **không có SĐT**) + khối "Khách quay lại (Call Brief)", rồi phần theo lượt: docs + lịch sử cũ rút gọn + ghi chú guard + gợi ý của route, rồi 16 lượt gần nhất dạng message. Phần tĩnh đứng trước để provider cache.
 
@@ -92,8 +96,9 @@ Fallback (chi tiết `harness-graph.md` mục 7): LLM lỗi 5xx / 429 / timeout 
 Đầu vào: message của lượt vừa xong (câu khách, tool call + kết quả, câu trả lời) và Call Brief.
 1. Luật trước: `claims_from_tools` — giá / giá niêm yết / KM còn-hết / tồn kho / ngày về hàng khớp giữa câu trả lời và kết quả tool; `return_days`, `warranty_months`, `delivery_days`, `exchange_fee_vnd` bằng regex. `questions_by_rule` (câu `?` → open / confirm). `facts_used_by_rule` (slot trong brief xuất hiện ở câu trả lời hay tham số tool).
 2. Nếu có `observer` (model theo `HARNESS_PROVIDER`): một lần gọi JSON bổ sung `intent`, `questions` gán đúng slot, claim chính sách, `facts` khách nói về mình, `facts_used` (chỉ trong slot đã biết). Lỗi → giữ bản luật, `source="llm_failed"`.
-3. `facts.address` có chuỗi thật → `pii.add` vào vault, thay bằng `[ADDRESS_n]` trong facts và trong các message của lượt (cùng id), ghi `state.pii`.
-4. `aupdate_state({"turn_notes": {"<n>": note}, …})`.
+3. **Jev verify** (guard lớp 2, `core/loop/judge`, chỉ khi `HARNESS_JUDGE` ≠ off): dựng state `{customer_turn, agent_reply, previous_agent_turn, evidence: {tool_results, docs, version_note}}` từ message đã che PII, gửi 8 câu hỏi đóng (có khẳng định bán / tương thích?, có trong bằng chứng?, nhận định y tế?, hứa việc không có tool?, mâu thuẫn lượt trước?, mức rủi ro) tới `jev-1.14.0`, ~300 ms, nhận xác suất; `decide.verify_decision` ra findings. Shadow: chỉ ghi vào `note.judge` và trace `judge`; lỗi API ghi `error`, không bao giờ làm hỏng lượt. Chế độ `on` (cờ / sinh lại) chưa nối.
+4. `facts.address` có chuỗi thật → `pii.add` vào vault, thay bằng `[ADDRESS_n]` trong facts và trong các message của lượt (cùng id), ghi `state.pii`.
+5. `aupdate_state({"turn_notes": {"<n>": note}, …})`.
 
 Không cộng vào TTFT / total latency vì câu trả lời đã trả trước khi bước này chạy. LLM chỉ thấy địa chỉ thật trong đúng lượt khách vừa nói (cần đọc lại để xác nhận đơn); từ lượt sau chỉ còn token.
 
@@ -133,3 +138,5 @@ Cuộc 2 (`on=2026-10-17`):
 Đã nối từ bản 2026-11-07: trace JSONL + `run_eval.py` (C.4), chuẩn hóa đầu vào trước `pii.redact` (C.1 mục D, PR #30),
 MCP `mcp-memory` / `mcp-catalog` (C.3), stream câu trả lời với TTFT đo tại harness (C.2), router, playbook tách khỏi
 code, lượt chốt cuộc. Lỗi còn mở và số đo before / after: `docs/plan-m1/c2-harness.md`.
+
+Đã nối 2026-11-15: RAG tìm ở mọi lượt với query ghép ngữ cảnh, tool `policy__search`, ngưỡng điểm, chunk bản cũ theo ngày đơn và `versions.py` so ngày trong code (`rag.md`, số ở `docs/eval/rag-answers-2026-11-15.md`); guard lớp 1 thêm 4 luật và `guard_events`; guard lớp 2 Jev checkpoint Verify ở chế độ shadow (`guardrail.md`, `docs/specs/guard-*.md`, `docs/eval/judge-shadow-2026-11-15.md`); gateway FastAPI `harness-api` + auth nhân viên (`core/auth`, `gateway/`) và web UI khung (`ui/`). Còn mở: Jev chế độ `on`, checkpoint approve tool và route, shadow trên dev set nhiều lượt, trang Tri thức quản lý metadata tài liệu.
