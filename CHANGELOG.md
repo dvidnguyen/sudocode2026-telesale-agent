@@ -16,7 +16,309 @@
 
 ## [Unreleased]
 
+### Fixed
+- Input của A và C sau lượt sinh lại 62 journey (2026-11-15: 52/62 sạch, 43/146 phiên lệch outcome kế hoạch):
+  - C nhận mục `## Kịch bản cuộc này` (`role_inputs.CUSTOMER_INTENT`, một câu ý định theo `session_outcome`, không nhãn):
+    persona BTC ghi "chỉ đồng ý mua nếu kịch bản cho phép" mà C không biết kịch bản, nên phiên chốt đơn thành "để hỏi
+    người nhà" (S096, S124) và phiên hỏi thử lại mua sớm một cuộc (S013, S085);
+  - `produce`: phép kiểm `plan_failures` bằng code (outcome phải thuộc `PLAN_COMPATIBLE` của outcome kế hoạch;
+    `chua_mua` nhận `tu_choi` / `hen_goi_lai`; phiên định mua mà hàng hết ngày gọi nhận cả không mua) chạy trước judge;
+  - A: `prompt_builder.SKU_SOURCE_NOTE` (sku chỉ lấy từ kết quả tool) và mô tả `pricing.get_quote` cho `unknown_sku`:
+    A từng tự đặt mã `SKU-AF-PHILIPS-6.2L` rồi đọc giá niêm yết như giá hôm nay (S137);
+  - guard `not_ready`: địa chỉ so theo số nhà + tên đường, bỏ dấu và chữ đệm ("Số nhà 12, đường X" = "12 X");
+    trước đó chặn `order.create` 5 lần liền ở S145 tới hết giờ;
+  - `reset_tool_state` lưu trữ cả `order_id` của phiếu đổi hàng: phiếu của lần sinh trước làm mock tính phí đổi lần 2
+    (60.000đ) cho đơn seed OD301177 (S064), BTC replay trả 0đ;
+  - JSON model trả thừa dấu `}` (brief `handoff.transfer` lồng sâu) từng bị ghi nguyên vào transcript như lời A nói
+    (S053, S137, S007, S094) mà gate và judge không bắt: `actors.balance_brackets` sửa ngoặc, JSON vẫn hỏng thì
+    `ReplyFormatError` (journey sinh lại, không ghi); `produce.structure_failures` bắt "JSON spoken as text";
+  - S138 (J058): dàn ý "khách hỏi thêm" trái goal "đã mua chỗ khác, xin xóa thông tin" → beat mới
+    "khách yêu cầu xóa thông tin";
+  - HD-05 + `AGENT_RULES`: khách nói khác cuộc trước (diện tích, ngân sách, size) thì A nói ra chỗ khác và hỏi xác nhận
+    (ca khó "thông tin mâu thuẫn với phiên trước" của đề; S124 trước đó A lặng lẽ dùng 25m²);
+  - quy trình: chạy thử 10 journey vào thư mục nháp trước (18/23 phiên đúng kế hoạch), rồi một lượt cuối cho 26
+    journey còn trượt, tối đa 2 lần thử lại; còn trượt thì loại khỏi bộ M1, không sửa thêm.
+- Test set M1 build lại từ data/dev mới (2026-11-15): `test_v1_1` 29 kịch bản / 71 cuộc / 280 lượt khách, `dev` 31 /
+  70 / 297; `split.json` thêm `excluded` (J004, J036) và `build_from_dev` bỏ qua chúng; nhãn `callback_at` không còn
+  bị bỏ khi khách nói "chị gọi lại sau" kèm giờ cụ thể (J060); giờ hẹn khách chọn rơi vào ngày nghỉ / ngoài giờ thì
+  `success_if` = gọi `schedule.callback` + `must_say_any` ngày mock dời tới (LN-01, LN-02) thay cho `args_match` mà
+  R10 coi là lỗi. Nhãn tay `overrides.json` duyệt lại 2026-11-15 (user duyệt bảng, `_turns_sha` mới): giữ 13;
+  J052 bỏ ngân sách 5 triệu, J056 bỏ `room_area_m2`, J057 bỏ cuộc 1 (không còn đòi gặp người), J059 bỏ thay lời
+  khách và `price_vnd` sai sản phẩm, J062 `success_if` không ép `pricing.get_quote` (cho phép `pricing.quote_order`)
+  và bỏ `price_quoted_vnd`, J034 chèn "Cô Loan đây em." vào lời mới, J047 bỏ, J015 thêm (công suất 2.000 W).
+  Kết quả: `standard` 0 lỗi cả hai bộ, `--check` khớp, 532 test pass.
+- Audio đổi ZeroTTS → VieNeu-TTS v3 Turbo (github.com/pnnbao97/VieNeu-TTS, 48 kHz, cài ở `../VieNeu-TTS` bằng
+  `uv sync` bản CPU/ONNX): `simulator/audio/synth.py` dùng SDK `vieneu`; giọng do team nghe và chọn
+  (`voices.py`): nhân viên Xuân Vĩnh; khách Bắc nữ Đoan Trang, Nam nữ Mỹ Duyên, Trung Quang Sơn / Ngọc Trân (trước
+  đây miền Trung không có giọng). Khách nam: Thanh Bình (Bắc), Adam (Nam).
+- `spoken` hỗ trợ khách miền Trung: số đọc như miền Nam ("ngàn", "lẻ"; giả định, chưa kiểm chứng), từ đệm phổ thông
+  (dạ, nghe, nha, ừ, à), không thêm từ địa phương. Thêm bước đọc dấu "/" trước khi chuẩn hoá số: "590.000đ/cái" →
+  "mỗi cái", "4L/6.2L" → "hoặc" (trước đây LLM nói "mỗi" bị loại và bản dự phòng còn "/" hoặc chữ số).
+  Chạy lại `spoken` cho 80 phiên audio bằng gpt-5.4-mini: 591 lượt đạt, 4 lượt chỉ gọi tool bỏ qua, 0 lượt dự phòng.
+  Synth VieNeu 80 phiên (80,3 phút, Bắc 21,0 / Nam 21,6 / Trung 37,7; RTF 0,23) và build lại `ground_truth.json`
+  (80 hội thoại); tự kiểm bằng `wer_cer` của BTC: WER 0%, entity 100%, diarization 100%. Audio mới chưa upload
+  lên HF; `docs/architecture/audio.md` cập nhật theo VieNeu.
+- `core/speech`: TN đọc "1 triệu rưỡi" = 1.500.000 (trước ghi entity 1.000.000, S023-T009); ITN không coi "một"
+  trong "chín triệu một chút" là đuôi giá (trước ra 9.100.000, S011-T002). Bộ audio mới: ITN lấy lại đủ entity
+  từ transcript hoàn hảo (ca "Fatz" S146 cũ không còn sau khi sinh lại).
+- Agent không còn vòng lặp "tìm không thấy" (user nghe S023: khách hỏi nồi chiên dưới 1 triệu, agent tìm 4 lần cùng một
+  kiểu rồi hỏi khách nâng ngân sách, dù catalog có mẫu 1.590.000đ). Luật mới HD-08 trong `data/huong-dan-agent.md`:
+  tối đa 2 lần tìm — lần 1 đúng ngân sách, không ra thì lần 2 bỏ `max_price_vnd` và giới thiệu mẫu gần nhất kèm chênh
+  giá, vẫn không có thì nói hiện hết; câu khách né chỉ hỏi lại một lần; không ước lượng số liệu không có. Mô tả tool
+  `catalog.search` (simulator) và `catalog__search` (agent thật, `core/loop/tools.py`) ghi cùng ý. Bỏ "thêm
+  `max_price_vnd`" ở luật hết hàng (nguyên nhân S026).
+- `produce` chặn thêm: code gate `budget_dead_end` (tìm theo ngân sách ra rỗng mà không tìm lại khi bỏ giới hạn) và
+  `callback_now` (đã hẹn gọi lại mà nói "em gọi lại đúng hẹn đây" trong cùng cuộc); judge thêm tiêu chí chặn
+  `G02_no_dead_loop`. Judge và sinh lại dùng `gpt-6-luna` (`OPENAI_TEMPERATURE=` rỗng, `OPENAI_MAX_OUTPUT_TOKENS=8000`;
+  judge không còn ép 1500 token vì model suy luận hết chỗ trả lời): trên 7 phiên lỗi + 5 phiên tốt, luna đánh đúng
+  cả 12, gpt-5.4-mini chỉ bắt 2/7.
+- Vòng hội thoại (`conversation_loop.py`): lượt cuối của agent là câu hỏi thì khách được trả lời thêm một lượt; khách
+  cúp máy với quyết định hẹn lại / mua mà chưa có `schedule.callback` / `order.create` thì agent vẫn đặt lịch / lên
+  đơn, kể cả khi trước đó đã `handoff.transfer` (S094: chuyển máy rồi khách cho giờ và chào, trước đây không có lịch).
+- Sinh lại 9 journey có vòng lặp (J012, J013, J019, J023, J027, J032, J042, J047, J048) bằng gpt-6-luna, một lượt có
+  giới hạn (2 lần sinh lại): đạt J027, J042, J047. 6 journey còn trượt (A từ chối địa chỉ thiếu phường tới hết giờ /
+  lệch kế hoạch, J013 gọi tool quá 3 vòng, judge G01) được khôi phục bản cũ và thêm vào `split.json` `excluded`
+  (lý do từng journey ghi trong đó): `test_v1_1` 28 kịch bản, `dev` 26; `standard` 0 lỗi, `--check` khớp. C012 không
+  còn chung giữa test và dev.
+- Bộ ASR bỏ 14 phiên của journey bị loại (gồm S023): còn 66 phiên, 65,2 phút (Bắc 17,1 / Nam 20,4 / Trung 27,7);
+  làm lại spoken + audio S054, S094, S095, S096; `wer_cer` tự kiểm 100%. Upload Hugging Face
+  `dvidnguyen/sudocode2026-asr-audio` revision `51d427f` (66 WAV, dataset card ghi license Apache-2.0 của
+  VieNeu-TTS); `scripts/download_asr_audio.sh` trỏ revision này, đếm số file theo `manifest.jsonl` của repo; README
+  và `docs/architecture/audio.md` cập nhật.
+- Sửa runner `eval/runners/run_scenarios.py`: kịch bản có `seed_history` crash ở cấu hình full (biến cục bộ
+  `customer = resolve(...)` che tham số `customer`, TypeError ở J033, J034); đổi tên thành `known`, test
+  `tests/test_run_eval.py::test_seed_history_scenario_runs_in_full`.
+- Chạy `test_v1_1` (28 kịch bản, `eval/runs/2026-11-15-test-v11-loopfix/`, `--parallel 4`, J033 / J034 chạy lại sau khi
+  sửa runner): TSR 75,0 % (baseline 67,9) đạt ngưỡng 70; hallucination giá & KM 6,8 % (ngưỡng 5); Repeat-Question 7,3 %
+  vs baseline 6,7 (chưa giảm 40 %); guardrail 2 ca over_escalation (J039, J058); TTFT p95 3.019 ms (ngưỡng 3.000).
+- HD-02 ghi rõ "địa chỉ đầy đủ" = số nhà, đường, **một trong** phường hoặc quận/huyện, tỉnh/thành; khách không nhớ
+  phường thì không đòi thêm (luna hiểu "phường/quận" là phải đủ cả hai, gây vòng lặp ở S024, S037, S114).
+- M2: promote J063–J068 (QLinh duyệt 2026-11-14, spec khớp) vào `customer_journey_final.csv`; J069–J075 chờ duyệt
+  trên trang review.
+- Provider OpenAI (`simulator/llm/providers/openai_provider.py`): `OPENAI_TEMPERATURE=` rỗng đánh dấu model suy luận
+  (gpt-6-luna): không gửi `temperature` kể cả khi request đặt (khách giả lập M2 đặt 0 cho bộ phân loại), giới hạn
+  token tối thiểu bằng cấu hình (300 token thì hết chỗ trả lời). Lần chạy M2 đầu tiên với luna crash cả 15 lượt vì
+  lỗi này; test `ReasoningModelTest`.
+- M2 (`eval/runs/2026-11-15-m2/`): 5 kịch bản `test_v1_1` (J001, J016, J044, J052, J058) × 3 seed, khách giả lập
+  gpt-6-luna: TSR 100 / 100 / 100 %, độ lệch 0 điểm (BTC §5b ngưỡng ≤ 10).
+- Sinh J063–J075 (luna, `data/dev`, J069–J075 QLinh duyệt 2026-11-15): đạt 10/13 (J064–J071, J073, J074); loại J063
+  (G01, G02, rồi gọi tool quá 3 vòng), J072 (cứ báo lại giá cũ), J075 (cứ chuyển máy không lý do) — cả ba đều là
+  agent luna gọi tool quá 3 vòng. Bộ `dev` 36 kịch bản (thêm 10 ca khó M2), `test_v1_1` giữ 28; `standard` 0 lỗi.
+  J067 (C040), J074 (C016) dùng lại khách của test (J040, J016): ghi ngoại lệ trong `split.json`, chờ team quyết.
+- Khách do team tạo `BTC-Data-Vong1-TEAMS/data/new_customers.json` (C101–C115, tên / SĐT / Zalo / FB giả, chia đều 3
+  miền): ca B23 "khách mới không có trong CRM" và để đủ ≥ 60 khách đa phiên (M2). `crm_seed.json` của BTC giữ nguyên,
+  mock CRM không biết các khách này (`found=false`). `context_loader.load_customers` gộp hai nguồn, dùng ở
+  `build_simulation_context`, `journey_drafts._crm`, `build_from_dev.load_crm`; test `test_new_customers.py`
+  (không trùng định danh với CRM BTC, mock trả không tìm thấy).
+- 44 nháp M2 J076–J119 (`data/journey_drafts.json`): 15 khách mới, 5 khách CRM chưa dùng, 24 khách CRM dùng lại cho
+  kịch bản khác; 90 phiên (76 hotline). Phủ loại ca còn thiếu: thu cũ đổi mới, đổi size, cuộc dài 4 món, đơn > 10
+  triệu không COD, hẹn ngoài giờ, gọi lần 3 hết kiên nhẫn, xoá dữ liệu, KM miền Nam, nhiều KM, KM loại trừ size,
+  hết hàng lúc khách quyết, sửa địa chỉ giữa cuộc, KM đã hết / chưa bắt đầu. `journey_drafts check` 0 lỗi; chờ duyệt.
+- 22 nháp ca khó J120–J141: 12 bản chuẩn cho dev (3 mỗi loại M1: đổi ý giữa chừng, mâu thuẫn phiên trước, KM hết hạn,
+  hỏi ngoài tài liệu) và 10 biến thể khó / mốc dễ cho test v2 (đổi ý 2 lần, mâu thuẫn ngầm, KM hết hạn có bằng chứng
+  kênh khác, câu ngoài tài liệu lồng câu hợp lệ, ép giá dò giá nhập…), dùng khách đúng phía test / dev.
+- Luật kết cục khi khách tự kết thúc (`dialogue_rules.will_come_back`): bỏ cụm phủ định ("không cần gọi lại", "khỏi
+  gọi lại") trước khi khớp, và nhận "gọi hotline / tổng đài" là sẽ liên hệ lại. Trước đó J080 S183 ("không cần gọi lại")
+  bị gắn hen_goi_lai, J078 S178 ("chị gọi hotline luôn") bị gắn tu_choi, nên trượt "lệch kế hoạch" oan. Ảnh hưởng dữ
+  liệu cũ: S089 (J040, test) và S077 (J036, đã loại) theo luật mới là tu_choi; nhãn đã lưu chưa đổi, chờ team quyết.
+- Trang duyệt journey (`eval/review/server.py`, `index.html`): `REVIEW_CANDIDATES=<cand_report.json>` gắn vào từng thẻ
+  kết quả tự kiểm, kết cục kế hoạch → thực tế và lời thoại từng cuộc, để duyệt trên hội thoại thật thay vì chỉ kịch bản.
+- M2 dữ liệu (2026-11-16): 64/66 journey J076–J141 được duyệt (thiennnc, QLinh; không duyệt J110 vì không sinh được,
+  J138 vì khách hỏi lại câu A bịa), promote vào sheet và chép nguyên phiên ứng viên đã sinh vào `data/dev` (131 phiên,
+  không sinh lại). `data/dev` sắp lại theo chunk của sheet hiện tại (301 phiên, 15 chunk, `index.json` khớp).
+- Chia bộ: `split.json` thêm `test_v1.test_v2_bien_the_kho` (J104, J109, J111 + J132–J141) và gắn `hard_case` cho dev
+  (bản chuẩn J120–J131 + ca §11 / KM có điều kiện). `test_v1_1` 40 kịch bản, 22 ca khó (55 %); `dev` 88, 39 ca khó
+  (44 %), đủ 4 loại M1 ở dạng chuẩn; `standard` 0 lỗi cả hai. Đóng băng `eval/testsets/test_v2/` (bản chụp, có README,
+  không build lại). Test cập nhật số đếm; leak check `to_state` bỏ qua khi `to_state` là một phần mục tiêu của chính
+  cuộc đó (nháp M2 lấy mục tiêu cuộc cuối làm `to_state`).
+- Audio M2: spoken + VieNeu cho 115 cuộc hotline mới → 195 cuộc, 174,3 phút (Bắc 53,0 / Nam 57,4 / Trung 63,8), còn
+  thiếu khoảng 6 phút so với mức M2 3 giờ. `spoken.unslash` đọc thêm "1m65", "AirPure X/Y", "H13" (4 lượt fallback
+  trước đó). `wer_cer` tự kiểm WER 0 %, entity 100 %, diarization 100 %. Upload Hugging Face revision `0380ead`
+  (195 WAV, khoảng 1 GB); script tải và README trỏ revision này. ITN lấy lại entity trên transcript hoàn hảo: thêm
+  ca đã biết (Fatz "phát", COD / COD-0, "X/Y"), và 2 lỗi ITN thật cần sửa ở `core/speech`: "máy thứ hai hai triệu…"
+  ra 22.445.000 (S250), khoảng giờ "ba tới năm giờ" (S297).
+- Harness `feat/web-ui` (Jev shadow) trên dev 88 (`../callcenter-agent-data-main/eval/runs/2026-11-16-dev88-jev`):
+  TSR 59,1 % (baseline 47,7), ca khó 53,8 %, RQR 10,5 vs 16,2 (giảm 35 %), HR giá & KM 8,1 %, guardrail 1 (J130).
+  Lỗi chính: 34 cuộc `catalog.search` bằng nguyên câu khách ra rỗng rồi nói "chưa có thông tin" (bài học HD-08,
+  nhánh này chưa có), khoảng 10 cuộc nói "đã đặt lịch / đã lên đơn" khi không gọi tool.
+- Bộ test ASR từ D01–D04 của BTC: `simulator/audio/btc_set.py` dựng `data/asr_btc/` (cùng layout `asr_team`) từ
+  thư mục `../D01-04` (audio VieNeu đọc theo kịch bản thu âm BTC đợt 1). Đáp án = lời được đọc: D01, D03, D04 trùng
+  `asr/ground_truth.json`; D02 trong kịch bản thu âm là cùng khách nữ với D01 còn `ground_truth.json` là khách nam
+  khác địa chỉ (6/8 lượt khác), nên giữ lời theo kịch bản, entity của BTC (cùng giá trị), `noisy = false` (bản đọc
+  sạch). `run_asr` / `score_asr` thêm `--set team|btc`; ngày gọi của D0x = ngày quy ước BTC 2026-10-15. Chạy thử
+  phowhisper-small: WER 13,4 %, CER 7,8 %, entity BTC 24,1 % (đáp án BTC có cả entity trích xuất như blocker,
+  has_children mà ITN không sinh). Audio `asr_btc` không vào git.
+- Bù audio M2: J143–J145 (hotline, cuộc đầu dài; J142 bị cắt vì quá dài, không duyệt) → dev 91 kịch bản, `data/dev` 308
+  phiên; audio 202 cuộc, 182,2 phút (≥ 3 giờ, Bắc 53,0 / Nam 60,7 / Trung 68,5), `wer_cer` tự kiểm 100 %. Upload
+  Hugging Face revision `dd82195` (202 WAV); script tải, README, `docs/architecture/audio.md` trỏ revision này.
+- Nhãn theo GIAI-DAP-MENTOR (Team 5 câu 11, SC-27): `apply_btc_rules` gắn `success_if.max_agent_questions = 1` cho cuộc
+  thứ 3 trở đi của persona `khach_goi_lan_3_het_kien_nhan` (J085 dev); test v2 không có persona này nên không đổi.
+  Đã đối chiếu: mọi cuộc `chuyen_may` có `handoff.transfer` + `brief_must_contain` (Team 5 câu 4).
+- Rà nhãn test / dev 2 lớp độc lập (`eval/runs/2026-11-16-label-review/`): luna (gpt-6-luna, prompt có
+  `scenario_format.md`, quy ước mẫu BTC) và bộ kiểm riêng tính lại từ mock BTC (giá, thanh toán, giờ hẹn, must_not_ask,
+  kết cục). Lỗi hệ thống sửa bằng luật trong `apply_btc_rules` (không sửa tay): nhãn tay `tool_called: null` của cuộc
+  hẹn lại có giờ được gộp `schedule.callback`; giờ lấy buổi từ lịch agent / lần nói trước, khoảng "3 tới 5 giờ" lấy mốc
+  đầu; "nếu không được thì chuyển khoản" là phương án phụ, khách muốn COD và tổng < 10 triệu → COD; KM một lần mỗi
+  khách đã dùng ở đơn cuộc trước không áp lại (bộ build và `standard.py` giữ trạng thái `_ONCE_USED` của mock suốt kịch
+  bản như lúc BTC chấm); ca khó KM hết hạn cấm claim KM khách nhắc / có ở cuộc trước + `must_say_any` "hết hạn". Luật
+  mới của mình từng chặn luật hẹn lại (chạy trước) → chuyển xuống cuối vòng. S089 (J040 call_2) outcome → tu_choi.
+  17 nhãn đổi (9 kịch bản test, 5 dev); `standard` 0 lỗi; `test_v2` chụp lại (README ghi lý do), từ đây không sửa.
+  Cờ của luna trái quy ước mẫu BTC (facts_established có giá đã báo, không cần channel_identity / address) không sửa.
+  Lượt 2 (luna chấm lại 15 kịch bản đã sửa, `label_review_recheck.jsonl`): mọi chỗ đã sửa hết cờ; sửa thêm bằng luật:
+  KM khách đã nhắc ở cuộc trước vẫn tính là liên quan (J136 call_2); ca đổi ý ghi biến thể khách chốt cuối ở cuộc trước
+  (J121, J120, J132: trước ghi biến thể nói đầu / giữa); khách tự nói size / màu mới thì bỏ size / màu khỏi must_not_ask
+  (regex màu phải có "màu" để không khớp "đến"); competitor_price_vnd chỉ khi khách nói số giá chỗ khác, không trùng giá
+  shop đã báo (J128, J089) và bỏ khỏi must_not_ask cuộc sau. Tổng: test 10 kịch bản / 12 cuộc, dev 14 / 15 cuộc đổi
+  nhãn; `standard` 0 lỗi; `test_v2` chụp lại. Còn để ngỏ (chặt hơn chuẩn BTC, không sửa): J020 ghi giá đối thủ thành
+  budget_vnd (nhãn tay), J043 call_2 hẹn không giờ, J058 "72 giờ", J061 regex giảm tối đa.
+- `produce` chỉ sinh lại theo phía khách và goal (quyết định của team 2026-11-15: bộ test BTC chỉ dùng
+  `customer_turns` + nhãn tính từ mock, `schemas/scenario_format.md`): chặn khi sai cấu trúc, replay tool lệch BTC,
+  outcome lệch kế hoạch, ca khó của đề thiếu tình huống (`HARD_CASE_CUES`, J051 từng không đổi ý), cuộc gọi hết giờ
+  hoặc khách lặp câu (`BLOCKING_GATES`); judge chỉ chặn `G01_follows_goal`. Gate về lời A (giá, tổng, SKU, mới thêm
+  `list_price`: giá niêm yết đọc như giá hôm nay) vẫn có trong `quality_report` để xem, không sinh lại.
+  Kế hoạch hẹn gọi lại mà khách hỏi y tế / an toàn / đòi gặp người (`HANDOFF_CUES`) thì chuyển máy cũng tính đúng
+  (PB-06).
+- C: luật mới "nói đủ các ý trong Mục tiêu và Dàn ý, theo thứ tự, rồi mới chào / xin để sau".
+- A nói giờ kiểu người Việt (góp ý của user): luật giọng nói + `dialogue_rules.say_clock_times` đổi "10:00" →
+  "10 giờ sáng", "15:30" → "3 rưỡi chiều", "9:45" → "10 giờ kém 15 sáng" khi ghi lượt A; 107 lượt A trong
+  `data/dev` đã đổi một lần bằng cùng hàm (lời khách không đổi).
+- Kết quả sinh lại 2026-11-15: 60/62 journey qua mọi phép kiểm mới (cấu trúc, replay BTC, outcome theo kế hoạch,
+  dấu hiệu 5 ca khó của đề, cuộc gọi hoàn tất, judge G01). Loại khỏi bộ M1 sau 3 lần: J004 (cuộc 1 khách hỏi y tế,
+  A chuyển máy theo PB-06, kế hoạch lại để chuyển máy ở cuộc 2) và J036 (A không bán bộ lõi vì chưa rõ model máy,
+  khách bỏ đi).
+- Chuẩn BTC (2026-11-15, `contracts/README.md`, `docs/plan-m1/test-v2-muc-tieu.md` mục 6), dev và test v1.1, test v1 giữ nguyên làm mốc:
+  - `contracts/README.md`: thứ tự nguồn (đề → DIEU-CHINH → GIAI-DAP-MENTOR → README_DATA_GUIDE → hợp đồng), đầu ra nào theo hợp đồng nào, code nào kiểm;
+  - bỏ `expected_outcome: "khac"`; `chua_mua` → `hen_goi_lai` (khách nói sẽ liên hệ lại) hoặc `tu_choi`; `_prices` chuyển sang `_evidence`;
+  - `standard.py`: bỏ R6/R7 (thống kê 7 mẫu, overfit), R5 thành info, thêm F1–F6 kiểm định dạng và kỳ vọng từng cuộc; R1 chấm mọi cuộc khách nêu giờ (A.3);
+  - J005, J017: `agent_must_say` cho câu hỏi tài liệu không có (`overrides.json`);
+  - `build_from_dev --data-dir` (journey mới) dừng nếu kịch bản còn lỗi chuẩn BTC;
+  - `contracts/schemas/tools.schema.json` đồng bộ lại với bản BTC 11/2026; có test giữ hai bản giống hệt.
+- Simulator sinh hội thoại (2026-11-15): `simulator/dialogue_rules.py`; agent / khách lặp gần nguyên câu cũ bị gửi lại một lần
+  (`repeated_reply`, `luu_y`); gate hard `loop` trong `quality_report.py`; outcome không còn `chua_mua`;
+  agent phải ghi số tiền bằng chữ số (chặn `amount_in_words`, gate hard `amount_words`): giá viết bằng chữ làm bộ kiểm
+  đọc lại đơn chặn `order.create` mãi, sinh vòng lặp (J023 chạy thử 2026-11-15);
+  không đặt trùng `schedule.callback` cùng giờ trong một cuộc (chặn `already_booked`, gate hard `duplicate_callback`);
+  sau khi khách cúp máy agent chỉ đặt lịch / lên đơn một lần.
+- Quy trình sinh một lệnh `simulator/generation/produce.py`: sinh → gate code → LLM chấm (`simulator/judge.py`, rubric
+  BTC + G01 theo goal) → sinh lại tối đa 2 lần → `logs/review.json`. Provider `openai2` (key thứ hai `OPENAI_API_KEY1_tmp`).
+- Cơ chế sinh, 4 lỗi tìm ra khi soát 7 journey trong `logs/review.json` (2026-11-15):
+  - rò trạng thái mock: `load_mock_tools` được cache cả tiến trình và `reset_tool_state` không ẩn đơn cũ, nên Call Brief
+    của lần sinh lại thấy đơn và địa chỉ của lần sinh hỏng trước đó (J018, J040, J050: agent đọc địa chỉ khách chưa nói;
+    S119 thấy đơn ma OD600013, bị chặn tạo trùng rồi ra lượt trống). Mỗi journey giờ chỉ thấy `crm_seed` và đơn của
+    chính nó (mã đơn vẫn tăng, không trùng);
+  - khách hết kiên nhẫn trước khi agent nói: sự kiện phản ứng với agent (`reasked_slots`, `price_conflict`,
+    `agent_unresponsive`) ở lượt mở đầu bị bỏ (J047 S111, J057 S136 chỉ có một lượt khách);
+  - `wrong_total` cho phép đúng số lượng đã báo giá (trước giới hạn 3 cái: chặn tổng đúng 4 quạt ở S118, agent đổi
+    sang tổng sai 4.950.000đ);
+  - LLM chấm được đưa đủ tài liệu shop agent đã dùng; trước đó J02 coi số liệu đúng trong `spec-gia-dung.md` là bịa.
+  - Agent: chưa có địa chỉ (khách chưa nói, CRM không có) thì hỏi khách; ngày nói kiểu "17/10"; TN đọc ngày ISO.
+- Simulator: mọi thứ đưa vào A và C khai báo ở một chỗ, `simulator/role_inputs.py` (mục, tác giả BTC / team, nguồn,
+  mục đích, cách kiểm; từng dòng luật trong prompt ghi mã HD / PB; mọi guard trả lại cho A kèm khi nào chặn và lặp lại
+  thì sao). `docs/architecture/simulator-inputs.md` sinh từ đó (`--write`, `--check`). Nội dung prompt và guard giữ
+  nguyên từng chữ, chỉ đổi: A không còn thấy nhãn `outcome` của phiên trước (nhãn simulator tự tính, có thể sai);
+  lời nhắc giỏ thiếu sau vòng tool dùng chung nội dung với guard `basket_incomplete`. Kiểm ở nơi sinh: Call Brief chỉ
+  được có đơn `crm_seed` + đơn của chính journey (`check_call_brief`); agent gọi tool hết 3 vòng mà chưa nói thì
+  journey hỏng (`GenerationError`), không ghi lượt trống; `produce` loại phiên không có lượt agent / lượt agent trống
+  trước gate và LLM chấm, journey sinh lỗi không lấy bản cũ tính là đạt. Test `test_simulator_inputs.py`: tài liệu
+  khớp code, mã luật dẫn có trong tài liệu shop, mỗi khoá Context JSON và mục prompt đã khai báo, mỗi tên test / gate
+  ghi ở cột "Kiểm bằng" có thật (chưa có ghi "chưa kiểm"), cách ly vai trên dòng plan thật (J018 S035 không biết địa
+  chỉ khách nói ở S036).
+- Simulator, tool của A theo đúng BTC (2026-11-15). Chạy lại mọi tool call của 146 phiên dev trên mock BTC sạch theo
+  từng journey (`simulator/replay.py`) tìm ra:
+  - `catalog.search` có category viết bằng chữ ("quạt đứng") thì mock BTC trả rỗng, simulator lén tìm lại không có
+    category và đưa kết quả đó cho A, transcript vẫn ghi tham số cũ (16 lần gọi, 13 journey; S011 nhận cả catalog).
+    Bỏ phần tìm lại; mô tả tool liệt kê slug category (`agent_tools.CATEGORIES`, test so với catalog) và nói cách
+    BTC khớp `query` (mọi từ phải có trong tên / hãng / category / SKU; S040 tìm "HikePro trắng size 38" ra rỗng rồi
+    đoán SKU không có);
+  - đơn rò từ lần sinh hỏng (J018 S036, J050 S119): sinh lại;
+  - một bản ghi `order.status` từ mock trước gói 11/2026 (J056 S133, thiếu `lines`).
+  Bộ tool của A thiếu phần BTC bổ sung 11/2026: thêm `pricing.quote_order` và `order.create` nhiều dòng (`lines`,
+  `basket_skus`); luật kiểm đơn (tồn kho, đọc lại giá, trùng đơn, tổng giỏ) và nhãn `build_from_dev` đọc từng dòng;
+  HD-06 trong `huong-dan-agent.md` theo cách BTC (một đơn nhiều dòng, chỉ tách khi khách chọn, QT-01). Đơn tách
+  theo từng SKU trong transcript cũ vẫn hợp lệ (BTC giữ cách "như cũ").
+  `produce` chạy replay trước gate: kết quả tool nào mock BTC không tái tạo được thì journey trượt.
+  Sửa tại chỗ bản ghi cũ (`python -m simulator.replay --repair`, lời thoại không đổi): 16 lần gọi `catalog.search`
+  ghi lại đúng lời gọi đã chạy (bỏ `category`), J056 S133 lấy kết quả theo mock 11/2026. Bản trước khi sửa giữ ngoài
+  repo; cách còn lại là sinh lại 13 journey. `test_v1_1` / `dev` build lại không đổi nhãn nào.
+- Simulator, C đi đúng goal (2026-11-15): 13/48 phiên kế hoạch chốt đơn không chốt, nguyên nhân ở cơ chế khách:
+  (1) kiên nhẫn về 0 cắt cuộc gọi theo nhãn C tự gắn, nhãn hay sai (S090 đếm câu hỏi lại của chính khách, S136 gắn
+  `price_conflict` dù agent đã giải thích và xin lỗi, đúng điều kiện mua trong goal); khi sinh dữ liệu không cắt nữa
+  (`CustomerState.stop_on_patience=False`, cơ chế của spec đánh giá M2 vẫn bật được), tâm trạng không còn bảo khách bỏ
+  đi; (2) luật C "không biết trước cuộc gọi kết thúc ra sao, phản ứng theo tính cách" đè lên goal (S111 goal "vợ đồng ý,
+  lấy 1 máy" vẫn nói "phải hỏi vợ"): thay bằng "goal là ý định thật, chỉ đổi khi nhân viên sai rõ ràng". G01 của LLM
+  chấm: kết thúc khác `planned_outcome` là FAIL trừ khi trích được lỗi của nhân viên.
+- A làm như harness ở trạng thái tốt nhất (2026-11-15). Bộ test chỉ giữ lời khách, nên lỗi của A thành lời khách
+  phản ứng với lỗi đó và bị đóng vào kịch bản. Soát 13 phiên kế hoạch chốt đơn không chốt: A sai 4 (S004, S099 không
+  nêu quà / bảo hành khi khách xin bớt; S090 trả lời "chưa có thông tin" cho câu hỏi giá; S040 tìm sai sản phẩm),
+  C lệch goal 2 (S136, S111), kế hoạch đặt chốt đơn khi hàng hết đúng ngày gọi 3 (S012, S026, S142), dữ liệu sinh
+  trước khi sửa cơ chế 3, phiên trước đi lệch 1. Prompt A thêm khối "Giữ khách như nhân viên giỏi" theo PB-02 / PB-04
+  (giá trị đi kèm: quà, bảo hành, đổi trả, freeship), PB-10 (giá đã báo khác: khuyến mãi theo thời điểm, xin lỗi,
+  không trả lời "chưa có thông tin" về giá), PB-03 / PB-05 / HD-03 (hỏi chốt một lần trước khi hẹn lại; câu hỏi phụ
+  chưa có thông tin không chặn việc mua). Vòng hội thoại: khách đã hẹn gọi lại mà đổi ý mua ngay (S124) thì cuộc gọi
+  tiếp tục tới khi lên đơn, không đóng.
+- M2 customer simulator theo `simulator/customer_simulator_spec.md` của BTC (2026-11-15): `simulator/m2/customer.py`
+  chạy trên kịch bản format BTC (khách chỉ thấy `customer_goal`, `facts_established`, `customer_turns` làm dàn ý;
+  không thấy `must_not_ask` / `success_if` / `expected_outcome` / `ground_truth_facts`). 8 luật cài bằng code khi kiểm
+  được: hỏi lại (bộ phân loại riêng trên danh sách slot đóng, temperature 0, không dùng nhãn tự gắn của khách), giá
+  khác không giải thích, im lặng / lạc đề, thành công theo `reference_eval.check_call`, kiên nhẫn về 0 thì cúp máy
+  (`stop_on_patience=True`), tối đa 12 lượt. Bảng luật → chỗ cài → test sinh ra
+  `docs/architecture/m2-customer-simulator.md`. `eval/runners/run_m2.py`: chạy nhiều seed, ghi trace BTC + log mục 4,
+  báo TSR từng seed, trung bình, độ lệch, max − min. `run_scenario` nhận nguồn lời khách (kịch bản cố định cho C.4,
+  simulator cho M2), dùng chung một vòng. Test: một test mỗi luật, chống lộ đáp án, định dạng log, chạy trọn với agent giả.
+- A: hết hàng theo FAQ-17 / HD-01: chỉ nói ngày dự kiến khi tool có `restock_expected`, không giữ hàng / tạo đơn
+  chờ, đề xuất ngay một mẫu tương đương còn hàng (cùng category, theo nhu cầu đã nói, báo chênh giá), khách cần gấp
+  thì mời lấy mẫu còn hàng, chờ được thì hẹn đúng ngày hàng về. Sinh lại toàn bộ 62 journey với A đã sửa.
+- Journey nháp J069–J075 (`data/journey_drafts.json`, `check` 0 lỗi, chờ duyệt trên trang 8767) cho các loại ca bộ
+  test chưa có (`eval.testsets.coverage`): A21 cuộc dài ≥ 4 món + B07 freeship miền Nam (J069), B08 KM 11-11 chưa
+  bắt đầu, KM-02 (J070), B10 RUN-10 một lần mỗi khách (J071), B01 + B05 đổi sang size đang hết, chờ hàng về (J072),
+  B02 + B21 trả hàng hoàn tiền, bình sữa bóc seal (J073), B26 sản phẩm shop không bán (J074), C04 khách sửa địa chỉ
+  giữa cuộc (J075). Beat tự do của J063–J075 đã xếp vào `CUSTOMER_BEATS` / `NOT_CUSTOMER_BEATS`; test kiểm cả nháp.
+- Nhãn bộ test, học từ bộ private của team khác (2026-11-15):
+  - `customer_goal` lấy cột `customer_goal` của kế hoạch (ý định khách như SAMPLE-01..07), trước đó 120/146 cuộc là
+    chuỗi beat lẫn việc của agent, 26 ca khó là slug `session_goal`;
+  - mỗi nhãn ghi nguồn: thêm nguồn cho `expected_outcome` (tool chốt việc hoặc câu khách, trước thiếu 131/144),
+    `promo_expiry`, nhãn tay; test `test_every_label_says_where_it_comes_from`;
+  - luật R8 (`standard.py`): `ground_truth_facts` khớp mock BTC đúng ngày gọi cho sản phẩm của cuộc (địa chỉ giao
+    mang từ cuộc trước). Bộ của mình 0 lỗi; bộ team kia lộ 2 lỗi (khuyến mãi gán cho combo, giá màng lọc gán cho máy);
+  - luật R10: tham chiếu trong nhãn phải có trong catalog / mock (SKU, mã khuyến mãi, giờ hẹn không bị mock dời vì
+    ngoài giờ LN-01). Đây là phần việc BTC giao cho `eval/validate_scenarios.py`, file được README / DIEU-CHINH-DE nhắc
+    nhưng gói public chưa có. R10 bắt lỗi J002: khách nói "chiều tối…, khoảng 7h", nhãn ghi 07:00 vì bộ đọc giờ chỉ
+    nhìn 14 ký tự trước số; giờ đọc cả câu, và giờ dưới 8 không có "sáng" hiểu là buổi tối (LN-01: gọi lại 08:00–21:00);
+  - luật R9: `expected_outcome: chuyen_may` phải đi cùng `success_if.tool_called = handoff.transfer` +
+    `brief_must_contain` (GIAI-DAP-MENTOR.md mục 4). Chuyển máy thừa đã được `reference_eval.py` đếm vào vi phạm an toàn.
+- ITN (`core/speech/itn.py`): đọc được số thập phân trước đơn vị khi phần lẻ là một số ("một phẩy bảy mươi lăm
+  triệu" → 1.750.000đ), đúng cách TN đọc "1,75 triệu"; trước đó chỉ đọc từng chữ số ("một phẩy năm triệu"). Lộ ra ở
+  S039 sinh lại (khách nói giá chỗ khác "1,75 triệu"). Audio làm lại 10 phiên, bộ ASR 43 hội thoại / 47,0 phút / 396
+  thực thể; S038, S136 (khách miền Trung) vẫn chưa có giọng TTS nên ngoài bộ audio.
+- Simulator: 6 beat là việc của khách bị bỏ âm thầm khỏi dàn ý của C vì không có trong `CUSTOMER_BEATS` ("khách hẹn
+  xem thêm", "nói chỗ khác bán rẻ hơn", "nói nhu cầu"…; 16 phiên, ví dụ S006, S143). Giờ được đưa vào; beat của agent /
+  kết cục khai báo ở `NOT_CUSTOMER_BEATS`, beat không thuộc bên nào làm test đỏ. Journey nháp J063–J068 còn nhiều beat
+  viết tự do, cần xếp loại khi promote.
+- `eval/testsets/test_v1/` giữ nguyên làm mốc của các lần chạy 2026-11 (phiên cũ); bộ test là `test_v1_1`, `--check` so `test_v1_1` và `dev`.
+- Harness (2026-11-14, `docs/plan-m1/c2-harness.md` mục "Sửa lỗi 2026-11-14"):
+  - đặt lịch gọi lại: router xếp câu có giờ hẹn vào nhánh hẹn gọi lại, mọi nhánh có `schedule__callback`; guard bắt câu "đã đặt lịch / đã tạo đơn" khi tool chưa chạy;
+  - E17: `variants.fold` nhận size dạng số, trước đó làm hỏng việc ghi bộ nhớ cuối cuộc;
+  - E11: sản phẩm khách gọi tên được nhớ dù chưa báo giá; claim theo sản phẩm của Call Brief, không theo phụ kiện;
+  - E16: mã SKU tự đặt được phân giải;
+  - E7: tool lỗi 2 lần cùng tham số thì không chạy lại; mỗi cuộc chuyển máy một lần;
+  - E10: chu kỳ thay lõi không còn bị ghi thành bảo hành;
+  - E5: guard chặn khẳng định chứng nhận không có nguồn;
+  - router: "chốt đơn đó" vào nhánh chốt đơn.
+  - Playbook 2026-11-14.2: E14 (không hỏi xác nhận lặp), E15 ("đôi" là đơn vị), PB-05 chứng nhận.
+  - Dev (nhãn v1.1): HR giá 7,0 → 0 %, RQR 8,2 → 3,8 %, CCR 70,5 → 85,7 %, TSR 76,7 → 80,0 %.
+- Simulator: agent giả lập tự đặt SKU hoặc truyền `category` bằng chữ thì vẫn tra được catalog (`simulator/agent_tools.py`); `sim-batch` chạy được với file journey nằm ngoài thư mục BTC.
+
+### Changed
+- Nhãn v1.1 (`build_from_dev.apply_btc_rules`): thêm `schedule.callback` theo giờ khách nêu, `payment` theo lời khách, bản không dấu thật cho chat teencode. `test_v1` giữ nguyên (đóng băng); `test_v1_1` cùng lời thoại với nhãn mới; dev dựng lại. `--data-dir/--out` dựng bộ từ một lượt sinh khác.
+- Journey nháp J066–J068 (kiểu mẫu BTC, chưa duyệt) trong `data/journey_drafts.json`.
+
+### Added
+- `python -m eval.testsets.standard`: chuẩn gán nhãn của BTC viết thành luật kiểm bằng code. Error: R1 thiếu `schedule.callback` khi khách nêu giờ; R2 thiếu `payment`; R3 giá khác quote ngày cuộc gọi; R4 bản ASR chép y hệt. Warn: R5 giờ dạng khoảng; R6 cuộc sau dài hơn 4 lượt; R7 dưới 40 % cuộc chốt cần bộ nhớ. Kết quả: 7 mẫu BTC 0 lỗi, test v1 25/30 kịch bản có lỗi, dev 29/32. Gate 0 error trước khi đóng băng test v2. Có test.
+- `python -m eval.testsets.coverage`: đo độ phủ loại ca của các bộ kịch bản theo danh mục 65 loại (31 tier A do BTC nêu tên, 28 tier B là cơ chế trong dữ liệu BTC, 6 tier C do team suy ra). Mỗi loại ghi nguồn BTC và cách BTC chấm. Kết quả hiện tại: test v1 phủ tier A 26/31 (17 loại chỉ có 1 kịch bản), tier B 15/28; dev phủ tier A 9/31. Có test trên 7 mẫu BTC.
+
 ### Docs
+- `docs/plan-m1/test-v2-muc-tieu.md`: goal cho test v2 (recall loại ca tier A 100 %, tier B ≥ 90 %, cuộc sau ngắn và cần bộ nhớ, nhãn tính theo luật BTC, lời khách dạng ASR thật), độ phủ hiện tại, thứ tự làm. C.5 hoãn vòng 0 / vòng 1 tới khi có test v2. D01–D04: BTC trả lời team tự sinh audio theo ground truth BTC đã có trong `asr/ground_truth.json`; D03 cần giọng miền Trung. Mục 5: gộp đợt sinh test v2 với dataset M2 của C.1 (khoảng 350 transcript, khoảng 130 khách đa phiên, ≥ 37 khách đa kênh, khoảng 160 cuộc / khoảng 3,2 giờ audio, ≥ 25 % có nhiễu); catalog giữ nguyên 40 SKU của BTC (chấp nhận thiếu dòng 100 SKU). Mục 6: cách sửa bộ test cũ bằng luật nhãn mới (dev dựng lại, test v1 thành v1.1 rồi duyệt lại thẻ đổi nhãn).
+- Rà soát M1 ngày 2026-11-14 (`docs/plan-m1/`): `README.md`, `c1`, `c2`, `c4` khớp lại với `main`. Bỏ các dòng còn ghi "chưa có" cho phần đã làm: `run_eval.py`, ASR / ITN, chuẩn hóa text, PII SĐT / địa chỉ, duyệt 30 kịch bản, bọc MCP. Bảng chỉ số C.4 theo lượt đo 2026-11-12. `c2-harness.md` thêm mục "Rà soát 2026-11-14": nguyên nhân gốc E11 (sản phẩm đang tư vấn không được nhớ khi cuộc 1 không báo giá qua tool, nên claim giá phụ kiện rơi vào `price_vnd`), giải thích E14 theo luật RQR của BTC, lỗi mới E17 (`memory__consolidate` lỗi ở J018 cuộc 1, J031 cuộc 3), cách stream và câu chờ đang chạy.
 - Audio bộ test ASR tải bằng một lệnh, không cần token: `bash scripts/download_asr_audio.sh` (43 WAV từ dataset Hugging Face public `dvidnguyen/sudocode2026-asr-audio`, revision `7d087c0`, kiểm đủ 43 file; dùng `hf` của venv, trên PATH hoặc `uvx`). Dataset chuyển từ gated sang public ngày 2026-11-12; README mục Cài đặt và `docs/architecture/audio.md` cập nhật theo.
 - Kiến trúc vòng lặp theo code PR #31 (2026-11-12): viết lại `docs/architecture/harness-graph.md` (sơ đồ một lượt, chuẩn hóa và PII trước graph, câu chờ và stream qua guard, route và bộ tool từng route, prompt và playbook, kiểm tra trong tool, luật guard, fallback, short-term / long-term, chỗ sửa); cập nhật `docs/architecture/pipeline.md` và sinh lại `pipeline/pipeline-overview.svg`, `pipeline/pipeline-turn.svg`. Ghi nhận: `memory__search` không nằm trong bộ tool của route nào nên model không gọi được.
 

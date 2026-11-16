@@ -1,13 +1,18 @@
 # C.1 Dữ liệu & xử lý tiếng Việt — tình trạng và kế hoạch M1
 
 > Tiêu chí 1 (12%): dataset đủ và hợp lý, đặc biệt nhóm khách đa phiên · chất lượng ASR và chuẩn hóa số tiền/SĐT · chất lượng trích xuất thông tin có cấu trúc · xử lý thông tin cá nhân.
-> Cập nhật: 2026-11-07. Phân công: **A. PII → B. Trích xuất → C. Chất lượng transcript** do Claude làm theo thứ tự đó. **D. Audio / ASR / WER-CER / chuẩn hóa** giao team khác, ở đây chỉ ghi tình trạng và yêu cầu.
+> Cập nhật: 2026-11-14 (rà soát, phần "Đọc nhanh", checklist, bảng mục 0 và tình trạng mục D khớp với `main` 7916b2a); kế hoạch chi tiết A–D từ 2026-11-07 → 2026-11-12. Phân công: **A. PII → B. Trích xuất → C. Chất lượng transcript** do Claude làm theo thứ tự đó. **D. Audio / ASR / WER-CER / chuẩn hóa**: Claude làm từ 2026-11-11 (audio, ASR, ITN), Thy làm chuẩn hóa text.
 
-**Đọc nhanh trong một phút**
-- Dataset 120 session đã đủ số lượng theo bảng C.1 (đa phiên, đa kênh, SKU, persona, miền). Chưa có audio nào, chưa có ASR.
-- PII mới che CCCD / số tài khoản. SĐT và địa chỉ vẫn đi nguyên vào prompt gửi DeepSeek, vào checkpoint và vào long-term memory. Đề yêu cầu che SĐT / CCCD / địa chỉ khi lưu log và khi gửi model ngoài.
-- Trích xuất có cấu trúc mới có ở **cuối cuộc** (`consolidate`), chưa có **theo lượt**. Trace của BTC cần `questions[]`, `claims[]`, `facts_used`, `memory_writes` theo lượt; chưa có cái nào.
-- Transcript: 34/120 session lệch kế hoạch, 12 ca hẹn gọi lại mà không đặt lịch (PB-03), 6 ca khách chốt mà không tạo đơn, 6 ca chuyển máy thừa.
+**Đọc nhanh trong một phút** *(2026-11-14)*
+- **Dataset** đủ mọi ngưỡng M1: 146 phiên / 62 journey, 50 khách đa phiên, 22 khách đa kênh, 3 ngành, 3 miền, 12 persona; 43 phiên có audio (62,3 phút, giọng Bắc + Nam).
+- **PII**: SĐT, địa chỉ, CCCD, số tài khoản đều được che trước khi gửi model ngoài và trước khi ghi log / trace (mục A).
+- **Trích xuất**: có cả theo lượt (`core/loop/observe.py` → `questions[]`, `claims[]`, `facts_used`) lẫn cuối cuộc (`consolidate` → `memory_writes`).
+- **ASR + chuẩn hóa**: đã chọn PhoWhisper-small (WER 7,6 %, entity 85,5 % trên nhóm held-out). ITN đổi chữ thành số / mã đơn / SĐT. `normalize_text` (teencode, số đọc bằng chữ) chạy trước bước che PII (mục D).
+- **Còn thiếu cho M1**:
+  - audio D01–D04: BTC trả lời là team tự sinh theo ground truth BTC đã có (2026-11-14); D03 cần giọng miền Trung (đang làm);
+  - bộ test có lời khách dạng ASR (`customer_turns_asr`) để chạy cả đường audio → agent (C.4);
+  - audio chỉ dư 2,3 phút so với ngưỡng 1 giờ.
+- **Điểm yếu cần nói khi bảo vệ**: ASR bắt đúng tên sản phẩm chỉ 48 %; cả bộ audio chỉ có 1 SĐT nên chưa đo được độ chính xác SĐT; chưa có giọng miền Trung, chưa có audio nhiễu.
 
 ---
 
@@ -27,8 +32,8 @@ Dataset (bảng C.1)
 - [x] Mô tả dataset nộp kèm: cách sinh, phân bố, hạn chế, PII *(Claude, thứ tự 7 — xong 2026-11-07: `docs/data/dataset_report.md` sinh từ `quality_report --md`, chạy lại mỗi khi sinh lại dữ liệu)*
 
 Pipeline xử lý (bảng "Pipeline xử lý")
-- [ ] Voice: ASR local + WER/CER ≥ 20 file + chuẩn hóa số *(mục D: đáp án ≥ 20 file đang tạo, D.1–D.5; ASR + ITN chưa làm, D.8–D.10)*
-- [ ] Text: chuẩn hóa teencode / không dấu / code-switching *(Thy, mục D)*
+- [x] Voice: ASR local + WER/CER ≥ 20 file + chuẩn hóa số *(xong 2026-11-12, mục D.8–D.10: PhoWhisper-small, chấm 43 file của team bằng `wer_cer` của BTC, ITN `core/speech/itn.py`. Còn chờ audio D01–D04 của BTC để chấm thêm bộ `asr/`)*
+- [x] Text: chuẩn hóa teencode / không dấu / code-switching *(xong 2026-11-11 → 11-12: `core/loop/normalize.py` + `core.normalization`, nối vào harness ở D.11. SAMPLE-06 của BTC qua)*
 - [x] Trích xuất cuối cuộc: sản phẩm, giá đã báo, blocker, summary, outcome (`consolidate`)
 - [x] Trích xuất theo lượt: intent, questions, claims, facts_used, người ra quyết định, hẹn gọi lại *(Claude, thứ tự 3 — xong 2026-11-07: `core/loop/observe.py`, node chạy nền sau reply, `CallState.turn_notes`)*
 - [x] Đổi tên field bộ nhớ (biến `child_size` → `size`, `preferred_color` → `color`, `payment_method` → `payment`) theo đúng tên trong kịch bản BTC, vì script chấm so chuỗi *(Claude, thứ tự 2 — xong 2026-11-07; thêm `decision_maker`; danh sách field theo cuộc `EPISODE_SLOTS` trong `core/memory/config.py`)*
@@ -47,7 +52,7 @@ Bổ sung ca khó (2026-11-08, chưa commit): quét kế hoạch `customer_journ
   → Sửa tiếp: 5 lượt agent đọc giá niêm yết từ `catalog.search` mà không tra `pricing.get_quote` (S009, S010, S059, S077). Nguyên nhân: prompt chỉ liệt kê tên tool + tham số, không nói tool trả gì, nên agent không biết giá catalog là giá chưa khuyến mãi (5 lượt đều đúng giá vì hôm đó không có khuyến mãi giảm). Sửa bằng mô tả tool (công dụng + output), không thêm luật cứng; sinh lại J005, J030, J036 → agent tự tra giá trước khi báo, 0 lượt sai trên 146 phiên, 16/16 gate PASS.
 - [x] Duyệt 12 journey nháp *(QLinh duyệt 12/12, 2026-11-09)*
 - [x] `promote` + sinh hội thoại journey đã duyệt + gate *(Claude, xong 2026-11-09: 26 phiên S121–S146, 14/14 gate cứng PASS trên 146 phiên; thêm gate giá theo sản phẩm + tổng tiền → 16/16)*
-- [ ] Gán nhãn 30 kịch bản v1 (viết lại lời khách thành lượt độc lập, nhãn kèm evidence, 3 lớp kiểm + người duyệt trên cùng trang) *(Claude + người duyệt, sau khi sinh)*
+- [x] Gán nhãn 30 kịch bản v1 (viết lại lời khách thành lượt độc lập, nhãn kèm evidence, 3 lớp kiểm + người duyệt trên cùng trang) *(xong 2026-11-11: `eval/testsets/review_state.json` ghi 30/30 approved, `build_from_dev --check` khớp; bộ đã đóng băng, xem `c4-danh-gia.md`)*
 
 Lưu ý khi chạy: `.env` đang bật LangSmith (test cũng gửi trace lên, đã chạm hạn mức tháng). Prompt giờ mang token thay SĐT nên chấp nhận được; khi chạy bộ chấm điểm thì tắt (`LANGSMITH_TRACING=false`).
 
@@ -55,19 +60,21 @@ Lưu ý khi chạy: `.env` đang bật LangSmith (test cũng gửi trace lên, �
 
 ## 0. Tình trạng theo bảng C.1 của đề
 
+*(Bảng cập nhật 2026-11-14. Các dòng ghi ❌ / ⚠️ trong bản 2026-11-07 đã xong; cột "Bằng chứng" trỏ tới code hiện tại.)*
+
 | Hạng mục M1 | Yêu cầu | Có | Bằng chứng |
 |---|---|---|---|
-| Số hội thoại transcript | ≥ 120 | ✅ 120 session / 50 journey / 50 khách | `BTC-Data-Vong1-TEAMS/data/dev/*.jsonl` |
+| Số hội thoại transcript | ≥ 120 | ✅ 146 session / 62 journey (thêm 12 journey ca khó ngày 2026-11-09) | `BTC-Data-Vong1-TEAMS/data/dev/*.jsonl`, `docs/data/dataset_report.md` |
 | Có audio | ≥ 40 cuộc, ≥ 1 giờ | ✅ 43 cuộc / 62,3 phút, Bắc + Nam (TTS ZeroTTS); Trung chưa | `data/asr_team/manifest.jsonl` |
 | Khách đa phiên | ≥ 30 | ✅ 50 (mọi journey 2–3 session) | `docs/simulator/run_120_conversations.md` |
 | Khách đa kênh | ≥ 10 | ✅ 17 (chat rồi hotline) | như trên |
 | Ngành · miền | 1 ngành · 2 miền | ✅ 3 ngành · 3 miền (bắc 33, trung 46, nam 41) | như trên |
 | Catalog | ≥ 30 SKU | ✅ 33 SKU dùng trong hội thoại (catalog BTC 40 SKU) | như trên |
 | Persona | ≥ 3 (do dự, so giá, đã mua gọi lại) | ✅ 12 persona BTC | `simulator/personas.json` |
-| Voice: ASR local + WER/CER ≥ 20 file + chuẩn hóa số | bắt buộc M1 | ❌ chưa có code | mục D |
-| Text: chuẩn hóa teencode / không dấu / code-switching | bắt buộc M1 | ❌ `perceive` chỉ che PII | `core/loop/nodes.py:78` |
-| Trích xuất có cấu trúc (intent, sản phẩm, size/màu, giá đã báo, hẹn gọi lại, người quyết định, kết quả) | bắt buộc M1 | ⚠️ cuối cuộc có, theo lượt chưa | `core/memory/consolidate.py:141` |
-| PII: che SĐT / CCCD / địa chỉ khi lưu log và gửi model ngoài | bắt buộc M1 | ⚠️ CCCD / STK che; SĐT, địa chỉ chưa | `core/loop/guard.py:75`, `core/loop/prompts.py:59` |
+| Voice: ASR local + WER/CER ≥ 20 file + chuẩn hóa số | bắt buộc M1 | ✅ PhoWhisper-small, 43 file của team, WER 7,6 %, entity 85,5 % (held-out); ⚠️ chưa chấm bộ D01–D04 của BTC | `core/asr/`, `core/speech/itn.py`, `docs/architecture/asr-benchmark.md` |
+| Text: chuẩn hóa teencode / không dấu / code-switching | bắt buộc M1 | ✅ chạy trước bước che PII ở `respond_stream` và `perceive` | `core/loop/normalize.py`, `app.py` (`normalize_text`) |
+| Trích xuất có cấu trúc (intent, sản phẩm, size/màu, giá đã báo, hẹn gọi lại, người quyết định, kết quả) | bắt buộc M1 | ✅ theo lượt + cuối cuộc. ⚠️ Claim giá đôi khi gán nhầm sản phẩm (E11, `c2-harness.md`) | `core/loop/observe.py`, `core/memory/consolidate.py` |
+| PII: che SĐT / CCCD / địa chỉ khi lưu log và gửi model ngoài | bắt buộc M1 | ✅ `[PHONE_n]`, `[ADDRESS_n]`, CCCD, STK | `core/loop/pii.py`, mục A |
 | Bộ nhớ: ghi gì / không ghi gì; khách đổi ý → vô hiệu giá trị cũ | bắt buộc M1 | ✅ whitelist key + `VALID`; `superseded_by` | `consolidate.py:28`, `core/memory/db.py:20` |
 | Xóa toàn bộ dữ liệu 1 khách theo yêu cầu | M2 (đã làm) | ✅ QT-06 | `core/loop/tools.py:257` |
 
@@ -278,10 +285,16 @@ Tiêu chí xong: `python -m simulator.quality_report` chạy xanh với ngưỡn
 
 ## D. Audio · ASR · WER/CER/Entity · chuẩn hóa
 
-**Tình trạng (2026-11-11, nhánh `feat/c1-audio-tts`, chưa commit):**
-- Đã có audio + bộ đáp án ASR theo format BTC cho 43 phiên Bắc + Nam (62,3 phút) ở `data/asr_team/`. Cách làm ở `docs/architecture/audio.md`.
-- Chưa có: ASR, ITN, `hypotheses.json`, audio mẫu D01–D04 của BTC.
-- `perceive` vẫn chưa chuẩn hóa teencode.
+**Tình trạng (cập nhật 2026-11-14, đã merge vào `main` qua PR #29, #30):**
+- Audio + đáp án ASR theo format BTC cho 43 phiên Bắc + Nam (62,3 phút) ở `data/asr_team/`. Cách làm ở `docs/architecture/audio.md`; tải audio bằng `scripts/download_asr_audio.sh`.
+- Đã xong D.8–D.11: ASR, ITN, `hypotheses.json` của 6 cấu hình ASR (`data/asr_team/runs/`), chuẩn hóa text nối vào harness.
+- **Audio D01–D04 (BTC trả lời, người phụ trách báo lại ngày 2026-11-14):** team tự sinh audio theo kịch bản BTC mong muốn.
+  - `asr/ground_truth.json` đã có lời thoại, vùng miền và cờ nhiễu (D02 có nhiễu, D03 khách miền Trung); chỉ thiếu file WAV.
+  - Theo `README.md` của BTC, audio đủ 12 hội thoại sẽ phát vào ngày chấm.
+  - Việc cần làm: TTS 4 hội thoại theo đúng ground truth, đúng giọng; thêm nhiễu cho D02; chạy PhoWhisper; chấm `reference_eval.py --asr`.
+  - D03 cần giọng miền Trung (D.7); người phụ trách đang thêm giọng này vào ZeroTTS.
+  - Audio cho journey test v2 là việc riêng (`test-v2-muc-tieu.md`), làm sau khi sửa và kiểm chứng xong các lỗi hiện tại.
+- Còn thiếu: D.6 audio nhiễu; D.7 giọng miền Trung (đang làm); text ASR thật cho từng lượt khách để đưa vào `customer_turns_asr` của test v2.
 
 **Kế hoạch.** Tick khi xong. D.1–D.4 đã chạy được trên 3 phiên thử.
 
@@ -367,6 +380,8 @@ Vì sao làm ITN trước: SAMPLE-06 của BTC (`test_set/public_sample/`) đưa
 ---
 
 ## E. Còn thiếu để C.1 đạt mức M2
+
+> **2026-11-14:** phần dataset M2 được gộp vào đợt sinh test v2: một đợt khoảng 200 phiên đạt cùng lúc các dòng transcript, đa phiên, đa kênh, audio. Catalog giữ nguyên 40 SKU của BTC (người phụ trách chốt): dòng "≥ 100 SKU" không đạt, chấp nhận. Bảng số và các việc cần quyết: `test-v2-muc-tieu.md` mục 5.
 
 Số đo ngày 2026-11-11 trên `data/dev` (146 phiên) và `data/asr_team` (43 phiên audio). Cột M2 lấy từ bảng C.1 trong đề.
 

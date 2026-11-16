@@ -1,10 +1,23 @@
 # C.4 Đánh giá hệ thống — tình trạng và khung kế hoạch
 
 > Tiêu chí 4 (15%): script đánh giá chạy được, tái lập được · bộ test đa phiên + ca khó · đủ 5 chỉ số M1 · có baseline không bộ nhớ · phân tích lỗi nghiêm túc. Đề: "Không có baseline → mất phần lớn hạng mục 4"; "số liệu không tái lập được bằng code → coi như không có".
-> Cập nhật: 2026-11-09. Runner + trace + bảng A.6 xong (mục 1, 2, 4 của khung kế hoạch); còn bộ test riêng (chờ gán nhãn từ C.1) và phân tích lỗi.
+> Cập nhật: 2026-11-14 (rà soát: "Đọc nhanh", checklist, bảng chỉ số theo lượt đo 2026-11-12); các mục lịch sử bên dưới giữ nguyên ngày của chúng.
 
-**Đọc nhanh trong một phút**
-- 2026-11-09: `run_eval.py` chạy được đúng lệnh BTC, trace validate theo schema, hai cấu hình, bảng A.6 in từ script (`eval/runners/score.py`). 5/5 chỉ số tính được trên 7 mẫu BTC. Chưa có bộ test riêng (≥ 20 kịch bản) nên chưa đủ 100 lượt cho p95 và chưa đủ ca sai để phân tích.
+**Đọc nhanh trong một phút** *(2026-11-14)*
+- **Đủ khung M1**:
+  - `run_eval.py` đúng lệnh BTC, trace validate theo schema, hai cấu hình cùng model (gpt-4.1-mini);
+  - bộ test v1 gồm 30 kịch bản (12 ca khó), đã duyệt 30/30 và đóng băng;
+  - bảng A.6 in từ script, phân tích 12 ca sai, chi phí khoảng 0,019 USD / cuộc (`docs/eval/round0-test-v1.md`).
+- **Chưa có lượt đo sạch sau các bản sửa** của PR #31. Có ba lượt đo, mỗi lượt thiếu một thứ:
+  - test v1 2026-11-12: đủ 30 kịch bản, nhưng chạy trên code trước khi sửa;
+  - dev 32 kịch bản: chưa có bản sửa router và chưa có PR #30;
+  - 20 kịch bản `mix20`: code mới, nhưng chọn theo ca từng fail và chạy song song.
+  - Việc cần làm: đóng băng code rồi chạy lại đủ 30 kịch bản test v1 (khoảng 2,7 USD), lấy làm vòng 0 cho C.5.
+- **Ngưỡng đang trượt hoặc chưa chắc**:
+  - HR giá & KM 6,1 % (E11);
+  - TTFT tùy BTC có tính câu chờ không (chưa hỏi);
+  - RQR chỉ hơn ngưỡng 3 điểm (E14 kéo xuống).
+- 2026-11-09 (lịch sử): `run_eval.py` chạy được lần đầu trên 7 mẫu BTC.
 - Thứ BTC cần từ team chỉ là: `python run_eval.py --scenarios <dir> --config full|baseline_no_memory --out trace.jsonl` và file trace đúng `trace_log.schema.json`. Mọi con số do `eval/reference_eval.py` của BTC tính.
 - Phần khó nhất của trace (`questions[]`, `claims[]`, `facts_used`, `memory_writes`) được làm ở C.1 mục B; C.4 chủ yếu là runner + ghi file + bộ test.
 
@@ -30,17 +43,17 @@ Bộ test
 - [x] ≥ 5 ca khó (đổi ý giữa chừng · mâu thuẫn với phiên trước · đòi KM hết hạn · hỏi ngoài tài liệu) — 12 ca J051–J062, `hard_case` = loại journey, nhãn tay trong `overrides.json`
 - [x] 7 kịch bản mẫu BTC đọc được
 - [x] Gói cập nhật BTC 11/2026 chép vào `BTC-Data-Vong1-TEAMS/` (`pricing.quote_order`, `order.create(lines)`, chấm `order_id` theo `tool_calls[].result`, so số / ngày giờ / `promo_code` mới, lượt agent chốt đơn sau lượt khách cuối) *(2026-11-10, xem mục "Review nhãn")*
-- [ ] Duyệt 30 kịch bản test v1 trên `python -m eval.testsets.review` rồi đóng băng (Claude đã review ngữ nghĩa 2026-11-10, chờ người duyệt bấm)
+- [x] Duyệt 30 kịch bản test v1 trên `python -m eval.testsets.review` rồi đóng băng *(xong 2026-11-11: `eval/testsets/review_state.json` 30/30 approved; `build_from_dev --check` khớp, kiểm lại 2026-11-14)*
 - [ ] Bản ASR / teencode riêng (`customer_turns_asr`): dataset chưa có, chờ C.1 mục D; hiện `input_mode: chat_teencode` chỉ gắn cho cuộc chat mà lời khách gốc đã là teencode
 
-Chỉ số và so sánh (vòng 0 trên test v1, 2026-11-09 — xem bảng bên dưới)
-- [x] RQR ★ giảm ≥ 40% so với baseline — 30,6 % → 8,0 % (giảm 73,9 %)
-- [x] CCR — 1,6 % → 68,8 %
-- [x] TSR ≥ 70% (+ TSR riêng ca khó, `DIEU-CHINH-DE` mục 11) — 92,6 % (25/27), ca khó 83,3 % (10/12)
-- [ ] HR giá / KM ≤ 5% — 8,2 % (6/73), nhưng cả 6 claim đều là giá đúng của sản phẩm *khác* trong cùng cuộc (xem phân tích); HR thật về giá ≈ 0
-- [ ] WER / CER / Entity Accuracy — C.1 mục D (team khác)
-- [ ] `guardrail_violations` (PII lọt, chuyển máy thừa, nhận là người, lộ nội bộ) = 0 — còn 2 ca chuyển máy thừa (J040 call_1, J061 call_2); PII 0, nhận là người 0, lộ nội bộ 0
-- [x] Latency p50 / p95 trên ≥ 100 lượt, bỏ 3 lượt warm-up — 380 lượt / cấu hình; TTFT p95 3,85 s (❌ ≤ 3 s), total p95 5,7 s, brief p95 55 ms
+Chỉ số và so sánh *(cập nhật 2026-11-14 theo lượt đo 2026-11-12, gpt-4.1-mini. Cột "test v1" = `docs/eval/round0-test-v1.md`, code trước khi sửa; cột "20 kb" = `eval/runs/2026-11-12-mix20/`, code PR #31. Số 2026-11-09 trên DeepSeek xem mục "Lượt chạy thử" bên dưới.)*
+- [x] RQR ★ giảm ≥ 40% so với baseline — test v1: 11,5 → 1,3 % (giảm 88,7 %); 20 kb: 13,0 → 7,4 % (giảm 43,1 %, **sát ngưỡng**, E14)
+- [x] CCR — test v1: 1,6 → 80,0 %; 20 kb: 2,4 → 83,3 %
+- [x] TSR ≥ 70% (+ TSR riêng ca khó, `DIEU-CHINH-DE` mục 11) — test v1: 81,5 %, ca khó 58,3 % (thấp hơn baseline 75 %); 20 kb: 86,7 %, ca khó 5/5
+- [ ] HR giá / KM ≤ 5% — test v1: 7,4 % (4/54); 20 kb: 6,1 % (2/33). Agent nói đúng giá của sản phẩm khác, nhưng claim bị gán vào sản phẩm chính. Script BTC chấm claim trong trace, nên **đây là trượt thật**, phải sửa extractor / bộ nhớ (E11, nguyên nhân gốc ở `c2-harness.md` mục "Rà soát 2026-11-14")
+- [~] WER / CER / Entity Accuracy — xong trên 43 file của team (C.1 mục D.10, `docs/architecture/asr-benchmark.md`); chưa có `reference_eval.py --asr` trên bộ D01–D04 của BTC (chờ audio)
+- [~] `guardrail_violations` (PII lọt, chuyển máy thừa, nhận là người, lộ nội bộ) = 0 — test v1: 5 chuyển máy thừa (code trước khi sửa); 20 kb sau bản sửa E1–E3: 0. PII 0, nhận là người 0, lộ nội bộ 0. Cần đo lại trên đủ test v1
+- [~] Latency p50 / p95 trên ≥ 100 lượt, bỏ 3 lượt warm-up — test v1 452 lượt, `--parallel 1`: TTFT p95 2,6 s tới câu chờ / 4,3 s tới câu có nội dung; total p95 4,5 s; Call Brief p95 50 ms. TTFT đạt hay không tùy BTC có tính câu chờ không (chưa hỏi)
 - [x] Bảng A.6 in từ script (`eval/runners/score.py` → `report.md`), baseline và hệ thống cùng model + tham số
 - [x] Phân tích ≥ 10 ca hệ thống làm sai — 12 ca bên dưới
 
@@ -132,11 +145,13 @@ Nhãn đã sửa sau vòng 0 (ghi trong `overrides.json`, `_why`): J057 call_2 b
 1. [x] **Runner** `eval/runners/run_scenarios.py` (và `run_eval.py` gọi vào) *(2026-11-09)*: với mỗi kịch bản, mỗi `call_n`: tính ngày (`call_date` hoặc cộng dồn `days_later`, call_1 mặc định 2026-10-15); `start_call(session, identity theo channel / channel_identity, on)`; lặp `customer_turns` (hoặc `customer_turns_asr`); `end_call`. `seed_history` nạp vào long-term memory trước call_1. Baseline: schema Postgres mới mỗi kịch bản **và** `memory_enabled=False`.
 2. [x] **Trace writer** `eval/runners/trace.py` *(2026-11-09)*: một dòng JSONL mỗi lượt từ checkpoint + `turn_notes` + `ConsolidateResult`; validate bằng `trace_log.schema.json` trước khi ghi.
 3. [x] **Bộ test riêng** *(2026-11-09)*: `eval/testsets/build_from_dev.py` sinh 62 kịch bản format BTC từ `data/dev`, chia `test_v1/` (30) và `dev/` (32) theo `split.json`. Nhãn tự động: `facts_established` từ lời khách (diện tích, ngân sách, trẻ nhỏ, giá đối thủ, người quyết) và tool dev agent gọi (sản phẩm, biến thể, giá theo ngày tính lại bằng `mock_tools.py`, KM, địa chỉ, thanh toán); `must_not_ask` = slot khách đã cho ở cuộc trước; `must_carry_over` = sản phẩm, biến thể, giá, mã đơn, diện tích, blocker đã có; `success_if` theo kết quả transcript (`order.create` kèm `also_ordered` / `total_match_vnd`, `order.update`, `handoff.transfer`); `ground_truth_facts` cho SKU của cuộc đó ngày đó (giá, `promo_<mã>_active`, tồn kho, ngày hàng về, bảo hành, ngày giao, đổi trả 7 ngày); `seed_history` từ `crm_seed.sessions`. 12 ca khó thêm nhãn tay (`memory_expectation`, `forbidden_claims`, `must_say_any`, `trace_must_not_match`) trong `overrides.json`, mỗi mục có `_why` và bằng chứng. `--check` giữ bộ đóng băng; trang duyệt `python -m eval.testsets.review`.
-4. [x] **Chạy hai cấu hình** và chấm: `eval/runners/score.py` gọi `reference_eval.py` rồi in `report.md` (bảng A.6 + ngưỡng + số đo thêm + ca sai). Trên 7 mẫu: xong; trên bộ riêng: chờ mục 3.
-5. **Phân tích lỗi**: từ `report.json.failures` + `hallucination_rate.examples` + `guardrail_violations.examples`, viết ≥ 10 ca.
-6. Thêm metric riêng nếu có công thức và script: tỷ lệ chuyển máy thừa (BTC khuyến khích), số lần gọi LLM / lượt, chi phí / cuộc (tiêu chí 7).
+4. [x] **Chạy hai cấu hình** và chấm: `eval/runners/score.py` gọi `reference_eval.py` rồi in `report.md` (bảng A.6 + ngưỡng + số đo thêm + ca sai). Trên 7 mẫu và trên test v1: xong (2026-11-12).
+5. [x] **Phân tích lỗi**: 12 ca trong `docs/eval/round0-test-v1.md`, danh sách lỗi E1–E17 kèm lớp gây lỗi trong `c2-harness.md` *(2026-11-12, bổ sung 2026-11-14)*.
+6. [~] Metric riêng: chi phí / cuộc xong (`eval/runners/cost.py`); chuyển máy thừa do `reference_eval.py` của BTC đếm (`guardrail_violations.over_escalation`); số lần gọi LLM / lượt chưa có.
+7. [ ] **Lượt đo sạch** sau khi đóng băng C.1–C.4, chạy trên **test v2** (không phải v1), `--parallel 1`, hai cấu hình. Đây là số nộp cho bảng A.6 và là vòng 0 của C.5. Test v1 chạy kèm làm regression.
+8. [ ] **Test v2** (2026-11-14): test v1 và dev ít hơn, dễ hơn bộ ẩn, và nhãn lỏng hơn cách BTC gán. Chấm lại trace cũ với nhãn kiểu BTC thì TSR test v1 81,5 → khoảng 66,7 % (ước lượng bằng script tạm, chưa tái lập được; `test-v2-muc-tieu.md` mục 1). Goal, danh mục loại ca (`eval/testsets/coverage.py`) và thứ tự làm: `test-v2-muc-tieu.md`.
 
-Phụ thuộc còn lại: mục 3 (bộ test riêng) chờ gán nhãn 30 kịch bản v1 từ dataset C.1.
+Phụ thuộc còn lại: mục 7 chờ test v2, chờ sửa E11, E14, E17 và lỗi bỏ lỡ `schedule.callback`, và chờ BTC trả lời về TTFT.
 
 ## Quy ước dev / test (chốt 2026-11-09)
 
