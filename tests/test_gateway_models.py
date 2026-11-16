@@ -36,10 +36,10 @@ def client(monkeypatch):
     monkeypatch.setenv("OPENAI_MODEL", "gpt-5.4-mini")
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts-test")
-    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "")  # empty = no key (deleting would let .env refill it)
     monkeypatch.setenv("HARNESS_JUDGE", "shadow")
-    monkeypatch.delenv("HARNESS_JUDGE_VERIFY", raising=False)
-    monkeypatch.delenv("HARNESS_JUDGE_APPROVE", raising=False)
+    monkeypatch.setenv("HARNESS_JUDGE_VERIFY", "shadow")
+    monkeypatch.setenv("HARNESS_JUDGE_APPROVE", "shadow")
     try:
         with TestClient(create_app(agent=fake_agent())) as c:
             yield c
