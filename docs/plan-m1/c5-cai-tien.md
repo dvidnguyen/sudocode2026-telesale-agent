@@ -2,7 +2,7 @@
 
 > Tiêu chí 5 chiếm **13%**: thu feedback thật, có cơ chế cải tiến không fine-tune model, người phụ trách kiểm soát và đo được chênh lệch giữa hai vòng trên cùng tập test đóng băng. Hoàn thành **M1** trước rồi mới mở rộng lên **M2**.
 >
-> **Báo cáo số đo thực chạy C.5 M1 (`2026-11-16`):** xem [docs/eval/c5-m1-eval-2026-11-16.md](../eval/c5-m1-eval-2026-11-16.md).
+> **Báo cáo số đo thực chạy C.5 M1 (`2026-11-16`):** xem [docs/eval/c5-m1-eval-2026-11-16.md](../eval/c5-m1-eval-2026-11-16.md) · **Slide PDF sơ đồ workflow & các case raise:** [c5-m1-workflow.pdf](c5-m1-workflow.pdf).
 
 ---
 
