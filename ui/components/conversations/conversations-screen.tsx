@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useSearchParams } from "next/navigation"
 import { CircleCheck, PanelRightClose, PanelRightOpen, UserRoundPlus } from "lucide-react"
 
 import { Composer } from "@/components/chat/composer"
@@ -52,6 +53,8 @@ function messagesOf(turns: TurnRow[]): ChatMessage[] {
 // Inbox: calls opened on this gateway (left), the live chat (middle), customer + call facts, Call Brief and
 // memory timeline (right). `user` is the logged-in staff member (null when the auth gate is off).
 export function ConversationsScreen({ user }: { user: StaffUser | null }) {
+  const params = useSearchParams() // ?session=<id> opens that call, ?new=1 opens the new-call dialog (⌘K palette)
+  const wantedSession = params.get("session")
   const [calls, setCalls] = React.useState<CallSummary[] | null>(null)
   const [active, setActive] = React.useState<Active | null>(null)
   // Timeline of the customer of the active call; `for` says which customer it belongs to (stale while loading).
@@ -88,6 +91,25 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
       cancelled = true
     }
   }, [])
+
+  React.useEffect(() => {
+    if (!wantedSession) return
+    let cancelled = false
+    getCall(wantedSession)
+      .then((d) => {
+        if (cancelled) return
+        setActive({
+          sessionId: d.session_id, model: d.model, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
+          customer: d.customer, brief: d.brief, messages: messagesOf(d.turns), turns: d.turns, result: d.result,
+        })
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) setError(errorText(e))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [wantedSession])
 
   const customerId = active?.customer?.status === "known" ? active.customer.customer_id : undefined
   const ended = Boolean(active?.result)
@@ -211,7 +233,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
         selectedId={active?.sessionId ?? null}
         onSelect={(id) => void open(id)}
         onRefresh={() => void refreshCalls()}
-        action={<NewCallDialog onStart={onStart} pending={starting} error={startError} />}
+        action={<NewCallDialog onStart={onStart} pending={starting} error={startError} initialOpen={params.get("new") === "1"} />}
       />
 
       <section className="flex min-h-0 flex-col">

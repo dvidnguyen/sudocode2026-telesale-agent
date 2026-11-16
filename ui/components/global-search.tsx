@@ -3,20 +3,18 @@
 import * as React from "react"
 import { Search } from "lucide-react"
 
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { CommandPalette } from "@/components/command-palette"
 import { Kbd } from "@/components/ui/kbd"
 
-// Global search box in the header. ⌘K / Ctrl+K focuses it. Searching itself (conversations,
-// customers, commands) comes with the command palette; for now it is the entry point only.
+// Header search: looks like an input, opens the ⌘K palette (click or ⌘K / Ctrl+K).
 export function GlobalSearch() {
-  const ref = React.useRef<HTMLInputElement>(null)
+  const [open, setOpen] = React.useState(false)
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
-        ref.current?.focus()
-        ref.current?.select()
+        setOpen((o) => !o)
       }
     }
     window.addEventListener("keydown", onKeyDown)
@@ -24,24 +22,18 @@ export function GlobalSearch() {
   }, [])
 
   return (
-    // Header search: focus only darkens the border (no 3px ring), the native search clear button is
-    // avoided with type="text".
-    <InputGroup className="w-full max-w-md bg-background">
-      <InputGroupAddon>
-        <Search />
-      </InputGroupAddon>
-      <InputGroupInput
-        ref={ref}
-        type="text"
-        inputMode="search"
-        enterKeyHint="search"
-        autoComplete="off"
-        placeholder="Tìm hội thoại, khách hàng, lệnh..."
-        aria-label="Tìm kiếm"
-      />
-      <InputGroupAddon align="inline-end" className="max-md:hidden">
-        <Kbd>⌘K</Kbd>
-      </InputGroupAddon>
-    </InputGroup>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex h-8 w-full max-w-md items-center gap-2 rounded-lg border border-input bg-background px-2.5 text-sm text-muted-foreground transition-colors outline-none hover:border-foreground/40 focus-visible:border-foreground/80"
+        aria-label="Tìm kiếm (⌘K)"
+      >
+        <Search className="size-4 shrink-0" />
+        <span className="flex-1 truncate text-left">Tìm hội thoại, khách hàng, lệnh…</span>
+        <Kbd className="max-md:hidden">⌘K</Kbd>
+      </button>
+      <CommandPalette open={open} onOpenChange={setOpen} />
+    </>
   )
 }

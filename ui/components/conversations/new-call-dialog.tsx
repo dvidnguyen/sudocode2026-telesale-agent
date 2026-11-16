@@ -16,8 +16,8 @@ type Kind = "phone" | "zalo_id" | "fb_id"
 const KIND_LABEL: Record<Kind, string> = { phone: "Số điện thoại (hotline)", zalo_id: "Zalo ID (Zalo OA)", fb_id: "Facebook ID (Fanpage)" }
 
 // "Cuộc mới": who is calling (one identity) and on which day; the gateway resolves the customer and builds the brief.
-export function NewCallDialog({ onStart, pending, error }: { onStart: (identity: Identity, on: string) => Promise<boolean>; pending: boolean; error: string | null }) {
-  const [open, setOpen] = React.useState(false)
+export function NewCallDialog({ onStart, pending, error, initialOpen = false }: { onStart: (identity: Identity, on: string) => Promise<boolean>; pending: boolean; error: string | null; initialOpen?: boolean }) {
+  const [open, setOpen] = React.useState(initialOpen)
   const [kind, setKind] = React.useState<Kind>("phone")
   const [value, setValue] = React.useState("")
   const [on, setOn] = React.useState(DEFAULT_ON)

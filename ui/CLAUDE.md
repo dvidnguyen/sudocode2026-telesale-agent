@@ -48,12 +48,13 @@ ui/
 │   ├── app-sidebar.tsx           Sidebar collapsible="icon": nhóm là Collapsible (ở chế độ icon mọi nhóm bị ép mở), nút thu / mở ở góc phải header, ⌘B
 │   ├── app-header.tsx            Thanh trên vùng content: GlobalSearch ở giữa · phải: Tin nhắn (chấm đỏ nếu có), Thông báo, Trợ giúp, Cài đặt | Avatar.
 │   │                             Chấm đỏ là placeholder tới khi gateway có API. Mobile ẩn Cài đặt + Trợ giúp
-│   ├── global-search.tsx         Ô tìm kiếm ⌘K (focus); focus chỉ đậm viền, không ring 3px; `type="text"` để tránh nút X của trình duyệt; tìm thật đi cùng command palette sau
+│   ├── global-search.tsx         Nút trông như ô tìm kiếm; bấm hoặc ⌘K / Ctrl+K mở CommandPalette
+│   ├── command-palette.tsx       CommandDialog (shadcn command, cmdk): nhóm Hành động (Cuộc gọi mới → /conversations?new=1), Điều hướng (NAV_GROUPS), Hội thoại gần đây (GET /calls → /conversations?session=…); chân có phím tắt. Nền mờ = overlay mặc định của Dialog (bg-black/10 + blur-xs)
 │   ├── current-user-menu.tsx     Server: `getCurrentUser()` rồi render UserMenu; header bọc trong <Suspense> vì đọc cookie (cacheComponents)
 │   ├── user-menu.tsx             Client: avatar (2 chữ cái cuối của display_name) → dropdown tên + email + Đăng xuất (POST /api/auth/logout → /login); user null → GuestMenu
 │   ├── login-form.tsx            Client: FieldGroup + Field, lỗi theo `code` của gateway (invalid_credentials, user_disabled, gateway_down)
 │   ├── section-placeholder.tsx   Empty "Chưa có nội dung" cho route chưa làm
-│   ├── conversations/            ConversationsScreen (client, state của phiên; prop `user` = nhân sự đang đăng nhập từ page.tsx qua getCurrentUser),
+│   ├── conversations/            ConversationsScreen (client, state của phiên; prop `user` = nhân sự đang đăng nhập từ page.tsx qua getCurrentUser; đọc `?session=` để mở cuộc và `?new=1` để mở dialog Cuộc mới),
 │   │                             CallList (tìm, lọc trạng thái / kênh, hàng = avatar, tên, snippet, chip kênh + trạng thái, phụ trách, thời gian tương đối),
 │   │                             CallPanel (3 dòng gọn: tên + trạng thái · SĐT · mã khách · kênh · phụ trách · giờ · ngày gọi · lượt; rồi tab Call Brief / Dòng thời gian tự cuộn, panel không cuộn cả cột),
 │   │                             NewCallDialog (SĐT / Zalo / FB + ngày gọi), EndCallSummary (ConsolidateResult: outcome, writes, summary_ok).
