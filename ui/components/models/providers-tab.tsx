@@ -11,6 +11,17 @@ import { Spinner } from "@/components/ui/spinner"
 import { ApiError, addModel, pingProvider } from "@/lib/api"
 import { ms, relativeTime } from "@/lib/format"
 import type { LlmModel, ProviderStatus } from "@/lib/types"
+import { cn } from "@/lib/utils"
+
+// Green = last ping ok, red = failed, gray = not checked yet.
+function StatusDot({ state }: { state: "ok" | "error" | "unknown" }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("inline-block size-2.5 shrink-0 rounded-full", state === "ok" ? "bg-success" : state === "error" ? "bg-destructive" : "bg-muted-foreground/40")}
+    />
+  )
+}
 
 // Tab Provider: key present or not (never the key), base URL, a manual ping, models the provider lists that are
 // not in the catalog yet (one click adds them, switched off).
@@ -59,6 +70,7 @@ export function ProvidersTab({
         <Card key={p.name} size="sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
+              <StatusDot state={p.last_ping ? (p.last_ping.ok ? "ok" : "error") : "unknown"} />
               {p.label}
               <Badge variant="secondary">{p.kind}</Badge>
             </CardTitle>
@@ -78,13 +90,16 @@ export function ProvidersTab({
               </Badge>
               <span className="text-muted-foreground">mặc định: {p.default_model}</span>
             </div>
-            {p.last_ping ? (
-              <p className={p.last_ping.ok ? "text-muted-foreground" : "text-destructive"}>
-                {p.last_ping.ok ? `Ping ok · ${ms(p.last_ping.ms)}` : `Lỗi: ${p.last_ping.error}`} · {relativeTime(p.last_ping.at)}
-              </p>
-            ) : (
-              <p className="text-muted-foreground">Chưa kiểm tra.</p>
-            )}
+            <p className={cn("flex items-center gap-2", p.last_ping && !p.last_ping.ok ? "text-destructive" : "text-muted-foreground")}>
+              <StatusDot state={p.last_ping ? (p.last_ping.ok ? "ok" : "error") : "unknown"} />
+              {p.last_ping ? (
+                <span>
+                  {p.last_ping.ok ? `Ping ok · ${ms(p.last_ping.ms)}` : `Lỗi: ${p.last_ping.error}`} · {relativeTime(p.last_ping.at)}
+                </span>
+              ) : (
+                <span>Chưa kiểm tra</span>
+              )}
+            </p>
             {p.last_ping?.discovered?.length ? (
               <div className="flex flex-col gap-1.5">
                 <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">

@@ -15,7 +15,7 @@ import type { LlmModel, ModelsSummary, ProviderStatus, RuntimeView } from "@/lib
 
 type Data = { models: LlmModel[]; summary: ModelsSummary; providers: ProviderStatus[]; runtime: RuntimeView }
 
-function Tile({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
+function Tile({ label, value, hint }: { label: string; value: React.ReactNode; hint?: React.ReactNode }) {
   return (
     <Card size="sm">
       <CardHeader>
@@ -71,7 +71,17 @@ export function ModelsScreen() {
             <div className="grid gap-3 md:grid-cols-4">
               <Tile label="Tổng model" value={data.summary.total} />
               <Tile label="Model đang bật" value={data.summary.enabled} />
-              <Tile label="Provider có key" value={data.summary.providers_with_key} hint={`ping ok ${data.summary.providers_ok} · lỗi ${data.summary.providers_failed}`} />
+              <Tile
+                label="Provider có key"
+                value={data.summary.providers_with_key}
+                hint={
+                  <span className="flex items-center gap-3">
+                    <span className="flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full bg-success" />ping ok {data.summary.providers_ok}</span>
+                    <span className="flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full bg-destructive" />lỗi {data.summary.providers_failed}</span>
+                    <span className="flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full bg-muted-foreground/40" />chưa kiểm {Math.max(0, data.summary.providers_with_key - data.summary.providers_ok - data.summary.providers_failed)}</span>
+                  </span>
+                }
+              />
               <Tile label="Chi phí / cuộc" value={usd(data.summary.cost_per_call_usd)} hint={data.summary.calls_priced ? `trung bình ${data.summary.calls_priced} cuộc đã kết thúc có giá` : "cần giá model agent và cuộc đã kết thúc"} />
             </div>
             <Tabs defaultValue="catalog">
