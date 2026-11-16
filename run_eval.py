@@ -50,7 +50,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--no-closing-turn", action="store_true",
                     help="skip the extra agent turn after the last customer turn (BTC 11/2026 adds it)")
     ap.add_argument("--parallel", type=int, default=1, help="scenarios run at a time (latency figures: use 1)")
-    return ap.parse_args(argv)
+    ap.add_argument("--c5-synthetic", action="store_true",
+                    help="authorize C5 processing and model transmission of synthetic-only calls")
+    ap.add_argument("--c5-feedback-out", type=Path,
+                    help="new protected synthetic feedback handoff file (requires C5)")
+    args = ap.parse_args(argv)
+    if args.c5_feedback_out and not args.c5_synthetic:
+        ap.error("--c5-feedback-out requires --c5-synthetic")
+    return args
 
 
 def make_retriever(name: str, log):
@@ -60,7 +67,7 @@ def make_retriever(name: str, log):
     try:
         retriever.warm_up()
     except Exception as exc:  # missing deps, Qdrant down, no index
-        log(f"!! RAG OFF ({name}): {type(exc).__name__}: {exc}. The agent runs without policy documents.")
+        log(f"!! RAG OFF ({name}): {type(exc).__name__}. The agent runs without policy documents.")
         return None
     return retriever
 
@@ -84,8 +91,17 @@ async def amain(args: argparse.Namespace) -> int:
         return 3
     retriever = make_retriever(args.rag, log)
     make_agent = production_agents(retriever=retriever, observer=build_model())
-    rows = await run_all(scenarios, args.config, args.out, run_id, make_agent, log, closing_turn=not args.no_closing_turn,
-                         parallel=args.parallel)
+    c5 = None
+    if args.c5_synthetic:
+        from core.c5 import C5Pipeline
+        c5 = await C5Pipeline.open(synthetic_authorized=True)
+    try:
+        rows = await run_all(scenarios, args.config, args.out, run_id, make_agent, log,
+                             closing_turn=not args.no_closing_turn, parallel=args.parallel, c5=c5,
+                             feedback_out=args.c5_feedback_out)
+    finally:
+        if c5:
+            await c5.close()
     return 0 if rows else 1
 
 
@@ -93,7 +109,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     # psycopg async does not run on ProactorEventLoop (Windows default).
     loop_factory = asyncio.SelectorEventLoop if sys.platform == "win32" else None
-    return asyncio.run(amain(args), loop_factory=loop_factory)
+    with asyncio.Runner(loop_factory=loop_factory) as runner:
+        return runner.run(amain(args))
 
 
 if __name__ == "__main__":

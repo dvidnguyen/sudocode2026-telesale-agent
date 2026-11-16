@@ -43,13 +43,16 @@ def _turn(value):
 
 
 async def collect_feedback(pool, mapping: list[dict], report: dict, *, run_id: str, id_key: bytes,
-                           customer_repeat_evidence: list[dict] | None = None) -> dict:
+                           customer_repeat_evidence: list[dict] | None = None,
+                           synthetic_authorized: bool = False) -> dict:
     """Return whitelisted, pseudonymized metadata; never infer absent evidence.
 
     Customer repeat evidence is externally asserted, not independently verified.
     It is an optional list keyed by scenario_id and call, with a whitelisted slot
     and two customer turn indices; free text is never included in the output.
     """
+    if synthetic_authorized is not True:
+        raise PermissionError("Feedback import requires synthetic authorization")
     _identifier(run_id)
     if not isinstance(id_key, bytes) or len(id_key) < 32:
         _invalid()
@@ -64,11 +67,25 @@ async def collect_feedback(pool, mapping: list[dict], report: dict, *, run_id: s
     carry = system.get("context_carryover_rate")
     if carry is not None and not isinstance(carry, dict):
         _invalid()
+    price_promo = system["hallucination_rate"].get("price_promo_only")
+    if price_promo is not None and not isinstance(price_promo, dict):
+        _invalid()
+    price_value = _metric(price_promo, "value") if price_promo is not None else None
+    price_wrong = _metric(price_promo, "wrong") if price_promo is not None else None
+    price_total = _metric(price_promo, "total") if price_promo is not None else None
+    if price_promo is not None and (
+        any(isinstance(n, bool) or not isinstance(n, int) or n < 0 for n in (price_wrong, price_total))
+        or price_wrong > price_total
+    ):
+        _invalid()
     metrics = {
         "repeat_question_rate": _metric(system["repeat_question_rate"], "value"),
         "context_carryover_rate": _metric(carry, "value") if carry is not None else None,
         "task_success_rate": _metric(system["task_success_rate"], "value"),
         "hallucination_rate": _metric(system["hallucination_rate"], "value"),
+        "hallucination_rate_price_promo": price_value,
+        "hallucination_rate_price_promo_wrong": price_wrong,
+        "hallucination_rate_price_promo_total": price_total,
         "guardrail_violations": _metric(system["guardrail_violations"], "total"),
     }
     calls = []

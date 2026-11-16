@@ -55,6 +55,7 @@ async def test_consolidate_then_brief_through_the_proxy(client):
     result = await memory.consolidate(session_id="S1", customer=HOA, channel="hotline", on="2026-10-15",
                                       messages=CALL_1, turn_notes=NOTES, vault=VAULT)
     assert result.written and result.outcome == "hen_goi_lai"
+    assert result.open_questions_status == "valid" and result.open_questions == []
     assert {w["key"] for w in result.writes} >= {"room_area_m2", "address", "product_advised", "price_quoted_vnd", "blocker"}
     assert next(w for w in result.writes if w["key"] == "address")["value"] == VAULT["[ADDRESS_1]"]  # real address reported
 

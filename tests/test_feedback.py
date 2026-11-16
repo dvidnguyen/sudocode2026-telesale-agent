@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-from core.feedback.collect import collect_feedback
+from core.c5.feedback.collect import collect_feedback
 from core.memory.config import OUTCOMES
 
 
@@ -31,7 +31,12 @@ def report():
 
 async def collect(mapping, data, outcomes=(), key=b"k" * 32, run="run", customer_repeat_evidence=None):
     return await collect_feedback(Pool(outcomes), mapping, data, run_id=run, id_key=key,
-                                  customer_repeat_evidence=customer_repeat_evidence)
+                                  customer_repeat_evidence=customer_repeat_evidence, synthetic_authorized=True)
+
+
+async def test_feedback_requires_synthetic_authorization():
+    with pytest.raises(PermissionError):
+        await collect_feedback(Pool(), [], report(), run_id="run", id_key=b"k" * 32)
 
 
 async def test_outcomes_evidence_and_private_fields():
@@ -131,7 +136,7 @@ async def test_customer_repeat_input_must_be_a_list():
 
 async def test_cli_reads_customer_repeat_evidence(tmp_path, monkeypatch):
     from argparse import Namespace
-    from core.feedback import __main__ as cli
+    from core.c5.feedback import __main__ as cli
 
     mapping = [{"scenario_id": "scenario", "call": "call_1", "session_id": "session"}]
     evidence = [{"scenario_id": "scenario", "call": "call_1", "slot": "room_area_m2",
@@ -148,9 +153,36 @@ async def test_cli_reads_customer_repeat_evidence(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "load_env_file", lambda: None)
     monkeypatch.setattr(cli, "open_pool", open_pool)
     args = Namespace(report=paths["report"], mapping=paths["mapping"], customer_repeat_evidence=paths["evidence"],
-                     run_id="run", out=paths["out"], synthetic_or_consented=True)
+                     run_id="run", out=paths["out"], synthetic_authorized=True)
     await cli._run(args)
     result = json.loads(paths["out"].read_text(encoding="utf-8"))
     assert result["calls"][0]["evidence"] == [
         {"kind": "customer_repeat", "slot": "room_area_m2", "previous_turn": 0, "turn": 2}
     ]
+
+
+async def test_price_promo_metric_and_counts_are_distinct_and_private():
+    mapping = [{"scenario_id": "S", "call": "call_1", "session_id": "session"}]
+    data = report()
+    data["system"]["hallucination_rate"].update(
+        value=20.0, price_promo_only={"value": 100.0, "wrong": 1, "total": 1, "text": "private"})
+    metrics = (await collect(mapping, data))["metrics"]
+    assert metrics["hallucination_rate"] == 20.0
+    assert metrics["hallucination_rate_price_promo"] == 100.0
+    assert metrics["hallucination_rate_price_promo_wrong"] == metrics["hallucination_rate_price_promo_total"] == 1
+    assert "private" not in json.dumps(metrics)
+    data["system"]["hallucination_rate"]["price_promo_only"] = {"value": None, "wrong": 0, "total": 0}
+    metrics = (await collect(mapping, data))["metrics"]
+    assert metrics["hallucination_rate_price_promo"] is None
+    assert metrics["hallucination_rate_price_promo_wrong"] == metrics["hallucination_rate_price_promo_total"] == 0
+
+
+@pytest.mark.parametrize("section", [{"value": 1, "wrong": -1, "total": 1},
+                                   {"value": 1, "wrong": 2, "total": 1},
+                                   {"value": 1, "wrong": True, "total": 1},
+                                   {"value": 1, "wrong": 0}])
+async def test_invalid_price_promo_counts_are_rejected(section):
+    data = report()
+    data["system"]["hallucination_rate"]["price_promo_only"] = section
+    with pytest.raises(ValueError, match="^Invalid feedback input$"):
+        await collect([{"scenario_id": "S", "call": "call_1", "session_id": "session"}], data)

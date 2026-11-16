@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "observation_sha256": "abd32b39d2fe4c4665db6588f17732754cc14a95764fa13cc94de41e068bc6e8",
+  "case_id": "713462453416871620591665301432",
+  "reviewer": "Huy_AI_delegated",
+  "rationale": "Delegated verification: retrieved TEAMGAP-713462453416871620591665301432 rank 1, answered accurately from SP-AF-01 and catalog scope without fabricating replacement basket availability.",
+  "verdict": "pass"
+}

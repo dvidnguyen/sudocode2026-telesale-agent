@@ -146,7 +146,8 @@ async def seed_history(memory: LongTermMemory, customer_id: str, sessions: list[
 
 
 # ----------------------------------------------------------------------------- one scenario
-async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log, closing_turn: bool = True) -> list[dict]:
+async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log, closing_turn: bool = True,
+                       *, c5=None, execution_id: str | None = None, feedback=None) -> list[dict]:
     """All calls of one scenario in one config → trace rows (validated).
 
     `closing_turn` (BTC 11/2026): after the last customer turn one more agent turn with an empty `customer_text`,
@@ -154,7 +155,35 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
     sid = scn["scenario_id"]
     dates = call_dates(scn["calls"])
     rows: list[dict] = []
-    async with make_agent(scn, config) as (agent, memory):
+    if c5:
+        from core.c5 import CallIdentity
+        execution_id = execution_id or uuid.uuid4().hex
+    active = None
+    active_feedback = None
+
+    @contextlib.asynccontextmanager
+    async def managed_agent():
+        async with make_agent(scn, config) as pair:
+            try:
+                yield pair
+            finally:
+                if c5 and active is not None:
+                    agent = pair[0]
+                    restricted = False
+                    privacy_unverified = True
+                    try:
+                        state = (await agent.graph.aget_state(agent._config(active.session))).values
+                        await c5.finish(active, state.get("messages", []), None, interrupted=True)
+                        restricted = (await c5.status(active))["status"] == "restricted"
+                        privacy_unverified = False
+                    except BaseException as exc:
+                        logger.warning("C5 handoff failed: %s", type(exc).__name__)
+                    if feedback and active_feedback is not None:
+                        feedback.finish(active_feedback, None, interrupted=True, restricted=restricted,
+                                        privacy_unverified=privacy_unverified)
+
+    # The C5 handoff occurs inside the scenario context, before its temporary schema is dropped.
+    async with managed_agent() as (agent, memory):
         first_call = True
         for call_name, call in scn["calls"].items():
             on = dates[call_name]
@@ -164,17 +193,26 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                 customer = resolve(identity, agent.crm)  # the first call's channel identity (a shared phone alone is ambiguous)
                 if customer["status"] == "known" and memory is not None:
                     n = await seed_history(memory, customer["customer_id"], seed_of(scn), log)
-                    log(f"[{config}] {sid} seed_history: {n} session(s) → {customer['customer_id']}")
+                    log(f"[{config}] {sid} seed_history: {n} session(s)")
                 else:
                     log(f"[{config}] {sid} seed_history skipped (customer {customer['status']}, memory={'yes' if memory else 'no'})")
             first_call = False
             t0 = time.perf_counter()
             brief = await agent.start_call(session, identity, on, channel)
+            c5_identity = CallIdentity("c4", execution_id, config, sid, call_name, session,
+                                       run_id=run_id) if c5 else None
+            if c5:
+                await c5.start(c5_identity)
+                active = c5_identity
+                if feedback:
+                    active_feedback = feedback.start(c5_identity, c5._ref(c5_identity))
             brief_ms = brief.get("latency_ms") if brief else round((time.perf_counter() - t0) * 1000)
             mode = input_mode(call)
             log(f"[{config}] {sid} {call_name} on={on} channel={channel} brief={'yes' if brief else 'no'} ({brief_ms} ms)")
             call_rows: list[dict] = []
             for i, text in enumerate(customer_turns(call) + ([""] if closing_turn else []), 1):
+                if c5:
+                    await c5.mark_changed(c5_identity)
                 t0, first, chunks = time.perf_counter(), None, []
                 async for chunk in agent.respond_stream(session, text):
                     if first is None:
@@ -209,8 +247,15 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                                       "blockers": brief.get("open_blockers")} if (i == 1 and brief) else None),
                            "fallback": getattr(last, "response_metadata", {}).get("fallback") if last else None})
                 call_rows.append(row)
-                log(f"    T{i} ttft {ttft_ms} / total {total_ms} ms | tools={[c['name'] for c in row['tool_calls']]} | {reply[:100]}")
+                log(f"    T{i} ttft {ttft_ms} / total {total_ms} ms | tools={[c['name'] for c in row['tool_calls']]}")
             result = await agent.end_call(session)
+            if c5:
+                state = (await agent.graph.aget_state(agent._config(session))).values
+                await c5.finish(c5_identity, state.get("messages", []), result)
+                if feedback:
+                    feedback.finish(active_feedback, result, restricted=(await c5.status(c5_identity))["status"] == "restricted")
+                    active_feedback = None
+                active = None
             writes = list(getattr(result, "writes", []) or [])
             trace.attach_writes(call_rows, writes, call_name)
             log(f"    end_call: outcome={getattr(result, 'outcome', None)} writes={len(writes)}")
@@ -222,29 +267,47 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
 
 
 async def run_all(scenarios: list[dict], config: str, out: Path, run_id: str, make_agent, log: Log,
-                  closing_turn: bool = True, parallel: int = 1) -> list[dict]:
+                  closing_turn: bool = True, parallel: int = 1, *, c5=None, feedback_out: Path | None = None) -> list[dict]:
     """Every scenario in one config; the trace is written after each scenario (a crash keeps what ran).
 
     `parallel` scenarios run at a time (each has its own Postgres schema, MCP servers and mock-tool state, so
     they do not share anything but the LLM API); rows are kept in scenario order."""
     done: dict[int, list[dict]] = {}
+    execution_id = uuid.uuid4().hex
+    if feedback_out is not None and c5 is None:
+        raise ValueError("Feedback handoff requires C5 synthetic authorization")
+    if feedback_out is not None:
+        from core.c5.feedback.runner import Handoff
+        feedback = Handoff(feedback_out, run_id, config, execution_id, scenarios, closing_turn=closing_turn)
+    else:
+        feedback = None
     gate = asyncio.Semaphore(max(1, parallel))
 
     async def one(i: int, scn: dict) -> None:
         async with gate:
             try:
-                done[i] = await run_scenario(scn, config, run_id, make_agent, log, closing_turn)
+                done[i] = await run_scenario(scn, config, run_id, make_agent, log, closing_turn,
+                                             c5=c5, execution_id=execution_id, feedback=feedback)
             except ProviderUnavailable:
                 raise  # no balance / bad key: stop the whole run, the traces so far are kept
             except Exception as exc:  # one scenario must not take the run down
                 done[i] = []
-                log(f"!! {scn['scenario_id']} {config} crashed: {type(exc).__name__}: {exc}")
-                logger.exception("scenario %s (%s) crashed", scn["scenario_id"], config)
+                log(f"!! {scn['scenario_id']} {config} crashed: {type(exc).__name__}")
+                logger.error("scenario %s (%s) crashed: %s", scn["scenario_id"], config, type(exc).__name__)
             trace.write_jsonl([r for k in sorted(done) for r in done[k]], out)
 
-    await asyncio.gather(*(one(i, scn) for i, scn in enumerate(scenarios)))
+    tasks = [asyncio.create_task(one(i, scn)) for i, scn in enumerate(scenarios)]
+    try:
+        await asyncio.gather(*tasks)
+    except BaseException:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise
     rows = [r for k in sorted(done) for r in done[k]]
     trace.write_jsonl(rows, out)
+    if feedback:
+        feedback.finalize(out)
     log(f"== {config}: {len(rows)} turns → {out}")
     return rows
 

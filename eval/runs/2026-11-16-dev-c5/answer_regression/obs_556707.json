@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "observation_id": "4cfe7294e7f244df8e0aae02d5a14606",
+  "case_id": "556707525828771194207722382325",
+  "question": "chi tiết giá lõi thay của máy Kangaroo 10 lõi và Karofi 9 lõi",
+  "expected_chunk_id": "TEAMGAP-556707525828771194207722382325",
+  "approved_answer": "Shop co san Bo loi loc thay the RO 1-2-3 Karofi (SKU-WF-CORE) gia niem yet 390.000d, chu ky thay 6-9 thang (3-6 thang voi nuoc gieng khoan). Hien he thong chua co bang gia niem yet rieng cho mang RO (chu ky 24-36 thang), loi chuc nang 5-10 (12-18 thang) va bo loi rieng cua Kangaroo 10 loi; neu khach can bao gia cac loi nay se chuyen nhan vien ky thuat kiem tra them.",
+  "approved_source": "BTC-Data-Vong1-TEAMS/catalog/products.csv (SKU-WF-CORE) + policy/spec-gia-dung.md (SP-WF-02) + chinh-sach-bao-hanh.md (BH-04) [delegated]",
+  "approved_reviewer": "Huy_AI_delegated",
+  "approval_rationale": "Dev J009 call_2: agent bo sot SKU-WF-CORE (390k) va chua neu ro pham vi gia mang RO/loi 5-10/Kangaroo theo BTC data.",
+  "document_sha256": "05903f1f55a21b96c3286b86b3442e18cc34e63fe9cd27ff56de10d92ccab9d3",
+  "model": "openai/gpt-4.1-mini",
+  "call_date": "2026-11-16",
+  "backend": "sparse_colbert",
+  "answer": "Dạ, em kiểm tra ngay ạ. Dạ lõi thay thế chung cho máy lọc nước RO Karofi 9 lõi và Kangaroo 10 lõi là bộ lõi Karofi 1-2-3 giá 390 nghìn đồng ạ. Lõi chức năng và bộ lõi riêng của Kangaroo 10 lõi hiện em chưa có bảng giá cụ thể, nếu anh/chị cần em sẽ chuyển nhân viên kỹ thuật hỗ trợ thêm nhé.",
+  "retrieved_chunk_ids": [
+    "TEAMGAP-556707525828771194207722382325",
+    "FAQ-05",
+    "BH-01",
+    "CL-04"
+  ],
+  "checks": {
+    "answer_nonempty": true,
+    "no_fallback": true,
+    "approved_chunk_retrieved": true
+  },
+  "status": "pending_human_review"
+}

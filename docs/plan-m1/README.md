@@ -43,7 +43,7 @@ Phần lõi của đề (Session Continuity: nhận diện khách, Call Brief, b
 | C.2 Harness Agent | [c2-harness.md](c2-harness.md) | 22% | Để sau, bàn với team | Tình trạng + danh sách việc |
 | C.3 MCP / A2A | [c3-mcp.md](c3-mcp.md) | 15% | Claude (MCP, không A2A) | Plan chi tiết |
 | C.4 Đánh giá | [c4-danh-gia.md](c4-danh-gia.md) | 15% | Sau khi xong C.2 và C.3 | Tình trạng + khung plan |
-| C.5 Cơ chế cải tiến | [c5-cai-tien.md](c5-cai-tien.md) | 13% | Team, chưa bàn | Tình trạng |
+| C.5 Cơ chế cải tiến | [c5-cai-tien.md](c5-cai-tien.md) | 13% | Team | Checklist M1 (Knowledge Gap Loop) xong trên giả lập; xem [báo cáo C.5 M1](../eval/c5-m1-eval-2026-11-16.md) |
 | C.6 Sản phẩm & demo | [c6-san-pham-demo.md](c6-san-pham-demo.md) | 13% | Team. UI: giai đoạn này chỉ test trên CLI | Tình trạng |
 
 ## Tiến độ

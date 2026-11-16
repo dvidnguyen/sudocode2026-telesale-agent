@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "observation_sha256": "1d434c3beb7f9fd032e082a9e7d4be2be9ef1ffa54c7be5fb24b5e9bfe45cd1d",
+  "case_id": "556707525828771194207722382325",
+  "reviewer": "Huy_AI_delegated",
+  "rationale": "Delegated verification: retrieved TEAMGAP-556707525828771194207722382325 rank 1, quoted SKU-WF-CORE 390k VND accurately, explicitly refrained from fabricating RO membrane or Kangaroo prices.",
+  "verdict": "pass"
+}
