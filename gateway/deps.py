@@ -34,3 +34,13 @@ def current_user(request: Request, auth: AuthService = Depends(get_auth)) -> Acc
 def optional_user(request: Request, auth: AuthService = Depends(get_auth)) -> AccessClaims | None:
     """`current_user` when the gate is on; None (no check) when it is off."""
     return current_user(request, auth) if auth_required() else None
+
+
+def supervisor_or_open(request: Request, auth: AuthService = Depends(get_auth)) -> AccessClaims | None:
+    """Writes on the Models page: a supervisor when the gate is on; anyone when it is off."""
+    if not auth_required():
+        return None
+    user = current_user(request, auth)
+    if user.role != "supervisor":
+        raise HTTPException(403, {"code": "forbidden", "message": "cần quyền supervisor"})
+    return user
