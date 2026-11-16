@@ -16,6 +16,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Chạy main theo README trên clone mới (2026-11-16, worktree sạch, venv Python 3.12): `run_eval.py --out runs/full.jsonl` fail vì `runs/` chưa có (log mở trước khi tạo thư mục) → `file_logger` tạo thư mục; `pytest -q` lỗi collect ở `core/asr/tests` khi chưa cài extra `asr` → skip bằng `importorskip("av")`; test run_eval / approve phụ thuộc Jev trong `.env` của máy (gọi thật TypeSafe) → `conftest.py` ghim biến Jev rỗng, test không `pop` biến nữa (`load_env_file` sẽ nạp lại); UUIDv7 fallback cho Python < 3.14 không đơn điệu trong cùng ms → thêm bộ đếm 12 bit (RFC 9562 method 1), `ORDER BY id` đúng thứ tự insert trên 3.11–3.13.
+
 ### Changed
 - Gộp `main` (layout mới PR #33, Jev PR #34, web UI PR #36) vào nhánh dữ liệu M2 (2026-11-16): file của nhánh chuyển
   sang `data/` và `simulator/` ở root (`simulator/dialogue_rules.py`, `judge.py`, `m2/`, `replay.py`,

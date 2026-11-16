@@ -308,7 +308,9 @@ def production_agents(*, retriever=None, observer=None, base_uri: str | None = N
 
 
 def file_logger(path: Path | None):
-    """Print + append to `path` (run.log)."""
+    """Print + append to `path` (run.log). Creates the folder: `--out runs/full.jsonl` on a fresh clone has no `runs/`."""
+    if path:
+        path.parent.mkdir(parents=True, exist_ok=True)
     f = path.open("a", encoding="utf-8") if path else None
 
     def log(msg: str) -> None:

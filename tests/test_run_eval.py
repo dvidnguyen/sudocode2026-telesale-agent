@@ -158,3 +158,11 @@ async def test_run_all_writes_jsonl_and_survives_a_crash(tmp_path):
 def test_run_eval_cli_takes_btc_arguments():
     args = run_eval.parse_args(["--scenarios", "x", "--config", "baseline_no_memory", "--out", "t.jsonl"])
     assert (str(args.scenarios), args.config, str(args.out), args.rag) == ("x", "baseline_no_memory", "t.jsonl", "sparse_colbert")
+
+
+def test_file_logger_creates_the_output_folder(tmp_path):
+    from eval.runners.run_scenarios import file_logger
+
+    log_path = tmp_path / "runs" / "new" / "full.jsonl.log"  # README command on a fresh clone: runs/ does not exist
+    file_logger(log_path)("== start")
+    assert log_path.read_text(encoding="utf-8") == "== start\n"

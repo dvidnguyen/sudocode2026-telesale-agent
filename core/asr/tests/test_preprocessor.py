@@ -3,12 +3,13 @@ from __future__ import annotations
 import wave
 from pathlib import Path
 
-import av
 import pytest
 
 from core.asr.config import ASRConfig
 from core.asr.exceptions import AudioProcessingError
 from core.asr.preprocessor import AudioPreprocessor
+
+av = pytest.importorskip("av", reason="needs the asr extra: pip install -e '.[asr]'")
 
 
 def _write_wav(path: Path, channels: int = 2, sample_rate: int = 8_000, seconds: float = 0.2) -> None:
