@@ -23,10 +23,12 @@ from fastapi.responses import JSONResponse
 from app import CallAgent
 from config.env import load_env_file
 from core.auth import AuthConfig, AuthError, AuthService, init_auth_schema
+from core.kb import KbStore, init_kb_schema
 from core.llm_registry import ConfigStore, ModelStore, RuntimeConfig, init_registry_schema
 from core.memory.db import open_pool
 from gateway.auth_routes import router as auth_router
 from gateway.call_routes import router as call_router
+from gateway.knowledge_routes import router as knowledge_router
 from gateway.models_routes import price_of
 from gateway.models_routes import router as models_router
 
@@ -92,7 +94,7 @@ async def _agent(app: FastAPI, runtime: RuntimeConfig) -> AsyncIterator[None]:
                     memory_enabled=cfg.switches.memory_enabled, retriever=retrievers[rag], mcp=mcp,
                 )
                 agent.harness_filler = cfg.switches.filler
-                app.state.agent, app.state.runtime = agent, cfg
+                app.state.agent, app.state.runtime, app.state.retriever = agent, cfg, retrievers[rag]
                 app.state.applied_at = datetime.now().isoformat(timespec="seconds")
                 log.info("agent ready: %s (rag=%s, judge verify=%s approve=%s)", cfg.model_label(), rag, cfg.judge.verify, cfg.judge.approve)
                 return agent
@@ -113,10 +115,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     async with open_pool() as pool:
         await init_auth_schema(pool)
         await init_registry_schema(pool)
+        await init_kb_schema(pool)
         app.state.auth = AuthService(pool, config)
         app.state.models = ModelStore(pool)
         app.state.config = ConfigStore(pool)
+        app.state.kb = KbStore(pool)
         await app.state.models.seed()
+        await app.state.kb.seed()
         runtime = await load_runtime(app)
         app.state.prices = price_of(await app.state.models.list(), runtime.roles["agent"].provider, runtime.roles["agent"].model)
         async with _agent(app, runtime):
@@ -129,9 +134,11 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.state.rebuild = None  # set by the lifespan when it builds the agent itself
     app.state.calls = {}
     app.state.pings = {}  # provider name → last ping result
+    app.state.retriever = getattr(agent, "_retriever", None) if agent is not None else None  # Tri thức "Thử tìm"
     app.include_router(auth_router)
     app.include_router(call_router)
     app.include_router(models_router)
+    app.include_router(knowledge_router)
 
     @app.exception_handler(AuthError)
     async def auth_error(_: Request, exc: AuthError) -> JSONResponse:
