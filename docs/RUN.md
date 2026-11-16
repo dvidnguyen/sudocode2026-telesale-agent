@@ -123,6 +123,7 @@ Lưu ý:
 | Trang reload liên tục | lỡ chạy `pnpm build` (hoặc hai `pnpm dev`) cùng lúc với `pnpm dev`, chung `ui/.next` | dừng hết, `rm -rf ui/.next`, chạy lại một `pnpm dev` |
 | Sửa `.env` mà giá trị không đổi | biến bị trùng dòng hoặc có comment cùng dòng | `check_env.py` chỉ ra tên biến |
 | Cổng 5432 đã bị chiếm | máy có Postgres khác | đổi `POSTGRES_PORT` và cổng trong `HARNESS_POSTGRES_URI`, rồi `docker compose up -d --wait` |
+| Vài request đầu lỗi 500, log gateway có `AdminShutdown` | Postgres vừa restart / bị tạo lại (`docker compose up`, `install.sh`) khi gateway đang chạy | tự hồi sau vài request; sạch nhất là restart `harness-api` |
 | Inbox trống sau khi restart gateway | danh sách cuộc nằm trong RAM | bình thường; memory khách vẫn còn |
 
 ## Dừng và dọn
