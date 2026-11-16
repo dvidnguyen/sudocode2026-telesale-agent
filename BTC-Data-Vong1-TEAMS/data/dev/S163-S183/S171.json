@@ -1,0 +1,309 @@
+{
+  "session_id": "S171",
+  "journey_id": "J074",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C016",
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0920525898",
+  "call_date": "2026-10-19",
+  "target_sku": "SKU-XM-4L",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S171-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh hỏi Xiaomi Smart 4 Lite cho phòng 15m² ấy. Hôm nay còn hàng không, giá thế nào?",
+      "spoken_text": "Alo em, hôm trước anh hỏi xao mi smart bốn lai cho phòng mười lăm mét vuông ấy. Hôm nay còn hàng không, giá thế nào?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1752a8c9c0d4",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "15m²",
+          "spoken": "mười lăm mét vuông",
+          "value": 15
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S171-T002",
+      "speaker": "A",
+      "text": "Chào anh Phúc, Xiaomi Smart 4 Lite hôm nay còn hàng ạ; giá 2.990.000đ, miễn phí giao hàng và bảo hành 24 tháng. Anh lấy mẫu này hôm nay không ạ?",
+      "spoken_text": "Chào anh Phúc, xao mi smart bốn lai hôm nay còn hàng ạ; giá hai triệu chín trăm chín mươi nghìn, miễn phí giao hàng và bảo hành hai mươi tư tháng. Anh lấy mẫu này hôm nay không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6efa58465ab6",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.990.000đ",
+          "spoken": "hai triệu chín trăm chín mươi nghìn",
+          "value": 2990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "customer_phone": "0920525898",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "list_price_vnd": 2990000,
+            "final_price_vnd": 2990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S171-T003",
+      "speaker": "C",
+      "text": "Ừ, thế anh lấy một cái nhé. Giao về 21 Kim Mã, Ba Đình, Hà Nội, anh trả tiền khi nhận hàng.",
+      "spoken_text": "Ừ, thế anh lấy một cái nhé. Giao về hai mươi mốt Kim Mã, Ba Đình, Hà Nội, anh trả tiền khi nhận hàng.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c4c32566f6f3",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S171-T004",
+      "speaker": "A",
+      "text": "Anh Phúc, em xác nhận đơn Xiaomi Smart 4 Lite, 1 cái giá 2.990.000đ, giao về 21 Kim Mã, Ba Đình, Hà Nội, thanh toán khi nhận hàng; dự kiến giao trong 1–2 ngày làm việc. Đơn được miễn phí giao hàng, bảo hành 24 tháng và bên em sẽ gọi xác nhận trước khi giao; anh xác nhận giúp em thông tin đơn như vậy đúng chưa ạ?",
+      "spoken_text": "Anh Phúc, em xác nhận đơn xao mi smart bốn lai, một cái giá hai triệu chín trăm chín mươi nghìn, giao về hai mươi mốt Kim Mã, Ba Đình, Hà Nội, thanh toán khi nhận hàng; dự kiến giao trong một đến hai ngày làm việc. Đơn được miễn phí giao hàng, bảo hành hai mươi tư tháng và bên em sẽ gọi xác nhận trước khi giao; anh xác nhận giúp em thông tin đơn như vậy đúng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "807a7622e7c8",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.990.000đ",
+          "spoken": "hai triệu chín trăm chín mươi nghìn",
+          "value": 2990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "qty": 1,
+            "customer_phone": "0920525898",
+            "address": "21 Kim Mã, Ba Đình, Hà Nội",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "list_price_vnd": 2990000,
+            "final_price_vnd": 2990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S171-T005",
+      "speaker": "C",
+      "text": "Đúng rồi em, chốt đơn giúp anh nhé.",
+      "spoken_text": "Đúng rồi em, chốt đơn giúp anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e69bb734a329",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "mẫu máy",
+            "kind": "confirm"
+          },
+          {
+            "slot": "số lượng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S171-T006",
+      "speaker": "A",
+      "text": "Đơn của anh đã được tạo, mã OD600007; dự kiến giao ngày 21/10. Đơn COD này bên em sẽ gọi xác nhận trước khi giao, anh nhé.",
+      "spoken_text": "Đơn của anh đã được tạo, mã ô đê sáu trăm nghìn không trăm linh bảy; dự kiến giao ngày hai mươi mốt tháng mười. Đơn cê ô đê này bên em sẽ gọi xác nhận trước khi giao, anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fa76ae8589bc",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600007",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh bảy",
+          "value": "OD600007"
+        },
+        {
+          "kind": "date",
+          "source": "21/10",
+          "spoken": "hai mươi mốt tháng mười",
+          "value": "21/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0920525898",
+            "sku": "SKU-XM-4L",
+            "qty": 1,
+            "price_vnd": 2990000,
+            "payment": "COD",
+            "address": "21 Kim Mã, Ba Đình, Hà Nội",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "order_id": "OD600007",
+            "status": "created",
+            "total_vnd": 2990000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-21"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S171-T007",
+      "speaker": "C",
+      "text": "Ừ, ok em. Cảm ơn em nhé, anh chào em.",
+      "spoken_text": "Ừ, ok em. Cảm ơn em nhé, anh chào em.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7a5eae1659b6",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J074",
+    "call": "call_2",
+    "persona_id": "khach_hoi_ngoai_tai_lieu",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Thanh Bình",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "session_id": "S186",
+  "journey_id": "J082",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C107",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "nam",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_tram107",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-AF-6L",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S186-T001",
+      "speaker": "C",
+      "text": "Shop ơi, nồi chiên Philips 6.2L nhà 5 người dùng có đủ không, giá bao nhiêu em? Chị hỏi ông xã rồi tính nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S186-T002",
+      "speaker": "A",
+      "text": "Nồi 6.2L phù hợp gia đình 5 người ạ; giá hôm nay là 3.990.000đ, bảo hành 12 tháng và được miễn phí giao hàng. Chị tiện để em gọi lại ngày nào, khung giờ nào sau khi mình hỏi anh nhà ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Philips",
+            "category": "gia-dung/noi-chien"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AF-6L",
+                "name": "Nồi chiên không dầu Philips 6.2L",
+                "category": "gia-dung/noi-chien",
+                "list_price_vnd": 3990000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "list_price_vnd": 3990000,
+            "final_price_vnd": 3990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S186-T003",
+      "speaker": "C",
+      "text": "Ừ, để chị hỏi ông xã đã, tối nay 7 giờ em gọi lại nha, chị chào em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S186-T004",
+      "speaker": "A",
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "zalo_tram107",
+            "callback_at": "2026-10-16T19:00",
+            "note": "Gọi lại về nồi chiên Philips 6.2L sau khi khách hỏi ý kiến chồng."
+          },
+          "result": {
+            "callback_id": "CB0006",
+            "customer_phone": "zalo_tram107",
+            "callback_at": "2026-10-16T19:00",
+            "moved_from": null,
+            "note": "Gọi lại về nồi chiên Philips 6.2L sau khi khách hỏi ý kiến chồng."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J082",
+    "call": "call_1",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 4,
+    "ended_by": "customer"
+  }
+}

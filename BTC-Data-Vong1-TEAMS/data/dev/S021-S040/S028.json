@@ -15,12 +15,17 @@
   "outcome": "chot_don",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 15,
+  "n_turns": 7,
   "turns": [
     {
       "turn_id": "S028-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước anh có hỏi cái nồi chiên Lock&Lock 4L đó. Giờ giá sao, có giảm hay tặng gì chưa em?",
+      "text": "Alo em, giờ bên em còn giữ giá đó không? Nếu vẫn vậy thì anh lấy luôn, có gì hỗ trợ thêm cho anh nha.",
+      "spoken_text": "Alo em, giờ bên em còn giữ giá đó không? Nếu vẫn vậy thì anh lấy luôn, có gì hỗ trợ thêm cho anh nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "04a6c85c9402",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,13 +35,44 @@
     {
       "turn_id": "S028-T002",
       "speaker": "A",
-      "text": "Dạ anh Huy, mẫu Lock&Lock 4L hôm nay vẫn 1.890.000đ ạ, chưa có giảm thêm. Hiện còn 2 chiếc và chưa có quà tặng kèm ạ. Nếu anh muốn, em đọc lại luôn cách nhận hàng cho anh ạ?",
+      "text": "Dạ anh Huy, giá hôm nay vẫn là 1.890.000đ, còn hàng 2 cái ạ. Mẫu này đang có miễn phí thu hộ COD 0đ, bảo hành 12 tháng; nếu anh chốt em lên đơn luôn cho anh nhé?",
+      "spoken_text": "Dạ anh Huy, giá hôm nay vẫn là một triệu tám trăm chín mươi nghìn, còn hàng hai cái ạ. Mẫu này đang có miễn phí thu hộ cê ô đê không đồng, bảo hành mười hai tháng; nếu anh chốt em lên đơn luôn cho anh nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3141ee1fd759",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.890.000đ",
+          "spoken": "một triệu tám trăm chín mươi nghìn",
+          "value": 1890000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        }
+      ],
       "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-4L",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AF-4L",
+            "in_stock": true,
+            "qty": 2
+          }
+        },
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-AF-4L",
             "customer_phone": "0925877188",
+            "address": null,
             "on": "2026-10-17"
           },
           "result": {
@@ -60,25 +96,18 @@
             "not_applied_exclusive": [],
             "freeship": false
           }
-        },
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-AF-4L",
-            "on": "2026-10-17"
-          },
-          "result": {
-            "sku": "SKU-AF-4L",
-            "in_stock": true,
-            "qty": 2
-          }
         }
       ]
     },
     {
       "turn_id": "S028-T003",
       "speaker": "C",
-      "text": "Vẫn giá đó hả. Chỗ khác anh thấy 1 triệu 650, bên em bớt được chút nào không?",
+      "text": "Ừ, lên đơn cho anh luôn. Giao 21 Hùng Vương, phường Phú Nhuận, TP. Huế, anh trả tiền khi nhận hàng nha.",
+      "spoken_text": "Ừ, lên đơn cho anh luôn. Giao hai mươi mốt Hùng Vương, phường Phú Nhuận, thành phố Huế, anh trả tiền khi nhận hàng nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9413888cbaa6",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -88,13 +117,36 @@
     {
       "turn_id": "S028-T004",
       "speaker": "A",
-      "text": "Dạ anh Huy, giá hôm nay vẫn 1.890.000đ ạ, em chưa bớt thêm được. Mẫu này hiện chưa có quà tặng kèm, chỉ có COD 0đ ạ. Nếu anh muốn em giữ đơn, em xin địa chỉ nhận hàng của anh ạ?",
+      "text": "Dạ anh Huy, em đọc lại đơn để anh xác nhận nhé: 1 nồi chiên không dầu Lock&Lock 4L, giá 1.890.000đ, giao 21 Hùng Vương, phường Phú Nhuận, TP. Huế, thanh toán COD ạ. Anh xác nhận giúp em đúng thông tin này nhé?",
+      "spoken_text": "Dạ anh Huy, em đọc lại đơn để anh xác nhận nhé: một nồi chiên không dầu lóc en lóc bốn lít, giá một triệu tám trăm chín mươi nghìn, giao hai mươi mốt Hùng Vương, phường Phú Nhuận, thành phố Huế, thanh toán cê ô đê ạ. Anh xác nhận giúp em đúng thông tin này nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "22f5730962e3",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4L",
+          "spoken": "bốn lít",
+          "value": 4
+        },
+        {
+          "kind": "money",
+          "source": "1.890.000đ",
+          "spoken": "một triệu tám trăm chín mươi nghìn",
+          "value": 1890000
+        }
+      ],
       "tool_calls": []
     },
     {
       "turn_id": "S028-T005",
       "speaker": "C",
-      "text": "Bớt không được thì bảo hành với đổi trả sao em? Có gì bù thêm cho anh không?",
+      "text": "Ừ, đúng rồi em.",
+      "spoken_text": "Ừ, đúng rồi em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "51b458e1ab76",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -104,76 +156,31 @@
     {
       "turn_id": "S028-T006",
       "speaker": "A",
-      "text": "Dạ anh Huy, mẫu này bảo hành chính hãng 12 tháng ạ. Nếu anh nhận rồi mà sản phẩm có lỗi kỹ thuật hoặc cần đổi trả thì em hỗ trợ theo chính sách của shop, còn quà tặng thì hiện mẫu này chưa có ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S028-T007",
-      "speaker": "C",
-      "text": "Đổi trả thì trong bao nhiêu ngày em? Nói rõ chút anh mới tính.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S028-T008",
-      "speaker": "A",
-      "text": "Dạ anh Huy, đổi hoặc trả trong 7 ngày từ lúc anh nhận hàng ạ. Nếu sản phẩm có lỗi kỹ thuật do nhà sản xuất thì mình được hỗ trợ theo chính sách bảo hành 12 tháng. Anh muốn em nói tiếp điều kiện đổi trả cụ thể không ạ?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S028-T009",
-      "speaker": "C",
-      "text": "7 ngày đó lỗi kỹ thuật hay anh không thích cũng đổi được em?",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S028-T010",
-      "speaker": "A",
-      "text": "Dạ anh Huy, nếu mình đổi hoặc trả trong 7 ngày thì sản phẩm cần còn nguyên tem nhãn, hộp và chưa qua sử dụng ạ. Nếu anh muốn, em nói luôn trường hợp nào không áp dụng đổi trả cho anh ạ?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S028-T011",
-      "speaker": "C",
-      "text": "Ừ thôi được, vậy lấy cho anh một cái. Giao về 21 Hùng Vương, phường Phú Nhuận, TP. Huế, anh trả tiền khi nhận hàng.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S028-T012",
-      "speaker": "A",
-      "text": "Dạ anh Huy, em đọc lại đơn nhé: 1 nồi chiên không dầu Lock&Lock 4L, giá 1.890.000đ, giao về 21 Hùng Vương, phường Phú Nhuận, TP. Huế, thanh toán COD ạ. Anh xác nhận giúp em đúng thông tin này nhé?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S028-T013",
-      "speaker": "C",
-      "text": "Ừ đúng rồi, lên đơn đi em.",
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "thông tin đơn hàng (sản phẩm, giá, địa chỉ, COD)",
-            "kind": "confirm"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S028-T014",
-      "speaker": "A",
-      "text": "Dạ em đã lên đơn cho anh rồi ạ, mã đơn OD600003. Dự kiến giao ngày 22/10/2026, anh nhận hàng rồi thanh toán COD giúp em nhé ạ.",
+      "text": "Dạ anh Huy, em đã lên đơn OD600037 cho anh rồi ạ. Tổng 1.890.000đ, dự kiến giao 22/10. Anh nhớ để máy nghe giúp em khi bên giao hàng liên hệ nhé.",
+      "spoken_text": "Dạ anh Huy, em đã lên đơn ô đê sáu trăm nghìn không trăm ba mươi bảy cho anh rồi ạ. Tổng một triệu tám trăm chín mươi nghìn, dự kiến giao hai mươi hai tháng mười. Anh nhớ để máy nghe giúp em khi bên giao hàng liên hệ nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4f632db191ef",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600037",
+          "spoken": "ô đê sáu trăm nghìn không trăm ba mươi bảy",
+          "value": "OD600037"
+        },
+        {
+          "kind": "money",
+          "source": "1.890.000đ",
+          "spoken": "một triệu tám trăm chín mươi nghìn",
+          "value": 1890000
+        },
+        {
+          "kind": "date",
+          "source": "22/10",
+          "spoken": "hai mươi hai tháng mười",
+          "value": "22/10"
+        }
+      ],
       "tool_calls": [
         {
           "name": "order.create",
@@ -187,7 +194,7 @@
             "on": "2026-10-17"
           },
           "result": {
-            "order_id": "OD600003",
+            "order_id": "OD600037",
             "status": "created",
             "total_vnd": 1890000,
             "needs_confirmation_call": false,
@@ -197,9 +204,14 @@
       ]
     },
     {
-      "turn_id": "S028-T015",
+      "turn_id": "S028-T007",
       "speaker": "C",
-      "text": "Ok em, vậy là xong rồi. Cảm ơn em nha.",
+      "text": "Ok em, vậy thôi nha.",
+      "spoken_text": "ok em, vậy thôi nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4f89addb1de3",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -207,7 +219,9 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked order.create: read_back_address"
+  ],
   "simulator_log": {
     "scenario_id": "J014",
     "call": "call_2",
@@ -218,14 +232,23 @@
       3,
       3,
       3,
-      3,
-      3,
-      3,
-      3,
       3
     ],
     "outcome": "chot_don",
-    "n_turns": 15,
+    "n_turns": 7,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Quang Sơn",
+      "dialect": "trung",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

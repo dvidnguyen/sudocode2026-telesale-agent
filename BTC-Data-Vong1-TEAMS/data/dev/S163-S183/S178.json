@@ -1,0 +1,144 @@
+{
+  "session_id": "S178",
+  "journey_id": "J078",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C103",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "bac",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.thao.103",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-MB-STER",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "customer",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S178-T001",
+      "speaker": "C",
+      "text": "may tiệt trùng sấy khô Moaz Bebe bn, còn hàng k shop? nhắn lâu chị gọi hotline cho nhanh",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S178-T002",
+      "speaker": "A",
+      "text": "Máy tiệt trùng sấy khô Moaz Bebe giá 1.890.000đ, hiện còn hàng và được miễn phí giao ạ. Nếu tiện, chị gọi hotline để được hỗ trợ nhanh hơn nhé.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Moaz Bebe"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-STER",
+                "name": "Máy tiệt trùng sấy khô Moaz Bebe",
+                "category": "me-be",
+                "list_price_vnd": 1890000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-STER",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-MB-STER",
+            "in_stock": true,
+            "qty": 10
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-STER",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-MB-STER",
+            "list_price_vnd": 1890000,
+            "final_price_vnd": 1890000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S178-T003",
+      "speaker": "C",
+      "text": "ok chị gọi hotline luôn nhé",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S178-T004",
+      "speaker": "A",
+      "text": "Dạ vâng chị, bên em sẵn sàng hỗ trợ chị qua hotline ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S178-T005",
+      "speaker": "C",
+      "text": "ừ chị gọi luôn đây nhé",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "outcome tu_choi != planned hen_goi_lai",
+    "outcome recomputed 2026-11-16 after the come-back rule fix (negation, 'gọi hotline')"
+  ],
+  "simulator_log": {
+    "scenario_id": "J078",
+    "call": "call_1",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "tu_choi",
+    "n_turns": 5,
+    "ended_by": "customer"
+  }
+}

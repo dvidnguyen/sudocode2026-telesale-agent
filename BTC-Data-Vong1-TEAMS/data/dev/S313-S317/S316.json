@@ -1,0 +1,497 @@
+{
+  "session_id": "S316",
+  "journey_id": "J145",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C009",
+  "persona_id": "khach_so_gia",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0992298369",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-SN-TRK",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S316-T001",
+      "speaker": "C",
+      "text": "Alo em, chị chuẩn bị leo Fansipan, đôi HikePro size 43 màu trắng chống nước không, bảo hành bao lâu, giá sao? Chị cũng đang xem áo gió Windbreak size L màu đen.",
+      "spoken_text": "Alo em, chị chuẩn bị leo Fansipan, đôi hai pro size bốn mươi ba màu trắng chống nước không, bảo hành bao lâu, giá sao? Chị cũng đang xem áo gió uynh brếch size L màu đen.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5743f0f34c0d",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S316-T002",
+      "speaker": "A",
+      "text": "Dạ đôi HikePro size 43 màu trắng giá hôm nay là 2.040.000đ; giày không bảo hành và được đổi trả trong 7 ngày theo điều kiện của shop. Áo Windbreak size L màu đen giá 690.000đ ạ.",
+      "spoken_text": "Dạ đôi hai pro size bốn mươi ba màu trắng giá hôm nay là hai triệu không trăm bốn mươi nghìn; giày không bảo hành và được đổi trả trong bảy ngày theo điều kiện của shop. Áo uynh brếch size L màu đen giá sáu trăm chín mươi nghìn ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "55c44486e92d",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.040.000đ",
+          "spoken": "hai triệu không trăm bốn mươi nghìn",
+          "value": 2040000
+        },
+        {
+          "kind": "money",
+          "source": "690.000đ",
+          "spoken": "sáu trăm chín mươi nghìn",
+          "value": 690000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "HikePro"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-SN-TRK",
+                "name": "Giày trekking HikePro",
+                "category": "thoi-trang/giay",
+                "list_price_vnd": 1990000,
+                "attributes": {
+                  "material": "vải lưới + đế EVA",
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-SN-TRK-38-DEN",
+                    "size": 38,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-38-TRANG",
+                    "size": 38,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-38-XAM",
+                    "size": 38,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-39-DEN",
+                    "size": 39,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-39-TRANG",
+                    "size": 39,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-39-XAM",
+                    "size": 39,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-40-DEN",
+                    "size": 40,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-40-TRANG",
+                    "size": 40,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-40-XAM",
+                    "size": 40,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-41-DEN",
+                    "size": 41,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-41-TRANG",
+                    "size": 41,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-41-XAM",
+                    "size": 41,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-42-DEN",
+                    "size": 42,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-42-TRANG",
+                    "size": 42,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-42-XAM",
+                    "size": 42,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-43-DEN",
+                    "size": 43,
+                    "color": "den",
+                    "price_delta_vnd": 50000
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-43-TRANG",
+                    "size": 43,
+                    "color": "trang",
+                    "price_delta_vnd": 50000
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-43-XAM",
+                    "size": 43,
+                    "color": "xam",
+                    "price_delta_vnd": 50000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Windbreak"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-JK-WND",
+                "name": "Áo khoác gió Windbreak",
+                "category": "thoi-trang/ao-khoac",
+                "list_price_vnd": 690000,
+                "attributes": {
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-JK-WND-S-DEN",
+                    "size": "S",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-S-NAVY",
+                    "size": "S",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-S-BE",
+                    "size": "S",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-DEN",
+                    "size": "M",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-NAVY",
+                    "size": "M",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-BE",
+                    "size": "M",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-DEN",
+                    "size": "L",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-NAVY",
+                    "size": "L",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-BE",
+                    "size": "L",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-DEN",
+                    "size": "XL",
+                    "color": "den",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-NAVY",
+                    "size": "XL",
+                    "color": "navy",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-BE",
+                    "size": "XL",
+                    "color": "be",
+                    "price_delta_vnd": 40000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-TRK-43-TRANG",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-SN-TRK-43-TRANG",
+            "in_stock": true,
+            "qty": 9
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SN-TRK-43-TRANG",
+            "customer_phone": "0992298369",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-SN-TRK-43-TRANG",
+            "list_price_vnd": 2040000,
+            "final_price_vnd": 2040000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-WND-L-DEN",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-JK-WND-L-DEN",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-JK-WND-L-DEN",
+            "customer_phone": "0992298369",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-JK-WND-L-DEN",
+            "list_price_vnd": 690000,
+            "final_price_vnd": 690000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S316-T003",
+      "speaker": "C",
+      "text": "Giày có chống nước không em? Áo gió cản gió tốt chứ, chỗ khác chị thấy rẻ hơn, bên em giảm thêm được không?",
+      "spoken_text": "Giày có chống nước không em? Áo gió cản gió tốt chứ, chỗ khác chị thấy rẻ hơn, bên em giảm thêm được không?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "26499e8abbda",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S316-T004",
+      "speaker": "A",
+      "text": "HikePro được ghi chất liệu vải lưới và đế EVA nên em chưa xác nhận được khả năng chống nước; Windbreak bằng polyester, có cản gió và chống nước nhẹ ạ. Đôi giày được miễn phí giao, hai món đều được đổi trả trong 7 ngày theo điều kiện của shop; giày và áo không bảo hành. Chị có muốn lấy hai món với giá đã báo không ạ?",
+      "spoken_text": "hai pro được ghi chất liệu vải lưới và đế EVA nên em chưa xác nhận được khả năng chống nước; uynh brếch bằng polyester, có cản gió và chống nước nhẹ ạ. Đôi giày được miễn phí giao, hai món đều được đổi trả trong bảy ngày theo điều kiện của shop; giày và áo không bảo hành. Chị có muốn lấy hai món với giá đã báo không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "36544f6052a7",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S316-T005",
+      "speaker": "C",
+      "text": "Ừ, có miễn phí giao với đổi trả thì cũng được, nhưng chị để tính thêm rồi gọi lại nha.",
+      "spoken_text": "Ừ, có miễn phí giao với đổi trả thì cũng được, nhưng chị để tính thêm rồi gọi lại nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "39e34d25c904",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S316-T006",
+      "speaker": "A",
+      "text": "Dạ được chị Ngọc, ngày mai thứ Bảy 17/10 chị tiện nghe máy lúc mấy giờ ạ?",
+      "spoken_text": "Dạ được chị Ngọc, ngày mai thứ Bảy mười bảy tháng mười chị tiện nghe máy lúc mấy giờ ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c5563df2c9f7",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "17/10",
+          "spoken": "mười bảy tháng mười",
+          "value": "17/10"
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S316-T007",
+      "speaker": "C",
+      "text": "Khoảng 10 giờ sáng chị nghe được, cảm ơn em, chào em.",
+      "spoken_text": "Khoảng mười giờ sáng chị nghe được, cảm ơn em, chào em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e187b06813cf",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S316-T008",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0992298369",
+            "callback_at": "2026-10-17T10:00",
+            "note": "Gọi lại chị Ngọc về giày HikePro size 43 màu trắng và áo khoác Windbreak size L màu đen."
+          },
+          "result": {
+            "callback_id": "CB0003",
+            "customer_phone": "0992298369",
+            "callback_at": "2026-10-17T10:00",
+            "moved_from": null,
+            "note": "Gọi lại chị Ngọc về giày HikePro size 43 màu trắng và áo khoác Windbreak size L màu đen."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J145",
+    "call": "call_1",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 8,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

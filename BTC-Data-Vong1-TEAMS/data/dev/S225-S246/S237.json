@@ -1,0 +1,199 @@
+{
+  "session_id": "S237",
+  "journey_id": "J107",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C017",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "nam",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_hạnh44",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-MB-PUMP1",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S237-T001",
+      "speaker": "C",
+      "text": "shop ơi Spectra S1 giá bn, còn tặng túi trữ sữa ko? khách cũ có ưu đãi k",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S237-T002",
+      "speaker": "A",
+      "text": "Dạ chị, Spectra S1 hiện giá 4.290.000đ, được miễn phí giao hàng. Quà túi trữ sữa của chương trình trước đã hết, hiện chưa có ưu đãi riêng khách cũ áp dụng cho máy này ạ.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Spectra S1"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-PUMP1",
+                "name": "Máy hút sữa điện đôi Spectra S1",
+                "category": "me-be",
+                "list_price_vnd": 4290000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-BDL-MOM",
+                "name": "Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa",
+                "category": "me-be",
+                "list_price_vnd": 4790000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-MB-PUMP1",
+                    "SKU-MB-MON",
+                    "SKU-MB-BAG"
+                  ],
+                  "saving_vnd": 109000,
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "customer_phone": "0994893949",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "list_price_vnd": 4290000,
+            "final_price_vnd": 4290000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "PUMP-GIFT"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S237-T003",
+      "speaker": "C",
+      "text": "ok chị gọi hotline hỏi thêm cho nhanh nha",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S237-T004",
+      "speaker": "A",
+      "text": "Dạ được chị, khi cần chị nhắn lại đây, em hỗ trợ tiếp ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S237-T005",
+      "speaker": "C",
+      "text": "cho chị xin số hotline nha, chị gọi luôn",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S237-T006",
+      "speaker": "A",
+      "text": "Em sẽ xác minh số hotline rồi báo lại chị qua Zalo, chị tiện nhận phản hồi vào khung giờ nào ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S237-T007",
+      "speaker": "C",
+      "text": "giờ chị tiện nhận nha",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S237-T008",
+      "speaker": "A",
+      "text": "Dạ chị, em sẽ xác minh số hotline và phản hồi chị qua Zalo vào 10 giờ sáng mai, thứ Bảy 17/10 nhé. Em chào chị ạ.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0994893949",
+            "callback_at": "2026-10-17T10:00",
+            "note": "Xác minh số hotline và báo lại qua Zalo cho chị Hạnh"
+          },
+          "result": {
+            "callback_id": "CB0013",
+            "customer_phone": "0994893949",
+            "callback_at": "2026-10-17T10:00",
+            "moved_from": null,
+            "note": "Xác minh số hotline và báo lại qua Zalo cho chị Hạnh"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J107",
+    "call": "call_1",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 8,
+    "ended_by": "agent"
+  }
+}

@@ -12,15 +12,20 @@
   "target_sku": "SKU-FAN-TWR",
   "audio_required": true,
   "planned_outcome": "chot_don",
-  "outcome": "hen_goi_lai",
-  "outcome_source": "tool",
+  "outcome": "tu_choi",
+  "outcome_source": "customer",
   "ended_by": "customer",
   "n_turns": 7,
   "turns": [
     {
       "turn_id": "S026-T001",
       "speaker": "C",
-      "text": "Alo em, chị mới nhắn Facebook hỏi cái quạt tháp Xiaomi Tower Fan đó, giờ bên em còn hết hàng không?",
+      "text": "Alo em, hôm trước chị có hỏi cái quạt tháp Xiaomi Tower Fan đó, giờ bên em còn hàng chưa?",
+      "spoken_text": "Alo em, hôm trước chị có hỏi cái quạt tháp xao mi tao ơ phan đó, giờ bên em còn hàng chưa?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c77bc941562b",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,13 +35,72 @@
     {
       "turn_id": "S026-T002",
       "speaker": "A",
-      "text": "Dạ chị Trang ơi, quạt tháp Xiaomi Tower Fan hiện vẫn hết hàng ạ. Chị muốn em xem mẫu quạt tương đương còn hàng để em báo chị luôn không ạ?",
-      "tool_calls": []
+      "text": "Dạ chị Trang, mẫu quạt tháp Xiaomi Tower Fan hiện vẫn hết hàng ạ. Giá hôm nay của mẫu này là 1.790.000đ, chưa có freeship; em có thể gửi chị mẫu quạt tháp tương đương còn hàng để mình xem tiếp ngay, chị muốn em tìm giúp không ạ?",
+      "spoken_text": "Dạ chị Trang, mẫu quạt tháp xao mi tao ơ phan hiện vẫn hết hàng ạ. Giá hôm nay của mẫu này là một triệu bảy trăm chín mươi nghìn, chưa có freeship; em có thể gửi chị mẫu quạt tháp tương đương còn hàng để mình xem tiếp ngay, chị muốn em tìm giúp không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "dcd6121af739",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.790.000đ",
+          "spoken": "một triệu bảy trăm chín mươi nghìn",
+          "value": 1790000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-TWR",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-FAN-TWR",
+            "in_stock": false,
+            "qty": 0
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-TWR",
+            "customer_phone": "0964252477",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-FAN-TWR",
+            "list_price_vnd": 1790000,
+            "final_price_vnd": 1790000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
     },
     {
       "turn_id": "S026-T003",
       "speaker": "C",
-      "text": "Ừ hôm trước bên em cũng báo hết. Vậy chị đặt trước 1 cái được không, chờ vài ngày cũng được em.",
+      "text": "Ủa bên em nhắn Facebook báo hết hàng mà giờ vẫn chưa có hả em? Nếu chưa có thì chị lấy mẫu tương đương cũng được, em gửi chị xem nha.",
+      "spoken_text": "Ủa bên em nhắn phây búc báo hết hàng mà giờ vẫn chưa có hả em? Nếu chưa có thì chị lấy mẫu tương đương cũng được, em gửi chị xem nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "retry_ok",
+      "spoken_src_sha1": "a57d7c638c31",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -46,13 +110,59 @@
     {
       "turn_id": "S026-T004",
       "speaker": "A",
-      "text": "Dạ hiện em chưa nhận đặt chờ cho mẫu này ạ. Em có thể báo chị mẫu tương đương còn hàng hoặc em ghi nhận để khi có hàng em nhắn lại chị ạ.",
-      "tool_calls": []
+      "text": "Dạ đúng rồi chị, mẫu này vẫn hết hàng ạ. Em gửi chị xem mẫu quạt tháp còn hàng khác ngay nhé, chị muốn em ưu tiên mẫu nào: êm hơn hay gọn hơn ạ?",
+      "spoken_text": "Dạ đúng rồi chị, mẫu này vẫn hết hàng ạ. Em gửi chị xem mẫu quạt tháp còn hàng khác ngay nhé, chị muốn em ưu tiên mẫu nào: êm hơn hay gọn hơn ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f0b57a881950",
+      "spoken_entities": [],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/quat",
+            "query": "quạt tháp",
+            "max_price_vnd": 1790000
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-FAN-TWR",
+                "name": "Quạt tháp Xiaomi Tower Fan",
+                "category": "gia-dung/quat",
+                "list_price_vnd": 1790000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-TWR",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-FAN-TWR",
+            "in_stock": false,
+            "qty": 0
+          }
+        }
+      ]
     },
     {
       "turn_id": "S026-T005",
       "speaker": "C",
-      "text": "Vậy em ghi lại giúp chị, có hàng thì nhắn Zalo cho chị nha.",
+      "text": "Em ưu tiên mẫu êm hơn cho chị nha, rồi gửi chị xem với.",
+      "spoken_text": "Em ưu tiên mẫu êm hơn cho chị nha, rồi gửi chị xem với.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e02575f281d8",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -62,21 +172,65 @@
     {
       "turn_id": "S026-T006",
       "speaker": "A",
-      "text": "Dạ em đã ghi lịch nhắc chị lúc 09:00 ngày 17/10 ạ. Khi có hàng em sẽ báo lại qua Zalo cho chị nhé.",
+      "text": "Dạ chị Trang, em chưa tìm được mẫu quạt tháp nào êm hơn trong tầm 1.790.000đ ạ. Nếu chị muốn, em có thể hẹn lại lúc khác để em kiểm tra thêm mẫu mới về cho mình.",
+      "spoken_text": "Dạ chị Trang, em chưa tìm được mẫu quạt tháp nào êm hơn trong tầm một triệu bảy trăm chín mươi nghìn ạ. Nếu chị muốn, em có thể hẹn lại lúc khác để em kiểm tra thêm mẫu mới về cho mình.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4a07c30eadad",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.790.000đ",
+          "spoken": "một triệu bảy trăm chín mươi nghìn",
+          "value": 1790000
+        }
+      ],
       "tool_calls": [
         {
-          "name": "schedule.callback",
+          "name": "catalog.search",
           "args": {
-            "customer_phone": "0964252477",
-            "callback_at": "2026-10-17T09:00",
-            "note": "Báo lại khi quạt tháp Xiaomi Tower Fan có hàng; khách yêu cầu nhắn Zalo."
+            "category": "gia-dung/quat",
+            "query": "quạt tháp êm hơn",
+            "max_price_vnd": 1790000
           },
           "result": {
-            "callback_id": "CB0003",
-            "customer_phone": "0964252477",
-            "callback_at": "2026-10-17T09:00",
-            "moved_from": null,
-            "note": "Báo lại khi quạt tháp Xiaomi Tower Fan có hàng; khách yêu cầu nhắn Zalo."
+            "items": [],
+            "total": 0
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-TWR",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-FAN-TWR",
+            "in_stock": false,
+            "qty": 0
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/quat",
+            "query": "quạt tháp",
+            "max_price_vnd": 1790000
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-FAN-TWR",
+                "name": "Quạt tháp Xiaomi Tower Fan",
+                "category": "gia-dung/quat",
+                "list_price_vnd": 1790000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
           }
         }
       ]
@@ -84,7 +238,12 @@
     {
       "turn_id": "S026-T007",
       "speaker": "C",
-      "text": "Ừ, chị cần sớm nên có hàng là nhắn Zalo cho chị liền nha em.",
+      "text": "Ừ em, vậy để chị xem thêm rồi tính sau nha.",
+      "spoken_text": "Ừ em, vậy để chị xem thêm rồi tính sau nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1d9cbcc5235b",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -93,7 +252,8 @@
     }
   ],
   "warnings": [
-    "outcome hen_goi_lai != planned chot_don"
+    "blocked agent reply repeating an earlier turn",
+    "outcome tu_choi != planned chot_don"
   ],
   "simulator_log": {
     "scenario_id": "J013",
@@ -107,8 +267,21 @@
       3,
       3
     ],
-    "outcome": "hen_goi_lai",
+    "outcome": "tu_choi",
     "n_turns": 7,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

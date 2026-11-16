@@ -15,19 +15,14 @@
   "outcome": "chot_don",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 9,
+  "n_turns": 7,
   "turns": [
     {
       "turn_id": "S117-T001",
       "speaker": "C",
-      "text": "Alo em, anh hỏi lại cái F-409 còn đúng thông tin hôm trước hông?",
+      "text": "ok em, bên em còn hàng ko, chốt cho anh luôn nha",
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "thông tin quạt Panasonic F-409",
-            "kind": "confirm"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -35,8 +30,20 @@
     {
       "turn_id": "S117-T002",
       "speaker": "A",
-      "text": "Dạ chào anh Trung, quạt Panasonic F-409 vẫn như hôm trước ạ: có remote, hẹn giờ tắt 8 giờ, giá 2.450.000đ và được miễn phí vận chuyển. Bên em vẫn còn hàng. Anh muốn em lên đơn luôn không ạ?",
+      "text": "Dạ anh Trung, quạt này còn hàng 30 chiếc ạ. Giá hôm nay là 2.450.000đ, có freeship và miễn phí thu hộ COD. Anh cho em xin địa chỉ nhận hàng đầy đủ để em lên đơn nhé?",
       "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
         {
           "name": "pricing.get_quote",
           "args": {
@@ -65,25 +72,13 @@
             "not_applied_exclusive": [],
             "freeship": true
           }
-        },
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-FAN-DC1",
-            "on": "2026-10-22"
-          },
-          "result": {
-            "sku": "SKU-FAN-DC1",
-            "in_stock": true,
-            "qty": 30
-          }
         }
       ]
     },
     {
       "turn_id": "S117-T003",
       "speaker": "C",
-      "text": "ok em, lên đơn cho anh nha",
+      "text": "72 Nguyễn Đình Chiểu, phường Đa Kao, quận 1, TP.HCM. COD nha em.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -93,13 +88,13 @@
     {
       "turn_id": "S117-T004",
       "speaker": "A",
-      "text": "Dạ em cảm ơn anh. Anh cho em xin địa chỉ giao hàng đầy đủ (số nhà, đường, phường/quận, tỉnh/thành) để em lên đơn ạ.",
+      "text": "Dạ anh Trung, em đọc lại đơn mình: 1 quạt đứng DC inverter Panasonic F-409, giá 2.450.000đ, giao về 72 Nguyễn Đình Chiểu, phường Đa Kao, quận 1, TP.HCM, thanh toán COD ạ. Anh xác nhận giúp em là chốt đúng đơn này nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S117-T005",
       "speaker": "C",
-      "text": "72 Nguyễn Đình Chiểu, phường Đa Kao, quận 1, TP.HCM nha em",
+      "text": "ok em chốt nha",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -109,23 +104,7 @@
     {
       "turn_id": "S117-T006",
       "speaker": "A",
-      "text": "Dạ em đọc lại đơn ạ: 1 quạt Panasonic F-409, giá 2.450.000đ, miễn phí vận chuyển, giao về 72 Nguyễn Đình Chiểu, phường Đa Kao, quận 1, TP.HCM, dự kiến 1–2 ngày làm việc. Anh thanh toán khi nhận hàng hay chuyển khoản ạ?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S117-T007",
-      "speaker": "C",
-      "text": "thu tien khi nhan hang nha em",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S117-T008",
-      "speaker": "A",
-      "text": "Dạ em lên đơn rồi ạ, mã đơn OD600030, dự kiến giao 24/10. Vì đơn trên 2 triệu nên shop sẽ gọi xác nhận trước khi giao anh nhé.",
+      "text": "Dạ anh Trung, em đã lên đơn OD600027 cho mình rồi ạ. Tổng tiền 2.450.000đ, dự kiến giao 24/10; đơn COD này bên em sẽ gọi xác nhận trước khi giao nhé.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -139,7 +118,7 @@
             "on": "2026-10-22"
           },
           "result": {
-            "order_id": "OD600030",
+            "order_id": "OD600027",
             "status": "created",
             "total_vnd": 2450000,
             "needs_confirmation_call": true,
@@ -149,9 +128,9 @@
       ]
     },
     {
-      "turn_id": "S117-T009",
+      "turn_id": "S117-T007",
       "speaker": "C",
-      "text": "ok em",
+      "text": "ok em, cảm ơn nha",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -170,11 +149,10 @@
       2,
       2,
       2,
-      2,
       2
     ],
     "outcome": "chot_don",
-    "n_turns": 9,
+    "n_turns": 7,
     "ended_by": "customer"
   }
 }

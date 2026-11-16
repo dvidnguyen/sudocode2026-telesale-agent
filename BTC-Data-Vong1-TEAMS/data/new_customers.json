@@ -1,0 +1,170 @@
+{
+  "description": "Khách do team tạo, KHÔNG có trong catalog/crm_seed.json của BTC (file BTC giữ nguyên): ca B23 'khách mới, không có trong CRM' và để đủ ≥ 60 khách đa phiên (M2, quyết định 2026-11-16). Tên, SĐT, Zalo / FB id là dữ liệu giả. Mock CRM của BTC không biết các khách này: crm.get_customer trả found=false; từ cuộc thứ 2 agent phải nhớ bằng bộ nhớ của mình.",
+  "customers": [
+    {
+      "customer_id": "C101",
+      "name": "Hằng",
+      "honorific": "chị",
+      "phone": "0330112648",
+      "zalo_id": "zalo_hang101",
+      "fb_id": "fb.hang.101",
+      "region": "bac",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C102",
+      "name": "Dũng",
+      "honorific": "anh",
+      "phone": "0340120567",
+      "zalo_id": "zalo_dung102",
+      "fb_id": "fb.dung.102",
+      "region": "bac",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C103",
+      "name": "Thảo",
+      "honorific": "chị",
+      "phone": "0350128486",
+      "zalo_id": "zalo_thao103",
+      "fb_id": "fb.thao.103",
+      "region": "bac",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C104",
+      "name": "Quân",
+      "honorific": "anh",
+      "phone": "0360136405",
+      "zalo_id": "zalo_quan104",
+      "fb_id": "fb.quan.104",
+      "region": "bac",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C105",
+      "name": "Liên",
+      "honorific": "cô",
+      "phone": "0370144324",
+      "zalo_id": "zalo_lien105",
+      "fb_id": "fb.lien.105",
+      "region": "bac",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C106",
+      "name": "Phúc",
+      "honorific": "anh",
+      "phone": "0380152243",
+      "zalo_id": "zalo_phuc106",
+      "fb_id": "fb.phuc.106",
+      "region": "nam",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C107",
+      "name": "Trâm",
+      "honorific": "chị",
+      "phone": "0390160162",
+      "zalo_id": "zalo_tram107",
+      "fb_id": "fb.tram.107",
+      "region": "nam",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C108",
+      "name": "Khang",
+      "honorific": "anh",
+      "phone": "0320168081",
+      "zalo_id": "zalo_khang108",
+      "fb_id": "fb.khang.108",
+      "region": "nam",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C109",
+      "name": "Vy",
+      "honorific": "chị",
+      "phone": "0330176000",
+      "zalo_id": "zalo_vy109",
+      "fb_id": "fb.vy.109",
+      "region": "nam",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C110",
+      "name": "Tài",
+      "honorific": "chú",
+      "phone": "0340183919",
+      "zalo_id": "zalo_tai110",
+      "fb_id": "fb.tai.110",
+      "region": "nam",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C111",
+      "name": "Hương",
+      "honorific": "chị",
+      "phone": "0350191838",
+      "zalo_id": "zalo_huong111",
+      "fb_id": "fb.huong.111",
+      "region": "trung",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C112",
+      "name": "Bảo",
+      "honorific": "anh",
+      "phone": "0360199757",
+      "zalo_id": "zalo_bao112",
+      "fb_id": "fb.bao.112",
+      "region": "trung",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C113",
+      "name": "Xuân",
+      "honorific": "cô",
+      "phone": "0370207676",
+      "zalo_id": "zalo_xuan113",
+      "fb_id": "fb.xuan.113",
+      "region": "trung",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C114",
+      "name": "Diễm",
+      "honorific": "chị",
+      "phone": "0380215595",
+      "zalo_id": "zalo_diem114",
+      "fb_id": "fb.diem.114",
+      "region": "trung",
+      "sessions": [],
+      "orders": []
+    },
+    {
+      "customer_id": "C115",
+      "name": "Tín",
+      "honorific": "anh",
+      "phone": "0390223514",
+      "zalo_id": "zalo_tin115",
+      "fb_id": "fb.tin.115",
+      "region": "trung",
+      "sessions": [],
+      "orders": []
+    }
+  ]
+}

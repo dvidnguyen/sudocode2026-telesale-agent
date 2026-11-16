@@ -14,13 +14,13 @@
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
-  "ended_by": "agent",
+  "ended_by": "customer",
   "n_turns": 8,
   "turns": [
     {
       "turn_id": "S091-T001",
       "speaker": "C",
-      "text": "shop ơi, cái AirPure Mini này phòng 10m2 có đủ ko",
+      "text": "Em ơi, cái AirPure Mini này phòng 10m2 có đủ xài hông?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,12 +30,12 @@
     {
       "turn_id": "S091-T002",
       "speaker": "A",
-      "text": "Dạ đủ anh ạ, AirPure Mini lọc cho phòng tới 12m², phòng 10m² thì thoải mái. Anh cần em báo giá luôn không ạ?",
+      "text": "Dạ anh Thắng, phòng 10m2 thì AirPure Mini đủ dùng ạ. Mẫu này phù hợp tới 12m2, để bàn gọn, bảo hành 24 tháng.",
       "tool_calls": [
         {
           "name": "catalog.search",
           "args": {
-            "sku": "SKU-AP-MINI"
+            "query": "AirPure Mini"
           },
           "result": {
             "items": [
@@ -61,7 +61,7 @@
     {
       "turn_id": "S091-T003",
       "speaker": "C",
-      "text": "ok em, cho anh coi thêm chút",
+      "text": "ok em, phòng 10m2 là ổn ha",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -71,13 +71,13 @@
     {
       "turn_id": "S091-T004",
       "speaker": "A",
-      "text": "Dạ anh cứ xem thêm thoải mái ạ. Anh tiện nghe máy vào lúc nào để em gọi lại tư vấn tiếp ạ?",
+      "text": "Dạ anh, phòng 10m2 là ổn ạ. Nếu anh muốn em xem thêm mẫu nào êm hơn hoặc có khóa trẻ em thì em tra tiếp cho anh.",
       "tool_calls": []
     },
     {
       "turn_id": "S091-T005",
       "speaker": "C",
-      "text": "tầm 7h tối em gọi lại cho anh nha",
+      "text": "ok em, để anh xem thêm nha",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -87,21 +87,21 @@
     {
       "turn_id": "S091-T006",
       "speaker": "A",
-      "text": "Dạ vâng, 7 giờ tối nay em gọi lại cho anh ạ. Anh xem thêm thoải mái nhé.",
+      "text": "Dạ anh Thắng, em đã hẹn gọi lại anh lúc 10 giờ sáng ngày 16/10 ạ. Khi đó em sẽ tư vấn tiếp mẫu phù hợp phòng 10m2 cho anh.",
       "tool_calls": [
         {
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0905154382",
-            "callback_at": "2026-10-15T19:00",
-            "note": "Anh Thắng xem thêm máy lọc không khí AirPure Mini cho phòng 10m2, gọi lại tư vấn và báo giá"
+            "callback_at": "2026-10-16T10:00",
+            "note": "Khách muốn xem thêm, gọi lại tư vấn AirPure Mini và mẫu phù hợp phòng 10m2."
           },
           "result": {
-            "callback_id": "CB0004",
+            "callback_id": "CB0121",
             "customer_phone": "0905154382",
-            "callback_at": "2026-10-15T19:00",
+            "callback_at": "2026-10-16T10:00",
             "moved_from": null,
-            "note": "Anh Thắng xem thêm máy lọc không khí AirPure Mini cho phòng 10m2, gọi lại tư vấn và báo giá"
+            "note": "Khách muốn xem thêm, gọi lại tư vấn AirPure Mini và mẫu phù hợp phòng 10m2."
           }
         }
       ]
@@ -109,14 +109,9 @@
     {
       "turn_id": "S091-T007",
       "speaker": "C",
-      "text": "ok em, 7h tối gọi anh nha",
+      "text": "ok em, 10h mai gọi anh nha",
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "thời gian gọi lại",
-            "kind": "confirm"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -124,11 +119,13 @@
     {
       "turn_id": "S091-T008",
       "speaker": "A",
-      "text": "Dạ vâng, 7 giờ tối em gọi lại cho anh ạ. Anh nghỉ ngơi nhé.",
+      "text": "Dạ anh Thắng, em đã ghi lịch 10 giờ sáng ngày 16/10 rồi ạ. Em sẽ gọi lại đúng giờ đó để tư vấn tiếp cho anh.",
       "tool_calls": []
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked repeated schedule.callback 2026-10-16T10:00"
+  ],
   "simulator_log": {
     "scenario_id": "J041",
     "call": "call_1",
@@ -143,6 +140,6 @@
     ],
     "outcome": "hen_goi_lai",
     "n_turns": 8,
-    "ended_by": "agent"
+    "ended_by": "customer"
   }
 }

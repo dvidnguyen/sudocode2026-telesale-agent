@@ -14,13 +14,18 @@
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
-  "ended_by": "agent",
+  "ended_by": "customer",
   "n_turns": 6,
   "turns": [
     {
       "turn_id": "S141-T001",
       "speaker": "C",
-      "text": "Alo em, xe đẩy gấp gọn Joie Pact này bé 7 tháng dùng được không, với nó nặng bao nhiêu và có mang lên máy bay được không em?",
+      "text": "Alo em, chị đang để ý cái xe đẩy gấp gọn Joie Pact cho bé 7 tháng. Cái này nặng bao nhiêu, có mang lên máy bay được không em?",
+      "spoken_text": "Alo em, chị đang để ý cái xe đẩy gấp gọn giôi pắc cho bé bảy tháng. Cái này nặng bao nhiêu, có mang lên máy bay được không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "571e09ccf55e",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,36 +35,37 @@
     {
       "turn_id": "S141-T002",
       "speaker": "A",
-      "text": "Dạ Joie Pact dùng được từ sơ sinh đến khoảng 4 tuổi, bé 7 tháng nhà mình dùng tốt ạ, máy nặng 6kg và gấp gọn một tay. Em này đủ chuẩn xách tay lên máy bay theo công bố của hãng, nhưng tuỳ từng hãng bay nên chị kiểm tra lại với hãng trước khi đi ạ. Chị có muốn em báo giá và tồn kho mẫu này luôn không?",
-      "tool_calls": [
+      "text": "Dạ chị, Joie Pact nặng 6kg, gấp một tay và theo công bố hãng thì đủ chuẩn xách tay khi đi máy bay ạ. Bé 7 tháng dùng được luôn, em có thể xem thêm màu đang còn hàng cho chị nếu mình cần.",
+      "spoken_text": "Dạ chị, giôi pắc nặng sáu cân, gấp một tay và theo công bố hãng thì đủ chuẩn xách tay khi đi máy bay ạ. Bé bảy tháng dùng được luôn, em có thể xem thêm màu đang còn hàng cho chị nếu mình cần.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d85231a18423",
+      "spoken_entities": [
         {
-          "name": "catalog.search",
-          "args": {
-            "query": "Joie Pact"
-          },
-          "result": {
-            "items": [
-              {
-                "sku": "SKU-MB-STR1",
-                "name": "Xe đẩy gấp gọn Joie Pact",
-                "category": "me-be",
-                "list_price_vnd": 3490000,
-                "attributes": {
-                  "max_weight_kg": 22,
-                  "warranty_months": 12
-                },
-                "variants": []
-              }
-            ],
-            "total": 1
-          }
+          "kind": "unit",
+          "source": "6kg",
+          "spoken": "sáu cân",
+          "value": 6
         }
-      ]
+      ],
+      "tool_calls": []
     },
     {
       "turn_id": "S141-T003",
       "speaker": "C",
-      "text": "Ừ em, để chị hỏi ông xã đã rồi chị gọi lại sau nha. Chị hẹn 9 giờ sáng thứ Hai tuần sau em nhé.",
+      "text": "Ừ em, để chị hỏi ông xã đã rồi chị gọi lại sau nha. 9 giờ sáng thứ Hai tuần sau em nghe máy giúp chị.",
+      "spoken_text": "Ừ em, để chị hỏi ông xã đã rồi chị gọi lại sau nha. chín giờ sáng thứ Hai tuần sau em nghe máy giúp chị.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "58b17c1dd77b",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "9 giờ",
+          "spoken": "chín giờ",
+          "value": "09:00"
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -69,21 +75,39 @@
     {
       "turn_id": "S141-T004",
       "speaker": "A",
-      "text": "Dạ em ghi nhận rồi ạ. Thứ Hai 26/10 shop em nghỉ nội bộ nên em xin phép gọi lại chị lúc 9 giờ sáng thứ Ba 27/10, báo giá và tình trạng hàng xe đẩy Joie Pact nhé. Khung giờ đó chị thấy tiện không ạ?",
+      "text": "Dạ chị, em đã ghi lịch gọi lại lúc 9 giờ sáng thứ Ba 27/10 giúp chị rồi ạ. Hôm đó bên em sẽ gọi lại về xe đẩy Joie Pact cho mình nhé.",
+      "spoken_text": "Dạ chị, em đã ghi lịch gọi lại lúc chín giờ sáng thứ Ba hai mươi bảy tháng mười giúp chị rồi ạ. Hôm đó bên em sẽ gọi lại về xe đẩy giôi pắc cho mình nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f3a72af1c0c7",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "9 giờ",
+          "spoken": "chín giờ",
+          "value": "09:00"
+        },
+        {
+          "kind": "date",
+          "source": "27/10",
+          "spoken": "hai mươi bảy tháng mười",
+          "value": "27/10"
+        }
+      ],
       "tool_calls": [
         {
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0956517883",
-            "callback_at": "2026-10-27T09:00",
-            "note": "Khách hỏi xe đẩy Joie Pact cho bé 7 tháng, cần hỏi ý kiến chồng rồi quyết định; hẹn gọi lại báo giá và tồn kho"
+            "callback_at": "2026-10-26T09:00",
+            "note": "Khách hẹn gọi lại về xe đẩy Joie Pact, đã hỏi ý kiến ông xã."
           },
           "result": {
-            "callback_id": "CB0001",
+            "callback_id": "CB0073",
             "customer_phone": "0956517883",
             "callback_at": "2026-10-27T09:00",
-            "moved_from": null,
-            "note": "Khách hỏi xe đẩy Joie Pact cho bé 7 tháng, cần hỏi ý kiến chồng rồi quyết định; hẹn gọi lại báo giá và tồn kho"
+            "moved_from": "2026-10-26T09:00",
+            "note": "Khách hẹn gọi lại về xe đẩy Joie Pact, đã hỏi ý kiến ông xã."
           }
         }
       ]
@@ -91,9 +115,26 @@
     {
       "turn_id": "S141-T005",
       "speaker": "C",
-      "text": "Ừ em, 9 giờ sáng thứ Ba cũng được nha. Em gọi lại chị lúc đó nhé.",
+      "text": "Ủa em ghi nhầm rồi, chị hẹn 9 giờ sáng thứ Hai tuần sau nha. Em sửa lại giúp chị, chị hỏi ông xã rồi sẽ nghe máy.",
+      "spoken_text": "Ủa em ghi nhầm rồi, chị hẹn chín giờ sáng thứ Hai tuần sau nha. Em sửa lại giúp chị, chị hỏi ông xã rồi sẽ nghe máy.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "70e2dd310421",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "9 giờ",
+          "spoken": "chín giờ",
+          "value": "09:00"
+        }
+      ],
       "events": {
-        "reasked_slots": [],
+        "reasked_slots": [
+          {
+            "slot": "call_time",
+            "kind": "confirm"
+          }
+        ],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -101,7 +142,25 @@
     {
       "turn_id": "S141-T006",
       "speaker": "A",
-      "text": "Dạ vâng, em hẹn chị 9 giờ sáng thứ Ba 27/10 ạ. Em chúc chị buổi chiều vui vẻ, em cảm ơn chị.",
+      "text": "Dạ chị, em xin lỗi vì ghi nhầm lịch. Lịch của mình đã bị dời sang 9 giờ sáng thứ Ba 27/10 rồi ạ, em sẽ giữ đúng khung đó để gọi lại cho chị về xe đẩy Joie Pact nhé.",
+      "spoken_text": "Dạ chị, em xin lỗi vì ghi nhầm lịch. Lịch của mình đã bị dời sang chín giờ sáng thứ Ba hai mươi bảy tháng mười rồi ạ, em sẽ giữ đúng khung đó để gọi lại cho chị về xe đẩy giôi pắc nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d23463ad2f3a",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "9 giờ",
+          "spoken": "chín giờ",
+          "value": "09:00"
+        },
+        {
+          "kind": "date",
+          "source": "27/10",
+          "spoken": "hai mươi bảy tháng mười",
+          "value": "27/10"
+        }
+      ],
       "tool_calls": []
     }
   ],
@@ -119,6 +178,19 @@
     ],
     "outcome": "hen_goi_lai",
     "n_turns": 6,
-    "ended_by": "agent"
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

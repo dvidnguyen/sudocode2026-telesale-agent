@@ -12,15 +12,15 @@
   "target_sku": "SKU-FAN-DC1",
   "audio_required": false,
   "planned_outcome": "hen_goi_lai",
-  "outcome": "chua_mua",
-  "outcome_source": "simulator",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 11,
+  "n_turns": 10,
   "turns": [
     {
       "turn_id": "S116-T001",
       "speaker": "C",
-      "text": "con F-409 do co hen gio tat k em",
+      "text": "ủa bên em nhắn Facebook báo quạt này có remote với hẹn giờ tắt ko em",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,29 +30,29 @@
     {
       "turn_id": "S116-T002",
       "speaker": "A",
-      "text": "Dạ có anh, lịch gọi lại của anh hôm qua em đã ghi rồi ạ. Em nhắc anh là mình hẹn khoảng 18h hôm nay em gọi lại về quạt Panasonic F-409 nhé ạ.",
+      "text": "Dạ anh Trung, quạt Panasonic F-409 có remote và hẹn giờ 8 giờ ạ. Nếu anh cần em nhắn thêm phần nào của mẫu này, em kiểm tiếp cho anh nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S116-T003",
       "speaker": "C",
-      "text": "anh hoi may co hen gio tat k ma, sao noi chuyen hen goi hoai vay",
+      "text": "ok em, để anh xem thêm",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
-        "agent_unresponsive": true
+        "agent_unresponsive": false
       }
     },
     {
       "turn_id": "S116-T004",
       "speaker": "A",
-      "text": "Dạ em xin lỗi anh, em hiểu nhầm ý anh ạ. Quạt F-409 có hẹn giờ tắt, em kiểm tra lại thông số cho anh ngay ạ.",
+      "text": "Dạ anh Trung, em ghi nhận mình đang xem thêm ạ. Khi anh tiện chốt, em hỗ trợ tiếp ngay cho mình nhé.",
       "tool_calls": []
     },
     {
       "turn_id": "S116-T005",
       "speaker": "C",
-      "text": "u co remote k em",
+      "text": "ok em, để anh coi thêm nha",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -62,15 +62,20 @@
     {
       "turn_id": "S116-T006",
       "speaker": "A",
-      "text": "Dạ có anh, quạt Panasonic F-409 có remote ạ. Em kiểm tra thêm giúp anh nhé.",
+      "text": "Dạ anh Trung, em ghi nhận mình đang xem thêm ạ. Khi anh tiện, em hẹn gọi lại cho mình vào khung giờ nào để em nhắn tiếp cho anh nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S116-T007",
       "speaker": "C",
-      "text": "uk vay anh goi hotline cho nhanh nha, ben em nghe may gio do k",
+      "text": "tối sau 7h em gọi lại nha",
       "events": {
-        "reasked_slots": [],
+        "reasked_slots": [
+          {
+            "slot": "khung giờ gọi lại",
+            "kind": "open"
+          }
+        ],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -78,13 +83,29 @@
     {
       "turn_id": "S116-T008",
       "speaker": "A",
-      "text": "Dạ có anh, tổng đài em làm việc Thứ Hai đến Thứ Bảy 08:00–21:00, Chủ nhật 09:00–18:00 ạ. Anh cần em hỗ trợ gì thêm về F-409 thì nhắn em nhé.",
-      "tool_calls": []
+      "text": "Dạ anh Trung, em đã hẹn gọi lại lúc 7 giờ tối hôm nay cho mình rồi ạ. Khi đó em nhắc lại đúng mẫu quạt Panasonic F-409 và phần anh đang cần xem thêm nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0928144976",
+            "callback_at": "2026-10-17T19:00",
+            "note": "Khách hẹn gọi lại sau 7h tối để xem thêm quạt Panasonic F-409."
+          },
+          "result": {
+            "callback_id": "CB0063",
+            "customer_phone": "0928144976",
+            "callback_at": "2026-10-17T19:00",
+            "moved_from": null,
+            "note": "Khách hẹn gọi lại sau 7h tối để xem thêm quạt Panasonic F-409."
+          }
+        }
+      ]
     },
     {
       "turn_id": "S116-T009",
       "speaker": "C",
-      "text": "ok em, vay anh goi hotline lien nha",
+      "text": "ok em, tối sau 7h nhắn anh nha",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -94,22 +115,12 @@
     {
       "turn_id": "S116-T010",
       "speaker": "A",
-      "text": "Dạ được anh, tổng đài em nghe máy Thứ Hai đến Thứ Bảy 08:00–21:00, Chủ nhật 09:00–18:00 ạ. Nếu anh cần em hỗ trợ thêm về F-409 thì nhắn em nhé.",
+      "text": "Dạ anh Trung, em sẽ nhắn lại sau 7 giờ tối hôm nay cho mình ạ.",
       "tool_calls": []
-    },
-    {
-      "turn_id": "S116-T011",
-      "speaker": "C",
-      "text": "uh de anh goi day",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
     }
   ],
   "warnings": [
-    "outcome chua_mua != planned hen_goi_lai"
+    "blocked agent reply repeating an earlier turn"
   ],
   "simulator_log": {
     "scenario_id": "J049",
@@ -121,12 +132,11 @@
       3,
       3,
       3,
-      3,
-      3,
-      3
+      2,
+      2
     ],
-    "outcome": "chua_mua",
-    "n_turns": 11,
+    "outcome": "hen_goi_lai",
+    "n_turns": 10,
     "ended_by": "customer"
   }
 }

@@ -1,0 +1,153 @@
+{
+  "session_id": "S148",
+  "journey_id": "J063",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C031",
+  "persona_id": "khach_so_gia",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0985003703",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-AP-X",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S148-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị hỏi cái máy, giờ chị lấy cái em báo hôm trước, đổi luôn máy cũ nhé. Chỗ khác chị thấy rẻ hơn, bên em giảm thêm được không? Giao 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, chị trả lúc nhận.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S148-T002",
+      "speaker": "A",
+      "text": "Giá hôm nay vẫn là 4.490.000đ, đã áp ưu đãi thu cũ 400.000đ; máy được bảo hành 24 tháng và giao miễn phí, bên em chưa có giảm thêm ạ. Em xin đọc lại: 1 máy lọc không khí AirPure X, giá 4.490.000đ, giao đến 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, thanh toán COD; dự kiến 1–2 ngày làm việc, shop sẽ gọi xác nhận trước khi giao và nhận máy cũ lúc giao máy mới. Chị xác nhận giúp em đơn này nhé?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-X",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AP-X",
+            "in_stock": true,
+            "qty": 40
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-X",
+            "customer_phone": "0985003703",
+            "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AP-X",
+            "list_price_vnd": 4890000,
+            "final_price_vnd": 4490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "type": "fixed",
+                "discount_vnd": 400000
+              }
+            ],
+            "expired_promos": [
+              "AP-SEP"
+            ],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [
+              "GIFT-FILTER"
+            ],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S148-T003",
+      "speaker": "C",
+      "text": "Ừ em, lên đơn nhé.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S148-T004",
+      "speaker": "A",
+      "text": "Đơn của chị là OD600008, dự kiến giao ngày 20/10; bên em sẽ gọi xác nhận trước khi giao và nhận máy cũ khi giao máy mới ạ. Cảm ơn chị, em chào chị.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0985003703",
+            "sku": "SKU-AP-X",
+            "qty": 1,
+            "price_vnd": 4490000,
+            "payment": "COD",
+            "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "order_id": "OD600008",
+            "status": "created",
+            "total_vnd": 4490000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-20"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J063",
+    "call": "call_2",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 4,
+    "ended_by": "agent"
+  }
+}

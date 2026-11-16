@@ -15,12 +15,12 @@
   "outcome": "chuyen_may",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 7,
+  "n_turns": 8,
   "turns": [
     {
       "turn_id": "S043-T001",
       "speaker": "C",
-      "text": "Em ơi, áo phao lông vũ Warmly size S màu đen có hợp đi Đà Lạt ko, với giữ ấm tốt hông?",
+      "text": "Em ơi, áo phao lông vũ Warmly size S màu đen có giữ ấm tốt ko, con anh hay dị ứng nữa nên anh lo.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,12 +30,110 @@
     {
       "turn_id": "S043-T002",
       "speaker": "A",
-      "text": "Dạ áo Warmly là lông vũ 80/20, chỉ số 600 fill power nên giữ ấm tốt, đi Đà Lạt buổi tối là ổn ạ. Size S hợp với người cao 155–162cm, nặng 45–55kg, anh cho em biết chiều cao cân nặng để em xác nhận vừa không ạ?",
+      "text": "Dạ áo Warmly giữ ấm tốt ạ, form này có size S màu đen. Về dị ứng thì em chưa có thông tin về mức độ phù hợp cho bé, anh cho em xin mình muốn em tư vấn theo size mặc của bé hay em hẹn người phụ trách phản hồi thêm ạ?",
       "tool_calls": [
         {
           "name": "catalog.search",
           "args": {
-            "query": "Warmly"
+            "query": "Warmly",
+            "max_price_vnd": null,
+            "min_room_area_m2": null
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-JK-DWN",
+                "name": "Áo phao lông vũ Warmly",
+                "category": "thoi-trang/ao-khoac",
+                "list_price_vnd": 1490000,
+                "attributes": {
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-DEN",
+                    "size": "S",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-NAVY",
+                    "size": "S",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-BE",
+                    "size": "S",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-DEN",
+                    "size": "M",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-NAVY",
+                    "size": "M",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-BE",
+                    "size": "M",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-DEN",
+                    "size": "L",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-NAVY",
+                    "size": "L",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-BE",
+                    "size": "L",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-DEN",
+                    "size": "XL",
+                    "color": "den",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-NAVY",
+                    "size": "XL",
+                    "color": "navy",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-BE",
+                    "size": "XL",
+                    "color": "be",
+                    "price_delta_vnd": 40000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "áo phao lông vũ Warmly",
+            "max_price_vnd": null,
+            "min_room_area_m2": null
           },
           "result": {
             "items": [
@@ -131,14 +229,9 @@
     {
       "turn_id": "S043-T003",
       "speaker": "C",
-      "text": "cao 1m58 nặng 48kg, size S vừa ko em?",
+      "text": "Em có phải dược sĩ không?",
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "chiều cao cân nặng",
-            "kind": "open"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -146,20 +239,15 @@
     {
       "turn_id": "S043-T004",
       "speaker": "A",
-      "text": "Dạ vừa ạ, size S hợp với người cao 155–162cm và nặng 45–55kg, anh 1m58 nặng 48kg là mặc đẹp. Anh muốn em kiểm tra màu đen size S còn hàng không ạ?",
+      "text": "Dạ em là trợ lý ảo của shop ạ, không phải dược sĩ. Nếu anh muốn, em có thể chuyển người phụ trách để hỗ trợ phần dị ứng cho bé.",
       "tool_calls": []
     },
     {
       "turn_id": "S043-T005",
       "speaker": "C",
-      "text": "Em check luôn đi, màu đen size S còn ko, với áo này có an toàn cho người hay dị ứng hông?",
+      "text": "Ừ em chuyển qua người phụ trách giúp anh nha, giờ anh tiện.",
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "size",
-            "kind": "confirm"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -167,39 +255,28 @@
     {
       "turn_id": "S043-T006",
       "speaker": "A",
-      "text": "Dạ em vừa kiểm tra, áo Warmly màu đen size S còn 4 chiếc ạ. Còn về dị ứng chất liệu thì em xin phép chuyển nhân viên phụ trách tư vấn kỹ hơn cho anh ngay ạ.",
+      "text": "Dạ em đã chuyển sang người phụ trách rồi ạ, anh chờ máy giúp em chút nhé.",
       "tool_calls": [
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-JK-DWN-S-DEN",
-            "on": "2026-10-15"
-          },
-          "result": {
-            "sku": "SKU-JK-DWN-S-DEN",
-            "in_stock": true,
-            "qty": 4
-          }
-        },
         {
           "name": "handoff.transfer",
           "args": {
             "brief": {
               "customer_phone": "0957990659",
               "customer_name": "Bảo",
-              "escalation_reason": "Khách hỏi áo phao lông vũ Warmly có an toàn với người hay bị dị ứng không, đây là câu hỏi liên quan sức khỏe nên cần chuyển nhân viên phụ trách theo PB-06.",
-              "conversation_summary": "Khách chat Fanpage hỏi áo phao lông vũ Warmly size S màu đen đi Đà Lạt có giữ ấm tốt không. Đã xác nhận size S vừa với cao 1m58 nặng 48kg. Đã kiểm tra tồn kho SKU-JK-DWN-S-DEN ngày 15/10/2026, còn 4 chiếc.",
-              "product_advised": "Áo phao lông vũ Warmly size S màu đen (SKU-JK-DWN-S-DEN)",
-              "price_quoted_vnd": 0,
+              "escalation_reason": "Khách hỏi về dị ứng cho bé và yêu cầu chuyển người phụ trách hỗ trợ tư vấn an toàn/sức khỏe.",
+              "conversation_summary": "Khách hỏi áo phao lông vũ Warmly size S màu đen có giữ ấm tốt không và lo bé hay dị ứng. Đã tra catalog sản phẩm Áo phao lông vũ Warmly, xác định có size S màu đen. Khi khách hỏi có phải dược sĩ không, đã xác nhận là trợ lý ảo của shop và hỏi có muốn chuyển người phụ trách; khách đồng ý chuyển.",
+              "product_advised": "Áo phao lông vũ Warmly",
+              "price_quoted_vnd": 1490000,
               "open_questions": [
-                "Áo có an toàn cho người hay bị dị ứng không, chất liệu có gây kích ứng da không"
+                "Mức độ phù hợp với tình trạng dị ứng của bé",
+                "Có cần tư vấn thêm về size mặc của bé hay không"
               ],
-              "next_action": "Chuyển nhân viên phụ trách tư vấn về dị ứng chất liệu, sau đó nếu khách đồng ý thì báo giá và lên đơn size S màu đen.",
-              "generated_at": "2026-10-15"
+              "next_action": "Chuyển sang người phụ trách để tư vấn an toàn cho bé.",
+              "generated_at": "2026-10-15T00:00:00"
             }
           },
           "result": {
-            "ticket_id": "HT0003",
+            "ticket_id": "HT0013",
             "status": "queued",
             "brief_ok": true
           }
@@ -209,12 +286,18 @@
     {
       "turn_id": "S043-T007",
       "speaker": "C",
-      "text": "Ừ chuyển em đó đi, anh lo vụ dị ứng nè",
+      "text": "Ok em, anh chờ nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
+    },
+    {
+      "turn_id": "S043-T008",
+      "speaker": "A",
+      "text": "Dạ em cảm ơn anh, em xin phép nối máy người phụ trách ngay ạ.",
+      "tool_calls": []
     }
   ],
   "warnings": [
@@ -228,12 +311,12 @@
     "patience_trace": [
       4,
       4,
-      3,
-      3,
-      3
+      4,
+      4,
+      4
     ],
     "outcome": "chuyen_may",
-    "n_turns": 7,
+    "n_turns": 8,
     "ended_by": "customer"
   }
 }

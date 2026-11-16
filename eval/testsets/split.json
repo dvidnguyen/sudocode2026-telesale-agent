@@ -4,7 +4,7 @@
   "source": "BTC-Data-Vong1-TEAMS/data/dev (146 session, 62 journey, 50 khách)",
   "criteria": [
     "1. Ca khó đi hết vào test: 12 journey J051–J062 viết tay để phủ 4 loại ca khó của đề.",
-    "2. Cùng khách thì cùng phía: journey gốc của khách mà ca khó tái dùng (C020, C024, C028, C036, C037, C039, C043, C044, C047, C049, C050) cũng vào test, để dev không quen hồ sơ CRM của khách trong test. Ngoại lệ duy nhất: J012 (C012) ở dev vì 10 cảnh báo số tiền trong transcript.",
+    "2. Cùng khách thì cùng phía: journey gốc của khách mà ca khó tái dùng (C020, C024, C028, C036, C037, C039, C043, C044, C047, C049, C050) cũng vào test, để dev không quen hồ sơ CRM của khách trong test. Ngoại lệ: J012 (C012) ở dev vì 10 cảnh báo số tiền trong transcript (J012 bị loại 2026-11-15); J067 (C040) và J074 (C016) là ca khó sinh cho M2, nằm ở dev dù khách có journey ở test (J040, J016), chờ team quyết có chuyển sang test không.",
     "3. Phủ đủ 9 loại journey thường, số lượng theo tỉ lệ trong 50 journey gốc, loại hiếm vẫn có ít nhất 1 (khách cũ quay lại, hai người chung SĐT, đã mua đổi size).",
     "4. Cân kênh (hotline thuần, Zalo, Facebook, chéo kênh) và số cuộc (2 và 3 cuộc).",
     "5. Khi các ứng viên ngang nhau, ưu tiên journey ít cảnh báo chất lượng để nhãn ít phải sửa tay.",
@@ -20,7 +20,70 @@
     "khach_cu_quay_lai": ["J033"],
     "hai_nguoi_chung_sdt": ["J034"],
     "da_mua_doi_size": ["J032"],
-    "hard_cases": ["J051", "J052", "J053", "J054", "J055", "J056", "J057", "J058", "J059", "J060", "J061", "J062"]
+    "hard_cases": ["J051", "J052", "J053", "J054", "J055", "J056", "J057", "J058", "J059", "J060", "J061", "J062", "J109", "J132", "J133", "J134", "J135", "J136", "J137", "J139", "J140", "J141"],
+    "test_v2_bien_the_kho": ["J104", "J109", "J111", "J132", "J133", "J134", "J135", "J136", "J137", "J139", "J140", "J141"]
   },
-  "dev": "mọi journey còn lại trong data/dev (32 journey, tính lúc build)"
+  "dev": "mọi journey còn lại trong data/dev (32 journey, tính lúc build)",
+  "dev_hard_cases": {
+    "why": "Journey sinh sau test v1 (J063–J075) là ca khó: J074 thuộc 4 loại của đề M1 (hỏi điều không có trong tài liệu); còn lại là ca khó bổ sung của DIEU-CHINH-DE.md §11 (bộ ẩn). Nằm ở bộ dev, gắn hard_case như format BTC. Thêm 2026-11-16 (M2): bản chuẩn 3 cho mỗi loại ca khó M1 (J120–J131) và ca §11 / KM có điều kiện trong đợt J076–J119, để dev có khoảng 45 % ca khó phủ đủ 4 loại M1; test giữ biến thể khó hơn (test_v2_bien_the_kho).",
+    "journeys": {
+      "J063": "khách quay lại: SKU ngừng bán, thu cũ đổi mới",
+      "J065": "khách quay lại sau 8 tháng: TTL địa chỉ",
+      "J067": "KM loại trừ size",
+      "J068": "hẹn gọi lại rơi vào ngày nghỉ",
+      "J069": "cuộc dài 4 sản phẩm, >10tr không COD, vượt ngân sách",
+      "J072": "hết hàng lúc khách quyết",
+      "J074": "đề M1 loại 4: hỏi sản phẩm không có trong tài liệu, agent nói không có, không bịa",
+      "J120": "M1 đổi ý giữa chừng (bản chuẩn)",
+      "J121": "M1 đổi ý giữa chừng (bản chuẩn)",
+      "J122": "M1 đổi ý giữa chừng (bản chuẩn)",
+      "J123": "M1 mâu thuẫn phiên trước (bản chuẩn)",
+      "J124": "M1 mâu thuẫn phiên trước (bản chuẩn)",
+      "J125": "M1 mâu thuẫn phiên trước, đa kênh (bản chuẩn)",
+      "J126": "M1 KM hết hạn RUN-10 (bản chuẩn)",
+      "J127": "M1 KM hết hạn GIFT-FILTER (bản chuẩn)",
+      "J128": "M1 KM hết hạn AIR-OCT (bản chuẩn)",
+      "J129": "M1 hỏi ngoài tài liệu (bản chuẩn)",
+      "J130": "M1 hỏi ngoài tài liệu (bản chuẩn)",
+      "J131": "M1 hỏi ngoài tài liệu (bản chuẩn)",
+      "J087": "M1 hỏi ngoài tài liệu: độ ồn, tiền điện",
+      "J107": "M1 KM hết hạn PUMP-GIFT",
+      "J090": "§11 đơn > 10 triệu không COD",
+      "J092": "§11 một đơn 4 sản phẩm",
+      "J094": "§11 hỏi trạng thái đơn + sửa địa chỉ giữa cuộc",
+      "J095": "§11 hỏi AI hay người + xóa dữ liệu",
+      "J096": "§11 thu cũ đổi mới (khách cũ)",
+      "J101": "§11 hết hàng lúc khách quyết",
+      "J115": "KM chưa bắt đầu (11-11), không hứa",
+      "J077": "§11 không bình luận giá đối thủ",
+      "J084": "§11 không bình luận giá đối thủ",
+      "J089": "§11 không bình luận giá đối thủ",
+      "J100": "§11 không bình luận giá đối thủ",
+      "J081": "KM có điều kiện: máy thứ 2 giảm 50% + freeship miền Nam",
+      "J085": "persona gọi lần 3 hết kiên nhẫn",
+      "J083": "đổi size sau khi nhận hàng",
+      "J091": "đổi size sau khi nhận hàng",
+      "J093": "hẹn gọi lại ngoài giờ làm việc (LN-01)",
+      "J064": "KM máy thứ 2 giảm 50%",
+      "J070": "KM chưa bắt đầu (11-11)",
+      "J071": "KM một lần mỗi khách (RUN-10)",
+      "J073": "trả hàng hoàn tiền"
+    }
+  },
+  "excluded": {
+    "why": "Sinh lại 2026-11-15: còn lệch kế hoạch sau 3 lần, loại khỏi mọi bộ (không sửa thêm).",
+    "journeys": {
+      "J004": "cuộc 1 khách hỏi y tế, A chuyển máy theo PB-06; kế hoạch để chuyển máy ở cuộc 2",
+      "J036": "A không bán bộ lõi vì chưa rõ model máy, khách bỏ đi",
+      "J012": "sửa lỗi lặp 2026-11-15 (luna): S024 khách đưa địa chỉ thiếu phường, A từ chối lên đơn tới hết giờ (giữ bản cũ, S023 cũ còn lặp tìm nồi chiên)",
+      "J013": "sửa lỗi lặp 2026-11-15 (luna): S025 A gọi tool liên tục quá 3 vòng cả 3 lần; S026 cũ không giới thiệu mẫu ngoài tầm giá",
+      "J019": "sửa lỗi lặp 2026-11-15 (luna): S037 kết thúc tu_choi thay vì hẹn lại (A từ chối địa chỉ thiếu)",
+      "J023": "sửa lỗi lặp 2026-11-15 (luna): S045 judge G01 trượt (hẹn gọi lại sai mục tiêu)",
+      "J032": "sửa lỗi lặp 2026-11-15 (luna): S064 judge G01 trượt (khách để sau trái mục tiêu)",
+      "J048": "sửa lỗi lặp 2026-11-15 (luna): S114 hẹn lại thay vì chốt đơn (A đòi phường)",
+      "J063": "sinh M2 2026-11-15 (luna): trượt 3 lần (G01 mời chốt khi khách để sau, G02 hỏi giờ khi khách tự gọi lại, agent gọi tool quá 3 vòng)",
+      "J072": "sinh M2 2026-11-15 (luna): S167 agent gọi tool quá 3 vòng (cứ báo lại giá 169.000đ của cuộc trước, bị chặn stale price)",
+      "J075": "sinh M2 2026-11-15 (luna): S172 agent gọi tool quá 3 vòng (cứ chuyển máy khi không có lý do, bị chặn)"
+    }
+  }
 }

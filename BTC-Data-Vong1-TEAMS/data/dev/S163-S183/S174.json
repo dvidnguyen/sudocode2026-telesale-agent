@@ -1,0 +1,228 @@
+{
+  "session_id": "S174",
+  "journey_id": "J076",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C101",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0330112648",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-AP-X",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 3,
+  "turns": [
+    {
+      "turn_id": "S174-T001",
+      "speaker": "C",
+      "text": "Alo em, phòng chị 20m2 có bé 1 tuổi, AirPure X có hợp không, có khóa trẻ em không, hôm nay giá với quà thế nào? Chị cần hỏi ông xã, em gọi lại lúc 8 giờ tối nhé.",
+      "spoken_text": "Alo em, phòng chị hai mươi mét vuông có bé một tuổi, e pia x có hợp không, có khóa trẻ em không, hôm nay giá với quà thế nào? Chị cần hỏi ông xã, em gọi lại lúc tám giờ tối nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "084d24c18357",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "20m2",
+          "spoken": "hai mươi mét vuông",
+          "value": 20
+        },
+        {
+          "kind": "time",
+          "source": "8 giờ",
+          "spoken": "tám giờ",
+          "value": "20:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S174-T002",
+      "speaker": "A",
+      "text": "Phòng 20m² thì AirPure X phù hợp, máy lọc được tối đa 25m² nhưng không có khóa trẻ em ạ. Giá hôm nay là 4.890.000đ, đang tặng kèm một màng lọc thay thế và miễn phí giao hàng; em đã hẹn gọi lại lúc 8 giờ tối nay để chị trao đổi thêm với anh nhà nhé.",
+      "spoken_text": "Phòng hai mươi mét vuông thì e pia x phù hợp, máy lọc được tối đa hai mươi lăm mét vuông nhưng không có khóa trẻ em ạ. Giá hôm nay là bốn triệu tám trăm chín mươi nghìn, đang tặng kèm một màng lọc thay thế và miễn phí giao hàng; em đã hẹn gọi lại lúc tám giờ tối nay để chị trao đổi thêm với anh nhà nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8cc9d9abd8c2",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "20m²",
+          "spoken": "hai mươi mét vuông",
+          "value": 20
+        },
+        {
+          "kind": "area_m2",
+          "source": "25m²",
+          "spoken": "hai mươi lăm mét vuông",
+          "value": 25
+        },
+        {
+          "kind": "money",
+          "source": "4.890.000đ",
+          "spoken": "bốn triệu tám trăm chín mươi nghìn",
+          "value": 4890000
+        },
+        {
+          "kind": "time",
+          "source": "8 giờ",
+          "spoken": "tám giờ",
+          "value": "20:00"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "AirPure X"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-X",
+                "name": "Máy lọc không khí AirPure X",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 4890000,
+                "attributes": {
+                  "room_area_m2": 25,
+                  "features": "HEPA H13, cảm biến PM2.5, chế độ ngủ",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-X",
+                "name": "Màng lọc thay thế AirPure X/Y",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 690000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0330112648",
+            "callback_at": "2026-10-16T20:00",
+            "note": "Gọi lại trao đổi về AirPure X: phòng 20m², nhà có bé 1 tuổi; hỏi giá và quà tặng."
+          },
+          "result": {
+            "callback_id": "CB0001",
+            "customer_phone": "0330112648",
+            "callback_at": "2026-10-16T20:00",
+            "moved_from": null,
+            "note": "Gọi lại trao đổi về AirPure X: phòng 20m², nhà có bé 1 tuổi; hỏi giá và quà tặng."
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-X",
+            "customer_phone": "0330112648",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-AP-X",
+            "list_price_vnd": 4890000,
+            "final_price_vnd": 4890000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "GIFT-FILTER",
+                "type": "gift",
+                "discount_vnd": 0,
+                "gift_sku": "SKU-AP-FLT-X"
+              }
+            ],
+            "expired_promos": [
+              "AP-SEP"
+            ],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S174-T003",
+      "speaker": "C",
+      "text": "Ừ, 8 giờ tối em gọi chị nhé. Chào em.",
+      "spoken_text": "Ừ, tám giờ tối em gọi chị nhé. Chào em.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "62413d3cbf03",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "8 giờ",
+          "spoken": "tám giờ",
+          "value": "20:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J076",
+    "call": "call_1",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 3,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Đoan Trang",
+      "dialect": "bac",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

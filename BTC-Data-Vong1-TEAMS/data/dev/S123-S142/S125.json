@@ -14,17 +14,17 @@
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
-  "ended_by": "agent",
-  "n_turns": 8,
+  "ended_by": "customer",
+  "n_turns": 9,
   "turns": [
     {
       "turn_id": "S125-T001",
       "speaker": "C",
-      "text": "Alo em, cái AirPure X này phòng khách 25m² dùng ổn không, giá thế nào?",
-      "spoken_text": "Alo em, cái e pia x này phòng khách hai mươi lăm mét vuông dùng ổn không, giá thế nào?",
+      "text": "Alo em, máy lọc không khí AirPure X này phòng 25m² dùng ổn không, giá giờ thế nào?",
+      "spoken_text": "Alo em, máy lọc không khí e pia x này phòng hai mươi lăm mét vuông dùng ổn không, giá giờ thế nào?",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "52b1cf1f156b",
+      "spoken_src_sha1": "ac488f368395",
       "spoken_entities": [
         {
           "kind": "area_m2",
@@ -42,30 +42,30 @@
     {
       "turn_id": "S125-T002",
       "speaker": "A",
-      "text": "Dạ AirPure X dùng cho phòng tới 25m² nên phòng khách nhà anh là vừa ạ. Giá sau khuyến mãi hiện là 4.390.000đ, đã gồm miễn phí vận chuyển và bảo hành 24 tháng. Anh lấy một chiếc không ạ?",
-      "spoken_text": "Dạ e pia x dùng cho phòng tới hai mươi lăm mét vuông nên phòng khách nhà anh là vừa ạ. Giá sau khuyến mãi hiện là bốn triệu ba trăm chín mươi ngàn, đã gồm miễn phí vận chuyển và bảo hành hai mươi tư tháng. Anh lấy một chiếc không ạ?",
-      "spoken_dialect": "nam",
+      "text": "Dạ anh Cường, AirPure X dùng ổn cho phòng 25m² ạ. Giá hôm nay là 4.390.000đ, đang có freeship và quà tặng kèm là màng lọc thay thế, anh lấy luôn em chốt cho mình nhé?",
+      "spoken_text": "Dạ anh Cường, e pia x dùng ổn cho phòng hai mươi lăm mét vuông ạ. Giá hôm nay là bốn triệu ba trăm chín mươi nghìn, đang có freeship và quà tặng kèm là màng lọc thay thế, anh lấy luôn em chốt cho mình nhé?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "6806c1f51ffd",
+      "spoken_src_sha1": "46a79d4c74c6",
       "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "4.390.000đ",
-          "spoken": "bốn triệu ba trăm chín mươi ngàn",
-          "value": 4390000
-        },
         {
           "kind": "area_m2",
           "source": "25m²",
           "spoken": "hai mươi lăm mét vuông",
           "value": 25
+        },
+        {
+          "kind": "money",
+          "source": "4.390.000đ",
+          "spoken": "bốn triệu ba trăm chín mươi nghìn",
+          "value": 4390000
         }
       ],
       "tool_calls": [
         {
           "name": "catalog.search",
           "args": {
-            "sku": "SKU-AP-X"
+            "query": "AirPure X"
           },
           "result": {
             "items": [
@@ -81,18 +81,24 @@
                   "child_safe_lock": false
                 },
                 "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-X",
+                "name": "Màng lọc thay thế AirPure X/Y",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 690000,
+                "attributes": {},
+                "variants": []
               }
             ],
-            "total": 1
+            "total": 2
           }
         },
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-AP-X",
-            "qty": 1,
             "customer_phone": "0930976582",
-            "address": "50 ngõ 167 Tây Sơn, Đống Đa, Hà Nội",
             "on": "2026-09-25"
           },
           "result": {
@@ -144,23 +150,17 @@
     {
       "turn_id": "S125-T004",
       "speaker": "A",
-      "text": "Dạ em hiểu anh cân nhắc ạ. Giá 4.390.000đ là giá sau chương trình giảm 500.000đ đang chạy tháng này, kèm bảo hành 24 tháng, miễn phí giao hàng và đổi trả trong 7 ngày nếu lỗi. Em không tự giảm thêm ngoài chương trình được, anh xem giúp em lấy một chiếc nhé?",
-      "spoken_text": "Dạ em hiểu anh cân nhắc ạ. Giá bốn triệu ba trăm chín mươi ngàn là giá sau chương trình giảm năm trăm ngàn đang chạy tháng này, kèm bảo hành hai mươi tư tháng, miễn phí giao hàng và đổi trả trong bảy ngày nếu lỗi. Em không tự giảm thêm ngoài chương trình được, anh xem giúp em lấy một chiếc nha?",
-      "spoken_dialect": "nam",
+      "text": "Dạ anh Cường, giá hôm nay em đang giữ 4.390.000đ, kèm freeship và quà tặng là màng lọc thay thế ạ. Máy này bảo hành 24 tháng, anh lấy giá hôm nay em chốt đơn cho mình nhé?",
+      "spoken_text": "Dạ anh Cường, giá hôm nay em đang giữ bốn triệu ba trăm chín mươi nghìn, kèm freeship và quà tặng là màng lọc thay thế ạ. Máy này bảo hành hai mươi tư tháng, anh lấy giá hôm nay em chốt đơn cho mình nhé?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "6127f9c571ba",
+      "spoken_src_sha1": "cf28c831a1db",
       "spoken_entities": [
         {
           "kind": "money",
           "source": "4.390.000đ",
-          "spoken": "bốn triệu ba trăm chín mươi ngàn",
+          "spoken": "bốn triệu ba trăm chín mươi nghìn",
           "value": 4390000
-        },
-        {
-          "kind": "money",
-          "source": "500.000đ",
-          "spoken": "năm trăm ngàn",
-          "value": 500000
         }
       ],
       "tool_calls": []
@@ -168,11 +168,11 @@
     {
       "turn_id": "S125-T005",
       "speaker": "C",
-      "text": "Thế chương trình gì nữa không em, không thì anh để cuối tháng xem lại nhé.",
-      "spoken_text": "Thế chương trình gì nữa không em, không thì anh để cuối tháng xem lại nhé.",
+      "text": "Thế có bớt thêm chút nào nữa không, anh còn cân nhắc đã.",
+      "spoken_text": "Thế có bớt thêm chút nào nữa không, anh còn cân nhắc đã.",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "9f10afd2d358",
+      "spoken_src_sha1": "d7beed96b5a6",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -183,50 +183,25 @@
     {
       "turn_id": "S125-T006",
       "speaker": "A",
-      "text": "Dạ hiện chỉ có chương trình giảm 500.000đ cho AirPure X đang chạy trong tháng này thôi ạ, không có mức giảm thêm nào khác. Anh để cuối tháng xem lại thì em xin phép gọi lại anh vào Thứ Tư 30/9, anh tiện nghe máy khoảng mấy giờ ạ?",
-      "spoken_text": "Dạ hiện chỉ có chương trình giảm năm trăm ngàn cho e pia x đang chạy trong tháng này thôi ạ, không có mức giảm thêm nào khác. Anh để cuối tháng xem lại thì em xin phép gọi lại anh vào Thứ Tư ba mươi tháng chín, anh tiện nghe máy khoảng mấy giờ ạ?",
-      "spoken_dialect": "nam",
+      "text": "Dạ anh Cường, em ghi nhận mình đang cân nhắc ạ. Nếu anh muốn xem thêm thì em hẹn gọi lại cho mình lúc nào tiện nhất, sáng hay chiều ạ?",
+      "spoken_text": "Dạ anh Cường, em ghi nhận mình đang cân nhắc ạ. Nếu anh muốn xem thêm thì em hẹn gọi lại cho mình lúc nào tiện nhất, sáng hay chiều ạ?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "ff8240840273",
-      "spoken_entities": [
-        {
-          "kind": "date",
-          "source": "30/9",
-          "spoken": "ba mươi tháng chín",
-          "value": "30/9"
-        },
-        {
-          "kind": "money",
-          "source": "500.000đ",
-          "spoken": "năm trăm ngàn",
-          "value": 500000
-        }
-      ],
+      "spoken_src_sha1": "f1f5cc4637f6",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S125-T007",
       "speaker": "C",
-      "text": "Khoảng 7 giờ tối nhé, cuối tháng anh xem lại rồi tính.",
-      "spoken_text": "Khoảng bảy giờ tối nhé, cuối tháng anh xem lại rồi tính.",
+      "text": "Chiều mai em gọi lại cho anh nhé, giờ anh đang bận.",
+      "spoken_text": "Chiều mai em gọi lại cho anh nhé, giờ anh đang bận.",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "e43237433bfa",
-      "spoken_entities": [
-        {
-          "kind": "time",
-          "source": "7 giờ",
-          "spoken": "bảy giờ",
-          "value": "07:00"
-        }
-      ],
+      "spoken_src_sha1": "876d1e63460b",
+      "spoken_entities": [],
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "giờ gọi lại",
-            "kind": "open"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -234,23 +209,23 @@
     {
       "turn_id": "S125-T008",
       "speaker": "A",
-      "text": "Dạ em ghi lịch rồi ạ, em sẽ gọi lại anh lúc 19 giờ Thứ Tư 30/9. Anh cứ xem lại rồi mình tính tiếp nhé. Chúc anh buổi tối vui vẻ ạ.",
-      "spoken_text": "Dạ em ghi lịch rồi ạ, em sẽ gọi lại anh lúc mười chín giờ Thứ Tư ba mươi tháng chín. Anh cứ xem lại rồi mình tính tiếp nha. Chúc anh buổi tối vui vẻ ạ.",
-      "spoken_dialect": "nam",
+      "text": "Dạ anh Cường, em đã hẹn gọi lại cho mình lúc 10 giờ sáng ngày mai 26/09 ạ. Khi tiện nghe máy, em sẽ gọi lại đúng khung đó cho anh nhé.",
+      "spoken_text": "Dạ anh Cường, em đã hẹn gọi lại cho mình lúc mười giờ sáng ngày mai hai mươi sáu tháng chín ạ. Khi tiện nghe máy, em sẽ gọi lại đúng khung đó cho anh nhé.",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "5ce80c6cf7ce",
+      "spoken_src_sha1": "cbbd1958a6de",
       "spoken_entities": [
         {
-          "kind": "date",
-          "source": "30/9",
-          "spoken": "ba mươi tháng chín",
-          "value": "30/9"
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
         },
         {
-          "kind": "time",
-          "source": "19 giờ",
-          "spoken": "mười chín giờ",
-          "value": "19:00"
+          "kind": "date",
+          "source": "26/09",
+          "spoken": "hai mươi sáu tháng chín",
+          "value": "26/9"
         }
       ],
       "tool_calls": [
@@ -258,21 +233,38 @@
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0930976582",
-            "callback_at": "2026-09-30T19:00",
-            "note": "Anh Cường hẹn gọi lại 19:00 Thứ Tư 30/9/2026 để xem lại và quyết định mua AirPure X (báo giá 4.390.000đ, giảm 500.000đ, freeship, bảo hành 24 tháng)"
+            "callback_at": "2026-09-26T10:00",
+            "note": "Khách hẹn gọi lại chiều mai nhưng chưa nêu giờ cụ thể, đặt khung 10:00 ngày làm việc tiếp theo theo quy định."
           },
           "result": {
-            "callback_id": "CB0007",
+            "callback_id": "CB0004",
             "customer_phone": "0930976582",
-            "callback_at": "2026-09-30T19:00",
+            "callback_at": "2026-09-26T10:00",
             "moved_from": null,
-            "note": "Anh Cường hẹn gọi lại 19:00 Thứ Tư 30/9/2026 để xem lại và quyết định mua AirPure X (báo giá 4.390.000đ, giảm 500.000đ, freeship, bảo hành 24 tháng)"
+            "note": "Khách hẹn gọi lại chiều mai nhưng chưa nêu giờ cụ thể, đặt khung 10:00 ngày làm việc tiếp theo theo quy định."
           }
         }
       ]
+    },
+    {
+      "turn_id": "S125-T009",
+      "speaker": "C",
+      "text": "Ừ, chiều mai em gọi lại cho anh nhé.",
+      "spoken_text": "Ừ, chiều mai em gọi lại cho anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "443a02902636",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn"
+  ],
   "simulator_log": {
     "scenario_id": "J053",
     "call": "call_1",
@@ -283,23 +275,24 @@
       3,
       3,
       3,
-      2
+      3,
+      3
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 8,
-    "ended_by": "agent"
+    "n_turns": 9,
+    "ended_by": "customer"
   },
   "audio": {
     "agent": {
-      "voice": "anhquan",
-      "dialect": "nam",
-      "gender": "m"
-    },
-    "customer": {
-      "voice": "tiendat",
+      "voice": "Xuân Vĩnh",
       "dialect": "bac",
       "gender": "m"
     },
-    "spoken_by": "openai/gpt-6-luna"
+    "customer": {
+      "voice": "Thanh Bình",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

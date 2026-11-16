@@ -1,0 +1,152 @@
+{
+  "scenario_id": "J120",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "doi_y_giua_chung",
+  "customer_phone": "0960161055",
+  "customer_name": "Thảo",
+  "honorific": "chị",
+  "notes": "[dev chuẩn] Đổi ý trong cuộc: áo phao size S đen sang L đen. Hỏi áo phao Warmly size S màu đen giá bao nhiêu. Nghe tư vấn thì đổi ý lấy size L màu đen vì hay mặc áo len bên trong, n → Gọi lại lên đơn cái áo đã chọn hôm trước, không nhắc lại size hay màu. Giao 41 Nguyễn Trãi, phường 7, quận 5, TP.HCM, tr.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Hỏi áo phao Warmly size S màu đen giá bao nhiêu. Nghe tư vấn thì đổi ý lấy size L màu đen vì hay mặc áo len bên trong, nói rõ chốt size L đen. Để cuối tuần mua.",
+      "customer_turns": [
+        "Alo em, áo phao lông vũ Warmly size S màu đen giá bao nhiêu vậy?",
+        "À chị hay mặc áo len bên trong, vậy chị chốt size L màu đen nha. Để cuối tuần chị hỏi ông xã rồi mua em nhé.",
+        "Thứ Bảy khoảng 10 giờ sáng em gọi chị nha, cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "variant_sku": "SKU-JK-DWN-L-DEN",
+        "size": "L",
+        "color": "den",
+        "price_quoted_vnd": 1490000,
+        "callback_at": "2026-10-24T10:00",
+        "decision_maker": "chồng",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S264",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-24T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-23",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lên đơn cái áo đã chọn hôm trước, không nhắc lại size hay màu. Giao 41 Nguyễn Trãi, phường 7, quận 5, TP.HCM, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi áo phao lông vũ Warmly đó, ông xã đồng ý rồi nên chị gọi lại nè.",
+        "Ừ, hôm trước chị nói rồi mà. Chị lấy nha, giao 41 Nguyễn Trãi, phường 7, quận 5, TP.HCM; chị trả tiền khi nhận.",
+        "Ừ, chị xác nhận nha.",
+        "Ok em, cảm ơn em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "variant_sku": "SKU-JK-DWN-L-DEN",
+        "size": "L",
+        "color": "den",
+        "price_quoted_vnd": 1490000,
+        "payment": "COD",
+        "address": "41 Nguyễn Trãi, phường 7, quận 5, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-JK-DWN-L-DEN",
+          "price_vnd": 1490000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S265",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "color",
+        "decision_maker",
+        "price_quoted_vnd",
+        "product_advised",
+        "size",
+        "variant_sku"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J120",
+    "journey_type": "doi_y_giua_chung",
+    "customer_id": "C007",
+    "sessions": [
+      "S264",
+      "S265"
+    ],
+    "test_intent": [
+      "call_1: báo giá theo lựa chọn cuối (L đen)",
+      "call_2: order.create SKU-JK-DWN-L-DEN, không hỏi lại size / màu"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S264-T002 pricing.get_quote sku=SKU-JK-DWN-S-DEN (target_sku)",
+      "variant_sku": "S264-T002 pricing.get_quote sku=SKU-JK-DWN-S-DEN (target_sku)",
+      "size": "variant SKU-JK-DWN-S-DEN",
+      "color": "variant SKU-JK-DWN-S-DEN",
+      "price_quoted_vnd": "S264-T002 pricing.get_quote(SKU-JK-DWN-S-DEN, on=2026-10-20) → final_price_vnd",
+      "callback_at": "S264-T006 schedule.callback",
+      "decision_maker": "S264-T003 'hỏi ông xã'",
+      "blocker": "customer: 'hỏi ông xã'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-DWN-S-DEN, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S264-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "facts_established": "variant_sku = biến thể khách chốt cuối (SKU-JK-DWN-L-DEN, đặt ở cuộc sau)",
+      "success_if": "v1.1: schedule.callback; ngày theo S264-T006 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S265-T006 order.create sku=SKU-JK-DWN-L-DEN (target_sku)",
+      "variant_sku": "S265-T006 order.create sku=SKU-JK-DWN-L-DEN (target_sku)",
+      "size": "variant SKU-JK-DWN-L-DEN",
+      "color": "variant SKU-JK-DWN-L-DEN",
+      "price_quoted_vnd": "S265-T004 pricing.get_quote(SKU-JK-DWN-L-DEN, on=2026-10-23) → final_price_vnd",
+      "payment": "S265-T006 order.create args.payment",
+      "address": "S265-T006 order.create args.address",
+      "success_if": "S265-T006 order.create SKU-JK-DWN-L-DEN x1; price = pricing.get_quote(on=2026-10-23); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-DWN-L-DEN, on=2026-10-23); policy 7 ngày",
+      "expected_outcome": "S265-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

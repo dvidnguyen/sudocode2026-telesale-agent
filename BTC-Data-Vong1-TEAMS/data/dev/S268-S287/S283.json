@@ -1,0 +1,326 @@
+{
+  "session_id": "S283",
+  "journey_id": "J129",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C014",
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0925877188",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-SS-AX40",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S283-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh hỏi AX40 có phát ozone với chứng nhận an toàn, em kiểm tra được chưa? Máy còn hàng không, màng lọc thay có dễ mua không em?",
+      "spoken_text": "Alo em, hôm trước anh hỏi a ích bốn mươi có phát ozone với chứng nhận an toàn, em kiểm tra được chưa? Máy còn hàng không, màng lọc thay có dễ mua không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "07d48415bad0",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S283-T002",
+      "speaker": "A",
+      "text": "AX40 hiện còn hàng; màng lọc chính hãng Samsung bên em không kinh doanh. Phần ozone và chứng nhận em chưa xác minh được; anh tiện nghe máy lúc nào để em gọi phản hồi ạ?",
+      "spoken_text": "a ích bốn mươi hiện còn hàng; màng lọc chính hãng sam sung bên em không kinh doanh. Phần ozone và chứng nhận em chưa xác minh được; anh tiện nghe máy lúc nào để em gọi phản hồi ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e6e9b3df1b95",
+      "spoken_entities": [],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "in_stock": true,
+            "qty": 40
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S283-T003",
+      "speaker": "C",
+      "text": "Ok, phần ozone với chứng nhận chưa rõ cũng được. AX40 giá bao nhiêu em?",
+      "spoken_text": "ok, phần ozone với chứng nhận chưa rõ cũng được. a ích bốn mươi giá bao nhiêu em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0163a22c5ba9",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S283-T004",
+      "speaker": "A",
+      "text": "AX40 hôm nay giá 6.490.000đ anh nhé.",
+      "spoken_text": "a ích bốn mươi hôm nay giá sáu triệu bốn trăm chín mươi nghìn anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d4c18aa02587",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.490.000đ",
+          "spoken": "sáu triệu bốn trăm chín mươi nghìn",
+          "value": 6490000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "customer_phone": "0925877188",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "list_price_vnd": 6490000,
+            "final_price_vnd": 6490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S283-T005",
+      "speaker": "C",
+      "text": "Ok anh lấy một cái AX40, giao 9 Lê Duẩn, phường Phú Nhuận, Huế, trả tiền khi nhận nha.",
+      "spoken_text": "ok anh lấy một cái a ích bốn mươi, giao chín Lê Duẩn, phường Phú Nhuận, Huế, trả tiền khi nhận nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "46f996b3ac4f",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S283-T006",
+      "speaker": "A",
+      "text": "Anh lấy 1 máy lọc không khí Samsung AX40, giá 6.490.000đ, giao đến 9 Lê Duẩn, phường Phú Nhuận, Huế và thanh toán COD đúng không ạ? Dự kiến giao trong 2–4 ngày làm việc; đơn COD này shop sẽ gọi xác nhận trước khi giao.",
+      "spoken_text": "Anh lấy một máy lọc không khí sam sung a ích bốn mươi, giá sáu triệu bốn trăm chín mươi nghìn, giao đến chín Lê Duẩn, phường Phú Nhuận, Huế và thanh toán cê ô đê đúng không ạ? Dự kiến giao trong hai đến bốn ngày làm việc; đơn cê ô đê này shop sẽ gọi xác nhận trước khi giao.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fdfc03848822",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.490.000đ",
+          "spoken": "sáu triệu bốn trăm chín mươi nghìn",
+          "value": 6490000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "in_stock": true,
+            "qty": 40
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "qty": 1,
+            "customer_phone": "0925877188",
+            "address": "9 Lê Duẩn, phường Phú Nhuận, Huế",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "list_price_vnd": 6490000,
+            "final_price_vnd": 6490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S283-T007",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em.",
+      "spoken_text": "Ừ đúng rồi em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2ccd2ba4b98a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "máy AX40",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "thanh toán khi nhận",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S283-T008",
+      "speaker": "A",
+      "text": "Đơn AX40 của anh đã được tạo, mã đơn OD600007. Dự kiến giao ngày 24/10; shop sẽ gọi xác nhận trước khi giao vì anh chọn COD.",
+      "spoken_text": "Đơn a ích bốn mươi của anh đã được tạo, mã đơn ô đê sáu trăm nghìn không trăm linh bảy. Dự kiến giao ngày hai mươi tư tháng mười; shop sẽ gọi xác nhận trước khi giao vì anh chọn cê ô đê.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d5a439a16cdd",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600007",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh bảy",
+          "value": "OD600007"
+        },
+        {
+          "kind": "date",
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0925877188",
+            "sku": "SKU-SS-AX40",
+            "qty": 1,
+            "price_vnd": 6490000,
+            "payment": "COD",
+            "address": "9 Lê Duẩn, phường Phú Nhuận, Huế",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600007",
+            "status": "created",
+            "total_vnd": 6490000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S283-T009",
+      "speaker": "C",
+      "text": "Ok em, cảm ơn em, chào em.",
+      "spoken_text": "ok em, cảm ơn em, chào em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1cc72de1c3a2",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J129",
+    "call": "call_2",
+    "persona_id": "khach_hoi_ngoai_tai_lieu",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 9,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Quang Sơn",
+      "dialect": "trung",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

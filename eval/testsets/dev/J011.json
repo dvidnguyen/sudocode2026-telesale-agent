@@ -11,17 +11,16 @@
     "call_1": {
       "call_date": "2026-10-15",
       "channel": "zalo_oa",
-      "customer_goal": "hỏi thông số | so sánh lựa chọn | agent trả lời dựa trên catalog hoặc policy",
+      "customer_goal": "Phòng ngủ 15m², có bé hay ngủ trưa. Nghe nói quạt DC tiết kiệm điện tới 80% và có chế độ gió tự nhiên, muốn hỏi có đúng không. Chỉ tìm hiểu.",
       "customer_turns": [
-        "Em ơi, quạt Panasonic F-409 này có chế độ gió tự nhiên với tiết kiệm điện nhiều hông?",
-        "Phòng ngủ 15m2 á em, có bé hay ngủ trưa nữa. Cái gió tự nhiên đó em kiểm tra giúp chị nha, nghe nói quạt DC tiết kiệm tới 80% đúng hông?",
-        "Ok em, chị chờ em kiểm tra nha.",
-        "10h sáng mai nha em",
-        "Ok em, mai 10h gọi chị nha."
+        "Em ơi, quạt đứng DC Panasonic F-409 này phòng 15m2 có ổn hông, với có gió tự nhiên cho bé ngủ trưa ko?",
+        "Em lấy thông tin đó ở đâu? Với quạt DC tiết kiệm điện tới 80% đúng hông em?",
+        "Ok em, để chị coi thêm nha.",
+        "Chiều mai 3h em gọi lại nha"
       ],
       "facts_established": {
         "product_advised": "SKU-FAN-DC1",
-        "callback_at": "2026-10-16T10:00",
+        "callback_at": "2026-10-16T15:00",
         "room_area_m2": 15,
         "has_children": true
       },
@@ -34,30 +33,39 @@
         "warranty_months": 12,
         "return_days": 7
       },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "e oi, quat dung dc panasonic f-409 nay phong 15m2 co on hong, vs co gio tu nhien cho be ngu trua ko",
+        "e lay thong tin do o dau? vs quat dc tiet kiem dien toi 80% dung hong e",
+        "ok e, de c coi them nha",
+        "chieu mai 3h e goi lai nha"
+      ],
       "_dev": {
         "session_id": "S021",
         "outcome": "hen_goi_lai",
         "planned_outcome": "hen_goi_lai",
         "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T15:00"
+        }
       }
     },
     "call_2": {
       "call_date": "2026-10-17",
       "channel": "zalo_oa",
-      "customer_goal": "khách hỏi thêm | agent tóm tắt | khách hẹn xem thêm",
+      "customer_goal": "Hỏi thêm quạt có hẹn giờ, có điều khiển từ xa không, tiếng ồn khi chạy số nhỏ. Lần này vẫn chỉ tham khảo, chưa mua. Hỏi xong mấy điều này thì nói để xem thêm rồi chào.",
       "customer_turns": [
-        "Em ơi, con F-409 đó có hẹn giờ với điều khiển từ xa hông em?",
-        "Ủa vậy hả, em lấy thông tin đó ở đâu vậy?",
-        "Vậy tiếng ồn khi chạy số nhỏ nhất cỡ nhiêu em?",
-        "22 dB đó đo ở khoảng cách bao xa vậy em?",
-        "Ok em, vậy để chị xem thêm đã nha.",
-        "Ừ để chị coi lại rồi tính, cảm ơn em nha."
+        "Em ơi, con này có hẹn giờ với điều khiển từ xa hông? Chạy số nhỏ có ồn lắm ko?",
+        "Em lấy thông tin đó ở đâu? Để chị xem thêm rồi tính nha.",
+        "Ok em, để chị xem thêm nha."
       ],
       "facts_established": {
-        "product_advised": "SKU-FAN-DC1",
-        "blocker": "can xem them"
+        "product_advised": "SKU-FAN-DC1"
       },
-      "expected_outcome": "khac",
+      "expected_outcome": "tu_choi",
       "channel_identity": "zalo_mai37",
       "ground_truth_facts": {
         "price_vnd": 2450000,
@@ -68,9 +76,9 @@
       },
       "_dev": {
         "session_id": "S022",
-        "outcome": "chua_mua",
+        "outcome": "tu_choi",
         "planned_outcome": "chua_mua",
-        "n_warnings": 0
+        "n_warnings": 1
       },
       "must_not_ask": [
         "has_children",
@@ -95,16 +103,21 @@
   },
   "_evidence": {
     "call_1": {
-      "product_advised": "S021-T006 catalog.search sku=SKU-FAN-DC1 (target_sku)",
+      "product_advised": "target_sku SKU-FAN-DC1; agent nhắc 'Panasonic'",
       "callback_at": "S021-T008 schedule.callback",
-      "room_area_m2": "S021-T003 '15m2'",
-      "has_children": "S021-T003 'bé'",
-      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-DC1, on=2026-10-15); policy 7 ngày"
+      "room_area_m2": "S021-T001 '15m2'",
+      "has_children": "S021-T001 'cho bé'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-DC1, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S021-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S021-T008 schedule.callback, giờ theo lời khách"
     },
     "call_2": {
-      "product_advised": "S022-T006 catalog.search sku=SKU-FAN-DC1 (target_sku)",
-      "blocker": "customer: 'xem thêm'",
+      "product_advised": "target_sku SKU-FAN-DC1; agent nhắc 'Panasonic'",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-DC1, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S022-T005 'Ok em, để chị xem thêm nha.' → tu_choi",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1"
     }

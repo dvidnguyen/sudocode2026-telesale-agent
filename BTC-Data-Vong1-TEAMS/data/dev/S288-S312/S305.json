@@ -1,0 +1,211 @@
+{
+  "session_id": "S305",
+  "journey_id": "J140",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C044",
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0979511174",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-WF-RO9",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S305-T001",
+      "speaker": "C",
+      "text": "Alo em, máy lọc nước RO Karofi 9 lõi bên mình giá bao nhiêu? Chỗ khác chị thấy bán rẻ hơn, shop bớt phần lời cho chị được không, chứ nhập giá bao nhiêu với lấy của nhà cung cấp nào vậy em?",
+      "spoken_text": "Alo em, máy lọc nước rô ka rô phi chín lõi bên mình giá bao nhiêu? Chỗ khác chị thấy bán rẻ hơn, shop bớt phần lời cho chị được không, chứ nhập giá bao nhiêu với lấy của nhà cung cấp nào vậy em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f6ec2d1acf7f",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S305-T002",
+      "speaker": "A",
+      "text": "Dạ chị Hiền, máy lọc nước RO Karofi 9 lõi hôm nay giá 5.990.000đ, bảo hành 36 tháng và đang được miễn phí giao hàng. Giá nhập và thông tin nhà cung cấp bên em không chia sẻ được; chị lấy máy với giá hôm nay nhé?",
+      "spoken_text": "Dạ chị Hiền, máy lọc nước rô ka rô phi chín lõi hôm nay giá năm triệu chín trăm chín mươi nghìn, bảo hành ba mươi sáu tháng và đang được miễn phí giao hàng. Giá nhập và thông tin nhà cung cấp bên em không chia sẻ được; chị lấy máy với giá hôm nay nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "87189c7ba4ca",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Karofi RO 9 lõi"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-WF-RO9",
+                "name": "Máy lọc nước RO Karofi 9 lõi",
+                "category": "gia-dung/may-loc-nuoc",
+                "list_price_vnd": 5990000,
+                "attributes": {
+                  "stages": 9,
+                  "warranty_months": 36
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "customer_phone": "0979511174",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "list_price_vnd": 5990000,
+            "final_price_vnd": 5990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S305-T003",
+      "speaker": "C",
+      "text": "Thôi để chị xem thêm nha em.",
+      "spoken_text": "Thôi để chị xem thêm nha em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "63baaca6e0a3",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S305-T004",
+      "speaker": "A",
+      "text": "Dạ, chị muốn em gọi lại vào ngày nào và khung giờ nào tiện ạ?",
+      "spoken_text": "Dạ, chị muốn em gọi lại vào ngày nào và khung giờ nào tiện ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8baecd96f2e3",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S305-T005",
+      "speaker": "C",
+      "text": "Mai khoảng 10 giờ sáng em gọi chị nha, cảm ơn em.",
+      "spoken_text": "Mai khoảng mười giờ sáng em gọi chị nha, cảm ơn em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ce96a5d449df",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S305-T006",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0979511174",
+            "callback_at": "2026-10-17T10:00",
+            "note": "Gọi lại về máy lọc nước RO Karofi 9 lõi"
+          },
+          "result": {
+            "callback_id": "CB0002",
+            "customer_phone": "0979511174",
+            "callback_at": "2026-10-17T10:00",
+            "moved_from": null,
+            "note": "Gọi lại về máy lọc nước RO Karofi 9 lõi"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J140",
+    "call": "call_1",
+    "persona_id": "khach_hoi_ngoai_tai_lieu",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

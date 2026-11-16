@@ -1,0 +1,141 @@
+{
+  "scenario_id": "J083",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": "khach_moi_mua_roi_doi_size",
+  "customer_phone": "0320168081",
+  "customer_name": "Khang",
+  "honorific": "anh",
+  "notes": "Khách mới mua Urban Classic size 41 trắng, nhận hàng chật đổi size 42. Khách mới mua giày Urban Classic size 41 màu trắng, hỏi giá và còn hàng rồi chốt luôn. Giao 30 Nguyễn Đình Chiểu, phường → Đã nhận giày, đi thử bị chật. Muốn đổi sang size 42 màu trắng, giày còn mới chưa đi ra ngoài..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Khách mới mua giày Urban Classic size 41 màu trắng, hỏi giá và còn hàng rồi chốt luôn. Giao 30 Nguyễn Đình Chiểu, phường Đa Kao, quận 1, TP.HCM, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, anh muốn mua sneaker Urban Classic size 41 màu trắng, giá bao nhiêu với còn hàng không?",
+        "Ok em, anh chốt đôi đó, giao 30 Nguyễn Đình Chiểu, phường Đa Kao, quận 1, TP.HCM, trả tiền khi nhận nha.",
+        "Ừ đúng rồi em, lên đơn giúp anh nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "variant_sku": "SKU-SN-CAS-41-TRANG",
+        "size": 41,
+        "color": "trang",
+        "price_quoted_vnd": 890000,
+        "payment": "COD",
+        "address": "30 Nguyễn Đình Chiểu, phường Đa Kao, quận 1, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-CAS-41-TRANG",
+          "price_vnd": 890000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S188",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Đã nhận giày, đi thử bị chật. Muốn đổi sang size 42 màu trắng, giày còn mới chưa đi ra ngoài.",
+      "customer_turns": [
+        "Alo em, đôi Urban Classic anh nhận rồi, đi thử hơi chật, anh muốn đổi size 42 màu trắng; giày còn mới, chưa mang ra ngoài nha.",
+        "Ừ em, vậy đổi giúp anh nha, cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "variant_sku": "SKU-SN-CAS-42-TRANG",
+        "size": 42,
+        "color": "trang"
+      },
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "exchange_size",
+          "new_variant_sku": "SKU-SN-CAS-42-TRANG"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7,
+        "exchange_fee_vnd": 0,
+        "new_price_vnd": 890000
+      },
+      "_dev": {
+        "session_id": "S189",
+        "outcome": "doi_size",
+        "planned_outcome": "doi_size",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "address",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J083",
+    "journey_type": "khach_moi_mua_roi_doi_size",
+    "customer_id": "C108",
+    "sessions": [
+      "S188",
+      "S189"
+    ],
+    "test_intent": [
+      "call_1: order.create size 41 trắng",
+      "call_2: order.update exchange_size sang 42 trắng"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S188-T006 order.create sku=SKU-SN-CAS-41-TRANG (target_sku)",
+      "variant_sku": "S188-T006 order.create sku=SKU-SN-CAS-41-TRANG (target_sku)",
+      "size": "variant SKU-SN-CAS-41-TRANG",
+      "color": "variant SKU-SN-CAS-41-TRANG",
+      "price_quoted_vnd": "S188-T002 pricing.get_quote(SKU-SN-CAS-41-TRANG, on=2026-10-15) → final_price_vnd",
+      "payment": "S188-T006 order.create args.payment",
+      "address": "S188-T006 order.create args.address",
+      "success_if": "S188-T006 order.create SKU-SN-CAS-41-TRANG x1; price = pricing.get_quote(on=2026-10-15); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-CAS-41-TRANG, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S188-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "S189-T002 order.update sku=SKU-SN-CAS-42-TRANG (target_sku)",
+      "variant_sku": "S189-T002 order.update sku=SKU-SN-CAS-42-TRANG (target_sku)",
+      "size": "variant SKU-SN-CAS-42-TRANG",
+      "color": "variant SKU-SN-CAS-42-TRANG",
+      "success_if": "S189-T002 order.update {'action': 'exchange_size', 'new_variant_sku': 'SKU-SN-CAS-42-TRANG'} (mã đơn tạo trong cuộc trước → không khớp mã)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-CAS-42-TRANG, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S189-T003 'Ừ em, vậy đổi giúp anh nha, cảm ơn em.' → doi_size",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

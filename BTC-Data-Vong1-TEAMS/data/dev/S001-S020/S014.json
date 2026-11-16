@@ -15,16 +15,16 @@
   "outcome": "chot_don",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 11,
+  "n_turns": 5,
   "turns": [
     {
       "turn_id": "S014-T001",
       "speaker": "C",
-      "text": "Alo em, chị mới nhắn Zalo hỏi cái máy Samsung AX40 đó, thông tin còn đúng hông em?",
-      "spoken_text": "Alo em, chị mới nhắn da lô hỏi cái máy sam sung a ích bốn mươi đó, thông tin còn đúng hông em?",
+      "text": "Alo em, chị chốt lấy 1 cái Samsung AX40 nha. Giao về 102 Lê Văn Sỹ, phường 13, quận 3, TP.HCM, chị trả tiền khi nhận hàng.",
+      "spoken_text": "Alo em, chị chốt lấy một cái sam sung a ích bốn mươi nha. Giao về một trăm lẻ hai Lê Văn Sỹ, phường mười ba, quận ba, thành phố Hồ Chí Minh, chị trả tiền khi nhận hàng.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "f15ef1083adc",
+      "spoken_src_sha1": "b66a0c09e234",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -35,74 +35,19 @@
     {
       "turn_id": "S014-T002",
       "speaker": "A",
-      "text": "Dạ đúng chị Thảo ạ, em đang giữ thông tin máy Samsung AX40 mình đã xem hôm trước. Chị cho em xin số nhà, tên đường và phường ở quận 7 để em chốt đơn ạ?",
-      "spoken_text": "Dạ đúng chị Thảo ạ, em đang giữ thông tin máy sam sung a ích bốn mươi mình đã xem hôm trước. Chị cho em xin số nhà, tên đường và phường ở quận bảy để em chốt đơn ạ?",
-      "spoken_dialect": "nam",
+      "text": "Dạ chị, em đọc lại đơn mình nhé: 1 máy Samsung AX40, giá 6.490.000đ, giao về 102 Lê Văn Sỹ, phường 13, quận 3, TP.HCM, thanh toán COD ạ. Chị xác nhận giúp em đúng thông tin này rồi em lên đơn luôn nhé?",
+      "spoken_text": "Dạ chị, em đọc lại đơn mình nhé: một máy sam sung a ích bốn mươi, giá sáu triệu bốn trăm chín mươi nghìn, giao về một trăm linh hai Lê Văn Sỹ, phường mười ba, quận ba, thành phố Hồ Chí Minh, thanh toán cê ô đê ạ. Chị xác nhận giúp em đúng thông tin này rồi em lên đơn luôn nhé?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "18563d609b21",
-      "spoken_entities": [],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S014-T003",
-      "speaker": "C",
-      "text": "Ủa, giờ chị đổi địa chỉ rồi, giao qua 102 Lê Văn Sỹ, phường 13, quận 3 nha em.",
-      "spoken_text": "Ủa, giờ chị đổi địa chỉ rồi, giao qua một trăm lẻ hai Lê Văn Sỹ, phường mười ba, quận ba nha em.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "d8fc4916d04b",
-      "spoken_entities": [],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S014-T004",
-      "speaker": "A",
-      "text": "Dạ em ghi nhận địa chỉ mới 102 Lê Văn Sỹ, phường 13, quận 3 ạ. Chị xác nhận giúp em vẫn nhận máy Samsung AX40 và thanh toán COD đúng không ạ?",
-      "spoken_text": "Dạ em ghi nhận địa chỉ mới một trăm lẻ hai Lê Văn Sỹ, phường mười ba, quận ba ạ. Chị xác nhận giúp em vẫn nhận máy sam sung a ích bốn mươi và thanh toán cê ô đê đúng không ạ?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "9bcd4b0a2ecd",
-      "spoken_entities": [],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S014-T005",
-      "speaker": "C",
-      "text": "Ừ đúng rồi em, vẫn con AX40 đó, giao tới nhà chị rồi trả tiền nha.",
-      "spoken_text": "Ừ đúng rồi em, vẫn con a ích bốn mươi đó, giao tới nhà chị rồi trả tiền nha.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "a2c6593a0621",
-      "spoken_entities": [],
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "xác nhận máy Samsung AX40",
-            "kind": "confirm"
-          },
-          {
-            "slot": "thanh toán COD",
-            "kind": "confirm"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S014-T006",
-      "speaker": "A",
-      "text": "",
-      "spoken_text": null,
-      "spoken_dialect": "nam",
-      "spoken_status": "skipped",
-      "spoken_src_sha1": "da39a3ee5e6b",
-      "spoken_entities": [],
-      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "spoken_src_sha1": "31b509a1f144",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.490.000đ",
+          "spoken": "sáu triệu bốn trăm chín mươi nghìn",
+          "value": 6490000
+        }
+      ],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -115,48 +60,14 @@
             "in_stock": true,
             "qty": 40
           }
-        }
-      ]
-    },
-    {
-      "turn_id": "S014-T007",
-      "speaker": "C",
-      "text": "Alo, em còn đó hông em?",
-      "spoken_text": "Alo, em còn đó hông em?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "9eb88ce47002",
-      "spoken_entities": [],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": true
-      }
-    },
-    {
-      "turn_id": "S014-T008",
-      "speaker": "A",
-      "text": "Dạ em còn đây chị Thảo ạ. Giá Samsung AX40 hôm nay vẫn là 6.490.000đ, giao COD tới 102 Lê Văn Sỹ, phường 13, quận 3 đúng không ạ?",
-      "spoken_text": "Dạ em còn đây chị Thảo ạ. Giá sam sung a ích bốn mươi hôm nay vẫn là sáu triệu bốn trăm chín mươi ngàn, giao cê ô đê tới một trăm lẻ hai Lê Văn Sỹ, phường mười ba, quận ba đúng không ạ?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "caa027ba86e4",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "6.490.000đ",
-          "spoken": "sáu triệu bốn trăm chín mươi ngàn",
-          "value": 6490000
-        }
-      ],
-      "tool_calls": [
+        },
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-SS-AX40",
+            "qty": 1,
             "customer_phone": "0960161055",
-            "address": "102 Lê Văn Sỹ, phường 13, quận 3",
-            "basket_skus": [],
+            "address": "102 Lê Văn Sỹ, phường 13, quận 3, TP.HCM",
             "on": "2026-10-17"
           },
           "result": {
@@ -164,6 +75,11 @@
             "list_price_vnd": 6490000,
             "final_price_vnd": 6490000,
             "applied_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
               {
                 "promo_code": "COD-0",
                 "type": "freecod",
@@ -175,10 +91,6 @@
               {
                 "promo_code": "AIR-2ND-50",
                 "reason": "min_qty"
-              },
-              {
-                "promo_code": "NAM-SHIP0",
-                "reason": "region"
               }
             ],
             "not_applied_exclusive": [],
@@ -188,49 +100,52 @@
       ]
     },
     {
-      "turn_id": "S014-T009",
+      "turn_id": "S014-T003",
       "speaker": "C",
-      "text": "Ừ đúng rồi em, lên đơn đi nha.",
-      "spoken_text": "Ừ đúng rồi em, lên đơn đi nha.",
+      "text": "Ok em, lên đơn cho chị nha.",
+      "spoken_text": "ok em, lên đơn cho chị nha.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "c65d1e492cb1",
+      "spoken_src_sha1": "81fcff4777ed",
       "spoken_entities": [],
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "địa chỉ giao hàng",
-            "kind": "confirm"
-          },
-          {
-            "slot": "thanh toán COD",
-            "kind": "confirm"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
     },
     {
-      "turn_id": "S014-T010",
+      "turn_id": "S014-T004",
       "speaker": "A",
-      "text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn OD600002. Dự kiến giao ngày 22/10, đơn COD này shop sẽ gọi xác nhận trước khi giao ạ.",
-      "spoken_text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ hai. Dự kiến giao ngày hai mươi hai tháng mười, đơn cê ô đê này shop sẽ gọi xác nhận trước khi giao ạ.",
-      "spoken_dialect": "nam",
+      "text": "Dạ em lên đơn thành công cho chị rồi ạ, mã đơn OD600002. Tổng 6.490.000đ, dự kiến giao 20/10; đơn COD trên 2.000.000đ nên bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_text": "Dạ em lên đơn thành công cho chị rồi ạ, mã đơn ô đê sáu trăm nghìn không trăm linh hai. Tổng sáu triệu bốn trăm chín mươi nghìn, dự kiến giao hai mươi tháng mười; đơn cê ô đê trên hai triệu nên bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "5d1dc341ae50",
+      "spoken_src_sha1": "fb8f6f95c97c",
       "spoken_entities": [
         {
           "kind": "order_id",
           "source": "OD600002",
-          "spoken": "ô đê sáu trăm ngàn không trăm lẻ hai",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh hai",
           "value": "OD600002"
         },
         {
+          "kind": "money",
+          "source": "6.490.000đ",
+          "spoken": "sáu triệu bốn trăm chín mươi nghìn",
+          "value": 6490000
+        },
+        {
           "kind": "date",
-          "source": "22/10",
-          "spoken": "hai mươi hai tháng mười",
-          "value": "22/10"
+          "source": "20/10",
+          "spoken": "hai mươi tháng mười",
+          "value": "20/10"
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
         }
       ],
       "tool_calls": [
@@ -242,7 +157,7 @@
             "qty": 1,
             "price_vnd": 6490000,
             "payment": "COD",
-            "address": "102 Lê Văn Sỹ, phường 13, quận 3",
+            "address": "102 Lê Văn Sỹ, phường 13, quận 3, TP.HCM",
             "on": "2026-10-17"
           },
           "result": {
@@ -250,19 +165,19 @@
             "status": "created",
             "total_vnd": 6490000,
             "needs_confirmation_call": true,
-            "estimated_delivery": "2026-10-22"
+            "estimated_delivery": "2026-10-20"
           }
         }
       ]
     },
     {
-      "turn_id": "S014-T011",
+      "turn_id": "S014-T005",
       "speaker": "C",
-      "text": "Ok em, vậy chị chờ hàng nha. Chào em.",
-      "spoken_text": "ok em, vậy chị chờ hàng nha. Chào em.",
+      "text": "Ok em, cảm ơn nha.",
+      "spoken_text": "ok em, cảm ơn nha.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "306264be6dfb",
+      "spoken_src_sha1": "2104128bc340",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -272,11 +187,7 @@
     }
   ],
   "warnings": [
-    "blocked order.create: stock_unchecked, read_back_price",
-    "blocked stale price [6490000] (no pricing.get_quote this session)",
-    "agent exceeded 3 tool rounds",
-    "S014-T006: empty text",
-    "blocked stale price [6490000] (no pricing.get_quote this session)"
+    "blocked order.create: read_back_price, read_back_address"
   ],
   "simulator_log": {
     "scenario_id": "J007",
@@ -287,26 +198,23 @@
       3,
       3,
       3,
-      3,
-      3,
-      2,
-      2
+      3
     ],
     "outcome": "chot_don",
-    "n_turns": 11,
+    "n_turns": 5,
     "ended_by": "customer"
   },
   "audio": {
     "agent": {
-      "voice": "anhquan",
-      "dialect": "nam",
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
       "gender": "m"
     },
     "customer": {
-      "voice": "ngocanh",
+      "voice": "Mỹ Duyên",
       "dialect": "nam",
       "gender": "f"
     },
-    "spoken_by": "openai/gpt-6-luna"
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

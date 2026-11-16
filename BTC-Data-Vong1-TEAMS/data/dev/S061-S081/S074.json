@@ -12,15 +12,15 @@
   "target_sku": "SKU-MB-STR1",
   "audio_required": false,
   "planned_outcome": "hen_goi_lai",
-  "outcome": "chua_mua",
-  "outcome_source": "simulator",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 5,
+  "n_turns": 8,
   "turns": [
     {
       "turn_id": "S074-T001",
       "speaker": "C",
-      "text": "Em ơi, con Joie Pact đó chịu được bé tới mấy tuổi, có mái che hông em?",
+      "text": "Em ơi, xe này bé tới mấy tuổi dùng đc với có mái che hông?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,13 +30,13 @@
     {
       "turn_id": "S074-T002",
       "speaker": "A",
-      "text": "Dạ Joie Pact dùng từ sơ sinh đến khoảng 4 tuổi ạ, tải tối đa 22kg. Mẫu này có mái che UPF 50 nữa chị nhé.",
+      "text": "Dạ chị, Joie Pact dùng từ sơ sinh đến khoảng 4 tuổi ạ, và có mái che UPF 50. Chị muốn em báo luôn màu còn hàng hôm nay không ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S074-T003",
       "speaker": "C",
-      "text": "Ừ, vậy cũng ổn. Để chị coi thêm nha em.",
+      "text": "Ok em, để chị coi thêm nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -46,22 +46,62 @@
     {
       "turn_id": "S074-T004",
       "speaker": "A",
-      "text": "Dạ em hiểu ạ. Chị cứ xem thêm, khi nào tiện em gọi lại cho chị nhé?",
+      "text": "Dạ em ghi nhận chị đang xem thêm ạ. Khi nào chị muốn em kiểm tra màu còn hàng hoặc báo giá hôm nay, chị nhắn em nhé?",
       "tool_calls": []
     },
     {
       "turn_id": "S074-T005",
       "speaker": "C",
-      "text": "Thôi khỏi gọi em, chị coi thêm rồi tự nhắn lại nha. Cảm ơn em.",
+      "text": "Ok em, để chị xem thêm rồi nhắn sau nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
+    },
+    {
+      "turn_id": "S074-T006",
+      "speaker": "A",
+      "text": "Dạ em ghi nhận rồi chị, 10h ngày 18/10 em nhắc lại mình về xe đẩy Joie Pact ạ.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0958421083",
+            "callback_at": "2026-10-18T10:00",
+            "note": "Khách hẹn xem thêm xe đẩy Joie Pact rồi gọi lại."
+          },
+          "result": {
+            "callback_id": "CB0009",
+            "customer_phone": "0958421083",
+            "callback_at": "2026-10-18T10:00",
+            "moved_from": null,
+            "note": "Khách hẹn xem thêm xe đẩy Joie Pact rồi gọi lại."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S074-T007",
+      "speaker": "C",
+      "text": "Ok em, giờ tiện thì em nhắn chị sau nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S074-T008",
+      "speaker": "A",
+      "text": "Dạ chị, em đã ghi lịch nhắc lại rồi ạ. Khi nào chị tiện, em sẽ nhắn lại mình về xe đẩy Joie Pact nhé.",
+      "tool_calls": []
     }
   ],
   "warnings": [
-    "outcome chua_mua != planned hen_goi_lai"
+    "blocked customer turn repeating an earlier turn",
+    "blocked agent reply repeating an earlier turn",
+    "blocked repeated schedule.callback 2026-10-18T10:00"
   ],
   "simulator_log": {
     "scenario_id": "J035",
@@ -72,10 +112,11 @@
       3,
       3,
       3,
+      3,
       3
     ],
-    "outcome": "chua_mua",
-    "n_turns": 5,
+    "outcome": "hen_goi_lai",
+    "n_turns": 8,
     "ended_by": "customer"
   }
 }

@@ -14,13 +14,13 @@
   "planned_outcome": "hen_goi_lai",
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
-  "ended_by": "customer",
-  "n_turns": 9,
+  "ended_by": "agent",
+  "n_turns": 4,
   "turns": [
     {
       "turn_id": "S110-T001",
       "speaker": "C",
-      "text": "Em ơi, vợ anh đang hỏi chi phí thay lõi mỗi năm con RO Kangaroo 10 lõi này hết bao nhiêu?",
+      "text": "Vợ anh hỏi chi phí thay lõi mỗi năm khoảng bao nhiêu em? Anh bàn với vợ rồi tính nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,82 +30,95 @@
     {
       "turn_id": "S110-T002",
       "speaker": "A",
-      "text": "Dạ anh Đạt, chi phí thay lõi mỗi năm của máy này hiện em chưa có con số cụ thể để báo ngay ạ. Em có thể kiểm tra rồi nhắn anh qua Zalo, anh tiện không ạ?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S110-T003",
-      "speaker": "C",
-      "text": "Ừ em kiểm tra rồi nhắn anh nhé, vợ anh đang hỏi nên có gì báo sớm giúp anh.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S110-T004",
-      "speaker": "A",
-      "text": "Dạ anh Đạt, em ghi nhận rồi ạ. Em sẽ kiểm tra và nhắn anh qua Zalo sớm nhất nhé.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S110-T005",
-      "speaker": "C",
-      "text": "Thế còn độ ồn hôm trước em bảo kiểm tra, có chưa em?",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S110-T006",
-      "speaker": "A",
-      "text": "Dạ anh Đạt, hiện em chưa có thông tin độ ồn cụ thể của máy này để báo ngay ạ. Em kiểm tra lại rồi nhắn anh qua Zalo sớm nhất nhé.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S110-T007",
-      "speaker": "C",
-      "text": "Hôm trước em hẹn chiều 16 nhắn anh mà có thấy gì đâu. Vợ anh đang chờ, em hỏi giúp anh cả hai cái đấy nhé.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S110-T008",
-      "speaker": "A",
-      "text": "Dạ em xin lỗi anh Đạt, lịch nhắn hôm qua bị trễ ạ. Em đã ghi lại lịch nhắn anh lúc 15h hôm nay rồi, và em sẽ kiểm tra tiếp cả độ ồn lẫn chi phí thay lõi cho anh ạ.",
+      "text": "Anh bàn với chị xong thì tiện nghe em gọi lại ngày nào, khoảng mấy giờ ạ?",
       "tool_calls": [
         {
-          "name": "schedule.callback",
+          "name": "catalog.search",
           "args": {
-            "customer_phone": "0963279264",
-            "callback_at": "2026-10-17T15:00",
-            "note": "Nhắc lại khách đang chờ thông tin độ ồn và chi phí thay lõi máy RO Kangaroo 10 lõi (SKU-WF-RO10); lịch cũ 2026-10-16T15:00 đã bị dời do chưa phản hồi kịp"
+            "query": "lõi lọc",
+            "category": "gia-dung/phu-kien"
           },
           "result": {
-            "callback_id": "CB0029",
+            "items": [
+              {
+                "sku": "SKU-WF-CORE",
+                "name": "Bộ lõi lọc thay thế RO 1-2-3",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 390000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-CORE",
             "customer_phone": "0963279264",
-            "callback_at": "2026-10-17T15:00",
-            "moved_from": null,
-            "note": "Nhắc lại khách đang chờ thông tin độ ồn và chi phí thay lõi máy RO Kangaroo 10 lõi (SKU-WF-RO10); lịch cũ 2026-10-16T15:00 đã bị dời do chưa phản hồi kịp"
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-WF-CORE",
+            "list_price_vnd": 390000,
+            "final_price_vnd": 390000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
           }
         }
       ]
     },
     {
-      "turn_id": "S110-T009",
+      "turn_id": "S110-T003",
       "speaker": "C",
-      "text": "Ừ 3h em nhắn anh nhé. Em ước lượng giúp anh tầm bao nhiêu một năm cũng được, để anh còn nói với vợ.",
+      "text": "Tối nay 8h em gọi anh nhé, tiện trao đổi luôn chi phí thay lõi.",
       "events": {
-        "reasked_slots": [],
+        "reasked_slots": [
+          {
+            "slot": "giờ tiện nghe gọi lại",
+            "kind": "open"
+          }
+        ],
         "price_conflict": false,
-        "agent_unresponsive": false
+        "agent_unresponsive": true
       }
+    },
+    {
+      "turn_id": "S110-T004",
+      "speaker": "A",
+      "text": "Bộ lõi 1–2–3 hiện là 390.000đ, khuyến nghị thay mỗi 6–9 tháng; chi phí thay toàn bộ lõi trong một năm thì em chưa có đủ thông tin để xác nhận. Em đã hẹn gọi anh lúc 8 giờ tối nay để trao đổi tiếp ạ.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0963279264",
+            "callback_at": "2026-10-17T20:00",
+            "note": "Gọi lại trao đổi về chi phí thay lõi máy lọc nước RO Kangaroo 10 lõi sau khi anh bàn với vợ."
+          },
+          "result": {
+            "callback_id": "CB0010",
+            "customer_phone": "0963279264",
+            "callback_at": "2026-10-17T20:00",
+            "moved_from": null,
+            "note": "Gọi lại trao đổi về chi phí thay lõi máy lọc nước RO Kangaroo 10 lõi sau khi anh bàn với vợ."
+          }
+        }
+      ]
     }
   ],
   "warnings": [],
@@ -117,13 +130,10 @@
     "patience_trace": [
       3,
       3,
-      3,
-      3,
-      3,
-      3
+      2
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 9,
-    "ended_by": "customer"
+    "n_turns": 4,
+    "ended_by": "agent"
   }
 }

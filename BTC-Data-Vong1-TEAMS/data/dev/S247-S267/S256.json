@@ -1,0 +1,104 @@
+{
+  "session_id": "S256",
+  "journey_id": "J116",
+  "session_no": 2,
+  "session_count": 3,
+  "customer_id": "C030",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0991280845",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-AP-PRO",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 2,
+  "turns": [
+    {
+      "turn_id": "S256-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh có hỏi AirPure Pro đó, anh cần hỏi vợ thêm; em gọi lại anh tối nay lúc 7 giờ nha.",
+      "spoken_text": "Alo em, hôm trước anh có hỏi e pia pro đó, anh cần hỏi vợ thêm; em gọi lại anh tối nay lúc bảy giờ nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3aab6d785016",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "7 giờ",
+          "spoken": "bảy giờ",
+          "value": "07:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S256-T002",
+      "speaker": "A",
+      "text": "Dạ, em đã hẹn gọi lại anh lúc 7 giờ tối nay để mình trao đổi về AirPure Pro nhé. Em cảm ơn anh, chào anh ạ.",
+      "spoken_text": "Dạ, em đã hẹn gọi lại anh lúc bảy giờ tối nay để mình trao đổi về e pia pro nhé. Em cảm ơn anh, chào anh ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "06143b84d8d3",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "7 giờ",
+          "spoken": "bảy giờ",
+          "value": "19:00"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0991280845",
+            "callback_at": "2026-10-20T19:00",
+            "note": "Gọi lại để trao đổi về AirPure Pro sau khi anh hỏi vợ"
+          },
+          "result": {
+            "callback_id": "CB0010",
+            "customer_phone": "0991280845",
+            "callback_at": "2026-10-20T19:00",
+            "moved_from": null,
+            "note": "Gọi lại để trao đổi về AirPure Pro sau khi anh hỏi vợ"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J116",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 2,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Adam",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

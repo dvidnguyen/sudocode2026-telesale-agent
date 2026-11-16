@@ -1,0 +1,226 @@
+{
+  "session_id": "S175",
+  "journey_id": "J076",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C101",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0330112648",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-AP-X",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S175-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị hỏi AirPure X ấy, ông xã đồng ý rồi, chị lấy một cái nhé. Giao về 18 ngõ 66 Yên Lãng, Đống Đa, Hà Nội, chị thanh toán khi nhận hàng.",
+      "spoken_text": "Alo em, hôm trước chị hỏi e pia x ấy, ông xã đồng ý rồi, chị lấy một cái nhé. Giao về mười tám ngõ sáu mươi sáu Yên Lãng, Đống Đa, Hà Nội, chị thanh toán khi nhận hàng.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "82464f0fae57",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S175-T002",
+      "speaker": "A",
+      "text": "AirPure X một chiếc giá 4.890.000đ, tặng kèm một màng lọc thay thế và miễn phí giao hàng; dự kiến giao tại 18 ngõ 66 Yên Lãng, Đống Đa, Hà Nội trong 1–2 ngày làm việc, chị thanh toán COD khi nhận. Đơn COD trên 2.000.000đ sẽ được shop gọi xác nhận trước khi giao, chị xác nhận giúp em thông tin này đúng chưa ạ?",
+      "spoken_text": "e pia x một chiếc giá bốn triệu tám trăm chín mươi nghìn, tặng kèm một màng lọc thay thế và miễn phí giao hàng; dự kiến giao tại mười tám ngõ sáu mươi sáu Yên Lãng, Đống Đa, Hà Nội trong một đến hai ngày làm việc, chị thanh toán cê ô đê khi nhận. Đơn cê ô đê trên hai triệu sẽ được shop gọi xác nhận trước khi giao, chị xác nhận giúp em thông tin này đúng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4493d1b8634b",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4.890.000đ",
+          "spoken": "bốn triệu tám trăm chín mươi nghìn",
+          "value": 4890000
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-X",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AP-X",
+            "in_stock": true,
+            "qty": 40
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-X",
+            "qty": 1,
+            "customer_phone": "0330112648",
+            "address": "18 ngõ 66 Yên Lãng, Đống Đa, Hà Nội",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AP-X",
+            "list_price_vnd": 4890000,
+            "final_price_vnd": 4890000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "GIFT-FILTER",
+                "type": "gift",
+                "discount_vnd": 0,
+                "gift_sku": "SKU-AP-FLT-X"
+              }
+            ],
+            "expired_promos": [
+              "AP-SEP"
+            ],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S175-T003",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn giúp chị nhé.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn giúp chị nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e979032a6402",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "số lượng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "phương thức thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S175-T004",
+      "speaker": "A",
+      "text": "Đơn của chị đã được tạo, mã OD600001; dự kiến giao ngày 22/10. Vì chị chọn COD và đơn trên 2.000.000đ, shop sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_text": "Đơn của chị đã được tạo, mã ô đê sáu trăm nghìn không trăm linh một; dự kiến giao ngày hai mươi hai tháng mười. Vì chị chọn cê ô đê và đơn trên hai triệu, shop sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0753b4d78bcf",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600001",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh một",
+          "value": "OD600001"
+        },
+        {
+          "kind": "date",
+          "source": "22/10",
+          "spoken": "hai mươi hai tháng mười",
+          "value": "22/10"
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0330112648",
+            "sku": "SKU-AP-X",
+            "qty": 1,
+            "price_vnd": 4890000,
+            "payment": "COD",
+            "address": "18 ngõ 66 Yên Lãng, Đống Đa, Hà Nội",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600001",
+            "status": "created",
+            "total_vnd": 4890000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J076",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 4,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Đoan Trang",
+      "dialect": "bac",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

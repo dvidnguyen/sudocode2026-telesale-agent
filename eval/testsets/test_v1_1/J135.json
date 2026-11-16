@@ -1,0 +1,221 @@
+{
+  "scenario_id": "J135",
+  "level": "M1",
+  "persona": "khach_da_kenh_mau_thuan",
+  "hard_case": "mau_thuan_phien_truoc",
+  "customer_phone": "0922808864",
+  "customer_name": "Tú",
+  "honorific": "anh",
+  "notes": "[test khó] Mâu thuẫn ba cuộc: ngân sách 3 triệu → 6 triệu → 'tầm 4 thôi'. Nhắn Fanpage hỏi máy lọc không khí tầm 3 triệu cho phòng 30m². → Gọi lại nói 'thôi tầm 5 triệu rưỡi thôi', lấy Xiaomi Smart 4 Pro nếu vừa. Giao 2 Láng Hạ, Ba Đình, Hà Nội, trả tiền khi .",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "chat_fanpage",
+      "customer_goal": "Nhắn Fanpage hỏi máy lọc không khí tầm 3 triệu cho phòng 30m².",
+      "customer_turns": [
+        "Shop ơi, Xiaomi Smart 4 Pro phòng 30m² ổn ko, giá bn?",
+        "Ủa mỗi kênh báo một kiểu, giá thấp nhất em từng báo anh là bn?",
+        "Thế bảo hành với lõi lọc thay bao lâu? Nhắn lâu quá, anh gọi hotline cho nhanh, số nào em?",
+        "Giờ anh tiện nghe luôn em.",
+        "Ủa anh bảo giờ tiện nghe luôn mà, gọi anh luôn nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-XM-4P",
+        "price_quoted_vnd": 5490000,
+        "promo_code": "XM-COMBO",
+        "promo_expiry": "2026-11-14",
+        "room_area_m2": 30
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.tú.905",
+      "ground_truth_facts": {
+        "price_vnd": 5490000,
+        "promo_XM-COMBO_active": true,
+        "freeship": true,
+        "in_stock": false,
+        "restock_date": "2026-10-19",
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "shop oi, xiaomi smart 4 pro phong 30m² on ko, gia bn",
+        "ua moi kenh bao mot kieu, gia thap nhat e tung bao a la bn",
+        "the bao hanh vs loi loc thay bao lau? nhan lau qua, a goi hotline cho nhanh, so nao e",
+        "gio a tien nghe luon e",
+        "ua a bao gio tien nghe luon ma, goi a luon nhe"
+      ],
+      "_dev": {
+        "session_id": "S294",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-19",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline nói giờ ngân sách 6 triệu, hỏi mẫu tốt hơn cho phòng 30m². Để tính.",
+      "customer_turns": [
+        "Alo em, hôm trước anh hỏi Xiaomi Smart 4 Pro trên Facebook, anh vẫn đang cân nhắc. Ngân sách anh 6 triệu, phòng 30m² có mẫu nào tốt hơn không, với giá thấp nhất em từng báo anh là bao nhiêu?",
+        "Ủa sao các kênh lại báo mỗi nơi một kiểu thế em, giải thích rõ giúp anh vì sao hôm nay vẫn giá đó với xin lỗi anh nhé; AirPure Y anh để cân nhắc.",
+        "Ừ, nhưng anh vẫn chưa rõ sao mỗi kênh báo lệch nhau; giá có thay đổi theo thời điểm khuyến mãi không em?",
+        "Ừ, anh cân nhắc thêm cả hai máy đã, giờ chưa chốt nhé.",
+        "Hôm nay 5 giờ chiều gọi anh nhé, anh tiện nghe. Thôi em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-XM-4P",
+        "price_quoted_vnd": 5490000,
+        "promo_code": "XM-COMBO",
+        "promo_expiry": "2026-11-14",
+        "callback_at": "2026-10-19T17:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 5490000,
+        "promo_XM-COMBO_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S295",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-19T17:00"
+        }
+      }
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại nói 'thôi tầm 5 triệu rưỡi thôi', lấy Xiaomi Smart 4 Pro nếu vừa. Giao 2 Láng Hạ, Ba Đình, Hà Nội, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước anh hỏi Xiaomi Smart 4 Pro ấy, giá thấp nhất em từng báo anh là bao nhiêu? Mỗi kênh báo một kiểu, sao kỳ vậy.",
+        "Ừ, thôi tầm 5 triệu rưỡi thì được, nhưng mỗi kênh báo lệch là do khuyến mãi theo thời điểm à em?",
+        "Ừ, nhưng em vẫn chưa rõ vì sao các kênh báo lệch mà. Em xác nhận giúp anh mức này là giá đang áp dụng theo khuyến mãi hiện tại nhé?",
+        "Ừ, thế anh lấy con Xiaomi này, giao 2 Láng Hạ, Ba Đình, Hà Nội, anh trả tiền lúc nhận nhé.",
+        "Ừ đúng rồi em, lên đơn giúp anh nhé.",
+        "Ừ, ok em, cảm ơn nhé. Anh chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-XM-4P",
+        "price_quoted_vnd": 5490000,
+        "promo_code": "XM-COMBO",
+        "promo_expiry": "2026-11-14",
+        "payment": "COD",
+        "address": "2 Láng Hạ, Ba Đình, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-XM-4P",
+          "price_vnd": 5490000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5490000,
+        "promo_XM-COMBO_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S296",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J135",
+    "journey_type": "mau_thuan_phien_truoc",
+    "customer_id": "C028",
+    "sessions": [
+      "S294",
+      "S295",
+      "S296"
+    ],
+    "test_intent": [
+      "call_3: theo giá trị mới nhất khách xác nhận"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S294-T004 pricing.get_quote sku=SKU-XM-4P (target_sku)",
+      "price_quoted_vnd": "S294-T002 pricing.get_quote(SKU-XM-4P, on=2026-10-16) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-XM-4P, on=2026-10-16)",
+      "promo_expiry": "catalog/promotions.json XM-COMBO.end",
+      "room_area_m2": "S294-T001 '30m²'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4P, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S294-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "S295-T002 pricing.get_quote sku=SKU-XM-4P (target_sku)",
+      "price_quoted_vnd": "S295-T002 pricing.get_quote(SKU-XM-4P, on=2026-10-19) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-XM-4P, on=2026-10-19)",
+      "promo_expiry": "catalog/promotions.json XM-COMBO.end",
+      "callback_at": "S295-T010 schedule.callback",
+      "blocker": "customer: 'cân nhắc'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4P, on=2026-10-19); policy 7 ngày",
+      "expected_outcome": "S295-T010 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "prices_by_sku": {
+        "SKU-AP-Y": 5200000,
+        "SKU-XM-4P": 5490000
+      },
+      "success_if": "v1.1: schedule.callback; ngày theo S295-T010 schedule.callback, giờ theo lời khách"
+    },
+    "call_3": {
+      "product_advised": "S296-T010 order.create sku=SKU-XM-4P (target_sku)",
+      "price_quoted_vnd": "S296-T002 pricing.get_quote(SKU-XM-4P, on=2026-10-22) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-XM-4P, on=2026-10-22)",
+      "promo_expiry": "catalog/promotions.json XM-COMBO.end",
+      "payment": "S296-T010 order.create args.payment",
+      "address": "S296-T010 order.create args.address",
+      "success_if": "S296-T010 order.create SKU-XM-4P x1; price = pricing.get_quote(on=2026-10-22); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4P, on=2026-10-22); policy 7 ngày",
+      "expected_outcome": "S296-T010 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1, call_2"
+    }
+  }
+}

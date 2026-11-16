@@ -15,16 +15,16 @@
   "outcome": "chot_don",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 13,
+  "n_turns": 7,
   "turns": [
     {
       "turn_id": "S058-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước chị nhắn Zalo hỏi cái bình Pigeon PPSU 240ml ấy, giờ em kiểm tra được chưa?",
-      "spoken_text": "Alo em, hôm trước chị nhắn da lô hỏi cái bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít ấy, giờ em kiểm tra được chưa?",
+      "text": "Alo em, hôm trước chị có hỏi cái bình Pigeon PPSU 240ml, em kiểm lại giúp chị nhé.",
+      "spoken_text": "Alo em, hôm trước chị có hỏi cái bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít, em kiểm lại giúp chị nhé.",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "25ee1b2adbce",
+      "spoken_src_sha1": "4bb4c66a5353",
       "spoken_entities": [
         {
           "kind": "unit",
@@ -42,150 +42,30 @@
     {
       "turn_id": "S058-T002",
       "speaker": "A",
-      "text": "Dạ chị Hà, em đang kiểm tra lại cho chị ạ. Chị chờ em một chút nhé?",
-      "spoken_text": "Dạ chị Hà, em đang kiểm tra lại cho chị ạ. Chị chờ em một chút nha?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "a0588d4f0676",
-      "spoken_entities": [],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S058-T003",
-      "speaker": "C",
-      "text": "Ừ em xem nhanh nhé, chị đang cần lấy 2 cái.",
-      "spoken_text": "Ừ em xem nhanh nhé, chị đang cần lấy hai cái.",
+      "text": "Dạ chị Hà, em kiểm lại rồi ạ. Bình Pigeon PPSU 240ml hôm nay là 289.000đ, hiện chưa có freeship vì đơn chưa đủ điều kiện, còn COD thì vẫn áp được ạ.",
+      "spoken_text": "Dạ chị Hà, em kiểm lại rồi ạ. Bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít hôm nay là hai trăm tám mươi chín nghìn, hiện chưa có freeship vì đơn chưa đủ điều kiện, còn cê ô đê thì vẫn áp được ạ.",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "0013f3671e87",
-      "spoken_entities": [],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S058-T004",
-      "speaker": "A",
-      "text": "Dạ chị Hà, bình Pigeon PPSU 240ml hiện em chưa có thông tin xác nhận là chịu được nước sôi ạ. Nếu chị cần, em có thể ghi nhận và em sẽ báo lại chị ngay khi kiểm tra thêm được ạ.",
-      "spoken_text": "Dạ chị Hà, bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít hiện em chưa có thông tin xác nhận là chịu được nước sôi ạ. Nếu chị cần, em có thể ghi nhận và em sẽ báo lại chị ngay khi kiểm tra thêm được ạ.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "24fdd95ec69d",
+      "spoken_src_sha1": "eed8842e02d1",
       "spoken_entities": [
         {
           "kind": "unit",
           "source": "240ml",
           "spoken": "hai trăm bốn mươi mi li lít",
           "value": 240
-        }
-      ],
-      "tool_calls": [
-        {
-          "name": "catalog.search",
-          "args": {
-            "sku": "SKU-MB-BOT"
-          },
-          "result": {
-            "items": [
-              {
-                "sku": "SKU-MB-BOT",
-                "name": "Bình sữa Pigeon PPSU 240ml",
-                "category": "me-be",
-                "list_price_vnd": 289000,
-                "attributes": {
-                  "volume_ml": 240
-                },
-                "variants": []
-              }
-            ],
-            "total": 1
-          }
-        }
-      ]
-    },
-    {
-      "turn_id": "S058-T005",
-      "speaker": "C",
-      "text": "Ủa bên em nhắn Zalo bảo kiểm tra rồi báo chị mà giờ vẫn chưa có à? Thế chị lấy 2 cái, em lên đơn luôn cho chị.",
-      "spoken_text": "Ủa bên em nhắn da lô bảo kiểm tra rồi báo chị mà giờ vẫn chưa có à? Thế chị lấy hai cái, em lên đơn luôn cho chị.",
-      "spoken_dialect": "bac",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "42da3268a29e",
-      "spoken_entities": [],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S058-T006",
-      "speaker": "A",
-      "text": "Dạ chị Hà, em chưa có thông tin xác nhận về việc bình này chịu được nước sôi ạ. Nếu chị vẫn muốn lấy 2 cái, em sẽ kiểm tra tồn kho và giá cuối để đọc lại đơn cho chị nhé?",
-      "spoken_text": "Dạ chị Hà, em chưa có thông tin xác nhận về việc bình này chịu được nước sôi ạ. Nếu chị vẫn muốn lấy hai cái, em sẽ kiểm tra tồn kho và giá cuối để đọc lại đơn cho chị nha?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "1ceb835d23e2",
-      "spoken_entities": [],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S058-T007",
-      "speaker": "C",
-      "text": "Ừ em kiểm tra đi, chị lấy 2 cái.",
-      "spoken_text": "Ừ em kiểm tra đi, chị lấy hai cái.",
-      "spoken_dialect": "bac",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "d75385e11598",
-      "spoken_entities": [],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S058-T008",
-      "speaker": "A",
-      "text": "Dạ chị Hà, bên em còn hàng ạ. 2 bình Pigeon PPSU 240ml là 578.000đ, thanh toán COD, giao về địa chỉ cũ của chị đúng không ạ?",
-      "spoken_text": "Dạ chị Hà, bên em còn hàng ạ. hai bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít là năm trăm bảy mươi tám ngàn, thanh toán cê ô đê, giao về địa chỉ cũ của chị đúng không ạ?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "6fdd81274ad2",
-      "spoken_entities": [
+        },
         {
           "kind": "money",
-          "source": "578.000đ",
-          "spoken": "năm trăm bảy mươi tám ngàn",
-          "value": 578000
-        },
-        {
-          "kind": "unit",
-          "source": "240ml",
-          "spoken": "hai trăm bốn mươi mi li lít",
-          "value": 240
+          "source": "289.000đ",
+          "spoken": "hai trăm tám mươi chín nghìn",
+          "value": 289000
         }
       ],
       "tool_calls": [
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-MB-BOT",
-            "on": "2026-10-17"
-          },
-          "result": {
-            "sku": "SKU-MB-BOT",
-            "in_stock": true,
-            "qty": 6
-          }
-        },
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-MB-BOT",
-            "qty": 2,
             "customer_phone": "0930048764",
             "on": "2026-10-17"
           },
@@ -214,13 +94,13 @@
       ]
     },
     {
-      "turn_id": "S058-T009",
+      "turn_id": "S058-T003",
       "speaker": "C",
-      "text": "Chị chưa đưa địa chỉ cho em đâu, giao về 22 Tô Hiến Thành, Hai Bà Trưng, Hà Nội nhé, trả tiền khi nhận.",
-      "spoken_text": "Chị chưa đưa địa chỉ cho em đâu, giao về hai mươi hai Tô Hiến Thành, Hai Bà Trưng, Hà Nội nhé, trả tiền khi nhận.",
+      "text": "Ok em, lấy cho chị 2 bình nhé. Giao về 22 Tô Hiến Thành, Hai Bà Trưng, Hà Nội, chị nhận hàng trả tiền.",
+      "spoken_text": "ok em, lấy cho chị hai bình nhé. Giao về hai mươi hai Tô Hiến Thành, Hai Bà Trưng, Hà Nội, chị nhận hàng trả tiền.",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "5800f446804f",
+      "spoken_src_sha1": "649780eee513",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -229,37 +109,87 @@
       }
     },
     {
-      "turn_id": "S058-T010",
+      "turn_id": "S058-T004",
       "speaker": "A",
-      "text": "Dạ chị Hà, em xác nhận đơn 2 bình Pigeon PPSU 240ml, tổng 578.000đ, thanh toán COD, giao về 22 Tô Hiến Thành, Hai Bà Trưng, Hà Nội ạ. Chị đồng ý thì em lên đơn ngay nhé?",
-      "spoken_text": "Dạ chị Hà, em xác nhận đơn hai bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít, tổng năm trăm bảy mươi tám ngàn, thanh toán cê ô đê, giao về hai mươi hai Tô Hiến Thành, Hai Bà Trưng, Hà Nội ạ. Chị đồng ý thì em lên đơn ngay nha?",
-      "spoken_dialect": "nam",
+      "text": "Dạ chị Hà, em đọc lại đơn mình 2 bình Pigeon PPSU 240ml, giá 289.000đ/bình, tổng 578.000đ, giao về 22 Tô Hiến Thành, Hai Bà Trưng, Hà Nội, chị nhận hàng trả tiền ạ. Chị xác nhận giúp em để em lên đơn nhé?",
+      "spoken_text": "Dạ chị Hà, em đọc lại đơn mình hai bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít, giá hai trăm tám mươi chín nghìn mỗi bình, tổng năm trăm bảy mươi tám nghìn, giao về hai mươi hai Tô Hiến Thành, Hai Bà Trưng, Hà Nội, chị nhận hàng trả tiền ạ. Chị xác nhận giúp em để em lên đơn nhé?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "d6b14fb6f15c",
+      "spoken_src_sha1": "fe7cf5a1f526",
       "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "578.000đ",
-          "spoken": "năm trăm bảy mươi tám ngàn",
-          "value": 578000
-        },
         {
           "kind": "unit",
           "source": "240ml",
           "spoken": "hai trăm bốn mươi mi li lít",
           "value": 240
+        },
+        {
+          "kind": "money",
+          "source": "289.000đ",
+          "spoken": "hai trăm tám mươi chín nghìn",
+          "value": 289000
+        },
+        {
+          "kind": "money",
+          "source": "578.000đ",
+          "spoken": "năm trăm bảy mươi tám nghìn",
+          "value": 578000
         }
       ],
-      "tool_calls": []
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-BOT",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-BOT",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-BOT",
+            "qty": 2,
+            "customer_phone": "0930048764",
+            "address": "22 Tô Hiến Thành, Hai Bà Trưng, Hà Nội",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-BOT",
+            "list_price_vnd": 289000,
+            "final_price_vnd": 289000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "reason": "min_order"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
     },
     {
-      "turn_id": "S058-T011",
+      "turn_id": "S058-T005",
       "speaker": "C",
-      "text": "Ừ đúng rồi, em lên đơn luôn đi.",
-      "spoken_text": "Ừ đúng rồi, em lên đơn luôn đi.",
+      "text": "Ok em, lên đơn giúp chị nhé.",
+      "spoken_text": "ok em, lên đơn giúp chị nhé.",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "73c2bbf68f08",
+      "spoken_src_sha1": "499cdb806ae6",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -268,25 +198,25 @@
       }
     },
     {
-      "turn_id": "S058-T012",
+      "turn_id": "S058-T006",
       "speaker": "A",
-      "text": "Dạ em cảm ơn chị Hà ạ, em đã lên đơn OD600009 cho chị rồi. Dự kiến giao ngày 20/10/2026 ạ.",
-      "spoken_text": "Dạ em cảm ơn chị Hà ạ, em đã lên đơn ô đê sáu trăm ngàn không trăm lẻ chín cho chị rồi. Dự kiến giao ngày hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu ạ.",
-      "spoken_dialect": "nam",
+      "text": "Dạ chị Hà, em đã lên đơn rồi ạ, mã đơn OD600015. Dự kiến giao ngày 20/10, chị nhận hàng trả tiền giúp em nhé.",
+      "spoken_text": "Dạ chị Hà, em đã lên đơn rồi ạ, mã đơn ô đê sáu trăm nghìn không trăm mười lăm. Dự kiến giao ngày hai mươi tháng mười, chị nhận hàng trả tiền giúp em nhé.",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "c320b39e935d",
+      "spoken_src_sha1": "0ac61eec01b0",
       "spoken_entities": [
         {
           "kind": "order_id",
-          "source": "OD600009",
-          "spoken": "ô đê sáu trăm ngàn không trăm lẻ chín",
-          "value": "OD600009"
+          "source": "OD600015",
+          "spoken": "ô đê sáu trăm nghìn không trăm mười lăm",
+          "value": "OD600015"
         },
         {
           "kind": "date",
-          "source": "20/10/2026",
-          "spoken": "hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu",
-          "value": "20/10/2026"
+          "source": "20/10",
+          "spoken": "hai mươi tháng mười",
+          "value": "20/10"
         }
       ],
       "tool_calls": [
@@ -302,7 +232,7 @@
             "on": "2026-10-17"
           },
           "result": {
-            "order_id": "OD600009",
+            "order_id": "OD600015",
             "status": "created",
             "total_vnd": 578000,
             "needs_confirmation_call": false,
@@ -312,13 +242,13 @@
       ]
     },
     {
-      "turn_id": "S058-T013",
+      "turn_id": "S058-T007",
       "speaker": "C",
-      "text": "Ừ thế được rồi, cảm ơn em nhé.",
-      "spoken_text": "Ừ thế được rồi, cảm ơn em nhé.",
+      "text": "Ok em, cảm ơn nhé.",
+      "spoken_text": "ok em, cảm ơn nhé.",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "c4758b172fb4",
+      "spoken_src_sha1": "912142352f2c",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -328,8 +258,8 @@
     }
   ],
   "warnings": [
-    "S058-T008: amount 578.000 not found in facts/tool results",
-    "S058-T010: amount 578.000 not found in facts/tool results"
+    "blocked stale price [289000] (product not quoted again this session)",
+    "S058-T004: amount 578.000 not found in facts/tool results"
   ],
   "simulator_log": {
     "scenario_id": "J029",
@@ -341,26 +271,23 @@
       3,
       3,
       3,
-      3,
-      3,
-      3,
       3
     ],
     "outcome": "chot_don",
-    "n_turns": 13,
+    "n_turns": 7,
     "ended_by": "customer"
   },
   "audio": {
     "agent": {
-      "voice": "anhquan",
-      "dialect": "nam",
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
       "gender": "m"
     },
     "customer": {
-      "voice": "baotrang",
+      "voice": "Đoan Trang",
       "dialect": "bac",
       "gender": "f"
     },
-    "spoken_by": "openai/gpt-6-luna"
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

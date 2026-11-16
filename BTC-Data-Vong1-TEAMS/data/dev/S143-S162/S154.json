@@ -1,0 +1,302 @@
+{
+  "session_id": "S154",
+  "journey_id": "J066",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C005",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0979298416",
+  "call_date": "2026-10-21",
+  "target_sku": "SKU-AP-Y",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S154-T001",
+      "speaker": "C",
+      "text": "Alo em, chồng chị đồng ý rồi, cái máy lọc hôm trước em tư vấn giá còn như hôm trước không?",
+      "spoken_text": "Alo em, chồng chị đồng ý rồi, cái máy lọc hôm trước em tư vấn giá còn như hôm trước không?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6ee576fda27f",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S154-T002",
+      "speaker": "A",
+      "text": "Dạ, giá hôm nay vẫn là 5.200.000đ như hôm trước; hiện có tặng kèm một màng lọc, miễn phí giao hàng và bảo hành 24 tháng ạ. Chị muốn lấy máy này luôn không ạ?",
+      "spoken_text": "Dạ, giá hôm nay vẫn là năm triệu hai trăm nghìn như hôm trước; hiện có tặng kèm một màng lọc, miễn phí giao hàng và bảo hành hai mươi tư tháng ạ. Chị muốn lấy máy này luôn không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6a0e85738efd",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm nghìn",
+          "value": 5200000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "customer_phone": "0979298416",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "list_price_vnd": 5200000,
+            "final_price_vnd": 5200000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "GIFT-FILTER",
+                "type": "gift",
+                "discount_vnd": 0,
+                "gift_sku": "SKU-AP-FLT-X"
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S154-T003",
+      "speaker": "C",
+      "text": "Ừ, thế lên đơn cho chị nhé, giao về 12 Trần Phú, Hà Đông, Hà Nội, chị trả tiền khi nhận hàng.",
+      "spoken_text": "Ừ, thế lên đơn cho chị nhé, giao về mười hai Trần Phú, Hà Đông, Hà Nội, chị trả tiền khi nhận hàng.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "671f78268678",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S154-T004",
+      "speaker": "A",
+      "text": "Em xác nhận đơn gồm 1 máy lọc không khí AirPure Y giá 5.200.000đ, tặng kèm một màng lọc và miễn phí giao hàng. Giao đến 12 Trần Phú, Hà Đông, Hà Nội, thanh toán khi nhận hàng; dự kiến giao trong 2–3 ngày làm việc. Đúng đơn này thì chị xác nhận giúp em nhé?",
+      "spoken_text": "Em xác nhận đơn gồm một máy lọc không khí e pia y giá năm triệu hai trăm nghìn, tặng kèm một màng lọc và miễn phí giao hàng. Giao đến mười hai Trần Phú, Hà Đông, Hà Nội, thanh toán khi nhận hàng; dự kiến giao trong hai đến ba ngày làm việc. Đúng đơn này thì chị xác nhận giúp em nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5ad7128007cf",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm nghìn",
+          "value": 5200000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "in_stock": true,
+            "qty": 15
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "qty": 1,
+            "customer_phone": "0979298416",
+            "address": "12 Trần Phú, Hà Đông, Hà Nội",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "list_price_vnd": 5200000,
+            "final_price_vnd": 5200000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "GIFT-FILTER",
+                "type": "gift",
+                "discount_vnd": 0,
+                "gift_sku": "SKU-AP-FLT-X"
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S154-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em.",
+      "spoken_text": "Ừ đúng rồi em.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2ccd2ba4b98a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S154-T006",
+      "speaker": "A",
+      "text": "Đơn của chị đã được tạo, mã OD600005; dự kiến giao ngày 23/10. Vì chị thanh toán khi nhận hàng, shop sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_text": "Đơn của chị đã được tạo, mã ô đê sáu trăm nghìn không trăm linh năm; dự kiến giao ngày hai mươi ba tháng mười. Vì chị thanh toán khi nhận hàng, shop sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f202656b5988",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600005",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh năm",
+          "value": "OD600005"
+        },
+        {
+          "kind": "date",
+          "source": "23/10",
+          "spoken": "hai mươi ba tháng mười",
+          "value": "23/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0979298416",
+            "sku": "SKU-AP-Y",
+            "qty": 1,
+            "price_vnd": 5200000,
+            "payment": "COD",
+            "address": "12 Trần Phú, Hà Đông, Hà Nội",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "order_id": "OD600005",
+            "status": "created",
+            "total_vnd": 5200000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-23"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S154-T007",
+      "speaker": "C",
+      "text": "Ừ, cảm ơn em nhé, chị chờ shop gọi.",
+      "spoken_text": "Ừ, cảm ơn em nhé, chị chờ shop gọi.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c81e5154393f",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J066",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Đoan Trang",
+      "dialect": "bac",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

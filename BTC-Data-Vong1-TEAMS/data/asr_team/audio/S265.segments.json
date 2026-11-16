@@ -1,0 +1,40 @@
+{
+ "id": "S265",
+ "segments": [
+  {
+   "start": 0.4,
+   "end": 7.52,
+   "speaker": "C"
+  },
+  {
+   "start": 8.04,
+   "end": 14.12,
+   "speaker": "A"
+  },
+  {
+   "start": 14.803,
+   "end": 24.003,
+   "speaker": "C"
+  },
+  {
+   "start": 24.671,
+   "end": 44.211,
+   "speaker": "A"
+  },
+  {
+   "start": 44.95,
+   "end": 46.63,
+   "speaker": "C"
+  },
+  {
+   "start": 47.002,
+   "end": 58.202,
+   "speaker": "A"
+  },
+  {
+   "start": 58.648,
+   "end": 61.048,
+   "speaker": "C"
+  }
+ ]
+}

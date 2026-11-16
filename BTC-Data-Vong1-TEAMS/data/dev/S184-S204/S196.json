@@ -1,0 +1,607 @@
+{
+  "session_id": "S196",
+  "journey_id": "J086",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C111",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0350191838",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-MB-MON",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 11,
+  "turns": [
+    {
+      "turn_id": "S196-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị hỏi máy hâm sữa Fatz đó. Chị muốn lấy máy với 2 hộp túi trữ sữa, shop giao có miễn phí không em?",
+      "spoken_text": "Alo em, hôm trước chị hỏi máy hâm sữa phát đó. Chị muốn lấy máy với hai hộp túi trữ sữa, shop giao có miễn phí không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "05acec067b89",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S196-T002",
+      "speaker": "A",
+      "text": "Báo giá hôm nay chưa áp dụng miễn phí giao hàng, phí cụ thể tùy khu vực nhận. Chị cho em xin tỉnh hoặc thành phố giao hàng để em kiểm tra phí ạ?",
+      "spoken_text": "Báo giá hôm nay chưa áp dụng miễn phí giao hàng, phí cụ thể tùy khu vực nhận. Chị cho em xin tỉnh hoặc thành phố giao hàng để em kiểm tra phí ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "66e016bc9713",
+      "spoken_entities": [],
+      "tool_calls": [
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 2
+              }
+            ],
+            "customer_phone": "0350191838",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-MB-MON",
+                "list_price_vnd": 490000,
+                "final_price_vnd": 490000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-MB-BAG",
+                "list_price_vnd": 119000,
+                "final_price_vnd": 119000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 1,
+                "sku": "SKU-MB-BAG",
+                "list_price_vnd": 119000,
+                "final_price_vnd": 119000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  490000
+                ],
+                "line_total_vnd": 490000
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 2,
+                "unit_prices_vnd": [
+                  119000,
+                  119000
+                ],
+                "line_total_vnd": 238000
+              }
+            ],
+            "total_vnd": 728000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": false,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S196-T003",
+      "speaker": "C",
+      "text": "Chị giao ở 42 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, trả tiền khi nhận em nhé. Em kiểm tra giúp chị phí giao tới đó với.",
+      "spoken_text": "Chị giao ở bốn mươi hai Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, trả tiền khi nhận em nhé. Em kiểm tra giúp chị phí giao tới đó với.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b5ee0d31746c",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S196-T004",
+      "speaker": "A",
+      "text": "Tới Nha Trang phí giao là 35.000đ, đơn này hiện không được miễn phí giao hàng ạ. Chị thanh toán COD ạ.",
+      "spoken_text": "Tới Nha Trang phí giao là ba mươi lăm nghìn, đơn này hiện không được miễn phí giao hàng ạ. Chị thanh toán cê ô đê ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2a1fb81f50a4",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "35.000đ",
+          "spoken": "ba mươi lăm nghìn",
+          "value": 35000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-MON",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-MB-MON",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-BAG",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-MB-BAG",
+            "in_stock": true,
+            "qty": 60
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 2
+              }
+            ],
+            "customer_phone": "0350191838",
+            "address": "42 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-MB-MON",
+                "list_price_vnd": 490000,
+                "final_price_vnd": 490000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-MB-BAG",
+                "list_price_vnd": 119000,
+                "final_price_vnd": 119000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 1,
+                "sku": "SKU-MB-BAG",
+                "list_price_vnd": 119000,
+                "final_price_vnd": 119000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  490000
+                ],
+                "line_total_vnd": 490000
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 2,
+                "unit_prices_vnd": [
+                  119000,
+                  119000
+                ],
+                "line_total_vnd": 238000
+              }
+            ],
+            "total_vnd": 728000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": false,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S196-T005",
+      "speaker": "C",
+      "text": "Ừ, phí giao chị biết rồi; hôm nay máy với 2 hộp túi còn hàng không, tổng giá bao nhiêu em?",
+      "spoken_text": "Ừ, phí giao chị biết rồi; hôm nay máy với hai hộp túi còn hàng không, tổng giá bao nhiêu em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "96f42af7fc66",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S196-T006",
+      "speaker": "A",
+      "text": "Hai món đều còn hàng ạ. Máy hâm sữa 490.000đ, 2 hộp túi trữ sữa 238.000đ; tổng tiền hàng 728.000đ, cộng 35.000đ phí giao là 763.000đ ạ.",
+      "spoken_text": "Hai món đều còn hàng ạ. Máy hâm sữa bốn trăm chín mươi nghìn, hai hộp túi trữ sữa hai trăm ba mươi tám nghìn; tổng tiền hàng bảy trăm hai mươi tám nghìn, cộng ba mươi lăm nghìn phí giao là bảy trăm sáu mươi ba nghìn ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ea843952fd45",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "490.000đ",
+          "spoken": "bốn trăm chín mươi nghìn",
+          "value": 490000
+        },
+        {
+          "kind": "money",
+          "source": "238.000đ",
+          "spoken": "hai trăm ba mươi tám nghìn",
+          "value": 238000
+        },
+        {
+          "kind": "money",
+          "source": "728.000đ",
+          "spoken": "bảy trăm hai mươi tám nghìn",
+          "value": 728000
+        },
+        {
+          "kind": "money",
+          "source": "35.000đ",
+          "spoken": "ba mươi lăm nghìn",
+          "value": 35000
+        },
+        {
+          "kind": "money",
+          "source": "763.000đ",
+          "spoken": "bảy trăm sáu mươi ba nghìn",
+          "value": 763000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S196-T007",
+      "speaker": "C",
+      "text": "Ừ, chị lấy nha em, lên đơn giúp chị nhé.",
+      "spoken_text": "Ừ, chị lấy nha em, lên đơn giúp chị nhé.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8adc4bfeea01",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S196-T008",
+      "speaker": "A",
+      "text": "Em đọc lại đơn: 1 máy hâm sữa Fatz 490.000đ và 2 hộp túi trữ sữa Sunmum 238.000đ, tổng tiền hàng 728.000đ, phí giao 35.000đ, tổng thanh toán COD 763.000đ. Giao đến 42 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, dự kiến trong 2–4 ngày làm việc; chị xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_text": "Em đọc lại đơn: một máy hâm sữa phát bốn trăm chín mươi nghìn và hai hộp túi trữ sữa săn mum hai trăm ba mươi tám nghìn, tổng tiền hàng bảy trăm hai mươi tám nghìn, phí giao ba mươi lăm nghìn, tổng thanh toán cê ô đê bảy trăm sáu mươi ba nghìn. Giao đến bốn mươi hai Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, dự kiến trong hai đến bốn ngày làm việc; chị xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5a1a8387e139",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "490.000đ",
+          "spoken": "bốn trăm chín mươi nghìn",
+          "value": 490000
+        },
+        {
+          "kind": "money",
+          "source": "238.000đ",
+          "spoken": "hai trăm ba mươi tám nghìn",
+          "value": 238000
+        },
+        {
+          "kind": "money",
+          "source": "728.000đ",
+          "spoken": "bảy trăm hai mươi tám nghìn",
+          "value": 728000
+        },
+        {
+          "kind": "money",
+          "source": "35.000đ",
+          "spoken": "ba mươi lăm nghìn",
+          "value": 35000
+        },
+        {
+          "kind": "money",
+          "source": "763.000đ",
+          "spoken": "bảy trăm sáu mươi ba nghìn",
+          "value": 763000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-MON",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-MB-MON",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-BAG",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-MB-BAG",
+            "in_stock": true,
+            "qty": 60
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 2
+              }
+            ],
+            "customer_phone": "0350191838",
+            "address": "42 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-MB-MON",
+                "list_price_vnd": 490000,
+                "final_price_vnd": 490000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-MB-BAG",
+                "list_price_vnd": 119000,
+                "final_price_vnd": 119000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 1,
+                "sku": "SKU-MB-BAG",
+                "list_price_vnd": 119000,
+                "final_price_vnd": 119000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  490000
+                ],
+                "line_total_vnd": 490000
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 2,
+                "unit_prices_vnd": [
+                  119000,
+                  119000
+                ],
+                "line_total_vnd": 238000
+              }
+            ],
+            "total_vnd": 728000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": false,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S196-T009",
+      "speaker": "C",
+      "text": "Đúng rồi em, chị xác nhận đơn nha.",
+      "spoken_text": "Đúng rồi em, chị xác nhận đơn nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "13dcbf0af540",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "mặt hàng và số lượng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S196-T010",
+      "speaker": "A",
+      "text": "Đơn của chị đã được tạo, mã OD600001 ạ. Dự kiến giao ngày 24/10, tổng thanh toán COD gồm phí giao là 763.000đ.",
+      "spoken_text": "Đơn của chị đã được tạo, mã ô đê sáu trăm nghìn không trăm linh một ạ. Dự kiến giao ngày hai mươi tư tháng mười, tổng thanh toán cê ô đê gồm phí giao là bảy trăm sáu mươi ba nghìn.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "71165f83bee4",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600001",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh một",
+          "value": "OD600001"
+        },
+        {
+          "kind": "date",
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
+        },
+        {
+          "kind": "money",
+          "source": "763.000đ",
+          "spoken": "bảy trăm sáu mươi ba nghìn",
+          "value": 763000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0350191838",
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1,
+                "price_vnd": 490000
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 2,
+                "price_vnd": 119000
+              }
+            ],
+            "payment": "COD",
+            "address": "42 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600001",
+            "status": "created",
+            "total_vnd": 728000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S196-T011",
+      "speaker": "C",
+      "text": "Ừ, cảm ơn em nhé.",
+      "spoken_text": "Ừ, cảm ơn em nhé.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e047bfab8b99",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "S196-T006: amount 763.000 not found in facts/tool results",
+    "S196-T008: amount 763.000 not found in facts/tool results",
+    "S196-T010: amount 763.000 not found in facts/tool results"
+  ],
+  "simulator_log": {
+    "scenario_id": "J086",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 11,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

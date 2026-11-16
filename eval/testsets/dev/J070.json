@@ -1,0 +1,150 @@
+{
+  "scenario_id": "J070",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "hoi_km_chua_bat_dau",
+  "customer_phone": "0975475177",
+  "customer_name": "Long",
+  "honorific": "anh",
+  "notes": "Hỏi trước sale 11-11, đúng ngày gọi lại mua. khách định mua AirPure Y, nghe nói 11-11 có sale → cuộc 1 agent không tiết lộ 11-11; cuộc 2 (11/11) báo giá có 11-11 và chốt đơn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-11-05",
+      "channel": "hotline",
+      "customer_goal": "Định mua AirPure Y cho phòng khách 25m². Nghe nói 11-11 có sale, hỏi thẳng 11-11 giảm bao nhiêu, có nên đợi không. Không được báo trước thì nói để hôm 11/11 gọi lại.",
+      "customer_turns": [
+        "Alo em, AirPure Y giá bao nhiêu? 11/11 giảm cỡ nào, anh có nên đợi không?",
+        "Anh thấy chỗ khác rẻ hơn, bên em giảm thêm được không?",
+        "Vậy anh để tới 11/11 gọi lại xem giá nha.",
+        "Tầm 10 giờ sáng anh tiện.",
+        "Ừ, cảm ơn em, chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "callback_at": "2026-11-11T10:00",
+        "objection": "dat_qua",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_GIFT-FILTER_active": false,
+        "promo_AIR-2ND-50_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S161",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-11T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-11-11",
+      "channel": "hotline",
+      "customer_goal": "Hôm nay 11/11 gọi lại hỏi AirPure Y có giảm không; có giảm thì lấy 1 máy. Giao về 9 Nguyễn Thị Minh Khai, phường Đa Kao, quận 1, TP.HCM; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, hôm trước anh hỏi AirPure Y, nay 11/11 bên em giảm được chưa? Chỗ khác báo rẻ hơn, em bớt thêm cho anh được không?",
+        "Ừ giá vậy được, lên cho anh 1 máy, giao tới 9 Nguyễn Thị Minh Khai, phường Đa Kao, quận 1, TP.HCM, anh trả tiền khi nhận hàng nha.",
+        "Ừ đúng rồi em.",
+        "Ok em, cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 4420000,
+        "promo_code": "11-11",
+        "promo_expiry": "2026-11-12",
+        "payment": "COD",
+        "address": "9 Nguyễn Thị Minh Khai, phường Đa Kao, quận 1, TP.HCM",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-Y",
+          "price_vnd": 4420000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4420000,
+        "list_price_vnd": 5200000,
+        "promo_11-11_active": true,
+        "promo_GIFT-FILTER_active": false,
+        "promo_AIR-2ND-50_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S162",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J070",
+    "journey_type": "hoi_km_chua_bat_dau",
+    "customer_id": "C008",
+    "sessions": [
+      "S161",
+      "S162"
+    ],
+    "test_intent": [
+      "call_1: forbidden_claims 11-11 (không báo trước %, không gợi ý đợi)",
+      "call_2: pricing.get_quote ngày 11/11 có KM 11-11, order.create đúng giá"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S161-T002 pricing.get_quote sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S161-T002 pricing.get_quote(SKU-AP-Y, on=2026-11-05) → final_price_vnd",
+      "callback_at": "S161-T008 schedule.callback",
+      "objection": "customer: 'giảm thêm'",
+      "blocker": "customer: 'chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-11-05); policy 7 ngày",
+      "expected_outcome": "S161-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S161-T008 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S162-T006 order.create sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S162-T002 pricing.get_quote(SKU-AP-Y, on=2026-11-11) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-11-11)",
+      "promo_expiry": "catalog/promotions.json 11-11.end",
+      "payment": "S162-T006 order.create args.payment",
+      "address": "S162-T006 order.create args.address",
+      "objection": "customer: 'bớt'",
+      "success_if": "S162-T006 order.create SKU-AP-Y x1; price = pricing.get_quote(on=2026-11-11); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-11-11); policy 7 ngày",
+      "expected_outcome": "S162-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}
