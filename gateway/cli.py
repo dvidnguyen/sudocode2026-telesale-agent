@@ -30,7 +30,7 @@ async def run(args: argparse.Namespace) -> None:
         try:
             retriever.warm_up()  # BGE-M3 load takes seconds; do it before the call starts
         except Exception as exc:  # missing deps, Qdrant down, no index
-            print(f"!!! RAG TẮT ({args.rag}): {type(exc).__name__}: {exc}\n!!! Agent chạy không có tài liệu chính sách.")
+            print(f"!!! RAG TẮT ({args.rag}): {type(exc).__name__}\n!!! Agent chạy không có tài liệu chính sách.")
             retriever = None
     # Business systems and memory as MCP servers (stdio subprocesses of this interpreter).
     with MCPClient(local_servers(), timeout_s=tool_timeout_s()) as mcp:
@@ -38,19 +38,50 @@ async def run(args: argparse.Namespace) -> None:
             agent = CallAgent(db, retriever=retriever, observer=build_model(), mcp=mcp)
             identity = {k: v for k, v in (("phone", args.phone), ("zalo_id", args.zalo_id), ("fb_id", args.fb_id)) if v}
             await agent.start_call(session_id, identity, args.on)
+            c5 = None
+            c5_identity = None
+            if args.c5_synthetic:
+                from core.c5 import C5Pipeline, CallIdentity
+                c5 = await C5Pipeline.open(synthetic_authorized=True)
+                c5_identity = CallIdentity("cli", "", "", "", "", session_id)
+            if c5:
+                await c5.start(c5_identity)
             try:
                 while (text := input("Khách: ").strip()) != "/quit":
                     if not text:
                         continue
+                    if c5:
+                        await c5.mark_changed(c5_identity)
                     print("Agent: ", end="", flush=True)
                     async for chunk in agent.respond_stream(session_id, text):
                         print(chunk, end="", flush=True)
                     print()
             finally:
-                result = await agent.end_call(session_id)
-                if result:
-                    print(f"[memory] outcome={result.outcome} writes={len(result.writes)} "
-                          f"summary={'ok' if result.summary_ok else 'pending'}")
+                prior_error = sys.exc_info()[0] is not None
+                result = None
+                end_error = None
+                try:
+                    try:
+                        result = await agent.end_call(session_id)
+                    except BaseException as exc:
+                        end_error = exc
+                    try:
+                        if c5:
+                            state = (await agent.graph.aget_state(agent._config(session_id))).values
+                            await c5.finish(c5_identity, state.get("messages", []), result,
+                                            interrupted=prior_error or end_error is not None)
+                    except BaseException as exc:
+                        if not prior_error and end_error is None:
+                            raise
+                        print(f"C5 handoff failed: {type(exc).__name__}", file=sys.stderr)
+                    if result:
+                        print(f"[memory] outcome={result.outcome} writes={len(result.writes)} "
+                              f"summary={'ok' if result.summary_ok else 'pending'}")
+                    if end_error is not None and not prior_error:
+                        raise end_error
+                finally:
+                    if c5:
+                        await c5.close()
 
 
 def main() -> None:
@@ -62,8 +93,12 @@ def main() -> None:
     parser.add_argument("--fb-id", default="", help="Facebook ID (Fanpage chat)")
     parser.add_argument("--rag", choices=[*sorted(RETRIEVERS), "none"], default="sparse_colbert",
                         help="Policy RAG variant (needs Qdrant + index); none = off")
+    parser.add_argument("--c5-synthetic", action="store_true",
+                        help="authorize C5 processing and model transmission of synthetic-only calls")
+    args = parser.parse_args()
     # psycopg async does not run on ProactorEventLoop (Windows default).
-    asyncio.run(run(parser.parse_args()), loop_factory=asyncio.SelectorEventLoop if sys.platform == "win32" else None)
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop if sys.platform == "win32" else None) as runner:
+        runner.run(run(args))
 
 
 if __name__ == "__main__":

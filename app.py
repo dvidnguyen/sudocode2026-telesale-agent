@@ -364,7 +364,7 @@ class CallAgent:
             except Exception as exc:  # server down / timeout: keep the call for `python -m core.memory.sweep --pending`
                 log.warning("end_call: memory server failed (%s: %s); queued in %s", type(exc).__name__, str(exc)[:300], PENDING_FILE)
                 queue_pending(call)
-                return ConsolidateResult()
+                return ConsolidateResult(open_questions_status="error")
         self._extractor = self._extractor or build_model()
         return await consolidate(memory, self._extractor, **call)
 

@@ -12,7 +12,7 @@ POLICY_DIR = PROJECT_ROOT / "BTC-Data-Vong1-TEAMS" / "policy"
 APPROVED_KNOWLEDGE_DIR = PROJECT_ROOT / "knowledge" / "approved"
 OUTPUT_FILE = PROJECT_ROOT / "core" / "rag_sparse_colbert" / "impl" / "chunks.jsonl"
 CHUNK_HEADER = re.compile(
-    r"^##\s+(\[[A-Za-z0-9]+(?:[-A-Za-z0-9]+)*-\d+\])(?:\s+(.*))?$"
+    r"^##\s+(\[(?:TEAMGAP-[A-Za-z0-9]{1,32}|[A-Za-z0-9]+(?:[-A-Za-z0-9]+)*-\d+)\])(?:\s+(.*))?$"
 )
 
 

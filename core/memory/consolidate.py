@@ -16,6 +16,7 @@ deletes the customer's memory instead.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import unicodedata
@@ -70,6 +71,10 @@ class ConsolidateResult:
     summary_ok: bool = False  # False = extraction failed, episode left open for `core.memory.sweep`
     writes: list[dict] = field(default_factory=list)  # BTC memory_writes
     events: list[dict] = field(default_factory=list)  # [{"type", "payload", "turn", "source"}]
+    open_questions: list[str] | None = None
+    open_questions_status: str = "skipped"  # valid, missing, invalid, error, or skipped
+    uncertain_cases: list[dict] | None = None  # optional C5 signals; validated by the consumer
+    message_fingerprint: str | None = None
 
     def __bool__(self) -> bool:
         return self.written or self.deleted
@@ -127,6 +132,9 @@ class Extracted:
     considering: list[dict] = field(default_factory=list)  # [{"sku", "reason"}], most likely first
     summary: str | None = None  # None = extraction failed; episode stays open for a later sweep
     outcome: str = "khac"
+    open_questions: list[str] | None = None
+    open_questions_status: str = "error"
+    uncertain_cases: list[dict] | None = None
 
 
 def tool_calls(messages: list[BaseMessage]) -> list[tuple[int, str, dict, dict]]:
@@ -202,20 +210,56 @@ def quoted(messages: list[BaseMessage]) -> list[dict]:
 
 
 def transcript(messages: list[BaseMessage]) -> str:
-    """Customer / agent lines only, phone and long numbers masked."""
-    lines = []
+    """Customer lines and final agent replies, phone and long numbers masked."""
+    finals = {turn: reply for turn, _, reply in final_replies(messages)}
+    lines, turn = [], 0
+    if 0 in finals:
+        lines.append(f"Turn 0 Agent: {mask(finals[0].text, {}, [])}")
     for m in messages:
         if isinstance(m, HumanMessage):
-            lines.append(f"Khách: {mask(m.text, {}, [])}")
-        elif isinstance(m, AIMessage) and m.text:
-            lines.append(f"Agent: {mask(m.text, {}, [])}")
+            turn += 1
+            lines.append(f"Turn {turn} Khách: {mask(m.text, {}, [])}")
+            if turn in finals:
+                lines.append(f"Turn {turn} Agent: {mask(finals[turn].text, {}, [])}")
     return "\n".join(lines)
+
+
+def message_fingerprint(messages: list[BaseMessage]) -> str:
+    """Identify the checkpoint actually inspected by consolidation."""
+    relevant = []
+    for message in messages:
+        if isinstance(message, AIMessage):
+            relevant.append(("ai", message.content, message.tool_calls, message.response_metadata.get("fallback")))
+        elif isinstance(message, HumanMessage):
+            relevant.append(("human", message.content))
+        elif isinstance(message, ToolMessage):
+            relevant.append(("tool", message.content, message.tool_call_id))
+    data = json.dumps(relevant, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(data.encode()).hexdigest()
+
+
+def final_replies(messages: list[BaseMessage]) -> list[tuple[int, str | None, AIMessage]]:
+    """Final non-tool AI reply for each customer turn, plus an orphan reply if present."""
+    turns, customer, final, turn = [], None, None, 0
+    for message in messages:
+        if isinstance(message, HumanMessage):
+            if final is not None:
+                turns.append((turn, customer, final))
+            turn += 1
+            customer, final = message.text, None
+        elif isinstance(message, AIMessage) and message.text and not message.tool_calls:
+            final = message
+    if final is not None:
+        turns.append((turn, customer, final))
+    return turns
 
 
 EXTRACT_SYSTEM = """You read one finished Vietnamese sales call and write what must be remembered for the next call.
 Return only JSON:
 {"facts": {"<key>": <value>}, "considering": [{"sku": "<sku>", "reason": "..."}], "blockers": ["..."],
- "resolved": ["<id>"], "open_questions": ["..."], "summary": "...", "outcome": "<outcome>"}
+ "resolved": ["<id>"], "open_questions": ["..."],
+ "uncertain_cases": [{"question": "...", "turn": 1, "answered_later_turn": null}],
+ "summary": "...", "outcome": "<outcome>"}
 - facts: only what the customer clearly stated about themselves, only these keys: KEYS.
   address only when the customer gave a delivery address (street / ward / district); never a name.
   Numbers as plain integers (room_area_m2: 25), booleans as true/false. budget_vnd: integer, or a string
@@ -228,6 +272,10 @@ Return only JSON:
   needs (address, size); return [] when the customer gave no reason.
 - resolved: ids from `earlier_open_items` that this call settled (e.g. the husband agreed).
 - open_questions: customer questions the agent could not answer.
+- uncertain_cases: use ONLY `final_replies`, never earlier draft or pre-tool text in transcript. Include cases
+  where the agent expressed uncertainty at any turn, including those answered later. Use the numbered
+  uncertainty turn; answered_later_turn is a later turn with a substantive answer, or null.
+  A promise to check or handoff is not an answer. Return [] when no such cases were observed.
 - summary: 1-3 Vietnamese sentences: what the customer wanted, what was advised/quoted, how it ended.
 - outcome: one of OUTCOMES (hen_goi_lai = will call back / think more, chot_don = order placed,
   tu_choi = declined, chuyen_may = transferred to a human, khac = other)."""
@@ -245,6 +293,15 @@ def _parse(text: str, config: MemoryConfig, open_ids: set[str], skus: set[str] =
         if VALID.get(key, lambda _: True)(text):
             facts[key] = text
     outcome = data.get("outcome") if data.get("outcome") in OUTCOMES else "khac"
+    raw_questions = data.get("open_questions")
+    if "open_questions" not in data:
+        questions_status = "missing"
+    elif not isinstance(raw_questions, list) or any(
+        not isinstance(q, str) or not q.strip() for q in raw_questions
+    ):
+        questions_status = "invalid"
+    else:
+        questions_status = "valid"
     texts = lambda k: [str(x).strip() for x in data.get(k) or [] if str(x).strip()]  # noqa: E731
     considering, seen = [], set()
     for c in data.get("considering") or []:
@@ -253,7 +310,10 @@ def _parse(text: str, config: MemoryConfig, open_ids: set[str], skus: set[str] =
             considering.append({"sku": c["sku"], "reason": str(c.get("reason") or "").strip()})
     return Extracted(
         facts=facts, blockers=texts("blockers"), resolved=[i for i in texts("resolved") if i in open_ids],
-        questions=texts("open_questions"), considering=considering,
+        questions=[q.strip() for q in raw_questions] if questions_status == "valid" else [], considering=considering,
+        open_questions=[q.strip() for q in raw_questions] if questions_status == "valid" else None,
+        open_questions_status=questions_status,
+        uncertain_cases=data.get("uncertain_cases") if isinstance(data.get("uncertain_cases"), list) else None,
         summary=str(data.get("summary") or "").strip(), outcome=outcome,
     )
 
@@ -265,8 +325,10 @@ async def extract(model: BaseChatModel, messages: list[BaseMessage], open_items:
     system = EXTRACT_SYSTEM.replace("KEYS", ", ".join(config.ttl_days)).replace("OUTCOMES", ", ".join(OUTCOMES))
     earlier = [{"id": e["id"], "type": e["type"], "text": e["payload"].get("text")} for e in open_items]
     products = quoted(messages)
-    user = json.dumps({"earlier_open_items": earlier, "quoted": products, "transcript": transcript(messages)},
-                      ensure_ascii=False)
+    final = [{"turn": n, "customer": mask(customer, {}, []) if customer else None,
+              "agent": mask(reply.text, {}, [])} for n, customer, reply in final_replies(messages)]
+    user = json.dumps({"earlier_open_items": earlier, "quoted": products, "transcript": transcript(messages),
+                       "final_replies": final}, ensure_ascii=False)
     try:
         reply = await model.ainvoke([SystemMessage(system), HumanMessage(user)])
         return _parse(reply.text, config, {e["id"] for e in open_items}, {p["sku"] for p in products})
@@ -339,6 +401,10 @@ async def consolidate(
         return result
     open_items = await memory.episodes.open_items(customer_id)
     extracted = await extract(model, messages, open_items, memory.profile.config)
+    result.open_questions = extracted.open_questions
+    result.open_questions_status = extracted.open_questions_status
+    result.uncertain_cases = extracted.uncertain_cases
+    result.message_fingerprint = message_fingerprint(messages)
     events = tool_events(messages, on)
     source = lambda turn: f"{session_id}#turn{turn}" if turn is not None else f"{session_id}#end"  # noqa: E731
 

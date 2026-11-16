@@ -12,7 +12,7 @@ import selectors
 import tempfile
 
 from config.env import load_env_file
-from core.feedback.collect import collect_feedback
+from core.c5.feedback.collect import collect_feedback
 from core.memory.db import open_pool
 
 
@@ -42,7 +42,7 @@ def _publish(path, data):
 async def _run(args):
     load_env_file()
     key = os.environ.get("FEEDBACK_HMAC_KEY", "").encode("utf-8")
-    if len(key) < 32 or not args.synthetic_or_consented:
+    if len(key) < 32 or not args.synthetic_authorized:
         raise ValueError("Invalid feedback input")
     with open(args.report, encoding="utf-8") as stream:
         report = json.load(stream)
@@ -56,7 +56,7 @@ async def _run(args):
             raise ValueError("Invalid feedback input")
     async with open_pool() as pool:
         result = await collect_feedback(pool, mapping, report, run_id=args.run_id, id_key=key,
-                                        customer_repeat_evidence=customer_repeat_evidence)
+                                        customer_repeat_evidence=customer_repeat_evidence, synthetic_authorized=True)
     _publish(args.out, result)
     coverage = result["coverage"]
     print(f"Calls: {coverage['mapping_count']}; outcomes available: {coverage['outcomes_available']}; outcomes missing: {coverage['outcomes_missing']}")
@@ -70,7 +70,7 @@ def main():
                         help="JSON list of externally asserted customer-repeat observations (not independently verified); free text is not output")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--synthetic-or-consented", action="store_true")
+    parser.add_argument("--synthetic-authorized", action="store_true")
     try:
         args = parser.parse_args()
         logging.disable(logging.CRITICAL)

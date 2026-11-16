@@ -43,8 +43,16 @@ async def amain(args: argparse.Namespace) -> int:
     run_id = time.strftime("%Y%m%d-%H%M")
     log(f"== run_id={run_id} scenarios={len(scenarios)} from {args.scenarios} rag={args.rag} configs={args.configs}")
     make_agent = production_agents(retriever=make_retriever(args.rag, log), observer=build_model())
-    for config in args.configs:
-        await run_all(scenarios, config, args.out / f"{config}.jsonl", run_id, make_agent, log)
+    c5 = None
+    if args.c5_synthetic:
+        from core.c5 import C5Pipeline
+        c5 = await C5Pipeline.open(synthetic_authorized=True)
+    try:
+        for config in args.configs:
+            await run_all(scenarios, config, args.out / f"{config}.jsonl", run_id, make_agent, log, c5=c5)
+    finally:
+        if c5:
+            await c5.close()
     if set(args.configs) == set(CONFIGS):
         return score.main(["--scenarios", str(args.scenarios), "--full", str(args.out / "full.jsonl"),
                            "--baseline", str(args.out / "baseline_no_memory.jsonl"), "--out", str(args.out / "report.json")])
@@ -59,10 +67,13 @@ def main() -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("--config", dest="configs", action="append", choices=CONFIGS, default=None,
                     help="run one config only (default: both)")
+    ap.add_argument("--c5-synthetic", action="store_true",
+                    help="authorize C5 processing and model transmission of synthetic-only calls")
     args = ap.parse_args()
     args.configs = args.configs or list(CONFIGS)
     loop_factory = asyncio.SelectorEventLoop if sys.platform == "win32" else None
-    return asyncio.run(amain(args), loop_factory=loop_factory)
+    with asyncio.Runner(loop_factory=loop_factory) as runner:
+        return runner.run(amain(args))
 
 
 if __name__ == "__main__":
