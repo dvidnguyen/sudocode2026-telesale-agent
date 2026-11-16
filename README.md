@@ -19,17 +19,35 @@ Hệ thống gồm core (agent `CallAgent`, MCP servers, memory trên Postgres, 
 
 ### 2. Cài thư viện
 
-```bash
-bash scripts/install.sh       # venv .venv + thư viện Python (-e '.[dev]'), tạo .env từ .env.example, docker compose (Postgres + Qdrant), tạo bảng
-uv pip install --python .venv/bin/python "FlagEmbedding>=1.3.5,<2" "qdrant-client>=1.15,<2" fastembed pyvi   # thư viện RAG
-cd ui && pnpm install && cd ..                                                                                 # web UI
-```
+Mọi lệnh trong README chạy từ thư mục gốc repo. Mỗi dòng trong khối lệnh là một lệnh chạy được: dán cả khối hay từng dòng đều được. Khối lệnh không có comment vì zsh (shell mặc định của macOS) không coi `#` là comment khi dán vào terminal, phần sau `#` thành tham số và lệnh lỗi.
+
+1. Tạo `.venv`, cài thư viện Python (`-e '.[dev]'`), tạo `.env` từ `.env.example`, bật Postgres + Qdrant bằng Docker và tạo bảng memory:
+
+   ```bash
+   bash scripts/install.sh
+   ```
+
+2. Thư viện RAG:
+
+   ```bash
+   uv pip install --python .venv/bin/python "FlagEmbedding>=1.3.5,<2" "qdrant-client>=1.15,<2" fastembed pyvi
+   ```
+
+3. Thư viện web UI (`--dir ui` chạy trong `ui/`, không cần `cd`):
+
+   ```bash
+   pnpm --dir ui install
+   ```
 
 `install.sh --no-db` chỉ cài Python, `--test` chạy pytest sau khi cài. Không có `uv` thì script dùng `python -m venv` + pip.
 
 ### 3. Biến môi trường
 
-Có hai file: `.env` ở gốc repo (core, tạo từ `.env.example`) và `ui/.env.local` (web UI, tạo bằng `cp ui/.env.example ui/.env.local`). Cả hai đã nằm trong `.gitignore`. Không commit key và không dán key vào issue hay PR.
+Có hai file: `.env` ở gốc repo (core, `install.sh` đã tạo từ `.env.example`) và `ui/.env.local` (web UI). Cả hai đã nằm trong `.gitignore`. Không commit key và không dán key vào issue hay PR. Tạo `ui/.env.local`:
+
+```bash
+cp ui/.env.example ui/.env.local
+```
 
 | Biến (`.env`) | Cần khi | Ghi chú |
 |---|---|---|
@@ -63,31 +81,66 @@ Thiếu gì thì script in cách sửa và trả exit code 1.
 ### 4. Khởi tạo dữ liệu
 
 - **Postgres + Qdrant**: `docker compose up -d --wait`. `install.sh` đã chạy lệnh này lần đầu. Bảng short-term (checkpoint) và long-term memory được tạo khi cài hoặc khi agent chạy lần đầu.
-- **Index RAG chính sách** (99 chunk từ `BTC-Data-Vong1-TEAMS/policy/` vào Qdrant): chạy `.venv/bin/python -m core.rag_sparse_colbert.impl.indexer`. Lần đầu mất vài phút vì phải tải BGE-M3. File `chunks.jsonl` đã có trong repo; khi sửa policy thì chạy `.venv/bin/python -m core.rag_sparse_colbert.impl.ingest` trước rồi index lại.
+- **Index RAG chính sách** (99 chunk từ `BTC-Data-Vong1-TEAMS/policy/` vào Qdrant). Lần đầu mất vài phút vì phải tải BGE-M3:
+
+  ```bash
+  .venv/bin/python -m core.rag_sparse_colbert.impl.indexer
+  ```
+
+  File `chunks.jsonl` đã có trong repo; khi sửa policy thì chạy `.venv/bin/python -m core.rag_sparse_colbert.impl.ingest` trước rồi index lại.
 - **Catalog, CRM, KM, tồn kho**: đọc thẳng từ gói BTC qua mock tool (`mcp_servers/catalog/`), không cần seed.
 
 ### 5. Chạy core
 
-```bash
-docker compose up -d --wait                                   # Postgres + Qdrant
-.venv/bin/pytest -q                                           # test, không cần API key
-.venv/bin/harness-chat --phone 0984726714                     # một cuộc gọi trên terminal (khách C001), /quit để kết thúc và ghi memory
+1. Bật Postgres + Qdrant (bỏ qua nếu đang chạy):
 
-# Lệnh chấm của BTC: chạy kịch bản ở hai cấu hình → trace JSONL (chi tiết ở mục "Đánh giá")
-python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config full --out runs/full.jsonl
-python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config baseline_no_memory --out runs/baseline.jsonl
-```
+   ```bash
+   docker compose up -d --wait
+   ```
 
-`python` ở hai lệnh cuối là Python của `.venv` (`source .venv/bin/activate`, hoặc gọi thẳng `.venv/bin/python`).
+2. Chạy test, không cần API key:
+
+   ```bash
+   .venv/bin/pytest -q
+   ```
+
+3. Một cuộc gọi trên terminal với khách C001. Gõ câu của khách, gõ `/quit` để kết thúc và ghi memory:
+
+   ```bash
+   .venv/bin/harness-chat --phone 0984726714
+   ```
+
+4. Lệnh chấm của BTC: chạy kịch bản ở hai cấu hình, ra trace JSONL (chi tiết ở mục "Đánh giá"):
+
+   ```bash
+   .venv/bin/python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config full --out runs/full.jsonl
+   .venv/bin/python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config baseline_no_memory --out runs/baseline.jsonl
+   ```
+
+   Dạng `python run_eval.py …` trong README của BTC chạy giống hệt sau khi `source .venv/bin/activate`.
 
 ### 6. Chạy web UI
 
-```bash
-docker compose up -d --wait
-.venv/bin/harness-api                 # terminal 1: gateway ở http://127.0.0.1:8000; đợi dòng "Uvicorn running" (~20–40 s để nạp BGE-M3)
-cd ui && pnpm dev                     # terminal 2: mở http://localhost:3000
-.venv/bin/python scripts/smoke_e2e.py # (tuỳ chọn) chạy một cuộc qua UI → gateway → agent: start, 2 lượt stream, end, trace
-```
+Gateway và web UI mỗi cái giữ một terminal, cả hai mở ở thư mục gốc repo.
+
+1. Terminal 1, gateway ở http://127.0.0.1:8000. Đợi dòng `Uvicorn running` (khoảng 20–40 s để nạp BGE-M3); lệnh giữ terminal, không trả lại dấu nhắc:
+
+   ```bash
+   docker compose up -d --wait
+   .venv/bin/harness-api
+   ```
+
+2. Terminal 2, web UI ở http://localhost:3000:
+
+   ```bash
+   pnpm --dir ui dev
+   ```
+
+3. Tuỳ chọn, terminal 3: chạy thử một cuộc qua UI → gateway → agent (bắt đầu cuộc, 2 lượt stream, kết thúc, trace), tốn vài lượt gọi LLM:
+
+   ```bash
+   .venv/bin/python scripts/smoke_e2e.py
+   ```
 
 Có những trang sau: Hội thoại (inbox, chat stream, Call Brief, dòng thời gian bộ nhớ), Trace, Tri thức, Models. Sửa `.env` thì phải restart `harness-api`; sửa `ui/.env.local` thì phải restart `pnpm dev`.
 
@@ -145,23 +198,39 @@ Script đặt file vào `data/asr_team/audio/`, cạnh `ground_truth.json` và c
 
 `harness-chat` mở một cuộc gọi. Gõ câu của khách, gõ `/quit` để kết thúc. Khi thoát, `end_call` ghi cuộc gọi vào long-term memory.
 
-```bash
-# Khách quen gọi hotline (C001), chưa bật RAG
-.venv/bin/harness-chat --phone 0984726714 --rag none
+- Khách quen gọi hotline (C001), chưa bật RAG:
 
-# Khách có lịch sử trong CRM (C031): agent mở đầu bằng Call Brief
-.venv/bin/harness-chat --phone 0985003703 --rag none
+  ```bash
+  .venv/bin/harness-chat --phone 0984726714 --rag none
+  ```
 
-# Hai người dùng chung một số (C034 Loan / C035 Dung): agent phải hỏi đang nói với ai
-.venv/bin/harness-chat --phone 0958421083 --rag none
+- Khách có lịch sử trong CRM (C031): agent mở đầu bằng Call Brief:
 
-# Nhắn qua kênh Zalo / Facebook
-.venv/bin/harness-chat --zalo-id zalo_hoa73 --rag none
-.venv/bin/harness-chat --fb-id fb.hoa.479 --rag none
+  ```bash
+  .venv/bin/harness-chat --phone 0985003703 --rag none
+  ```
 
-# Khách mới (số không có trong CRM), bật RAG (mặc định sparse_colbert, cần Qdrant + index)
-.venv/bin/harness-chat --phone 0912345678
-```
+- Hai người dùng chung một số (C034 Loan / C035 Dung): agent phải hỏi đang nói với ai:
+
+  ```bash
+  .venv/bin/harness-chat --phone 0958421083 --rag none
+  ```
+
+- Nhắn qua kênh Zalo hoặc Facebook (mỗi lệnh một cuộc):
+
+  ```bash
+  .venv/bin/harness-chat --zalo-id zalo_hoa73 --rag none
+  ```
+
+  ```bash
+  .venv/bin/harness-chat --fb-id fb.hoa.479 --rag none
+  ```
+
+- Khách mới (số không có trong CRM), bật RAG (mặc định sparse_colbert, cần Qdrant + index):
+
+  ```bash
+  .venv/bin/harness-chat --phone 0912345678
+  ```
 
 Các tùy chọn khác:
 - `--on 2026-10-15`: ngày cuộc gọi. Mặc định là ngày tham chiếu của BTC. Giá, KM và tồn kho được tính theo ngày này.
@@ -170,20 +239,49 @@ Các tùy chọn khác:
 
 Simulator sinh dữ liệu: xem `docs/simulator/run_120_conversations.md` (`sim-sample`, `sim-preflight`, `sim-batch`).
 
-```bash
-.venv/bin/python -m simulator.quality_report                      # gate chất lượng data/dev, journey cần sinh lại
-.venv/bin/python -m simulator.quality_report --md docs/data/dataset_report.md   # mô tả dataset nộp kèm
-.venv/bin/sim-batch --journeys J008,J030 --redo                   # sinh lại đúng các journey đó
-```
+- Gate chất lượng `data/dev`, liệt kê journey cần sinh lại:
+
+  ```bash
+  .venv/bin/python -m simulator.quality_report
+  ```
+
+- Mô tả dataset nộp kèm:
+
+  ```bash
+  .venv/bin/python -m simulator.quality_report --md docs/data/dataset_report.md
+  ```
+
+- Sinh lại đúng các journey được chỉ định:
+
+  ```bash
+  .venv/bin/sim-batch --journeys J008,J030 --redo
+  ```
 
 Bổ sung journey (ca khó) có người duyệt trước khi sinh:
 
-```bash
-.venv/bin/python -m simulator.journey_drafts check      # dựng + kiểm 12 journey nháp (data/journey_drafts.json)
-.venv/bin/python eval/review/server.py                  # trang duyệt: http://127.0.0.1:8765, lưu vào eval/review/journeys.json
-.venv/bin/python -m simulator.journey_drafts promote    # đưa journey ĐÃ DUYỆT vào customer_journey_final.csv
-.venv/bin/sim-batch --journeys J051,J052 --redo         # sinh hội thoại cho journey vừa đưa vào
-```
+1. Dựng và kiểm 12 journey nháp (`data/journey_drafts.json`):
+
+   ```bash
+   .venv/bin/python -m simulator.journey_drafts check
+   ```
+
+2. Trang duyệt ở http://127.0.0.1:8765, lưu vào `eval/review/journeys.json` (giữ terminal):
+
+   ```bash
+   .venv/bin/python eval/review/server.py
+   ```
+
+3. Đưa journey **đã duyệt** vào `customer_journey_final.csv`:
+
+   ```bash
+   .venv/bin/python -m simulator.journey_drafts promote
+   ```
+
+4. Sinh hội thoại cho journey vừa đưa vào:
+
+   ```bash
+   .venv/bin/sim-batch --journeys J051,J052 --redo
+   ```
 
 Kế hoạch và tình trạng M1 theo từng mục đề: `docs/plan-m1/`.
 
@@ -225,29 +323,48 @@ Các phân loại khác: `retrieval`, `tool`, `unclear`, `handoff`; chúng khôn
 
 Lệnh BTC chạy khi chấm (`BTC-Data-Vong1-TEAMS/README.md`, "Quy trình chấm chéo"). Cần `.env` có `HARNESS_PROVIDER` và key của provider đó, Postgres đang chạy (`docker compose up -d --wait`); RAG tự bật khi có Qdrant + index, không có thì chạy không tài liệu và ghi rõ trong log (`--rag none` để tắt hẳn).
 
-```bash
-# 1. Chạy bộ kịch bản ở hai cấu hình → trace JSONL đúng schemas/trace_log.schema.json (mỗi lượt một dòng)
-python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config full --out runs/full.jsonl
-python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config baseline_no_memory --out runs/baseline.jsonl
+`python` dưới đây là Python của `.venv` (`source .venv/bin/activate` trước, hoặc thay bằng `.venv/bin/python`).
 
-# 2. Chấm bằng script BTC (con số chính thức)
-python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample \
-    --trace runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json
+1. Chạy bộ kịch bản ở hai cấu hình, ra trace JSONL đúng `schemas/trace_log.schema.json` (mỗi lượt một dòng):
 
-# 2'. Hoặc chấm + in bảng A.6 dạng markdown kèm ngưỡng M1, số đo thêm và danh sách ca sai (gọi đúng script BTC bên trong)
-python -m eval.runners.score --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample \
-    --full runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json      # → runs/report.md
-```
+   ```bash
+   python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config full --out runs/full.jsonl
+   python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config baseline_no_memory --out runs/baseline.jsonl
+   ```
+
+2. Chấm bằng script BTC (con số chính thức):
+
+   ```bash
+   python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --trace runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json
+   ```
+
+   Hoặc chấm và in bảng A.6 dạng markdown kèm ngưỡng M1, số đo thêm và danh sách ca sai (gọi đúng script BTC bên trong; ghi thêm `runs/report.md`):
+
+   ```bash
+   python -m eval.runners.score --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --full runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json
+   ```
 
 Bộ test riêng của team nằm ở `eval/testsets/test_v1/` (30 kịch bản, 74 cuộc, 381 lượt khách; 12 ca khó J051–J062). Thay `BTC-Data-Vong1-TEAMS/test_set/public_sample` bằng `eval/testsets/test_v1` trong các lệnh trên. Bộ này **đóng băng sau khi duyệt**: chỉ chạy để chấm vòng 0 / vòng 1, không đọc nhãn hay transcript khi chỉnh prompt / code; muốn thử nghiệm thì dùng `eval/testsets/dev/` (32 kịch bản còn lại) hoặc 7 mẫu BTC.
 
 Theo gói cập nhật BTC 11/2026 (`mock_tools.py`, `reference_eval.py`, `tools.schema.json` chép đè vào `BTC-Data-Vong1-TEAMS/`): sau lượt khách cuối của mỗi cuộc, runner gửi thêm **một lượt agent với `customer_text` rỗng** để agent đọc lại đơn và gọi `order.create` (`--no-closing-turn` để tắt; harness thay chuỗi rỗng bằng `CLOSING_CUE` trong `core/loop/prompts.py`). Trace ghi `tool_calls[].result` nên script chấm nhận mã đơn tạo ở cuộc trước. Đơn từ 2 máy lọc không khí: agent báo giá bằng `pricing__quote_order` rồi tạo một đơn `order__create(lines=[...])`.
 
-```bash
-.venv/bin/python -m eval.testsets.build_from_dev            # sinh lại test_v1/ + dev/ từ data/dev, catalog, CRM (nhãn kèm bằng chứng _evidence)
-.venv/bin/python -m eval.testsets.build_from_dev --check    # test_v1 trên đĩa có khớp bản build không (CI của bộ đóng băng)
-.venv/bin/python -m eval.testsets.review                    # duyệt nhãn: http://127.0.0.1:8766, lưu vào eval/testsets/review_state.json
-```
+- Sinh lại `test_v1/` + `dev/` từ `data/dev`, catalog, CRM (nhãn kèm bằng chứng `_evidence`):
+
+  ```bash
+  .venv/bin/python -m eval.testsets.build_from_dev
+  ```
+
+- Kiểm `test_v1` trên đĩa có khớp bản build không (CI của bộ đóng băng):
+
+  ```bash
+  .venv/bin/python -m eval.testsets.build_from_dev --check
+  ```
+
+- Duyệt nhãn ở http://127.0.0.1:8766, lưu vào `eval/testsets/review_state.json` (giữ terminal):
+
+  ```bash
+  .venv/bin/python -m eval.testsets.review
+  ```
 
 Nhãn lấy từ transcript dev (lời khách, tool dev agent đã gọi), sự thật ngày gọi tính bằng mock tool của BTC (giá, KM, tồn kho), hồ sơ CRM (`seed_history` nằm trong `call_1` theo `scenario_format.md`); `callback_at` chỉ là fact khi khách nêu giờ và không từ chối hẹn. Nhãn tay (12 ca khó + vài ca thường) trong `overrides.json`, mỗi mục ghi `_why`; `order_id` của đơn tạo lúc chạy ghi bằng chuỗi giữ chỗ, script BTC 11/2026 đối chiếu với mã `order.create` trả về ở cuộc trước. Tiêu chí chọn 30/32 ở `eval/testsets/split.json`.
 
