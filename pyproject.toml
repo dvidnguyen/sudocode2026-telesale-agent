@@ -54,7 +54,7 @@ exclude = ["core.*.tests*","simulator.tests*"]
 "core.speech" = ["lexicon.json"]
 
 [tool.pytest.ini_options]
-testpaths = ["simulator/tests", "core/memory/tests", "core/auth/tests", "core/loop/tests", "core/loop/judge/tests", "core/identity/tests", "core/speech/tests", "core/asr/tests", "core/normalization/tests", "core/input_processing/tests", "mcp_servers", "tests", "experiments/normalization/tests"]
+testpaths = ["simulator/tests", "core/memory/tests", "core/auth/tests", "core/llm_registry/tests", "core/loop/tests", "core/loop/judge/tests", "core/identity/tests", "core/speech/tests", "core/asr/tests", "core/normalization/tests", "core/input_processing/tests", "mcp_servers", "tests", "experiments/normalization/tests"]
 asyncio_mode = "auto"
 pythonpath = ["."]
 
