@@ -19,6 +19,15 @@
       filter: blur(0);
     }
   }
+  /* Tab panel entering: fade + 8px slide from the side of the newly picked tab (--tab-from set by TabsContent).
+     fill-mode backwards so no transform is left on the panel afterwards. */
+  --animate-tab-panel-in: tab-panel-in 0.25s cubic-bezier(0.215, 0.61, 0.355, 1) backwards;
+  @keyframes tab-panel-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--tab-from, 0));
+    }
+  }
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
