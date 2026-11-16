@@ -44,6 +44,25 @@ def test_handoff_cues_need_context_and_only_the_handoff_route_can_transfer():
     assert "handoff__transfer" not in tool_sets()["khac"]
 
 
+def test_callback_times_route_to_callback_and_every_route_can_book():
+    for text in ("10h sáng mai nha em", "Ừ, 10 giờ chị đợi. Có giá với giảm chi gì thì báo luôn nha.",
+                 "mai 3 giờ chiều em gọi anh", "Tối nay 8 giờ em gọi anh nha"):
+        assert route(text)["intent"] == "hen_goi_lai", text
+    assert route("Con F-409 có hẹn giờ tắt không em?")["intent"] != "hen_goi_lai"
+    assert route("pin dùng được 8 giờ không em")["intent"] != "hen_goi_lai"
+    for name, tools in tool_sets().items():
+        if name != "xoa_du_lieu":
+            assert "schedule__callback" in tools, name
+
+
+def test_closing_an_order_is_not_an_old_order_question():
+    """"chốt đơn đó" went to don_cu (no order__create) and the agent looped on order.status / order.update."""
+    for text in ("Ok em, vậy chốt đơn đó nha.", "lên đơn đó cho chị nha"):
+        r = route(text)
+        assert r["intent"] == "chot_don" and "order__create" in r["tools"], text
+    assert route("đơn đó giao tới đâu rồi em")["intent"] == "don_cu"
+
+
 def test_tool_cue_matches_accented_and_unaccented_turns():
     from core.loop.prompts import tool_cue
 

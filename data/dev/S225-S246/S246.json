@@ -1,0 +1,289 @@
+{
+  "session_id": "S246",
+  "journey_id": "J111",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C024",
+  "persona_id": "khach_so_gia",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0960454146",
+  "call_date": "2026-10-21",
+  "target_sku": "SKU-BDL-AIR",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S246-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh hỏi combo AirPure Y kèm 2 màng lọc; chỗ khác rẻ hơn chút, bên em giảm thêm được không?",
+      "spoken_text": "Alo em, hôm trước anh hỏi combo e pia y kèm hai màng lọc; chỗ khác rẻ hơn chút, bên em giảm thêm được không?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b88fe0e03df9",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S246-T002",
+      "speaker": "A",
+      "text": "Anh Kiên, hôm nay combo AirPure Y kèm 2 màng lọc vẫn 6.390.000đ, bên em chưa có giảm thêm ngoài chương trình hiện áp dụng. Combo tiết kiệm 190.000đ so với mua lẻ, miễn phí giao hàng, miễn phí thu hộ COD và bảo hành 24 tháng; anh lấy combo với giá này không ạ?",
+      "spoken_text": "Anh Kiên, hôm nay combo e pia y kèm hai màng lọc vẫn sáu triệu ba trăm chín mươi nghìn, bên em chưa có giảm thêm ngoài chương trình hiện áp dụng. Combo tiết kiệm một trăm chín mươi nghìn so với mua lẻ, miễn phí giao hàng, miễn phí thu hộ cê ô đê và bảo hành hai mươi tư tháng; anh lấy combo với giá này không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d0e157cf007d",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.390.000đ",
+          "spoken": "sáu triệu ba trăm chín mươi nghìn",
+          "value": 6390000
+        },
+        {
+          "kind": "money",
+          "source": "190.000đ",
+          "spoken": "một trăm chín mươi nghìn",
+          "value": 190000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-BDL-AIR",
+            "customer_phone": "0960454146",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-BDL-AIR",
+            "list_price_vnd": 6390000,
+            "final_price_vnd": 6390000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S246-T003",
+      "speaker": "C",
+      "text": "Ừ, vậy anh lấy combo, lên đơn giao 44 Lê Lợi, phường Thạch Thang, Hải Châu, Đà Nẵng; anh trả tiền khi nhận.",
+      "spoken_text": "Ừ, vậy anh lấy combo, lên đơn giao bốn mươi tư Lê Lợi, phường Thạch Thang, Hải Châu, Đà Nẵng; anh trả tiền khi nhận.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7dcc2f90e5b8",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S246-T004",
+      "speaker": "A",
+      "text": "Anh Kiên, em xác nhận combo AirPure Y kèm 2 màng lọc, số lượng 1, giá 6.390.000đ, giao đến 44 Lê Lợi, phường Thạch Thang, Hải Châu, Đà Nẵng và thanh toán COD khi nhận. Dự kiến giao trong 1–2 ngày làm việc, miễn phí giao hàng; anh xác nhận giúp em thông tin đơn như vậy đúng chưa ạ?",
+      "spoken_text": "Anh Kiên, em xác nhận combo e pia y kèm hai màng lọc, số lượng một, giá sáu triệu ba trăm chín mươi nghìn, giao đến bốn mươi tư Lê Lợi, phường Thạch Thang, Hải Châu, Đà Nẵng và thanh toán cê ô đê khi nhận. Dự kiến giao trong một đến hai ngày làm việc, miễn phí giao hàng; anh xác nhận giúp em thông tin đơn như vậy đúng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d58d822476d5",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.390.000đ",
+          "spoken": "sáu triệu ba trăm chín mươi nghìn",
+          "value": 6390000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-BDL-AIR",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-BDL-AIR",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-BDL-AIR",
+            "customer_phone": "0960454146",
+            "address": "44 Lê Lợi, phường Thạch Thang, Hải Châu, Đà Nẵng",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-BDL-AIR",
+            "list_price_vnd": 6390000,
+            "final_price_vnd": 6390000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S246-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em.",
+      "spoken_text": "Ừ đúng rồi em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2ccd2ba4b98a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "combo AirPure Y kèm 2 màng lọc",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "thanh toán khi nhận",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S246-T006",
+      "speaker": "A",
+      "text": "Anh Kiên, đơn combo của anh đã tạo thành công, mã đơn OD600003. Dự kiến giao ngày 23/10; shop sẽ gọi xác nhận trước khi giao, anh thanh toán 6.390.000đ khi nhận hàng ạ.",
+      "spoken_text": "Anh Kiên, đơn combo của anh đã tạo thành công, mã đơn ô đê sáu trăm nghìn không trăm linh ba. Dự kiến giao ngày hai mươi ba tháng mười; shop sẽ gọi xác nhận trước khi giao, anh thanh toán sáu triệu ba trăm chín mươi nghìn khi nhận hàng ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "daef003d22b4",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600003",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh ba",
+          "value": "OD600003"
+        },
+        {
+          "kind": "date",
+          "source": "23/10",
+          "spoken": "hai mươi ba tháng mười",
+          "value": "23/10"
+        },
+        {
+          "kind": "money",
+          "source": "6.390.000đ",
+          "spoken": "sáu triệu ba trăm chín mươi nghìn",
+          "value": 6390000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0960454146",
+            "sku": "SKU-BDL-AIR",
+            "qty": 1,
+            "price_vnd": 6390000,
+            "payment": "COD",
+            "address": "44 Lê Lợi, phường Thạch Thang, Hải Châu, Đà Nẵng",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "order_id": "OD600003",
+            "status": "created",
+            "total_vnd": 6390000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-23"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S246-T007",
+      "speaker": "C",
+      "text": "Ừ, ok em, cảm ơn.",
+      "spoken_text": "Ừ, ok em, cảm ơn.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d3f16ee2105d",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J111",
+    "call": "call_2",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Quang Sơn",
+      "dialect": "trung",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

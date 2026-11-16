@@ -1,0 +1,463 @@
+{
+  "session_id": "S266",
+  "journey_id": "J121",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C009",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0992298369",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-SN-RUN1",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S266-T001",
+      "speaker": "C",
+      "text": "Alo em, RunLite 1 size 41 màu đen giá bao nhiêu?",
+      "spoken_text": "Alo em, run lai một size bốn mươi mốt màu đen giá bao nhiêu?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2b073cd5aadb",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S266-T002",
+      "speaker": "A",
+      "text": "Chị Ngọc ơi, RunLite 1 size 41 màu đen hôm nay giá 1.161.000đ sau ưu đãi, hiện còn hàng ạ.",
+      "spoken_text": "Chị Ngọc ơi, run lai một size bốn mươi mốt màu đen hôm nay giá một triệu một trăm sáu mươi mốt nghìn sau ưu đãi, hiện còn hàng ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0e602e5b2833",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.161.000đ",
+          "spoken": "một triệu một trăm sáu mươi mốt nghìn",
+          "value": 1161000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "RunLite 1"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-SN-RUN1",
+                "name": "Giày chạy bộ RunLite 1",
+                "category": "thoi-trang/giay",
+                "list_price_vnd": 1290000,
+                "attributes": {
+                  "material": "vải lưới + đế EVA",
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-SN-RUN1-38-DEN",
+                    "size": 38,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-38-TRANG",
+                    "size": 38,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-38-XAM",
+                    "size": 38,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-39-DEN",
+                    "size": 39,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-39-TRANG",
+                    "size": 39,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-39-XAM",
+                    "size": 39,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-40-DEN",
+                    "size": 40,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-40-TRANG",
+                    "size": 40,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-40-XAM",
+                    "size": 40,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-41-DEN",
+                    "size": 41,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-41-TRANG",
+                    "size": 41,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-41-XAM",
+                    "size": 41,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-42-DEN",
+                    "size": 42,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-42-TRANG",
+                    "size": 42,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-42-XAM",
+                    "size": 42,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-43-DEN",
+                    "size": 43,
+                    "color": "den",
+                    "price_delta_vnd": 50000
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-43-TRANG",
+                    "size": 43,
+                    "color": "trang",
+                    "price_delta_vnd": 50000
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN1-43-XAM",
+                    "size": 43,
+                    "color": "xam",
+                    "price_delta_vnd": 50000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "RunLite 2 Pro"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-SN-RUN2",
+                "name": "Giày chạy bộ RunLite 2 Pro",
+                "category": "thoi-trang/giay",
+                "list_price_vnd": 1690000,
+                "attributes": {
+                  "material": "vải lưới + đế EVA",
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-SN-RUN2-38-DEN",
+                    "size": 38,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-38-TRANG",
+                    "size": 38,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-38-XAM",
+                    "size": 38,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-39-DEN",
+                    "size": 39,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-39-TRANG",
+                    "size": 39,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-39-XAM",
+                    "size": 39,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-40-DEN",
+                    "size": 40,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-40-TRANG",
+                    "size": 40,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-40-XAM",
+                    "size": 40,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-41-DEN",
+                    "size": 41,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-41-TRANG",
+                    "size": 41,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-41-XAM",
+                    "size": 41,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-42-DEN",
+                    "size": 42,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-42-TRANG",
+                    "size": 42,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-42-XAM",
+                    "size": 42,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-43-DEN",
+                    "size": 43,
+                    "color": "den",
+                    "price_delta_vnd": 50000
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-43-TRANG",
+                    "size": 43,
+                    "color": "trang",
+                    "price_delta_vnd": 50000
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-43-XAM",
+                    "size": 43,
+                    "color": "xam",
+                    "price_delta_vnd": 50000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-RUN1-41-DEN",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN1-41-DEN",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SN-RUN1-41-DEN",
+            "customer_phone": "0992298369",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN1-41-DEN",
+            "list_price_vnd": 1290000,
+            "final_price_vnd": 1161000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "RUN-10",
+                "type": "percent",
+                "discount_vnd": 129000
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S266-T003",
+      "speaker": "C",
+      "text": "Chị đổi sang size 42 màu xám nha, chị đi tất dày. Để chị hỏi vợ đã rồi gọi lại em nhé.",
+      "spoken_text": "Chị đổi sang size bốn mươi hai màu xám nha, chị đi tất dày. Để chị hỏi vợ đã rồi gọi lại em nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4591784b0a67",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S266-T004",
+      "speaker": "A",
+      "text": "Dạ, mình đổi sang size 42 màu xám và đi tất dày, em ghi nhận ạ. Mình tiện nghe máy ngày nào, khoảng mấy giờ để em gọi lại ạ?",
+      "spoken_text": "Vâng, mình đổi sang size bốn mươi hai màu xám và đi tất dày, em ghi nhận ạ. Mình tiện nghe máy ngày nào, khoảng mấy giờ để em gọi lại ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4b3037aa65bd",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S266-T005",
+      "speaker": "C",
+      "text": "Mai khoảng 10 giờ em gọi lại chị nhé, chị hỏi vợ rồi tính. Chào em.",
+      "spoken_text": "Mai khoảng mười giờ em gọi lại chị nha, chị hỏi vợ rồi tính. Chào em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fd734ad55339",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S266-T006",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0992298369",
+            "callback_at": "2026-10-17T10:00",
+            "note": "Gọi lại về giày RunLite 1, size 42 màu xám; khách muốn hỏi vợ rồi quyết định."
+          },
+          "result": {
+            "callback_id": "CB0002",
+            "customer_phone": "0992298369",
+            "callback_at": "2026-10-17T10:00",
+            "moved_from": null,
+            "note": "Gọi lại về giày RunLite 1, size 42 màu xám; khách muốn hỏi vợ rồi quyết định."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J121",
+    "call": "call_1",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

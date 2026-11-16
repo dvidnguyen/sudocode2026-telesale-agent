@@ -287,6 +287,27 @@ def test_a_catalog_list_price_is_not_a_quote():
     assert guard.problems("Dạ niêm yết 1.690.000đ, sau khuyến mãi còn 1.521.000đ ạ.", [catalog, quote]) == {}
 
 
+def test_claimed_callback_or_order_without_the_tool_is_caught():
+    said = [HumanMessage("10h sáng mai nha em")]
+    assert guard.problems("Dạ em đã ghi lịch gọi lại cho chị lúc 10h sáng mai rồi ạ.", said) == {"unbooked": ["schedule__callback"]}
+    booked = said + [ToolMessage('{"callback_id": "CB0001", "callback_at": "2026-10-16T10:00"}', tool_call_id="1",
+                                 name="schedule__callback")]
+    assert guard.problems("Dạ em đã đặt lịch gọi lại 10h sáng mai rồi ạ.", booked) == {}
+    failed = said + [ToolMessage('{"error": "missing_phone"}', tool_call_id="1", name="schedule__callback")]
+    assert "unbooked" in guard.problems("Dạ em đã đặt lịch rồi ạ.", failed)
+    assert guard.problems("Dạ đơn hôm trước em đã tạo rồi ạ, em kiểm tra trạng thái nhé.", said) == {}
+    assert "đặt lịch gọi lại" in guard.note({"unbooked": ["schedule__callback"]})
+
+
+def test_certification_claims_need_a_source():
+    """E5: "đạt QCVN 6-1" with nothing in the docs; a "chưa có thông tin" answer passes."""
+    said = [HumanMessage("máy có giấy kiểm nghiệm không em")]
+    assert guard.problems("Dạ máy RO Karofi 9 lõi đạt QCVN 6-1 về nước uống trực tiếp ạ.", said) == {"unsourced": ["QCVN 6-1"]}
+    assert guard.problems("Dạ thông tin giấy kiểm nghiệm em chưa có trong tài liệu ạ.", said) == {}
+    assert guard.problems("Dạ máy đạt QCVN 6-1:2010/BYT ạ.", said, extra="Karofi đạt QCVN 6-1:2010/BYT") == {}
+    assert guard.problems("Dạ máy bảo hành chính hãng có tem chứng nhận ạ.", said) == {}
+
+
 def test_a_waiting_phrase_alone_is_a_stall_but_an_answer_or_a_refusal_is_not():
     assert guard.stalled("Dạ em kiểm tra giúp chị ngay ạ.")
     assert guard.stalled("Dạ em xin kiểm tra phí giao và thời gian ạ.")

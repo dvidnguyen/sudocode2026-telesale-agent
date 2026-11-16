@@ -1,0 +1,290 @@
+{
+  "session_id": "S313",
+  "journey_id": "J144",
+  "session_no": 1,
+  "session_count": 3,
+  "customer_id": "C046",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0965237355",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-MB-PUMP2",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S313-T001",
+      "speaker": "C",
+      "text": "Alo em, chị đang sắm đồ sơ sinh, để ý Medela Swing Maxi với Spectra S1. Hai máy khác nhau sao, máy nào êm hơn, bảo hành bao lâu với giá hôm nay nhiêu em?",
+      "spoken_text": "Alo em, chị đang sắm đồ sơ sinh, để ý mê đê la xuynh mác xi với xpéc tra ét một. Hai máy khác nhau sao, máy nào êm hơn, bảo hành bao lâu với giá hôm nay nhiêu em?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f631624381f1",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S313-T002",
+      "speaker": "A",
+      "text": "Spectra S1 có pin sạc, còn Medela Swing Maxi nhỏ gọn và nhẹ hơn; hiện em chưa có thông tin để xác nhận máy nào êm hơn. Cả hai bảo hành 12 tháng, giá hôm nay lần lượt là 4.290.000đ và 5.990.000đ ạ.",
+      "spoken_text": "xpéc tra ét một có pin sạc, còn mê đê la xuynh mác xi nhỏ gọn và nhẹ hơn; hiện em chưa có thông tin để xác nhận máy nào êm hơn. Cả hai bảo hành mười hai tháng, giá hôm nay lần lượt là bốn triệu hai trăm chín mươi nghìn và năm triệu chín trăm chín mươi nghìn ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "78930f6228ac",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4.290.000đ",
+          "spoken": "bốn triệu hai trăm chín mươi nghìn",
+          "value": 4290000
+        },
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Spectra S1"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-PUMP1",
+                "name": "Máy hút sữa điện đôi Spectra S1",
+                "category": "me-be",
+                "list_price_vnd": 4290000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-BDL-MOM",
+                "name": "Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa",
+                "category": "me-be",
+                "list_price_vnd": 4790000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-MB-PUMP1",
+                    "SKU-MB-MON",
+                    "SKU-MB-BAG"
+                  ],
+                  "saving_vnd": 109000,
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Medela Swing Maxi"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-PUMP2",
+                "name": "Máy hút sữa điện đôi Medela Swing Maxi",
+                "category": "me-be",
+                "list_price_vnd": 5990000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "customer_phone": "0965237355",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "list_price_vnd": 4290000,
+            "final_price_vnd": 4290000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "PUMP-GIFT"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
+            "customer_phone": "0965237355",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "list_price_vnd": 5990000,
+            "final_price_vnd": 5990000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S313-T003",
+      "speaker": "C",
+      "text": "Ừ, máy nào êm hơn chị còn lăn tăn, để chị hỏi ông xã rồi gọi lại em nhé.",
+      "spoken_text": "Ừ, máy nào êm hơn chị còn lăn tăn, để chị hỏi ông xã rồi gọi lại em nhé.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "02efbb286b5b",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S313-T004",
+      "speaker": "A",
+      "text": "Dạ, chị hỏi ông xã rồi mình trao đổi tiếp nhé; chị tiện nghe máy ngày nào, khoảng mấy giờ để em hẹn gọi lại ạ?",
+      "spoken_text": "Dạ, chị hỏi ông xã rồi mình trao đổi tiếp nhé; chị tiện nghe máy ngày nào, khoảng mấy giờ để em hẹn gọi lại ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9473123822bc",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S313-T005",
+      "speaker": "C",
+      "text": "Chiều nay khoảng 4 giờ em gọi chị nha.",
+      "spoken_text": "Chiều nay khoảng bốn giờ em gọi chị nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5f96723d7bcf",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "4 giờ",
+          "spoken": "bốn giờ",
+          "value": "04:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S313-T006",
+      "speaker": "A",
+      "text": "Dạ, em đã hẹn gọi chị lúc 4 giờ chiều nay để trao đổi tiếp về hai máy nhé. Em chào chị ạ.",
+      "spoken_text": "Dạ, em đã hẹn gọi chị lúc bốn giờ chiều nay để trao đổi tiếp về hai máy nhé. Em chào chị ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7b271e4b28c4",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "4 giờ",
+          "spoken": "bốn giờ",
+          "value": "16:00"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0965237355",
+            "callback_at": "2026-10-16T16:00",
+            "note": "Gọi lại để trao đổi về máy hút sữa Medela Swing Maxi và Spectra S1"
+          },
+          "result": {
+            "callback_id": "CB0001",
+            "customer_phone": "0965237355",
+            "callback_at": "2026-10-16T16:00",
+            "moved_from": null,
+            "note": "Gọi lại để trao đổi về máy hút sữa Medela Swing Maxi và Spectra S1"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J144",
+    "call": "call_1",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Mỹ Duyên",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

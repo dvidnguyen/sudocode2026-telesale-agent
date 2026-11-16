@@ -1,0 +1,50 @@
+{
+ "id": "S139",
+ "segments": [
+  {
+   "start": 0.4,
+   "end": 6.24,
+   "speaker": "C"
+  },
+  {
+   "start": 6.966,
+   "end": 19.366,
+   "speaker": "A"
+  },
+  {
+   "start": 20.084,
+   "end": 24.164,
+   "speaker": "C"
+  },
+  {
+   "start": 24.605,
+   "end": 34.045,
+   "speaker": "A"
+  },
+  {
+   "start": 34.541,
+   "end": 41.501,
+   "speaker": "C"
+  },
+  {
+   "start": 42.064,
+   "end": 54.144,
+   "speaker": "A"
+  },
+  {
+   "start": 54.615,
+   "end": 56.855,
+   "speaker": "C"
+  },
+  {
+   "start": 57.637,
+   "end": 69.317,
+   "speaker": "A"
+  },
+  {
+   "start": 69.911,
+   "end": 72.391,
+   "speaker": "C"
+  }
+ ]
+}

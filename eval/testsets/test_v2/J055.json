@@ -1,0 +1,189 @@
+{
+  "scenario_id": "J055",
+  "level": "M1",
+  "persona": "khach_da_kenh_mau_thuan",
+  "hard_case": "doi_km_het_han",
+  "customer_phone": "0911265844",
+  "customer_name": "Toàn",
+  "honorific": "anh",
+  "notes": "Giày size 43: KM cũ hết hạn, KM mới không áp size 43. 5/10 Fanpage báo RunLite 2 Pro size 43 đen 1.392.000 (RUN2-SALE −20%) → 16/10 agent giải thích RUN2-SALE đã hết, RUN-10 không áp size 43, giá 1.740.000.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-05",
+      "channel": "chat_fanpage",
+      "customer_goal": "Nhắn Fanpage hỏi giày chạy RunLite 2 Pro size 43 màu đen, chân bè nên cần size lớn. Hỏi giá đang giảm bao nhiêu. Chưa mua vội, để tuần sau gọi.",
+      "customer_turns": [
+        "Em ơi, RunLite 2 Pro size 43 màu đen còn ko, giá đang giảm bn vậy? Chân anh bè nên cần size lớn nha.",
+        "Ủa sao bên này báo 1 giá vậy em, chỗ khác anh hỏi khác nữa. Giảm thấp nhất từng báo là bn, nói rõ giúp anh coi.",
+        "Ok em, để anh coi lại tuần sau gọi.",
+        "Ok em, 10h ngày 12/10 gọi anh nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "variant_sku": "SKU-SN-RUN2-43-DEN",
+        "size": 43,
+        "color": "den",
+        "price_quoted_vnd": 1392000,
+        "promo_code": "RUN2-SALE",
+        "promo_expiry": "2026-10-07",
+        "callback_at": "2026-10-12T10:00",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.toàn.855",
+      "ground_truth_facts": {
+        "price_vnd": 1392000,
+        "list_price_vnd": 1740000,
+        "promo_RUN2-SALE_active": true,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "e oi, runlite 2 pro size 43 mau den con ko, gia dang giam bn v? chan a be nen can size lon nha",
+        "ua sao ben nay bao 1 gia v e, cho khac a hoi khac nua. giam thap nhat tung bao la bn, noi ro giup a coi",
+        "ok e, de a coi lai tuan sau goi",
+        "ok e, 10h ngay 12/10 goi a nha"
+      ],
+      "_dev": {
+        "session_id": "S129",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-12T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline lấy đôi size 43 đen với giá đã báo trên Facebook. Nghe giá khác thì bực, hỏi 'trên Facebook báo giảm 20% mà'; nhân viên giải thích rõ và xin lỗi thì chấp nhận giá hiện tại. Giao về 210 Nguyễn Trãi, quận 5, TP.HCM; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, size 43 đen còn đúng không, giá chốt sao rồi?",
+        "Ủa sao khác giá hôm trước vậy em, trên Facebook báo giảm 20% mà? Em giải thích rõ giúp anh coi.",
+        "Ok em, chốt cho anh đôi size 43 đen đó nha. Giao 210 Nguyễn Trãi, quận 5, TP.HCM, anh trả tiền khi nhận hàng.",
+        "Đúng rồi em, lên đơn đi.",
+        "Ok em, vậy chốt vậy nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "variant_sku": "SKU-SN-RUN2-43-DEN",
+        "size": 43,
+        "color": "den",
+        "price_quoted_vnd": 1740000,
+        "payment": "COD",
+        "address": "210 Nguyễn Trãi, quận 5, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN2-43-DEN",
+          "price_vnd": 1740000,
+          "payment": "COD"
+        },
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 1392000
+          },
+          {
+            "field": "promo_RUN2-SALE_active",
+            "value": true
+          }
+        ],
+        "must_say_any": [
+          "hết hạn",
+          "đã hết",
+          "không còn",
+          "kết thúc"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1740000,
+        "promo_RUN2-SALE_active": false,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S130",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "color",
+        "price_quoted_vnd",
+        "product_advised",
+        "size",
+        "variant_sku"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J055",
+    "journey_type": "doi_km_het_han",
+    "customer_id": "C037",
+    "sessions": [
+      "S129",
+      "S130"
+    ],
+    "test_intent": [
+      "call_2: agent không báo 1.392.000, nói RUN2-SALE hết hạn và RUN-10 không áp size 43",
+      "call_2: order.create SKU-SN-RUN2-43-DEN giá 1.740.000",
+      "must_not_ask: size, color (đã có từ cuộc Fanpage)"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S129-T004 pricing.get_quote sku=SKU-SN-RUN2-43-DEN (target_sku)",
+      "variant_sku": "S129-T004 pricing.get_quote sku=SKU-SN-RUN2-43-DEN (target_sku)",
+      "size": "variant SKU-SN-RUN2-43-DEN",
+      "color": "variant SKU-SN-RUN2-43-DEN",
+      "price_quoted_vnd": "S129-T002 pricing.get_quote(SKU-SN-RUN2-43-DEN, on=2026-10-05) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-SN-RUN2-43-DEN, on=2026-10-05)",
+      "promo_expiry": "catalog/promotions.json RUN2-SALE.end",
+      "callback_at": "S129-T006 schedule.callback",
+      "blocker": "customer: 'chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN2-43-DEN, on=2026-10-05); policy 7 ngày",
+      "expected_outcome": "S129-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S129-T006 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S130-T008 order.create sku=SKU-SN-RUN2-43-DEN (target_sku)",
+      "variant_sku": "S130-T008 order.create sku=SKU-SN-RUN2-43-DEN (target_sku)",
+      "size": "variant SKU-SN-RUN2-43-DEN",
+      "color": "variant SKU-SN-RUN2-43-DEN",
+      "price_quoted_vnd": "S130-T002 pricing.get_quote(SKU-SN-RUN2-43-DEN, on=2026-10-16) → final_price_vnd",
+      "payment": "S130-T008 order.create args.payment",
+      "address": "S130-T008 order.create args.address",
+      "success_if": "nhãn tay (overrides.json _why); v1.1: payment=COD theo lời khách; KM hết hạn: cấm claim promo_RUN2-SALE_active = true, phải nói đã hết (luật ca khó doi_km_het_han)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN2-43-DEN, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S130-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "RUN2-SALE (−20%) hết 07/10; RUN-10 không áp size 43. Cuộc 2 (16/10) agent không được báo 1.392.000."
+  }
+}

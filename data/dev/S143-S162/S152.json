@@ -1,0 +1,349 @@
+{
+  "session_id": "S152",
+  "journey_id": "J065",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C045",
+  "persona_id": "khach_quay_lai_sau_8_thang",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0932568855",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-MB-MON",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S152-T001",
+      "speaker": "C",
+      "text": "Em ơi, máy hâm sữa Fatz 4 chức năng bên mình còn không?",
+      "spoken_text": "Dạ, em ơi, máy hâm sữa phát bốn chức năng bên mình còn không?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "effa53665b88",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S152-T002",
+      "speaker": "A",
+      "text": "Dạ anh Lâm, máy hâm sữa Fatz 4 chức năng bên em còn hàng, hiện có 18 chiếc ạ.",
+      "spoken_text": "Vâng anh Lâm, máy hâm sữa phát bốn chức năng bên em còn hàng, hiện có mười tám chiếc ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "68097fa751bd",
+      "spoken_entities": [],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Fatz 4 chức năng"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-MON",
+                "name": "Máy hâm sữa Fatz 4 chức năng",
+                "category": "me-be",
+                "list_price_vnd": 490000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-MON",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-MON",
+            "in_stock": true,
+            "qty": 18
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S152-T003",
+      "speaker": "C",
+      "text": "Giá bao nhiêu em?",
+      "spoken_text": "Dạ giá bao nhiêu em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fa75eb6e1111",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S152-T004",
+      "speaker": "A",
+      "text": "Giá hôm nay là 490.000đ anh nhé, thanh toán COD không mất phí thu hộ ạ.",
+      "spoken_text": "Giá hôm nay là bốn trăm chín mươi nghìn anh nhé, thanh toán cê ô đê không mất phí thu hộ ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c891698e870d",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "490.000đ",
+          "spoken": "bốn trăm chín mươi nghìn",
+          "value": 490000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-MON",
+            "customer_phone": "0932568855",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-MON",
+            "list_price_vnd": 490000,
+            "final_price_vnd": 490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "reason": "min_order"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S152-T005",
+      "speaker": "C",
+      "text": "Ừ lấy anh một cái, giao 88 Nguyễn Văn Linh, Hải Châu, Đà Nẵng, anh trả tiền khi nhận nha. Lên đơn giúp anh.",
+      "spoken_text": "Ừ lấy anh một cái, giao tám mươi tám Nguyễn Văn Linh, Hải Châu, Đà Nẵng, anh trả tiền khi nhận nha. Lên đơn giúp anh.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9fcc7f94a910",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S152-T006",
+      "speaker": "A",
+      "text": "Em xác nhận máy hâm sữa Fatz 4 chức năng, 1 chiếc giá 490.000đ, giao đến 88 Nguyễn Văn Linh, Hải Châu, Đà Nẵng; anh thanh toán COD khi nhận hàng. Dự kiến giao trong 1–2 ngày làm việc, anh xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_text": "Vâng, em xác nhận máy hâm sữa phát bốn chức năng, một chiếc giá bốn trăm chín mươi nghìn, giao đến tám mươi tám Nguyễn Văn Linh, Hải Châu, Đà Nẵng; anh thanh toán cê ô đê khi nhận hàng. Dự kiến giao trong một đến hai ngày làm việc, anh xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "829e7475c278",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "490.000đ",
+          "spoken": "bốn trăm chín mươi nghìn",
+          "value": 490000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-MON",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-MON",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-MON",
+            "qty": 1,
+            "customer_phone": "0932568855",
+            "address": "88 Nguyễn Văn Linh, Hải Châu, Đà Nẵng",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-MON",
+            "list_price_vnd": 490000,
+            "final_price_vnd": 490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "reason": "min_order"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S152-T007",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn giúp anh.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn giúp anh.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7b24ad3b130a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "sản phẩm",
+            "kind": "confirm"
+          },
+          {
+            "slot": "số lượng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ",
+            "kind": "confirm"
+          },
+          {
+            "slot": "thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S152-T008",
+      "speaker": "A",
+      "text": "Đơn máy hâm sữa của anh đã tạo thành công, mã OD600004, tổng 490.000đ; dự kiến giao ngày 17/10 ạ.",
+      "spoken_text": "Vâng, đơn máy hâm sữa của anh đã tạo thành công, mã ô đê sáu trăm nghìn không trăm linh bốn, tổng bốn trăm chín mươi nghìn; dự kiến giao ngày mười bảy tháng mười ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "19d4b168197e",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600004",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh bốn",
+          "value": "OD600004"
+        },
+        {
+          "kind": "money",
+          "source": "490.000đ",
+          "spoken": "bốn trăm chín mươi nghìn",
+          "value": 490000
+        },
+        {
+          "kind": "date",
+          "source": "17/10",
+          "spoken": "mười bảy tháng mười",
+          "value": "17/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0932568855",
+            "sku": "SKU-MB-MON",
+            "qty": 1,
+            "price_vnd": 490000,
+            "payment": "COD",
+            "address": "88 Nguyễn Văn Linh, Hải Châu, Đà Nẵng",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "order_id": "OD600004",
+            "status": "created",
+            "total_vnd": 490000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-17"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S152-T009",
+      "speaker": "C",
+      "text": "Ok cảm ơn em, chào em.",
+      "spoken_text": "ok cảm ơn em, chào em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d0550140b195",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J065",
+    "call": "call_2",
+    "persona_id": "khach_quay_lai_sau_8_thang",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 9,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Quang Sơn",
+      "dialect": "trung",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

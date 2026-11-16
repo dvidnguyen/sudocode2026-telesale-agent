@@ -1,0 +1,266 @@
+{
+  "session_id": "S195",
+  "journey_id": "J086",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C111",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0350191838",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-MB-MON",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S195-T001",
+      "speaker": "C",
+      "text": "Em ơi, chị mới sinh, máy hâm sữa Fatz 4 chức năng với túi trữ sữa Sunmum giá bao nhiêu, máy chạy ban đêm có ồn không? Chị hỏi ông xã đã rồi tính nha.",
+      "spoken_text": "Em ơi, chị mới sinh, máy hâm sữa phát bốn chức năng với túi trữ sữa săn mum giá bao nhiêu, máy chạy ban đêm có ồn không? Chị hỏi ông xã đã rồi tính nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2328321b24f0",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S195-T002",
+      "speaker": "A",
+      "text": "Máy hâm sữa Fatz là 490.000đ, túi trữ sữa Sunmum 50 túi là 119.000đ, tổng 609.000đ ạ. Độ ồn khi chạy ban đêm hiện em chưa có thông tin; chị tiện để em gọi lại ngày nào, khoảng mấy giờ ạ?",
+      "spoken_text": "Máy hâm sữa phát là bốn trăm chín mươi nghìn, túi trữ sữa săn mum năm mươi túi là một trăm mười chín nghìn, tổng sáu trăm linh chín nghìn ạ. Độ ồn khi chạy ban đêm hiện em chưa có thông tin; chị tiện để em gọi lại ngày nào, khoảng mấy giờ ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a36c0150fa82",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "490.000đ",
+          "spoken": "bốn trăm chín mươi nghìn",
+          "value": 490000
+        },
+        {
+          "kind": "money",
+          "source": "119.000đ",
+          "spoken": "một trăm mười chín nghìn",
+          "value": 119000
+        },
+        {
+          "kind": "money",
+          "source": "609.000đ",
+          "spoken": "sáu trăm linh chín nghìn",
+          "value": 609000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Fatz"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-MON",
+                "name": "Máy hâm sữa Fatz 4 chức năng",
+                "category": "me-be",
+                "list_price_vnd": 490000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-BDL-MOM",
+                "name": "Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa",
+                "category": "me-be",
+                "list_price_vnd": 4790000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-MB-PUMP1",
+                    "SKU-MB-MON",
+                    "SKU-MB-BAG"
+                  ],
+                  "saving_vnd": 109000,
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Sunmum"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-BAG",
+                "name": "Túi trữ sữa Sunmum 50 túi",
+                "category": "me-be",
+                "list_price_vnd": 119000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0350191838",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-MB-MON",
+                "list_price_vnd": 490000,
+                "final_price_vnd": 490000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-MB-BAG",
+                "list_price_vnd": 119000,
+                "final_price_vnd": 119000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  490000
+                ],
+                "line_total_vnd": 490000
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  119000
+                ],
+                "line_total_vnd": 119000
+              }
+            ],
+            "total_vnd": 609000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": false,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S195-T003",
+      "speaker": "C",
+      "text": "Tối nay tầm 8 giờ em gọi lại chị nhé, chị hỏi ông xã đã.",
+      "spoken_text": "Tối nay tầm tám giờ em gọi lại chị nha, chị hỏi ông xã đã.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5736815f69ce",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "8 giờ",
+          "spoken": "tám giờ",
+          "value": "08:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S195-T004",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0350191838",
+            "callback_at": "2026-10-16T20:00",
+            "note": "Gọi lại để trao đổi về máy hâm sữa Fatz và túi trữ sữa Sunmum"
+          },
+          "result": {
+            "callback_id": "CB0001",
+            "customer_phone": "0350191838",
+            "callback_at": "2026-10-16T20:00",
+            "moved_from": null,
+            "note": "Gọi lại để trao đổi về máy hâm sữa Fatz và túi trữ sữa Sunmum"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J086",
+    "call": "call_1",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 4,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

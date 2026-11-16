@@ -12,15 +12,15 @@
   "target_sku": "SKU-FAN-DC1",
   "audio_required": false,
   "planned_outcome": "chua_mua",
-  "outcome": "chua_mua",
-  "outcome_source": "simulator",
+  "outcome": "tu_choi",
+  "outcome_source": "customer",
   "ended_by": "customer",
-  "n_turns": 5,
+  "n_turns": 3,
   "turns": [
     {
       "turn_id": "S132-T001",
       "speaker": "C",
-      "text": "Em ơi, đơn quạt F-409 anh đặt hôm qua ấy. Anh chuyển chỗ làm rồi, giao sang 12 Láng Hạ, Đống Đa nhé.",
+      "text": "Em đổi giúp anh địa chỉ giao sang 12 Láng Hạ, Đống Đa, Hà Nội nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,18 +30,18 @@
     {
       "turn_id": "S132-T002",
       "speaker": "A",
-      "text": "Dạ em đã cập nhật địa chỉ giao sang 12 Láng Hạ, Đống Đa, Hà Nội cho anh rồi ạ. Đơn vẫn giữ trạng thái hiện tại, shop sẽ giao theo địa chỉ mới giúp anh nhé.",
+      "text": "Dạ anh Tú, em đã cập nhật địa chỉ giao sang 12 Láng Hạ, Đống Đa, Hà Nội cho đơn OD600059 rồi ạ. Đơn này vẫn dự kiến giao ngày 17/10 và bên em sẽ gọi xác nhận trước khi giao. Nếu anh cần em chỉnh thêm gì nữa thì nhắn em nhé.",
       "tool_calls": [
         {
           "name": "order.update",
           "args": {
-            "order_id": "OD600016",
+            "order_id": "OD600059",
             "action": "update_address",
-            "reason": "Khách đổi địa chỉ giao hàng sang 12 Láng Hạ, Đống Đa, Hà Nội",
+            "reason": "Đổi địa chỉ giao sang 12 Láng Hạ, Đống Đa, Hà Nội",
             "on": "2026-10-16"
           },
           "result": {
-            "order_id": "OD600016",
+            "order_id": "OD600059",
             "action": "update_address",
             "status": "updated"
           }
@@ -51,23 +51,7 @@
     {
       "turn_id": "S132-T003",
       "speaker": "C",
-      "text": "Ừ em, trước khi giao nhớ gọi anh nhé.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S132-T004",
-      "speaker": "A",
-      "text": "Dạ em sẽ ghi chú để shop gọi anh trước khi giao ạ. Anh yên tâm giúp em nhé.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S132-T005",
-      "speaker": "C",
-      "text": "Ok em, thế anh chờ nhé.",
+      "text": "Ok em, thế thôi nhé.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -75,7 +59,11 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked duplicate order.create SKU-FAN-DC1",
+    "customer decided mua but no successful order.create",
+    "outcome tu_choi != planned chua_mua"
+  ],
   "simulator_log": {
     "scenario_id": "J056",
     "call": "call_2",
@@ -84,11 +72,10 @@
     "patience_trace": [
       3,
       3,
-      3,
       3
     ],
-    "outcome": "chua_mua",
-    "n_turns": 5,
+    "outcome": "tu_choi",
+    "n_turns": 3,
     "ended_by": "customer"
   }
 }

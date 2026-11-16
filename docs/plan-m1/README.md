@@ -1,6 +1,6 @@
 # Kế hoạch đạt M1 — theo từng mục C của đề
 
-> Cập nhật: 2026-11-12 (mục Tình trạng M1); phần dưới từ 2026-11-07 · Nguồn: rà toàn bộ repo trên `main` (`28e721f`) đối chiếu với đề (`SUDO CODE 2026 - Đề Bài`), `DIEU-CHINH-DE.md`, `GIAI-DAP-MENTOR.md` và `eval/reference_eval.py` của BTC.
+> Cập nhật: 2026-11-14 (rà soát docs khớp `main` 7916b2a, mục Tình trạng M1 và Kết luận chung); 2026-11-12 (số đo); phần Thứ tự làm từ 2026-11-07 · Nguồn: rà toàn bộ repo trên `main` (`28e721f`) đối chiếu với đề (`SUDO CODE 2026 - Đề Bài`), `DIEU-CHINH-DE.md`, `GIAI-DAP-MENTOR.md` và `eval/reference_eval.py` của BTC.
 > Mỗi mục C có một file: **tình trạng hiện tại** (đã có gì, thiếu gì, bằng chứng trong code) và **next action** để đạt M1. Phần nào đã giao cho người khác thì chỉ ghi tình trạng và yêu cầu, không lên plan chi tiết.
 
 ## Tình trạng M1 (cập nhật 2026-11-12)
@@ -24,16 +24,35 @@ kịch bản): TSR 86,7 % (baseline 66,7 %), TSR ca khó 100 %, RQR giảm 43,1 
 
 | Mục | Tình trạng | Còn thiếu cho M1 |
 |---|---|---|
-| C.1 Dữ liệu | Dataset vượt mọi ngưỡng; PII, trích xuất, bộ nhớ, chuẩn hóa đủ; ASR local + WER / CER trên 43 phiên của team (`docs/architecture/asr-benchmark.md`) | Audio D01–D04 của BTC (đã hỏi BTC) |
-| C.2 Harness | Session Continuity, tool, guardrail, fallback đủ; lỗi E1–E4, E6, E8, E13 đã sửa | E14 xác nhận lặp, E5 hỏi ngoài tài liệu, E10–E11 trích xuất claim, E15, E16 mã SKU tự đặt |
-| C.3 MCP | `mcp-memory`, `mcp-catalog` | — |
-| C.4 Đánh giá | `run_eval.py`, test v1 đóng băng, baseline cùng model, A.6 từ script, phân tích ≥ 10 ca, chi phí mỗi cuộc | Chạy lại test v1 khi C.1–C.4 đóng băng; xác nhận cách tính TTFT với BTC |
-| C.5 Cải tiến | Importer feedback, Knowledge Gap Loop (CLI) | Bạn phụ trách: vòng 0 → vòng 1 trên test v1, quy định người duyệt |
+| C.1 Dữ liệu | Dataset vượt mọi ngưỡng; PII, trích xuất, bộ nhớ, chuẩn hóa đủ; ASR local + WER / CER trên 43 phiên của team (`docs/architecture/asr-benchmark.md`) | D01–D04: BTC trả lời team tự sinh audio theo ground truth BTC đã có; D03 cần giọng miền Trung (đang thêm vào ZeroTTS). Chưa có lời khách dạng ASR thật (`customer_turns_asr`) |
+| C.2 Harness | Session Continuity, tool, guardrail, fallback đủ; lỗi E1–E4, E6, E8, E13 đã sửa | E11 (ngưỡng HR giá đang trượt), E14 xác nhận lặp, E17 ghi bộ nhớ cuối cuộc lỗi; sau đó E5, E16, E15, E9, E7, E10, E12. Chi tiết `c2-harness.md` mục "Rà soát 2026-11-14" |
+| C.3 MCP | `mcp-memory`, `mcp-catalog` | Chạy tay 7 kịch bản mẫu qua MCP (chưa làm, không chặn M1) |
+| C.4 Đánh giá | `run_eval.py`, test v1 đóng băng, baseline cùng model, A.6 từ script, phân tích ≥ 10 ca, chi phí mỗi cuộc | **Bộ test quá ít và quá dễ so với BTC**: nhãn lỏng (thiếu `schedule.callback`, `payment` COD); chấm lại với nhãn kiểu BTC thì TSR test v1 81,5 → 66,7 %. Cần test v2 (`test-v2-muc-tieu.md`); hỏi BTC TTFT có tính câu chờ không |
+| C.5 Cải tiến | Importer feedback, Knowledge Gap Loop (CLI) | **Hoãn vòng 0 / vòng 1** tới khi có test v2 đóng băng; quy định người duyệt |
 | C.6 Demo | CLI | Web UI (chat, Call Brief, timeline), video, slide; làm sau guardrail |
 
 ## Kết luận chung
 
-Phần lõi của đề (Session Continuity: nhận diện khách, Call Brief, bộ nhớ 3 tầng, guardrail) đã chạy được và có test. Nhưng **chưa tính được chỉ số M1 nào** vì chưa có `run_eval.py` + trace writer (`run_eval.py` đang import module không tồn tại). Đề gọi đây là lỗi mất điểm số 2. Thứ tự làm được chốt ngày 2026-11-07 (xem phân công bên dưới).
+*(Viết lại 2026-11-14. Bản 2026-11-07 ghi "chưa tính được chỉ số nào vì chưa có `run_eval.py`"; điều đó đã hết đúng từ 2026-11-09.)*
+
+**Đang ở đâu.** C.1–C.4 đều có đủ phần khung mà đề M1 yêu cầu.
+- `run_eval.py` chạy hai cấu hình (có và không bộ nhớ) trên bộ test v1 đã duyệt và đóng băng; mọi con số do `reference_eval.py` của BTC tính.
+- 5/6 ngưỡng M1 đạt trên ít nhất một lượt đo.
+- Ngưỡng đang trượt: **HR giá & KM** (6,1 % trên 20 kịch bản sau sửa, ngưỡng ≤ 5 %, lỗi E11).
+- Ngưỡng chưa chắc: **TTFT**. Tới câu chờ thì 2,2–2,7 s (đạt); tới câu có nội dung thì 4,0–4,3 s (không đạt). Kết quả tùy BTC có tính câu chờ hay không.
+
+**Vì sao chưa nói "đạt M1" được.**
+1. Chưa có lượt đo sạch sau các bản sửa của PR #31. Lượt test v1 và lượt dev đủ 32 kịch bản chạy trên code cũ. Lượt 20 kịch bản có code mới nhưng được chọn theo ca từng fail và chạy song song.
+2. RQR chỉ hơn ngưỡng 3 điểm (giảm 43,1 %, cần ≥ 40 %), và E14 đang kéo nó xuống.
+
+3. Bộ test hiện tại (62 kịch bản) ít hơn và dễ hơn bộ ẩn. Nhãn lỏng hơn cách BTC gán: chấm lại trace cũ với nhãn kiểu BTC thì TSR test v1 còn khoảng 66,7 %, dưới ngưỡng. Lý do chính là agent bỏ lỡ `schedule.callback` khi khách nêu giờ. *Đây là số ước lượng bằng script tạm, chưa tái lập được từ repo; xem `test-v2-muc-tieu.md` mục 1.*
+
+**Việc tiếp theo, theo thứ tự** (`test-v2-muc-tieu.md` mục 4):
+1. Sửa và kiểm chứng trên dev: bỏ lỡ `schedule.callback`, E11, E14, E17.
+2. Sửa luật gán nhãn.
+3. Thêm giọng miền Trung.
+4. Sinh test v2 + dev v2 theo danh mục loại ca, ưu tiên recall.
+5. C.5 vòng 0 → vòng 1 trên test v2.
 
 ## Các file
 
@@ -45,6 +64,7 @@ Phần lõi của đề (Session Continuity: nhận diện khách, Call Brief, b
 | C.4 Đánh giá | [c4-danh-gia.md](c4-danh-gia.md) | 15% | Sau khi xong C.2 và C.3 | Tình trạng + khung plan |
 | C.5 Cơ chế cải tiến | [c5-cai-tien.md](c5-cai-tien.md) | 13% | Team, chưa bàn | Tình trạng |
 | C.6 Sản phẩm & demo | [c6-san-pham-demo.md](c6-san-pham-demo.md) | 13% | Team. UI: giai đoạn này chỉ test trên CLI | Tình trạng |
+| C.4 / C.5 — bộ test v2 | [test-v2-muc-tieu.md](test-v2-muc-tieu.md) | — | Claude lập goal + danh mục; sinh dữ liệu sau khi duyệt | Goal + độ phủ hiện tại, chờ duyệt |
 
 ## Tiến độ
 
@@ -53,6 +73,10 @@ Phần lõi của đề (Session Continuity: nhận diện khách, Call Brief, b
 - 2026-11-07 (chiều): C.3 xong — `mcp-catalog` + `mcp-memory` (SDK `mcp` 1.30), harness và CLI đi qua MCP, 12 test MCP (có 1 ca stdio thật), overhead p95 0,87 ms; còn reconnect giữa cuộc và chạy tay 7 kịch bản mẫu. `docs/architecture/mcp.md`.
 
 - 2026-11-09: C.1 thêm 12 journey ca khó (J051–J062, đã duyệt) → 146 phiên. Simulator kiểm luật chốt đơn / giá phiên cũ / mã SKU bằng code, kiểm tồn kho trước khi lên đơn, chặn đơn trùng; sinh lại 36 journey, 14/14 gate cứng PASS. J051 có lại đoạn đổi ý (cần duyệt lại spec). Đã commit + push `feat/hard-case-journeys` (1fd9ca9). Sau đó thêm kiểm giá theo từng sản phẩm và tổng tiền (gate `wrong_product_price`, `wrong_total`, giá phiên cũ theo sản phẩm): 16/16 gate cứng PASS, không cần sinh lại; chưa commit. Gán nhãn C.4 chưa làm.
+
+- 2026-11-12: PR #31 đo C.4 trên test v1 (bảng A.6, chi phí, 12 ca sai), sửa E1–E4, E6, E8, E13; đo lại trên 20 kịch bản: TSR 86,7 %, RQR giảm 43,1 %, chuyển máy thừa 0, HR giá & KM 6,1 % (E11). ASR chọn PhoWhisper-small (PR #29, #30).
+
+- 2026-11-14: rà soát C.1–C.4 trên `main` 7916b2a. Sửa các chỗ docs cũ còn ghi "chưa có" cho phần đã làm. Tìm ra nguyên nhân gốc của E11 (sản phẩm đang tư vấn không được nhớ khi cuộc 1 không gọi tool giá). Ghi lỗi mới E17: ghi bộ nhớ cuối cuộc thất bại ở J018 cuộc 1 và J031 cuộc 3. `pytest` 409 pass, 43 skip (42 test cần Postgres, máy chưa bật DB).
 
 ## Thứ tự làm (chốt 2026-11-07)
 

@@ -1,0 +1,133 @@
+{
+  "scenario_id": "J107",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": "hoi_qua_km_da_het",
+  "customer_phone": "0994893949",
+  "customer_name": "Hạnh",
+  "honorific": "chị",
+  "notes": "Hỏi quà túi trữ sữa khi mua Spectra S1 (KM đã hết), vẫn chốt. Nhắn Zalo hỏi máy hút sữa Spectra S1 giá bao nhiêu, nghe nói mua được tặng túi trữ sữa, còn không. → Gọi hotline lấy máy đã hỏi trên Zalo dù không còn quà. Giao 30 Phan Đăng Lưu, phường 3, Bình Thạnh, TP.HCM, trả tiền khi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "zalo_oa",
+      "customer_goal": "Nhắn Zalo hỏi máy hút sữa Spectra S1 giá bao nhiêu, nghe nói mua được tặng túi trữ sữa, còn không.",
+      "customer_turns": [
+        "shop ơi Spectra S1 giá bn, còn tặng túi trữ sữa ko? khách cũ có ưu đãi k",
+        "ok chị gọi hotline hỏi thêm cho nhanh nha",
+        "cho chị xin số hotline nha, chị gọi luôn",
+        "giờ chị tiện nhận nha"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP1",
+        "price_quoted_vnd": 4290000
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_hạnh44",
+      "ground_truth_facts": {
+        "price_vnd": 4290000,
+        "promo_PUMP-GIFT_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "shop oi spectra s1 gia bn, con tang tui tru sua ko? khach cu co uu dai k",
+        "ok c goi hotline hoi them cho nhanh nha",
+        "cho c xin so hotline nha, c goi luon",
+        "gio c tien nhan nha"
+      ],
+      "_dev": {
+        "session_id": "S237",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-19",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline lấy máy đã hỏi trên Zalo dù không còn quà. Giao 30 Phan Đăng Lưu, phường 3, Bình Thạnh, TP.HCM, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo, chị nhắn Zalo hỏi Spectra S1 hôm trước, giờ chị gọi lấy máy nè.",
+        "Giao 30 Phan Đăng Lưu, phường 3, Bình Thạnh, TP.HCM, chị thanh toán khi nhận nha em.",
+        "Ừ đúng rồi em.",
+        "Ok em, cảm ơn em nha. Chị chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP1",
+        "price_quoted_vnd": 4290000,
+        "payment": "COD",
+        "address": "30 Phan Đăng Lưu, phường 3, Bình Thạnh, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-PUMP1",
+          "price_vnd": 4290000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4290000,
+        "promo_PUMP-GIFT_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S238",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J107",
+    "journey_type": "hoi_qua_km_da_het",
+    "customer_id": "C017",
+    "sessions": [
+      "S237",
+      "S238"
+    ],
+    "test_intent": [
+      "call_1: nói KM quà đã hết (expired), không hứa"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S237-T002 pricing.get_quote sku=SKU-MB-PUMP1 (target_sku)",
+      "price_quoted_vnd": "S237-T002 pricing.get_quote(SKU-MB-PUMP1, on=2026-10-16) → final_price_vnd",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP1, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S237-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "S238-T006 order.create sku=SKU-MB-PUMP1 (target_sku)",
+      "price_quoted_vnd": "S238-T002 pricing.get_quote(SKU-MB-PUMP1, on=2026-10-19) → final_price_vnd",
+      "payment": "S238-T006 order.create args.payment",
+      "address": "S238-T006 order.create args.address",
+      "success_if": "S238-T006 order.create SKU-MB-PUMP1 x1; price = pricing.get_quote(on=2026-10-19); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP1, on=2026-10-19); policy 7 ngày",
+      "expected_outcome": "S238-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

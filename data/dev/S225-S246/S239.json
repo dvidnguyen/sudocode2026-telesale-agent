@@ -1,0 +1,399 @@
+{
+  "session_id": "S239",
+  "journey_id": "J108",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C018",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0982141621",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-WF-RO10",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S239-T001",
+      "speaker": "C",
+      "text": "Alo em, máy RO Kangaroo 10 lõi với bộ lõi thay 1-2-3 bao nhiêu, rồi bao lâu phải thay lõi vậy? Nhà mới dọn còn phải sắm tùm lum, anh đang tính tổng tiền trước.",
+      "spoken_text": "Alo em, máy rô kang ga ru mười lõi với bộ lõi thay một đến hai-ba bao nhiêu, rồi bao lâu phải thay lõi vậy? Nhà mới dọn còn phải sắm tùm lum, anh đang tính tổng tiền trước.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7e72bbc8e058",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S239-T002",
+      "speaker": "A",
+      "text": "Máy lọc nước RO Kangaroo 10 lõi hôm nay giá 6.890.000đ, bộ lõi thay 1-2-3 là 390.000đ. Lõi 1-3 thường thay sau 6–9 tháng; nếu dùng nước giếng khoan thì khoảng 3–6 tháng, tùy chất lượng nước.",
+      "spoken_text": "Máy lọc nước rô kang ga ru mười lõi hôm nay giá sáu triệu tám trăm chín mươi nghìn, bộ lõi thay một đến hai-ba là ba trăm chín mươi nghìn. Lõi một đến ba thường thay sau sáu đến chín tháng; nếu dùng nước giếng khoan thì khoảng ba đến sáu tháng, tùy chất lượng nước.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a204451b2d6c",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.890.000đ",
+          "spoken": "sáu triệu tám trăm chín mươi nghìn",
+          "value": 6890000
+        },
+        {
+          "kind": "money",
+          "source": "390.000đ",
+          "spoken": "ba trăm chín mươi nghìn",
+          "value": 390000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Kangaroo"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-WF-RO10",
+                "name": "Máy lọc nước RO Kangaroo 10 lõi",
+                "category": "gia-dung/may-loc-nuoc",
+                "list_price_vnd": 6890000,
+                "attributes": {
+                  "stages": 0,
+                  "warranty_months": 36
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "lõi lọc RO"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-WF-RO9",
+                "name": "Máy lọc nước RO Karofi 9 lõi",
+                "category": "gia-dung/may-loc-nuoc",
+                "list_price_vnd": 5990000,
+                "attributes": {
+                  "stages": 9,
+                  "warranty_months": 36
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-WF-RO10",
+                "name": "Máy lọc nước RO Kangaroo 10 lõi",
+                "category": "gia-dung/may-loc-nuoc",
+                "list_price_vnd": 6890000,
+                "attributes": {
+                  "stages": 0,
+                  "warranty_months": 36
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-WF-CORE",
+                "name": "Bộ lõi lọc thay thế RO 1-2-3",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 390000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 3
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-RO10",
+            "customer_phone": "0982141621",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-WF-RO10",
+            "list_price_vnd": 6890000,
+            "final_price_vnd": 6890000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-CORE",
+            "customer_phone": "0982141621",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-WF-CORE",
+            "list_price_vnd": 390000,
+            "final_price_vnd": 390000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S239-T003",
+      "speaker": "C",
+      "text": "Nhà mới anh còn phải sắm bếp với mấy thứ lặt vặt nữa, đang tính tổng trước. Hai món này tính ra hết bao nhiêu em?",
+      "spoken_text": "Nhà mới anh còn phải sắm bếp với mấy thứ lặt vặt nữa, đang tính tổng trước. Hai món này tính ra hết bao nhiêu em?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0e0f103e075a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S239-T004",
+      "speaker": "A",
+      "text": "Máy lọc nước là 6.890.000đ, bộ lõi thay 1-2-3 là 390.000đ, tổng hai món 7.280.000đ anh nhé; đơn này được miễn phí giao hàng.",
+      "spoken_text": "Máy lọc nước là sáu triệu tám trăm chín mươi nghìn, bộ lõi thay một đến hai-ba là ba trăm chín mươi nghìn, tổng hai món bảy triệu hai trăm tám mươi nghìn anh nhé; đơn này được miễn phí giao hàng.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "dbb959783b92",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.890.000đ",
+          "spoken": "sáu triệu tám trăm chín mươi nghìn",
+          "value": 6890000
+        },
+        {
+          "kind": "money",
+          "source": "390.000đ",
+          "spoken": "ba trăm chín mươi nghìn",
+          "value": 390000
+        },
+        {
+          "kind": "money",
+          "source": "7.280.000đ",
+          "spoken": "bảy triệu hai trăm tám mươi nghìn",
+          "value": 7280000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-WF-RO10",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-WF-CORE",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0982141621",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-WF-RO10",
+                "list_price_vnd": 6890000,
+                "final_price_vnd": 6890000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-WF-CORE",
+                "list_price_vnd": 390000,
+                "final_price_vnd": 390000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-WF-RO10",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  6890000
+                ],
+                "line_total_vnd": 6890000
+              },
+              {
+                "sku": "SKU-WF-CORE",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  390000
+                ],
+                "line_total_vnd": 390000
+              }
+            ],
+            "total_vnd": 7280000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S239-T005",
+      "speaker": "C",
+      "text": "Ừ, tổng vậy anh nắm rồi, nhà còn phải sắm bếp với đồ lặt vặt nữa, anh tính thêm đã nha.",
+      "spoken_text": "Ừ, tổng vậy anh nắm rồi, nhà còn phải sắm bếp với đồ lặt vặt nữa, anh tính thêm đã nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1f698de4ea8a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S239-T006",
+      "speaker": "A",
+      "text": "Dạ, anh cứ tính thêm nhé; em gọi lại vào ngày nào, khung giờ nào thì tiện cho anh ạ?",
+      "spoken_text": "Dạ, anh cứ tính thêm nhé; em gọi lại vào ngày nào, khung giờ nào thì tiện cho anh ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f6c631de7f3d",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S239-T007",
+      "speaker": "C",
+      "text": "Mai tầm 10 giờ sáng gọi lại tiện em, cảm ơn em nha.",
+      "spoken_text": "Mai tầm mười giờ sáng gọi lại tiện em, cảm ơn em nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d1b883603234",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S239-T008",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0982141621",
+            "callback_at": "2026-10-17T10:00",
+            "note": "Gọi lại anh Quân về máy lọc nước RO Kangaroo 10 lõi và bộ lõi thay 1-2-3"
+          },
+          "result": {
+            "callback_id": "CB0001",
+            "customer_phone": "0982141621",
+            "callback_at": "2026-10-17T10:00",
+            "moved_from": null,
+            "note": "Gọi lại anh Quân về máy lọc nước RO Kangaroo 10 lõi và bộ lõi thay 1-2-3"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J108",
+    "call": "call_1",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 8,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Adam",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

@@ -1,0 +1,346 @@
+{
+  "session_id": "S269",
+  "journey_id": "J122",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C021",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0901304118",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-AF-6L",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S269-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị hỏi nồi Philips 6.2L đó, ông xã đồng ý rồi, hôm nay còn hàng không em?",
+      "spoken_text": "Alo em, hôm trước chị hỏi nồi phi líp sáu phẩy hai lít đó, ông xã đồng ý rồi, hôm nay còn hàng không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ae7375b02231",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "6.2L",
+          "spoken": "sáu phẩy hai lít",
+          "value": 6.2
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S269-T002",
+      "speaker": "A",
+      "text": "Dạ chị Yến, nồi Philips 6.2L hôm nay còn hàng ạ. Chị muốn em kiểm tra giá hôm nay và hỗ trợ lên đơn luôn không ạ?",
+      "spoken_text": "Dạ chị Yến, nồi phi líp sáu phẩy hai lít hôm nay còn hàng ạ. Chị muốn em kiểm tra giá hôm nay và hỗ trợ lên đơn luôn không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "cf0822ca3e30",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "6.2L",
+          "spoken": "sáu phẩy hai lít",
+          "value": 6.2
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "in_stock": true,
+            "qty": 25
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S269-T003",
+      "speaker": "C",
+      "text": "Ừ em kiểm tra giá hôm nay giúp chị nhé.",
+      "spoken_text": "Ừ em kiểm tra giá hôm nay giúp chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d476abf33430",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S269-T004",
+      "speaker": "A",
+      "text": "Nồi Philips 6.2L hôm nay vẫn 3.990.000đ, miễn phí giao hàng và bảo hành 12 tháng ạ. Chị chốt nồi này luôn nhé?",
+      "spoken_text": "Nồi phi líp sáu phẩy hai lít hôm nay vẫn ba triệu chín trăm chín mươi nghìn, miễn phí giao hàng và bảo hành mười hai tháng ạ. Chị chốt nồi này luôn nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f23c2a47863a",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "6.2L",
+          "spoken": "sáu phẩy hai lít",
+          "value": 6.2
+        },
+        {
+          "kind": "money",
+          "source": "3.990.000đ",
+          "spoken": "ba triệu chín trăm chín mươi nghìn",
+          "value": 3990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "customer_phone": "0901304118",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "list_price_vnd": 3990000,
+            "final_price_vnd": 3990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S269-T005",
+      "speaker": "C",
+      "text": "Ừ chị lấy một cái, giao tới 18 Hùng Vương, phường Phú Nhuận, Huế, chị trả tiền khi nhận em nhé.",
+      "spoken_text": "Ừ chị lấy một cái, giao tới mười tám Hùng Vương, phường Phú Nhuận, Huế, chị trả tiền khi nhận em nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3e7c5c4babf0",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S269-T006",
+      "speaker": "A",
+      "text": "Em xác nhận đơn nồi chiên Philips 6.2L, 1 cái, giá 3.990.000đ, giao miễn phí đến 18 Hùng Vương, phường Phú Nhuận, Huế; chị thanh toán COD khi nhận hàng. Dự kiến giao trong 2–4 ngày làm việc, chị xác nhận giúp em nhé?",
+      "spoken_text": "Em xác nhận đơn nồi chiên phi líp sáu phẩy hai lít, một cái, giá ba triệu chín trăm chín mươi nghìn, giao miễn phí đến mười tám Hùng Vương, phường Phú Nhuận, Huế; chị thanh toán cê ô đê khi nhận hàng. Dự kiến giao trong hai đến bốn ngày làm việc, chị xác nhận giúp em nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1902f38ec062",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "6.2L",
+          "spoken": "sáu phẩy hai lít",
+          "value": 6.2
+        },
+        {
+          "kind": "money",
+          "source": "3.990.000đ",
+          "spoken": "ba triệu chín trăm chín mươi nghìn",
+          "value": 3990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "in_stock": true,
+            "qty": 25
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "qty": 1,
+            "customer_phone": "0901304118",
+            "address": "18 Hùng Vương, phường Phú Nhuận, Huế",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "list_price_vnd": 3990000,
+            "final_price_vnd": 3990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "in_stock": true,
+            "qty": 25
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S269-T007",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em.",
+      "spoken_text": "Ừ đúng rồi em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2ccd2ba4b98a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "sản phẩm và số lượng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S269-T008",
+      "speaker": "A",
+      "text": "Dạ chị Yến, đơn nồi Philips 6.2L của chị đã được tạo, mã đơn OD600003 ạ. Dự kiến giao ngày 24/10; shop sẽ gọi xác nhận trước khi giao vì chị chọn COD.",
+      "spoken_text": "Dạ chị Yến, đơn nồi phi líp sáu phẩy hai lít của chị đã được tạo, mã đơn ô đê sáu trăm nghìn không trăm linh ba ạ. Dự kiến giao ngày hai mươi tư tháng mười; shop sẽ gọi xác nhận trước khi giao vì chị chọn cê ô đê.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d3db550c2d42",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "6.2L",
+          "spoken": "sáu phẩy hai lít",
+          "value": 6.2
+        },
+        {
+          "kind": "order_id",
+          "source": "OD600003",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh ba",
+          "value": "OD600003"
+        },
+        {
+          "kind": "date",
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0901304118",
+            "sku": "SKU-AF-6L",
+            "qty": 1,
+            "price_vnd": 3990000,
+            "payment": "COD",
+            "address": "18 Hùng Vương, phường Phú Nhuận, Huế",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600003",
+            "status": "created",
+            "total_vnd": 3990000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J122",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 8,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

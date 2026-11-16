@@ -1,0 +1,230 @@
+{
+  "session_id": "S253",
+  "journey_id": "J115",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C029",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0930048764",
+  "call_date": "2026-11-05",
+  "target_sku": "SKU-WF-UF",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S253-T001",
+      "speaker": "C",
+      "text": "Alo em, máy lọc nước UF Sunhouse giá bao nhiêu, dịp 11/11 giảm được bao nhiêu thế?",
+      "spoken_text": "Alo em, máy lọc nước u ép săn hao giá bao nhiêu, dịp mười một tháng mười một giảm được bao nhiêu thế?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1ac1575bef5e",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "11/11",
+          "spoken": "mười một tháng mười một",
+          "value": "11/11"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S253-T002",
+      "speaker": "A",
+      "text": "Máy lọc nước UF Sunhouse hôm nay giá 3.290.000đ, đang được miễn phí giao hàng ạ. Khuyến mãi 11/11 em chưa thể báo trước khi chương trình bắt đầu.",
+      "spoken_text": "Máy lọc nước u ép săn hao hôm nay giá ba triệu hai trăm chín mươi nghìn, đang được miễn phí giao hàng ạ. Khuyến mãi mười một tháng mười một em chưa thể báo trước khi chương trình bắt đầu.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7d6806aee551",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "3.290.000đ",
+          "spoken": "ba triệu hai trăm chín mươi nghìn",
+          "value": 3290000
+        },
+        {
+          "kind": "date",
+          "source": "11/11",
+          "spoken": "mười một tháng mười một",
+          "value": "11/11"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Sunhouse UF"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-WF-UF",
+                "name": "Máy lọc nước UF Sunhouse",
+                "category": "gia-dung/may-loc-nuoc",
+                "list_price_vnd": 3290000,
+                "attributes": {
+                  "stages": 5,
+                  "warranty_months": 36
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "customer_phone": "0930048764",
+            "on": "2026-11-05"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "list_price_vnd": 3290000,
+            "final_price_vnd": 3290000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S253-T003",
+      "speaker": "C",
+      "text": "Ừ, thế để chị xem thêm rồi hỏi ông xã đã, khi nào có chương trình chị gọi lại em nhé.",
+      "spoken_text": "Ừ, thế để chị xem thêm rồi hỏi ông xã đã, khi nào có chương trình chị gọi lại em nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3f208888de7a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S253-T004",
+      "speaker": "A",
+      "text": "Dạ, khi nào có chương trình đang áp dụng chị cứ gọi lại, em sẽ kiểm tra giá lúc đó ạ. Nếu chị muốn em chủ động gọi lại sau khi mình trao đổi với anh nhà, chị tiện nghe máy ngày nào, khung giờ nào ạ?",
+      "spoken_text": "Dạ, khi nào có chương trình đang áp dụng chị cứ gọi lại, em sẽ kiểm tra giá lúc đó ạ. Nếu chị muốn em chủ động gọi lại sau khi mình trao đổi với anh nhà, chị tiện nghe máy ngày nào, khung giờ nào ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f138321e2ca2",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S253-T005",
+      "speaker": "C",
+      "text": "Mai tầm 6 giờ chiều em gọi chị nhé.",
+      "spoken_text": "Mai tầm sáu giờ chiều em gọi chị nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b3f1f61fbc75",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "6 giờ",
+          "spoken": "sáu giờ",
+          "value": "18:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S253-T006",
+      "speaker": "A",
+      "text": "Dạ em đã hẹn gọi chị lúc 6 giờ chiều mai để trao đổi về máy lọc nước và chương trình đang áp dụng ạ. Em cảm ơn chị, em chào chị.",
+      "spoken_text": "Dạ em đã hẹn gọi chị lúc sáu giờ chiều mai để trao đổi về máy lọc nước và chương trình đang áp dụng ạ. Em cảm ơn chị, em chào chị.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4e883282ae04",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "6 giờ",
+          "spoken": "sáu giờ",
+          "value": "18:00"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0930048764",
+            "callback_at": "2026-11-06T18:00",
+            "note": "Gọi lại về máy lọc nước UF Sunhouse và chương trình khuyến mãi"
+          },
+          "result": {
+            "callback_id": "CB0008",
+            "customer_phone": "0930048764",
+            "callback_at": "2026-11-06T18:00",
+            "moved_from": null,
+            "note": "Gọi lại về máy lọc nước UF Sunhouse và chương trình khuyến mãi"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J115",
+    "call": "call_1",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Đoan Trang",
+      "dialect": "bac",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

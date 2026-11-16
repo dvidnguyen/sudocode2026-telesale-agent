@@ -1,0 +1,315 @@
+{
+  "session_id": "S184",
+  "journey_id": "J081",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C106",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0380152243",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-AP-X",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S184-T001",
+      "speaker": "C",
+      "text": "Alo em, anh cần máy cho phòng khách với phòng ngủ, đang ngắm AirPure X với Xiaomi Smart 4 Lite; mua hai cái có giảm không, giao quận 3 miễn phí hông, tổng bao nhiêu để anh hỏi vợ nha?",
+      "spoken_text": "Alo em, anh cần máy cho phòng khách với phòng ngủ, đang ngắm e pia x với xao mi smart bốn lai; mua hai cái có giảm không, giao quận ba miễn phí hông, tổng bao nhiêu để anh hỏi vợ nha?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b963d910adae",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S184-T002",
+      "speaker": "A",
+      "text": "AirPure X giá 4.890.000đ, Xiaomi Smart 4 Lite còn 1.495.000đ sau khi giảm 50% cho máy thứ hai; tổng hai máy là 6.385.000đ, giao quận 3 miễn phí và AirPure X có tặng kèm màng lọc. Anh tiện cho em gọi lại ngày nào, khoảng mấy giờ ạ?",
+      "spoken_text": "e pia x giá bốn triệu tám trăm chín mươi nghìn, xao mi smart bốn lai còn một triệu bốn trăm chín mươi lăm nghìn sau khi giảm năm mươi phần trăm cho máy thứ hai; tổng hai máy là sáu triệu ba trăm tám mươi lăm nghìn, giao quận ba miễn phí và e pia x có tặng kèm màng lọc. Anh tiện cho em gọi lại ngày nào, khoảng mấy giờ ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "030b8b4edb0e",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4.890.000đ",
+          "spoken": "bốn triệu tám trăm chín mươi nghìn",
+          "value": 4890000
+        },
+        {
+          "kind": "money",
+          "source": "1.495.000đ",
+          "spoken": "một triệu bốn trăm chín mươi lăm nghìn",
+          "value": 1495000
+        },
+        {
+          "kind": "unit",
+          "source": "50%",
+          "spoken": "năm mươi phần trăm",
+          "value": 50
+        },
+        {
+          "kind": "money",
+          "source": "6.385.000đ",
+          "spoken": "sáu triệu ba trăm tám mươi lăm nghìn",
+          "value": 6385000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "AirPure X"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-X",
+                "name": "Máy lọc không khí AirPure X",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 4890000,
+                "attributes": {
+                  "room_area_m2": 25,
+                  "features": "HEPA H13, cảm biến PM2.5, chế độ ngủ",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-X",
+                "name": "Màng lọc thay thế AirPure X/Y",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 690000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Xiaomi 4 Lite"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-XM-4L",
+                "name": "Máy lọc không khí Xiaomi Smart 4 Lite",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 2990000,
+                "attributes": {
+                  "room_area_m2": 43,
+                  "features": "HEPA, app Mi Home",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-X",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-AP-X",
+            "in_stock": true,
+            "qty": 40
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-AP-X",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-XM-4L",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0380152243",
+            "address": "Quận 3, TP.HCM",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-AP-X",
+                "list_price_vnd": 4890000,
+                "final_price_vnd": 4890000,
+                "applied_promos": [
+                  {
+                    "promo_code": "GIFT-FILTER",
+                    "type": "gift",
+                    "discount_vnd": 0,
+                    "gift_sku": "SKU-AP-FLT-X"
+                  }
+                ]
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-XM-4L",
+                "list_price_vnd": 2990000,
+                "final_price_vnd": 1495000,
+                "applied_promos": [
+                  {
+                    "promo_code": "AIR-2ND-50",
+                    "type": "percent_second_item",
+                    "discount_vnd": 1495000
+                  }
+                ]
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-AP-X",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  4890000
+                ],
+                "line_total_vnd": 4890000
+              },
+              {
+                "sku": "SKU-XM-4L",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1495000
+                ],
+                "line_total_vnd": 1495000
+              }
+            ],
+            "total_vnd": 6385000,
+            "order_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S184-T003",
+      "speaker": "C",
+      "text": "Ừ, để anh hỏi vợ đã, hôm nay 7 giờ tối em gọi lại nha. Cảm ơn em.",
+      "spoken_text": "Ừ, để anh hỏi vợ đã, hôm nay bảy giờ tối em gọi lại nha. Cảm ơn em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "16d79fc4b40a",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "7 giờ",
+          "spoken": "bảy giờ",
+          "value": "19:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S184-T004",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0380152243",
+            "callback_at": "2026-10-16T19:00",
+            "note": "Gọi lại theo hẹn để khách trao đổi với vợ về hai máy lọc không khí."
+          },
+          "result": {
+            "callback_id": "CB0005",
+            "customer_phone": "0380152243",
+            "callback_at": "2026-10-16T19:00",
+            "moved_from": null,
+            "note": "Gọi lại theo hẹn để khách trao đổi với vợ về hai máy lọc không khí."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J081",
+    "call": "call_1",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      5,
+      5,
+      5
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 4,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Adam",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

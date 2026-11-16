@@ -15,12 +15,30 @@
   "outcome": "doi_size",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 3,
+  "n_turns": 7,
   "turns": [
     {
       "turn_id": "S140-T001",
       "speaker": "C",
-      "text": "Alo em, chị mới nhận cái nồi Philips hôm qua mà nó to quá so với bếp nhà chị. Đổi sang nồi Lock&Lock 4L được không em?",
+      "text": "Alo em, chị nhận cái nồi rồi mà to quá so với bếp, chị muốn đổi sang Lock&Lock 4L rẻ hơn, lấy lại tiền chênh. Chị đọc trên web thấy đổi trong 14 ngày với phí 20 nghìn, cái đó đúng không em?",
+      "spoken_text": "Alo em, chị nhận cái nồi rồi mà to quá so với bếp, chị muốn đổi sang lóc en lóc bốn lít rẻ hơn, lấy lại tiền chênh. Chị đọc trên web thấy đổi trong mười bốn ngày với phí hai mươi ngàn, cái đó đúng không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "58e61fea4e43",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4L",
+          "spoken": "bốn lít",
+          "value": 4
+        },
+        {
+          "kind": "money",
+          "source": "20 nghìn",
+          "spoken": "hai mươi ngàn",
+          "value": 20000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,19 +48,227 @@
     {
       "turn_id": "S140-T002",
       "speaker": "A",
-      "text": "Dạ được chị, em đã ghi nhận đổi sang nồi Lock&Lock 4L cho đơn OD600006 ạ. Phần chênh lệch shop sẽ hoàn lại 2.100.000đ trong 3–5 ngày làm việc, và shop sẽ sắp lịch lấy hàng đổi trả cho chị ạ.",
+      "text": "Dạ chị Hiền, đơn này mới tạo ngày 15/10 nên mình vẫn trong 7 ngày đổi trả của shop ạ. Đổi sang Lock&Lock 4L được, nhưng phí và tiền chênh em phải tra theo đơn đổi thực tế chứ không theo web; chị cho em xin xác nhận mình muốn đổi sang mẫu đó nhé?",
+      "spoken_text": "Dạ chị Hiền, đơn này mới tạo ngày mười lăm tháng mười nên mình vẫn trong bảy ngày đổi trả của shop ạ. Đổi sang lóc en lóc bốn lít được, nhưng phí và tiền chênh em phải tra theo đơn đổi thực tế chứ không theo web; chị cho em xin xác nhận mình muốn đổi sang mẫu đó nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "468a1e405463",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "15/10",
+          "spoken": "mười lăm tháng mười",
+          "value": "15/10"
+        },
+        {
+          "kind": "unit",
+          "source": "4L",
+          "spoken": "bốn lít",
+          "value": 4
+        }
+      ],
       "tool_calls": [
         {
-          "name": "order.update",
+          "name": "order.status",
           "args": {
-            "order_id": "OD600006",
-            "action": "exchange_product",
-            "new_variant_sku": "SKU-AF-4L",
-            "reason": "Khách muốn đổi sang nồi Lock&Lock 4L vì nồi hiện tại to quá so với bếp",
+            "order_id": "OD600008",
+            "customer_phone": "0979511174"
+          },
+          "result": {
+            "orders": [
+              {
+                "order_id": "OD600008",
+                "customer_phone": "0979511174",
+                "sku": "SKU-AF-6L",
+                "lines": [
+                  {
+                    "sku": "SKU-AF-6L",
+                    "price_vnd": 3990000
+                  }
+                ],
+                "qty": 1,
+                "price_vnd": 3990000,
+                "total_vnd": 3990000,
+                "promos": [
+                  "COD-0"
+                ],
+                "payment": "COD",
+                "address": "31 Phan Chu Trinh, Hội An, Quảng Nam",
+                "created_on": "2026-10-15",
+                "status": "created"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S140-T003",
+      "speaker": "C",
+      "text": "Ừ em làm thủ tục đổi cho chị nhé, chị đồng ý đổi sang Lock&Lock 4L.",
+      "spoken_text": "Ừ em làm thủ tục đổi cho chị nhé, chị đồng ý đổi sang lóc en lóc bốn lít.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8346b62701d2",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4L",
+          "spoken": "bốn lít",
+          "value": 4
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S140-T004",
+      "speaker": "A",
+      "text": "Dạ chị Hiền, em đã ghi nhận đổi sang Nồi chiên không dầu Lock&Lock 4L rồi ạ. Đơn đổi này chị được hoàn lại 2.100.000đ, shop sẽ xử lý trong 3–5 ngày làm việc và phí đổi lần đầu là 0đ ạ.",
+      "spoken_text": "Dạ chị Hiền, em đã ghi nhận đổi sang Nồi chiên không dầu lóc en lóc bốn lít rồi ạ. Đơn đổi này chị được hoàn lại hai triệu một trăm nghìn, shop sẽ xử lý trong ba đến năm ngày làm việc và phí đổi lần đầu là không đồng ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3d78bb631353",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4L",
+          "spoken": "bốn lít",
+          "value": 4
+        },
+        {
+          "kind": "money",
+          "source": "2.100.000đ",
+          "spoken": "hai triệu một trăm nghìn",
+          "value": 2100000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Lock&Lock 4L nồi chiên không dầu"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AF-4L",
+                "name": "Nồi chiên không dầu Lock&Lock 4L",
+                "category": "gia-dung/noi-chien",
+                "list_price_vnd": 1890000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-6L",
             "on": "2026-10-19"
           },
           "result": {
-            "order_id": "OD600006",
+            "sku": "SKU-AF-6L",
+            "in_stock": true,
+            "qty": 25
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "customer_phone": "0979511174",
+            "address": "31 Phan Chu Trinh, Hội An, Quảng Nam",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "list_price_vnd": 3990000,
+            "final_price_vnd": 3990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-4L",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-AF-4L",
+            "in_stock": true,
+            "qty": 2
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-4L",
+            "customer_phone": "0979511174",
+            "address": "31 Phan Chu Trinh, Hội An, Quảng Nam",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-AF-4L",
+            "list_price_vnd": 1890000,
+            "final_price_vnd": 1890000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        },
+        {
+          "name": "order.update",
+          "args": {
+            "order_id": "OD600008",
+            "action": "exchange_product",
+            "new_variant_sku": "SKU-AF-4L",
+            "reason": "Khách muốn đổi từ nồi chiên không dầu Philips 6.2L sang Nồi chiên không dầu Lock&Lock 4L vì mẫu cũ to quá so với bếp; khách đã đồng ý đổi.",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "order_id": "OD600008",
             "action": "exchange_product",
             "new_variant_sku": "SKU-AF-4L",
             "fee_vnd": 0,
@@ -56,9 +282,60 @@
       ]
     },
     {
-      "turn_id": "S140-T003",
+      "turn_id": "S140-T005",
       "speaker": "C",
-      "text": "Ừ em, mà chị đọc trên web thấy đổi trả trong 14 ngày với phí đổi 20 nghìn, có đúng vậy không em?",
+      "text": "Ừ em làm luôn cho chị nha, chị chốt đổi sang Lock&Lock 4L.",
+      "spoken_text": "Ừ em làm luôn cho chị nha, chị chốt đổi sang lóc en lóc bốn lít.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4ed79adbd38a",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4L",
+          "spoken": "bốn lít",
+          "value": 4
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S140-T006",
+      "speaker": "A",
+      "text": "Dạ chị Hiền, đơn đổi này em đã cập nhật từ lượt trước rồi ạ. Chị sẽ được hoàn 2.100.000đ trong 3–5 ngày làm việc, phí đổi lần đầu là 0đ ạ.",
+      "spoken_text": "Dạ chị Hiền, đơn đổi này em đã cập nhật từ lượt trước rồi ạ. Chị sẽ được hoàn hai triệu một trăm nghìn trong ba đến năm ngày làm việc, phí đổi lần đầu là không đồng ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9ec65315a226",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.100.000đ",
+          "spoken": "hai triệu một trăm nghìn",
+          "value": 2100000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S140-T007",
+      "speaker": "C",
+      "text": "Ừ em, vậy chị chờ shop xử lý hoàn tiền nha.",
+      "spoken_text": "Ừ em, vậy chị chờ shop xử lý hoàn tiền nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c2f3c3cf6093",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -66,7 +343,11 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked repeated order.update ('OD600008', 'exchange_product', 'SKU-AF-4L')",
+    "blocked customer turn repeating an earlier turn",
+    "customer decided mua but no successful order.create"
+  ],
   "simulator_log": {
     "scenario_id": "J059",
     "call": "call_2",
@@ -75,10 +356,25 @@
     "patience_trace": [
       3,
       3,
+      3,
+      3,
       3
     ],
     "outcome": "doi_size",
-    "n_turns": 3,
+    "n_turns": 7,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

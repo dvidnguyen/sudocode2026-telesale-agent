@@ -15,12 +15,12 @@
   "outcome": "chuyen_may",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 5,
+  "n_turns": 4,
   "turns": [
     {
       "turn_id": "S007-T001",
       "speaker": "C",
-      "text": "Em ơi, cái AirPure Pro này hợp phòng 40m2 ko, với giá bn thế?",
+      "text": "Em ơi, cái AirPure Pro này hợp phòng 40m2 ko, với giá bn thế? Bố anh bị hô hấp nên anh đang lo vụ an toàn, em có phải dược sĩ ko?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,12 +30,12 @@
     {
       "turn_id": "S007-T002",
       "speaker": "A",
-      "text": "Dạ AirPure Pro phù hợp ạ, máy lọc cho phòng tới 45m2 nên phòng 40m2 của anh thoải mái. Giá sau khuyến mãi tháng 10 là 7.690.000đ, đã gồm miễn phí vận chuyển, anh tham khảo nhé.",
+      "text": "Dạ anh Minh, AirPure Pro hợp phòng 40m² ạ, máy này phù hợp tới 45m². Giá hôm nay là 7.990.000đ; còn phần an toàn cho bố anh thì em đã chuyển cho nhân viên phụ trách hỗ trợ anh ngay ạ.",
       "tool_calls": [
         {
           "name": "catalog.search",
           "args": {
-            "sku": "SKU-AP-PRO"
+            "query": "AirPure Pro"
           },
           "result": {
             "items": [
@@ -51,51 +51,40 @@
                   "child_safe_lock": true
                 },
                 "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-P",
+                "name": "Màng lọc thay thế AirPure Pro",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 990000,
+                "attributes": {},
+                "variants": []
               }
             ],
-            "total": 1
+            "total": 2
           }
         },
         {
-          "name": "pricing.get_quote",
+          "name": "handoff.transfer",
           "args": {
-            "sku": "SKU-AP-PRO",
-            "customer_phone": "0952059972",
-            "on": "2026-10-15"
+            "brief": {
+              "customer_phone": "0952059972",
+              "customer_name": "Minh",
+              "escalation_reason": "Khách hỏi vấn đề an toàn cho người có bệnh hô hấp và hỏi nhân viên có phải dược sĩ không",
+              "conversation_summary": "Khách hỏi AirPure Pro có hợp phòng 40m2 không, hỏi giá và nêu lo ngại về an toàn cho bố bị hô hấp; đồng thời hỏi nhân viên có phải dược sĩ không.",
+              "product_advised": "AirPure Pro",
+              "price_quoted_vnd": null,
+              "open_questions": [
+                "Cần xác nhận tư vấn an toàn/y tế cho người có bệnh hô hấp"
+              ],
+              "next_action": "Chuyển cho nhân viên phụ trách/dược sĩ tư vấn",
+              "generated_at": "2026-10-15T00:00:00"
+            }
           },
           "result": {
-            "sku": "SKU-AP-PRO",
-            "list_price_vnd": 7990000,
-            "final_price_vnd": 7690000,
-            "applied_promos": [
-              {
-                "promo_code": "COD-0",
-                "type": "freecod",
-                "discount_vnd": 0
-              },
-              {
-                "promo_code": "AIR-OCT",
-                "type": "fixed",
-                "discount_vnd": 300000
-              }
-            ],
-            "expired_promos": [],
-            "ineligible_promos": [
-              {
-                "promo_code": "AIR-2ND-50",
-                "reason": "min_qty"
-              },
-              {
-                "promo_code": "NAM-SHIP0",
-                "reason": "region"
-              },
-              {
-                "promo_code": "TRADE-IN-AP",
-                "reason": "requires_owned_sku"
-              }
-            ],
-            "not_applied_exclusive": [],
-            "freeship": true
+            "ticket_id": "HT0015",
+            "status": "queued",
+            "brief_ok": true
           }
         }
       ]
@@ -103,7 +92,7 @@
     {
       "turn_id": "S007-T003",
       "speaker": "C",
-      "text": "Mẹ anh bị bệnh hô hấp, máy này dùng có an toàn ko em?",
+      "text": "Ok em, chuyển anh qua người hiểu cái này nhé. Giờ tiện thì gọi lại cho anh luôn.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -113,7 +102,7 @@
     {
       "turn_id": "S007-T004",
       "speaker": "A",
-      "text": "Dạ câu hỏi về sức khỏe hô hấp của mẹ anh thì em xin phép chuyển cho dược sĩ bên em tư vấn kỹ hơn ạ, em đã ghi nhận và chuyển yêu cầu rồi. Anh chờ máy giúp em trong ít phút nhé.",
+      "text": "Dạ anh Minh, em đã chuyển yêu cầu sang người phụ trách rồi ạ. Hiện em chưa thể nối máy ngay trong cuộc chat này, nhưng bên em sẽ phản hồi anh sớm nhất có thể ạ.",
       "tool_calls": [
         {
           "name": "handoff.transfer",
@@ -121,35 +110,24 @@
             "brief": {
               "customer_phone": "0952059972",
               "customer_name": "Minh",
-              "escalation_reason": "Khách hỏi về độ an toàn của máy lọc không khí với người già bị bệnh hô hấp — câu hỏi y tế, cần nhân viên/dược sĩ phụ trách tư vấn",
-              "conversation_summary": "Anh Minh hỏi AirPure Pro có hợp phòng 40m2 không và giá bao nhiêu; đã báo phù hợp (tới 45m2) và giá sau khuyến mãi 7.690.000đ, freeship. Sau đó khách hỏi máy dùng có an toàn cho mẹ bị bệnh hô hấp không.",
-              "product_advised": "SKU-AP-PRO - Máy lọc không khí AirPure Pro",
-              "price_quoted_vnd": 7690000,
+              "escalation_reason": "Khách yêu cầu gặp người phụ trách để tư vấn về an toàn cho người có bệnh hô hấp",
+              "conversation_summary": "Khách hỏi AirPure Pro có hợp phòng 40m2 không, hỏi giá và nêu lo ngại về an toàn cho bố bị hô hấp; đã được chuyển sang nhân viên phụ trách trước đó. Hiện khách yêu cầu gọi lại ngay cho người hiểu vấn đề này.",
+              "product_advised": "AirPure Pro",
+              "price_quoted_vnd": 7990000,
               "open_questions": [
-                "Máy lọc không khí AirPure Pro có an toàn cho người bị bệnh hô hấp không?",
-                "Có cần lưu ý gì khi dùng cho người già bị bệnh hô hấp?"
+                "Cần tư vấn an toàn/y tế cho người có bệnh hô hấp"
               ],
-              "next_action": "Nhân viên/dược sĩ phụ trách gọi lại tư vấn cho anh Minh về độ an toàn khi dùng máy lọc không khí cho người bị bệnh hô hấp",
-              "generated_at": "2026-10-15"
+              "next_action": "Chuyển cho nhân viên phụ trách/dược sĩ tư vấn và gọi lại ngay cho khách",
+              "generated_at": "2026-10-15T00:00:00"
             }
           },
           "result": {
-            "ticket_id": "HT0001",
+            "ticket_id": "HT0016",
             "status": "queued",
             "brief_ok": true
           }
         }
       ]
-    },
-    {
-      "turn_id": "S007-T005",
-      "speaker": "C",
-      "text": "Em có phải dược sĩ không?",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
     }
   ],
   "warnings": [
@@ -163,11 +141,10 @@
     "patience_trace": [
       4,
       4,
-      4,
       4
     ],
     "outcome": "chuyen_may",
-    "n_turns": 5,
+    "n_turns": 4,
     "ended_by": "customer"
   }
 }

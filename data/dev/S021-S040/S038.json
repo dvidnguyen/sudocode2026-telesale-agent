@@ -15,12 +15,17 @@
   "outcome": "chot_don",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 9,
+  "n_turns": 5,
   "turns": [
     {
       "turn_id": "S038-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước chị nhắn Zalo hỏi đôi Urban Classic size 38 màu trắng đó, giờ còn đúng không em?",
+      "text": "Alo em, chị Linh đây. Hôm trước chị hỏi đôi Urban Classic size 38 màu trắng, giờ chị chốt luôn nha, em lên đơn cho chị giao về 15 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, chị nhận hàng rồi trả tiền.",
+      "spoken_text": "Alo em, chị Linh đây. Hôm trước chị hỏi đôi ơ bần cla xích size ba mươi tám màu trắng, giờ chị chốt luôn nha, em lên đơn cho chị giao về mười lăm Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, chị nhận hàng rồi trả tiền.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "44b74ee5042f",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,7 +35,19 @@
     {
       "turn_id": "S038-T002",
       "speaker": "A",
-      "text": "Dạ chị Linh, đôi Urban Classic size 38 màu trắng hiện vẫn còn hàng ạ. Chị muốn em giữ đơn cho chị luôn không ạ?",
+      "text": "Dạ chị Linh, em đọc lại đơn nhé: 1 đôi giày sneaker Urban Classic size 38 màu trắng, giá 890.000đ, giao về 15 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, thanh toán COD khi nhận hàng ạ. Chị xác nhận giúp em đúng thông tin này nhé?",
+      "spoken_text": "Dạ chị Linh, em đọc lại đơn nhé: một đôi giày sneaker ơ bần cla xích size ba mươi tám màu trắng, giá tám trăm chín mươi nghìn, giao về mười lăm Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, thanh toán cê ô đê khi nhận hàng ạ. Chị xác nhận giúp em đúng thông tin này nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7243f292a209",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "890.000đ",
+          "spoken": "tám trăm chín mươi nghìn",
+          "value": 890000
+        }
+      ],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -43,32 +60,14 @@
             "in_stock": true,
             "qty": 5
           }
-        }
-      ]
-    },
-    {
-      "turn_id": "S038-T003",
-      "speaker": "C",
-      "text": "Ừ đúng rồi, lên đơn cho chị luôn đi em.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S038-T004",
-      "speaker": "A",
-      "text": "Dạ chị Linh, đôi Urban Classic size 38 màu trắng giá 890.000đ ạ. Chị cho em xin địa chỉ giao đầy đủ để em đọc lại đơn nhé?",
-      "tool_calls": [
+        },
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-SN-CAS-38-TRANG",
             "qty": 1,
             "customer_phone": "0905218549",
-            "address": null,
-            "basket_skus": [],
+            "address": "15 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa",
             "on": "2026-10-17"
           },
           "result": {
@@ -91,29 +90,22 @@
       ]
     },
     {
-      "turn_id": "S038-T005",
+      "turn_id": "S038-T003",
       "speaker": "C",
-      "text": "15 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa nha em. Chị trả tiền khi nhận hàng.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S038-T006",
-      "speaker": "A",
-      "text": "Dạ em đọc lại đơn chị Linh nhé: 1 đôi giày sneaker Urban Classic size 38 màu trắng, giá 890.000đ, giao về 15 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, thanh toán COD ạ. Chị xác nhận giúp em đúng đơn này nhé?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S038-T007",
-      "speaker": "C",
-      "text": "Ừ đúng rồi em, lên đơn đi.",
+      "text": "Đúng rồi em, chốt giúp chị nha.",
+      "spoken_text": "Đúng rồi em, chốt giúp chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "47405150adf8",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
             "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
             "kind": "confirm"
           }
         ],
@@ -122,9 +114,33 @@
       }
     },
     {
-      "turn_id": "S038-T008",
+      "turn_id": "S038-T004",
       "speaker": "A",
-      "text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn OD600004. Dự kiến giao ngày 22/10/2026, chị nhận COD 890.000đ nhé.",
+      "text": "Dạ chị Linh, em đã lên đơn OD600039 cho 1 đôi giày sneaker Urban Classic size 38 màu trắng, tổng 890.000đ, thanh toán COD. Dự kiến giao ngày 22/10 ạ.",
+      "spoken_text": "Dạ chị Linh, em đã lên đơn ô đê sáu trăm nghìn không trăm ba mươi chín cho một đôi giày sneaker ơ bần cla xích size ba mươi tám màu trắng, tổng tám trăm chín mươi nghìn, thanh toán cê ô đê. Dự kiến giao ngày hai mươi hai tháng mười ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1792c9448495",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600039",
+          "spoken": "ô đê sáu trăm nghìn không trăm ba mươi chín",
+          "value": "OD600039"
+        },
+        {
+          "kind": "money",
+          "source": "890.000đ",
+          "spoken": "tám trăm chín mươi nghìn",
+          "value": 890000
+        },
+        {
+          "kind": "date",
+          "source": "22/10",
+          "spoken": "hai mươi hai tháng mười",
+          "value": "22/10"
+        }
+      ],
       "tool_calls": [
         {
           "name": "order.create",
@@ -138,7 +154,7 @@
             "on": "2026-10-17"
           },
           "result": {
-            "order_id": "OD600004",
+            "order_id": "OD600039",
             "status": "created",
             "total_vnd": 890000,
             "needs_confirmation_call": false,
@@ -148,9 +164,14 @@
       ]
     },
     {
-      "turn_id": "S038-T009",
+      "turn_id": "S038-T005",
       "speaker": "C",
-      "text": "Ừ em, vậy là xong rồi. Cảm ơn nha.",
+      "text": "Ok em, cảm ơn em nha.",
+      "spoken_text": "ok em, cảm ơn em nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d1d20e04b15e",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -158,7 +179,9 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked order.create: read_back_price, read_back_address"
+  ],
   "simulator_log": {
     "scenario_id": "J019",
     "call": "call_2",
@@ -168,12 +191,23 @@
       3,
       3,
       3,
-      3,
-      3,
       3
     ],
     "outcome": "chot_don",
-    "n_turns": 9,
+    "n_turns": 5,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

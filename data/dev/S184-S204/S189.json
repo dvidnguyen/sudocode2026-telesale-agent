@@ -1,0 +1,112 @@
+{
+  "session_id": "S189",
+  "journey_id": "J083",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C108",
+  "persona_id": "khach_da_mua_doi_size",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0320168081",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-SN-CAS",
+  "audio_required": true,
+  "planned_outcome": "doi_size",
+  "outcome": "doi_size",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 3,
+  "turns": [
+    {
+      "turn_id": "S189-T001",
+      "speaker": "C",
+      "text": "Alo em, đôi Urban Classic anh nhận rồi, đi thử hơi chật, anh muốn đổi size 42 màu trắng; giày còn mới, chưa mang ra ngoài nha.",
+      "spoken_text": "Alo em, đôi ơ bần cla xích anh nhận rồi, đi thử hơi chật, anh muốn đổi size bốn mươi hai màu trắng; giày còn mới, chưa mang ra ngoài nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "eb93b0155f99",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S189-T002",
+      "speaker": "A",
+      "text": "Dạ, em đã ghi nhận đổi đôi Urban Classic màu trắng sang size 42; lần đổi đầu miễn phí và không phát sinh chênh lệch. Đơn vị vận chuyển sẽ đến lấy giày trong 1–2 ngày làm việc ạ.",
+      "spoken_text": "Dạ, em đã ghi nhận đổi đôi ơ bần cla xích màu trắng sang size bốn mươi hai; lần đổi đầu miễn phí và không phát sinh chênh lệch. Đơn vị vận chuyển sẽ đến lấy giày trong một đến hai ngày làm việc ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fd42ac0b18a4",
+      "spoken_entities": [],
+      "tool_calls": [
+        {
+          "name": "order.update",
+          "args": {
+            "order_id": "OD600007",
+            "action": "exchange_size",
+            "new_variant_sku": "SKU-SN-CAS-42-TRANG",
+            "reason": "Đổi size 42 màu trắng; giày còn mới, chưa mang ra ngoài",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600007",
+            "action": "exchange_size",
+            "new_variant_sku": "SKU-SN-CAS-42-TRANG",
+            "fee_vnd": 0,
+            "price_diff_vnd": 0,
+            "refund_vnd": 0,
+            "extra_payment_vnd": 0,
+            "refund_days": "3-5 ngày làm việc",
+            "status": "pickup_scheduled"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S189-T003",
+      "speaker": "C",
+      "text": "Ừ em, vậy đổi giúp anh nha, cảm ơn em.",
+      "spoken_text": "Ừ em, vậy đổi giúp anh nha, cảm ơn em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d07b1b1c1f89",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J083",
+    "call": "call_2",
+    "persona_id": "khach_da_mua_doi_size",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3
+    ],
+    "outcome": "doi_size",
+    "n_turns": 3,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Adam",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

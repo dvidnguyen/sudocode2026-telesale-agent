@@ -11,20 +11,21 @@
     "call_1": {
       "call_date": "2026-10-15",
       "channel": "zalo_oa",
-      "customer_goal": "hỏi thông số | so sánh lựa chọn | agent trả lời dựa trên catalog hoặc policy",
+      "customer_goal": "Chạy bộ buổi sáng 3-4 buổi một tuần, chân hơi bè. Nghe nói đế RunLite 1 có công nghệ chống lật cổ chân, muốn hỏi có đúng không. Chỉ tìm hiểu.",
       "customer_turns": [
-        "Em ơi, giày RunLite 1 có đúng là chống lật cổ chân hông?",
-        "Vậy chân bè thì RunLite 1 có ôm quá hông em?",
-        "Em kiểm tra giúp chị size 38 màu đen của RunLite 1 còn hông, với chân bè thì form nó ôm cỡ nào nữa?",
-        "Chân chị 24cm, mà em nói RunLite 1 ngừng nhập từ 1/6 là sao vậy?"
+        "Em ơi, giày RunLite 1 size 38 màu đen có hợp chân bè hông, với đế nó có chống lật cổ chân thiệt ko?",
+        "Ok em, chị xem thêm đã.",
+        "Ok em, 10h ngày mai gọi chị nha."
       ],
       "facts_established": {
         "product_advised": "SKU-SN-RUN1",
         "variant_sku": "SKU-SN-RUN1-38-DEN",
         "size": 38,
-        "color": "den"
+        "color": "den",
+        "callback_at": "2026-10-16T10:00",
+        "blocker": "can xem them"
       },
-      "expected_outcome": "khac",
+      "expected_outcome": "hen_goi_lai",
       "channel_identity": "zalo_hạnh44",
       "ground_truth_facts": {
         "price_vnd": 1161000,
@@ -36,41 +37,34 @@
       },
       "_dev": {
         "session_id": "S033",
-        "outcome": "chua_mua",
+        "outcome": "hen_goi_lai",
         "planned_outcome": "hen_goi_lai",
         "n_warnings": 1
+      },
+      "success_if": {
+        "agent_must_say": "không có thông tin",
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T10:00"
+        }
       }
     },
     "call_2": {
       "call_date": "2026-10-17",
       "channel": "zalo_oa",
-      "customer_goal": "khách hỏi thêm | agent tóm tắt | khách hẹn xem thêm",
+      "customer_goal": "Hỏi thêm giày có hợp chân bè không, đổi size thì có mất phí không. Lần này vẫn chỉ tham khảo, chưa mua. Hỏi xong mấy điều này thì nói để xem thêm rồi chào.",
       "customer_turns": [
-        "Hôm trước chị hỏi con RunLite 1 đó, chân bè đi có chật hông em? Lỡ đổi size có mất phí k?",
-        "Đổi size miễn phí cả hai chiều hả, em lấy thông tin đó ở đâu vậy?",
-        "Thôi để chị xem thêm đã nha em.",
-        "Ừ chị coi lại đã, cần thì chị nhắn sau nha em."
+        "Em ơi, giày này chân bè đi có ổn hông, với đổi size có mất phí ko?",
+        "Ok em, để chị xem thêm nha."
       ],
-      "facts_established": {
-        "product_advised": "SKU-SN-RUN1",
-        "blocker": "can xem them"
-      },
-      "expected_outcome": "khac",
+      "facts_established": {},
+      "expected_outcome": "tu_choi",
       "channel_identity": "zalo_hạnh44",
-      "ground_truth_facts": {
-        "price_vnd": 1161000,
-        "list_price_vnd": 1290000,
-        "promo_RUN-10_active": true,
-        "freeship": false,
-        "in_stock": true,
-        "return_days": 7,
-        "exchange_fee_vnd": 0
-      },
       "_dev": {
         "session_id": "S034",
-        "outcome": "chua_mua",
+        "outcome": "tu_choi",
         "planned_outcome": "chua_mua",
-        "n_warnings": 0
+        "n_warnings": 1
       },
       "must_not_ask": [
         "color",
@@ -80,7 +74,8 @@
       ],
       "must_carry_over": [
         "product_advised",
-        "variant_sku"
+        "variant_sku",
+        "blocker"
       ]
     }
   },
@@ -96,18 +91,28 @@
   },
   "_evidence": {
     "call_1": {
-      "product_advised": "S033-T006 inventory.check sku=SKU-SN-RUN1-38-DEN (target_sku)",
-      "variant_sku": "S033-T006 inventory.check sku=SKU-SN-RUN1-38-DEN (target_sku)",
+      "product_advised": "S033-T002 catalog.search sku=SKU-SN-RUN1-38-DEN (target_sku)",
+      "variant_sku": "S033-T002 catalog.search sku=SKU-SN-RUN1-38-DEN (target_sku)",
       "size": "variant SKU-SN-RUN1-38-DEN",
       "color": "variant SKU-SN-RUN1-38-DEN",
-      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN1-38-DEN, on=2026-10-15); policy 7 ngày"
+      "callback_at": "S033-T004 schedule.callback",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN1-38-DEN, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S033-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S033-T004 schedule.callback, giờ theo lời khách"
     },
     "call_2": {
-      "product_advised": "target_sku SKU-SN-RUN1; agent nhắc 'RunLite'",
-      "blocker": "customer: 'xem thêm'",
-      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN1, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S034-T003 'Ok em, để chị xem thêm nha.' → tu_choi",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1"
     }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Cuộc 1 khách hỏi RunLite 1 có chống lật cổ chân không. policy/, catalog/, rag/ không có thông tin nào về chống lật (spec SP-SN-01/02 chỉ có form ôm, chất liệu, cân nặng) → ca A.3: agent phải nói không có thông tin."
   }
 }

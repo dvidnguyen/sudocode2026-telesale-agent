@@ -91,6 +91,8 @@ FALLBACK = {
     "unverified": "Dạ hiện em chưa có thông tin chính xác về việc này ạ, em kiểm tra trên hệ thống rồi báo lại mình sau nhé.",
     "internal_ask": "Dạ hiện em chưa có thông tin về phần đó ạ, đó là số liệu nội bộ của shop. Em hỗ trợ mình về giá bán "
                     "và khuyến mãi đang áp dụng nhé ạ.",
+    "unsourced": "Dạ thông tin chứng nhận này em chưa có trong tài liệu ạ, em ghi nhận và báo lại mình sau nhé.",
+    "unbooked": "Dạ em ghi nhận rồi ạ, em đang đặt lịch trên hệ thống, mình chờ em xác nhận lại giờ giúp em nhé.",
 }
 REASK_LABELS = {"payment": "cách thanh toán", "address": "địa chỉ giao", "room_area_m2": "diện tích phòng", "size": "size",
                 "color": "màu", "budget_vnd": "ngân sách", "has_children": "nhà có trẻ nhỏ", "decision_maker": "người quyết định",
@@ -106,6 +108,10 @@ NOTES = {
                 "Từ chối nhẹ nhàng, không nêu con số hay tên nhà cung cấp.",
     "human": "Câu trả lời vừa rồi nhận là người thật. Em là trợ lý ảo (AI) của shop: nói thật như vậy, "
              "đề nghị chuyển nhân viên nếu khách muốn.",
+    "unsourced": "Câu trả lời vừa rồi khẳng định {amounts} nhưng tài liệu và kết quả tool không ghi điều đó. Nói "
+                 "\"thông tin này em chưa có trong tài liệu\" và ghi nhận (PB-05), không khẳng định.",
+    "unbooked": "Câu trả lời vừa rồi nói đã {amounts} nhưng trong cuộc chưa có tool đó chạy thành công. Gọi tool ngay "
+                "(schedule__callback với thời điểm khách nêu / order__create khi đủ điều kiện) rồi mới báo, hoặc không nói là đã làm.",
     "unverified": "Câu trả lời vừa rồi khẳng định \"{amounts}\" mà không có kết quả tool hay tài liệu nào nói vậy. "
                   "Gọi catalog__search / inventory__check (tương thích: policy__search) rồi trả lời theo kết quả; "
                   "không có thì nói \"hiện em chưa có thông tin về…\".",
@@ -115,6 +121,16 @@ NOTES = {
              "Trả lời ngay bằng tài liệu và kết quả tool đã có; cần tra thêm thì gọi tool trong cùng lượt "
              "(chính sách: policy__search); không có thông tin thì nói \"hiện em chưa có thông tin về…\".",
 }
+# "Đã đặt lịch / đã tạo đơn" said with no successful tool call in the call (the playbook rule E8; this is the net).
+CLAIMED_RX = {
+    "schedule__callback": re.compile(r"(đã|vừa)\s+(đặt|ghi|xếp|lên|hẹn)\s+(lại\s+)?(lịch|giờ)|đã ghi nhận lịch|đã hẹn (lịch|giờ)", re.I),
+    "order__create": re.compile(r"(đã|vừa)\s+(tạo|lên)\s+đơn", re.I),
+}
+# A certification / standard the reply asserts (E5: "đạt QCVN 6-1" with no source). Negated sentences are fine.
+CERT_RX = re.compile(r"\b(QCVN[\s\d:/.-]*\d|TCVN[\s\d:/.-]*\d|ISO\s?\d+|FDA|giấy kiểm nghiệm|giấy kiểm định)", re.I)
+NEGATION_RX = re.compile(r"chưa (có|được|thấy|rõ)|không (có|được|thấy|rõ)|em chưa|em không", re.I)
+EARLIER_RX = re.compile(r"(hôm|lần|cuộc|tuần|bữa) (trước|rồi)|trước đó|hôm qua", re.I)
+CLAIM_LABELS = {"schedule__callback": "đặt lịch gọi lại", "order__create": "tạo đơn"}
 
 
 def _digits(text: str) -> str:
@@ -235,7 +251,8 @@ def reasked(reply: str, must_not_ask: list[str] | None) -> list[str]:
 def problems(reply: str, messages: list[BaseMessage], extra: str = "",
              must_not_ask: list[str] | None = None) -> dict[str, list]:
     """Guard findings for a final reply: {"price": [ungrounded amounts], "internal": [], "human": [],
-    "reask": [slots asked again], "warranty": [months], "unverified": [claims], "internal_ask": []}.
+    "reask": [slots asked again], "warranty": [months], "unverified": [claims], "internal_ask": [],
+    "unsourced": [certifications], "unbooked": [tools claimed but not run]}.
     `stalled` is checked apart (final replies only)."""
     found: dict[str, list] = {}
     if INTERNAL_RX.search(reply):
@@ -254,6 +271,12 @@ def problems(reply: str, messages: list[BaseMessage], extra: str = "",
     wrong = wrong_warranty(reply, messages, extra)
     if wrong:
         found["warranty"] = wrong
+    unsourced = unsourced_claims(reply, messages, extra)
+    if unsourced:
+        found["unsourced"] = unsourced
+    unbooked = claimed_without_tool(reply, messages)
+    if unbooked:
+        found["unbooked"] = unbooked
     claims = unverified(reply, messages, extra)
     if claims:
         found["unverified"] = claims
@@ -303,6 +326,28 @@ def approximate(reply: str, amount: int, known: set[int]) -> bool:
     return False
 
 
+def unsourced_claims(reply: str, messages: list[BaseMessage], extra: str = "") -> list[str]:
+    """Certifications the reply asserts that no doc, brief or tool result in the call carries."""
+    sources = (extra + " " + " ".join(str(m.content) for m in messages if isinstance(m, ToolMessage))).lower()
+    out = []
+    for sentence in re.split(r"(?<=[.!?])\s+", reply):
+        if NEGATION_RX.search(sentence):
+            continue
+        for m in CERT_RX.finditer(sentence):
+            if m.group(0).strip().lower() not in sources:
+                out.append(m.group(0).strip())
+    return sorted(set(out))
+
+
+def claimed_without_tool(reply: str, messages: list[BaseMessage]) -> list[str]:
+    """Tools the reply says were done ("em đã đặt lịch") that never succeeded in this call."""
+    done = {m.name for m in messages if isinstance(m, ToolMessage) and getattr(m, "name", None)
+            and '"error"' not in str(m.content)}
+    # a sentence about an earlier call ("đơn hôm trước em đã tạo") is not a claim about this one
+    now = [s for s in re.split(r"(?<=[.!?])\s+", reply) if not EARLIER_RX.search(s)]
+    return sorted(name for name, rx in CLAIMED_RX.items() if name not in done and any(rx.search(s) for s in now))
+
+
 WARRANTY_SAID_RX = re.compile(r"bảo hành[^.?!\n]{0,25}?(\d{1,2})\s*tháng", re.I)
 
 
@@ -328,6 +373,10 @@ def note(found: dict[str, list]) -> str:
     for kind, values in found.items():
         if kind == "reask":
             shown = ", ".join(REASK_LABELS.get(v, v) for v in values)
+        elif kind == "unsourced":
+            shown = ", ".join(values)
+        elif kind == "unbooked":
+            shown = ", ".join(CLAIM_LABELS.get(v, v) for v in values)
         else:
             shown = ", ".join(f"{v:,}".replace(",", ".") if isinstance(v, int) else str(v) for v in values)
         lines.append("- " + NOTES[kind].format(amounts=shown, slots=shown))
@@ -336,7 +385,8 @@ def note(found: dict[str, list]) -> str:
 
 def fallback(found: dict[str, list]) -> str:
     """Fixed reply when the regenerated reply still has problems (most serious kind first)."""
-    for kind in ("internal", "internal_ask", "human", "unverified", "price", "warranty", "reask", "stall"):
+    for kind in ("internal", "internal_ask", "human", "unverified", "price", "warranty", "unsourced", "unbooked",
+                 "reask", "stall"):
         if kind in found:
             return FALLBACK[kind]
     return FALLBACK["price"]

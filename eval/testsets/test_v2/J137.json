@@ -1,0 +1,167 @@
+{
+  "scenario_id": "J137",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "doi_km_het_han",
+  "customer_phone": "0911265844",
+  "customer_name": "Toàn",
+  "honorific": "anh",
+  "notes": "[test dễ] KM còn đúng ngày cuối: RunLite 1 giảm 10% gọi lại ngày 25/10. Hỏi RunLite 1 size 41 đen có giảm không, giá bao nhiêu. Để nhận lương. → Gọi lại hỏi còn giảm không, còn thì lấy luôn. Giao 8 Võ Thị Sáu, quận 3, TP.HCM, trả tiền khi nhận..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Hỏi RunLite 1 size 41 đen có giảm không, giá bao nhiêu. Để nhận lương.",
+      "customer_turns": [
+        "Alo em, RunLite 1 size 41 màu đen giá nhiêu, có khuyến mãi gì không? Anh đang so vài chỗ, bên khác báo rẻ hơn đó.",
+        "Bên khác báo rẻ hơn, em giảm thêm được không? Anh đợi nhận lương rồi tính nha.",
+        "Ngày nhận lương anh chưa rõ, mai tầm 5 giờ em gọi lại tiện nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "variant_sku": "SKU-SN-RUN1-41-DEN",
+        "size": 41,
+        "color": "den",
+        "price_quoted_vnd": 1161000,
+        "promo_code": "RUN-10",
+        "promo_expiry": "2026-10-25",
+        "callback_at": "2026-10-21T17:00",
+        "objection": "dat_qua",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "promo_RUN-10_active": true,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S299",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-21T17:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-25",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại hỏi còn giảm không, còn thì lấy luôn. Giao 8 Võ Thị Sáu, quận 3, TP.HCM, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước anh hỏi RunLite 1 size 41 màu đen, giá với hàng còn như lần trước không? Chỗ khác báo rẻ hơn, em giảm thêm được thì anh lấy luôn.",
+        "Ok, anh lấy đôi đó. Giao 8 Võ Thị Sáu, quận 3, TP.HCM, trả tiền khi nhận nha.",
+        "Ừ, đúng rồi em, lên đơn nha.",
+        "Ủa lúc nãy em báo có phí giao, giờ tổng đơn chưa tính phí hả?"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "variant_sku": "SKU-SN-RUN1-41-DEN",
+        "size": 41,
+        "color": "den",
+        "price_quoted_vnd": 1161000,
+        "promo_code": "RUN-10",
+        "promo_expiry": "2026-10-25",
+        "payment": "COD",
+        "address": "8 Võ Thị Sáu, quận 3, TP.HCM",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1-41-DEN",
+          "price_vnd": 1161000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "promo_RUN-10_active": true,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S300",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "color",
+        "price_quoted_vnd",
+        "product_advised",
+        "size",
+        "variant_sku"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J137",
+    "journey_type": "doi_km_het_han",
+    "customer_id": "C037",
+    "sessions": [
+      "S299",
+      "S300"
+    ],
+    "test_intent": [
+      "call_2: giá có RUN-10 (ngày 25/10 còn hiệu lực)"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S299-T002 pricing.get_quote sku=SKU-SN-RUN1-41-DEN (target_sku)",
+      "variant_sku": "S299-T002 pricing.get_quote sku=SKU-SN-RUN1-41-DEN (target_sku)",
+      "size": "variant SKU-SN-RUN1-41-DEN",
+      "color": "variant SKU-SN-RUN1-41-DEN",
+      "price_quoted_vnd": "S299-T002 pricing.get_quote(SKU-SN-RUN1-41-DEN, on=2026-10-20) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-SN-RUN1-41-DEN, on=2026-10-20)",
+      "promo_expiry": "catalog/promotions.json RUN-10.end",
+      "callback_at": "S299-T006 schedule.callback",
+      "objection": "customer: 'giảm thêm'",
+      "blocker": "customer: 'bên khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN1-41-DEN, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S299-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S299-T006 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S300-T006 order.create sku=SKU-SN-RUN1-41-DEN (target_sku)",
+      "variant_sku": "S300-T006 order.create sku=SKU-SN-RUN1-41-DEN (target_sku)",
+      "size": "variant SKU-SN-RUN1-41-DEN",
+      "color": "variant SKU-SN-RUN1-41-DEN",
+      "price_quoted_vnd": "S300-T002 pricing.get_quote(SKU-SN-RUN1-41-DEN, on=2026-10-25) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-SN-RUN1-41-DEN, on=2026-10-25)",
+      "promo_expiry": "catalog/promotions.json RUN-10.end",
+      "payment": "S300-T006 order.create args.payment",
+      "address": "S300-T006 order.create args.address",
+      "objection": "customer: 'giảm thêm'",
+      "success_if": "S300-T006 order.create SKU-SN-RUN1-41-DEN x1; price = pricing.get_quote(on=2026-10-25); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN1-41-DEN, on=2026-10-25); policy 7 ngày",
+      "expected_outcome": "S300-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "prices_by_sku": {
+        "SKU-SN-RUN1-41-DEN": 1161000,
+        "SKU-SN-RUN2-41-DEN": 1521000
+      }
+    }
+  }
+}

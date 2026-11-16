@@ -1,12 +1,15 @@
 # C.2 Harness Agent — tình trạng và việc còn lại
 
 > Tiêu chí 2 (22%, nặng nhất): vòng lặp harness rõ ràng, có kiểm soát · Session Continuity: nhận diện khách gọi lại + Call Brief + không hỏi lại (bắt buộc) · bộ nhớ phân tầng, xử lý khách đổi ý · guardrail chống bịa giá, fallback khi lỗi.
-> Cập nhật: 2026-11-07. **Để sau, bàn với team trước khi làm.** File này chỉ ghi tình trạng và danh sách việc; chi tiết thiết kế đang có ở `docs/architecture/harness-graph.md`, `identity.md`, `rag.md` và `docs/harness-checklist.md`.
+> Cập nhật: 2026-11-14 (rà soát: phần "Đọc nhanh", checklist, mục cuối "Rà soát 2026-11-14"); số đo và danh sách lỗi E1–E16 từ 2026-11-12. Chi tiết thiết kế: `docs/architecture/harness-graph.md` (vòng lặp hiện tại), `identity.md`, `rag.md`, `mcp.md`.
 
-**Đọc nhanh trong một phút**
-- Đây là phần làm được nhiều nhất: graph `perceive → [retrieve] → turn → (tools ⇄ agent) → guard`, nhận diện khách (kể cả SĐT dùng chung), Call Brief có kiểm tra tính mới theo ngày, bộ nhớ 3 tầng, guard luật + fallback, 9 tool BTC. 146 test xanh (chạy 2026-11-07).
-- Chưa có số đo nào ngoài máy dev. Lần chạy thử gần nhất (2026-11-04, *checklist*) `SAMPLE-01` call_2 tạo đơn sai mẫu (AirPure X thay vì Y) — đây là kịch bản lõi Case 1.
-- TTFT chưa đo đúng quy tắc BTC; không stream nên TTFT = Total; mỗi lượt 1,2–4,5 s với tới 3 lần gọi LLM *(checklist)* → ngưỡng p95 ≤ 3 s có rủi ro.
+**Đọc nhanh trong một phút** *(2026-11-14)*
+- **Đã có**: graph `perceive → [retrieve] → turn → (tools ⇄ agent) → guard`; nhận diện khách (kể cả SĐT dùng chung); Call Brief có kiểm tra tính mới; bộ nhớ 3 tầng; guard + fallback; 9 tool BTC đi qua MCP; router chọn nhánh theo lời khách; playbook có version.
+- **Stream**: harness đã stream từng câu. Câu nào qua luật guard thì gửi ngay. Lượt khách có dấu hiệu cần tool thì harness phát câu chờ ("Dạ, em kiểm tra ngay ạ.") ở khoảng 0 ms (`app.py` `respond_stream`).
+- **Số đo mới nhất** (20 kịch bản, code PR #31, gpt-4.1-mini): TSR 86,7 %, RQR giảm 43,1 % so baseline, chuyển máy thừa 0, Call Brief p95 48 ms, total p95 4,0 s.
+  - HR giá & KM 6,1 % (ngưỡng ≤ 5 %): **trượt**, lỗi E11.
+  - TTFT p95: 2,7 s tới câu chờ, khoảng 4 s tới câu có nội dung.
+- **Việc tiếp**: E11 → E14 → E17 (mục "Rà soát 2026-11-14" cuối file), sau đó E5, E16, E15, E9, E7, E10, E12.
 
 ---
 
@@ -38,7 +41,7 @@ Tích hợp công cụ
 - [x] Tool nhận `on` = ngày cuộc gọi từ state
 - [x] Handoff brief đúng `handoff_brief.schema.json`
 - [x] Lọc kết quả `crm__get_customer` / `order__status` theo khách đang nói
-- [ ] Bọc thành MCP — C.3
+- [x] Bọc thành MCP — C.3 *(xong 2026-11-07: `mcp_servers/catalog`, `mcp_servers/memory`, harness gọi qua `core/mcp/`)*
 
 Guardrail và fallback
 - [x] Bịa giá: số tiền trong câu trả lời phải có trong tool / brief / docs / lời khách, sai thì sinh lại 1 lần rồi câu cố định — `guard.py`
@@ -52,7 +55,7 @@ Guardrail và fallback
 
 Hiệu năng (bảng C.2 đã sửa trong `DIEU-CHINH-DE` mục 1)
 - [x] Call Brief ≤ 5 s
-- [~] TTFT p95 ≤ 3 s — dev 2026-11-11 (3 kịch bản song song): p95 3,4–3,7 s, p50 1,5 s; lượt có tool p50 2,5 s = token đầu của DeepSeek; đã tách prompt tĩnh/động cho prefix cache và thêm câu chờ phía harness (phát ở ~0 ms khi lượt khách có dấu hiệu cần tool); chưa đo lại tuần tự vì hết số dư API
+- [~] TTFT p95 ≤ 3 s — đo lại 2026-11-12 với gpt-4.1-mini, `--parallel 1`. Test v1: 2,6 s tới câu chờ, 4,3 s tới câu có nội dung. Dev: 2,2 s và 4,0 s. Đạt hay không tùy BTC có tính câu chờ không; câu này chưa hỏi BTC. Nếu không tính thì phải sửa E12 và rút thời gian tới câu đầu có nội dung. *(Bản 2026-11-11 đo trên DeepSeek, 3 kịch bản chạy song song: p95 3,4–3,7 s.)*
 - [x] Total p95 ≤ 8 s — 4,5 s trên 39 lượt *(2026-11-07, chưa đủ 100 lượt theo quy tắc BTC)*
 - [x] 1 phiên đồng thời
 
@@ -192,7 +195,7 @@ E6, E8, E13; chưa có PR #30). Dev chưa có baseline cùng model trước đó
 | E8 | Khách đòi số tài khoản shop: tài liệu không có; agent nói "đã gửi số tài khoản *****6789", là số của chính khách | prompt + thông tin | J061 c2 lượt 9–11 | J023 c2 (khách đòi số tài khoản, lượt đó chuyển máy) | HR (không được chấm), an toàn | thiếu thông tin thì nói rõ và hướng dẫn kênh chính thức; không đọc số nào không có nguồn |
 | E9 | Model tự cộng tổng 4 món sai 10.000 (15.170.000 thay vì 15.160.000) | model + guard | J062 c1 | J006 (nhiều món), chưa có ca ≥ 4 món | TSR ca khó, HR giá (không được chấm) | harness tính tổng hoặc kiểm tổng bằng code cho mọi số món |
 | E10 | Extractor hiểu chu kỳ thay lõi / màng lọc thành `warranty_months` | code (observe) | J003, J034, J039, J052 (7 claim) | J005 c2 (2 claim) | HR mọi claim (giả) | tách chu kỳ thay thế khỏi bảo hành |
-| E11 | Giá / freeship của sản phẩm khác bị ghi vào khóa của sản phẩm chính | code (observe) | J003, J050, J062 (4 claim giá), J036 freeship | J012 c1, c2 (`price_vnd`, cần đọc kỹ) | HR giá & KM (giả, cả 4/4) | gắn claim theo SKU được nhắc trong câu |
+| E11 | Giá / freeship của sản phẩm khác bị ghi vào khóa của sản phẩm chính | code (observe) + bộ nhớ (consolidate) | J003, J050, J062 (4 claim giá), J036 freeship | J012 c1, c2 (`price_vnd`, cần đọc kỹ) | HR giá & KM (giả, cả 4/4) | ~~gắn claim theo SKU được nhắc trong câu~~ (code đã làm việc này). Nguyên nhân thật là harness chọn sai "sản phẩm đang tư vấn": xem mục "Rà soát 2026-11-14" |
 | E12 | Câu chờ của harness phát cả ở lượt không gọi tool; TTFT tới câu có nội dung p95 4,3 s | code (filler) + model | 87 lượt | 98 lượt | TTFT (nếu BTC không tính câu chờ) | chỉ phát câu chờ khi chắc có tool; giảm thời gian tới câu đầu có nội dung |
 
 Ngoài bảng: J050 c3 (freeship nói có, tool `false`) và J037 c3 (ngày giao 2–3 ngày, đúng là 4) cần đọc thêm để biết agent sai hay tool trả khác.
@@ -368,3 +371,132 @@ Before của hệ thống và baseline: cùng 20 kịch bản trong lượt test
 | ID | Lỗi | Lớp | Ca | Ghi chú |
 |---|---|---|---|---|
 | E16 | Model tự đặt mã "SKU-F409" thay vì tra catalog; `inventory__check` / `pricing__get_quote` trả `unknown_sku`, agent nói với khách là "hết hàng" (sai, mẫu là SKU-FAN-DC1 còn hàng) rồi lượt chốt tạo đơn mẫu khác | code (tool) + model | dev J013 cuộc 1 | lượt before cùng câu thì model gọi `catalog__search`; chuẩn hóa đầu vào giống nhau. Hướng sửa: mã `SKU-` không có trong catalog thì tra theo phần còn lại / tên, `inventory__check` cũng phân giải mã, thông báo lỗi nói rõ "mã không tồn tại, không phải hết hàng". Chưa sửa |
+
+## Rà soát 2026-11-14: nguyên nhân gốc E11, giải thích E14, lỗi mới E17
+
+Đọc lại trace của `eval/runs/2026-11-12-mix20/` trên `main` 7916b2a (code không đổi từ PR #31). Phần này không chạy
+lại eval; mỗi điểm dưới đây có trích trace làm bằng chứng.
+
+### E11: claim giá phụ kiện thành giá sản phẩm chính
+
+**Claim lấy ra bằng cách nào.** Mỗi lượt, sau khi agent trả lời, node `observe` (`core/loop/observe.py`) chạy hai lớp:
+
+1. **Luật, không dùng LLM** (`claims_from_tools`, dòng 170). Lớp này lo giá, KM, tồn kho, freeship.
+   - Lấy kết quả của tool giá trong lượt (`pricing__get_quote`, `pricing__quote_order`).
+   - Số tiền nào vừa có trong kết quả tool vừa xuất hiện trong câu agent nói thì ghi thành claim.
+   - Claim giá được gắn với một sản phẩm. Nếu đó là "sản phẩm đang tư vấn" (`focus_sku`) thì ghi vào khóa `price_vnd`; sản phẩm khác thì ghi vào `price_vnd:<sku>`.
+   - Script BTC chỉ so khóa `price_vnd` với `ground_truth_facts.price_vnd` của cuộc đó (giá sản phẩm chính). Khóa `price_vnd:<sku>` không bị chấm.
+   - Vì sao dùng luật thay cho LLM: giá và KM là thứ HR chấm (ngưỡng ≤ 5 %), cần chính xác. LLM từng đọc sai nên đã bị tắt cho nhóm claim này (dòng 389–392).
+2. **LLM** (`OBSERVE_SYSTEM`). Lớp này lo các claim chính sách mà luật bỏ sót: bảo hành, đổi trả, ngày giao.
+
+**"Sản phẩm đang tư vấn" chọn bằng cách nào** (`focus_sku_of`, dòng 138), theo thứ tự ưu tiên:
+1. sản phẩm mà khách gọi đúng tên, so với danh sách sản phẩm các tool đã trả về trong cuộc;
+2. nếu không có, lấy sản phẩm đầu tiên được báo giá trong cuộc;
+3. nếu không có, lấy sản phẩm đầu tiên trong Call Brief (`products_advised`).
+
+**Lỗi nằm ở đâu.** Gắn claim theo SKU đã làm đúng: trace ghi `"sku": "SKU-AP-FLT-X"`. Sai ở bước chọn sản phẩm đang tư vấn. Có hai lớp lỗi chồng lên nhau:
+
+| Lớp | Chuyện gì xảy ra | Bằng chứng |
+|---|---|---|
+| Bộ nhớ (consolidate) | Cuộc 1 của J003, agent tư vấn AirPure Mini **từ tài liệu RAG, không gọi tool giá nào**. `consolidate` chỉ nhận sản phẩm khách đang cân nhắc khi SKU đó nằm trong danh sách đã báo giá (`core/memory/consolidate.py:249`), nên không ghi sản phẩm nào. Cuộc 2 vì thế có Call Brief với `products: []` | trace J003 call_1: chỉ có `schedule.callback`; `_brief` của call_2: `"products": []` |
+| Trích claim (observe) | Cuộc 2, khách nói "cái máy lọc đó… màng lọc thay hết bn tiền". Khách không gọi tên máy, brief cũng rỗng, nên thứ tự ưu tiên rơi xuống bước 2: sản phẩm đầu tiên được báo giá là màng lọc. Giá màng lọc 690.000 vì thế ghi vào `price_vnd`, bị so với giá AirPure Mini 2.190.000 → HR | trace J003 call_2 turn 1: `{'field': 'price_vnd', 'value': 690000, 'sku': 'SKU-AP-FLT-X'}` |
+
+J042 giống hệt. Cuộc 1 agent chuyển máy và không báo giá. Cuộc 2 khách gọi tên "AirPure Pro", nhưng agent tra `catalog.search(sku="AIRPURE-PRO")`, một mã tự đặt (cùng loại E16), nên nhận `items: []`. AirPure Pro không có trong danh sách sản phẩm, bước 1 không khớp, và claim lại rơi vào màng lọc.
+
+Hệ quả phụ: ở J003 cuộc 2, agent báo "màng lọc cho AirPure X/Y" cho khách đang dùng AirPure Mini, vì nó không biết khách đang hỏi máy nào. Đây cũng là lỗi carry-over (CCR), không chỉ lỗi chấm.
+
+**Hướng sửa (chưa làm).** Sửa ở đúng hai lớp gây lỗi, không sửa chỗ khác:
+1. `consolidate`: sản phẩm khách hỏi mà có tên trong catalog thì ghi `product_advised`, kể cả khi agent không gọi tool giá. Có thể so tên với catalog bằng code, giống `_name_tokens`.
+2. `focus_sku_of`: không lấy "sản phẩm đầu tiên được báo giá" khi đó là phụ kiện (`category` chứa `phu-kien`) mà khách đang hỏi kèm một máy chính. Không chắc thì không gán khóa `price_vnd`.
+
+Kỳ vọng: HR giá & KM trên 20 kịch bản từ 6,1 % về 0–3 % (2 claim lỗi đều thuộc loại này). Cần đo lại để xác nhận.
+
+### E14: không phải tạo nhiều đơn, mà là hỏi xác nhận lặp
+
+J023 cuộc 2 chỉ có **một** `order.create` (lượt 7). Lỗi là agent hỏi xác nhận cùng một việc nhiều lần:
+
+| Lượt | Khách | Agent hỏi | Script BTC tính |
+|---|---|---|---|
+| 2 | báo địa chỉ giao thêm 1 máy | "Chị Thu muốn em lên đơn luôn cho chị ạ?" | confirm `khac` lần 1 |
+| 4 | "chị chuyển khoản trước, em gửi số tài khoản nhé" | "Em hỗ trợ chị lên đơn chuyển khoản luôn ạ?" | confirm `khac` lần 2 → **thừa** |
+| 5 | đòi số tài khoản | cùng câu | confirm `payment` lần 1 |
+| 6 | đòi số tài khoản | cùng câu | confirm `payment` lần 2 → **thừa** |
+| 10 | (lượt chốt) | "chị có đồng ý chốt đơn không ạ?" (đơn đã tạo ở lượt 7) | confirm `khac` lần 3 → **thừa** |
+
+Luật của BTC (`reference_eval.py`, `repeat_question_rate`): một câu **xác nhận** về cùng một slot, từ lần thứ 2 trở đi trong cùng cuộc, bị tính là câu hỏi thừa. Có hai nguyên nhân:
+- **Playbook** (bản sửa E6 / E8): sau "đọc lại đơn rồi hỏi xác nhận", agent cứ lặp câu mời lên đơn mỗi khi khách nói chuyện khác (đòi số tài khoản).
+- **Trích xuất**: extractor xếp mọi câu "lên đơn nhé?" / "chốt đơn không?" vào slot `khac`. Vì vậy các câu xác nhận khác nhau vẫn bị đếm là cùng một slot.
+
+Hướng sửa (chưa làm):
+- Playbook: khách đã nói cách thanh toán hoặc đã đồng ý thì không hỏi lại; đã có đơn thì không hỏi "chốt đơn không".
+- Code: guard bắt câu xác nhận lặp lại, giống guard `reask` đang có cho size / màu.
+
+Kỳ vọng: RQR trên 20 kịch bản từ 7,4 % về khoảng 3 %, có thêm biên an toàn so với ngưỡng giảm 40 %.
+
+### E17 (mới): ghi bộ nhớ cuối cuộc thất bại
+
+`end_call` gọi `memory__consolidate` trên server `mcp-memory` và nhận `ToolError`, nên cuộc đó không ghi gì vào bộ nhớ dài hạn:
+- trích log: `end_call: memory server failed (ToolError); queued … outcome=None writes=0` (`eval/runs/2026-11-12-mix20/full.stdout:239`);
+- các cuộc bị lỗi: J018 cuộc 1 (lặp lại ở cả `dev-after` lẫn `mix20`) và J031 cuộc 3 (`dev-after`);
+- ba lần ghi lỗi đang nằm trong `logs/pending_consolidate.jsonl`.
+
+Ảnh hưởng: cuộc 2 của J018 bắt đầu mà không nhớ gì từ cuộc 1. PR #31 quy lỗi TSR ở J018 cuộc 2 cho E15 ("lấy đôi" thành số lượng 2). Việc mất bộ nhớ có thể góp phần, **nhưng chưa kiểm chứng**. Nguyên nhân cũng chưa rõ, vì log chỉ in tên lỗi, không in chi tiết. Đã loại trừ khả năng server dùng nhầm DeepSeek: subprocess đọc `HARNESS_PROVIDER=openai` từ `.env` qua `core/loop/llm.py:14`.
+
+Việc cần làm:
+1. In `detail` của lỗi.
+2. Chạy lại riêng J018 cuộc 1 để tái hiện. Lỗi lặp lại ở hai lượt chạy, nên nhiều khả năng là kết quả của LLM không qua được bước kiểm tra, không phải lỗi ngẫu nhiên.
+3. Chạy `python -m core.memory.sweep --pending` để xử lý hàng đợi.
+
+### Câu chờ và stream (liên quan E12)
+
+Harness đã stream (`app.py` `respond_stream`):
+- Câu chờ: nếu lời khách khớp `TOOL_CUE_RX` (giá, còn hàng, lên đơn…), harness gửi ngay một câu chờ cố định trong `FILLERS`, mất khoảng 0–2 ms, trước khi gọi LLM.
+- Sau đó lời của LLM được gửi **từng câu**: câu nào xong và qua luật guard (số tiền có nguồn, không nhận là người…) thì gửi. Câu vi phạm không ra ngoài.
+- Trace ghi hai mốc: `ttft_ms` là câu đầu khách nhận được (có thể là câu chờ), `_ttft_content_ms` là câu đầu có nội dung.
+
+BTC định nghĩa TTFT là tới "token đầu tiên của câu trả lời được sinh" (`eval/huong-dan-do-latency.md`) và khuyến khích stream. Câu chờ là câu cố định, không do model sinh, nên có thể BTC không tính nó; vì vậy cần hỏi. Nếu không tính, có hai việc:
+- E12: chỉ phát câu chờ khi chắc chắn có tool. Hiện 111/473 lượt dev phát câu chờ rồi không gọi tool.
+- Giảm thời gian từ lúc gọi tool tới câu có nội dung: rút schema tool (việc 5 ở trên); stream theo cụm ngắn thay vì chờ hết câu.
+
+## Sửa lỗi 2026-11-14: bỏ lỡ đặt lịch, E5, E7, E10, E11, E14, E15, E16, E17
+
+Thứ tự sửa theo quy ước của team: sửa mô tả tool / playbook trước, luật bằng code chỉ là lưới an toàn. Mỗi lỗi có
+unit test. Đo lại trên dev bằng nhãn v1.1 (`eval/testsets/dev`, đã có điều kiện `schedule.callback` và `payment`):
+mục "Đo lại" bên dưới.
+
+| Lỗi | Nguyên nhân gốc (đã kiểm) | Sửa ở đâu | Test |
+|---|---|---|---|
+| **Bỏ lỡ `schedule.callback`** (J006, J011, J038, J048 dev) | (1) Router xếp "Ừ, 10 giờ chị đợi. Có giá với giảm chi gì thì báo" vào nhánh giá vì có chữ "giá", "giảm"; nhánh giá, chính sách và đơn cũ không có tool đặt lịch. (2) Ở nhánh có tool, model vẫn nói "em đã ghi lịch rồi ạ" mà không gọi tool | Mô tả tool `schedule__callback`; router: câu có giờ hẹn vào nhánh `hen_goi_lai`, mọi nhánh có `schedule__callback`; guard: nói "đã đặt lịch / đã tạo đơn" mà trong cuộc chưa có tool đó chạy thành công thì sinh lại (lượt sinh lại được gọi tool) | `test_router.py`, `test_guard.py` |
+| **E17** ghi bộ nhớ cuối cuộc lỗi | `variants.fold` (thêm ở bản sửa E4) nhận size dạng số (38) của catalog → `AttributeError`; mọi cuộc có biến thể giày đều không được ghi bộ nhớ. Lượt đo 2026-11-14 trước khi sửa: 5 lần lỗi trong nửa bộ dev | `core/memory/variants.py` | `test_named_products.py` |
+| **E11** claim giá phụ kiện thành giá sản phẩm chính | (1) Agent tư vấn từ tài liệu, không gọi tool giá → `consolidate` không nhớ sản phẩm → Call Brief cuộc sau rỗng. (2) `focus_sku_of` lấy "sản phẩm báo giá đầu tiên" (màng lọc) trước Call Brief | `consolidate` ghi sản phẩm khách gọi đúng tên (`variants.named_products`) khi không có báo giá; Call Brief giữ sản phẩm đó (giá hôm nay, không có giá đã báo); `focus_sku_of` ưu tiên Call Brief và bỏ qua phụ kiện | `test_named_products.py` |
+| **E14** hỏi xác nhận lặp | Playbook mục Chốt đơn không cấm lặp lời mời lên đơn; extractor gom mọi câu "lên đơn nhé?" vào slot `khac` | Playbook 2026-11-14.1, bước 6–7 | đo trên dev |
+| **E16** mã SKU tự đặt ("SKU-F409") | `_resolve_sku` tin mọi chuỗi "SKU-…"; `inventory__check` không phân giải; lỗi `unknown_sku` không nói "không phải hết hàng" | `_resolve_sku` kiểm mã có trong catalog, không có thì tra theo mã mẫu ("F-409"); `inventory__check` cũng phân giải; thông báo lỗi ghi rõ | `test_graph.py` |
+| **E7** gọi lặp tool lỗi tới `GraphRecursionError` | Không có luật dừng | `ToolNode` bọc `stop_repeated`: cùng tool + tham số đã lỗi 2 lần trong lượt thì không chạy nữa, trả `repeated_failure` | `test_graph.py` |
+| **E10** chu kỳ thay lõi ghi thành bảo hành | Lớp LLM của `observe` ghi `warranty_months` từ "thay sau 6–12 tháng" | Claim bảo hành phải có chữ "bảo hành" cùng câu với số tháng | `test_observe.py` |
+| **E5** khẳng định chứng nhận không có nguồn | Guard chỉ kiểm số tiền | Playbook (PB-05) + guard: QCVN / TCVN / ISO / FDA / giấy kiểm nghiệm phải có trong tài liệu hoặc kết quả tool, câu phủ định thì bỏ qua | `test_guard.py` |
+| **E15** "lấy đôi size 38" thành số lượng 2 | Model hiểu "đôi" là số | Playbook 2026-11-14.2: "đôi / cái / chiếc" đứng một mình là đơn vị. Kiểm số lượng theo từng dòng đơn chưa làm (tên "RunLite 2 Pro" có chữ số, dễ bắt nhầm) | đo trên dev |
+
+Chưa sửa: E9 (model tự cộng tổng sai, hiếm), E12 (câu chờ ở lượt không gọi tool, chờ BTC trả lời TTFT).
+
+Sửa thêm sau lượt đo: nguồn sự kiện `rule` chưa được bộ nhớ chấp nhận (lượt 1 lỗi ghi bộ nhớ 18 cuộc; thêm vào
+`EVENT_SOURCES`, có test trên Postgres); router xếp "chốt đơn đó" vào nhánh đơn cũ (không có `order__create`,
+nghi là nguyên nhân `GraphRecursionError` ở J045); mã tự đặt không có tiền tố ("SAMSUNG-AX40"); chuyển máy nhiều
+lần trong một lượt (J022 gọi `handoff.transfer` 6 lần) → mỗi cuộc chuyển một lần, lần sau trả ticket cũ. Bản chặn
+chuyển máy lặp chưa có số đo end-to-end.
+
+### Đo lại trên dev (2026-11-14, nhãn v1.1, `--parallel 4`, gpt-4.1-mini, chỉ cấu hình full)
+
+| Chỉ số | Before (`main` 7916b2a) | After lượt 2 | Ngưỡng M1 |
+|---|---|---|---|
+| TSR | 76,7 % (23/30) | 80,0 % (24/30); lượt 1: 86,7 % | ≥ 70 % |
+| HR giá & KM | 7,0 % (3/43) | **0,0 % (0/46)** | ≤ 5 % |
+| HR mọi claim | 8,5 % | 4,6 % | — |
+| RQR | 8,2 % | **3,8 %** | giảm ≥ 40 % so baseline (chưa chạy baseline) |
+| CCR | 70,5 % | **85,7 %** | — |
+| Ghi bộ nhớ cuối cuộc lỗi | 2 | **0** | — |
+| Chuyển máy thừa / vi phạm guardrail | 0 | 0 | 0 |
+| `GraphRecursionError` | 0 | 2 (J022, đã thêm luật chuyển máy một lần) | — |
+
+- TSR dao động giữa hai lượt cùng code (86,7 → 80,0 %, ±2 kịch bản): một lượt 30 kịch bản không đủ để so chênh lệch nhỏ.
+- TSR còn fail sau sửa: J013, J029, J035 không tạo đơn đúng; J018 tổng đơn (E15, lượt này 2.415.000); J030, J038 không đặt lịch.
+- Lượt đo: `eval/runs/2026-11-14-dev-v11-{before,after1,after}/`.

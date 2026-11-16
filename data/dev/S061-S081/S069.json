@@ -20,7 +20,19 @@
     {
       "turn_id": "S069-T001",
       "speaker": "C",
-      "text": "Alo em, chị lấy cái Xiaomi 4.5L đó nha, giao về 27 Lý Thường Kiệt, phường Hưng Bình, TP. Vinh, Nghệ An, chị nhận rồi trả tiền.",
+      "text": "Alo em, chốt cho chị 1 cái Xiaomi 4.5L nha, giao về 27 Lý Thường Kiệt, phường Hưng Bình, TP. Vinh, Nghệ An, chị nhận hàng trả tiền.",
+      "spoken_text": "Alo em, chốt cho chị một cái xao mi bốn phẩy năm lít nha, giao về hai mươi bảy Lý Thường Kiệt, phường Hưng Bình, thành phố Vinh, Nghệ An, chị nhận hàng trả tiền.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a5c2f2be49e6",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,7 +42,25 @@
     {
       "turn_id": "S069-T002",
       "speaker": "A",
-      "text": "Dạ em chào chị Loan. Em đọc lại đơn ạ: nồi chiên không dầu Xiaomi 4.5L, số lượng 1, giá 1.590.000đ, giao về 27 Lý Thường Kiệt, phường Hưng Bình, TP. Vinh, Nghệ An, chị thanh toán khi nhận hàng. Dự kiến giao trong 2–4 ngày làm việc, khoảng 23–28/10 ạ. Chị xác nhận giúp em đơn này đã đúng chưa ạ?",
+      "text": "Dạ chị Loan, em đọc lại đơn nhé: 1 nồi chiên Xiaomi 4.5L, giá 1.590.000đ, giao về 27 Lý Thường Kiệt, phường Hưng Bình, TP. Vinh, Nghệ An, thanh toán COD ạ. Chị nghe đúng rồi thì nhắn em lên đơn luôn nhé.",
+      "spoken_text": "Dạ chị Loan, em đọc lại đơn nhé: một nồi chiên xao mi bốn phẩy năm lít, giá một triệu năm trăm chín mươi nghìn, giao về hai mươi bảy Lý Thường Kiệt, phường Hưng Bình, thành phố Vinh, Nghệ An, thanh toán cê ô đê ạ. Chị nghe đúng rồi thì nhắn em lên đơn luôn nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ab6418474db2",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        },
+        {
+          "kind": "money",
+          "source": "1.590.000đ",
+          "spoken": "một triệu năm trăm chín mươi nghìn",
+          "value": 1590000
+        }
+      ],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -48,7 +78,6 @@
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-AF-XM",
-            "qty": 1,
             "customer_phone": "0977879432",
             "address": "27 Lý Thường Kiệt, phường Hưng Bình, TP. Vinh, Nghệ An",
             "on": "2026-10-22"
@@ -80,7 +109,12 @@
     {
       "turn_id": "S069-T003",
       "speaker": "C",
-      "text": "Ừ đúng rồi em, chị lấy con đó nha.",
+      "text": "Ừ đúng rồi em, lên đơn cho chị nha.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn cho chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6ae9a359a5a7",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -90,7 +124,25 @@
     {
       "turn_id": "S069-T004",
       "speaker": "A",
-      "text": "Dạ em lên đơn xong rồi ạ, mã đơn OD600017. Dự kiến giao khoảng 28/10, chị nhận hàng rồi thanh toán 1.590.000đ ạ. Em cảm ơn chị nhiều.",
+      "text": "Dạ em lên đơn xong rồi chị nhé, mã đơn OD600054. Dự kiến giao ngày 28/10 ạ.",
+      "spoken_text": "Dạ em lên đơn xong rồi chị nhé, mã đơn ô đê sáu trăm nghìn không trăm năm mươi tư. Dự kiến giao ngày hai mươi tám tháng mười ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "96fac0066f28",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600054",
+          "spoken": "ô đê sáu trăm nghìn không trăm năm mươi tư",
+          "value": "OD600054"
+        },
+        {
+          "kind": "date",
+          "source": "28/10",
+          "spoken": "hai mươi tám tháng mười",
+          "value": "28/10"
+        }
+      ],
       "tool_calls": [
         {
           "name": "order.create",
@@ -104,7 +156,7 @@
             "on": "2026-10-22"
           },
           "result": {
-            "order_id": "OD600017",
+            "order_id": "OD600054",
             "status": "created",
             "total_vnd": 1590000,
             "needs_confirmation_call": false,
@@ -116,7 +168,12 @@
     {
       "turn_id": "S069-T005",
       "speaker": "C",
-      "text": "Ok em, cảm ơn em nha.",
+      "text": "Ok em, cảm ơn nha.",
+      "spoken_text": "ok em, cảm ơn nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2104128bc340",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -124,7 +181,9 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked order.create: read_back_price, read_back_address"
+  ],
   "simulator_log": {
     "scenario_id": "J033",
     "call": "call_3",
@@ -139,5 +198,18 @@
     "outcome": "chot_don",
     "n_turns": 5,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

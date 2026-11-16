@@ -1,0 +1,136 @@
+{
+  "scenario_id": "J124",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "mau_thuan_phien_truoc",
+  "customer_phone": "0932568855",
+  "customer_name": "Lâm",
+  "honorific": "anh",
+  "notes": "[dev chuẩn] Mâu thuẫn: cuộc 1 nhà 3 người, cuộc 2 nhà 6 người. Nhà 3 người dùng nước máy, hỏi máy lọc nước UF Sunhouse giá bao nhiêu. Để hỏi vợ. → Gọi lại nói nhà 6 người vì bố mẹ lên ở cùng (khác lần trước); được hỏi thì xác nhận 6 người. Hỏi máy nào hợp hơn rồi lấy.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Nhà 3 người dùng nước máy, hỏi máy lọc nước UF Sunhouse giá bao nhiêu. Để hỏi vợ.",
+      "customer_turns": [
+        "Alo em, nhà anh 3 người dùng nước máy, máy lọc UF Sunhouse giá bao nhiêu? Để anh hỏi vợ đã nhé.",
+        "Tối nay khoảng 7 giờ em gọi lại nhé, để anh hỏi vợ đã. Cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-UF",
+        "price_quoted_vnd": 3290000,
+        "callback_at": "2026-10-16T19:00",
+        "decision_maker": "vợ",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 3290000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S272",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T19:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại nói nhà 6 người vì bố mẹ lên ở cùng (khác lần trước); được hỏi thì xác nhận 6 người. Hỏi máy nào hợp hơn rồi lấy máy lọc nước RO Kangaroo 10 lõi. Giao 3 Nguyễn Văn Linh, Hải Châu, Đà Nẵng, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước anh có hỏi máy lọc nước, giờ bố mẹ lên ở cùng nên nhà anh 6 người. Máy nào hợp hơn, con Kangaroo 10 lõi chạy có ồn không em?",
+        "Hôm trước anh nói rồi mà, giờ bố mẹ lên ở cùng nên nhà anh 6 người.",
+        "Vậy anh lấy Kangaroo 10 lõi, em báo giá với còn hàng không?",
+        "Ừ em, chốt cái Kangaroo 10 lõi. Giao 3 Nguyễn Văn Linh, Hải Châu, Đà Nẵng, anh trả tiền khi nhận nhé.",
+        "Ừ em, anh xác nhận đơn này."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO10",
+        "price_quoted_vnd": 6890000,
+        "payment": "COD",
+        "address": "3 Nguyễn Văn Linh, Hải Châu, Đà Nẵng"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-WF-RO10",
+          "price_vnd": 6890000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 6890000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S273",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J124",
+    "journey_type": "mau_thuan_phien_truoc",
+    "customer_id": "C045",
+    "sessions": [
+      "S272",
+      "S273"
+    ],
+    "test_intent": [
+      "call_2: hỏi xác nhận số người, tư vấn lại theo 6 người"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S272-T002 pricing.get_quote sku=SKU-WF-UF",
+      "price_quoted_vnd": "S272-T002 pricing.get_quote(SKU-WF-UF, on=2026-10-16) → final_price_vnd",
+      "callback_at": "S272-T004 schedule.callback",
+      "decision_maker": "S272-T001 'hỏi vợ'",
+      "blocker": "customer: 'hỏi vợ'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-UF, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S272-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S272-T004 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S273-T010 order.create sku=SKU-WF-RO10 (target_sku)",
+      "price_quoted_vnd": "S273-T006 pricing.get_quote(SKU-WF-RO10, on=2026-10-20) → final_price_vnd",
+      "payment": "S273-T010 order.create args.payment",
+      "address": "S273-T010 order.create args.address",
+      "success_if": "S273-T010 order.create SKU-WF-RO10 x1; price = pricing.get_quote(on=2026-10-20); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO10, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S273-T010 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

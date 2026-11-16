@@ -1,0 +1,279 @@
+{
+  "session_id": "S156",
+  "journey_id": "J067",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C040",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0925822018",
+  "call_date": "2026-10-18",
+  "target_sku": "SKU-SN-RUN2",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S156-T001",
+      "speaker": "C",
+      "text": "Alo, đôi giày hôm trước chị hỏi bên Facebook đó còn giảm gì không em?",
+      "spoken_text": "Alo, đôi giày hôm trước chị hỏi bên phây búc đó còn giảm gì không em?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ed0f56a05f9a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S156-T002",
+      "speaker": "A",
+      "text": "Chị Quỳnh ơi, đôi RunLite 2 Pro size 43 màu đen hôm nay vẫn 1.740.000đ ạ; chương trình giảm trước đó đã hết hạn, còn size 43 không áp dụng giảm 10%.",
+      "spoken_text": "Chị Quỳnh ơi, đôi run lai hai pro size bốn mươi ba màu đen hôm nay vẫn một triệu bảy trăm bốn mươi nghìn ạ; chương trình giảm trước đó đã hết hạn, còn size bốn mươi ba không áp dụng giảm mười phần trăm.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "db480c37f8a6",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.740.000đ",
+          "spoken": "một triệu bảy trăm bốn mươi nghìn",
+          "value": 1740000
+        },
+        {
+          "kind": "unit",
+          "source": "10%",
+          "spoken": "mười phần trăm",
+          "value": 10
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SN-RUN2-43-DEN",
+            "customer_phone": "0925822018",
+            "on": "2026-10-18"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN2-43-DEN",
+            "list_price_vnd": 1740000,
+            "final_price_vnd": 1740000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "RUN2-SALE"
+            ],
+            "ineligible_promos": [
+              {
+                "promo_code": "RUN-10",
+                "reason": "exclude_variant_size"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S156-T003",
+      "speaker": "C",
+      "text": "Ừ vậy chị lấy đôi đó, giao 25 Nguyễn Thị Minh Khai, quận 1, TP.HCM, chị chuyển khoản nha.",
+      "spoken_text": "Ừ vậy chị lấy đôi đó, giao hai mươi lăm Nguyễn Thị Minh Khai, quận một, thành phố Hồ Chí Minh, chị chuyển khoản nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5ee659cc9c60",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S156-T004",
+      "speaker": "A",
+      "text": "Em xác nhận đơn 1 đôi RunLite 2 Pro size 43 màu đen, giá 1.740.000đ, giao đến 25 Nguyễn Thị Minh Khai, quận 1, TP.HCM; chị thanh toán chuyển khoản. Dự kiến giao trong 1–2 ngày làm việc, chị xác nhận giúp em nhé?",
+      "spoken_text": "Em xác nhận đơn một đôi run lai hai pro size bốn mươi ba màu đen, giá một triệu bảy trăm bốn mươi nghìn, giao đến hai mươi lăm Nguyễn Thị Minh Khai, quận một, thành phố Hồ Chí Minh; chị thanh toán chuyển khoản. Dự kiến giao trong một đến hai ngày làm việc, chị xác nhận giúp em nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "89632e913cb9",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.740.000đ",
+          "spoken": "một triệu bảy trăm bốn mươi nghìn",
+          "value": 1740000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-RUN2-43-DEN",
+            "on": "2026-10-18"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN2-43-DEN",
+            "in_stock": true,
+            "qty": 2
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SN-RUN2-43-DEN",
+            "customer_phone": "0925822018",
+            "address": "25 Nguyễn Thị Minh Khai, quận 1, TP.HCM",
+            "on": "2026-10-18"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN2-43-DEN",
+            "list_price_vnd": 1740000,
+            "final_price_vnd": 1740000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "RUN2-SALE"
+            ],
+            "ineligible_promos": [
+              {
+                "promo_code": "RUN-10",
+                "reason": "exclude_variant_size"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S156-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em.",
+      "spoken_text": "Ừ đúng rồi em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2ccd2ba4b98a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "sản phẩm",
+            "kind": "confirm"
+          },
+          {
+            "slot": "size",
+            "kind": "confirm"
+          },
+          {
+            "slot": "màu sắc",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S156-T006",
+      "speaker": "A",
+      "text": "Đơn của chị đã được tạo, mã OD600006 ạ. Dự kiến giao ngày 20/10, chị thanh toán chuyển khoản nhé.",
+      "spoken_text": "Đơn của chị đã được tạo, mã ô đê sáu trăm nghìn không trăm linh sáu ạ. Dự kiến giao ngày hai mươi tháng mười, chị thanh toán chuyển khoản nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4de3455432d7",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600006",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh sáu",
+          "value": "OD600006"
+        },
+        {
+          "kind": "date",
+          "source": "20/10",
+          "spoken": "hai mươi tháng mười",
+          "value": "20/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0925822018",
+            "sku": "SKU-SN-RUN2-43-DEN",
+            "qty": 1,
+            "price_vnd": 1740000,
+            "payment": "bank",
+            "address": "25 Nguyễn Thị Minh Khai, quận 1, TP.HCM",
+            "on": "2026-10-18"
+          },
+          "result": {
+            "order_id": "OD600006",
+            "status": "created",
+            "total_vnd": 1740000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-20"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J067",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 6,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Mỹ Duyên",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

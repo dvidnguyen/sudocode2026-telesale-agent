@@ -20,11 +20,11 @@
     {
       "turn_id": "S060-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước anh có hỏi cái ghế ngồi ô tô Chicco với cái xe đẩy. Giờ anh lấy cái ghế thôi nha, xe đẩy để sau, em coi tổng tiền giúp anh.",
-      "spoken_text": "Alo em, hôm trước anh có hỏi cái ghế ngồi ô tô chích cô với cái xe đẩy. Giờ anh lấy cái ghế thôi nha, xe đẩy để sau, em coi tổng tiền giúp anh.",
+      "text": "Alo em, hôm nay anh lấy lại cái ghế Chicco thôi, xe đẩy để sau. Em tính giúp anh tổng tiền rồi chốt luôn nha.",
+      "spoken_text": "Alo em, hôm nay anh lấy lại cái ghế chích cô thôi, xe đẩy để sau. Em tính giúp anh tổng tiền rồi chốt luôn nha.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "1d15479b10d0",
+      "spoken_src_sha1": "21e70e7ebc20",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -35,16 +35,16 @@
     {
       "turn_id": "S060-T002",
       "speaker": "A",
-      "text": "Dạ anh Việt, ghế Chicco hôm nay còn hàng ạ, giá cuối là 4.990.000đ, đang được miễn phí vận chuyển và COD 0đ. Anh cho em xin địa chỉ giao đầy đủ để em đọc lại đơn rồi chốt giúp anh nhé?",
-      "spoken_text": "Dạ anh Việt, ghế chích cô hôm nay còn hàng ạ, giá cuối là bốn triệu chín trăm chín mươi ngàn, đang được miễn phí vận chuyển và cê ô đê không đồng. Anh cho em xin địa chỉ giao đầy đủ để em đọc lại đơn rồi chốt giúp anh nha?",
-      "spoken_dialect": "nam",
+      "text": "Dạ anh, ghế Chicco hôm nay còn hàng và giá là 4.990.000đ. Đơn này đang có freeship với COD 0đ, anh chốt luôn để em lên đơn nha?",
+      "spoken_text": "Dạ anh, ghế chích cô hôm nay còn hàng và giá là bốn triệu chín trăm chín mươi nghìn. Đơn này đang có freeship với cê ô đê không đồng, anh chốt luôn để em lên đơn nhé?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "a8d439cd2df6",
+      "spoken_src_sha1": "bab2b9174cc9",
       "spoken_entities": [
         {
           "kind": "money",
           "source": "4.990.000đ",
-          "spoken": "bốn triệu chín trăm chín mươi ngàn",
+          "spoken": "bốn triệu chín trăm chín mươi nghìn",
           "value": 4990000
         },
         {
@@ -73,7 +73,6 @@
             "sku": "SKU-MB-CAR",
             "qty": 1,
             "customer_phone": "0991280845",
-            "basket_skus": [],
             "on": "2026-10-17"
           },
           "result": {
@@ -103,11 +102,11 @@
     {
       "turn_id": "S060-T003",
       "speaker": "C",
-      "text": "Địa chỉ 140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM nha em. Mà tổng cộng hết bao nhiêu vậy em, có thêm gì nữa hông?",
-      "spoken_text": "Địa chỉ một trăm bốn mươi Nguyễn Thị Thập, Tân Phú, quận bảy, thành phố Hồ Chí Minh nha em. Mà tổng cộng hết bao nhiêu vậy em, có thêm gì nữa hông?",
+      "text": "Ừ em, lên đơn luôn nha. Giao về 140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM, anh trả tiền khi nhận hàng.",
+      "spoken_text": "Ừ em, lên đơn luôn nha. Giao về một trăm bốn mươi Nguyễn Thị Thập, Tân Phú, quận bảy, thành phố Hồ Chí Minh, anh trả tiền khi nhận hàng.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "456351be2241",
+      "spoken_src_sha1": "23c70b0c2592",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -118,23 +117,17 @@
     {
       "turn_id": "S060-T004",
       "speaker": "A",
-      "text": "Dạ anh Việt, ghế Chicco 1 cái giá cuối 4.990.000đ, miễn phí vận chuyển và COD 0đ ạ. Em ghi nhận giao 140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM; anh xác nhận giúp em mình chốt đúng món ghế này nha?",
-      "spoken_text": "Dạ anh Việt, ghế chích cô một cái giá cuối bốn triệu chín trăm chín mươi ngàn, miễn phí vận chuyển và cê ô đê không đồng ạ. Em ghi nhận giao một trăm bốn mươi Nguyễn Thị Thập, Tân Phú, quận bảy, thành phố Hồ Chí Minh, anh xác nhận giúp em mình chốt đúng món ghế này nha?",
-      "spoken_dialect": "nam",
+      "text": "Dạ anh, em đọc lại đơn cho mình: ghế ngồi ô tô Chicco, 1 cái, giá 4.990.000đ, giao về 140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM, thanh toán COD. Anh xác nhận giúp em đúng thông tin này nhé?",
+      "spoken_text": "Dạ anh, em đọc lại đơn cho mình: ghế ngồi ô tô chích cô, một cái, giá bốn triệu chín trăm chín mươi nghìn, giao về một trăm bốn mươi Nguyễn Thị Thập, Tân Phú, quận bảy, thành phố Hồ Chí Minh, thanh toán cê ô đê. Anh xác nhận giúp em đúng thông tin này nhé?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "3f5aa1057c5c",
+      "spoken_src_sha1": "567f0a9465ff",
       "spoken_entities": [
         {
           "kind": "money",
           "source": "4.990.000đ",
-          "spoken": "bốn triệu chín trăm chín mươi ngàn",
+          "spoken": "bốn triệu chín trăm chín mươi nghìn",
           "value": 4990000
-        },
-        {
-          "kind": "money",
-          "source": "0đ",
-          "spoken": "không đồng",
-          "value": 0
         }
       ],
       "tool_calls": []
@@ -142,11 +135,11 @@
     {
       "turn_id": "S060-T005",
       "speaker": "C",
-      "text": "Ok em, chốt cái ghế đó thôi, anh trả tiền khi nhận hàng nha. Lên đơn giúp anh đi.",
-      "spoken_text": "ok em, chốt cái ghế đó thôi, anh trả tiền khi nhận hàng nha. Lên đơn giúp anh đi.",
+      "text": "Ừ đúng rồi em, chốt vậy nha.",
+      "spoken_text": "Ừ đúng rồi em, chốt vậy nha.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "d3c81dc3ba34",
+      "spoken_src_sha1": "969b6a34e481",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -157,17 +150,23 @@
     {
       "turn_id": "S060-T006",
       "speaker": "A",
-      "text": "Dạ anh Việt, em đã lên đơn ghế Chicco cho anh rồi ạ, mã đơn OD600001. Dự kiến giao ngày 20/10, đơn COD nên bên em sẽ gọi xác nhận trước khi giao ạ.",
-      "spoken_text": "Dạ anh Việt, em đã lên đơn ghế chích cô cho anh rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ một. Dự kiến giao ngày hai mươi tháng mười, đơn cê ô đê nên bên em sẽ gọi xác nhận trước khi giao ạ.",
-      "spoken_dialect": "nam",
+      "text": "Dạ anh, em đã lên đơn OD600042 cho ghế Chicco, tổng 4.990.000đ. Dự kiến giao ngày 20/10, đơn COD này bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_text": "Dạ anh, em đã lên đơn ô đê sáu trăm nghìn không trăm bốn mươi hai cho ghế chích cô, tổng bốn triệu chín trăm chín mươi nghìn. Dự kiến giao ngày hai mươi tháng mười, đơn cê ô đê này bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "60b6762959b3",
+      "spoken_src_sha1": "cdf091663750",
       "spoken_entities": [
         {
           "kind": "order_id",
-          "source": "OD600001",
-          "spoken": "ô đê sáu trăm ngàn không trăm lẻ một",
-          "value": "OD600001"
+          "source": "OD600042",
+          "spoken": "ô đê sáu trăm nghìn không trăm bốn mươi hai",
+          "value": "OD600042"
+        },
+        {
+          "kind": "money",
+          "source": "4.990.000đ",
+          "spoken": "bốn triệu chín trăm chín mươi nghìn",
+          "value": 4990000
         },
         {
           "kind": "date",
@@ -189,7 +188,7 @@
             "on": "2026-10-17"
           },
           "result": {
-            "order_id": "OD600001",
+            "order_id": "OD600042",
             "status": "created",
             "total_vnd": 4990000,
             "needs_confirmation_call": true,
@@ -201,11 +200,11 @@
     {
       "turn_id": "S060-T007",
       "speaker": "C",
-      "text": "Ừ ok em, vậy anh chờ giao nha. Cảm ơn em.",
-      "spoken_text": "Ừ ok em, vậy anh chờ giao nha. Cảm ơn em.",
+      "text": "Ok em, vậy thôi nha.",
+      "spoken_text": "ok em, vậy thôi nha.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "6176353ec7ff",
+      "spoken_src_sha1": "4f89addb1de3",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -214,7 +213,9 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked order.create: read_back_address"
+  ],
   "simulator_log": {
     "scenario_id": "J030",
     "call": "call_2",
@@ -233,15 +234,15 @@
   },
   "audio": {
     "agent": {
-      "voice": "anhquan",
-      "dialect": "nam",
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
       "gender": "m"
     },
     "customer": {
-      "voice": "quangminh",
+      "voice": "Adam",
       "dialect": "nam",
       "gender": "m"
     },
-    "spoken_by": "openai/gpt-6-luna"
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

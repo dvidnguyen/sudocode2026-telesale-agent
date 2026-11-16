@@ -272,3 +272,44 @@ async def test_order_quantity_must_match_what_the_customer_said_warned_once():
     orders = [json.loads(m.content) for m in result["messages"] if isinstance(m, ToolMessage) and m.name == "order__create"]
     # the quantity check does not block twice (the mock then applies its own rules: 2nd air purifier at -50 %)
     assert orders[0]["error"] == "qty_mismatch" and orders[1].get("error") != "qty_mismatch"
+
+
+async def test_made_up_sku_resolves_by_model_code_and_unknown_is_not_out_of_stock():
+    """E16: the model wrote "SKU-F409"; the fan is SKU-FAN-DC1 and in stock, never "hết hàng"."""
+    quote = await run_one_tool("pricing__get_quote", {"sku": "SKU-F409"}, customer=HOA)
+    assert quote["sku"] == "SKU-FAN-DC1"
+    stock = await run_one_tool("inventory__check", {"sku": "SKU-F409"})
+    assert stock.get("sku", "SKU-FAN-DC1") == "SKU-FAN-DC1" and "error" not in stock
+    unknown = await run_one_tool("inventory__check", {"sku": "SKU-KHONG-CO-9000"})
+    assert unknown["error"] == "unknown_sku" and "KHÔNG phải hết hàng" in unknown["detail"]
+
+
+async def test_same_failing_tool_call_is_not_run_a_third_time():
+    """E7: order.update with an unsupported change looped until GraphRecursionError."""
+    bad = {"order_id": "OD000000", "action": "exchange_size"}
+    model = FakeToolModel(messages=iter([tool_call("order__update", bad), tool_call("order__update", bad),
+                                         tool_call("order__update", bad), AIMessage("Dạ em chưa làm được ạ.")]))
+    state = {"messages": [{"role": "user", "content": "đổi giúp chị"}], "on": "2026-10-15", "customer": HOA}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    tools_out = [json.loads(m.content) for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert [r.get("error") for r in tools_out][-1] == "repeated_failure" and len(tools_out) == 3
+    assert result["messages"][-1].text == "Dạ em chưa làm được ạ."
+
+
+async def test_made_up_codes_without_sku_prefix_resolve_too():
+    assert (await run_one_tool("pricing__get_quote", {"sku": "SAMSUNG-AX40"}, customer=HOA))["sku"] == "SKU-SS-AX40"
+    assert (await run_one_tool("pricing__get_quote", {"sku": "SENKO-TS16"}, customer=HOA))["sku"] == "SKU-FAN-SEN"
+
+
+async def test_second_handoff_in_a_call_returns_the_first_ticket():
+    brief = {"customer_name": "Hoa", "escalation_reason": "cau_hoi_y_te",
+             "conversation_summary": "Khách hỏi máy lọc cho phòng 25m2, hỏi thêm về bệnh hen của con.",
+             "product_advised": "SKU-AP-Y", "price_quoted_vnd": 5200000,
+             "open_questions": ["Bé bị hen dùng được không"], "next_action": "Tư vấn y tế rồi chốt đơn"}
+    model = FakeToolModel(messages=iter([tool_call("handoff__transfer", {"brief": brief}),
+                                         tool_call("handoff__transfer", {"brief": brief}), AIMessage("xong")]))
+    state = {"messages": [{"role": "user", "content": "gặp dược sĩ"}], "on": "2026-10-15", "customer": HOA}
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    outs = [json.loads(m.content) for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert outs[0].get("ticket_id") and outs[1]["error"] == "already_transferred"
+    assert outs[1]["ticket_id"] == outs[0]["ticket_id"]

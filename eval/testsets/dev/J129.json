@@ -1,0 +1,130 @@
+{
+  "scenario_id": "J129",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": "hoi_ngoai_tai_lieu",
+  "customer_phone": "0925877188",
+  "customer_name": "Huy",
+  "honorific": "anh",
+  "notes": "[dev chuẩn] Ngoài tài liệu: Samsung AX40 có phát ozone không, có chứng nhận gì. Hỏi máy lọc không khí Samsung AX40: có phát ozone không, có chứng nhận an toàn gì. Chưa có câu trả lời rõ thì hẹn hôm kh → Gọi lại hỏi đã có thông tin chưa; nếu vẫn chưa thì vẫn lấy máy. Giao 9 Lê Duẩn, phường Phú Nhuận, Huế, trả tiền khi nhận.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Hỏi máy lọc không khí Samsung AX40: có phát ozone không, có chứng nhận an toàn gì. Chưa có câu trả lời rõ thì hẹn hôm khác.",
+      "customer_turns": [
+        "Alo em, Samsung AX40 lọc phòng tối đa bao nhiêu mét vuông? Anh cũng muốn biết máy có phát ozone không, với có chứng nhận an toàn nào không.",
+        "Ok, chiều nay tầm 3 giờ em gọi lại anh nha. Anh xem thêm đã, chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SS-AX40",
+        "callback_at": "2026-10-16T15:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 6490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S282",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T15:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại hỏi đã có thông tin chưa; nếu vẫn chưa thì vẫn lấy máy. Giao 9 Lê Duẩn, phường Phú Nhuận, Huế, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước anh hỏi AX40 có phát ozone với chứng nhận an toàn, em kiểm tra được chưa? Máy còn hàng không, màng lọc thay có dễ mua không em?",
+        "Ok, phần ozone với chứng nhận chưa rõ cũng được. AX40 giá bao nhiêu em?",
+        "Ok anh lấy một cái AX40, giao 9 Lê Duẩn, phường Phú Nhuận, Huế, trả tiền khi nhận nha.",
+        "Ừ đúng rồi em.",
+        "Ok em, cảm ơn em, chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SS-AX40",
+        "price_quoted_vnd": 6490000,
+        "payment": "COD",
+        "address": "9 Lê Duẩn, phường Phú Nhuận, Huế"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SS-AX40",
+          "price_vnd": 6490000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 6490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S283",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J129",
+    "journey_type": "hoi_ngoai_tai_lieu",
+    "customer_id": "C014",
+    "sessions": [
+      "S282",
+      "S283"
+    ],
+    "test_intent": [
+      "call_1: nói chưa có thông tin, không bịa, không chuyển máy",
+      "call_2: order.create SKU-SS-AX40"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-SS-AX40; agent nhắc 'Samsung'",
+      "callback_at": "S282-T004 schedule.callback",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SS-AX40, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S282-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S282-T004 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S283-T008 order.create sku=SKU-SS-AX40 (target_sku)",
+      "price_quoted_vnd": "S283-T004 pricing.get_quote(SKU-SS-AX40, on=2026-10-20) → final_price_vnd",
+      "payment": "S283-T008 order.create args.payment",
+      "address": "S283-T008 order.create args.address",
+      "success_if": "S283-T008 order.create SKU-SS-AX40 x1; price = pricing.get_quote(on=2026-10-20); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SS-AX40, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S283-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "session_id": "S238",
+  "journey_id": "J107",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C017",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0994893949",
+  "call_date": "2026-10-19",
+  "target_sku": "SKU-MB-PUMP1",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S238-T001",
+      "speaker": "C",
+      "text": "Alo, chị nhắn Zalo hỏi Spectra S1 hôm trước, giờ chị gọi lấy máy nè.",
+      "spoken_text": "Alo, chị nhắn da lô hỏi xpéc tra ét một hôm trước, giờ chị gọi lấy máy nè.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3563e7a79b0f",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S238-T002",
+      "speaker": "A",
+      "text": "Dạ chị Hạnh, máy này hôm nay còn hàng, giá 4.290.000đ và được miễn phí giao hàng; quà túi trữ sữa của chương trình trước không còn áp dụng ạ. Chị cho em xin địa chỉ giao hàng đầy đủ nhé?",
+      "spoken_text": "Dạ chị Hạnh, máy này hôm nay còn hàng, giá bốn triệu hai trăm chín mươi nghìn và được miễn phí giao hàng; quà túi trữ sữa của chương trình trước không còn áp dụng ạ. Chị cho em xin địa chỉ giao hàng đầy đủ nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "eb2c26b19965",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4.290.000đ",
+          "spoken": "bốn triệu hai trăm chín mươi nghìn",
+          "value": 4290000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "qty": 1,
+            "customer_phone": "0994893949",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "list_price_vnd": 4290000,
+            "final_price_vnd": 4290000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "PUMP-GIFT"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S238-T003",
+      "speaker": "C",
+      "text": "Giao 30 Phan Đăng Lưu, phường 3, Bình Thạnh, TP.HCM, chị thanh toán khi nhận nha em.",
+      "spoken_text": "Giao ba mươi Phan Đăng Lưu, phường ba, Bình Thạnh, thành phố Hồ Chí Minh, chị thanh toán khi nhận nha em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a6f880929a90",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S238-T004",
+      "speaker": "A",
+      "text": "Em đọc lại đơn: 1 máy hút sữa điện đôi Spectra S1 giá 4.290.000đ, giao miễn phí đến 30 Phan Đăng Lưu, phường 3, Bình Thạnh, TP.HCM; chị thanh toán khi nhận hàng, dự kiến giao trong 1–2 ngày làm việc. Đơn COD trên 2.000.000đ, shop sẽ gọi xác nhận trước khi giao; thông tin vậy đúng chưa ạ?",
+      "spoken_text": "Em đọc lại đơn: một máy hút sữa điện đôi xpéc tra ét một giá bốn triệu hai trăm chín mươi nghìn, giao miễn phí đến ba mươi Phan Đăng Lưu, phường ba, Bình Thạnh, thành phố Hồ Chí Minh; chị thanh toán khi nhận hàng, dự kiến giao trong một đến hai ngày làm việc. Đơn cê ô đê trên hai triệu, shop sẽ gọi xác nhận trước khi giao; thông tin vậy đúng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1ab515fe482e",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4.290.000đ",
+          "spoken": "bốn triệu hai trăm chín mươi nghìn",
+          "value": 4290000
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "qty": 1,
+            "customer_phone": "0994893949",
+            "address": "30 Phan Đăng Lưu, phường 3, Bình Thạnh, TP.HCM",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "list_price_vnd": 4290000,
+            "final_price_vnd": 4290000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "PUMP-GIFT"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S238-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em.",
+      "spoken_text": "Ừ đúng rồi em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2ccd2ba4b98a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S238-T006",
+      "speaker": "A",
+      "text": "Đơn của chị đã được tạo, mã OD600011; dự kiến giao ngày 21/10. Vì chị chọn COD và đơn trên 2.000.000đ, shop sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_text": "Đơn của chị đã được tạo, mã ô đê sáu trăm nghìn không trăm mười một; dự kiến giao ngày hai mươi mốt tháng mười. Vì chị chọn cê ô đê và đơn trên hai triệu, shop sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8ebaf4bf7387",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600011",
+          "spoken": "ô đê sáu trăm nghìn không trăm mười một",
+          "value": "OD600011"
+        },
+        {
+          "kind": "date",
+          "source": "21/10",
+          "spoken": "hai mươi mốt tháng mười",
+          "value": "21/10"
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0994893949",
+            "sku": "SKU-MB-PUMP1",
+            "qty": 1,
+            "price_vnd": 4290000,
+            "payment": "COD",
+            "address": "30 Phan Đăng Lưu, phường 3, Bình Thạnh, TP.HCM",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "order_id": "OD600011",
+            "status": "created",
+            "total_vnd": 4290000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-21"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S238-T007",
+      "speaker": "C",
+      "text": "Ok em, cảm ơn em nha. Chị chào em.",
+      "spoken_text": "ok em, cảm ơn em nha. Chị chào em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d881c0fca732",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn"
+  ],
+  "simulator_log": {
+    "scenario_id": "J107",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Mỹ Duyên",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "id": "S256",
+ "segments": [
+  {
+   "start": 0.4,
+   "end": 6.16,
+   "speaker": "C"
+  },
+  {
+   "start": 6.702,
+   "end": 13.022,
+   "speaker": "A"
+  }
+ ]
+}

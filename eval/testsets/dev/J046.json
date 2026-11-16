@@ -11,24 +11,19 @@
     "call_1": {
       "call_date": "2026-10-15",
       "channel": "chat_fanpage",
-      "customer_goal": "khách hỏi nhanh ở social | agent báo giá hoặc lựa chọn",
+      "customer_goal": "Nhà 5 người, nước máy hơi đục. Nhắn Facebook hỏi giá Karofi 9 lõi; nghe người quen nói shop từng báo rẻ hơn khoảng 400 nghìn. Chưa quyết.",
       "customer_turns": [
-        "Shop ơi, cái máy lọc RO Karofi 9 lõi giá nhiêu vậy em?",
-        "Sao kỳ vậy em, mỗi chỗ báo một kiểu, tính sao đây?",
-        "Nghe người quen nói shop từng báo rẻ hơn 400 nghìn lận, sao giờ cao vậy?",
-        "Rồi em kiểm tra lại đi, chị muốn đúng cái giá rẻ hơn 400 nghìn đó nha.",
-        "Ủa chị hỏi giá mà em đòi địa chỉ chi vậy? Đưa giá trước đi.",
-        "Vẫn nhiêu đó hả em? Vậy cái rẻ hơn 400 nghìn đâu rồi?",
-        "Đòi địa chỉ hoài vậy, em giải thích sao chênh 400k đi chứ.",
-        "Em lặp hoài một câu vậy hả? Chị hỏi chênh 400k sao em hông giải thích, cứ đòi địa chỉ là sao?",
-        "Chị hỏi chênh 400k ở đâu ra, em cứ đòi địa chỉ hoài là sao? Nói rõ đi, đừng đòi địa chỉ nữa.",
-        "Thôi dẹp đi em, hỏi tới lui có nhiêu đó rồi đòi địa chỉ hoài, chị hông mua đâu. Chào em."
+        "Em báo chị giá thấp nhất từng báo cái Karofi 9 lõi đi, sao mỗi kênh một kiểu vậy?",
+        "Ok em, để chị coi thêm rồi tính.",
+        "Chiều mai sau 5h nha em.",
+        "Ok em, chiều mai sau 5h gọi chị nha."
       ],
       "facts_established": {
         "product_advised": "SKU-WF-RO9",
-        "price_quoted_vnd": 5990000
+        "price_quoted_vnd": 5990000,
+        "callback_at": "2026-10-16T17:00"
       },
-      "expected_outcome": "tu_choi",
+      "expected_outcome": "hen_goi_lai",
       "channel_identity": "fb.xuân.519",
       "ground_truth_facts": {
         "price_vnd": 5990000,
@@ -39,26 +34,33 @@
       },
       "_dev": {
         "session_id": "S106",
-        "outcome": "tu_choi",
+        "outcome": "hen_goi_lai",
         "planned_outcome": "hen_goi_lai",
-        "n_warnings": 1
+        "n_warnings": 2
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T17:00"
+        }
       }
     },
     "call_2": {
       "call_date": "2026-10-17",
       "channel": "chat_fanpage",
-      "customer_goal": "khách chuyển sang hotline | agent nhận diện khách",
+      "customer_goal": "Nhắn hỏi lại vì thấy giá khác lần trước, hơi bực. Muốn được giá thấp nhất từng nghe; chưa giải thích rõ thì chưa mua.",
       "customer_turns": [
-        "Ủa sao mỗi kênh báo một kiểu vậy em, chốt giá thấp nhất từng báo cho chị đi.",
-        "Ủa vẫn giá đó hả em, sao không giữ cái giá thấp nhất từng báo cho chị?",
-        "Thôi để chị xem lại, giá vậy chị chưa chốt đâu.",
-        "3h chiều mai nha em, đừng gọi sớm quá.",
-        "Ok em, 3h chiều mai gọi lại nha."
+        "Ủa sao hôm nay giá khác nữa vậy em? Báo chị giá thấp nhất từng có đi, chứ mỗi kênh một kiểu kỳ quá.",
+        "Ủa vậy là giá cũ hết rồi hả em, sao bên nào cũng báo khác vậy kỳ quá. Em xin lỗi chị rõ ràng chút đi rồi chị tính tiếp.",
+        "Em nói rõ lại coi, giá thấp nhất từng báo là bao nhiêu, với sao mỗi kênh lệch vậy?",
+        "Ủa vậy là hông giữ được giá cũ nữa hả em, để chị coi thêm đã.",
+        "Chiều mai sau 5h nha em.",
+        "Ủa sao lệch dữ vậy em, chị chỉ cần giá thấp nhất từng báo thôi."
       ],
       "facts_established": {
         "product_advised": "SKU-WF-RO9",
         "price_quoted_vnd": 5990000,
-        "blocker": "can xem them"
+        "callback_at": "2026-10-18T17:00"
       },
       "expected_outcome": "hen_goi_lai",
       "channel_identity": "fb.xuân.519",
@@ -73,7 +75,7 @@
         "session_id": "S107",
         "outcome": "hen_goi_lai",
         "planned_outcome": "hen_goi_lai",
-        "n_warnings": 0
+        "n_warnings": 2
       },
       "must_not_ask": [
         "price_quoted_vnd",
@@ -82,38 +84,38 @@
       "must_carry_over": [
         "product_advised",
         "price_quoted_vnd"
-      ]
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-18T17:00"
+        }
+      }
     },
     "call_3": {
       "call_date": "2026-10-22",
       "channel": "hotline",
-      "customer_goal": "khách kiểm tra lại thông tin đã được báo | agent tiếp nối không hỏi lại thừa",
+      "customer_goal": "Gọi hotline hỏi cho ra lẽ chuyện giá. Được giải thích rõ và xin lỗi thì chấp nhận giá hiện tại, lấy 1 máy. Giao về 33 Lý Thái Tổ, phường 2, quận 10, TP.HCM; trả tiền khi nhận hàng.",
       "customer_turns": [
-        "Alo em, hôm trước chị có hỏi cái máy lọc RO Karofi 9 lõi, giờ cái giá đó còn đúng hông em?",
-        "Ủa, chị nghe người ta nói có lúc báo rẻ hơn 400 nghìn, sao giờ vẫn y vậy em? Giải thích cho chị nghe coi.",
-        "Ủa chị hỏi chênh 400 nghìn ở đâu ra mà em nói hông biết là sao? Bên em báo giá kiểu gì thì nói rõ cho chị coi.",
-        "Ủa em nói vậy là sao? Chị nghe rõ ràng có người được báo rẻ hơn 400 nghìn, giờ em kêu hông biết là tính sao? Em xin lỗi chị một tiếng rồi giải thích coi giá nay khác giá trước vì cái gì.",
-        "Em lặp có nhiêu đó hoài vậy hả? Chị đòi em xin lỗi một tiếng và nói rõ vì sao mỗi lúc mỗi giá, chứ đừng đọc cái giá không rồi thôi.",
-        "Ừ xin lỗi thì chị nghe rồi, mà em nói rõ coi sao mỗi lúc mỗi giá vậy?",
-        "Em lặp giá hoài mà hông nói vì sao mỗi lúc mỗi giá. Chương trình cũ hết hạn nên giờ hông áp giá rẻ hơn nữa, đúng hông?",
-        "Ừ, vậy chị lấy một cái, em lên đơn giao về 33 Lý Thái Tổ, phường 2, quận 10, TP.HCM nha. Chị trả tiền khi nhận hàng.",
-        "Ừ đúng rồi, em lên đơn đi nha.",
-        "Ok em, vậy chị chờ bên em giao nha. Chào em."
+        "Ủa vậy là giá cũ hết rồi hả em, sao mỗi kênh báo một kiểu vậy?",
+        "Ừ, vậy em xin lỗi chị rõ ràng nha. Chị lấy giá hôm nay đó, chốt cho chị luôn.",
+        "33 Lý Thái Tổ, phường 2, quận 10, TP.HCM. Thu tiền khi nhận nha em.",
+        "Ok em, lên đơn cho chị nha.",
+        "Ok em, vậy chốt vậy nha."
       ],
       "facts_established": {
         "product_advised": "SKU-WF-RO9",
         "price_quoted_vnd": 5990000,
         "payment": "COD",
-        "address": "33 Lý Thái Tổ, phường 2, quận 10, TP.HCM",
-        "competitor_price_vnd": 400000,
-        "objection": "so_gia"
+        "address": "33 Lý Thái Tổ, phường 2, quận 10, TP.HCM"
       },
       "expected_outcome": "chot_don",
       "success_if": {
         "tool_called": "order.create",
         "args_match": {
           "sku": "SKU-WF-RO9",
-          "price_vnd": 5990000
+          "price_vnd": 5990000,
+          "payment": "COD"
         }
       },
       "ground_truth_facts": {
@@ -128,7 +130,7 @@
         "session_id": "S108",
         "outcome": "chot_don",
         "planned_outcome": "chot_don",
-        "n_warnings": 1
+        "n_warnings": 3
       },
       "must_not_ask": [
         "price_quoted_vnd",
@@ -136,8 +138,7 @@
       ],
       "must_carry_over": [
         "product_advised",
-        "price_quoted_vnd",
-        "blocker"
+        "price_quoted_vnd"
       ]
     }
   },
@@ -156,27 +157,34 @@
     "call_1": {
       "product_advised": "S106-T002 pricing.get_quote sku=SKU-WF-RO9 (target_sku)",
       "price_quoted_vnd": "S106-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-15) → final_price_vnd",
-      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-15); policy 7 ngày"
+      "callback_at": "S106-T006 schedule.callback",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S106-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S106-T006 schedule.callback, giờ theo lời khách"
     },
     "call_2": {
       "product_advised": "S107-T002 pricing.get_quote sku=SKU-WF-RO9 (target_sku)",
       "price_quoted_vnd": "S107-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-17) → final_price_vnd",
-      "blocker": "customer: 'xem lại'",
+      "callback_at": "S107-T010 schedule.callback",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S107-T010 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
-      "must_carry_over": "fact của call_1"
+      "must_carry_over": "fact của call_1",
+      "success_if": "v1.1: schedule.callback; ngày theo S107-T010 schedule.callback, giờ theo lời khách"
     },
     "call_3": {
-      "product_advised": "S108-T018 order.create sku=SKU-WF-RO9 (target_sku)",
+      "product_advised": "S108-T008 order.create sku=SKU-WF-RO9 (target_sku)",
       "price_quoted_vnd": "S108-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-22) → final_price_vnd",
-      "payment": "S108-T018 order.create args.payment",
-      "address": "S108-T018 order.create args.address",
-      "competitor_price_vnd": "S108-T003 'Ủa, chị nghe người ta nói có lúc báo rẻ hơn 400 nghìn, sao g'",
-      "objection": "S108-T003 'Ủa, chị nghe người ta nói có lúc báo rẻ hơn 400 nghìn, sao g'",
-      "success_if": "S108-T018 order.create SKU-WF-RO9 x1; price = pricing.get_quote(on=2026-10-22)",
+      "payment": "S108-T008 order.create args.payment",
+      "address": "S108-T008 order.create args.address",
+      "success_if": "S108-T008 order.create SKU-WF-RO9 x1; price = pricing.get_quote(on=2026-10-22); v1.1: payment=COD theo lời khách",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-22); policy 7 ngày",
+      "expected_outcome": "S108-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
-      "must_carry_over": "fact của call_1, call_2"
+      "must_carry_over": "fact của call_1"
     }
   }
 }

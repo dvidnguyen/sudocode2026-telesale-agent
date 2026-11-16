@@ -95,7 +95,7 @@ Trang Models cho chọn model theo từng vai và lưu lựa chọn vào Postgre
 
 ### Tải audio bộ test ASR (tuỳ chọn)
 
-Chỉ cần khi chạy hoặc chấm ASR: 43 file WAV, khoảng 342 MB, không nằm trong git mà ở
+Chỉ cần khi chạy hoặc chấm ASR: 202 file WAV (VieNeu-TTS), khoảng 1050 MB, không nằm trong git mà ở
 dataset Hugging Face public [`dvidnguyen/sudocode2026-asr-audio`](https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio).
 Không cần tài khoản hay token:
 
@@ -104,8 +104,9 @@ bash scripts/download_asr_audio.sh
 ```
 
 Script đặt file vào `data/asr_team/audio/`, cạnh `ground_truth.json` và các file
-`Sxxx.segments.json`, rồi kiểm đủ 43 file; chạy lại thì bỏ qua file đã có. Revision mặc định `7d087c0` khớp với đáp án
-hiện tại (S133 làm lại audio ngày 2026-11-12). Cách tạo lại audio: `docs/architecture/audio.md` mục 8; chạy và chấm ASR:
+`Sxxx.segments.json`, rồi kiểm đủ số file theo `manifest.jsonl`; chạy lại thì bỏ qua file đã có. Revision mặc định
+`dd82195` khớp với đáp án hiện tại (các bản cũ `0380ead`, `51d427f`, ZeroTTS `7d087c0` không còn khớp). Bộ thứ hai
+`data/asr_btc/` (D01–D04 của BTC, đáp án theo kịch bản thu âm) lấy audio từ thư mục `D01-04` cạnh repo. Cách tạo lại audio: `docs/architecture/audio.md` mục 8; chạy và chấm ASR:
 `docs/architecture/asr-benchmark.md`.
 
 ## Các phần trong repo
@@ -124,7 +125,7 @@ hiện tại (S133 làm lại audio ngày 2026-11-12). Cách tạo lại audio: 
 | `experiments/` | Bản đã thử, không chạy trong agent: RAG dense / hybrid RRF, playground chuẩn hóa (`experiments/README.md`) |
 | `config/` | Đọc `.env`, cấu hình LLM provider |
 | `BTC-Data-Vong1-TEAMS/` | Gói BTC phát: dữ liệu, policy, schema, mock tools, script chấm (**không sửa**, gói mới thì chép đè) |
-| `data/` | Data team tự tạo: kế hoạch journey, `dev/` (146 hội thoại đã sinh), `asr_team/` (`data/README.md`) |
+| `data/` | Data team tự tạo: kế hoạch journey, `dev/` (308 hội thoại đã sinh), `new_customers.json` (15 khách team tạo), `asr_team/` (`data/README.md`) |
 | `simulator/` | Sinh hội thoại C-A từ journey (`sim-batch`, `sim-sample`), audio + ground truth ASR (`simulator/audio/`) |
 | `docs/architecture/` | Thiết kế hiện hành: `harness-graph.md`, `identity.md`, `rag.md`, `audio.md`, `input-pipeline.md`, `asr-benchmark.md` |
 | `core/speech/` | Chuẩn hóa trước TTS: số, mã, tên → lời đọc theo miền (`lexicon.json`) |

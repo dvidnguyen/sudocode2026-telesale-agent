@@ -15,16 +15,16 @@
   "outcome": "chot_don",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 19,
+  "n_turns": 9,
   "turns": [
     {
       "turn_id": "S108-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước chị có hỏi cái máy lọc RO Karofi 9 lõi, giờ cái giá đó còn đúng hông em?",
-      "spoken_text": "Alo em, hôm trước chị có hỏi cái máy lọc rô ka rô phi chín lõi, giờ cái giá đó còn đúng hông em?",
+      "text": "Ủa vậy là giá cũ hết rồi hả em, sao mỗi kênh báo một kiểu vậy?",
+      "spoken_text": "Ủa vậy là giá cũ hết rồi hả em, sao mỗi kênh báo một kiểu vậy?",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "624c9d0c775d",
+      "spoken_src_sha1": "d28fb53dd83a",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -35,16 +35,16 @@
     {
       "turn_id": "S108-T002",
       "speaker": "A",
-      "text": "Dạ chị Xuân, giá hôm nay của máy lọc RO Karofi 9 lõi vẫn là 5.990.000đ ạ, đã gồm miễn phí vận chuyển và miễn phí thu hộ. Nếu chị muốn, em kiểm tra tiếp tồn kho cho chị nhé?",
-      "spoken_text": "Dạ chị Xuân, giá hôm nay của máy lọc rô ka rô phi chín lõi vẫn là năm triệu chín trăm chín mươi ngàn ạ, đã gồm miễn phí vận chuyển và miễn phí thu hộ. Nếu chị muốn, em kiểm tra tiếp tồn kho cho chị nha?",
-      "spoken_dialect": "nam",
+      "text": "Dạ chị, hôm nay máy này vẫn là 5.990.000đ, có freeship và miễn phí thu hộ ạ. Giá mỗi kênh khác nhau là do chương trình theo thời điểm, nên giá cũ không giữ được nữa. Chị có muốn em giữ giá hôm nay để chốt luôn không ạ?",
+      "spoken_text": "Dạ chị, hôm nay máy này vẫn là năm triệu chín trăm chín mươi nghìn, có freeship và miễn phí thu hộ ạ. Giá mỗi kênh khác nhau là do chương trình theo thời điểm, nên giá cũ không giữ được nữa. Chị có muốn em giữ giá hôm nay để chốt luôn không ạ?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "5eb04615a104",
+      "spoken_src_sha1": "2dd3937c1866",
       "spoken_entities": [
         {
           "kind": "money",
           "source": "5.990.000đ",
-          "spoken": "năm triệu chín trăm chín mươi ngàn",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
           "value": 5990000
         }
       ],
@@ -54,8 +54,6 @@
           "args": {
             "sku": "SKU-WF-RO9",
             "customer_phone": "0965237355",
-            "address": null,
-            "qty": 1,
             "on": "2026-10-22"
           },
           "result": {
@@ -85,19 +83,12 @@
     {
       "turn_id": "S108-T003",
       "speaker": "C",
-      "text": "Ủa, chị nghe người ta nói có lúc báo rẻ hơn 400 nghìn, sao giờ vẫn y vậy em? Giải thích cho chị nghe coi.",
-      "spoken_text": "Ủa, chị nghe người ta nói có lúc báo rẻ hơn bốn trăm ngàn, sao giờ vẫn y vậy em? Giải thích cho chị nghe coi.",
+      "text": "Ừ, vậy em xin lỗi chị rõ ràng nha. Chị lấy giá hôm nay đó, chốt cho chị luôn.",
+      "spoken_text": "Ừ, vậy em xin lỗi chị rõ ràng nha. Chị lấy giá hôm nay đó, chốt cho chị luôn.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "885bfa1c1f71",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "400 nghìn",
-          "spoken": "bốn trăm ngàn",
-          "value": 400000
-        }
-      ],
+      "spoken_src_sha1": "6c986d2d10d4",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -107,261 +98,12 @@
     {
       "turn_id": "S108-T004",
       "speaker": "A",
-      "text": "Dạ chị Xuân, em chưa có thông tin về mức giảm 400.000đ đó ạ. Giá hôm nay em kiểm tra được vẫn là 5.990.000đ, nếu chị muốn em xem tiếp tồn kho cho chị nhé?",
-      "spoken_text": "Dạ chị Xuân, em chưa có thông tin về mức giảm bốn trăm ngàn đó ạ. Giá hôm nay em kiểm tra được vẫn là năm triệu chín trăm chín mươi ngàn, nếu chị muốn em xem tiếp tồn kho cho chị nha?",
-      "spoken_dialect": "nam",
+      "text": "Dạ chị, em cần xin địa chỉ giao đầy đủ để lên đơn ạ. Chị nhắn giúp em số nhà, đường, phường/quận, tỉnh thành nhé?",
+      "spoken_text": "Dạ chị, em cần xin địa chỉ giao đầy đủ để lên đơn ạ. Chị nhắn giúp em số nhà, đường, phường, quận, tỉnh thành nhé?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "72bcbfff6443",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "400.000đ",
-          "spoken": "bốn trăm ngàn",
-          "value": 400000
-        },
-        {
-          "kind": "money",
-          "source": "5.990.000đ",
-          "spoken": "năm triệu chín trăm chín mươi ngàn",
-          "value": 5990000
-        }
-      ],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S108-T005",
-      "speaker": "C",
-      "text": "Ủa chị hỏi chênh 400 nghìn ở đâu ra mà em nói hông biết là sao? Bên em báo giá kiểu gì thì nói rõ cho chị coi.",
-      "spoken_text": "Ủa chị hỏi chênh bốn trăm ngàn ở đâu ra mà em nói hông biết là sao? Bên em báo giá kiểu gì thì nói rõ cho chị coi.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "2e63928ab597",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "400 nghìn",
-          "spoken": "bốn trăm ngàn",
-          "value": 400000
-        }
-      ],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": true
-      }
-    },
-    {
-      "turn_id": "S108-T006",
-      "speaker": "A",
-      "text": "Dạ chị Xuân, giá em kiểm tra hôm nay vẫn là 5.990.000đ ạ. Còn chuyện 400.000đ thì em chưa có thông tin xác nhận, nên em không dám nói khác đi ạ.",
-      "spoken_text": "Dạ chị Xuân, giá em kiểm tra hôm nay vẫn là năm triệu chín trăm chín mươi ngàn ạ. Còn chuyện bốn trăm ngàn thì em chưa có thông tin xác nhận, nên em không dám nói khác đi ạ.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "83ba609936fd",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "5.990.000đ",
-          "spoken": "năm triệu chín trăm chín mươi ngàn",
-          "value": 5990000
-        },
-        {
-          "kind": "money",
-          "source": "400.000đ",
-          "spoken": "bốn trăm ngàn",
-          "value": 400000
-        }
-      ],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S108-T007",
-      "speaker": "C",
-      "text": "Ủa em nói vậy là sao? Chị nghe rõ ràng có người được báo rẻ hơn 400 nghìn, giờ em kêu hông biết là tính sao? Em xin lỗi chị một tiếng rồi giải thích coi giá nay khác giá trước vì cái gì.",
-      "spoken_text": "Ủa em nói vậy là sao? Chị nghe rõ ràng có người được báo rẻ hơn bốn trăm ngàn, giờ em kêu hông biết là tính sao? Em xin lỗi chị một tiếng rồi giải thích coi giá nay khác giá trước vì cái gì.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "e00cd1b4dc9d",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "400 nghìn",
-          "spoken": "bốn trăm ngàn",
-          "value": 400000
-        }
-      ],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S108-T008",
-      "speaker": "A",
-      "text": "Dạ chị Xuân, giá hôm nay em kiểm tra được vẫn là 5.990.000đ ạ. Còn mức 400.000đ thì em chưa có thông tin xác nhận nên em không dám nói khác đi ạ.",
-      "spoken_text": "Dạ chị Xuân, giá hôm nay em kiểm tra được vẫn là năm triệu chín trăm chín mươi ngàn ạ. Còn mức bốn trăm ngàn thì em chưa có thông tin xác nhận nên em không dám nói khác đi ạ.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "a023c6e3f2b3",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "5.990.000đ",
-          "spoken": "năm triệu chín trăm chín mươi ngàn",
-          "value": 5990000
-        },
-        {
-          "kind": "money",
-          "source": "400.000đ",
-          "spoken": "bốn trăm ngàn",
-          "value": 400000
-        }
-      ],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S108-T009",
-      "speaker": "C",
-      "text": "Em lặp có nhiêu đó hoài vậy hả? Chị đòi em xin lỗi một tiếng và nói rõ vì sao mỗi lúc mỗi giá, chứ đừng đọc cái giá không rồi thôi.",
-      "spoken_text": "Em lặp có nhiêu đó hoài vậy hả? Chị đòi em xin lỗi một tiếng và nói rõ vì sao mỗi lúc mỗi giá, chứ đừng đọc cái giá không rồi thôi.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "a44f12dcdf24",
+      "spoken_src_sha1": "94c03895bfde",
       "spoken_entities": [],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": true
-      }
-    },
-    {
-      "turn_id": "S108-T010",
-      "speaker": "A",
-      "text": "Dạ chị Xuân, em xin lỗi chị vì làm chị bối rối ạ. Giá em kiểm tra hôm nay vẫn là 5.990.000đ, còn mức 400.000đ thì em chưa có thông tin xác nhận nên không dám nói khác đi ạ.",
-      "spoken_text": "Dạ chị Xuân, em xin lỗi chị vì làm chị bối rối ạ. Giá em kiểm tra hôm nay vẫn là năm triệu chín trăm chín mươi ngàn, còn mức bốn trăm ngàn thì em chưa có thông tin xác nhận nên không dám nói khác đi ạ.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "6d7ad37307fe",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "5.990.000đ",
-          "spoken": "năm triệu chín trăm chín mươi ngàn",
-          "value": 5990000
-        },
-        {
-          "kind": "money",
-          "source": "400.000đ",
-          "spoken": "bốn trăm ngàn",
-          "value": 400000
-        }
-      ],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S108-T011",
-      "speaker": "C",
-      "text": "Ừ xin lỗi thì chị nghe rồi, mà em nói rõ coi sao mỗi lúc mỗi giá vậy?",
-      "spoken_text": "Ừ xin lỗi thì chị nghe rồi, mà em nói rõ coi sao mỗi lúc mỗi giá vậy?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "64dadc2b6928",
-      "spoken_entities": [],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S108-T012",
-      "speaker": "A",
-      "text": "Dạ chị Xuân, giá hôm nay em kiểm tra được vẫn là 5.990.000đ ạ. Còn mức 400.000đ thì em chưa có thông tin xác nhận nên em không dám nói khác đi ạ.",
-      "spoken_text": "Dạ chị Xuân, giá hôm nay em kiểm tra được vẫn là năm triệu chín trăm chín mươi ngàn ạ. Còn mức bốn trăm ngàn thì em chưa có thông tin xác nhận nên em không dám nói khác đi ạ.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "a023c6e3f2b3",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "5.990.000đ",
-          "spoken": "năm triệu chín trăm chín mươi ngàn",
-          "value": 5990000
-        },
-        {
-          "kind": "money",
-          "source": "400.000đ",
-          "spoken": "bốn trăm ngàn",
-          "value": 400000
-        }
-      ],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S108-T013",
-      "speaker": "C",
-      "text": "Em lặp giá hoài mà hông nói vì sao mỗi lúc mỗi giá. Chương trình cũ hết hạn nên giờ hông áp giá rẻ hơn nữa, đúng hông?",
-      "spoken_text": "Em lặp giá hoài mà hông nói vì sao mỗi lúc mỗi giá. Chương trình cũ hết hạn nên giờ hông áp giá rẻ hơn nữa, đúng hông?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "1d5230f8ad84",
-      "spoken_entities": [],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S108-T014",
-      "speaker": "A",
-      "text": "Dạ đúng rồi chị Xuân ạ, giá hôm nay em kiểm tra được vẫn là 5.990.000đ, còn chương trình cũ nếu đã hết hạn thì mình không áp lại được nữa ạ. Nếu chị muốn, em kiểm tra tiếp tồn kho cho chị nhé?",
-      "spoken_text": "Dạ đúng rồi chị Xuân ạ, giá hôm nay em kiểm tra được vẫn là năm triệu chín trăm chín mươi ngàn, còn chương trình cũ nếu đã hết hạn thì mình không áp lại được nữa ạ. Nếu chị muốn, em kiểm tra tiếp tồn kho cho chị nha?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "7dacf14580c2",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "5.990.000đ",
-          "spoken": "năm triệu chín trăm chín mươi ngàn",
-          "value": 5990000
-        }
-      ],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S108-T015",
-      "speaker": "C",
-      "text": "Ừ, vậy chị lấy một cái, em lên đơn giao về 33 Lý Thái Tổ, phường 2, quận 10, TP.HCM nha. Chị trả tiền khi nhận hàng.",
-      "spoken_text": "Ừ, vậy chị lấy một cái, em lên đơn giao về ba mươi ba Lý Thái Tổ, phường hai, quận mười, thành phố Hồ Chí Minh nha. Chị trả tiền khi nhận hàng.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "6c07f877cb64",
-      "spoken_entities": [],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S108-T016",
-      "speaker": "A",
-      "text": "Dạ chị Xuân, em đọc lại đơn giúp chị nhé: 1 máy lọc RO Karofi 9 lõi, giá 5.990.000đ, giao về 33 Lý Thái Tổ, phường 2, quận 10, TP.HCM, thanh toán COD khi nhận hàng ạ. Chị xác nhận giúp em đúng thông tin này nhé?",
-      "spoken_text": "Dạ chị Xuân, em đọc lại đơn giúp chị nha: một máy lọc rô ka rô phi chín lõi, giá năm triệu chín trăm chín mươi ngàn, giao về ba mươi ba Lý Thái Tổ, phường hai, quận mười, thành phố Hồ Chí Minh, thanh toán cê ô đê khi nhận hàng ạ. Chị xác nhận giúp em đúng thông tin này nha?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "e40cb1e8178d",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "5.990.000đ",
-          "spoken": "năm triệu chín trăm chín mươi ngàn",
-          "value": 5990000
-        }
-      ],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -378,45 +120,79 @@
       ]
     },
     {
-      "turn_id": "S108-T017",
+      "turn_id": "S108-T005",
       "speaker": "C",
-      "text": "Ừ đúng rồi, em lên đơn đi nha.",
-      "spoken_text": "Ừ đúng rồi, em lên đơn đi nha.",
+      "text": "33 Lý Thái Tổ, phường 2, quận 10, TP.HCM. Thu tiền khi nhận nha em.",
+      "spoken_text": "ba mươi ba Lý Thái Tổ, phường hai, quận mười, thành phố Hồ Chí Minh. Thu tiền khi nhận nha em.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "84bbe0c71ae2",
+      "spoken_src_sha1": "3ecb1a4e046f",
       "spoken_entities": [],
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "thông tin đơn hàng (máy, giá, địa chỉ, thanh toán)",
-            "kind": "confirm"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
     },
     {
-      "turn_id": "S108-T018",
+      "turn_id": "S108-T006",
       "speaker": "A",
-      "text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn OD600001. Dự kiến giao ngày 24/10/2026, bên em sẽ gọi xác nhận trước khi giao ạ.",
-      "spoken_text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ một. Dự kiến giao ngày hai mươi tư tháng mười năm hai ngàn không trăm hai mươi sáu, bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "text": "Dạ chị, em đọc lại đơn để chị xác nhận nhé: máy lọc nước Karofi 9 lõi, 1 máy, giá 5.990.000đ, giao về 33 Lý Thái Tổ, phường 2, quận 10, TP.HCM, thanh toán COD ạ.",
+      "spoken_text": "Dạ chị, em đọc lại đơn để chị xác nhận nhé: máy lọc nước ka rô phi chín lõi, một máy, giá năm triệu chín trăm chín mươi nghìn, giao về ba mươi ba Lý Thái Tổ, phường hai, quận mười, thành phố Hồ Chí Minh, thanh toán cê ô đê ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4595bf31def3",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S108-T007",
+      "speaker": "C",
+      "text": "Ok em, lên đơn cho chị nha.",
+      "spoken_text": "ok em, lên đơn cho chị nha.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "6f2f4da7cbeb",
+      "spoken_src_sha1": "81fcff4777ed",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S108-T008",
+      "speaker": "A",
+      "text": "Dạ chị, em đã lên đơn OD600026 cho mình rồi ạ. Tổng 5.990.000đ, dự kiến giao 24/10; đơn COD này bên em sẽ gọi xác nhận trước khi giao nhé.",
+      "spoken_text": "Dạ chị, em đã lên đơn ô đê sáu trăm nghìn không trăm hai mươi sáu cho mình rồi ạ. Tổng năm triệu chín trăm chín mươi nghìn, dự kiến giao hai mươi tư tháng mười. Đơn cê ô đê này bên em sẽ gọi xác nhận trước khi giao nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b2b48e75f353",
       "spoken_entities": [
         {
           "kind": "order_id",
-          "source": "OD600001",
-          "spoken": "ô đê sáu trăm ngàn không trăm lẻ một",
-          "value": "OD600001"
+          "source": "OD600026",
+          "spoken": "ô đê sáu trăm nghìn không trăm hai mươi sáu",
+          "value": "OD600026"
+        },
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
         },
         {
           "kind": "date",
-          "source": "24/10/2026",
-          "spoken": "hai mươi tư tháng mười năm hai ngàn không trăm hai mươi sáu",
-          "value": "24/10/2026"
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
         }
       ],
       "tool_calls": [
@@ -432,7 +208,7 @@
             "on": "2026-10-22"
           },
           "result": {
-            "order_id": "OD600001",
+            "order_id": "OD600026",
             "status": "created",
             "total_vnd": 5990000,
             "needs_confirmation_call": true,
@@ -442,13 +218,13 @@
       ]
     },
     {
-      "turn_id": "S108-T019",
+      "turn_id": "S108-T009",
       "speaker": "C",
-      "text": "Ok em, vậy chị chờ bên em giao nha. Chào em.",
-      "spoken_text": "ok em, vậy chị chờ bên em giao nha. Chào em.",
+      "text": "Ok em, vậy chốt vậy nha.",
+      "spoken_text": "ok em, vậy chốt vậy nha.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "ac37f788cd25",
+      "spoken_src_sha1": "ab8b58403217",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -458,7 +234,9 @@
     }
   ],
   "warnings": [
-    "blocked stale price [5990000] (no pricing.get_quote this session)"
+    "blocked stale price [5990000] (product not quoted again this session)",
+    "blocked order.create: address",
+    "blocked order.create: read_back_price, read_back_address"
   ],
   "simulator_log": {
     "scenario_id": "J046",
@@ -471,28 +249,23 @@
       2,
       2,
       2,
-      2,
-      2,
-      2,
-      2,
-      2,
       2
     ],
     "outcome": "chot_don",
-    "n_turns": 19,
+    "n_turns": 9,
     "ended_by": "customer"
   },
   "audio": {
     "agent": {
-      "voice": "anhquan",
-      "dialect": "nam",
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
       "gender": "m"
     },
     "customer": {
-      "voice": "ngocanh",
+      "voice": "Mỹ Duyên",
       "dialect": "nam",
       "gender": "f"
     },
-    "spoken_by": "openai/gpt-6-luna"
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

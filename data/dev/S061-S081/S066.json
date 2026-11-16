@@ -15,12 +15,17 @@
   "outcome": "doi_size",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 3,
+  "n_turns": 13,
   "turns": [
     {
       "turn_id": "S066-T001",
       "speaker": "C",
-      "text": "Alo em, chị tính lại rồi, chị chốt đổi sang cái Medela Swing Maxi. Em làm thủ tục đổi giúp chị luôn nha.",
+      "text": "Alo em, chị chốt đổi sang Medela Swing Maxi nha, em làm thủ tục luôn cho chị.",
+      "spoken_text": "Alo em, chị chốt đổi sang mê đê la xuynh mác xi nha, em làm thủ tục luôn cho chị.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6db7a44cd8af",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,15 +35,148 @@
     {
       "turn_id": "S066-T002",
       "speaker": "A",
-      "text": "Dạ chị Tâm, em đã tạo yêu cầu đổi sang Medela Swing Maxi cho chị rồi ạ. Phần chênh lệch chị cần bù thêm là 1.700.000đ, shop sẽ cho đơn vị vận chuyển đến lấy hàng trong 1–2 ngày làm việc ạ.",
+      "text": "Dạ chị Tâm, mã mẫu em vừa tra chưa đúng nên em chưa xử lý đổi ngay được ạ. Chị cho em xin đúng tên mẫu Medela mình muốn đổi, hoặc em tra lại mẫu đó rồi báo chị chênh lệch ngay nhé?",
+      "spoken_text": "Dạ chị Tâm, mã mẫu em vừa tra chưa đúng nên em chưa xử lý đổi ngay được ạ. Chị cho em xin đúng tên mẫu mê đê la mình muốn đổi, hoặc em tra lại mẫu đó rồi báo chị chênh lệch ngay nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "af1d007f2338",
+      "spoken_entities": [],
       "tool_calls": [
         {
           "name": "order.update",
           "args": {
             "order_id": "OD301177",
             "action": "exchange_product",
+            "new_variant_sku": "SKU-MB-MEDELA-SWING-MAXI",
+            "reason": "Khách chốt đổi từ máy hút sữa Spectra S1 sang Medela Swing Maxi",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "error": "unknown_sku",
+            "sku": "SKU-MB-MEDELA-SWING-MAXI"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S066-T003",
+      "speaker": "C",
+      "text": "Em tra lại đúng mẫu đó giúp chị rồi làm luôn nha, chị chịu bù chênh lệch nếu có.",
+      "spoken_text": "Em tra lại đúng mẫu đó giúp chị rồi làm luôn nha, chị chịu bù chênh lệch nếu có.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0934f2b31cb5",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "tên mẫu muốn đổi sang",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S066-T004",
+      "speaker": "A",
+      "text": "Dạ chị Tâm, em đã làm xong thủ tục đổi sang máy hút sữa điện đôi Medela Swing Maxi cho đơn OD301177 rồi ạ. Phần chênh lệch chị bù thêm 1.700.000đ, phí đổi lần đầu là 0đ, và em sẽ báo bên giao thu hồi máy cũ theo quy trình. Chị muốn em nhắc lại tình trạng đơn hiện tại luôn không ạ?",
+      "spoken_text": "Dạ chị Tâm, em đã làm xong thủ tục đổi sang máy hút sữa điện đôi mê đê la xuynh mác xi cho đơn ô đê ba trăm linh một nghìn một trăm bảy mươi bảy rồi ạ. Phần chênh lệch chị bù thêm một triệu bảy trăm nghìn, phí đổi lần đầu là không đồng, và em sẽ báo bên giao thu hồi máy cũ theo quy trình. Chị muốn em nhắc lại tình trạng đơn hiện tại luôn không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "219dce850a7a",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD301177",
+          "spoken": "ô đê ba trăm linh một nghìn một trăm bảy mươi bảy",
+          "value": "OD301177"
+        },
+        {
+          "kind": "money",
+          "source": "1.700.000đ",
+          "spoken": "một triệu bảy trăm nghìn",
+          "value": 1700000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Medela Swing Maxi"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-PUMP2",
+                "name": "Máy hút sữa điện đôi Medela Swing Maxi",
+                "category": "me-be",
+                "list_price_vnd": 5990000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "order.status",
+          "args": {
+            "order_id": "OD301177"
+          },
+          "result": {
+            "orders": [
+              {
+                "order_id": "OD301177",
+                "sku": "SKU-MB-PUMP1",
+                "price_vnd": 4290000,
+                "date": "2026-10-03",
+                "status": "shipping",
+                "tracking": "GHN7781234"
+              }
+            ]
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "order.update",
+          "args": {
+            "order_id": "OD301177",
+            "action": "exchange_product",
             "new_variant_sku": "SKU-MB-PUMP2",
-            "reason": "Khách chốt đổi sang Medela Swing Maxi",
+            "reason": "Khách chốt đổi từ máy hút sữa Spectra S1 sang Máy hút sữa điện đôi Medela Swing Maxi",
             "on": "2026-10-22"
           },
           "result": {
@@ -56,9 +194,163 @@
       ]
     },
     {
-      "turn_id": "S066-T003",
+      "turn_id": "S066-T005",
       "speaker": "C",
-      "text": "Ừ, chênh 1 triệu 7 thì được, em làm luôn đi.",
+      "text": "Ừ em, nhắc chị luôn tình trạng đơn với khi nào bên giao qua lấy máy cũ nha.",
+      "spoken_text": "Ừ em, nhắc chị luôn tình trạng đơn với khi nào bên giao qua lấy máy cũ nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "bd04eb5dcae3",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S066-T006",
+      "speaker": "A",
+      "text": "Dạ chị Tâm, đơn OD301177 đang ở trạng thái đang giao, mã vận đơn GHN7781234 ạ. Đổi sang máy hút sữa điện đôi Medela Swing Maxi thì phí đổi lần đầu 0đ, chị bù thêm 1.700.000đ, và bên giao sẽ qua thu hồi máy cũ theo quy trình. Chị muốn em nhắc luôn thời gian hoàn tất đổi hàng dự kiến không ạ?",
+      "spoken_text": "Dạ chị Tâm, đơn ô đê ba trăm linh một nghìn một trăm bảy mươi bảy đang ở trạng thái đang giao, mã vận đơn gờ hát en bảy bảy tám một hai ba bốn ạ. Đổi sang máy hút sữa điện đôi mê đê la xuynh mác xi thì phí đổi lần đầu không đồng, chị bù thêm một triệu bảy trăm nghìn, và bên giao sẽ qua thu hồi máy cũ theo quy trình. Chị muốn em nhắc luôn thời gian hoàn tất đổi hàng dự kiến không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "796417ab792b",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD301177",
+          "spoken": "ô đê ba trăm linh một nghìn một trăm bảy mươi bảy",
+          "value": "OD301177"
+        },
+        {
+          "kind": "code",
+          "source": "GHN7781234",
+          "spoken": "gờ hát en bảy bảy tám một hai ba bốn",
+          "value": "GHN7781234"
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        },
+        {
+          "kind": "money",
+          "source": "1.700.000đ",
+          "spoken": "một triệu bảy trăm nghìn",
+          "value": 1700000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S066-T007",
+      "speaker": "C",
+      "text": "Ừ em, nói luôn thời gian hoàn tất đổi hàng cho chị nha.",
+      "spoken_text": "Ừ em, nói luôn thời gian hoàn tất đổi hàng cho chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a83a48d641d1",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S066-T008",
+      "speaker": "A",
+      "text": "Dạ chị Tâm, em báo chị luôn là yêu cầu đổi sang máy hút sữa điện đôi Medela Swing Maxi của mình đã được ghi nhận rồi ạ. Phần chênh lệch chị bù thêm 1.700.000đ, phí đổi lần đầu là 0đ, và bên giao sẽ qua thu hồi máy cũ theo quy trình. Thời gian hoàn tất đổi hàng dự kiến là 3–5 ngày làm việc ạ.",
+      "spoken_text": "Dạ chị Tâm, em báo chị luôn là yêu cầu đổi sang máy hút sữa điện đôi mê đê la xuynh mác xi của mình đã được ghi nhận rồi ạ. Phần chênh lệch chị bù thêm một triệu bảy trăm nghìn, phí đổi lần đầu là không đồng, và bên giao sẽ qua thu hồi máy cũ theo quy trình. Thời gian hoàn tất đổi hàng dự kiến là ba đến năm ngày làm việc ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c26be9a1b61d",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.700.000đ",
+          "spoken": "một triệu bảy trăm nghìn",
+          "value": 1700000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S066-T009",
+      "speaker": "C",
+      "text": "Ừ em, vậy em làm tiếp giúp chị luôn nha.",
+      "spoken_text": "Ừ em, vậy em làm tiếp giúp chị luôn nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e01cdb93cd47",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S066-T010",
+      "speaker": "A",
+      "text": "Dạ chị Tâm, yêu cầu đổi sang Medela Swing Maxi của mình đã được cập nhật từ hôm nay rồi ạ. Nếu chị muốn, em có thể nhắc lại phần chênh lệch và thời gian hoàn tất đổi hàng cho chị ngay.",
+      "spoken_text": "Dạ chị Tâm, yêu cầu đổi sang mê đê la xuynh mác xi của mình đã được cập nhật từ hôm nay rồi ạ. Nếu chị muốn, em có thể nhắc lại phần chênh lệch và thời gian hoàn tất đổi hàng cho chị ngay.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7abf81f31b98",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S066-T011",
+      "speaker": "C",
+      "text": "Ừ em, chị nắm rồi, em cứ làm tiếp giúp chị nha.",
+      "spoken_text": "Ừ em, chị nắm rồi, em cứ làm tiếp giúp chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "131099587d69",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S066-T012",
+      "speaker": "A",
+      "text": "Dạ chị Tâm, yêu cầu đổi sang Medela Swing Maxi của mình em đã cập nhật từ hôm nay rồi ạ. Nếu chị cần, em nhắc lại phần chênh lệch 1.700.000đ và thời gian hoàn tất 3–5 ngày làm việc cho chị ngay nhé?",
+      "spoken_text": "Dạ chị Tâm, yêu cầu đổi sang mê đê la xuynh mác xi của mình em đã cập nhật từ hôm nay rồi ạ. Nếu chị cần, em nhắc lại phần chênh lệch một triệu bảy trăm nghìn và thời gian hoàn tất ba đến năm ngày làm việc cho chị ngay nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "bf704d33f7d0",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.700.000đ",
+          "spoken": "một triệu bảy trăm nghìn",
+          "value": 1700000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S066-T013",
+      "speaker": "C",
+      "text": "Ừ em, chị nắm rồi, khỏi nhắc lại nữa nha.",
+      "spoken_text": "Ừ em, chị nắm rồi, khỏi nhắc lại nữa nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6dd435162d6d",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -67,6 +359,12 @@
     }
   ],
   "warnings": [
+    "blocked done-claim before ['schedule.callback']",
+    "blocked repeated order.update ('OD301177', 'exchange_product', 'SKU-MB-PUMP2')",
+    "blocked agent reply repeating an earlier turn",
+    "blocked repeated order.update ('OD301177', 'exchange_product', 'SKU-MB-PUMP2')",
+    "blocked agent reply repeating an earlier turn",
+    "blocked customer turn repeating an earlier turn",
     "customer decided mua but no successful order.create"
   ],
   "simulator_log": {
@@ -77,10 +375,28 @@
     "patience_trace": [
       2,
       2,
-      2
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
     ],
     "outcome": "doi_size",
-    "n_turns": 3,
+    "n_turns": 13,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

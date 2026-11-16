@@ -1,0 +1,329 @@
+{
+  "session_id": "S198",
+  "journey_id": "J087",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C112",
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0360199757",
+  "call_date": "2026-10-21",
+  "target_sku": "SKU-FAN-DC1",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S198-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh hỏi Panasonic F-409, giờ giá bao nhiêu, còn hàng không?",
+      "spoken_text": "Alo em, hôm trước anh hỏi pa na sô níc ép bốn trăm lẻ chín, giờ giá bao nhiêu, còn hàng không?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f9562235f0b7",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S198-T002",
+      "speaker": "A",
+      "text": "Quạt Panasonic F-409 hiện giá 2.450.000đ và còn hàng anh nhé.",
+      "spoken_text": "Quạt pa na sô níc ép bốn trăm linh chín hiện giá hai triệu bốn trăm năm mươi nghìn và còn hàng anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "66877c237d63",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.450.000đ",
+          "spoken": "hai triệu bốn trăm năm mươi nghìn",
+          "value": 2450000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "customer_phone": "0360199757",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "list_price_vnd": 2450000,
+            "final_price_vnd": 2450000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S198-T003",
+      "speaker": "C",
+      "text": "Ừ, vậy anh lấy một cái, giao 27 Lê Lợi, phường Phú Hội, Huế, trả tiền khi nhận nha.",
+      "spoken_text": "Ừ, vậy anh lấy một cái, giao hai mươi bảy Lê Lợi, phường Phú Hội, Huế, trả tiền khi nhận nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "cb6793be85d1",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S198-T004",
+      "speaker": "A",
+      "text": "Em xác nhận quạt Panasonic F-409, một cái, giá 2.450.000đ, giao miễn phí đến 27 Lê Lợi, phường Phú Hội, Huế và thanh toán khi nhận hàng nhé. Dự kiến giao trong 2–4 ngày làm việc; đơn COD trên 2.000.000đ sẽ có nhân viên gọi xác nhận trước khi giao. Anh xác nhận đúng đơn giúp em ạ?",
+      "spoken_text": "Em xác nhận quạt pa na sô níc ép bốn trăm linh chín, một cái, giá hai triệu bốn trăm năm mươi nghìn, giao miễn phí đến hai mươi bảy Lê Lợi, phường Phú Hội, Huế và thanh toán khi nhận hàng nhé. Dự kiến giao trong hai đến bốn ngày làm việc. Đơn cê ô đê trên hai triệu sẽ có nhân viên gọi xác nhận trước khi giao. Anh xác nhận đúng đơn giúp em ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0cb58222d678",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.450.000đ",
+          "spoken": "hai triệu bốn trăm năm mươi nghìn",
+          "value": 2450000
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "qty": 1,
+            "customer_phone": "0360199757",
+            "address": "27 Lê Lợi, phường Phú Hội, Huế",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "list_price_vnd": 2450000,
+            "final_price_vnd": 2450000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "qty": 1,
+            "customer_phone": "0360199757",
+            "address": "27 Lê Lợi, phường Phú Hội, Huế",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "list_price_vnd": 2450000,
+            "final_price_vnd": 2450000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S198-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn giúp anh.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn giúp anh.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7b24ad3b130a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "sản phẩm và số lượng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S198-T006",
+      "speaker": "A",
+      "text": "Đơn quạt của anh đã tạo thành công, mã OD600009, dự kiến giao ngày 27/10. Vì đơn COD trên 2.000.000đ, nhân viên sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_text": "Đơn quạt của anh đã tạo thành công, mã ô đê sáu trăm nghìn không trăm linh chín, dự kiến giao ngày hai mươi bảy tháng mười. Vì đơn cê ô đê trên hai triệu, nhân viên sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7461a952d6de",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600009",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh chín",
+          "value": "OD600009"
+        },
+        {
+          "kind": "date",
+          "source": "27/10",
+          "spoken": "hai mươi bảy tháng mười",
+          "value": "27/10"
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0360199757",
+            "sku": "SKU-FAN-DC1",
+            "qty": 1,
+            "price_vnd": 2450000,
+            "payment": "COD",
+            "address": "27 Lê Lợi, phường Phú Hội, Huế",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "order_id": "OD600009",
+            "status": "created",
+            "total_vnd": 2450000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-27"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J087",
+    "call": "call_2",
+    "persona_id": "khach_hoi_ngoai_tai_lieu",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 6,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Quang Sơn",
+      "dialect": "trung",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

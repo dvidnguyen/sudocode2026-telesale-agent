@@ -15,12 +15,12 @@
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 12,
+  "n_turns": 14,
   "turns": [
     {
       "turn_id": "S049-T001",
       "speaker": "C",
-      "text": "xe nay nang bn kg shop, gia sao",
+      "text": "xe nay nang bn kg v shop",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,28 +30,12 @@
     {
       "turn_id": "S049-T002",
       "speaker": "A",
-      "text": "Dạ chị đang hỏi mẫu xe đẩy nào ạ, Joie Pact hay Combi Sugocal để em báo cân nặng và giá chính xác?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S049-T003",
-      "speaker": "C",
-      "text": "Joie Pact nhé em, nặng bn kg với giá sao",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S049-T004",
-      "speaker": "A",
-      "text": "Dạ Joie Pact nặng 6kg, gấp gọn một tay, chịu tải 22kg ạ. Giá 3.490.000đ, đang được miễn phí vận chuyển và miễn phí thu hộ ạ.",
+      "text": "Dạ xe Joie Pact chịu tải tối đa 22kg, còn Combi Sugocal là 15kg ạ. Chị đang xem mẫu nào để em nói kỹ hơn ạ?",
       "tool_calls": [
         {
           "name": "catalog.search",
           "args": {
-            "query": "Joie Pact"
+            "query": "xe đẩy"
           },
           "result": {
             "items": [
@@ -65,11 +49,39 @@
                   "warranty_months": 12
                 },
                 "variants": []
+              },
+              {
+                "sku": "SKU-MB-STR2",
+                "name": "Xe đẩy 2 chiều Combi Sugocal",
+                "category": "me-be",
+                "list_price_vnd": 6790000,
+                "attributes": {
+                  "max_weight_kg": 15,
+                  "warranty_months": 12
+                },
+                "variants": []
               }
             ],
-            "total": 1
+            "total": 2
           }
-        },
+        }
+      ]
+    },
+    {
+      "turn_id": "S049-T003",
+      "speaker": "C",
+      "text": "Joie Pact nhe em, gia bn v",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S049-T004",
+      "speaker": "A",
+      "text": "Dạ Joie Pact hôm nay còn hàng 2 cái, giá 3.490.000đ ạ. Mẫu này đang được freeship và thu hộ 0đ luôn, chị lấy em chốt đơn cho mình nhé?",
+      "tool_calls": [
         {
           "name": "pricing.get_quote",
           "args": {
@@ -98,13 +110,25 @@
             "not_applied_exclusive": [],
             "freeship": true
           }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-STR1",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-STR1",
+            "in_stock": true,
+            "qty": 2
+          }
         }
       ]
     },
     {
       "turn_id": "S049-T005",
       "speaker": "C",
-      "text": "ok em, cho chị xin link xem thêm",
+      "text": "ok em chot cho chi",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -114,13 +138,13 @@
     {
       "turn_id": "S049-T006",
       "speaker": "A",
-      "text": "Dạ hiện em chưa có link sản phẩm để gửi riêng ạ, chị xem giúp em hình ảnh và mô tả Joie Pact ngay trên fanpage shop nhé. Chị cần em tư vấn thêm phần nào về bé không ạ?",
+      "text": "Dạ chị cho em xin địa chỉ nhận hàng đầy đủ giúp em với ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S049-T007",
       "speaker": "C",
-      "text": "em gửi chị ảnh với thông số luôn đi",
+      "text": "chị ở Hà Nội, lát em chốt giúp chị nhé",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -130,13 +154,13 @@
     {
       "turn_id": "S049-T008",
       "speaker": "A",
-      "text": "Dạ em chưa gửi ảnh riêng qua chat này được, ảnh Joie Pact có sẵn trong album fanpage chị xem giúp em nhé. Thông số: nặng 6kg, gấp gọn một tay, kích thước gấp 52×46×25cm, chịu tải 22kg dùng từ sơ sinh đến khoảng 4 tuổi, màu đen hoặc xám, bảo hành 12 tháng ạ.",
+      "text": "Dạ chị cho em xin số nhà, phường/quận để em chốt đơn luôn ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S049-T009",
       "speaker": "C",
-      "text": "ok em, cho chị xin số hotline nhé",
+      "text": "để chị nhắn lại địa chỉ sau nhé",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -146,20 +170,15 @@
     {
       "turn_id": "S049-T010",
       "speaker": "A",
-      "text": "Dạ số hotline tổng đài em chưa có để đọc chính xác cho chị ạ, chị nhắn qua Zalo OA của shop là được hỗ trợ ngay. Chị có cần em tư vấn thêm gì về bé không ạ?",
+      "text": "Dạ được chị, khi nào chị nhắn xong địa chỉ thì em gọi lại chốt tiếp cho mình nhé. Chị cho em xin khung giờ tiện nghe máy hôm nay hoặc mai ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S049-T011",
       "speaker": "C",
-      "text": "ủa bên em nhắn Facebook báo số hotline mà, gửi chị lại đi",
+      "text": "tối nay tầm 8h em gọi lại cho chị nhé",
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "hotline",
-            "kind": "open"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -167,27 +186,48 @@
     {
       "turn_id": "S049-T012",
       "speaker": "A",
-      "text": "Dạ em đã ghi nhận việc xin số hotline của chị, sáng mai 10h em gọi lại báo số chính xác ạ. Trong lúc chờ, chị nhắn Zalo OA của shop cũng được hỗ trợ ngay ạ.",
+      "text": "Dạ em đã hẹn gọi lại lúc 8 giờ tối hôm nay cho chị rồi ạ. Khi chị nhắn xong địa chỉ đầy đủ, em sẽ chốt tiếp đơn Joie Pact cho mình nhé.",
       "tool_calls": [
         {
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0990853801",
-            "callback_at": "2026-10-16T10:00",
-            "note": "Chị Nhung (chat fanpage) xin lại số hotline của shop, cần phản hồi số hotline chính xác qua chat/gọi"
+            "callback_at": "2026-10-15T20:00",
+            "note": "Khách hẹn gọi lại để chốt đơn Joie Pact, chờ khách nhắn địa chỉ đầy đủ."
           },
           "result": {
-            "callback_id": "CB0007",
+            "callback_id": "CB0024",
             "customer_phone": "0990853801",
-            "callback_at": "2026-10-16T10:00",
+            "callback_at": "2026-10-15T20:00",
             "moved_from": null,
-            "note": "Chị Nhung (chat fanpage) xin lại số hotline của shop, cần phản hồi số hotline chính xác qua chat/gọi"
+            "note": "Khách hẹn gọi lại để chốt đơn Joie Pact, chờ khách nhắn địa chỉ đầy đủ."
           }
         }
       ]
+    },
+    {
+      "turn_id": "S049-T013",
+      "speaker": "C",
+      "text": "ok em, tối 8h gọi chị nhé",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S049-T014",
+      "speaker": "A",
+      "text": "Dạ em đã ghi lịch gọi lại lúc 8 giờ tối hôm nay cho chị rồi ạ. Khi chị nhắn xong địa chỉ đầy đủ, em chốt tiếp đơn Joie Pact cho mình nhé.",
+      "tool_calls": []
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked order.create: address",
+    "blocked agent reply repeating an earlier turn",
+    "blocked customer turn repeating an earlier turn",
+    "blocked agent reply repeating an earlier turn"
+  ],
   "simulator_log": {
     "scenario_id": "J025",
     "call": "call_1",
@@ -200,10 +240,11 @@
       4,
       4,
       4,
-      3
+      4,
+      4
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 12,
+    "n_turns": 14,
     "ended_by": "customer"
   }
 }

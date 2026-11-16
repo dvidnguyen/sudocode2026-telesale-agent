@@ -1,0 +1,273 @@
+{
+  "session_id": "S230",
+  "journey_id": "J103",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C011",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0980737028",
+  "call_date": "2026-10-19",
+  "target_sku": "SKU-BDL-MOM",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S230-T001",
+      "speaker": "C",
+      "text": "Alo em, chị nhắn Zalo hôm trước hỏi combo Spectra S1 với máy hâm Fatz và 50 túi trữ sữa, giờ chị gọi chốt nè.",
+      "spoken_text": "Alo em, chị nhắn da lô hôm trước hỏi combo xpéc tra ét một với máy hâm phát và năm mươi túi trữ sữa, giờ chị gọi chốt nè.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9cae4ccd266e",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S230-T002",
+      "speaker": "A",
+      "text": "Dạ chị Mai, combo Spectra S1, máy hâm Fatz và 50 túi hiện giá 4.790.000đ, miễn phí giao hàng chị nhé. Chị cho em xin địa chỉ giao hàng đầy đủ ạ?",
+      "spoken_text": "Dạ chị Mai, combo xpéc tra ét một, máy hâm phát và năm mươi túi hiện giá bốn triệu bảy trăm chín mươi nghìn, miễn phí giao hàng chị nhé. Chị cho em xin địa chỉ giao hàng đầy đủ ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "133d1545b602",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4.790.000đ",
+          "spoken": "bốn triệu bảy trăm chín mươi nghìn",
+          "value": 4790000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-BDL-MOM",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-BDL-MOM",
+            "in_stock": true,
+            "qty": 4
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-BDL-MOM",
+            "customer_phone": "0980737028",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-BDL-MOM",
+            "list_price_vnd": 4790000,
+            "final_price_vnd": 4790000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S230-T003",
+      "speaker": "C",
+      "text": "Giao chị 25 Nguyễn Thị Minh Khai, phường Bến Nghé, quận 1, TP.HCM nha, chị trả tiền khi nhận.",
+      "spoken_text": "Giao chị hai mươi lăm Nguyễn Thị Minh Khai, phường Bến Nghé, quận một, thành phố Hồ Chí Minh nha, chị trả tiền khi nhận.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "855861110b89",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S230-T004",
+      "speaker": "A",
+      "text": "Dạ chị Mai, em xác nhận combo Spectra S1, máy hâm Fatz và 50 túi trữ sữa, 1 combo giá 4.790.000đ, giao miễn phí về 25 Nguyễn Thị Minh Khai, phường Bến Nghé, quận 1, TP.HCM; chị thanh toán COD. Khu vực nội thành TP.HCM dự kiến giao trong 1–2 ngày làm việc, và đơn COD này shop sẽ gọi xác nhận trước khi giao, chị đồng ý đúng không ạ?",
+      "spoken_text": "Dạ chị Mai, em xác nhận combo xpéc tra ét một, máy hâm phát và năm mươi túi trữ sữa, một combo giá bốn triệu bảy trăm chín mươi nghìn, giao miễn phí về hai mươi lăm Nguyễn Thị Minh Khai, phường Bến Nghé, quận một, thành phố Hồ Chí Minh; chị thanh toán cê ô đê. Khu vực nội thành thành phố Hồ Chí Minh dự kiến giao trong một đến hai ngày làm việc, và đơn cê ô đê này shop sẽ gọi xác nhận trước khi giao, chị đồng ý đúng không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f65f9cb69fd9",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4.790.000đ",
+          "spoken": "bốn triệu bảy trăm chín mươi nghìn",
+          "value": 4790000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-BDL-MOM",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-BDL-MOM",
+            "in_stock": true,
+            "qty": 4
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-BDL-MOM",
+            "customer_phone": "0980737028",
+            "address": "25 Nguyễn Thị Minh Khai, phường Bến Nghé, quận 1, TP.HCM",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-BDL-MOM",
+            "list_price_vnd": 4790000,
+            "final_price_vnd": 4790000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S230-T005",
+      "speaker": "C",
+      "text": "Ừ, đúng rồi em.",
+      "spoken_text": "Ừ, đúng rồi em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "51b458e1ab76",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "combo",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S230-T006",
+      "speaker": "A",
+      "text": "Dạ đơn của chị là OD600007, dự kiến giao ngày 21/10; shop sẽ gọi xác nhận đơn COD trước khi giao ạ. Cảm ơn chị Mai, em chào chị nhé.",
+      "spoken_text": "Dạ đơn của chị là ô đê sáu trăm nghìn không trăm linh bảy, dự kiến giao ngày hai mươi mốt tháng mười; shop sẽ gọi xác nhận đơn cê ô đê trước khi giao ạ. Cảm ơn chị Mai, em chào chị nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7ba4d7cda97c",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600007",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh bảy",
+          "value": "OD600007"
+        },
+        {
+          "kind": "date",
+          "source": "21/10",
+          "spoken": "hai mươi mốt tháng mười",
+          "value": "21/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0980737028",
+            "sku": "SKU-BDL-MOM",
+            "qty": 1,
+            "price_vnd": 4790000,
+            "payment": "COD",
+            "address": "25 Nguyễn Thị Minh Khai, phường Bến Nghé, quận 1, TP.HCM",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "order_id": "OD600007",
+            "status": "created",
+            "total_vnd": 4790000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-21"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J103",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 6,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Mỹ Duyên",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

@@ -1,0 +1,427 @@
+{
+  "session_id": "S212",
+  "journey_id": "J094",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C032",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0965384535",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-MB-MON",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S212-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị hỏi máy hâm sữa Fatz, giờ chị lấy cái đó với một hộp túi trữ sữa; còn hàng không, tổng bao nhiêu?",
+      "spoken_text": "Alo em, hôm trước chị hỏi máy hâm sữa phát, giờ chị lấy cái đó với một hộp túi trữ sữa; còn hàng không, tổng bao nhiêu?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "153e90620acf",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S212-T002",
+      "speaker": "A",
+      "text": "Máy hâm sữa Fatz còn hàng chị nhé, giá hôm nay 490.000đ; một hộp túi trữ sữa Sunmum 50 túi còn hàng, giá 119.000đ. Tổng hai món là 609.000đ ạ.",
+      "spoken_text": "Máy hâm sữa phát còn hàng chị nhé, giá hôm nay bốn trăm chín mươi nghìn; một hộp túi trữ sữa săn mum năm mươi túi còn hàng, giá một trăm mười chín nghìn. Tổng hai món là sáu trăm linh chín nghìn ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a52641dcef9e",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "490.000đ",
+          "spoken": "bốn trăm chín mươi nghìn",
+          "value": 490000
+        },
+        {
+          "kind": "money",
+          "source": "119.000đ",
+          "spoken": "một trăm mười chín nghìn",
+          "value": 119000
+        },
+        {
+          "kind": "money",
+          "source": "609.000đ",
+          "spoken": "sáu trăm linh chín nghìn",
+          "value": 609000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "túi trữ sữa"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-BDL-MOM",
+                "name": "Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa",
+                "category": "me-be",
+                "list_price_vnd": 4790000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-MB-PUMP1",
+                    "SKU-MB-MON",
+                    "SKU-MB-BAG"
+                  ],
+                  "saving_vnd": 109000,
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "name": "Túi trữ sữa Sunmum 50 túi",
+                "category": "me-be",
+                "list_price_vnd": 119000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-MON",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-MB-MON",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-BAG",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-MB-BAG",
+            "in_stock": true,
+            "qty": 60
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0965384535",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-MB-MON",
+                "list_price_vnd": 490000,
+                "final_price_vnd": 490000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-MB-BAG",
+                "list_price_vnd": 119000,
+                "final_price_vnd": 119000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  490000
+                ],
+                "line_total_vnd": 490000
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  119000
+                ],
+                "line_total_vnd": 119000
+              }
+            ],
+            "total_vnd": 609000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": false,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S212-T003",
+      "speaker": "C",
+      "text": "Ừ, chị lấy cả hai, lên đơn giúp chị nha. Giao 15 Lý Thường Kiệt, Hải Châu, Đà Nẵng; à nhầm, số 51 Lý Thường Kiệt, chị trả tiền khi nhận.",
+      "spoken_text": "Ừ, chị lấy cả hai, lên đơn giúp chị nha. Giao năm mươi mốt Lý Thường Kiệt, Hải Châu, Đà Nẵng; à nhầm, số mười lăm Lý Thường Kiệt, chị trả tiền khi nhận.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "579a73dca027",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S212-T004",
+      "speaker": "A",
+      "text": "Chị Tâm, em xác nhận đơn gồm 1 máy hâm sữa Fatz 4 chức năng giá 490.000đ và 1 hộp túi trữ sữa Sunmum 50 túi giá 119.000đ, tổng 609.000đ. Giao tới 51 Lý Thường Kiệt, Hải Châu, Đà Nẵng, chị thanh toán khi nhận; dự kiến giao trong 1–2 ngày làm việc. Chị xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_text": "Chị Tâm, em xác nhận đơn gồm một máy hâm sữa phát bốn chức năng giá bốn trăm chín mươi nghìn và một hộp túi trữ sữa săn mum năm mươi túi giá một trăm mười chín nghìn, tổng sáu trăm linh chín nghìn. Giao tới năm mươi mốt Lý Thường Kiệt, Hải Châu, Đà Nẵng, chị thanh toán khi nhận; dự kiến giao trong một đến hai ngày làm việc. Chị xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a59d4fba89e8",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "490.000đ",
+          "spoken": "bốn trăm chín mươi nghìn",
+          "value": 490000
+        },
+        {
+          "kind": "money",
+          "source": "119.000đ",
+          "spoken": "một trăm mười chín nghìn",
+          "value": 119000
+        },
+        {
+          "kind": "money",
+          "source": "609.000đ",
+          "spoken": "sáu trăm linh chín nghìn",
+          "value": 609000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-MON",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-MB-MON",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-BAG",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-MB-BAG",
+            "in_stock": true,
+            "qty": 60
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0965384535",
+            "address": "51 Lý Thường Kiệt, Hải Châu, Đà Nẵng",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-MB-MON",
+                "list_price_vnd": 490000,
+                "final_price_vnd": 490000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-MB-BAG",
+                "list_price_vnd": 119000,
+                "final_price_vnd": 119000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  490000
+                ],
+                "line_total_vnd": 490000
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  119000
+                ],
+                "line_total_vnd": 119000
+              }
+            ],
+            "total_vnd": 609000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": false,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S212-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em.",
+      "spoken_text": "Ừ đúng rồi em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2ccd2ba4b98a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S212-T006",
+      "speaker": "A",
+      "text": "Dạ đơn của chị đã tạo thành công, mã OD600007; dự kiến giao ngày 22/10 ạ.",
+      "spoken_text": "Dạ đơn của chị đã tạo thành công, mã ô đê sáu trăm nghìn không trăm linh bảy; dự kiến giao ngày hai mươi hai tháng mười ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b0a3ec42666d",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600007",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh bảy",
+          "value": "OD600007"
+        },
+        {
+          "kind": "date",
+          "source": "22/10",
+          "spoken": "hai mươi hai tháng mười",
+          "value": "22/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0965384535",
+            "lines": [
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1,
+                "price_vnd": 490000
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 1,
+                "price_vnd": 119000
+              }
+            ],
+            "payment": "COD",
+            "address": "51 Lý Thường Kiệt, Hải Châu, Đà Nẵng",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600007",
+            "status": "created",
+            "total_vnd": 609000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "blocked price said for the wrong product [('sunmum 50 túi', 490000)]",
+    "blocked order.create: read_back_address"
+  ],
+  "simulator_log": {
+    "scenario_id": "J094",
+    "call": "call_2",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chot_don",
+    "n_turns": 6,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

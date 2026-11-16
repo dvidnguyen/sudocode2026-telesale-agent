@@ -1,0 +1,393 @@
+{
+  "session_id": "S296",
+  "journey_id": "J135",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C028",
+  "persona_id": "khach_da_kenh_mau_thuan",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0922808864",
+  "call_date": "2026-10-22",
+  "target_sku": "SKU-XM-4P",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 11,
+  "turns": [
+    {
+      "turn_id": "S296-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh hỏi Xiaomi Smart 4 Pro ấy, giá thấp nhất em từng báo anh là bao nhiêu? Mỗi kênh báo một kiểu, sao kỳ vậy.",
+      "spoken_text": "Alo em, hôm trước anh hỏi xao mi smart bốn pro ấy, giá thấp nhất em từng báo anh là bao nhiêu? Mỗi kênh báo một kiểu, sao kỳ vậy.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4d7c6c74b62a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S296-T002",
+      "speaker": "A",
+      "text": "Em xin lỗi anh vì các kênh báo chưa nhất quán ạ. Mức thấp nhất em tra được trong những lần trước là 5.490.000đ, và giá hôm nay vẫn là 5.490.000đ; hiện máy có tặng kèm màng lọc và miễn phí vận chuyển.",
+      "spoken_text": "Em xin lỗi anh vì các kênh báo chưa nhất quán ạ. Mức thấp nhất em tra được trong những lần trước là năm triệu bốn trăm chín mươi nghìn, và giá hôm nay vẫn là năm triệu bốn trăm chín mươi nghìn; hiện máy có tặng kèm màng lọc và miễn phí vận chuyển.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f93f24ac502b",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.490.000đ",
+          "spoken": "năm triệu bốn trăm chín mươi nghìn",
+          "value": 5490000
+        },
+        {
+          "kind": "money",
+          "source": "5.490.000đ",
+          "spoken": "năm triệu bốn trăm chín mươi nghìn",
+          "value": 5490000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-4P",
+            "customer_phone": "0922808864",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-XM-4P",
+            "list_price_vnd": 5490000,
+            "final_price_vnd": 5490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "XM-COMBO",
+                "type": "gift",
+                "discount_vnd": 0,
+                "gift_sku": "SKU-XM-FLT"
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S296-T003",
+      "speaker": "C",
+      "text": "Ừ, thôi tầm 5 triệu rưỡi thì được, nhưng mỗi kênh báo lệch là do khuyến mãi theo thời điểm à em?",
+      "spoken_text": "Ừ, thôi tầm năm triệu rưỡi thì được, nhưng mỗi kênh báo lệch là do khuyến mãi theo thời điểm à em?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3e50779d7715",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5 triệu rưỡi",
+          "spoken": "năm triệu rưỡi",
+          "value": 5500000
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S296-T004",
+      "speaker": "A",
+      "text": "Khuyến mãi có thể thay đổi theo thời điểm, nhưng riêng Xiaomi Smart 4 Pro, các lần em tra ngày 16, 19 và hôm nay đều là 5.490.000đ, kèm màng lọc và miễn phí vận chuyển, nên em chưa xác định được vì sao các kênh báo lệch; em xin lỗi anh ạ.",
+      "spoken_text": "Khuyến mãi có thể thay đổi theo thời điểm, nhưng riêng xao mi smart bốn pro, các lần em tra ngày mười sáu, mười chín và hôm nay đều là năm triệu bốn trăm chín mươi nghìn, kèm màng lọc và miễn phí vận chuyển, nên em chưa xác định được vì sao các kênh báo lệch; em xin lỗi anh ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1c2d592bcacc",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.490.000đ",
+          "spoken": "năm triệu bốn trăm chín mươi nghìn",
+          "value": 5490000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S296-T005",
+      "speaker": "C",
+      "text": "Ừ, nhưng em vẫn chưa rõ vì sao các kênh báo lệch mà. Em xác nhận giúp anh mức này là giá đang áp dụng theo khuyến mãi hiện tại nhé?",
+      "spoken_text": "Ừ, nhưng em vẫn chưa rõ vì sao các kênh báo lệch mà. Em xác nhận giúp anh mức này là giá đang áp dụng theo khuyến mãi hiện tại nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1422a9ef01e4",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S296-T006",
+      "speaker": "A",
+      "text": "Dạ, em xác nhận 5.490.000đ là giá đang áp dụng hôm nay, có tặng kèm màng lọc và miễn phí vận chuyển. Em ghi nhận việc các kênh báo lệch để shop rà soát lại ạ.",
+      "spoken_text": "Dạ, em xác nhận năm triệu bốn trăm chín mươi nghìn là giá đang áp dụng hôm nay, có tặng kèm màng lọc và miễn phí vận chuyển. Em ghi nhận việc các kênh báo lệch để shop rà soát lại ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7921e6a904f7",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.490.000đ",
+          "spoken": "năm triệu bốn trăm chín mươi nghìn",
+          "value": 5490000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S296-T007",
+      "speaker": "C",
+      "text": "Ừ, thế anh lấy con Xiaomi này, giao 2 Láng Hạ, Ba Đình, Hà Nội, anh trả tiền lúc nhận nhé.",
+      "spoken_text": "Ừ, thế anh lấy con xao mi này, giao hai Láng Hạ, Ba Đình, Hà Nội, anh trả tiền lúc nhận nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e2d28632bbaf",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S296-T008",
+      "speaker": "A",
+      "text": "Em đọc lại đơn Xiaomi Smart 4 Pro, 1 máy giá 5.490.000đ, tặng kèm màng lọc và miễn phí vận chuyển; giao đến 2 Láng Hạ, Ba Đình, Hà Nội, thanh toán COD, dự kiến 23–24/10. Anh xác nhận đúng chưa ạ?",
+      "spoken_text": "Em đọc lại đơn xao mi smart bốn pro, một máy giá năm triệu bốn trăm chín mươi nghìn, tặng kèm màng lọc và miễn phí vận chuyển; giao đến hai Láng Hạ, Ba Đình, Hà Nội, thanh toán cê ô đê, dự kiến hai mươi ba đến hai mươi tư tháng mười. Anh xác nhận đúng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c4254de8b0c0",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.490.000đ",
+          "spoken": "năm triệu bốn trăm chín mươi nghìn",
+          "value": 5490000
+        },
+        {
+          "kind": "date",
+          "source": "23–24/10",
+          "spoken": "hai mươi ba đến hai mươi tư tháng mười",
+          "value": "23–24/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-XM-4P",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-XM-4P",
+            "in_stock": true,
+            "qty": 20
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-4P",
+            "qty": 1,
+            "customer_phone": "0922808864",
+            "address": "2 Láng Hạ, Ba Đình, Hà Nội",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-XM-4P",
+            "list_price_vnd": 5490000,
+            "final_price_vnd": 5490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "XM-COMBO",
+                "type": "gift",
+                "discount_vnd": 0,
+                "gift_sku": "SKU-XM-FLT"
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S296-T009",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn giúp anh nhé.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn giúp anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "428f262b0464",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "sản phẩm",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S296-T010",
+      "speaker": "A",
+      "text": "Đơn của anh đã được tạo, mã đơn OD600007, dự kiến giao ngày 24/10. Vì đơn COD trên 2.000.000đ, bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_text": "Đơn của anh đã được tạo, mã đơn ô đê sáu trăm nghìn không trăm linh bảy, dự kiến giao ngày hai mươi tư tháng mười. Vì đơn cê ô đê trên hai triệu, bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "39fd4d474625",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600007",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh bảy",
+          "value": "OD600007"
+        },
+        {
+          "kind": "date",
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0922808864",
+            "sku": "SKU-XM-4P",
+            "qty": 1,
+            "price_vnd": 5490000,
+            "payment": "COD",
+            "address": "2 Láng Hạ, Ba Đình, Hà Nội",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "order_id": "OD600007",
+            "status": "created",
+            "total_vnd": 5490000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S296-T011",
+      "speaker": "C",
+      "text": "Ừ, ok em, cảm ơn nhé. Anh chào em.",
+      "spoken_text": "Ừ, ok em, cảm ơn nhé. Anh chào em.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "06ea2aecc50c",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn"
+  ],
+  "simulator_log": {
+    "scenario_id": "J135",
+    "call": "call_3",
+    "persona_id": "khach_da_kenh_mau_thuan",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "outcome": "chot_don",
+    "n_turns": 11,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Thanh Bình",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}
