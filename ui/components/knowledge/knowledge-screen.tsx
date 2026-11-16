@@ -47,7 +47,7 @@ export function KnowledgeScreen() {
   }
 
   return (
-    <ScrollArea className="min-h-0 flex-1">
+    <ScrollArea className="min-h-0 min-w-0 flex-1">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4">
         <div>
           <h1 className="text-xl font-semibold">Tri thức</h1>

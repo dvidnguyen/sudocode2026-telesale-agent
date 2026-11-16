@@ -18,8 +18,8 @@ export function CatalogTab({ catalog }: { catalog: Catalog }) {
               <TableRow>
                 <TableHead className="w-36">Mã</TableHead>
                 <TableHead className="w-[32%]">Tên</TableHead>
-                <TableHead className="w-24">Loại</TableHead>
-                <TableHead className="w-[26%]">Áp cho</TableHead>
+                <TableHead className="hidden w-24 md:table-cell">Loại</TableHead>
+                <TableHead className="hidden w-[26%] lg:table-cell">Áp cho</TableHead>
                 <TableHead className="w-44">Hiệu lực</TableHead>
                 <TableHead className="w-24">Trạng thái</TableHead>
               </TableRow>
@@ -31,10 +31,10 @@ export function CatalogTab({ catalog }: { catalog: Catalog }) {
                   <TableRow key={p.promo_code}>
                     <TableCell className="font-mono text-xs">{p.promo_code}</TableCell>
                     <TableCell className="whitespace-normal">{p.name}</TableCell>
-                    <TableCell>
+                    <TableCell className="hidden md:table-cell">
                       <Badge variant="secondary">{p.type}</Badge>
                     </TableCell>
-                    <TableCell className="font-mono text-xs whitespace-normal">{p.applies_to.join(", ")}</TableCell>
+                    <TableCell className="hidden font-mono text-xs whitespace-normal lg:table-cell">{p.applies_to.join(", ")}</TableCell>
                     <TableCell className="text-xs tabular-nums">
                       {p.start} → {p.end}
                     </TableCell>
@@ -54,12 +54,12 @@ export function CatalogTab({ catalog }: { catalog: Catalog }) {
           <Table className="table-fixed">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-40">SKU</TableHead>
+                <TableHead className="w-44">SKU</TableHead>
                 <TableHead>Tên</TableHead>
-                <TableHead className="w-48">Nhóm</TableHead>
+                <TableHead className="hidden w-44 lg:table-cell">Nhóm</TableHead>
                 <TableHead className="w-28 text-right">Giá niêm yết</TableHead>
-                <TableHead className="w-20 text-right">Tồn</TableHead>
-                <TableHead className="w-24 text-right">Biến thể</TableHead>
+                <TableHead className="w-16 text-right">Tồn</TableHead>
+                <TableHead className="hidden w-20 text-right md:table-cell">Biến thể</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -67,10 +67,10 @@ export function CatalogTab({ catalog }: { catalog: Catalog }) {
                 <TableRow key={p.sku}>
                   <TableCell className="font-mono text-xs">{p.sku}</TableCell>
                   <TableCell className="whitespace-normal">{p.name}</TableCell>
-                  <TableCell className="text-xs text-muted-foreground">{p.category}</TableCell>
+                  <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">{p.category}</TableCell>
                   <TableCell className="text-right tabular-nums">{vnd(p.list_price_vnd)}</TableCell>
                   <TableCell className="text-right tabular-nums">{p.stock ?? "–"}</TableCell>
-                  <TableCell className="text-right tabular-nums">{p.variants?.length ?? 0}</TableCell>
+                  <TableCell className="hidden text-right tabular-nums md:table-cell">{p.variants?.length ?? 0}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

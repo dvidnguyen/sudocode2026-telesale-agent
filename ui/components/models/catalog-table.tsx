@@ -31,9 +31,9 @@ function PriceCell({ model, onSaved, onError }: { model: LlmModel; onSaved: (m: 
 
   return (
     <div className="flex items-center gap-1.5">
-      <Input type="number" min={0} step="0.01" value={pin} onChange={(e) => setPin(e.target.value)} className="h-8 w-20 tabular-nums" aria-label="Giá vào / 1M" placeholder="–" />
-      <Input type="number" min={0} step="0.01" value={pout} onChange={(e) => setPout(e.target.value)} className="h-8 w-20 tabular-nums" aria-label="Giá ra / 1M" placeholder="–" />
-      <Button variant="outline" size="sm" onClick={() => void save()} disabled={!dirty || saving}>
+      <Input type="number" min={0} step="0.01" value={pin} onChange={(e) => setPin(e.target.value)} className="h-8 w-16 min-w-0 tabular-nums" aria-label="Giá vào / 1M" placeholder="–" />
+      <Input type="number" min={0} step="0.01" value={pout} onChange={(e) => setPout(e.target.value)} className="h-8 w-16 min-w-0 tabular-nums" aria-label="Giá ra / 1M" placeholder="–" />
+      <Button variant="outline" size="xs" onClick={() => void save()} disabled={!dirty || saving}>
         {saving ? <Spinner /> : "Lưu"}
       </Button>
     </div>
@@ -53,32 +53,32 @@ export function CatalogTable({ models, onChange, onError }: { models: LlmModel[]
   }
 
   return (
-    <Table>
+    <Table className="table-fixed">
       <TableHeader>
         <TableRow>
-          <TableHead className="w-28">Provider</TableHead>
+          <TableHead className="w-24">Provider</TableHead>
           <TableHead>Model</TableHead>
-          <TableHead className="w-24">Loại</TableHead>
-          <TableHead className="w-24">Tool-call</TableHead>
-          <TableHead className="w-64">Giá / 1M token (vào · ra, USD)</TableHead>
-          <TableHead className="w-28">Trạng thái</TableHead>
+          <TableHead className="hidden w-24 md:table-cell">Loại</TableHead>
+          <TableHead className="hidden w-24 lg:table-cell">Tool-call</TableHead>
+          <TableHead className="w-52">Giá / 1M (vào · ra, USD)</TableHead>
+          <TableHead className="w-24">Trạng thái</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {models.map((m) => (
           <TableRow key={m.id}>
-            <TableCell className="text-muted-foreground">{m.provider}</TableCell>
-            <TableCell>
+            <TableCell className="truncate text-muted-foreground">{m.provider}</TableCell>
+            <TableCell className="max-w-0 whitespace-normal">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-medium">{m.model}</span>
                 {m.source === "discovered" ? <Badge variant="outline">Mới phát hiện</Badge> : null}
                 {m.note ? <span className="text-xs text-muted-foreground">{m.note}</span> : null}
               </div>
             </TableCell>
-            <TableCell>
+            <TableCell className="hidden md:table-cell">
               <Badge variant="secondary">{m.kind}</Badge>
             </TableCell>
-            <TableCell>{m.tool_call ? <Badge variant="outline"><Check data-icon="inline-start" />Có</Badge> : <Badge variant="ghost"><Minus data-icon="inline-start" />Không</Badge>}</TableCell>
+            <TableCell className="hidden lg:table-cell">{m.tool_call ? <Badge variant="outline"><Check data-icon="inline-start" />Có</Badge> : <Badge variant="ghost"><Minus data-icon="inline-start" />Không</Badge>}</TableCell>
             <TableCell>{m.kind === "embedding" ? <span className="text-muted-foreground">chạy local</span> : <PriceCell key={`${m.id}-${m.updated_at}`} model={m} onSaved={onChange} onError={onError} />}</TableCell>
             <TableCell>
               <label className="flex items-center gap-2 text-sm">

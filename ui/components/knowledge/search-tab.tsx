@@ -68,7 +68,7 @@ export function SearchTab({ onError }: { onError: (m: string) => void }) {
                   <TableHead className="w-[45%]">Chunk</TableHead>
                   <TableHead className="w-20 text-right">Điểm</TableHead>
                   <TableHead className="w-56">Agent</TableHead>
-                  <TableHead className="w-32">Metadata</TableHead>
+                  <TableHead className="hidden w-32 md:table-cell">Metadata</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -81,7 +81,7 @@ export function SearchTab({ onError }: { onError: (m: string) => void }) {
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{c.score.toFixed(2)}</TableCell>
                     <TableCell className="whitespace-normal">{c.kept ? <Badge>đưa cho agent</Badge> : <span className="text-xs">loại: {c.reason}</span>}</TableCell>
-                    <TableCell>
+                    <TableCell className="hidden md:table-cell">
                       <Badge variant={KB_STATUS_VARIANT[c.meta_status]}>{KB_STATUS_LABEL[c.meta_status]}</Badge>
                     </TableCell>
                   </TableRow>
