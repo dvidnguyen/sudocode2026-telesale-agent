@@ -1,6 +1,10 @@
 """Repo-wide test settings."""
 
+import asyncio
 import os
+import sys
+
+import pytest
 
 # Unit tests never load the ~800 MB seq2seq normalization model; set it to "on" to test with the model.
 os.environ.setdefault("HARNESS_NORMALIZATION_MODEL", "off")
@@ -10,3 +14,10 @@ os.environ.setdefault("HARNESS_NORMALIZATION_MODEL", "off")
 # tests that need a mode pass it to `Judge(...)` or use monkeypatch.setenv.
 for _name in ("HARNESS_JUDGE", "HARNESS_JUDGE_VERIFY", "HARNESS_JUDGE_APPROVE"):
     os.environ[_name] = ""
+
+
+@pytest.fixture(scope="session")
+def event_loop_policy():
+    if sys.platform == "win32":
+        return asyncio.WindowsSelectorEventLoopPolicy()
+    return asyncio.DefaultEventLoopPolicy()
