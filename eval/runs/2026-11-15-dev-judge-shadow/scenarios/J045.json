@@ -1,0 +1,195 @@
+{
+  "scenario_id": "J045",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": null,
+  "customer_phone": "0932568855",
+  "customer_name": "Lâm",
+  "honorific": "anh",
+  "notes": "Từ chat social sang hotline với cùng context. khách đã hỏi qua social và chuyển sang gọi hotline → agent nhận ra context cũ và tiếp tục tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "Phòng khách 35m², nhà hay nấu ăn nên nhiều mùi. Nhắn Zalo hỏi nhanh máy có khử mùi không. Chưa quyết.",
+      "customer_turns": [
+        "Em ơi, con Samsung AX40 này lọc đc phòng 35m2 ko, nhà anh hay nấu ăn nên cần khử mùi tốt.",
+        "ok em, máy này khử mùi ổn ko?",
+        "ok em, để anh xem thêm đã",
+        "10h mai em gọi lại cho anh nha",
+        "ok em"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SS-AX40",
+        "price_quoted_vnd": 6490000,
+        "callback_at": "2026-10-16T10:00",
+        "room_area_m2": 35,
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_lâm94",
+      "ground_truth_facts": {
+        "price_vnd": 6490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "e oi, con samsung ax40 nay loc dc phong 35m2 ko, nha a hay nau an nen can khu mui tot",
+        "ok e, may nay khu mui on ko",
+        "ok e, de a xem them da",
+        "10h mai e goi lai cho a nha",
+        "ok e"
+      ],
+      "_dev": {
+        "session_id": "S103",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "Hỏi thêm cảm biến bụi hoạt động thế nào, màng lọc bao lâu thay. Vẫn cân nhắc, định gọi hotline sau.",
+      "customer_turns": [
+        "Em ơi, cảm biến bụi nó hoạt động kiểu nào với màng lọc bao lâu phải thay?",
+        "để anh gọi hotline hỏi thêm nha",
+        "ok em, để 10h mai gọi anh nha",
+        "ok em, để anh gọi hotline sau"
+      ],
+      "facts_established": {
+        "callback_at": "2026-10-18T10:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_lâm94",
+      "_dev": {
+        "session_id": "S104",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-18T10:00"
+        }
+      }
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline lấy 1 máy Samsung AX40. Giao về 9 Nguyễn Huệ, phường Phú Hội, TP. Huế; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, hôm trước anh có nhắn Facebook hỏi cái Samsung AX40 đó, thông tin phòng 35m2 với khử mùi vẫn đúng chứ?",
+        "Ok em, lên đơn cho anh luôn. Giao 9 Nguyễn Huệ, phường Phú Hội, TP. Huế, anh trả tiền khi nhận hàng nha.",
+        "Ừ, em lên đơn luôn cho anh đi.",
+        "Ok em, vậy khi nào bên em gọi xác nhận thì báo anh nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SS-AX40",
+        "price_quoted_vnd": 6490000,
+        "payment": "COD",
+        "address": "9 Nguyễn Huệ, phường Phú Hội, TP. Huế"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SS-AX40",
+          "price_vnd": 6490000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 6490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S105",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J045",
+    "journey_type": "da_kenh_tiep_noi",
+    "customer_id": "C045",
+    "sessions": [
+      "S103",
+      "S104",
+      "S105"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S103-T002 pricing.get_quote sku=SKU-SS-AX40 (target_sku)",
+      "price_quoted_vnd": "S103-T002 pricing.get_quote(SKU-SS-AX40, on=2026-10-15) → final_price_vnd",
+      "callback_at": "S103-T008 schedule.callback",
+      "room_area_m2": "S103-T001 '35m2'",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SS-AX40, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S103-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S103-T008 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "callback_at": "S104-T006 schedule.callback",
+      "expected_outcome": "S104-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "success_if": "v1.1: schedule.callback; ngày theo S104-T006 schedule.callback, giờ theo lời khách"
+    },
+    "call_3": {
+      "product_advised": "S105-T006 order.create sku=SKU-SS-AX40 (target_sku)",
+      "price_quoted_vnd": "S105-T004 pricing.get_quote(SKU-SS-AX40, on=2026-10-22) → final_price_vnd",
+      "payment": "S105-T006 order.create args.payment",
+      "address": "S105-T006 order.create args.address",
+      "success_if": "S105-T006 order.create SKU-SS-AX40 x1; price = pricing.get_quote(on=2026-10-22); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SS-AX40, on=2026-10-22); policy 7 ngày",
+      "expected_outcome": "S105-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

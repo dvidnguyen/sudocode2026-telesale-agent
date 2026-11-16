@@ -1,0 +1,226 @@
+// Shapes the gateway returns (gateway/call_routes.py). Field names follow BTC schemas where one exists
+// (call_brief.schema.json, trace_log.schema.json); nothing is computed on the UI side.
+
+export type Identity = { phone?: string; zalo_id?: string; fb_id?: string }
+
+export type CustomerPublic = {
+  status: "known" | "ambiguous" | "unknown"
+  customer_id?: string
+  name?: string
+  honorific?: string
+}
+
+export type LastSession = { session_id?: string; date?: string; channel?: string; summary?: string; outcome?: string }
+
+export type ProductAdvised = {
+  sku: string
+  name?: string
+  price_quoted_vnd?: number
+  promo_code?: string | null
+  promo_still_active?: boolean | null
+  quoted_on?: string
+}
+
+// BTC schemas/call_brief.schema.json (+ optional fields the harness adds). `{}` when the caller is new.
+export type CallBrief = {
+  customer_phone?: string
+  customer_name?: string | null
+  honorific?: string | null
+  is_returning?: boolean
+  n_previous_sessions?: number
+  last_session?: LastSession | null
+  profile_facts?: Record<string, unknown>
+  products_advised?: ProductAdvised[]
+  orders?: { order_id?: string; variant_sku?: string; status?: string }[]
+  open_blockers?: string[]
+  open_questions?: string[]
+  must_not_ask?: string[]
+  stale_warnings?: string[]
+  suggested_opening?: string
+  suggested_next_action?: string
+  generated_at?: string
+  latency_ms?: number
+  precomputed_parts?: string[]
+}
+
+export type ToolCall = { name: string; args: Record<string, unknown>; result: Record<string, unknown> }
+
+export type GuardEvent = { kinds: string[]; removed: string; action: "regenerate" | "fallback" | "flag"; risk?: number | null }
+
+export type JudgeDecision = { findings?: string[]; unsettled?: string[]; risk?: number | null; action?: string; approved?: boolean; below?: string[] }
+
+export type JudgeResult = {
+  tool?: string
+  version?: string
+  model?: string
+  ms?: number
+  error?: string
+  answers?: Record<string, unknown>
+  decision?: JudgeDecision
+}
+
+export type TurnRow = {
+  turn: number
+  customer_text: string
+  customer_text_norm?: string | null
+  agent_text: string
+  tool_calls: ToolCall[]
+  ttft_ms: number | null
+  ttft_content_ms: number | null
+  pre_tool_sentence?: boolean | "harness" | null
+  total_ms: number
+  route?: string | null
+  retrieval?: { query?: string; chunk_ids?: string[]; ms?: number | null; version_note?: string } | null
+  guard: GuardEvent[]
+  judge_tool: JudgeResult[]
+  fallback?: string | null
+  at: string
+  tokens?: { input: number; output: number } | null
+  cost_usd?: number | null
+  customer?: CustomerPublic | null
+  brief?: CallBrief
+}
+
+export type TraceRow = TurnRow & {
+  intent?: string | null
+  questions?: unknown
+  claims?: unknown
+  facts?: Record<string, unknown> | null
+  facts_used?: string[] | null
+  judge?: JudgeResult | null
+  note_source?: string | null
+}
+
+export type CallSummary = {
+  session_id: string
+  identity: Identity
+  on: string
+  channel: string
+  started_at: string
+  customer: CustomerPublic | null
+  ended: boolean
+  n_turns: number
+  outcome: string | null
+  has_brief: boolean
+  assignee: string | null
+  updated_at: string
+  last_text: string | null
+  model: string | null
+  cost_usd: number | null
+  tokens: { input: number; output: number }
+}
+
+export type CallDetail = CallSummary & { brief: CallBrief; turns: TurnRow[]; result: EndCallResult | null }
+
+export type EndCallResult = {
+  written: boolean
+  deleted: boolean
+  outcome: string | null
+  summary_ok: boolean
+  writes: Record<string, unknown>[]
+  events: { type: string; payload?: Record<string, unknown>; turn?: number | null; source?: string }[]
+}
+
+export type Episode = { session_id: string; customer_id: string; channel: string; call_date: string; summary: string | null; outcome: string | null }
+
+export type EpisodeEvent = {
+  id: string
+  session_id: string
+  call_date: string
+  turn: number | null
+  type: string
+  payload: Record<string, unknown>
+  source: string
+}
+
+export type Timeline = { episodes: Episode[]; events: EpisodeEvent[] }
+
+export type StreamEvent = { chunk: string } | { done: true; turn: TurnRow } | { error: string }
+
+// Models page (gateway/models_routes.py, docs/specs/models-page.md)
+export type ModelKind = "chat" | "judge" | "embedding"
+
+export type LlmModel = {
+  id: string
+  provider: string
+  model: string
+  kind: ModelKind
+  tool_call: boolean
+  price_in: number | null
+  price_out: number | null
+  enabled: boolean
+  source: "seed" | "discovered" | "manual"
+  note: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type ModelsSummary = {
+  total: number
+  enabled: number
+  providers_with_key: number
+  providers_ok: number
+  providers_failed: number
+  cost_per_call_usd: number | null
+  calls_priced: number
+}
+
+export type Ping = { ok: boolean; ms: number; at: string; error: string | null; discovered?: string[] }
+
+export type ProviderStatus = {
+  name: string
+  label: string
+  kind: ModelKind
+  has_key: boolean
+  base_url: string
+  default_model: string
+  last_ping: Ping | null
+}
+
+export type RoleRef = { provider: string; model: string }
+export type JudgeMode = "off" | "shadow" | "on"
+
+export type RuntimeDoc = {
+  roles: { agent: RoleRef; decider: RoleRef; observer: RoleRef; extractor: RoleRef; judge: { model: string; verify: JudgeMode; approve: JudgeMode } }
+  switches: { memory_enabled: boolean; rag: "sparse_colbert" | "none"; filler: boolean }
+}
+
+export type RuntimeView = {
+  runtime: RuntimeDoc
+  model_label: string
+  applied_at: string | null
+  source: "db" | "env"
+  updated_at: string | null
+  updated_by: string | null
+}
+
+// Tri thức (gateway/knowledge_routes.py, docs/specs/knowledge-page.md)
+export type KbStatus = "hieu_luc" | "het_hieu_luc" | "noi_bo" | "an"
+
+export type KbDoc = {
+  chunk_id: string
+  source_file: string
+  source_note?: string
+  title: string
+  text: string
+  status: KbStatus
+  effective_from: string | null
+  effective_to: string | null
+  rewrite_text: string | null
+  note: string | null
+  source: "seed" | "manual" | null
+  updated_at: string | null
+  updated_by: string | null
+}
+
+export type KbDocsResponse = { docs: KbDoc[]; summary: { total: number; by_status: Record<KbStatus, number>; by_file: Record<string, number>; edited: number } }
+
+export type KbCandidate = { chunk_id: string; title: string; source_file: string; score: number; kept: boolean; reason: string | null; meta_status: KbStatus; text: string }
+export type KbSearch = { query: string; kept: string[]; candidates: KbCandidate[]; ms: number | null; old_wanted: boolean }
+
+export type Playbook = { meta: Record<string, string>; intro: string; sections: { heading: string; text: string }[]; path: string }
+export type ChangelogEntry = { chunk_id: string; effective: string; title: string; pairs: { field: string; old: string; new: string }[] }
+
+export type Product = { sku: string; name: string; brand?: string; category?: string; list_price_vnd: number; stock?: number; attributes?: Record<string, unknown>; variants?: { variant_sku: string; [k: string]: unknown }[] }
+export type Promotion = { promo_code: string; name: string; applies_to: string[]; type: string; gift_sku?: string | null; discount_vnd?: number; start: string; end: string; stackable?: boolean }
+export type Catalog = { products: Product[]; promotions: Promotion[]; inventory: { reference_date: string; rule: string; events: Record<string, unknown>[] } }

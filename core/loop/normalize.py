@@ -26,7 +26,14 @@ from __future__ import annotations
 import logging
 import os
 import re
+import unicodedata
 from functools import lru_cache
+
+
+def fold(text: str) -> str:
+    """Lower-case, no diacritics: rule patterns written in ASCII match unaccented chat ("con hang ko") too."""
+    text = unicodedata.normalize("NFD", (text or "").replace("đ", "d").replace("Đ", "D"))
+    return "".join(c for c in text if unicodedata.category(c) != "Mn").lower()
 
 log = logging.getLogger(__name__)
 

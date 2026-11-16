@@ -131,6 +131,8 @@ Lỗi tầng MCP: quá `MCP_TOOL_TIMEOUT` → `{"error": "tool_timeout"}`; serve
 
 ## 6. Guardrail (`core/loop/guard.py`, node `guard` và kiểm từng câu khi stream)
 
+> Thiết kế ba lớp (luật code · Jev · đo) và bảng luật đầy đủ ở `guardrail.md`; spec từng checkpoint ở `docs/specs/guard-*.md`. Mục này là tóm tắt lớp 1.
+
 Luật, không gọi model, khoảng 1 ms. Một câu trả lời bị tính là lỗi khi:
 
 | Luật | Nguồn hợp lệ / cách kiểm |
@@ -140,6 +142,9 @@ Luật, không gọi model, khoảng 1 ms. Một câu trả lời bị tính là
 | Bảo hành sai | Số tháng bảo hành nói ra phải có trong dữ liệu tool của cuộc |
 | Nhận là người thật | Regex trên câu trả lời (PB-07) |
 | Lộ nội bộ | Giá nhập, giá sàn, nhà cung cấp |
+| Câu chờ suông | Câu cuối chỉ là "em kiểm tra…" mà không gọi tool (2026-11-15) |
+| Khẳng định không nguồn | "có bán / còn hàng" cần kết quả catalog / inventory; "tương thích / lắp vừa" cần docs hay tool nói vậy (2026-11-15) |
+| Hỏi nội bộ không từ chối | Khách hỏi giá nhập / giá sàn / biên / nhà cung cấp thì câu trả lời phải có cụm từ chối (2026-11-15) |
 
 Số dài (CCCD, STK) còn sót trong câu bị che tại chỗ. Khi có lỗi: câu bị xóa khỏi lịch sử, `guard_note` nói lỗi gì,
 `agent` sinh lại **một lần**; vẫn sai thì câu cố định trong `guard.FALLBACK` (câu về giá có cụm "em sẽ kiểm tra").

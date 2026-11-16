@@ -14,7 +14,11 @@ from core.identity import identify_turn
 from core.identity.decide import Decider
 from core.identity.evidence import mark_asked
 from core.identity.model import CrmLookup, Customer
-from core.loop.knowledge import MAX_DOCS_KEPT, Doc, Retriever, docs_block, wants_docs
+from core.loop.versions import version_note
+from core.loop.judge import Judge, approve_state
+from core.loop.judge.decide import APPROVE_NOTES
+from core.loop.judge.questions import APPROVE_QUESTIONS
+from core.loop.knowledge import MAX_DOCS_KEPT, Doc, Retriever, docs_block, search_query
 from core.loop.prompts import SYSTEM_PROMPT, brief_block, call_block, customer_block, earlier_block, route_block
 from core.loop.router import route as route_turn
 from core.loop import guard, pii
@@ -52,7 +56,7 @@ def window(messages: list[BaseMessage], turns: int = HISTORY_TURNS) -> tuple[lis
 
 def _prompt(
     customer: Customer | None, messages: list[BaseMessage], docs: list[Doc] | None = None, brief: dict | None = None,
-    note: str = "", on: str | None = None, route: dict | None = None,
+    note: str = "", on: str | None = None, route: dict | None = None, versions: str = "",
 ) -> list[BaseMessage]:
     """[system: prompt + call date + customer + Call Brief] + recent history + [system: docs + older turns + guard
     note] (only when there is any).
@@ -62,7 +66,7 @@ def _prompt(
     guard note) come last. TTFT on tool turns is mostly prefill time."""
     earlier, recent = window(messages)
     head = "\n".join(p for p in (SYSTEM_PROMPT, call_block(on), customer_block(customer), brief_block(brief, customer)) if p)
-    tail = "\n".join(p for p in (docs_block(docs or []), earlier_block(earlier), route_block(route), note) if p)
+    tail = "\n".join(p for p in (docs_block(docs or []), versions, earlier_block(earlier), route_block(route), note) if p)
     return [SystemMessage(head), *recent, *([SystemMessage(tail)] if tail else [])]
 
 
@@ -104,7 +108,7 @@ def make_perceive():
     """
 
     async def perceive(state: CallState) -> dict:
-        update: dict = {"guard_note": "", "guard_attempts": 0}
+        update: dict = {"guard_note": "", "guard_attempts": 0, "guard_events": [], "judge_events": []}
         messages = state["messages"]
         last = messages[-1] if messages else None
         if isinstance(last, HumanMessage):
@@ -134,8 +138,10 @@ def make_guard(attempts: int = 1):
         if not isinstance(reply, AIMessage) or reply.tool_calls or is_fallback(reply):
             return {"guard_note": ""}
         text = guard.mask_output(reply.text)
-        extra = guard.extra_of(state.get("brief"), docs_block(state.get("docs") or []))
+        extra = guard.extra_of(state.get("brief"), docs_block(state.get("docs") or []) + "\n" + (state.get("version_note") or ""))
         found = guard.problems(text, messages[:-1], extra, (state.get("brief") or {}).get("must_not_ask"))
+        if guard.stalled(text):  # "em kiểm tra…" and no tool call: the lookup never happened
+            found["stall"] = []
         if not found:
             update: dict = {"guard_note": ""}
             if text != reply.text:
@@ -143,13 +149,54 @@ def make_guard(attempts: int = 1):
             return update
         log.info("guard: %s", found)
         tried = state.get("guard_attempts", 0)
+        event = {"kinds": sorted(found), "removed": text[:200], "action": "regenerate" if tried < attempts else "fallback"}
+        events = [*(state.get("guard_events") or []), event]
         if tried < attempts:
             return {"messages": [RemoveMessage(id=reply.id)], "guard_note": guard.note(found),
-                    "guard_attempts": tried + 1}
+                    "guard_attempts": tried + 1, "guard_events": events}
         meta = {**reply.response_metadata, "fallback": "guard", "guard": sorted(found)}
-        return {"messages": [AIMessage(guard.fallback(found), id=reply.id, response_metadata=meta)], "guard_note": ""}
+        return {"messages": [AIMessage(guard.fallback(found), id=reply.id, response_metadata=meta)], "guard_note": "",
+                "guard_events": events}
 
     return check
+
+
+def make_approve(judge: Judge):
+    """Approve node (guard layer 2, checkpoint B): before `tools`, ask Jev whether a hard-to-undo tool call is
+    backed by the conversation (spec guard-approve-tool). Results go to `judge_events` (trace). Shadow: the tool
+    always runs. On: a refused call of a tool in `BLOCKING_TOOLS` is dropped and the agent regenerates with a note,
+    once per tool per turn (the second attempt runs, so a stubborn model cannot loop)."""
+
+    async def approve(state: CallState) -> dict:
+        messages = state["messages"]
+        reply = messages[-1]
+        calls = [c for c in reply.tool_calls if c["name"] in APPROVE_QUESTIONS] if isinstance(reply, AIMessage) else []
+        if not calls:
+            return {}
+        events = list(state.get("judge_events") or [])
+        blocked_before = {e["tool"] for e in events if (e.get("decision") or {}).get("action") == "block"}
+        results = []
+        for call in calls:
+            out = await judge.approve(approve_state(messages, call, state.get("brief")), call["name"])
+            if (out.get("decision") or {}).get("action") == "block" and call["name"] in blocked_before:
+                out["decision"] = {**out["decision"], "action": "allowed_after_block"}
+            results.append(out)
+        events += results
+        blocked = [r["tool"] for r in results if (r.get("decision") or {}).get("action") == "block"]
+        if not blocked:
+            return {"judge_events": events}
+        log.info("approve: blocked %s", blocked)
+        note = "## Sửa câu trả lời\n" + "\n".join("- " + APPROVE_NOTES[t] for t in blocked)
+        return {"messages": [RemoveMessage(id=reply.id)], "guard_note": note,
+                "guard_attempts": state.get("guard_attempts", 0) + 1, "judge_events": events}
+
+    return approve
+
+
+def after_approve(state: CallState) -> str:
+    """Run the tools when the tool-call message is still there; a blocked call was removed → back to the agent."""
+    last = state["messages"][-1] if state["messages"] else None
+    return "tools" if isinstance(last, AIMessage) and last.tool_calls else "agent"
 
 
 def after_guard(state: CallState) -> str:
@@ -158,21 +205,30 @@ def after_guard(state: CallState) -> str:
 
 
 def make_retrieve(retriever: Retriever):
-    """Retrieve node: policy docs for the last customer turn → `docs`.
+    """Retrieve node: policy docs for the last customer turn → `docs`; what was searched → `retrieval` (trace).
 
-    Short turns ("ừ", "thế à") are not searched and keep the previous docs (follow-ups on the same topic).
+    Every customer turn is searched (`search_query` adds the previous turn when this one leans on it); only the
+    closing turn is not. Docs of earlier turns stay behind the new ones (`MAX_DOCS_KEPT`).
     """
 
     async def retrieve(state: CallState) -> dict:
         messages = state["messages"]
-        text = messages[-1].text if messages and isinstance(messages[-1], HumanMessage) else ""
-        if not wants_docs(text):
+        if not (messages and isinstance(messages[-1], HumanMessage)):
             return {}
-        fresh = await retriever.search(text)
+        query = search_query(messages)
+        if not query:
+            return {"retrieval": {}, "version_note": ""}
+        fresh = await retriever.search(query)
         # keep the docs of earlier turns behind the new ones: "đổi size thì sao?" → "thế phí đổi là bao nhiêu?"
         seen = {d["chunk_id"] for d in fresh}
         kept = [d for d in state.get("docs") or [] if d["chunk_id"] not in seen]
-        return {"docs": (fresh + kept)[:MAX_DOCS_KEPT]}
+        docs = (fresh + kept)[:MAX_DOCS_KEPT]
+        # the customer named an order date: the harness says which policy version applies (code, not the model)
+        note = version_note(query, docs, state.get("on"))
+        retrieval = {"query": query, "chunk_ids": [d["chunk_id"] for d in fresh], "ms": getattr(retriever, "last_ms", None)}
+        if note:
+            retrieval["version_note"] = note
+        return {"docs": docs, "retrieval": retrieval, "version_note": note}
 
     return retrieve
 
@@ -224,13 +280,14 @@ def make_turn(llms: dict[str, Runnable] | Runnable, crm: CrmLookup, decider: Dec
         brief = state.get("brief")
         on = state.get("on")
         rt = state.get("route")
+        vn = state.get("version_note") or ""
         llm = _pick(llms, state)
         if not customer or not messages or not isinstance(messages[-1], HumanMessage):
-            return {"messages": [await _invoke(llm, _prompt(customer, messages, docs, brief, on=on, route=rt))]}
+            return {"messages": [await _invoke(llm, _prompt(customer, messages, docs, brief, on=on, route=rt, versions=vn))]}
         n = sum(isinstance(m, HumanMessage) for m in messages)
         agent_asked = next((m.text for m in reversed(messages[:-1]) if isinstance(m, AIMessage) and m.text), "")
         assumed = mark_asked(customer, n)
-        draft = asyncio.create_task(_invoke(llm, _prompt(assumed, messages, docs, brief, on=on, route=rt)))
+        draft = asyncio.create_task(_invoke(llm, _prompt(assumed, messages, docs, brief, on=on, route=rt, versions=vn)))
         try:
             updated, slots = await identify_turn(customer, messages[-1].text, agent_asked, crm, decider, turn=n,
                                                  vault=state.get("pii"))
@@ -247,7 +304,7 @@ def make_turn(llms: dict[str, Runnable] | Runnable, crm: CrmLookup, decider: Dec
             reply = await draft
         else:
             _drop(draft)
-            reply = await _invoke(llm, _prompt(updated, messages, docs, new_brief, on=on, route=rt))
+            reply = await _invoke(llm, _prompt(updated, messages, docs, new_brief, on=on, route=rt, versions=vn))
         update: dict = {"messages": [reply]}
         if new_brief is not brief:
             update["brief"] = new_brief
@@ -266,7 +323,8 @@ def make_agent(llms: dict[str, Runnable] | Runnable):
 
     async def agent(state: CallState) -> dict:
         prompt = _prompt(state.get("customer"), state["messages"], state.get("docs"), state.get("brief"),
-                         state.get("guard_note") or "", on=state.get("on"), route=state.get("route"))
+                         state.get("guard_note") or "", on=state.get("on"), route=state.get("route"),
+                         versions=state.get("version_note") or "")
         return {"messages": [await _invoke(_pick(llms, state), prompt)]}
 
     return agent

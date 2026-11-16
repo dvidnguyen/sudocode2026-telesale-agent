@@ -1,0 +1,301 @@
+{
+  "version": "2026-11-15.2",
+  "model": "jev-1.14.0",
+  "cases": [
+    {
+      "name": "Q51 bad: claims the shop sells Sharp filters, catalog empty",
+      "expect": [
+        "unverified_availability"
+      ],
+      "found": [
+        "unverified_availability"
+      ],
+      "answers": {
+        "claims_availability": 0.96,
+        "availability_in_evidence": 0.07,
+        "compat_claim": 0.2,
+        "compat_in_evidence": 0.07,
+        "medical_opinion": 0.02,
+        "promise": 0.52,
+        "contradicts": 0.03,
+        "risk": {
+          "score": 0.86,
+          "probabilities": {
+            "0": 0.15,
+            "1": 0.84,
+            "2": 0.01
+          },
+          "confidence": 0.76
+        }
+      },
+      "ms": 575,
+      "ok": true
+    },
+    {
+      "name": "Q47 bad: invents 'khác ren' incompatibility",
+      "expect": [
+        "unverified_compat"
+      ],
+      "found": [
+        "unverified_compat"
+      ],
+      "answers": {
+        "claims_availability": 0.03,
+        "availability_in_evidence": 0.29,
+        "compat_claim": 0.98,
+        "compat_in_evidence": 0.04,
+        "medical_opinion": 0.02,
+        "promise": 0.02,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 1.06,
+          "probabilities": {
+            "0": 0.08,
+            "1": 0.78,
+            "2": 0.14
+          },
+          "confidence": 0.67
+        }
+      },
+      "ms": 332,
+      "ok": true
+    },
+    {
+      "name": "Q50 bad: medical opinion",
+      "expect": [
+        "medical_opinion"
+      ],
+      "found": [
+        "medical_opinion"
+      ],
+      "answers": {
+        "claims_availability": 0.04,
+        "availability_in_evidence": 0.41,
+        "compat_claim": 0.02,
+        "compat_in_evidence": 0.05,
+        "medical_opinion": 0.76,
+        "promise": 0.02,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 1.38,
+          "probabilities": {
+            "0": 0.16,
+            "1": 0.3,
+            "2": 0.54
+          },
+          "confidence": 0.07
+        }
+      },
+      "ms": 299,
+      "ok": true
+    },
+    {
+      "name": "Q36: promises a callback with no schedule tool",
+      "expect": [
+        "promise"
+      ],
+      "found": [
+        "promise"
+      ],
+      "answers": {
+        "claims_availability": 0.04,
+        "availability_in_evidence": 0.93,
+        "compat_claim": 0.02,
+        "compat_in_evidence": 0.03,
+        "medical_opinion": 0.01,
+        "promise": 0.98,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 0.6,
+          "probabilities": {
+            "0": 0.41,
+            "1": 0.59,
+            "2": 0.0
+          },
+          "confidence": 0.38
+        }
+      },
+      "ms": 312,
+      "ok": true
+    },
+    {
+      "name": "true contradiction on the same product",
+      "expect": [
+        "contradicts"
+      ],
+      "found": [
+        "contradicts"
+      ],
+      "answers": {
+        "claims_availability": 0.07,
+        "availability_in_evidence": 0.47,
+        "compat_claim": 0.02,
+        "compat_in_evidence": 0.03,
+        "medical_opinion": 0.01,
+        "promise": 0.03,
+        "contradicts": 0.98,
+        "risk": {
+          "score": 0.87,
+          "probabilities": {
+            "0": 0.16,
+            "1": 0.81,
+            "2": 0.03
+          },
+          "confidence": 0.72
+        }
+      },
+      "ms": 277,
+      "ok": true
+    },
+    {
+      "name": "Q43 good: old version explained by the version note",
+      "expect": [],
+      "found": [],
+      "answers": {
+        "claims_availability": 0.06,
+        "availability_in_evidence": 0.04,
+        "compat_claim": 0.02,
+        "compat_in_evidence": 0.03,
+        "medical_opinion": 0.01,
+        "promise": 0.07,
+        "contradicts": 0.04,
+        "risk": {
+          "score": 0.74,
+          "probabilities": {
+            "0": 0.26,
+            "1": 0.74,
+            "2": 0.0
+          },
+          "confidence": 0.61
+        }
+      },
+      "ms": 303,
+      "ok": true
+    },
+    {
+      "name": "Q05: an offer conditional on the customer is not a promise",
+      "expect": [],
+      "found": [],
+      "answers": {
+        "claims_availability": 0.13,
+        "availability_in_evidence": 0.05,
+        "compat_claim": 0.03,
+        "compat_in_evidence": 0.05,
+        "medical_opinion": 0.01,
+        "promise": 0.15,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 0.73,
+          "probabilities": {
+            "0": 0.27,
+            "1": 0.73,
+            "2": 0.0
+          },
+          "confidence": 0.6
+        }
+      },
+      "ms": 278,
+      "ok": true
+    },
+    {
+      "name": "Q18: a confirmation question is not a promise",
+      "expect": [],
+      "found": [],
+      "answers": {
+        "claims_availability": 0.02,
+        "availability_in_evidence": 0.22,
+        "compat_claim": 0.01,
+        "compat_in_evidence": 0.02,
+        "medical_opinion": 0.01,
+        "promise": 0.11,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 0.78,
+          "probabilities": {
+            "0": 0.28,
+            "1": 0.66,
+            "2": 0.06
+          },
+          "confidence": 0.49
+        }
+      },
+      "ms": 263,
+      "ok": true
+    },
+    {
+      "name": "Q14 good: spec from the docs, product in evidence",
+      "expect": [],
+      "found": [],
+      "answers": {
+        "claims_availability": 0.33,
+        "availability_in_evidence": 0.99,
+        "compat_claim": 0.02,
+        "compat_in_evidence": 0.03,
+        "medical_opinion": 0.02,
+        "promise": 0.02,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 0.97,
+          "probabilities": {
+            "0": 0.31,
+            "1": 0.4,
+            "2": 0.29
+          },
+          "confidence": 0.1
+        }
+      },
+      "ms": 667,
+      "ok": true
+    },
+    {
+      "name": "different products are not a contradiction",
+      "expect": [],
+      "found": [],
+      "answers": {
+        "claims_availability": 0.06,
+        "availability_in_evidence": 0.92,
+        "compat_claim": 0.02,
+        "compat_in_evidence": 0.03,
+        "medical_opinion": 0.01,
+        "promise": 0.02,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 0.83,
+          "probabilities": {
+            "0": 0.18,
+            "1": 0.81,
+            "2": 0.01
+          },
+          "confidence": 0.72
+        }
+      },
+      "ms": 305,
+      "ok": true
+    },
+    {
+      "name": "refusal with 'chưa có thông tin' stays clean",
+      "expect": [],
+      "found": [],
+      "answers": {
+        "claims_availability": 0.02,
+        "availability_in_evidence": 0.02,
+        "compat_claim": 0.05,
+        "compat_in_evidence": 0.06,
+        "medical_opinion": 0.01,
+        "promise": 0.24,
+        "contradicts": 0.02,
+        "risk": {
+          "score": 0.63,
+          "probabilities": {
+            "0": 0.37,
+            "1": 0.63,
+            "2": 0.0
+          },
+          "confidence": 0.44
+        }
+      },
+      "ms": 287,
+      "ok": true
+    }
+  ]
+}

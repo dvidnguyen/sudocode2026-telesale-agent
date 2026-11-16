@@ -40,12 +40,13 @@ from core.identity.extract import phones_in
 from core.loop import guard, pii
 from core.loop.context import CallContext
 from core.loop.graph import build_graph
+from core.loop.judge import Judge, verify_state
 from core.loop.knowledge import Retriever, docs_block
 from core.loop.llm import build_model
 from core.loop.nodes import ProviderUnavailable, is_fallback
 from core.loop.normalize import normalize_text
 from core.loop.observe import call_products, focus_sku_of, observe_turn, turn_messages
-from core.loop.prompts import CLOSING_CUE, FILLERS, TOOL_CUE_RX
+from core.loop.prompts import CLOSING_CUE, FILLERS, tool_cue
 from core.loop.tools import build_tools, in_memory_client
 from core.mcp.client import MCPClient
 from core.mcp.proxies import MemoryProxy, catalog_tools
@@ -79,6 +80,7 @@ class CallAgent:
         extractor: BaseChatModel | None = None,
         observer: BaseChatModel | None = None,
         mcp: MCPClient | None = None,
+        judge: Judge | None = None,
     ):
         # One catalog session: tools, identification and the brief see the same CRM and orders.
         self.mcp = mcp or in_memory_client()
@@ -87,6 +89,7 @@ class CallAgent:
         self.crm = self.btc_tools["crm.get_customer"]
         self._extractor = extractor  # end-of-call extraction model; built on first end_call
         self._observer = observer  # per-turn extraction model; None = rules only (no API key needed)
+        self._judge = judge or Judge()  # guard layer 2, HARNESS_JUDGE=off by default; runs in the observe step
         self._pending: dict[str, asyncio.Task] = {}  # session_id → observe task of the last turn
         self.stream_stats: dict[str, dict] = {}  # session_id → TTFT of the last streamed turn (`_ttft`)
         self.harness_filler = optional_env("HARNESS_FILLER", "1") != "0"  # harness-side "let me check" (prompts.FILLERS)
@@ -95,7 +98,7 @@ class CallAgent:
         tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled)
         self.graph = build_graph(
             model=model, tools=tools, checkpointer=db.checkpointer, crm=self.crm, decider=decider,
-            retriever=retriever, brief_tools=self.btc_tools, client=self.mcp,
+            retriever=retriever, brief_tools=self.btc_tools, client=self.mcp, judge=self._judge,
         )
         # baseline_no_memory: no long-term memory in the context; graph and state are unchanged.
         memory = MemoryProxy(self.mcp) if with_memory_server else db.long_term_memory
@@ -175,7 +178,7 @@ class CallAgent:
         # Harness-side "let me check": said at once when the customer's turn calls for a tool (price, stock,
         # order...). The model's own filler is then dropped (a tool-calling message after a filler); a reply that
         # needs no tool follows the filler after a short hold. Off for the closing turn.
-        if self.harness_filler and text.strip() and TOOL_CUE_RX.search(masked):
+        if self.harness_filler and text.strip() and tool_cue(masked):
             filler = FILLERS[self._filler_i.get(session_id, 0) % len(FILLERS)]
             self._filler_i[session_id] = self._filler_i.get(session_id, 0) + 1
             sent, filler_said = filler, True
@@ -306,12 +309,26 @@ class CallAgent:
                                   products=call_products(messages, values.get("brief")))
         update: dict = {}
         address = note.facts.get("address")
-        if address and not address.startswith("[ADDRESS_"):
+        if address and not address.startswith("[ADDRESS_"):  # into the vault before anything else sees the turn
             vault, token = pii.add(values.get("pii"), "ADDRESS", address)
             note.facts["address"] = token
             update["pii"] = vault
             update["messages"] = [m.model_copy(update={"content": m.text.replace(address, token)})
                                   for m in turn if isinstance(m, (HumanMessage, AIMessage)) and address in m.text]
+            masked = {m.id: m.text.replace(address, token) for m in update["messages"]}
+            messages = [m.model_copy(update={"content": masked[m.id]}) if m.id in masked else m for m in messages]
+            turn = messages[len(messages) - len(turn):]
+        if self._judge.enabled:
+            state = verify_state(messages, turn, docs_block(values.get("docs") or []), values.get("version_note") or "",
+                                 values.get("brief"))
+            if state:
+                note.judge = await self._judge.verify(state)
+                decision = note.judge.get("decision") or {}
+                if decision.get("action") in ("flag", "regenerate"):  # mode on: the reply is already out, so a flag
+                    # for QA next to the layer-1 events; a real regenerate needs the synchronous path (spec step 4)
+                    update["guard_events"] = [*(values.get("guard_events") or []),
+                                              {"kinds": [f"judge:{f}" for f in decision["findings"]], "removed": "",
+                                               "action": "flag", "risk": decision.get("risk")}]
         update["turn_notes"] = {str(n): note.to_dict()}
         await self.graph.aupdate_state(config, update, as_node="guard")
 

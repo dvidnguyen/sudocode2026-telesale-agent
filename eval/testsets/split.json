@@ -1,7 +1,7 @@
 {
   "version": "v1",
   "decided_on": "2026-11-09",
-  "source": "BTC-Data-Vong1-TEAMS/data/dev (146 session, 62 journey, 50 khách)",
+  "source": "data/dev (146 session, 62 journey, 50 khách)",
   "criteria": [
     "1. Ca khó đi hết vào test: 12 journey J051–J062 viết tay để phủ 4 loại ca khó của đề.",
     "2. Cùng khách thì cùng phía: journey gốc của khách mà ca khó tái dùng (C020, C024, C028, C036, C037, C039, C043, C044, C047, C049, C050) cũng vào test, để dev không quen hồ sơ CRM của khách trong test. Ngoại lệ: J012 (C012) ở dev vì 10 cảnh báo số tiền trong transcript (J012 bị loại 2026-11-15); J067 (C040) và J074 (C016) là ca khó sinh cho M2, nằm ở dev dù khách có journey ở test (J040, J016), chờ team quyết có chuyển sang test không.",

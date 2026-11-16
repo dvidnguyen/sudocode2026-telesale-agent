@@ -641,7 +641,7 @@ Mỗi trường hợp sẽ có ít nhất một test. Chữ **N** là trường 
 - `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md` mục 1, 6 và 11; `GIAI-DAP-MENTOR.md` câu 2, 6 và 7.
 - `BTC-Data-Vong1-TEAMS/eval/huong-dan-do-latency.md`: cách đo TTFT, total latency và Call Brief latency.
 - `BTC-Data-Vong1-TEAMS/policy/playbook-telesale.md` PB-01, PB-08; `eval/llm_judge_rubric.json` J01, J04, J06, J08.
-- `BTC-Data-Vong1-TEAMS/data/huong-dan-agent.md`, mục HD-05: tài liệu **team tự soạn** từ các nguồn trên, không phải nguồn của BTC.
+- `data/huong-dan-agent.md`, mục HD-05: tài liệu **team tự soạn** từ các nguồn trên, không phải nguồn của BTC.
 - `BTC-Data-Vong1-TEAMS/catalog/crm_seed.json` và hàm `crm_get_customer` trong `eval/mock_tools.py`.
 - `BTC-Data-Vong1-TEAMS/schemas/scenario_format.md`; kịch bản mẫu `test_set/public_sample/SAMPLE-04.json`, `SAMPLE-06.json`.
 - `BTC-Data-Vong1-TEAMS/eval/reference_eval.py`: `repeat_question_rate` (câu hỏi thừa), quét thông tin cá nhân, kiểm tra memory, latency.

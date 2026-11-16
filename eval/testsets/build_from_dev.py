@@ -36,7 +36,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BTC = ROOT / "BTC-Data-Vong1-TEAMS"
-DEV = BTC / "data" / "dev"
+DATA = ROOT / "data"  # team-made data (journeys, data/dev)
+DEV = DATA / "dev"
 HERE = Path(__file__).resolve().parent
 SPLIT = HERE / "split.json"
 OVERRIDES = HERE / "overrides.json"
@@ -131,14 +132,14 @@ def load_sessions(data_dir: Path = DEV) -> dict[str, list[dict]]:
 
 def load_journey_meta() -> dict[str, dict]:
     meta: dict[str, dict] = {}
-    with open(BTC / "data" / "customer_journey_final.csv", encoding="utf-8-sig") as f:
+    with open(DATA / "customer_journey_final.csv", encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
             j = meta.setdefault(r["journey_id"], {
                 "journey_type": r["journey_type"], "journey_name": r["journey_name"], "persona_id": r["persona_id"],
                 "from_state": r["from_state"], "to_state": r["to_state"], "test_intent": [], "sessions": {}})
             j["sessions"][int(r["session_no"])] = {"beats": r["beats"], "goal": r["session_goal"],
                                                     "customer_goal": r["customer_goal"]}
-    drafts = json.loads((BTC / "data" / "journey_drafts.json").read_text(encoding="utf-8"))["journeys"]
+    drafts = json.loads((DATA / "journey_drafts.json").read_text(encoding="utf-8"))["journeys"]
     for d in drafts:
         meta[d["journey_id"]] = {
             "journey_type": d["journey_type"], "journey_name": d["journey_name"], "persona_id": d["persona_id"],
@@ -149,9 +150,9 @@ def load_journey_meta() -> dict[str, dict]:
 
 
 def load_crm() -> dict[str, dict]:
-    """BTC CRM + the team's new customers (BTC-Data-Vong1-TEAMS/data/new_customers.json, not known to the mock)."""
+    """BTC CRM + the team's new customers (data/new_customers.json, not known to the mock)."""
     data = json.loads((BTC / "catalog" / "crm_seed.json").read_text(encoding="utf-8"))["customers"]
-    team = BTC / "data" / "new_customers.json"
+    team = DATA / "new_customers.json"
     extra = json.loads(team.read_text(encoding="utf-8"))["customers"] if team.exists() else []
     return {c["customer_id"]: c for c in [*data, *extra]}
 
@@ -628,7 +629,7 @@ def teencode_variant(turn: str) -> str:
 
 
 def load_dialogue_rules():
-    spec = importlib.util.spec_from_file_location("sim_dialogue_rules", BTC / "simulator" / "dialogue_rules.py")
+    spec = importlib.util.spec_from_file_location("sim_dialogue_rules", ROOT / "simulator" / "dialogue_rules.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

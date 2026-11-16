@@ -26,8 +26,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 # Audio sets: the team's hotline audio, or BTC's D01–D04 read from the recording script (simulator/audio/btc_set.py).
-SETS = {"team": ROOT / "BTC-Data-Vong1-TEAMS" / "data" / "asr_team",
-        "btc": ROOT / "BTC-Data-Vong1-TEAMS" / "data" / "asr_btc"}
+SETS = {"team": ROOT / "data" / "asr_team",
+        "btc": ROOT / "data" / "asr_btc"}
 ASR_DIR = SETS["team"]
 AUDIO_48K = ASR_DIR / "audio"
 AUDIO_16K = ASR_DIR / "audio16k"

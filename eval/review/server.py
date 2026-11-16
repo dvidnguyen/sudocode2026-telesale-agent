@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), str(ROOT / "BTC-Data-Vong1-TEAMS")]
+sys.path.insert(0, str(ROOT))
 
 from simulator.journey_drafts import build  # noqa: E402
 

@@ -1,7 +1,7 @@
 # Simulator: A và C được đưa gì
 
 Tài liệu này sinh từ `BTC-Data-Vong1-TEAMS/simulator/role_inputs.py`, không sửa tay. Sửa bảng trong code rồi chạy
-`PYTHONPATH=.:BTC-Data-Vong1-TEAMS python -m simulator.role_inputs --write`; test `--check` báo đỏ nếu tài liệu cũ.
+`PYTHONPATH=. python -m simulator.role_inputs --write`; test `--check` báo đỏ nếu tài liệu cũ.
 
 Hai vai là hai LLM riêng: **A** (nhân viên, "Reference Agent") và **C** (khách). Mỗi vai chỉ thấy những mục dưới đây.
 Cột "Tác giả": `BTC` là file BTC giữ nguyên; `team, trích BTC` là team viết lại, mỗi dòng ghi mã luật BTC / HD nguồn;

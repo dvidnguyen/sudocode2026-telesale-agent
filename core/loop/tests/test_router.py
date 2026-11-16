@@ -61,3 +61,16 @@ def test_closing_an_order_is_not_an_old_order_question():
         r = route(text)
         assert r["intent"] == "chot_don" and "order__create" in r["tools"], text
     assert route("đơn đó giao tới đâu rồi em")["intent"] == "don_cu"
+
+
+def test_tool_cue_matches_accented_and_unaccented_turns():
+    from core.loop.prompts import tool_cue
+
+    for text in ("giá bao nhiêu em", "ok e, 10h mai goi lai nha", "c o ha noi, e len don di", "Ok em, 10h ngày mai gọi chị nha.",
+                 "56 Phan Văn Trị, phường 10, Gò Vấp. Anh trả tiền khi nhận hàng nha.", "chieu mai 3h e goi lai nha",
+                 "Em chắc không? Chị thấy hơi chung chung.", "Alo em, anh đang xem cái quạt đứng Senko TS16"):
+        assert tool_cue(text), text
+    # "để chị xem thêm" is answered without a tool as often as not, so it says no filler
+    for text in ("alo em", "Dạ em cảm ơn nhé", "Em có phải dược sĩ không?", "nhà có mẹ già với bé nhỏ", "Ừ, đúng rồi em.",
+                 "Ok em, để chị xem thêm đã nhé.", "Em ơi, AirPure Y hợp phòng 25m2 ko?"):
+        assert not tool_cue(text), text

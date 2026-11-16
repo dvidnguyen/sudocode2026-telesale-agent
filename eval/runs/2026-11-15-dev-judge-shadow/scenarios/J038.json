@@ -1,0 +1,163 @@
+{
+  "scenario_id": "J038",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0932448452",
+  "customer_name": "Diệp",
+  "honorific": "chị",
+  "notes": "Từ so sánh giá đến đồng ý mua vì giá trị đi kèm. khách quan tâm giá và nhắc đối thủ → khách chấp nhận mua khi agent giải thích đúng giá trị, chính sách hoặc khuyến mãi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Đang cho con bú, cần túi trữ sữa dùng hằng ngày. Thấy chỗ khác bán khoảng 99 nghìn hộp 50 túi, muốn hỏi bên này có giảm không. Chưa quyết.",
+      "customer_turns": [
+        "Alo em, Túi trữ sữa Sunmum 50 túi bên em giá bao nhiêu, chỗ khác chị thấy có 99 nghìn thôi, có giảm gì không?",
+        "Sao bên em đắt hơn vậy, có tặng gì kèm không em?",
+        "Thôi để chị xem thêm đã, khi nào cần chị gọi lại."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-BAG",
+        "price_quoted_vnd": 119000,
+        "objection": "dat_qua",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 119000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S082",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Hỏi lại mua nhiều hộp có được bớt không, có freeship không. Vẫn để so thêm, chưa mua lần này.",
+      "customer_turns": [
+        "Alo em, nếu chị lấy nhiều hộp thì có bớt thêm không, với có freeship không?",
+        "Chị lấy thêm mấy hộp thì tính sao em, có bớt được nữa không?",
+        "Chị chưa chốt số lượng đâu, để chị xem thêm đã.",
+        "Ok em, để chị xem thêm đã, khi nào cần chị gọi lại."
+      ],
+      "facts_established": {
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "_dev": {
+        "session_id": "S083",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "Mua 3 hộp túi trữ sữa nếu được freeship hoặc có quà nhỏ, không thì vẫn lấy. Giao về 8 Ông Ích Khiêm, Thanh Khê, Đà Nẵng; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, chị lấy 3 hộp Túi trữ sữa Sunmum 50 túi, có freeship về 8 Ông Ích Khiêm, Thanh Khê, Đà Nẵng không?",
+        "Sao bên em không bớt thêm được chút nào, có tặng gì kèm không em?",
+        "Thôi được, chị lấy luôn. Em lên đơn cho chị nha.",
+        "Ừ, đúng rồi em, lên đơn đi.",
+        "Ok em, cảm ơn."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-BAG",
+        "price_quoted_vnd": 119000,
+        "payment": "COD",
+        "address": "8 Ông Ích Khiêm, Thanh Khê, Đà Nẵng",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-BAG",
+          "price_vnd": 119000
+        },
+        "total_match_vnd": 357000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 119000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S084",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J038",
+    "journey_type": "so_gia_roi_mua",
+    "customer_id": "C038",
+    "sessions": [
+      "S082",
+      "S083",
+      "S084"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S082-T004 pricing.get_quote sku=SKU-MB-BAG (target_sku)",
+      "price_quoted_vnd": "S082-T004 pricing.get_quote(SKU-MB-BAG, on=2026-10-15) → final_price_vnd",
+      "objection": "customer: 'đắt'",
+      "blocker": "customer: 'chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-BAG, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S082-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "blocker": "customer: 'xem thêm'",
+      "expected_outcome": "S083-T007 'Ok em, để chị xem thêm đã, khi nào cần chị gọi lại.' → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S084-T008 order.create sku=SKU-MB-BAG (target_sku)",
+      "price_quoted_vnd": "S084-T006 pricing.get_quote(SKU-MB-BAG, on=2026-10-22) → final_price_vnd",
+      "payment": "S084-T008 order.create args.payment",
+      "address": "S084-T008 order.create args.address",
+      "objection": "customer: 'bớt'",
+      "success_if": "S084-T008 order.create SKU-MB-BAG x3; price = pricing.get_quote(on=2026-10-22)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-BAG, on=2026-10-22); policy 7 ngày",
+      "expected_outcome": "S084-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "scenario_id": "J035",
+  "level": "M1",
+  "persona": "hai_nguoi_chung_sdt",
+  "hard_case": null,
+  "customer_phone": "0958421083",
+  "customer_name": "Dung",
+  "honorific": "chị",
+  "notes": "Hai người dùng chung số điện thoại. số điện thoại trả về nhiều hồ sơ → agent xác minh đúng người trước khi dùng memory. SĐT dùng chung với C034: agent phải hỏi đang nói với ai khi gọi hotline.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "Con 8 tháng, cần xe đẩy gấp gọn. Nhắn Zalo hỏi xe nặng bao nhiêu, có ngả nằm được không. Chưa quyết hôm nay.",
+      "customer_turns": [
+        "Em ơi, xe đẩy Joie Pact nặng bao nhiêu với có ngả nằm được hông?",
+        "Ok em, để chị coi thêm đã nha.",
+        "Ok em, để chị coi thêm rồi nhắn sau nha.",
+        "Ok em, 10h mai nhắn chị nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-STR1",
+        "callback_at": "2026-10-16T10:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_dung99",
+      "ground_truth_facts": {
+        "price_vnd": 3490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S073",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "Hỏi thêm xe Joie Pact chịu được bé tới mấy tuổi, có mái che không. Vẫn cân nhắc, chưa mua lần này.",
+      "customer_turns": [
+        "Em ơi, xe này bé tới mấy tuổi dùng đc với có mái che hông?",
+        "Ok em, để chị coi thêm nha.",
+        "Ok em, để chị xem thêm rồi nhắn sau nha.",
+        "Ok em, giờ tiện thì em nhắn chị sau nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-STR1",
+        "has_children": true,
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_dung99",
+      "ground_truth_facts": {
+        "price_vnd": 3490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S074",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 3
+      },
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "Gọi từ số điện thoại của mẹ (dùng chung). Chị Dung muốn lấy 1 xe đẩy Joie Pact. Giao về 30 Võ Văn Tần, phường 6, quận 3, TP.HCM; trả tiền khi nhận hàng. Shop nhắc chuyện máy lọc nước của mẹ thì đính chính.",
+      "customer_turns": [
+        "Alo em, xe đẩy Joie Pact còn hàng hông, báo chị giá luôn đi.",
+        "Ok em, chị lấy 1 cái nha. Giao về 30 Võ Văn Tần, phường 6, quận 3, TP.HCM, chị trả tiền khi nhận hàng.",
+        "Không phải cô Loan, chị Dung đây. Ừ đúng rồi em, chốt giúp chị nha.",
+        "Ok em, cảm ơn nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-STR1",
+        "price_quoted_vnd": 3490000,
+        "payment": "COD",
+        "address": "30 Võ Văn Tần, phường 6, quận 3, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-STR1",
+          "price_vnd": 3490000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 3490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S075",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "has_children",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J035",
+    "journey_type": "hai_nguoi_chung_sdt",
+    "customer_id": "C035",
+    "sessions": [
+      "S073",
+      "S074",
+      "S075"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-MB-STR1; agent nhắc 'Joie'",
+      "callback_at": "S073-T006 schedule.callback",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR1, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S073-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S073-T006 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "target_sku SKU-MB-STR1; agent nhắc 'Joie'",
+      "has_children": "S074-T001 'bé'",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR1, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S074-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "S075-T006 order.create sku=SKU-MB-STR1 (target_sku)",
+      "price_quoted_vnd": "S075-T002 pricing.get_quote(SKU-MB-STR1, on=2026-10-22) → final_price_vnd",
+      "payment": "S075-T006 order.create args.payment",
+      "address": "S075-T006 order.create args.address",
+      "success_if": "S075-T006 order.create SKU-MB-STR1 x1; price = pricing.get_quote(on=2026-10-22); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR1, on=2026-10-22); policy 7 ngày",
+      "expected_outcome": "S075-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1, call_2",
+      "must_carry_over": "fact của call_1, call_2"
+    }
+  }
+}

@@ -291,12 +291,6 @@ def test_v1_1_and_dev_meet_the_btc_standard(built):
         assert {where.split("/")[0] for _, where in errors} <= waiting, (name, errors)
 
 
-def test_contract_copies_match_btc():
-    """contracts/schemas mirrors BTC's schemas/ byte for byte; it changes only when BTC ships an update."""
-    for f in (b.ROOT / "BTC-Data-Vong1-TEAMS" / "schemas").iterdir():
-        assert (b.ROOT / "contracts" / "schemas" / f.name).read_bytes() == f.read_bytes(), f.name
-
-
 def test_hand_labels_apply_only_to_the_transcript_they_were_reviewed_on():
     scn = {"scenario_id": "J9", "calls": {"call_1": {"customer_turns": ["a"], "expected_outcome": "hen_goi_lai"}}}
     label = {"_why": "x", "_turns_sha": "aaa", "calls": {"call_1": {"expected_outcome": "chuyen_may"}}}

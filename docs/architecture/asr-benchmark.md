@@ -172,11 +172,11 @@ Cấp hội thoại: mỗi key, model chỉ cần đoán trúng một giá trị
 
 ```bash
 # ASR (kết quả thô vào data/asr_team/runs/<config>/)
-PYTHONPATH=.:BTC-Data-Vong1-TEAMS python -m eval.runners.run_asr --config core-fasterwhisper-small --subset all
-PYTHONPATH=.:BTC-Data-Vong1-TEAMS python -m eval.runners.run_asr --config core-phowhisper-small --subset all
+PYTHONPATH=. python -m eval.runners.run_asr --config core-fasterwhisper-small --subset all
+PYTHONPATH=. python -m eval.runners.run_asr --config core-phowhisper-small --subset all
 # chấm + ghi lại bảng trong file này
-PYTHONPATH=.:BTC-Data-Vong1-TEAMS python -m eval.runners.score_asr --config core-fasterwhisper-small core-phowhisper-small
-PYTHONPATH=.:BTC-Data-Vong1-TEAMS python -m eval.runners.asr_report
+PYTHONPATH=. python -m eval.runners.score_asr --config core-fasterwhisper-small core-phowhisper-small
+PYTHONPATH=. python -m eval.runners.asr_report
 ```
 
 Cần audio trong `data/asr_team/audio/` (tải từ HF, xem `audio.md`) và các model ASR (`pip install -e ".[asr]"`; faster-whisper tự tải `small`, PhoWhisper lấy từ `../asr-models/PhoWhisper-small` hoặc Hugging Face).

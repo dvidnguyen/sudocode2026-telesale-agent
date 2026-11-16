@@ -1,7 +1,7 @@
 """M2: run BTC-format scenarios with the customer simulator (`simulator/m2/customer.py`) against the agent, for several
 seeds, and report TSR mean ± standard deviation (BTC `simulator/customer_simulator_spec.md` §4–5).
 
-    PYTHONPATH=.:BTC-Data-Vong1-TEAMS python -m eval.runners.run_m2 --scenarios eval/testsets/test_v1_1 \\
+    PYTHONPATH=. python -m eval.runners.run_m2 --scenarios eval/testsets/test_v1_1 \\
         --only J051,J052 --seeds 0 1 2 --out eval/runs/2026-11-15-m2
 
 Per seed: `trace_seed<k>.jsonl` (BTC trace format, scored by `reference_eval.py`) and `simulator_log_seed<k>.jsonl`

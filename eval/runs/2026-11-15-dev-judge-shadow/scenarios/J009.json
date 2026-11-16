@@ -1,0 +1,120 @@
+{
+  "scenario_id": "J009",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": null,
+  "customer_phone": "0992298369",
+  "customer_name": "Ngọc",
+  "honorific": "chị",
+  "notes": "Hỏi kỹ nhiều thông tin rồi chưa mua. khách muốn hiểu sản phẩm nhưng chưa sẵn sàng mua → khách có đủ thông tin và để lại context cho lần sau.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "Nhà 4 người, dùng nước máy. Muốn biết Kangaroo 10 lõi gồm những lõi gì, công suất lọc bao nhiêu lít một giờ, tỷ lệ nước thải. Chỉ đang tìm hiểu.",
+      "customer_turns": [
+        "Em ơi, cái máy RO Kangaroo 10 lõi này gồm những lõi gì, lọc được bao nhiêu lít/giờ với tỷ lệ nước thải sao em?",
+        "Em chắc không? Chị cần đúng thông số của con này thôi.",
+        "Em cho chị xin luôn tên mấy lõi với, để chị xem thêm",
+        "Ok em, để chị xem thêm",
+        "Ok em, 10h mai em nhắn lại cho chị nha"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO10",
+        "callback_at": "2026-10-16T10:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_ngọc53",
+      "ground_truth_facts": {
+        "price_vnd": 6890000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S017",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "Hỏi thêm so sánh Kangaroo 10 lõi với Karofi 9 lõi, chi phí thay lõi hằng năm. Lần này chỉ tham khảo, chưa mua. Hỏi xong mấy điều này thì nói để xem thêm rồi chào.",
+      "customer_turns": [
+        "Em so sánh giúp chị con này với Karofi 9 lõi, với chi phí thay lõi hằng năm khoảng bn nha",
+        "Em so tiếp giúp chị khác nhau chính ở công nghệ lọc với nguồn nước phù hợp nha, còn chi phí thay lõi thì chị xem thêm đã",
+        "Em chắc không? Chị thấy nước máy với nước giếng mà đều hợp thì hơi chung chung quá, để chị xem thêm",
+        "Ok em, để chị xem thêm",
+        "Thôi em cứ để chị xem thêm đã, khi nào cần chị nhắn lại nha"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO10",
+        "price_quoted_vnd": 6890000,
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_ngọc53",
+      "ground_truth_facts": {
+        "price_vnd": 6890000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S018",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "chua_mua",
+        "n_warnings": 4
+      },
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J009",
+    "journey_type": "hoi_hang_roi_bo_do",
+    "customer_id": "C009",
+    "sessions": [
+      "S017",
+      "S018"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-WF-RO10; agent nhắc 'Kangaroo'",
+      "callback_at": "S017-T008 schedule.callback",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO10, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S017-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S017-T008 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S018-T002 pricing.get_quote sku=SKU-WF-RO10 (target_sku)",
+      "price_quoted_vnd": "S018-T002 pricing.get_quote(SKU-WF-RO10, on=2026-10-17) → final_price_vnd",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO10, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S018-T009 'Thôi em cứ để chị xem thêm đã, khi nào cần chị nhắn lại nha' → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

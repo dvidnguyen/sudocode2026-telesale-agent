@@ -1,6 +1,6 @@
 """Score a raw ASR run (data/asr_team/runs/<config>/) against the team ground truth.
 
-    PYTHONPATH=.:BTC-Data-Vong1-TEAMS python -m eval.runners.score_asr --config phowhisper-medium
+    PYTHONPATH=. python -m eval.runners.score_asr --config phowhisper-medium
 
 Steps:
 1. hypotheses.json in the run dir: text = TN(raw) so digits become words like the ground truth;

@@ -64,7 +64,7 @@ Lưu ý khi chạy: `.env` đang bật LangSmith (test cũng gửi trace lên, �
 
 | Hạng mục M1 | Yêu cầu | Có | Bằng chứng |
 |---|---|---|---|
-| Số hội thoại transcript | ≥ 120 | ✅ 146 session / 62 journey (thêm 12 journey ca khó ngày 2026-11-09) | `BTC-Data-Vong1-TEAMS/data/dev/*.jsonl`, `docs/data/dataset_report.md` |
+| Số hội thoại transcript | ≥ 120 | ✅ 146 session / 62 journey (thêm 12 journey ca khó ngày 2026-11-09) | `data/dev/*.jsonl`, `docs/data/dataset_report.md` |
 | Có audio | ≥ 40 cuộc, ≥ 1 giờ | ✅ 43 cuộc / 62,3 phút, Bắc + Nam (TTS ZeroTTS); Trung chưa | `data/asr_team/manifest.jsonl` |
 | Khách đa phiên | ≥ 30 | ✅ 50 (mọi journey 2–3 session) | `docs/simulator/run_120_conversations.md` |
 | Khách đa kênh | ≥ 10 | ✅ 17 (chat rồi hotline) | như trên |

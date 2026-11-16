@@ -43,15 +43,17 @@ fi
 echo "== 2/4 .env"
 if [ ! -f .env ]; then
   cp .env.example .env
-  echo "Đã tạo .env từ .env.example. Điền key (DEEPSEEK_API_KEY...) trước khi chạy agent."
+  echo "Đã tạo .env từ .env.example. Chọn HARNESS_PROVIDER, điền key của provider đó (README, mục Biến môi trường) rồi chạy scripts/check_env.py."
 fi
-# Checks variable names only; never prints values.
-for name in HARNESS_POSTGRES_URI DEEPSEEK_API_KEY; do
-  grep -qE "^${name}=.+" .env || echo "Cảnh báo: .env chưa có giá trị cho ${name} (xem .env.example)"
+# Checks variable names only; never prints values. Full check (keys in use, services): scripts/check_env.py
+provider="$(grep -E '^HARNESS_PROVIDER=' .env | head -1 | cut -d= -f2 | tr -d '[:space:]')"
+case "${provider:-deepseek}" in openai) key=OPENAI_API_KEY ;; *) key=DEEPSEEK_API_KEY ;; esac
+for name in HARNESS_POSTGRES_URI "$key"; do
+  grep -qE "^${name}=.+" .env || echo "Cảnh báo: .env chưa có giá trị cho ${name} (README, mục Biến môi trường)"
 done
 
 if [ "$WITH_DB" = 1 ]; then
-  echo "== 3/4 Docker: postgres"
+  echo "== 3/4 Docker: postgres + qdrant (compose.yaml)"
   command -v docker >/dev/null 2>&1 || { echo "Chưa cài Docker" >&2; exit 1; }
   docker info >/dev/null 2>&1 || { echo "Docker daemon chưa chạy (mở Docker Desktop rồi chạy lại)" >&2; exit 1; }
   # --remove-orphans: removes the old sqlite-web container if present.
@@ -61,10 +63,10 @@ if [ "$WITH_DB" = 1 ]; then
   "$PY" -c "
 import asyncio, sys
 from config.env import load_env_file
-from core.loop.stores import open_stores
+from core.memory.connect import open_db
 load_env_file()
 async def main():
-    async with open_stores():
+    async with open_db():
         print('OK: Postgres đã sẵn sàng (checkpoint + long-term memory)')
 asyncio.run(main(), loop_factory=asyncio.SelectorEventLoop if sys.platform == 'win32' else None)"
 else
