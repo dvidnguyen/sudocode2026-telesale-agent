@@ -24,6 +24,7 @@ export type StaffUser = { name: string }
 
 type Active = {
   sessionId: string
+  model: string | null
   identity: Identity
   on: string
   channel: string
@@ -109,7 +110,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
     try {
       const d = await getCall(sessionId)
       setActive({
-        sessionId, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
+        sessionId, model: d.model, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
         customer: d.customer, brief: d.brief, messages: messagesOf(d.turns), turns: d.turns, result: d.result,
       })
       setError(null)
@@ -127,7 +128,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
       setCalls(list)
       const summary = list.find((c) => c.session_id === started.session_id)
       setActive({
-        sessionId: started.session_id, identity, on, channel: summary?.channel ?? "hotline", startedAt: summary?.started_at ?? new Date().toISOString(),
+        sessionId: started.session_id, model: summary?.model ?? null, identity, on, channel: summary?.channel ?? "hotline", startedAt: summary?.started_at ?? new Date().toISOString(),
         assignee: null, customer: started.customer, brief: started.brief, messages: [], turns: [], result: null,
       })
       return true
@@ -226,6 +227,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Badge variant={active.result ? "secondary" : "default"}>{active.result ? STATUS_LABEL.ended : STATUS_LABEL.open}</Badge>
                     <span className="truncate">{active.assignee ?? "Chưa phân công"}</span>
+                    {active.model ? <Badge variant="outline" className="font-mono">{active.model}</Badge> : null}
                   </div>
                 </div>
               </div>
@@ -279,7 +281,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
               ended={Boolean(active.result)}
               nTurns={active.turns.length}
               brief={active.brief}
-              timeline={timeline?.for === customerId ? timeline.data : null}
+              timeline={timeline && timeline.for === customerId ? timeline.data : null}
               customerId={customerId}
             />
           ) : (

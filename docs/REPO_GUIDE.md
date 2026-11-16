@@ -14,10 +14,12 @@ Ba nhóm, không trộn lẫn:
 ├── app.py                 CallAgent: start_call → respond → end_call. Composition root, lắp DB + graph + tools
 ├── run_eval.py            Entry point BTC chạy khi chấm chéo: kịch bản → trace JSONL
 ├── gateway/               cli.py `harness-chat` (chat terminal, mỗi lần chạy = một cuộc gọi); api.py `harness-api` (FastAPI cho web UI:
-│                          /auth/* trong auth_routes.py; /calls/* + /customers/*/timeline trong call_routes.py bọc CallAgent,
+│                          /auth/* trong auth_routes.py; /calls/* + /customers/*/timeline trong call_routes.py bọc CallAgent; /models, /providers,
+│                          /runtime trong models_routes.py (trang Models, dựng lại agent theo vai);
 │                          agent dựng trong lifespan như CLI; deps.py: current_user, optional_user theo AUTH_REQUIRED)
 ├── config/                Đọc .env, cấu hình provider LLM; playbook.md = luật nghiệp vụ nạp vào system prompt
 ├── core/                  Logic agent
+│   ├── llm_registry/      Danh mục model, provider (key có/không, ping), runtime vai → model (bảng llm_models, app_config); spec docs/specs/models-page.md
 │   ├── loop/              Vòng lặp một lượt (LangGraph): graph, nodes, prompts, tools, guard, pii, observe,
 │   │                      knowledge (RAG vào prompt), normalize (chuẩn hóa lời khách), router
 │   ├── auth/              Tài khoản nhân viên cho web UI: users + sessions (Postgres), scrypt, JWT access 30' + refresh 7 ngày xoay vòng, CLI harness-user

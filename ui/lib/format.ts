@@ -58,3 +58,17 @@ export function timeOfDay(iso: string | null | undefined): string {
 }
 
 export const STATUS_LABEL = { open: "Đang mở", ended: "Xử lý xong" } as const
+
+export function usd(value: number | null | undefined, digits = 4): string {
+  return typeof value === "number" ? `$${value.toFixed(digits)}` : "–"
+}
+
+export const KIND_LABEL: Record<string, string> = { chat: "chat", judge: "judge", embedding: "embedding" }
+export const ROLE_LABEL: Record<string, string> = {
+  agent: "Agent · trả lời khách",
+  decider: "Decider · nhận diện khách",
+  observer: "Observer · trích lượt",
+  extractor: "Extractor · tóm tắt cuối cuộc",
+  judge: "Judge · Jev chấm",
+}
+export const JUDGE_MODE_LABEL: Record<string, string> = { off: "Tắt", shadow: "Shadow (chỉ ghi)", on: "Bật" }

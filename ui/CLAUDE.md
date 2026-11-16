@@ -39,7 +39,9 @@ ui/
 │       ├── trace/                Trace = TraceScreen: chọn cuộc → bảng từng lượt: route, tool, guard lớp 1 (badge theo action), Jev (approve từng tool, finding verify), TTFT / tổng (đã làm)
 │       ├── knowledge/            Tri thức: playbook (version), tài liệu RAG, catalog + khuyến mãi (read-only)
 │       ├── knowledge-gaps/       Lỗ hổng kiến thức: propose → review → publish (M2)
-│       └── settings/             Cài đặt: provider, memory on/off (= baseline), biến thể RAG
+│       ├── models/               Models = ModelsScreen "Mô hình & khoá": 4 ô số · tab Danh mục (giá / 1M, Bật/Tắt) · Provider (key có/không, ping, Mới phát hiện) ·
+│       │                         Runtime (vai nào dùng model nào, chế độ Jev; áp cho cuộc mới). Spec `docs/specs/models-page.md`. Thư mục `models/` phải có ngoại lệ trong .gitignore gốc
+│       └── settings/             Cài đặt = SettingsScreen: công tắc memory / RAG / câu chờ (cùng document `runtime`, PUT /runtime)
 ├── components/
 │   ├── nav.ts                    NAV_GROUPS: 3 nhóm (Vận hành · Agent · Hệ thống) → item {title, href, icon}. Thêm mục = thêm ở đây + 1 folder route
 │   ├── app-sidebar.tsx           Sidebar collapsible="icon": nhóm là Collapsible (ở chế độ icon mọi nhóm bị ép mở), nút thu / mở ở góc phải header, ⌘B
@@ -59,7 +61,10 @@ ui/
 │   ├── chat/                     MessageList (bubble + dòng tên người gửi: Khách / Agent AI / Nhân sự · giờ · dấu đã gửi; con trỏ khi đang stream), Composer (Enter gửi, Shift+Enter xuống dòng, dòng gợi ý phím)
 │   ├── brief/call-brief-panel.tsx  Map từng field của call_brief.schema.json theo thứ tự sale cần: cảnh báo cũ → câu mở đầu → việc nên làm → sản phẩm → facts → rào cản / câu hỏi → đơn → lần trước → không hỏi lại; field thiếu thì ẩn; profile_facts {value, observed_at, stale}
 │   ├── timeline/memory-timeline.tsx  episodes (mới nhất trước) + episode_events gộp theo session
-│   ├── trace/trace-screen.tsx    Bảng trace (shadcn table) từ GET /calls/{id}/trace
+│   ├── trace/trace-screen.tsx    Bảng trace (shadcn table) từ GET /calls/{id}/trace, cột token · chi phí
+│   ├── models/                   ModelsScreen, CatalogTable (Switch bật tắt, giá nhập + Lưu, 409 model_in_use → báo đổi vai trước), ProvidersTab (ping, thêm model phát hiện),
+│   │                             RuntimeTab (Select theo vai chỉ liệt kê model đang bật đúng loại; remount theo applied_at)
+│   ├── settings/settings-screen.tsx  Ba Switch cho runtime.switches
 │   ├── ui/                       shadcn, 2 file đã sửa tay (xem Quy ước) (đã add: sidebar, avatar, badge, card, tabs, dropdown-menu, select, scroll-area,
 │   │                             textarea, collapsible, dialog, sheet, kbd, spinner, empty, input-group, field, tooltip…)
 │   ├── chat/                     (sắp) MessageList, Composer, StreamingBubble
@@ -109,8 +114,11 @@ M1 làm trước: Hội thoại, Khách hàng, Trace. Sau: Lịch gọi lại. �
 | GET | `/calls/{id}/trace` | → turns kèm `intent, questions, claims, facts, facts_used, judge` (đợi observe xong) | `turn_notes` |
 | POST | `/calls/{id}/end` | → `{written, deleted, outcome, summary_ok, writes: [...], events: [...]}`; cuộc đã kết thúc thì `/turns` trả 409 `call_ended` | `end_call` → `ConsolidateResult` |
 | GET | `/customers/{customer_id}/timeline` | → `{episodes: [...], events: [...]}` | `context.long_term_memory.episodes.recent / events` (MemoryProxy qua `mcp-memory`) |
+| GET / POST | `/models`, PATCH `/models/{id}` | danh mục model + `summary` (tổng, đang bật, provider có key / ping ok / lỗi, chi phí / cuộc) | `core/llm_registry.ModelStore` (Postgres `llm_models`) |
+| GET | `/providers`, POST `/providers/{name}/ping` | key có/không, base URL, ping + `discovered` | `core/llm_registry.providers` |
+| GET / PUT | `/runtime` | `{roles: {agent, decider, observer, extractor, judge{model, verify, approve}}, switches: {memory_enabled, rag, filler}}` → lưu `app_config` và **dựng lại CallAgent cho cuộc mới** | `gateway/api.py: rebuild` |
 
-Ngày cuộc gọi mặc định là `reference_date` của BTC (`2026-10-15`), giống CLI `--on`. Text rỗng là lượt chào kết thúc (CLOSING_CUE), UI không tự gửi. `/calls/*` chỉ đòi đăng nhập khi `AUTH_REQUIRED=true` ở phía gateway (`gateway/deps.py: optional_user`). Gateway dựng agent như CLI: MCP servers, Postgres, RAG theo `HARNESS_RAG` (mặc định sparse_colbert, `none` tắt), Jev theo `HARNESS_JUDGE*`. Test: `tests/test_gateway_calls.py` (agent giả, không cần key provider).
+Ngày cuộc gọi mặc định là `reference_date` của BTC (`2026-10-15`), giống CLI `--on`. Text rỗng là lượt chào kết thúc (CLOSING_CUE), UI không tự gửi. `/calls/*` chỉ đòi đăng nhập khi `AUTH_REQUIRED=true` ở phía gateway (`gateway/deps.py: optional_user`); ghi trên trang Models cần `supervisor` khi gate bật (`supervisor_or_open`). Row trace có `tokens` và `cost_usd` (giá model agent trong danh mục × token), summary cuộc có `model`, `cost_usd`. Gateway dựng agent như CLI: MCP servers, Postgres, RAG theo `HARNESS_RAG` (mặc định sparse_colbert, `none` tắt), Jev theo `HARNESS_JUDGE*`. Test: `tests/test_gateway_calls.py` (agent giả, không cần key provider).
 
 ## Lệnh
 

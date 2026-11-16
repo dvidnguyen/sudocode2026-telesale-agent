@@ -1,5 +1,5 @@
-import { SectionPlaceholder } from "@/components/section-placeholder"
+import { SettingsScreen } from "@/components/settings/settings-screen"
 
 export default function Page() {
-  return <SectionPlaceholder title="Cài đặt" />
+  return <SettingsScreen />
 }

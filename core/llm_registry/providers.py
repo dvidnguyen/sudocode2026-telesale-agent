@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import time
 from dataclasses import dataclass
 from datetime import datetime
@@ -33,6 +34,13 @@ PROVIDERS: dict[str, Provider] = {
     "local": Provider("local", "Local (máy này)", None, None, "", None, "bge-m3", "embedding"),
 }
 CHAT_PREFIXES = ("gpt-", "o1", "o3", "o4", "deepseek")  # OpenAI lists embeddings, audio, images too: keep the chat ones
+NOT_CHAT = ("audio", "image", "realtime", "transcribe", "tts", "whisper", "diarize", "search", "codex", "live", "embedding", "moderation")
+DATED_RX = re.compile(r"-\d{4}-\d{2}-\d{2}$")  # "gpt-5.4-mini-2026-03-17": a snapshot of a model already listed
+
+
+def chat_like(names: list[str]) -> list[str]:
+    """Chat models worth adding to the catalog: chat prefixes, no audio / image / realtime families, no dated snapshots."""
+    return sorted(n for n in set(names) if n.startswith(CHAT_PREFIXES) and not any(x in n for x in NOT_CHAT) and not DATED_RX.search(n))
 
 
 def has_key(name: str) -> bool:
@@ -59,8 +67,8 @@ async def _openai_compatible_models(name: str) -> list[str]:
         r = await client.get(f"{base_url(name).rstrip('/')}/models", headers={"Authorization": f"Bearer {key}"})
         r.raise_for_status()
         data = r.json().get("data") or []
-    names = sorted({str(m.get("id")) for m in data if m.get("id")})
-    return [n for n in names if n.startswith(CHAT_PREFIXES)] or names
+    names = [str(m.get("id")) for m in data if m.get("id")]
+    return chat_like(names) or sorted(set(names))
 
 
 async def _typesafe_models() -> list[str]:

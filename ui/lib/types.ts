@@ -75,6 +75,8 @@ export type TurnRow = {
   judge_tool: JudgeResult[]
   fallback?: string | null
   at: string
+  tokens?: { input: number; output: number } | null
+  cost_usd?: number | null
   customer?: CustomerPublic | null
   brief?: CallBrief
 }
@@ -103,6 +105,9 @@ export type CallSummary = {
   assignee: string | null
   updated_at: string
   last_text: string | null
+  model: string | null
+  cost_usd: number | null
+  tokens: { input: number; output: number }
 }
 
 export type CallDetail = CallSummary & { brief: CallBrief; turns: TurnRow[]; result: EndCallResult | null }
@@ -131,3 +136,60 @@ export type EpisodeEvent = {
 export type Timeline = { episodes: Episode[]; events: EpisodeEvent[] }
 
 export type StreamEvent = { chunk: string } | { done: true; turn: TurnRow } | { error: string }
+
+// Models page (gateway/models_routes.py, docs/specs/models-page.md)
+export type ModelKind = "chat" | "judge" | "embedding"
+
+export type LlmModel = {
+  id: string
+  provider: string
+  model: string
+  kind: ModelKind
+  tool_call: boolean
+  price_in: number | null
+  price_out: number | null
+  enabled: boolean
+  source: "seed" | "discovered" | "manual"
+  note: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type ModelsSummary = {
+  total: number
+  enabled: number
+  providers_with_key: number
+  providers_ok: number
+  providers_failed: number
+  cost_per_call_usd: number | null
+  calls_priced: number
+}
+
+export type Ping = { ok: boolean; ms: number; at: string; error: string | null; discovered?: string[] }
+
+export type ProviderStatus = {
+  name: string
+  label: string
+  kind: ModelKind
+  has_key: boolean
+  base_url: string
+  default_model: string
+  last_ping: Ping | null
+}
+
+export type RoleRef = { provider: string; model: string }
+export type JudgeMode = "off" | "shadow" | "on"
+
+export type RuntimeDoc = {
+  roles: { agent: RoleRef; decider: RoleRef; observer: RoleRef; extractor: RoleRef; judge: { model: string; verify: JudgeMode; approve: JudgeMode } }
+  switches: { memory_enabled: boolean; rag: "sparse_colbert" | "none"; filler: boolean }
+}
+
+export type RuntimeView = {
+  runtime: RuntimeDoc
+  model_label: string
+  applied_at: string | null
+  source: "db" | "env"
+  updated_at: string | null
+  updated_by: string | null
+}

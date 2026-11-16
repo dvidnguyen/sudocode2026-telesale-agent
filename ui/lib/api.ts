@@ -1,6 +1,21 @@
 // Browser client for the gateway, through the same-origin rewrite /api/gw/* (cookies travel along).
 // A 401 `token_expired` is refreshed once through the BFF (/api/auth/refresh) and the call retried.
-import type { CallBrief, CallDetail, CallSummary, CustomerPublic, EndCallResult, Identity, StreamEvent, Timeline, TraceRow } from "@/lib/types"
+import type {
+  CallBrief,
+  CallDetail,
+  CallSummary,
+  CustomerPublic,
+  EndCallResult,
+  Identity,
+  LlmModel,
+  ModelsSummary,
+  ProviderStatus,
+  RuntimeDoc,
+  RuntimeView,
+  StreamEvent,
+  Timeline,
+  TraceRow,
+} from "@/lib/types"
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -81,4 +96,33 @@ export async function* streamTurn(sessionId: string, text: string, signal?: Abor
       }
     }
   }
+}
+
+// Models page
+export function listModels() {
+  return json<{ models: LlmModel[]; summary: ModelsSummary }>("/models")
+}
+
+export function addModel(body: { provider: string; model: string; kind: string; tool_call: boolean; source?: "manual" | "discovered" }) {
+  return json<LlmModel>("/models", { method: "POST", body: JSON.stringify(body) })
+}
+
+export function patchModel(id: string, body: Partial<Pick<LlmModel, "price_in" | "price_out" | "tool_call" | "enabled" | "note">>) {
+  return json<LlmModel>(`/models/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) })
+}
+
+export function listProviders() {
+  return json<{ providers: ProviderStatus[] }>("/providers").then((r) => r.providers)
+}
+
+export function pingProvider(name: string) {
+  return json<ProviderStatus>(`/providers/${encodeURIComponent(name)}/ping`, { method: "POST" })
+}
+
+export function getRuntime() {
+  return json<RuntimeView>("/runtime")
+}
+
+export function putRuntime(doc: RuntimeDoc) {
+  return json<RuntimeView>("/runtime", { method: "PUT", body: JSON.stringify(doc) })
 }

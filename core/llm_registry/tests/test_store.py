@@ -82,3 +82,11 @@ def test_runtime_config_from_env_and_validation(monkeypatch):
     monkeypatch.delenv("TYPESAFE_API_KEY")
     assert "judge: TYPESAFE_API_KEY chưa có trong .env" in cfg.problems(catalog)
     assert RuntimeConfig.from_dict(cfg.to_dict()).to_dict() == cfg.to_dict()
+
+
+def test_discovery_keeps_chat_models_and_drops_snapshots_and_media_models():
+    from core.llm_registry.providers import chat_like
+
+    names = ["gpt-5.4-mini", "gpt-5.4-mini-2026-03-17", "gpt-4o-mini-tts", "gpt-realtime", "gpt-image-2", "o3", "o3-2025-04-16",
+             "gpt-5.3-codex", "text-embedding-3-large", "gpt-5.5"]
+    assert chat_like(names) == ["gpt-5.4-mini", "gpt-5.5", "o3"]
