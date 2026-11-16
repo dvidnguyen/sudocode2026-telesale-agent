@@ -167,23 +167,23 @@ export function DocsTab({ docs, onChange, onError }: { docs: KbDoc[]; onChange: 
           <TableHeader>
             <TableRow>
               <TableHead className="w-24">Mã</TableHead>
-              <TableHead>Tiêu đề</TableHead>
-              <TableHead className="w-56">File</TableHead>
-              <TableHead className="w-28">Trạng thái</TableHead>
-              <TableHead className="w-44">Hiệu lực</TableHead>
+              <TableHead className="w-[38%]">Tiêu đề · nội dung</TableHead>
+              <TableHead className="w-44">File</TableHead>
+              <TableHead className="w-32">Trạng thái</TableHead>
+              <TableHead className="w-40">Hiệu lực</TableHead>
               <TableHead>Ghi chú</TableHead>
-              <TableHead className="w-16" />
+              <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {shown.map((d) => (
               <TableRow key={d.chunk_id} className="align-top">
                 <TableCell className="font-mono text-xs">{d.chunk_id}</TableCell>
-                <TableCell className="whitespace-normal">
-                  <div className="font-medium">{d.title}</div>
-                  <div className="line-clamp-2 text-xs text-muted-foreground">{d.text}</div>
+                <TableCell className="max-w-0 whitespace-normal">
+                  <div className="truncate font-medium" title={d.title}>{d.title}</div>
+                  <div className="truncate text-xs text-muted-foreground" title={d.text}>{d.text}</div>
                 </TableCell>
-                <TableCell className="truncate text-xs text-muted-foreground" title={d.source_file}>{d.source_file}</TableCell>
+                <TableCell className="max-w-0 truncate text-xs text-muted-foreground" title={d.source_file}>{d.source_file.replace(/\.md$/, "")}</TableCell>
                 <TableCell className="whitespace-normal">
                   <Badge variant={KB_STATUS_VARIANT[d.status]}>{KB_STATUS_LABEL[d.status]}</Badge>
                   {d.rewrite_text ? <Badge variant="outline" className="mt-1">có đoạn thay thế</Badge> : null}
@@ -191,8 +191,8 @@ export function DocsTab({ docs, onChange, onError }: { docs: KbDoc[]; onChange: 
                 <TableCell className="text-xs tabular-nums">
                   {d.effective_from || d.effective_to ? `${d.effective_from ?? "…"} → ${d.effective_to ?? "nay"}` : <span className="text-muted-foreground">–</span>}
                 </TableCell>
-                <TableCell className="text-xs whitespace-normal text-muted-foreground">
-                  {d.note}
+                <TableCell className="max-w-0 text-xs whitespace-normal text-muted-foreground">
+                  <span className="line-clamp-2">{d.note}</span>
                   {d.source === "manual" ? <span className="block">sửa bởi {d.updated_by ?? "?"} · {d.updated_at?.slice(0, 16)}</span> : null}
                 </TableCell>
                 <TableCell>

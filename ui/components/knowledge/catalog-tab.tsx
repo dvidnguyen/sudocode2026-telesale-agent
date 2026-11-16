@@ -17,9 +17,9 @@ export function CatalogTab({ catalog }: { catalog: Catalog }) {
             <TableHeader>
               <TableRow>
                 <TableHead className="w-36">Mã</TableHead>
-                <TableHead>Tên</TableHead>
+                <TableHead className="w-[32%]">Tên</TableHead>
                 <TableHead className="w-24">Loại</TableHead>
-                <TableHead>Áp cho</TableHead>
+                <TableHead className="w-[26%]">Áp cho</TableHead>
                 <TableHead className="w-44">Hiệu lực</TableHead>
                 <TableHead className="w-24">Trạng thái</TableHead>
               </TableRow>

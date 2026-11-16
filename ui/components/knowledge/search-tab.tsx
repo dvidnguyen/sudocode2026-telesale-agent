@@ -65,19 +65,19 @@ export function SearchTab({ onError }: { onError: (m: string) => void }) {
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-24">Mã</TableHead>
-                  <TableHead>Chunk</TableHead>
+                  <TableHead className="w-[45%]">Chunk</TableHead>
                   <TableHead className="w-20 text-right">Điểm</TableHead>
-                  <TableHead className="w-64">Agent</TableHead>
-                  <TableHead className="w-28">Metadata</TableHead>
+                  <TableHead className="w-56">Agent</TableHead>
+                  <TableHead className="w-32">Metadata</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {result.candidates.map((c) => (
                   <TableRow key={c.chunk_id} className={c.kept ? undefined : "text-muted-foreground"}>
                     <TableCell className="font-mono text-xs">{c.chunk_id}</TableCell>
-                    <TableCell className="whitespace-normal">
-                      <div className="font-medium">{c.title}</div>
-                      <div className="line-clamp-2 text-xs">{c.text}</div>
+                    <TableCell className="max-w-0 whitespace-normal">
+                      <div className="truncate font-medium" title={c.title}>{c.title}</div>
+                      <div className="line-clamp-2 text-xs" title={c.text}>{c.text}</div>
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{c.score.toFixed(2)}</TableCell>
                     <TableCell className="whitespace-normal">{c.kept ? <Badge>đưa cho agent</Badge> : <span className="text-xs">loại: {c.reason}</span>}</TableCell>

@@ -48,7 +48,7 @@ export function KnowledgeScreen() {
 
   return (
     <ScrollArea className="min-h-0 flex-1">
-      <div className="flex flex-col gap-4 p-4">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4">
         <div>
           <h1 className="text-xl font-semibold">Tri thức</h1>
           <p className="text-sm text-muted-foreground">Những gì agent được biết: tài liệu chính sách (RAG) với lớp metadata của shop, luật ứng xử (playbook), catalog và khuyến mãi (tool). Gói BTC không bị sửa.</p>
