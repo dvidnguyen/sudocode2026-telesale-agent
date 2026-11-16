@@ -20,10 +20,11 @@ raises `GraphRecursionError` (`CallAgent.respond` turns it into the same apology
 
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableLambda
 from langchain_core.tools import BaseTool
 from langgraph.graph import END, START, StateGraph
@@ -46,6 +47,42 @@ from core.memory.brief import Tools
 AGENT_ATTEMPTS = 3  # agent model calls per reply, including the first
 MAX_STEPS = 40  # graph steps per turn (~15 tool rounds); LangGraph's default is 10007, so a tool loop never stops
 ROUTES = {"tools": "tools", END: "guard"}  # tools_condition result → next node
+REPEAT_FAILURES = 2  # the same tool + args failed this many times in the turn → not run again (E7)
+REPEATED = ("Đã gọi tool này với đúng tham số này {n} lần trong lượt và đều lỗi. Không gọi lại: trả lời khách thật "
+            "là thao tác này em chưa làm được và ghi nhận yêu cầu.")
+
+
+def _key(call: dict) -> tuple[str, str]:
+    return call["name"], json.dumps(call.get("args") or {}, sort_keys=True, ensure_ascii=False)
+
+
+def failures_this_turn(messages: list) -> dict[tuple[str, str], int]:
+    """(tool, args) → failed results since the last customer message."""
+    start = max((i for i, m in enumerate(messages) if isinstance(m, HumanMessage)), default=-1) + 1
+    calls = {c["id"]: _key(c) for m in messages[start:] if isinstance(m, AIMessage) for c in m.tool_calls}
+    out: dict[tuple[str, str], int] = {}
+    for m in messages[start:]:
+        if isinstance(m, ToolMessage) and m.tool_call_id in calls and '"error"' in str(m.content):
+            out[calls[m.tool_call_id]] = out.get(calls[m.tool_call_id], 0) + 1
+    return out
+
+
+def _repeated(request) -> ToolMessage | None:
+    n = failures_this_turn((request.state or {}).get("messages", [])).get(_key(request.tool_call), 0)
+    if n < REPEAT_FAILURES:
+        return None
+    body = {"error": "repeated_failure", "detail": REPEATED.format(n=n)}
+    return ToolMessage(json.dumps(body, ensure_ascii=False), tool_call_id=request.tool_call["id"],
+                       name=request.tool_call["name"])
+
+
+def stop_repeated(request, execute):
+    """ToolNode wrapper: a call that already failed `REPEAT_FAILURES` times this turn is answered, not run."""
+    return _repeated(request) or execute(request)
+
+
+async def astop_repeated(request, execute):
+    return _repeated(request) or await execute(request)
 
 
 def _require_reply(message: AIMessage) -> AIMessage:
@@ -90,7 +127,7 @@ def build_graph(
     builder.add_node("route", make_route())
     builder.add_node("turn", make_turn(llm, crm, decider, brief_tools))
     builder.add_node("agent", make_agent(llm))
-    builder.add_node("tools", ToolNode(tools))
+    builder.add_node("tools", ToolNode(tools, wrap_tool_call=stop_repeated, awrap_tool_call=astop_repeated))
     builder.add_node("guard", make_guard())
     builder.add_edge(START, "perceive")
     if retriever:

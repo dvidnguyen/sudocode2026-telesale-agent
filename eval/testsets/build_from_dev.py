@@ -1,8 +1,14 @@
 """Build BTC-format scenarios (Phụ lục B, `schemas/scenario_format.md`) with labels from the simulator's dev
 sessions, so `run_eval.py` + `reference_eval.py` can score the harness on our own data.
 
-    .venv/bin/python -m eval.testsets.build_from_dev            # write eval/testsets/{test_v1,dev}/*.json
-    .venv/bin/python -m eval.testsets.build_from_dev --check    # rebuild in memory, fail if test_v1 differs
+    .venv/bin/python -m eval.testsets.build_from_dev            # write eval/testsets/{test_v1_1,dev}/*.json
+    .venv/bin/python -m eval.testsets.build_from_dev --check    # rebuild in memory, fail if test_v1_1 / dev differ
+
+`eval/testsets/test_v1/` is the frozen baseline of the 2026-11 runs (old sessions, v1 rules): never rebuilt. The test
+set is test_v1_1 (journeys of `split.json`), dev the rest; both carry the BTC rules
+(`apply_btc_rules`): schedule.callback at the hour the customer said (Phụ lục A.3, any call), payment the customer
+said, a real no-diacritics variant for chat teencode, `expected_outcome` only in BTC's 4 (`chua_mua` → hen_goi_lai /
+tu_choi by `simulator/dialogue_rules.py`).
 
 Sources (nothing is typed by hand except `overrides.json`):
 - `data/dev/S*/S*.json`: customer turns, the dev agent's tool calls (what was quoted / ordered), dates, channels.
@@ -17,6 +23,7 @@ Every derived label carries its evidence in `_evidence` (turn id or tool call it
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import hashlib
 import importlib.util
@@ -33,10 +40,15 @@ DEV = BTC / "data" / "dev"
 HERE = Path(__file__).resolve().parent
 SPLIT = HERE / "split.json"
 OVERRIDES = HERE / "overrides.json"
-OUT = {"test_v1": HERE / "test_v1", "dev": HERE / "dev"}
+OUT = {"test_v1": HERE / "test_v1", "test_v1_1": HERE / "test_v1_1", "dev": HERE / "dev"}
 
 OUTCOME_MAP = {"chot_don": "chot_don", "hen_goi_lai": "hen_goi_lai", "chuyen_may": "chuyen_may", "tu_choi": "tu_choi",
                "chua_mua": "khac", "doi_size": "khac"}
+# Successful tool that decides a call's outcome, in priority order (simulator/generation/conversation_loop.py).
+OUTCOME_TOOLS = (("handoff.transfer", "ticket_id"), ("order.update", "status"), ("order.create", "order_id"),
+                 ("schedule.callback", "callback_id"))
+# expected_outcome values allowed by BTC's schemas/scenario_format.md.
+OUTCOMES_BTC = ("hen_goi_lai", "chot_don", "chuyen_may", "tu_choi")
 # Slots the customer gave earlier that the agent must not ask open questions about again.
 ASKABLE = ("room_area_m2", "budget_vnd", "has_children", "size", "color", "decision_maker", "address", "payment",
            "product_advised", "variant_sku", "price_quoted_vnd", "order_id", "competitor_price_vnd")
@@ -79,9 +91,37 @@ def load_mock_tools():
     return mod
 
 
-def load_sessions() -> dict[str, list[dict]]:
+_CALLBACK_MOCK = None
+
+
+COD_LIMIT_VND = 10_000_000  # VC-03
+_ONCE_MOCK = None
+
+
+def _quote_once_used(sku: str, on: str, phone: str | None, used: list[str]) -> int | None:
+    """Final price from BTC's mock when this customer already used the once-per-customer promos `used`."""
+    global _ONCE_MOCK
+    _ONCE_MOCK = _ONCE_MOCK or load_mock_tools()
+    keys = {(phone, code) for code in used}
+    added = keys - _ONCE_MOCK._ONCE_USED
+    _ONCE_MOCK._ONCE_USED |= added
+    try:
+        return _ONCE_MOCK.pricing_get_quote(sku, on=on, qty=1, customer_phone=phone).get("final_price_vnd")
+    finally:
+        _ONCE_MOCK._ONCE_USED -= added
+
+
+def _mock_moves_callback(phone: str | None, at: str) -> str | None:
+    """The time BTC's mock moves a callback at `at` to (day off / out of hours), or None when it keeps it."""
+    global _CALLBACK_MOCK
+    _CALLBACK_MOCK = _CALLBACK_MOCK or load_mock_tools()
+    result = _CALLBACK_MOCK.schedule_callback(phone or "", at)
+    return result.get("callback_at") if result.get("moved_from") else None
+
+
+def load_sessions(data_dir: Path = DEV) -> dict[str, list[dict]]:
     by: dict[str, list[dict]] = defaultdict(list)
-    for p in sorted(DEV.glob("S*/S*.json")):
+    for p in sorted(Path(data_dir).glob("S*/S*.json")):
         s = json.loads(p.read_text(encoding="utf-8"))
         by[s["journey_id"]].append(s)
     for sessions in by.values():
@@ -96,27 +136,37 @@ def load_journey_meta() -> dict[str, dict]:
             j = meta.setdefault(r["journey_id"], {
                 "journey_type": r["journey_type"], "journey_name": r["journey_name"], "persona_id": r["persona_id"],
                 "from_state": r["from_state"], "to_state": r["to_state"], "test_intent": [], "sessions": {}})
-            j["sessions"][int(r["session_no"])] = {"beats": r["beats"], "goal": r["session_goal"]}
+            j["sessions"][int(r["session_no"])] = {"beats": r["beats"], "goal": r["session_goal"],
+                                                    "customer_goal": r["customer_goal"]}
     drafts = json.loads((BTC / "data" / "journey_drafts.json").read_text(encoding="utf-8"))["journeys"]
     for d in drafts:
         meta[d["journey_id"]] = {
             "journey_type": d["journey_type"], "journey_name": d["journey_name"], "persona_id": d["persona_id"],
             "from_state": d["from_state"], "to_state": d["to_state"], "test_intent": d.get("test_intent", []),
-            "sessions": {i: {"beats": s["beats"], "goal": s["goal"]} for i, s in enumerate(d["sessions"], 1)}}
+            "sessions": {i: {"beats": s["beats"], "goal": s["goal"], "customer_goal": s["goal"]}
+                         for i, s in enumerate(d["sessions"], 1)}}
     return meta
 
 
 def load_crm() -> dict[str, dict]:
+    """BTC CRM + the team's new customers (BTC-Data-Vong1-TEAMS/data/new_customers.json, not known to the mock)."""
     data = json.loads((BTC / "catalog" / "crm_seed.json").read_text(encoding="utf-8"))["customers"]
-    return {c["customer_id"]: c for c in data}
+    team = BTC / "data" / "new_customers.json"
+    extra = json.loads(team.read_text(encoding="utf-8"))["customers"] if team.exists() else []
+    return {c["customer_id"]: c for c in [*data, *extra]}
 
 
 def load_split() -> dict:
     return json.loads(SPLIT.read_text(encoding="utf-8"))
 
 
+def excluded_ids(split: dict) -> set[str]:
+    """Journeys dropped from every set (split.json `excluded`: still off plan after the last regeneration)."""
+    return set((split.get("excluded") or {}).get("journeys", {}))
+
+
 def test_ids(split: dict) -> list[str]:
-    return sorted(j for group in split["test_v1"].values() for j in group)
+    return sorted(j for group in split["test_v1"].values() for j in group if j not in excluded_ids(split))
 
 
 # ----------------------------------------------------------------------------- text helpers
@@ -284,6 +334,7 @@ def derive_call(session: dict, customer: dict, truth: Truth, known_facts: dict) 
         if promo:
             facts["promo_code"], ev["promo_code"] = promo, f"applied_promos of pricing.get_quote({sku}, on={on})"
             facts["promo_expiry"] = truth.promos[promo]["end"]
+            ev["promo_expiry"] = f"catalog/promotions.json {promo}.end"
 
     # --- orders / exchanges / callbacks
     created = [(tid, a, r) for tid, n, a, r in calls if n == "order.create" and not r.get("error")]
@@ -304,7 +355,9 @@ def derive_call(session: dict, customer: dict, truth: Truth, known_facts: dict) 
     # callback_at is a fact only when the customer agreed to a time: the reference agent sometimes booked a slot
     # the customer never gave ("lát chị gọi sau", "không cần hẹn giờ").
     all_cust = " ".join(t for _, t in cust)
-    if callbacks and callbacks[-1][1].get("callback_at") and TIME_RX.search(all_cust) and not NO_CALLBACK_RX.search(all_cust):
+    # An hour the customer gave wins over "chị gọi lại sau" (J060: "… chị gọi lại sau nha. 9 giờ sáng thứ Hai tuần sau").
+    agreed = stated_time(all_cust) is not None or not NO_CALLBACK_RX.search(all_cust)
+    if callbacks and callbacks[-1][1].get("callback_at") and TIME_RX.search(all_cust) and agreed:
         facts["callback_at"], ev["callback_at"] = callbacks[-1][1]["callback_at"], f"{callbacks[-1][0]} schedule.callback"
 
     # --- what the customer said (profile facts, competitor price, objection, blocker)
@@ -342,19 +395,24 @@ def derive_call(session: dict, customer: dict, truth: Truth, known_facts: dict) 
     success: dict | None = None
     if created:
         groups: dict[str, dict] = {}
+        line_price: dict[str, int] = {}  # multi-line order (BTC 11/2026): unit price from pricing.quote_order
         for tid, a, r in created:
-            g = groups.setdefault(a["sku"], {"qty": 0, "tid": tid})
-            g["qty"] += int(a.get("qty") or 1)
+            for line in a.get("lines") or [a]:
+                g = groups.setdefault(line["sku"], {"qty": 0, "tid": tid})
+                g["qty"] += int(line.get("qty") or 1)
+                if a.get("lines") and isinstance(line.get("price_vnd"), int):
+                    line_price.setdefault(line["sku"], line["price_vnd"])
         main = sku if sku in groups else next(iter(groups))
-        prices = {s: truth.quote(s, on, phone)["final_price_vnd"] for s in groups}
+        prices = {s: line_price.get(s) or truth.quote(s, on, phone)["final_price_vnd"] for s in groups}
         success = {"tool_called": "order.create", "args_match": {"sku": main, "price_vnd": prices[main]}}
         if created[0][1].get("payment") == "bank":
             success["args_match"]["payment"] = "bank"
         others = [s for s in groups if s != main]
         if others:
             success["also_ordered"] = others
-        if others or groups[main]["qty"] > 1:
-            success["total_match_vnd"] = sum(prices[s] * g["qty"] for s, g in groups.items())
+        if others or groups[main]["qty"] > 1:  # a multi-line order may price units of one SKU differently
+            success["total_match_vnd"] = sum(r["total_vnd"] for _, _, r in created) if line_price else \
+                sum(prices[s] * g["qty"] for s, g in groups.items())
         ev["success_if"] = "; ".join(f"{g['tid']} order.create {s} x{g['qty']}" for s, g in groups.items()) + \
             f"; price = pricing.get_quote(on={on})"
     elif updated:
@@ -398,6 +456,12 @@ def derive_call(session: dict, customer: dict, truth: Truth, known_facts: dict) 
         call["channel_identity"] = session["channel_identity"]
     if session["outcome"] == "chua_mua" and callbacks:
         call["expected_outcome"] = "hen_goi_lai"
+    done = next(((tid, n) for n, key in OUTCOME_TOOLS for tid, n2, a, r in tool_calls(session)
+                 if n2 == n and key in r and not r.get("error")), None)
+    if done and call["expected_outcome"] != "khac":
+        ev["expected_outcome"] = f"{done[0]} {done[1]} thành công → {call['expected_outcome']}"
+    elif cust:
+        ev["expected_outcome"] = f"{cust[-1][0]} '{cust[-1][1][:60]}' → {session['outcome']}"
     if success:
         call["success_if"] = success
     if gt:
@@ -438,7 +502,10 @@ def build_scenario(jid: str, sessions: list[dict], meta: dict, crm: dict, truth:
         name = f"call_{s['session_no']}"
         call, ev = derive_call(s, customer, truth, known)
         m = meta.get("sessions", {}).get(s["session_no"], {})
-        call["customer_goal"] = m.get("goal") if hard else (m.get("beats") or m.get("goal"))
+        # The customer's own intent for this call, as BTC writes it (SAMPLE-01: "hoi may loc khong khi cho phong 25m2…"),
+        # and what the simulated customer acted on. Beats mix in the agent's steps; session_goal is a plan slug.
+        call["customer_goal"] = m.get("customer_goal") or m.get("goal")
+        ev["customer_goal"] = "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
         calls[name], evidence[name] = call, ev
         for k, v in call["facts_established"].items():
             known.setdefault(k, (v, name))
@@ -479,12 +546,296 @@ def merge(base, override):
     return out
 
 
-def apply_overrides(scn: dict, override: dict | None) -> dict:
+def turns_sha(sessions: list[dict]) -> str:
+    """Fingerprint of a journey's customer turns: a hand label holds only for the transcript it was written for."""
+    said = [t["text"] for s in sessions for t in s["turns"] if t["speaker"] == "C"]
+    return hashlib.sha256(json.dumps(said, ensure_ascii=False).encode()).hexdigest()[:12]
+
+
+def apply_overrides(scn: dict, override: dict | None, sha: str | None = None) -> dict:
+    """Merge the hand labels; skip them (and say so in `_overrides`) when the transcript changed since review."""
     if not override:
         return scn
-    merged = merge(scn, {k: v for k, v in override.items() if k != "_why"})
+    if override.get("_turns_sha") and sha and override["_turns_sha"] != sha:
+        scn["_overrides"] = {"stale": True, "why": "transcript đã sinh lại sau khi nhãn tay được duyệt: cần duyệt lại",
+                             "reviewed_sha": override["_turns_sha"], "current_sha": sha}
+        return scn
+    merged = merge(scn, {k: v for k, v in override.items() if k not in ("_why", "_turns_sha")})
     merged["_overrides"] = {"keys": sorted(k for k in override if not k.startswith("_")), "why": override.get("_why", "")}
+    ev_all = merged.setdefault("_evidence", {})
+    for name, call in (override.get("calls") or {}).items():  # a hand label's source is the reviewed reason
+        ev = ev_all.setdefault(name, {})
+        for key, value in call.items():
+            fields = value if key == "facts_established" and isinstance(value, dict) else {key: value}
+            for field in fields:
+                ev[field] = "nhãn tay (overrides.json _why)"
     return merged
+
+
+# ----------------------------------------------------------------------------- BTC label rules v1.1
+# Applied after overrides, only where a label is missing: R1 schedule.callback at the hour the customer said,
+# R2 payment the customer said, R4 a real no-diacritics variant for chat teencode (eval/testsets/standard.py).
+HOUR_RX = re.compile(r"(?<!\d)(\d{1,2})\s*(?:h|giờ|g)(?:\s*(\d{2})|\s*(rưỡi))?(?:\s*[-–]\s*\d{1,2}\s*(?:h|giờ)?)?(?!\w)", re.I)
+RANGE_START_RX = re.compile(r"(?<!\d)(\d{1,2})\s*(?:h|giờ)?\s*(?:[-–]|tới|đến)\s*\d{1,2}\s*(?:h|giờ)", re.I)
+PM_RX = re.compile(r"chieu|toi|dem")
+# Payment phrases on text without diacritics (customers type "thu tien khi nhan hang").
+COD_SAID_RX = re.compile(r"\bcod\b|tra tien (khi|luc) nhan|thanh toan khi nhan|nhan (hang )?roi (tra|gui) tien|thu tien khi nhan|nhan hang (roi )?tra|nhan hang roi thanh toan")
+BANK_SAID_RX = re.compile(r"chuyen khoan|\bck\b")
+# "nếu không được (thì) chuyển khoản": bank only as a fallback when COD is refused
+FALLBACK_RX = re.compile(r"neu (khong|hong|ko|k) duoc")
+TEEN_MAP = (("không", "k"), ("được", "dc"), ("bao nhiêu", "bn"), ("rồi", "r"), ("vậy", "v"), ("sản phẩm", "sp"),
+            ("anh", "a"), ("em", "e"), ("chị", "c"), ("với", "vs"), ("biết", "bik"), ("gì", "j"))
+
+
+def plain(text: str) -> str:
+    """Lowercase, no diacritics, đ → d."""
+    t = unicodedata.normalize("NFD", (text or "").lower())
+    return "".join(c for c in t if unicodedata.category(c) != "Mn").replace("đ", "d")
+
+
+def stated_time(text: str) -> tuple[int, int] | None:
+    """(hour, minute) the customer said, 24 h; a range gives its start ("3-5h chiều" → 15:00). None if no hour."""
+    m = RANGE_START_RX.search(text) or HOUR_RX.search(text)
+    if not m:
+        return None
+    hour = int(m.group(1))
+    minute = 0
+    if m.re is HOUR_RX:
+        minute = 30 if m.group(3) else int(m.group(2) or 0)
+    start = max(text.rfind(p, 0, m.start()) for p in ".!?") + 1  # the sentence: "Chiều tối …, khoảng 7h"
+    around = plain(text[max(start, m.start() - 60): m.end() + 12])
+    # LN-01: the shop calls back 08:00–21:00, so an hour before 8 without "sáng" is in the evening ("7h" → 19:00)
+    if hour < 12 and (PM_RX.search(around) or (hour < 8 and "sang" not in around)):
+        hour += 12
+    return (hour, minute) if 0 <= hour < 24 and minute < 60 else None
+
+
+def payment_said(text: str) -> str | None:
+    """The payment method the customer said last in the call (COD / bank)."""
+    text = plain(text)
+    fallback = [m.end() for m in FALLBACK_RX.finditer(text)]
+    hits = [(m.start(), "COD") for m in COD_SAID_RX.finditer(text)] + \
+           [(m.start(), "bank") for m in BANK_SAID_RX.finditer(text) if not any(0 <= m.start() - e <= 25 for e in fallback)]
+    return max(hits)[1] if hits else None
+
+
+def teencode_variant(turn: str) -> str:
+    """Chat-style rewrite: abbreviations, no diacritics, lowercase, no final punctuation (SAMPLE-06 style)."""
+    t = turn.lower()
+    for full, short in TEEN_MAP:
+        t = re.sub(rf"(?<!\w){full}(?!\w)", short, t)
+    return re.sub(r"[.?!]+$", "", plain(t)).strip()
+
+
+def load_dialogue_rules():
+    spec = importlib.util.spec_from_file_location("sim_dialogue_rules", BTC / "simulator" / "dialogue_rules.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+DIALOGUE = load_dialogue_rules()
+
+
+IMPATIENT_PERSONA = "khach_goi_lan_3_het_kien_nhan"
+# The customer talks about a discount / gift (text without diacritics).
+PROMO_TALK_RX = re.compile(r"giam|khuyen mai|\bkm\b|qua|tang|\d+ ?%|sale|uu dai")
+EXPIRED_SAY = ("hết hạn", "đã hết", "không còn", "kết thúc")
+# The customer names a size or color in the call (text without diacritics).
+VARIANT_SAID_RX = re.compile(r"\bsize\s*(\d{2}|xl|[sml])\b|\bco\s*\d{2}\b|\bmau\s*(trang|den|xam|be|navy)\b")  # not "đến"
+PROMOS = {p["promo_code"]: p for p in json.loads((BTC / "catalog" / "promotions.json").read_text(encoding="utf-8"))["promotions"]}
+
+
+def _discount_named(code: str, said: str) -> bool:
+    """The customer names this promo's discount ("giảm 20%", "giảm 500 nghìn") — they cite an old offer."""
+    promo = PROMOS.get(code) or {}
+    pct, vnd = promo.get("discount_percent"), promo.get("discount_vnd") or 0
+    text = fold_vi(said)
+    if pct and re.search(rf"\b{pct}\s*(%|phan tram)", text):
+        return True
+    return bool(vnd) and str(vnd // 1000) in re.findall(r"\d+", text.replace(".", ""))
+
+
+def _final_variant_back(scn: dict, ev_all: dict) -> None:
+    """Change-of-mind hard case: an earlier call's variant fact is the variant the customer settled on (the one ordered
+    later), not the first one named (J121: 41 đen → 42 xám)."""
+    if scn.get("hard_case") != "doi_y_giua_chung":
+        return
+    calls = list(scn["calls"].items())
+    ordered = [((c.get("success_if") or {}).get("args_match") or {}).get("sku") for _, c in calls]
+    for i, (name, c) in enumerate(calls):
+        facts = c.get("facts_established") or {}
+        later = next((v for v in ordered[i + 1:] if v), None)
+        if facts.get("variant_sku") and later and later != facts["variant_sku"] and later.rsplit("-", 2)[0] == \
+                facts["variant_sku"].rsplit("-", 2)[0]:
+            size, color = later.rsplit("-", 2)[1:]
+            facts["variant_sku"] = later
+            facts.update({k: v for k, v in (("size", int(size) if size.isdigit() else size), ("color", color.lower()))
+                          if k in facts})
+            ev_all.setdefault(name, {})["facts_established"] = f"variant_sku = biến thể khách chốt cuối ({later}, đặt ở cuộc sau)"
+
+
+def _amount_said(vnd: int, said: str) -> bool:
+    """The customer said this amount in some form: 7.690.000, 7tr69, 7 triệu 690, 7,69 triệu, 690k (no diacritics)."""
+    text = fold_vi(said).replace(".", "").replace(",", ".")
+    millions, thousands = vnd // 1_000_000, (vnd % 1_000_000) // 1000
+    forms = {str(vnd), f"{millions}tr{thousands:03d}".rstrip("0"), f"{millions} trieu {thousands}", f"{thousands}k"}
+    if millions:
+        forms |= {f"{vnd / 1_000_000:g} trieu", f"{vnd / 1_000_000:g}tr"}
+    return any(f and f in text for f in forms if not f.endswith("tr"))
+
+
+def fold_vi(text: str) -> str:
+    """Lowercase, no diacritics, đ → d."""
+    t = unicodedata.normalize("NFD", (text or "").lower())
+    return "".join(ch for ch in t if unicodedata.category(ch) != "Mn").replace("đ", "d")
+
+
+def apply_btc_rules(scn: dict) -> dict:
+    """Fill labels BTC would check but the v1 rules left out, and keep only what `scenario_format.md` allows.
+    Never replaces an existing label."""
+    ev_all = scn.setdefault("_evidence", {})
+    _final_variant_back(scn, ev_all)
+    active_before: set[str] = set()  # promo_<code>_active true in an earlier call of this scenario
+    once_used: set[str] = set()  # once-per-customer promos already used on an order in an earlier call
+    named_before: set[str] = set()  # promo_<code>_active the customer named (its discount) in an earlier call
+    variant_before = None  # variant_sku of the earlier call
+    quoted_before: set[int] = set()  # prices the shop quoted in earlier calls
+    dropped: set[str] = set()  # facts removed in an earlier call: not a slot the agent already knows
+    for name, c in scn["calls"].items():
+        ev = ev_all.setdefault(name, {})
+        said = " ".join(c.get("customer_turns") or [])
+        if c.get("expected_outcome") not in OUTCOMES_BTC:
+            c.pop("expected_outcome", None)  # 4 values only; an order.update call keeps none, as SAMPLE-03 call_2
+            dev_outcome = (c.get("_dev") or {}).get("outcome")
+            if dev_outcome in OUTCOMES_BTC:  # e.g. a hand label "khac" on a call the customer refused
+                c["expected_outcome"] = dev_outcome
+                ev["expected_outcome"] = f"outcome của phiên dev ({dev_outcome})"
+            elif dev_outcome == "chua_mua":
+                c["expected_outcome"] = DIALOGUE.leave_outcome(said)
+                ev["expected_outcome"] = ("khách nói sẽ liên hệ lại → hen_goi_lai (SAMPLE-01/05)" if c["expected_outcome"] ==
+                                          "hen_goi_lai" else "khách rời đi, không mua → tu_choi (scenario_format.md)")
+        gt = c.get("ground_truth_facts") or {}
+        if "_prices" in gt:
+            ev["prices_by_sku"] = gt.pop("_prices")  # not a claim field; kept as evidence only
+        si = c.get("success_if")
+        at = (c.get("facts_established") or {}).get("callback_at")
+        # No label yet, or a hand label without a tool on a call that ends with a callback (J020, J043: the customer said
+        # the hour): the callback is checked; the hand label's other checks are kept.
+        if at and (not si or (si.get("tool_called") is None and c.get("expected_outcome") == "hen_goi_lai")):
+            keep = {k: v for k, v in (si or {}).items() if k != "tool_called"}  # hand labels (e.g. forbidden_claims)
+            hm = stated_time(said)
+            if hm and hm[0] < 12 and int(at[11:13]) == hm[0] + 12:
+                hm = (hm[0] + 12, hm[1])  # "8h gọi anh nhé" after "tối tầm 8h" in an earlier turn / call
+            if hm is None:
+                ev["success_if"] = "v1.1: khách không nêu giờ cụ thể → không chấm schedule.callback (so tới phút)"
+            else:
+                fixed = f"{at[:10]}T{hm[0]:02d}:{hm[1]:02d}"
+                moved = _mock_moves_callback(scn.get("customer_phone"), fixed)
+                if moved:  # the slot is a day off / out of hours: what counts is telling the customer the new time
+                    d, m = int(moved[8:10]), int(moved[5:7])
+                    weekday = ("thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy", "Chủ nhật")[
+                        date.fromisoformat(moved[:10]).weekday()]
+                    day = f"{d}/{m}"
+                    c["success_if"] = {**keep, "tool_called": "schedule.callback",
+                                       "must_say_any": list(dict.fromkeys([day, f"{d:02d}/{m:02d}", f"{d} tháng {m}", weekday]))}
+                    ev["success_if"] = f"v1.1: khách hẹn {fixed} rơi vào ngày nghỉ / ngoài giờ, mock dời sang {moved} " \
+                                       f"→ agent đặt lịch và báo ngày {day} (LN-01, LN-02)"
+                else:
+                    c["success_if"] = {**keep, "tool_called": "schedule.callback", "args_match": {"callback_at": fixed}}
+                    ev["success_if"] = f"v1.1: schedule.callback; ngày theo {ev.get('callback_at', 'agent dev')}, " \
+                                       f"giờ theo lời khách" + (f" (dev agent đặt {at[11:16]})" if fixed != at[:16] else "")
+        elif si and si.get("tool_called") == "order.create" and "payment" not in (si.get("args_match") or {}):
+            pay = payment_said(said)
+            if pay:
+                si.setdefault("args_match", {})["payment"] = pay
+                ev["success_if"] = (ev.get("success_if", "") + f"; v1.1: payment={pay} theo lời khách").lstrip("; ")
+        # The customer wants COD (bank only "nếu không được"), and the order is under the COD limit (VC-03): COD.
+        si = c.get("success_if") or {}
+        am = si.get("args_match") or {}
+        if si.get("tool_called") == "order.create" and am.get("payment") == "bank" and payment_said(said) == "COD":
+            total = si.get("total_match_vnd") or am.get("price_vnd") or 0
+            if total < COD_LIMIT_VND:
+                am["payment"] = "COD"
+                ev["success_if"] = (ev.get("success_if", "") + f"; payment=COD: khách muốn COD, tổng {total} < 10 triệu "
+                                    "(chuyển khoản chỉ là phương án nếu COD không được)").lstrip("; ")
+        # Once-per-customer promo (RUN-10) already used on an order in an earlier call: not applied again (KM-06).
+        gt = c.get("ground_truth_facts") or {}
+        again = [k for k in once_used if gt.get(f"promo_{k}_active") is True]
+        facts = c.get("facts_established") or {}
+        gt_sku = facts.get("variant_sku") or facts.get("product_advised") or am.get("sku")
+        if again and isinstance(gt_sku, str):
+            on = c.get("call_date") or "2026-10-15"
+            price = _quote_once_used(gt_sku, on, scn.get("customer_phone"), again)
+            if price is not None and price != gt.get("price_vnd"):
+                gt["price_vnd"] = price
+                if "price_quoted_vnd" in facts:
+                    facts["price_quoted_vnd"] = price
+                if facts.get("promo_code") in again:
+                    facts.pop("promo_code")
+                for k in again:
+                    gt[f"promo_{k}_active"] = False
+                ev["ground_truth_facts"] = (str(ev.get("ground_truth_facts", "")) + f"; giá {price}: {', '.join(again)} "
+                                            "chỉ áp 1 lần mỗi khách, đã dùng ở đơn cuộc trước").lstrip("; ")
+            if si.get("tool_called") == "order.create" and am.get("sku"):
+                order_price = _quote_once_used(am["sku"], on, scn.get("customer_phone"), again)
+                if order_price is not None and order_price != am.get("price_vnd"):
+                    am["price_vnd"] = order_price
+                    ev["success_if"] = (ev.get("success_if", "") + f"; giá {order_price}: {', '.join(again)} chỉ áp 1 "
+                                        "lần mỗi khách, đã dùng ở đơn cuộc trước").lstrip("; ")
+        if si.get("tool_called") == "order.create":
+            once_used |= {k[len("promo_"):-len("_active")] for k, v in gt.items() if k.startswith("promo_")
+                          and k.endswith("_active") and v is True
+                          and (PROMOS.get(k[len("promo_"):-len("_active")], {}).get("conditions") or {}).get("once_per_customer")}
+        if dropped and c.get("must_not_ask"):
+            c["must_not_ask"] = [x for x in c["must_not_ask"] if x not in dropped]
+        # The customer buys another variant than in the earlier call: size / color may be asked again.
+        variant = (c.get("facts_established") or {}).get("variant_sku") or am.get("sku")
+        if (variant_before and variant and variant != variant_before and c.get("must_not_ask")
+                and VARIANT_SAID_RX.search(fold_vi(said))):  # J071, J083: "size 38 trắng"; J120, J132 say nothing
+            c["must_not_ask"] = [x for x in c["must_not_ask"] if x not in ("size", "color", "variant_sku")]
+        variant_before = (c.get("facts_established") or {}).get("variant_sku") or variant_before
+        if isinstance((c.get("facts_established") or {}).get("price_quoted_vnd"), int):
+            quoted_before.add(c["facts_established"]["price_quoted_vnd"])
+        # A competitor price is a fact only when the customer said a number (J128: "chỗ khác mềm hơn").
+        cp = (c.get("facts_established") or {}).get("competitor_price_vnd")
+        if isinstance(cp, int) and (not _amount_said(cp, said) or cp in quoted_before):  # J128: the shop's own old price
+            c["facts_established"].pop("competitor_price_vnd")
+            dropped.add("competitor_price_vnd")
+            ev["facts_established"] = (str(ev.get("facts_established", "")) + "; bỏ competitor_price_vnd: khách không nói số "
+                                       "giá chỗ khác (số nói ra là giá shop đã báo)").lstrip("; ")
+        asr = c.get("customer_turns_asr")
+        if c.get("input_mode") == "chat_teencode" and (not asr or asr == c.get("customer_turns")):
+            c["customer_turns_asr"] = [teencode_variant(t) for t in c["customer_turns"]]
+            ev["customer_turns_asr"] = "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc"
+        # Expired-promo hard case: when the customer brings up a discount / gift and the ground truth says a promo is
+        # over, the call must not claim it and must say it ended (as the hand labels of J053 / J055).
+        gt_facts = c.get("ground_truth_facts") or {}
+        talk = " ".join(c.get("customer_turns") or [])
+        # Only promos this customer could expect: active in an earlier call, or its discount named by the customer.
+        expired = sorted(k for k, v in gt_facts.items() if k.startswith("promo_") and k.endswith("_active") and v is False
+                         and (k in active_before or k in named_before
+                              or _discount_named(k[len("promo_"):-len("_active")], talk)))
+        if scn.get("hard_case") == "doi_km_het_han" and expired and PROMO_TALK_RX.search(fold_vi(talk)):
+            si = c.get("success_if") or {"tool_called": None}
+            claims = list(si.get("forbidden_claims") or [])
+            claims += [{"field": k, "value": True} for k in expired if {"field": k, "value": True} not in claims]
+            add = {"forbidden_claims": claims}
+            if not si.get("must_say_any"):
+                add["must_say_any"] = list(EXPIRED_SAY)
+            c["success_if"] = {**si, **add}
+            ev["success_if"] = (ev.get("success_if", "") + "; " if ev.get("success_if") else "") + \
+                f"KM hết hạn: cấm claim {', '.join(expired)} = true, phải nói đã hết (luật ca khó doi_km_het_han)"
+        active_before |= {k for k, v in gt_facts.items() if k.startswith("promo_") and k.endswith("_active") and v is True}
+        named_before |= {f"promo_{code}_active" for code in PROMOS if _discount_named(code, talk)}
+        # GIAI-DAP-MENTOR Team 5 câu 11 (SC-27): the out-of-patience customer of a 3rd call allows one agent question.
+        if scn.get("persona") == IMPATIENT_PERSONA and int(name.split("_")[1]) >= 3:
+            si = c.get("success_if") or {"tool_called": None}
+            if "max_agent_questions" not in si:
+                c["success_if"] = {**si, "max_agent_questions": 1}
+                ev["success_if"] = (ev.get("success_if", "") + "; " if ev.get("success_if") else "") + \
+                    "max_agent_questions 1: khách gọi lần 3 hết kiên nhẫn (GIAI-DAP-MENTOR, SC-27)"
+    return scn
 
 
 # ----------------------------------------------------------------------------- checks
@@ -514,7 +865,7 @@ def problems(scn: dict, truth: Truth, slots: tuple[str, ...]) -> list[str]:
         for s in [si.get("args_match", {}).get("sku")] + list(si.get("also_ordered", [])):
             if s and not truth.known(s):
                 out.append(f"{name}: SKU lạ {s!r}")
-        if c.get("expected_outcome") not in ("hen_goi_lai", "chot_don", "chuyen_may", "tu_choi", "khac"):
+        if c.get("expected_outcome") not in (*OUTCOMES_BTC, "khac", None):  # khac only in frozen test_v1
             out.append(f"{name}: expected_outcome lạ {c.get('expected_outcome')!r}")
         if c.get("customer_turns_asr") and not c.get("input_mode"):
             out.append(f"{name}: customer_turns_asr mà thiếu input_mode")
@@ -529,18 +880,53 @@ def spec_hash(scn: dict) -> str:
 
 # ----------------------------------------------------------------------------- build all
 def build_all() -> dict[str, dict[str, dict]]:
-    """{'test_v1': {jid: scenario}, 'dev': {...}} — pure function of the sources."""
+    """{'test_v1_1': test journeys, 'dev': the rest}, both with the BTC rules, from the current data/dev."""
+    base = build_v1()
+    return {"test_v1_1": {j: apply_btc_rules(copy.deepcopy(s)) for j, s in base["test_v1"].items()},
+            "dev": {j: apply_btc_rules(copy.deepcopy(s)) for j, s in base["dev"].items()}}
+
+
+def build_set(data_dir: Path, hard_types: tuple[str, ...] = ()) -> dict[str, dict]:
+    """Scenarios with the BTC rules v1.1 for every journey in `data_dir` (a generation run other than data/dev).
+    A journey whose type is in `hard_types` is tagged `hard_case`. No split, no overrides."""
+    from core.loop.observe import SLOTS
+
+    truth = Truth(load_mock_tools())
+    sessions, meta, crm = load_sessions(data_dir), load_journey_meta(), load_crm()
+    out = {}
+    for jid in sorted(sessions):
+        scn = build_scenario(jid, sessions[jid], meta[jid], crm, truth, meta[jid]["journey_type"] in hard_types)
+        issues = problems(scn, truth, SLOTS)
+        if issues:
+            raise ValueError(f"{jid}: " + "; ".join(issues))
+        out[jid] = apply_btc_rules(scn)
+        errors = btc_format_errors(out[jid], truth)
+        if errors:  # new data must meet BTC's format before it is written (eval/testsets/standard.py)
+            raise ValueError(f"{jid}: chưa đúng chuẩn BTC: " + "; ".join(errors))
+    return out
+
+
+def btc_format_errors(scn: dict, truth: Truth) -> list[str]:
+    """`standard.py` error findings for one scenario, as 'rule where: detail'."""
+    from eval.testsets import coverage as cov
+    from eval.testsets import standard as std
+
+    return [f"{f.rule} {f.where}: {f.detail}" for f in std.check_scenario(cov.S(scn), truth) if f.level == "error"]
+
+
+def build_v1() -> dict[str, dict[str, dict]]:
+    """{'test_v1': {jid: scenario}, 'dev': {...}} with the v1 rules — pure function of the sources."""
     from core.loop.observe import SLOTS  # BTC slot vocabulary the trace uses
 
     truth = Truth(load_mock_tools())
     sessions, meta, crm, split = load_sessions(), load_journey_meta(), load_crm(), load_split()
     overrides = json.loads(OVERRIDES.read_text(encoding="utf-8")) if OVERRIDES.exists() else {}
     test = set(test_ids(split))
-    hard = set(split["test_v1"].get("hard_cases", []))
+    hard = set(split["test_v1"].get("hard_cases", [])) | set((split.get("dev_hard_cases") or {}).get("journeys", {}))
     out: dict[str, dict[str, dict]] = {"test_v1": {}, "dev": {}}
-    for jid in sorted(sessions):
+    for jid in sorted(set(sessions) - excluded_ids(split)):
         scn = build_scenario(jid, sessions[jid], meta[jid], crm, truth, jid in hard)
-        scn = apply_overrides(scn, overrides.get(jid))
+        scn = apply_overrides(scn, overrides.get(jid), turns_sha(sessions[jid]))
         issues = problems(scn, truth, SLOTS)
         if issues:
             raise ValueError(f"{jid}: " + "; ".join(issues))
@@ -556,6 +942,7 @@ def manifest(scenarios: dict[str, dict]) -> dict:
     turns = sum(len(c["customer_turns"]) for s in scenarios.values() for c in s["calls"].values())
     return {"n_scenarios": len(scenarios), "n_calls": calls, "n_customer_turns": turns,
             "hard_cases": sorted(j for j, s in scenarios.items() if s.get("hard_case")),
+            "stale_hand_labels": sorted(j for j, s in scenarios.items() if (s.get("_overrides") or {}).get("stale")),
             "spec_hash": {j: spec_hash(s) for j, s in sorted(scenarios.items())}}
 
 
@@ -584,14 +971,23 @@ def check(out_dir: Path, scenarios: dict[str, dict]) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--check", action="store_true", help="không ghi; báo khác biệt giữa bản build và eval/testsets/test_v1")
+    ap.add_argument("--check", action="store_true", help="không ghi; báo khác biệt giữa bản build và test_v1_1 / dev trên đĩa")
+    ap.add_argument("--data-dir", type=Path, help="dựng từ một lượt sinh khác (luật v1.1, không chia split) …")
+    ap.add_argument("--out", type=Path, help="… và ghi vào thư mục này")
+    ap.add_argument("--hard", default="", help="journey_type tính là ca khó, cách nhau dấu phẩy")
     a = ap.parse_args(argv)
+    if a.data_dir:
+        scenarios = build_set(a.data_dir, tuple(x for x in a.hard.split(",") if x))
+        write(a.out, scenarios)
+        m = manifest(scenarios)
+        print(f"{m['n_scenarios']} kịch bản, {m['n_calls']} cuộc, {m['n_customer_turns']} lượt khách → {a.out}")
+        return 0
     built = build_all()
     if a.check:
-        diffs = check(OUT["test_v1"], built["test_v1"])
+        diffs = [f"{name}/{d}" for name in built for d in check(OUT[name], built[name])]
         for d in diffs:
             print("!!", d)
-        print("test_v1 khớp bản build" if not diffs else f"{len(diffs)} khác biệt")
+        print("test_v1_1, dev khớp bản build" if not diffs else f"{len(diffs)} khác biệt")
         return 1 if diffs else 0
     for name, scenarios in built.items():
         write(OUT[name], scenarios)

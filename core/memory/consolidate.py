@@ -30,6 +30,8 @@ from core.memory import LongTermMemory
 from core.memory import variants
 from core.memory.config import CALL_FACTS, OUTCOMES, MemoryConfig
 
+NAMED_PRODUCTS_MAX = 2  # products named by the customer kept when nothing was quoted
+
 DELETE_TOOL = "privacy__delete_data"  # customer confirmed a data deletion request in the call
 NO_OFFER = ("freecod", "freeship")  # promos applied to every order; not remembered as the quoted offer
 ADDRESS_WORDS = ("số", "đường", "ngõ", "hẻm", "phường", "quận", "huyện", "xã", "tỉnh", "tp", "thành phố")
@@ -409,6 +411,14 @@ async def consolidate(
 
     for rank, c in enumerate(extracted.considering, 1):
         await memory.episodes.add_event(session_id, "product_advised", {**c, "rank": rank}, source="llm")
+    if not extracted.considering and not any(e.type == "product_advised" for e in events):
+        # Advised from the docs with no quote (E11): remember the products the customer named, so the next brief has them.
+        said = " ".join(m.text for m in messages if isinstance(m, HumanMessage))
+        for rank, sku in enumerate(variants.named_products(said)[:NAMED_PRODUCTS_MAX], 1):
+            payload = {"sku": sku, "reason": "khách hỏi đúng tên mẫu, chưa báo giá", "rank": rank}
+            await memory.episodes.add_event(session_id, "product_advised", payload, source="rule")
+            result.events.append({"type": "product_advised", "payload": payload, "turn": None, "source": "rule"})
+            write("product_advised", sku, "set", None)
     open_texts = [e["payload"].get("text") or "" for e in open_items if e["type"] == "blocker_raised"]
     for text in extracted.blockers:
         if any(same_item(text, t) for t in open_texts):

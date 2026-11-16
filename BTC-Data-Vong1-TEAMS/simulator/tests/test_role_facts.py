@@ -31,7 +31,7 @@ def _facts(session_id: str) -> dict[str, object]:
 class JourneyFactsTest(unittest.TestCase):
     def test_all_sessions_match_catalog_and_crm(self) -> None:
         report = validate_all()
-        self.assertEqual(report["sessions"], 146)  # 120 BTC-plan sessions + 26 hard-case journeys J051–J062
+        self.assertEqual(report["sessions"], 311)  # 120 BTC-plan + 26 J051–J062 + 27 J063–J075 + 138 M2 J076–J145
         self.assertEqual(report["errors"], {})
 
     def test_validator_catches_wrong_price_stock_and_variant(self) -> None:
@@ -77,12 +77,27 @@ class RoleSplitTest(unittest.TestCase):
             context = build_simulation_context(session, SOURCE_ROOT)
             prompt = "\n".join(m.content for m in build_messages_for_role("customer", context, []))
             with self.subTest(session_id=session["session_id"]):
-                for leaked in (*labels, session["session_outcome"], session["session_goal"], session["to_state"]):
+                # M2 drafts J076–J141 reuse the last call's goal as `to_state`: in that call it tells the customer
+                # nothing beyond their own goal, so only a to_state that is not part of this call's goal is a leak.
+                destination = () if session["to_state"] in session["customer_goal"] else (session["to_state"],)
+                for leaked in (*labels, session["session_outcome"], session["session_goal"], *destination):
                     self.assertNotIn(leaked, prompt)
                 self.assertIn("## Tính cách", prompt)
                 self.assertNotIn("{xung}", prompt)
                 self.assertIn(f"xưng '{session['honorific']}'", prompt)
                 self.assertIn(session["customer_goal"].rstrip("."), prompt)
+
+    def test_customer_knows_whether_this_call_may_buy(self) -> None:
+        from simulator.role_inputs import CUSTOMER_INTENT
+
+        self.assertEqual({s["session_outcome"] for s in SESSIONS} - set(CUSTOMER_INTENT), set())
+        for session_id, said in (("S096", "kịch bản cho phép mua"), ("S095", "chưa đặt đơn"),
+                                 ("S013", "chưa đặt đơn")):
+            prompt = "\n".join(m.content for m in build_messages_for_role(
+                "customer", build_simulation_context(_session(session_id), SOURCE_ROOT), []))
+            self.assertIn("## Kịch bản cuộc này\n", prompt)
+            self.assertIn(said, prompt, session_id)
+            self.assertNotIn("{xung}", prompt)
 
     def test_agent_prompt_has_call_brief_but_no_plan_or_preloaded_product(self) -> None:
         context = build_simulation_context(_session("S033"), SOURCE_ROOT)

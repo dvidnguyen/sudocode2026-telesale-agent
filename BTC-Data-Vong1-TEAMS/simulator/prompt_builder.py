@@ -5,7 +5,11 @@ import json
 from config.llm_config import LLMRole
 from simulator.llm.types import LLMMessage
 from simulator.agent_tools import TOOL_DOCS, TOOL_SIGNATURES
+from simulator.role_inputs import AGENT_RULES, AGENT_STYLE_RULES, CUSTOMER_INTENT, CUSTOMER_RULES, render
 from simulator.types import ConversationTurn, SimulationContext, ToolCall
+
+# What A remembers of an earlier session of the journey (the simulator's outcome label is not part of it).
+AGENT_MEMORY_KEYS = ("session_id", "channel", "call_date", "turns", "tool_facts")
 
 CUSTOMER_OUTPUT_FORMAT = """Trả về DUY NHẤT một JSON object, không markdown:
 {
@@ -25,18 +29,15 @@ CUSTOMER_OUTPUT_FORMAT = """Trả về DUY NHẤT một JSON object, không mark
   "mua" (đã bảo lên đơn), "hen_lai" (để sau, sẽ liên hệ lại), "xem_them" (chỉ tham khảo, không định quay lại), "khong_mua" (không mua nữa).
 - end_call=true khi bạn chào kết thúc."""
 
+# Where an `sku` argument may come from (S075 / S137 guessed codes like "SKU-AF-PHILIPS-6.2L").
+SKU_SOURCE_NOTE = ("Mã sku chỉ lấy từ kết quả tool đã có (catalog.search, đơn trong call_brief / order.status, phiên "
+                   "trước). Chưa có mã thì gọi catalog.search trước, đợi kết quả rồi mới tra tồn kho / báo giá; "
+                   "không tự đặt mã.")
+
 AGENT_OUTPUT_FORMAT = """Trả về DUY NHẤT một JSON object, không markdown, theo MỘT trong hai dạng:
 1) Cần tra cứu/thao tác trước khi nói: {"tool_calls": [{"name": "inventory.check", "args": {"sku": "..."}}]}
 2) Nói với khách: {"say": "lời nhân viên", "end_call": false}
 Sau khi gọi tool, bạn sẽ nhận kết quả và phải trả lời lại bằng dạng 2."""
-
-AGENT_STYLE_RULES = """Giọng nói:
-- Hotline: tối đa 3 câu ngắn mỗi lượt, như đang nói điện thoại. Chat: 1-2 câu ngắn.
-- Không gạch đầu dòng, không markdown, không đoạn văn dài.
-- Trả lời đúng câu khách hỏi. Chỉ giới thiệu sản phẩm khác khi khách hỏi hoặc mẫu khách muốn không phù hợp.
-- Mỗi lượt hỏi tối đa 1 câu. Không tóm tắt lại cả cuộc gọi.
-- Thân thiện, tự nhiên. Nhân viên luôn xưng "em"; gọi khách theo honorific trong CRM (anh, chị, cô...).
-- Chưa chắc người đang nói là ai (chưa tra được CRM, số điện thoại dùng chung, khách đính chính) thì gọi "anh/chị" hoặc "mình", không đoán giới tính theo tên hay theo hồ sơ của số điện thoại."""
 
 # Beat trong journey CSV viết cho người dựng kịch bản (gồm cả việc của agent và kết cục).
 # C chỉ nhận các beat là việc của khách, viết lại ở ngôi thứ nhất; beat khác bị bỏ.
@@ -56,13 +57,63 @@ CUSTOMER_BEATS = {
     "khách đính chính nếu bị nhầm": "đính chính nếu bị nhầm người",
     "khách đổi ý một phần": "đổi ý một phần",
     "khách gọi lại sau khi nhận hàng": "gọi lại sau khi nhận hàng",
+    "khách yêu cầu xóa thông tin": "xin xóa thông tin của mình và đừng gọi lại",
     "hỏi giá": "hỏi giá",
     "hỏi thông số": "hỏi thông số",
     "nêu giá đối thủ": "nói chỗ khác bán rẻ hơn",
     "nêu nhiều nhu cầu": "kể các món cần mua",
     "nêu nhu cầu": "nói nhu cầu",
     "so sánh lựa chọn": "hỏi so sánh vài lựa chọn",
+    "khách hẹn xem thêm": "hẹn để xem thêm",
+    "xác nhận phương án đổi": "xác nhận cách đổi hàng",
+    # Journey drafts already write some beats as the customer's action.
+    "hỏi thêm vài điều": "hỏi thêm vài điều",
+    "kể các món cần mua": "kể các món cần mua",
+    "nói chỗ khác bán rẻ hơn": "nói chỗ khác bán rẻ hơn",
+    "nói nhu cầu": "nói nhu cầu",
+    # J063–J068 drafts
+    "hỏi bình sữa": "hỏi bình sữa",
+    "hỏi giá và KM": "hỏi giá và khuyến mãi",
+    "hỏi mua lại mẫu cũ": "hỏi mua lại mẫu cũ",
+    "hỏi máy hâm sữa": "hỏi máy hâm sữa",
+    "hỏi tư vấn": "hỏi tư vấn",
+    "nêu hai phòng": "nói cần máy cho hai phòng",
+    "khách hỏi máy nào được giảm": "hỏi máy nào được giảm",
+    "khách hỏi ưu đãi khách cũ": "hỏi ưu đãi cho khách cũ",
+    "khách quay lại khác kênh": "quay lại qua kênh khác",
+    "khách cần hỏi chồng": "cần hỏi chồng",
+    "khách cần hỏi người nhà": "cần hỏi người nhà",
+    "để hỏi vợ": "để hỏi vợ",
+    "hẹn giờ gọi lại cụ thể": "hẹn một giờ gọi lại cụ thể",
+    "hẹn giờ gọi lại rơi vào ngày nghỉ": "hẹn một ngày giờ gọi lại cụ thể",
+    "khách hẹn gọi hotline": "hẹn sẽ gọi hotline",
+    "khách tự gọi lại sau": "nói sẽ tự gọi lại sau",
+    "khách cho địa chỉ mới": "cho địa chỉ mới",
+    "khách xác nhận địa chỉ": "xác nhận địa chỉ",
+    "khách cho địa chỉ và chốt": "cho địa chỉ và chốt mua",
+    "chốt hai máy": "chốt lấy hai máy",
+    "chuyển khoản": "chọn chuyển khoản",
+    "khách sửa địa chỉ giữa chừng": "đọc nhầm địa chỉ rồi tự sửa lại",
 }
+# Beats that are the agent's work or the call's result: never sent to C. A beat in neither set fails
+# test_every_plan_beat_is_sent_to_the_customer_or_marked_as_not_its_action.
+NOT_CUSTOMER_BEATS = frozenset({
+    "agent báo giá hoặc lựa chọn", "agent chia nhóm sản phẩm", "agent cập nhật lựa chọn",
+    "agent dùng đúng context của người gọi", "agent hỏi đủ thông tin cần thiết", "agent không bịa câu trả lời",
+    "agent kiểm tra chính sách và tồn kho", "agent kiểm tra giá và khuyến mãi", "agent kiểm tra giá và tồn kho",
+    "agent nhận diện khách", "agent nhận diện lịch sử", "agent nhận diện đơn cũ", "agent thấy hồ sơ mơ hồ",
+    "agent tiếp nối context", "agent tiếp nối không hỏi lại thừa", "agent trả lời dựa trên catalog hoặc policy",
+    "agent tóm tắt", "agent tóm tắt context", "agent tư vấn sản phẩm phù hợp", "agent tổng kết giỏ hàng",
+    "agent xác minh danh tính vừa đủ", "agent xác nhận nhẹ thông tin dễ thay đổi", "chuyển máy với handoff brief",
+    "chốt bước tiếp theo", "chốt hoặc hẹn gọi lại", "chốt đơn", "cập nhật đơn", "ghi lại next action",
+    "giải thích giá trị đi kèm", "hoàn thành yêu cầu", "tư vấn sản phẩm hiện hành", "xử lý khuyến mãi hoặc SKU đã đổi",
+    # J063–J068 drafts
+    "COD không được vì > 10 triệu", "agent báo KM không áp size 43", "agent báo dời lịch", "agent báo giá",
+    "agent báo giá từng máy và tổng", "agent báo ngừng bán, giới thiệu bản mới", "agent hỏi lại địa chỉ (đã lâu)",
+    "agent nhận diện, tiếp nối", "agent nhận ra khách cũ", "agent nêu thu cũ đổi mới", "agent tiếp nối",
+    "agent tiếp nối không hỏi lại", "agent tiếp nối, hỏi lại địa chỉ (đã lâu)", "agent đọc lại đơn hai dòng và tổng",
+    "chốt",
+})
 
 _CHANNEL_PHRASES = {
     "hotline": "gọi hotline",
@@ -109,6 +160,8 @@ def _build_customer_messages(
         "tam_trang": customer_state.get("mood", "Bình thường."),
         "conversation": [{"speaker": turn.speaker, "text": turn.text} for turn in previous_turns],
     }
+    if customer_state.get("note"):
+        payload["luu_y"] = customer_state["note"]
 
     return [
         LLMMessage(
@@ -127,13 +180,11 @@ def _build_customer_messages(
                     "## Vai theo persona BTC",
                     _interpolate_persona_prompt(context),
                     "",
+                    "## Kịch bản cuộc này",
+                    CUSTOMER_INTENT[context.session["session_outcome"]],
+                    "",
                     "## Ràng buộc",
-                    "- Chỉ dùng thông tin của bạn ở trên, previous_sessions và những gì nhân viên đã nói. Không tự bịa giá, tồn kho, khuyến mãi, policy hoặc SKU.",
-                    "- Nếu nhân viên hỏi điều bạn không có thông tin, trả lời kiểu 'cái đó {xung} không rõ', không bịa.",
-                    "- Bạn không biết trước cuộc nói chuyện sẽ kết thúc ra sao: phản ứng theo tính cách, nhu cầu và cách nhân viên tư vấn.",
-                    "- tam_trang trong context là cảm xúc hiện tại của bạn.",
-                    "- Khi bạn muốn để sau ('để {xung} xem thêm'), nói ra rồi chờ nhân viên đáp một lượt. Nhân viên hỏi giờ gọi lại thì nói một khung giờ bạn tiện (chưa end_call, chờ nhân viên xác nhận lịch), hoặc từ chối nếu không muốn bị gọi. Sau đó chào một câu và đặt end_call=true, không chào qua chào lại.",
-                    "- Nếu bạn đã đồng ý mua thì chưa kết thúc: trả lời nhân viên hỏi địa chỉ/thanh toán cho tới khi nhân viên báo đã lên đơn.",
+                    render(CUSTOMER_RULES),
                     CUSTOMER_OUTPUT_FORMAT,
                 ]
             ).replace("{xung}", str(context.role_facts.customer.get("honorific") or "")),
@@ -207,7 +258,7 @@ def _build_agent_messages(
         # Như agent thật khi nhận cuộc gọi: chỉ có Call Brief (CRM tra theo kênh) và memory phiên trước.
         # Không có kịch bản (journey, beats, outcome) và không có sẵn sản phẩm/giá/tồn kho: A tự tra tool.
         "call_brief": context.role_facts.agent["call_brief"],
-        "previous_sessions": previous_sessions,
+        "previous_sessions": [{key: item[key] for key in AGENT_MEMORY_KEYS if key in item} for item in previous_sessions],
         "conversation": [_agent_view(turn) for turn in previous_turns],
         "tool_results_this_turn": [_tool_view(call) for call in pending_tool_calls],
     }
@@ -225,27 +276,10 @@ def _build_agent_messages(
             role="developer",
             content="\n".join(
                 [
-                    "Mục tiêu của A là tạo transcript tham chiếu đúng sự thật để test hệ thống thật sau này.",
-                    "- Giá sau khuyến mãi, tồn kho, trạng thái đơn: PHẢI lấy từ tool, không tự tính hay bịa. Tool tự dùng ngày call_date.",
-                    "- Không lộ tài liệu/giá nội bộ, không bình luận giá đối thủ, không nhận là người thật.",
-                    "- Làm theo tài liệu shop bên dưới: trước hết là Hướng dẫn nghiệp vụ cho agent (HD-00 chọn tool, HD-01 nguồn sự thật, HD-02 chốt đơn, HD-03 khách xin để sau, HD-04 chuyển máy, HD-05 nhận diện khách, HD-06 nhiều món, HD-07 sau bán), rồi playbook và chính sách BTC.",
-                    "- Nếu khách quay lại, dùng previous_sessions để tiếp nối; không hỏi lại thông tin đã có.",
-                    "- Khi schedule.callback trả moved_from khác null, phải báo khách lịch đã bị dời.",
-                    "Ba luật cứng (vi phạm là transcript bị loại):",
-                    "- Trước khi đọc lại đơn: gọi inventory.check cho từng món trong đơn (cùng lượt với pricing.get_quote). "
-                    "Giỏ nhiều món hoặc tách nhiều đơn: đọc lại tất cả trong MỘT lượt (từng món, giá, tổng, mấy đơn).",
-                    "- Khách đồng ý bản đọc lại đơn (\"ừ đúng rồi\", \"lên đơn đi\" sau khi đã nghe đọc lại): lượt này CHỈ trả "
-                    "tool_calls với order.create (không có \"say\"). Không bao giờ nói \"em lên đơn\" / \"em đã lên đơn\" khi "
-                    "chưa có order_id trong tool_results_this_turn.",
-                    "- Khách nói để sau / hỏi người nhà / gọi lại sau: lượt này hỏi một khung giờ cụ thể. Khách nêu giờ, hoặc "
-                    "nói tùy em, hoặc lảng đi: lượt kế tiếp CHỈ trả tool_calls với schedule.callback (callback_at ISO theo "
-                    "call_date; khách không nêu giờ thì lấy 10:00 ngày làm việc tiếp theo). Không kết thúc cuộc gọi khi "
-                    "khách xin để sau mà chưa có callback_id.",
-                    "- handoff.transfer chỉ khi khách hỏi y tế / an toàn cho trẻ nhỏ, người già, thuốc, hoặc khách đòi gặp "
-                    "người / người phụ trách. \"Em chưa có thông tin\" về giá, chính sách, thông số KHÔNG phải lý do chuyển "
-                    "máy: nói chưa có thông tin, ghi nhận và hẹn phản hồi bằng schedule.callback.",
+                    render(AGENT_RULES),
                     AGENT_STYLE_RULES,
                     "Tools:",
+                    SKU_SOURCE_NOTE,
                     *tool_lines,
                     AGENT_OUTPUT_FORMAT,
                 ]

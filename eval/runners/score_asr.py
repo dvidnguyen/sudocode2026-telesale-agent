@@ -62,9 +62,20 @@ def subset_of(session_id: str, journey: str) -> str:
     return "hard" if journey >= "J051" else "heldout"
 
 
-def score(config: str) -> dict:
-    run = ASR_DIR / "runs" / config
-    gt = json.loads((ASR_DIR / "ground_truth.json").read_text(encoding="utf-8"))
+# BTC's reference date ("hôm nay" of all BTC data): call date of D01–D04, which have no dev session.
+BTC_REFERENCE_DATE = "2026-10-15"
+SETS = {"team": ASR_DIR, "btc": ASR_DIR.parent / "asr_btc"}
+
+
+def _call_date(session_id: str) -> str:
+    found = next(DEV_DIR.glob(f"*/{session_id}.json"), None)
+    return json.loads(found.read_text(encoding="utf-8"))["call_date"] if found else BTC_REFERENCE_DATE
+
+
+def score(config: str, audio_set: str = "team") -> dict:
+    base = SETS[audio_set]
+    run = base / "runs" / config
+    gt = json.loads((base / "ground_truth.json").read_text(encoding="utf-8"))
     timing = json.loads((run / "timing.json").read_text())
     skus = sku_by_term()
     dialogues = {d["id"]: d for d in gt["dialogues"] if (run / f"{d['id']}.txt").exists()}
@@ -72,18 +83,18 @@ def score(config: str) -> dict:
     hyps, per = {}, {}
     for sid, d in dialogues.items():
         raw = (run / f"{sid}.txt").read_text(encoding="utf-8").strip()
-        call_date = json.loads(next(DEV_DIR.glob(f"*/{sid}.json")).read_text(encoding="utf-8"))["call_date"]
+        call_date = _call_date(sid)
         after = extract_entities(itn(raw), call_date, skus)
         before = extract_entities(raw, call_date, skus)
         hyps[sid] = {"text": normalize(raw, "bac").text,
                      "entities": {k: v[0] for k, v in _values(after).items()}}
         per[sid] = {"raw": raw, "after": _values(after), "before": _values(before),
-                    "subset": subset_of(sid, d["scenario_ref"].split()[0])}
+                    "subset": "btc" if audio_set == "btc" else subset_of(sid, d["scenario_ref"].split()[0])}
     (run / "hypotheses.json").write_text(json.dumps(hyps, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     wer_cer = _wer_cer()
     report: dict = {"config": config, "canonicalization": CANON_RULE, "subsets": {}}
-    for name in ("all", "select", "heldout", "hard"):
+    for name in ("all", "select", "heldout", "hard", "btc"):
         ids = [s for s in dialogues if name == "all" or per[s]["subset"] == name]
         if not ids:
             continue
@@ -138,9 +149,10 @@ def score(config: str) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config", nargs="+", required=True)
+    ap.add_argument("--set", choices=sorted(SETS), default="team", help="btc = D01–D04 (data/asr_btc)")
     a = ap.parse_args()
     for config in a.config:
-        r = score(config)
+        r = score(config, a.set)
         for name, s in r["subsets"].items():
             rec = ", ".join(f"{k} {v['before_itn']}→{v['after_itn']}%" for k, v in s["entity_recall"].items()
                             if v["n"])

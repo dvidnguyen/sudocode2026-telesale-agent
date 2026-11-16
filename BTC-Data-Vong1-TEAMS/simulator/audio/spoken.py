@@ -33,12 +33,44 @@ ERROR_LOG = DATA_ROOT / "asr_team" / "spoken_errors.jsonl"
 DIALECT_PARTICLES = {
     "bac": "vâng, nhé, thế, ừ, à",
     "nam": "dạ, nha, vậy, á, ừ, nè",
+    "trung": "dạ, nghe, nha, ừ, à",
 }
+# Dialect used to read numbers and units (core.speech knows bac / nam only).
+NUMBER_DIALECT = {"bac": "bac", "nam": "nam", "trung": "nam"}
+
+
+# Written slashes TN leaves alone: "590.000đ/cái" (price per unit), "4L/6.2L" (alternatives).
+PER_UNIT_RX = re.compile(r"(\d(?:[\d.,]*\d)?\s?(?:đồng|đ|k))/(?=\s?[^\W\d_])")
+ALTERNATIVE_RX = re.compile(r"(\d(?:[\d.,]*\d)?\s?[A-Za-z²]+)/(?=\d)")
+
+
+# Written forms TN leaves alone (S200, S222, S234, S295): a height "1m65", model alternatives "AirPure X/Y",
+# a filter grade "HEPA H13" (H read as its Vietnamese letter name).
+HEIGHT_RX = re.compile(r"\b(\d)m(\d{2})\b")
+MODEL_ALTERNATIVE_RX = re.compile(r"\b([A-Z][A-Za-z]+) ([A-Z])/([A-Z])\b")
+FILTER_GRADE_RX = re.compile(r"\bH(1[0-4])\b")
+
+
+def unslash(text: str) -> str:
+    """Say written forms in words before TN: per-unit prices, unit and model alternatives, heights, filter grades."""
+    text = MODEL_ALTERNATIVE_RX.sub(r"\1 \2 hoặc \1 \3", text)
+    text = HEIGHT_RX.sub(r"\1 mét \2", FILTER_GRADE_RX.sub(r"hát \1", text))
+    return ALTERNATIVE_RX.sub(r"\1 hoặc ", PER_UNIT_RX.sub(r"\1 mỗi ", text))
+
+
+def spoken_tn(text: str, dialect: str) -> TNResult:
+    """TN input for one turn: slashes said in words, numbers read in the speaker's dialect."""
+    return normalize(unslash(text), tn_dialect(dialect))
+
+
+def tn_dialect(dialect: str) -> str:
+    """core.speech dialect for a speaker dialect."""
+    return NUMBER_DIALECT[dialect]
 # Phonetic respellings that break ASR ground truth; allowed only if the source already has them.
 RESPELLINGS = {"hông", "hổng", "hong", "dzậy", "dzô", "zậy", "bển", "vầy"}
 HONORIFICS = {"anh", "chị", "em", "cô", "chú", "bác", "bạn", "ông", "bà"}
 # Words the LLM may drop, add or swap: discourse particles and fillers.
-PARTICLES = {"dạ", "vâng", "nha", "nhé", "ạ", "á", "à", "ạ", "vậy", "thế", "nè", "ừ", "ừm", "ờ", "alo", "hen", "ha", "nhỉ"}
+PARTICLES = {"dạ", "vâng", "nha", "nhé", "ạ", "á", "à", "ạ", "vậy", "thế", "nè", "ừ", "ừm", "ờ", "alo", "hen", "ha", "nhỉ", "nghe"}
 # Extra words the LLM may add when turning lists or brackets into speech.
 CONNECTORS = {"gồm", "là", "và", "với", "thì", "còn", "của", "cho", "loại", "dùng", "để", "nữa", "đến", "tới"}
 TEENCODE = {"ko": "không", "k": "không", "hok": "không", "bn": "bao nhiêu", "đc": "được", "dc": "được", "r": "rồi",
@@ -62,6 +94,7 @@ LUẬT BẮT BUỘC
 6. Vùng miền (cột "mien" của từng lượt): chỉ được dùng các từ đệm sau cho miền đó, và chỉ khi tự nhiên:
    - bac: {bac}
    - nam: {nam}
+   - trung: {trung}
    Được đổi từ đệm cuối câu sẵn có sang từ tương ứng của miền (ví dụ lượt miền nam: "nhé" → "nha"). Được thêm TỐI ĐA MỘT từ đệm ngắn mỗi lượt (ví dụ "dạ", "à", "ừm") nếu làm câu tự nhiên hơn.
    - Không TỰ THÊM cách viết theo phát âm địa phương: "hông", "hổng", "dzậy", "dzô", "bển", "vầy".
    - Nhưng nếu câu gốc ĐÃ CÓ những từ đó (ví dụ "rẻ hơn hông em?") thì GIỮ NGUYÊN, không đổi sang "không" hay "nha": "hông" ở cuối câu là từ hỏi, đổi đi là đổi nghĩa câu.
@@ -75,7 +108,7 @@ LUẬT BẮT BUỘC
 
 ĐẦU RA: chỉ một đối tượng JSON, không giải thích, không markdown:
 {{"turns": [{{"turn_id": "<id>", "spoken_text": "<lời nói>"}}, ...]}}
-Đủ mọi turn_id được giao, đúng thứ tự.""".format(bac=DIALECT_PARTICLES["bac"], nam=DIALECT_PARTICLES["nam"])
+Đủ mọi turn_id được giao, đúng thứ tự.""".format(**DIALECT_PARTICLES)
 
 
 def src_hash(text: str) -> str:
@@ -121,6 +154,7 @@ def check_turn(source: str, tn: TNResult, out: str, dialect: str) -> list[dict]:
     if symbols:
         errors.append({"type": "symbol", "detail": "".join(symbols)})
     words, src_words = set(_words(out)), set(_words(source)) | set(_words(tn.text))
+    dialect = tn_dialect(dialect)
     wrong_dialect = {"nam": {"nghìn"}, "bac": {"ngàn"}}[dialect] & words - src_words
     if dialect == "nam" and re.search(r"trăm linh\b", low) and "trăm linh" not in tn_low:
         wrong_dialect.add("trăm linh")
@@ -237,7 +271,7 @@ def process_session(llm: LLM, session_id: str, sheet_row: dict) -> dict:
     plans: dict[str, tuple[dict, str, TNResult]] = {}
     for turn in session["turns"]:
         dialect = AGENT_VOICE["dialect"] if turn["speaker"] == "A" else cust["dialect"]
-        plans[turn["turn_id"]] = (turn, dialect, normalize(turn["text"], dialect))
+        plans[turn["turn_id"]] = (turn, dialect, spoken_tn(turn["text"], dialect))
 
     todo = [tid for tid, (turn, _, _) in plans.items() if not skip_reason(turn["text"])]
     context = {"khach": f"{sheet_row['honorific']} {sheet_row['customer_name']}", "nhan_vien_xung": "em",

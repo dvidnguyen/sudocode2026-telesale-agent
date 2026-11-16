@@ -345,7 +345,7 @@ class CallAgent:
             try:
                 return await memory.consolidate(**call)  # the extractor LLM runs in the mcp-memory server
             except Exception as exc:  # server down / timeout: keep the call for `python -m core.memory.sweep --pending`
-                log.warning("end_call: memory server failed (%s); queued in %s", type(exc).__name__, PENDING_FILE)
+                log.warning("end_call: memory server failed (%s: %s); queued in %s", type(exc).__name__, str(exc)[:300], PENDING_FILE)
                 queue_pending(call)
                 return ConsolidateResult()
         self._extractor = self._extractor or build_model()

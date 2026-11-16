@@ -67,7 +67,34 @@ def test_range_written_with_hyphen_may_become_den():
 
 
 def test_customer_voice_is_stable_per_customer():
-    a = customer_voice("C002", "nam", "anh")
-    assert a == customer_voice("C002", "nam", "anh")
-    assert a["voice"] == "quangminh" and a["dialect"] == "nam"
-    assert customer_voice("C006", "bac", "chị")["voice"] == "baotrang"
+    a = customer_voice("C006", "bac", "chị")
+    assert a == customer_voice("C006", "bac", "chị")
+    assert a["voice"] == "Đoan Trang" and a["dialect"] == "bac"
+    assert customer_voice("C002", "nam", "chị")["voice"] == "Mỹ Duyên"
+    assert customer_voice("C010", "trung", "anh")["voice"] == "Quang Sơn"  # trung had no voice with ZeroTTS
+    assert customer_voice("C010", "trung", "chị")["voice"] == "Ngọc Trân"
+    assert customer_voice("C001", "bac", "anh")["voice"] == "Thanh Bình"
+    assert customer_voice("C001", "nam", "chú")["voice"] == "Adam"
+
+
+def test_trung_reads_numbers_like_nam():
+    from core.speech import normalize
+    from simulator.audio.spoken import check_turn, tn_dialect
+    tn = normalize("Giá 1.500.000đ", tn_dialect("trung"))
+    assert "ngàn" in tn.text
+    assert check_turn("Giá 1.500.000đ", tn, tn.text + " nghe.", "trung") == []
+
+
+def test_written_slashes_are_said_in_words():
+    from simulator.audio.spoken import spoken_tn
+    assert spoken_tn("giá 590.000đ/cái", "bac").text == "giá năm trăm chín mươi nghìn mỗi cái"
+    assert spoken_tn("mẫu 4L/6.2L", "nam").text == "mẫu bốn lít hoặc sáu phẩy hai lít"
+    assert spoken_tn("ngày 16/10", "bac").text == "ngày mười sáu tháng mười"
+
+
+def test_heights_model_alternatives_and_filter_grades_are_said_in_words():
+    from simulator.audio.spoken import spoken_tn
+    assert spoken_tn("chiều cao 1m65", "bac").text == "chiều cao một mét sáu mươi lăm"
+    assert spoken_tn("màng lọc AirPure X/Y", "bac").text == "màng lọc e pia x hoặc e pia y"
+    out = spoken_tn("có HEPA H13", "bac").text
+    assert "13" not in out and "hát mười ba" in out

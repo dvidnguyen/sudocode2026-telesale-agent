@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS episode_events (
     turn INTEGER,
     type TEXT NOT NULL,
     payload JSONB NOT NULL DEFAULT '{}',
-    source TEXT NOT NULL,          -- 'tool' | 'llm'
+    source TEXT NOT NULL,          -- 'tool' | 'llm' | 'rule'
     ref_event_id TEXT REFERENCES episode_events (id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_events_customer ON episode_events (customer_id, type);

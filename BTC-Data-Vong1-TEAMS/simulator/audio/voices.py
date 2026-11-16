@@ -1,17 +1,19 @@
-"""ZeroTTS voice per speaker. Region labels are the team's own listening, not vendor metadata."""
+"""VieNeu-TTS v3 Turbo preset voice per speaker, chosen by the team after listening (2026-11-15)."""
 
 from __future__ import annotations
 
 import zlib
 
-AGENT_VOICE = {"voice": "anhquan", "dialect": "nam", "gender": "m"}
+AGENT_VOICE = {"voice": "Xuân Vĩnh", "dialect": "bac", "gender": "m"}
 
 # (region, gender) -> voices; a customer keeps the same voice across all their sessions.
 CUSTOMER_VOICES: dict[tuple[str, str], list[str]] = {
-    ("bac", "f"): ["baotrang"],
-    ("bac", "m"): ["giahuy", "tiendat"],
-    ("nam", "f"): ["thanhvy", "ngocanh"],
-    ("nam", "m"): ["quangminh"],
+    ("bac", "f"): ["Đoan Trang"],
+    ("bac", "m"): ["Thanh Bình"],
+    ("nam", "f"): ["Mỹ Duyên"],
+    ("nam", "m"): ["Adam"],
+    ("trung", "f"): ["Ngọc Trân"],
+    ("trung", "m"): ["Quang Sơn"],
 }
 
 _FEMALE = {"chị", "cô", "bà", "em gái"}
@@ -29,7 +31,7 @@ def gender_of(honorific: str) -> str:
 
 
 def customer_voice(customer_id: str, region: str, honorific: str) -> dict:
-    """{voice, dialect, gender} for a customer. Raises for regions with no voice yet (trung)."""
+    """{voice, dialect, gender} for a customer. Raises for a (region, gender) with no voice yet."""
     gender = gender_of(honorific)
     pool = CUSTOMER_VOICES.get((region, gender))
     if not pool:

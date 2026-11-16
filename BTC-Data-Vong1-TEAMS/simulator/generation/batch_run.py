@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from config.env import load_env_file
-from simulator.generation.conversation_loop import run_session, session_memory
+from simulator.generation.conversation_loop import GenerationError, run_session, session_memory
 from simulator.llm.registry import create_role_llm_clients
 from simulator.llm.types import LLMClient
 from simulator.agent_tools import reset_tool_state
@@ -29,6 +29,18 @@ RUN_LOG_FILE = "logs/run_log.jsonl"
 ERRORS_FILE = "logs/errors.jsonl"
 # --redo moves the old sessions here (one folder per run) instead of deleting them, to diagnose them later.
 ARCHIVE_DIR = "logs/archive"
+
+
+def check_call_brief(brief: dict[str, object], tools: object, memory: list[dict[str, object]]) -> None:
+    """Raise GenerationError when the Call Brief shows an order that is neither in `crm_seed` nor created by an
+    earlier session of this journey (`memory`): state left over from another journey or a failed attempt."""
+    seed = {o["order_id"] for c in getattr(tools, "CRM", []) for o in c.get("orders", [])}
+    own = {f["result"]["order_id"] for s in memory for f in s.get("tool_facts", [])  # type: ignore[union-attr]
+           if f["name"] == "order.create" and "order_id" in f["result"]}
+    people = [brief, *(brief.get("candidates") or [])]  # type: ignore[list-item]
+    extra = {o["order_id"] for p in people for o in p.get("orders", [])} - seed - own  # type: ignore[union-attr]
+    if extra:
+        raise GenerationError(f"call_brief shows orders from outside this journey: {sorted(extra)}")
 
 
 def plan_chunks(sessions: list[SessionPlan], size: int = CHUNK_SIZE) -> list[dict[str, object]]:
@@ -71,6 +83,7 @@ def run_batch(
     tools = load_mock_tools(source_root)
     archive = out_dir / ARCHIVE_DIR / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     counts = {"journeys_done": 0, "journeys_skipped": 0, "journeys_failed": 0, "sessions_written": 0}
+    failed: dict[str, str] = {}  # journey -> error; its old output (if any) stays on disk and must not count as passed
 
     for chunk in chunks:
         if chunk_names and chunk["name"] not in chunk_names:
@@ -88,6 +101,7 @@ def run_batch(
             try:
                 for session in journeys[journey_id]:
                     context = build_simulation_context(session, source_root)
+                    check_call_brief(context.role_facts.agent["call_brief"], tools, memory)
                     index = order[session["session_id"]]
                     customer_llm = provider_for_session(pools["customer"], index)
                     agent_llm = provider_for_session(pools["agent"], index)
@@ -98,6 +112,7 @@ def run_batch(
                     )
             except Exception as exc:  # noqa: BLE001 — ghi lỗi để chạy tiếp journey khác, chạy lại sau.
                 counts["journeys_failed"] += 1
+                failed[journey_id] = repr(exc)
                 _append_jsonl(out_dir / ERRORS_FILE, {"journey_id": journey_id, "error": repr(exc), "at": _now()})
                 print(f"[{chunk['name']}] {journey_id} FAILED: {exc!r}", file=sys.stderr, flush=True)
                 continue
@@ -115,7 +130,13 @@ def run_batch(
             print(f"[{chunk['name']}] {journey_id} done: {outcomes}", file=sys.stderr, flush=True)
 
     index = write_index(source_root, out_dir, chunks, seed)
-    return {**counts, "chunks": [(c["name"], c["sessions_written"], c["status"]) for c in index["chunks"]]}  # type: ignore[index]
+    return {**counts, "failed_journeys": failed,
+            "chunks": [(c["name"], c["sessions_written"], c["status"]) for c in index["chunks"]]}  # type: ignore[index]
+
+
+def _shown(path: Path, root: Path) -> str:
+    """`path` relative to `root` when inside it (a pilot journey file may live elsewhere)."""
+    return str(path.relative_to(root)) if path.is_relative_to(root) else str(path)
 
 
 def write_index(
@@ -132,7 +153,7 @@ def write_index(
         chunk["sessions_written"] = written
         chunk["status"] = "done" if written == expected else ("partial" if written else "todo")
     index = {
-        "journey_file": str(journey_path(source_root).relative_to(source_root)),
+        "journey_file": _shown(journey_path(source_root), source_root),
         "chunk_size": CHUNK_SIZE,
         "seed": seed,
         "updated_at": _now(),

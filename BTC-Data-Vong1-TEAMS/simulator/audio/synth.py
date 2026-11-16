@@ -1,7 +1,7 @@
-"""TTS each turn's spoken_text with ZeroTTS and join a session into one mono WAV.
+"""TTS each turn's spoken_text with VieNeu-TTS v3 Turbo and join a session into one mono WAV.
 
-Runs in the zero-tts venv (no project imports):
-    ../zero-tts/.venv/bin/python BTC-Data-Vong1-TEAMS/simulator/audio/synth.py --sessions S011 S004
+Runs in the VieNeu-TTS venv (github.com/pnnbao97/VieNeu-TTS, `uv sync`; no project imports):
+    ../VieNeu-TTS/.venv/bin/python -I BTC-Data-Vong1-TEAMS/simulator/audio/synth.py --sessions S011 S004
 
 Output: data/asr_team/audio/<session>.wav (48 kHz, git-ignored) and one line per session in
 data/asr_team/manifest.jsonl with voices and per-turn start/end seconds.
@@ -16,9 +16,10 @@ import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
+from importlib.metadata import version
+
 import numpy as np
-from zerotts import ZeroTTS, __version__ as zerotts_version
-from zerotts.chunking import chunk_text, clean_segment_punctuation, normalize_punctuation
+from vieneu import Vieneu
 
 DATA_ROOT = Path(__file__).resolve().parents[2] / "data"
 DEV_DIR = DATA_ROOT / "dev"
@@ -27,25 +28,15 @@ WAV_DIR = ASR_DIR / "audio"
 MANIFEST = ASR_DIR / "manifest.jsonl"
 
 LEAD_SEC = 0.4           # silence before the first turn
-CHUNK_GAP_SEC = 0.15     # silence between sentence chunks inside one turn
 TURN_GAP_SEC = (0.35, 0.8)  # random pause between speakers
 
 
-def synth_turn(tts: ZeroTTS, text: str, voice: str) -> np.ndarray:
-    """One turn as float32 mono; long turns are split into sentence chunks first."""
-    gap = np.zeros(int(CHUNK_GAP_SEC * tts.sample_rate), dtype=np.float32)
-    parts: list[np.ndarray] = []
-    for seg in chunk_text(normalize_punctuation(text), max_chunk_sec=12.0):
-        seg = clean_segment_punctuation(seg)
-        if not seg:
-            continue
-        if parts:
-            parts.append(gap)
-        parts.append(tts.synthesize(seg, voice=voice).reshape(-1).astype(np.float32))
-    return np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
+def synth_turn(tts: Vieneu, text: str, voice: str) -> np.ndarray:
+    """One turn as float32 mono (VieNeu splits long text into chunks itself)."""
+    return np.asarray(tts.infer(text, voice=voice), dtype=np.float32).reshape(-1)
 
 
-def synth_session(tts: ZeroTTS, session_id: str) -> dict:
+def synth_session(tts: Vieneu, session_id: str) -> dict:
     """Write <session>.wav and return its manifest record."""
     path = next(DEV_DIR.glob(f"*/{session_id}.json"))
     session = json.loads(path.read_text(encoding="utf-8"))
@@ -54,7 +45,7 @@ def synth_session(tts: ZeroTTS, session_id: str) -> dict:
         raise SystemExit(f"{session_id}: no spoken_text yet, run simulator.audio.spoken first")
     seed = zlib.crc32(session_id.encode())
     rng = np.random.default_rng(seed)
-    np.random.seed(seed % 2**32)  # ZeroTTS samples with the global numpy RNG
+    np.random.seed(seed % 2**32)  # in case the engine samples with the global numpy RNG
     sr = tts.sample_rate
 
     audio = [np.zeros(int(LEAD_SEC * sr), dtype=np.float32)]
@@ -81,14 +72,14 @@ def synth_session(tts: ZeroTTS, session_id: str) -> dict:
 
     WAV_DIR.mkdir(parents=True, exist_ok=True)
     wav_path = WAV_DIR / f"{session_id}.wav"
-    tts.save_audio(full[None, :], str(wav_path))
+    tts.save(full, str(wav_path))
     gen = time.perf_counter() - t0
     duration = len(full) / sr
     return {
         "session_id": session_id, "journey_id": session["journey_id"], "region": session["region"],
         "wav": str(wav_path.relative_to(ASR_DIR)), "sample_rate": sr, "duration_sec": round(duration, 2),
         "agent": voices["agent"], "customer": voices["customer"], "turns": turns,
-        "tts": {"engine": "zerotts", "version": zerotts_version, "seed": seed},
+        "tts": {"engine": "vieneu-tts-v3-turbo", "version": version("vieneu"), "seed": seed},
         "gen_sec": round(gen, 1), "rtf": round(gen / duration, 2),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
@@ -110,9 +101,8 @@ def write_manifest(records: list[dict]) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--sessions", nargs="+", required=True)
-    ap.add_argument("--model", default=str(Path(__file__).resolve().parents[4] / "zero-tts" / "models" / "ZeroTTS"))
     a = ap.parse_args()
-    tts = ZeroTTS.from_pretrained(a.model)
+    tts = Vieneu()  # v3 Turbo; CPU / macOS runs on ONNX Runtime
     records = []
     for sid in a.sessions:
         rec = synth_session(tts, sid)

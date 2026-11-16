@@ -22,7 +22,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from simulator.context_loader import journey_path, load_mock_tools, resolve_source_root
+from simulator.context_loader import journey_path, load_customers, load_mock_tools, resolve_source_root
 from simulator.role_facts import _PRODUCT_ATTRIBUTE_KEYS, validate_generation_facts
 
 DRAFTS_FILE = "data/journey_drafts.json"
@@ -43,9 +43,8 @@ def load_drafts(source_root: Path) -> dict:
 
 
 def _crm(source_root: Path) -> dict[str, dict]:
-    data = json.loads((source_root / "catalog" / "crm_seed.json").read_text(encoding="utf-8"))
-    rows = data if isinstance(data, list) else data["customers"]
-    return {c["customer_id"]: c for c in rows}
+    """BTC CRM + the team's new customers (`context_loader.load_customers`)."""
+    return {c["customer_id"]: c for c in load_customers(source_root)}
 
 
 def _personas(source_root: Path) -> dict[str, dict]:

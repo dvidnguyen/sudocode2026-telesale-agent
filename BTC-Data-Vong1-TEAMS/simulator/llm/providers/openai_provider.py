@@ -10,6 +10,7 @@ class OpenAIProvider:
 
     def __init__(self, config: ProviderConfig):
         self.config = config
+        self.provider = config.provider  # "openai" or "openai2" (second key), shown in logs/run_log.jsonl
         self.model = config.model
 
         try:
@@ -23,7 +24,7 @@ class OpenAIProvider:
         params: dict[str, object] = {
             "model": self.model,
             "input": _to_openai_input(request.messages),
-            "max_output_tokens": request.max_output_tokens or self.config.max_output_tokens,
+            "max_output_tokens": _max_tokens(request, self.config),
         }
         # Không gửi temperature=None: SDK sẽ gửi null và model reasoning có thể từ chối tham số này.
         temperature = _temperature(request, self.config)
@@ -56,5 +57,18 @@ def _to_openai_input(messages: list[LLMMessage]) -> list[dict[str, object]]:
     ]
 
 
+def _reasoning(config: ProviderConfig) -> bool:
+    """OPENAI_TEMPERATURE set empty marks a reasoning model (gpt-6-luna): it rejects temperature and spends tokens thinking."""
+    return config.temperature is None
+
+
 def _temperature(request: GenerateTextRequest, config: ProviderConfig) -> float | None:
+    if _reasoning(config):
+        return None
     return request.temperature if request.temperature is not None else config.temperature
+
+
+def _max_tokens(request: GenerateTextRequest, config: ProviderConfig) -> int:
+    """The request's cap; a reasoning model gets at least the config cap (a 300-token cap leaves no room to answer)."""
+    asked = request.max_output_tokens or config.max_output_tokens
+    return max(asked, config.max_output_tokens) if _reasoning(config) else asked

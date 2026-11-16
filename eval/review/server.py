@@ -38,15 +38,27 @@ def save_state(state: dict) -> None:
     os.replace(tmp, STATE)
 
 
+def load_generated() -> dict:
+    """Self-check report of generated candidates ({journey_id: row}) from REVIEW_CANDIDATES (a cand_report.json:
+    issues, planned vs actual outcome, transcript per call); empty when the variable is not set."""
+    path = os.environ.get("REVIEW_CANDIDATES")
+    if not path or not Path(path).exists():
+        return {}
+    return {r["journey_id"]: r for r in json.loads(Path(path).read_text(encoding="utf-8"))["rows"]}
+
+
 def view() -> dict:
-    """Cards with their review status; a stale approval (spec edited afterwards) shows as `stale`."""
-    built, state = build(), load_state()
+    """Cards with their review status; a stale approval (spec edited afterwards) shows as `stale`.
+    Cards of generated candidates also carry `generated` (self-check result + transcript)."""
+    built, state, generated = build(), load_state(), load_generated()
     for card in built["cards"]:
         entry = state.get(card["journey_id"]) or {}
         status = entry.get("status", "pending")
         if status != "pending" and entry.get("spec_hash") != card["spec_hash"]:
             status = "stale"
         card["review"] = {"status": status, "history": entry.get("history", [])}
+        if card["journey_id"] in generated:
+            card["generated"] = generated[card["journey_id"]]
     built.pop("rows")
     return built
 

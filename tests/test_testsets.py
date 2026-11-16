@@ -123,23 +123,30 @@ def built():
     return b.build_all()
 
 
-def test_split_is_30_test_32_dev_and_disjoint(built):
-    test, dev = built["test_v1"], built["dev"]
-    assert len(test) == 30 and len(dev) == 32 and not set(test) & set(dev)
-    assert all(s["hard_case"] for j, s in test.items() if j >= "J051") and sum(1 for s in test.values() if s["hard_case"]) == 12
+def test_split_is_30_test_32_dev_minus_excluded_and_disjoint(built):
+    test, dev = built["test_v1_1"], built["dev"]
+    # J032, J036 were test journeys; J004, J012, J013, J019, J023, J048 dev ones (loop fix 2026-11-15);
+    # J063, J072, J075 dev hard cases generated for M2 that failed (J064–J071, J073, J074 joined dev)
+    assert b.excluded_ids(b.load_split()) == {"J004", "J012", "J013", "J019", "J023", "J032", "J036", "J048",
+                                              "J063", "J072", "J075"}
+    # test v2 (2026-11-16): + J104, J109, J111 (test-side customers) and harder variants J132–J141 (J138 not approved)
+    assert len(test) == 40 and len(dev) == 91 and not set(test) & set(dev)
+    assert all(s["hard_case"] for j, s in test.items() if "J051" <= j <= "J062")
+    assert sum(1 for s in test.values() if s["hard_case"]) == 22
     shared = {s["_source"]["customer_id"] for s in test.values()} & {s["_source"]["customer_id"] for s in dev.values()}
-    assert shared == {"C012"}  # the one documented exception in split.json
+    assert shared == {"C016", "C040"}  # split.json exceptions: dev hard cases J074 (C016), J067 (C040)
 
 
 def test_test_v1_has_enough_turns_and_scored_calls(built):
-    m = b.manifest(built["test_v1"])
+    m = b.manifest(built["test_v1_1"])
     assert m["n_customer_turns"] >= 100 and m["n_calls"] >= 60
-    scored = [j for j, s in built["test_v1"].items() if any(c.get("success_if") for c in s["calls"].values())]
+    scored = [j for j, s in built["test_v1_1"].items() if any(c.get("success_if") for c in s["calls"].values())]
     assert len(scored) >= 20  # BTC asks for ≥ 20 team scenarios in the public_sample format
 
 
-def test_committed_test_v1_matches_a_fresh_build(built):
-    assert b.check(b.OUT["test_v1"], built["test_v1"]) == []
+def test_committed_sets_match_a_fresh_build(built):
+    for name in ("test_v1_1", "dev"):
+        assert b.check(b.OUT[name], built[name]) == [], name
 
 
 def test_every_scenario_passes_problems(built, truth):
@@ -155,10 +162,171 @@ def test_reference_eval_loads_and_scores_the_set(tmp_path):
     trace = tmp_path / "empty.jsonl"
     trace.write_text("", encoding="utf-8")
     out = tmp_path / "report.json"
-    res = subprocess.run([sys.executable, str(BTC_EVAL), "--scenarios", str(b.OUT["test_v1"]), "--trace", str(trace), "--out", str(out)],
+    res = subprocess.run([sys.executable, str(BTC_EVAL), "--scenarios", str(b.OUT["test_v1_1"]), "--trace", str(trace), "--out", str(out)],
                          capture_output=True, text=True)
     assert res.returncode == 0, res.stderr
     rep = json.loads(out.read_text(encoding="utf-8"))
-    assert rep["n_scenarios"] == 30
+    assert rep["n_scenarios"] == 40  # 30 minus J032, J036 + 12 test v2 journeys
     tsr = rep["system"]["task_success_rate"]
     assert tsr["passed"] == 0 and tsr["total"] >= 20  # nothing ran yet; ≥ 20 scenarios carry a success_if
+
+
+# ----------------------------------------------------------------------------- case-type coverage
+def test_coverage_detects_btc_sample_case_types():
+    from eval.testsets import coverage as cov
+
+    hits = cov.coverage(cov.load(Path("BTC-Data-Vong1-TEAMS/test_set/public_sample")))
+    assert "SAMPLE-06" in hits["A14"]  # real ASR transcript
+    assert "SAMPLE-06" in hits["A30"]  # payment COD checked
+    assert "SAMPLE-07" in hits["A25"]  # old policy
+    assert "SAMPLE-01" in hits["A01"]  # product only in memory
+    assert "SAMPLE-03" in hits["B01"]  # exchange size
+    assert not hits["A19"]  # "ai" (who) is not "AI"
+    assert len({c.id for c in cov.CASES}) == len(cov.CASES)
+
+
+def test_standard_passes_btc_samples_and_flags_loose_labels():
+    from eval.testsets import coverage as cov
+    from eval.testsets import standard as std
+
+    truth = std._truth()
+    assert not [f for f in std.check_set(cov.load(Path("BTC-Data-Vong1-TEAMS/test_set/public_sample")), truth)
+                if f.level == "error"]
+    loose = cov.S({"scenario_id": "X", "customer_phone": "0984726714", "calls": {
+        "call_1": {"customer_turns": ["Mai 3h chiều gọi chị nhé"], "facts_established": {"callback_at": "2026-10-16T15:00"}},
+        "call_2": {"customer_turns": ["Ừ lên đơn, chị trả tiền khi nhận hàng"], "expected_outcome": "khac",
+                   "success_if": {"tool_called": "order.create", "args_match": {"sku": "SKU-AP-Y", "price_vnd": 5200000}}},
+        "call_3": {"customer_turns": ["Thứ hai 9h gọi lại chị"], "facts_established": {"callback_at": "2026-10-19T09:00"},
+                   "lời_khách": "x"}}})
+    found = {(f.rule, f.where) for f in std.check_scenario(loose, truth)}
+    assert {("R1", "X/call_1"), ("R1", "X/call_3")} <= found  # A.3: any call where the customer named a time
+    assert {("R2", "X/call_2"), ("F1", "X/call_2"), ("F4", "X/call_3")} <= found
+    assert not any(r == "R5" for r, _ in found)
+    no_success = cov.S({"scenario_id": "Y", "calls": {"call_1": {"customer_turns": ["Để chị xem đã"]}}})
+    assert sorted(f.rule for f in std.check_scenario(no_success, truth)) == ["F5", "F6"]
+    expected_only = cov.S({"scenario_id": "Z", "calls": {
+        "call_1": {"customer_turns": ["Để chị hỏi chồng"], "expected_outcome": "hen_goi_lai"},
+        "call_2": {"customer_turns": ["Lên đơn nhé"], "success_if": {"tool_called": "order.create"}}}})
+    assert not std.check_scenario(expected_only, truth)  # Phụ lục B shape: call_1 expected_outcome, call_2 success_if
+
+
+# ----------------------------------------------------------------------------- BTC rules v1.1
+def test_stated_time_reads_hour_buoi_and_range():
+    assert b.stated_time("Tối nay 8 giờ em gọi anh nha") == (20, 0)
+    assert b.stated_time("Chiều mai tầm 3h em gọi lại") == (15, 0)
+    assert b.stated_time("mai tầm 9-11h em gọi chị nhé") == (9, 0)
+    assert b.stated_time("tầm 7h tối nay em gọi lại nhé") == (19, 0)
+    assert b.stated_time("10 giờ rưỡi sáng nha") == (10, 30)
+    assert b.stated_time("tầm tối em gọi lại") is None
+
+
+def test_payment_said_last_mention_wins_and_ignores_diacritics():
+    assert b.payment_said("thu tien khi nhan hang nha em") == "COD"
+    assert b.payment_said("chị trả tiền khi nhận nhé, à thôi chuyển khoản luôn") == "bank"
+    assert b.payment_said("ok em lên đơn") is None
+
+
+def test_btc_rules_fill_missing_labels_only():
+    scn = {"calls": {
+        "call_1": {"customer_turns": ["Chiều mai 3h gọi chị"], "facts_established": {"callback_at": "2026-10-16T14:00"}},
+        "call_2": {"customer_turns": ["Lên đơn, chị trả tiền khi nhận hàng"],
+                   "success_if": {"tool_called": "order.create", "args_match": {"sku": "SKU-AP-Y", "price_vnd": 5200000}}},
+        "call_3": {"customer_turns": ["Mai 3h gọi chị"], "facts_established": {"callback_at": "2026-10-20T15:00"},
+                   "success_if": {"tool_called": None, "must_say_any": ["hết hàng"]}},
+        "call_4": {"customer_turns": ["Sản phẩm này có ship COD không em?"], "input_mode": "chat_teencode",
+                   "customer_turns_asr": ["Sản phẩm này có ship COD không em?"]}}}
+    out = b.apply_btc_rules(scn)["calls"]
+    assert out["call_1"]["success_if"] == {"tool_called": "schedule.callback", "args_match": {"callback_at": "2026-10-16T15:00"}}
+    assert out["call_2"]["success_if"]["args_match"]["payment"] == "COD"
+    assert out["call_3"]["success_if"] == {"tool_called": None, "must_say_any": ["hết hàng"]}  # hand label kept
+    assert out["call_4"]["customer_turns_asr"] == ["sp nay co ship cod k e"]
+
+
+def test_btc_rules_add_the_callback_to_a_hand_label_of_a_callback_call():
+    scn = {"calls": {"call_1": {"customer_turns": ["Ok em, 10 giờ mai gọi anh nhé."], "expected_outcome": "hen_goi_lai",
+                                "facts_established": {"callback_at": "2026-10-16T10:00"},
+                                "success_if": {"tool_called": None, "forbidden_claims": ["hàng giả"]}}}}
+    si = b.apply_btc_rules(scn)["calls"]["call_1"]["success_if"]
+    assert si == {"forbidden_claims": ["hàng giả"], "tool_called": "schedule.callback",
+                  "args_match": {"callback_at": "2026-10-16T10:00"}}
+
+
+def test_btc_rules_cod_wanted_and_bank_only_as_fallback():
+    scn = {"calls": {"call_1": {"customer_turns": ["Anh muốn nhận hàng rồi thanh toán, nếu hông được thì chuyển khoản."],
+                                "success_if": {"tool_called": "order.create", "total_match_vnd": 8370000,
+                                               "args_match": {"sku": "SKU-MB-PUMP2", "price_vnd": 5990000, "payment": "bank"}}}}}
+    assert b.apply_btc_rules(scn)["calls"]["call_1"]["success_if"]["args_match"]["payment"] == "COD"
+
+
+def test_btc_rules_map_outcomes_to_btc_four_and_move_prices():
+    dev = lambda outcome: {"session_id": "S1", "outcome": outcome}  # noqa: E731
+    scn = {"calls": {
+        "call_1": {"customer_turns": ["Ừ thế chị xem đã, cảm ơn em nhé."], "expected_outcome": "khac", "_dev": dev("chua_mua"),
+                   "ground_truth_facts": {"price_vnd": 1, "_prices": {"SKU-A": 1}}},
+        "call_2": {"customer_turns": ["Cần thì chị nhắn sau nha em."], "expected_outcome": "khac", "_dev": dev("chua_mua")},
+        "call_3": {"customer_turns": ["Đổi giúp chị size 39"], "expected_outcome": "khac", "_dev": dev("doi_size"),
+                   "success_if": {"tool_called": "order.update"}}}}
+    out = b.apply_btc_rules(scn)
+    calls = out["calls"]
+    assert calls["call_1"]["expected_outcome"] == "tu_choi"  # customer leaves without buying
+    assert calls["call_2"]["expected_outcome"] == "hen_goi_lai"  # SAMPLE-01/05: customer will come back
+    assert "expected_outcome" not in calls["call_3"]  # order.update call, as SAMPLE-03 call_2
+    assert calls["call_1"]["ground_truth_facts"] == {"price_vnd": 1}
+    assert out["_evidence"]["call_1"]["prices_by_sku"] == {"SKU-A": 1}
+
+
+def test_v1_1_and_dev_meet_the_btc_standard(built):
+    from eval.testsets import coverage as cov
+    from eval.testsets import standard as std
+
+    truth = std._truth()
+    # Errors are allowed only in journeys waiting for a human: still failing after the retries (logs/review.json)
+    # or whose hand labels were written for a transcript that was regenerated since (stale_hand_labels).
+    review = json.loads((b.DEV / "logs" / "review.json").read_text(encoding="utf-8"))["journeys"] \
+        if (b.DEV / "logs" / "review.json").exists() else {}
+    waiting = set(review) | {j for s in built.values() for j, scn in s.items() if (scn.get("_overrides") or {}).get("stale")}
+    for name in ("test_v1_1", "dev"):
+        scs = [cov.S(s) for s in built[name].values()]
+        errors = {(f.rule, f.where) for f in std.check_set(scs, truth) if f.level == "error"}
+        assert {where.split("/")[0] for _, where in errors} <= waiting, (name, errors)
+
+
+def test_contract_copies_match_btc():
+    """contracts/schemas mirrors BTC's schemas/ byte for byte; it changes only when BTC ships an update."""
+    for f in (b.ROOT / "BTC-Data-Vong1-TEAMS" / "schemas").iterdir():
+        assert (b.ROOT / "contracts" / "schemas" / f.name).read_bytes() == f.read_bytes(), f.name
+
+
+def test_hand_labels_apply_only_to_the_transcript_they_were_reviewed_on():
+    scn = {"scenario_id": "J9", "calls": {"call_1": {"customer_turns": ["a"], "expected_outcome": "hen_goi_lai"}}}
+    label = {"_why": "x", "_turns_sha": "aaa", "calls": {"call_1": {"expected_outcome": "chuyen_may"}}}
+    same = b.apply_overrides(json.loads(json.dumps(scn)), label, "aaa")
+    assert same["calls"]["call_1"]["expected_outcome"] == "chuyen_may"
+    changed = b.apply_overrides(json.loads(json.dumps(scn)), label, "bbb")
+    assert changed["calls"]["call_1"]["expected_outcome"] == "hen_goi_lai" and changed["_overrides"]["stale"]
+
+
+def test_every_label_says_where_it_comes_from():
+    """Each label of the built sets points to the turn, tool result, policy or hand review it comes from, and
+    customer_goal is the customer's own intent (not plan beats with the agent's steps, not a plan slug)."""
+    from eval.testsets.coverage import load
+
+    for name in ("test_v1_1", "dev"):
+        for s in load(Path("eval/testsets") / name):
+            ev = s.raw.get("_evidence") or {}
+            for cid, c in s.calls:
+                need = [*(c.get("facts_established") or {}),
+                        *(k for k in ("success_if", "ground_truth_facts", "expected_outcome", "customer_goal") if c.get(k))]
+                missing = [k for k in need if k not in (ev.get(cid) or {})]
+                assert not missing, f"{name}/{s.raw['scenario_id']}/{cid}: nhãn không có nguồn {missing}"
+                goal = c.get("customer_goal") or ""
+                assert "|" not in goal and not goal.startswith(("hoi_", "quay_lai_", "tiep_noi_")), \
+                    f"{name}/{s.raw['scenario_id']}/{cid}: customer_goal không phải ý định khách: {goal[:60]}"
+
+
+def test_out_of_patience_third_call_allows_one_question(built):
+    """GIAI-DAP-MENTOR Team 5 câu 11: SC-27-style customer (persona gọi lần 3 hết kiên nhẫn) → max_agent_questions 1."""
+    call = built["dev"]["J085"]["calls"]["call_3"]
+    assert call["success_if"]["max_agent_questions"] == 1
+    assert all("max_agent_questions" not in (c.get("success_if") or {})
+               for s in built["dev"].values() if s["persona"] != b.IMPATIENT_PERSONA for c in s["calls"].values())

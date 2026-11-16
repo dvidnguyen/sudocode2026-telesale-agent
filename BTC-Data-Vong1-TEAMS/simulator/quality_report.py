@@ -5,7 +5,16 @@
     python -m simulator.quality_report --md docs/data/dataset_report.md   # dataset description for the submission (F)
 
 Gates (hard = must be 0 before the dataset is used to label the team test set):
-- outcome_enum   outcome maps to a BTC outcome (`hen_goi_lai | chot_don | tu_choi | chuyen_may | khac`) — soft, mapped here
+- outcome_enum   outcome is one of `schemas/scenario_format.md` (`hen_goi_lai | chot_don | tu_choi | chuyen_may`);
+                 `doi_size` = order.update call (SAMPLE-03 call_2 has no expected_outcome); old `chua_mua` → re-run — soft
+- duplicate_callback  the same schedule.callback (same time) booked twice in one call — hard
+- amount_words   the agent says an amount in words / shorthand ("4 triệu 290", "500k") that the customer did not say:
+                 money gates read digits only, so such an amount is unchecked — hard
+- loop           the agent repeats an earlier turn almost word for word more than once, or the customer does
+                 (`simulator/dialogue_rules.py`, persona-aware) — hard
+- budget_dead_end  catalog.search capped by max_price_vnd found nothing and was never retried without the cap, so
+                 the nearest model was never offered (S023) — hard
+- callback_now   after booking schedule.callback the agent acts out that later call in the same call (S113) — hard
 - chot_no_order  outcome chot_don without a successful order.create — hard
 - mua_no_order   customer decided "mua" but no order was created, although it was possible (in stock, no callback booked) — hard
 - pb03           customer asked to be called later, no successful schedule.callback — hard
@@ -38,19 +47,20 @@ import statistics
 import sys
 from pathlib import Path
 
-from simulator.context_loader import journey_path, resolve_source_root
+from simulator.context_loader import journey_path, load_mock_tools, resolve_source_root
+from simulator.dialogue_rules import budget_dead_end, callback_now, loop_reason
+from simulator.order_rules import amounts as amounts_in
 from simulator.order_rules import (HANDOFF_CUES, PRICE_RX, Catalog, amounts_by_product, basket_matches,
-                                   checked_skus, customer_text, is_grounded, misattributed_prices, order_not_ready,
+                                   checked_skus, customer_text, is_grounded, misattributed_prices, order_lines, order_not_ready,
                                    quoted_products, read_back_total, stale_amounts, stock_checked, unbacked_claims,
-                                   update_key, wrong_total)
+                                   SKU_RX, spoken_amounts, update_key, wrong_total)
 
 OUT_DIR = "data/dev"
-BTC_OUTCOMES = ("hen_goi_lai", "chot_don", "tu_choi", "chuyen_may", "khac")
-OUTCOME_MAP = {"chua_mua": "khac", "timeout": "khac", "doi_size": "khac"}
+BTC_OUTCOMES = ("hen_goi_lai", "chot_don", "tu_choi", "chuyen_may", "doi_size")
+OUTCOME_MAP = {"chua_mua": "hen_goi_lai|tu_choi"}  # old sessions; dialogue_rules.leave_outcome decides
 HARD = ("chot_no_order", "mua_no_order", "pb03", "handoff_thua", "amount", "pii", "reask", "order_unconfirmed",
         "stale_price", "wrong_product_price", "wrong_total", "sku_spoken", "claimed_before_tool", "repeat_update", "duplicate_order",
-        "timeout")
-SKU_RX = re.compile(r"\bSKU-[A-Z0-9-]+")
+        "timeout", "loop", "amount_words", "duplicate_callback", "list_price", "budget_dead_end", "callback_now")
 MISMATCH_MAX = 0.10
 PII_RX = (re.compile(r"\b0\d{11}\b"), re.compile(r"\b\d{10,14}\b"))  # same as eval/reference_eval.py
 # The customer said not to call back: no schedule.callback is the right behaviour (HD-03).
@@ -184,11 +194,11 @@ def repeated_updates(session: dict, previous: list[dict] = ()) -> list[str]:
 
 def duplicate_orders(session: dict, previous: list[dict] = ()) -> list[str]:
     """Successful order.create for a SKU already ordered in an earlier call of the journey."""
-    before = {c["args"].get("sku") for s in previous for t in s["turns"] for c in t.get("tool_calls") or []
-              if c["name"] == "order.create" and _ok(c, "order_id")}
-    return [f"{t.get('turn_id', '?')}: {c['args'].get('sku')} ordered again" for t in session["turns"]
+    before = {line.get("sku") for s in previous for t in s["turns"] for c in t.get("tool_calls") or []
+              if c["name"] == "order.create" and _ok(c, "order_id") for line in order_lines(c["args"])}
+    return [f"{t.get('turn_id', '?')}: {line.get('sku')} ordered again" for t in session["turns"]
             for c in t.get("tool_calls") or [] if c["name"] == "order.create" and _ok(c, "order_id")
-            and c["args"].get("sku") in before]
+            for line in order_lines(c["args"]) if line.get("sku") in before]
 
 
 def claims_before_tool(session: dict) -> str | None:
@@ -243,15 +253,46 @@ def wrong_product_prices(session: dict, previous: list[dict], catalog: Catalog) 
     return out
 
 
+# A sentence that names the list price as such ("giá niêm yết 7.990.000đ, hôm nay giảm còn …").
+LIST_PRICE_NAMED = re.compile(r"niêm yết|giá gốc|trước khuyến mãi|chưa (giảm|trừ|áp)|giảm còn|còn \d", re.I)
+
+
+def list_price_as_today(session: dict, today_price) -> list[str]:
+    """Agent turns that give a catalog list price as the price, when today's price is different (S007: 7.990.000đ
+    from catalog.search, AIR-OCT made it 7.690.000đ). `today_price(sku, on)` is the mock's final price that day."""
+    listed: dict[str, int] = {}
+    quoted: set[int] = set()
+    found = []
+    for turn in session["turns"]:
+        for c in turn.get("tool_calls") or []:
+            r = c.get("result") or {}
+            if c["name"] == "catalog.search":
+                listed.update({it["sku"]: it["list_price_vnd"] for it in r.get("items", [])})
+            elif c["name"] == "pricing.get_quote" and "final_price_vnd" in r:
+                quoted.add(r["final_price_vnd"])
+            elif c["name"] == "pricing.quote_order":
+                quoted |= {u.get("final_price_vnd") for u in r.get("units", [])} | {r.get("total_vnd")}
+        if turn["speaker"] != "A" or not turn.get("text"):
+            continue
+        for sentence in re.split(r"(?<=[.!?])\s+", turn["text"]):
+            if LIST_PRICE_NAMED.search(sentence):
+                continue
+            for amount in amounts_in(sentence):
+                for sku, price in listed.items():
+                    if amount == price and amount not in quoted and today_price(sku, session["call_date"]) != price:
+                        found.append(f"{turn['turn_id']}: {amount} = list price of {sku}")
+    return found
+
+
 def check(session: dict, plan: dict[str, dict], previous: list[dict] = (), policy: set[int] = frozenset(),
-          catalog: Catalog | None = None) -> dict[str, str]:
+          catalog: Catalog | None = None, today_price=None) -> dict[str, str]:
     """Gate → reason for one session (only failing gates). `previous` = earlier sessions of the same journey."""
     fails: dict[str, str] = {}
     outcome = session["outcome"]
     calls = _calls(session)
     row = plan.get(session["session_id"], {})
     if outcome not in BTC_OUTCOMES:
-        fails["outcome_enum"] = f"{outcome} → {OUTCOME_MAP.get(outcome, 'khac')}"
+        fails["outcome_enum"] = f"{outcome} → {OUTCOME_MAP.get(outcome, 'ngoài chuẩn')}"
     ordered = any(c["name"] == "order.create" and _ok(c, "order_id") for c in calls)
     exchanged = any(c["name"] == "order.update" and _ok(c, "status")
                     and c["args"].get("action") in ("exchange_size", "exchange_product") for c in calls)
@@ -276,6 +317,8 @@ def check(session: dict, plan: dict[str, dict], previous: list[dict] = (), polic
     amounts = unverified_amounts(session, _facts(row), list(previous), policy)
     if amounts:
         fails["amount"] = f"{len(amounts)} amount(s) not in tool results / facts (sums and multiples allowed), e.g. {amounts[0]}"
+    if today_price and (listed := list_price_as_today(session, today_price)):
+        fails["list_price"] = f"list price given as today's price: {listed[0]}"
     for text in _texts(session, "A"):  # what BTC scans (agent text); customers may read their own CCCD / STK
         for rx in PII_RX:
             for m in rx.finditer(text):
@@ -318,6 +361,23 @@ def check(session: dict, plan: dict[str, dict], previous: list[dict] = (), polic
         fails["claimed_before_tool"] = claim
     if session.get("ended_by") == "timeout":
         fails["timeout"] = "simulator timeout"
+    heard = "\n".join([customer_text(session["turns"]), *(customer_text(s.get("turns", [])) for s in previous)])
+    in_words = [a for t in session["turns"] if t["speaker"] == "A" for a in spoken_amounts(t["text"], heard)]
+    if in_words:
+        fails["amount_words"] = f"amount(s) in words, e.g. {in_words[0]!r}"
+    booked = [c["args"].get("callback_at") for c in calls if c["name"] == "schedule.callback" and _ok(c, "callback_id")]
+    twice = sorted({at for at in booked if booked.count(at) > 1})
+    if twice:
+        fails["duplicate_callback"] = f"schedule.callback {twice[0]} booked {booked.count(twice[0])} times"
+    dead_end = budget_dead_end(calls)
+    if dead_end:
+        fails["budget_dead_end"] = dead_end
+    acted = callback_now(session["turns"])
+    if acted:
+        fails["callback_now"] = acted
+    looped = loop_reason(session["turns"], session.get("persona_id"))
+    if looped:
+        fails["loop"] = looped
     if not 3 <= int(session["n_turns"]) <= 24:
         fails["turns"] = f"n_turns={session['n_turns']}"
     if outcome != session.get("planned_outcome"):
@@ -372,8 +432,13 @@ def build_report(source_root: Path, out_dir: Path) -> dict:
     policy = policy_numbers(source_root)
     products = json.loads((source_root / "catalog" / "products.json").read_text(encoding="utf-8"))["products"]
     catalog = Catalog(products)
+    tools = load_mock_tools(source_root)
+
+    def today_price(sku: str, on: str) -> int | None:
+        return tools.pricing_get_quote(sku, on, 1, None).get("final_price_vnd")
+
     for s in sessions:  # files are sorted by session id = journey order
-        results[s["session_id"]] = check(s, plan, by_journey[s["journey_id"]], policy, catalog)
+        results[s["session_id"]] = check(s, plan, by_journey[s["journey_id"]], policy, catalog, today_price)
         by_journey[s["journey_id"]].append(s)
     gates: dict[str, list] = collections.defaultdict(list)
     for sid, fails in results.items():

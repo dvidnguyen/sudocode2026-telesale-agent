@@ -19,9 +19,12 @@ from core.speech.itn import itn
         ("máy lọc không khí xiao mi bốn pờ rô giá bao nhiêu", "máy lọc không khí Xiaomi Smart 4 Pro giá bao nhiêu"),
         ("phòng anh ba mươi lăm mét vuông có được không", "phòng anh 35m² có được không"),
         ("tầm năm triệu rưỡi thôi", "tầm 5.500.000đ thôi"),
+        ("nhỉnh hơn mốc chín triệu một chút ạ", "nhỉnh hơn mốc 9.000.000đ một chút ạ"),
         # colloquial money and codes
         ("bên kia bốn triệu tám, bên em năm triệu hai", "bên kia 4.800.000đ, bên em 5.200.000đ"),
         ("tầm một phẩy năm triệu", "tầm 1.500.000đ"),
+        ("khoảng một phẩy bảy mươi lăm triệu mà", "khoảng 1.750.000đ mà"),  # TN reads 1,75 triệu this way
+        ("tầm một phẩy không năm triệu", "tầm 1.050.000đ"),
         ("mã ô đê sáu trăm ngàn không trăm lẻ một", "mã OD600001"),
         ("số không chín một bảy hai hai ba bốn năm sáu nhé", "số 0917223456 nhé"),
         # dates and times

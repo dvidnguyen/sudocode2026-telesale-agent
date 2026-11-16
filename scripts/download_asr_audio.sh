@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download the team ASR audio (43 WAV, about 342 MB) from the public Hugging Face dataset
+# Download the team ASR audio (one WAV per line of manifest.jsonl, VieNeu-TTS, 48 kHz) from the public Hugging Face dataset
 # dvidnguyen/sudocode2026-asr-audio into BTC-Data-Vong1-TEAMS/data/asr_team/audio/, next to ground_truth.json.
 # No login needed. Safe to run again: files already there are skipped.
 # Usage: bash scripts/download_asr_audio.sh [DEST_DIR]
@@ -9,9 +9,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 REPO="dvidnguyen/sudocode2026-asr-audio"
-REV="${ASR_AUDIO_REVISION:-7d087c0}"   # audio of S133 redone 2026-11-12; later commits only touched the README
+REV="${ASR_AUDIO_REVISION:-dd82195}"   # VieNeu-TTS audio matching ground_truth.json (v1 ZeroTTS: 7d087c0)
 DEST="${1:-BTC-Data-Vong1-TEAMS/data/asr_team}"
-EXPECTED=43
+EXPECTED=$(grep -c . BTC-Data-Vong1-TEAMS/data/asr_team/manifest.jsonl)  # sessions the labels in git expect
 
 # The Hugging Face CLI: the repo venv first, then one on PATH, then a throwaway one through uvx.
 if [ -x .venv/bin/hf ]; then
