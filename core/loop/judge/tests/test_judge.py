@@ -64,9 +64,8 @@ async def test_judge_records_answers_in_shadow_and_reports_an_error_instead_of_a
     assert out["error"] == "ConnectionError" and "decision" not in out
 
 
-def test_judge_is_off_by_default_and_rejects_unknown_modes():
-    import os
-    os.environ.pop("HARNESS_JUDGE", None)
+def test_judge_is_off_by_default_and_rejects_unknown_modes(monkeypatch):
+    monkeypatch.setenv("HARNESS_JUDGE", "")  # empty = unset; popping it would let load_env_file refill it from .env
     assert not Judge().enabled
     try:
         Judge(mode="maybe")

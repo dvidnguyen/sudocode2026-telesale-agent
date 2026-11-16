@@ -3,8 +3,12 @@ from __future__ import annotations
 import wave
 from pathlib import Path
 
+import pytest
+
 from core.asr.schemas import ASRResult, TranscriptSegment
 from core.asr.service import ASRService
+
+pytest.importorskip("av", reason="the preprocessor needs the asr extra: pip install -e '.[asr]'")
 
 
 class FakeTranscriber:
