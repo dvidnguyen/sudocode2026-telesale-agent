@@ -1,11 +1,11 @@
 # Cấu trúc repository
 
-> Cập nhật: 2026-11-14, sau khi dọn repo (ADR `docs/adr/0002-repo-layout-btc-readonly.md`). Mỗi thư mục một dòng "để làm gì".
+> Cập nhật: 2026-11-16 (web UI + gateway đã vào main, PR #36 / #37); bố cục theo ADR `docs/adr/0002-repo-layout-btc-readonly.md`. Mỗi thư mục một dòng "để làm gì".
 > Luồng xử lý một cuộc gọi: `docs/architecture/pipeline.md`. Kế hoạch M1: `docs/plan-m1/`.
 
 Ba nhóm, không trộn lẫn:
 
-- **Code chạy agent:** `app.py`, `gateway/`, `config/`, `core/`, `mcp_servers/`.
+- **Code chạy agent:** `app.py`, `gateway/`, `config/`, `core/`, `mcp_servers/`. Web UI ở `ui/` (Next.js, chỉ gọi gateway).
 - **Data:** `BTC-Data-Vong1-TEAMS/` là gói BTC phát, giữ nguyên như nhận (gói mới thì chép đè). `data/` là data team tự tạo.
 - **Đo và thử:** `eval/` (runner, bộ kịch bản, kết quả), `simulator/` (sinh hội thoại), `experiments/` (bản đã thử, không chạy trong agent).
 
@@ -15,13 +15,15 @@ Ba nhóm, không trộn lẫn:
 ├── run_eval.py            Entry point BTC chạy khi chấm chéo: kịch bản → trace JSONL
 ├── gateway/               cli.py `harness-chat` (chat terminal, mỗi lần chạy = một cuộc gọi); api.py `harness-api` (FastAPI cho web UI:
 │                          /auth/* trong auth_routes.py; /calls/* + /customers/*/timeline trong call_routes.py bọc CallAgent; /models, /providers,
-│                          /runtime trong models_routes.py (trang Models, dựng lại agent theo vai);
+│                          /runtime trong models_routes.py (trang Models, dựng lại agent theo vai); /knowledge/* trong knowledge_routes.py (trang Tri thức);
 │                          agent dựng trong lifespan như CLI; deps.py: current_user, optional_user theo AUTH_REQUIRED)
 ├── config/                Đọc .env, cấu hình provider LLM; playbook.md = luật nghiệp vụ nạp vào system prompt
 ├── core/                  Logic agent
 │   ├── llm_registry/      Danh mục model, provider (key có/không, ping), runtime vai → model (bảng llm_models, app_config); spec docs/specs/models-page.md
 │   ├── loop/              Vòng lặp một lượt (LangGraph): graph, nodes, prompts, tools, guard, pii, observe,
-│   │                      knowledge (RAG vào prompt), normalize (chuẩn hóa lời khách), router
+│   │                      knowledge (RAG vào prompt), normalize (chuẩn hóa lời khách), router;
+│   │                      judge/ = guard lớp 2 bằng Jev (approve tool trước khi gọi, verify sau lượt; HARNESS_JUDGE*)
+│   ├── kb/                Metadata 99 chunk chính sách (kb_chunk_meta: hiệu lực / nội bộ / ẩn) + search.explain cho trang Tri thức; spec docs/specs/knowledge-page.md
 │   ├── auth/              Tài khoản nhân viên cho web UI: users + sessions (Postgres), scrypt, JWT access 30' + refresh 7 ngày xoay vòng, CLI harness-user
 │   ├── identity/          "Khách là ai": resolve lúc bắt máy, evidence mỗi lượt, decider; bench/ đo decider
 │   ├── memory/            Long-term memory trên Postgres: connect, profile/, episodic/, brief, consolidate, sweep
@@ -49,6 +51,7 @@ Ba nhóm, không trộn lẫn:
 │   ├── reports/           Recall@k các bản RAG, bảng so sánh
 │   └── review/            Trang duyệt journey ca khó
 ├── experiments/           Bản đã thử, không chạy trong agent (experiments/README.md): rag/ (dense, hybrid RRF), normalization/
+├── ui/                    Web UI Next.js 16 + shadcn (Base UI): Hội thoại, Trace, Tri thức, Models; gọi gateway qua /api/gw/* (ui/CLAUDE.md)
 ├── tests/                 Test cấp app (CallAgent, run_eval, testsets, feedback...); test module nằm trong core/*/tests
 ├── scripts/               install.sh (venv + .env + Docker + tạo bảng), run_pilot.sh, download_asr_audio.sh, check_env.py (đủ key / dịch vụ chưa, không in key), smoke_e2e.py (một cuộc qua UI → gateway → agent); cài và chạy: README mục "Cài đặt và chạy"
 ├── compose.yaml           Postgres 17 (memory) + Qdrant (RAG): docker compose up -d --wait
@@ -57,7 +60,8 @@ Ba nhóm, không trộn lẫn:
 ├── docs/
 │   ├── architecture/      Thiết kế hiện hành + sơ đồ (pipeline, harness-graph, guardrail, identity, rag, mcp, audio, input-pipeline, asr-benchmark)
 │   ├── plan-m1/           Tình trạng + kế hoạch M1 theo từng mục C của đề
-│   ├── eval/              Báo cáo các lượt đo (dev, round 0) và báo cáo ASR / chuẩn hóa
+│   ├── eval/              Báo cáo các lượt đo (dev, round 0, main public sample) và báo cáo ASR / chuẩn hóa
+│   ├── specs/             Spec đã duyệt (Models, Tri thức, guard Jev)
 │   ├── data/              btc-data-guide.md (bản đồ gói BTC), dataset_report.md (sinh từ quality_report), ghi chú chuẩn bị data
 │   ├── simulator/         Cách sinh hội thoại, dữ liệu mỗi vai nhận
 │   └── adr/               Quyết định kiến trúc

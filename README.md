@@ -115,8 +115,12 @@ Script đặt file vào `data/asr_team/audio/`, cạnh `ground_truth.json` và c
 |---|---|
 | `app.py` | `CallAgent`: lắp DB, graph và tools lại với nhau. Quản lý vòng đời một cuộc gọi |
 | `gateway/cli.py` | Chat với agent trên terminal (`harness-chat`) |
+| `gateway/api.py` + `*_routes.py` | Gateway FastAPI cho web UI (`harness-api`): đăng nhập, cuộc gọi (SSE từng câu), trace, timeline bộ nhớ, Models, Tri thức; chỉ bọc `CallAgent` |
+| `ui/` | Web UI Next.js: Hội thoại (inbox + Call Brief + dòng thời gian), Trace, Tri thức, Models (`ui/CLAUDE.md`) |
 | `core/identity/` | Biết ai đang nói: tra CRM lúc bắt máy, theo dõi lại từng lượt (chung SĐT, khách tự đọc số) |
 | `core/loop/` | LangGraph: `perceive → retrieve → turn → tools ⇄ agent → guard`, prompt, 10 tool, guardrail. `pii.py`: vault che SĐT / địa chỉ trước khi vào model và checkpoint. `observe.py`: trích xuất theo lượt (intent, questions, claims, facts) chạy nền sau mỗi câu trả lời |
+| `core/loop/judge/` | Guard lớp 2 bằng Jev (TypeSafe): duyệt tool trước khi gọi, kiểm câu trả lời sau lượt; `HARNESS_JUDGE*` |
+| `core/auth/`, `core/llm_registry/`, `core/kb/` | Tài khoản nhân sự (`harness-user`); danh mục model + vai → model của trang Models; metadata 99 chunk chính sách của trang Tri thức |
 | `mcp_servers/` | Hai MCP server (C.3): `catalog/` bọc tool BTC, `memory/` bọc long-term memory; CLI tự spawn qua stdio |
 | `core/mcp/` | Client MCP của harness (`MCPClient`), proxy giữ dáng cũ cho brief / identity, danh sách server local |
 | `core/memory/` | Long-term memory trên Postgres. Gồm Call Brief lúc bắt máy, consolidate lúc kết thúc cuộc (trả `memory_writes` theo BTC) và `sweep.py` đóng cuộc bị lỗi trích xuất |
@@ -134,6 +138,7 @@ Script đặt file vào `data/asr_team/audio/`, cạnh `ground_truth.json` và c
 | `eval/runners/` | Runner C.4 (`run_scenarios.py`), ghi + validate trace (`trace.py`), bảng A.6 (`score.py`), vòng dev 7 mẫu (`run_samples.py`); `eval/runs/<ngày>/` kết quả từng lần chạy; `eval/reports/` báo cáo RAG; `eval/review/` trang duyệt journey |
 | `config/playbook.md` | Luật nghiệp vụ của agent (playbook BTC PB-*, QT, KM, HD) có `version`; nạp vào system prompt lúc chạy, sửa luật ở đây không sửa code; `HARNESS_PLAYBOOK` trỏ file khác. `core/loop/prompts.py` chỉ giữ khung (vai, cách nói, cơ chế câu chờ, token PII) |
 | `eval/testsets/` | Kịch bản gán nhãn format BTC sinh từ `data/dev`: `test_v1/` (30 kịch bản đóng băng, gồm 12 ca khó) và `dev/` (32 kịch bản để chỉnh). `split.json` tiêu chí chia, `build_from_dev.py` sinh lại + `--check`, `overrides.json` nhãn tay có bằng chứng, `review.py` trang duyệt nhãn (`review_state.json`) |
+| `scripts/` | `install.sh` (cài + Docker + tạo bảng), `check_env.py` (đủ key / dịch vụ chưa), `smoke_e2e.py` (một cuộc qua UI), `download_asr_audio.sh` |
 | `tests/`, `core/*/tests/` | Test cấp app và test của từng module |
 
 ## Thêm về harness-chat và simulator
