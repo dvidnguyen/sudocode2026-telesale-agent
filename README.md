@@ -4,35 +4,78 @@ Agent telesale / call-center cho SUDO CODE 2026 vòng 1. Agent nhận diện kh�
 
 Một cuộc gọi đi qua `CallAgent` (`app.py`) theo 3 bước: `start_call` → `respond` (mỗi lượt) → `end_call`.
 
-**Chạy đủ bộ (web UI + gateway + agent) trên máy mình: `docs/RUN.md`** (cài, điền key, `scripts/check_env.py` kiểm đủ key / dịch vụ, `scripts/smoke_e2e.py` chạy thử e2e, cấu hình provider trên trang Models).
-
 Đọc tiếp: luồng xử lý đầy đủ `docs/architecture/pipeline.md` · MCP `docs/architecture/mcp.md` · audio từ kịch bản + bộ test ASR `docs/architecture/audio.md` · đầu vào audio + text `docs/architecture/input-pipeline.md` · so sánh ASR `docs/architecture/asr-benchmark.md` · cấu trúc repo `docs/REPO_GUIDE.md` · kế hoạch và tiến độ M1 `docs/plan-m1/`.
 
-## Chạy thử trong 10 phút
+## Khởi động dự án (bản dev)
+
+Cả team chạy theo đúng các bước này để cùng một cấu hình: Postgres + Qdrant trong Docker, gateway `harness-api` (agent, MCP, RAG, Jev) ở :8000, web UI `pnpm dev` ở :3000. Kiểm lần cuối 2026-11-16 (macOS, Python 3.12 / 3.14, Node 26, pnpm 11). Chi tiết từng biến, cấu hình provider trên UI, lỗi hay gặp: `docs/RUN.md`.
+
+**Cần cài sẵn:** Python ≥ 3.11 + [uv](https://docs.astral.sh/uv/), Docker Desktop (đang chạy), Node ≥ 20 + pnpm, ~5 GB ổ đĩa (model BGE-M3 ~2,3 GB tải lần đầu).
+
+**1. Lấy code.** Tới khi PR #36 merge, code đủ nhất ở `feat/web-ui`:
 
 ```bash
-# 1. Cài (cần Python ≥ 3.11, uv, Docker) — chi tiết ở mục "Cài đặt"
-uv venv .venv --python ">=3.11" && uv pip install --python .venv/bin/python -e '.[dev]'
-cp .env.example .env                      # điền DEEPSEEK_API_KEY
-docker compose up -d --wait               # Postgres + Qdrant (compose.yaml)
-
-# 2. Test không cần API key (409 pass; 43 skip: 41 cần HARNESS_POSTGRES_URI, 2 cần API key / model ASR)
-LANGSMITH_TRACING=false .venv/bin/pytest -q
-
-# 3. Cuộc 1: chị Hoa (C001) gọi hotline, hỏi máy lọc, hẹn hỏi chồng
-.venv/bin/harness-chat --phone 0984726714 --rag none
-#   Khách: phòng ngủ 25m2 có bé nhỏ, tầm 5 triệu, máy nào hợp em
-#   Khách: ok để chị hỏi ông xã, mai 10h gọi lại chị nhé
-#   Khách: /quit            → [memory] outcome=hen_goi_lai writes=… summary=ok
-
-# 4. Cuộc 2 (2 ngày sau): agent nhận ra khách, mở đầu tiếp nối, không hỏi lại
-.venv/bin/harness-chat --phone 0984726714 --rag none --on 2026-10-17
-#   Khách: alo, chồng chị đồng ý rồi, chốt đi em, giao về 12 ngõ 38 Hoàng Cầu Đống Đa
-#   → agent nhắc AirPure Y 5.200.000đ, đọc lại đơn, gọi order__create. SĐT / địa chỉ vào model dạng [PHONE_1] / [ADDRESS_1]
-
-# 5. Xem dataset đang ở đâu so với yêu cầu
-.venv/bin/python -m simulator.quality_report
+git clone https://github.com/dvidnguyen/sudocode2026-telesale-agent.git && cd sudocode2026-telesale-agent
+git checkout feat/web-ui
 ```
+
+**2. Cài (một lần).**
+
+```bash
+bash scripts/install.sh                     # venv + .env từ mẫu + docker compose (Postgres, Qdrant) + tạo bảng
+uv pip install --python .venv/bin/python "FlagEmbedding>=1.3.5,<2" "qdrant-client>=1.15,<2" fastembed pyvi   # RAG
+.venv/bin/python -m core.rag_sparse_colbert.impl.indexer    # 99 chunk chính sách vào Qdrant (vài phút lần đầu)
+cd ui && pnpm install && cp .env.example .env.local && cd ..
+```
+
+**3. Điền cấu hình.** Key chỉ nằm trong `.env` và `ui/.env.local` (đã ignore). Không commit, không dán vào chat / issue / PR; lỡ lộ thì rotate ngay.
+
+```bash
+# .env (gốc repo): sửa đúng các dòng đã có từ mẫu, không thêm dòng trùng (dòng đầu tiên thắng),
+# không ghi comment cùng dòng với giá trị
+OPENAI_API_KEY=<key OpenAI>
+HARNESS_PROVIDER=openai
+AUTH_JWT_SECRET=<kết quả của: openssl rand -hex 32>
+# Có key Jev (TypeSafe) thì điền ba dòng dưới (dòng HARNESS_JUDGE_APPROVE trong mẫu đang có dấu #, bỏ dấu # đi);
+# không có key thì giữ HARNESS_JUDGE=off
+TYPESAFE_API_KEY=<key TypeSafe>
+HARNESS_JUDGE=shadow
+HARNESS_JUDGE_APPROVE=on
+```
+
+```bash
+# ui/.env.local
+API_URL=http://localhost:8000
+AUTH_JWT_SECRET=<giống hệt .env>
+AUTH_REQUIRED=false
+```
+
+**4. Kiểm đủ key và dịch vụ.** Script không in giá trị key. Có dòng ✗ thì sửa theo gợi ý in ngay dưới dòng đó, chạy lại tới khi báo "Đủ điều kiện chạy":
+
+```bash
+.venv/bin/python scripts/check_env.py --ping
+```
+
+**5. Start (mỗi lần làm việc).** Ba lệnh, hai terminal:
+
+```bash
+docker compose up -d --wait                 # Postgres + Qdrant (đã chạy thì bỏ qua)
+.venv/bin/harness-api                       # terminal 1: đợi "Uvicorn running on http://127.0.0.1:8000" (~20–40 s nạp BGE-M3)
+cd ui && pnpm dev                           # terminal 2: mở http://localhost:3000
+```
+
+Sửa `.env` thì restart `harness-api`; sửa `ui/.env.local` thì restart `pnpm dev`.
+
+**6. Thử nhanh.**
+
+```bash
+.venv/bin/python scripts/smoke_e2e.py       # một cuộc qua UI → gateway → agent: start, 2 lượt stream, end, trace; mong đợi summary_ok=True
+.venv/bin/harness-chat --phone 0984726714   # hoặc chat trên terminal, /quit để kết thúc
+```
+
+Trên UI: Hội thoại → Cuộc mới (hoặc ⌘K) → nhập SĐT, ví dụ `0984726714` (chị Hoa, C001). Gọi lại cùng SĐT với ngày `2026-10-17` thì thấy Call Brief. Trang Trace, Tri thức, Models ở sidebar.
+
+**7. Dừng.** Ctrl+C hai terminal, `docker compose stop` (giữ dữ liệu).
 
 ## Các phần trong repo
 
@@ -61,31 +104,9 @@ LANGSMITH_TRACING=false .venv/bin/pytest -q
 | `eval/testsets/` | Kịch bản gán nhãn format BTC sinh từ `data/dev`: `test_v1/` (30 kịch bản đóng băng, gồm 12 ca khó) và `dev/` (32 kịch bản để chỉnh). `split.json` tiêu chí chia, `build_from_dev.py` sinh lại + `--check`, `overrides.json` nhãn tay có bằng chứng, `review.py` trang duyệt nhãn (`review_state.json`) |
 | `tests/`, `core/*/tests/` | Test cấp app và test của từng module |
 
-## Cài đặt
+## Cài đặt thêm
 
-Cần Python ≥ 3.11, [uv](https://docs.astral.sh/uv/) và Docker.
-
-```bash
-# 1. Môi trường Python + thư viện chính (agent, test, simulator)
-uv venv .venv --python ">=3.11"
-uv pip install --python .venv/bin/python -e '.[dev]'
-
-# 2. Thư viện RAG (chỉ cần khi bật RAG)
-uv pip install --python .venv/bin/python "FlagEmbedding>=1.3.5,<2" "qdrant-client>=1.15,<2" fastembed pyvi
-
-# 3. Biến môi trường: điền DEEPSEEK_API_KEY, các giá trị khác đã có mặc định
-cp .env.example .env
-
-# 4. Postgres (short-term checkpoint + long-term memory) và Qdrant (RAG). Bảng được tạo khi agent chạy lần đầu
-docker compose up -d --wait
-```
-
-Bật RAG (tùy chọn):
-
-```bash
-.venv/bin/python -m core.rag_sparse_colbert.impl.ingest     # chia chunk từ policy/
-.venv/bin/python -m core.rag_sparse_colbert.impl.indexer    # encode BGE-M3, ghi vào Qdrant (lần đầu tải model)
-```
+Các bước cài chính nằm ở mục "Khởi động dự án". `scripts/install.sh --no-db` chỉ cài Python, `--test` chạy pytest sau khi cài. Chỉ chạy `.venv/bin/python -m core.rag_sparse_colbert.impl.ingest` khi sửa policy (chunk lại từ `BTC-Data-Vong1-TEAMS/policy/`, rồi chạy lại indexer); `chunks.jsonl` đã có trong repo.
 
 Tải audio bộ test ASR (tùy chọn, chỉ cần khi chạy hoặc chấm ASR): 43 file WAV, khoảng 342 MB, không nằm trong git mà ở
 dataset Hugging Face public [`dvidnguyen/sudocode2026-asr-audio`](https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio).

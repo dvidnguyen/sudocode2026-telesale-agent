@@ -43,11 +43,11 @@ fi
 echo "== 2/4 .env"
 if [ ! -f .env ]; then
   cp .env.example .env
-  echo "Đã tạo .env từ .env.example. Điền key (DEEPSEEK_API_KEY...) trước khi chạy agent."
+  echo "Đã tạo .env từ .env.example. Điền OPENAI_API_KEY, AUTH_JWT_SECRET (README, mục Khởi động dự án) rồi chạy scripts/check_env.py."
 fi
-# Checks variable names only; never prints values.
-for name in HARNESS_POSTGRES_URI DEEPSEEK_API_KEY; do
-  grep -qE "^${name}=.+" .env || echo "Cảnh báo: .env chưa có giá trị cho ${name} (xem .env.example)"
+# Checks variable names only; never prints values. Full check (keys in use, services): scripts/check_env.py
+for name in HARNESS_POSTGRES_URI OPENAI_API_KEY AUTH_JWT_SECRET; do
+  grep -qE "^${name}=.+" .env || echo "Cảnh báo: .env chưa có giá trị cho ${name} (README, mục Khởi động dự án)"
 done
 
 if [ "$WITH_DB" = 1 ]; then

@@ -1,4 +1,4 @@
-"""Pre-flight check before running the system end to end (docs/RUN.md).
+"""Pre-flight check before starting the project (README "Khởi động dự án"; details in docs/RUN.md).
 
 Checks tools, `.env` / `ui/.env.local`, provider keys for the models the system will actually use, Postgres,
 Qdrant + the RAG index, and accounts when the login gate is on. Never prints a secret value.
@@ -49,13 +49,20 @@ def bad(msg: str, fix: str = "") -> None:
 
 
 def read_env_file(path: Path) -> dict[str, str]:
-    """KEY=VALUE pairs of a dotenv file, same parsing as config.env.load_env_file."""
+    """KEY=VALUE pairs of a dotenv file, same parsing as config.env.load_env_file (first occurrence wins, no inline
+    comments). Warns about the two traps of that parser, by name only."""
     out: dict[str, str] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             k, v = line.split("=", 1)
-            out[k.strip()] = v.strip().strip('"').strip("'")
+            k, v = k.strip(), v.strip().strip('"').strip("'")
+            if k in out:
+                warn(f"{path.name}: {k} xuất hiện nhiều lần, dòng đầu tiên được dùng; xoá dòng thừa")
+                continue
+            if " #" in v or "\t#" in v:
+                warn(f"{path.name}: giá trị của {k} có comment cùng dòng, comment sẽ bị đọc thành giá trị; chuyển comment lên dòng riêng")
+            out[k] = v
     return out
 
 
@@ -289,7 +296,7 @@ def main() -> None:
     if failed:
         print(f"{failed} mục cần sửa trước khi chạy.")
         sys.exit(1)
-    print("Đủ điều kiện chạy: harness-api rồi UI (docs/RUN.md).")
+    print("Đủ điều kiện chạy: harness-api rồi pnpm dev (README, mục Khởi động dự án).")
 
 
 if __name__ == "__main__":
