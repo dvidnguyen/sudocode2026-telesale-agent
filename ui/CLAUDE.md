@@ -68,11 +68,8 @@ ui/
 │   │                             RuntimeTab (Select theo vai chỉ liệt kê model đang bật đúng loại; remount theo applied_at)
 │   ├── settings/settings-screen.tsx  Ba Switch cho runtime.switches
 │   ├── knowledge/                KnowledgeScreen, DocsTab (lọc file / trạng thái / chữ, Sheet editor), SearchTab, PlaybookTab (Collapsible từng mục), CatalogTab
-│   ├── ui/                       shadcn, 2 file đã sửa tay (xem Quy ước) (đã add: sidebar, avatar, badge, card, tabs, dropdown-menu, select, scroll-area,
-│   │                             textarea, collapsible, dialog, sheet, kbd, spinner, empty, input-group, field, tooltip…)
-│   ├── chat/                     (sắp) MessageList, Composer, StreamingBubble
-│   ├── brief/                    (sắp) CallBriefPanel (map từng field của call_brief.schema.json)
-│   └── timeline/                 (sắp) MemoryTimeline (episodes + events)
+│   └── ui/                       shadcn; các file đã sửa tay liệt kê ở Quy ước (đã add: sidebar, avatar, badge, card, tabs, dropdown-menu, select,
+│                                 scroll-area, textarea, collapsible, dialog, sheet, kbd, spinner, empty, input-group, field, tooltip, table, switch, command…)
 ├── lib/
 │   ├── utils.ts                  cn()
 │   ├── auth/config.ts            `AUTH_REQUIRED` (env, mặc định false): công tắc gate
