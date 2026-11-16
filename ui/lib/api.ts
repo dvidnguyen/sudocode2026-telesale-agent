@@ -4,7 +4,13 @@ import type {
   CallBrief,
   CallDetail,
   CallSummary,
+  Catalog,
+  ChangelogEntry,
   CustomerPublic,
+  KbDoc,
+  KbDocsResponse,
+  KbSearch,
+  Playbook,
   EndCallResult,
   Identity,
   LlmModel,
@@ -125,4 +131,29 @@ export function getRuntime() {
 
 export function putRuntime(doc: RuntimeDoc) {
   return json<RuntimeView>("/runtime", { method: "PUT", body: JSON.stringify(doc) })
+}
+
+// Tri thức
+export function listKbDocs() {
+  return json<KbDocsResponse>("/knowledge/docs")
+}
+
+export function patchKbDoc(chunkId: string, body: { status?: string; effective_from?: string | null; effective_to?: string | null; rewrite_text?: string | null; note?: string | null; clear?: string[] }) {
+  return json<KbDoc>(`/knowledge/docs/${encodeURIComponent(chunkId)}`, { method: "PATCH", body: JSON.stringify(body) })
+}
+
+export function searchKb(q: string) {
+  return json<KbSearch>(`/knowledge/search?q=${encodeURIComponent(q)}`)
+}
+
+export function getPlaybook() {
+  return json<Playbook>("/knowledge/playbook")
+}
+
+export function getChangelog() {
+  return json<{ entries: ChangelogEntry[] }>("/knowledge/changelog").then((r) => r.entries)
+}
+
+export function getCatalog() {
+  return json<Catalog>("/knowledge/catalog")
 }

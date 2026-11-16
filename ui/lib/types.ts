@@ -193,3 +193,34 @@ export type RuntimeView = {
   updated_at: string | null
   updated_by: string | null
 }
+
+// Tri thức (gateway/knowledge_routes.py, docs/specs/knowledge-page.md)
+export type KbStatus = "hieu_luc" | "het_hieu_luc" | "noi_bo" | "an"
+
+export type KbDoc = {
+  chunk_id: string
+  source_file: string
+  source_note?: string
+  title: string
+  text: string
+  status: KbStatus
+  effective_from: string | null
+  effective_to: string | null
+  rewrite_text: string | null
+  note: string | null
+  source: "seed" | "manual" | null
+  updated_at: string | null
+  updated_by: string | null
+}
+
+export type KbDocsResponse = { docs: KbDoc[]; summary: { total: number; by_status: Record<KbStatus, number>; by_file: Record<string, number>; edited: number } }
+
+export type KbCandidate = { chunk_id: string; title: string; source_file: string; score: number; kept: boolean; reason: string | null; meta_status: KbStatus; text: string }
+export type KbSearch = { query: string; kept: string[]; candidates: KbCandidate[]; ms: number | null; old_wanted: boolean }
+
+export type Playbook = { meta: Record<string, string>; intro: string; sections: { heading: string; text: string }[]; path: string }
+export type ChangelogEntry = { chunk_id: string; effective: string; title: string; pairs: { field: string; old: string; new: string }[] }
+
+export type Product = { sku: string; name: string; brand?: string; category?: string; list_price_vnd: number; stock?: number; attributes?: Record<string, unknown>; variants?: { variant_sku: string; [k: string]: unknown }[] }
+export type Promotion = { promo_code: string; name: string; applies_to: string[]; type: string; gift_sku?: string | null; discount_vnd?: number; start: string; end: string; stackable?: boolean }
+export type Catalog = { products: Product[]; promotions: Promotion[]; inventory: { reference_date: string; rule: string; events: Record<string, unknown>[] } }

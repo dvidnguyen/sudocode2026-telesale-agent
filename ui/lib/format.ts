@@ -72,3 +72,6 @@ export const ROLE_LABEL: Record<string, string> = {
   judge: "Judge · Jev chấm",
 }
 export const JUDGE_MODE_LABEL: Record<string, string> = { off: "Tắt", shadow: "Shadow (chỉ ghi)", on: "Bật" }
+
+export const KB_STATUS_LABEL: Record<string, string> = { hieu_luc: "Hiệu lực", het_hieu_luc: "Hết hiệu lực", noi_bo: "Nội bộ", an: "Ẩn" }
+export const KB_STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = { hieu_luc: "secondary", het_hieu_luc: "outline", noi_bo: "destructive", an: "outline" }
