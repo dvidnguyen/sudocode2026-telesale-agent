@@ -26,7 +26,7 @@ export function GlobalSearch() {
   return (
     // Header search: focus only darkens the border (no 3px ring), the native search clear button is
     // avoided with type="text".
-    <InputGroup className="w-full max-w-md bg-background has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-0">
+    <InputGroup className="w-full max-w-md bg-background">
       <InputGroupAddon>
         <Search />
       </InputGroupAddon>
