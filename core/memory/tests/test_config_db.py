@@ -67,9 +67,16 @@ def test_ids_increase_in_insert_order():
     assert ids == sorted(ids)
 
 
+def test_uuid7_fallback_is_monotonic_within_a_millisecond():
+    ids = [_uuid7_fallback() for _ in range(5000)]  # many per ms: the counter orders them, then rolls to the next ms
+    assert ids == sorted(ids, key=lambda u: u.int) and len(set(ids)) == len(ids)
+    assert [str(u) for u in ids] == sorted(str(u) for u in ids)  # ORDER BY id on the text form keeps insert order
+    assert all(u.version == 7 and u.variant == uuid.RFC_4122 for u in ids)
+
+
 def test_uuid7_fallback_for_python_before_3_14():
     first = _uuid7_fallback()
-    time.sleep(0.002)  # fallback is only monotonic across milliseconds
+    time.sleep(0.002)
     second = _uuid7_fallback()
     assert first.version == 7 and first.variant == uuid.RFC_4122
     assert str(first) < str(second)
