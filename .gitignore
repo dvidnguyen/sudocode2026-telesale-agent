@@ -37,6 +37,9 @@ knowledge/gaps.sqlite*
 # Local model weights and cache
 models/
 **/models/
+# the web UI's Models page is source, not model weights
+!ui/app/(app)/models/
+!ui/components/models/
 
 # Runtime queues / logs of the harness (pending_consolidate.jsonl, memory write log)
 logs/

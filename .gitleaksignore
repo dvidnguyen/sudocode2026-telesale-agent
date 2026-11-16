@@ -1,0 +1,3 @@
+# False positives only, one fingerprint per line (commit:file:rule:line).
+# 917300c README: placeholder "TYPESAFE_API_KEY=<key TypeSafe>" in an env example, not a key (line removed in c10de41).
+917300c1143e26d64d2739aebc7fc1c5ea721452:README.md:generic-api-key:41

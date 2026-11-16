@@ -5,8 +5,8 @@ Errors come back as `{"detail": {"code": ..., "message": ...}}` with `code` from
 Access tokens are read from `Authorization: Bearer` or the `access` cookie (the UI proxies requests
 through Next.js rewrites, so the browser's cookies reach this server). Dependencies: `gateway/deps.py`.
 The agent is built like the CLI (`gateway/cli.py`): the two MCP servers as subprocesses, Postgres for the
-checkpoint, policy RAG per `HARNESS_RAG` (default sparse_colbert; `none` = off). `create_app(agent=...)` skips
-that for tests.
+checkpoint, policy RAG and the model of each role per the runtime config (core/llm_registry: the saved `runtime`
+document, else `.env`). `PUT /runtime` rebuilds the agent for new calls. `create_app(agent=...)` skips that for tests.
 """
 
 from __future__ import annotations
@@ -15,22 +15,28 @@ import logging
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import datetime
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app import CallAgent
-from config.env import load_env_file, optional_env
+from config.env import load_env_file
 from core.auth import AuthConfig, AuthError, AuthService, init_auth_schema
+from core.kb import KbStore, init_kb_schema
+from core.llm_registry import ConfigStore, ModelStore, RuntimeConfig, init_registry_schema
 from core.memory.db import open_pool
 from gateway.auth_routes import router as auth_router
 from gateway.call_routes import router as call_router
+from gateway.knowledge_routes import router as knowledge_router
+from gateway.models_routes import price_of
+from gateway.models_routes import router as models_router
 
 log = logging.getLogger(__name__)
 
 
-def _retriever():
-    name = optional_env("HARNESS_RAG", "sparse_colbert")
+def _retriever(name: str):
+    """The policy RAG retriever, warmed once; None when off or unavailable."""
     if name == "none":
         return None
     from core.loop.knowledge import QdrantRetriever
@@ -44,12 +50,26 @@ def _retriever():
     return retriever
 
 
+async def load_runtime(app: FastAPI) -> RuntimeConfig:
+    """Runtime config: the `runtime` document when one was saved, else what `.env` says."""
+    saved = await app.state.config.get("runtime")
+    app.state.runtime_meta = {"source": "db" if saved else "env", "updated_at": saved["updated_at"] if saved else None,
+                              "updated_by": saved["updated_by"] if saved else None}
+    return RuntimeConfig.from_dict(saved["value"]) if saved else RuntimeConfig.from_env()
+
+
 @asynccontextmanager
-async def _agent(app: FastAPI) -> AsyncIterator[None]:
-    """The production agent for the lifetime of the server (unless `create_app` was given one)."""
+async def _agent(app: FastAPI, runtime: RuntimeConfig) -> AsyncIterator[None]:
+    """The production agent for the lifetime of the server (unless `create_app` was given one), plus
+    `app.state.rebuild(runtime)`: a new `CallAgent` for new calls when the roles change; MCP client, checkpoint DB and
+    retriever are shared, so a rebuild takes milliseconds. Calls already open keep their agent object."""
     if getattr(app.state, "agent", None) is not None:
+        app.state.runtime = runtime
+        app.state.applied_at = datetime.now().isoformat(timespec="seconds")
         yield
         return
+    from core.identity.decide import LLMDecider
+    from core.loop.judge import Judge
     from core.loop.llm import build_model
     from core.mcp.client import MCPClient
     from core.mcp.servers import local_servers, tool_timeout_s
@@ -57,7 +77,30 @@ async def _agent(app: FastAPI) -> AsyncIterator[None]:
 
     with MCPClient(local_servers(), timeout_s=tool_timeout_s()) as mcp:
         async with open_db() as db:
-            app.state.agent = CallAgent(db, retriever=_retriever(), observer=build_model(), mcp=mcp)
+            retrievers: dict[str, object] = {}
+
+            async def rebuild(cfg: RuntimeConfig) -> CallAgent:
+                rag = cfg.switches.rag
+                if rag not in retrievers:
+                    retrievers[rag] = _retriever(rag)
+                r = cfg.roles
+                decider_role = r["decider"]
+                agent = CallAgent(
+                    db, model=build_model(r["agent"].provider, r["agent"].model),
+                    decider=LLMDecider(factory=lambda: build_model(decider_role.provider, decider_role.model)),
+                    observer=build_model(r["observer"].provider, r["observer"].model),
+                    extractor=build_model(r["extractor"].provider, r["extractor"].model),
+                    judge=Judge(mode="off", model=cfg.judge.model, verify_mode=cfg.judge.verify, approve_mode=cfg.judge.approve),
+                    memory_enabled=cfg.switches.memory_enabled, retriever=retrievers[rag], mcp=mcp,
+                )
+                agent.harness_filler = cfg.switches.filler
+                app.state.agent, app.state.runtime, app.state.retriever = agent, cfg, retrievers[rag]
+                app.state.applied_at = datetime.now().isoformat(timespec="seconds")
+                log.info("agent ready: %s (rag=%s, judge verify=%s approve=%s)", cfg.model_label(), rag, cfg.judge.verify, cfg.judge.approve)
+                return agent
+
+            app.state.rebuild = rebuild
+            await rebuild(runtime)
             try:
                 yield
             finally:
@@ -71,17 +114,31 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     config.require_secret()  # fail at start, not at the first login
     async with open_pool() as pool:
         await init_auth_schema(pool)
+        await init_registry_schema(pool)
+        await init_kb_schema(pool)
         app.state.auth = AuthService(pool, config)
-        async with _agent(app):
+        app.state.models = ModelStore(pool)
+        app.state.config = ConfigStore(pool)
+        app.state.kb = KbStore(pool)
+        await app.state.models.seed()
+        await app.state.kb.seed()
+        runtime = await load_runtime(app)
+        app.state.prices = price_of(await app.state.models.list(), runtime.roles["agent"].provider, runtime.roles["agent"].model)
+        async with _agent(app, runtime):
             yield
 
 
 def create_app(agent: CallAgent | None = None) -> FastAPI:
     app = FastAPI(title="Telesale gateway", lifespan=lifespan)
     app.state.agent = agent
+    app.state.rebuild = None  # set by the lifespan when it builds the agent itself
     app.state.calls = {}
+    app.state.pings = {}  # provider name → last ping result
+    app.state.retriever = getattr(agent, "_retriever", None) if agent is not None else None  # Tri thức "Thử tìm"
     app.include_router(auth_router)
     app.include_router(call_router)
+    app.include_router(models_router)
+    app.include_router(knowledge_router)
 
     @app.exception_handler(AuthError)
     async def auth_error(_: Request, exc: AuthError) -> JSONResponse:

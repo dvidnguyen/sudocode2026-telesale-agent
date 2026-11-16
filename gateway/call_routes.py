@@ -60,6 +60,15 @@ def get_agent(request: Request) -> CallAgent:
     return agent
 
 
+def _model_label(request: Request) -> str | None:
+    runtime = getattr(request.app.state, "runtime", None)
+    return runtime.model_label() if runtime is not None else None
+
+
+def _prices(request: Request) -> tuple[float | None, float | None]:
+    return getattr(request.app.state, "prices", None) or (None, None)
+
+
 def registry(request: Request) -> dict[str, dict]:
     if not hasattr(request.app.state, "calls"):
         request.app.state.calls = {}
@@ -75,12 +84,34 @@ def _customer_public(customer: dict | None) -> dict | None:
 
 def _summary(info: dict) -> dict:
     last = info["turns"][-1] if info["turns"] else None
+    costs = [t["cost_usd"] for t in info["turns"] if t.get("cost_usd") is not None]
+    info["cost_usd"] = round(sum(costs), 6) if costs else None
     return {k: info[k] for k in ("session_id", "identity", "on", "channel", "started_at", "customer", "ended")} | {
         "n_turns": len(info["turns"]), "outcome": (info.get("result") or {}).get("outcome"),
         "has_brief": bool(info.get("brief")), "assignee": info.get("assignee"),
         "updated_at": last["at"] if last else info["started_at"],
         "last_text": (last["agent_text"] or last["customer_text"])[:120] if last else None,
+        "model": info.get("model"), "cost_usd": info["cost_usd"],
+        "tokens": {"input": sum((t.get("tokens") or {}).get("input", 0) for t in info["turns"]),
+                   "output": sum((t.get("tokens") or {}).get("output", 0) for t in info["turns"])},
     }
+
+
+def _tokens(turn: list) -> dict | None:
+    """Input / output tokens of the agent model calls of one turn (provider usage metadata), like the eval trace."""
+    tot = {"input": 0, "output": 0}
+    for m in turn:
+        u = getattr(m, "usage_metadata", None) or {}
+        tot["input"] += int(u.get("input_tokens") or 0)
+        tot["output"] += int(u.get("output_tokens") or 0)
+    return tot if tot["input"] or tot["output"] else None
+
+
+def _cost(tokens: dict | None, prices: tuple[float | None, float | None]) -> float | None:
+    """USD for the turn from the agent model's prices (USD per 1M tokens); None when a price is unknown."""
+    if not tokens or prices[0] is None or prices[1] is None:
+        return None
+    return round((tokens["input"] * prices[0] + tokens["output"] * prices[1]) / 1_000_000, 6)
 
 
 def _tool_rows(turn: list) -> list[dict]:
@@ -99,14 +130,17 @@ def _tool_rows(turn: list) -> list[dict]:
     return rows
 
 
-async def _turn_row(agent: CallAgent, session_id: str, n: int, text: str, reply: str, total_ms: int) -> dict:
+async def _turn_row(agent: CallAgent, session_id: str, n: int, text: str, reply: str, total_ms: int,
+                    prices: tuple[float | None, float | None] = (None, None)) -> dict:
     """Quick trace row of the turn just answered, from the checkpoint (before the observe step finishes)."""
     values = (await agent.graph.aget_state(agent._config(session_id))).values
     messages = values.get("messages", [])
     _, turn = turn_messages(messages)
     stats = agent.stream_stats.get(session_id, {})
     seen = turn[0].text if turn and isinstance(turn[0], HumanMessage) else None
+    tokens = _tokens(turn)
     return {
+        "tokens": tokens, "cost_usd": _cost(tokens, prices),
         "turn": n, "customer_text": text, "customer_text_norm": seen if (text and seen != text) else None, "agent_text": reply,
         "tool_calls": _tool_rows(turn), "ttft_ms": stats.get("ttft_ms"), "ttft_content_ms": stats.get("ttft_content_ms"),
         "pre_tool_sentence": stats.get("pre_tool_sentence"), "total_ms": total_ms,
@@ -136,7 +170,7 @@ async def start_call(body: StartBody, request: Request) -> dict:
     info = registry(request).setdefault(session_id, {
         "session_id": session_id, "identity": identity, "on": on, "channel": body.channel or channel_of(identity),
         "started_at": datetime.now().isoformat(timespec="seconds"), "turns": [], "ended": False, "result": None,
-        "assignee": None,
+        "assignee": None, "model": _model_label(request),
     })
     info["brief"] = brief or {}
     info["customer"] = _customer_public(values.get("customer"))
@@ -179,7 +213,7 @@ async def turn(session_id: str, body: TurnBody, request: Request) -> StreamingRe
                 chunks.append(chunk)
                 yield f"data: {json.dumps({'chunk': chunk}, ensure_ascii=False)}\n\n"
             total_ms = round((time.perf_counter() - started) * 1000)
-            row = await _turn_row(agent, session_id, len(info["turns"]) + 1, body.text, "".join(chunks).strip(), total_ms)
+            row = await _turn_row(agent, session_id, len(info["turns"]) + 1, body.text, "".join(chunks).strip(), total_ms, _prices(request))
             info["turns"].append(row)
             values = (await agent.graph.aget_state(agent._config(session_id))).values
             customer = _customer_public(values.get("customer"))

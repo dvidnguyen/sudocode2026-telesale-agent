@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useSearchParams } from "next/navigation"
 import { CircleCheck, PanelRightClose, PanelRightOpen, UserRoundPlus } from "lucide-react"
 
 import { Composer } from "@/components/chat/composer"
@@ -24,6 +25,7 @@ export type StaffUser = { name: string }
 
 type Active = {
   sessionId: string
+  model: string | null
   identity: Identity
   on: string
   channel: string
@@ -51,6 +53,8 @@ function messagesOf(turns: TurnRow[]): ChatMessage[] {
 // Inbox: calls opened on this gateway (left), the live chat (middle), customer + call facts, Call Brief and
 // memory timeline (right). `user` is the logged-in staff member (null when the auth gate is off).
 export function ConversationsScreen({ user }: { user: StaffUser | null }) {
+  const params = useSearchParams() // ?session=<id> opens that call, ?new=1 opens the new-call dialog (⌘K palette)
+  const wantedSession = params.get("session")
   const [calls, setCalls] = React.useState<CallSummary[] | null>(null)
   const [active, setActive] = React.useState<Active | null>(null)
   // Timeline of the customer of the active call; `for` says which customer it belongs to (stale while loading).
@@ -88,6 +92,25 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
     }
   }, [])
 
+  React.useEffect(() => {
+    if (!wantedSession) return
+    let cancelled = false
+    getCall(wantedSession)
+      .then((d) => {
+        if (cancelled) return
+        setActive({
+          sessionId: d.session_id, model: d.model, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
+          customer: d.customer, brief: d.brief, messages: messagesOf(d.turns), turns: d.turns, result: d.result,
+        })
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) setError(errorText(e))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [wantedSession])
+
   const customerId = active?.customer?.status === "known" ? active.customer.customer_id : undefined
   const ended = Boolean(active?.result)
   React.useEffect(() => {
@@ -109,7 +132,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
     try {
       const d = await getCall(sessionId)
       setActive({
-        sessionId, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
+        sessionId, model: d.model, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
         customer: d.customer, brief: d.brief, messages: messagesOf(d.turns), turns: d.turns, result: d.result,
       })
       setError(null)
@@ -127,7 +150,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
       setCalls(list)
       const summary = list.find((c) => c.session_id === started.session_id)
       setActive({
-        sessionId: started.session_id, identity, on, channel: summary?.channel ?? "hotline", startedAt: summary?.started_at ?? new Date().toISOString(),
+        sessionId: started.session_id, model: summary?.model ?? null, identity, on, channel: summary?.channel ?? "hotline", startedAt: summary?.started_at ?? new Date().toISOString(),
         assignee: null, customer: started.customer, brief: started.brief, messages: [], turns: [], result: null,
       })
       return true
@@ -210,7 +233,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
         selectedId={active?.sessionId ?? null}
         onSelect={(id) => void open(id)}
         onRefresh={() => void refreshCalls()}
-        action={<NewCallDialog onStart={onStart} pending={starting} error={startError} />}
+        action={<NewCallDialog onStart={onStart} pending={starting} error={startError} initialOpen={params.get("new") === "1"} />}
       />
 
       <section className="flex min-h-0 flex-col">
@@ -226,6 +249,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Badge variant={active.result ? "secondary" : "default"}>{active.result ? STATUS_LABEL.ended : STATUS_LABEL.open}</Badge>
                     <span className="truncate">{active.assignee ?? "Chưa phân công"}</span>
+                    {active.model ? <Badge variant="outline" className="font-mono">{active.model}</Badge> : null}
                   </div>
                 </div>
               </div>
@@ -279,7 +303,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
               ended={Boolean(active.result)}
               nTurns={active.turns.length}
               brief={active.brief}
-              timeline={timeline?.for === customerId ? timeline.data : null}
+              timeline={timeline && timeline.for === customerId ? timeline.data : null}
               customerId={customerId}
             />
           ) : (

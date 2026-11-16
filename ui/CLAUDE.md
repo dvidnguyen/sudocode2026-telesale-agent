@@ -37,20 +37,24 @@ ui/
 │       ├── customers/            Khách hàng: CRM + bộ nhớ dài hạn (profile có TTL, episodes, open items, xoá dữ liệu)
 │       ├── callbacks/            Lịch gọi lại (event callback_scheduled, outcome hen_goi_lai)
 │       ├── trace/                Trace = TraceScreen: chọn cuộc → bảng từng lượt: route, tool, guard lớp 1 (badge theo action), Jev (approve từng tool, finding verify), TTFT / tổng (đã làm)
-│       ├── knowledge/            Tri thức: playbook (version), tài liệu RAG, catalog + khuyến mãi (read-only)
+│       ├── knowledge/            Tri thức = KnowledgeScreen: tab Tài liệu (99 chunk + metadata trạng thái / hiệu lực / đoạn thay thế / ghi chú, sửa trong Sheet, PATCH /knowledge/docs/{id}),
+│       │                         Thử tìm (GET /knowledge/search: agent nhận gì, loại vì sao), Playbook (chỉ đọc + changelog đã parse), Catalog & KM (chỉ đọc). Spec `docs/specs/knowledge-page.md`
 │       ├── knowledge-gaps/       Lỗ hổng kiến thức: propose → review → publish (M2)
-│       └── settings/             Cài đặt: provider, memory on/off (= baseline), biến thể RAG
+│       ├── models/               Models = ModelsScreen "Mô hình & khoá": 4 ô số · tab Danh mục (giá / 1M, Bật/Tắt) · Provider (key có/không, ping, Mới phát hiện) ·
+│       │                         Runtime (vai nào dùng model nào, chế độ Jev; áp cho cuộc mới). Spec `docs/specs/models-page.md`. Thư mục `models/` phải có ngoại lệ trong .gitignore gốc
+│       └── settings/             Cài đặt = SettingsScreen: công tắc memory / RAG / câu chờ (cùng document `runtime`, PUT /runtime)
 ├── components/
 │   ├── nav.ts                    NAV_GROUPS: 3 nhóm (Vận hành · Agent · Hệ thống) → item {title, href, icon}. Thêm mục = thêm ở đây + 1 folder route
 │   ├── app-sidebar.tsx           Sidebar collapsible="icon": nhóm là Collapsible (ở chế độ icon mọi nhóm bị ép mở), nút thu / mở ở góc phải header, ⌘B
 │   ├── app-header.tsx            Thanh trên vùng content: GlobalSearch ở giữa · phải: Tin nhắn (chấm đỏ nếu có), Thông báo, Trợ giúp, Cài đặt | Avatar.
 │   │                             Chấm đỏ là placeholder tới khi gateway có API. Mobile ẩn Cài đặt + Trợ giúp
-│   ├── global-search.tsx         Ô tìm kiếm ⌘K (focus); focus chỉ đậm viền, không ring 3px; `type="text"` để tránh nút X của trình duyệt; tìm thật đi cùng command palette sau
+│   ├── global-search.tsx         Nút trông như ô tìm kiếm; bấm hoặc ⌘K / Ctrl+K mở CommandPalette
+│   ├── command-palette.tsx       CommandDialog (shadcn command, cmdk): nhóm Hành động (Cuộc gọi mới → /conversations?new=1), Điều hướng (NAV_GROUPS), Hội thoại gần đây (GET /calls → /conversations?session=…); chân có phím tắt. Nền mờ = overlay mặc định của Dialog (bg-black/10 + blur-xs)
 │   ├── current-user-menu.tsx     Server: `getCurrentUser()` rồi render UserMenu; header bọc trong <Suspense> vì đọc cookie (cacheComponents)
 │   ├── user-menu.tsx             Client: avatar (2 chữ cái cuối của display_name) → dropdown tên + email + Đăng xuất (POST /api/auth/logout → /login); user null → GuestMenu
 │   ├── login-form.tsx            Client: FieldGroup + Field, lỗi theo `code` của gateway (invalid_credentials, user_disabled, gateway_down)
 │   ├── section-placeholder.tsx   Empty "Chưa có nội dung" cho route chưa làm
-│   ├── conversations/            ConversationsScreen (client, state của phiên; prop `user` = nhân sự đang đăng nhập từ page.tsx qua getCurrentUser),
+│   ├── conversations/            ConversationsScreen (client, state của phiên; prop `user` = nhân sự đang đăng nhập từ page.tsx qua getCurrentUser; đọc `?session=` để mở cuộc và `?new=1` để mở dialog Cuộc mới),
 │   │                             CallList (tìm, lọc trạng thái / kênh, hàng = avatar, tên, snippet, chip kênh + trạng thái, phụ trách, thời gian tương đối),
 │   │                             CallPanel (3 dòng gọn: tên + trạng thái · SĐT · mã khách · kênh · phụ trách · giờ · ngày gọi · lượt; rồi tab Call Brief / Dòng thời gian tự cuộn, panel không cuộn cả cột),
 │   │                             NewCallDialog (SĐT / Zalo / FB + ngày gọi), EndCallSummary (ConsolidateResult: outcome, writes, summary_ok).
@@ -59,7 +63,11 @@ ui/
 │   ├── chat/                     MessageList (bubble + dòng tên người gửi: Khách / Agent AI / Nhân sự · giờ · dấu đã gửi; con trỏ khi đang stream), Composer (Enter gửi, Shift+Enter xuống dòng, dòng gợi ý phím)
 │   ├── brief/call-brief-panel.tsx  Map từng field của call_brief.schema.json theo thứ tự sale cần: cảnh báo cũ → câu mở đầu → việc nên làm → sản phẩm → facts → rào cản / câu hỏi → đơn → lần trước → không hỏi lại; field thiếu thì ẩn; profile_facts {value, observed_at, stale}
 │   ├── timeline/memory-timeline.tsx  episodes (mới nhất trước) + episode_events gộp theo session
-│   ├── trace/trace-screen.tsx    Bảng trace (shadcn table) từ GET /calls/{id}/trace
+│   ├── trace/trace-screen.tsx    Bảng trace (shadcn table) từ GET /calls/{id}/trace, cột token · chi phí
+│   ├── models/                   ModelsScreen, CatalogTable (Switch bật tắt, giá nhập + Lưu, 409 model_in_use → báo đổi vai trước), ProvidersTab (ping, thêm model phát hiện),
+│   │                             RuntimeTab (Select theo vai chỉ liệt kê model đang bật đúng loại; remount theo applied_at)
+│   ├── settings/settings-screen.tsx  Ba Switch cho runtime.switches
+│   ├── knowledge/                KnowledgeScreen, DocsTab (lọc file / trạng thái / chữ, Sheet editor), SearchTab, PlaybookTab (Collapsible từng mục), CatalogTab
 │   ├── ui/                       shadcn, 2 file đã sửa tay (xem Quy ước) (đã add: sidebar, avatar, badge, card, tabs, dropdown-menu, select, scroll-area,
 │   │                             textarea, collapsible, dialog, sheet, kbd, spinner, empty, input-group, field, tooltip…)
 │   ├── chat/                     (sắp) MessageList, Composer, StreamingBubble
@@ -109,8 +117,13 @@ M1 làm trước: Hội thoại, Khách hàng, Trace. Sau: Lịch gọi lại. �
 | GET | `/calls/{id}/trace` | → turns kèm `intent, questions, claims, facts, facts_used, judge` (đợi observe xong) | `turn_notes` |
 | POST | `/calls/{id}/end` | → `{written, deleted, outcome, summary_ok, writes: [...], events: [...]}`; cuộc đã kết thúc thì `/turns` trả 409 `call_ended` | `end_call` → `ConsolidateResult` |
 | GET | `/customers/{customer_id}/timeline` | → `{episodes: [...], events: [...]}` | `context.long_term_memory.episodes.recent / events` (MemoryProxy qua `mcp-memory`) |
+| GET / POST | `/models`, PATCH `/models/{id}` | danh mục model + `summary` (tổng, đang bật, provider có key / ping ok / lỗi, chi phí / cuộc) | `core/llm_registry.ModelStore` (Postgres `llm_models`) |
+| GET | `/providers`, POST `/providers/{name}/ping` | key có/không, base URL, ping + `discovered` | `core/llm_registry.providers` |
+| GET / PATCH | `/knowledge/docs`, `/knowledge/docs/{chunk_id}` | 99 chunk + metadata (`kb_chunk_meta`); sửa cần `supervisor` khi gate bật | `core/kb.KbStore` |
+| GET | `/knowledge/search?q=`, `/knowledge/playbook`, `/knowledge/changelog`, `/knowledge/catalog` | retriever thật kèm lý do loại; playbook theo mục; changelog đã parse; catalog | `core/kb.search.explain`, `core/loop/prompts`, `versions.py`, BTC `catalog/` |
+| GET / PUT | `/runtime` | `{roles: {agent, decider, observer, extractor, judge{model, verify, approve}}, switches: {memory_enabled, rag, filler}}` → lưu `app_config` và **dựng lại CallAgent cho cuộc mới** | `gateway/api.py: rebuild` |
 
-Ngày cuộc gọi mặc định là `reference_date` của BTC (`2026-10-15`), giống CLI `--on`. Text rỗng là lượt chào kết thúc (CLOSING_CUE), UI không tự gửi. `/calls/*` chỉ đòi đăng nhập khi `AUTH_REQUIRED=true` ở phía gateway (`gateway/deps.py: optional_user`). Gateway dựng agent như CLI: MCP servers, Postgres, RAG theo `HARNESS_RAG` (mặc định sparse_colbert, `none` tắt), Jev theo `HARNESS_JUDGE*`. Test: `tests/test_gateway_calls.py` (agent giả, không cần key provider).
+Ngày cuộc gọi mặc định là `reference_date` của BTC (`2026-10-15`), giống CLI `--on`. Text rỗng là lượt chào kết thúc (CLOSING_CUE), UI không tự gửi. `/calls/*` chỉ đòi đăng nhập khi `AUTH_REQUIRED=true` ở phía gateway (`gateway/deps.py: optional_user`); ghi trên trang Models cần `supervisor` khi gate bật (`supervisor_or_open`). Row trace có `tokens` và `cost_usd` (giá model agent trong danh mục × token), summary cuộc có `model`, `cost_usd`. Gateway dựng agent như CLI: MCP servers, Postgres, RAG theo `HARNESS_RAG` (mặc định sparse_colbert, `none` tắt), Jev theo `HARNESS_JUDGE*`. Test: `tests/test_gateway_calls.py` (agent giả, không cần key provider).
 
 ## Lệnh
 
@@ -144,7 +157,7 @@ Cập nhật: `npx skills update -p`. Pack `clouds-f` đầy đủ ở `~/Downlo
 - Thứ tự bắt buộc: `shadcn add` các component → commit → `npx @animate-ui/cli@latest animate all` → đọc diff (CLI xoá class `animate-in` / keyframes của shadcn) → commit riêng `feat(ui): animate shadcn primitives`.
 - Phiên bản ghim trong `package.json`; animate-ui ra bản mới hàng tuần (2.2.0 từng bị deprecate), không `update` tuỳ tiện. License MIT + Commons Clause: dùng trong sản phẩm được, không bán lại component.
 - Skill: `npx skills add imskyleen/animate-ui` (clone lớn, có thể quá 3 phút; thử lại nếu lỗi). Docs: animate-ui.com/docs/cli, /docs/skills.
-- Spec chuyển động lấy theo animate-ui (animate-ui.com/docs/primitives/base-ui/dropdown-menu, mục Animation): popup fade + scale từ 0.9 trong 220ms; hàng stagger 33ms (quá 10 hàng thì 33 × √(10/n)), mỗi hàng trượt 8px + xoá blur 4px + fade trong 0.3s, ease `cubic-bezier(0.215, 0.61, 0.355, 1)`; đóng không stagger; reduced motion tắt stagger. Nhóm sidebar đã áp spec này bằng CSS keyframes `--animate-sidebar-row-in` trong `globals.css` (chưa cần Motion).
+- Spec chuyển động lấy theo animate-ui (animate-ui.com/docs/primitives/base-ui/dropdown-menu, mục Animation): popup fade + scale từ 0.9 trong 220ms; hàng stagger 33ms (quá 10 hàng thì 33 × √(10/n)), mỗi hàng trượt 8px + xoá blur 4px + fade trong 0.3s, ease `cubic-bezier(0.215, 0.61, 0.355, 1)`; đóng không stagger; reduced motion tắt stagger. Nhóm sidebar đã áp spec này bằng CSS keyframes `--animate-sidebar-row-in` trong `globals.css` (chưa cần Motion). Tabs: một nền (`Tabs.Indicator` của Base UI, biến `--active-tab-left/width/top/height`) trượt sang tab được chọn trong 250 ms cùng ease; nội dung tab fade + trượt 8px từ phía tab mới (`data-activation-direction`, keyframes `--animate-tab-panel-in`, fill `backwards` để không để lại transform).
 - Hiệu ứng tự viết bằng `motion` (sau): bubble khi stream, panel Brief trượt vào, stagger timeline, highlight trượt theo item active (spring stiffness 500 / damping 40 như menu animate-ui).
 
 ## Quy ước
@@ -154,6 +167,8 @@ Cập nhật: `npx skills update -p`. Pack `clouds-f` đầy đủ ở `~/Downlo
 - Không lưu PII phía client ngoài state của phiên; không log SĐT ra console. Không hardcode key hay URL production.
 - Code: TypeScript strict, không `any`, component function. Comment tiếng Anh ngắn. Docs tiếng Việt.
 - Commit `feat(ui): …`, `feat(gateway): …`. Thêm dòng vào `../CHANGELOG.md` khi xong một màn hình.
-- Màu: sidebar `--sidebar` 0.975 tách khỏi content trắng, hover `--sidebar-accent` 0.94; header ngăn với content bằng `border-b`. `SidebarGroupContent` có `ml-2.5` (đường kẻ nhóm) nên phải kèm `w-auto`, không thì `w-full` mặc định tràn 10px và góc phải item bị cắt. Đổi brand thì sửa token trong `globals.css`, không hardcode màu trong component.
-- Component shadcn đã sửa tay, không `shadcn add --overwrite` đè lên: `ui/select.tsx` (`alignItemWithTrigger` mặc định false để popup rơi xuống dưới trigger có fade + scale 0.9 trong 220 ms như spec animate-ui; mặc định true của shadcn tắt animation), `ui/collapsible.tsx` (animate chiều cao panel bằng `--collapsible-panel-height` + `data-starting-style` / `data-ending-style` của Base UI), `ui/sidebar.tsx` (item active: `bg-sidebar-primary/10` + `text-sidebar-primary` + semibold, tách khỏi hover). Khi cần update từ upstream dùng `--diff` rồi merge tay.
+- Bảng dữ liệu: `Table className="table-fixed"`, cột chữ dài `max-w-0` + `truncate` / `line-clamp-2`, cột phụ `hidden md:table-cell`; vùng nội dung trong `(app)/layout.tsx` có `min-w-0` để bảng rộng cuộn trong khung thay vì kéo cả trang (đo bằng `document.documentElement.scrollWidth` ở 900 / 1100 px trước khi báo xong).
+- Màu: token `--success` (xanh lá) chỉ cho chấm trạng thái (ping ok); lỗi dùng `--destructive`, chưa kiểm `muted-foreground/40`. Sidebar `--sidebar` 0.975 tách khỏi content trắng, hover `--sidebar-accent` 0.94; header ngăn với content bằng `border-b`. `SidebarGroupContent` có `ml-2.5` (đường kẻ nhóm) nên phải kèm `w-auto`, không thì `w-full` mặc định tràn 10px và góc phải item bị cắt. Đổi brand thì sửa token trong `globals.css`, không hardcode màu trong component.
+- Focus của ô nhập (input, textarea, select, input-group) và tab: viền `foreground/80` (xám than), không ring 3 px nhạt; chỉ hiện khi dùng bàn phím với tab (`focus-visible`); sửa tay trong các component shadcn đó.
+- Component shadcn đã sửa tay, không `shadcn add --overwrite` đè lên: `ui/input.tsx`, `ui/textarea.tsx`, `ui/input-group.tsx` (focus viền đậm), `ui/select.tsx` (focus viền đậm; `alignItemWithTrigger` mặc định false để popup rơi xuống dưới trigger có fade + scale 0.9 trong 220 ms như spec animate-ui; mặc định true của shadcn tắt animation), `ui/collapsible.tsx` (animate chiều cao panel bằng `--collapsible-panel-height` + `data-starting-style` / `data-ending-style` của Base UI), `ui/sidebar.tsx` (item active: `bg-sidebar-primary/10` + `text-sidebar-primary` + semibold, tách khỏi hover), `ui/tabs.tsx` (`TabsList` tự render `TabsIndicator` làm nền trượt, trigger không tự tô nền / shadow khi active; viền focus xám than; `TabsContent` có animation vào theo hướng). Khi cần update từ upstream dùng `--diff` rồi merge tay.
 - `ui/node_modules`, `ui/.next`, `ui/.env*` đã ignore ở `.gitignore` root; không commit.

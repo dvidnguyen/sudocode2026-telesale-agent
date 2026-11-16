@@ -1,5 +1,5 @@
-import { SectionPlaceholder } from "@/components/section-placeholder"
+import { KnowledgeScreen } from "@/components/knowledge/knowledge-screen"
 
 export default function Page() {
-  return <SectionPlaceholder title="Tri thức" />
+  return <KnowledgeScreen />
 }

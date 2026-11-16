@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { getTrace, listCalls } from "@/lib/api"
-import { identityLabel, ms, who } from "@/lib/format"
+import { identityLabel, ms, usd, who } from "@/lib/format"
 import type { CallSummary, GuardEvent, JudgeResult, TraceRow } from "@/lib/types"
 
 function GuardBadges({ events }: { events: GuardEvent[] }) {
@@ -168,6 +168,7 @@ export function TraceScreen() {
                 <TableHead className="w-44">Jev</TableHead>
                 <TableHead className="w-20 text-right">TTFT</TableHead>
                 <TableHead className="w-20 text-right">Tổng</TableHead>
+                <TableHead className="w-24 text-right">Token · $</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -196,6 +197,10 @@ export function TraceScreen() {
                     {r.ttft_content_ms && r.ttft_content_ms !== r.ttft_ms ? <span className="block text-xs text-muted-foreground">nội dung {ms(r.ttft_content_ms)}</span> : null}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{ms(r.total_ms)}</TableCell>
+                  <TableCell className="text-right text-xs tabular-nums">
+                    {r.tokens ? `${r.tokens.input}·${r.tokens.output}` : "–"}
+                    <span className="block text-muted-foreground">{usd(r.cost_usd)}</span>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

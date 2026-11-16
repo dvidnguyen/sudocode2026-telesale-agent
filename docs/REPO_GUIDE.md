@@ -14,10 +14,12 @@ Ba nhóm, không trộn lẫn:
 ├── app.py                 CallAgent: start_call → respond → end_call. Composition root, lắp DB + graph + tools
 ├── run_eval.py            Entry point BTC chạy khi chấm chéo: kịch bản → trace JSONL
 ├── gateway/               cli.py `harness-chat` (chat terminal, mỗi lần chạy = một cuộc gọi); api.py `harness-api` (FastAPI cho web UI:
-│                          /auth/* trong auth_routes.py; /calls/* + /customers/*/timeline trong call_routes.py bọc CallAgent,
+│                          /auth/* trong auth_routes.py; /calls/* + /customers/*/timeline trong call_routes.py bọc CallAgent; /models, /providers,
+│                          /runtime trong models_routes.py (trang Models, dựng lại agent theo vai);
 │                          agent dựng trong lifespan như CLI; deps.py: current_user, optional_user theo AUTH_REQUIRED)
 ├── config/                Đọc .env, cấu hình provider LLM; playbook.md = luật nghiệp vụ nạp vào system prompt
 ├── core/                  Logic agent
+│   ├── llm_registry/      Danh mục model, provider (key có/không, ping), runtime vai → model (bảng llm_models, app_config); spec docs/specs/models-page.md
 │   ├── loop/              Vòng lặp một lượt (LangGraph): graph, nodes, prompts, tools, guard, pii, observe,
 │   │                      knowledge (RAG vào prompt), normalize (chuẩn hóa lời khách), router
 │   ├── auth/              Tài khoản nhân viên cho web UI: users + sessions (Postgres), scrypt, JWT access 30' + refresh 7 ngày xoay vòng, CLI harness-user
@@ -48,7 +50,7 @@ Ba nhóm, không trộn lẫn:
 │   └── review/            Trang duyệt journey ca khó
 ├── experiments/           Bản đã thử, không chạy trong agent (experiments/README.md): rag/ (dense, hybrid RRF), normalization/
 ├── tests/                 Test cấp app (CallAgent, run_eval, testsets, feedback...); test module nằm trong core/*/tests
-├── scripts/               install.sh (venv + .env + Docker + tạo bảng), run_pilot.sh, download_asr_audio.sh
+├── scripts/               install.sh (venv + .env + Docker + tạo bảng), run_pilot.sh, download_asr_audio.sh, check_env.py (đủ key / dịch vụ chưa, không in key), smoke_e2e.py (một cuộc qua UI → gateway → agent); cài và chạy: README mục "Cài đặt và chạy"
 ├── compose.yaml           Postgres 17 (memory) + Qdrant (RAG): docker compose up -d --wait
 ├── pyproject.toml, uv.lock  Package, entry points (harness-chat, sim-*), pytest, ruff
 ├── .github/workflows/     ci.yml: import entry points, ruff, gitleaks · pr-title.yml: conventional commits

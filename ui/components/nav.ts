@@ -2,6 +2,7 @@ import {
   Activity,
   BookOpen,
   CalendarClock,
+  Cpu,
   Lightbulb,
   MessageSquareText,
   Settings,
@@ -29,6 +30,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { title: "Trace", href: "/trace", icon: Activity },
       { title: "Tri thức", href: "/knowledge", icon: BookOpen },
+      { title: "Models", href: "/models", icon: Cpu },
       { title: "Lỗ hổng kiến thức", href: "/knowledge-gaps", icon: Lightbulb },
     ],
   },
