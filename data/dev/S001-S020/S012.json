@@ -1,0 +1,225 @@
+{
+  "session_id": "S012",
+  "journey_id": "J006",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C006",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0929486628",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-XM-4P",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S012-T001",
+      "speaker": "C",
+      "text": "Alo em, cái máy lọc không khí Xiaomi Smart 4 Pro cho phòng khách 55m2 còn không, với anh chốt mỗi cái đó thôi, mấy món kia bỏ sau nhé. Giao về 18 ngõ 120 Trần Duy Hưng, Cầu Giấy, Hà Nội, anh trả tiền khi nhận hàng.",
+      "spoken_text": "Alo em, cái máy lọc không khí xao mi smart bốn pro cho phòng khách năm mươi lăm mét vuông còn không, với anh chốt mỗi cái đó thôi, mấy món kia bỏ sau nhé. Giao về mười tám ngõ một trăm hai mươi Trần Duy Hưng, Cầu Giấy, Hà Nội, anh trả tiền khi nhận hàng.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "38f123145a9b",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "55m2",
+          "spoken": "năm mươi lăm mét vuông",
+          "value": 55
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S012-T002",
+      "speaker": "A",
+      "text": "Dạ anh Nam, mẫu này hôm nay đang hết hàng rồi ạ, dự kiến 19/10 mới có lại. Nếu anh cần gấp, em có thể gợi ý mẫu tương đương còn hàng ngay; còn nếu anh chờ được thì em hẹn gọi lại đúng ngày đó để báo tình trạng hàng nhé?",
+      "spoken_text": "Dạ anh Nam, mẫu này hôm nay đang hết hàng rồi ạ, dự kiến mười chín tháng mười mới có lại. Nếu anh cần gấp, em có thể gợi ý mẫu tương đương còn hàng ngay; còn nếu anh chờ được thì em hẹn gọi lại đúng ngày đó để báo tình trạng hàng nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "72bbe9ba3873",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "19/10",
+          "spoken": "mười chín tháng mười",
+          "value": "19/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-XM-4P",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-XM-4P",
+            "in_stock": false,
+            "qty": 0,
+            "restock_expected": "2026-10-19"
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-4P",
+            "qty": 1,
+            "customer_phone": "0929486628",
+            "address": "18 ngõ 120 Trần Duy Hưng, Cầu Giấy, Hà Nội",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-XM-4P",
+            "list_price_vnd": 5490000,
+            "final_price_vnd": 5490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "XM-COMBO",
+                "type": "gift",
+                "discount_vnd": 0,
+                "gift_sku": "SKU-XM-FLT"
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S012-T003",
+      "speaker": "C",
+      "text": "Ừ, thế em giữ giúp anh đến 19/10 nhé, có hàng thì gọi anh luôn.",
+      "spoken_text": "Ừ, thế em giữ giúp anh đến mười chín tháng mười nhé, có hàng thì gọi anh luôn.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "416917405a94",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "19/10",
+          "spoken": "mười chín tháng mười",
+          "value": "19/10"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S012-T004",
+      "speaker": "A",
+      "text": "Dạ anh Nam, em đã hẹn gọi lại cho mình lúc 10 giờ sáng ngày 19/10 rồi ạ. Khi đó em báo tình trạng hàng của mẫu này cho anh nhé.",
+      "spoken_text": "Dạ anh Nam, em đã hẹn gọi lại cho mình lúc mười giờ sáng ngày mười chín tháng mười rồi ạ. Khi đó em báo tình trạng hàng của mẫu này cho anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e86df6028d3d",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        },
+        {
+          "kind": "date",
+          "source": "19/10",
+          "spoken": "mười chín tháng mười",
+          "value": "19/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0929486628",
+            "callback_at": "2026-10-19T10:00",
+            "note": "Khách chờ mẫu Xiaomi Smart 4 Pro, hẹn gọi lại báo tình trạng hàng và chốt nếu có hàng."
+          },
+          "result": {
+            "callback_id": "CB0006",
+            "customer_phone": "0929486628",
+            "callback_at": "2026-10-19T10:00",
+            "moved_from": null,
+            "note": "Khách chờ mẫu Xiaomi Smart 4 Pro, hẹn gọi lại báo tình trạng hàng và chốt nếu có hàng."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S012-T005",
+      "speaker": "C",
+      "text": "Ừ, có hàng thì em gọi anh nhé, thôi anh chờ đến hôm đó.",
+      "spoken_text": "Ừ, có hàng thì em gọi anh nhé, thôi anh chờ đến hôm đó.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "016c7caa9aa9",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked customer turn repeating an earlier turn",
+    "outcome hen_goi_lai != planned chot_don"
+  ],
+  "simulator_log": {
+    "scenario_id": "J006",
+    "call": "call_2",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 5,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Thanh Bình",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

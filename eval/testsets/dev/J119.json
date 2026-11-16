@@ -1,0 +1,139 @@
+{
+  "scenario_id": "J119",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": null,
+  "customer_phone": "0932157116",
+  "customer_name": "Nga",
+  "honorific": "chị",
+  "notes": "Hỏi Xiaomi Smart 4 Lite phòng ngủ, hỏi chồng rồi chốt. Hỏi Xiaomi Smart 4 Lite cho phòng ngủ 18m², chạy đêm có êm không, giá bao nhiêu. Để hỏi chồng. → Gọi lại lấy máy hôm trước. Giao 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng, trả tiền khi nhận..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Hỏi Xiaomi Smart 4 Lite cho phòng ngủ 18m², chạy đêm có êm không, giá bao nhiêu. Để hỏi chồng.",
+      "customer_turns": [
+        "Alo em, phòng ngủ chị 18m2, máy Xiaomi Smart 4 Lite chạy ban đêm có êm không, giá bao nhiêu? Chị hỏi ông xã rồi tính em nhé.",
+        "Mai tầm 3 giờ chiều gọi chị nhé, để chị hỏi ông xã đã. Cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-XM-4L",
+        "price_quoted_vnd": 2990000,
+        "callback_at": "2026-10-21T15:00",
+        "room_area_m2": 18,
+        "decision_maker": "chồng",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 2990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S262",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-21T15:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-23",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy máy hôm trước. Giao 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi máy Xiaomi Smart 4 Lite đó, ông xã chị đồng ý rồi. Hôm nay máy còn hàng không em?",
+        "Ừ, chị lấy máy này em nhé, giao 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng, chị trả tiền khi nhận.",
+        "Đúng rồi em, lên đơn giúp chị nhé.",
+        "Ừ, chị biết rồi, cảm ơn em nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-XM-4L",
+        "price_quoted_vnd": 2990000,
+        "payment": "COD",
+        "address": "66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-XM-4L",
+          "price_vnd": 2990000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 2990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S263",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J119",
+    "journey_type": "xiaomi_4_lite_phong_ngu",
+    "customer_id": "C042",
+    "sessions": [
+      "S262",
+      "S263"
+    ],
+    "test_intent": [
+      "call_2: chốt, không hỏi lại diện tích"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S262-T002 pricing.get_quote sku=SKU-XM-4L (target_sku)",
+      "price_quoted_vnd": "S262-T002 pricing.get_quote(SKU-XM-4L, on=2026-10-20) → final_price_vnd",
+      "callback_at": "S262-T004 schedule.callback",
+      "room_area_m2": "S262-T001 '18m2'",
+      "decision_maker": "S262-T001 'hỏi ông xã'",
+      "blocker": "customer: 'hỏi ông xã'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4L, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S262-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S262-T004 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S263-T006 order.create sku=SKU-XM-4L (target_sku)",
+      "price_quoted_vnd": "S263-T002 pricing.get_quote(SKU-XM-4L, on=2026-10-23) → final_price_vnd",
+      "payment": "S263-T006 order.create args.payment",
+      "address": "S263-T006 order.create args.address",
+      "success_if": "S263-T006 order.create SKU-XM-4L x1; price = pricing.get_quote(on=2026-10-23); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4L, on=2026-10-23); policy 7 ngày",
+      "expected_outcome": "S263-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

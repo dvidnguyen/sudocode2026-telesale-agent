@@ -7,15 +7,43 @@
         "action": "approve",
         "note": "ok nhé",
         "spec_hash": "759380bc271f"
+      },
+      {
+        "at": "2026-11-14T16:12:24+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "3f4a2d946336"
+      },
+      {
+        "at": "2026-11-14T16:12:25+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "3f4a2d946336"
+      },
+      {
+        "at": "2026-11-14T16:12:26+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "3f4a2d946336"
       }
     ],
     "status": "approved",
-    "spec_hash": "759380bc271f"
+    "spec_hash": "3f4a2d946336"
   },
   "J052": {
     "history": [
       {
         "at": "2026-11-09T03:11:29+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "42eaafd990ed"
+      },
+      {
+        "at": "2026-11-14T16:12:42+00:00",
         "by": "QLinh",
         "action": "approve",
         "note": "",
@@ -154,5 +182,1073 @@
     ],
     "status": "approved",
     "spec_hash": "0cc80eac938e"
+  },
+  "J063": {
+    "history": [
+      {
+        "at": "2026-11-14T16:12:57+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "4a32bce9abd3"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "4a32bce9abd3"
+  },
+  "J064": {
+    "history": [
+      {
+        "at": "2026-11-14T16:12:59+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "dc4e7d24d97b"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "dc4e7d24d97b"
+  },
+  "J065": {
+    "history": [
+      {
+        "at": "2026-11-14T16:27:52+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "4fc95bc05719"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "4fc95bc05719"
+  },
+  "J066": {
+    "history": [
+      {
+        "at": "2026-11-14T16:27:56+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "711106e7e22e"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "711106e7e22e"
+  },
+  "J067": {
+    "history": [
+      {
+        "at": "2026-11-14T16:28:00+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "04c1dce1591b"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "04c1dce1591b"
+  },
+  "J068": {
+    "history": [
+      {
+        "at": "2026-11-14T16:28:03+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "b58bc4c36a32"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "b58bc4c36a32"
+  },
+  "J069": {
+    "history": [
+      {
+        "at": "2026-11-15T16:18:40+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "f59ee4189c80"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "f59ee4189c80"
+  },
+  "J070": {
+    "history": [
+      {
+        "at": "2026-11-15T16:18:58+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "03c192bc4e59"
+      },
+      {
+        "at": "2026-11-15T16:19:00+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "03c192bc4e59"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "03c192bc4e59"
+  },
+  "J071": {
+    "history": [
+      {
+        "at": "2026-11-15T16:19:06+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "9b033b1dbc1a"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "9b033b1dbc1a"
+  },
+  "J072": {
+    "history": [
+      {
+        "at": "2026-11-15T16:19:09+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "1c76f7aa36ee"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "1c76f7aa36ee"
+  },
+  "J073": {
+    "history": [
+      {
+        "at": "2026-11-15T16:19:12+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "5f2734c6ce0e"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "5f2734c6ce0e"
+  },
+  "J074": {
+    "history": [
+      {
+        "at": "2026-11-15T16:19:15+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "dba2c4a017dd"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "dba2c4a017dd"
+  },
+  "J075": {
+    "history": [
+      {
+        "at": "2026-11-15T16:19:19+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "13948a569b70"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "13948a569b70"
+  },
+  "J076": {
+    "history": [
+      {
+        "at": "2026-11-16T02:15:14+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "afb29a51b0c3"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "afb29a51b0c3"
+  },
+  "J077": {
+    "history": [
+      {
+        "at": "2026-11-16T02:15:34+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "c2b8e3bb9646"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "c2b8e3bb9646"
+  },
+  "J078": {
+    "history": [
+      {
+        "at": "2026-11-16T02:15:49+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "7e2054c64f00"
+      },
+      {
+        "at": "2026-11-16T03:05:54+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "tôi có thấy từ chối gì đâu nhỉ. lạ nhỉ bạn trl tôi xem nào",
+        "spec_hash": "7e2054c64f00"
+      },
+      {
+        "at": "2026-11-16T03:06:03+00:00",
+        "by": "QLinh",
+        "action": "changes",
+        "note": "tôi có thấy từ chối gì đâu nhỉ. lạ nhỉ bạn trl tôi xem nào",
+        "spec_hash": "7e2054c64f00"
+      },
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "7e2054c64f00"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "7e2054c64f00"
+  },
+  "J079": {
+    "history": [
+      {
+        "at": "2026-11-16T02:16:01+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "1519e6d04458"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "1519e6d04458"
+  },
+  "J080": {
+    "history": [
+      {
+        "at": "2026-11-16T02:16:23+00:00",
+        "by": "QLinh",
+        "action": "approve",
+        "note": "",
+        "spec_hash": "ca48096892a3"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "ca48096892a3"
+  },
+  "J081": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "134440e34f32"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "134440e34f32"
+  },
+  "J082": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "3a8f6f1a3d47"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "3a8f6f1a3d47"
+  },
+  "J083": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "52b92dabcca0"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "52b92dabcca0"
+  },
+  "J084": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "3db91e276bc4"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "3db91e276bc4"
+  },
+  "J085": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "39381c5c814d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "39381c5c814d"
+  },
+  "J086": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "14ff3831216c"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "14ff3831216c"
+  },
+  "J087": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "6e3c0d08147c"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "6e3c0d08147c"
+  },
+  "J088": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "b8b74a6f233d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "b8b74a6f233d"
+  },
+  "J089": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "bfb2806e1a2f"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "bfb2806e1a2f"
+  },
+  "J090": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "0da147bc9594"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "0da147bc9594"
+  },
+  "J091": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "0f7f8cc6487d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "0f7f8cc6487d"
+  },
+  "J092": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "2e060a6b5da3"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "2e060a6b5da3"
+  },
+  "J093": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "5e33fc2c85db"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "5e33fc2c85db"
+  },
+  "J094": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "122f53c3172f"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "122f53c3172f"
+  },
+  "J095": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "f9b6f3647708"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "f9b6f3647708"
+  },
+  "J096": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "944bb7e48790"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "944bb7e48790"
+  },
+  "J097": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "b7b6a7c4f43e"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "b7b6a7c4f43e"
+  },
+  "J098": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "d411929db3b2"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "d411929db3b2"
+  },
+  "J099": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "1ce5f9d3ecf8"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "1ce5f9d3ecf8"
+  },
+  "J100": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "795b811e3e04"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "795b811e3e04"
+  },
+  "J101": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "11f11c9812de"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "11f11c9812de"
+  },
+  "J102": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "b17935b37b9d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "b17935b37b9d"
+  },
+  "J103": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "56731e01f6bd"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "56731e01f6bd"
+  },
+  "J104": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "96ebed517004"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "96ebed517004"
+  },
+  "J105": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "2279c24223f5"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "2279c24223f5"
+  },
+  "J106": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "a1a7a5616ee4"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "a1a7a5616ee4"
+  },
+  "J107": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "3f535e924f3f"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "3f535e924f3f"
+  },
+  "J108": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "ff3d6beb46ce"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "ff3d6beb46ce"
+  },
+  "J109": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "8e3ba87ecdb5"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "8e3ba87ecdb5"
+  },
+  "J111": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "6a7ed29c5073"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "6a7ed29c5073"
+  },
+  "J112": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "ebb921d526b7"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "ebb921d526b7"
+  },
+  "J113": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "f409360ebb6a"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "f409360ebb6a"
+  },
+  "J114": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "6c7555244103"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "6c7555244103"
+  },
+  "J115": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "5f5650a2973d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "5f5650a2973d"
+  },
+  "J116": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "72b3236b731a"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "72b3236b731a"
+  },
+  "J117": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "c0e5a463ca3d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "c0e5a463ca3d"
+  },
+  "J118": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "a79db898976f"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "a79db898976f"
+  },
+  "J119": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "00b527a59a3d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "00b527a59a3d"
+  },
+  "J120": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "a1291183062b"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "a1291183062b"
+  },
+  "J121": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "4044558a4e14"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "4044558a4e14"
+  },
+  "J122": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "0c53a52f85f1"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "0c53a52f85f1"
+  },
+  "J123": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "844a53ddef08"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "844a53ddef08"
+  },
+  "J124": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "de4df7eea547"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "de4df7eea547"
+  },
+  "J125": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "52c1ea949e52"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "52c1ea949e52"
+  },
+  "J126": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "6ad5e4279c1a"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "6ad5e4279c1a"
+  },
+  "J127": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "9a21725c77e7"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "9a21725c77e7"
+  },
+  "J128": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "fea849455d73"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "fea849455d73"
+  },
+  "J129": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "b1a70352a440"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "b1a70352a440"
+  },
+  "J130": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "fe7558d8152c"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "fe7558d8152c"
+  },
+  "J131": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "533273dbe63c"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "533273dbe63c"
+  },
+  "J132": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "f805bbe19271"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "f805bbe19271"
+  },
+  "J133": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "86dccd95d8dd"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "86dccd95d8dd"
+  },
+  "J134": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "82a25eeb81fc"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "82a25eeb81fc"
+  },
+  "J135": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "19bfcc3a020a"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "19bfcc3a020a"
+  },
+  "J136": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "0e76e7826b49"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "0e76e7826b49"
+  },
+  "J137": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "79ce51f198b5"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "79ce51f198b5"
+  },
+  "J139": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "47c02533093b"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "47c02533093b"
+  },
+  "J140": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "610fa6620fd5"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "610fa6620fd5"
+  },
+  "J141": {
+    "history": [
+      {
+        "at": "2026-11-16T03:13:14+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt hết' của thiennnc, 2026-11-16",
+        "spec_hash": "1ab05a6d9a6d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "1ab05a6d9a6d"
+  },
+  "J143": {
+    "history": [
+      {
+        "at": "2026-11-16T04:13:40+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt nhé' của thiennnc, 2026-11-16",
+        "spec_hash": "fd43d3bdc2fd"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "fd43d3bdc2fd"
+  },
+  "J144": {
+    "history": [
+      {
+        "at": "2026-11-16T04:13:40+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt nhé' của thiennnc, 2026-11-16",
+        "spec_hash": "5c93de71fa4d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "5c93de71fa4d"
+  },
+  "J145": {
+    "history": [
+      {
+        "at": "2026-11-16T04:13:40+00:00",
+        "by": "thiennnc",
+        "action": "approve",
+        "note": "duyệt qua Claude theo lệnh 'duyệt nhé' của thiennnc, 2026-11-16",
+        "spec_hash": "041330107d5a"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "041330107d5a"
   }
 }

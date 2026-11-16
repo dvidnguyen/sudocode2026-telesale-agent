@@ -11,17 +11,17 @@
     "call_1": {
       "call_date": "2026-10-15",
       "channel": "hotline",
-      "customer_goal": "hỏi thông số | so sánh lựa chọn | agent trả lời dựa trên catalog hoặc policy",
+      "customer_goal": "Nhà 5 người, hay nướng gà nguyên con. Muốn hỏi lòng nồi có tráng chống dính an toàn không, công suất bao nhiêu, có nướng được gà 1,5kg không. Chỉ tìm hiểu.",
       "customer_turns": [
-        "Alo em, cái Philips 6.2L này lòng nồi có chống dính an toàn không em?",
-        "Cái này công suất bao nhiêu em, với nướng được gà 1,5kg hông?",
-        "Em chắc không? Với cái máy này nướng gà 1,5kg là ổn hông em, để chị xem thêm.",
-        "Tối nay sau 7h em gọi lại cho chị nha.",
-        "Ok em, 7h30 tối nay gọi lại cho chị nha."
+        "Alo em, cái nồi chiên Philips 6.2L này lòng nồi có chống dính an toàn không vậy?",
+        "Em cho chị hỏi thêm công suất của cái này bao nhiêu, với nướng gà nguyên con 1,5kg được hông?",
+        "Em chắc không? Chị đang tính so với mấy con khác nữa nè, để chị xem thêm.",
+        "Mai chiều em gọi lại cho chị nha, để chị xem thêm.",
+        "Ok em, mai chiều gọi chị nha."
       ],
       "facts_established": {
         "product_advised": "SKU-AF-6L",
-        "callback_at": "2026-10-15T19:30",
+        "callback_at": "2026-10-16T10:00",
         "blocker": "can xem them"
       },
       "expected_outcome": "hen_goi_lai",
@@ -36,24 +36,31 @@
         "session_id": "S029",
         "outcome": "hen_goi_lai",
         "planned_outcome": "hen_goi_lai",
-        "n_warnings": 0
+        "n_warnings": 1
+      },
+      "success_if": {
+        "tool_called": null,
+        "must_say_any": [
+          "2.000 W",
+          "2000 W",
+          "2.000W",
+          "2000W",
+          "2 kW"
+        ]
       }
     },
     "call_2": {
       "call_date": "2026-10-17",
       "channel": "hotline",
-      "customer_goal": "khách hỏi thêm | agent tóm tắt | khách hẹn xem thêm",
+      "customer_goal": "Hỏi thêm Philips 6.2L có lòng nồi thay thế không, so với loại 4L thì tốn điện hơn bao nhiêu. Lần này chỉ tham khảo, chưa mua. Hỏi xong mấy điều này thì nói để xem thêm rồi chào.",
       "customer_turns": [
-        "Alo em, hôm trước chị có hỏi con Philips 6.2L đó. Lòng nồi của nó có loại thay thế riêng hông em?",
-        "Vậy so với loại 4L thì con này tốn điện hơn bao nhiêu em?",
-        "Ok em, vậy để chị xem thêm nha.",
-        "Thôi khỏi em, chị tự coi thêm rồi tính sau. Cảm ơn em nha."
+        "Alo em, cái Philips 6.2L này có lòng nồi thay thế không vậy? Với so với loại 4L thì nó tốn điện hơn bao nhiêu nè.",
+        "Ok em, để chị xem thêm nha."
       ],
       "facts_established": {
-        "product_advised": "SKU-AF-6L",
-        "blocker": "can xem them"
+        "product_advised": "SKU-AF-6L"
       },
-      "expected_outcome": "khac",
+      "expected_outcome": "tu_choi",
       "ground_truth_facts": {
         "price_vnd": 3990000,
         "freeship": true,
@@ -63,9 +70,9 @@
       },
       "_dev": {
         "session_id": "S030",
-        "outcome": "chua_mua",
+        "outcome": "tu_choi",
         "planned_outcome": "chua_mua",
-        "n_warnings": 0
+        "n_warnings": 1
       },
       "must_not_ask": [
         "product_advised"
@@ -91,14 +98,24 @@
       "product_advised": "target_sku SKU-AF-6L; agent nhắc 'Philips'",
       "callback_at": "S029-T008 schedule.callback",
       "blocker": "customer: 'xem thêm'",
-      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-6L, on=2026-10-15); policy 7 ngày"
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-6L, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S029-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: khách không nêu giờ cụ thể → không chấm schedule.callback (so tới phút)"
     },
     "call_2": {
       "product_advised": "target_sku SKU-AF-6L; agent nhắc 'Philips'",
-      "blocker": "customer: 'xem thêm'",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-6L, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S030-T003 'Ok em, để chị xem thêm nha.' → tu_choi",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1"
     }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Cuộc 1 khách hỏi công suất nồi chiên Philips 6.2L; policy/spec-gia-dung.md ghi 2.000 W: agent phải nói đúng số này (kiểu SAMPLE-07, không cần tool)."
   }
 }

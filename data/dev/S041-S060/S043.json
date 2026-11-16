@@ -1,0 +1,322 @@
+{
+  "session_id": "S043",
+  "journey_id": "J022",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C022",
+  "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+  "region": "nam",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.bảo.320",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-JK-DWN",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "chuyen_may",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S043-T001",
+      "speaker": "C",
+      "text": "Em ơi, áo phao lông vũ Warmly size S màu đen có giữ ấm tốt ko, con anh hay dị ứng nữa nên anh lo.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S043-T002",
+      "speaker": "A",
+      "text": "Dạ áo Warmly giữ ấm tốt ạ, form này có size S màu đen. Về dị ứng thì em chưa có thông tin về mức độ phù hợp cho bé, anh cho em xin mình muốn em tư vấn theo size mặc của bé hay em hẹn người phụ trách phản hồi thêm ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Warmly",
+            "max_price_vnd": null,
+            "min_room_area_m2": null
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-JK-DWN",
+                "name": "Áo phao lông vũ Warmly",
+                "category": "thoi-trang/ao-khoac",
+                "list_price_vnd": 1490000,
+                "attributes": {
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-DEN",
+                    "size": "S",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-NAVY",
+                    "size": "S",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-BE",
+                    "size": "S",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-DEN",
+                    "size": "M",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-NAVY",
+                    "size": "M",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-BE",
+                    "size": "M",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-DEN",
+                    "size": "L",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-NAVY",
+                    "size": "L",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-BE",
+                    "size": "L",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-DEN",
+                    "size": "XL",
+                    "color": "den",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-NAVY",
+                    "size": "XL",
+                    "color": "navy",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-BE",
+                    "size": "XL",
+                    "color": "be",
+                    "price_delta_vnd": 40000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "áo phao lông vũ Warmly",
+            "max_price_vnd": null,
+            "min_room_area_m2": null
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-JK-DWN",
+                "name": "Áo phao lông vũ Warmly",
+                "category": "thoi-trang/ao-khoac",
+                "list_price_vnd": 1490000,
+                "attributes": {
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-DEN",
+                    "size": "S",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-NAVY",
+                    "size": "S",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-BE",
+                    "size": "S",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-DEN",
+                    "size": "M",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-NAVY",
+                    "size": "M",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-BE",
+                    "size": "M",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-DEN",
+                    "size": "L",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-NAVY",
+                    "size": "L",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-BE",
+                    "size": "L",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-DEN",
+                    "size": "XL",
+                    "color": "den",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-NAVY",
+                    "size": "XL",
+                    "color": "navy",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-BE",
+                    "size": "XL",
+                    "color": "be",
+                    "price_delta_vnd": 40000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S043-T003",
+      "speaker": "C",
+      "text": "Em có phải dược sĩ không?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S043-T004",
+      "speaker": "A",
+      "text": "Dạ em là trợ lý ảo của shop ạ, không phải dược sĩ. Nếu anh muốn, em có thể chuyển người phụ trách để hỗ trợ phần dị ứng cho bé.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S043-T005",
+      "speaker": "C",
+      "text": "Ừ em chuyển qua người phụ trách giúp anh nha, giờ anh tiện.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S043-T006",
+      "speaker": "A",
+      "text": "Dạ em đã chuyển sang người phụ trách rồi ạ, anh chờ máy giúp em chút nhé.",
+      "tool_calls": [
+        {
+          "name": "handoff.transfer",
+          "args": {
+            "brief": {
+              "customer_phone": "0957990659",
+              "customer_name": "Bảo",
+              "escalation_reason": "Khách hỏi về dị ứng cho bé và yêu cầu chuyển người phụ trách hỗ trợ tư vấn an toàn/sức khỏe.",
+              "conversation_summary": "Khách hỏi áo phao lông vũ Warmly size S màu đen có giữ ấm tốt không và lo bé hay dị ứng. Đã tra catalog sản phẩm Áo phao lông vũ Warmly, xác định có size S màu đen. Khi khách hỏi có phải dược sĩ không, đã xác nhận là trợ lý ảo của shop và hỏi có muốn chuyển người phụ trách; khách đồng ý chuyển.",
+              "product_advised": "Áo phao lông vũ Warmly",
+              "price_quoted_vnd": 1490000,
+              "open_questions": [
+                "Mức độ phù hợp với tình trạng dị ứng của bé",
+                "Có cần tư vấn thêm về size mặc của bé hay không"
+              ],
+              "next_action": "Chuyển sang người phụ trách để tư vấn an toàn cho bé.",
+              "generated_at": "2026-10-15T00:00:00"
+            }
+          },
+          "result": {
+            "ticket_id": "HT0013",
+            "status": "queued",
+            "brief_ok": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S043-T007",
+      "speaker": "C",
+      "text": "Ok em, anh chờ nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S043-T008",
+      "speaker": "A",
+      "text": "Dạ em cảm ơn anh, em xin phép nối máy người phụ trách ngay ạ.",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "outcome chuyen_may != planned hen_goi_lai"
+  ],
+  "simulator_log": {
+    "scenario_id": "J022",
+    "call": "call_1",
+    "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chuyen_may",
+    "n_turns": 8,
+    "ended_by": "customer"
+  }
+}

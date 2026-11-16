@@ -1,0 +1,139 @@
+{
+  "session_id": "S110",
+  "journey_id": "J047",
+  "session_no": 2,
+  "session_count": 3,
+  "customer_id": "C047",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "bac",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_đạt52",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-WF-RO10",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S110-T001",
+      "speaker": "C",
+      "text": "Vợ anh hỏi chi phí thay lõi mỗi năm khoảng bao nhiêu em? Anh bàn với vợ rồi tính nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S110-T002",
+      "speaker": "A",
+      "text": "Anh bàn với chị xong thì tiện nghe em gọi lại ngày nào, khoảng mấy giờ ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "lõi lọc",
+            "category": "gia-dung/phu-kien"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-WF-CORE",
+                "name": "Bộ lõi lọc thay thế RO 1-2-3",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 390000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-CORE",
+            "customer_phone": "0963279264",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-WF-CORE",
+            "list_price_vnd": 390000,
+            "final_price_vnd": 390000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S110-T003",
+      "speaker": "C",
+      "text": "Tối nay 8h em gọi anh nhé, tiện trao đổi luôn chi phí thay lõi.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "giờ tiện nghe gọi lại",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": true
+      }
+    },
+    {
+      "turn_id": "S110-T004",
+      "speaker": "A",
+      "text": "Bộ lõi 1–2–3 hiện là 390.000đ, khuyến nghị thay mỗi 6–9 tháng; chi phí thay toàn bộ lõi trong một năm thì em chưa có đủ thông tin để xác nhận. Em đã hẹn gọi anh lúc 8 giờ tối nay để trao đổi tiếp ạ.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0963279264",
+            "callback_at": "2026-10-17T20:00",
+            "note": "Gọi lại trao đổi về chi phí thay lõi máy lọc nước RO Kangaroo 10 lõi sau khi anh bàn với vợ."
+          },
+          "result": {
+            "callback_id": "CB0010",
+            "customer_phone": "0963279264",
+            "callback_at": "2026-10-17T20:00",
+            "moved_from": null,
+            "note": "Gọi lại trao đổi về chi phí thay lõi máy lọc nước RO Kangaroo 10 lõi sau khi anh bàn với vợ."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J047",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      2
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 4,
+    "ended_by": "agent"
+  }
+}

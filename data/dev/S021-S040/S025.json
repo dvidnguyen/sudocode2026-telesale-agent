@@ -1,0 +1,159 @@
+{
+  "session_id": "S025",
+  "journey_id": "J013",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C013",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "trung",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.trang.394",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-FAN-TWR",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S025-T001",
+      "speaker": "C",
+      "text": "Em ơi quạt tháp Xiaomi Tower Fan còn hàng ko, giá bn v?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S025-T002",
+      "speaker": "A",
+      "text": "Dạ chị Trang, mẫu quạt tháp Xiaomi Tower Fan hiện đang hết hàng ạ. Em chưa có ngày hàng về cho mẫu này, nhưng em có thể tìm mẫu quạt tháp tương đương còn hàng để chị xem ngay, chị muốn em tìm giúp không ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-XM-TOWER-FAN",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-XM-TOWER-FAN",
+            "error": "unknown_sku"
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-TOWER-FAN",
+            "customer_phone": "0964252477",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "error": "unknown_sku"
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Xiaomi Tower Fan"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-FAN-TWR",
+                "name": "Quạt tháp Xiaomi Tower Fan",
+                "category": "gia-dung/quat",
+                "list_price_vnd": 1790000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-TWR",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-FAN-TWR",
+            "in_stock": false,
+            "qty": 0
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S025-T003",
+      "speaker": "C",
+      "text": "ok em, để chị xem thêm mẫu khác nha",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S025-T004",
+      "speaker": "A",
+      "text": "Dạ em đã hẹn gọi lại chị lúc 10 giờ sáng ngày 16/10 ạ. Khi đó em sẽ gửi chị mẫu quạt tháp còn hàng để mình xem tiếp nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0964252477",
+            "callback_at": "2026-10-16T10:00",
+            "note": "Khách muốn xem thêm mẫu quạt tháp khác"
+          },
+          "result": {
+            "callback_id": "CB0015",
+            "customer_phone": "0964252477",
+            "callback_at": "2026-10-16T10:00",
+            "moved_from": null,
+            "note": "Khách muốn xem thêm mẫu quạt tháp khác"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S025-T005",
+      "speaker": "C",
+      "text": "ok em, 10h mai gọi chị nha",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S025-T006",
+      "speaker": "A",
+      "text": "Dạ em ghi nhận 10h mai em gọi chị lại ạ. Khi đó em sẽ báo tiếp mẫu quạt tháp còn hàng để mình xem nhé.",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn"
+  ],
+  "simulator_log": {
+    "scenario_id": "J013",
+    "call": "call_1",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "customer"
+  }
+}

@@ -1,0 +1,30 @@
+{
+ "id": "S050",
+ "segments": [
+  {
+   "start": 0.4,
+   "end": 10.4,
+   "speaker": "C"
+  },
+  {
+   "start": 11.069,
+   "end": 23.069,
+   "speaker": "A"
+  },
+  {
+   "start": 23.76,
+   "end": 26.32,
+   "speaker": "C"
+  },
+  {
+   "start": 27.069,
+   "end": 37.149,
+   "speaker": "A"
+  },
+  {
+   "start": 37.523,
+   "end": 39.443,
+   "speaker": "C"
+  }
+ ]
+}

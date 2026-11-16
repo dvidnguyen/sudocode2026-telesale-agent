@@ -1,0 +1,292 @@
+{
+  "session_id": "S036",
+  "journey_id": "J018",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C018",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0982141621",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-SN-RUN2",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S036-T001",
+      "speaker": "C",
+      "text": "Alo em, giờ anh chốt luôn đôi giày với 2 bộ tất nha, giao về 88 Cách Mạng Tháng 8, phường 6, quận 3, TP.HCM, anh trả tiền khi nhận hàng.",
+      "spoken_text": "Alo em, giờ anh chốt luôn đôi giày với hai bộ tất nha, giao về tám mươi tám Cách Mạng Tháng tám, phường sáu, quận ba, thành phố Hồ Chí Minh, anh trả tiền khi nhận hàng.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1f768ae920d7",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S036-T002",
+      "speaker": "A",
+      "text": "Dạ anh Quân, em đọc lại đơn nhé: 1 đôi giày RunLite 2 Pro size 38 màu đen giá 1.521.000đ, 2 bộ tất thể thao giá 298.000đ, tổng 1.819.000đ. Giao về 88 Cách Mạng Tháng 8, phường 6, quận 3, TP.HCM, thanh toán COD, dự kiến giao trong 1–2 ngày làm việc ạ.",
+      "spoken_text": "Dạ anh Quân, em đọc lại đơn nhé: một đôi giày run lai hai pro size ba mươi tám màu đen giá một triệu năm trăm hai mươi mốt nghìn, hai bộ tất thể thao giá hai trăm chín mươi tám nghìn, tổng một triệu tám trăm mười chín nghìn. Giao về tám mươi tám Cách Mạng Tháng tám, phường sáu, quận ba, thành phố Hồ Chí Minh, thanh toán cê ô đê, dự kiến giao trong một đến hai ngày làm việc ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ca1ef6971981",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.521.000đ",
+          "spoken": "một triệu năm trăm hai mươi mốt nghìn",
+          "value": 1521000
+        },
+        {
+          "kind": "money",
+          "source": "298.000đ",
+          "spoken": "hai trăm chín mươi tám nghìn",
+          "value": 298000
+        },
+        {
+          "kind": "money",
+          "source": "1.819.000đ",
+          "spoken": "một triệu tám trăm mười chín nghìn",
+          "value": 1819000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-RUN2-38-DEN",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN2-38-DEN",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-SOCK",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-SN-SOCK",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-SN-RUN2-38-DEN",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-SN-SOCK",
+                "qty": 2
+              }
+            ],
+            "customer_phone": "0982141621",
+            "address": "88 Cách Mạng Tháng 8, phường 6, quận 3, TP.HCM",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-SN-RUN2-38-DEN",
+                "list_price_vnd": 1690000,
+                "final_price_vnd": 1521000,
+                "applied_promos": [
+                  {
+                    "promo_code": "RUN-10",
+                    "type": "percent",
+                    "discount_vnd": 169000
+                  }
+                ]
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-SN-SOCK",
+                "list_price_vnd": 149000,
+                "final_price_vnd": 149000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 1,
+                "sku": "SKU-SN-SOCK",
+                "list_price_vnd": 149000,
+                "final_price_vnd": 149000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-SN-RUN2-38-DEN",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1521000
+                ],
+                "line_total_vnd": 1521000
+              },
+              {
+                "sku": "SKU-SN-SOCK",
+                "qty": 2,
+                "unit_prices_vnd": [
+                  149000,
+                  149000
+                ],
+                "line_total_vnd": 298000
+              }
+            ],
+            "total_vnd": 1819000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": false,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S036-T003",
+      "speaker": "C",
+      "text": "Ok em, lên đơn cho anh nha.",
+      "spoken_text": "ok em, lên đơn cho anh nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5826d4f23000",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S036-T004",
+      "speaker": "A",
+      "text": "Dạ anh Quân, em đã lên đơn OD600038 rồi ạ. Tổng 1.819.000đ, dự kiến giao 20/10, bên em sẽ giao theo địa chỉ anh đã gửi.",
+      "spoken_text": "Dạ anh Quân, em đã lên đơn ô đê sáu trăm nghìn không trăm ba mươi tám rồi ạ. Tổng một triệu tám trăm mười chín nghìn, dự kiến giao hai mươi tháng mười, bên em sẽ giao theo địa chỉ anh đã gửi.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7920e4dfa2a7",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600038",
+          "spoken": "ô đê sáu trăm nghìn không trăm ba mươi tám",
+          "value": "OD600038"
+        },
+        {
+          "kind": "money",
+          "source": "1.819.000đ",
+          "spoken": "một triệu tám trăm mười chín nghìn",
+          "value": 1819000
+        },
+        {
+          "kind": "date",
+          "source": "20/10",
+          "spoken": "hai mươi tháng mười",
+          "value": "20/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0982141621",
+            "lines": [
+              {
+                "sku": "SKU-SN-RUN2-38-DEN",
+                "qty": 1,
+                "price_vnd": 1521000
+              },
+              {
+                "sku": "SKU-SN-SOCK",
+                "qty": 2,
+                "price_vnd": 149000
+              }
+            ],
+            "payment": "COD",
+            "address": "88 Cách Mạng Tháng 8, phường 6, quận 3, TP.HCM",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "order_id": "OD600038",
+            "status": "created",
+            "total_vnd": 1819000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-20"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S036-T005",
+      "speaker": "C",
+      "text": "Ok em, vậy để anh chờ hàng nha.",
+      "spoken_text": "ok em, vậy để anh chờ hàng nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "dc55765eaabb",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked order.create: read_back_price, read_back_address"
+  ],
+  "simulator_log": {
+    "scenario_id": "J018",
+    "call": "call_2",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chot_don",
+    "n_turns": 5,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Adam",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

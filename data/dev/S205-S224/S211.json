@@ -1,0 +1,257 @@
+{
+  "session_id": "S211",
+  "journey_id": "J094",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C032",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0965384535",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-MB-MON",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S211-T001",
+      "speaker": "C",
+      "text": "Alo em, máy hút sữa chị đặt hôm 3/10 giờ tới đâu rồi? À máy hâm sữa Fatz 4 chức năng giá bao nhiêu?",
+      "spoken_text": "Alo em, máy hút sữa chị đặt hôm ba tháng mười giờ tới đâu rồi? À máy hâm sữa phát bốn chức năng giá bao nhiêu?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "567bae3edd70",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "3/10",
+          "spoken": "ba tháng mười",
+          "value": "3/10"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S211-T002",
+      "speaker": "A",
+      "text": "Chị Tâm ơi, máy hút sữa của chị đang được vận chuyển, mã vận đơn GHN7781234 ạ. Máy hâm sữa Fatz 4 chức năng hôm nay giá 490.000đ chị nhé.",
+      "spoken_text": "Chị Tâm ơi, máy hút sữa của chị đang được vận chuyển, mã vận đơn gờ hát en bảy bảy tám một hai ba bốn ạ. Máy hâm sữa phát bốn chức năng hôm nay giá bốn trăm chín mươi nghìn chị nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7cb12993465f",
+      "spoken_entities": [
+        {
+          "kind": "code",
+          "source": "GHN7781234",
+          "spoken": "gờ hát en bảy bảy tám một hai ba bốn",
+          "value": "GHN7781234"
+        },
+        {
+          "kind": "money",
+          "source": "490.000đ",
+          "spoken": "bốn trăm chín mươi nghìn",
+          "value": 490000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.status",
+          "args": {
+            "order_id": "OD301177"
+          },
+          "result": {
+            "orders": [
+              {
+                "order_id": "OD301177",
+                "sku": "SKU-MB-PUMP1",
+                "price_vnd": 4290000,
+                "date": "2026-10-03",
+                "status": "shipping",
+                "tracking": "GHN7781234"
+              }
+            ]
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Fatz"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-MON",
+                "name": "Máy hâm sữa Fatz 4 chức năng",
+                "category": "me-be",
+                "list_price_vnd": 490000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-BDL-MOM",
+                "name": "Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa",
+                "category": "me-be",
+                "list_price_vnd": 4790000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-MB-PUMP1",
+                    "SKU-MB-MON",
+                    "SKU-MB-BAG"
+                  ],
+                  "saving_vnd": 109000,
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-MON",
+            "customer_phone": "0965384535",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-MB-MON",
+            "list_price_vnd": 490000,
+            "final_price_vnd": 490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "reason": "min_order"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S211-T003",
+      "speaker": "C",
+      "text": "Ừ, máy hút sữa đang giao là được rồi em. Cái máy hâm để chị xem thêm nha.",
+      "spoken_text": "Ừ, máy hút sữa đang giao là được rồi em. Cái máy hâm để chị xem thêm nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "efe8c1c3ab71",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S211-T004",
+      "speaker": "A",
+      "text": "Dạ chị Tâm cứ xem thêm nhé, chị tiện để em gọi lại ngày nào và khoảng mấy giờ ạ?",
+      "spoken_text": "Dạ chị Tâm cứ xem thêm nhé, chị tiện để em gọi lại ngày nào và khoảng mấy giờ ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "635676766c1f",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S211-T005",
+      "speaker": "C",
+      "text": "Mai tầm 10 giờ em gọi chị nha, lúc đó chị tiện. Chào em.",
+      "spoken_text": "Mai tầm mười giờ em gọi chị nha, lúc đó chị tiện. Chào em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "69266095a538",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S211-T006",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0965384535",
+            "callback_at": "2026-10-17T10:00",
+            "note": "Gọi lại về máy hâm sữa Fatz 4 chức năng"
+          },
+          "result": {
+            "callback_id": "CB0009",
+            "customer_phone": "0965384535",
+            "callback_at": "2026-10-17T10:00",
+            "moved_from": null,
+            "note": "Gọi lại về máy hâm sữa Fatz 4 chức năng"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J094",
+    "call": "call_1",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "session_id": "S045",
+  "journey_id": "J023",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C023",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "bac",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_thu55",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-MB-PUMP1",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 14,
+  "turns": [
+    {
+      "turn_id": "S045-T001",
+      "speaker": "C",
+      "text": "Em ơi máy hút sữa đôi Spectra S1 còn hàng ko, giá bn thế?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S045-T002",
+      "speaker": "A",
+      "text": "Dạ chị Thu, em chưa tra được đúng mã của mẫu Spectra S1 trong hệ thống nên chưa báo được hàng và giá chính xác ạ. Chị cho em xin thêm tên đầy đủ hoặc ảnh mẫu, em kiểm tra lại ngay cho chị nhé?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-SPECTRA-S1",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-SPECTRA-S1",
+            "error": "unknown_sku"
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-SPECTRA-S1",
+            "customer_phone": "0976158464",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "error": "unknown_sku"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S045-T003",
+      "speaker": "C",
+      "text": "Ảnh thì chị chưa có, em tra giúp chị tên đầy đủ với.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S045-T004",
+      "speaker": "A",
+      "text": "Dạ chị Thu, tên đầy đủ là Máy hút sữa điện đôi Spectra S1 ạ. Mẫu này còn 6 cái, giá hôm nay 4.290.000đ, đang được freeship và miễn phí thu hộ ạ.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Spectra S1",
+            "category": "me-be"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-PUMP1",
+                "name": "Máy hút sữa điện đôi Spectra S1",
+                "category": "me-be",
+                "list_price_vnd": 4290000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-BDL-MOM",
+                "name": "Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa",
+                "category": "me-be",
+                "list_price_vnd": 4790000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-MB-PUMP1",
+                    "SKU-MB-MON",
+                    "SKU-MB-BAG"
+                  ],
+                  "saving_vnd": 109000,
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "customer_phone": "0976158464",
+            "address": null,
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "list_price_vnd": 4290000,
+            "final_price_vnd": 4290000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "PUMP-GIFT"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S045-T005",
+      "speaker": "C",
+      "text": "ok em, bảo hành bao lâu thế",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S045-T006",
+      "speaker": "A",
+      "text": "Dạ chị Thu, mẫu này bảo hành 12 tháng ạ. Chị có muốn em giữ thông tin để lên đơn luôn không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S045-T007",
+      "speaker": "C",
+      "text": "ok em, lên đơn cho chị",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S045-T008",
+      "speaker": "A",
+      "text": "Dạ chị Thu, em chưa có địa chỉ giao nên chưa lên đơn được ạ. Chị cho em xin địa chỉ đầy đủ để em đọc lại đơn một lần rồi chốt luôn nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S045-T009",
+      "speaker": "C",
+      "text": "chị ở Hà Nội, em lên đơn đi",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S045-T010",
+      "speaker": "A",
+      "text": "Dạ chị Thu, em cần địa chỉ đầy đủ để lên đơn ạ. Chị nhắn giúp em số nhà, đường, phường/quận nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S045-T011",
+      "speaker": "C",
+      "text": "chị ở Hà Nội, số nhà em cứ lấy địa chỉ cũ chị đã nhắn nhé",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ đầy đủ",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S045-T012",
+      "speaker": "A",
+      "text": "Dạ chị Thu, em chưa thấy địa chỉ cũ trong phiên này nên chưa dám tự điền ạ. Chị nhắn giúp em số nhà, đường, phường/quận để em đọc lại đơn rồi lên luôn nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S045-T013",
+      "speaker": "C",
+      "text": "chị ko nhớ chính xác đâu, em cứ để chị gọi hotline sau nhé",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ đầy đủ",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S045-T014",
+      "speaker": "A",
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0976158464",
+            "callback_at": "2026-10-16T10:00",
+            "note": "Khách xin gọi lại sau vì chưa nhớ địa chỉ đầy đủ để chốt đơn máy hút sữa điện đôi Spectra S1."
+          },
+          "result": {
+            "callback_id": "CB0023",
+            "customer_phone": "0976158464",
+            "callback_at": "2026-10-16T10:00",
+            "moved_from": null,
+            "note": "Khách xin gọi lại sau vì chưa nhớ địa chỉ đầy đủ để chốt đơn máy hút sữa điện đôi Spectra S1."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "blocked order.create: address, read_back_price"
+  ],
+  "simulator_log": {
+    "scenario_id": "J023",
+    "call": "call_1",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      3,
+      2
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 14,
+    "ended_by": "customer"
+  }
+}

@@ -1,0 +1,262 @@
+{
+  "session_id": "S231",
+  "journey_id": "J104",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C012",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0922264686",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-AF-XM",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S231-T001",
+      "speaker": "C",
+      "text": "Alo em, anh đang xem nồi chiên Xiaomi 4.5L, nhà mới thuê cần thêm hai quạt đứng Senko TS16 nữa. Tính giúp anh tổng bao nhiêu, anh còn cân nhắc đã nhé.",
+      "spoken_text": "Alo em, anh đang xem nồi chiên xao mi bốn phẩy năm lít, nhà mới thuê cần thêm hai quạt đứng sen cô tê ét mười sáu nữa. Tính giúp anh tổng bao nhiêu, anh còn cân nhắc đã nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1ae894c37743",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S231-T002",
+      "speaker": "A",
+      "text": "Tổng là 2.770.000đ, anh được miễn phí giao hàng ạ. Anh muốn em gọi lại vào ngày nào và khung giờ nào để mình trao đổi tiếp ạ?",
+      "spoken_text": "Tổng là hai triệu bảy trăm bảy mươi nghìn, anh được miễn phí giao hàng ạ. Anh muốn em gọi lại vào ngày nào và khung giờ nào để mình trao đổi tiếp ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7ad6a327d575",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.770.000đ",
+          "spoken": "hai triệu bảy trăm bảy mươi nghìn",
+          "value": 2770000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Xiaomi 4.5L"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AF-XM",
+                "name": "Nồi chiên không dầu Xiaomi 4.5L",
+                "category": "gia-dung/noi-chien",
+                "list_price_vnd": 1590000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Senko TS16"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-FAN-SEN",
+                "name": "Quạt đứng Senko TS16",
+                "category": "gia-dung/quat",
+                "list_price_vnd": 590000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-AF-XM",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-FAN-SEN",
+                "qty": 2
+              }
+            ],
+            "customer_phone": "0922264686",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-AF-XM",
+                "list_price_vnd": 1590000,
+                "final_price_vnd": 1590000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-FAN-SEN",
+                "list_price_vnd": 590000,
+                "final_price_vnd": 590000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 1,
+                "sku": "SKU-FAN-SEN",
+                "list_price_vnd": 590000,
+                "final_price_vnd": 590000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-AF-XM",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1590000
+                ],
+                "line_total_vnd": 1590000
+              },
+              {
+                "sku": "SKU-FAN-SEN",
+                "qty": 2,
+                "unit_prices_vnd": [
+                  590000,
+                  590000
+                ],
+                "line_total_vnd": 1180000
+              }
+            ],
+            "total_vnd": 2770000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S231-T003",
+      "speaker": "C",
+      "text": "Mai tầm 3 giờ chiều em gọi lại nhé.",
+      "spoken_text": "Mai tầm ba giờ chiều em gọi lại nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "72e4b7810cc8",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "15:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S231-T004",
+      "speaker": "A",
+      "text": "Dạ, em đã hẹn gọi lại anh lúc 3 giờ chiều mai để trao đổi về nồi chiên và hai quạt nhé. Em cảm ơn anh, chào anh ạ.",
+      "spoken_text": "Dạ, em đã hẹn gọi lại anh lúc ba giờ chiều mai để trao đổi về nồi chiên và hai quạt nhé. Em cảm ơn anh, chào anh ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4bc85f6fb85f",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "15:00"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0922264686",
+            "callback_at": "2026-10-18T15:00",
+            "note": "Gọi lại trao đổi về nồi chiên Xiaomi 4.5L và 2 quạt đứng Senko TS16"
+          },
+          "result": {
+            "callback_id": "CB0009",
+            "customer_phone": "0922264686",
+            "callback_at": "2026-10-18T15:00",
+            "moved_from": null,
+            "note": "Gọi lại trao đổi về nồi chiên Xiaomi 4.5L và 2 quạt đứng Senko TS16"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J104",
+    "call": "call_1",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      5,
+      5,
+      5
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 4,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Thanh Bình",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

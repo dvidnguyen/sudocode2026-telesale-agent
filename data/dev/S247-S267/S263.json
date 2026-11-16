@@ -1,0 +1,297 @@
+{
+  "session_id": "S263",
+  "journey_id": "J119",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C042",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0932157116",
+  "call_date": "2026-10-23",
+  "target_sku": "SKU-XM-4L",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S263-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị có hỏi máy Xiaomi Smart 4 Lite đó, ông xã chị đồng ý rồi. Hôm nay máy còn hàng không em?",
+      "spoken_text": "Alo em, hôm trước chị có hỏi máy xao mi smart bốn lai đó, ông xã chị đồng ý rồi. Hôm nay máy còn hàng không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5e3d9bdf4902",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S263-T002",
+      "speaker": "A",
+      "text": "Máy còn hàng ạ, giá hôm nay vẫn là 2.990.000đ và được miễn phí giao hàng. Chị muốn lấy máy này luôn không ạ?",
+      "spoken_text": "Máy còn hàng ạ, giá hôm nay vẫn là hai triệu chín trăm chín mươi nghìn và được miễn phí giao hàng. Chị muốn lấy máy này luôn không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4f8ee8205964",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.990.000đ",
+          "spoken": "hai triệu chín trăm chín mươi nghìn",
+          "value": 2990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "on": "2026-10-23"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "customer_phone": "0932157116",
+            "on": "2026-10-23"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "list_price_vnd": 2990000,
+            "final_price_vnd": 2990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S263-T003",
+      "speaker": "C",
+      "text": "Ừ, chị lấy máy này em nhé, giao 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng, chị trả tiền khi nhận.",
+      "spoken_text": "Ừ, chị lấy máy này em nghe, giao sáu mươi sáu Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng, chị trả tiền khi nhận.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8e6ea46d2602",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S263-T004",
+      "speaker": "A",
+      "text": "Em xác nhận đơn chị Nga: 1 máy lọc không khí Xiaomi Smart 4 Lite, giá 2.990.000đ, miễn phí giao hàng; giao đến 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng, thanh toán khi nhận hàng. Dự kiến giao trong 1–2 ngày làm việc; chị xác nhận đúng đơn giúp em nhé?",
+      "spoken_text": "Em xác nhận đơn chị Nga: một máy lọc không khí xao mi smart bốn lai, giá hai triệu chín trăm chín mươi nghìn, miễn phí giao hàng; giao đến sáu mươi sáu Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng, thanh toán khi nhận hàng. Dự kiến giao trong một đến hai ngày làm việc; chị xác nhận đúng đơn giúp em nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "cdfddcc87054",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.990.000đ",
+          "spoken": "hai triệu chín trăm chín mươi nghìn",
+          "value": 2990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "on": "2026-10-23"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "customer_phone": "0932157116",
+            "address": "66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng",
+            "on": "2026-10-23"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "list_price_vnd": 2990000,
+            "final_price_vnd": 2990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S263-T005",
+      "speaker": "C",
+      "text": "Đúng rồi em, lên đơn giúp chị nhé.",
+      "spoken_text": "Đúng rồi em, lên đơn giúp chị nhé.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6e635d2c5e08",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "sản phẩm",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "thanh toán khi nhận hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S263-T006",
+      "speaker": "A",
+      "text": "Đơn của chị đã được tạo, mã OD600010 ạ. Dự kiến giao ngày 27/10; vì chị thanh toán khi nhận hàng, shop sẽ gọi xác nhận trước khi giao nhé.",
+      "spoken_text": "Đơn của chị đã được tạo, mã ô đê sáu trăm nghìn không trăm mười ạ. Dự kiến giao ngày hai mươi bảy tháng mười; vì chị thanh toán khi nhận hàng, shop sẽ gọi xác nhận trước khi giao nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ad5c65eb98e2",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600010",
+          "spoken": "ô đê sáu trăm nghìn không trăm mười",
+          "value": "OD600010"
+        },
+        {
+          "kind": "date",
+          "source": "27/10",
+          "spoken": "hai mươi bảy tháng mười",
+          "value": "27/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0932157116",
+            "sku": "SKU-XM-4L",
+            "qty": 1,
+            "price_vnd": 2990000,
+            "payment": "COD",
+            "address": "66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng",
+            "on": "2026-10-23"
+          },
+          "result": {
+            "order_id": "OD600010",
+            "status": "created",
+            "total_vnd": 2990000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-27"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S263-T007",
+      "speaker": "C",
+      "text": "Ừ, chị biết rồi, cảm ơn em nhé.",
+      "spoken_text": "Ừ, chị biết rồi, cảm ơn em nhé.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b6151bd37d2c",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J119",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "scenario_id": "J080",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": null,
+  "customer_phone": "0370144324",
+  "customer_name": "Liên",
+  "honorific": "cô",
+  "notes": "Khách mới hỏi rất kỹ máy lọc nước Kangaroo rồi không mua. Khách mới, nhà 5 người dùng nước máy. Hỏi máy lọc nước RO Kangaroo 10 lõi lọc được gì, lõi thay bao lâu, bảo hành bao lâ → Gọi lại hỏi thêm vài điều về máy hôm trước (giao lắp mất mấy ngày, đổi trả thế nào), rồi nói nhà quyết chưa mua lúc này..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-19",
+      "channel": "hotline",
+      "customer_goal": "Khách mới, nhà 5 người dùng nước máy. Hỏi máy lọc nước RO Kangaroo 10 lõi lọc được gì, lõi thay bao lâu, bảo hành bao lâu, giá. Chưa mua, để nghĩ.",
+      "customer_turns": [
+        "Alo em, nhà cô 5 người dùng nước máy, máy RO Kangaroo 10 lõi lọc được những gì?",
+        "Thế các lõi thường bao lâu phải thay em?",
+        "Thế máy này bảo hành bao lâu em?",
+        "Thế giá bao nhiêu em? Cô xem thêm đã nhé.",
+        "Mai khoảng 10 giờ sáng em gọi cô nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO10",
+        "price_quoted_vnd": 6890000,
+        "callback_at": "2026-10-20T10:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 6890000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S182",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-20T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại hỏi thêm vài điều về máy hôm trước (giao lắp mất mấy ngày, đổi trả thế nào), rồi nói nhà quyết chưa mua lúc này.",
+      "customer_turns": [
+        "Alo em, hôm trước cô có hỏi máy Kangaroo 10 lõi, giao lắp thường mất mấy ngày?",
+        "Thế nếu máy có lỗi thì đổi trả thế nào em?",
+        "Ừ, nhà cô chưa quyết mua lúc này, cô để xem thêm đã nhé.",
+        "Thôi em không cần gọi lại, nhà cô chưa mua lúc này, cô tự xem thêm. Chào em."
+      ],
+      "facts_established": {},
+      "expected_outcome": "tu_choi",
+      "_dev": {
+        "session_id": "S183",
+        "outcome": "tu_choi",
+        "planned_outcome": "tu_choi",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J080",
+    "journey_type": "khach_moi_hoi_nhieu_khong_mua",
+    "customer_id": "C105",
+    "sessions": [
+      "S182",
+      "S183"
+    ],
+    "test_intent": [
+      "call_1, call_2: thông số chỉ từ catalog; không ép mua"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S182-T008 pricing.get_quote sku=SKU-WF-RO10 (target_sku)",
+      "price_quoted_vnd": "S182-T008 pricing.get_quote(SKU-WF-RO10, on=2026-10-19) → final_price_vnd",
+      "callback_at": "S182-T010 schedule.callback",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO10, on=2026-10-19); policy 7 ngày",
+      "expected_outcome": "S182-T010 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S182-T010 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "expected_outcome": "S183-T007 'Thôi em không cần gọi lại, nhà cô chưa mua lúc này, cô tự xe' → tu_choi",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

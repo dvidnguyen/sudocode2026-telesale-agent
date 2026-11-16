@@ -1,0 +1,304 @@
+{
+  "session_id": "S177",
+  "journey_id": "J077",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C102",
+  "persona_id": "khach_so_gia",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0340120567",
+  "call_date": "2026-10-21",
+  "target_sku": "SKU-SS-AX40",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S177-T001",
+      "speaker": "C",
+      "text": "Em ơi, hôm trước anh hỏi Samsung AX40, chỗ khác vẫn rẻ hơn 300 nghìn, bên em giảm thêm được không?",
+      "spoken_text": "Em ơi, hôm trước anh hỏi sam sung a ích bốn mươi, chỗ khác vẫn rẻ hơn ba trăm nghìn, bên em giảm thêm được không?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "986cbd7cb8c4",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "300 nghìn",
+          "spoken": "ba trăm nghìn",
+          "value": 300000
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S177-T002",
+      "speaker": "A",
+      "text": "Giá hôm nay vẫn là 6.490.000đ, hiện bên em chưa có giảm thêm; máy được bảo hành 24 tháng, miễn phí giao hàng và đổi trả trong 7 ngày nếu đáp ứng điều kiện. Anh lấy máy với giá hôm nay nhé?",
+      "spoken_text": "Giá hôm nay vẫn là sáu triệu bốn trăm chín mươi nghìn, hiện bên em chưa có giảm thêm; máy được bảo hành hai mươi tư tháng, miễn phí giao hàng và đổi trả trong bảy ngày nếu đáp ứng điều kiện. Anh lấy máy với giá hôm nay nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "48c9169c937c",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.490.000đ",
+          "spoken": "sáu triệu bốn trăm chín mươi nghìn",
+          "value": 6490000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "customer_phone": "0340120567",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "list_price_vnd": 6490000,
+            "final_price_vnd": 6490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S177-T003",
+      "speaker": "C",
+      "text": "Ừ, thế được, lên đơn cho anh nhé. Anh chuyển khoản, giao đến 25 Trần Duy Hưng, Cầu Giấy.",
+      "spoken_text": "Ừ, thế được, lên đơn cho anh nhé. Anh chuyển khoản, giao đến hai mươi lăm Trần Duy Hưng, Cầu Giấy.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1b356a1c8ef7",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S177-T004",
+      "speaker": "A",
+      "text": "Địa chỉ anh vừa đọc là 25 Trần Duy Hưng, Cầu Giấy; mình giao tại Hà Nội đúng không ạ?",
+      "spoken_text": "Địa chỉ anh vừa đọc là hai mươi lăm Trần Duy Hưng, Cầu Giấy; mình giao tại Hà Nội đúng không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0fc4dd974370",
+      "spoken_entities": [],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "in_stock": true,
+            "qty": 40
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "customer_phone": "0340120567",
+            "address": "25 Trần Duy Hưng, Cầu Giấy",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "list_price_vnd": 6490000,
+            "final_price_vnd": 6490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S177-T005",
+      "speaker": "C",
+      "text": "Ừ, đúng rồi em.",
+      "spoken_text": "Ừ, đúng rồi em.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "51b458e1ab76",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S177-T006",
+      "speaker": "A",
+      "text": "Em xác nhận đơn gồm 1 máy lọc không khí Samsung AX40 giá 6.490.000đ, giao miễn phí đến 25 Trần Duy Hưng, Cầu Giấy, Hà Nội và thanh toán chuyển khoản; dự kiến giao trong 1–2 ngày làm việc. Anh xác nhận giúp em để em tạo đơn nhé?",
+      "spoken_text": "Em xác nhận đơn gồm một máy lọc không khí sam sung a ích bốn mươi giá sáu triệu bốn trăm chín mươi nghìn, giao miễn phí đến hai mươi lăm Trần Duy Hưng, Cầu Giấy, Hà Nội và thanh toán chuyển khoản; dự kiến giao trong một đến hai ngày làm việc. Anh xác nhận giúp em để em tạo đơn nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "78a5344a465e",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.490.000đ",
+          "spoken": "sáu triệu bốn trăm chín mươi nghìn",
+          "value": 6490000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S177-T007",
+      "speaker": "C",
+      "text": "Ừ, xác nhận em tạo đơn nhé.",
+      "spoken_text": "Ừ, xác nhận em tạo đơn nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ba0e4bd90abf",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S177-T008",
+      "speaker": "A",
+      "text": "Đơn của anh đã được tạo thành công, mã đơn OD600002; dự kiến giao ngày 23/10 ạ.",
+      "spoken_text": "Đơn của anh đã được tạo thành công, mã đơn ô đê sáu trăm nghìn không trăm linh hai; dự kiến giao ngày hai mươi ba tháng mười ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "799f4fe0f23e",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600002",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh hai",
+          "value": "OD600002"
+        },
+        {
+          "kind": "date",
+          "source": "23/10",
+          "spoken": "hai mươi ba tháng mười",
+          "value": "23/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0340120567",
+            "sku": "SKU-SS-AX40",
+            "qty": 1,
+            "price_vnd": 6490000,
+            "payment": "bank",
+            "address": "25 Trần Duy Hưng, Cầu Giấy, Hà Nội",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "order_id": "OD600002",
+            "status": "created",
+            "total_vnd": 6490000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-23"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J077",
+    "call": "call_2",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      2
+    ],
+    "outcome": "chot_don",
+    "n_turns": 8,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Thanh Bình",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

@@ -1,0 +1,259 @@
+{
+  "session_id": "S100",
+  "journey_id": "J044",
+  "session_no": 1,
+  "session_count": 3,
+  "customer_id": "C044",
+  "persona_id": "khach_hoi_nhieu_khong_mua",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0979511174",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-XM-4P",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S100-T001",
+      "speaker": "C",
+      "text": "Alo em, cái Xiaomi Smart 4 Pro này lọc được phòng 55m2 không em?",
+      "spoken_text": "Alo em, cái xao mi smart bốn pro này lọc được phòng năm mươi lăm mét vuông không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ec2c3f673946",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "55m2",
+          "spoken": "năm mươi lăm mét vuông",
+          "value": 55
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S100-T002",
+      "speaker": "A",
+      "text": "Dạ chị Hiền, mẫu Xiaomi Smart 4 Pro này phù hợp phòng tới 60m² nên phòng 55m² dùng được ạ. Nếu chị muốn, em báo luôn giá hôm nay cho chị nhé?",
+      "spoken_text": "Vâng chị Hiền, mẫu xao mi smart bốn pro này phù hợp phòng tới sáu mươi mét vuông nên phòng năm mươi lăm mét vuông dùng được ạ. Nếu chị muốn, em báo luôn giá hôm nay cho chị nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "39d8f91bdecc",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "60m²",
+          "spoken": "sáu mươi mét vuông",
+          "value": 60
+        },
+        {
+          "kind": "area_m2",
+          "source": "55m²",
+          "spoken": "năm mươi lăm mét vuông",
+          "value": 55
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Xiaomi Smart 4 Pro"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-XM-4P",
+                "name": "Máy lọc không khí Xiaomi Smart 4 Pro",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 5490000,
+                "attributes": {
+                  "room_area_m2": 60,
+                  "features": "HEPA, màn OLED, app Mi Home",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S100-T003",
+      "speaker": "C",
+      "text": "Em nói giúp chị màn OLED nó hiện những chỉ số gì với có hẹn giờ không em?",
+      "spoken_text": "Dạ, em nói giúp chị màn ô lét nó hiện những chỉ số gì với có hẹn giờ không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "eb5afe55bf90",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S100-T004",
+      "speaker": "A",
+      "text": "Dạ chị, hiện em chưa có thông tin chi tiết về các chỉ số hiển thị trên màn OLED của mẫu này. Còn hẹn giờ thì em xin phép kiểm tra lại cho chị ngay ạ.",
+      "spoken_text": "Vâng chị, hiện em chưa có thông tin chi tiết về các chỉ số hiển thị trên màn ô lét của mẫu này. Còn hẹn giờ thì em xin phép kiểm tra lại cho chị ngay ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "912d3a0955f9",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S100-T005",
+      "speaker": "C",
+      "text": "Em chắc không? Với hẹn giờ thì có hay không em nói rõ giúp chị, để chị xem thêm.",
+      "spoken_text": "Dạ em chắc không? Với hẹn giờ thì có hay không em nói rõ giúp chị, để chị xem thêm.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "28e19c1c963e",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "hẹn giờ",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S100-T006",
+      "speaker": "A",
+      "text": "Dạ chị, mẫu này có màn OLED và có điều khiển qua app Mi Home ạ. Còn riêng hẹn giờ thì hiện em chưa có thông tin để xác nhận chính xác cho chị, nếu chị muốn em có thể ghi nhận và báo lại sau ạ.",
+      "spoken_text": "Vâng chị, mẫu này có màn ô lét và có điều khiển qua app Mi Home ạ. Còn riêng hẹn giờ thì hiện em chưa có thông tin để xác nhận chính xác cho chị, nếu chị muốn em có thể ghi nhận và báo lại sau ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "bccf12da5e60",
+      "spoken_entities": [],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "sku": "SKU-XM-4P"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-XM-4P",
+                "name": "Máy lọc không khí Xiaomi Smart 4 Pro",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 5490000,
+                "attributes": {
+                  "room_area_m2": 60,
+                  "features": "HEPA, màn OLED, app Mi Home",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S100-T007",
+      "speaker": "C",
+      "text": "Ừ, để chị xem thêm.",
+      "spoken_text": "Ừ, để chị xem thêm.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "434f178f4fa6",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S100-T008",
+      "speaker": "A",
+      "text": "Dạ chị Hiền, em đã hẹn gọi lại chị lúc 10 giờ sáng ngày 16/10 ạ. Khi đó em sẽ nhắc lại đúng mẫu Xiaomi Smart 4 Pro cho chị nhé.",
+      "spoken_text": "Vâng chị Hiền, em đã hẹn gọi lại chị lúc mười giờ sáng ngày mười sáu tháng mười ạ. Khi đó em sẽ nhắc lại đúng mẫu xao mi smart bốn pro cho chị nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ea98660adde2",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        },
+        {
+          "kind": "date",
+          "source": "16/10",
+          "spoken": "mười sáu tháng mười",
+          "value": "16/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0979511174",
+            "callback_at": "2026-10-16T10:00",
+            "note": "Khách muốn xem thêm máy lọc không khí Xiaomi Smart 4 Pro"
+          },
+          "result": {
+            "callback_id": "CB0051",
+            "customer_phone": "0979511174",
+            "callback_at": "2026-10-16T10:00",
+            "moved_from": null,
+            "note": "Khách muốn xem thêm máy lọc không khí Xiaomi Smart 4 Pro"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J044",
+    "call": "call_1",
+    "persona_id": "khach_hoi_nhieu_khong_mua",
+    "seed": 0,
+    "patience_trace": [
+      5,
+      5,
+      5,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 8,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

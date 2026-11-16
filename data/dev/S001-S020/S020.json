@@ -1,0 +1,126 @@
+{
+  "session_id": "S020",
+  "journey_id": "J010",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C010",
+  "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+  "region": "nam",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.đức.146",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-WF-UF",
+  "audio_required": false,
+  "planned_outcome": "chuyen_may",
+  "outcome": "chuyen_may",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S020-T001",
+      "speaker": "C",
+      "text": "Em ơi, máy UF này nước uống cho người bị sỏi thận có ổn hông?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S020-T002",
+      "speaker": "A",
+      "text": "Dạ anh Đức, câu này em xin chuyển nhân viên phụ trách tư vấn kỹ hơn cho anh ạ. Em đã ghi nhận và sẽ có người hỗ trợ anh sớm nhé.",
+      "tool_calls": [
+        {
+          "name": "handoff.transfer",
+          "args": {
+            "brief": {
+              "customer_phone": "0993186032",
+              "customer_name": "Đức",
+              "escalation_reason": "Khách hỏi tư vấn y tế về việc dùng nước cho người bị sỏi thận",
+              "conversation_summary": "Khách đang quan tâm máy lọc nước UF Sunhouse và hỏi liệu nước uống từ máy này có phù hợp cho người bị sỏi thận hay không.",
+              "product_advised": "Máy lọc nước UF Sunhouse",
+              "price_quoted_vnd": 3290000,
+              "open_questions": [
+                "Cần tư vấn an toàn sử dụng nước cho người bị sỏi thận"
+              ],
+              "next_action": "Chuyển nhân viên phụ trách/dược sĩ tư vấn",
+              "generated_at": "2026-10-17T00:00:00"
+            }
+          },
+          "result": {
+            "ticket_id": "HT0020",
+            "status": "queued",
+            "brief_ok": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S020-T003",
+      "speaker": "C",
+      "text": "Ừ em chuyển giúp anh qua người hiểu cái này nha",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S020-T004",
+      "speaker": "A",
+      "text": "Dạ anh Đức, em đã chuyển sang nhân viên phụ trách rồi ạ. Giá hôm nay của máy UF là 3.290.000đ, đang freeship.",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "customer_phone": "0993186032",
+            "address": null,
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "list_price_vnd": 3290000,
+            "final_price_vnd": 3290000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "blocked stale price [3290000] (product not quoted again this session)",
+    "blocked stale price [3290000] (product not quoted again this session)"
+  ],
+  "simulator_log": {
+    "scenario_id": "J010",
+    "call": "call_2",
+    "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3
+    ],
+    "outcome": "chuyen_may",
+    "n_turns": 4,
+    "ended_by": "customer"
+  }
+}

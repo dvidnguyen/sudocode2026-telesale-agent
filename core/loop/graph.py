@@ -1,17 +1,20 @@
 """Graph wiring for one call: nodes, edges and checkpointer. No business logic here.
 
-    START → perceive → [retrieve] → route → turn ─(tool_calls)→ tools → agent ─(tool_calls)→ tools ...
+    START → perceive → [retrieve] → route → turn ─(tool_calls)→ [approve] → tools → agent ─(tool_calls)→ ...
                                      turn / agent ─(no tool_calls)→ guard ─(ok)→ END
                                                                     guard ─(regenerate)→ agent
+                                                    approve ─(blocked)→ agent
 
 `perceive` masks PII in the customer turn; `retrieve` (only when a `retriever` is given) puts policy docs
 for the turn in `docs`; `turn` identifies the speaker while drafting the first reply of the turn;
-`agent` answers after tool results or a guard note; `guard` checks the final reply (core/loop/guard.py).
+`agent` answers after tool results or a guard note; `guard` checks the final reply (core/loop/guard.py);
+`approve` (only when the judge's approve checkpoint is not off) asks Jev before order__create / handoff__transfer /
+privacy__delete_data run (core/loop/judge).
 
 Schemas: state = `CallState` (checkpointed); runtime context = `CallContext` (not checkpointed).
 Business systems are reached through MCP (`core/mcp`): `client` holds the sessions (`in_memory_client()`
 when None); `tools`, `crm` and `brief_tools` default to that client's `mcp-catalog`.
-Injectable: `model`, `tools`, `checkpointer`, `crm`, `decider`, `retriever`, `brief_tools`, `client`.
+Injectable: `model`, `tools`, `checkpointer`, `crm`, `decider`, `retriever`, `brief_tools`, `client`, `judge`.
 Agent model calls are retried (`AGENT_ATTEMPTS`): the provider sometimes returns 5xx or an empty response;
 after the last attempt the node returns a fixed apology (`guard.FALLBACK_LLM`). A turn longer than `MAX_STEPS`
 raises `GraphRecursionError` (`CallAgent.respond` turns it into the same apology). The Call Brief is built at
@@ -20,10 +23,11 @@ raises `GraphRecursionError` (`CallAgent.respond` turns it into the same apology
 
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableLambda
 from langchain_core.tools import BaseTool
 from langgraph.graph import END, START, StateGraph
@@ -33,10 +37,12 @@ from langgraph.types import Checkpointer
 from core.identity.decide import Decider, LLMDecider
 from core.identity.model import CrmLookup
 from core.loop.context import CallContext
-from core.loop.knowledge import Retriever
+from core.loop.knowledge import Retriever, policy_search_tool
 from core.loop.llm import build_model
 from core.loop.router import tool_sets
-from core.loop.nodes import after_guard, make_agent, make_guard, make_perceive, make_retrieve, make_route, make_turn
+from core.loop.judge import Judge
+from core.loop.nodes import (after_approve, after_guard, make_agent, make_approve, make_guard, make_perceive, make_retrieve,
+                             make_route, make_turn)
 from core.loop.state import CallState
 from core.loop.tools import build_tools, in_memory_client
 from core.mcp.client import MCPClient
@@ -46,6 +52,42 @@ from core.memory.brief import Tools
 AGENT_ATTEMPTS = 3  # agent model calls per reply, including the first
 MAX_STEPS = 40  # graph steps per turn (~15 tool rounds); LangGraph's default is 10007, so a tool loop never stops
 ROUTES = {"tools": "tools", END: "guard"}  # tools_condition result → next node
+REPEAT_FAILURES = 2  # the same tool + args failed this many times in the turn → not run again (E7)
+REPEATED = ("Đã gọi tool này với đúng tham số này {n} lần trong lượt và đều lỗi. Không gọi lại: trả lời khách thật "
+            "là thao tác này em chưa làm được và ghi nhận yêu cầu.")
+
+
+def _key(call: dict) -> tuple[str, str]:
+    return call["name"], json.dumps(call.get("args") or {}, sort_keys=True, ensure_ascii=False)
+
+
+def failures_this_turn(messages: list) -> dict[tuple[str, str], int]:
+    """(tool, args) → failed results since the last customer message."""
+    start = max((i for i, m in enumerate(messages) if isinstance(m, HumanMessage)), default=-1) + 1
+    calls = {c["id"]: _key(c) for m in messages[start:] if isinstance(m, AIMessage) for c in m.tool_calls}
+    out: dict[tuple[str, str], int] = {}
+    for m in messages[start:]:
+        if isinstance(m, ToolMessage) and m.tool_call_id in calls and '"error"' in str(m.content):
+            out[calls[m.tool_call_id]] = out.get(calls[m.tool_call_id], 0) + 1
+    return out
+
+
+def _repeated(request) -> ToolMessage | None:
+    n = failures_this_turn((request.state or {}).get("messages", [])).get(_key(request.tool_call), 0)
+    if n < REPEAT_FAILURES:
+        return None
+    body = {"error": "repeated_failure", "detail": REPEATED.format(n=n)}
+    return ToolMessage(json.dumps(body, ensure_ascii=False), tool_call_id=request.tool_call["id"],
+                       name=request.tool_call["name"])
+
+
+def stop_repeated(request, execute):
+    """ToolNode wrapper: a call that already failed `REPEAT_FAILURES` times this turn is answered, not run."""
+    return _repeated(request) or execute(request)
+
+
+async def astop_repeated(request, execute):
+    return _repeated(request) or await execute(request)
 
 
 def _require_reply(message: AIMessage) -> AIMessage:
@@ -64,10 +106,13 @@ def build_graph(
     retriever: Retriever | None = None,
     brief_tools: Tools | None = None,
     client: MCPClient | None = None,
+    judge: Judge | None = None,
 ):
     client = client or (in_memory_client() if tools is None or crm is None or brief_tools is None else None)
     catalog = catalog_tools(client) if client else {}
     tools = list(tools) if tools is not None else build_tools(client, memory="memory" in client.servers())
+    if retriever and not any(t.name == "policy__search" for t in tools):
+        tools.append(policy_search_tool(retriever))  # the agent can search the policy docs itself (RAG on only)
     crm = crm or catalog["crm.get_customer"]
     brief_tools = brief_tools or catalog
     # Tag "reply": the customer-facing model calls, so `CallAgent.respond_stream` can pick their tokens out of
@@ -90,7 +135,7 @@ def build_graph(
     builder.add_node("route", make_route())
     builder.add_node("turn", make_turn(llm, crm, decider, brief_tools))
     builder.add_node("agent", make_agent(llm))
-    builder.add_node("tools", ToolNode(tools))
+    builder.add_node("tools", ToolNode(tools, wrap_tool_call=stop_repeated, awrap_tool_call=astop_repeated))
     builder.add_node("guard", make_guard())
     builder.add_edge(START, "perceive")
     if retriever:
@@ -100,8 +145,13 @@ def build_graph(
     else:
         builder.add_edge("perceive", "route")
     builder.add_edge("route", "turn")
-    builder.add_conditional_edges("turn", tools_condition, ROUTES)
-    builder.add_conditional_edges("agent", tools_condition, ROUTES)
+    routes = ROUTES
+    if judge and judge.approve_enabled:  # guard layer 2 checkpoint B sits between the model and the tools
+        builder.add_node("approve", make_approve(judge))
+        builder.add_conditional_edges("approve", after_approve, {"tools": "tools", "agent": "agent"})
+        routes = {**ROUTES, "tools": "approve"}
+    builder.add_conditional_edges("turn", tools_condition, routes)
+    builder.add_conditional_edges("agent", tools_condition, routes)
     builder.add_edge("tools", "agent")
     builder.add_conditional_edges("guard", after_guard, {"agent": "agent", END: END})
     return builder.compile(checkpointer=checkpointer).with_config(recursion_limit=MAX_STEPS)

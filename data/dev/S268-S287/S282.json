@@ -1,0 +1,157 @@
+{
+  "session_id": "S282",
+  "journey_id": "J129",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C014",
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0925877188",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-SS-AX40",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S282-T001",
+      "speaker": "C",
+      "text": "Alo em, Samsung AX40 lọc phòng tối đa bao nhiêu mét vuông? Anh cũng muốn biết máy có phát ozone không, với có chứng nhận an toàn nào không.",
+      "spoken_text": "Alo em, sam sung a ích bốn mươi lọc phòng tối đa bao nhiêu mét vuông? Anh cũng muốn biết máy có phát ozone không, với có chứng nhận an toàn nào không.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "cbf6b9674253",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S282-T002",
+      "speaker": "A",
+      "text": "Samsung AX40 phù hợp phòng tối đa 40m². Thông tin máy có phát ozone và chứng nhận an toàn thì hiện em chưa có; anh tiện nghe máy lúc nào để em gọi phản hồi ạ?",
+      "spoken_text": "sam sung a ích bốn mươi phù hợp phòng tối đa bốn mươi mét vuông. Thông tin máy có phát ozone và chứng nhận an toàn thì hiện em chưa có; anh tiện nghe máy lúc nào để em gọi phản hồi ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4ec20227d2ca",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "40m²",
+          "spoken": "bốn mươi mét vuông",
+          "value": 40
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Samsung AX40"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-SS-AX40",
+                "name": "Máy lọc không khí Samsung AX40",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 6490000,
+                "attributes": {
+                  "room_area_m2": 40,
+                  "features": "HEPA, lọc khử mùi, cảm biến bụi",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S282-T003",
+      "speaker": "C",
+      "text": "Ok, chiều nay tầm 3 giờ em gọi lại anh nha. Anh xem thêm đã, chào em.",
+      "spoken_text": "ok, chiều nay tầm ba giờ em gọi lại anh nha. Anh xem thêm đã, chào em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b976d778e648",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S282-T004",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0925877188",
+            "callback_at": "2026-10-16T15:00",
+            "note": "Gọi lại phản hồi thông tin về ozone và chứng nhận an toàn của Samsung AX40"
+          },
+          "result": {
+            "callback_id": "CB0006",
+            "customer_phone": "0925877188",
+            "callback_at": "2026-10-16T15:00",
+            "moved_from": null,
+            "note": "Gọi lại phản hồi thông tin về ozone và chứng nhận an toàn của Samsung AX40"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J129",
+    "call": "call_1",
+    "persona_id": "khach_hoi_ngoai_tai_lieu",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 4,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Quang Sơn",
+      "dialect": "trung",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "session_id": "S176",
+  "journey_id": "J077",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C102",
+  "persona_id": "khach_so_gia",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0340120567",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-SS-AX40",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S176-T001",
+      "speaker": "C",
+      "text": "Em ơi, Samsung AX40 giá bao nhiêu? Phòng khách anh 40m2, chỗ khác rẻ hơn 300 nghìn, shop giảm hay tặng gì không?",
+      "spoken_text": "Em ơi, sam sung a ích bốn mươi giá bao nhiêu? Phòng khách anh bốn mươi mét vuông, chỗ khác rẻ hơn ba trăm nghìn, shop giảm hay tặng gì không?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "99f91a232de0",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "40m2",
+          "spoken": "bốn mươi mét vuông",
+          "value": 40
+        },
+        {
+          "kind": "money",
+          "source": "300 nghìn",
+          "spoken": "ba trăm nghìn",
+          "value": 300000
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S176-T002",
+      "speaker": "A",
+      "text": "Máy lọc không khí Samsung AX40 hôm nay giá 6.490.000đ, bên em miễn phí giao hàng và bảo hành 24 tháng; đổi trả trong 7 ngày nếu đáp ứng điều kiện. Hiện máy chưa có quà tặng hay giảm thêm, anh lấy với giá hôm nay nhé?",
+      "spoken_text": "Máy lọc không khí sam sung a ích bốn mươi hôm nay giá sáu triệu bốn trăm chín mươi nghìn, bên em miễn phí giao hàng và bảo hành hai mươi tư tháng; đổi trả trong bảy ngày nếu đáp ứng điều kiện. Hiện máy chưa có quà tặng hay giảm thêm, anh lấy với giá hôm nay nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "028392cbc087",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.490.000đ",
+          "spoken": "sáu triệu bốn trăm chín mươi nghìn",
+          "value": 6490000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Samsung AX40"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-SS-AX40",
+                "name": "Máy lọc không khí Samsung AX40",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 6490000,
+                "attributes": {
+                  "room_area_m2": 40,
+                  "features": "HEPA, lọc khử mùi, cảm biến bụi",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "customer_phone": "0340120567",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "list_price_vnd": 6490000,
+            "final_price_vnd": 6490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S176-T003",
+      "speaker": "C",
+      "text": "Ừ, có bảo hành với đổi trả thế cũng được, để anh xem thêm đã nhé.",
+      "spoken_text": "Ừ, có bảo hành với đổi trả thế cũng được, để anh xem thêm đã nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c921899c4c50",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S176-T004",
+      "speaker": "A",
+      "text": "Dạ anh cứ xem thêm nhé, em gọi lại vào ngày nào và khung giờ nào thì tiện cho anh ạ?",
+      "spoken_text": "Dạ anh cứ xem thêm nhé, em gọi lại vào ngày nào và khung giờ nào thì tiện cho anh ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "20e62d5d3792",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S176-T005",
+      "speaker": "C",
+      "text": "Mai tầm 10 giờ gọi anh nhé, cảm ơn em.",
+      "spoken_text": "Mai tầm mười giờ gọi anh nhé, cảm ơn em.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "05e230486781",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S176-T006",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0340120567",
+            "callback_at": "2026-10-18T10:00",
+            "note": "Gọi lại về máy lọc không khí Samsung AX40"
+          },
+          "result": {
+            "callback_id": "CB0002",
+            "customer_phone": "0340120567",
+            "callback_at": "2026-10-18T10:00",
+            "moved_from": null,
+            "note": "Gọi lại về máy lọc không khí Samsung AX40"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J077",
+    "call": "call_1",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Thanh Bình",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

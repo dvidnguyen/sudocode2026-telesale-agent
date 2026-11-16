@@ -1,0 +1,118 @@
+{
+  "session_id": "S055",
+  "journey_id": "J028",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C028",
+  "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+  "region": "bac",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.tú.905",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-MB-STER",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "chuyen_may",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S055-T001",
+      "speaker": "C",
+      "text": "Em ơi, cái máy tiệt trùng sấy khô Moaz Bebe này tiệt trùng được mấy bình với giá bn thế? Bé nhà anh sinh non mới về nhà 2 tuần nên anh đang lo vụ an toàn, cái này dùng có ổn ko em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S055-T002",
+      "speaker": "A",
+      "text": "Dạ em đã chuyển anh sang nhân viên phụ trách để tư vấn kỹ phần an toàn cho bé sinh non ạ. Em ghi nhận máy Moaz Bebe là loại tiệt trùng hơi nước, sấy khô, bảo quản 24 giờ và chứa được 6 bình. Mình chờ em nối máy nhé.",
+      "tool_calls": [
+        {
+          "name": "handoff.transfer",
+          "args": {
+            "brief": {
+              "customer_phone": "0922808864",
+              "customer_name": "anh Tú",
+              "escalation_reason": "Khách hỏi về an toàn cho trẻ nhỏ/sơ sinh, cần tư vấn chuyên môn",
+              "conversation_summary": "Khách hỏi máy tiệt trùng sấy khô Moaz Bebe có tiệt trùng được mấy bình và có an toàn cho bé sinh non mới về nhà 2 tuần hay không.",
+              "product_advised": "Moaz Bebe máy tiệt trùng sấy khô",
+              "price_quoted_vnd": null,
+              "open_questions": [
+                "Cần xác nhận tư vấn an toàn cho trẻ sơ sinh/sinh non và cách dùng phù hợp"
+              ],
+              "next_action": "Chuyển cho nhân viên phụ trách/dược sĩ tư vấn",
+              "generated_at": "2026-10-15T00:00:00"
+            }
+          },
+          "result": {
+            "ticket_id": "HT0004",
+            "status": "queued",
+            "brief_ok": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S055-T003",
+      "speaker": "C",
+      "text": "Ừ em nối giúp anh, giờ anh tiện nhé. Còn phần an toàn cho bé sinh non thì anh muốn hỏi người hiểu kỹ hơn.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S055-T004",
+      "speaker": "A",
+      "text": "Dạ em đã nối anh sang nhân viên phụ trách rồi ạ, mình chờ máy một chút nhé.",
+      "tool_calls": [
+        {
+          "name": "handoff.transfer",
+          "args": {
+            "brief": {
+              "customer_phone": "0922808864",
+              "customer_name": "anh Tú",
+              "escalation_reason": "Khách tiếp tục yêu cầu gặp người phụ trách để hỏi về an toàn cho bé sinh non",
+              "conversation_summary": "Khách đang hỏi về máy tiệt trùng sấy khô Moaz Bebe và muốn được tư vấn kỹ hơn về an toàn cho bé sinh non mới về nhà 2 tuần. Đã chuyển máy một lần trước đó, khách xác nhận muốn nối người phụ trách ngay.",
+              "product_advised": "Moaz Bebe máy tiệt trùng sấy khô",
+              "price_quoted_vnd": null,
+              "open_questions": [
+                "Cần nhân viên phụ trách/dược sĩ tư vấn về mức độ an toàn và cách dùng cho bé sinh non"
+              ],
+              "next_action": "Chuyển cho nhân viên phụ trách/dược sĩ tư vấn",
+              "generated_at": "2026-10-15T00:00:00"
+            }
+          },
+          "result": {
+            "ticket_id": "HT0005",
+            "status": "queued",
+            "brief_ok": true
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "outcome chuyen_may != planned hen_goi_lai"
+  ],
+  "simulator_log": {
+    "scenario_id": "J028",
+    "call": "call_1",
+    "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4
+    ],
+    "outcome": "chuyen_may",
+    "n_turns": 4,
+    "ended_by": "customer"
+  }
+}

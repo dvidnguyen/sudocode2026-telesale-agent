@@ -9,7 +9,7 @@ Score with BTC's script:
     python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios <dir> --trace full.jsonl --baseline baseline.jsonl
 
 or `python -m eval.runners.score` (same numbers + the A.6 table as markdown). Needs `.env` with
-`DEEPSEEK_API_KEY` and `HARNESS_POSTGRES_URI` (`docker compose -f docker-compose.yml up -d --wait`).
+`DEEPSEEK_API_KEY` and `HARNESS_POSTGRES_URI` (`docker compose up -d --wait`).
 Policy RAG is on when Qdrant + index are available (`docs/architecture/rag.md`); `--rag none` turns it off.
 """
 from __future__ import annotations

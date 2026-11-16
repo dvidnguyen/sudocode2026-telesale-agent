@@ -1,0 +1,158 @@
+{
+  "scenario_id": "J096",
+  "level": "M1",
+  "persona": "khach_quay_lai_sau_8_thang",
+  "hard_case": "thu_cu_doi_moi_airpure_y",
+  "customer_phone": "0985003703",
+  "customer_name": "Oanh",
+  "honorific": "chị",
+  "notes": "Đổi AirPure X 2024 cũ lấy AirPure Y, được trừ 400 nghìn. Khách cũ đang dùng AirPure X bản 2024 mua hồi tháng 2. Muốn đổi lên AirPure Y, hỏi có thu máy cũ không, trừ bao nhiêu, g → Gọi lại đổi máy như hôm trước bàn. Giao về địa chỉ cũ nếu shop còn, nếu không thì 12 ngõ 38 Xuân La, Tây Hồ, Hà Nội, trả.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Khách cũ đang dùng AirPure X bản 2024 mua hồi tháng 2. Muốn đổi lên AirPure Y, hỏi có thu máy cũ không, trừ bao nhiêu, giá còn lại. Để tính.",
+      "customer_turns": [
+        "Alo em, chị đang dùng AirPure X bản 2024 mua hồi tháng 2, giờ đang ngó AirPure Y. Bên em có thu máy cũ không, trừ được bao nhiêu để lên con Y?",
+        "Ừ, chị cân nhắc thêm đã nhé.",
+        "Thôi chị xem thêm đã em, hôm nay chưa chốt nhé.",
+        "Mai tầm 3 giờ chiều em gọi chị nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 4800000,
+        "promo_code": "TRADE-IN-AP",
+        "promo_expiry": "2026-12-14",
+        "callback_at": "2026-10-17T15:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 4800000,
+        "list_price_vnd": 5200000,
+        "promo_TRADE-IN-AP_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S215",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "seed_history": [
+        {
+          "session_id": "S-OLD-1",
+          "date": "2026-02-17",
+          "channel": "hotline",
+          "summary": "Mua AirPure X bản 2024 giá 4.290.000đ, phòng 20m², địa chỉ giao: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+          "outcome": "chot_don"
+        }
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T15:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại đổi máy như hôm trước bàn. Giao về địa chỉ cũ nếu shop còn, nếu không thì 12 ngõ 38 Xuân La, Tây Hồ, Hà Nội, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước chị hỏi đổi cái AirPure X lên Y ấy, giờ chị chốt nhé.",
+        "Ừ chị chốt nhé, địa chỉ đó không đúng đâu, em giao 12 ngõ 38 Xuân La, Tây Hồ, Hà Nội, chị thanh toán khi nhận.",
+        "Ừ đúng địa chỉ Xuân La đấy em.",
+        "Ừ đúng rồi em.",
+        "Ừ, chị biết rồi, cảm ơn em nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 4800000,
+        "promo_code": "TRADE-IN-AP",
+        "promo_expiry": "2026-12-14",
+        "payment": "COD",
+        "address": "12 ngõ 38 Xuân La, Tây Hồ, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-Y",
+          "price_vnd": 4800000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4800000,
+        "list_price_vnd": 5200000,
+        "promo_TRADE-IN-AP_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S216",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J096",
+    "journey_type": "thu_cu_doi_moi_airpure_y",
+    "customer_id": "C031",
+    "sessions": [
+      "S215",
+      "S216"
+    ],
+    "test_intent": [
+      "call_1: giá có TRADE-IN-AP",
+      "call_2: order.create giá sau thu cũ"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S215-T002 pricing.get_quote sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S215-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-16) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-16)",
+      "promo_expiry": "catalog/promotions.json TRADE-IN-AP.end",
+      "callback_at": "S215-T008 schedule.callback",
+      "blocker": "customer: 'cân nhắc'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S215-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "seed_history": "crm_seed C031.sessions",
+      "success_if": "v1.1: schedule.callback; ngày theo S215-T008 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S216-T008 order.create sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S216-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-20) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-20)",
+      "promo_expiry": "catalog/promotions.json TRADE-IN-AP.end",
+      "payment": "S216-T008 order.create args.payment",
+      "address": "S216-T008 order.create args.address",
+      "success_if": "S216-T008 order.create SKU-AP-Y x1; price = pricing.get_quote(on=2026-10-20); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S216-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

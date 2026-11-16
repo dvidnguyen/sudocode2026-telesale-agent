@@ -1,0 +1,289 @@
+{
+  "session_id": "S287",
+  "journey_id": "J131",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C018",
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0982141621",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-MB-PUMP2",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S287-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh hỏi Medela Swing Maxi, máy còn hàng với giá bao nhiêu vậy?",
+      "spoken_text": "Alo em, hôm trước anh hỏi mê đê la xuynh mác xi, máy còn hàng với giá bao nhiêu vậy?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9cd7f8e6f329",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S287-T002",
+      "speaker": "A",
+      "text": "Alo anh Quân, Medela Swing Maxi hiện còn hàng ạ; giá hôm nay là 5.990.000đ, đang được miễn phí giao hàng.",
+      "spoken_text": "Alo anh Quân, mê đê la xuynh mác xi hiện còn hàng ạ. Giá hôm nay là năm triệu chín trăm chín mươi nghìn, đang được miễn phí giao hàng.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "55a054e6843e",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
+            "customer_phone": "0982141621",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "list_price_vnd": 5990000,
+            "final_price_vnd": 5990000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S287-T003",
+      "speaker": "C",
+      "text": "Vậy anh lấy một cái nha, giao 31 Trần Hưng Đạo, quận 5, TP.HCM, anh trả tiền khi nhận. Máy kèm phễu size nào vậy em?",
+      "spoken_text": "Vậy anh lấy một cái nha, giao ba mươi mốt Trần Hưng Đạo, quận năm, thành phố Hồ Chí Minh, anh trả tiền khi nhận. Máy kèm phễu size nào vậy em?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "87ab58016919",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S287-T004",
+      "speaker": "A",
+      "text": "Medela Swing Maxi đi kèm phễu 21, 24 và 27 mm anh nhé. Em xác nhận đơn 1 máy giá 5.990.000đ, giao đến 31 Trần Hưng Đạo, quận 5, TP.HCM, thanh toán COD; dự kiến giao trong 1–2 ngày làm việc và miễn phí giao hàng. Anh xác nhận đơn này đúng chưa ạ?",
+      "spoken_text": "mê đê la xuynh mác xi đi kèm phễu hai mươi mốt, hai mươi tư và hai mươi bảy mi li mét anh nhé. Em xác nhận đơn một máy giá năm triệu chín trăm chín mươi nghìn, giao đến ba mươi mốt Trần Hưng Đạo, quận năm, thành phố Hồ Chí Minh, thanh toán cê ô đê. Dự kiến giao trong một đến hai ngày làm việc và miễn phí giao hàng. Anh xác nhận đơn này đúng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "467fe3747ac3",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "27 mm",
+          "spoken": "hai mươi bảy mi li mét",
+          "value": 27
+        },
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
+            "qty": 1,
+            "customer_phone": "0982141621",
+            "address": "31 Trần Hưng Đạo, quận 5, TP.HCM",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "list_price_vnd": 5990000,
+            "final_price_vnd": 5990000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S287-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn giúp anh nha.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn giúp anh nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f4c984654742",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S287-T006",
+      "speaker": "A",
+      "text": "Dạ đơn của anh là OD600006, dự kiến giao ngày 22/10; shop sẽ gọi xác nhận trước khi giao vì đơn COD trên 2.000.000đ ạ.",
+      "spoken_text": "Dạ đơn của anh là ô đê sáu trăm nghìn không trăm linh sáu, dự kiến giao ngày hai mươi hai tháng mười. Shop sẽ gọi xác nhận trước khi giao vì đơn cê ô đê trên hai triệu ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "56e8516d0a33",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600006",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh sáu",
+          "value": "OD600006"
+        },
+        {
+          "kind": "date",
+          "source": "22/10",
+          "spoken": "hai mươi hai tháng mười",
+          "value": "22/10"
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0982141621",
+            "sku": "SKU-MB-PUMP2",
+            "qty": 1,
+            "price_vnd": 5990000,
+            "payment": "COD",
+            "address": "31 Trần Hưng Đạo, quận 5, TP.HCM",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600006",
+            "status": "created",
+            "total_vnd": 5990000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S287-T007",
+      "speaker": "C",
+      "text": "Ok em, vụ pin dự phòng anh tự tìm hiểu nha. Cảm ơn em.",
+      "spoken_text": "ok em, vụ pin dự phòng anh tự tìm hiểu nha. Cảm ơn em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3660f517a61c",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J131",
+    "call": "call_2",
+    "persona_id": "khach_hoi_ngoai_tai_lieu",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Adam",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

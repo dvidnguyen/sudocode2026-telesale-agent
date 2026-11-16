@@ -1,0 +1,537 @@
+{
+  "session_id": "S312",
+  "journey_id": "J143",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C045",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0932568855",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-WF-RO9",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S312-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh hỏi máy Karofi 9 lõi, giá máy với bộ lõi thay bao nhiêu, còn hàng không?",
+      "spoken_text": "Alo em, hôm trước anh hỏi máy ka rô phi chín lõi, giá máy với bộ lõi thay bao nhiêu, còn hàng không?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "995c89bd4b17",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S312-T002",
+      "speaker": "A",
+      "text": "Anh Lâm, máy Karofi 9 lõi hôm nay giá 5.990.000đ và hiện còn hàng. Giá bộ lõi thay em sẽ xác minh riêng rồi báo anh; anh tiện nghe máy lúc nào để em gọi lại ạ?",
+      "spoken_text": "Anh Lâm, máy ka rô phi chín lõi hôm nay giá năm triệu chín trăm chín mươi nghìn và hiện còn hàng. Giá bộ lõi thay em sẽ xác minh riêng rồi báo anh; anh tiện nghe máy lúc nào để em gọi lại ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "df9df30d7cd0",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "customer_phone": "0932568855",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "list_price_vnd": 5990000,
+            "final_price_vnd": 5990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/phu-kien",
+            "query": "lõi lọc nước"
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S312-T003",
+      "speaker": "C",
+      "text": "Anh đang nghe đây, anh tính lấy máy với thêm một bộ lõi, báo giá bộ lõi rồi tổng tiền cho anh trước nha.",
+      "spoken_text": "Anh đang nghe đây, anh tính lấy máy với thêm một bộ lõi, báo giá bộ lõi rồi tổng tiền cho anh trước nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7ac3f6e90044",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S312-T004",
+      "speaker": "A",
+      "text": "Máy Karofi 9 lõi giá 5.990.000đ, bộ lõi thay RO 1-2-3 giá 390.000đ; cả hai hiện còn hàng, tổng là 6.380.000đ và được miễn phí giao hàng. Anh muốn lấy cả hai món này không ạ?",
+      "spoken_text": "Máy ka rô phi chín lõi giá năm triệu chín trăm chín mươi nghìn, bộ lõi thay rô một hai ba giá ba trăm chín mươi nghìn; cả hai hiện còn hàng, tổng là sáu triệu ba trăm tám mươi nghìn và được miễn phí giao hàng. Anh muốn lấy cả hai món này không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6634544dc73b",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        },
+        {
+          "kind": "money",
+          "source": "390.000đ",
+          "spoken": "ba trăm chín mươi nghìn",
+          "value": 390000
+        },
+        {
+          "kind": "money",
+          "source": "6.380.000đ",
+          "spoken": "sáu triệu ba trăm tám mươi nghìn",
+          "value": 6380000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/phu-kien",
+            "query": "lõi"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-WF-CORE",
+                "name": "Bộ lõi lọc thay thế RO 1-2-3",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 390000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-CORE",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-WF-CORE",
+            "in_stock": true,
+            "qty": 60
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-WF-RO9",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-WF-CORE",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0932568855",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-WF-RO9",
+                "list_price_vnd": 5990000,
+                "final_price_vnd": 5990000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-WF-CORE",
+                "list_price_vnd": 390000,
+                "final_price_vnd": 390000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-WF-RO9",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  5990000
+                ],
+                "line_total_vnd": 5990000
+              },
+              {
+                "sku": "SKU-WF-CORE",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  390000
+                ],
+                "line_total_vnd": 390000
+              }
+            ],
+            "total_vnd": 6380000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S312-T005",
+      "speaker": "C",
+      "text": "Ừ, anh lấy cả hai nha, giao tới 77 Hùng Vương, phường Phú Hội, Huế; anh trả tiền khi nhận.",
+      "spoken_text": "Ừ, anh lấy cả hai nha, giao tới bảy mươi bảy Hùng Vương, phường Phú Hội, Huế; anh trả tiền khi nhận.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "69a9a6ea0c30",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S312-T006",
+      "speaker": "A",
+      "text": "Anh xác nhận giúp em: một máy lọc nước RO Karofi 9 lõi giá 5.990.000đ và một bộ lõi thay RO 1-2-3 giá 390.000đ, tổng 6.380.000đ, miễn phí giao hàng; giao đến 77 Hùng Vương, phường Phú Hội, Huế, thanh toán khi nhận hàng, dự kiến giao trong 2–4 ngày làm việc. Đúng đơn này không ạ?",
+      "spoken_text": "Anh xác nhận giúp em: một máy lọc nước rô ka rô phi chín lõi giá năm triệu chín trăm chín mươi nghìn và một bộ lõi thay rô một hai ba giá ba trăm chín mươi nghìn, tổng sáu triệu ba trăm tám mươi nghìn, miễn phí giao hàng; giao đến bảy mươi bảy Hùng Vương, phường Phú Hội, Huế, thanh toán khi nhận hàng, dự kiến giao trong hai đến bốn ngày làm việc. Đúng đơn này không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e31521718359",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        },
+        {
+          "kind": "money",
+          "source": "390.000đ",
+          "spoken": "ba trăm chín mươi nghìn",
+          "value": 390000
+        },
+        {
+          "kind": "money",
+          "source": "6.380.000đ",
+          "spoken": "sáu triệu ba trăm tám mươi nghìn",
+          "value": 6380000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-CORE",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-WF-CORE",
+            "in_stock": true,
+            "qty": 60
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-WF-RO9",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-WF-CORE",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0932568855",
+            "address": "77 Hùng Vương, phường Phú Hội, Huế",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-WF-RO9",
+                "list_price_vnd": 5990000,
+                "final_price_vnd": 5990000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-WF-CORE",
+                "list_price_vnd": 390000,
+                "final_price_vnd": 390000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-WF-RO9",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  5990000
+                ],
+                "line_total_vnd": 5990000
+              },
+              {
+                "sku": "SKU-WF-CORE",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  390000
+                ],
+                "line_total_vnd": 390000
+              }
+            ],
+            "total_vnd": 6380000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S312-T007",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em.",
+      "spoken_text": "Ừ đúng rồi em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2ccd2ba4b98a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "mặt hàng và số lượng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "phương thức thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S312-T008",
+      "speaker": "A",
+      "text": "Đơn của anh đã tạo thành công, mã OD600003, tổng 6.380.000đ; dự kiến giao ngày 24/10. Vì đơn COD trên 2.000.000đ, bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_text": "Đơn của anh đã tạo thành công, mã ô đê sáu trăm nghìn không trăm linh ba, tổng sáu triệu ba trăm tám mươi nghìn; dự kiến giao ngày hai mươi tư tháng mười. Vì đơn cê ô đê trên hai triệu, bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a6b7d4cceb75",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600003",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh ba",
+          "value": "OD600003"
+        },
+        {
+          "kind": "money",
+          "source": "6.380.000đ",
+          "spoken": "sáu triệu ba trăm tám mươi nghìn",
+          "value": 6380000
+        },
+        {
+          "kind": "date",
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0932568855",
+            "lines": [
+              {
+                "sku": "SKU-WF-RO9",
+                "qty": 1,
+                "price_vnd": 5990000
+              },
+              {
+                "sku": "SKU-WF-CORE",
+                "qty": 1,
+                "price_vnd": 390000
+              }
+            ],
+            "payment": "COD",
+            "address": "77 Hùng Vương, phường Phú Hội, Huế",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600003",
+            "status": "created",
+            "total_vnd": 6380000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S312-T009",
+      "speaker": "C",
+      "text": "Ừ, ok em, cảm ơn em nha.",
+      "spoken_text": "Ừ, ok em, cảm ơn em nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1b93d9c2dd33",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J143",
+    "call": "call_2",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chot_don",
+    "n_turns": 9,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Quang Sơn",
+      "dialect": "trung",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

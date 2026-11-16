@@ -1,0 +1,256 @@
+{
+  "session_id": "S072",
+  "journey_id": "J034",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C034",
+  "persona_id": "hai_nguoi_chung_sdt",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0958421083",
+  "call_date": "2026-10-22",
+  "target_sku": "SKU-WF-RO9",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S072-T001",
+      "speaker": "C",
+      "text": "Alo em, cô muốn lấy 1 máy Karofi 9 lõi, giao về 75 Trần Hưng Đạo, Ninh Kiều, Cần Thơ, trả tiền khi nhận hàng nha.",
+      "spoken_text": "Alo em, cô muốn lấy một máy ka rô phi chín lõi, giao về bảy mươi lăm Trần Hưng Đạo, Ninh Kiều, Cần Thơ, trả tiền khi nhận hàng nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8110032e89db",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S072-T002",
+      "speaker": "A",
+      "text": "Dạ cô Loan, máy Karofi 9 lõi còn hàng ạ. Giá hôm nay là 5.990.000đ, được miễn phí giao và thu hộ COD 0đ; giao về 75 Trần Hưng Đạo, Ninh Kiều, Cần Thơ thì dự kiến 2–4 ngày làm việc ạ.",
+      "spoken_text": "Dạ cô Loan, máy ka rô phi chín lõi còn hàng ạ. Giá hôm nay là năm triệu chín trăm chín mươi nghìn, được miễn phí giao và thu hộ cê ô đê không đồng; giao về bảy mươi lăm Trần Hưng Đạo, Ninh Kiều, Cần Thơ thì dự kiến hai đến bốn ngày làm việc ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "90cb287aaab5",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "qty": 1,
+            "customer_phone": "0958421083",
+            "address": "75 Trần Hưng Đạo, Ninh Kiều, Cần Thơ",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "list_price_vnd": 5990000,
+            "final_price_vnd": 5990000,
+            "applied_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S072-T003",
+      "speaker": "C",
+      "text": "Ok em, chốt cho cô 1 máy nha.",
+      "spoken_text": "ok em, chốt cho cô một máy nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "882d330544d6",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S072-T004",
+      "speaker": "A",
+      "text": "Dạ cô Loan, em đã lên đơn OD600018 cho 1 máy Karofi 9 lõi, tổng 5.990.000đ, thanh toán COD, giao về 75 Trần Hưng Đạo, Ninh Kiều, Cần Thơ dự kiến 28/10 ạ. Đơn COD này bên em sẽ gọi xác nhận trước khi giao, cô nghe máy giúp em nhé.",
+      "spoken_text": "Dạ cô Loan, em đã lên đơn ô đê sáu trăm nghìn không trăm mười tám cho một máy ka rô phi chín lõi, tổng năm triệu chín trăm chín mươi nghìn, thanh toán cê ô đê, giao về bảy mươi lăm Trần Hưng Đạo, Ninh Kiều, Cần Thơ dự kiến hai mươi tám tháng mười ạ. Đơn cê ô đê này bên em sẽ gọi xác nhận trước khi giao, cô nghe máy giúp em nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "051b05ded1b0",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600018",
+          "spoken": "ô đê sáu trăm nghìn không trăm mười tám",
+          "value": "OD600018"
+        },
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        },
+        {
+          "kind": "date",
+          "source": "28/10",
+          "spoken": "hai mươi tám tháng mười",
+          "value": "28/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "qty": 1,
+            "customer_phone": "0958421083",
+            "address": "75 Trần Hưng Đạo, Ninh Kiều, Cần Thơ",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "list_price_vnd": 5990000,
+            "final_price_vnd": 5990000,
+            "applied_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0958421083",
+            "sku": "SKU-WF-RO9",
+            "qty": 1,
+            "price_vnd": 5990000,
+            "payment": "COD",
+            "address": "75 Trần Hưng Đạo, Ninh Kiều, Cần Thơ",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "order_id": "OD600018",
+            "status": "created",
+            "total_vnd": 5990000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-28"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S072-T005",
+      "speaker": "C",
+      "text": "Ok em, cô nghe máy được, có gì cứ gọi cô nha.",
+      "spoken_text": "ok em, cô nghe máy được, có gì cứ gọi cô nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8a5c9d159048",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J034",
+    "call": "call_3",
+    "persona_id": "hai_nguoi_chung_sdt",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "outcome": "chot_don",
+    "n_turns": 5,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

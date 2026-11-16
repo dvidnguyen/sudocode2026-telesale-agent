@@ -148,10 +148,25 @@ async def seed_history(memory: LongTermMemory, customer_id: str, sessions: list[
 # ----------------------------------------------------------------------------- one scenario
 async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log, closing_turn: bool = True,
                        *, c5=None, execution_id: str | None = None, feedback=None) -> list[dict]:
+class ScriptedTurns:
+    """The scenario's own customer turns, one per agent reply (C.4), then the closing turn ("") if asked."""
+
+    def __init__(self, call: dict, closing_turn: bool):
+        self._turns = customer_turns(call) + ([""] if closing_turn else [])
+
+    def next(self, agent_text: str | None, rows: list[dict]) -> str | None:
+        """Next customer text after the agent said `agent_text` (None before the first turn); None ends the call."""
+        return self._turns.pop(0) if self._turns else None
+
+
+async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log, closing_turn: bool = True,
+                       customer: Callable[[dict, str, dict], object] | None = None) -> list[dict]:
     """All calls of one scenario in one config → trace rows (validated).
 
     `closing_turn` (BTC 11/2026): after the last customer turn one more agent turn with an empty `customer_text`,
-    so the agent can read the order back and call `order.create`."""
+    so the agent can read the order back and call `order.create`.
+    `customer(scn, call_name, call)`: the source of customer turns, an object with `next(agent_text, rows)`; default
+    the scripted `customer_turns` (C.4); M2 passes the customer simulator (`simulator.m2`)."""
     sid = scn["scenario_id"]
     dates = call_dates(scn["calls"])
     rows: list[dict] = []
@@ -194,8 +209,12 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                 if customer["status"] == "known" and memory is not None:
                     n = await seed_history(memory, customer["customer_id"], seed_of(scn), log)
                     log(f"[{config}] {sid} seed_history: {n} session(s)")
+                known = resolve(identity, agent.crm)  # the first call's channel identity (a shared phone alone is ambiguous)
+                if known["status"] == "known" and memory is not None:
+                    n = await seed_history(memory, known["customer_id"], seed_of(scn), log)
+                    log(f"[{config}] {sid} seed_history: {n} session(s) → {known['customer_id']}")
                 else:
-                    log(f"[{config}] {sid} seed_history skipped (customer {customer['status']}, memory={'yes' if memory else 'no'})")
+                    log(f"[{config}] {sid} seed_history skipped (customer {known['status']}, memory={'yes' if memory else 'no'})")
             first_call = False
             t0 = time.perf_counter()
             brief = await agent.start_call(session, identity, on, channel)
@@ -213,6 +232,10 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
             for i, text in enumerate(customer_turns(call) + ([""] if closing_turn else []), 1):
                 if c5:
                     await c5.mark_changed(c5_identity)
+            source = customer(scn, call_name, call) if customer else ScriptedTurns(call, closing_turn)
+            i, reply = 0, None
+            while (text := source.next(reply, call_rows)) is not None:
+                i += 1
                 t0, first, chunks = time.perf_counter(), None, []
                 async for chunk in agent.respond_stream(session, text):
                     if first is None:
@@ -242,6 +265,10 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                            "model": model_label() if i == 1 else None,
                            "tokens": _tokens(turn_msgs),
                            "route": (state.get("route") or {}).get("intent"),
+                           "retrieval": state.get("retrieval") or None,
+                           "guard": state.get("guard_events") or None,
+                           "judge": notes.get("judge"),
+                           "judge_tool": state.get("judge_events") or None,
                            "brief": ({"must_not_ask": brief.get("must_not_ask"), "facts": sorted(brief.get("profile_facts") or {}),
                                       "products": [p.get("sku") for p in brief.get("products_advised") or []],
                                       "blockers": brief.get("open_blockers")} if (i == 1 and brief) else None),
@@ -268,6 +295,7 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
 
 async def run_all(scenarios: list[dict], config: str, out: Path, run_id: str, make_agent, log: Log,
                   closing_turn: bool = True, parallel: int = 1, *, c5=None, feedback_out: Path | None = None) -> list[dict]:
+                  closing_turn: bool = True, parallel: int = 1, customer=None) -> list[dict]:
     """Every scenario in one config; the trace is written after each scenario (a crash keeps what ran).
 
     `parallel` scenarios run at a time (each has its own Postgres schema, MCP servers and mock-tool state, so
@@ -288,6 +316,7 @@ async def run_all(scenarios: list[dict], config: str, out: Path, run_id: str, ma
             try:
                 done[i] = await run_scenario(scn, config, run_id, make_agent, log, closing_turn,
                                              c5=c5, execution_id=execution_id, feedback=feedback)
+                done[i] = await run_scenario(scn, config, run_id, make_agent, log, closing_turn, customer)
             except ProviderUnavailable:
                 raise  # no balance / bad key: stop the whole run, the traces so far are kept
             except Exception as exc:  # one scenario must not take the run down
@@ -350,7 +379,9 @@ def production_agents(*, retriever=None, observer=None, base_uri: str | None = N
 
 
 def file_logger(path: Path | None):
-    """Print + append to `path` (run.log)."""
+    """Print + append to `path` (run.log). Creates the folder: `--out runs/full.jsonl` on a fresh clone has no `runs/`."""
+    if path:
+        path.parent.mkdir(parents=True, exist_ok=True)
     f = path.open("a", encoding="utf-8") if path else None
 
     def log(msg: str) -> None:

@@ -1,0 +1,248 @@
+{
+  "session_id": "S121",
+  "journey_id": "J051",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C012",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0922264686",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-JK-WND",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S121-T001",
+      "speaker": "C",
+      "text": "Alo em, áo khoác gió Windbreak size M màu đen giá bao nhiêu thế em?",
+      "spoken_text": "Alo em, áo khoác gió uynh brếch size M màu đen giá bao nhiêu thế em?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1c8e21ab08e8",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S121-T002",
+      "speaker": "A",
+      "text": "Dạ anh Khoa, áo khoác gió Windbreak size M màu đen hôm nay là 690.000đ ạ. Size M màu đen đang có sẵn, em có thể hỗ trợ anh chốt luôn nếu anh muốn.",
+      "spoken_text": "Dạ anh Khoa, áo khoác gió uynh brếch size M màu đen hôm nay là sáu trăm chín mươi nghìn ạ. Size M màu đen đang có sẵn, em có thể hỗ trợ anh chốt luôn nếu anh muốn.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9ab57745512d",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "690.000đ",
+          "spoken": "sáu trăm chín mươi nghìn",
+          "value": 690000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Windbreak",
+            "category": "thoi-trang/ao-khoac"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-JK-WND",
+                "name": "Áo khoác gió Windbreak",
+                "category": "thoi-trang/ao-khoac",
+                "list_price_vnd": 690000,
+                "attributes": {
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-JK-WND-S-DEN",
+                    "size": "S",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-S-NAVY",
+                    "size": "S",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-S-BE",
+                    "size": "S",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-DEN",
+                    "size": "M",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-NAVY",
+                    "size": "M",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-BE",
+                    "size": "M",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-DEN",
+                    "size": "L",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-NAVY",
+                    "size": "L",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-BE",
+                    "size": "L",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-DEN",
+                    "size": "XL",
+                    "color": "den",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-NAVY",
+                    "size": "XL",
+                    "color": "navy",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-BE",
+                    "size": "XL",
+                    "color": "be",
+                    "price_delta_vnd": 40000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S121-T003",
+      "speaker": "C",
+      "text": "Ừ, màu đen thì anh thấy hơi khó phối. Có màu be không em, với size L thì mặc thêm áo bên trong có vừa không?",
+      "spoken_text": "Ừ, màu đen thì anh thấy hơi khó phối. Có màu be không em, với size L thì mặc thêm áo bên trong có vừa không?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c198212cea55",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S121-T004",
+      "speaker": "A",
+      "text": "Dạ có màu be anh nhé, size L cũng mặc thêm áo bên trong được ạ. Anh muốn em giữ mẫu Windbreak size L màu be để em lên đơn luôn không ạ?",
+      "spoken_text": "Dạ có màu be anh nhé, size L cũng mặc thêm áo bên trong được ạ. Anh muốn em giữ mẫu uynh brếch size L màu be để em lên đơn luôn không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "71e7229f9f4d",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S121-T005",
+      "speaker": "C",
+      "text": "Ừ, để anh xem thêm đã em, cuối tháng có lương anh gọi lại nhé.",
+      "spoken_text": "Ừ, để anh xem thêm đã em, cuối tháng có lương anh gọi lại nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d9cb7e101857",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S121-T006",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0922264686",
+            "callback_at": "2026-10-30T10:00",
+            "note": "Khách hẹn cuối tháng gọi lại để xem tiếp áo khoác gió Windbreak size L màu be."
+          },
+          "result": {
+            "callback_id": "CB0001",
+            "customer_phone": "0922264686",
+            "callback_at": "2026-10-30T10:00",
+            "moved_from": null,
+            "note": "Khách hẹn cuối tháng gọi lại để xem tiếp áo khoác gió Windbreak size L màu be."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J051",
+    "call": "call_1",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Thanh Bình",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

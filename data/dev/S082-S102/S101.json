@@ -1,0 +1,227 @@
+{
+  "session_id": "S101",
+  "journey_id": "J044",
+  "session_no": 2,
+  "session_count": 3,
+  "customer_id": "C044",
+  "persona_id": "khach_hoi_nhieu_khong_mua",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0979511174",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-XM-4P",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S101-T001",
+      "speaker": "C",
+      "text": "Alo em, so với Samsung AX40 thì con này lọc mùi tốt hơn không em?",
+      "spoken_text": "Alo em, so với sam sung a ích bốn mươi thì con này lọc mùi tốt hơn không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "622866840d06",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S101-T002",
+      "speaker": "A",
+      "text": "Dạ chị Hiền, Samsung AX40 có than hoạt tính nên xử lý mùi tốt hơn mẫu Xiaomi Smart 4 Pro này ạ. Nếu chị ưu tiên lọc mùi, em có thể báo luôn giá hôm nay của Samsung AX40 cho chị nhé?",
+      "spoken_text": "Dạ chị Hiền, sam sung a ích bốn mươi có than hoạt tính nên xử lý mùi tốt hơn mẫu xao mi smart bốn pro này ạ. Nếu chị ưu tiên lọc mùi, em có thể báo luôn giá hôm nay của sam sung a ích bốn mươi cho chị nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f92fa0b61ba9",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S101-T003",
+      "speaker": "C",
+      "text": "Em chắc không? Chị đang so sánh thôi, để chị xem thêm.",
+      "spoken_text": "Em chắc không? Chị đang so sánh thôi, để chị xem thêm.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f3f2b90ab9c8",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S101-T004",
+      "speaker": "A",
+      "text": "Dạ chị Hiền, em ghi nhận chị đang so sánh thêm ạ. Khi nào chị tiện, em gọi lại cho chị lúc 10 giờ sáng ngày 18/10 được không ạ?",
+      "spoken_text": "Dạ chị Hiền, em ghi nhận chị đang so sánh thêm ạ. Khi nào chị tiện, em gọi lại cho chị lúc mười giờ sáng ngày mười tám tháng mười được không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b869310be642",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        },
+        {
+          "kind": "date",
+          "source": "18/10",
+          "spoken": "mười tám tháng mười",
+          "value": "18/10"
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S101-T005",
+      "speaker": "C",
+      "text": "10 giờ ngày 18/10 em gọi lại cho chị nha.",
+      "spoken_text": "mười giờ ngày mười tám tháng mười em gọi lại cho chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "73242da16ea1",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        },
+        {
+          "kind": "date",
+          "source": "18/10",
+          "spoken": "mười tám tháng mười",
+          "value": "18/10"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S101-T006",
+      "speaker": "A",
+      "text": "Dạ chị Hiền, em đã hẹn gọi lại chị lúc 10 giờ sáng ngày 18/10 ạ. Khi đó em sẽ nhắc lại đúng phần chị đang so sánh giữa Samsung AX40 và Xiaomi Smart 4 Pro nhé.",
+      "spoken_text": "Dạ chị Hiền, em đã hẹn gọi lại chị lúc mười giờ sáng ngày mười tám tháng mười ạ. Khi đó em sẽ nhắc lại đúng phần chị đang so sánh giữa sam sung a ích bốn mươi và xao mi smart bốn pro nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "87a37d3452a5",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        },
+        {
+          "kind": "date",
+          "source": "18/10",
+          "spoken": "mười tám tháng mười",
+          "value": "18/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0979511174",
+            "callback_at": "2026-10-18T10:00",
+            "note": "Khách đang so sánh thêm Samsung AX40 với Xiaomi Smart 4 Pro"
+          },
+          "result": {
+            "callback_id": "CB0052",
+            "customer_phone": "0979511174",
+            "callback_at": "2026-10-18T10:00",
+            "moved_from": null,
+            "note": "Khách đang so sánh thêm Samsung AX40 với Xiaomi Smart 4 Pro"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S101-T007",
+      "speaker": "C",
+      "text": "Ok em, để chị xem thêm.",
+      "spoken_text": "ok em, để chị xem thêm.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8ccff097cd8b",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S101-T008",
+      "speaker": "A",
+      "text": "Dạ chị Hiền, em ghi nhận lịch 10 giờ sáng ngày 18/10 rồi ạ. Khi chị tiện, em sẽ nhắc lại phần chị đang so sánh giữa Samsung AX40 và Xiaomi Smart 4 Pro nhé.",
+      "spoken_text": "Dạ chị Hiền, em ghi nhận lịch mười giờ sáng ngày mười tám tháng mười rồi ạ. Khi chị tiện, em sẽ nhắc lại phần chị đang so sánh giữa sam sung a ích bốn mươi và xao mi smart bốn pro nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "18c6d20c2ff4",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        },
+        {
+          "kind": "date",
+          "source": "18/10",
+          "spoken": "mười tám tháng mười",
+          "value": "18/10"
+        }
+      ],
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "blocked customer turn repeating an earlier turn",
+    "blocked repeated schedule.callback 2026-10-18T10:00",
+    "blocked agent reply repeating an earlier turn"
+  ],
+  "simulator_log": {
+    "scenario_id": "J044",
+    "call": "call_2",
+    "persona_id": "khach_hoi_nhieu_khong_mua",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 8,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

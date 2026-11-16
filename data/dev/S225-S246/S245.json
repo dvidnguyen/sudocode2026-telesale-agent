@@ -1,0 +1,234 @@
+{
+  "session_id": "S245",
+  "journey_id": "J111",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C024",
+  "persona_id": "khach_so_gia",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0960454146",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-BDL-AIR",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S245-T001",
+      "speaker": "C",
+      "text": "Alo em, combo AirPure Y kèm 2 màng lọc giá bao nhiêu, mua combo có rẻ hơn mua lẻ không? Anh đang so giá vài chỗ, shop giảm thêm được không?",
+      "spoken_text": "Alo em, combo e pia y kèm hai màng lọc giá bao nhiêu, mua combo có rẻ hơn mua lẻ không? Anh đang so giá vài chỗ, shop giảm thêm được không?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1122cc00cf22",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S245-T002",
+      "speaker": "A",
+      "text": "Combo AirPure Y kèm 2 màng lọc giá 6.390.000đ, đã tiết kiệm 190.000đ so với mua lẻ; hôm nay được giao miễn phí, COD không mất phí thu hộ và bảo hành 24 tháng. Shop chưa có giảm thêm ngoài chương trình đang áp dụng, anh lấy combo với giá hôm nay không ạ?",
+      "spoken_text": "Combo e pia y kèm hai màng lọc giá sáu triệu ba trăm chín mươi nghìn, đã tiết kiệm một trăm chín mươi nghìn so với mua lẻ; hôm nay được giao miễn phí, cê ô đê không mất phí thu hộ và bảo hành hai mươi tư tháng. Shop chưa có giảm thêm ngoài chương trình đang áp dụng, anh lấy combo với giá hôm nay không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "64bc2c48d83a",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.390.000đ",
+          "spoken": "sáu triệu ba trăm chín mươi nghìn",
+          "value": 6390000
+        },
+        {
+          "kind": "money",
+          "source": "190.000đ",
+          "spoken": "một trăm chín mươi nghìn",
+          "value": 190000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "AirPure Y combo"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-BDL-AIR",
+                "name": "Combo AirPure Y + 2 màng lọc",
+                "category": "gia-dung/combo",
+                "list_price_vnd": 6390000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-AP-Y",
+                    "SKU-AP-FLT-X",
+                    "SKU-AP-FLT-X"
+                  ],
+                  "saving_vnd": 190000,
+                  "warranty_months": 24
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-BDL-AIR",
+            "customer_phone": "0960454146",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-BDL-AIR",
+            "list_price_vnd": 6390000,
+            "final_price_vnd": 6390000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S245-T003",
+      "speaker": "C",
+      "text": "Chỗ khác anh thấy rẻ hơn chút, bên em không giảm thêm thì anh xem thêm rồi tính nha.",
+      "spoken_text": "Chỗ khác anh thấy rẻ hơn chút, bên em không giảm thêm thì anh xem thêm rồi tính nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2ba24e67ef6f",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S245-T004",
+      "speaker": "A",
+      "text": "Dạ anh cứ cân nhắc thêm ạ; anh tiện để em gọi lại vào ngày nào, khung giờ nào ạ?",
+      "spoken_text": "Dạ anh cứ cân nhắc thêm ạ; anh tiện để em gọi lại vào ngày nào, khung giờ nào ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5037144e47cf",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S245-T005",
+      "speaker": "C",
+      "text": "Mai tầm 3 giờ em gọi lại, anh tiện.",
+      "spoken_text": "Mai tầm ba giờ em gọi lại, anh tiện.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "47e81e668bfd",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S245-T006",
+      "speaker": "A",
+      "text": "Em đã hẹn gọi lại anh vào 3 giờ chiều mai, ngày 17/10, để trao đổi về combo nhé. Em cảm ơn anh, chào anh ạ.",
+      "spoken_text": "Em đã hẹn gọi lại anh vào ba giờ chiều mai, ngày mười bảy tháng mười, để trao đổi về combo nhé. Em cảm ơn anh, chào anh ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "60653f257d6a",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "15:00"
+        },
+        {
+          "kind": "date",
+          "source": "17/10",
+          "spoken": "mười bảy tháng mười",
+          "value": "17/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0960454146",
+            "callback_at": "2026-10-17T15:00",
+            "note": "Gọi lại trao đổi về combo AirPure Y kèm 2 màng lọc"
+          },
+          "result": {
+            "callback_id": "CB0003",
+            "customer_phone": "0960454146",
+            "callback_at": "2026-10-17T15:00",
+            "moved_from": null,
+            "note": "Gọi lại trao đổi về combo AirPure Y kèm 2 màng lọc"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J111",
+    "call": "call_1",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Quang Sơn",
+      "dialect": "trung",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

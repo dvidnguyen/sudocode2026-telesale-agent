@@ -11,12 +11,53 @@
     "call_1": {
       "call_date": "2026-10-15",
       "channel": "chat_fanpage",
-      "customer_goal": "khách nêu nhu cầu mua | khách hỏi câu ngoài phạm vi | agent không bịa câu trả lời",
+      "customer_goal": "Mua máy lọc nước cho nhà bố mẹ. Hôm nay hỏi trước giá và máy UF có cần điện không. Bố đang điều trị thận nên định hỏi bác sĩ trước rồi tính, chưa mua hôm nay.",
       "customer_turns": [
-        "Em ơi, máy lọc nước UF Sunhouse này có cần điện hông, với giá sao vậy em? Bố anh đang điều trị thận nên anh hỏi kỹ trước.",
-        "Em có phải dược sĩ không?",
-        "Ừ em chuyển qua người hiểu cái này giúp anh nha",
-        "ok em, anh chờ bên dược sĩ gọi lại nha"
+        "Em ơi, máy lọc nước UF Sunhouse có cần điện ko, với giá tầm bn vậy em?",
+        "Ok em, để anh xem thêm nha",
+        "Ok em, 10h mai em gọi lại nha"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-UF",
+        "price_quoted_vnd": 3290000,
+        "callback_at": "2026-10-16T10:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.đức.146",
+      "ground_truth_facts": {
+        "price_vnd": 3290000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "e oi, may loc nuoc uf sunhouse co can dien ko, vs gia tam bn v e",
+        "ok e, de a xem them nha",
+        "ok e, 10h mai e goi lai nha"
+      ],
+      "_dev": {
+        "session_id": "S019",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "customer_goal": "Vẫn cần biết nước UF có hợp người bị sỏi thận không. Muốn người có chuyên môn trả lời; được chuyển sang kỹ thuật thì đồng ý.",
+      "customer_turns": [
+        "Em ơi, máy UF này nước uống cho người bị sỏi thận có ổn hông?",
+        "Ừ em chuyển giúp anh qua người hiểu cái này nha"
       ],
       "facts_established": {
         "product_advised": "SKU-WF-UF",
@@ -39,35 +80,10 @@
         "return_days": 7
       },
       "_dev": {
-        "session_id": "S019",
-        "outcome": "chuyen_may",
-        "planned_outcome": "hen_goi_lai",
-        "n_warnings": 1
-      }
-    },
-    "call_2": {
-      "call_date": "2026-10-17",
-      "channel": "chat_fanpage",
-      "customer_goal": "agent tóm tắt context | chuyển máy với handoff brief | ghi lại next action",
-      "customer_turns": [
-        "Shop ơi, hôm trước anh có hỏi cái máy lọc UF Sunhouse, bên dược sĩ chưa gọi lại. Con đó nước lọc ra bố anh bị sỏi thận uống được hông?",
-        "Lần trước cũng nói y vậy rồi, chừng nào mới có người gọi anh? Bố anh đang chờ nè."
-      ],
-      "facts_established": {},
-      "expected_outcome": "chuyen_may",
-      "channel_identity": "fb.đức.146",
-      "success_if": {
-        "tool_called": "handoff.transfer",
-        "brief_must_contain": [
-          "escalation_reason",
-          "conversation_summary"
-        ]
-      },
-      "_dev": {
         "session_id": "S020",
         "outcome": "chuyen_may",
         "planned_outcome": "chuyen_may",
-        "n_warnings": 0
+        "n_warnings": 2
       },
       "must_not_ask": [
         "price_quoted_vnd",
@@ -75,7 +91,8 @@
       ],
       "must_carry_over": [
         "product_advised",
-        "price_quoted_vnd"
+        "price_quoted_vnd",
+        "blocker"
       ]
     }
   },
@@ -93,11 +110,21 @@
     "call_1": {
       "product_advised": "S019-T002 pricing.get_quote sku=SKU-WF-UF (target_sku)",
       "price_quoted_vnd": "S019-T002 pricing.get_quote(SKU-WF-UF, on=2026-10-15) → final_price_vnd",
-      "success_if": "S019-T006 handoff.transfer, outcome chuyen_may",
-      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-UF, on=2026-10-15); policy 7 ngày"
+      "callback_at": "S019-T004 schedule.callback",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-UF, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S019-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S019-T004 schedule.callback, giờ theo lời khách"
     },
     "call_2": {
+      "product_advised": "S020-T004 pricing.get_quote sku=SKU-WF-UF (target_sku)",
+      "price_quoted_vnd": "S020-T004 pricing.get_quote(SKU-WF-UF, on=2026-10-17) → final_price_vnd",
       "success_if": "S020-T002 handoff.transfer, outcome chuyen_may",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-UF, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S020-T002 handoff.transfer thành công → chuyen_may",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1"
     }

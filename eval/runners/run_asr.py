@@ -25,10 +25,20 @@ import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ASR_DIR = ROOT / "BTC-Data-Vong1-TEAMS" / "data" / "asr_team"
+# Audio sets: the team's hotline audio, or BTC's D01–D04 read from the recording script (simulator/audio/btc_set.py).
+SETS = {"team": ROOT / "data" / "asr_team",
+        "btc": ROOT / "data" / "asr_btc"}
+ASR_DIR = SETS["team"]
 AUDIO_48K = ASR_DIR / "audio"
 AUDIO_16K = ASR_DIR / "audio16k"
 RUNS = ASR_DIR / "runs"
+
+
+def use_set(name: str) -> None:
+    """Point the module paths at one audio set."""
+    global ASR_DIR, AUDIO_48K, AUDIO_16K, RUNS
+    ASR_DIR = SETS[name]
+    AUDIO_48K, AUDIO_16K, RUNS = ASR_DIR / "audio", ASR_DIR / "audio16k", ASR_DIR / "runs"
 MODELS = ROOT.parent / "asr-models"
 
 # Fixed model-selection subset: 5 Bắc + 5 Nam customers, prices and order ids, no hard cases (J051+).
@@ -133,9 +143,14 @@ def main() -> None:
     ap.add_argument("--config", required=True, choices=sorted(CONFIGS))
     ap.add_argument("--sessions", nargs="*")
     ap.add_argument("--subset", choices=["select", "all"], default="select")
+    ap.add_argument("--set", choices=sorted(SETS), default="team", help="btc = D01–D04 (data/asr_btc), all files")
     a = ap.parse_args()
     cfg = CONFIGS[a.config]
-    ids = a.sessions or (SELECT if a.subset == "select" else sorted(p.stem for p in AUDIO_48K.glob("S*.wav")))
+    use_set(a.set)
+    if a.set == "btc":
+        ids = a.sessions or sorted(p.stem for p in AUDIO_48K.glob("D*.wav"))
+    else:
+        ids = a.sessions or (SELECT if a.subset == "select" else sorted(p.stem for p in AUDIO_48K.glob("S*.wav")))
     files = [to_16k(i) for i in ids]
     asr_config = None
     if cfg["backend"] == "core_asr":

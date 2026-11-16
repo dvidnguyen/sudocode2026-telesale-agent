@@ -7,6 +7,7 @@ Ids are UUIDv7 strings (`new_id()`). customer_id / session_id are BTC codes (C00
 from __future__ import annotations
 
 import os
+import threading
 import time
 import uuid
 from datetime import date
@@ -51,7 +52,7 @@ CREATE TABLE IF NOT EXISTS episode_events (
     turn INTEGER,
     type TEXT NOT NULL,
     payload JSONB NOT NULL DEFAULT '{}',
-    source TEXT NOT NULL,          -- 'tool' | 'llm'
+    source TEXT NOT NULL,          -- 'tool' | 'llm' | 'rule'
     ref_event_id TEXT REFERENCES episode_events (id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_events_customer ON episode_events (customer_id, type);
@@ -66,12 +67,24 @@ CREATE TABLE IF NOT EXISTS forgotten (
 """
 
 
+_uuid7_lock = threading.Lock()
+_uuid7_last = [0, 0]  # [unix ms, 12-bit counter] of the last id this process made
+
+
 def _uuid7_fallback() -> uuid.UUID:
-    """UUIDv7 per RFC 9562 for Python < 3.14: 48-bit Unix ms + 74 random bits.
-    Not monotonic within the same ms (3.14's uuid7 has a counter, so it is)."""
-    value = (time.time_ns() // 1_000_000) << 80 | int.from_bytes(os.urandom(10), "big")
-    value = (value & ~(0xF << 76)) | (0x7 << 76)  # version 7
-    value = (value & ~(0x3 << 62)) | (0x2 << 62)  # variant RFC 9562
+    """UUIDv7 per RFC 9562 for Python < 3.14: 48-bit Unix ms, 12-bit counter in rand_a (method 1), 62 random bits.
+    Monotonic within the process like 3.14's `uuid.uuid7`: same ms → counter + 1 (random start with the top bit clear,
+    so 2048+ ids fit in one ms); counter full or clock gone back → the next ms."""
+    with _uuid7_lock:
+        ms = time.time_ns() // 1_000_000
+        if ms > _uuid7_last[0]:
+            _uuid7_last[:] = [ms, int.from_bytes(os.urandom(2), "big") & 0x7FF]
+        elif _uuid7_last[1] < 0xFFF:
+            _uuid7_last[1] += 1
+        else:
+            _uuid7_last[:] = [_uuid7_last[0] + 1, 0]
+        ms, counter = _uuid7_last
+    value = ms << 80 | 0x7 << 76 | counter << 64 | 0x2 << 62 | int.from_bytes(os.urandom(8), "big") >> 2
     return uuid.UUID(int=value)
 
 

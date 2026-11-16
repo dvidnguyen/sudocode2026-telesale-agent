@@ -1,0 +1,121 @@
+{
+  "session_id": "S098",
+  "journey_id": "J043",
+  "session_no": 2,
+  "session_count": 3,
+  "customer_id": "C043",
+  "persona_id": "khach_so_gia",
+  "region": "trung",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.tiến.352",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-XM-4L",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S098-T001",
+      "speaker": "C",
+      "text": "Ok em, giờ tiện thì em gọi lại cho anh nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S098-T002",
+      "speaker": "A",
+      "text": "Dạ anh Tiến, em đã hẹn lại lúc 10 giờ sáng hôm nay rồi ạ. Nếu anh muốn, em nhắc lại đúng mẫu Xiaomi Smart 4 Lite và giá hôm nay cho mình luôn nhé?",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0994157718",
+            "callback_at": "2026-10-17T10:00",
+            "note": "Khách nói giờ tiện thì gọi lại; tiếp nối trao đổi về máy lọc không khí Xiaomi Smart 4 Lite."
+          },
+          "result": {
+            "callback_id": "CB0013",
+            "customer_phone": "0994157718",
+            "callback_at": "2026-10-17T10:00",
+            "moved_from": null,
+            "note": "Khách nói giờ tiện thì gọi lại; tiếp nối trao đổi về máy lọc không khí Xiaomi Smart 4 Lite."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S098-T003",
+      "speaker": "C",
+      "text": "Ừ em nhắc lại đi, có tặng gì thêm ko?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S098-T004",
+      "speaker": "A",
+      "text": "Dạ anh Tiến, máy này hôm nay 2.990.000đ, đang freeship và có bảo hành 24 tháng ạ. Hiện chưa có quà tặng kèm thêm ngoài ưu đãi đang áp, anh có muốn em giữ mẫu này cho mình không ạ?",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "customer_phone": "0994157718",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "list_price_vnd": 2990000,
+            "final_price_vnd": 2990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "blocked stale price [2990000] (product not quoted again this session)",
+    "blocked stale price [2990000] (product not quoted again this session)"
+  ],
+  "simulator_log": {
+    "scenario_id": "J043",
+    "call": "call_2",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 4,
+    "ended_by": "customer"
+  }
+}

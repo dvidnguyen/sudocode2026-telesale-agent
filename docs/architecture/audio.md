@@ -1,6 +1,6 @@
 # Audio: từ file kịch bản đến file WAV và bộ test ASR
 
-> Trạng thái: 43 phiên Bắc + Nam đã có audio và đáp án (62,3 phút), nhánh `feat/c1-audio-tts`; miền Trung chưa làm · Cập nhật: 2026-11-11
+> Trạng thái: 202 phiên Bắc + Nam + Trung đã có audio và đáp án (182,2 phút, đạt mức M2 ≥ 3 giờ), TTS VieNeu-TTS v3 Turbo, trên HF revision `dd82195` · Cập nhật: 2026-11-16
 > Tài liệu cho cả team.
 > - Phần 1: làm cái này để làm gì.
 > - Phần 2: đi theo một lượt thoại thật từ đầu đến cuối.
@@ -15,7 +15,7 @@
   - **Code** đọc mọi số, mã và tên. Đây là những phần phải đúng tuyệt đối.
   - **LLM** chỉ chuyển văn viết thành văn nói.
   - **Code kiểm lại LLM.** Sai thì cho LLM viết lại một lần, vẫn sai thì dùng bản do code tạo.
-- TTS là **ZeroTTS** chạy local, có 7 giọng chia theo miền. `spoken_text` cũng chính là **đáp án** để chấm ASR. File `data/asr_team/ground_truth.json` có cùng format với `asr/ground_truth.json` của BTC, chấm bằng chính hàm `wer_cer` của BTC.
+- TTS là **VieNeu-TTS v3 Turbo** chạy local trên CPU, 7 giọng mẫu (team nghe và chọn) chia theo 3 miền. `spoken_text` cũng chính là **đáp án** để chấm ASR. File `data/asr_team/ground_truth.json` có cùng format với `asr/ground_truth.json` của BTC, chấm bằng chính hàm `wer_cer` của BTC.
 
 ---
 
@@ -40,27 +40,25 @@ Bước TN ở đây là **cùng một module** `core/speech/` mà voice agent s
 
 ## 2. Đi theo một lượt thoại
 
-Lượt T008 của **S004** (khách Nam, agent xác nhận đơn). Câu gốc trong `data/dev/S001-S020/S004.json`:
+Lượt T004 của **S004** (khách Nam, agent đọc lại đơn). Câu gốc trong `data/dev/S001-S020/S004.json`:
 
-> Dạ em cảm ơn anh, em đọc lại đơn **AirPure Y** cho anh nhé: **1** máy giá **5.200.000đ**, giao về **45** Nguyễn Trãi, phường **7**, quận **5**, **TP.HCM**, thanh toán **COD**, dự kiến giao **1–2** ngày làm việc ạ. Anh nghe đúng rồi thì anh xác nhận giúp em để em lên đơn nhé?
+> Dạ anh Tuấn, em đọc lại đơn giúp anh: **AirPure Y**, **1** máy, giá **5.200.000đ**, giao **45** Nguyễn Trãi, phường **7**, quận **5**, **TP.HCM**, thanh toán **COD** ạ. Anh nghe đúng rồi thì nhắn em chốt đơn nhé.
 
-**Bước 0. Chọn giọng.** Lượt của agent nên dùng giọng `anhquan` (Nam), từ đó biết lượt này viết theo miền Nam.
+**Bước 0. Chọn giọng.** Lượt của agent dùng giọng `Xuân Vĩnh` (Bắc), nên lượt này đọc số và viết theo miền Bắc, dù khách là người miền Nam.
 
 **Bước 1. Code đọc số, mã, tên** (`core/speech/tn.py`):
 
-> … đơn **e pia y** cho anh nhé: **một** máy giá **năm triệu hai trăm ngàn**, giao về **bốn mươi lăm** Nguyễn Trãi, phường **bảy**, quận **năm**, **thành phố Hồ Chí Minh**, thanh toán **cê ô đê**, dự kiến giao **một đến hai** ngày làm việc ạ. …
+> … đơn giúp anh: **e pia y**, **một** máy, giá **năm triệu hai trăm nghìn**, giao **bốn mươi lăm** Nguyễn Trãi, phường **bảy**, quận **năm**, **thành phố Hồ Chí Minh**, thanh toán **cê ô đê** ạ. …
 
 Đến đây câu đã không còn chữ số nào. Mỗi chỗ được thay đều có ghi lại giá trị gốc: tiền 5200000, sku SKU-AP-Y, payment COD.
 
-**Bước 2. LLM chuyển thành văn nói.** Trong lượt này LLM chỉ sửa 2 chỗ:
-- Dấu hai chấm liệt kê thành "nhé, gồm".
-- "nhé?" thành "nha?", vì đây là lượt giọng Nam.
+**Bước 2. LLM chuyển thành văn nói.** Câu này đã tự nhiên nên LLM giữ nguyên.
 
-**Bước 3. Code kiểm.** Câu vẫn còn đủ "năm triệu hai trăm ngàn", "e pia y", "cê ô đê"; không còn chữ số, không có từ miền Bắc, không mất từ nội dung. Câu được chấp nhận và lưu vào `spoken_text`.
+**Bước 3. Code kiểm.** Câu vẫn còn đủ "năm triệu hai trăm nghìn", "e pia y", "cê ô đê"; không còn chữ số, không có từ miền Nam ("ngàn"), không mất từ nội dung. Câu được chấp nhận và lưu vào `spoken_text`.
 
-**Bước 4. TTS.** `anhquan` đọc câu này, nằm ở đoạn 58,71 s → 73,26 s của `S004.wav`.
+**Bước 4. TTS.** `Xuân Vĩnh` đọc câu này, nằm ở đoạn 21,66 s → 35,10 s của `S004.wav`.
 
-**Bước 5. Đáp án ASR.** Trong `ground_truth.json`, lượt này có text viết thường ("dạ em cảm ơn anh, em đọc lại đơn e pia y cho anh nhé, gồm một máy giá năm triệu hai trăm ngàn, …") và `entities: {sku: SKU-AP-Y, payment: COD, price_vnd: 5200000}`.
+**Bước 5. Đáp án ASR.** Trong `ground_truth.json`, lượt này có text viết thường ("dạ anh tuấn, em đọc lại đơn giúp anh: e pia y, một máy, giá năm triệu hai trăm nghìn, …") và `entities: {sku: SKU-AP-Y, price_vnd: 5200000, payment: COD}`.
 
 ## 3. Bước 1: code đọc số và tên (`core/speech/`)
 
@@ -74,12 +72,13 @@ Lượt T008 của **S004** (khách Nam, agent xác nhận đơn). Câu gốc tr
 | Giờ | `19:30`, `7h`, `10 giờ`, `9-11h` | "mười chín giờ ba mươi", "bảy giờ", "mười giờ", "chín đến mười một giờ" |
 | Đơn vị | `55m²`, `4.5L`, `98,5%` | "năm mươi lăm mét vuông", "bốn phẩy năm lít", "chín mươi tám phẩy năm phần trăm" |
 | Khoảng | `1–2 ngày`, `đổi 1-1` | "một đến hai ngày", "một đổi một" |
+| Dấu `/` | `590.000đ/cái`, `4L/6.2L` | "… mỗi cái", "bốn lít hoặc sáu phẩy hai lít" (bước `unslash` trong `spoken.py`, chạy trước TN) |
 | Tên, viết tắt | `AirPure Y`, `Joie Pact`, `COD`, `TP.HCM` | tra `lexicon.json`: "e pia y", "giôi pắc", "cê ô đê", "thành phố Hồ Chí Minh" |
 | Mã khác | `AIR-2ND-50`, `GHN1234567` | đánh vần chữ cái + đọc số |
 
 **Vì sao số do code đọc, không giao cho LLM.** LLM không chuyên tiếng Việt, và cách đọc số tiếng Việt có nhiều chỗ đặc thù rất dễ sai: "hai mươi **mốt**" chứ không phải "hai mươi một", "mười **lăm**", "hai mươi **tư**", "một trăm **linh**/**lẻ** năm", "một nghìn **không trăm** linh năm". Sai một chữ trong số tiền hay SĐT là entity hỏng. Code đọc thì lần nào cũng đúng và có test (`core/speech/tests/test_tn.py`).
 
-**Vì sao miền chỉ khác ở mức nhẹ.** Bắc/Nam chỉ khác 2 cặp từ khi đọc số: **nghìn/ngàn** và **linh/lẻ**. Ground truth của BTC (ví dụ D02, cả hai bên giọng Nam) cũng chỉ viết chữ chuẩn, không viết theo phát âm. Viết kiểu "hông", "dzậy" vừa làm TTS đọc lạ, vừa làm đáp án lệch với cách ASR viết ra.
+**Vì sao miền chỉ khác ở mức nhẹ.** Bắc/Nam chỉ khác 2 cặp từ khi đọc số: **nghìn/ngàn** và **linh/lẻ**. Miền Trung đọc số như miền Nam (giả định của team, chưa kiểm chứng bằng nguồn), từ đệm chỉ dùng từ phổ thông (dạ, nghe, nha, ừ, à), không thêm "rứa", "hỉ". Ground truth của BTC (ví dụ D02, cả hai bên giọng Nam) cũng chỉ viết chữ chuẩn, không viết theo phát âm. Viết kiểu "hông", "dzậy" vừa làm TTS đọc lạ, vừa làm đáp án lệch với cách ASR viết ra.
 
 **Bảng cách đọc `lexicon.json`.** Tên hãng và model được viết theo kiểu BTC ("e pia x", "ka rô phi", "run lai"). Các từ mượn quen thuộc (ok, size, ship, shop, hotline, freeship…) giữ nguyên chữ Latin. Cách đọc tên do team tự đặt, **cần nghe lại**, nhất là "phát" (Fatz), "xao mi", "giôi pắc".
 
@@ -95,7 +94,7 @@ Mỗi phiên gọi LLM **một lần** cho tất cả các lượt, để tên v
 | đổi từ đệm theo miền: lượt Nam "nhé" → "nha" | bỏ "ạ" (từ lễ phép của cả hai miền) |
 | thêm tối đa 1 từ đệm ("dạ", "à", "ừm") | đổi xưng hô, thêm người mới |
 
-**Model:** `OPENAI_MODEL` trong `.env` (hiện là `gpt-6-luna`), chạy với `--provider openai`. Không gửi `temperature`, vì GPT-6 chỉ nhận giá trị mặc định. Có thể dùng DeepSeek (`--provider deepseek`) nếu tài khoản còn tiền.
+**Model:** bộ hiện tại (66 phiên, 2026-11-15) làm bằng `gpt-5.4-mini`, chạy với `--provider openai --model gpt-5.4-mini`. Không gửi `temperature` (một số model OpenAI chỉ nhận giá trị mặc định). Có thể dùng DeepSeek (`--provider deepseek`) nếu tài khoản còn tiền.
 
 ## 5. Bước 3: kiểm và ghi lỗi
 
@@ -116,27 +115,29 @@ Lượt bị loại được **gửi lại LLM một lần kèm lỗi**. Nếu v
 |---|---|---|
 | Mất từ, đổi nghĩa câu hỏi | "Combi **mắc** quá… rẻ hơn **hông** em?" → "com bi quá… rẻ hơn **nha** em?" | thêm bước so từng từ; prompt ghi rõ "hông" có sẵn trong câu gốc thì giữ |
 | Bỏ "ạ" ở lượt giọng Nam | "em ghi nhận rồi **ạ**." → "… rồi." | prompt: "ạ" không phải từ miền Bắc; code: mất "ạ" là bị loại |
+| Giá theo đơn vị bị loại | "590.000đ/cái": LLM nói "mỗi cái" bị coi là thêm từ, bản dự phòng còn "/" (9 lượt, 6 phiên) | `unslash` đổi "/" thành "mỗi" / "hoặc" trước TN |
 
 Cách xử lý chung khi gặp lỗi: **sửa mô tả trong prompt trước, luật code chỉ là lưới an toàn**. Lỗi nào lặp lại ≥ 2 lần thì đưa thành luật trong `core/speech` hoặc thêm vào `lexicon.json`.
 
 Có 2 loại lượt **không được đọc**, ghi `spoken_status: skipped`:
-- lượt agent có `text` rỗng vì chỉ gọi tool (S014-T006, S024-T012, S040-T008);
-- lượt agent bị lọt nguyên JSON tool_call vào `text` (S094-T010, lỗi của simulator, thuộc phiên miền Trung).
+- lượt agent có `text` rỗng vì chỉ gọi tool (bộ hiện tại: S082-T006, S121-T006, S133-T008, S142-T008);
+- lượt agent bị lọt nguyên JSON tool_call vào `text` (lỗi của simulator; từ 2026-11-15 `produce` chặn, bộ hiện tại không còn).
 
 ## 6. Giọng và miền (`simulator/audio/voices.py`)
 
-| Vai | Miền | Giọng |
+| Vai | Miền | Giọng VieNeu |
 |---|---|---|
-| Agent (mọi phiên) | Nam | anhquan |
-| Khách nữ | Bắc | baotrang |
-| Khách nam | Bắc | giahuy, tiendat |
-| Khách nữ | Nam | thanhvy, ngocanh |
-| Khách nam | Nam | quangminh |
+| Agent (mọi phiên) | Bắc | Xuân Vĩnh |
+| Khách nữ / nam | Bắc | Đoan Trang / Thanh Bình |
+| Khách nữ / nam | Nam | Mỹ Duyên / Adam |
+| Khách nữ / nam | Trung | Ngọc Trân / Quang Sơn |
 
-- Nhãn miền là do team nghe rồi tự gán, nhà cung cấp không ghi. anhquan, thanhvy, ngocanh là gói giọng tải từ ZeroWeight, cài vào `~/.zerotts/voices/`. ZeroTTS (model và 4 giọng có sẵn trên Hugging Face) theo license MIT; điều khoản phát tán audio tạo từ 3 gói giọng ZeroWeight chưa kiểm chứng. Dataset audio được mở public ngày 2026-11-12 theo quyết định của team để mọi người tải không cần token.
-- **Miền được chọn theo giọng sẽ đọc lượt đó, không theo phiên.** Agent luôn viết kiểu Nam kể cả trong phiên của khách Bắc, vì đáp án phải khớp với tiếng thật sự phát ra.
+- Team nghe mẫu cả 25 giọng có sẵn của VieNeu-TTS v3 Turbo và chọn ngày 2026-11-15, bỏ các giọng nghe "bot". Nhãn miền theo tên giọng trong `list_preset_voices()` và tai nghe của team.
+- **Miền được chọn theo giọng sẽ đọc lượt đó, không theo phiên.** Agent luôn viết kiểu Bắc kể cả trong phiên của khách Nam hay Trung, vì đáp án phải khớp với tiếng thật sự phát ra.
 - Giới tính lấy theo xưng hô trong journey sheet (chị/cô → nữ, anh/chú → nam). Mỗi khách giữ **cùng một giọng qua mọi phiên** (chọn theo `customer_id`), giống người thật gọi lại.
-- **Miền Trung chưa có giọng.** 37/80 phiên audio là khách miền Trung, hiện chưa làm. Đề chỉ cần ≥ 2 miền nên Bắc + Nam đã đủ.
+- Trước đây (ZeroTTS) miền Trung không có giọng nên 37 phiên bị bỏ; với VieNeu miền Trung có audio.
+- Phiên của journey bị loại khỏi bộ test (`split.json` `excluded`: J004, J012, J013, J019, J023, J032, J036, J048) không đưa vào bộ ASR: 14 phiên, trong đó S023 là phiên team nghe thấy agent lặp. 80 → 66 phiên.
+- License: model và giọng mẫu VieNeu-TTS v3 Turbo theo Apache-2.0; model card ghi audio tạo từ giọng mẫu được dùng cả cho mục đích thương mại, giữ ghi chú license và ghi nguồn (đã ghi trong dataset card).
 
 ## 7. Bộ test ASR (`simulator/audio/ground_truth.py`)
 
@@ -180,12 +181,12 @@ Một key nhắc nhiều lần với giá trị khác nhau thì thành **list**.
 
 | Kết quả | Vị trí | Có trên GitHub |
 |---|---|---|
-| Lời nói từng lượt (`spoken_text`, `spoken_status`, `spoken_entities`…) + giọng của phiên (`audio`) | trong chính file phiên `BTC-Data-Vong1-TEAMS/data/dev/<chunk>/Sxxx.json` | ✅ |
-| Đáp án ASR (43 hội thoại) | `BTC-Data-Vong1-TEAMS/data/asr_team/ground_truth.json` | ✅ |
-| Ai nói lúc nào | `BTC-Data-Vong1-TEAMS/data/asr_team/audio/Sxxx.segments.json` | ✅ |
-| Giọng, thời lượng, mốc thời gian từng lượt, RTF | `BTC-Data-Vong1-TEAMS/data/asr_team/manifest.jsonl` | ✅ |
-| Log lỗi LLM khi viết lời nói | `BTC-Data-Vong1-TEAMS/data/asr_team/spoken_errors.jsonl` | ✅ |
-| **File audio** | `BTC-Data-Vong1-TEAMS/data/asr_team/audio/Sxxx.wav` (43 file, 342 MB) | ❌ không vào git. Nằm trên HF dataset [`dvidnguyen/sudocode2026-asr-audio`](https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio) (public từ 2026-11-12, không cần đăng nhập), revision `7d087c0` (S133 làm lại audio 2026-11-12; các commit sau chỉ sửa README). Hoặc tự tạo lại theo mục 8 (seed cố định nên ra đúng file cũ) |
+| Lời nói từng lượt (`spoken_text`, `spoken_status`, `spoken_entities`…) + giọng của phiên (`audio`) | trong chính file phiên `data/dev/<chunk>/Sxxx.json` | ✅ |
+| Đáp án ASR (202 hội thoại) | `data/asr_team/ground_truth.json` | ✅ |
+| Ai nói lúc nào | `data/asr_team/audio/Sxxx.segments.json` | ✅ |
+| Giọng, thời lượng, mốc thời gian từng lượt, RTF | `data/asr_team/manifest.jsonl` | ✅ |
+| Log lỗi LLM khi viết lời nói | `data/asr_team/spoken_errors.jsonl` | ✅ |
+| **File audio** | `data/asr_team/audio/Sxxx.wav` (202 file, khoảng 1 GB, VieNeu) | ❌ không vào git. Nằm trên HF dataset [`dvidnguyen/sudocode2026-asr-audio`](https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio) (public, không cần đăng nhập), revision `dd82195` (các bản cũ `0380ead`, `51d427f`, ZeroTTS `7d087c0` không còn khớp đáp án). Hoặc tự tạo lại theo mục 8 |
 | Tổng hợp số liệu | mục 9 bên dưới; tick tiến độ ở `docs/plan-m1/c1-du-lieu-tieng-viet.md` mục D, phần còn thiếu cho M2 ở mục E | ✅ |
 
 **Tải audio về đúng chỗ** (cũng ở README mục Cài đặt), một lệnh, không cần tài khoản Hugging Face:
@@ -195,59 +196,54 @@ bash scripts/download_asr_audio.sh
 ```
 
 Script dùng `hf` của venv repo (hoặc `hf` trên PATH, hoặc `uvx`), tải `audio/*` của revision `7d087c0` vào
-`BTC-Data-Vong1-TEAMS/data/asr_team`, rồi kiểm đủ 43 file. Lệnh tương đương:
+`data/asr_team`, rồi kiểm đủ số file theo `manifest.jsonl` (202). Lệnh tương đương:
 
 ```bash
-hf download dvidnguyen/sudocode2026-asr-audio --repo-type dataset --revision 7d087c0 --include "audio/*" \
-  --local-dir BTC-Data-Vong1-TEAMS/data/asr_team
+hf download dvidnguyen/sudocode2026-asr-audio --repo-type dataset --revision dd82195 --include "audio/*" \
+  --local-dir data/asr_team
 ```
 
-Hai cách đều đặt file vào `data/asr_team/audio/Sxxx.wav`, cạnh các file segments. Bản trên HF khớp từng byte với audio của commit `c235412` (đã so sha256 cả 43 file). Khi tạo lại audio thì upload bản mới lên HF và cập nhật revision ở bảng trên.
+Hai cách đều đặt file vào `data/asr_team/audio/Sxxx.wav`, cạnh các file segments. Revision `dd82195` có đủ 202 file (kiểm qua API). Bản 66 file `51d427f` đã thử tải vào thư mục nháp: khớp từng byte. Khi tạo lại audio thì upload bản mới lên HF và cập nhật revision ở bảng trên, trong `scripts/download_asr_audio.sh` và README.
 
 Phiên nào đã có audio thì xem `manifest.jsonl`: mỗi dòng là một phiên. Phiên nào có lượt phải dùng bản code thì tìm `"spoken_status": "fallback_tn"` trong file phiên.
 
 ## 8. Cách chạy
 
 **Chuẩn bị một lần (máy mới):**
-1. Clone hoặc tạo thư mục `zero-tts` **cạnh** repo này (`../zero-tts`). Tạo venv trong đó, rồi `pip install zerotts sounddevice`.
-2. Tải model về `../zero-tts/models/ZeroTTS`: `huggingface-cli download zeroweight-ai/ZeroTTS --local-dir ../zero-tts/models/ZeroTTS`. Repo này có sẵn 8 giọng, trong đó có baotrang, giahuy, tiendat, quangminh.
-3. 3 giọng **anhquan, thanhvy, ngocanh** không có trên Hugging Face. Tải gói `.zip` từ platform.zeroweight.ai, rồi cài một lần: `ZeroTTS.from_pretrained(...).add_voices("<file>.zip")` (chép vào `~/.zerotts/voices/`). Gói giọng không đưa vào repo.
-4. `.env` của repo cần `OPENAI_API_KEY` (hoặc `DEEPSEEK_API_KEY`) để chạy bước 1.
+1. Clone VieNeu-TTS **cạnh** repo này: `git clone https://github.com/pnnbao97/VieNeu-TTS ../VieNeu-TTS`, rồi `cd ../VieNeu-TTS && uv sync` (bản CPU/ONNX; bộ hiện tại dùng `vieneu` 3.8.4). Model và giọng mẫu tự tải lần chạy đầu.
+2. `.env` của repo cần `OPENAI_API_KEY` (hoặc `DEEPSEEK_API_KEY`) để chạy bước 1.
 
-**Chạy:** từ thư mục gốc repo. Có 2 venv: venv của repo cho bước 1, 3, 4; venv của `../zero-tts` cho TTS.
+**Chạy:** từ thư mục gốc repo. Có 2 venv: venv của repo cho bước 1, 3, 4; venv của `../VieNeu-TTS` cho TTS (chạy với `-I` để không lẫn import của repo).
 
 ```bash
-# 1. Lời nói cho từng lượt (gọi LLM), ghi vào data/dev/.../Sxxx.json
-#    Nên ghi rõ --model: .env dùng chung hay bị đổi. Cả 43 phiên hiện có được làm bằng gpt-6-luna.
-PYTHONPATH=.:BTC-Data-Vong1-TEAMS .venv/bin/python -m simulator.audio.spoken \
-  --sessions S011 S004 S146 --provider openai --model gpt-6-luna --env-file .env
+# 1. Lời nói cho từng lượt (gọi LLM, tốn phí), ghi vào data/dev/.../Sxxx.json
+#    Nên ghi rõ --model: .env dùng chung hay bị đổi. Bộ 66 phiên hiện tại làm bằng gpt-5.4-mini.
+PYTHONPATH=. .venv/bin/python -m simulator.audio.spoken \
+  --sessions S011 S004 S146 --provider openai --model gpt-5.4-mini --env-file .env
 
-# 2. TTS ra WAV + manifest (venv của zero-tts)
-../zero-tts/.venv/bin/python BTC-Data-Vong1-TEAMS/simulator/audio/synth.py --sessions S011 S004 S146
+# 2. TTS ra WAV + manifest (venv của VieNeu-TTS)
+../VieNeu-TTS/.venv/bin/python -I simulator/audio/synth.py --sessions S011 S004 S146
 
 # 3. Đáp án ASR + segments
-PYTHONPATH=.:BTC-Data-Vong1-TEAMS .venv/bin/python -m simulator.audio.ground_truth
+PYTHONPATH=. .venv/bin/python -m simulator.audio.ground_truth
 
 # 4. Chấm (khi đã có data/asr_team/hypotheses.json): hàm wer_cer(asr_dir) trong eval/reference_eval.py
 ```
 
-Muốn chạy cả 43 phiên thì truyền danh sách id (xem `manifest.jsonl`). Phải đặt `PYTHONPATH`: nếu chạy trong một git worktree mà thiếu nó, `import simulator` sẽ lấy bản editable của repo chính. Chạy lại bước 1 cho một phiên là ghi đè `spoken_*` của phiên đó. TTS có seed theo mã phiên, nên chạy lại ra đúng file cũ.
+Muốn chạy cả bộ thì truyền danh sách id trong `manifest.jsonl` (66 phiên; `audio_required` còn gồm 14 phiên của journey bị loại). Phải đặt `PYTHONPATH`: nếu chạy trong một git worktree mà thiếu nó, `import simulator` sẽ lấy bản editable của repo chính. Chạy lại bước 1 cho một phiên là ghi đè `spoken_*` của phiên đó. TTS có seed theo mã phiên (ghi trong manifest), nhưng VieNeu chưa được kiểm là chạy lại ra đúng từng byte.
 
-## 9. Số đo hiện có (43 phiên Bắc + Nam, 2026-11-11)
+## 9. Số đo hiện có (202 phiên Bắc + Nam + Trung, 2026-11-16)
 
 | | |
 |---|---|
-| Phiên | 43 phiên hotline: 21 khách Bắc, 22 khách Nam; 13 phiên ca khó (J051–J062). Đã nghe duyệt 3 phiên thử S011, S004, S146 |
-| Audio | **62,3 phút** (Bắc 28,6, Nam 33,7); mỗi phiên 43–187 s, trung vị 76 s; 342 MB WAV 48 kHz |
-| Lượt | 488: 483 qua ngay lần đầu, 2 qua sau khi viết lại, 0 phải fallback; 3 lượt agent rỗng (chỉ gọi tool) bỏ qua |
-| Giọng khách | quangminh 11, tiendat 10, thanhvy 9, giahuy 6, baotrang 5, ngocanh 2; agent anhquan ở cả 43 phiên |
-| Entity | 480 theo lượt (sku 163, price_vnd 139, date 46, payment 43, time 42, order_id 24, room_area_m2 22, phone 1); 186 cấp hội thoại |
-| LLM | gpt-6-luna, 5–16 s một phiên |
-| TTS | RTF trung bình 0,44 trên CPU MacBook, 27 phút để sinh 62 phút audio |
-| Tự kiểm format | `wer_cer` của BTC với đáp án làm hypotheses: WER 0%, entity 100%, diarization 100% |
+| Phiên | 202 phiên hotline: 59 khách Bắc, 66 Nam, 77 Trung (66 phiên đợt 2026-11-15 + 136 phiên các journey M2 J063–J145) |
+| Audio | **182,2 phút** (Bắc 53,0, Nam 60,7, Trung 68,5); khoảng 1 GB WAV 48 kHz |
+| Đáp án | 202 hội thoại, 1528 entity theo lượt (`ground_truth.py`); `wer_cer` tự kiểm WER 0 %, entity 100 %, diarization 100 % |
+| Lời nói | gpt-5.4-mini; đợt M2 có 4 lượt fallback do TN chưa đọc "1m65", "AirPure X/Y", "H13" → thêm vào `unslash` (`spoken.py`), làm lại 5 phiên, còn 0 fallback |
+| TTS | RTF trung bình khoảng 0,24 trên CPU MacBook |
 
 Hai điểm yếu cần biết khi đọc kết quả ASR sau này:
-- 62,3 phút chỉ vượt mức 1 giờ có 2,3 phút. Bỏ bớt phiên nào là không còn đạt.
+- 182,2 phút: đạt mức M1 (≥ 1 giờ) và M2 (≥ 3 giờ).
 - Chỉ có **1 SĐT** trong cả bộ: khách gọi hotline nên agent không hỏi lại số. Entity Accuracy cho SĐT sẽ phải dựa vào 12 hội thoại của BTC.
 
 ## 10. Muốn sửa thì vào đâu
@@ -258,8 +254,10 @@ Hai điểm yếu cần biết khi đọc kết quả ASR sau này:
 | Tên sản phẩm đọc sai | `core/speech/lexicon.json` → `terms` |
 | LLM viết sai kiểu văn nói | `SYSTEM_PROMPT` trong `simulator/audio/spoken.py` |
 | Luật kiểm quá chặt hoặc quá lỏng | `check_turn`, `_word_diff_errors` trong `spoken.py`; test `simulator/tests/test_audio_spoken.py` |
-| Đổi giọng | `simulator/audio/voices.py` |
+| Đổi giọng | `simulator/audio/voices.py` (tên giọng: `Vieneu().list_preset_voices()`) |
 | Khoảng lặng giữa các lượt | `synth.py` (`TURN_GAP_SEC`, `CHUNK_GAP_SEC`) |
 | Thêm key entity | `turn_entities` trong `ground_truth.py`; test `simulator/tests/test_audio_ground_truth.py` |
+
+Test ASR chính dùng D01–D04 của BTC: `data/asr_btc/` (`simulator/audio/btc_set.py`), chạy `run_asr --set btc` rồi `score_asr --set btc`. Bộ audio của đội ở trên là dataset (Hugging Face).
 
 **Còn mở:** xem kế hoạch ở `docs/plan-m1/c1-du-lieu-tieng-viet.md`, mục D.

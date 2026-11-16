@@ -1,0 +1,153 @@
+{
+  "session_id": "S063",
+  "journey_id": "J031",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C031",
+  "persona_id": "khach_quay_lai_sau_8_thang",
+  "region": "bac",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.oanh.620",
+  "call_date": "2026-10-22",
+  "target_sku": "SKU-AP-Y",
+  "audio_required": false,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S063-T001",
+      "speaker": "C",
+      "text": "Em ơi, AirPure Y cho phòng 25m2 thì chốt giúp chị nhé, giao về địa chỉ cũ, chị trả tiền khi nhận.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S063-T002",
+      "speaker": "A",
+      "text": "Dạ chị Oanh, AirPure Y hôm nay còn hàng, giá sau ưu đãi là 4.800.000đ, có miễn phí giao và bảo hành 24 tháng ạ. Em ghi nhận giao về địa chỉ cũ, thanh toán COD như chị nói. Chị xác nhận giúp em chốt đơn nhé?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "in_stock": true,
+            "qty": 15
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "customer_phone": "0985003703",
+            "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "list_price_vnd": 5200000,
+            "final_price_vnd": 4800000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "type": "fixed",
+                "discount_vnd": 400000
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [
+              "GIFT-FILTER"
+            ],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S063-T003",
+      "speaker": "C",
+      "text": "Ừ chốt đi em, giao về địa chỉ cũ nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S063-T004",
+      "speaker": "A",
+      "text": "Dạ chị Oanh, em đã lên đơn OD600016 cho AirPure Y, tổng 4.800.000đ, giao về địa chỉ cũ 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội ạ. Dự kiến giao ngày 24/10, đơn COD này bên em sẽ gọi xác nhận trước khi giao. Cảm ơn chị nhé.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0985003703",
+            "sku": "SKU-AP-Y",
+            "qty": 1,
+            "price_vnd": 4800000,
+            "payment": "COD",
+            "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "order_id": "OD600016",
+            "status": "created",
+            "total_vnd": 4800000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S063-T005",
+      "speaker": "C",
+      "text": "ok em, cảm ơn nhé",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J031",
+    "call": "call_3",
+    "persona_id": "khach_quay_lai_sau_8_thang",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "outcome": "chot_don",
+    "n_turns": 5,
+    "ended_by": "customer"
+  }
+}

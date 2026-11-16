@@ -270,3 +270,15 @@ def test_a_freeship_condition_is_not_a_freeship_promise():
     claims = {c["field"]: c["value"] for c in observe.claims_from_tools(
         "Dạ phí ship em sẽ báo khi lên đơn ạ. Đơn từ 2 triệu hoặc có khuyến mãi freeship mới được miễn phí giao ạ.", [])}
     assert "freeship" not in claims
+
+
+def test_filter_replacement_cycle_is_not_a_warranty_claim():
+    """E10: "thay sau 6–12 tháng" made the extractor write warranty_months=12."""
+    said = "Màng lọc thay thế giá 690.000đ, nên thay sau 6–12 tháng tùy môi trường ạ."
+    note = observe._parse_note(json.dumps({"claims": [{"field": "warranty_months", "value": 12}]}),
+                               observe.TurnNote(turn=1), [], agent_said=said)
+    assert not [c for c in note.claims if c["field"] == "warranty_months"]
+    said = "Máy bảo hành 24 tháng ạ, màng lọc thay sau 6–12 tháng."
+    note = observe._parse_note(json.dumps({"claims": [{"field": "warranty_months", "value": 24}]}),
+                               observe.TurnNote(turn=1), [], agent_said=said)
+    assert [c["value"] for c in note.claims if c["field"] == "warranty_months"] == [24]

@@ -11,21 +11,20 @@
     "call_1": {
       "call_date": "2026-10-15",
       "channel": "zalo_oa",
-      "customer_goal": "khách hỏi nhanh ở social | agent báo giá hoặc lựa chọn | khách chuyển sang hotline",
+      "customer_goal": "Cần áo khoác gió mặc đi xe máy buổi sáng. Nhắn Zalo hỏi nhanh còn size không và có chống nước không; nhắn lâu thì gọi hotline.",
       "customer_turns": [
-        "Áo khoác gió Windbreak còn size S màu đen ko em, với có chống nước k?",
-        "ok lấy size S màu đen nha",
-        "để chị xem lại địa chỉ rồi nhắn em sau nha",
-        "tầm 7h tối chị nhắn lại nha",
-        "ok em, 7h tối chị nhắn lại nha"
+        "Em ơi áo khoác gió Windbreak còn size S màu đen ko, có chống nước ko?",
+        "ok em, cho chị xin số hotline nha",
+        "ok em, giờ chị gọi luôn nha",
+        "chị ở Quảng Trị, em lên đơn giúp chị nha",
+        "số nhà với phường/xã nữa em",
+        "số nhà với phường/xã chị chưa nhớ, để chị xem lại rồi nhắn em sau nha",
+        "ok em, 10h mai gọi chị nha",
+        "ok em, để chị xem lại rồi nhắn sau"
       ],
       "facts_established": {
         "product_advised": "SKU-JK-WND",
-        "variant_sku": "SKU-JK-WND-S-DEN",
-        "size": "S",
-        "color": "den",
-        "price_quoted_vnd": 690000,
-        "callback_at": "2026-10-15T19:00",
+        "callback_at": "2026-10-16T10:00",
         "blocker": "can xem them"
       },
       "expected_outcome": "hen_goi_lai",
@@ -36,30 +35,27 @@
         "in_stock": true,
         "return_days": 7
       },
-      "input_mode": "chat_teencode",
-      "customer_turns_asr": [
-        "Áo khoác gió Windbreak còn size S màu đen ko em, với có chống nước k?",
-        "ok lấy size S màu đen nha",
-        "để chị xem lại địa chỉ rồi nhắn em sau nha",
-        "tầm 7h tối chị nhắn lại nha",
-        "ok em, 7h tối chị nhắn lại nha"
-      ],
       "_dev": {
         "session_id": "S041",
         "outcome": "hen_goi_lai",
         "planned_outcome": "hen_goi_lai",
-        "n_warnings": 0
+        "n_warnings": 3
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T10:00"
+        }
       }
     },
     "call_2": {
       "call_date": "2026-10-17",
       "channel": "hotline",
-      "customer_goal": "agent nhận diện khách | khách kiểm tra lại thông tin đã được báo | agent tiếp nối không hỏi lại thừa",
+      "customer_goal": "Đã nhắn Zalo hỏi áo Windbreak, giờ gọi hotline lấy 1 cái. Giao về 40 Lê Lợi, phường Vĩnh Ninh, TP. Huế; trả tiền khi nhận hàng.",
       "customer_turns": [
-        "Alo em, chị có nhắn Zalo hỏi cái áo khoác gió Windbreak size S màu đen hôm trước, còn giữ cho chị không em?",
-        "Ừ đúng rồi. Giao về 40 Lê Lợi, phường Vĩnh Ninh, TP. Huế nha em, chị trả tiền lúc nhận hàng.",
-        "Ừ đúng rồi, lên đơn cho chị đi em.",
-        "Ok em, cảm ơn nha."
+        "Alo em, chị xem lại rồi, số nhà với phường/xã là 40 Lê Lợi, phường Vĩnh Ninh, TP. Huế. Em lên đơn giúp chị, chị nhận hàng rồi trả tiền nha.",
+        "Ừ em, chốt giúp chị nha.",
+        "Ok em, cảm ơn em nha."
       ],
       "facts_established": {
         "product_advised": "SKU-JK-WND",
@@ -75,7 +71,8 @@
         "tool_called": "order.create",
         "args_match": {
           "sku": "SKU-JK-WND-S-DEN",
-          "price_vnd": 690000
+          "price_vnd": 690000,
+          "payment": "COD"
         }
       },
       "ground_truth_facts": {
@@ -89,19 +86,13 @@
         "session_id": "S042",
         "outcome": "chot_don",
         "planned_outcome": "chot_don",
-        "n_warnings": 1
+        "n_warnings": 0
       },
       "must_not_ask": [
-        "color",
-        "price_quoted_vnd",
-        "product_advised",
-        "size",
-        "variant_sku"
+        "product_advised"
       ],
       "must_carry_over": [
         "product_advised",
-        "variant_sku",
-        "price_quoted_vnd",
         "blocker"
       ]
     }
@@ -118,26 +109,26 @@
   },
   "_evidence": {
     "call_1": {
-      "product_advised": "S041-T004 pricing.get_quote sku=SKU-JK-WND-S-DEN (target_sku)",
-      "variant_sku": "S041-T004 pricing.get_quote sku=SKU-JK-WND-S-DEN (target_sku)",
-      "size": "variant SKU-JK-WND-S-DEN",
-      "color": "variant SKU-JK-WND-S-DEN",
-      "price_quoted_vnd": "S041-T004 pricing.get_quote(SKU-JK-WND-S-DEN, on=2026-10-15) → final_price_vnd",
-      "callback_at": "S041-T008 schedule.callback",
+      "product_advised": "target_sku SKU-JK-WND; agent nhắc 'Windbreak'",
+      "callback_at": "S041-T014 schedule.callback",
       "blocker": "customer: 'xem lại'",
-      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-WND-S-DEN, on=2026-10-15); policy 7 ngày",
-      "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng"
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-WND, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S041-T014 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S041-T014 schedule.callback, giờ theo lời khách"
     },
     "call_2": {
-      "product_advised": "S042-T006 order.create sku=SKU-JK-WND-S-DEN (target_sku)",
-      "variant_sku": "S042-T006 order.create sku=SKU-JK-WND-S-DEN (target_sku)",
+      "product_advised": "S042-T004 order.create sku=SKU-JK-WND-S-DEN (target_sku)",
+      "variant_sku": "S042-T004 order.create sku=SKU-JK-WND-S-DEN (target_sku)",
       "size": "variant SKU-JK-WND-S-DEN",
       "color": "variant SKU-JK-WND-S-DEN",
-      "price_quoted_vnd": "S042-T004 pricing.get_quote(SKU-JK-WND-S-DEN, on=2026-10-17) → final_price_vnd",
-      "payment": "S042-T006 order.create args.payment",
-      "address": "S042-T006 order.create args.address",
-      "success_if": "S042-T006 order.create SKU-JK-WND-S-DEN x1; price = pricing.get_quote(on=2026-10-17)",
+      "price_quoted_vnd": "S042-T002 pricing.get_quote(SKU-JK-WND-S-DEN, on=2026-10-17) → final_price_vnd",
+      "payment": "S042-T004 order.create args.payment",
+      "address": "S042-T004 order.create args.address",
+      "success_if": "S042-T004 order.create SKU-JK-WND-S-DEN x1; price = pricing.get_quote(on=2026-10-17); v1.1: payment=COD theo lời khách",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-WND-S-DEN, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S042-T004 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1"
     }

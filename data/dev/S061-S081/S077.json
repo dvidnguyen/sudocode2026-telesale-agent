@@ -1,0 +1,76 @@
+{
+  "session_id": "S077",
+  "journey_id": "J036",
+  "session_no": 2,
+  "session_count": 3,
+  "customer_id": "C036",
+  "persona_id": "khach_goi_lan_3_het_kien_nhan",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0949066882",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-WF-CORE",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "customer",
+  "ended_by": "agent",
+  "n_turns": 2,
+  "turns": [
+    {
+      "turn_id": "S077-T001",
+      "speaker": "C",
+      "text": "Thôi khỏi.",
+      "spoken_text": "Thôi khỏi.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "16ef8b04445d",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S077-T002",
+      "speaker": "A",
+      "text": "Dạ em ghi nhận mình chưa cần hỗ trợ nữa ạ. Khi nào chị cần em kiểm tra đúng bộ lõi cho máy Karofi thì chị gọi lại em nhé.",
+      "spoken_text": "Dạ em ghi nhận mình chưa cần hỗ trợ nữa ạ. Khi nào chị cần em kiểm tra đúng bộ lõi cho máy ka rô phi thì chị gọi lại em nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f24326f1ba34",
+      "spoken_entities": [],
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "PB-03: customer asked to follow up later but no successful schedule.callback"
+  ],
+  "simulator_log": {
+    "scenario_id": "J036",
+    "call": "call_2",
+    "persona_id": "khach_goi_lan_3_het_kien_nhan",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 2,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Mỹ Duyên",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

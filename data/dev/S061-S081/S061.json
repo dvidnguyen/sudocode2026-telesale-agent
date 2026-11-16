@@ -1,0 +1,249 @@
+{
+  "session_id": "S061",
+  "journey_id": "J031",
+  "session_no": 1,
+  "session_count": 3,
+  "customer_id": "C031",
+  "persona_id": "khach_quay_lai_sau_8_thang",
+  "region": "bac",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.oanh.620",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-AP-Y",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S061-T001",
+      "speaker": "C",
+      "text": "Em ơi, AirPure Y hợp phòng 25m2 ko?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S061-T002",
+      "speaker": "A",
+      "text": "Dạ chị Oanh, AirPure Y hợp phòng 25m² nha chị, máy này dùng cho phòng tới 30m² nên vừa. Hôm nay máy còn 15 cái, giá sau khuyến mãi là 4.800.000đ, đang có miễn phí giao và bảo hành 24 tháng.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "AirPure Y"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-X",
+                "name": "Máy lọc không khí AirPure X",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 4890000,
+                "attributes": {
+                  "room_area_m2": 25,
+                  "features": "HEPA H13, cảm biến PM2.5, chế độ ngủ",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-Y",
+                "name": "Máy lọc không khí AirPure Y",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 5200000,
+                "attributes": {
+                  "room_area_m2": 30,
+                  "features": "HEPA H13 + than hoạt tính, app điều khiển",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-MINI",
+                "name": "Máy lọc không khí AirPure Mini",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 2190000,
+                "attributes": {
+                  "room_area_m2": 12,
+                  "features": "HEPA H11, để bàn",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-PRO",
+                "name": "Máy lọc không khí AirPure Pro",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 7990000,
+                "attributes": {
+                  "room_area_m2": 45,
+                  "features": "HEPA H13, UV, diệt khuẩn",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-BDL-AIR",
+                "name": "Combo AirPure Y + 2 màng lọc",
+                "category": "gia-dung/combo",
+                "list_price_vnd": 6390000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-AP-Y",
+                    "SKU-AP-FLT-X",
+                    "SKU-AP-FLT-X"
+                  ],
+                  "saving_vnd": 190000,
+                  "warranty_months": 24
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-X",
+                "name": "Màng lọc thay thế AirPure X/Y",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 690000,
+                "attributes": {},
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-P",
+                "name": "Màng lọc thay thế AirPure Pro",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 990000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 7
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "customer_phone": "0985003703",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "list_price_vnd": 5200000,
+            "final_price_vnd": 4800000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "type": "fixed",
+                "discount_vnd": 400000
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [
+              "GIFT-FILTER"
+            ],
+            "freeship": true
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "in_stock": true,
+            "qty": 15
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S061-T003",
+      "speaker": "C",
+      "text": "Ừ, phòng 25m2 thì ok đấy, cho chị xem thêm bản này nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S061-T004",
+      "speaker": "A",
+      "text": "Dạ chị Oanh, em gửi chị bản AirPure Y nhé: máy hợp phòng tới 30m², còn 15 cái, giá hôm nay 4.800.000đ, có miễn phí giao và bảo hành 24 tháng. Chị muốn em chốt luôn hay em gửi thêm thông tin để chị xem ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S061-T005",
+      "speaker": "C",
+      "text": "Để chị xem thêm đã em, mai nhắn lại nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S061-T006",
+      "speaker": "A",
+      "text": "Dạ em đã ghi lịch gọi lại cho chị lúc 10 giờ sáng ngày 16/10 rồi ạ. Khi em gọi lại, em sẽ nhắc đúng mẫu AirPure Y và giá hôm nay cho chị. Cảm ơn chị Oanh nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0985003703",
+            "callback_at": "2026-10-16T10:00",
+            "note": "Khách hẹn xem thêm AirPure Y, gọi lại để tư vấn/chốt đơn"
+          },
+          "result": {
+            "callback_id": "CB0028",
+            "customer_phone": "0985003703",
+            "callback_at": "2026-10-16T10:00",
+            "moved_from": null,
+            "note": "Khách hẹn xem thêm AirPure Y, gọi lại để tư vấn/chốt đơn"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J031",
+    "call": "call_1",
+    "persona_id": "khach_quay_lai_sau_8_thang",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "agent"
+  }
+}

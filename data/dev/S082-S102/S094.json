@@ -1,0 +1,232 @@
+{
+  "session_id": "S094",
+  "journey_id": "J042",
+  "session_no": 1,
+  "session_count": 3,
+  "customer_id": "C042",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0932157116",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-AP-PRO",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "chuyen_may",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S094-T001",
+      "speaker": "C",
+      "text": "Alo em, phòng khách nhà chị 40m2, có mẹ già với con nhỏ thì AirPure Pro có hợp không? Máy có khóa trẻ em không, với chạy UV có an toàn không em?",
+      "spoken_text": "Alo em, phòng khách nhà chị bốn mươi mét vuông, có mẹ già với con nhỏ thì e pia pro có hợp không? Máy có khóa trẻ em không, với chạy u vê có an toàn không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0c5cb047a733",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "40m2",
+          "spoken": "bốn mươi mét vuông",
+          "value": 40
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S094-T002",
+      "speaker": "A",
+      "text": "AirPure Pro phù hợp phòng 40m² vì máy hỗ trợ diện tích tối đa 45m², và có khóa trẻ em ạ. Về độ an toàn của UV, em đã chuyển câu hỏi đến bộ phận phụ trách để xác minh rồi ạ.",
+      "spoken_text": "e pia pro phù hợp phòng bốn mươi mét vuông vì máy hỗ trợ diện tích tối đa bốn mươi lăm mét vuông, và có khóa trẻ em ạ. Về độ an toàn của u vê, em đã chuyển câu hỏi đến bộ phận phụ trách để xác minh rồi ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "193ce7e0780d",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "40m²",
+          "spoken": "bốn mươi mét vuông",
+          "value": 40
+        },
+        {
+          "kind": "area_m2",
+          "source": "45m²",
+          "spoken": "bốn mươi lăm mét vuông",
+          "value": 45
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "AirPure Pro"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-PRO",
+                "name": "Máy lọc không khí AirPure Pro",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 7990000,
+                "attributes": {
+                  "room_area_m2": 45,
+                  "features": "HEPA H13, UV, diệt khuẩn",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-P",
+                "name": "Màng lọc thay thế AirPure Pro",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 990000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "handoff.transfer",
+          "args": {
+            "brief": {
+              "customer_phone": "0932157116",
+              "customer_name": "Nga",
+              "escalation_reason": "Khách hỏi độ an toàn của đèn UV khi nhà có người lớn tuổi và trẻ nhỏ.",
+              "conversation_summary": "Khách hỏi AirPure Pro có phù hợp phòng khách 40m² không, máy có khóa trẻ em không và chạy UV có an toàn không.",
+              "product_advised": "Máy lọc không khí AirPure Pro",
+              "price_quoted_vnd": null,
+              "open_questions": [
+                "Đèn UV trên máy có an toàn khi sử dụng trong nhà có người lớn tuổi và trẻ nhỏ không?",
+                "Máy có phù hợp phòng khách 40m² không?",
+                "Máy có khóa trẻ em không?"
+              ],
+              "next_action": "Nhờ nhân viên phụ trách phản hồi khách về độ an toàn của UV; xác nhận tư vấn tiếp về sản phẩm.",
+              "generated_at": "2026-10-15"
+            }
+          },
+          "result": {
+            "ticket_id": "HT0005",
+            "status": "queued",
+            "brief_ok": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S094-T003",
+      "speaker": "C",
+      "text": "Ừ, em kiểm tra giúp chị phần UV nhé, nhà có con nhỏ chị hơi lo. Để chị hỏi ông xã đã.",
+      "spoken_text": "Ừ, em kiểm tra giúp chị phần u vê nha, nhà có con nhỏ chị hơi lo. Để chị hỏi ông xã đã.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6ce613c03b24",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S094-T004",
+      "speaker": "A",
+      "text": "Dạ, phần UV em đã chuyển bộ phận phụ trách xác minh rồi; chị muốn em gọi lại ngày nào, khung giờ nào để chị trao đổi thêm với ông xã ạ?",
+      "spoken_text": "Dạ, phần u vê em đã chuyển bộ phận phụ trách xác minh rồi; chị muốn em gọi lại ngày nào, khung giờ nào để chị trao đổi thêm với ông xã ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "785377e3b6b0",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S094-T005",
+      "speaker": "C",
+      "text": "Mai khoảng 10 giờ sáng em gọi chị nhé, chị tiện nghe. Chào em.",
+      "spoken_text": "Mai khoảng mười giờ sáng em gọi chị nha, chị tiện nghe. Chào em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "597ee0d66d5d",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S094-T006",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0932157116",
+            "callback_at": "2026-10-16T10:00",
+            "note": "Gọi lại chị Nga về câu hỏi độ an toàn của UV trên AirPure Pro."
+          },
+          "result": {
+            "callback_id": "CB0020",
+            "customer_phone": "0932157116",
+            "callback_at": "2026-10-16T10:00",
+            "moved_from": null,
+            "note": "Gọi lại chị Nga về câu hỏi độ an toàn của UV trên AirPure Pro."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "outcome chuyen_may != planned hen_goi_lai"
+  ],
+  "simulator_log": {
+    "scenario_id": "J042",
+    "call": "call_1",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chuyen_may",
+    "n_turns": 6,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

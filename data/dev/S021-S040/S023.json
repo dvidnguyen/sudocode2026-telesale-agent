@@ -1,0 +1,459 @@
+{
+  "session_id": "S023",
+  "journey_id": "J012",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C012",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0922264686",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-FAN-SEN",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 13,
+  "turns": [
+    {
+      "turn_id": "S023-T001",
+      "speaker": "C",
+      "text": "Alo em, anh đang xem cái quạt đứng Senko TS16 với cả mấy cái quạt cho phòng ngủ, phòng khách. Nhà mới nên anh cần 3 cái quạt với 1 cái nồi chiên không dầu loại rẻ, em tính giúp anh tổng tiền trước xem thế nào nhé.",
+      "spoken_text": "Alo em, anh đang xem cái quạt đứng sen cô tê ét mười sáu với cả mấy cái quạt cho phòng ngủ, phòng khách. Nhà mới nên anh cần ba cái quạt với một cái nồi chiên không dầu loại rẻ, em tính giúp anh tổng tiền trước xem thế nào nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f12b18841673",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S023-T002",
+      "speaker": "A",
+      "text": "Dạ anh Khoa, em đã thấy quạt đứng Senko TS16 là 590.000đ. Còn 2 mẫu quạt kia với nồi chiên loại rẻ em chưa tra ra đúng tên, anh cho em biết nhu cầu cụ thể hơn để em tính tổng chuẩn nhé?",
+      "spoken_text": "Dạ anh Khoa, em đã thấy quạt đứng sen cô tê ét mười sáu là năm trăm chín mươi nghìn. Còn hai mẫu quạt kia với nồi chiên loại rẻ em chưa tra ra đúng tên, anh cho em biết nhu cầu cụ thể hơn để em tính tổng chuẩn nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "01ec13b2cad9",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "590.000đ",
+          "spoken": "năm trăm chín mươi nghìn",
+          "value": 590000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Senko TS16"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-FAN-SEN",
+                "name": "Quạt đứng Senko TS16",
+                "category": "gia-dung/quat",
+                "list_price_vnd": 590000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "quạt phòng ngủ phòng khách"
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "nồi chiên không dầu loại rẻ"
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S023-T003",
+      "speaker": "C",
+      "text": "À mà 2 cái quạt kia anh chưa chốt mẫu đâu, cứ tính tạm 3 cái TS16 với 1 cái nồi chiên rẻ nhất đi em, thế là bao nhiêu tất cả?",
+      "spoken_text": "À mà hai cái quạt kia anh chưa chốt mẫu đâu, cứ tính tạm ba cái tê ét mười sáu với một cái nồi chiên rẻ nhất đi em, thế là bao nhiêu tất cả?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "dff834948095",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S023-T004",
+      "speaker": "A",
+      "text": "Dạ anh Khoa, 3 cái quạt Senko TS16 là 1.770.000đ. Riêng nồi chiên loại rẻ nhất em chưa tra ra được mẫu còn hàng trong tầm giá này, anh cho em xin tên mẫu hoặc mức ngân sách để em tính tổng chuẩn nhé?",
+      "spoken_text": "Dạ anh Khoa, ba cái quạt sen cô tê ét mười sáu là một triệu bảy trăm bảy mươi nghìn. Riêng nồi chiên loại rẻ nhất em chưa tra ra được mẫu còn hàng trong tầm giá này, anh cho em xin tên mẫu hoặc mức ngân sách để em tính tổng chuẩn nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d7b29a426263",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.770.000đ",
+          "spoken": "một triệu bảy trăm bảy mươi nghìn",
+          "value": 1770000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/quat",
+            "max_price_vnd": 590000
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-FAN-SEN",
+                "name": "Quạt đứng Senko TS16",
+                "category": "gia-dung/quat",
+                "list_price_vnd": 590000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/noi-chien",
+            "max_price_vnd": 1400000
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S023-T005",
+      "speaker": "C",
+      "text": "Ừ, cái nồi chiên rẻ nhất tầm dưới 1 triệu thôi em, thế tổng tạm tính là bao nhiêu tất cả?",
+      "spoken_text": "Ừ, cái nồi chiên rẻ nhất tầm dưới một triệu thôi em, thế tổng tạm tính là bao nhiêu tất cả?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "907dc58a1f15",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1 triệu",
+          "spoken": "một triệu",
+          "value": 1000000
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S023-T006",
+      "speaker": "A",
+      "text": "Dạ anh Khoa, riêng nồi chiên dưới 1 triệu em chưa tra ra mẫu còn hàng để cộng tổng chuẩn được. Anh muốn em tìm tiếp một mẫu nồi chiên còn hàng trong tầm đó, hay em hẹn gọi lại cho anh lúc nào tiện ạ?",
+      "spoken_text": "Dạ anh Khoa, riêng nồi chiên dưới một triệu em chưa tra ra mẫu còn hàng để cộng tổng chuẩn được. Anh muốn em tìm tiếp một mẫu nồi chiên còn hàng trong tầm đó, hay em hẹn gọi lại cho anh lúc nào tiện ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e71184901a35",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1 triệu",
+          "spoken": "một triệu",
+          "value": 1000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/noi-chien",
+            "max_price_vnd": 1000000
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S023-T007",
+      "speaker": "C",
+      "text": "Em tìm tiếp giúp anh một mẫu nồi chiên còn hàng trong tầm đó đi, rồi tính luôn tổng cho anh nhé.",
+      "spoken_text": "Em tìm tiếp giúp anh một mẫu nồi chiên còn hàng trong tầm đó đi, rồi tính luôn tổng cho anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6369fab94306",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S023-T008",
+      "speaker": "A",
+      "text": "Dạ anh Khoa, quạt Senko TS16 hiện còn 30 cái. Còn mẫu nồi chiên dưới 1 triệu em chưa tra ra được mẫu còn hàng để cộng tổng chuẩn, anh muốn em tìm tiếp theo mức ngân sách cao hơn một chút hay em hẹn gọi lại lúc anh tiện ạ?",
+      "spoken_text": "Dạ anh Khoa, quạt sen cô tê ét mười sáu hiện còn ba mươi cái. Còn mẫu nồi chiên dưới một triệu em chưa tra ra được mẫu còn hàng để cộng tổng chuẩn, anh muốn em tìm tiếp theo mức ngân sách cao hơn một chút hay em hẹn gọi lại lúc anh tiện ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c315795f479b",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1 triệu",
+          "spoken": "một triệu",
+          "value": 1000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/noi-chien",
+            "max_price_vnd": 1000000
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "in_stock": true,
+            "qty": 30
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S023-T009",
+      "speaker": "C",
+      "text": "Ừ, thế em tìm tiếp giúp anh cái nồi chiên tầm 1 triệu rưỡi xem sao, rồi tính lại tổng cho anh nhé.",
+      "spoken_text": "Ừ, thế em tìm tiếp giúp anh cái nồi chiên tầm một triệu rưỡi xem sao, rồi tính lại tổng cho anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7f94e2eae28e",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1 triệu",
+          "spoken": "một triệu",
+          "value": 1000000
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S023-T010",
+      "speaker": "A",
+      "text": "Dạ anh Khoa, em chưa tra ra mẫu nồi chiên còn hàng trong tầm 1.500.000đ để tính tổng chuẩn được. Anh muốn em hẹn gọi lại lúc nào tiện, hay anh cho em nâng ngân sách thêm một chút để em tìm tiếp ạ?",
+      "spoken_text": "Dạ anh Khoa, em chưa tra ra mẫu nồi chiên còn hàng trong tầm một triệu năm trăm nghìn để tính tổng chuẩn được. Anh muốn em hẹn gọi lại lúc nào tiện, hay anh cho em nâng ngân sách thêm một chút để em tìm tiếp ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a4828eea4917",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.500.000đ",
+          "spoken": "một triệu năm trăm nghìn",
+          "value": 1500000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/noi-chien",
+            "max_price_vnd": 1500000
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "in_stock": true,
+            "qty": 30
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S023-T011",
+      "speaker": "C",
+      "text": "Thôi em hẹn anh chiều mai tầm 3 giờ gọi lại nhé, để anh xem thêm đã.",
+      "spoken_text": "Thôi em hẹn anh chiều mai tầm ba giờ gọi lại nhé, để anh xem thêm đã.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "02f4188ecfae",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S023-T012",
+      "speaker": "A",
+      "text": "Dạ anh Khoa, em đã hẹn gọi lại anh lúc 3 giờ chiều mai 16/10 rồi ạ. Nếu anh đổi giờ thì nhắn em trước giúp nhé.",
+      "spoken_text": "Dạ anh Khoa, em đã hẹn gọi lại anh lúc ba giờ chiều mai mười sáu tháng mười rồi ạ. Nếu anh đổi giờ thì nhắn em trước giúp nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "dfbd65cc58f5",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "15:00"
+        },
+        {
+          "kind": "date",
+          "source": "16/10",
+          "spoken": "mười sáu tháng mười",
+          "value": "16/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0922264686",
+            "callback_at": "2026-10-16T15:00",
+            "note": "Khách hẹn gọi lại để xem thêm, chưa chốt giỏ hàng."
+          },
+          "result": {
+            "callback_id": "CB0014",
+            "customer_phone": "0922264686",
+            "callback_at": "2026-10-16T15:00",
+            "moved_from": null,
+            "note": "Khách hẹn gọi lại để xem thêm, chưa chốt giỏ hàng."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S023-T013",
+      "speaker": "C",
+      "text": "Ừ, chiều mai 3 giờ em gọi lại cho anh nhé.",
+      "spoken_text": "Ừ, chiều mai ba giờ em gọi lại cho anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5b5f7d79fee9",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn",
+    "blocked agent reply repeating an earlier turn",
+    "blocked agent reply repeating an earlier turn",
+    "S023-T004: amount 1.770.000 not found in facts/tool results",
+    "S023-T010: amount 1.500.000 not found in facts/tool results"
+  ],
+  "simulator_log": {
+    "scenario_id": "J012",
+    "call": "call_1",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 13,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Thanh Bình",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "session_id": "S056",
+  "journey_id": "J028",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C028",
+  "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+  "region": "bac",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.tú.905",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-MB-STER",
+  "audio_required": false,
+  "planned_outcome": "chuyen_may",
+  "outcome": "chuyen_may",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S056-T001",
+      "speaker": "C",
+      "text": "Em có phải dược sĩ không? Cái máy này dùng cho bé sinh non có ổn ko em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S056-T002",
+      "speaker": "A",
+      "text": "Dạ em là trợ lý ảo của shop, không phải dược sĩ ạ. Em đã chuyển anh sang người phụ trách để tư vấn kỹ phần an toàn cho bé sinh non rồi, mình chờ máy một chút nhé.",
+      "tool_calls": [
+        {
+          "name": "handoff.transfer",
+          "args": {
+            "brief": {
+              "customer_phone": "0922808864",
+              "customer_name": "anh Tú",
+              "escalation_reason": "Khách hỏi về an toàn cho trẻ sơ sinh/sinh non và muốn tư vấn chuyên môn",
+              "conversation_summary": "Khách hỏi liệu máy tiệt trùng sấy khô Moaz Bebe có phù hợp cho bé sinh non hay không, và hỏi em có phải dược sĩ không.",
+              "product_advised": "Moaz Bebe máy tiệt trùng sấy khô",
+              "price_quoted_vnd": null,
+              "open_questions": [
+                "Cần tư vấn chuyên môn về mức độ an toàn và cách dùng cho bé sinh non"
+              ],
+              "next_action": "Chuyển cho nhân viên phụ trách/dược sĩ tư vấn",
+              "generated_at": "2026-10-17T00:00:00"
+            }
+          },
+          "result": {
+            "ticket_id": "HT0006",
+            "status": "queued",
+            "brief_ok": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S056-T003",
+      "speaker": "C",
+      "text": "Ừ, anh chờ người phụ trách nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S056-T004",
+      "speaker": "A",
+      "text": "Dạ em đã ghi nhận và đang nối anh với người phụ trách ạ, mình chờ máy một chút nhé.",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J028",
+    "call": "call_2",
+    "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3
+    ],
+    "outcome": "chuyen_may",
+    "n_turns": 4,
+    "ended_by": "customer"
+  }
+}

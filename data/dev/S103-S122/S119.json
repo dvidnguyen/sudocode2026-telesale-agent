@@ -1,0 +1,321 @@
+{
+  "session_id": "S119",
+  "journey_id": "J050",
+  "session_no": 2,
+  "session_count": 3,
+  "customer_id": "C050",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0956517883",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-FAN-SEN",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S119-T001",
+      "speaker": "C",
+      "text": "Alo em, chị đổi lại chút, lấy 3 cái quạt thôi với cái nồi chiên 4L. Thế là bao nhiêu tất cả?",
+      "spoken_text": "Alo em, chị đổi lại chút, lấy ba cái quạt thôi với cái nồi chiên bốn lít. Thế là bao nhiêu tất cả?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "aa7c70d5c4f7",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4L",
+          "spoken": "bốn lít",
+          "value": 4
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S119-T002",
+      "speaker": "A",
+      "text": "Dạ chị, 3 cái quạt đứng Senko TS16 và 1 cái nồi chiên không dầu Lock&Lock 4L hôm nay là 3.660.000đ, có freeship và phí COD 0đ ạ. Chị muốn em lên đơn luôn hay để em gọi lại lúc nào tiện cho chị ạ?",
+      "spoken_text": "Dạ chị, ba cái quạt đứng sen cô tê ét mười sáu và một cái nồi chiên không dầu lóc en lóc bốn lít hôm nay là ba triệu sáu trăm sáu mươi nghìn, có freeship và phí cê ô đê không đồng ạ. Chị muốn em lên đơn luôn hay để em gọi lại lúc nào tiện cho chị ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ed39fc61aca4",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4L",
+          "spoken": "bốn lít",
+          "value": 4
+        },
+        {
+          "kind": "money",
+          "source": "3.660.000đ",
+          "spoken": "ba triệu sáu trăm sáu mươi nghìn",
+          "value": 3660000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-4L",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AF-4L",
+            "in_stock": true,
+            "qty": 2
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-FAN-SEN",
+                "qty": 3
+              },
+              {
+                "sku": "SKU-AF-4L",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0956517883",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-FAN-SEN",
+                "list_price_vnd": 590000,
+                "final_price_vnd": 590000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 0,
+                "sku": "SKU-FAN-SEN",
+                "list_price_vnd": 590000,
+                "final_price_vnd": 590000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 0,
+                "sku": "SKU-FAN-SEN",
+                "list_price_vnd": 590000,
+                "final_price_vnd": 590000,
+                "applied_promos": []
+              },
+              {
+                "unit": 4,
+                "line": 1,
+                "sku": "SKU-AF-4L",
+                "list_price_vnd": 1890000,
+                "final_price_vnd": 1890000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-FAN-SEN",
+                "qty": 3,
+                "unit_prices_vnd": [
+                  590000,
+                  590000,
+                  590000
+                ],
+                "line_total_vnd": 1770000
+              },
+              {
+                "sku": "SKU-AF-4L",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1890000
+                ],
+                "line_total_vnd": 1890000
+              }
+            ],
+            "total_vnd": 3660000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S119-T003",
+      "speaker": "C",
+      "text": "Ừ, để chị xem thêm đã nha.",
+      "spoken_text": "Ừ, để chị xem thêm đã nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "56d6cbebf52f",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S119-T004",
+      "speaker": "A",
+      "text": "Dạ chị, em ghi nhận mình để xem thêm ạ. Khi nào chị tiện nghe máy, em gọi lại cho chị nhé?",
+      "spoken_text": "Dạ chị, em ghi nhận mình để xem thêm ạ. Khi nào chị tiện nghe máy, em gọi lại cho chị nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6ceb4ce0af6b",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S119-T005",
+      "speaker": "C",
+      "text": "Chiều mai tầm 3 giờ em gọi lại cho chị nha.",
+      "spoken_text": "Chiều mai tầm ba giờ em gọi lại cho chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "bd600ec74e0f",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S119-T006",
+      "speaker": "A",
+      "text": "Dạ chị Thủy, em đã hẹn gọi lại cho chị lúc 3 giờ chiều mai 18/10 ạ.",
+      "spoken_text": "Dạ chị Thủy, em đã hẹn gọi lại cho chị lúc ba giờ chiều mai mười tám tháng mười ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "47d2d945dcfc",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "15:00"
+        },
+        {
+          "kind": "date",
+          "source": "18/10",
+          "spoken": "mười tám tháng mười",
+          "value": "18/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0956517883",
+            "callback_at": "2026-10-18T15:00",
+            "note": "Khách hẹn gọi lại để chốt 3 quạt đứng Senko TS16 và 1 nồi chiên không dầu Lock&Lock 4L."
+          },
+          "result": {
+            "callback_id": "CB0064",
+            "customer_phone": "0956517883",
+            "callback_at": "2026-10-18T15:00",
+            "moved_from": null,
+            "note": "Khách hẹn gọi lại để chốt 3 quạt đứng Senko TS16 và 1 nồi chiên không dầu Lock&Lock 4L."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S119-T007",
+      "speaker": "C",
+      "text": "Ok em, chiều mai 3 giờ gọi chị nha.",
+      "spoken_text": "ok em, chiều mai ba giờ gọi chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d13500252e7d",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J050",
+    "call": "call_2",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

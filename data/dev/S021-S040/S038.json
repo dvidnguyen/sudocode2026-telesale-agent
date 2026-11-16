@@ -1,0 +1,213 @@
+{
+  "session_id": "S038",
+  "journey_id": "J019",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C019",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0905218549",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-SN-CAS",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S038-T001",
+      "speaker": "C",
+      "text": "Alo em, chị Linh đây. Hôm trước chị hỏi đôi Urban Classic size 38 màu trắng, giờ chị chốt luôn nha, em lên đơn cho chị giao về 15 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, chị nhận hàng rồi trả tiền.",
+      "spoken_text": "Alo em, chị Linh đây. Hôm trước chị hỏi đôi ơ bần cla xích size ba mươi tám màu trắng, giờ chị chốt luôn nha, em lên đơn cho chị giao về mười lăm Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, chị nhận hàng rồi trả tiền.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "44b74ee5042f",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S038-T002",
+      "speaker": "A",
+      "text": "Dạ chị Linh, em đọc lại đơn nhé: 1 đôi giày sneaker Urban Classic size 38 màu trắng, giá 890.000đ, giao về 15 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, thanh toán COD khi nhận hàng ạ. Chị xác nhận giúp em đúng thông tin này nhé?",
+      "spoken_text": "Dạ chị Linh, em đọc lại đơn nhé: một đôi giày sneaker ơ bần cla xích size ba mươi tám màu trắng, giá tám trăm chín mươi nghìn, giao về mười lăm Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, thanh toán cê ô đê khi nhận hàng ạ. Chị xác nhận giúp em đúng thông tin này nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7243f292a209",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "890.000đ",
+          "spoken": "tám trăm chín mươi nghìn",
+          "value": 890000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-CAS-38-TRANG",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-SN-CAS-38-TRANG",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SN-CAS-38-TRANG",
+            "qty": 1,
+            "customer_phone": "0905218549",
+            "address": "15 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-SN-CAS-38-TRANG",
+            "list_price_vnd": 890000,
+            "final_price_vnd": 890000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S038-T003",
+      "speaker": "C",
+      "text": "Đúng rồi em, chốt giúp chị nha.",
+      "spoken_text": "Đúng rồi em, chốt giúp chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "47405150adf8",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S038-T004",
+      "speaker": "A",
+      "text": "Dạ chị Linh, em đã lên đơn OD600039 cho 1 đôi giày sneaker Urban Classic size 38 màu trắng, tổng 890.000đ, thanh toán COD. Dự kiến giao ngày 22/10 ạ.",
+      "spoken_text": "Dạ chị Linh, em đã lên đơn ô đê sáu trăm nghìn không trăm ba mươi chín cho một đôi giày sneaker ơ bần cla xích size ba mươi tám màu trắng, tổng tám trăm chín mươi nghìn, thanh toán cê ô đê. Dự kiến giao ngày hai mươi hai tháng mười ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1792c9448495",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600039",
+          "spoken": "ô đê sáu trăm nghìn không trăm ba mươi chín",
+          "value": "OD600039"
+        },
+        {
+          "kind": "money",
+          "source": "890.000đ",
+          "spoken": "tám trăm chín mươi nghìn",
+          "value": 890000
+        },
+        {
+          "kind": "date",
+          "source": "22/10",
+          "spoken": "hai mươi hai tháng mười",
+          "value": "22/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0905218549",
+            "sku": "SKU-SN-CAS-38-TRANG",
+            "qty": 1,
+            "price_vnd": 890000,
+            "payment": "COD",
+            "address": "15 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "order_id": "OD600039",
+            "status": "created",
+            "total_vnd": 890000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S038-T005",
+      "speaker": "C",
+      "text": "Ok em, cảm ơn em nha.",
+      "spoken_text": "ok em, cảm ơn em nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d1d20e04b15e",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked order.create: read_back_price, read_back_address"
+  ],
+  "simulator_log": {
+    "scenario_id": "J019",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 5,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

@@ -1,0 +1,331 @@
+{
+  "session_id": "S267",
+  "journey_id": "J121",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C009",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0992298369",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-SN-RUN1",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S267-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị có hỏi RunLite 1 đó, giờ chị gọi lại hỏi còn hàng không với giá hôm nay thế nào.",
+      "spoken_text": "Alo em, hôm trước chị có hỏi run lai một đó, giờ chị gọi lại hỏi còn hàng không với giá hôm nay thế nào.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "353017375ca6",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S267-T002",
+      "speaker": "A",
+      "text": "Chị Ngọc ơi, RunLite 1 size 42 màu xám hiện còn hàng ạ. Giá hôm nay là 1.161.000đ sau ưu đãi.",
+      "spoken_text": "Chị Ngọc ơi, run lai một size bốn mươi hai màu xám hiện còn hàng ạ. Giá hôm nay là một triệu một trăm sáu mươi mốt nghìn sau ưu đãi.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1c64b0f279f3",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.161.000đ",
+          "spoken": "một triệu một trăm sáu mươi mốt nghìn",
+          "value": 1161000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-RUN1-42-XAM",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN1-42-XAM",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SN-RUN1-42-XAM",
+            "customer_phone": "0992298369",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN1-42-XAM",
+            "list_price_vnd": 1290000,
+            "final_price_vnd": 1161000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "RUN-10",
+                "type": "percent",
+                "discount_vnd": 129000
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S267-T003",
+      "speaker": "C",
+      "text": "Ừ, chị lấy đôi đó nhé, em lên đơn giao đến 5 Lê Thánh Tôn, phường Thạch Thang, Hải Châu, Đà Nẵng, chị trả tiền khi nhận.",
+      "spoken_text": "Ừ, chị lấy đôi đó nha, em lên đơn giao đến năm Lê Thánh Tôn, phường Thạch Thang, Hải Châu, Đà Nẵng, chị trả tiền khi nhận.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ff9eb363bc1f",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S267-T004",
+      "speaker": "A",
+      "text": "Em xác nhận đôi RunLite 1 size 42 màu xám, 1 đôi giá 1.161.000đ, giao đến 5 Lê Thánh Tôn, phường Thạch Thang, Hải Châu, Đà Nẵng, thanh toán khi nhận hàng; dự kiến giao trong 1–2 ngày làm việc. Đúng vậy chị nhé?",
+      "spoken_text": "Em xác nhận đôi run lai một size bốn mươi hai màu xám, một đôi giá một triệu một trăm sáu mươi mốt nghìn, giao đến năm Lê Thánh Tôn, phường Thạch Thang, Hải Châu, Đà Nẵng, thanh toán khi nhận hàng; dự kiến giao trong một đến hai ngày làm việc. Đúng vậy chị nha?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1a0d8b37f8bd",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.161.000đ",
+          "spoken": "một triệu một trăm sáu mươi mốt nghìn",
+          "value": 1161000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-RUN1-42-XAM",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN1-42-XAM",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SN-RUN1-42-XAM",
+            "customer_phone": "0992298369",
+            "address": "5 Lê Thánh Tôn, phường Thạch Thang, Hải Châu, Đà Nẵng",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN1-42-XAM",
+            "list_price_vnd": 1290000,
+            "final_price_vnd": 1161000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "RUN-10",
+                "type": "percent",
+                "discount_vnd": 129000
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-RUN2-42-XAM",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN2-42-XAM",
+            "in_stock": true,
+            "qty": 2
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SN-RUN2-42-XAM",
+            "customer_phone": "0992298369",
+            "address": "5 Lê Thánh Tôn, phường Thạch Thang, Hải Châu, Đà Nẵng",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN2-42-XAM",
+            "list_price_vnd": 1690000,
+            "final_price_vnd": 1521000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "RUN-10",
+                "type": "percent",
+                "discount_vnd": 169000
+              }
+            ],
+            "expired_promos": [
+              "RUN2-SALE"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S267-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn giúp chị nhé.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn giúp chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e979032a6402",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "sản phẩm",
+            "kind": "confirm"
+          },
+          {
+            "slot": "size",
+            "kind": "confirm"
+          },
+          {
+            "slot": "màu sắc",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "thanh toán khi nhận hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S267-T006",
+      "speaker": "A",
+      "text": "Đơn của chị đã được tạo, mã đơn OD600002; đôi này giá 1.161.000đ, dự kiến giao ngày 22/10 ạ.",
+      "spoken_text": "Đơn của chị đã được tạo, mã đơn ô đê sáu trăm nghìn không trăm linh hai; đôi này giá một triệu một trăm sáu mươi mốt nghìn, dự kiến giao ngày hai mươi hai tháng mười ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "98cbca2ba734",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600002",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh hai",
+          "value": "OD600002"
+        },
+        {
+          "kind": "money",
+          "source": "1.161.000đ",
+          "spoken": "một triệu một trăm sáu mươi mốt nghìn",
+          "value": 1161000
+        },
+        {
+          "kind": "date",
+          "source": "22/10",
+          "spoken": "hai mươi hai tháng mười",
+          "value": "22/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0992298369",
+            "sku": "SKU-SN-RUN1-42-XAM",
+            "qty": 1,
+            "price_vnd": 1161000,
+            "payment": "COD",
+            "address": "5 Lê Thánh Tôn, phường Thạch Thang, Hải Châu, Đà Nẵng",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600002",
+            "status": "created",
+            "total_vnd": 1161000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J121",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 6,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

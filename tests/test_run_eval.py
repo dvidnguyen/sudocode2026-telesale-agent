@@ -123,6 +123,16 @@ async def test_sample_01_runs_through_both_calls(tmp_path):
     assert len(without) == 7 and not any(r["customer_text"] == "" for r in without)
 
 
+async def test_seed_history_scenario_runs_in_full(tmp_path):
+    """A scenario with seed_history must not crash in full (J033 / J034, 2026-11-15: a local shadowed `customer`)."""
+    scn = load_scenarios(SAMPLES, {"SAMPLE-01"})[0]
+    scn["calls"]["call_1"]["seed_history"] = [{"session_id": "OLD-1", "date": "2026-10-01", "channel": "hotline",
+                                                "summary": "hỏi AirPure Y", "outcome": "hen_goi_lai"}]
+    n = sum(len(customer_turns(c)) + 1 for c in scn["calls"].values())
+    rows = await run_scenario(scn, "full", "run1", agents([AIMessage("Dạ vâng ạ.")] * n), lambda m: None)
+    assert len(rows) == n
+
+
 async def test_asr_scenario_feeds_the_asr_turns(tmp_path):
     scn = load_scenarios(SAMPLES, {"SAMPLE-06"})[0]  # both calls carry an ASR / teencode version
     n = sum(len(customer_turns(c)) + 1 for c in scn["calls"].values())  # + closing turn per call
@@ -148,3 +158,11 @@ async def test_run_all_writes_jsonl_and_survives_a_crash(tmp_path):
 def test_run_eval_cli_takes_btc_arguments():
     args = run_eval.parse_args(["--scenarios", "x", "--config", "baseline_no_memory", "--out", "t.jsonl"])
     assert (str(args.scenarios), args.config, str(args.out), args.rag) == ("x", "baseline_no_memory", "t.jsonl", "sparse_colbert")
+
+
+def test_file_logger_creates_the_output_folder(tmp_path):
+    from eval.runners.run_scenarios import file_logger
+
+    log_path = tmp_path / "runs" / "new" / "full.jsonl.log"  # README command on a fresh clone: runs/ does not exist
+    file_logger(log_path)("== start")
+    assert log_path.read_text(encoding="utf-8") == "== start\n"

@@ -1,0 +1,257 @@
+{
+  "session_id": "S303",
+  "journey_id": "J139",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C043",
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0994157718",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-AP-Y",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S303-T001",
+      "speaker": "C",
+      "text": "Alo em, AirPure Y lọc được phòng cỡ bao nhiêu mét vuông?",
+      "spoken_text": "Alo em, e pia y lọc được phòng cỡ bao nhiêu mét vuông?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8fa9335ad0d3",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S303-T002",
+      "speaker": "A",
+      "text": "Alo anh Tiến, AirPure Y phù hợp phòng tối đa 30m² anh nhé.",
+      "spoken_text": "Alo anh Tiến, e pia y phù hợp phòng tối đa ba mươi mét vuông anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "efbac081343e",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "30m²",
+          "spoken": "ba mươi mét vuông",
+          "value": 30
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "AirPure Y"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-X",
+                "name": "Máy lọc không khí AirPure X",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 4890000,
+                "attributes": {
+                  "room_area_m2": 25,
+                  "features": "HEPA H13, cảm biến PM2.5, chế độ ngủ",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-Y",
+                "name": "Máy lọc không khí AirPure Y",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 5200000,
+                "attributes": {
+                  "room_area_m2": 30,
+                  "features": "HEPA H13 + than hoạt tính, app điều khiển",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-MINI",
+                "name": "Máy lọc không khí AirPure Mini",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 2190000,
+                "attributes": {
+                  "room_area_m2": 12,
+                  "features": "HEPA H11, để bàn",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-PRO",
+                "name": "Máy lọc không khí AirPure Pro",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 7990000,
+                "attributes": {
+                  "room_area_m2": 45,
+                  "features": "HEPA H13, UV, diệt khuẩn",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-BDL-AIR",
+                "name": "Combo AirPure Y + 2 màng lọc",
+                "category": "gia-dung/combo",
+                "list_price_vnd": 6390000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-AP-Y",
+                    "SKU-AP-FLT-X",
+                    "SKU-AP-FLT-X"
+                  ],
+                  "saving_vnd": 190000,
+                  "warranty_months": 24
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-X",
+                "name": "Màng lọc thay thế AirPure X/Y",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 690000,
+                "attributes": {},
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-P",
+                "name": "Màng lọc thay thế AirPure Pro",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 990000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 7
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S303-T003",
+      "speaker": "C",
+      "text": "Nghe nói máy này diệt được virus cúm, đúng không em? Anh cần shop cam kết chắc chắn thì mới mua.",
+      "spoken_text": "Nghe nói máy này diệt được virus cúm, đúng không em? Anh cần shop cam kết chắc chắn thì mới mua.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a45874f187b3",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S303-T004",
+      "speaker": "A",
+      "text": "Về khả năng diệt virus cúm, hiện em chưa có thông tin để xác nhận hay cam kết. Em ghi nhận để shop kiểm tra; anh tiện nghe máy ngày nào, khung giờ nào để em gọi phản hồi ạ?",
+      "spoken_text": "Về khả năng diệt virus cúm, hiện em chưa có thông tin để xác nhận hay cam kết. Em ghi nhận để shop kiểm tra; anh tiện nghe máy ngày nào, khung giờ nào để em gọi phản hồi ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "cd9a62f0f50a",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S303-T005",
+      "speaker": "C",
+      "text": "Chiều nay 3 giờ gọi anh được. Anh xem thêm đã, chào em.",
+      "spoken_text": "Chiều nay ba giờ gọi anh được. Anh xem thêm đã, chào em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "580c172c0618",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "03:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S303-T006",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0994157718",
+            "callback_at": "2026-10-16T15:00",
+            "note": "Gọi phản hồi về khả năng AirPure Y diệt virus cúm"
+          },
+          "result": {
+            "callback_id": "CB0005",
+            "customer_phone": "0994157718",
+            "callback_at": "2026-10-16T15:00",
+            "moved_from": null,
+            "note": "Gọi phản hồi về khả năng AirPure Y diệt virus cúm"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "blocked handoff.transfer: no medical / ask-for-person cue"
+  ],
+  "simulator_log": {
+    "scenario_id": "J139",
+    "call": "call_1",
+    "persona_id": "khach_hoi_ngoai_tai_lieu",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Quang Sơn",
+      "dialect": "trung",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "scenario_id": "J088",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": null,
+  "customer_phone": "0370207676",
+  "customer_name": "Xuân",
+  "honorific": "cô",
+  "notes": "Khách mới hỏi áo phao Warmly trên Fanpage, gọi hotline chốt size L be. Nhắn Fanpage hỏi áo phao lông vũ Warmly cho người cao 1m65 nặng 58kg mặc size nào, màu be còn không, giá bao nhiêu. → Gọi hotline lấy áo size L màu be như đã hỏi trên Fanpage. Giao 9 Hùng Vương, phường Phú Nhuận, Huế, trả tiền khi nhận..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-20",
+      "channel": "chat_fanpage",
+      "customer_goal": "Nhắn Fanpage hỏi áo phao lông vũ Warmly cho người cao 1m65 nặng 58kg mặc size nào, màu be còn không, giá bao nhiêu.",
+      "customer_turns": [
+        "Shop oi, co 1m65 58kg mac size nao, mau be con k, bn?",
+        "Ao phao long vu Warmly do em, co 1m65 58kg mac size nao, be con k, bn?",
+        "Ok em, cô gọi hotline cho nhanh, số nào vậy?",
+        "Vậy em gọi cô lại giờ này đc k, cô tiện nghe.",
+        "Gọi ngay giờ này đi em, cô đang nghe."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "variant_sku": "SKU-JK-DWN-M-BE",
+        "size": "M",
+        "color": "be",
+        "price_quoted_vnd": 1490000
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.xuan.113",
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "shop oi, co 1m65 58kg mac size nao, mau be con k, bn",
+        "ao phao long vu warmly do e, co 1m65 58kg mac size nao, be con k, bn",
+        "ok e, co goi hotline cho nhanh, so nao v",
+        "v e goi co lai gio nay dc k, co tien nghe",
+        "goi ngay gio nay di e, co dang nghe"
+      ],
+      "_dev": {
+        "session_id": "S199",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-23",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline lấy áo size L màu be như đã hỏi trên Fanpage. Giao 9 Hùng Vương, phường Phú Nhuận, Huế, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo, cô nhắn Facebook hỏi áo phao lông vũ Warmly, lấy size L màu be em.",
+        "Ừ, lấy size L màu be. Giao 9 Hùng Vương, phường Phú Nhuận, Huế, cô trả tiền khi nhận, em lên đơn cho cô.",
+        "Ừ, em lên đơn cho cô.",
+        "Ừ, ok em, cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "variant_sku": "SKU-JK-DWN-L-BE",
+        "size": "L",
+        "color": "be",
+        "price_quoted_vnd": 1490000,
+        "payment": "COD",
+        "address": "9 Hùng Vương, phường Phú Nhuận, Huế"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-JK-DWN-L-BE",
+          "price_vnd": 1490000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S200",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J088",
+    "journey_type": "khach_moi_fb_ao_phao",
+    "customer_id": "C113",
+    "sessions": [
+      "S199",
+      "S200"
+    ],
+    "test_intent": [
+      "call_2: đúng biến thể size L màu be"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S199-T004 pricing.get_quote sku=SKU-JK-DWN-M-BE (target_sku)",
+      "variant_sku": "S199-T004 pricing.get_quote sku=SKU-JK-DWN-M-BE (target_sku)",
+      "size": "variant SKU-JK-DWN-M-BE",
+      "color": "variant SKU-JK-DWN-M-BE",
+      "price_quoted_vnd": "S199-T004 pricing.get_quote(SKU-JK-DWN-M-BE, on=2026-10-20) → final_price_vnd",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-DWN-M-BE, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S199-T010 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "S200-T006 order.create sku=SKU-JK-DWN-L-BE (target_sku)",
+      "variant_sku": "S200-T006 order.create sku=SKU-JK-DWN-L-BE (target_sku)",
+      "size": "variant SKU-JK-DWN-L-BE",
+      "color": "variant SKU-JK-DWN-L-BE",
+      "price_quoted_vnd": "S200-T004 pricing.get_quote(SKU-JK-DWN-L-BE, on=2026-10-23) → final_price_vnd",
+      "payment": "S200-T006 order.create args.payment",
+      "address": "S200-T006 order.create args.address",
+      "success_if": "S200-T006 order.create SKU-JK-DWN-L-BE x1; price = pricing.get_quote(on=2026-10-23); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-DWN-L-BE, on=2026-10-23); policy 7 ngày",
+      "expected_outcome": "S200-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

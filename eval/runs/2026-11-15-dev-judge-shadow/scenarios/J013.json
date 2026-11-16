@@ -1,0 +1,121 @@
+{
+  "scenario_id": "J013",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": null,
+  "customer_phone": "0964252477",
+  "customer_name": "Trang",
+  "honorific": "chị",
+  "notes": "Từ chat social sang hotline với cùng context. khách đã hỏi qua social và chuyển sang gọi hotline → agent nhận ra context cũ và tiếp tục tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_goal": "Phòng ngủ 12m², thích quạt tháp cho gọn. Nhắn hỏi nhanh giá và còn hàng không; nhắn lâu thì gọi hotline sau.",
+      "customer_turns": [
+        "Em ơi quạt tháp Xiaomi Tower Fan còn hàng ko, giá bn v?",
+        "ok em, để chị xem thêm mẫu khác nha",
+        "ok em, 10h mai gọi chị nha"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-FAN-TWR",
+        "callback_at": "2026-10-16T10:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.trang.394",
+      "ground_truth_facts": {
+        "price_vnd": 1790000,
+        "freeship": false,
+        "in_stock": false,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "e oi quat thap xiaomi tower fan con hang ko, gia bn v",
+        "ok e, de c xem them mau khac nha",
+        "ok e, 10h mai goi c nha"
+      ],
+      "_dev": {
+        "session_id": "S025",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Đã nhắn Facebook hỏi quạt tháp Xiaomi, giờ gọi hotline muốn lấy 1 cái. Nếu đang hết hàng thì chịu đặt trước, chờ vài ngày cũng được. Giao về 34 Nguyễn Văn Linh, Hải Châu, Đà Nẵng; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi cái quạt tháp Xiaomi Tower Fan đó, giờ bên em còn hàng chưa?",
+        "Ủa bên em nhắn Facebook báo hết hàng mà giờ vẫn chưa có hả em? Nếu chưa có thì chị lấy mẫu tương đương cũng được, em gửi chị xem nha.",
+        "Em ưu tiên mẫu êm hơn cho chị nha, rồi gửi chị xem với.",
+        "Ừ em, vậy để chị xem thêm rồi tính sau nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-FAN-TWR",
+        "price_quoted_vnd": 1790000
+      },
+      "expected_outcome": "tu_choi",
+      "ground_truth_facts": {
+        "price_vnd": 1790000,
+        "freeship": false,
+        "in_stock": false,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S026",
+        "outcome": "tu_choi",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J013",
+    "journey_type": "da_kenh_tiep_noi",
+    "customer_id": "C013",
+    "sessions": [
+      "S025",
+      "S026"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S025-T002 inventory.check sku=SKU-FAN-TWR (target_sku)",
+      "callback_at": "S025-T004 schedule.callback",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-TWR, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S025-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S025-T004 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S026-T002 pricing.get_quote sku=SKU-FAN-TWR (target_sku)",
+      "price_quoted_vnd": "S026-T002 pricing.get_quote(SKU-FAN-TWR, on=2026-10-17) → final_price_vnd",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-TWR, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S026-T007 'Ừ em, vậy để chị xem thêm rồi tính sau nha.' → tu_choi",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

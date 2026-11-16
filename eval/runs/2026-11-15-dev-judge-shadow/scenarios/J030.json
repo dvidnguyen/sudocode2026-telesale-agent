@@ -1,0 +1,126 @@
+{
+  "scenario_id": "J030",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": null,
+  "customer_phone": "0991280845",
+  "customer_name": "Việt",
+  "honorific": "anh",
+  "notes": "Mua nhiều món và cần agent tổng kết trước khi chốt. khách có nhiều nhu cầu trong một hành trình → agent tổng hợp đúng giỏ hàng, giá và ràng buộc thanh toán.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Mới mua ô tô, con 1 tuổi. Cần ghế ngồi ô tô Chicco và xem thêm xe đẩy gấp gọn. Ngân sách tầm 8 triệu. Hôm nay hỏi trước để biết tổng.",
+      "customer_turns": [
+        "Alo em, anh đang coi cái ghế ngồi ô tô cho bé Chicco với thêm xe đẩy gấp gọn nữa, nhà mới nên cần mua nhiều thứ lắm. Em tính giúp anh tổng tiền trước coi có vừa tầm 8 triệu hông nha.",
+        "Thế là bao nhiêu tất cả vậy em, có món nào rẻ hơn chút hông?",
+        "À mà xe đẩy thì để anh xem mẫu rẻ hơn trước nha, ghế Chicco thì giữ đó. Tổng vậy anh coi lại thêm chút rồi tính.",
+        "Ok em, để anh xem thêm mẫu xe đẩy rẻ hơn rồi tính nha.",
+        "Ừ, để anh xem thêm rồi tính nha em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-CAR",
+        "has_children": true,
+        "budget_vnd": 8000000,
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 4990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S059",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 3
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại để lấy ghế ô tô Chicco; xe đẩy để sau. Muốn shop nói rõ tổng tiền trước khi lên đơn. Giao về 140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, hôm nay anh lấy lại cái ghế Chicco thôi, xe đẩy để sau. Em tính giúp anh tổng tiền rồi chốt luôn nha.",
+        "Ừ em, lên đơn luôn nha. Giao về 140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM, anh trả tiền khi nhận hàng.",
+        "Ừ đúng rồi em, chốt vậy nha.",
+        "Ok em, vậy thôi nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-CAR",
+        "price_quoted_vnd": 4990000,
+        "payment": "COD",
+        "address": "140 Nguyễn Thị Thập, Tân Phú, quận 7, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-CAR",
+          "price_vnd": 4990000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S060",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "budget_vnd",
+        "has_children",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J030",
+    "journey_type": "mua_nhieu_mon_can_tong_ket",
+    "customer_id": "C030",
+    "sessions": [
+      "S059",
+      "S060"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S059-T002 inventory.check sku=SKU-MB-CAR (target_sku)",
+      "has_children": "S059-T001 'cho bé'",
+      "budget_vnd": "S059-T001 'Em tính giúp anh tổng tiền trước coi có vừa tầm 8 triệu hông'",
+      "blocker": "customer: 'rẻ hơn'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-CAR, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S059-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "S060-T006 order.create sku=SKU-MB-CAR (target_sku)",
+      "price_quoted_vnd": "S060-T002 pricing.get_quote(SKU-MB-CAR, on=2026-10-17) → final_price_vnd",
+      "payment": "S060-T006 order.create args.payment",
+      "address": "S060-T006 order.create args.address",
+      "success_if": "S060-T006 order.create SKU-MB-CAR x1; price = pricing.get_quote(on=2026-10-17); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-CAR, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S060-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

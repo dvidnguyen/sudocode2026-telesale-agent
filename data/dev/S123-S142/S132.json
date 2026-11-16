@@ -1,0 +1,81 @@
+{
+  "session_id": "S132",
+  "journey_id": "J056",
+  "session_no": 2,
+  "session_count": 3,
+  "customer_id": "C028",
+  "persona_id": "khach_da_mua_doi_size",
+  "region": "bac",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.tú.905",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-FAN-DC1",
+  "audio_required": false,
+  "planned_outcome": "chua_mua",
+  "outcome": "tu_choi",
+  "outcome_source": "customer",
+  "ended_by": "customer",
+  "n_turns": 3,
+  "turns": [
+    {
+      "turn_id": "S132-T001",
+      "speaker": "C",
+      "text": "Em đổi giúp anh địa chỉ giao sang 12 Láng Hạ, Đống Đa, Hà Nội nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S132-T002",
+      "speaker": "A",
+      "text": "Dạ anh Tú, em đã cập nhật địa chỉ giao sang 12 Láng Hạ, Đống Đa, Hà Nội cho đơn OD600059 rồi ạ. Đơn này vẫn dự kiến giao ngày 17/10 và bên em sẽ gọi xác nhận trước khi giao. Nếu anh cần em chỉnh thêm gì nữa thì nhắn em nhé.",
+      "tool_calls": [
+        {
+          "name": "order.update",
+          "args": {
+            "order_id": "OD600059",
+            "action": "update_address",
+            "reason": "Đổi địa chỉ giao sang 12 Láng Hạ, Đống Đa, Hà Nội",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "order_id": "OD600059",
+            "action": "update_address",
+            "status": "updated"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S132-T003",
+      "speaker": "C",
+      "text": "Ok em, thế thôi nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked duplicate order.create SKU-FAN-DC1",
+    "customer decided mua but no successful order.create",
+    "outcome tu_choi != planned chua_mua"
+  ],
+  "simulator_log": {
+    "scenario_id": "J056",
+    "call": "call_2",
+    "persona_id": "khach_da_mua_doi_size",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3
+    ],
+    "outcome": "tu_choi",
+    "n_turns": 3,
+    "ended_by": "customer"
+  }
+}

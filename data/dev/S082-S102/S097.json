@@ -1,0 +1,272 @@
+{
+  "session_id": "S097",
+  "journey_id": "J043",
+  "session_no": 1,
+  "session_count": 3,
+  "customer_id": "C043",
+  "persona_id": "khach_so_gia",
+  "region": "trung",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.tiến.352",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-XM-4L",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 12,
+  "turns": [
+    {
+      "turn_id": "S097-T001",
+      "speaker": "C",
+      "text": "Em ơi, máy Xiaomi Smart 4 Lite này phòng 35m2 dùng ổn ko, sao bên em đắt hơn chỗ khác bán 2,7tr vậy?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S097-T002",
+      "speaker": "A",
+      "text": "Dạ anh Tiến, phòng 35m² thì mẫu này chưa phải lựa chọn tối ưu, vì máy phù hợp tối đa 43m² nhưng phòng 35m² em thường sẽ ưu tiên dòng mạnh hơn để chạy thoải mái hơn. Giá hôm nay của máy là 2.990.000đ, em chưa thấy chương trình nào giảm thêm nên mức 2,7tr bên kia có thể là khuyến mãi theo thời điểm đã hết; máy bên em có bảo hành 24 tháng và đang được freeship, anh có muốn em gợi ý mẫu hợp phòng 35m² hơn không ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Xiaomi Smart 4 Lite"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-XM-4L",
+                "name": "Máy lọc không khí Xiaomi Smart 4 Lite",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 2990000,
+                "attributes": {
+                  "room_area_m2": 43,
+                  "features": "HEPA, app Mi Home",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "customer_phone": "0994157718",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "list_price_vnd": 2990000,
+            "final_price_vnd": 2990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S097-T003",
+      "speaker": "C",
+      "text": "Có mẫu nào hợp 35m2 hơn mà giá ngang ngang ko em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S097-T004",
+      "speaker": "A",
+      "text": "Dạ anh, trong tầm giá này em chỉ thấy Xiaomi Smart 4 Lite là mẫu phù hợp phòng 35m² nhất rồi, giá hôm nay 2.990.000đ và đang freeship. Mẫu này bảo hành 24 tháng, anh có muốn em xem thêm một mẫu mạnh hơn để so luôn không ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/may-loc-khong-khi",
+            "max_price_vnd": 2990000,
+            "min_room_area_m2": 35
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-XM-4L",
+                "name": "Máy lọc không khí Xiaomi Smart 4 Lite",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 2990000,
+                "attributes": {
+                  "room_area_m2": 43,
+                  "features": "HEPA, app Mi Home",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "customer_phone": "0994157718",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "list_price_vnd": 2990000,
+            "final_price_vnd": 2990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S097-T005",
+      "speaker": "C",
+      "text": "Sao bên em vẫn 2,99tr, có bớt thêm hay tặng gì ko em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S097-T006",
+      "speaker": "A",
+      "text": "Dạ anh, giá hôm nay của máy này là 2.990.000đ, em không có thêm mức giảm ngoài chương trình đang áp. Bù lại đơn đang freeship và có bảo hành 24 tháng, anh chốt giá hôm nay em lên đơn cho mình nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S097-T007",
+      "speaker": "C",
+      "text": "Chương trình gì vậy em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S097-T008",
+      "speaker": "A",
+      "text": "Dạ anh, đơn này đang được freeship và có COD-0 nên phí thu hộ là 0đ ạ. Giá hôm nay của máy vẫn là 2.990.000đ, anh có muốn em giữ mẫu này để lên đơn luôn không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S097-T009",
+      "speaker": "C",
+      "text": "Ok em, để anh xem thêm chút rồi báo lại nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S097-T010",
+      "speaker": "A",
+      "text": "Dạ em đã hẹn gọi lại anh lúc 10 giờ sáng ngày 16/10 rồi ạ. Khi đó em sẽ nhắc lại đúng mẫu này và giá 2.990.000đ cho anh nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0994157718",
+            "callback_at": "2026-10-16T10:00",
+            "note": "Khách muốn xem thêm rồi báo lại, nhắc lại giá máy lọc không khí Xiaomi Smart 4 Lite 2.990.000đ, freeship, bảo hành 24 tháng."
+          },
+          "result": {
+            "callback_id": "CB0012",
+            "customer_phone": "0994157718",
+            "callback_at": "2026-10-16T10:00",
+            "moved_from": null,
+            "note": "Khách muốn xem thêm rồi báo lại, nhắc lại giá máy lọc không khí Xiaomi Smart 4 Lite 2.990.000đ, freeship, bảo hành 24 tháng."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S097-T011",
+      "speaker": "C",
+      "text": "Ok em, 10h mai gọi anh nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S097-T012",
+      "speaker": "A",
+      "text": "Dạ anh, em đã có lịch gọi lại lúc 10 giờ sáng ngày 16/10 rồi ạ, em sẽ gọi đúng giờ đó cho mình.",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "blocked repeated schedule.callback 2026-10-16T10:00"
+  ],
+  "simulator_log": {
+    "scenario_id": "J043",
+    "call": "call_1",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 12,
+    "ended_by": "customer"
+  }
+}

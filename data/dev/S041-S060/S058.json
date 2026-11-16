@@ -1,0 +1,293 @@
+{
+  "session_id": "S058",
+  "journey_id": "J029",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C029",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0930048764",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-MB-BOT",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S058-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị có hỏi cái bình Pigeon PPSU 240ml, em kiểm lại giúp chị nhé.",
+      "spoken_text": "Alo em, hôm trước chị có hỏi cái bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít, em kiểm lại giúp chị nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4bb4c66a5353",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "240ml",
+          "spoken": "hai trăm bốn mươi mi li lít",
+          "value": 240
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S058-T002",
+      "speaker": "A",
+      "text": "Dạ chị Hà, em kiểm lại rồi ạ. Bình Pigeon PPSU 240ml hôm nay là 289.000đ, hiện chưa có freeship vì đơn chưa đủ điều kiện, còn COD thì vẫn áp được ạ.",
+      "spoken_text": "Dạ chị Hà, em kiểm lại rồi ạ. Bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít hôm nay là hai trăm tám mươi chín nghìn, hiện chưa có freeship vì đơn chưa đủ điều kiện, còn cê ô đê thì vẫn áp được ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "eed8842e02d1",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "240ml",
+          "spoken": "hai trăm bốn mươi mi li lít",
+          "value": 240
+        },
+        {
+          "kind": "money",
+          "source": "289.000đ",
+          "spoken": "hai trăm tám mươi chín nghìn",
+          "value": 289000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-BOT",
+            "customer_phone": "0930048764",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-BOT",
+            "list_price_vnd": 289000,
+            "final_price_vnd": 289000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "reason": "min_order"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S058-T003",
+      "speaker": "C",
+      "text": "Ok em, lấy cho chị 2 bình nhé. Giao về 22 Tô Hiến Thành, Hai Bà Trưng, Hà Nội, chị nhận hàng trả tiền.",
+      "spoken_text": "ok em, lấy cho chị hai bình nhé. Giao về hai mươi hai Tô Hiến Thành, Hai Bà Trưng, Hà Nội, chị nhận hàng trả tiền.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "649780eee513",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S058-T004",
+      "speaker": "A",
+      "text": "Dạ chị Hà, em đọc lại đơn mình 2 bình Pigeon PPSU 240ml, giá 289.000đ/bình, tổng 578.000đ, giao về 22 Tô Hiến Thành, Hai Bà Trưng, Hà Nội, chị nhận hàng trả tiền ạ. Chị xác nhận giúp em để em lên đơn nhé?",
+      "spoken_text": "Dạ chị Hà, em đọc lại đơn mình hai bình pi giơn pê pê ét u hai trăm bốn mươi mi li lít, giá hai trăm tám mươi chín nghìn mỗi bình, tổng năm trăm bảy mươi tám nghìn, giao về hai mươi hai Tô Hiến Thành, Hai Bà Trưng, Hà Nội, chị nhận hàng trả tiền ạ. Chị xác nhận giúp em để em lên đơn nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fe7cf5a1f526",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "240ml",
+          "spoken": "hai trăm bốn mươi mi li lít",
+          "value": 240
+        },
+        {
+          "kind": "money",
+          "source": "289.000đ",
+          "spoken": "hai trăm tám mươi chín nghìn",
+          "value": 289000
+        },
+        {
+          "kind": "money",
+          "source": "578.000đ",
+          "spoken": "năm trăm bảy mươi tám nghìn",
+          "value": 578000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-BOT",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-BOT",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-BOT",
+            "qty": 2,
+            "customer_phone": "0930048764",
+            "address": "22 Tô Hiến Thành, Hai Bà Trưng, Hà Nội",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-BOT",
+            "list_price_vnd": 289000,
+            "final_price_vnd": 289000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "reason": "min_order"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S058-T005",
+      "speaker": "C",
+      "text": "Ok em, lên đơn giúp chị nhé.",
+      "spoken_text": "ok em, lên đơn giúp chị nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "499cdb806ae6",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S058-T006",
+      "speaker": "A",
+      "text": "Dạ chị Hà, em đã lên đơn rồi ạ, mã đơn OD600015. Dự kiến giao ngày 20/10, chị nhận hàng trả tiền giúp em nhé.",
+      "spoken_text": "Dạ chị Hà, em đã lên đơn rồi ạ, mã đơn ô đê sáu trăm nghìn không trăm mười lăm. Dự kiến giao ngày hai mươi tháng mười, chị nhận hàng trả tiền giúp em nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0ac61eec01b0",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600015",
+          "spoken": "ô đê sáu trăm nghìn không trăm mười lăm",
+          "value": "OD600015"
+        },
+        {
+          "kind": "date",
+          "source": "20/10",
+          "spoken": "hai mươi tháng mười",
+          "value": "20/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0930048764",
+            "sku": "SKU-MB-BOT",
+            "qty": 2,
+            "price_vnd": 289000,
+            "payment": "COD",
+            "address": "22 Tô Hiến Thành, Hai Bà Trưng, Hà Nội",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "order_id": "OD600015",
+            "status": "created",
+            "total_vnd": 578000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-20"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S058-T007",
+      "speaker": "C",
+      "text": "Ok em, cảm ơn nhé.",
+      "spoken_text": "ok em, cảm ơn nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "912142352f2c",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked stale price [289000] (product not quoted again this session)",
+    "S058-T004: amount 578.000 not found in facts/tool results"
+  ],
+  "simulator_log": {
+    "scenario_id": "J029",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Đoan Trang",
+      "dialect": "bac",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

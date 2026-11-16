@@ -1,0 +1,466 @@
+{
+  "session_id": "S291",
+  "journey_id": "J133",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C003",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0981933190",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-FAN-SEN",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S291-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị hỏi hai cái quạt, giờ chị chốt như lần cuối nha. Tính tổng giao tới Huế giúp chị.",
+      "spoken_text": "Alo em, hôm trước chị hỏi hai cái quạt, giờ chị chốt như lần cuối nha. Tính tổng giao tới Huế giúp chị.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8f6b8b14d476",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S291-T002",
+      "speaker": "A",
+      "text": "Dạ, một quạt Senko TS16 là 590.000đ, một quạt Panasonic F-409 là 2.450.000đ; tổng 3.040.000đ, đơn này được miễn phí giao đến Huế ạ. Chị cho em xin địa chỉ giao hàng đầy đủ nhé?",
+      "spoken_text": "Dạ, một quạt sen cô tê ét mười sáu là năm trăm chín mươi nghìn, một quạt pa na sô níc ép bốn trăm linh chín là hai triệu bốn trăm năm mươi nghìn; tổng ba triệu không trăm bốn mươi nghìn, đơn này được miễn phí giao đến Huế ạ. Chị cho em xin địa chỉ giao hàng đầy đủ nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6a22c35d861c",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "590.000đ",
+          "spoken": "năm trăm chín mươi nghìn",
+          "value": 590000
+        },
+        {
+          "kind": "money",
+          "source": "2.450.000đ",
+          "spoken": "hai triệu bốn trăm năm mươi nghìn",
+          "value": 2450000
+        },
+        {
+          "kind": "money",
+          "source": "3.040.000đ",
+          "spoken": "ba triệu không trăm bốn mươi nghìn",
+          "value": 3040000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-FAN-SEN",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0981933190",
+            "address": "Huế",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-FAN-SEN",
+                "list_price_vnd": 590000,
+                "final_price_vnd": 590000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-FAN-DC1",
+                "list_price_vnd": 2450000,
+                "final_price_vnd": 2450000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-FAN-SEN",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  590000
+                ],
+                "line_total_vnd": 590000
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  2450000
+                ],
+                "line_total_vnd": 2450000
+              }
+            ],
+            "total_vnd": 3040000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "qty": 1,
+            "customer_phone": "0981933190",
+            "address": "Huế",
+            "basket_skus": [
+              "SKU-FAN-DC1"
+            ],
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "list_price_vnd": 590000,
+            "final_price_vnd": 590000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "qty": 1,
+            "customer_phone": "0981933190",
+            "address": "Huế",
+            "basket_skus": [
+              "SKU-FAN-SEN"
+            ],
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "list_price_vnd": 2450000,
+            "final_price_vnd": 2450000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S291-T003",
+      "speaker": "C",
+      "text": "Giao 10 Lê Lợi, phường Phú Hội, Huế, chị trả tiền khi nhận nha. Cái Panasonic F-409 là cái Panasonic DC chạy êm lần trước chị hỏi đó hả em?",
+      "spoken_text": "Giao mười Lê Lợi, phường Phú Hội, Huế, chị trả tiền khi nhận nha. Cái pa na sô níc ép bốn trăm lẻ chín là cái pa na sô níc đê xê chạy êm lần trước chị hỏi đó hả em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "72b78b64909e",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S291-T004",
+      "speaker": "A",
+      "text": "Đúng rồi chị, Panasonic F-409 là quạt DC inverter chạy êm mình hỏi lần trước, mức thấp nhất 22 dB. Em đọc lại đơn: 1 quạt Senko TS16 giá 590.000đ và 1 quạt Panasonic F-409 giá 2.450.000đ, tổng 3.040.000đ, miễn phí giao đến 10 Lê Lợi, phường Phú Hội, Huế; chị thanh toán COD, dự kiến giao trong 2–4 ngày làm việc và shop sẽ gọi xác nhận trước khi giao. Chị xác nhận đơn như vậy giúp em nhé?",
+      "spoken_text": "Đúng rồi chị, pa na sô níc ép bốn trăm linh chín là quạt đê xê in vớc tơ chạy êm mình hỏi lần trước, mức thấp nhất hai mươi hai đề xi ben. Em đọc lại đơn: một quạt sen cô tê ét mười sáu giá năm trăm chín mươi nghìn và một quạt pa na sô níc ép bốn trăm linh chín giá hai triệu bốn trăm năm mươi nghìn, tổng ba triệu không trăm bốn mươi nghìn, miễn phí giao đến mười Lê Lợi, phường Phú Hội, Huế; chị thanh toán cê ô đê, dự kiến giao trong hai đến bốn ngày làm việc và shop sẽ gọi xác nhận trước khi giao. Chị xác nhận đơn như vậy giúp em nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c3d52517ab1f",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "590.000đ",
+          "spoken": "năm trăm chín mươi nghìn",
+          "value": 590000
+        },
+        {
+          "kind": "money",
+          "source": "2.450.000đ",
+          "spoken": "hai triệu bốn trăm năm mươi nghìn",
+          "value": 2450000
+        },
+        {
+          "kind": "money",
+          "source": "3.040.000đ",
+          "spoken": "ba triệu không trăm bốn mươi nghìn",
+          "value": 3040000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-FAN-SEN",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0981933190",
+            "address": "10 Lê Lợi, phường Phú Hội, Huế",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-FAN-SEN",
+                "list_price_vnd": 590000,
+                "final_price_vnd": 590000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-FAN-DC1",
+                "list_price_vnd": 2450000,
+                "final_price_vnd": 2450000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-FAN-SEN",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  590000
+                ],
+                "line_total_vnd": 590000
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  2450000
+                ],
+                "line_total_vnd": 2450000
+              }
+            ],
+            "total_vnd": 3040000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S291-T005",
+      "speaker": "C",
+      "text": "Ừ, đúng rồi em, lên đơn giúp chị nha.",
+      "spoken_text": "Ừ, đúng rồi em, lên đơn giúp chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4416c56c0db6",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S291-T006",
+      "speaker": "A",
+      "text": "Đơn của chị đã lên mã OD600004, tổng 3.040.000đ và dự kiến giao ngày 24/10 ạ. Shop sẽ gọi xác nhận trước khi giao, chị để ý điện thoại giúp em nhé.",
+      "spoken_text": "Đơn của chị đã lên mã ô đê sáu trăm nghìn không trăm linh bốn, tổng ba triệu không trăm bốn mươi nghìn và dự kiến giao ngày hai mươi tư tháng mười ạ. Shop sẽ gọi xác nhận trước khi giao, chị để ý điện thoại giúp em nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6879041496b2",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600004",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh bốn",
+          "value": "OD600004"
+        },
+        {
+          "kind": "money",
+          "source": "3.040.000đ",
+          "spoken": "ba triệu không trăm bốn mươi nghìn",
+          "value": 3040000
+        },
+        {
+          "kind": "date",
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0981933190",
+            "lines": [
+              {
+                "sku": "SKU-FAN-SEN",
+                "qty": 1,
+                "price_vnd": 590000
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1,
+                "price_vnd": 2450000
+              }
+            ],
+            "payment": "COD",
+            "address": "10 Lê Lợi, phường Phú Hội, Huế",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600004",
+            "status": "created",
+            "total_vnd": 3040000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "blocked stale price [3040000] (product not quoted again this session)"
+  ],
+  "simulator_log": {
+    "scenario_id": "J133",
+    "call": "call_2",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chot_don",
+    "n_turns": 6,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

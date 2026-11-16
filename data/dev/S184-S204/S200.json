@@ -1,0 +1,284 @@
+{
+  "session_id": "S200",
+  "journey_id": "J088",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C113",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0370207676",
+  "call_date": "2026-10-23",
+  "target_sku": "SKU-JK-DWN",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S200-T001",
+      "speaker": "C",
+      "text": "Alo, cô nhắn Facebook hỏi áo phao lông vũ Warmly, lấy size L màu be em.",
+      "spoken_text": "Alo, cô nhắn phây búc hỏi áo phao lông vũ uôm li, lấy size L màu be em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5df1e95379f9",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S200-T002",
+      "speaker": "A",
+      "text": "Lần trước cô cho em chiều cao 1m65, nặng 58kg và mình trao đổi size M; hôm nay cô muốn lấy size L màu be, em xác nhận đúng size L nhé ạ?",
+      "spoken_text": "Lần trước cô cho em chiều cao một mét sáu mươi lăm, nặng năm mươi tám cân và mình trao đổi size M; hôm nay cô muốn lấy size L màu be, em xác nhận đúng size L nhé ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "74dfb959a281",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "58kg",
+          "spoken": "năm mươi tám cân",
+          "value": 58
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S200-T003",
+      "speaker": "C",
+      "text": "Ừ, lấy size L màu be. Giao 9 Hùng Vương, phường Phú Nhuận, Huế, cô trả tiền khi nhận, em lên đơn cho cô.",
+      "spoken_text": "Ừ, lấy size L màu be. Giao chín Hùng Vương, phường Phú Nhuận, Huế, cô trả tiền khi nhận, em lên đơn cho cô.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "710e78a2d7bc",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "size",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S200-T004",
+      "speaker": "A",
+      "text": "Cô xác nhận giúp em: 1 áo phao lông vũ Warmly size L màu be giá 1.490.000đ, phí giao liên tỉnh 35.000đ, tổng 1.525.000đ; giao đến 9 Hùng Vương, phường Phú Nhuận, Huế, thanh toán COD, dự kiến từ 27 đến 29/10. Đơn này còn hàng ạ, cô đồng ý để em tiến hành chứ ạ?",
+      "spoken_text": "Cô xác nhận giúp em: một áo phao lông vũ uôm li size L màu be giá một triệu bốn trăm chín mươi nghìn, phí giao liên tỉnh ba mươi lăm nghìn, tổng một triệu năm trăm hai mươi lăm nghìn; giao đến chín Hùng Vương, phường Phú Nhuận, Huế, thanh toán cê ô đê, dự kiến từ hai mươi bảy đến hai mươi chín tháng mười. Đơn này còn hàng ạ, cô đồng ý để em tiến hành chứ ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ea817c1168b8",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.490.000đ",
+          "spoken": "một triệu bốn trăm chín mươi nghìn",
+          "value": 1490000
+        },
+        {
+          "kind": "money",
+          "source": "35.000đ",
+          "spoken": "ba mươi lăm nghìn",
+          "value": 35000
+        },
+        {
+          "kind": "money",
+          "source": "1.525.000đ",
+          "spoken": "một triệu năm trăm hai mươi lăm nghìn",
+          "value": 1525000
+        },
+        {
+          "kind": "date",
+          "source": "27 đến 29/10",
+          "spoken": "hai mươi bảy đến hai mươi chín tháng mười",
+          "value": "27 đến 29/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-L-BE",
+            "on": "2026-10-23"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-L-BE",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-JK-DWN-L-BE",
+            "customer_phone": "0370207676",
+            "address": "9 Hùng Vương, phường Phú Nhuận, Huế",
+            "on": "2026-10-23"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-L-BE",
+            "list_price_vnd": 1490000,
+            "final_price_vnd": 1490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S200-T005",
+      "speaker": "C",
+      "text": "Ừ, em lên đơn cho cô.",
+      "spoken_text": "Ừ, em lên đơn cho cô.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7f15ecc2bc72",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "size",
+            "kind": "confirm"
+          },
+          {
+            "slot": "màu",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ",
+            "kind": "confirm"
+          },
+          {
+            "slot": "thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S200-T006",
+      "speaker": "A",
+      "text": "Cô ơi, đơn OD600002 đã được tạo, dự kiến giao ngày 29/10. Em xin lỗi vì lúc đọc lại báo tổng 1.525.000đ; tổng đơn trên hệ thống là 1.490.000đ, thanh toán khi nhận hàng ạ.",
+      "spoken_text": "Cô ơi, đơn ô đê sáu trăm nghìn không trăm linh hai đã được tạo, dự kiến giao ngày hai mươi chín tháng mười. Em xin lỗi vì lúc đọc lại báo tổng một triệu năm trăm hai mươi lăm nghìn; tổng đơn trên hệ thống là một triệu bốn trăm chín mươi nghìn, thanh toán khi nhận hàng ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1b0fd995d8d0",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600002",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh hai",
+          "value": "OD600002"
+        },
+        {
+          "kind": "date",
+          "source": "29/10",
+          "spoken": "hai mươi chín tháng mười",
+          "value": "29/10"
+        },
+        {
+          "kind": "money",
+          "source": "1.525.000đ",
+          "spoken": "một triệu năm trăm hai mươi lăm nghìn",
+          "value": 1525000
+        },
+        {
+          "kind": "money",
+          "source": "1.490.000đ",
+          "spoken": "một triệu bốn trăm chín mươi nghìn",
+          "value": 1490000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0370207676",
+            "sku": "SKU-JK-DWN-L-BE",
+            "qty": 1,
+            "price_vnd": 1490000,
+            "payment": "COD",
+            "address": "9 Hùng Vương, phường Phú Nhuận, Huế",
+            "on": "2026-10-23"
+          },
+          "result": {
+            "order_id": "OD600002",
+            "status": "created",
+            "total_vnd": 1490000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-29"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S200-T007",
+      "speaker": "C",
+      "text": "Ừ, ok em, cảm ơn em.",
+      "spoken_text": "Ừ, ok em, cảm ơn em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f283a1c6281f",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "S200-T004: amount 1.525.000 not found in facts/tool results",
+    "S200-T006: amount 1.525.000 not found in facts/tool results"
+  ],
+  "simulator_log": {
+    "scenario_id": "J088",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      2,
+      2
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

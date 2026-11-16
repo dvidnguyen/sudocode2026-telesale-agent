@@ -28,22 +28,27 @@ build/
 outputs/
 
 # TTS audio (large); ground_truth, manifest, segments and error log stay in git
-BTC-Data-Vong1-TEAMS/data/asr_team/audio/*.wav
-BTC-Data-Vong1-TEAMS/data/asr_team/audio16k/
+data/asr_team/audio/*.wav
+data/asr_team/audio16k/
+data/asr_btc/audio/*.wav
+data/asr_btc/audio16k/
+data/asr_btc/runs/
 
-# Local LangGraph checkpoint database
-AgentHarness/data/*.sqlite
+# Knowledge-gap review DB (python -m core.knowledge_gap, default --db)
 knowledge/gaps.sqlite*
 
 # Local model weights and cache
 models/
 **/models/
-
-# Memory DB (core/memory) — tạo lại được, không commit
-data/*.db
-data/*.db-*
-docker-data/
+# the web UI's Models page is source, not model weights
+!ui/app/(app)/models/
+!ui/components/models/
 
 # Runtime queues / logs of the harness (pending_consolidate.jsonl, memory write log)
 logs/
 eval/runs/**/*.stdout
+
+# Web UI (ui/)
+.next/
+ui/out/
+next-env.d.ts

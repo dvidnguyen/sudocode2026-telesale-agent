@@ -1,0 +1,145 @@
+{
+  "session_id": "S086",
+  "journey_id": "J039",
+  "session_no": 2,
+  "session_count": 3,
+  "customer_id": "C039",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "bac",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_cường76",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-AP-X",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S086-T001",
+      "speaker": "C",
+      "text": "Em ơi, màng lọc con này thay bao lâu, với giá màng lọc bn thế?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S086-T002",
+      "speaker": "A",
+      "text": "Dạ anh Cường, màng lọc này thay khoảng 8–12 tháng tùy mức dùng ạ. Hôm nay màng lọc thay thế AirPure X/Y giá 690.000đ, hiện còn hàng 30 cái ạ.",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-FLT-X",
+            "customer_phone": "0930976582",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AP-FLT-X",
+            "list_price_vnd": 690000,
+            "final_price_vnd": 690000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-FLT-X",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AP-FLT-X",
+            "in_stock": true,
+            "qty": 30
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S086-T003",
+      "speaker": "C",
+      "text": "Ok em, để anh xem thêm đã nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S086-T004",
+      "speaker": "A",
+      "text": "Dạ anh Cường, em đã hẹn gọi lại anh lúc 8 giờ tối hôm nay rồi ạ. Màng lọc AirPure X/Y thay khoảng 8–12 tháng, giá hôm nay là 690.000đ ạ.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0930976582",
+            "callback_at": "2026-10-17T20:00",
+            "note": "Khách muốn xem thêm màng lọc AirPure X/Y, hẹn gọi lại buổi tối."
+          },
+          "result": {
+            "callback_id": "CB0009",
+            "customer_phone": "0930976582",
+            "callback_at": "2026-10-17T20:00",
+            "moved_from": null,
+            "note": "Khách muốn xem thêm màng lọc AirPure X/Y, hẹn gọi lại buổi tối."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S086-T005",
+      "speaker": "C",
+      "text": "Ok em, 8h gọi anh nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S086-T006",
+      "speaker": "A",
+      "text": "Dạ anh Cường, em ghi nhận rồi ạ. Anh muốn em báo tiếp phần nào của máy này nữa không ạ?",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn"
+  ],
+  "simulator_log": {
+    "scenario_id": "J039",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "customer"
+  }
+}

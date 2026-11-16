@@ -1,0 +1,284 @@
+{
+  "session_id": "S151",
+  "journey_id": "J065",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C045",
+  "persona_id": "khach_quay_lai_sau_8_thang",
+  "region": "trung",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_lâm94",
+  "call_date": "2026-02-10",
+  "target_sku": "SKU-MB-MON",
+  "audio_required": false,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S151-T001",
+      "speaker": "C",
+      "text": "Em ơi, anh muốn mua 2 bình Pigeon PPSU 240ml, bên em còn không?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S151-T002",
+      "speaker": "A",
+      "text": "Bên em còn anh nhé, hiện có 6 bình Pigeon PPSU 240ml, đủ 2 bình anh cần ạ.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Pigeon PPSU"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-BOT",
+                "name": "Bình sữa Pigeon PPSU 240ml",
+                "category": "me-be",
+                "list_price_vnd": 289000,
+                "attributes": {
+                  "volume_ml": 240
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-BOT",
+            "on": "2026-02-10"
+          },
+          "result": {
+            "sku": "SKU-MB-BOT",
+            "in_stock": true,
+            "qty": 6
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S151-T003",
+      "speaker": "C",
+      "text": "Giá 2 bình bao nhiêu em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S151-T004",
+      "speaker": "A",
+      "text": "Hai bình là 578.000đ anh nhé, mỗi bình 289.000đ ạ.",
+      "tool_calls": [
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-MB-BOT",
+                "qty": 2
+              }
+            ],
+            "customer_phone": "0932568855",
+            "on": "2026-02-10"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-MB-BOT",
+                "list_price_vnd": 289000,
+                "final_price_vnd": 289000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 0,
+                "sku": "SKU-MB-BOT",
+                "list_price_vnd": 289000,
+                "final_price_vnd": 289000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-MB-BOT",
+                "qty": 2,
+                "unit_prices_vnd": [
+                  289000,
+                  289000
+                ],
+                "line_total_vnd": 578000
+              }
+            ],
+            "total_vnd": 578000,
+            "order_promos": [],
+            "freeship": false,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S151-T005",
+      "speaker": "C",
+      "text": "Ừ lấy anh 2 bình, giao 15 Lê Lợi, phường Thạch Thang, Hải Châu, Đà Nẵng, anh trả tiền khi nhận nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S151-T006",
+      "speaker": "A",
+      "text": "Em xác nhận đơn 2 bình sữa Pigeon PPSU 240ml, tổng 578.000đ, giao đến 15 Lê Lợi, phường Thạch Thang, Hải Châu, Đà Nẵng; anh thanh toán khi nhận hàng nhé. Dự kiến giao trong 1–2 ngày làm việc, anh xác nhận giúp em đơn này đúng chưa ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-BOT",
+            "on": "2026-02-10"
+          },
+          "result": {
+            "sku": "SKU-MB-BOT",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-MB-BOT",
+                "qty": 2
+              }
+            ],
+            "customer_phone": "0932568855",
+            "address": "15 Lê Lợi, phường Thạch Thang, Hải Châu, Đà Nẵng",
+            "on": "2026-02-10"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-MB-BOT",
+                "list_price_vnd": 289000,
+                "final_price_vnd": 289000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 0,
+                "sku": "SKU-MB-BOT",
+                "list_price_vnd": 289000,
+                "final_price_vnd": 289000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-MB-BOT",
+                "qty": 2,
+                "unit_prices_vnd": [
+                  289000,
+                  289000
+                ],
+                "line_total_vnd": 578000
+              }
+            ],
+            "total_vnd": 578000,
+            "order_promos": [],
+            "freeship": false,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S151-T007",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn giúp anh.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "mặt hàng và số lượng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S151-T008",
+      "speaker": "A",
+      "text": "Đơn của anh đã tạo thành công, mã OD600003, tổng 578.000đ và dự kiến giao ngày 12/2 ạ.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0932568855",
+            "lines": [
+              {
+                "sku": "SKU-MB-BOT",
+                "qty": 2,
+                "price_vnd": 289000
+              }
+            ],
+            "payment": "COD",
+            "address": "15 Lê Lợi, phường Thạch Thang, Hải Châu, Đà Nẵng",
+            "on": "2026-02-10"
+          },
+          "result": {
+            "order_id": "OD600003",
+            "status": "created",
+            "total_vnd": 578000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-02-12"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J065",
+    "call": "call_1",
+    "persona_id": "khach_quay_lai_sau_8_thang",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chot_don",
+    "n_turns": 8,
+    "ended_by": "agent"
+  }
+}

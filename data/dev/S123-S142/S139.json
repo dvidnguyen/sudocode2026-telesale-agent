@@ -1,0 +1,336 @@
+{
+  "session_id": "S139",
+  "journey_id": "J059",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C044",
+  "persona_id": "khach_da_mua_doi_size",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0979511174",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-AF-6L",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S139-T001",
+      "speaker": "C",
+      "text": "Alo em, nồi chiên không dầu Philips 6.2L bên mình giá bao nhiêu, còn hàng không em?",
+      "spoken_text": "Alo em, nồi chiên không dầu phi líp sáu phẩy hai lít bên mình giá bao nhiêu, còn hàng không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0d728b0d643d",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "6.2L",
+          "spoken": "sáu phẩy hai lít",
+          "value": 6.2
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S139-T002",
+      "speaker": "A",
+      "text": "Dạ chị Hiền, mẫu Philips 6.2L hiện em báo được giá là 3.990.000đ, bảo hành 12 tháng ạ. Em chưa tra được tồn kho đúng mã này, chị cho em xin phép kiểm lại đúng mã hàng trong hệ thống nhé?",
+      "spoken_text": "Dạ chị Hiền, mẫu phi líp sáu phẩy hai lít hiện em báo được giá là ba triệu chín trăm chín mươi nghìn, bảo hành mười hai tháng ạ. Em chưa tra được tồn kho đúng mã này, chị cho em xin phép kiểm lại đúng mã hàng trong hệ thống nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b15d81483f1f",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "6.2L",
+          "spoken": "sáu phẩy hai lít",
+          "value": 6.2
+        },
+        {
+          "kind": "money",
+          "source": "3.990.000đ",
+          "spoken": "ba triệu chín trăm chín mươi nghìn",
+          "value": 3990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Philips 6.2L nồi chiên không dầu"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AF-6L",
+                "name": "Nồi chiên không dầu Philips 6.2L",
+                "category": "gia-dung/noi-chien",
+                "list_price_vnd": 3990000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-PHILIPS-6.2L",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AF-PHILIPS-6.2L",
+            "error": "unknown_sku"
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-PHILIPS-6.2L",
+            "customer_phone": "0979511174",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "error": "unknown_sku"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S139-T003",
+      "speaker": "C",
+      "text": "Ừ em kiểm lại đúng mã đó cho chị, rồi báo chị luôn nha.",
+      "spoken_text": "Ừ em kiểm lại đúng mã đó cho chị, rồi báo chị luôn nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e297ab4afa48",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S139-T004",
+      "speaker": "A",
+      "text": "Dạ chị Hiền, em kiểm lại đúng mã rồi ạ: mẫu này còn hàng, hiện có 25 chiếc. Giá hôm nay là 3.990.000đ, đang được miễn phí giao và bảo hành 12 tháng ạ.",
+      "spoken_text": "Dạ chị Hiền, em kiểm lại đúng mã rồi ạ: mẫu này còn hàng, hiện có hai mươi lăm chiếc. Giá hôm nay là ba triệu chín trăm chín mươi nghìn, đang được miễn phí giao và bảo hành mười hai tháng ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6cbf7215d480",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "3.990.000đ",
+          "spoken": "ba triệu chín trăm chín mươi nghìn",
+          "value": 3990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "in_stock": true,
+            "qty": 25
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "customer_phone": "0979511174",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "list_price_vnd": 3990000,
+            "final_price_vnd": 3990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S139-T005",
+      "speaker": "C",
+      "text": "Ừ em chốt cho chị cái này, giao về 31 Phan Chu Trinh, Hội An, Quảng Nam, chị trả tiền khi nhận hàng nha.",
+      "spoken_text": "Ừ em chốt cho chị cái này, giao về ba mươi mốt Phan Chu Trinh, Hội An, Quảng Nam, chị trả tiền khi nhận hàng nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f2f6f9c39895",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S139-T006",
+      "speaker": "A",
+      "text": "Dạ chị Hiền, em ghi nhận đơn 1 máy Philips 6.2L, giá 3.990.000đ, giao về 31 Phan Chu Trinh, Hội An, Quảng Nam, thanh toán COD ạ. Chị xác nhận giúp em là mình chốt đúng mẫu này nhé?",
+      "spoken_text": "Dạ chị Hiền, em ghi nhận đơn một máy phi líp sáu phẩy hai lít, giá ba triệu chín trăm chín mươi nghìn, giao về ba mươi mốt Phan Chu Trinh, Hội An, Quảng Nam, thanh toán cê ô đê ạ. Chị xác nhận giúp em là mình chốt đúng mẫu này nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a2d40e0ade75",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "6.2L",
+          "spoken": "sáu phẩy hai lít",
+          "value": 6.2
+        },
+        {
+          "kind": "money",
+          "source": "3.990.000đ",
+          "spoken": "ba triệu chín trăm chín mươi nghìn",
+          "value": 3990000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S139-T007",
+      "speaker": "C",
+      "text": "Ừ em chốt đúng mẫu đó nha.",
+      "spoken_text": "Ừ em chốt đúng mẫu đó nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6c98887f36d5",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S139-T008",
+      "speaker": "A",
+      "text": "Dạ chị Hiền, em đã lên đơn OD600008 cho mình rồi ạ. Tổng 3.990.000đ, dự kiến giao 20/10; đơn COD này bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_text": "Dạ chị Hiền, em đã lên đơn ô đê sáu trăm nghìn không trăm linh tám cho mình rồi ạ. Tổng ba triệu chín trăm chín mươi nghìn, dự kiến giao hai mươi tháng mười; đơn cê ô đê này bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "87da941818e1",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600008",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh tám",
+          "value": "OD600008"
+        },
+        {
+          "kind": "money",
+          "source": "3.990.000đ",
+          "spoken": "ba triệu chín trăm chín mươi nghìn",
+          "value": 3990000
+        },
+        {
+          "kind": "date",
+          "source": "20/10",
+          "spoken": "hai mươi tháng mười",
+          "value": "20/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0979511174",
+            "sku": "SKU-AF-6L",
+            "qty": 1,
+            "price_vnd": 3990000,
+            "payment": "COD",
+            "address": "31 Phan Chu Trinh, Hội An, Quảng Nam",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "order_id": "OD600008",
+            "status": "created",
+            "total_vnd": 3990000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-20"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S139-T009",
+      "speaker": "C",
+      "text": "Ok em, vậy chốt cho chị nha.",
+      "spoken_text": "ok em, vậy chốt cho chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fb79758db5e4",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J059",
+    "call": "call_1",
+    "persona_id": "khach_da_mua_doi_size",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chot_don",
+    "n_turns": 9,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

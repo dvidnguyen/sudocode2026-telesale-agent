@@ -1,0 +1,151 @@
+{
+  "session_id": "S206",
+  "journey_id": "J091",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C013",
+  "persona_id": "khach_da_mua_doi_size",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0964252477",
+  "call_date": "2026-10-21",
+  "target_sku": "SKU-SN-RUN1",
+  "audio_required": true,
+  "planned_outcome": "doi_size",
+  "outcome": "doi_size",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 3,
+  "turns": [
+    {
+      "turn_id": "S206-T001",
+      "speaker": "C",
+      "text": "Alo em, chị nhận đôi RunLite 1 rồi, đi thử hơi rộng nên muốn đổi sang size 38 màu trắng, giày còn mới.",
+      "spoken_text": "Alo em, chị nhận đôi run lai một rồi, đi thử hơi rộng nên muốn đổi sang size ba mươi tám màu trắng, giày còn mới.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7cd2855455ad",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S206-T002",
+      "speaker": "A",
+      "text": "Dạ chị Trang, em đã ghi nhận đổi sang size 38 màu trắng; lần đổi đầu tiên miễn phí vận chuyển, chị bù thêm 129.000đ chênh lệch ạ. Shop đã lên lịch lấy giày, thường trong 1–2 ngày làm việc.",
+      "spoken_text": "Dạ chị Trang, em đã ghi nhận đổi sang size ba mươi tám màu trắng; lần đổi đầu tiên miễn phí vận chuyển, chị bù thêm một trăm hai mươi chín nghìn chênh lệch ạ. Shop đã lên lịch lấy giày, thường trong một đến hai ngày làm việc.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "38d4432f6cee",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "129.000đ",
+          "spoken": "một trăm hai mươi chín nghìn",
+          "value": 129000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.update",
+          "args": {
+            "order_id": "OD600005",
+            "action": "exchange_size",
+            "new_variant_sku": "SKU-SN-RUN1-38-TRANG",
+            "reason": "Đổi size 39 sang size 38 màu trắng; khách báo giày còn mới",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "order_id": "OD600005",
+            "action": "exchange_size",
+            "new_variant_sku": "SKU-SN-RUN1-38-TRANG",
+            "fee_vnd": 0,
+            "price_diff_vnd": 129000,
+            "refund_vnd": 0,
+            "extra_payment_vnd": 129000,
+            "refund_days": "3-5 ngày làm việc",
+            "status": "pickup_scheduled"
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SN-RUN1-38-TRANG",
+            "customer_phone": "0964252477",
+            "address": "21 Nguyễn Huệ, phường Phú Hội, Huế",
+            "on": "2026-10-21"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN1-38-TRANG",
+            "list_price_vnd": 1290000,
+            "final_price_vnd": 1290000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "RUN-10",
+                "reason": "once_per_customer"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S206-T003",
+      "speaker": "C",
+      "text": "Ừ em, đổi giúp chị nhé. Cảm ơn em.",
+      "spoken_text": "Ừ em, đổi giúp chị nha. Cảm ơn em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "78d095218918",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked stale price [129000] (product not quoted again this session)"
+  ],
+  "simulator_log": {
+    "scenario_id": "J091",
+    "call": "call_2",
+    "persona_id": "khach_da_mua_doi_size",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3
+    ],
+    "outcome": "doi_size",
+    "n_turns": 3,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

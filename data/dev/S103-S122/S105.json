@@ -1,0 +1,259 @@
+{
+  "session_id": "S105",
+  "journey_id": "J045",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C045",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0932568855",
+  "call_date": "2026-10-22",
+  "target_sku": "SKU-SS-AX40",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S105-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh có nhắn Facebook hỏi cái Samsung AX40 đó, thông tin phòng 35m2 với khử mùi vẫn đúng chứ?",
+      "spoken_text": "Alo em, hôm trước anh có nhắn phây búc hỏi cái sam sung a ích bốn mươi đó, thông tin phòng ba mươi lăm mét vuông với khử mùi vẫn đúng chứ?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7bd654aac67c",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "35m2",
+          "spoken": "ba mươi lăm mét vuông",
+          "value": 35
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S105-T002",
+      "speaker": "A",
+      "text": "Dạ anh Lâm, đúng ạ, mẫu Samsung AX40 vẫn phù hợp phòng 35m2 và có lọc khử mùi. Anh muốn em báo giá hôm nay luôn hay mình chốt luôn ạ?",
+      "spoken_text": "Dạ anh Lâm, đúng ạ, mẫu sam sung a ích bốn mươi vẫn phù hợp phòng ba mươi lăm mét vuông và có lọc khử mùi. Anh muốn em báo giá hôm nay luôn hay mình chốt luôn ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "69d4207d10c1",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "35m2",
+          "spoken": "ba mươi lăm mét vuông",
+          "value": 35
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S105-T003",
+      "speaker": "C",
+      "text": "Ok em, lên đơn cho anh luôn. Giao 9 Nguyễn Huệ, phường Phú Hội, TP. Huế, anh trả tiền khi nhận hàng nha.",
+      "spoken_text": "ok em, lên đơn cho anh luôn. Giao chín Nguyễn Huệ, phường Phú Hội, thành phố Huế, anh trả tiền khi nhận hàng nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "997d1c6afe2b",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S105-T004",
+      "speaker": "A",
+      "text": "Dạ anh Lâm, em đọc lại đơn mình: 1 máy lọc không khí Samsung AX40, giá hôm nay 6.490.000đ, giao 9 Nguyễn Huệ, phường Phú Hội, TP. Huế, thanh toán COD ạ. Dự kiến giao trong 2–4 ngày làm việc, và đơn COD trên 2.000.000đ bên em sẽ gọi xác nhận trước khi giao. Anh đồng ý thì em lên đơn ngay ạ?",
+      "spoken_text": "Dạ anh Lâm, em đọc lại đơn mình: một máy lọc không khí sam sung a ích bốn mươi, giá hôm nay sáu triệu bốn trăm chín mươi nghìn, giao chín Nguyễn Huệ, phường Phú Hội, thành phố Huế, thanh toán cê ô đê ạ. Dự kiến giao trong hai đến bốn ngày làm việc, và đơn cê ô đê trên hai triệu bên em sẽ gọi xác nhận trước khi giao. Anh đồng ý thì em lên đơn ngay ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0f99ed5f095c",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.490.000đ",
+          "spoken": "sáu triệu bốn trăm chín mươi nghìn",
+          "value": 6490000
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "in_stock": true,
+            "qty": 40
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "customer_phone": "0932568855",
+            "address": "9 Nguyễn Huệ, phường Phú Hội, TP. Huế",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "list_price_vnd": 6490000,
+            "final_price_vnd": 6490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S105-T005",
+      "speaker": "C",
+      "text": "Ừ, em lên đơn luôn cho anh đi.",
+      "spoken_text": "Ừ, em lên đơn luôn cho anh đi.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "41f850ce0485",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S105-T006",
+      "speaker": "A",
+      "text": "Dạ anh Lâm, em đã lên đơn OD600025 cho 1 máy lọc không khí Samsung AX40, tổng 6.490.000đ, thanh toán COD. Dự kiến giao ngày 28/10 ạ, và đơn này bên em sẽ gọi xác nhận trước khi giao.",
+      "spoken_text": "Dạ anh Lâm, em đã lên đơn ô đê sáu trăm nghìn không trăm hai mươi lăm cho một máy lọc không khí sam sung a ích bốn mươi, tổng sáu triệu bốn trăm chín mươi nghìn, thanh toán cê ô đê. Dự kiến giao ngày hai mươi tám tháng mười ạ, và đơn này bên em sẽ gọi xác nhận trước khi giao.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ea0c75ce884e",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600025",
+          "spoken": "ô đê sáu trăm nghìn không trăm hai mươi lăm",
+          "value": "OD600025"
+        },
+        {
+          "kind": "money",
+          "source": "6.490.000đ",
+          "spoken": "sáu triệu bốn trăm chín mươi nghìn",
+          "value": 6490000
+        },
+        {
+          "kind": "date",
+          "source": "28/10",
+          "spoken": "hai mươi tám tháng mười",
+          "value": "28/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0932568855",
+            "sku": "SKU-SS-AX40",
+            "qty": 1,
+            "price_vnd": 6490000,
+            "payment": "COD",
+            "address": "9 Nguyễn Huệ, phường Phú Hội, TP. Huế",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "order_id": "OD600025",
+            "status": "created",
+            "total_vnd": 6490000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-28"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S105-T007",
+      "speaker": "C",
+      "text": "Ok em, vậy khi nào bên em gọi xác nhận thì báo anh nha.",
+      "spoken_text": "ok em, vậy khi nào bên em gọi xác nhận thì báo anh nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "eed1ccdc4db2",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked customer turn repeating an earlier turn"
+  ],
+  "simulator_log": {
+    "scenario_id": "J045",
+    "call": "call_3",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Quang Sơn",
+      "dialect": "trung",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

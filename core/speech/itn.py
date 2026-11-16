@@ -21,6 +21,8 @@ PHONE_DIGIT = {"không": 0, "một": 1, "hai": 2, "ba": 3, "bốn": 4, "năm": 5
 SCALE = {"nghìn": 1000, "ngàn": 1000, "k": 1000, "triệu": 1_000_000, "tr": 1_000_000, "củ": 1_000_000,
          "tỷ": 1_000_000_000, "tỉ": 1_000_000_000}
 DAYPARTS = {"sáng", "trưa", "chiều", "tối", "đêm"}
+# Words after "một" that make it "a little", not a price tail ("chín triệu một chút").
+AMOUNT_WORDS = {"chút", "tí", "xíu", "ít"}
 _WORD = re.compile(r"\w+")
 _TOKEN = re.compile(r"\w+|[,.;:?!]")  # punctuation is kept as a token so a number never runs across it
 
@@ -78,8 +80,12 @@ def parse_number(ws: list[str], i: int) -> tuple[int, int, bool] | None:
         # decimal before a scale: "một phẩy năm triệu"
         if k2 + 1 < len(ws) and ws[k2] == "phẩy" and _digit(ws, k2 + 1) is not None:
             j, frac = k2 + 1, ""
-            while _digit(ws, j) is not None:
-                frac, j = frac + str(_digit(ws, j)), j + 1
+            whole = _chunk(ws, j)
+            if whole and not whole[2]:  # "một phẩy bảy mươi lăm triệu": fraction read as a number (TN reads 1,75 so)
+                frac, j = str(whole[0]), whole[1]
+            else:  # "một phẩy năm triệu", "một phẩy không năm triệu": digit by digit
+                while _digit(ws, j) is not None:
+                    frac, j = frac + str(_digit(ws, j)), j + 1
             if j < len(ws) and ws[j] in SCALE:
                 return value + round(float(f"{chunk}.{frac}") * SCALE[ws[j]]), j + 1, True
             break
@@ -93,6 +99,8 @@ def parse_number(ws: list[str], i: int) -> tuple[int, int, bool] | None:
         if last_scale and bare:
             # "bốn triệu tám" = 4.800.000, "năm nghìn hai" = 5.200; but in "...mốt ngàn hai bộ tất"
             # the "hai" belongs to the next phrase, so it is left unread
+            if k2 < len(ws) and ws[k2] in AMOUNT_WORDS:  # "chín triệu một chút" = 9.000.000
+                break
             if last_scale >= 1_000_000 or value < 100_000:
                 value, k = value + chunk * last_scale // (10 ** bare), k2
         elif last_scale and last_scale >= 1_000_000 and chunk >= 100:

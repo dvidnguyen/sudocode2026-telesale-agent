@@ -1,0 +1,304 @@
+{
+  "session_id": "S096",
+  "journey_id": "J042",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C042",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0932157116",
+  "call_date": "2026-10-22",
+  "target_sku": "SKU-AP-PRO",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S096-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị có hỏi AirPure Pro, chị gọi lại hỏi tiếp đây. Ông xã chị đồng ý lấy một máy rồi, bên em còn hàng không em?",
+      "spoken_text": "Alo em, hôm trước chị có hỏi e pia pro, chị gọi lại hỏi tiếp đây. Ông xã chị đồng ý lấy một máy rồi, bên em còn hàng không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ea63263da69d",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S096-T002",
+      "speaker": "A",
+      "text": "Máy còn hàng chị Nga ạ, giá hôm nay là 7.690.000đ và được miễn phí giao hàng. Chị cho em xin địa chỉ giao đầy đủ để em chuẩn bị đơn nhé?",
+      "spoken_text": "Máy còn hàng chị Nga ạ, giá hôm nay là bảy triệu sáu trăm chín mươi nghìn và được miễn phí giao hàng. Chị cho em xin địa chỉ giao đầy đủ để em chuẩn bị đơn nghe?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "dd1c7dd06fc8",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "7.690.000đ",
+          "spoken": "bảy triệu sáu trăm chín mươi nghìn",
+          "value": 7690000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "in_stock": true,
+            "qty": 8
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "qty": 1,
+            "customer_phone": "0932157116",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "list_price_vnd": 7990000,
+            "final_price_vnd": 7690000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "AIR-OCT",
+                "type": "fixed",
+                "discount_vnd": 300000
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S096-T003",
+      "speaker": "C",
+      "text": "Ừ, chị lấy một máy nhé. Giao về 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng, chị thanh toán khi nhận hàng.",
+      "spoken_text": "Ừ, chị lấy một máy nghe. Giao về sáu mươi sáu Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng, chị thanh toán khi nhận hàng.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e1de44affa8b",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S096-T004",
+      "speaker": "A",
+      "text": "Em xác nhận lại: một máy lọc không khí AirPure Pro giá 7.690.000đ, giao miễn phí về 66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng; chị thanh toán khi nhận hàng. Dự kiến giao trong 1–2 ngày làm việc, chị xác nhận giúp em đơn này nhé?",
+      "spoken_text": "Em xác nhận lại: một máy lọc không khí e pia pro giá bảy triệu sáu trăm chín mươi nghìn, giao miễn phí về sáu mươi sáu Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng; chị thanh toán khi nhận hàng. Dự kiến giao trong một đến hai ngày làm việc, chị xác nhận giúp em đơn này nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "bdcddc2eee90",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "7.690.000đ",
+          "spoken": "bảy triệu sáu trăm chín mươi nghìn",
+          "value": 7690000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "in_stock": true,
+            "qty": 8
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "qty": 1,
+            "customer_phone": "0932157116",
+            "address": "66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "list_price_vnd": 7990000,
+            "final_price_vnd": 7690000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "AIR-OCT",
+                "type": "fixed",
+                "discount_vnd": 300000
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S096-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn giúp chị nhé.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn giúp chị nhé.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e979032a6402",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S096-T006",
+      "speaker": "A",
+      "text": "Đơn của chị đã được tạo, mã OD600006 ạ; dự kiến giao ngày 24/10. Vì chị chọn thanh toán khi nhận hàng, bên em sẽ gọi xác nhận trước khi giao nhé.",
+      "spoken_text": "Đơn của chị đã được tạo, mã ô đê sáu trăm nghìn không trăm linh sáu ạ; dự kiến giao ngày hai mươi tư tháng mười. Vì chị chọn thanh toán khi nhận hàng, bên em sẽ gọi xác nhận trước khi giao nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7e1951121aa3",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600006",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh sáu",
+          "value": "OD600006"
+        },
+        {
+          "kind": "date",
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0932157116",
+            "sku": "SKU-AP-PRO",
+            "qty": 1,
+            "price_vnd": 7690000,
+            "payment": "COD",
+            "address": "66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "order_id": "OD600006",
+            "status": "created",
+            "total_vnd": 7690000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S096-T007",
+      "speaker": "C",
+      "text": "Ừ, chị biết rồi, cảm ơn em nhé.",
+      "spoken_text": "Ừ, chị biết rồi, cảm ơn em nhé.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b6151bd37d2c",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J042",
+    "call": "call_3",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

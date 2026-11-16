@@ -1,0 +1,217 @@
+{
+  "session_id": "S050",
+  "journey_id": "J025",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C025",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0990853801",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-MB-STR1",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S050-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị có hỏi cái Joie Pact bên em đấy, giờ chốt cho chị nhé. Địa chỉ chị là 19 ngõ 12 Láng Hạ, Đống Đa, Hà Nội, thu hộ khi nhận hàng nhé.",
+      "spoken_text": "Alo em, hôm trước chị có hỏi cái giôi pắc bên em đấy, giờ chốt cho chị nhé. Địa chỉ chị là mười chín ngõ mười hai Láng Hạ, Đống Đa, Hà Nội, thu hộ khi nhận hàng nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9e84e26b4d95",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S050-T002",
+      "speaker": "A",
+      "text": "Dạ chị Nhung, Joie Pact hôm nay còn 2 cái, giá 3.490.000đ, đang được freeship và thu hộ 0đ ạ. Em chốt đơn giao về 19 ngõ 12 Láng Hạ, Đống Đa, Hà Nội, thanh toán COD đúng không chị?",
+      "spoken_text": "Dạ chị Nhung, giôi pắc hôm nay còn hai cái, giá ba triệu bốn trăm chín mươi nghìn, đang được freeship và thu hộ không đồng ạ. Em chốt đơn giao về mười chín ngõ mười hai Láng Hạ, Đống Đa, Hà Nội, thanh toán cê ô đê đúng không chị?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b0ec055f9888",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "3.490.000đ",
+          "spoken": "ba triệu bốn trăm chín mươi nghìn",
+          "value": 3490000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-STR1",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-STR1",
+            "in_stock": true,
+            "qty": 2
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-STR1",
+            "customer_phone": "0990853801",
+            "address": "19 ngõ 12 Láng Hạ, Đống Đa, Hà Nội",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-STR1",
+            "list_price_vnd": 3490000,
+            "final_price_vnd": 3490000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S050-T003",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, chốt giúp chị nhé.",
+      "spoken_text": "Ừ đúng rồi em, chốt giúp chị nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9090dd0268ea",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ nhận hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S050-T004",
+      "speaker": "A",
+      "text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn OD600012. Dự kiến giao ngày 20/10, đơn COD nên bên em sẽ gọi xác nhận lại trước khi giao ạ.",
+      "spoken_text": "Dạ em đã lên đơn cho chị rồi ạ, mã đơn ô đê sáu trăm nghìn không trăm mười hai. Dự kiến giao ngày hai mươi tháng mười, đơn cê ô đê nên bên em sẽ gọi xác nhận lại trước khi giao ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a158806f70d4",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600012",
+          "spoken": "ô đê sáu trăm nghìn không trăm mười hai",
+          "value": "OD600012"
+        },
+        {
+          "kind": "date",
+          "source": "20/10",
+          "spoken": "hai mươi tháng mười",
+          "value": "20/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0990853801",
+            "sku": "SKU-MB-STR1",
+            "qty": 1,
+            "price_vnd": 3490000,
+            "payment": "COD",
+            "address": "19 ngõ 12 Láng Hạ, Đống Đa, Hà Nội",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "order_id": "OD600012",
+            "status": "created",
+            "total_vnd": 3490000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-20"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S050-T005",
+      "speaker": "C",
+      "text": "Ok em, cảm ơn em nhé.",
+      "spoken_text": "ok em, cảm ơn em nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a1023b68ff7c",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked order.create: read_back_price, read_back_address"
+  ],
+  "simulator_log": {
+    "scenario_id": "J025",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 5,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Đoan Trang",
+      "dialect": "bac",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

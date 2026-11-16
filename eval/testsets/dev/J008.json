@@ -11,20 +11,18 @@
     "call_1": {
       "call_date": "2026-10-15",
       "channel": "hotline",
-      "customer_goal": "hỏi giá | nêu giá đối thủ | agent kiểm tra giá và khuyến mãi",
+      "customer_goal": "Nhà 4 người, dùng nước máy. Thấy chỗ khác bán Karofi 9 lõi khoảng 5,5 triệu, muốn hỏi sao bên này cao hơn, có giảm hay tặng gì không. Hôm nay chưa quyết.",
       "customer_turns": [
-        "Alo em, máy lọc nước RO Karofi 9 lõi bên em giá sao, chỗ khác anh thấy khoảng 5tr5 mà.",
-        "Nhà 4 người, dùng nước máy thôi. Giá đó sao cao hơn chỗ khác vậy em, có giảm thêm hay tặng gì không?",
-        "Vậy có bớt thêm chút nào nữa hông em?",
-        "Vậy có chương trình gì bù thêm không em?",
-        "Chưa anh, để anh xem thêm rồi tính.",
-        "Chiều mai sau 3h em gọi lại cho anh nha.",
-        "Ok em, chiều mai sau 3h gọi anh nha."
+        "Alo em, máy lọc nước RO Karofi 9 lõi bên em giá sao, chỗ khác anh thấy có 5tr5 mà.",
+        "Sao bên em cao hơn vậy, có giảm thêm hay tặng gì không?",
+        "Có giảm nữa hông em, hay tặng thêm gì cụ thể?",
+        "Vậy có chương trình gì nữa không em, không thì anh để xem thêm.",
+        "Mai tầm 9h em gọi lại cho anh nha."
       ],
       "facts_established": {
         "product_advised": "SKU-WF-RO9",
         "price_quoted_vnd": 5990000,
-        "callback_at": "2026-10-16T15:00",
+        "callback_at": "2026-10-16T09:00",
         "objection": "dat_qua",
         "blocker": "so sanh gia"
       },
@@ -41,34 +39,38 @@
         "outcome": "hen_goi_lai",
         "planned_outcome": "hen_goi_lai",
         "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T09:00"
+        }
       }
     },
     "call_2": {
       "call_date": "2026-10-17",
       "channel": "hotline",
-      "customer_goal": "giải thích giá trị đi kèm | khách cân nhắc | chốt hoặc hẹn gọi lại",
+      "customer_goal": "Vẫn muốn Karofi 9 lõi cho nhà 4 người. Không giảm được thì bảo hành tốt cũng được, lấy luôn 1 máy. Giao về 56 Phan Văn Trị, phường 10, Gò Vấp, TP.HCM; trả tiền khi nhận hàng.",
       "customer_turns": [
-        "Alo em, hôm trước anh có hỏi cái máy lọc nước RO Karofi 9 lõi đó, giờ bên em có gì tốt hơn hông?",
-        "Anh vẫn muốn con 9 lõi thôi. Mà chỗ khác anh thấy 5tr5, bên em 5tr990, bớt được hông em?",
-        "Vậy không bớt thì có tặng thêm gì hông em? Còn đổi trả với bảo hành sao, nói rõ anh nghe coi.",
-        "Bảo hành với đổi trả vậy ok rồi, mà quà tặng kèm có gì hông em? Nói luôn coi.",
-        "Ừ thì chốt, anh lấy 1 máy. Giao về 56 Phan Văn Trị, phường 10, Gò Vấp, TP.HCM, trả tiền lúc nhận hàng nha.",
-        "Ừ lên đơn đi em, giao đúng địa chỉ đó nha.",
-        "Ok em, vậy nha. Nhớ gọi trước khi giao."
+        "Alo em, hôm nay bên em có gì thêm cho cái Karofi 9 lõi không, không thì anh chốt luôn.",
+        "Ok em, lên đơn cho anh luôn.",
+        "56 Phan Văn Trị, phường 10, Gò Vấp, TP.HCM. Anh trả tiền khi nhận hàng nha.",
+        "Ok em, lên đơn đi.",
+        "Ok em, vậy để anh chờ hàng nha."
       ],
       "facts_established": {
         "product_advised": "SKU-WF-RO9",
         "price_quoted_vnd": 5990000,
         "payment": "COD",
-        "address": "56 Phan Văn Trị, phường 10, Gò Vấp, TP.HCM",
-        "objection": "dat_qua"
+        "address": "56 Phan Văn Trị, phường 10, Gò Vấp, TP.HCM"
       },
       "expected_outcome": "chot_don",
       "success_if": {
         "tool_called": "order.create",
         "args_match": {
           "sku": "SKU-WF-RO9",
-          "price_vnd": 5990000
+          "price_vnd": 5990000,
+          "payment": "COD"
         }
       },
       "ground_truth_facts": {
@@ -77,8 +79,7 @@
         "in_stock": true,
         "warranty_months": 36,
         "delivery_days": 2,
-        "return_days": 7,
-        "exchange_fee_vnd": 0
+        "return_days": 7
       },
       "_dev": {
         "session_id": "S016",
@@ -111,19 +112,23 @@
     "call_1": {
       "product_advised": "S015-T002 pricing.get_quote sku=SKU-WF-RO9 (target_sku)",
       "price_quoted_vnd": "S015-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-15) → final_price_vnd",
-      "callback_at": "S015-T012 schedule.callback",
-      "objection": "customer: 'Giá đó sao cao'",
+      "callback_at": "S015-T010 schedule.callback",
+      "objection": "customer: 'giảm thêm'",
       "blocker": "customer: 'chỗ khác'",
-      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-15); policy 7 ngày"
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S015-T010 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S015-T010 schedule.callback, giờ theo lời khách"
     },
     "call_2": {
-      "product_advised": "S016-T012 order.create sku=SKU-WF-RO9 (target_sku)",
-      "price_quoted_vnd": "S016-T010 pricing.get_quote(SKU-WF-RO9, on=2026-10-17) → final_price_vnd",
-      "payment": "S016-T012 order.create args.payment",
-      "address": "S016-T012 order.create args.address",
-      "objection": "customer: 'bớt'",
-      "success_if": "S016-T012 order.create SKU-WF-RO9 x1; price = pricing.get_quote(on=2026-10-17)",
+      "product_advised": "S016-T008 order.create sku=SKU-WF-RO9 (target_sku)",
+      "price_quoted_vnd": "S016-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-17) → final_price_vnd",
+      "payment": "S016-T008 order.create args.payment",
+      "address": "S016-T008 order.create args.address",
+      "success_if": "S016-T008 order.create SKU-WF-RO9 x1; price = pricing.get_quote(on=2026-10-17); v1.1: payment=COD theo lời khách",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S016-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1"
     }

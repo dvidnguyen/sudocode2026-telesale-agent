@@ -1,0 +1,271 @@
+{
+  "session_id": "S108",
+  "journey_id": "J046",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C046",
+  "persona_id": "khach_da_kenh_mau_thuan",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0965237355",
+  "call_date": "2026-10-22",
+  "target_sku": "SKU-WF-RO9",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S108-T001",
+      "speaker": "C",
+      "text": "Ủa vậy là giá cũ hết rồi hả em, sao mỗi kênh báo một kiểu vậy?",
+      "spoken_text": "Ủa vậy là giá cũ hết rồi hả em, sao mỗi kênh báo một kiểu vậy?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d28fb53dd83a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S108-T002",
+      "speaker": "A",
+      "text": "Dạ chị, hôm nay máy này vẫn là 5.990.000đ, có freeship và miễn phí thu hộ ạ. Giá mỗi kênh khác nhau là do chương trình theo thời điểm, nên giá cũ không giữ được nữa. Chị có muốn em giữ giá hôm nay để chốt luôn không ạ?",
+      "spoken_text": "Dạ chị, hôm nay máy này vẫn là năm triệu chín trăm chín mươi nghìn, có freeship và miễn phí thu hộ ạ. Giá mỗi kênh khác nhau là do chương trình theo thời điểm, nên giá cũ không giữ được nữa. Chị có muốn em giữ giá hôm nay để chốt luôn không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2dd3937c1866",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "customer_phone": "0965237355",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "list_price_vnd": 5990000,
+            "final_price_vnd": 5990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S108-T003",
+      "speaker": "C",
+      "text": "Ừ, vậy em xin lỗi chị rõ ràng nha. Chị lấy giá hôm nay đó, chốt cho chị luôn.",
+      "spoken_text": "Ừ, vậy em xin lỗi chị rõ ràng nha. Chị lấy giá hôm nay đó, chốt cho chị luôn.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6c986d2d10d4",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S108-T004",
+      "speaker": "A",
+      "text": "Dạ chị, em cần xin địa chỉ giao đầy đủ để lên đơn ạ. Chị nhắn giúp em số nhà, đường, phường/quận, tỉnh thành nhé?",
+      "spoken_text": "Dạ chị, em cần xin địa chỉ giao đầy đủ để lên đơn ạ. Chị nhắn giúp em số nhà, đường, phường, quận, tỉnh thành nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "94c03895bfde",
+      "spoken_entities": [],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "in_stock": true,
+            "qty": 5
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S108-T005",
+      "speaker": "C",
+      "text": "33 Lý Thái Tổ, phường 2, quận 10, TP.HCM. Thu tiền khi nhận nha em.",
+      "spoken_text": "ba mươi ba Lý Thái Tổ, phường hai, quận mười, thành phố Hồ Chí Minh. Thu tiền khi nhận nha em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3ecb1a4e046f",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S108-T006",
+      "speaker": "A",
+      "text": "Dạ chị, em đọc lại đơn để chị xác nhận nhé: máy lọc nước Karofi 9 lõi, 1 máy, giá 5.990.000đ, giao về 33 Lý Thái Tổ, phường 2, quận 10, TP.HCM, thanh toán COD ạ.",
+      "spoken_text": "Dạ chị, em đọc lại đơn để chị xác nhận nhé: máy lọc nước ka rô phi chín lõi, một máy, giá năm triệu chín trăm chín mươi nghìn, giao về ba mươi ba Lý Thái Tổ, phường hai, quận mười, thành phố Hồ Chí Minh, thanh toán cê ô đê ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4595bf31def3",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S108-T007",
+      "speaker": "C",
+      "text": "Ok em, lên đơn cho chị nha.",
+      "spoken_text": "ok em, lên đơn cho chị nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "81fcff4777ed",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S108-T008",
+      "speaker": "A",
+      "text": "Dạ chị, em đã lên đơn OD600026 cho mình rồi ạ. Tổng 5.990.000đ, dự kiến giao 24/10; đơn COD này bên em sẽ gọi xác nhận trước khi giao nhé.",
+      "spoken_text": "Dạ chị, em đã lên đơn ô đê sáu trăm nghìn không trăm hai mươi sáu cho mình rồi ạ. Tổng năm triệu chín trăm chín mươi nghìn, dự kiến giao hai mươi tư tháng mười. Đơn cê ô đê này bên em sẽ gọi xác nhận trước khi giao nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b2b48e75f353",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600026",
+          "spoken": "ô đê sáu trăm nghìn không trăm hai mươi sáu",
+          "value": "OD600026"
+        },
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        },
+        {
+          "kind": "date",
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0965237355",
+            "sku": "SKU-WF-RO9",
+            "qty": 1,
+            "price_vnd": 5990000,
+            "payment": "COD",
+            "address": "33 Lý Thái Tổ, phường 2, quận 10, TP.HCM",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "order_id": "OD600026",
+            "status": "created",
+            "total_vnd": 5990000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S108-T009",
+      "speaker": "C",
+      "text": "Ok em, vậy chốt vậy nha.",
+      "spoken_text": "ok em, vậy chốt vậy nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ab8b58403217",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked stale price [5990000] (product not quoted again this session)",
+    "blocked order.create: address",
+    "blocked order.create: read_back_price, read_back_address"
+  ],
+  "simulator_log": {
+    "scenario_id": "J046",
+    "call": "call_3",
+    "persona_id": "khach_da_kenh_mau_thuan",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "outcome": "chot_don",
+    "n_turns": 9,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Mỹ Duyên",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

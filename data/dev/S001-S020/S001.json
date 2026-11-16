@@ -1,0 +1,185 @@
+{
+  "session_id": "S001",
+  "journey_id": "J001",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C001",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "bac",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.hoa.479",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-AP-X",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S001-T001",
+      "speaker": "C",
+      "text": "Em ơi máy AirPure X có hợp phòng 20m2 ko, với giá bn thế?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S001-T002",
+      "speaker": "A",
+      "text": "Dạ hợp chị nhé, máy này phù hợp phòng tới 25m² nên phòng 20m² dùng ổn ạ. Giá hôm nay là 4.890.000đ, đang có quà tặng màng lọc thay thế và freeship ạ.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "AirPure X"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-X",
+                "name": "Máy lọc không khí AirPure X",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 4890000,
+                "attributes": {
+                  "room_area_m2": 25,
+                  "features": "HEPA H13, cảm biến PM2.5, chế độ ngủ",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-X",
+                "name": "Màng lọc thay thế AirPure X/Y",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 690000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-X",
+            "customer_phone": "0984726714",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AP-X",
+            "list_price_vnd": 4890000,
+            "final_price_vnd": 4890000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "GIFT-FILTER",
+                "type": "gift",
+                "discount_vnd": 0,
+                "gift_sku": "SKU-AP-FLT-X"
+              }
+            ],
+            "expired_promos": [
+              "AP-SEP"
+            ],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-X",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-AP-X",
+            "in_stock": true,
+            "qty": 40
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S001-T003",
+      "speaker": "C",
+      "text": "ok em, để chị xem thêm đã nhé",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S001-T004",
+      "speaker": "A",
+      "text": "Dạ em đã hẹn gọi lại chị lúc 10 giờ sáng ngày 16/10 ạ. Khi đó em sẽ nhắc lại đúng mẫu AirPure X và giá hôm nay cho chị nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0984726714",
+            "callback_at": "2026-10-16T10:00",
+            "note": "Khách muốn xem thêm máy AirPure X, hẹn gọi lại để tư vấn/chốt đơn."
+          },
+          "result": {
+            "callback_id": "CB0001",
+            "customer_phone": "0984726714",
+            "callback_at": "2026-10-16T10:00",
+            "moved_from": null,
+            "note": "Khách muốn xem thêm máy AirPure X, hẹn gọi lại để tư vấn/chốt đơn."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S001-T005",
+      "speaker": "C",
+      "text": "ok em, 10h mai chị nghe máy nhé",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J001",
+    "call": "call_1",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 5,
+    "ended_by": "customer"
+  }
+}

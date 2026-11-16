@@ -1,0 +1,40 @@
+{
+ "id": "S004",
+ "segments": [
+  {
+   "start": 0.4,
+   "end": 5.04,
+   "speaker": "C"
+  },
+  {
+   "start": 5.685,
+   "end": 14.085,
+   "speaker": "A"
+  },
+  {
+   "start": 14.794,
+   "end": 21.274,
+   "speaker": "C"
+  },
+  {
+   "start": 21.655,
+   "end": 35.095,
+   "speaker": "A"
+  },
+  {
+   "start": 35.535,
+   "end": 37.375,
+   "speaker": "C"
+  },
+  {
+   "start": 37.752,
+   "end": 48.552,
+   "speaker": "A"
+  },
+  {
+   "start": 49.268,
+   "end": 50.788,
+   "speaker": "C"
+  }
+ ]
+}

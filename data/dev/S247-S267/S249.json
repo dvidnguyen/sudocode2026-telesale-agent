@@ -1,0 +1,287 @@
+{
+  "session_id": "S249",
+  "journey_id": "J113",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C026",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0910285940",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-AP-X",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S249-T001",
+      "speaker": "C",
+      "text": "Alo em, nhà anh mới dọn, hai phòng ngủ tầm 20m2 cần mỗi phòng một cái AirPure X, mua hai cái có giảm không, tổng hết bao nhiêu để anh hỏi vợ đã.",
+      "spoken_text": "Alo em, nhà anh mới dọn, hai phòng ngủ tầm hai mươi mét vuông cần mỗi phòng một cái e pia x, mua hai cái có giảm không, tổng hết bao nhiêu để anh hỏi vợ đã.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "da3205cc8ce2",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "20m2",
+          "spoken": "hai mươi mét vuông",
+          "value": 20
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S249-T002",
+      "speaker": "A",
+      "text": "Hai máy phù hợp phòng 20m²; máy đầu 4.890.000đ, máy thứ hai giảm 50% còn 2.445.000đ, tổng 7.335.000đ. Đơn được tặng kèm màng lọc, miễn phí giao hàng và bảo hành 24 tháng; anh tiện để em gọi lại lúc nào sau khi hỏi vợ ạ?",
+      "spoken_text": "Hai máy phù hợp phòng hai mươi mét vuông; máy đầu bốn triệu tám trăm chín mươi nghìn, máy thứ hai giảm năm mươi phần trăm còn hai triệu bốn trăm bốn mươi lăm nghìn, tổng bảy triệu ba trăm ba mươi lăm nghìn. Đơn được tặng kèm màng lọc, miễn phí giao hàng và bảo hành hai mươi tư tháng; anh tiện để em gọi lại lúc nào sau khi hỏi vợ ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0454c23d29df",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "20m²",
+          "spoken": "hai mươi mét vuông",
+          "value": 20
+        },
+        {
+          "kind": "money",
+          "source": "4.890.000đ",
+          "spoken": "bốn triệu tám trăm chín mươi nghìn",
+          "value": 4890000
+        },
+        {
+          "kind": "unit",
+          "source": "50%",
+          "spoken": "năm mươi phần trăm",
+          "value": 50
+        },
+        {
+          "kind": "money",
+          "source": "2.445.000đ",
+          "spoken": "hai triệu bốn trăm bốn mươi lăm nghìn",
+          "value": 2445000
+        },
+        {
+          "kind": "money",
+          "source": "7.335.000đ",
+          "spoken": "bảy triệu ba trăm ba mươi lăm nghìn",
+          "value": 7335000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "AirPure X"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-X",
+                "name": "Máy lọc không khí AirPure X",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 4890000,
+                "attributes": {
+                  "room_area_m2": 25,
+                  "features": "HEPA H13, cảm biến PM2.5, chế độ ngủ",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-X",
+                "name": "Màng lọc thay thế AirPure X/Y",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 690000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-X",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-AP-X",
+            "in_stock": true,
+            "qty": 40
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-AP-X",
+                "qty": 2
+              }
+            ],
+            "customer_phone": "0910285940",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-AP-X",
+                "list_price_vnd": 4890000,
+                "final_price_vnd": 4890000,
+                "applied_promos": [
+                  {
+                    "promo_code": "GIFT-FILTER",
+                    "type": "gift",
+                    "discount_vnd": 0,
+                    "gift_sku": "SKU-AP-FLT-X"
+                  }
+                ]
+              },
+              {
+                "unit": 2,
+                "line": 0,
+                "sku": "SKU-AP-X",
+                "list_price_vnd": 4890000,
+                "final_price_vnd": 2445000,
+                "applied_promos": [
+                  {
+                    "promo_code": "AIR-2ND-50",
+                    "type": "percent_second_item",
+                    "discount_vnd": 2445000
+                  }
+                ]
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-AP-X",
+                "qty": 2,
+                "unit_prices_vnd": [
+                  4890000,
+                  2445000
+                ],
+                "line_total_vnd": 7335000
+              }
+            ],
+            "total_vnd": 7335000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-FLT-X",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-AP-FLT-X",
+            "in_stock": true,
+            "qty": 30
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S249-T003",
+      "speaker": "C",
+      "text": "Tối nay 7 giờ em gọi lại anh được, anh hỏi vợ đã. Ok cảm ơn em.",
+      "spoken_text": "Tối nay bảy giờ em gọi lại anh được, anh hỏi vợ đã. ok cảm ơn em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1150a1dc4b4f",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "7 giờ",
+          "spoken": "bảy giờ",
+          "value": "07:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S249-T004",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0910285940",
+            "callback_at": "2026-10-16T19:00",
+            "note": "Gọi lại để anh trao đổi với vợ về 2 máy lọc không khí AirPure X."
+          },
+          "result": {
+            "callback_id": "CB0005",
+            "customer_phone": "0910285940",
+            "callback_at": "2026-10-16T19:00",
+            "moved_from": null,
+            "note": "Gọi lại để anh trao đổi với vợ về 2 máy lọc không khí AirPure X."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J113",
+    "call": "call_1",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      5,
+      5,
+      5
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 4,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Quang Sơn",
+      "dialect": "trung",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

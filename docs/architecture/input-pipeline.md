@@ -123,7 +123,7 @@ Model cũng **chỉ được chạy khi text thật sự thiếu dấu**: tỷ l
 
 ## 6. Những chỗ đã sửa trong code của Thy
 
-Code gốc nằm trên nhánh `feat/ASR-text-normalization`. Mọi thay đổi nằm trong PR #29 và đã được ghi chú đầu `docs/ASR-NORMALIZATION-INPUT-PROCESSING-REPORT.md`.
+Code gốc nằm trên nhánh `feat/ASR-text-normalization`. Mọi thay đổi nằm trong PR #29 và đã được ghi chú đầu `docs/eval/asr-normalization-report-2026-11-11.md`.
 
 | # | Sửa gì | File · chỗ | Commit | Lý do |
 |---|---|---|---|---|
@@ -154,10 +154,10 @@ Mặc định của `ASR_BACKEND` và `ASR_DEVICE` vẫn là của Thy, chưa đ
 
 ```bash
 # kiểm 2 kênh qua normalize_text, so với bản trên main
-PYTHONPATH=.:BTC-Data-Vong1-TEAMS python -m eval.runners.normalize_check \
+PYTHONPATH=. python -m eval.runners.normalize_check \
   --asr-configs core-fasterwhisper-small core-phowhisper-small-v2
 # so model ASR (xem asr-benchmark.md mục 5)
-PYTHONPATH=.:BTC-Data-Vong1-TEAMS python -m eval.runners.run_asr --config core-phowhisper-small-v2 --subset all
+PYTHONPATH=. python -m eval.runners.run_asr --config core-phowhisper-small-v2 --subset all
 ```
 
 Test: `core/loop/tests/test_normalize.py`, `core/speech/tests`, `core/normalization/tests`, `core/asr/tests`. `conftest.py` ở thư mục gốc tắt model seq2seq khi chạy test.

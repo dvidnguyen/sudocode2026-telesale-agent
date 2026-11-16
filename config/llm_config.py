@@ -6,7 +6,7 @@ from typing import Literal
 
 from config.env import int_env, list_env, number_env, optional_env
 
-ProviderName = Literal["openai", "deepseek"]
+ProviderName = Literal["openai", "openai2", "deepseek"]
 LLMRole = Literal["customer", "agent"]
 
 
@@ -25,6 +25,14 @@ def get_provider_config(provider: ProviderName) -> ProviderConfig:
         "openai": ProviderConfig(
             provider="openai",
             api_key_env="OPENAI_API_KEY",
+            model=optional_env("OPENAI_MODEL", "gpt-5.4-mini"),
+            temperature=_optional_temperature("OPENAI_TEMPERATURE", 0.3),
+            max_output_tokens=int_env("OPENAI_MAX_OUTPUT_TOKENS", 2000),
+        ),
+        # Second OpenAI key, same model: the two keys take turns per session (customer on one, agent on the other).
+        "openai2": ProviderConfig(
+            provider="openai2",
+            api_key_env="OPENAI_API_KEY1_tmp",
             model=optional_env("OPENAI_MODEL", "gpt-5.4-mini"),
             temperature=_optional_temperature("OPENAI_TEMPERATURE", 0.3),
             max_output_tokens=int_env("OPENAI_MAX_OUTPUT_TOKENS", 2000),
@@ -56,10 +64,10 @@ def get_role_provider_sequence(role: LLMRole) -> list[ProviderName]:
     fallback: list[str] = ["openai", "deepseek"] if role == "customer" else ["deepseek", "openai"]
     providers = list_env(env_name, fallback)
 
-    unsupported = [provider for provider in providers if provider not in {"openai", "deepseek"}]
+    unsupported = [provider for provider in providers if provider not in {"openai", "openai2", "deepseek"}]
     if unsupported:
         raise RuntimeError(
-            f"Unsupported provider(s) in {env_name}: {unsupported}. Expected openai or deepseek."
+            f"Unsupported provider(s) in {env_name}: {unsupported}. Expected openai, openai2 or deepseek."
         )
 
     return providers  # type: ignore[return-value]

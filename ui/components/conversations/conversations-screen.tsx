@@ -1,0 +1,316 @@
+"use client"
+
+import * as React from "react"
+import { useSearchParams } from "next/navigation"
+import { CircleCheck, PanelRightClose, PanelRightOpen, UserRoundPlus } from "lucide-react"
+
+import { Composer } from "@/components/chat/composer"
+import { MessageList, type ChatMessage } from "@/components/chat/message-list"
+import { CallList } from "@/components/conversations/call-list"
+import { CallPanel } from "@/components/conversations/call-panel"
+import { EndCallSummary } from "@/components/conversations/end-call-summary"
+import { NewCallDialog } from "@/components/conversations/new-call-dialog"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { initials } from "@/components/user-menu"
+import { ApiError, endCall, getCall, getTimeline, listCalls, patchCall, startCall, streamTurn } from "@/lib/api"
+import { STATUS_LABEL, who } from "@/lib/format"
+import type { CallBrief, CallSummary, CustomerPublic, EndCallResult, Identity, Timeline, TurnRow } from "@/lib/types"
+import { cn } from "@/lib/utils"
+
+export type StaffUser = { name: string }
+
+type Active = {
+  sessionId: string
+  model: string | null
+  identity: Identity
+  on: string
+  channel: string
+  startedAt: string
+  assignee: string | null
+  customer: CustomerPublic | null
+  brief: CallBrief
+  messages: ChatMessage[]
+  turns: TurnRow[]
+  result: EndCallResult | null
+}
+
+function errorText(e: unknown): string {
+  if (e instanceof ApiError) return e.code === "gateway_down" ? "Không kết nối được gateway." : e.message
+  return "Có lỗi xảy ra."
+}
+
+function messagesOf(turns: TurnRow[]): ChatMessage[] {
+  return turns.flatMap((t) => [
+    ...(t.customer_text ? [{ id: `${t.turn}-c`, role: "customer" as const, text: t.customer_text, at: t.at }] : []),
+    { id: `${t.turn}-a`, role: "agent" as const, text: t.agent_text, at: t.at },
+  ])
+}
+
+// Inbox: calls opened on this gateway (left), the live chat (middle), customer + call facts, Call Brief and
+// memory timeline (right). `user` is the logged-in staff member (null when the auth gate is off).
+export function ConversationsScreen({ user }: { user: StaffUser | null }) {
+  const params = useSearchParams() // ?session=<id> opens that call, ?new=1 opens the new-call dialog (⌘K palette)
+  const wantedSession = params.get("session")
+  const [calls, setCalls] = React.useState<CallSummary[] | null>(null)
+  const [active, setActive] = React.useState<Active | null>(null)
+  // Timeline of the customer of the active call; `for` says which customer it belongs to (stale while loading).
+  const [timeline, setTimeline] = React.useState<{ for: string; data: Timeline } | null>(null)
+  const [busy, setBusy] = React.useState(false)
+  const [starting, setStarting] = React.useState(false)
+  const [error, setError] = React.useState<string | null>(null)
+  const [startError, setStartError] = React.useState<string | null>(null)
+  const [panelOpen, setPanelOpen] = React.useState(true)
+
+  const refreshCalls = React.useCallback(async () => {
+    try {
+      setCalls(await listCalls())
+      setError(null)
+    } catch (e) {
+      setError(errorText(e))
+      setCalls((c) => c ?? [])
+    }
+  }, [])
+
+  React.useEffect(() => {
+    let cancelled = false
+    listCalls()
+      .then((list) => {
+        if (!cancelled) setCalls(list)
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) {
+          setError(errorText(e))
+          setCalls([])
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  React.useEffect(() => {
+    if (!wantedSession) return
+    let cancelled = false
+    getCall(wantedSession)
+      .then((d) => {
+        if (cancelled) return
+        setActive({
+          sessionId: d.session_id, model: d.model, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
+          customer: d.customer, brief: d.brief, messages: messagesOf(d.turns), turns: d.turns, result: d.result,
+        })
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) setError(errorText(e))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [wantedSession])
+
+  const customerId = active?.customer?.status === "known" ? active.customer.customer_id : undefined
+  const ended = Boolean(active?.result)
+  React.useEffect(() => {
+    if (!customerId) return
+    let cancelled = false
+    getTimeline(customerId)
+      .then((data) => {
+        if (!cancelled) setTimeline({ for: customerId, data })
+      })
+      .catch(() => {
+        if (!cancelled) setTimeline({ for: customerId, data: { episodes: [], events: [] } })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [customerId, ended]) // refetched after end_call: the call just written shows up
+
+  async function open(sessionId: string) {
+    try {
+      const d = await getCall(sessionId)
+      setActive({
+        sessionId, model: d.model, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
+        customer: d.customer, brief: d.brief, messages: messagesOf(d.turns), turns: d.turns, result: d.result,
+      })
+      setError(null)
+    } catch (e) {
+      setError(errorText(e))
+    }
+  }
+
+  async function onStart(identity: Identity, on: string): Promise<boolean> {
+    setStarting(true)
+    setStartError(null)
+    try {
+      const started = await startCall(identity, on)
+      const list = await listCalls()
+      setCalls(list)
+      const summary = list.find((c) => c.session_id === started.session_id)
+      setActive({
+        sessionId: started.session_id, model: summary?.model ?? null, identity, on, channel: summary?.channel ?? "hotline", startedAt: summary?.started_at ?? new Date().toISOString(),
+        assignee: null, customer: started.customer, brief: started.brief, messages: [], turns: [], result: null,
+      })
+      return true
+    } catch (e) {
+      setStartError(errorText(e))
+      return false
+    } finally {
+      setStarting(false)
+    }
+  }
+
+  async function onSend(text: string) {
+    if (!active || busy) return
+    const sessionId = active.sessionId
+    const n = active.turns.length + 1
+    const now = new Date().toISOString()
+    setBusy(true)
+    setActive((a) => a && { ...a, messages: [...a.messages, { id: `${n}-c`, role: "customer", text, at: now }, { id: `${n}-a`, role: "agent", text: "", pending: true }] })
+    try {
+      for await (const ev of streamTurn(sessionId, text)) {
+        if ("chunk" in ev) {
+          setActive((a) => a && { ...a, messages: a.messages.map((m) => (m.id === `${n}-a` ? { ...m, text: m.text + ev.chunk } : m)) })
+        } else if ("done" in ev) {
+          const row = ev.turn
+          setActive(
+            (a) =>
+              a && {
+                ...a,
+                turns: [...a.turns, row],
+                customer: row.customer ?? a.customer,
+                brief: row.brief ?? a.brief,
+                messages: a.messages.map((m) => (m.id === `${n}-a` ? { ...m, text: row.agent_text || m.text, at: row.at, pending: false } : m)),
+              },
+          )
+        } else {
+          setError(`Lượt lỗi: ${ev.error}`)
+          setActive((a) => a && { ...a, messages: a.messages.map((m) => (m.id === `${n}-a` ? { ...m, pending: false } : m)) })
+        }
+      }
+    } catch (e) {
+      setError(errorText(e))
+      setActive((a) => a && { ...a, messages: a.messages.map((m) => (m.id === `${n}-a` ? { ...m, pending: false } : m)) })
+    } finally {
+      setBusy(false)
+      void refreshCalls()
+    }
+  }
+
+  async function onEnd() {
+    if (!active || busy) return
+    setBusy(true)
+    try {
+      const result = await endCall(active.sessionId)
+      setActive((a) => a && { ...a, result })
+      await refreshCalls()
+    } catch (e) {
+      setError(errorText(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function onAssign(assignee: string | null) {
+    if (!active) return
+    try {
+      const summary = await patchCall(active.sessionId, { assignee })
+      setActive((a) => a && { ...a, assignee: summary.assignee })
+      await refreshCalls()
+    } catch (e) {
+      setError(errorText(e))
+    }
+  }
+
+  const mine = Boolean(user && active?.assignee === user.name)
+
+  return (
+    <div className={cn("grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[300px_minmax(0,1fr)]", panelOpen && "xl:grid-cols-[300px_minmax(0,1fr)_360px]")}>
+      <CallList
+        calls={calls}
+        selectedId={active?.sessionId ?? null}
+        onSelect={(id) => void open(id)}
+        onRefresh={() => void refreshCalls()}
+        action={<NewCallDialog onStart={onStart} pending={starting} error={startError} initialOpen={params.get("new") === "1"} />}
+      />
+
+      <section className="flex min-h-0 flex-col">
+        {active ? (
+          <>
+            <div className="flex min-h-14 items-center justify-between gap-2 border-b px-4 py-2">
+              <div className="flex min-w-0 items-center gap-3">
+                <Avatar className="size-9">
+                  <AvatarFallback>{active.customer?.name ? initials(active.customer.name) : "?"}</AvatarFallback>
+                </Avatar>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <span className="truncate text-sm font-semibold">{who(active.customer)}</span>
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Badge variant={active.result ? "secondary" : "default"}>{active.result ? STATUS_LABEL.ended : STATUS_LABEL.open}</Badge>
+                    <span className="truncate">{active.assignee ?? "Chưa phân công"}</span>
+                    {active.model ? <Badge variant="outline" className="font-mono">{active.model}</Badge> : null}
+                  </div>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {!active.result ? (
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={<Button variant="outline" size="sm" onClick={() => void onAssign(mine ? null : user?.name ?? null)} disabled={!user} />}
+                    >
+                      <UserRoundPlus data-icon="inline-start" />
+                      {mine ? "Bỏ nhận" : "Nhận xử lý"}
+                    </TooltipTrigger>
+                    <TooltipContent>{user ? (mine ? "Trả lại hàng chờ" : `Phân công cho ${user.name}`) : "Đăng nhập để nhận xử lý"}</TooltipContent>
+                  </Tooltip>
+                ) : null}
+                {!active.result ? (
+                  <Button size="sm" onClick={() => void onEnd()} disabled={busy}>
+                    <CircleCheck data-icon="inline-start" />
+                    Xử lý xong
+                  </Button>
+                ) : null}
+                <Button variant="ghost" size="icon-sm" className="hidden xl:inline-flex" onClick={() => setPanelOpen((o) => !o)} aria-label={panelOpen ? "Ẩn bảng bên phải" : "Hiện bảng bên phải"}>
+                  {panelOpen ? <PanelRightClose /> : <PanelRightOpen />}
+                </Button>
+              </div>
+            </div>
+            {error ? <p className="border-b bg-destructive/5 px-4 py-2 text-sm text-destructive">{error}</p> : null}
+            <MessageList messages={active.messages} customerName={who(active.customer)} />
+            {active.result ? <EndCallSummary result={active.result} /> : <Composer onSend={onSend} busy={busy} disabled={false} />}
+          </>
+        ) : (
+          <Empty className="flex-1">
+            <EmptyHeader>
+              <EmptyTitle>Chọn một hội thoại</EmptyTitle>
+              <EmptyDescription>{error ?? "Hoặc bắt đầu cuộc mới bằng số điện thoại, Zalo ID hay Facebook ID của khách."}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )}
+      </section>
+
+      {panelOpen ? (
+        <aside className="hidden min-h-0 flex-col border-l xl:flex">
+          {active ? (
+            <CallPanel
+              identity={active.identity}
+              customer={active.customer}
+              channel={active.channel}
+              on={active.on}
+              startedAt={active.startedAt}
+              assignee={active.assignee}
+              ended={Boolean(active.result)}
+              nTurns={active.turns.length}
+              brief={active.brief}
+              timeline={timeline && timeline.for === customerId ? timeline.data : null}
+              customerId={customerId}
+            />
+          ) : (
+            <p className="p-4 text-sm text-muted-foreground">Chưa chọn hội thoại.</p>
+          )}
+        </aside>
+      ) : null}
+    </div>
+  )
+}

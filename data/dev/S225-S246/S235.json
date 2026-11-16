@@ -1,0 +1,225 @@
+{
+  "session_id": "S235",
+  "journey_id": "J106",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C015",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "nam",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_vy79",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-JK-DWN",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S235-T001",
+      "speaker": "C",
+      "text": "shop ơi áo phao Warmly 48kg mặc size nào, màu đen còn ko? chị đi Đà Lạt",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S235-T002",
+      "speaker": "A",
+      "text": "Chị 48kg thì size S phù hợp ạ, màu đen hiện còn hàng.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Warmly"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-JK-DWN",
+                "name": "Áo phao lông vũ Warmly",
+                "category": "thoi-trang/ao-khoac",
+                "list_price_vnd": 1490000,
+                "attributes": {
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-DEN",
+                    "size": "S",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-NAVY",
+                    "size": "S",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-BE",
+                    "size": "S",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-DEN",
+                    "size": "M",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-NAVY",
+                    "size": "M",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-BE",
+                    "size": "M",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-DEN",
+                    "size": "L",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-NAVY",
+                    "size": "L",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-BE",
+                    "size": "L",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-DEN",
+                    "size": "XL",
+                    "color": "den",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-NAVY",
+                    "size": "XL",
+                    "color": "navy",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-BE",
+                    "size": "XL",
+                    "color": "be",
+                    "price_delta_vnd": 40000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-S-DEN",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-S-DEN",
+            "in_stock": true,
+            "qty": 4
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S235-T003",
+      "speaker": "C",
+      "text": "cho chị xin hotline gọi nhanh nha",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S235-T004",
+      "speaker": "A",
+      "text": "Hiện em chưa có thông tin hotline để gửi chị; chị nhắn tại Zalo này nhé, em sẽ hỗ trợ mình ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S235-T005",
+      "speaker": "C",
+      "text": "Ủa chị hỏi size với màu rồi, nhắn lâu quá; em gọi lại chị giờ đc ko?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S235-T006",
+      "speaker": "A",
+      "text": "Xin lỗi chị để chị chờ ạ; em không gọi thoại trực tiếp từ Zalo này được. Chị cho em xin khung giờ cụ thể hôm nay để em đặt lịch gọi lại nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S235-T007",
+      "speaker": "C",
+      "text": "7h tối nay gọi chị nha em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S235-T008",
+      "speaker": "A",
+      "text": "Dạ em đã hẹn gọi lại chị lúc 7 giờ tối nay để trao đổi về size và màu áo Warmly ạ.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0913301756",
+            "callback_at": "2026-10-20T19:00",
+            "note": "Gọi lại về size và màu áo phao Warmly."
+          },
+          "result": {
+            "callback_id": "CB0016",
+            "customer_phone": "0913301756",
+            "callback_at": "2026-10-20T19:00",
+            "moved_from": null,
+            "note": "Gọi lại về size và màu áo phao Warmly."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J106",
+    "call": "call_1",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 8,
+    "ended_by": "agent"
+  }
+}

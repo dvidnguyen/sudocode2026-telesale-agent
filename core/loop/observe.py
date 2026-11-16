@@ -24,6 +24,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 
 from core.loop import guard
+from core.memory import variants
 from core.memory.config import CALL_FACTS, EPISODE_SLOTS, FACT_TTL_DAYS
 
 log = logging.getLogger(__name__)
@@ -65,6 +66,7 @@ class TurnNote:
     facts: dict[str, str] = field(default_factory=dict)  # profile slot → value said by the customer this turn
     facts_used: list[str] = field(default_factory=list)  # slots from earlier calls used in this turn
     source: str = "rules"  # rules | llm | llm_failed
+    judge: dict | None = None  # guard layer 2 (core/loop/judge) result for this turn, when enabled
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -138,8 +140,9 @@ def call_products(messages: list[BaseMessage], brief: dict | None = None) -> dic
 def focus_sku_of(messages: list[BaseMessage], brief: dict | None = None) -> str | None:
     """The product this call is about, for claim attribution (BTC's `ground_truth_facts` describe one product
     per call): the product the CUSTOMER named (name tokens of a product the tools showed, found in the customer's
-    turns; the model name wins over the brand), else the first SKU quoted in the call, else the first product of
-    the Call Brief. A price / stock / freeship claim about another product is recorded as `<field>:<sku>`."""
+    turns; the model name wins over the brand), else the first product of the Call Brief, else the first SKU quoted
+    in the call that is not an accessory. A price / stock / freeship claim about another product is recorded as
+    `<field>:<sku>`."""
     products = call_products(messages, brief)
     said = _fold(" ".join(m.text for m in messages if isinstance(m, HumanMessage)))
     best, best_score = None, 0
@@ -150,15 +153,21 @@ def focus_sku_of(messages: list[BaseMessage], brief: dict | None = None) -> str 
             best, best_score = sku, score
     if best:
         return best
+    # The product carried over from earlier calls comes before this call's quotes: a customer calling back about
+    # "cái máy đó" and asking for its filter price is still talking about the machine (E11).
+    advised = [p.get("sku") for p in (brief or {}).get("products_advised") or [] if p.get("sku")]
+    if advised:
+        return advised[0]
+    quoted = []
     for name, _args, r in tool_results(messages):
         if r.get("error"):
             continue
         if name == "pricing__get_quote" and r.get("sku"):
-            return r["sku"]
+            quoted.append(r["sku"])
         if name == "pricing__quote_order" and r.get("units"):
-            return r["units"][0].get("sku")
-    advised = (brief or {}).get("products_advised") or []
-    return advised[0].get("sku") if advised else None
+            quoted.append(r["units"][0].get("sku"))
+    main = [s for s in quoted if s and not variants.is_accessory(s)]
+    return (main or quoted or [None])[0]
 
 
 def _mentioned_products(reply: str, products: dict[str, str]) -> list[str]:
@@ -369,6 +378,15 @@ Keep Vietnamese text as is. No commentary."""
 CUSTOMER_AMOUNT_RX = re.compile(r"\d|triệu|tr\b|củ|nghìn|ngàn|\dk\b", re.I)
 
 
+def _warranty_said(agent_said: str, months: int) -> bool:
+    """The agent tied `months` to the word "bảo hành" in one sentence (a filter cycle is not a warranty)."""
+    for sentence in re.split(r"(?<=[.!?])\s+", agent_said):
+        if re.search(r"bảo hành", sentence, re.I) and re.search(rf"(?<![\d–-]){months}\s*tháng", sentence) \
+                and not re.search(rf"thay[^.?!]{{0,30}}{months}\s*tháng", sentence, re.I):
+            return True
+    return False
+
+
 def _parse_note(text: str, note: TurnNote, known: list[str], customer_said: str = "", agent_said: str = "",
                 on: str | None = None) -> TurnNote:
     match = re.search(r"\{.*\}", text, re.S)
@@ -398,6 +416,8 @@ def _parse_note(text: str, note: TurnNote, known: list[str], customer_said: str 
         unit = {"delivery_days": "ngày", "return_days": "ngày", "warranty_months": "tháng"}.get(c["field"])
         if unit and agent_said and not re.search(rf"(?<!\d){value}\s*(?:[-–]\s*\d+\s*)?{unit}", agent_said):
             continue  # "48 giờ" is not 48 days
+        if c["field"] == "warranty_months" and agent_said and not _warranty_said(agent_said, value):
+            continue  # "thay màng lọc sau 6–12 tháng" is a replacement cycle, not the warranty (E10)
         if c["field"] in DATE_CLAIMS and agent_said:
             y, mo, d = value.split("-")
             if value not in agent_said and not any(int(m.group(1)) == int(d) and int(m.group(2)) == int(mo)

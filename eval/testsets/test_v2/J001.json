@@ -1,0 +1,156 @@
+{
+  "scenario_id": "J001",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": null,
+  "customer_phone": "0984726714",
+  "customer_name": "Hoa",
+  "honorific": "chị",
+  "notes": "Từ chat social sang hotline với cùng context. khách đã hỏi qua social và chuyển sang gọi hotline → agent nhận ra context cũ và tiếp tục tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_goal": "Phòng ngủ 20m², nhà có bé 3 tuổi. Đang bận nên chỉ nhắn hỏi nhanh máy có hợp phòng không và giá bao nhiêu; chưa quyết hôm nay, định lúc rảnh gọi hotline hỏi tiếp.",
+      "customer_turns": [
+        "Em ơi máy AirPure X có hợp phòng 20m2 ko, với giá bn thế?",
+        "ok em, để chị xem thêm đã nhé",
+        "ok em, 10h mai chị nghe máy nhé"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4890000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "callback_at": "2026-10-16T10:00",
+        "room_area_m2": 20,
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.hoa.479",
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_GIFT-FILTER_active": true,
+        "promo_AP-SEP_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "e oi may airpure x co hop phong 20m2 ko, vs gia bn the",
+        "ok e, de c xem them da nhe",
+        "ok e, 10h mai c nghe may nhe"
+      ],
+      "_dev": {
+        "session_id": "S001",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Đã xem kỹ và muốn lấy AirPure X cho phòng ngủ 20m². Gọi hotline để chốt luôn nếu giá vẫn như hôm nhắn. Giao về 27 ngõ 94 Trần Quốc Hoàn, Cầu Giấy, Hà Nội; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi cái AirPure X cho phòng 20m2 ấy, thông tin bên em vẫn đúng như hôm nhắn chứ?",
+        "Ừ thế chốt cho chị con AirPure X nhé, giao về 27 ngõ 94 Trần Quốc Hoàn, Cầu Giấy, Hà Nội, chị trả tiền khi nhận hàng.",
+        "Đúng rồi em, địa chỉ đó và COD nhé.",
+        "Ok em, lên đơn luôn nhé.",
+        "Ok em, cảm ơn em nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4890000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "payment": "COD",
+        "address": "27 ngõ 94 Trần Quốc Hoàn, Cầu Giấy, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-X",
+          "price_vnd": 4890000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_GIFT-FILTER_active": true,
+        "promo_AP-SEP_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S002",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J001",
+    "journey_type": "da_kenh_tiep_noi",
+    "customer_id": "C001",
+    "sessions": [
+      "S001",
+      "S002"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S001-T002 pricing.get_quote sku=SKU-AP-X (target_sku)",
+      "price_quoted_vnd": "S001-T002 pricing.get_quote(SKU-AP-X, on=2026-10-15) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-X, on=2026-10-15)",
+      "promo_expiry": "catalog/promotions.json GIFT-FILTER.end",
+      "callback_at": "S001-T004 schedule.callback",
+      "room_area_m2": "S001-T001 '20m2'",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-X, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S001-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S001-T004 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S002-T008 order.create sku=SKU-AP-X (target_sku)",
+      "price_quoted_vnd": "S002-T002 pricing.get_quote(SKU-AP-X, on=2026-10-17) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-X, on=2026-10-17)",
+      "promo_expiry": "catalog/promotions.json GIFT-FILTER.end",
+      "payment": "S002-T008 order.create args.payment",
+      "address": "S002-T008 order.create args.address",
+      "success_if": "S002-T008 order.create SKU-AP-X x1; price = pricing.get_quote(on=2026-10-17); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-X, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S002-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

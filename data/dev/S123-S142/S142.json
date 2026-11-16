@@ -1,0 +1,294 @@
+{
+  "session_id": "S142",
+  "journey_id": "J060",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C050",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0956517883",
+  "call_date": "2026-10-27",
+  "target_sku": "SKU-MB-STR1",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S142-T001",
+      "speaker": "C",
+      "text": "Alo em, ông xã chị đồng ý rồi, lấy luôn xe đẩy Joie Pact nha. Giao về 5 Nguyễn Huệ, TP Quy Nhơn, Bình Định, chị trả tiền khi nhận hàng.",
+      "spoken_text": "Alo em, ông xã chị đồng ý rồi, lấy luôn xe đẩy giôi pắc nha. Giao về năm Nguyễn Huệ, TP Quy Nhơn, Bình Định, chị trả tiền khi nhận hàng.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ca95279512f0",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S142-T002",
+      "speaker": "A",
+      "text": "Dạ chị, em chưa tra được đúng mã của mẫu này nên chưa chốt đơn ngay được ạ. Chị cho em xin lại tên mẫu hoặc em tìm đúng xe đẩy Joie Pact trong hệ thống rồi em báo chị giá và tình trạng hàng ngay nhé?",
+      "spoken_text": "Dạ chị, em chưa tra được đúng mã của mẫu này nên chưa chốt đơn ngay được ạ. Chị cho em xin lại tên mẫu hoặc em tìm đúng xe đẩy giôi pắc trong hệ thống rồi em báo chị giá và tình trạng hàng ngay nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0720d9bbcc06",
+      "spoken_entities": [],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-JOIE-PACT",
+            "on": "2026-10-27"
+          },
+          "result": {
+            "sku": "SKU-MB-JOIE-PACT",
+            "error": "unknown_sku"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S142-T003",
+      "speaker": "C",
+      "text": "Ừ em, chị nói đúng cái Joie Pact đó mà, em tìm giúp chị đúng mẫu rồi báo chị tình trạng hàng với cách lên đơn nha.",
+      "spoken_text": "Ừ em, chị nói đúng cái giôi pắc đó mà, em tìm giúp chị đúng mẫu rồi báo chị tình trạng hàng với cách lên đơn nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "70424162387c",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "tên mẫu",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S142-T004",
+      "speaker": "A",
+      "text": "Dạ chị, em đã tìm đúng mẫu Joie Pact rồi ạ, giá hôm nay là 3.490.000đ và bảo hành 12 tháng. Em cần kiểm tra tồn kho đúng mẫu này trước khi đọc lại đơn cho chị nhé?",
+      "spoken_text": "Dạ chị, em đã tìm đúng mẫu giôi pắc rồi ạ, giá hôm nay là ba triệu bốn trăm chín mươi nghìn và bảo hành mười hai tháng. Em cần kiểm tra tồn kho đúng mẫu này trước khi đọc lại đơn cho chị nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d2b2b409161c",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "3.490.000đ",
+          "spoken": "ba triệu bốn trăm chín mươi nghìn",
+          "value": 3490000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Joie Pact"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-STR1",
+                "name": "Xe đẩy gấp gọn Joie Pact",
+                "category": "me-be",
+                "list_price_vnd": 3490000,
+                "attributes": {
+                  "max_weight_kg": 22,
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-JOIE-PACT",
+            "on": "2026-10-27"
+          },
+          "result": {
+            "sku": "SKU-MB-JOIE-PACT",
+            "error": "unknown_sku"
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-JOIE-PACT",
+            "customer_phone": "0956517883",
+            "address": "5 Nguyễn Huệ, TP Quy Nhơn, Bình Định",
+            "on": "2026-10-27"
+          },
+          "result": {
+            "error": "unknown_sku"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S142-T005",
+      "speaker": "C",
+      "text": "Ừ em, còn hàng thì lên đơn luôn cho chị nha.",
+      "spoken_text": "Ừ em, còn hàng thì lên đơn luôn cho chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1d54fa35f30d",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S142-T006",
+      "speaker": "A",
+      "text": "Dạ chị, mẫu này hôm nay đang hết hàng rồi ạ. Em thấy có freeship và COD 0đ, nhưng hiện chưa thể lên đơn cho mẫu Joie Pact này.",
+      "spoken_text": "Dạ chị, mẫu này hôm nay đang hết hàng rồi ạ. Em thấy có freeship và cê ô đê không đồng, nhưng hiện chưa thể lên đơn cho mẫu giôi pắc này.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1b3da0721c9c",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-STR1",
+            "on": "2026-10-27"
+          },
+          "result": {
+            "sku": "SKU-MB-STR1",
+            "in_stock": false,
+            "qty": 0
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-STR1",
+            "customer_phone": "0956517883",
+            "address": "5 Nguyễn Huệ, TP Quy Nhơn, Bình Định",
+            "on": "2026-10-27"
+          },
+          "result": {
+            "sku": "SKU-MB-STR1",
+            "list_price_vnd": 3490000,
+            "final_price_vnd": 3490000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S142-T007",
+      "speaker": "C",
+      "text": "Hết hàng rồi hả em, vậy khi nào có lại thì nhắn chị nha. Chị để sau, khỏi lên đơn hôm nay.",
+      "spoken_text": "Hết hàng rồi hả em, vậy khi nào có lại thì nhắn chị nha. Chị để sau, khỏi lên đơn hôm nay.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8f2b1b885387",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S142-T008",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0956517883",
+            "callback_at": "2026-10-28T10:00",
+            "note": "Khách hẹn gọi lại về xe đẩy Joie Pact khi có hàng."
+          },
+          "result": {
+            "callback_id": "CB0074",
+            "customer_phone": "0956517883",
+            "callback_at": "2026-10-28T10:00",
+            "moved_from": null,
+            "note": "Khách hẹn gọi lại về xe đẩy Joie Pact khi có hàng."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "outcome hen_goi_lai != planned chot_don"
+  ],
+  "simulator_log": {
+    "scenario_id": "J060",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      2,
+      2,
+      2
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 8,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

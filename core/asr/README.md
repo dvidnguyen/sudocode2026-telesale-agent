@@ -32,4 +32,4 @@ Provide a JSON dataset with explicit, reviewed audio/reference pairs:
 }
 ```
 
-Run `python -m core.asr.evaluate --dataset path\\to\\pairs.json`. The report includes WER, CER, failure rate, mean inference time, model, device, and compute type. WER/CER are not reported unless corresponding pairs are supplied; normalization has a separate text-only fixture and evaluator at `python -m core.normalization.evaluate`.
+Run `python -m core.asr.evaluate --dataset path\\to\\pairs.json`. The report includes WER, CER, failure rate, mean inference time, model, device, and compute type. WER/CER are not reported unless corresponding pairs are supplied; normalization has a separate text-only fixture and evaluator at `python -m experiments.normalization.evaluate`.

@@ -1,0 +1,209 @@
+{
+  "session_id": "S210",
+  "journey_id": "J093",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C023",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0976158464",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-WF-RO9",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S210-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị hỏi máy lọc nước RO Karofi 9 lõi, ông xã đồng ý rồi, chị lấy một cái nhé. Giao chị ở 6 Nguyễn Chí Thanh, Đống Đa, Hà Nội, chị thanh toán khi nhận hàng.",
+      "spoken_text": "Alo em, hôm trước chị hỏi máy lọc nước rô ka rô phi chín lõi, ông xã đồng ý rồi, chị lấy một cái nhé. Giao chị ở sáu Nguyễn Chí Thanh, Đống Đa, Hà Nội, chị thanh toán khi nhận hàng.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8c7d6c1fa5b2",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S210-T002",
+      "speaker": "A",
+      "text": "Chị Thu lấy một máy lọc nước RO Karofi 9 lõi, giá 5.990.000đ, giao đến 6 Nguyễn Chí Thanh, Đống Đa, Hà Nội và thanh toán khi nhận hàng; dự kiến giao trong 1–2 ngày làm việc ạ. Đơn COD trên 2.000.000đ, bên em sẽ gọi xác nhận trước khi giao. Chị xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_text": "Chị Thu lấy một máy lọc nước rô ka rô phi chín lõi, giá năm triệu chín trăm chín mươi nghìn, giao đến sáu Nguyễn Chí Thanh, Đống Đa, Hà Nội và thanh toán khi nhận hàng; dự kiến giao trong một đến hai ngày làm việc ạ. Đơn cê ô đê trên hai triệu, bên em sẽ gọi xác nhận trước khi giao. Chị xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ed1da2ab94e1",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-RO9",
+            "qty": 1,
+            "customer_phone": "0976158464",
+            "address": "6 Nguyễn Chí Thanh, Đống Đa, Hà Nội",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-WF-RO9",
+            "list_price_vnd": 5990000,
+            "final_price_vnd": 5990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S210-T003",
+      "speaker": "C",
+      "text": "Đúng rồi em, chị lấy một máy nhé.",
+      "spoken_text": "Đúng rồi em, chị lấy một máy nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ea71e95e750b",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S210-T004",
+      "speaker": "A",
+      "text": "Dạ đơn của chị đã tạo thành công, mã OD600006; dự kiến giao ngày 22/10. Bên em sẽ gọi chị xác nhận trước khi giao ạ.",
+      "spoken_text": "Dạ đơn của chị đã tạo thành công, mã ô đê sáu trăm nghìn không trăm linh sáu; dự kiến giao ngày hai mươi hai tháng mười. Bên em sẽ gọi chị xác nhận trước khi giao ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "65e08a82e83f",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600006",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh sáu",
+          "value": "OD600006"
+        },
+        {
+          "kind": "date",
+          "source": "22/10",
+          "spoken": "hai mươi hai tháng mười",
+          "value": "22/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0976158464",
+            "sku": "SKU-WF-RO9",
+            "qty": 1,
+            "price_vnd": 5990000,
+            "payment": "COD",
+            "address": "6 Nguyễn Chí Thanh, Đống Đa, Hà Nội",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600006",
+            "status": "created",
+            "total_vnd": 5990000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S210-T005",
+      "speaker": "C",
+      "text": "Ừ, cảm ơn em nhé.",
+      "spoken_text": "Ừ, cảm ơn em nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e047bfab8b99",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn"
+  ],
+  "simulator_log": {
+    "scenario_id": "J093",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 5,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Đoan Trang",
+      "dialect": "bac",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

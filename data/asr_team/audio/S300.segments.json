@@ -1,0 +1,45 @@
+{
+ "id": "S300",
+ "segments": [
+  {
+   "start": 0.4,
+   "end": 8.64,
+   "speaker": "C"
+  },
+  {
+   "start": 9.056,
+   "end": 23.416,
+   "speaker": "A"
+  },
+  {
+   "start": 23.828,
+   "end": 29.108,
+   "speaker": "C"
+  },
+  {
+   "start": 29.494,
+   "end": 50.534,
+   "speaker": "A"
+  },
+  {
+   "start": 50.946,
+   "end": 52.626,
+   "speaker": "C"
+  },
+  {
+   "start": 53.424,
+   "end": 63.504,
+   "speaker": "A"
+  },
+  {
+   "start": 64.155,
+   "end": 67.835,
+   "speaker": "C"
+  },
+  {
+   "start": 68.562,
+   "end": 80.642,
+   "speaker": "A"
+  }
+ ]
+}

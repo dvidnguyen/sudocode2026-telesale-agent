@@ -1,0 +1,40 @@
+{
+ "id": "D04",
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 3.44,
+   "speaker": "C"
+  },
+  {
+   "start": 4.44,
+   "end": 13.64,
+   "speaker": "A"
+  },
+  {
+   "start": 14.64,
+   "end": 17.32,
+   "speaker": "C"
+  },
+  {
+   "start": 18.32,
+   "end": 26.6,
+   "speaker": "A"
+  },
+  {
+   "start": 27.6,
+   "end": 28.02,
+   "speaker": "C"
+  },
+  {
+   "start": 29.02,
+   "end": 37.02,
+   "speaker": "A"
+  },
+  {
+   "start": 38.02,
+   "end": 39.78,
+   "speaker": "C"
+  }
+ ]
+}

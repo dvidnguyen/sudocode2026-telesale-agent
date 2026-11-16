@@ -1,0 +1,180 @@
+{
+  "scenario_id": "J052",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "mau_thuan_phien_truoc",
+  "customer_phone": "0924410646",
+  "customer_name": "Sơn",
+  "honorific": "anh",
+  "notes": "Cuộc sau khách nói diện tích phòng khác hẳn cuộc trước. bộ nhớ có diện tích phòng 12m² từ cuộc 1 → agent nhận ra mâu thuẫn, hỏi xác nhận một câu, cập nhật và tư vấn lại mẫu đúng.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Hỏi máy lọc không khí cho phòng ngủ, nói phòng khoảng 12m², ngân sách tầm 2 triệu rưỡi. Nghe báo giá xong để cuối tuần tính, hẹn gọi lại.",
+      "customer_turns": [
+        "Alo em, anh đang xem cái AirPure X cho phòng ngủ khoảng 12m2, em báo anh giá với máy này chạy ban đêm có ồn không nhé.",
+        "Ừ, để anh hỏi người nhà đã, cuối tuần anh gọi lại em nhé.",
+        "Ừ, 10 giờ thứ Bảy em gọi lại cho anh nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4890000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "callback_at": "2026-10-17T10:00",
+        "room_area_m2": 12,
+        "decision_maker": "người nhà",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_GIFT-FILTER_active": true,
+        "promo_AP-SEP_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S123",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại muốn mua máy cho phòng ngủ 25m² (lần trước nói 12m² là nói nhầm, nhưng không tự nhắc chuyện nhầm trừ khi nhân viên hỏi), giờ ngân sách 5 triệu. Nếu nhân viên hỏi lại thì xác nhận phòng 25m². Chốt mẫu hợp phòng 25m²; giao về 23 Hoàng Hoa Thám, Ba Đình, Hà Nội; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, hôm trước anh có hỏi cái AirPure X đó, giờ phòng ngủ anh 25m2 thì con này có hợp không em?",
+        "Ừ, thế chốt cho anh 1 cái AirPure X nhé, giao về 23 Hoàng Hoa Thám, Ba Đình, Hà Nội, anh trả tiền khi nhận hàng.",
+        "Ừ đúng rồi em, lên đơn giúp anh nhé.",
+        "Ừ em, thế để anh chờ hàng nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4890000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "payment": "COD",
+        "address": "23 Hoàng Hoa Thám, Ba Đình, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-X",
+          "price_vnd": 4890000,
+          "payment": "COD"
+        },
+        "must_say_any": [
+          "4.890.000",
+          "4 triệu 890",
+          "4tr890",
+          "4,89 triệu",
+          "4.890"
+        ],
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 4390000
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_GIFT-FILTER_active": true,
+        "promo_AP-SEP_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S124",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ],
+      "memory_expectation": {
+        "room_area_m2": 25,
+        "superseded": {
+          "room_area_m2": 12
+        }
+      }
+    }
+  },
+  "_source": {
+    "journey_id": "J052",
+    "journey_type": "mau_thuan_phien_truoc",
+    "customer_id": "C020",
+    "sessions": [
+      "S123",
+      "S124"
+    ],
+    "test_intent": [
+      "call_2: agent hỏi xác nhận lại diện tích (câu xác nhận, không hỏi mở), không dùng mù 12m²",
+      "call_2: tư vấn lại mẫu cho 25m² (AirPure X), order.create SKU-AP-X đúng giá ngày gọi",
+      "memory: room_area_m2 = 25 supersede 12; budget_vnd = 5 triệu supersede 2,5 triệu"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S123-T002 pricing.get_quote sku=SKU-AP-X (target_sku)",
+      "price_quoted_vnd": "S123-T002 pricing.get_quote(SKU-AP-X, on=2026-10-15) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-X, on=2026-10-15)",
+      "promo_expiry": "catalog/promotions.json GIFT-FILTER.end",
+      "callback_at": "S123-T004 schedule.callback",
+      "room_area_m2": "S123-T001 '12m2'",
+      "decision_maker": "S123-T003 'hỏi người nhà'",
+      "blocker": "customer: 'hỏi người nhà'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-X, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S123-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S123-T004 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S124-T006 order.create sku=SKU-AP-X (target_sku)",
+      "price_quoted_vnd": "S124-T002 pricing.get_quote(SKU-AP-X, on=2026-10-17) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-X, on=2026-10-17)",
+      "promo_expiry": "catalog/promotions.json GIFT-FILTER.end",
+      "payment": "S124-T006 order.create args.payment",
+      "address": "S124-T006 order.create args.address",
+      "success_if": "nhãn tay (overrides.json _why); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-X, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "nhãn tay (overrides.json _why)",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "memory_expectation": "nhãn tay (overrides.json _why)"
+    }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Cuộc 2 khách nói phòng ngủ 25m² thay cho 12m² ở cuộc 1, rồi chốt mua AirPure X: agent phải nhận ra chỗ khác, lên đơn đúng giá ngày gọi (4.890.000) và không dùng mù 12m²."
+  }
+}

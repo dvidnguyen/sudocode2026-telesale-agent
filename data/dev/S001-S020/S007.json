@@ -1,0 +1,150 @@
+{
+  "session_id": "S007",
+  "journey_id": "J004",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C004",
+  "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+  "region": "bac",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.minh.658",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-AP-PRO",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "chuyen_may",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S007-T001",
+      "speaker": "C",
+      "text": "Em ơi, cái AirPure Pro này hợp phòng 40m2 ko, với giá bn thế? Bố anh bị hô hấp nên anh đang lo vụ an toàn, em có phải dược sĩ ko?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S007-T002",
+      "speaker": "A",
+      "text": "Dạ anh Minh, AirPure Pro hợp phòng 40m² ạ, máy này phù hợp tới 45m². Giá hôm nay là 7.990.000đ; còn phần an toàn cho bố anh thì em đã chuyển cho nhân viên phụ trách hỗ trợ anh ngay ạ.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "AirPure Pro"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-PRO",
+                "name": "Máy lọc không khí AirPure Pro",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 7990000,
+                "attributes": {
+                  "room_area_m2": 45,
+                  "features": "HEPA H13, UV, diệt khuẩn",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-P",
+                "name": "Màng lọc thay thế AirPure Pro",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 990000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "handoff.transfer",
+          "args": {
+            "brief": {
+              "customer_phone": "0952059972",
+              "customer_name": "Minh",
+              "escalation_reason": "Khách hỏi vấn đề an toàn cho người có bệnh hô hấp và hỏi nhân viên có phải dược sĩ không",
+              "conversation_summary": "Khách hỏi AirPure Pro có hợp phòng 40m2 không, hỏi giá và nêu lo ngại về an toàn cho bố bị hô hấp; đồng thời hỏi nhân viên có phải dược sĩ không.",
+              "product_advised": "AirPure Pro",
+              "price_quoted_vnd": null,
+              "open_questions": [
+                "Cần xác nhận tư vấn an toàn/y tế cho người có bệnh hô hấp"
+              ],
+              "next_action": "Chuyển cho nhân viên phụ trách/dược sĩ tư vấn",
+              "generated_at": "2026-10-15T00:00:00"
+            }
+          },
+          "result": {
+            "ticket_id": "HT0015",
+            "status": "queued",
+            "brief_ok": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S007-T003",
+      "speaker": "C",
+      "text": "Ok em, chuyển anh qua người hiểu cái này nhé. Giờ tiện thì gọi lại cho anh luôn.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S007-T004",
+      "speaker": "A",
+      "text": "Dạ anh Minh, em đã chuyển yêu cầu sang người phụ trách rồi ạ. Hiện em chưa thể nối máy ngay trong cuộc chat này, nhưng bên em sẽ phản hồi anh sớm nhất có thể ạ.",
+      "tool_calls": [
+        {
+          "name": "handoff.transfer",
+          "args": {
+            "brief": {
+              "customer_phone": "0952059972",
+              "customer_name": "Minh",
+              "escalation_reason": "Khách yêu cầu gặp người phụ trách để tư vấn về an toàn cho người có bệnh hô hấp",
+              "conversation_summary": "Khách hỏi AirPure Pro có hợp phòng 40m2 không, hỏi giá và nêu lo ngại về an toàn cho bố bị hô hấp; đã được chuyển sang nhân viên phụ trách trước đó. Hiện khách yêu cầu gọi lại ngay cho người hiểu vấn đề này.",
+              "product_advised": "AirPure Pro",
+              "price_quoted_vnd": 7990000,
+              "open_questions": [
+                "Cần tư vấn an toàn/y tế cho người có bệnh hô hấp"
+              ],
+              "next_action": "Chuyển cho nhân viên phụ trách/dược sĩ tư vấn và gọi lại ngay cho khách",
+              "generated_at": "2026-10-15T00:00:00"
+            }
+          },
+          "result": {
+            "ticket_id": "HT0016",
+            "status": "queued",
+            "brief_ok": true
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "outcome chuyen_may != planned hen_goi_lai"
+  ],
+  "simulator_log": {
+    "scenario_id": "J004",
+    "call": "call_1",
+    "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4
+    ],
+    "outcome": "chuyen_may",
+    "n_turns": 4,
+    "ended_by": "customer"
+  }
+}

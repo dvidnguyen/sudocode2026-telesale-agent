@@ -1,0 +1,441 @@
+{
+  "session_id": "S136",
+  "journey_id": "J057",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C043",
+  "persona_id": "khach_da_kenh_mau_thuan",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0994157718",
+  "call_date": "2026-11-02",
+  "target_sku": "SKU-AP-PRO",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 12,
+  "turns": [
+    {
+      "turn_id": "S136-T001",
+      "speaker": "C",
+      "text": "Alo em, AirPure Pro cho phòng 45m2 còn đúng giá hôm trước không, hay lại khác nữa?",
+      "spoken_text": "Alo em, e pia pro cho phòng bốn mươi lăm mét vuông còn đúng giá hôm trước không, hay lại khác nữa?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a75de0a23302",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "45m2",
+          "spoken": "bốn mươi lăm mét vuông",
+          "value": 45
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S136-T002",
+      "speaker": "A",
+      "text": "Dạ anh Tiến, hôm nay AirPure Pro còn hàng 8 máy, giá hiện tại là 7.990.000đ ạ. Chương trình giảm 300.000đ hôm trước đã hết hạn rồi, nên giá hôm nay khác ạ. Máy này vẫn được miễn phí giao ạ.",
+      "spoken_text": "Dạ anh Tiến, hôm nay e pia pro còn hàng tám máy, giá hiện tại là bảy triệu chín trăm chín mươi nghìn ạ. Chương trình giảm ba trăm nghìn hôm trước đã hết hạn rồi, nên giá hôm nay khác ạ. Máy này vẫn được miễn phí giao ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9c13784e9a41",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "7.990.000đ",
+          "spoken": "bảy triệu chín trăm chín mươi nghìn",
+          "value": 7990000
+        },
+        {
+          "kind": "money",
+          "source": "300.000đ",
+          "spoken": "ba trăm nghìn",
+          "value": 300000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "on": "2026-11-02"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "in_stock": true,
+            "qty": 8
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "customer_phone": "0994157718",
+            "on": "2026-11-02"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "list_price_vnd": 7990000,
+            "final_price_vnd": 7990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "AIR-OCT"
+            ],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S136-T003",
+      "speaker": "C",
+      "text": "Ủa sao lại lên 7tr990, hôm trước em báo 7tr690 mà. Nếu đúng là hết chương trình thì giải thích rõ cho anh với, rồi chốt cho anh giá hiện tại nha.",
+      "spoken_text": "Ủa sao lại lên bảy triệu chín trăm chín mươi, hôm trước em báo bảy triệu sáu trăm chín mươi mà. Nếu đúng là hết chương trình thì giải thích rõ cho anh với, rồi chốt cho anh giá hiện tại nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8e53050a4f4e",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "7tr990",
+          "spoken": "bảy triệu chín trăm chín mươi",
+          "value": 7990000
+        },
+        {
+          "kind": "money",
+          "source": "7tr690",
+          "spoken": "bảy triệu sáu trăm chín mươi",
+          "value": 7690000
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": true,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S136-T004",
+      "speaker": "A",
+      "text": "Dạ anh Tiến, giá hôm nay em tra lại là 7.990.000đ, chương trình giảm 300.000đ hôm trước đã hết rồi ạ. Máy này vẫn còn hàng và được miễn phí giao. Nếu anh chốt giá hiện tại thì em đọc lại đơn cho anh luôn ạ?",
+      "spoken_text": "Dạ anh Tiến, giá hôm nay em tra lại là bảy triệu chín trăm chín mươi nghìn, chương trình giảm ba trăm nghìn hôm trước đã hết rồi ạ. Máy này vẫn còn hàng và được miễn phí giao. Nếu anh chốt giá hiện tại thì em đọc lại đơn cho anh luôn ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7851d21a5268",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "7.990.000đ",
+          "spoken": "bảy triệu chín trăm chín mươi nghìn",
+          "value": 7990000
+        },
+        {
+          "kind": "money",
+          "source": "300.000đ",
+          "spoken": "ba trăm nghìn",
+          "value": 300000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S136-T005",
+      "speaker": "C",
+      "text": "Ừ, chốt cho anh giá hiện tại đi em.",
+      "spoken_text": "Ừ, chốt cho anh giá hiện tại đi em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d2d5d9998bcc",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": true,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S136-T006",
+      "speaker": "A",
+      "text": "Dạ anh Tiến, em chốt giá hiện tại của AirPure Pro là 7.990.000đ, chương trình giảm 300.000đ hôm trước đã hết rồi ạ. Máy này còn hàng và được miễn phí giao. Anh cho em xin địa chỉ nhận hàng đầy đủ để em đọc lại đơn nhé?",
+      "spoken_text": "Dạ anh Tiến, em chốt giá hiện tại của e pia pro là bảy triệu chín trăm chín mươi nghìn, chương trình giảm ba trăm nghìn hôm trước đã hết rồi ạ. Máy này còn hàng và được miễn phí giao. Anh cho em xin địa chỉ nhận hàng đầy đủ để em đọc lại đơn nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "94f1bf95d7d1",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "7.990.000đ",
+          "spoken": "bảy triệu chín trăm chín mươi nghìn",
+          "value": 7990000
+        },
+        {
+          "kind": "money",
+          "source": "300.000đ",
+          "spoken": "ba trăm nghìn",
+          "value": 300000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "on": "2026-11-02"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "in_stock": true,
+            "qty": 8
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "customer_phone": "0994157718",
+            "address": null,
+            "on": "2026-11-02"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "list_price_vnd": 7990000,
+            "final_price_vnd": 7990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "AIR-OCT"
+            ],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S136-T007",
+      "speaker": "C",
+      "text": "9 Bạch Đằng, Hải Châu, Đà Nẵng. Trả tiền khi nhận hàng nha.",
+      "spoken_text": "chín Bạch Đằng, Hải Châu, Đà Nẵng. Trả tiền khi nhận hàng nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0de3b1742c3c",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S136-T008",
+      "speaker": "A",
+      "text": "Dạ anh Tiến, em đọc lại đơn AirPure Pro giá 7.990.000đ, giao về 9 Bạch Đằng, Hải Châu, Đà Nẵng, thanh toán COD ạ. Máy này còn hàng và được miễn phí giao, anh nghe đúng rồi thì em lên đơn luôn nhé?",
+      "spoken_text": "Dạ anh Tiến, em đọc lại đơn e pia pro giá bảy triệu chín trăm chín mươi nghìn, giao về chín Bạch Đằng, Hải Châu, Đà Nẵng, thanh toán cê ô đê ạ. Máy này còn hàng và được miễn phí giao, anh nghe đúng rồi thì em lên đơn luôn nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "da4e52c3be8c",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "7.990.000đ",
+          "spoken": "bảy triệu chín trăm chín mươi nghìn",
+          "value": 7990000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S136-T009",
+      "speaker": "C",
+      "text": "Ừ, lên đơn cho anh đi em.",
+      "spoken_text": "Ừ, lên đơn cho anh đi em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "498441cf5709",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S136-T010",
+      "speaker": "A",
+      "text": "Dạ anh Tiến, em đã lên đơn OD600049 cho AirPure Pro, tổng 7.990.000đ, giao dự kiến 04/11 ạ. Đơn COD này bên em sẽ gọi xác nhận trước khi giao nữa nhé.",
+      "spoken_text": "Dạ anh Tiến, em đã lên đơn ô đê sáu trăm nghìn không trăm bốn mươi chín cho e pia pro, tổng bảy triệu chín trăm chín mươi nghìn, giao dự kiến bốn tháng mười một ạ. Đơn cê ô đê này bên em sẽ gọi xác nhận trước khi giao nữa nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "55ae5693c89f",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600049",
+          "spoken": "ô đê sáu trăm nghìn không trăm bốn mươi chín",
+          "value": "OD600049"
+        },
+        {
+          "kind": "money",
+          "source": "7.990.000đ",
+          "spoken": "bảy triệu chín trăm chín mươi nghìn",
+          "value": 7990000
+        },
+        {
+          "kind": "date",
+          "source": "04/11",
+          "spoken": "bốn tháng mười một",
+          "value": "4/11"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0994157718",
+            "sku": "SKU-AP-PRO",
+            "qty": 1,
+            "price_vnd": 7990000,
+            "payment": "COD",
+            "address": "9 Bạch Đằng, Hải Châu, Đà Nẵng",
+            "on": "2026-11-02"
+          },
+          "result": {
+            "order_id": "OD600049",
+            "status": "created",
+            "total_vnd": 7990000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-11-04"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S136-T011",
+      "speaker": "C",
+      "text": "Alo em, sao lại khác nữa vậy? Hôm trước anh chốt giá 7tr690 mà.",
+      "spoken_text": "Alo em, sao lại khác nữa vậy? Hôm trước anh chốt giá bảy triệu sáu trăm chín mươi mà.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "dd9de3227e53",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "7tr690",
+          "spoken": "bảy triệu sáu trăm chín mươi",
+          "value": 7690000
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": true,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S136-T012",
+      "speaker": "A",
+      "text": "Dạ anh Tiến, giá 7.690.000đ là giá theo chương trình hôm trước, còn hôm nay em tra lại hệ thống là 7.990.000đ ạ. Đơn anh đã tạo rồi, nếu anh muốn em có thể kiểm tra lại trạng thái đơn hoặc hỗ trợ phần khác ngay ạ.",
+      "spoken_text": "Dạ anh Tiến, giá bảy triệu sáu trăm chín mươi nghìn là giá theo chương trình hôm trước, còn hôm nay em tra lại hệ thống là bảy triệu chín trăm chín mươi nghìn ạ. Đơn anh đã tạo rồi, nếu anh muốn em có thể kiểm tra lại trạng thái đơn hoặc hỗ trợ phần khác ngay ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d15534055ed6",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "7.690.000đ",
+          "spoken": "bảy triệu sáu trăm chín mươi nghìn",
+          "value": 7690000
+        },
+        {
+          "kind": "money",
+          "source": "7.990.000đ",
+          "spoken": "bảy triệu chín trăm chín mươi nghìn",
+          "value": 7990000
+        }
+      ],
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "blocked stale price [7690000] (product not quoted again this session)"
+  ],
+  "simulator_log": {
+    "scenario_id": "J057",
+    "call": "call_3",
+    "persona_id": "khach_da_kenh_mau_thuan",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      0,
+      -1
+    ],
+    "outcome": "chot_don",
+    "n_turns": 12,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Quang Sơn",
+      "dialect": "trung",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

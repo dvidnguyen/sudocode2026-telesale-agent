@@ -1,0 +1,183 @@
+{
+  "session_id": "S018",
+  "journey_id": "J009",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C009",
+  "persona_id": "khach_hoi_nhieu_khong_mua",
+  "region": "trung",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_ngọc53",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-WF-RO10",
+  "audio_required": false,
+  "planned_outcome": "chua_mua",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "customer",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S018-T001",
+      "speaker": "C",
+      "text": "Em so sánh giúp chị con này với Karofi 9 lõi, với chi phí thay lõi hằng năm khoảng bn nha",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S018-T002",
+      "speaker": "A",
+      "text": "Dạ chị, con RO Kangaroo 10 lõi đang 6.890.000đ, còn hàng 12 máy; Karofi 9 lõi là 5.990.000đ. Về chi phí thay lõi hằng năm thì hiện em chưa có bảng giá lõi của từng hãng để tính chính xác cho chị, em có thể hẹn báo lại phần này nếu chị muốn. Nếu chị cần, em so tiếp giúp chị khác nhau chính ở công nghệ lọc và nguồn nước phù hợp ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Karofi 9 lõi",
+            "category": "gia-dung/may-loc-nuoc"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-WF-RO9",
+                "name": "Máy lọc nước RO Karofi 9 lõi",
+                "category": "gia-dung/may-loc-nuoc",
+                "list_price_vnd": 5990000,
+                "attributes": {
+                  "stages": 9,
+                  "warranty_months": 36
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-RO10",
+            "customer_phone": "0992298369",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-WF-RO10",
+            "list_price_vnd": 6890000,
+            "final_price_vnd": 6890000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-RO10",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-WF-RO10",
+            "in_stock": true,
+            "qty": 12
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S018-T003",
+      "speaker": "C",
+      "text": "Em so tiếp giúp chị khác nhau chính ở công nghệ lọc với nguồn nước phù hợp nha, còn chi phí thay lõi thì chị xem thêm đã",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S018-T004",
+      "speaker": "A",
+      "text": "Dạ chị, con RO Kangaroo 10 lõi là RO 10 lõi, còn Karofi 9 lõi là RO 9 lõi ạ. Nước máy thành phố thì cả hai đều phù hợp, còn nước giếng khoan hay nước nhiễm phèn thì mẫu RO 10 lõi sẽ phù hợp hơn.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S018-T005",
+      "speaker": "C",
+      "text": "Em chắc không? Chị thấy nước máy với nước giếng mà đều hợp thì hơi chung chung quá, để chị xem thêm",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S018-T006",
+      "speaker": "A",
+      "text": "Dạ chị, em nói lại ngắn gọn phần này nhé: RO 10 lõi hợp cả nước máy và nước giếng khoan, còn RO 9 lõi thì hợp nước máy; nếu chị muốn, em hẹn lại một khung giờ để em kiểm tra thêm chi phí thay lõi cho chị ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S018-T007",
+      "speaker": "C",
+      "text": "Ok em, để chị xem thêm",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S018-T008",
+      "speaker": "A",
+      "text": "Dạ chị, em hẹn gọi lại lúc 10 giờ sáng ngày làm việc tiếp theo để em kiểm tra tiếp phần chi phí thay lõi cho chị ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S018-T009",
+      "speaker": "C",
+      "text": "Thôi em cứ để chị xem thêm đã, khi nào cần chị nhắn lại nha",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn",
+    "blocked agent reply repeating an earlier turn",
+    "blocked customer turn repeating an earlier turn",
+    "outcome hen_goi_lai != planned chua_mua"
+  ],
+  "simulator_log": {
+    "scenario_id": "J009",
+    "call": "call_2",
+    "persona_id": "khach_hoi_nhieu_khong_mua",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 9,
+    "ended_by": "customer"
+  }
+}

@@ -1,0 +1,55 @@
+{
+ "id": "D01",
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 3.68,
+   "speaker": "A"
+  },
+  {
+   "start": 4.68,
+   "end": 9.64,
+   "speaker": "C"
+  },
+  {
+   "start": 10.64,
+   "end": 17.12,
+   "speaker": "A"
+  },
+  {
+   "start": 18.12,
+   "end": 21.56,
+   "speaker": "C"
+  },
+  {
+   "start": 22.56,
+   "end": 30.3,
+   "speaker": "A"
+  },
+  {
+   "start": 31.3,
+   "end": 34.34,
+   "speaker": "C"
+  },
+  {
+   "start": 35.34,
+   "end": 40.68,
+   "speaker": "A"
+  },
+  {
+   "start": 41.68,
+   "end": 44.08,
+   "speaker": "C"
+  },
+  {
+   "start": 45.08,
+   "end": 48.88,
+   "speaker": "A"
+  },
+  {
+   "start": 49.88,
+   "end": 52.2,
+   "speaker": "C"
+  }
+ ]
+}

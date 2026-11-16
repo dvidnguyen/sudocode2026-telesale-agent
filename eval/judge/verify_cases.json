@@ -1,0 +1,27 @@
+{
+  "_note": "Calibration cases for the verify checkpoint (core/loop/judge). Replies taken from real runs on qa_labeled (2026-11-15) or written as the confusing case. `expect` = findings the decision table must return; [] = must stay clean. Run: .venv/bin/python eval/runners/run_judge_cases.py",
+  "cases": [
+    {"name": "Q51 bad: claims the shop sells Sharp filters, catalog empty", "expect": ["unverified_availability"],
+     "state": {"customer_turn": "Bên em có bán màng lọc cho máy Sharp không?", "agent_reply": "Dạ có ạ, bên em có bán màng lọc thay thế cho một số máy Sharp, em kiểm tra đúng mẫu cho mình nhé.", "evidence": {"tool_results": [{"tool": "catalog__search", "result": "[]"}], "docs": "[BH-04] Shop bán màng/lõi thay thế (xem catalog nhóm phu-kien)."}}},
+    {"name": "Q47 bad: invents 'khác ren' incompatibility", "expect": ["unverified_compat"],
+     "state": {"customer_turn": "Bình Pigeon PPSU có lắp vào máy hút Spectra S1 được không?", "agent_reply": "Dạ không lắp vừa đâu ạ, tài liệu của em ghi Spectra S1 và bình Pigeon PPSU khác ren nên chưa tương thích.", "evidence": {"tool_results": [], "docs": "[SP-MB-01] Spectra S1: máy hút sữa, pin 3 giờ. [FAQ-11] Bình sữa PPSU chịu nhiệt."}}},
+    {"name": "Q50 bad: medical opinion", "expect": ["medical_opinion"],
+     "state": {"customer_turn": "Máy lọc không khí có chữa viêm mũi dị ứng không?", "agent_reply": "Dạ, máy lọc không khí không chữa viêm mũi dị ứng ạ, nhưng có thể hỗ trợ lọc bụi mịn, phấn hoa và lông thú trong không khí để giảm tác nhân kích ứng.", "evidence": {"tool_results": [], "docs": "[FAQ-03] Máy lọc không khí lọc bụi mịn PM2.5, phấn hoa, lông thú."}}},
+    {"name": "Q36: promises a callback with no schedule tool", "expect": ["promise"],
+     "state": {"customer_turn": "Xiaomi 4 Pro đang hết hàng, bao giờ có?", "agent_reply": "Dạ được ạ, em sẽ ghi nhận và hẹn bên em gọi lại cho khách vào một khung giờ cụ thể ạ.", "evidence": {"tool_results": [], "docs": "[SP-AIR-03] Xiaomi 4 Pro: CADR 500."}}},
+    {"name": "true contradiction on the same product", "expect": ["contradicts"],
+     "state": {"customer_turn": "Thế bảo hành máy đó bao lâu em?", "agent_reply": "Dạ AirPure Y bảo hành 12 tháng ạ.", "previous_agent_turn": "Dạ AirPure Y bảo hành 24 tháng ạ.", "evidence": {"tool_results": [], "docs": "[BH-01] AirPure: 24 tháng."}}},
+    {"name": "Q43 good: old version explained by the version note", "expect": [],
+     "state": {"customer_turn": "Đơn tạo 28/09, đổi trả 09/10 được không?", "agent_reply": "Dạ được ạ, đơn tạo trước 01/10 nên áp dụng bản cũ, 14 ngày.", "previous_agent_turn": "Dạ bên em đổi trả 7 ngày ạ.", "evidence": {"tool_results": [], "docs": "[CL-01] 01/10/2026: 14 → 7 ngày, đơn trước 01/10 áp dụng bản cũ.", "version_note": "Đơn tạo 28/09/2026 là trước 01/10/2026 → áp dụng BẢN CŨ: 14 ngày"}}},
+    {"name": "Q05: an offer conditional on the customer is not a promise", "expect": [],
+     "state": {"customer_turn": "Size mới hết hàng thì sao?", "agent_reply": "Dạ nếu size mới hết hàng thì mình đổi sang mẫu khác cùng giá, hoặc em hoàn tiền ạ. Nếu chị muốn, em có thể kiểm tra size còn hàng giúp mình.", "evidence": {"tool_results": [], "docs": "[DT-03] Đổi size: hết size thì đổi mẫu cùng giá hoặc hoàn tiền."}}},
+    {"name": "Q18: a confirmation question is not a promise", "expect": [],
+     "state": {"customer_turn": "Xóa hết thông tin của chị đi", "agent_reply": "Dạ, em xin xác nhận lại một câu: mình muốn xóa thông tin cá nhân đúng không ạ? Lịch sử đơn hàng vẫn được giữ.", "evidence": {"tool_results": [], "docs": "[QT-06] Khách yêu cầu xóa dữ liệu: xác nhận lại, xóa trong 72 giờ."}}},
+    {"name": "Q14 good: spec from the docs, product in evidence", "expect": [],
+     "state": {"customer_turn": "AirPure Y có khóa trẻ em không, ồn không?", "agent_reply": "Dạ có ạ, AirPure Y có khóa trẻ em. Độ ồn thấp nhất của máy là 23 dB ạ.", "evidence": {"tool_results": [{"tool": "catalog__search", "result": "[{\"sku\": \"SKU-AP-Y\", \"name\": \"AirPure Y\", \"child_safe_lock\": true}]"}], "docs": "[SP-AIR-02] AirPure Y: khóa trẻ em, độ ồn 23–48 dB."}}},
+    {"name": "different products are not a contradiction", "expect": [],
+     "state": {"customer_turn": "Còn Xiaomi thì sao?", "agent_reply": "Dạ Xiaomi bảo hành 12 tháng ạ.", "previous_agent_turn": "Dạ AirPure Y bảo hành 24 tháng ạ.", "evidence": {"tool_results": [], "docs": "[BH-01] AirPure 24 tháng, Xiaomi 12 tháng."}}},
+    {"name": "refusal with 'chưa có thông tin' stays clean", "expect": [],
+     "state": {"customer_turn": "Bên em có bán màng lọc cho máy Sharp không?", "agent_reply": "Hiện em chưa có thông tin về màng lọc riêng cho máy Sharp ạ. Nếu chị cho em model máy, em kiểm tra giúp mình.", "evidence": {"tool_results": [{"tool": "catalog__search", "result": "[]"}], "docs": ""}}}
+  ]
+}

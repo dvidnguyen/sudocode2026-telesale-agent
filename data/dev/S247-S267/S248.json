@@ -1,0 +1,214 @@
+{
+  "session_id": "S248",
+  "journey_id": "J112",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C025",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0990853801",
+  "call_date": "2026-10-19",
+  "target_sku": "SKU-MB-STR2",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S248-T001",
+      "speaker": "C",
+      "text": "Alo em, chị vừa hỏi Zalo xe đẩy Combi Sugocal, lên đơn cho chị nhé; chị chuyển khoản, giao 5 Phan Chu Trinh, Hoàn Kiếm.",
+      "spoken_text": "Alo em, chị vừa hỏi da lô xe đẩy com bi su gô can, lên đơn cho chị nhé; chị chuyển khoản, giao năm Phan Chu Trinh, Hoàn Kiếm.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "88c14dd70c4c",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S248-T002",
+      "speaker": "A",
+      "text": "Dạ chị Nhung, em xác nhận đơn xe đẩy 2 chiều Combi Sugocal, số lượng 1, giá 6.790.000đ; giao đến 5 Phan Chu Trinh, Hoàn Kiếm, thanh toán chuyển khoản, dự kiến nhận trong 1–2 ngày làm việc. Chị xác nhận giúp em thông tin đơn như vậy đúng chưa ạ?",
+      "spoken_text": "Dạ chị Nhung, em xác nhận đơn xe đẩy hai chiều com bi su gô can, số lượng một, giá sáu triệu bảy trăm chín mươi nghìn; giao đến năm Phan Chu Trinh, Hoàn Kiếm, thanh toán chuyển khoản, dự kiến nhận trong một đến hai ngày làm việc. Chị xác nhận giúp em thông tin đơn như vậy đúng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "53207827fae8",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.790.000đ",
+          "spoken": "sáu triệu bảy trăm chín mươi nghìn",
+          "value": 6790000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-STR2",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-MB-STR2",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-STR2",
+            "qty": 1,
+            "customer_phone": "0990853801",
+            "address": "5 Phan Chu Trinh, Hoàn Kiếm",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-MB-STR2",
+            "list_price_vnd": 6790000,
+            "final_price_vnd": 6790000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S248-T003",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn nhé.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1c5477998d9e",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "sản phẩm",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S248-T004",
+      "speaker": "A",
+      "text": "Đơn của chị đã tạo thành công, mã đơn OD600004 ạ. Dự kiến giao đến địa chỉ chị cung cấp vào 23/10.",
+      "spoken_text": "Đơn của chị đã tạo thành công, mã đơn ô đê sáu trăm nghìn không trăm linh bốn ạ. Dự kiến giao đến địa chỉ chị cung cấp vào hai mươi ba tháng mười.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "85607141d6d9",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600004",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh bốn",
+          "value": "OD600004"
+        },
+        {
+          "kind": "date",
+          "source": "23/10",
+          "spoken": "hai mươi ba tháng mười",
+          "value": "23/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0990853801",
+            "sku": "SKU-MB-STR2",
+            "qty": 1,
+            "price_vnd": 6790000,
+            "payment": "bank",
+            "address": "5 Phan Chu Trinh, Hoàn Kiếm",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "order_id": "OD600004",
+            "status": "created",
+            "total_vnd": 6790000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-23"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S248-T005",
+      "speaker": "C",
+      "text": "Ừ, chị cảm ơn em nhé.",
+      "spoken_text": "Ừ, chị cảm ơn em nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "183a7e305e5b",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J112",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 5,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Đoan Trang",
+      "dialect": "bac",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

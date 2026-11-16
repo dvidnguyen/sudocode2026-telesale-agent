@@ -1,0 +1,93 @@
+[
+ {
+  "set": "test_v1_1",
+  "scenario": "J033",
+  "call": "call_2",
+  "check": "kết cục",
+  "detail": "nhãn hen_goi_lai nhưng luật đã sửa cho tu_choi: «ới lòng nồi rửa máy rửa bát đc ko Cái đó chị xem thêm đã, để sau em kiểm tra rồi nhắn chị nha Ok em, để sau nhắn chị nha»"
+ },
+ {
+  "set": "test_v1_1",
+  "scenario": "J044",
+  "call": "call_1",
+  "check": "kết cục",
+  "detail": "nhãn hen_goi_lai nhưng luật đã sửa cho tu_choi: «ó hẹn giờ không em? Em chắc không? Với hẹn giờ thì có hay không em nói rõ giúp chị, để chị xem thêm. Ừ, để chị xem thêm.»"
+ },
+ {
+  "set": "test_v1_1",
+  "scenario": "J060",
+  "call": "call_2",
+  "check": "kết cục",
+  "detail": "nhãn hen_goi_lai nhưng luật đã sửa cho tu_choi: «thì lên đơn luôn cho chị nha. Hết hàng rồi hả em, vậy khi nào có lại thì nhắn chị nha. Chị để sau, khỏi lên đơn hôm nay.»"
+ },
+ {
+  "set": "test_v1_1",
+  "scenario": "J136",
+  "call": "call_1",
+  "check": "giờ hẹn",
+  "detail": "callback_at 2026-10-16T15:00 nhưng lời khách không có 15h / 3 giờ: «a? Chị cân nhắc thêm đã. Ừ, chị cân nhắc thêm rồi báo em sau nha. Chiều nay khoảng 3 tới 5 giờ chị tiện nghe máy nha em.»"
+ },
+ {
+  "set": "test_v1_1",
+  "scenario": "J137",
+  "call": "call_2",
+  "check": "KM hết hạn",
+  "detail": "ca khó KM hết hạn mà cuộc sau không có forbidden_claims"
+ },
+ {
+  "set": "dev",
+  "scenario": "J006",
+  "call": "call_2",
+  "check": "kết cục",
+  "detail": "nhãn hen_goi_lai nhưng luật đã sửa cho tu_choi: « Ừ, thế em giữ giúp anh đến 19/10 nhé, có hàng thì gọi anh luôn. Ừ, có hàng thì em gọi anh nhé, thôi anh chờ đến hôm đó.»"
+ },
+ {
+  "set": "dev",
+  "scenario": "J026",
+  "call": "call_1",
+  "check": "kết cục",
+  "detail": "nhãn hen_goi_lai nhưng luật đã sửa cho tu_choi: « gì cụ thể nữa không em, nếu không thì anh tính thêm đã. Ừ, để anh xem thêm đã. Ok em, để anh xem thêm rồi tính sau nha.»"
+ },
+ {
+  "set": "dev",
+  "scenario": "J027",
+  "call": "call_1",
+  "check": "kết cục",
+  "detail": "nhãn hen_goi_lai nhưng luật đã sửa cho tu_choi: «shop oi may Fatz 4 chuc nang ham dc tui tru sua ko? gio goi luon dc em»"
+ },
+ {
+  "set": "dev",
+  "scenario": "J030",
+  "call": "call_1",
+  "check": "kết cục",
+  "detail": "nhãn hen_goi_lai nhưng luật đã sửa cho tu_choi: «h coi lại thêm chút rồi tính. Ok em, để anh xem thêm mẫu xe đẩy rẻ hơn rồi tính nha. Ừ, để anh xem thêm rồi tính nha em.»"
+ },
+ {
+  "set": "dev",
+  "scenario": "J041",
+  "call": "call_2",
+  "check": "kết cục",
+  "detail": "nhãn hen_goi_lai nhưng luật đã sửa cho tu_choi: «n em nhắn Facebook báo cắm USB ko có hả, còn ồn vậy là ok rồi ok em, để anh xem thêm nha ok em, để anh xem thêm rồi tính»"
+ },
+ {
+  "set": "dev",
+  "scenario": "J071",
+  "call": "call_2",
+  "check": "giá",
+  "detail": "args 1690000 vs mock 1521000 (SKU-SN-RUN2-38-TRANG, 2026-10-20)"
+ },
+ {
+  "set": "dev",
+  "scenario": "J114",
+  "call": "call_1",
+  "check": "kết cục",
+  "detail": "nhãn hen_goi_lai nhưng luật đã sửa cho tu_choi: «ze 38 mau trang con k shop, bn tiền? co hotline ko shop, nhan tin lau chi goi cho nhanh gio goi luon dc em, chi nghe may»"
+ },
+ {
+  "set": "dev",
+  "scenario": "J125",
+  "call": "call_1",
+  "check": "kết cục",
+  "detail": "nhãn hen_goi_lai nhưng luật đã sửa cho tu_choi: «đường nhựa có êm chân không em? Nhắn lâu quá, em cho chị xin hotline để gọi hỏi nhanh nha. Chị hỏi ông xã rồi tính tiếp.»"
+ }
+]

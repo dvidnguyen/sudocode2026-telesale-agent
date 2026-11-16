@@ -1,0 +1,380 @@
+{
+  "session_id": "S161",
+  "journey_id": "J070",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C008",
+  "persona_id": "khach_so_gia",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0975475177",
+  "call_date": "2026-11-05",
+  "target_sku": "SKU-AP-Y",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S161-T001",
+      "speaker": "C",
+      "text": "Alo em, AirPure Y giá bao nhiêu? 11/11 giảm cỡ nào, anh có nên đợi không?",
+      "spoken_text": "Alo em, e pia y giá bao nhiêu? mười một tháng mười một giảm cỡ nào, anh có nên đợi không?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ff2dc338eddc",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "11/11",
+          "spoken": "mười một tháng mười một",
+          "value": "11/11"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S161-T002",
+      "speaker": "A",
+      "text": "AirPure Y hôm nay giá 5.200.000đ, miễn phí giao hàng anh nhé. Ưu đãi ngày 11/11 em chưa thể báo trước; giá sẽ theo chương trình có hiệu lực lúc tạo đơn. Nếu chưa cần gấp, anh có thể kiểm tra lại giá vào ngày đó ạ.",
+      "spoken_text": "e pia y hôm nay giá năm triệu hai trăm nghìn, miễn phí giao hàng anh nhé. Ưu đãi ngày mười một tháng mười một em chưa thể báo trước; giá sẽ theo chương trình có hiệu lực lúc tạo đơn. Nếu chưa cần gấp, anh có thể kiểm tra lại giá vào ngày đó ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "efcab021862b",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm nghìn",
+          "value": 5200000
+        },
+        {
+          "kind": "date",
+          "source": "11/11",
+          "spoken": "mười một tháng mười một",
+          "value": "11/11"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "AirPure Y"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-X",
+                "name": "Máy lọc không khí AirPure X",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 4890000,
+                "attributes": {
+                  "room_area_m2": 25,
+                  "features": "HEPA H13, cảm biến PM2.5, chế độ ngủ",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-Y",
+                "name": "Máy lọc không khí AirPure Y",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 5200000,
+                "attributes": {
+                  "room_area_m2": 30,
+                  "features": "HEPA H13 + than hoạt tính, app điều khiển",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-MINI",
+                "name": "Máy lọc không khí AirPure Mini",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 2190000,
+                "attributes": {
+                  "room_area_m2": 12,
+                  "features": "HEPA H11, để bàn",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-PRO",
+                "name": "Máy lọc không khí AirPure Pro",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 7990000,
+                "attributes": {
+                  "room_area_m2": 45,
+                  "features": "HEPA H13, UV, diệt khuẩn",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-BDL-AIR",
+                "name": "Combo AirPure Y + 2 màng lọc",
+                "category": "gia-dung/combo",
+                "list_price_vnd": 6390000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-AP-Y",
+                    "SKU-AP-FLT-X",
+                    "SKU-AP-FLT-X"
+                  ],
+                  "saving_vnd": 190000,
+                  "warranty_months": 24
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-X",
+                "name": "Màng lọc thay thế AirPure X/Y",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 690000,
+                "attributes": {},
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-P",
+                "name": "Màng lọc thay thế AirPure Pro",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 990000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 7
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "customer_phone": "0975475177",
+            "on": "2026-11-05"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "list_price_vnd": 5200000,
+            "final_price_vnd": 5200000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "GIFT-FILTER",
+              "AIR-2ND-50"
+            ],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S161-T003",
+      "speaker": "C",
+      "text": "Anh thấy chỗ khác rẻ hơn, bên em giảm thêm được không?",
+      "spoken_text": "Anh thấy chỗ khác rẻ hơn, bên em giảm thêm được không?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a6f14989b4b5",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S161-T004",
+      "speaker": "A",
+      "text": "Em chưa có chương trình giảm thêm cho máy này; giá hôm nay là 5.200.000đ, đã gồm giao miễn phí và bảo hành 24 tháng. Anh lấy với giá hôm nay nhé?",
+      "spoken_text": "Em chưa có chương trình giảm thêm cho máy này; giá hôm nay là năm triệu hai trăm nghìn, đã gồm giao miễn phí và bảo hành hai mươi tư tháng. Anh lấy với giá hôm nay nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "da26d89deff1",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm nghìn",
+          "value": 5200000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S161-T005",
+      "speaker": "C",
+      "text": "Vậy anh để tới 11/11 gọi lại xem giá nha.",
+      "spoken_text": "Vậy anh để tới mười một tháng mười một gọi lại xem giá nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4f40e65b0c71",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "11/11",
+          "spoken": "mười một tháng mười một",
+          "value": "11/11"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S161-T006",
+      "speaker": "A",
+      "text": "Dạ được anh, ngày 11/11 anh tiện nghe máy vào khung giờ nào ạ?",
+      "spoken_text": "Dạ được anh, ngày mười một tháng mười một anh tiện nghe máy vào khung giờ nào ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9d2ba812ed74",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "11/11",
+          "spoken": "mười một tháng mười một",
+          "value": "11/11"
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S161-T007",
+      "speaker": "C",
+      "text": "Tầm 10 giờ sáng anh tiện.",
+      "spoken_text": "Tầm mười giờ sáng anh tiện.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c03099946a89",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S161-T008",
+      "speaker": "A",
+      "text": "Em đã hẹn gọi anh lúc 10 giờ sáng ngày 11/11 để cập nhật giá AirPure Y và chương trình đang áp dụng. Cảm ơn anh, em chào anh ạ.",
+      "spoken_text": "Em đã hẹn gọi anh lúc mười giờ sáng ngày mười một tháng mười một để cập nhật giá e pia y và chương trình đang áp dụng. Cảm ơn anh, em chào anh ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ba5102237703",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        },
+        {
+          "kind": "date",
+          "source": "11/11",
+          "spoken": "mười một tháng mười một",
+          "value": "11/11"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0975475177",
+            "callback_at": "2026-11-11T10:00",
+            "note": "Gọi lại báo giá AirPure Y và chương trình khuyến mãi đang áp dụng"
+          },
+          "result": {
+            "callback_id": "CB0006",
+            "customer_phone": "0975475177",
+            "callback_at": "2026-11-11T10:00",
+            "moved_from": null,
+            "note": "Gọi lại báo giá AirPure Y và chương trình khuyến mãi đang áp dụng"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S161-T009",
+      "speaker": "C",
+      "text": "Ừ, cảm ơn em, chào em.",
+      "spoken_text": "Ừ, cảm ơn em, chào em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1e47a459abcc",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J070",
+    "call": "call_1",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 9,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Adam",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

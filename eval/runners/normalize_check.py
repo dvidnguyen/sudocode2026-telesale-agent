@@ -1,6 +1,6 @@
 """Check core.loop.normalize.normalize_text on both input channels, against the version on origin/main.
 
-    PYTHONPATH=.:BTC-Data-Vong1-TEAMS HARNESS_NORMALIZATION_MODEL=on \
+    PYTHONPATH=. HARNESS_NORMALIZATION_MODEL=on \
         python -m eval.runners.normalize_check --asr-configs core-fasterwhisper-small core-phowhisper-small-v2
 
 - chat: every customer turn of eval/testsets/{test_v1,dev} (clean and chat_teencode). Entities already in the

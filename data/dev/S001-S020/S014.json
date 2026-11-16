@@ -1,0 +1,220 @@
+{
+  "session_id": "S014",
+  "journey_id": "J007",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C007",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0960161055",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-SS-AX40",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S014-T001",
+      "speaker": "C",
+      "text": "Alo em, chị chốt lấy 1 cái Samsung AX40 nha. Giao về 102 Lê Văn Sỹ, phường 13, quận 3, TP.HCM, chị trả tiền khi nhận hàng.",
+      "spoken_text": "Alo em, chị chốt lấy một cái sam sung a ích bốn mươi nha. Giao về một trăm lẻ hai Lê Văn Sỹ, phường mười ba, quận ba, thành phố Hồ Chí Minh, chị trả tiền khi nhận hàng.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b66a0c09e234",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S014-T002",
+      "speaker": "A",
+      "text": "Dạ chị, em đọc lại đơn mình nhé: 1 máy Samsung AX40, giá 6.490.000đ, giao về 102 Lê Văn Sỹ, phường 13, quận 3, TP.HCM, thanh toán COD ạ. Chị xác nhận giúp em đúng thông tin này rồi em lên đơn luôn nhé?",
+      "spoken_text": "Dạ chị, em đọc lại đơn mình nhé: một máy sam sung a ích bốn mươi, giá sáu triệu bốn trăm chín mươi nghìn, giao về một trăm linh hai Lê Văn Sỹ, phường mười ba, quận ba, thành phố Hồ Chí Minh, thanh toán cê ô đê ạ. Chị xác nhận giúp em đúng thông tin này rồi em lên đơn luôn nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "31b509a1f144",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.490.000đ",
+          "spoken": "sáu triệu bốn trăm chín mươi nghìn",
+          "value": 6490000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "in_stock": true,
+            "qty": 40
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SS-AX40",
+            "qty": 1,
+            "customer_phone": "0960161055",
+            "address": "102 Lê Văn Sỹ, phường 13, quận 3, TP.HCM",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-SS-AX40",
+            "list_price_vnd": 6490000,
+            "final_price_vnd": 6490000,
+            "applied_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S014-T003",
+      "speaker": "C",
+      "text": "Ok em, lên đơn cho chị nha.",
+      "spoken_text": "ok em, lên đơn cho chị nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "81fcff4777ed",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S014-T004",
+      "speaker": "A",
+      "text": "Dạ em lên đơn thành công cho chị rồi ạ, mã đơn OD600002. Tổng 6.490.000đ, dự kiến giao 20/10; đơn COD trên 2.000.000đ nên bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_text": "Dạ em lên đơn thành công cho chị rồi ạ, mã đơn ô đê sáu trăm nghìn không trăm linh hai. Tổng sáu triệu bốn trăm chín mươi nghìn, dự kiến giao hai mươi tháng mười; đơn cê ô đê trên hai triệu nên bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fb8f6f95c97c",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600002",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh hai",
+          "value": "OD600002"
+        },
+        {
+          "kind": "money",
+          "source": "6.490.000đ",
+          "spoken": "sáu triệu bốn trăm chín mươi nghìn",
+          "value": 6490000
+        },
+        {
+          "kind": "date",
+          "source": "20/10",
+          "spoken": "hai mươi tháng mười",
+          "value": "20/10"
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0960161055",
+            "sku": "SKU-SS-AX40",
+            "qty": 1,
+            "price_vnd": 6490000,
+            "payment": "COD",
+            "address": "102 Lê Văn Sỹ, phường 13, quận 3, TP.HCM",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "order_id": "OD600002",
+            "status": "created",
+            "total_vnd": 6490000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-20"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S014-T005",
+      "speaker": "C",
+      "text": "Ok em, cảm ơn nha.",
+      "spoken_text": "ok em, cảm ơn nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2104128bc340",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked order.create: read_back_price, read_back_address"
+  ],
+  "simulator_log": {
+    "scenario_id": "J007",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 5,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Mỹ Duyên",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

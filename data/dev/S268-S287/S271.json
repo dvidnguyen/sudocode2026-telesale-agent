@@ -1,0 +1,500 @@
+{
+  "session_id": "S271",
+  "journey_id": "J123",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C041",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0905154382",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-AP-X",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 11,
+  "turns": [
+    {
+      "turn_id": "S271-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh có hỏi AirPure X đó. Phòng anh 30m2, con này dùng hợp không em?",
+      "spoken_text": "Alo em, hôm trước anh có hỏi e pia x đó. Phòng anh ba mươi mét vuông, con này dùng hợp không em?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1672f67fe19b",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "30m2",
+          "spoken": "ba mươi mét vuông",
+          "value": 30
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S271-T002",
+      "speaker": "A",
+      "text": "Anh Thắng, lần trước anh nói phòng ngủ khoảng 15m², còn hôm nay là 30m² đúng không ạ?",
+      "spoken_text": "Anh Thắng, lần trước anh nói phòng ngủ khoảng mười lăm mét vuông, còn hôm nay là ba mươi mét vuông đúng không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8c2f12cd8043",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "15m²",
+          "spoken": "mười lăm mét vuông",
+          "value": 15
+        },
+        {
+          "kind": "area_m2",
+          "source": "30m²",
+          "spoken": "ba mươi mét vuông",
+          "value": 30
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S271-T003",
+      "speaker": "C",
+      "text": "Anh vừa nói rồi mà, phòng anh 30m2 đó em. AirPure X dùng hợp không?",
+      "spoken_text": "Anh vừa nói rồi mà, phòng anh ba mươi mét vuông đó em. e pia x dùng hợp không?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "28b4a1fcc4d1",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "30m2",
+          "spoken": "ba mươi mét vuông",
+          "value": 30
+        }
+      ],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "diện tích phòng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S271-T004",
+      "speaker": "A",
+      "text": "AirPure X phù hợp tối đa 25m² nên không đủ cho phòng 30m²; AirPure Y vừa đủ diện tích này, anh nhé.",
+      "spoken_text": "e pia x phù hợp tối đa hai mươi lăm mét vuông nên không đủ cho phòng ba mươi mét vuông; e pia y vừa đủ diện tích này, anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "42e88f7b4cc1",
+      "spoken_entities": [
+        {
+          "kind": "area_m2",
+          "source": "25m²",
+          "spoken": "hai mươi lăm mét vuông",
+          "value": 25
+        },
+        {
+          "kind": "area_m2",
+          "source": "30m²",
+          "spoken": "ba mươi mét vuông",
+          "value": 30
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/may-loc-khong-khi",
+            "min_room_area_m2": 30
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-Y",
+                "name": "Máy lọc không khí AirPure Y",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 5200000,
+                "attributes": {
+                  "room_area_m2": 30,
+                  "features": "HEPA H13 + than hoạt tính, app điều khiển",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-PRO",
+                "name": "Máy lọc không khí AirPure Pro",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 7990000,
+                "attributes": {
+                  "room_area_m2": 45,
+                  "features": "HEPA H13, UV, diệt khuẩn",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-XM-4L",
+                "name": "Máy lọc không khí Xiaomi Smart 4 Lite",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 2990000,
+                "attributes": {
+                  "room_area_m2": 43,
+                  "features": "HEPA, app Mi Home",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-XM-4P",
+                "name": "Máy lọc không khí Xiaomi Smart 4 Pro",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 5490000,
+                "attributes": {
+                  "room_area_m2": 60,
+                  "features": "HEPA, màn OLED, app Mi Home",
+                  "warranty_months": 24,
+                  "child_safe_lock": false
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-SS-AX40",
+                "name": "Máy lọc không khí Samsung AX40",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 6490000,
+                "attributes": {
+                  "room_area_m2": 40,
+                  "features": "HEPA, lọc khử mùi, cảm biến bụi",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              }
+            ],
+            "total": 5
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S271-T005",
+      "speaker": "C",
+      "text": "Vậy AirPure Y giá bao nhiêu, còn hàng không em?",
+      "spoken_text": "Vậy e pia y giá bao nhiêu, còn hàng không em?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d699c66ab1e7",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S271-T006",
+      "speaker": "A",
+      "text": "AirPure Y hiện còn hàng anh nhé, giá hôm nay là 5.200.000đ. Máy được bảo hành 24 tháng, tặng kèm màng lọc và miễn phí giao hàng ạ.",
+      "spoken_text": "e pia y hiện còn hàng anh nhé, giá hôm nay là năm triệu hai trăm nghìn. Máy được bảo hành hai mươi tư tháng, tặng kèm màng lọc và miễn phí giao hàng ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8bd51db46feb",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm nghìn",
+          "value": 5200000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "in_stock": true,
+            "qty": 15
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "customer_phone": "0905154382",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "list_price_vnd": 5200000,
+            "final_price_vnd": 5200000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "GIFT-FILTER",
+                "type": "gift",
+                "discount_vnd": 0,
+                "gift_sku": "SKU-AP-FLT-X"
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S271-T007",
+      "speaker": "C",
+      "text": "Ừ em, vậy lấy AirPure Y nha. Giao 22 Lê Lợi, phường Bến Thành, quận 1, TP.HCM, anh trả tiền khi nhận; em lên đơn giúp anh.",
+      "spoken_text": "Ừ em, vậy lấy e pia y nha. Giao hai mươi hai Lê Lợi, phường Bến Thành, quận một, thành phố Hồ Chí Minh, anh trả tiền khi nhận; em lên đơn giúp anh.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fc4de5a6f809",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "diện tích phòng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S271-T008",
+      "speaker": "A",
+      "text": "Anh Thắng, em xác nhận đơn gồm 1 máy lọc không khí AirPure Y giá 5.200.000đ, tặng kèm màng lọc và miễn phí giao hàng; giao đến 22 Lê Lợi, phường Bến Thành, quận 1, TP.HCM, thanh toán COD, dự kiến 1–2 ngày làm việc. Anh xác nhận đúng giúp em nhé?",
+      "spoken_text": "Anh Thắng, em xác nhận đơn gồm một máy lọc không khí e pia y giá năm triệu hai trăm nghìn, tặng kèm màng lọc và miễn phí giao hàng; giao đến hai mươi hai Lê Lợi, phường Bến Thành, quận một, thành phố Hồ Chí Minh, thanh toán cê ô đê, dự kiến một đến hai ngày làm việc. Anh xác nhận đúng giúp em nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b350588b8524",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm nghìn",
+          "value": 5200000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "in_stock": true,
+            "qty": 15
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "customer_phone": "0905154382",
+            "address": "22 Lê Lợi, phường Bến Thành, quận 1, TP.HCM",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "list_price_vnd": 5200000,
+            "final_price_vnd": 5200000,
+            "applied_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "GIFT-FILTER",
+                "type": "gift",
+                "discount_vnd": 0,
+                "gift_sku": "SKU-AP-FLT-X"
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S271-T009",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn giúp anh nha.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn giúp anh nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f4c984654742",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "mẫu máy",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S271-T010",
+      "speaker": "A",
+      "text": "Đơn AirPure Y của anh đã được tạo, mã đơn OD600004, dự kiến giao ngày 22/10. Vì anh chọn COD, shop sẽ gọi xác nhận trước khi giao nhé.",
+      "spoken_text": "Đơn e pia y của anh đã được tạo, mã đơn ô đê sáu trăm nghìn không trăm linh bốn, dự kiến giao ngày hai mươi hai tháng mười. Vì anh chọn cê ô đê, shop sẽ gọi xác nhận trước khi giao nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8fbf69d4521a",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600004",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh bốn",
+          "value": "OD600004"
+        },
+        {
+          "kind": "date",
+          "source": "22/10",
+          "spoken": "hai mươi hai tháng mười",
+          "value": "22/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0905154382",
+            "sku": "SKU-AP-Y",
+            "qty": 1,
+            "price_vnd": 5200000,
+            "payment": "COD",
+            "address": "22 Lê Lợi, phường Bến Thành, quận 1, TP.HCM",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600004",
+            "status": "created",
+            "total_vnd": 5200000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S271-T011",
+      "speaker": "C",
+      "text": "Ok em, cảm ơn em nha.",
+      "spoken_text": "ok em, cảm ơn em nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d1d20e04b15e",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J123",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2
+    ],
+    "outcome": "chot_don",
+    "n_turns": 11,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Adam",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

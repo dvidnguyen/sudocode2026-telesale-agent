@@ -1,0 +1,30 @@
+{
+ "id": "S264",
+ "segments": [
+  {
+   "start": 0.4,
+   "end": 5.6,
+   "speaker": "C"
+  },
+  {
+   "start": 6.02,
+   "end": 10.66,
+   "speaker": "A"
+  },
+  {
+   "start": 11.196,
+   "end": 18.956,
+   "speaker": "C"
+  },
+  {
+   "start": 19.625,
+   "end": 25.225,
+   "speaker": "A"
+  },
+  {
+   "start": 25.613,
+   "end": 30.253,
+   "speaker": "C"
+  }
+ ]
+}

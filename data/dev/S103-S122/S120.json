@@ -1,0 +1,248 @@
+{
+  "session_id": "S120",
+  "journey_id": "J050",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C050",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0956517883",
+  "call_date": "2026-10-22",
+  "target_sku": "SKU-FAN-SEN",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S120-T001",
+      "speaker": "C",
+      "text": "Alo em, chị lấy 3 cái quạt Senko TS16 thôi, nồi chiên để sau. Thế là bao nhiêu tất cả?",
+      "spoken_text": "Alo em, chị lấy ba cái quạt sen cô tê ét mười sáu thôi, nồi chiên để sau. Thế là bao nhiêu tất cả?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "85c426223acd",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S120-T002",
+      "speaker": "A",
+      "text": "Dạ chị Thủy, 3 cái quạt đứng Senko TS16 hôm nay là 1.770.000đ, phí COD 0đ ạ. Món này còn hàng, em chưa tính nồi chiên vì chị để sau rồi ạ.",
+      "spoken_text": "Dạ chị Thủy, ba cái quạt đứng sen cô tê ét mười sáu hôm nay là một triệu bảy trăm bảy mươi nghìn, phí cê ô đê không đồng ạ. Món này còn hàng, em chưa tính nồi chiên vì chị để sau rồi ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f1bceabe693c",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.770.000đ",
+          "spoken": "một triệu bảy trăm bảy mươi nghìn",
+          "value": 1770000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "qty": 3,
+            "customer_phone": "0956517883",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "list_price_vnd": 590000,
+            "final_price_vnd": 590000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S120-T003",
+      "speaker": "C",
+      "text": "Ừ em, chốt 3 cái quạt đó cho chị. Giao về 101 Bạch Đằng, phường Hải Châu 1, Đà Nẵng, chị trả tiền khi nhận hàng nha.",
+      "spoken_text": "Ừ em, chốt ba cái quạt đó cho chị. Giao về một trăm lẻ một Bạch Đằng, phường Hải Châu một, Đà Nẵng, chị trả tiền khi nhận hàng nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5c4f6ec628de",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S120-T004",
+      "speaker": "A",
+      "text": "Dạ chị Thủy, em đọc lại đơn nhé: 3 cái quạt đứng Senko TS16, giá 1.770.000đ, giao về 101 Bạch Đằng, phường Hải Châu 1, Đà Nẵng, chị thanh toán COD khi nhận hàng ạ. Chị nghe đúng rồi thì nhắn em chốt đơn luôn nhé.",
+      "spoken_text": "Dạ chị Thủy, em đọc lại đơn nhé: ba cái quạt đứng sen cô tê ét mười sáu, giá một triệu bảy trăm bảy mươi nghìn, giao về một trăm linh một Bạch Đằng, phường Hải Châu một, Đà Nẵng, chị thanh toán cê ô đê khi nhận hàng ạ. Chị nghe đúng rồi thì nhắn em chốt đơn luôn nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "68980d965418",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.770.000đ",
+          "spoken": "một triệu bảy trăm bảy mươi nghìn",
+          "value": 1770000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S120-T005",
+      "speaker": "C",
+      "text": "Ừ em, chốt luôn đi.",
+      "spoken_text": "Ừ em, chốt luôn đi.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "de21adaa7718",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S120-T006",
+      "speaker": "A",
+      "text": "Dạ chị Thủy, em đã lên đơn OD600028 cho 3 cái quạt đứng Senko TS16, tổng 1.770.000đ ạ. Dự kiến giao ngày 24/10, chị thanh toán COD khi nhận hàng nhé.",
+      "spoken_text": "Dạ chị Thủy, em đã lên đơn ô đê sáu trăm nghìn không trăm hai mươi tám cho ba cái quạt đứng sen cô tê ét mười sáu, tổng một triệu bảy trăm bảy mươi nghìn ạ. Dự kiến giao ngày hai mươi tư tháng mười, chị thanh toán cê ô đê khi nhận hàng nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "60497372792c",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600028",
+          "spoken": "ô đê sáu trăm nghìn không trăm hai mươi tám",
+          "value": "OD600028"
+        },
+        {
+          "kind": "money",
+          "source": "1.770.000đ",
+          "spoken": "một triệu bảy trăm bảy mươi nghìn",
+          "value": 1770000
+        },
+        {
+          "kind": "date",
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0956517883",
+            "sku": "SKU-FAN-SEN",
+            "qty": 3,
+            "price_vnd": 590000,
+            "payment": "COD",
+            "address": "101 Bạch Đằng, phường Hải Châu 1, Đà Nẵng",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "order_id": "OD600028",
+            "status": "created",
+            "total_vnd": 1770000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S120-T007",
+      "speaker": "C",
+      "text": "Ok em, vậy chốt vậy nha.",
+      "spoken_text": "ok em, vậy chốt vậy nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ab8b58403217",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked order.create: read_back_address"
+  ],
+  "simulator_log": {
+    "scenario_id": "J050",
+    "call": "call_3",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

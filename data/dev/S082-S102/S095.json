@@ -1,0 +1,209 @@
+{
+  "session_id": "S095",
+  "journey_id": "J042",
+  "session_no": 2,
+  "session_count": 3,
+  "customer_id": "C042",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0932157116",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-AP-PRO",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S095-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị có hỏi AirPure Pro. Ông xã muốn biết màng lọc thay hết bao nhiêu với máy tốn điện cỡ nào?",
+      "spoken_text": "Alo em, hôm trước chị có hỏi e pia pro. Ông xã muốn biết màng lọc thay hết bao nhiêu với máy tốn điện cỡ nào?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "681a0e329e4d",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S095-T002",
+      "speaker": "A",
+      "text": "Dạ chị Nga, màng lọc thay thế của AirPure Pro hiện giá 990.000đ. Máy có công suất 60W ạ.",
+      "spoken_text": "Dạ chị Nga, màng lọc thay thế của e pia pro hiện giá chín trăm chín mươi nghìn. Máy có công suất sáu mươi oát ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b9da7562ab60",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "990.000đ",
+          "spoken": "chín trăm chín mươi nghìn",
+          "value": 990000
+        },
+        {
+          "kind": "unit",
+          "source": "60W",
+          "spoken": "sáu mươi oát",
+          "value": 60
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-FLT-P",
+            "customer_phone": "0932157116",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AP-FLT-P",
+            "list_price_vnd": 990000,
+            "final_price_vnd": 990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S095-T003",
+      "speaker": "C",
+      "text": "Ừ, công suất 60W chị nắm rồi, tiền điện một tháng thường tầm bao nhiêu em? Chị hỏi ông xã rồi tính tiếp nhé.",
+      "spoken_text": "Ừ, công suất sáu mươi oát chị nắm rồi, tiền điện một tháng thường tầm bao nhiêu em? Chị hỏi ông xã rồi tính tiếp nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "dad158300e56",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "60W",
+          "spoken": "sáu mươi oát",
+          "value": 60
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S095-T004",
+      "speaker": "A",
+      "text": "Dạ chị Nga, máy này công suất 60W; tiền điện mỗi tháng còn tùy thời gian sử dụng và giá điện nên em chưa thể ước tính chính xác. Chị muốn em gọi lại ngày nào, khoảng mấy giờ để mình trao đổi tiếp ạ?",
+      "spoken_text": "Dạ chị Nga, máy này công suất sáu mươi oát. Tiền điện mỗi tháng còn tùy thời gian sử dụng và giá điện nên em chưa thể ước tính chính xác. Chị muốn em gọi lại ngày nào, khoảng mấy giờ để mình trao đổi tiếp ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c8492cfc8e02",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "60W",
+          "spoken": "sáu mươi oát",
+          "value": 60
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S095-T005",
+      "speaker": "C",
+      "text": "Ừ, để chị bàn với ông xã đã. Mai khoảng 10 giờ em gọi lại chị nhé, chào em.",
+      "spoken_text": "Ừ, để chị bàn với ông xã đã. Mai khoảng mười giờ em gọi lại chị nha, chào em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4f80cbc308e9",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S095-T006",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0932157116",
+            "callback_at": "2026-10-18T10:00",
+            "note": "Gọi lại chị Nga về màng lọc AirPure Pro và mức tiêu thụ điện."
+          },
+          "result": {
+            "callback_id": "CB0021",
+            "customer_phone": "0932157116",
+            "callback_at": "2026-10-18T10:00",
+            "moved_from": null,
+            "note": "Gọi lại chị Nga về màng lọc AirPure Pro và mức tiêu thụ điện."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J042",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

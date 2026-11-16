@@ -1,0 +1,153 @@
+{
+  "scenario_id": "J100",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "giay_trekking_so_gia",
+  "customer_phone": "0929486628",
+  "customer_name": "Nam",
+  "honorific": "anh",
+  "notes": "Hỏi giày trekking HikePro size 41 đen, so giá rồi chốt. Chuẩn bị đi leo núi, hỏi giày trekking HikePro size 41 màu đen giá bao nhiêu, nói chỗ khác rẻ hơn. Để xem thêm. → Gọi lại lấy đôi hôm trước. Giao 50 Láng Hạ, Đống Đa, Hà Nội, trả tiền khi nhận..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Chuẩn bị đi leo núi, hỏi giày trekking HikePro size 41 màu đen giá bao nhiêu, nói chỗ khác rẻ hơn. Để xem thêm.",
+      "customer_turns": [
+        "Alo em, giày trekking HikePro size 41 màu đen giá bao nhiêu?",
+        "Chỗ khác báo anh rẻ hơn, bên em giảm thêm được không?",
+        "Đổi size miễn phí cũng được, nhưng anh xem thêm đã nhé.",
+        "Mai tầm 5 giờ chiều gọi anh nhé, anh xem thêm đã. Chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-TRK",
+        "variant_sku": "SKU-SN-TRK-41-DEN",
+        "size": 41,
+        "color": "den",
+        "price_quoted_vnd": 1990000,
+        "callback_at": "2026-10-18T17:00",
+        "objection": "dat_qua",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 1990000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S223",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-18T17:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-21",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy đôi hôm trước. Giao 50 Láng Hạ, Đống Đa, Hà Nội, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước anh hỏi đôi HikePro size 41 màu đen, chỗ khác báo rẻ hơn; bên em giảm thêm được không?",
+        "Ừ, đổi size miễn phí thế cũng được, lên đơn giao 50 Láng Hạ, Đống Đa, anh trả tiền khi nhận nhé.",
+        "Ừ đúng rồi em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-TRK",
+        "variant_sku": "SKU-SN-TRK-41-DEN",
+        "size": 41,
+        "color": "den",
+        "price_quoted_vnd": 1990000,
+        "payment": "COD",
+        "address": "50 Láng Hạ, Đống Đa",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-TRK-41-DEN",
+          "price_vnd": 1990000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1990000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 4,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S224",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "color",
+        "price_quoted_vnd",
+        "product_advised",
+        "size",
+        "variant_sku"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J100",
+    "journey_type": "giay_trekking_so_gia",
+    "customer_id": "C006",
+    "sessions": [
+      "S223",
+      "S224"
+    ],
+    "test_intent": [
+      "call_2: chốt đúng biến thể"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S223-T002 pricing.get_quote sku=SKU-SN-TRK-41-DEN (target_sku)",
+      "variant_sku": "S223-T002 pricing.get_quote sku=SKU-SN-TRK-41-DEN (target_sku)",
+      "size": "variant SKU-SN-TRK-41-DEN",
+      "color": "variant SKU-SN-TRK-41-DEN",
+      "price_quoted_vnd": "S223-T002 pricing.get_quote(SKU-SN-TRK-41-DEN, on=2026-10-17) → final_price_vnd",
+      "callback_at": "S223-T008 schedule.callback",
+      "objection": "customer: 'giảm thêm'",
+      "blocker": "customer: 'Chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-TRK-41-DEN, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S223-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S223-T008 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S224-T006 order.create sku=SKU-SN-TRK-41-DEN (target_sku)",
+      "variant_sku": "S224-T006 order.create sku=SKU-SN-TRK-41-DEN (target_sku)",
+      "size": "variant SKU-SN-TRK-41-DEN",
+      "color": "variant SKU-SN-TRK-41-DEN",
+      "price_quoted_vnd": "S224-T002 pricing.get_quote(SKU-SN-TRK-41-DEN, on=2026-10-21) → final_price_vnd",
+      "payment": "S224-T006 order.create args.payment",
+      "address": "S224-T006 order.create args.address",
+      "objection": "customer: 'giảm thêm'",
+      "success_if": "S224-T006 order.create SKU-SN-TRK-41-DEN x1; price = pricing.get_quote(on=2026-10-21); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-TRK-41-DEN, on=2026-10-21); policy 7 ngày",
+      "expected_outcome": "S224-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "session_id": "S008",
+  "journey_id": "J004",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C004",
+  "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+  "region": "bac",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.minh.658",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-AP-PRO",
+  "audio_required": false,
+  "planned_outcome": "chuyen_may",
+  "outcome": "chuyen_may",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 3,
+  "turns": [
+    {
+      "turn_id": "S008-T001",
+      "speaker": "C",
+      "text": "Ừ, em chuyển người phụ trách cho anh nhé. Anh cần hỏi kỹ vụ máy này có tia UV với người bị hen có ổn ko.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S008-T002",
+      "speaker": "A",
+      "text": "Dạ anh Minh, em đã chuyển anh sang người phụ trách rồi ạ. Bên em sẽ phản hồi anh sớm nhất về phần tia UV và vấn đề cho người bị hen nhé.",
+      "tool_calls": [
+        {
+          "name": "handoff.transfer",
+          "args": {
+            "brief": {
+              "customer_phone": "0952059972",
+              "customer_name": "Minh",
+              "escalation_reason": "Khách hỏi về an toàn/y tế liên quan đến máy lọc không khí cho người bị hen và hỏi về tia UV",
+              "conversation_summary": "Khách đang quan tâm AirPure Pro và muốn hỏi kỹ liệu máy có tia UV, dùng cho người bị hen có ổn không; khách yêu cầu chuyển cho người phụ trách.",
+              "product_advised": "AirPure Pro",
+              "price_quoted_vnd": 7990000,
+              "open_questions": [
+                "Cần tư vấn an toàn/y tế cho người bị hen và tác động của tia UV"
+              ],
+              "next_action": "Chuyển cho nhân viên phụ trách/dược sĩ tư vấn",
+              "generated_at": "2026-10-17T00:00:00"
+            }
+          },
+          "result": {
+            "ticket_id": "HT0017",
+            "status": "queued",
+            "brief_ok": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S008-T003",
+      "speaker": "C",
+      "text": "Ok em, anh chờ bên phụ trách phản hồi nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J004",
+    "call": "call_2",
+    "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3
+    ],
+    "outcome": "chuyen_may",
+    "n_turns": 3,
+    "ended_by": "customer"
+  }
+}

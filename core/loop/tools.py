@@ -27,7 +27,7 @@ import re
 from langchain.tools import ToolRuntime
 from langchain_core.messages import HumanMessage
 from langchain_core.tools import BaseTool, tool
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from core.btc_tools import load_btc_tools  # noqa: F401 (re-exported for tests)
 from core.loop import pii
@@ -47,7 +47,7 @@ class QuoteLine(BaseModel):
 
 
 class OrderLine(QuoteLine):
-    price_vnd: int = Field(description="Giá MỘT máy sau KM, lấy từ pricing__quote_order (units[].final_price_vnd)")
+    price_vnd: int = Field(description="Giá MỘT máy sau KM (units[].final_price_vnd của pricing__quote_order)")
 
 
 def in_memory_client() -> MCPClient:
@@ -55,6 +55,10 @@ def in_memory_client() -> MCPClient:
     from mcp_servers.catalog.server import build_server
 
     return MCPClient({CATALOG: build_server(load_btc_tools())}).start()
+
+
+UNKNOWN_SKU = ("Mã này không có trong catalog (mã sai, KHÔNG phải hết hàng). Gọi catalog__search theo tên mẫu khách "
+               "nói để lấy đúng SKU rồi tra lại; không báo khách là hết hàng.")
 
 
 def _sku(value: str | None) -> str | None:
@@ -85,28 +89,24 @@ def _full_access(customer: dict) -> bool:
 
 
 class HandoffBrief(BaseModel):
-    """BTC `schemas/handoff_brief.schema.json`. `customer_phone`, `customer_id`, `generated_at` are set by the harness."""
+    """What the model writes for BTC `schemas/handoff_brief.schema.json`. The harness fills the rest from the call
+    state (`customer_phone`, `customer_id`, `customer_name` when missing, `channel`, `facts_confirmed`, `generated_at`),
+    so the schema the model sees stays short (tool schemas are sent on every model call)."""
 
-    customer_phone: str | None = Field(None, description="Bỏ trống: hệ thống tự điền SĐT khách")
-    customer_name: str | None = None
-    customer_id: str | None = Field(None, description="ID trong CRM nếu đã nhận diện")
-    channel: Literal["hotline", "chat_fanpage", "zalo_oa", "web_chat", "other"] | None = None
+    model_config = ConfigDict(extra="ignore")  # a model that still sends the harness-filled fields is not an error
+
     escalation_reason: Literal[
         "cau_hoi_y_te", "ngoai_pham_vi_tai_lieu", "khach_yeu_cau_gap_nguoi",
         "khieu_nai_nghiem_trong", "loi_he_thong", "khach_mat_kien_nhan", "khac",
     ]
-    escalation_reason_detail: str | None = Field(None, description="Câu hỏi/nội dung cụ thể khiến phải chuyển")
-    conversation_summary: str = Field(
-        description="2–5 câu: khách cần gì, đã tư vấn gì, đang ở đâu trong quy trình",
-        min_length=20, max_length=800,
-    )
-    product_advised: str | None = Field(description="SKU hoặc variant_sku đã tư vấn, null nếu chưa có")
-    price_quoted_vnd: int | None = Field(description="Giá đã báo, null nếu chưa báo")
+    escalation_reason_detail: str | None = Field(None, description="Câu khách hỏi khiến phải chuyển, nguyên văn")
+    conversation_summary: str = Field(description="2–5 câu: khách cần gì, đã tư vấn gì, đang ở đâu", min_length=20, max_length=800)
+    product_advised: str | None = Field(description="SKU đã tư vấn, null nếu chưa")
+    price_quoted_vnd: int | None = Field(description="Giá đã báo, null nếu chưa")
+    open_questions: list[str] = Field(description="Câu khách hỏi chưa trả lời được")
+    next_action: str = Field(description="Người nhận nên làm gì")
+    customer_name: str | None = None
     promo_code: str | None = None
-    facts_confirmed: dict = Field(default_factory=dict, description="Slot đã xác nhận, để người nhận không hỏi lại")
-    open_questions: list[str] = Field(description="Câu khách hỏi mà agent chưa trả lời được")
-    sentiment: Literal["binh_thuong", "hai_long", "kho_chiu", "gian"] | None = None
-    next_action: str = Field(description="Người nhận nên làm gì ngay")
 
 
 # How many items the customer asked for, in their own words ("lấy thêm 1 máy", "ừ 2 cái"): folded text, a number
@@ -171,15 +171,21 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         return dump(await run(name, **kwargs), runtime)
 
     async def _resolve_sku(value: str | None) -> str | None:
-        """`SKU-...` as given; a product name ("Combi Sugocal") → its SKU when the catalog has exactly one match."""
+        """A catalog SKU for what the model passed: a real `SKU-...` as is; a made-up one ("SKU-F409", E16) or a
+        product name ("Combi Sugocal") → the SKU when the catalog has exactly one match; else None."""
         text = _sku(value)
         if not text:
             return None
-        if text.startswith("SKU-"):
+        if (await run("catalog__search", sku=text)).get("items"):
             return text
-        found = await run("catalog__search", query=value)
-        items = found.get("items") or []
-        return items[0]["sku"] if len(items) == 1 else None
+        # "SKU-F409", "SAMSUNG-AX40", "Combi Sugocal": search by the words of the code / name
+        code = text[4:] if text.startswith("SKU-") else value.strip()
+        queries = [code, code.replace("-", " "), re.sub(r"(?<=[A-Za-z])(?=\d)", "-", code)]
+        for query in dict.fromkeys(queries):
+            items = (await run("catalog__search", query=query)).get("items") or []
+            if len(items) == 1:
+                return items[0]["sku"]
+        return None
 
     @tool("crm__get_customer")
     async def crm_get_customer(
@@ -212,7 +218,10 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         min_room_area_m2: Annotated[int | None, "Diện tích phòng tối thiểu (máy lọc)"] = None,
         include_discontinued: Annotated[bool, "Lấy cả SKU ngừng bán"] = False,
     ) -> str:
-        """Tìm sản phẩm trong catalog. Giá ở đây là giá niêm yết, chưa có khuyến mãi."""
+        """Tìm sản phẩm trong catalog. Giá ở đây là giá niêm yết, chưa có khuyến mãi.
+        max_price_vnd lọc cứng: rỗng nghĩa là không có mẫu trong tầm đó, không phải hết hàng. Tối đa 2 lần tìm:
+        không ra thì tìm lại cùng category bỏ max_price_vnd, giới thiệu mẫu gần nhất còn hàng kèm chênh giá; vẫn
+        không có thì nói hiện bên em hết loại này. Không hỏi khách nâng ngân sách, không tìm lại cùng một kiểu."""
         return await call(
             "catalog__search", query=query, category=category, sku=_sku(sku), max_price_vnd=max_price_vnd,
             min_room_area_m2=min_room_area_m2, include_discontinued=include_discontinued,
@@ -222,7 +231,10 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
     async def inventory_check(sku: Annotated[str, "SKU hoặc variant_sku"], runtime: ToolRuntime[CallContext, CallState]) -> str:
         """Kiểm tra tồn kho tại ngày cuộc gọi. Hết hàng có thể kèm `restock_expected`;
         SKU ngừng bán kèm `successor_sku`."""
-        return await call("inventory__check", sku=_sku(sku), on=on_of(runtime))
+        resolved = await _resolve_sku(sku)
+        if not resolved:
+            return dump({"error": "unknown_sku", "detail": UNKNOWN_SKU})
+        return await call("inventory__check", sku=resolved, on=on_of(runtime))
 
     @tool("pricing__get_quote")
     async def pricing_get_quote(
@@ -237,7 +249,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         Phải gọi tool này trước khi báo giá hoặc tạo đơn."""
         resolved = await _resolve_sku(sku)
         if not resolved:
-            return dump({"error": "unknown_sku", "detail": "Không tìm thấy mẫu này trong catalog. Gọi catalog__search để lấy đúng SKU."})
+            return dump({"error": "unknown_sku", "detail": UNKNOWN_SKU})
         return await call(
             "pricing__get_quote", runtime, sku=resolved, on=on_of(runtime), qty=qty,
             customer_phone=phone_of(runtime, phone_ref), address=pii.restore(address, vault_of(runtime)),
@@ -262,20 +274,19 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
     @tool("order__create")
     async def order_create(
         runtime: ToolRuntime[CallContext, CallState],
-        sku: Annotated[str | None, "SKU hoặc variant_sku (đơn một sản phẩm; bỏ trống khi dùng lines)"] = None,
+        sku: Annotated[str | None, "SKU hoặc variant_sku; bỏ trống khi dùng lines"] = None,
         qty: Annotated[int, "Số lượng"] = 1,
-        price_vnd: Annotated[int | None, "Giá 1 đơn vị SAU khuyến mãi, lấy từ pricing__get_quote"] = None,
-        lines: Annotated[list[OrderLine] | None, "Đơn nhiều dòng: [{sku, qty, price_vnd}], giá MỘT máy từ "
-                         "pricing__quote_order; máy cùng SKU khác giá thì mỗi máy một dòng qty=1"] = None,
-        promo_code: Annotated[str | None, "Mã KM đã báo khách"] = None,
+        price_vnd: Annotated[int | None, "Giá 1 đơn vị sau KM, từ pricing__get_quote"] = None,
+        lines: Annotated[list[OrderLine] | None, "Đơn nhiều dòng, giá MỘT máy từ pricing__quote_order; "
+                         "cùng SKU khác giá thì mỗi máy một dòng"] = None,
+        promo_code: Annotated[str | None, "Mã KM đã báo"] = None,
         payment: Annotated[Literal["COD", "bank", "momo", "zalopay"], "Cách thanh toán"] = "COD",
-        address: Annotated[str | None, "Địa chỉ giao, dạng [ADDRESS_n] nếu đã có"] = None,
+        address: Annotated[str | None, "Địa chỉ giao, [ADDRESS_n] nếu đã có"] = None,
         phone_ref: Annotated[str | None, PHONE_REF] = None,
-        basket_skus: Annotated[list[str] | None, "Chỉ khi TÁCH đơn: các máy lọc không khí ở đơn khác cùng ngày"] = None,
+        basket_skus: Annotated[list[str] | None, "Chỉ khi tách đơn: máy lọc không khí ở đơn khác cùng ngày"] = None,
     ) -> str:
-        """Tạo MỘT đơn: `sku + qty + price_vnd` (một sản phẩm) hoặc `lines` (nhiều dòng). Lỗi có thể gặp:
-        sku_not_quoted (chưa báo giá mẫu này), out_of_stock, price_mismatch (giá khác báo giá, kèm expected_units),
-        cod_limit_exceeded (>10tr)."""
+        """Tạo MỘT đơn: sku + qty + price_vnd (một mẫu) hoặc lines (nhiều dòng). Lỗi: sku_not_quoted, out_of_stock,
+        price_mismatch (kèm expected_units), cod_limit_exceeded (COD > 10tr)."""
         phone = phone_of(runtime, phone_ref)
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT khách. Xin khách SĐT nhận hàng rồi truyền "
@@ -373,7 +384,10 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         note: Annotated[str | None, "Ghi chú cho lần gọi lại"] = None,
         phone_ref: Annotated[str | None, PHONE_REF] = None,
     ) -> str:
-        """Đặt lịch gọi lại. Nếu rơi vào ngày nghỉ/ngoài giờ, lịch bị dời (`moved_from`) và phải báo khách."""
+        """Đặt lịch gọi lại. Gọi ngay trong lượt khách nêu thời điểm (kể cả câu ngắn "10h sáng mai nha"), một lần
+        cho mỗi thời điểm. Lịch chỉ tồn tại khi tool trả `callback_id`: chưa gọi thì không nói "đã đặt / đã ghi lịch".
+        Khách nói khoảng giờ ("3-5h chiều") thì đặt mốc đầu. Nếu rơi vào ngày nghỉ/ngoài giờ, lịch bị dời
+        (`moved_from`) và phải báo khách thời điểm mới."""
         phone = phone_of(runtime, phone_ref)
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT để gọi lại. Xin khách SĐT rồi truyền phone_ref."})
@@ -382,12 +396,21 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
 
     @tool("handoff__transfer")
     async def handoff_transfer(brief: HandoffBrief, runtime: ToolRuntime[CallContext, CallState]) -> str:
-        """Chuyển máy cho người thật kèm handoff brief. Chỉ dùng khi ngoài phạm vi (y tế, khiếu nại nặng,
-        khách đòi gặp người...)."""
+        """Chuyển máy cho người thật kèm brief. Chỉ khi y tế / khiếu nại nặng / khách đòi gặp người."""
+        # One transfer per call: a second one is answered with the first ticket (the model looped on it).
+        done = [r for _t, name, _a, r in tool_calls(runtime.state.get("messages", []))
+                if name == "handoff__transfer" and r.get("ticket_id")]
+        if done:
+            return dump({"error": "already_transferred", "ticket_id": done[0]["ticket_id"],
+                         "detail": "Đã chuyển máy trong cuộc này. Không gọi lại handoff__transfer; trả lời khách "
+                                   "ngắn rằng nhân viên chuyên môn sẽ liên hệ."})
         payload = brief.model_dump()
-        payload["customer_phone"] = phone_of(runtime, payload.get("customer_phone")) or ""
         current = runtime.state.get("customer") or {}
-        payload["customer_id"] = payload.get("customer_id") or (current.get("customer_id") if not current.get("provisional") else None)
+        payload["customer_phone"] = phone_of(runtime, None) or ""
+        payload["customer_id"] = current.get("customer_id") if not current.get("provisional") else None
+        payload["customer_name"] = payload.get("customer_name") or current.get("name")
+        payload["channel"] = runtime.state.get("channel") or None
+        payload["facts_confirmed"] = dict((runtime.state.get("brief") or {}).get("profile_facts") or {})
         payload["generated_at"] = datetime.now().isoformat(timespec="seconds")
         return await call("handoff__transfer", runtime, brief=payload)
 

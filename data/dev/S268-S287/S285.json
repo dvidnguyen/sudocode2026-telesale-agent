@@ -1,0 +1,290 @@
+{
+  "session_id": "S285",
+  "journey_id": "J130",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C017",
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0994893949",
+  "call_date": "2026-10-19",
+  "target_sku": "SKU-MB-STR2",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S285-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị hỏi Sugocal trên Zalo, giờ chị muốn lấy, giá với còn hàng không?",
+      "spoken_text": "Alo em, hôm trước chị hỏi Sugocal trên da lô, giờ chị muốn lấy, giá với còn hàng không?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "264cc44c5a54",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S285-T002",
+      "speaker": "A",
+      "text": "Dạ chị Hạnh, xe đẩy Combi Sugocal hiện còn hàng, giá hôm nay là 6.790.000đ; mẫu này được miễn phí giao hàng và bảo hành 12 tháng. Chị lấy một chiếc phải không ạ?",
+      "spoken_text": "Dạ chị Hạnh, xe đẩy com bi su gô can hiện còn hàng, giá hôm nay là sáu triệu bảy trăm chín mươi nghìn; mẫu này được miễn phí giao hàng và bảo hành mười hai tháng. Chị lấy một chiếc phải không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "bc5ea2b826b4",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.790.000đ",
+          "spoken": "sáu triệu bảy trăm chín mươi nghìn",
+          "value": 6790000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-STR2",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-MB-STR2",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-STR2",
+            "customer_phone": "0994893949",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-MB-STR2",
+            "list_price_vnd": 6790000,
+            "final_price_vnd": 6790000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S285-T003",
+      "speaker": "C",
+      "text": "Ừ, chị lấy một chiếc, chuyển khoản nha, giao tới 14 Phan Xích Long, Phú Nhuận, TP.HCM.",
+      "spoken_text": "Ừ, chị lấy một chiếc, chuyển khoản nha, giao tới mười bốn Phan Xích Long, Phú Nhuận, thành phố Hồ Chí Minh.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e15334718c75",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S285-T004",
+      "speaker": "A",
+      "text": "Chị Hạnh, em đọc lại đơn: một xe đẩy 2 chiều Combi Sugocal giá 6.790.000đ, giao miễn phí tới 14 Phan Xích Long, Phú Nhuận, TP.HCM; chị thanh toán chuyển khoản. Dự kiến giao trong 1–2 ngày làm việc, chị xác nhận giúp em nhé?",
+      "spoken_text": "Chị Hạnh, em đọc lại đơn: một xe đẩy hai chiều com bi su gô can giá sáu triệu bảy trăm chín mươi nghìn, giao miễn phí tới mười bốn Phan Xích Long, Phú Nhuận, thành phố Hồ Chí Minh; chị thanh toán chuyển khoản. Dự kiến giao trong một đến hai ngày làm việc, chị xác nhận giúp em nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fe6324684343",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "6.790.000đ",
+          "spoken": "sáu triệu bảy trăm chín mươi nghìn",
+          "value": 6790000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-STR2",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-MB-STR2",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-STR2",
+            "qty": 1,
+            "customer_phone": "0994893949",
+            "address": "14 Phan Xích Long, Phú Nhuận, TP.HCM",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-MB-STR2",
+            "list_price_vnd": 6790000,
+            "final_price_vnd": 6790000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S285-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn giúp chị nha.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn giúp chị nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6ff4821063fd",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "số lượng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "phương thức thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S285-T006",
+      "speaker": "A",
+      "text": "Đơn của chị đã được tạo với mã OD600008, dự kiến giao ngày 21/10 ạ.",
+      "spoken_text": "Đơn của chị đã được tạo với mã ô đê sáu trăm nghìn không trăm linh tám, dự kiến giao ngày hai mươi mốt tháng mười ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6fe4b4340ea4",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600008",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh tám",
+          "value": "OD600008"
+        },
+        {
+          "kind": "date",
+          "source": "21/10",
+          "spoken": "hai mươi mốt tháng mười",
+          "value": "21/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0994893949",
+            "sku": "SKU-MB-STR2",
+            "qty": 1,
+            "price_vnd": 6790000,
+            "payment": "bank",
+            "address": "14 Phan Xích Long, Phú Nhuận, TP.HCM",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "order_id": "OD600008",
+            "status": "created",
+            "total_vnd": 6790000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-21"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S285-T007",
+      "speaker": "C",
+      "text": "Ok em, cảm ơn em nha, chị chào em.",
+      "spoken_text": "ok em, cảm ơn em nha, chị chào em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "647326cee486",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J130",
+    "call": "call_2",
+    "persona_id": "khach_hoi_ngoai_tai_lieu",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Mỹ Duyên",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

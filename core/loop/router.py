@@ -10,18 +10,13 @@ tool schemas sent to the model (11 schemas ≈ 2k tokens per call otherwise).
 from __future__ import annotations
 
 import re
-import unicodedata
 from dataclasses import dataclass, field
 
+from core.loop.normalize import fold  # noqa: F401 (re-exported: callers import `fold` from here)
 from core.loop.prompts import load_playbook_meta
 
-
-def fold(text: str) -> str:
-    """Lower-case, no diacritics: patterns below are written in ASCII so unaccented chat ("con hang ko") matches."""
-    text = unicodedata.normalize("NFD", (text or "").replace("đ", "d").replace("Đ", "D"))
-    return "".join(c for c in text if unicodedata.category(c) != "Mn").lower()
-
-LOOKUP = ("crm__get_customer", "catalog__search", "inventory__check", "pricing__get_quote")
+LOOKUP = ("crm__get_customer", "catalog__search", "inventory__check", "pricing__get_quote",
+          "policy__search")  # policy__search exists only when RAG is on (core/loop/graph.py); else skipped
 ORDER = ("pricing__quote_order", "order__create")
 AFTER_SALES = ("order__status", "order__update")
 
@@ -48,6 +43,10 @@ DEFAULT_HANDOFF_CUES = (
 )
 HANDOFF_RX = re.compile(load_playbook_meta().get("handoff_cues") or DEFAULT_HANDOFF_CUES, re.I)
 
+# A time the customer gives for the callback: "10h sáng mai", "mai 3 giờ chiều", "10 giờ chị đợi" (not "hẹn giờ tắt").
+CALLBACK_TIME = (r"\b\d{1,2}\s*(?:h|gio)\b[^.?!]{0,25}\b(?:mai|nay|sang|chieu|toi|trua|doi|goi|nhan)\b"
+                 r"|\b(?:mai|sang|chieu|toi|trua|thu (?:hai|ba|tu|nam|sau|bay))\b[^.?!]{0,15}\b\d{1,2}\s*(?:h|gio)\b")
+
 # Priority order: the first intent whose pattern matches wins.
 INTENTS: tuple[Intent, ...] = (
     Intent("xoa_du_lieu", re.compile(r"xoa (het |giup |gium |ho )?(thong tin|du lieu|so|ho so)|dung (goi|lien he|nhan)|\bxoa\b", re.I),
@@ -57,23 +56,24 @@ INTENTS: tuple[Intent, ...] = (
            LOOKUP + ("handoff__transfer", "schedule__callback"),
            "Lời khách có dấu hiệu chuyển máy (PB-06 / khách đòi gặp người): theo playbook, nếu chuyển thì nói một câu và gọi "
            "handoff__transfer với brief đầy đủ ngay trong lượt này."),
-    Intent("don_cu", re.compile(r"ma don|don (cua|cu|hom|da|do|nay|em)|toi dau|giao (chua|toi chua|roi chua)|da giao|doi (size|mau|sang|san pham|hang)|tra hang|hoan tien|huy don|doi dia chi|cap nhat dia chi|chuyen dia chi|giao sang", re.I),
-           LOOKUP + AFTER_SALES,
+    Intent("don_cu", re.compile(r"ma don|(?<!chot )(?<!len )don (cua|cu|hom|da|do|nay|em)|toi dau|giao (chua|toi chua|roi chua)|da giao|doi (size|mau|sang|san pham|hang)|tra hang|hoan tien|huy don|doi dia chi|cap nhat dia chi|chuyen dia chi|giao sang", re.I),
+           LOOKUP + AFTER_SALES + ("schedule__callback",),
            "Khách hỏi về đơn đã có / đổi trả: tra order__status theo khách, sửa bằng order__update đúng mã đơn (lấy từ Call Brief "
            "hoặc order__status), chính sách đổi trả theo tài liệu."),
     Intent("chot_don", re.compile(r"len don|dat (hang|luon|don|mua)|\bchot\b|lay (luon|1|mot|cai|con|doi|bo|2|hai|ba)|mua luon|giao ve|giao toi|ship ve|thanh toan khi nhan|chuyen khoan|\bcod\b|(anh|chi|co|em) lay\b", re.I),
            LOOKUP + ORDER + ("schedule__callback",),
            "Khách có ý mua (PB-09): làm theo mục Chốt đơn của playbook. Giá từ pricing__get_quote (đơn ≥ 2 máy lọc không khí: "
            "pricing__quote_order); chưa rõ cách thanh toán thì hỏi trong lượt đọc lại đơn; order__create sau khi khách xác nhận."),
-    Intent("hen_goi_lai", re.compile(r"goi lai|nhan lai|goi (cho|em|anh|chi|co) (luc|sau|tam|vao)|\bhen\b(?!\s+gio\b)|de (anh|chi|co|em|toi|minh) (xem|hoi|suy nghi|tinh|ban)|hoi (vo|chong|ong xa|ba xa|nguoi nha|me|ba)|xem them|suy nghi", re.I),
+    Intent("hen_goi_lai", re.compile(r"goi lai|nhan lai|goi (cho|em|anh|chi|co) (luc|sau|tam|vao)|\bhen\b(?!\s+gio\b)|de (anh|chi|co|em|toi|minh) (xem|hoi|suy nghi|tinh|ban)|hoi (vo|chong|ong xa|ba xa|nguoi nha|me|ba)|xem them|suy nghi"
+                                     r"|" + CALLBACK_TIME, re.I),
            LOOKUP + ("schedule__callback",),
            "Khách muốn để sau / hẹn gọi lại (PB-03): chốt một khung giờ cụ thể và gọi schedule__callback; ngày nghỉ thì tool "
            "tự dời, báo lại ngày tool trả về."),
     Intent("gia_ton_kho", re.compile(r"\bgia\b|bao nhieu|nhieu tien|con hang|het hang|co hang|con (khong|ko|k|nao)\b|\bton\b|khuyen mai|\bgiam\b|uu dai|\bqua\b|\btang\b|re hon|\bdat\b|\bbot\b|\bbn\b", re.I),
-           LOOKUP + ("pricing__quote_order",),
+           LOOKUP + ("pricing__quote_order", "schedule__callback"),
            "Khách hỏi giá / tồn kho / khuyến mãi: tra tool rồi nói đúng số tool trả; không so sánh giá bên khác."),
     Intent("chinh_sach_thong_so", re.compile(r"bao hanh|doi tra|giao (may|bao lau|trong|nhanh)|phi (ship|giao|van chuyen)|thong so|(tieng|do) on\b|on (khong|ko|lam|qua)|cong suat|loc duoc|phong \d|m2|\bapp\b|dieu khien|hen gio|\bpin\b|chat lieu|size (nao|gi)|mau (gi|nao)|co .{0,25}(khong|ko)\?", re.I),
-           LOOKUP,
+           LOOKUP + ("schedule__callback",),
            "Khách hỏi chính sách / thông số: trả lời theo tài liệu (mục Tài liệu chính sách) và catalog; không có trong tài liệu "
            "thì nói chưa có thông tin và ghi nhận (PB-05)."),
 )

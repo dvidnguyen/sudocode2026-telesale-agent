@@ -112,6 +112,13 @@ def _scaled_money(m: re.Match, d: Dialect) -> Span:
     return Span("money", m.group(0), spoken, value)
 
 
+def _half_money(m: re.Match, d: Dialect) -> Span:
+    """"1 triệu rưỡi" -> một triệu rưỡi = 1.500.000."""
+    n, scale = int(m.group(1)), m.group(2)
+    word = ("ngàn" if d == "nam" else "nghìn") if scale in ("nghìn", "ngàn") else scale
+    return Span("money", m.group(0), f"{read_int(n, d)} {word} rưỡi", n * _SCALE_VALUE[scale] + _SCALE_VALUE[scale] // 2)
+
+
 # Words after a number that make it a count, not the short tail of a price ("2 triệu 3 cái").
 _COUNT_WORDS = r"(?:cái|món|máy|đôi|bộ|chiếc|người|tuổi|tháng|ngày|năm|giờ|phút|lần|đơn|sản\s?phẩm)"
 
@@ -211,6 +218,7 @@ def _rules(d: Dialect) -> list[tuple[re.Pattern, object]]:
          lambda m: Span("code", m.group(0), spell_code(m.group(0), d), m.group(0))),
         (re.compile(_NB + r"(\+84\d{9,10}|0\d{9,10})" + _NA),
          lambda m: Span("phone", m.group(0), read_digits(m.group(0).replace("+84", "0")), m.group(0))),
+        (re.compile(_NB + r"(?P<year>20\d\d)-(?P<month>\d{1,2})-(?P<day>\d{1,2})" + _NA), lambda m: _date(m, d)),  # ISO
         (re.compile(_NB + r"(\d{1,2})\s?(?:[–-]|đến|tới)\s?(\d{1,2})/(\d{1,2})" + _NA), lambda m: _date_range(m, d)),
         (re.compile(_NB + r"(?P<day>\d{1,2})/(?P<month>\d{1,2})(?:/(?P<year>\d{4}))?" + _NA), lambda m: _date(m, d)),
         (re.compile(_NB + r"(?P<day>\d{1,2})\s?tháng\s?(?P<month>\d{1,2})(?:\s?năm\s?(?P<year>\d{4}))?(?!\w)"),
@@ -227,6 +235,7 @@ def _rules(d: Dialect) -> list[tuple[re.Pattern, object]]:
         (re.compile(_NB + r"(\d+)\s?(tỷ|triệu)\s(\d{1,3})\s?(?:nghìn|ngàn)(?!\w)"), lambda m: _million_thousand(m, d)),
         (re.compile(_NB + r"(\d+(?:[.,]\d+)?)\s?(tỷ|triệu)\s(\d{1,3})(?!\w|[.,]\d|\s?(?:%|" + _COUNT_WORDS
                     + r"|nghìn|ngàn|k)(?!\w))"), lambda m: _scaled_money(m, d)),
+        (re.compile(_NB + r"(\d+)\s?(tỷ|triệu|nghìn|ngàn)\srưỡi(?!\w)"), lambda m: _half_money(m, d)),
         (re.compile(_NB + r"(\d+(?:[.,]\d+)?)\s?(tỷ|triệu|nghìn|ngàn)()(?!\w)"), lambda m: _scaled_money(m, d)),
         (re.compile(_NB + r"(\d+(?:[.,]\d+)?)\s?(?:m|mét)\s?vuông(?!\w)"),  # ASR: "55m vuông", "20 mét vuông"
          lambda m: Span("area_m2", m.group(0), f"{read_number(m.group(1), d)} mét vuông",

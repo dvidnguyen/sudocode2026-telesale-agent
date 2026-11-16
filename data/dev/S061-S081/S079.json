@@ -1,0 +1,161 @@
+{
+  "session_id": "S079",
+  "journey_id": "J037",
+  "session_no": 1,
+  "session_count": 3,
+  "customer_id": "C037",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "nam",
+  "channel": "chat_fanpage",
+  "channel_identity": "fb.toàn.855",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-SN-SOCK",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 8,
+  "turns": [
+    {
+      "turn_id": "S079-T001",
+      "speaker": "C",
+      "text": "Em ơi, tất thể thao RunLite có mấy size với chất liệu gì vậy? Anh để hỏi vợ coi lấy mấy bộ nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S079-T002",
+      "speaker": "A",
+      "text": "Dạ anh Toàn, em thấy bên em có tất thể thao RunLite dạng combo 3 đôi, nhưng hiện em chưa có thông tin về size và chất liệu chi tiết của mẫu này. Nếu anh muốn, em có thể kiểm tra thêm đúng mẫu anh đang hỏi để báo anh chính xác hơn.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "RunLite",
+            "category": "thoi-trang/phu-kien"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-SN-SOCK",
+                "name": "Tất thể thao RunLite (3 đôi)",
+                "category": "thoi-trang/phu-kien",
+                "list_price_vnd": 149000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S079-T003",
+      "speaker": "C",
+      "text": "Ừ em kiểm tra giúp anh nha, anh chờ chút.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S079-T004",
+      "speaker": "A",
+      "text": "Dạ anh Toàn, mẫu tất RunLite này hiện em chưa có thông tin về size và chất liệu chi tiết. Nếu anh cần, em có thể ghi nhận để báo lại khi shop có thêm dữ liệu ạ.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "sku": "SKU-SN-SOCK"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-SN-SOCK",
+                "name": "Tất thể thao RunLite (3 đôi)",
+                "category": "thoi-trang/phu-kien",
+                "list_price_vnd": 149000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S079-T005",
+      "speaker": "C",
+      "text": "Vậy để anh hỏi vợ rồi tính sau nha em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S079-T006",
+      "speaker": "A",
+      "text": "Dạ em đã ghi lịch gọi lại cho anh lúc 10 giờ sáng ngày 16/10 ạ. Khi đó em nhắc lại đúng mẫu tất RunLite để anh tiện chốt với vợ nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0911265844",
+            "callback_at": "2026-10-16T10:00",
+            "note": "Khách hẹn gọi lại để hỏi vợ rồi tính mua tất thể thao RunLite."
+          },
+          "result": {
+            "callback_id": "CB0039",
+            "customer_phone": "0911265844",
+            "callback_at": "2026-10-16T10:00",
+            "moved_from": null,
+            "note": "Khách hẹn gọi lại để hỏi vợ rồi tính mua tất thể thao RunLite."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S079-T007",
+      "speaker": "C",
+      "text": "Ok em, để mai 10h nhắc anh nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S079-T008",
+      "speaker": "A",
+      "text": "Dạ em đã có lịch nhắc anh lúc 10 giờ sáng ngày 16/10 rồi ạ, em không đặt lại nữa. Mai em gọi đúng giờ đó để anh tiện hỏi vợ nhé.",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "blocked repeated schedule.callback 2026-10-16T10:00"
+  ],
+  "simulator_log": {
+    "scenario_id": "J037",
+    "call": "call_1",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 8,
+    "ended_by": "customer"
+  }
+}

@@ -1,0 +1,341 @@
+{
+  "session_id": "S229",
+  "journey_id": "J103",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C011",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "nam",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_mai37",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-BDL-MOM",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S229-T001",
+      "speaker": "C",
+      "text": "Shop ơi combo Spectra S1, máy hâm Fatz với 50 túi bn, rẻ hơn mua lẻ bn?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S229-T002",
+      "speaker": "A",
+      "text": "Combo Spectra S1, máy hâm Fatz và 50 túi giá 4.790.000đ; mua lẻ tổng 4.899.000đ, vậy combo tiết kiệm 109.000đ và được miễn phí giao hàng chị nhé.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Spectra S1"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-PUMP1",
+                "name": "Máy hút sữa điện đôi Spectra S1",
+                "category": "me-be",
+                "list_price_vnd": 4290000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-BDL-MOM",
+                "name": "Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa",
+                "category": "me-be",
+                "list_price_vnd": 4790000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-MB-PUMP1",
+                    "SKU-MB-MON",
+                    "SKU-MB-BAG"
+                  ],
+                  "saving_vnd": 109000,
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Fatz"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-MON",
+                "name": "Máy hâm sữa Fatz 4 chức năng",
+                "category": "me-be",
+                "list_price_vnd": 490000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-BDL-MOM",
+                "name": "Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa",
+                "category": "me-be",
+                "list_price_vnd": 4790000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-MB-PUMP1",
+                    "SKU-MB-MON",
+                    "SKU-MB-BAG"
+                  ],
+                  "saving_vnd": 109000,
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "túi trữ sữa"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-BDL-MOM",
+                "name": "Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa",
+                "category": "me-be",
+                "list_price_vnd": 4790000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-MB-PUMP1",
+                    "SKU-MB-MON",
+                    "SKU-MB-BAG"
+                  ],
+                  "saving_vnd": 109000,
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "name": "Túi trữ sữa Sunmum 50 túi",
+                "category": "me-be",
+                "list_price_vnd": 119000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-BDL-MOM",
+            "customer_phone": "0980737028",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-BDL-MOM",
+            "list_price_vnd": 4790000,
+            "final_price_vnd": 4790000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-MB-PUMP1",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0980737028",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-MB-PUMP1",
+                "list_price_vnd": 4290000,
+                "final_price_vnd": 4290000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-MB-MON",
+                "list_price_vnd": 490000,
+                "final_price_vnd": 490000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 2,
+                "sku": "SKU-MB-BAG",
+                "list_price_vnd": 119000,
+                "final_price_vnd": 119000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-MB-PUMP1",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  4290000
+                ],
+                "line_total_vnd": 4290000
+              },
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  490000
+                ],
+                "line_total_vnd": 490000
+              },
+              {
+                "sku": "SKU-MB-BAG",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  119000
+                ],
+                "line_total_vnd": 119000
+              }
+            ],
+            "total_vnd": 4899000,
+            "order_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S229-T003",
+      "speaker": "C",
+      "text": "Ok em, có hotline ko chị gọi hỏi thêm cho nhanh",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S229-T004",
+      "speaker": "A",
+      "text": "Hiện em chưa có số hotline để xác nhận, em ghi nhận và hẹn báo lại chị nhé. Chị tiện nhận cuộc gọi vào ngày nào, khung giờ nào ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S229-T005",
+      "speaker": "C",
+      "text": "3h chiều nay chị tiện, gọi chị nha",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S229-T006",
+      "speaker": "A",
+      "text": "Dạ em đã hẹn gọi chị lúc 3 giờ chiều nay để xác nhận số hotline và trao đổi thêm về combo nhé. Em cảm ơn chị ạ.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0980737028",
+            "callback_at": "2026-10-16T15:00",
+            "note": "Gọi lại để xác nhận số hotline và trao đổi thêm về combo Spectra S1."
+          },
+          "result": {
+            "callback_id": "CB0008",
+            "customer_phone": "0980737028",
+            "callback_at": "2026-10-16T15:00",
+            "moved_from": null,
+            "note": "Gọi lại để xác nhận số hotline và trao đổi thêm về combo Spectra S1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S229-T007",
+      "speaker": "C",
+      "text": "Ok em, 3h chị chờ nha, cảm ơn em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J103",
+    "call": "call_1",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 7,
+    "ended_by": "customer"
+  }
+}
