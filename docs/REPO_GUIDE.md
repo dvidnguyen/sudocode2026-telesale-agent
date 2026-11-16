@@ -50,7 +50,7 @@ Ba nhóm, không trộn lẫn:
 │   └── review/            Trang duyệt journey ca khó
 ├── experiments/           Bản đã thử, không chạy trong agent (experiments/README.md): rag/ (dense, hybrid RRF), normalization/
 ├── tests/                 Test cấp app (CallAgent, run_eval, testsets, feedback...); test module nằm trong core/*/tests
-├── scripts/               install.sh (venv + .env + Docker + tạo bảng), run_pilot.sh, download_asr_audio.sh
+├── scripts/               install.sh (venv + .env + Docker + tạo bảng), run_pilot.sh, download_asr_audio.sh, check_env.py (đủ key / dịch vụ chưa, không in key), smoke_e2e.py (một cuộc qua UI → gateway → agent); cách chạy e2e: docs/RUN.md
 ├── compose.yaml           Postgres 17 (memory) + Qdrant (RAG): docker compose up -d --wait
 ├── pyproject.toml, uv.lock  Package, entry points (harness-chat, sim-*), pytest, ruff
 ├── .github/workflows/     ci.yml: import entry points, ruff, gitleaks · pr-title.yml: conventional commits

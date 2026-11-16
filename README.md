@@ -4,6 +4,8 @@ Agent telesale / call-center cho SUDO CODE 2026 vòng 1. Agent nhận diện kh�
 
 Một cuộc gọi đi qua `CallAgent` (`app.py`) theo 3 bước: `start_call` → `respond` (mỗi lượt) → `end_call`.
 
+**Chạy đủ bộ (web UI + gateway + agent) trên máy mình: `docs/RUN.md`** (cài, điền key, `scripts/check_env.py` kiểm đủ key / dịch vụ, `scripts/smoke_e2e.py` chạy thử e2e, cấu hình provider trên trang Models).
+
 Đọc tiếp: luồng xử lý đầy đủ `docs/architecture/pipeline.md` · MCP `docs/architecture/mcp.md` · audio từ kịch bản + bộ test ASR `docs/architecture/audio.md` · đầu vào audio + text `docs/architecture/input-pipeline.md` · so sánh ASR `docs/architecture/asr-benchmark.md` · cấu trúc repo `docs/REPO_GUIDE.md` · kế hoạch và tiến độ M1 `docs/plan-m1/`.
 
 ## Chạy thử trong 10 phút

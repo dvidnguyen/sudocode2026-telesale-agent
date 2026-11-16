@@ -18,6 +18,7 @@ uv pip install --python .venv/bin/python -e '.[dev]'         # editable, entry p
 .venv/bin/ruff check .                                       # lint, CI chạy đúng lệnh này
 .venv/bin/harness-chat --phone 0901234567                    # một cuộc gọi trên terminal, /quit để kết thúc
 .venv/bin/harness-api                                        # gateway HTTP cho web UI (cần AUTH_JWT_SECRET); harness-user add … tạo tài khoản
+.venv/bin/python scripts/check_env.py --ping                 # đủ key / dịch vụ chưa (không in key); smoke_e2e.py chạy một cuộc qua UI. Chạy e2e: docs/RUN.md
 ```
 
 Python 3.11+, venv ở `.venv/`. Cấu hình qua `.env` (mẫu `.env.example`); không commit `.env`, không dán key vào chat hay file.
