@@ -1,0 +1,309 @@
+{
+  "session_id": "S221",
+  "journey_id": "J099",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C005",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "bac",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_hương95",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-JK-WND",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 10,
+  "turns": [
+    {
+      "turn_id": "S221-T001",
+      "speaker": "C",
+      "text": "shop ơi chị 1m70 60kg mặc size nào, navy còn k, giá bn?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S221-T002",
+      "speaker": "A",
+      "text": "Chị đang hỏi mẫu áo khoác nào ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S221-T003",
+      "speaker": "C",
+      "text": "Áo khoác gió Windbreak ấy em, chị vừa hỏi size với màu navy còn k và giá bn mà",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": true
+      }
+    },
+    {
+      "turn_id": "S221-T004",
+      "speaker": "A",
+      "text": "Theo bảng size, 60kg nghiêng về M nhưng chiều cao 1m70 nằm trong khoảng size L; màu navy hiện còn cả hai size, giá 690.000đ. Chị thích mặc vừa người hay rộng thoải mái hơn ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Windbreak"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-JK-WND",
+                "name": "Áo khoác gió Windbreak",
+                "category": "thoi-trang/ao-khoac",
+                "list_price_vnd": 690000,
+                "attributes": {
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-JK-WND-S-DEN",
+                    "size": "S",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-S-NAVY",
+                    "size": "S",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-S-BE",
+                    "size": "S",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-DEN",
+                    "size": "M",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-NAVY",
+                    "size": "M",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-BE",
+                    "size": "M",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-DEN",
+                    "size": "L",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-NAVY",
+                    "size": "L",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-BE",
+                    "size": "L",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-DEN",
+                    "size": "XL",
+                    "color": "den",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-NAVY",
+                    "size": "XL",
+                    "color": "navy",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-BE",
+                    "size": "XL",
+                    "color": "be",
+                    "price_delta_vnd": 40000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-WND-M-NAVY",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-JK-WND-M-NAVY",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-JK-WND-M-NAVY",
+            "customer_phone": "0979298416",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-JK-WND-M-NAVY",
+            "list_price_vnd": 690000,
+            "final_price_vnd": 690000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-WND-L-NAVY",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-JK-WND-L-NAVY",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-JK-WND-L-NAVY",
+            "customer_phone": "0979298416",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-JK-WND-L-NAVY",
+            "list_price_vnd": 690000,
+            "final_price_vnd": 690000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S221-T005",
+      "speaker": "C",
+      "text": "shop cho chị xin số hotline, nhắn lâu quá chị gọi cho nhanh",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S221-T006",
+      "speaker": "A",
+      "text": "Em xin lỗi chị, hiện em chưa có số hotline được xác nhận nên không muốn gửi nhầm ạ. Chị nhắn tiếp tại Zalo này, em hỗ trợ ngay cho chị nhé.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S221-T007",
+      "speaker": "C",
+      "text": "chị thích mặc vừa, thế nghiêng M à? có số nào gọi hotline đc ko em",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": true
+      }
+    },
+    {
+      "turn_id": "S221-T008",
+      "speaker": "A",
+      "text": "Nếu chị muốn mặc vừa thì em nghiêng về size L để chiều dài áo hợp với chiều cao 1m70 ạ. Em sẽ ghi nhận việc tìm số hotline chính xác, chị tiện nghe máy vào ngày nào và khung giờ nào để em phản hồi ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S221-T009",
+      "speaker": "C",
+      "text": "chị nghe máy đc luôn giờ này nhé, em gọi chị nhé",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "mẫu áo khoác",
+            "kind": "open"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S221-T010",
+      "speaker": "A",
+      "text": "Em đã hẹn gọi lại chị lúc 10 giờ sáng mai, 17/10, để phản hồi về số hotline ạ. Em xin phép kết thúc tại đây nhé chị.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0979298416",
+            "callback_at": "2026-10-17T10:00",
+            "note": "Gọi lại để phản hồi số hotline chính xác theo yêu cầu của khách."
+          },
+          "result": {
+            "callback_id": "CB0003",
+            "customer_phone": "0979298416",
+            "callback_at": "2026-10-17T10:00",
+            "moved_from": null,
+            "note": "Gọi lại để phản hồi số hotline chính xác theo yêu cầu của khách."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn"
+  ],
+  "simulator_log": {
+    "scenario_id": "J099",
+    "call": "call_1",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 10,
+    "ended_by": "agent"
+  }
+}

@@ -1,0 +1,512 @@
+{
+  "session_id": "S145",
+  "journey_id": "J062",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C049",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "nam",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_trung61",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-MB-PUMP2",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 14,
+  "turns": [
+    {
+      "turn_id": "S145-T001",
+      "speaker": "C",
+      "text": "Em ơi, anh đang coi mấy món cho vợ sắp sinh nè: máy hút sữa Medela Swing Maxi, máy tiệt trùng sấy khô Moaz, máy hâm sữa Fatz với xe đẩy Combi. Tính giúp anh tổng trước coi có trong tầm 12 triệu hông, nếu vượt thì anh bỏ bớt món nào cũng được.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S145-T002",
+      "speaker": "A",
+      "text": "Dạ anh Trung, 4 món này hôm nay tổng là 15.160.000đ, đang có freeship và thu hộ 0đ. Nếu anh muốn giữ trong tầm 12 triệu thì mình nên bỏ bớt ít nhất 1 món, ưu tiên bỏ xe đẩy là còn 8.370.000đ, hoặc bỏ máy hút sữa là còn 9.170.000đ ạ.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Medela Swing Maxi"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-PUMP2",
+                "name": "Máy hút sữa điện đôi Medela Swing Maxi",
+                "category": "me-be",
+                "list_price_vnd": 5990000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Moaz Bebe"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-STER",
+                "name": "Máy tiệt trùng sấy khô Moaz Bebe",
+                "category": "me-be",
+                "list_price_vnd": 1890000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Fatz"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-MON",
+                "name": "Máy hâm sữa Fatz 4 chức năng",
+                "category": "me-be",
+                "list_price_vnd": 490000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              },
+              {
+                "sku": "SKU-BDL-MOM",
+                "name": "Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa",
+                "category": "me-be",
+                "list_price_vnd": 4790000,
+                "attributes": {
+                  "bundle_of": [
+                    "SKU-MB-PUMP1",
+                    "SKU-MB-MON",
+                    "SKU-MB-BAG"
+                  ],
+                  "saving_vnd": 109000,
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Combi Sugocal"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-MB-STR2",
+                "name": "Xe đẩy 2 chiều Combi Sugocal",
+                "category": "me-be",
+                "list_price_vnd": 6790000,
+                "attributes": {
+                  "max_weight_kg": 15,
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-MB-PUMP2",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-STER",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-STR2",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0928144976",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-MB-PUMP2",
+                "list_price_vnd": 5990000,
+                "final_price_vnd": 5990000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-MB-STER",
+                "list_price_vnd": 1890000,
+                "final_price_vnd": 1890000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 2,
+                "sku": "SKU-MB-MON",
+                "list_price_vnd": 490000,
+                "final_price_vnd": 490000,
+                "applied_promos": []
+              },
+              {
+                "unit": 4,
+                "line": 3,
+                "sku": "SKU-MB-STR2",
+                "list_price_vnd": 6790000,
+                "final_price_vnd": 6790000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-MB-PUMP2",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  5990000
+                ],
+                "line_total_vnd": 5990000
+              },
+              {
+                "sku": "SKU-MB-STER",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1890000
+                ],
+                "line_total_vnd": 1890000
+              },
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  490000
+                ],
+                "line_total_vnd": 490000
+              },
+              {
+                "sku": "SKU-MB-STR2",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  6790000
+                ],
+                "line_total_vnd": 6790000
+              }
+            ],
+            "total_vnd": 15160000,
+            "order_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S145-T003",
+      "speaker": "C",
+      "text": "Vậy anh bỏ xe đẩy trước nha, còn lại 3 món đó chốt giúp anh coi.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S145-T004",
+      "speaker": "A",
+      "text": "Dạ anh, 3 món còn lại hôm nay là 8.370.000đ, đang có freeship và thu hộ 0đ ạ. Anh cho em xin địa chỉ giao hàng đầy đủ để em lên đơn nhé?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-STER",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-STER",
+            "in_stock": true,
+            "qty": 10
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-MON",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-MB-MON",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-MB-PUMP2",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-STER",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0928144976",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-MB-PUMP2",
+                "list_price_vnd": 5990000,
+                "final_price_vnd": 5990000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-MB-STER",
+                "list_price_vnd": 1890000,
+                "final_price_vnd": 1890000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 2,
+                "sku": "SKU-MB-MON",
+                "list_price_vnd": 490000,
+                "final_price_vnd": 490000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-MB-PUMP2",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  5990000
+                ],
+                "line_total_vnd": 5990000
+              },
+              {
+                "sku": "SKU-MB-STER",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1890000
+                ],
+                "line_total_vnd": 1890000
+              },
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  490000
+                ],
+                "line_total_vnd": 490000
+              }
+            ],
+            "total_vnd": 8370000,
+            "order_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S145-T005",
+      "speaker": "C",
+      "text": "Ok em, anh gửi địa chỉ sau nha, giờ anh tiện nghe nè.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S145-T006",
+      "speaker": "A",
+      "text": "Dạ anh, em chốt 3 món này trước nhé: máy hút sữa Medela Swing Maxi 5.990.000đ, máy tiệt trùng sấy khô Moaz Bebe 1.890.000đ, máy hâm sữa Fatz 490.000đ; tổng 8.370.000đ, có freeship và COD 0đ. Anh nhắn em địa chỉ đầy đủ lúc tiện, em lên đơn ngay cho anh ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S145-T007",
+      "speaker": "C",
+      "text": "Ok em, để anh gửi địa chỉ sau nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S145-T008",
+      "speaker": "A",
+      "text": "Dạ anh, khi nào anh gửi địa chỉ đầy đủ thì em lên đơn ngay cho anh ạ. Em chờ anh nhắn lại nhé.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S145-T009",
+      "speaker": "C",
+      "text": "Ok em, để anh xem thêm chút nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S145-T010",
+      "speaker": "A",
+      "text": "Dạ anh, mình cho em xin một khung giờ cụ thể để em gọi lại nhé?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S145-T011",
+      "speaker": "C",
+      "text": "Tối tầm 7h em gọi lại cho anh nha, giờ anh đang coi thêm chút.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S145-T012",
+      "speaker": "A",
+      "text": "Dạ anh, em đã ghi lịch gọi lại lúc 7 giờ tối hôm nay rồi ạ. Khi anh tiện, em sẽ gọi lại để tiếp tục chốt 3 món mình đang xem nhé.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0928144976",
+            "callback_at": "2026-10-15T19:00",
+            "note": "Khách hẹn gọi lại buổi tối để tiếp tục chốt đơn 3 món: Medela Swing Maxi, Moaz Bebe, Fatz."
+          },
+          "result": {
+            "callback_id": "CB0020",
+            "customer_phone": "0928144976",
+            "callback_at": "2026-10-15T19:00",
+            "moved_from": null,
+            "note": "Khách hẹn gọi lại buổi tối để tiếp tục chốt đơn 3 món: Medela Swing Maxi, Moaz Bebe, Fatz."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S145-T013",
+      "speaker": "C",
+      "text": "Ok em, 7h tối gọi lại cho anh nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S145-T014",
+      "speaker": "A",
+      "text": "Dạ anh, em gọi lại lúc 7 giờ tối hôm nay như anh hẹn ạ. Khi anh tiện, em sẽ tiếp tục chốt 3 món mình đang xem nhé.",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn",
+    "S145-T002: amount 8.370.000 not found in facts/tool results",
+    "S145-T002: amount 9.170.000 not found in facts/tool results"
+  ],
+  "simulator_log": {
+    "scenario_id": "J062",
+    "call": "call_1",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 14,
+    "ended_by": "customer"
+  }
+}

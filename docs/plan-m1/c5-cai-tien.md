@@ -6,6 +6,8 @@
 
 ## Hiện trạng
 
+> **Hoãn vòng 0 / vòng 1 (2026-11-14).** 62 kịch bản hiện có (test v1 + dev) ít hơn và dễ hơn bộ ẩn của BTC, nên chênh lệch đo trên chúng không chứng minh được cải tiến. C.5 chạy trên **test v2** sau khi bộ này được sinh, duyệt và đóng băng. Goal và thứ tự làm: `test-v2-muc-tieu.md`.
+
 - [x] Có nguồn outcome cuộc gọi: `core/memory/consolidate.py` ưu tiên kết quả tool, nếu không có thì dùng kết quả trích xuất; episode được đóng với outcome khi có summary.
 - [x] Có event `question_open` được trích xuất và ghi vào episode. Đây là **câu hỏi còn mở**, không tự chứng minh agent thiếu kiến thức; cần phân loại và xác nhận trước khi coi là knowledge gap.
 - [x] Có cơ chế truy hồi tài liệu `Retriever` / `QdrantRetriever` trong `core/loop/knowledge.py`; có retrieval không có nghĩa đã có vòng feedback hay tự cập nhật tri thức.

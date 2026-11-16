@@ -42,6 +42,7 @@ def test_read_digits_phone():
         ("phòng 20m2 nha", "nam", "phòng hai mươi mét vuông nha"),
         ("giao 1–2 ngày", "bac", "giao một đến hai ngày"),
         ("ngày 20/10/2026", "nam", "ngày hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu"),
+        ("giao ngày 2026-10-17 ạ", "nam", "giao ngày mười bảy tháng mười năm hai ngàn không trăm hai mươi sáu ạ"),
         ("lúc 19:30", "bac", "lúc mười chín giờ ba mươi"),
         ("tầm 7h tối", "bac", "tầm bảy giờ tối"),
         ("lúc 10 giờ sáng", "nam", "lúc mười giờ sáng"),
@@ -69,7 +70,7 @@ def test_spans_carry_entity_values():
 @pytest.mark.parametrize(
     ("text", "value"),
     [("báo chị 4 triệu 890 với", 4890000), ("tổng 1 triệu 844, lên đơn", 1844000),
-     ("bên kia 4 triệu 6, bên em", 4600000), ("tầm 9 triệu thôi", 9000000)],
+     ("bên kia 4 triệu 6, bên em", 4600000), ("tầm 9 triệu thôi", 9000000), ("tầm 1 triệu rưỡi xem", 1500000)],
 )
 def test_short_price_tail_after_trieu(text, value):
     assert [s.value for s in normalize(text, "bac").spans if s.kind == "money"] == [value]
@@ -88,3 +89,7 @@ def test_spans_follow_text_order():
 def test_no_digits_left_on_mixed_turn():
     text = "Xiaomi 4.5L 1.590.000đ, giao 20/10, 98,5%, mã AIR-2ND-50, 11-11, lúc 9-11h"
     assert not any(c.isdigit() for c in normalize(text, "bac").text)
+
+
+def test_half_after_scale_is_kept_in_words():
+    assert normalize("tầm 1 triệu rưỡi xem", "nam").text == "tầm một triệu rưỡi xem"

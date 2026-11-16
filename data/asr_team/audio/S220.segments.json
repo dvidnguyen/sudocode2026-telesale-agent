@@ -1,0 +1,40 @@
+{
+ "id": "S220",
+ "segments": [
+  {
+   "start": 0.4,
+   "end": 5.12,
+   "speaker": "C"
+  },
+  {
+   "start": 5.672,
+   "end": 16.872,
+   "speaker": "A"
+  },
+  {
+   "start": 17.499,
+   "end": 21.259,
+   "speaker": "C"
+  },
+  {
+   "start": 21.967,
+   "end": 39.787,
+   "speaker": "A"
+  },
+  {
+   "start": 40.173,
+   "end": 41.613,
+   "speaker": "C"
+  },
+  {
+   "start": 42.088,
+   "end": 49.208,
+   "speaker": "A"
+  },
+  {
+   "start": 49.611,
+   "end": 51.451,
+   "speaker": "C"
+  }
+ ]
+}

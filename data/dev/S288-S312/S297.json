@@ -1,0 +1,430 @@
+{
+  "session_id": "S297",
+  "journey_id": "J136",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C036",
+  "persona_id": "khach_so_gia",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0949066882",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-SN-RUN2",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 10,
+  "turns": [
+    {
+      "turn_id": "S297-T001",
+      "speaker": "C",
+      "text": "Alo em, RunLite 2 Pro size 39 màu xám giá sao? Chị thấy Facebook shop giảm 20%, chị muốn mua giá đó, còn áp dụng hông?",
+      "spoken_text": "Alo em, run lai hai pro size ba mươi chín màu xám giá sao? Chị thấy phây búc shop giảm hai mươi phần trăm, chị muốn mua giá đó, còn áp dụng hông?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c2b61207c591",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "20%",
+          "spoken": "hai mươi phần trăm",
+          "value": 20
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S297-T002",
+      "speaker": "A",
+      "text": "Dạ chị Phương, giá hôm nay của đôi size 39 màu xám là 1.521.000đ, đang áp dụng ưu đãi 10%; chương trình giảm trước đó đã hết hạn rồi, em xin lỗi chị nhé. Chị lấy theo giá hôm nay không ạ?",
+      "spoken_text": "Dạ chị Phương, giá hôm nay của đôi size ba mươi chín màu xám là một triệu năm trăm hai mươi mốt nghìn, đang áp dụng ưu đãi mười phần trăm. Chương trình giảm trước đó đã hết hạn rồi, em xin lỗi chị nhé. Chị lấy theo giá hôm nay không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "eb128658c0b9",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.521.000đ",
+          "spoken": "một triệu năm trăm hai mươi mốt nghìn",
+          "value": 1521000
+        },
+        {
+          "kind": "unit",
+          "source": "10%",
+          "spoken": "mười phần trăm",
+          "value": 10
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "RunLite 2 Pro"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-SN-RUN2",
+                "name": "Giày chạy bộ RunLite 2 Pro",
+                "category": "thoi-trang/giay",
+                "list_price_vnd": 1690000,
+                "attributes": {
+                  "material": "vải lưới + đế EVA",
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-SN-RUN2-38-DEN",
+                    "size": 38,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-38-TRANG",
+                    "size": 38,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-38-XAM",
+                    "size": 38,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-39-DEN",
+                    "size": 39,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-39-TRANG",
+                    "size": 39,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-39-XAM",
+                    "size": 39,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-40-DEN",
+                    "size": 40,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-40-TRANG",
+                    "size": 40,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-40-XAM",
+                    "size": 40,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-41-DEN",
+                    "size": 41,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-41-TRANG",
+                    "size": 41,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-41-XAM",
+                    "size": 41,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-42-DEN",
+                    "size": 42,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-42-TRANG",
+                    "size": 42,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-42-XAM",
+                    "size": 42,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-43-DEN",
+                    "size": 43,
+                    "color": "den",
+                    "price_delta_vnd": 50000
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-43-TRANG",
+                    "size": 43,
+                    "color": "trang",
+                    "price_delta_vnd": 50000
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-43-XAM",
+                    "size": 43,
+                    "color": "xam",
+                    "price_delta_vnd": 50000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SN-RUN2-39-XAM",
+            "customer_phone": "0949066882",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN2-39-XAM",
+            "list_price_vnd": 1690000,
+            "final_price_vnd": 1521000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "RUN-10",
+                "type": "percent",
+                "discount_vnd": 169000
+              }
+            ],
+            "expired_promos": [
+              "RUN2-SALE"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S297-T003",
+      "speaker": "C",
+      "text": "Vậy ngoài giảm 10% còn khuyến mãi nào khác không em? Chị đang so giá mấy chỗ.",
+      "spoken_text": "Dạ vậy ngoài giảm mười phần trăm còn khuyến mãi nào khác không em? Chị đang so giá mấy chỗ.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "39ab9b0b9cbc",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "10%",
+          "spoken": "mười phần trăm",
+          "value": 10
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S297-T004",
+      "speaker": "A",
+      "text": "Ngoài ưu đãi 10% hiện không có quà tặng kèm; đôi này được đổi trả trong 7 ngày nếu đáp ứng điều kiện của shop. Chị lấy theo giá hôm nay 1.521.000đ nhé?",
+      "spoken_text": "Ngoài ưu đãi mười phần trăm hiện không có quà tặng kèm. Đôi này được đổi trả trong bảy ngày nếu đáp ứng điều kiện của shop. Chị lấy theo giá hôm nay một triệu năm trăm hai mươi mốt nghìn nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2a356396090c",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "10%",
+          "spoken": "mười phần trăm",
+          "value": 10
+        },
+        {
+          "kind": "money",
+          "source": "1.521.000đ",
+          "spoken": "một triệu năm trăm hai mươi mốt nghìn",
+          "value": 1521000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S297-T005",
+      "speaker": "C",
+      "text": "Chỗ khác chị thấy rẻ hơn, em giảm thêm được không? Đổi trả 7 ngày vẫn đúng ha? Chị cân nhắc thêm đã.",
+      "spoken_text": "Chỗ khác chị thấy rẻ hơn, em giảm thêm được không? Đổi trả bảy ngày vẫn đúng ha? Chị cân nhắc thêm đã.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1374c62c79b2",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S297-T006",
+      "speaker": "A",
+      "text": "Đúng chị, đôi này được đổi/trả trong 7 ngày nếu còn nguyên tem, hộp, chưa qua sử dụng và có mã đơn; đổi size hoặc màu lần đầu miễn phí. Hiện em chưa có ưu đãi giảm thêm ngoài mức 10%, chị lấy giá 1.521.000đ hôm nay nhé?",
+      "spoken_text": "Đúng chị, đôi này được đổi trả trong bảy ngày nếu còn nguyên tem, hộp, chưa qua sử dụng và có mã đơn. Đổi size hoặc màu lần đầu miễn phí. Hiện em chưa có ưu đãi giảm thêm ngoài mức mười phần trăm, chị lấy giá một triệu năm trăm hai mươi mốt nghìn hôm nay nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9d25dc606e3e",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "10%",
+          "spoken": "mười phần trăm",
+          "value": 10
+        },
+        {
+          "kind": "money",
+          "source": "1.521.000đ",
+          "spoken": "một triệu năm trăm hai mươi mốt nghìn",
+          "value": 1521000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S297-T007",
+      "speaker": "C",
+      "text": "Ừ, chị cân nhắc thêm rồi báo em sau nha.",
+      "spoken_text": "Ừ, chị cân nhắc thêm rồi báo em sau nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fc438edcd430",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S297-T008",
+      "speaker": "A",
+      "text": "Dạ được chị, chị tiện để em gọi lại ngày nào, khoảng mấy giờ ạ?",
+      "spoken_text": "Dạ được chị, chị tiện để em gọi lại ngày nào, khoảng mấy giờ ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0b11d1484bac",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S297-T009",
+      "speaker": "C",
+      "text": "Chiều nay khoảng 3 tới 5 giờ chị tiện nghe máy nha em.",
+      "spoken_text": "Chiều nay khoảng ba tới năm giờ chị tiện nghe máy nha em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f23c9beccd57",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "5 giờ",
+          "spoken": "năm giờ",
+          "value": "05:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S297-T010",
+      "speaker": "A",
+      "text": "Em đã hẹn gọi lại chị hôm nay lúc 3 giờ chiều để trao đổi về đôi giày nhé. Cảm ơn chị, em chào chị ạ.",
+      "spoken_text": "Em đã hẹn gọi lại chị hôm nay lúc ba giờ chiều để trao đổi về đôi giày nhé. Cảm ơn chị, em chào chị ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b71eebc01c0e",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "15:00"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0949066882",
+            "callback_at": "2026-10-16T15:00",
+            "note": "Gọi lại về giày chạy bộ RunLite 2 Pro size 39 màu xám"
+          },
+          "result": {
+            "callback_id": "CB0007",
+            "customer_phone": "0949066882",
+            "callback_at": "2026-10-16T15:00",
+            "moved_from": null,
+            "note": "Gọi lại về giày chạy bộ RunLite 2 Pro size 39 màu xám"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn"
+  ],
+  "simulator_log": {
+    "scenario_id": "J136",
+    "call": "call_1",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 10,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Mỹ Duyên",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

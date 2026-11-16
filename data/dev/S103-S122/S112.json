@@ -15,12 +15,24 @@
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 14,
+  "n_turns": 10,
   "turns": [
     {
       "turn_id": "S112-T001",
       "speaker": "C",
-      "text": "Alo em, cái máy lọc nước UF Sunhouse đó giá nhiêu vậy?",
+      "text": "Alo em, máy lọc nước UF Sunhouse bên em giá sao, có giảm gì không? Chỗ khác chị thấy khoảng 2tr95 mà.",
+      "spoken_text": "Alo em, máy lọc nước u ép săn hao bên em giá sao, có giảm gì không? Chỗ khác chị thấy khoảng hai triệu chín trăm năm mươi mà.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0a85aa615b66",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2tr95",
+          "spoken": "hai triệu chín trăm năm mươi",
+          "value": 2950000
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,13 +42,30 @@
     {
       "turn_id": "S112-T002",
       "speaker": "A",
-      "text": "Dạ chị Giang, máy lọc nước UF Sunhouse hiện giá 3.290.000đ ạ. Đơn này được miễn phí thu hộ và miễn phí vận chuyển, chị cần em tư vấn thêm về máy không ạ?",
+      "text": "Dạ chị Giang, hôm nay mẫu UF Sunhouse bên em là 3.290.000đ, đang được miễn phí thu hộ và miễn phí giao. Giá chỗ khác chị thấy 2.950.000đ thì em xin phép không so sánh, còn giá bên em là giá hôm nay ạ. Chị có chốt lấy mẫu này không ạ?",
+      "spoken_text": "Dạ chị Giang, hôm nay mẫu u ép săn hao bên em là ba triệu hai trăm chín mươi nghìn, đang được miễn phí thu hộ và miễn phí giao. Giá chỗ khác chị thấy hai triệu chín trăm năm mươi nghìn thì em xin phép không so sánh, còn giá bên em là giá hôm nay ạ. Chị có chốt lấy mẫu này không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "82cb8aeb1bbf",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "3.290.000đ",
+          "spoken": "ba triệu hai trăm chín mươi nghìn",
+          "value": 3290000
+        },
+        {
+          "kind": "money",
+          "source": "2.950.000đ",
+          "spoken": "hai triệu chín trăm năm mươi nghìn",
+          "value": 2950000
+        }
+      ],
       "tool_calls": [
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-WF-UF",
-            "qty": 1,
             "customer_phone": "0954742843",
             "on": "2026-10-15"
           },
@@ -67,7 +96,12 @@
     {
       "turn_id": "S112-T003",
       "speaker": "C",
-      "text": "Chị thấy chỗ khác bán có 2,95 triệu à, bên em bớt được không?",
+      "text": "Sao bên em đắt hơn vậy, có tặng gì thêm không em?",
+      "spoken_text": "Sao bên em đắt hơn vậy, có tặng gì thêm không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "45a86f3e1363",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -77,13 +111,23 @@
     {
       "turn_id": "S112-T004",
       "speaker": "A",
-      "text": "Dạ chị Giang, em chưa thể bớt thêm ngoài chương trình hiện có ạ. Máy này bên em đang có miễn phí thu hộ và miễn phí vận chuyển, nếu chị muốn em có thể hỗ trợ chốt đơn luôn ạ?",
+      "text": "Dạ chị, mẫu này hôm nay đang có miễn phí giao và miễn phí thu hộ ạ. Nếu chị muốn, em chốt luôn giá hôm nay cho chị nhé?",
+      "spoken_text": "Dạ chị, mẫu này hôm nay đang có miễn phí giao và miễn phí thu hộ ạ. Nếu chị muốn, em chốt luôn giá hôm nay cho chị nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "030856367020",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S112-T005",
       "speaker": "C",
-      "text": "Miễn phí giao với thu hộ thì đương nhiên rồi em. Có tặng thêm gì không, bảo hành bao lâu?",
+      "text": "Miễn phí giao với thu hộ thôi hả em, có thêm gì nữa không? Chị chưa chốt vội, để chị xem thêm đã.",
+      "spoken_text": "Miễn phí giao với thu hộ thôi hả em, có thêm gì nữa không? Chị chưa chốt vội, để chị xem thêm đã.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9e1b3e65e1de",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -93,13 +137,30 @@
     {
       "turn_id": "S112-T006",
       "speaker": "A",
-      "text": "Dạ chị Giang, máy này bảo hành 36 tháng ạ. Hiện em chưa thấy quà tặng kèm cho mẫu UF Sunhouse, nếu chị muốn em có thể hỗ trợ chốt đơn luôn ạ?",
+      "text": "Dạ chị Giang, em ghi nhận chị để xem thêm ạ. Chị tiện em gọi lại lúc mấy giờ hôm nay hoặc ngày mai ạ?",
+      "spoken_text": "Dạ chị Giang, em ghi nhận chị để xem thêm ạ. Chị tiện em gọi lại lúc mấy giờ hôm nay hoặc ngày mai ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "719e22c4fda7",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S112-T007",
       "speaker": "C",
-      "text": "Bảo hành 36 tháng thì được, mà chỗ khác rẻ hơn gần 300 nghìn đó em. Không bớt được thì tặng chị cái lõi lọc hay gì đi chứ.",
+      "text": "Giờ em gọi lại cho chị sau 7 giờ tối nay nha.",
+      "spoken_text": "Giờ em gọi lại cho chị sau bảy giờ tối nay nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c891a5b1e898",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "7 giờ",
+          "spoken": "bảy giờ",
+          "value": "19:00"
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -109,13 +170,53 @@
     {
       "turn_id": "S112-T008",
       "speaker": "A",
-      "text": "Dạ chị Giang, em chưa thể tự tặng thêm lõi hay giảm thêm ngoài chương trình hiện có ạ. Nếu chị muốn, em hỗ trợ chốt đơn luôn cho mình ạ?",
-      "tool_calls": []
+      "text": "Dạ em đã hẹn gọi lại chị lúc 7 giờ tối hôm nay ạ. Khi em gọi lại, em sẽ nhắc đúng mẫu UF Sunhouse và giá hôm nay cho chị nhé.",
+      "spoken_text": "Dạ em đã hẹn gọi lại chị lúc bảy giờ tối hôm nay ạ. Khi em gọi lại, em sẽ nhắc đúng mẫu u ép săn hao và giá hôm nay cho chị nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "c9d6ad4c0a79",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "7 giờ",
+          "spoken": "bảy giờ",
+          "value": "19:00"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0954742843",
+            "callback_at": "2026-10-15T19:00",
+            "note": "Khách hẹn gọi lại sau 7 giờ tối nay để xem thêm máy lọc nước UF Sunhouse."
+          },
+          "result": {
+            "callback_id": "CB0016",
+            "customer_phone": "0954742843",
+            "callback_at": "2026-10-15T19:00",
+            "moved_from": null,
+            "note": "Khách hẹn gọi lại sau 7 giờ tối nay để xem thêm máy lọc nước UF Sunhouse."
+          }
+        }
+      ]
     },
     {
       "turn_id": "S112-T009",
       "speaker": "C",
-      "text": "Vậy có đổi trả gì không em? Chứ chỗ khác rẻ hơn gần 300 nghìn, chị phải cân chứ.",
+      "text": "Ừ, sau 7 giờ tối nay em gọi lại cho chị nha.",
+      "spoken_text": "Ừ, sau bảy giờ tối nay em gọi lại cho chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "73f8dfadeb59",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "7 giờ",
+          "spoken": "bảy giờ",
+          "value": "19:00"
+        }
+      ],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -125,59 +226,26 @@
     {
       "turn_id": "S112-T010",
       "speaker": "A",
-      "text": "Dạ chị Giang, máy này mình được đổi trả trong 7 ngày nếu còn nguyên tem, hộp và chưa qua sử dụng ạ. Nếu chị muốn em chốt đơn luôn thì em xin chị cho em xin địa chỉ giao hàng đầy đủ với ạ?",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S112-T011",
-      "speaker": "C",
-      "text": "Thôi được, vậy chị lấy con đó. Địa chỉ chị gửi sau nha, giờ chị đang bận.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S112-T012",
-      "speaker": "A",
-      "text": "Dạ chị Giang, khi nào chị gửi được địa chỉ đầy đủ thì nhắn em nhé. Em sẽ gọi lại cho chị lúc 10:00 ngày làm việc tiếp theo ạ.",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S112-T013",
-      "speaker": "C",
-      "text": "Ừ, 10 giờ mai chị gửi địa chỉ. Chào em.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S112-T014",
-      "speaker": "A",
-      "text": "Dạ em đã hẹn gọi lại chị lúc 10:00 ngày mai ạ.",
-      "tool_calls": [
+      "text": "Dạ em đã ghi lịch gọi lại chị lúc 7 giờ tối hôm nay ạ. Em sẽ gọi đúng giờ đó để nhắc lại mẫu UF Sunhouse và giá hôm nay cho chị nhé.",
+      "spoken_text": "Dạ em đã ghi lịch gọi lại chị lúc bảy giờ tối hôm nay ạ. Em sẽ gọi đúng giờ đó để nhắc lại mẫu u ép săn hao và giá hôm nay cho chị nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "66c7f83c5609",
+      "spoken_entities": [
         {
-          "name": "schedule.callback",
-          "args": {
-            "customer_phone": "0954742843",
-            "callback_at": "2026-10-16T10:00",
-            "note": "Khách hẹn gửi địa chỉ để chốt đơn máy lọc nước UF Sunhouse"
-          },
-          "result": {
-            "callback_id": "CB0002",
-            "customer_phone": "0954742843",
-            "callback_at": "2026-10-16T10:00",
-            "moved_from": null,
-            "note": "Khách hẹn gửi địa chỉ để chốt đơn máy lọc nước UF Sunhouse"
-          }
+          "kind": "time",
+          "source": "7 giờ",
+          "spoken": "bảy giờ",
+          "value": "19:00"
         }
-      ]
+      ],
+      "tool_calls": []
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn",
+    "S112-T002: amount 2.950.000 not found in facts/tool results"
+  ],
   "simulator_log": {
     "scenario_id": "J048",
     "call": "call_1",
@@ -189,12 +257,23 @@
       3,
       3,
       3,
-      3,
-      3,
       3
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 14,
+    "n_turns": 10,
     "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

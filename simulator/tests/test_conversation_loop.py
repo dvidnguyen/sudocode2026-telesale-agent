@@ -17,15 +17,18 @@ SOURCE_ROOT = resolve_source_root(Path(__file__).resolve().parents[2])
 class FakeLLM:
     """LLM giả: trả lời theo hàm responder(payload, prompt) để test loop mà không cần API key."""
 
-    def __init__(self, provider: str, responder: Callable[[dict, str], dict]):
+    def __init__(self, provider: str, responder: Callable[[dict, str], dict], raw: bool = False):
         self.provider = provider
         self.model = "fake"
         self._responder = responder
+        self._raw = raw  # responder returns the reply text as is
         self.prompts: list[str] = []
 
     def generate_text(self, request: GenerateTextRequest) -> GenerateTextResult:
         prompt = "\n".join(m.content for m in request.messages)
         self.prompts.append(prompt)
+        if self._raw:
+            return GenerateTextResult(self._responder({}, prompt), self.provider, self.model)  # type: ignore[arg-type]
         user = request.messages[-1].content
         payload = json.loads(user.split("Context JSON:\n", 1)[1])
         return GenerateTextResult(json.dumps(self._responder(payload, prompt), ensure_ascii=False), self.provider, self.model)  # type: ignore[arg-type]
@@ -118,6 +121,42 @@ class ConversationLoopTest(unittest.TestCase):
             self.assertEqual(len((out / "S001-S020.jsonl").read_text().splitlines()), 2)
             self.assertEqual(len(list(out.glob("*/S*.json"))), 2)
 
+    def test_rerun_starts_from_a_clean_mock_world(self) -> None:
+        customer, agent = FakeLLM("openai", _customer), FakeLLM("gemini", _agent)
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [customer], "agent": [agent]}, seed=0, journey_ids=["J001"])
+            start = len(agent.prompts)
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [customer], "agent": [agent]}, seed=0, journey_ids=["J001"],
+                      redo=True)
+        self.assertTrue(any('"order_id": "OD6' in p for p in agent.prompts[:start]))  # first run ordered in call_2
+        self.assertNotIn("OD6", agent.prompts[start])  # call_1 of the rerun does not see that order
+
+    def test_customer_cannot_lose_patience_before_the_agent_speaks(self) -> None:
+        def impatient_opener(payload: dict, prompt: str) -> dict:
+            if not payload["conversation"]:  # opening turn: the model mislabels its own questions as re-asks
+                slots = [{"slot": f"s{i}", "kind": "open"} for i in range(6)]
+                return {"say": "Alo em, giá với diện tích phòng còn đúng không?", "events": {"reasked_slots": slots}}
+            return _customer(payload, prompt)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", impatient_opener)],
+                                               "agent": [FakeLLM("gemini", _agent)]}, seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S001.json").read_text())
+        self.assertEqual(record["turns"][1]["speaker"], "A")
+        self.assertEqual(record["turns"][0]["events"]["reasked_slots"], [])
+
+    def test_buying_customer_with_wrong_event_labels_still_reaches_the_order(self) -> None:
+        def mislabelling(payload: dict, prompt: str) -> dict:  # C tags every turn as a conflict, as S090 / S136 did
+            reply = _customer(payload, prompt)
+            return {**reply, "events": {"price_conflict": True, "reasked_slots": [{"slot": "gia", "kind": "open"}]}}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", mislabelling)],
+                                               "agent": [FakeLLM("gemini", _agent)]}, seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S002.json").read_text())
+        self.assertEqual(record["outcome"], "chot_don")
+        self.assertLessEqual(record["simulator_log"]["patience_trace"][-1], 0)  # still recorded
+
     def test_fabricated_price_is_flagged(self) -> None:
         def lying_agent(_payload: dict, _prompt: str) -> dict:
             return {"say": "Dạ máy đang giảm còn 3.990.000đ ạ."}
@@ -130,7 +169,9 @@ class ConversationLoopTest(unittest.TestCase):
 
 
     def test_session_closes_after_order_even_if_customer_keeps_talking(self) -> None:
-        def chatty_customer(_payload: dict, _prompt: str) -> dict:
+        def chatty_customer(payload: dict, _prompt: str) -> dict:
+            if not payload["conversation"]:  # gives the address itself: the mock world holds no earlier order
+                return {"say": f"Alo em, AirPure X giá sao, giao về {ADDRESS} nhé.", "events": {}}
             return {"say": "Ok em.", "events": {}}
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -141,6 +182,26 @@ class ConversationLoopTest(unittest.TestCase):
             # C opens, A reads back, C agrees, A creates the order, C gets CLOSING_CUSTOMER_TURNS more turn
             # (no goodbye) and A answers it once.
             self.assertEqual(sum(1 for turn in record["turns"] if turn["speaker"] == "C"), 3)
+            self.assertEqual(record["turns"][-1]["speaker"], "A")
+
+    def test_customer_answers_a_closing_question_once(self) -> None:
+        def chatty_customer(payload: dict, _prompt: str) -> dict:
+            if not payload["conversation"]:
+                return {"say": f"Alo em, AirPure X giá sao, giao về {ADDRESS} nhé.", "events": {}}
+            return {"say": "Ok em.", "events": {}}
+
+        def asking_agent(payload: dict, prompt: str) -> dict:
+            reply = _agent(payload, prompt)
+            if reply.get("say"):
+                reply["say"] = reply["say"].rstrip() + " Chị cần em hỗ trợ gì thêm không ạ?"
+            return reply
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", chatty_customer)],
+                                               "agent": [FakeLLM("gemini", asking_agent)]}, seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S002.json").read_text())
+            # Same call as above, but the agent's last word asks something: the customer answers once more.
+            self.assertEqual(sum(1 for turn in record["turns"] if turn["speaker"] == "C"), 4)
             self.assertEqual(record["turns"][-1]["speaker"], "A")
 
     def test_order_before_read_back_is_blocked(self) -> None:
@@ -210,8 +271,58 @@ class ConversationLoopTest(unittest.TestCase):
             run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", buying_customer)], "agent": [FakeLLM("gemini", quote_only_agent)]},
                       seed=0, journey_ids=["J001"])
             record = json.loads((Path(tmp) / "S001-S020/S002.json").read_text())
-            self.assertEqual(record["outcome"], "chua_mua")
+            self.assertEqual(record["outcome"], "tu_choi")  # BTC's 4 values only; the hard gate mua_no_order redoes it
             self.assertIn("customer decided mua but no successful order.create", record["warnings"])
+
+    def test_callback_after_hang_up_is_booked_once(self) -> None:
+        def hanging_up_customer(payload: dict, _prompt: str) -> dict:
+            if not payload["conversation"]:
+                return {"say": "Máy này giá bn em?", "events": {}}
+            return {"say": "Ok để chị xem thêm rồi gọi lại sau nhé.", "events": {}, "end_call": True, "decision": "hen_lai"}
+
+        def booking_agent(payload: dict, _prompt: str) -> dict:
+            if any(r["result"].get("note") == "customer_hung_up" for r in payload["tool_results_this_turn"]) or \
+                    any(r["name"] == "schedule.callback" for r in payload["tool_results_this_turn"]):
+                contact = payload["incoming_contact"]
+                return {"tool_calls": [{"name": "schedule.callback",
+                                        "args": {"customer_phone": contact["channel_identity"], "callback_at": "2026-10-16T10:00"}}]}
+            return {"say": "Dạ máy giá 4.890.000đ ạ.", "end_call": False}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", hanging_up_customer)], "agent": [FakeLLM("gemini", booking_agent)]},
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S001.json").read_text())
+            booked = [c for t in record["turns"] for c in t.get("tool_calls") or [] if c["name"] == "schedule.callback"]
+            self.assertEqual(len(booked), 1)
+            self.assertEqual(record["outcome"], "hen_goi_lai")
+
+    def test_repeated_turns_are_sent_back_once(self) -> None:
+        line = "Em chưa trả lời câu chị hỏi về phí giao hàng về Đà Nẵng."
+        no_info = "Dạ em chưa có thông tin phí giao hàng về Đà Nẵng trong hệ thống ạ."
+
+        def repeating_customer(payload: dict, _prompt: str) -> dict:
+            said = sum(1 for turn in payload["conversation"] if turn["speaker"] == "C")
+            if payload.get("luu_y"):
+                return {"say": "Thôi để chị xem lại.", "events": {}, "end_call": True}
+            if said == 0:
+                return {"say": "Phí giao về Đà Nẵng bao nhiêu em?", "events": {}}
+            return {"say": line, "events": {}}
+
+        def repeating_agent(payload: dict, _prompt: str) -> dict:
+            if any(r["result"].get("error") == "repeated_reply" for r in payload["tool_results_this_turn"]):
+                return {"say": "Dạ chị muốn em ghi nhận rồi hẹn báo lại phí giao cho chị không ạ?", "end_call": False}
+            return {"say": no_info, "end_call": False}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", repeating_customer)], "agent": [FakeLLM("gemini", repeating_agent)]},
+                      seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S001.json").read_text())
+            agent_texts = [t["text"] for t in record["turns"] if t["speaker"] == "A"]
+            self.assertEqual(agent_texts.count(no_info), 1)
+            self.assertIn("blocked agent reply repeating an earlier turn", record["warnings"])
+            self.assertIn("blocked customer turn repeating an earlier turn", record["warnings"])
+            self.assertEqual(record["turns"][-1]["text"], "Thôi để chị xem lại.")
+            self.assertEqual(record["outcome"], "tu_choi")
 
 
     def test_follow_up_without_callback_is_flagged(self) -> None:
@@ -293,6 +404,16 @@ class OrderRulesTest(unittest.TestCase):
         read_back = "Dạ em đọc lại: AirPure X 4.890.000đ, giao về 12 Lê Lợi, Quận 1, COD ạ?"
         self.assertEqual(order_not_ready(args, read_back, checked=set()), ["stock_unchecked"])
         self.assertEqual(order_not_ready(args, read_back, checked={"SKU-AP-X"}), [])
+
+    def test_total_may_use_the_quantity_that_was_quoted(self) -> None:
+        from simulator.order_rules import wrong_total
+
+        calls = [{"name": "pricing.get_quote", "args": {"sku": "SKU-FAN-SEN", "qty": 4},
+                  "result": {"final_price_vnd": 590000}},
+                 {"name": "pricing.get_quote", "args": {"sku": "SKU-AF-XM", "qty": 1},
+                  "result": {"final_price_vnd": 1590000}}]
+        self.assertIsNone(wrong_total("4 cái quạt là 2.360.000đ, nồi 1.590.000đ, tổng 3.950.000đ ạ.", calls))
+        self.assertEqual(wrong_total("tổng 3.960.000đ ạ.", calls), 3960000)
 
     def test_read_back_total_may_include_shipping(self) -> None:
         from simulator.order_rules import basket_matches
@@ -406,6 +527,8 @@ class ProductPriceTest(unittest.TestCase):
                 return {"say": "Dạ AirPure X giá 5.200.000đ ạ.", "end_call": False}  # the AirPure Y price
             if results[-1]["result"].get("error") == "wrong_product_price":
                 return {"tool_calls": [{"name": "pricing.get_quote", "args": {"sku": "SKU-AP-X"}}]}
+            if results[-1]["result"].get("error") == "repeated_reply":
+                return {"say": "Dạ anh cần em hỗ trợ thêm gì không ạ?", "end_call": False}
             price = f"{results[-1]['result']['final_price_vnd']:,}".replace(",", ".")
             return {"say": f"Dạ AirPure X giá {price}đ ạ.", "end_call": False}
 
@@ -472,7 +595,9 @@ class ChunkPlanTest(unittest.TestCase):
         chunks = plan_chunks(read_customer_journey())
         self.assertEqual(
             [c["name"] for c in chunks],
-            ["S001-S020", "S021-S040", "S041-S060", "S061-S081", "S082-S102", "S103-S122", "S123-S142", "S143-S146"],
+            ["S001-S020", "S021-S040", "S041-S060", "S061-S081", "S082-S102", "S103-S122", "S123-S142", "S143-S162",
+             "S163-S183", "S184-S204", "S205-S224", "S225-S246", "S247-S267", "S268-S287", "S288-S312",
+             "S313-S317"],
         )
 
 
@@ -487,8 +612,9 @@ class CustomerStateTest(unittest.TestCase):
         state.apply({"reasked_slots": [{"slot": "budget", "kind": "open"}]})
         self.assertEqual((state.patience, state.irritation), (1, 2))
 
-    def test_patience_zero_and_timeout_end_call(self) -> None:
-        self.assertEqual(CustomerState.start(1).apply({"price_conflict": True}), "patience_exhausted")
+    def test_patience_zero_ends_the_call_only_in_m2_spec_mode_and_timeout_always(self) -> None:
+        self.assertIsNone(CustomerState.start(1).apply({"price_conflict": True}))  # generation follows customer_goal
+        self.assertEqual(CustomerState.start(1, stop_on_patience=True).apply({"price_conflict": True}), "patience_exhausted")
         state = CustomerState.start(5)
         reasons = [state.apply({}) for _ in range(MAX_CUSTOMER_TURNS)]
         self.assertEqual(reasons[-1], "timeout")
@@ -539,3 +665,86 @@ class PostHangupCallbackTest(unittest.TestCase):
         self.assertEqual(last["tool_calls"][0]["name"], "schedule.callback")
         self.assertIn("callback_id", last["tool_calls"][0]["result"])
         self.assertFalse([w for w in record["warnings"] if w.startswith("PB-03")])
+
+
+def _customer_asks_safety_then_defers(payload: dict, prompt: str) -> dict:
+    if not payload["conversation"]:
+        return {"say": "Alo em, máy lọc AirPure X chạy UV có an toàn cho trẻ nhỏ không?", "events": {}}
+    return _customer_defers(payload, prompt)
+
+
+def _agent_hands_off_then_books(payload: dict, prompt: str) -> dict:
+    said = sum(1 for turn in payload["conversation"] if turn["speaker"] == "C")
+    if said == 1 and not payload["tool_results_this_turn"]:
+        phone = payload["incoming_contact"]["channel_identity"]
+        return {"tool_calls": [{"name": "handoff.transfer", "args": {"brief": {
+            "customer_phone": phone, "customer_name": "Khoa", "escalation_reason": "an toàn UV cho trẻ nhỏ",
+            "conversation_summary": "khách hỏi UV", "product_advised": "SKU-AP-X", "price_quoted_vnd": 0,
+            "open_questions": ["UV có an toàn cho trẻ nhỏ không"], "next_action": "nhân viên gọi lại",
+            "generated_at": "2026-10-15T09:00"}}}]}
+    if said == 1:
+        return {"say": "Dạ phần an toàn em đã chuyển nhân viên phụ trách ạ.", "end_call": False}
+    return _agent_books_after_hangup(payload, prompt)
+
+
+class HandoffThenCallbackTest(unittest.TestCase):
+    def test_callback_is_booked_after_hang_up_even_after_a_handoff(self) -> None:
+        customer = FakeLLM("openai", _customer_asks_safety_then_defers)
+        agent = FakeLLM("gemini", _agent_hands_off_then_books)
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [customer], "agent": [agent]}, seed=1, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S002.json").read_text())
+        names = [c["name"] for t in record["turns"] for c in t.get("tool_calls") or [] if "error" not in c["result"]]
+        self.assertIn("handoff.transfer", names)
+        self.assertEqual(record["turns"][-1]["tool_calls"][0]["name"], "schedule.callback")
+
+
+def _customer_reopens(payload: dict, _prompt: str) -> dict:
+    """Asks, defers, gives an hour, then buys after all (S124)."""
+    said = sum(1 for turn in payload["conversation"] if turn["speaker"] == "C")
+    script = [({"say": "Alo em, máy lọc không khí AirPure X giá bao nhiêu?"}, None),
+              ({"say": "Để anh xem thêm đã nhé."}, "hen_lai"),
+              ({"say": "Chiều mai 3 giờ em gọi anh nhé."}, "hen_lai"),
+              ({"say": f"Thôi vợ anh đồng ý rồi, chốt luôn cho anh, giao về {ADDRESS}, COD nhé."}, "mua"),
+              ({"say": "Ừ đúng rồi, lên đơn đi em."}, "mua")]
+    if said < len(script):
+        reply, decision = script[said]
+        return {**reply, "events": {}, "decision": decision}
+    return {"say": "Ok em, cảm ơn em.", "events": {}, "end_call": True, "decision": "mua"}
+
+
+def _agent_follows(payload: dict, _prompt: str) -> dict:
+    results, contact = payload["tool_results_this_turn"], payload["incoming_contact"]
+    last = next(t["text"] for t in reversed(payload["conversation"]) if t["speaker"] == "C")
+    if "giá bao nhiêu" in last:
+        if not results:
+            return {"tool_calls": [{"name": "pricing.get_quote", "args": {"sku": "SKU-AP-X"}},
+                                   {"name": "inventory.check", "args": {"sku": "SKU-AP-X"}}]}
+        return {"say": "Dạ máy giá 4.890.000đ ạ."}
+    if "xem thêm" in last:
+        return {"say": "Dạ anh cho em xin khung giờ để em gọi lại nhé?"}
+    if "3 giờ" in last:
+        if not results:
+            return {"tool_calls": [{"name": "schedule.callback", "args": {
+                "customer_phone": contact["channel_identity"], "callback_at": "2026-10-16T15:00"}}]}
+        return {"say": "Dạ em đã đặt lịch 15:00 chiều mai ạ."}
+    if "chốt luôn" in last:
+        return {"say": f"Dạ em đọc lại: AirPure X 4.890.000đ, giao về {ADDRESS}, thanh toán COD, anh xác nhận nhé?"}
+    if "lên đơn" in last:
+        if not results:
+            return {"tool_calls": [{"name": "order.create", "args": {
+                "customer_phone": contact["channel_identity"], "sku": "SKU-AP-X", "qty": 1, "price_vnd": 4890000,
+                "payment": "COD", "address": ADDRESS}}]}
+        return {"say": "Dạ em đã lên đơn rồi ạ."}
+    return {"say": "Dạ em cảm ơn anh ạ.", "end_call": False}
+
+
+class ReopenToBuyTest(unittest.TestCase):
+    def test_customer_who_buys_after_booking_a_callback_gets_the_order(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            run_batch(SOURCE_ROOT, Path(tmp), {"customer": [FakeLLM("openai", _customer_reopens)],
+                                               "agent": [FakeLLM("gemini", _agent_follows)]}, seed=0, journey_ids=["J001"])
+            record = json.loads((Path(tmp) / "S001-S020/S001.json").read_text())  # S002 would order it again
+        names = [c["name"] for t in record["turns"] for c in t.get("tool_calls") or []]
+        self.assertIn("schedule.callback", names)
+        self.assertEqual(record["outcome"], "chot_don")

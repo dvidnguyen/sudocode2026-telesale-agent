@@ -87,5 +87,8 @@ customer journey
 - Synthetic PII có bắt buộc mask như real PII không? BTC chưa trả lời rõ, nhưng nên mask để an toàn và đúng tinh thần guardrail.
 - COD đúng bằng 10,000,000 VND còn mâu thuẫn: policy nói COD cho đơn `< 10 triệu`, nhưng mock hiện check `> 10 triệu`, nghĩa là đúng 10 triệu vẫn pass. Nên tránh tạo case đúng sát 10 triệu cho dataset public, hoặc ghi rõ risk.
 - `SAMPLE-03` có khả năng mismatch `order_id` giữa expected `OD682761` và logic `mock_tools.order_create`. Cần theo dõi nếu BTC cập nhật.
-- `eval/validate_scenarios.py` được nhắc trong README/Q&A nhưng hiện package public chưa có file này.
+- `eval/validate_scenarios.py` được nhắc trong README/Q&A nhưng hiện package public chưa có file này. Trong lúc chờ,
+  phần việc của nó (kịch bản ↔ catalog nhất quán qua `mock_tools`) chạy bằng `python -m eval.testsets.standard`
+  (R3 giá, R8 sự thật gốc, R10 SKU / khuyến mãi / giờ hẹn) và `python -m simulator.replay` (kết quả tool trong
+  transcript khớp `mock_tools`). BTC phát file thì chạy thêm file đó và so kết quả.
 - Tool naming có tranh luận: BTC hiện nói giữ nguyên tool name/param name để evaluator match. Nếu sau này BTC cho phép rename hoặc adapter, cập nhật lại contract.

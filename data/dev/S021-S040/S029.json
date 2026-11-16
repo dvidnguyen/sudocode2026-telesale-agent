@@ -15,16 +15,16 @@
   "outcome": "hen_goi_lai",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 9,
+  "n_turns": 10,
   "turns": [
     {
       "turn_id": "S029-T001",
       "speaker": "C",
-      "text": "Alo em, cái Philips 6.2L này lòng nồi có chống dính an toàn không em?",
-      "spoken_text": "Alo em, cái phi líp sáu phẩy hai lít này lòng nồi có chống dính an toàn không em?",
+      "text": "Alo em, cái nồi chiên Philips 6.2L này lòng nồi có chống dính an toàn không vậy?",
+      "spoken_text": "Alo em, cái nồi chiên phi líp sáu phẩy hai lít này lòng nồi có chống dính an toàn không vậy?",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "8202d10d9182",
+      "spoken_src_sha1": "4c87e31a0819",
       "spoken_entities": [
         {
           "kind": "unit",
@@ -42,44 +42,29 @@
     {
       "turn_id": "S029-T002",
       "speaker": "A",
-      "text": "Dạ, thông tin bên em có thì lòng nồi rửa bằng máy được, còn về chất liệu chống dính và độ an toàn thì em chưa có thông tin để trả lời chắc ạ. Em ghi nhận câu hỏi này và kiểm tra lại với bộ phận sản phẩm, em báo lại cho chị qua Zalo nhé?",
-      "spoken_text": "Dạ, thông tin bên em có thì lòng nồi rửa bằng máy được, còn về chất liệu chống dính và độ an toàn thì em chưa có thông tin để trả lời chắc ạ. Em ghi nhận câu hỏi này và kiểm tra lại với bộ phận sản phẩm, em báo lại cho chị qua da lô nhé?",
-      "spoken_dialect": "nam",
+      "text": "Dạ chị Vy, lòng nồi của Philips 6.2L có lớp chống dính và phần lòng nồi rửa máy được ạ. Hiện em chưa có thông tin riêng về chứng nhận an toàn lớp chống dính của mẫu này, chị có muốn em báo luôn giá hôm nay không ạ?",
+      "spoken_text": "Dạ chị Vy, lòng nồi của phi líp sáu phẩy hai lít có lớp chống dính và phần lòng nồi rửa máy được ạ. Hiện em chưa có thông tin riêng về chứng nhận an toàn lớp chống dính của mẫu này, chị có muốn em báo luôn giá hôm nay không ạ?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "66cd96f6fe75",
-      "spoken_entities": [],
-      "tool_calls": [
+      "spoken_src_sha1": "3eaa2467a3e5",
+      "spoken_entities": [
         {
-          "name": "catalog.search",
-          "args": {
-            "query": "Philips nồi chiên không dầu 6.2L"
-          },
-          "result": {
-            "items": [
-              {
-                "sku": "SKU-AF-6L",
-                "name": "Nồi chiên không dầu Philips 6.2L",
-                "category": "gia-dung/noi-chien",
-                "list_price_vnd": 3990000,
-                "attributes": {
-                  "warranty_months": 12
-                },
-                "variants": []
-              }
-            ],
-            "total": 1
-          }
+          "kind": "unit",
+          "source": "6.2L",
+          "spoken": "sáu phẩy hai lít",
+          "value": 6.2
         }
-      ]
+      ],
+      "tool_calls": []
     },
     {
       "turn_id": "S029-T003",
       "speaker": "C",
-      "text": "Cái này công suất bao nhiêu em, với nướng được gà 1,5kg hông?",
-      "spoken_text": "Cái này công suất bao nhiêu em, với nướng được gà một phẩy năm ký hông?",
+      "text": "Em cho chị hỏi thêm công suất của cái này bao nhiêu, với nướng gà nguyên con 1,5kg được hông?",
+      "spoken_text": "Em cho chị hỏi thêm công suất của cái này bao nhiêu, với nướng gà nguyên con một phẩy năm ký được hông?",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "9f761c904b99",
+      "spoken_src_sha1": "34b0bb701a7f",
       "spoken_entities": [
         {
           "kind": "unit",
@@ -97,11 +82,11 @@
     {
       "turn_id": "S029-T004",
       "speaker": "A",
-      "text": "Dạ, nồi Philips 6.2L có công suất 2.000 W, 7 chế độ gồm chiên, nướng, sấy hoa quả và nướng bánh ạ. Còn nướng gà 1,5kg thì em chưa có thông tin về khối lượng tối đa, em ghi nhận và báo lại chị qua Zalo nhé?",
-      "spoken_text": "Dạ, nồi phi líp sáu phẩy hai lít có công suất hai phẩy không không không oát, bảy chế độ gồm chiên, nướng, sấy hoa quả và nướng bánh ạ. Còn nướng gà một phẩy năm ký thì em chưa có thông tin về khối lượng tối đa, em ghi nhận và báo lại chị qua da lô nhé?",
-      "spoken_dialect": "nam",
+      "text": "Dạ chị, mẫu Philips 6.2L công suất 2.000W ạ. Còn nướng gà nguyên con 1,5kg thì em chưa có thông tin xác nhận theo tài liệu của shop, chị có muốn em báo giá hôm nay luôn không ạ?",
+      "spoken_text": "Dạ chị, mẫu phi líp sáu phẩy hai lít công suất hai nghìn oát ạ. Còn nướng gà nguyên con một phẩy năm cân thì em chưa có thông tin xác nhận theo tài liệu của shop, chị có muốn em báo giá hôm nay luôn không ạ?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "69f2de329cf1",
+      "spoken_src_sha1": "ea2e3fc9199e",
       "spoken_entities": [
         {
           "kind": "unit",
@@ -111,14 +96,14 @@
         },
         {
           "kind": "unit",
-          "source": "2.000 W",
-          "spoken": "hai phẩy không không không oát",
+          "source": "2.000W",
+          "spoken": "hai nghìn oát",
           "value": 2.0
         },
         {
           "kind": "unit",
           "source": "1,5kg",
-          "spoken": "một phẩy năm ký",
+          "spoken": "một phẩy năm cân",
           "value": 1.5
         }
       ],
@@ -127,24 +112,17 @@
     {
       "turn_id": "S029-T005",
       "speaker": "C",
-      "text": "Em chắc không? Với cái máy này nướng gà 1,5kg là ổn hông em, để chị xem thêm.",
-      "spoken_text": "Em chắc không? Với cái máy này nướng gà một phẩy năm ký là ổn hông em, để chị xem thêm.",
+      "text": "Em chắc không? Chị đang tính so với mấy con khác nữa nè, để chị xem thêm.",
+      "spoken_text": "Em chắc không? Chị đang tính so với mấy con khác nữa nè, để chị xem thêm.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "d37be4ec76e5",
-      "spoken_entities": [
-        {
-          "kind": "unit",
-          "source": "1,5kg",
-          "spoken": "một phẩy năm ký",
-          "value": 1.5
-        }
-      ],
+      "spoken_src_sha1": "0bcd47e5f55c",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [
           {
             "slot": "công suất",
-            "kind": "confirm"
+            "kind": "open"
           }
         ],
         "price_conflict": false,
@@ -154,50 +132,25 @@
     {
       "turn_id": "S029-T006",
       "speaker": "A",
-      "text": "Dạ em không dám nói chắc khi chưa có thông số chính thức từ hãng ạ. Dung tích 6.2L và công suất 2.000 W thì em trả lời được ngay, còn khối lượng gà tối đa em sẽ kiểm tra với bộ phận sản phẩm. Chị cho em biết chị tiện nghe máy lúc nào để em báo lại ạ?",
-      "spoken_text": "Dạ em không dám nói chắc khi chưa có thông số chính thức từ hãng ạ. Dung tích sáu phẩy hai lít và công suất hai phẩy không không không oát thì em trả lời được ngay, còn khối lượng gà tối đa em sẽ kiểm tra với bộ phận sản phẩm. Chị cho em biết chị tiện nghe máy lúc nào để em báo lại ạ?",
-      "spoken_dialect": "nam",
+      "text": "Dạ chị Vy, em ghi nhận chị đang xem thêm ạ. Khi nào chị tiện, em gọi lại cho chị lúc mấy giờ hôm nay hoặc ngày mai ạ?",
+      "spoken_text": "Dạ chị Vy, em ghi nhận chị đang xem thêm ạ. Khi nào chị tiện, em gọi lại cho chị lúc mấy giờ hôm nay hoặc ngày mai ạ?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "126dc58c81bd",
-      "spoken_entities": [
-        {
-          "kind": "unit",
-          "source": "6.2L",
-          "spoken": "sáu phẩy hai lít",
-          "value": 6.2
-        },
-        {
-          "kind": "unit",
-          "source": "2.000 W",
-          "spoken": "hai phẩy không không không oát",
-          "value": 2.0
-        }
-      ],
+      "spoken_src_sha1": "640909534acd",
+      "spoken_entities": [],
       "tool_calls": []
     },
     {
       "turn_id": "S029-T007",
       "speaker": "C",
-      "text": "Tối nay sau 7h em gọi lại cho chị nha.",
-      "spoken_text": "Tối nay sau bảy giờ em gọi lại cho chị nha.",
+      "text": "Mai chiều em gọi lại cho chị nha, để chị xem thêm.",
+      "spoken_text": "Mai chiều em gọi lại cho chị nha, để chị xem thêm.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "8eb562131369",
-      "spoken_entities": [
-        {
-          "kind": "time",
-          "source": "7h",
-          "spoken": "bảy giờ",
-          "value": "07:00"
-        }
-      ],
+      "spoken_src_sha1": "dfdc9206a02c",
+      "spoken_entities": [],
       "events": {
-        "reasked_slots": [
-          {
-            "slot": "thời gian tiện nghe máy",
-            "kind": "open"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
@@ -205,17 +158,23 @@
     {
       "turn_id": "S029-T008",
       "speaker": "A",
-      "text": "Dạ vâng, em hẹn chị Vy 19h30 tối nay ạ. Em sẽ gọi lại báo chị thông tin lòng nồi và khối lượng gà nướng được của nồi Philips 6.2L ạ.",
-      "spoken_text": "Dạ, em hẹn chị Vy mười chín giờ ba mươi tối nay ạ. Em sẽ gọi lại báo chị thông tin lòng nồi và khối lượng gà nướng được của nồi phi líp sáu phẩy hai lít ạ.",
-      "spoken_dialect": "nam",
+      "text": "Dạ em đã hẹn gọi lại cho chị lúc 10 giờ sáng ngày mai 16/10 ạ. Khi đó em sẽ hỗ trợ chị tiếp phần nồi chiên Philips 6.2L nhé.",
+      "spoken_text": "Dạ em đã hẹn gọi lại cho chị lúc mười giờ sáng ngày mai mười sáu tháng mười ạ. Khi đó em sẽ hỗ trợ chị tiếp phần nồi chiên phi líp sáu phẩy hai lít nhé.",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "11005dc138d0",
+      "spoken_src_sha1": "baeed23dcbaa",
       "spoken_entities": [
         {
           "kind": "time",
-          "source": "19h30",
-          "spoken": "mười chín giờ ba mươi",
-          "value": "19:30"
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        },
+        {
+          "kind": "date",
+          "source": "16/10",
+          "spoken": "mười sáu tháng mười",
+          "value": "16/10"
         },
         {
           "kind": "unit",
@@ -229,15 +188,15 @@
           "name": "schedule.callback",
           "args": {
             "customer_phone": "0913301756",
-            "callback_at": "2026-10-15T19:30",
-            "note": "Chị Vy - báo lại thông tin nồi chiên Philips 6.2L: chất liệu chống dính lòng nồi và khối lượng gà tối đa (khách hỏi gà 1,5kg)"
+            "callback_at": "2026-10-16T10:00",
+            "note": "Khách hẹn gọi lại để xem thêm nồi chiên Philips 6.2L; khách nói mai chiều nhưng chưa nêu giờ cụ thể, đặt mốc 10:00 ngày làm việc tiếp theo theo quy định."
           },
           "result": {
-            "callback_id": "CB0004",
+            "callback_id": "CB0016",
             "customer_phone": "0913301756",
-            "callback_at": "2026-10-15T19:30",
+            "callback_at": "2026-10-16T10:00",
             "moved_from": null,
-            "note": "Chị Vy - báo lại thông tin nồi chiên Philips 6.2L: chất liệu chống dính lòng nồi và khối lượng gà tối đa (khách hỏi gà 1,5kg)"
+            "note": "Khách hẹn gọi lại để xem thêm nồi chiên Philips 6.2L; khách nói mai chiều nhưng chưa nêu giờ cụ thể, đặt mốc 10:00 ngày làm việc tiếp theo theo quy định."
           }
         }
       ]
@@ -245,27 +204,40 @@
     {
       "turn_id": "S029-T009",
       "speaker": "C",
-      "text": "Ok em, 7h30 tối nay gọi lại cho chị nha.",
-      "spoken_text": "ok em, bảy giờ ba mươi tối nay gọi lại cho chị nha.",
+      "text": "Ok em, mai chiều gọi chị nha.",
+      "spoken_text": "ok em, mai chiều gọi chị nha.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "eac3b5fc02e6",
-      "spoken_entities": [
-        {
-          "kind": "time",
-          "source": "7h30",
-          "spoken": "bảy giờ ba mươi",
-          "value": "07:30"
-        }
-      ],
+      "spoken_src_sha1": "0517bec594fd",
+      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
+    },
+    {
+      "turn_id": "S029-T010",
+      "speaker": "A",
+      "text": "Dạ em ghi nhận ạ, em sẽ gọi chị lại vào 10 giờ sáng ngày mai nhé.",
+      "spoken_text": "Dạ em ghi nhận ạ, em sẽ gọi chị lại vào mười giờ sáng ngày mai nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6396db5cbfef",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "10 giờ",
+          "spoken": "mười giờ",
+          "value": "10:00"
+        }
+      ],
+      "tool_calls": []
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn"
+  ],
   "simulator_log": {
     "scenario_id": "J015",
     "call": "call_1",
@@ -275,25 +247,25 @@
       5,
       5,
       5,
-      5,
+      4,
       4,
       4
     ],
     "outcome": "hen_goi_lai",
-    "n_turns": 9,
+    "n_turns": 10,
     "ended_by": "customer"
   },
   "audio": {
     "agent": {
-      "voice": "anhquan",
-      "dialect": "nam",
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
       "gender": "m"
     },
     "customer": {
-      "voice": "thanhvy",
+      "voice": "Mỹ Duyên",
       "dialect": "nam",
       "gender": "f"
     },
-    "spoken_by": "openai/gpt-6-luna"
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

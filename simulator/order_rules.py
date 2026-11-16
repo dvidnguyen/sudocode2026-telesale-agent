@@ -21,17 +21,57 @@ def amounts(text: str) -> set[int]:
     return {int(re.sub(r"[.,]", "", m)) for m in PRICE_RX.findall(text or "")}
 
 
+# An internal SKU code; the agent never reads it to the customer.
+SKU_RX = re.compile(r"\bSKU-[A-Z0-9-]+")
+
+
+# An amount with its smaller part in words or shorthand ("4 triệu 290 nghìn", "4tr290", "290 nghìn", "500k").
+# Transcripts write amounts as digits (4.290.000đ); words are made later for audio (simulator.audio.spoken).
+# Round thresholds ("đơn trên 2 triệu") do not match.
+SPOKEN_AMOUNT_RX = re.compile(r"\d\s*triệu\s*(?:\d+|rưỡi)|\d\s*tr\s*\d+|\d{1,3}\s*(?:nghìn|ngàn)\b|\d+\s*k\b", re.I)
+
+
+def spoken_amounts(text: str, customer_said: str = "") -> list[str]:
+    """Amounts in `text` not written as digits, except the ones the customer said that way (an echo is fine)."""
+    said = re.sub(r"\s+", "", (customer_said or "").lower())
+    return [m.group() for m in SPOKEN_AMOUNT_RX.finditer(text or "") if re.sub(r"\s+", "", m.group().lower()) not in said]
+
+
 def _fold(text: str) -> str:
     text = unicodedata.normalize("NFC", (text or "").lower())
     return re.sub(r"\s+", " ", text)
 
 
+# Words around a house number / street that people add or drop ("số nhà 12, đường X" = "12 X").
+ADDRESS_FILLERS = frozenset({"so", "nha", "duong", "sn", "d"})
+
+
+def _address_words(text: str) -> list[str]:
+    """Lower-case words of `text` without diacritics and address fillers (also matches no-diacritics chat)."""
+    text = unicodedata.normalize("NFD", (text or "").lower().replace("đ", "d"))
+    text = "".join(c for c in text if unicodedata.category(c) != "Mn")
+    return [w for w in re.findall(r"[a-z0-9/]+", text) if w not in ADDRESS_FILLERS]
+
+
+def _address_head(address: str) -> list[str]:
+    """House number + street of `address`: its comma parts up to the first one with a name in it."""
+    head: list[str] = []
+    for part in address.split(","):
+        head += _address_words(part)
+        if any(not w.isdigit() for w in head):
+            break
+    return head
+
+
+def mentions_address(text: str, address: str) -> bool:
+    """`text` contains the house number + street of `address`, however it is written."""
+    head, words = _address_head(address), _address_words(text)
+    return bool(head) and any(words[i:i + len(head)] == head for i in range(len(words) - len(head) + 1))
+
+
 def address_read_back(text: str, address: str) -> bool:
-    """`text` reads out `address` (its first part: house number + street) or points at a known address."""
-    if KNOWN_ADDRESS_RX.search(text or ""):
-        return True
-    head = _fold(address.split(",")[0])
-    return bool(head) and head in _fold(text)
+    """`text` reads out `address` (house number + street) or points at a known address."""
+    return bool(KNOWN_ADDRESS_RX.search(text or "")) or mentions_address(text, address)
 
 
 def customer_text(turns) -> str:
@@ -57,19 +97,20 @@ def order_not_ready(args: dict, read_back: str, known: str | None = None, checke
     `checked`: SKUs with a successful `inventory.check` this session before this call; None skips that check.
     """
     missing = []
-    if checked is not None and args.get("sku") not in checked:
+    lines = order_lines(args)
+    if checked is not None and any(line.get("sku") not in checked for line in lines):
         missing.append("stock_unchecked")
     if not str(args.get("address") or "").strip():
         missing.append("address")
-    elif known is not None and _fold(str(args["address"]).split(",")[0]) not in _fold(known):
+    elif known is not None and not mentions_address(known, str(args["address"])):
         missing.append("address_unknown")  # not said by the customer nor on file
     if not str(args.get("payment") or "").strip():
         missing.append("payment")
-    price = args.get("price_vnd")
-    qty = args.get("qty") or 1
     said = amounts(read_back)
     # A basket read-back may give only the total, which is larger than any one item's price.
-    if not said or (isinstance(price, int) and not {price, price * int(qty)} & said and max(said) <= price * int(qty)):
+    if not said or any(isinstance(line.get("price_vnd"), int)
+                       and not {line["price_vnd"], line["price_vnd"] * int(line.get("qty") or 1)} & said
+                       and max(said) <= line["price_vnd"] * int(line.get("qty") or 1) for line in lines):
         missing.append("read_back_price")
     if not {"address", "address_unknown"} & set(missing) and not address_read_back(read_back, str(args["address"])):
         missing.append("read_back_address")
@@ -181,6 +222,30 @@ def _call_parts(call) -> tuple[str, dict, dict]:
     return call.name, call.args, call.result
 
 
+def order_lines(args: dict) -> list[dict]:
+    """Lines of an `order.create`: `lines` (one order, several lines; BTC 11/2026) or its single sku / qty / price_vnd."""
+    lines = args.get("lines")
+    if isinstance(lines, list) and lines:
+        return [line for line in lines if isinstance(line, dict)]
+    return [{"sku": args.get("sku"), "qty": args.get("qty") or 1, "price_vnd": args.get("price_vnd")}]
+
+
+def per_product(calls):
+    """(name, args, result) per product: a multi-line `order.create` gives one entry per line, a `pricing.quote_order`
+    one `pricing.get_quote`-like entry per unit; other calls pass unchanged. `calls`: ToolCall objects or dicts."""
+    for call in calls:
+        name, args, result = _call_parts(call)
+        if name == "order.create" and args.get("lines"):
+            rest = {k: v for k, v in args.items() if k != "lines"}
+            for line in order_lines(args):
+                yield name, {**rest, **line}, result
+        elif name == "pricing.quote_order" and isinstance(result.get("units"), list):
+            for unit in result["units"]:
+                yield "pricing.get_quote", {"sku": unit.get("sku"), "qty": 1}, unit
+        else:
+            yield name, args, result
+
+
 def _int_values(value) -> set[int]:
     if isinstance(value, bool):
         return set()
@@ -267,8 +332,7 @@ def misattributed_prices(text: str, catalog: Catalog, calls) -> list[tuple[str, 
     """
     own: dict[str, set[int]] = {sku: set(prices) for sku, prices in catalog.prices.items()}
     other_final: dict[str, set[int]] = {sku: set(prices) for sku, prices in catalog.prices.items()}
-    for call in calls:
-        name, args, result = _call_parts(call)
+    for name, args, result in per_product(calls):
         sku = catalog.parent.get(result.get("sku") or args.get("sku") or args.get("new_variant_sku"))
         if sku and name in ("pricing.get_quote", "order.create", "inventory.check", "order.update") and "error" not in result:
             own[sku] |= _int_values({k: v for k, v in result.items() if not k.startswith("_")}) | _int_values(args)
@@ -295,10 +359,9 @@ def misattributed_prices(text: str, catalog: Catalog, calls) -> list[tuple[str, 
 
 
 def amounts_by_product(calls, catalog: Catalog) -> dict[int, set[str]]:
-    """Amount -> products (parent SKU) it was quoted or ordered for, from pricing.get_quote / order.create calls."""
+    """Amount -> products (parent SKU) it was quoted or ordered for (pricing.get_quote / quote_order, order.create)."""
     out: dict[int, set[str]] = {}
-    for call in calls:
-        name, args, result = _call_parts(call)
+    for name, args, result in per_product(calls):
         sku = catalog.parent.get(args.get("sku"))
         if sku and name in ("pricing.get_quote", "order.create") and "error" not in result:
             for value in _int_values({k: v for k, v in result.items() if not k.startswith("_")}) | _int_values(args):
@@ -308,8 +371,8 @@ def amounts_by_product(calls, catalog: Catalog) -> dict[int, set[str]]:
 
 
 def quoted_products(calls, catalog: Catalog) -> set[str]:
-    """Products (parent SKU) with a successful pricing.get_quote among `calls`."""
-    return {catalog.parent.get(args.get("sku")) for name, args, result in map(_call_parts, calls)
+    """Products (parent SKU) with a successful pricing.get_quote, or a unit of a pricing.quote_order, among `calls`."""
+    return {catalog.parent.get(args.get("sku")) for name, args, result in per_product(calls)
             if name == "pricing.get_quote" and "error" not in result} - {None}
 
 
@@ -317,20 +380,21 @@ MAX_BASKET_QTY = 3
 
 
 def basket_totals(calls) -> set[int]:
-    """Totals the agent may read back this session (HD-06): the latest quote of each product times 0..MAX_BASKET_QTY,
-    summed, or a sum of created orders; either plus a shipping fee (VC-02). `calls`: this session's tool calls."""
-    price: dict[str, int] = {}
-    orders: list[int] = []
+    """Totals the agent may read back this session (HD-06): the latest quote of each product times 0..MAX_BASKET_QTY
+    or the quantity quoted, summed, or a sum of created orders / quoted baskets; either plus a shipping fee (VC-02).
+    `calls`: this session's tool calls."""
+    price: dict[str, tuple[int, int]] = {}  # sku -> (final price, quoted qty)
+    orders: list[int] = []  # created order totals and quoted basket totals (pricing.quote_order)
     for call in calls:
         name, args, result = _call_parts(call)
-        if "error" in result:
-            continue
-        if name == "pricing.get_quote" and "final_price_vnd" in result:
-            price[args.get("sku")] = result["final_price_vnd"]
-        if name == "order.create" and "total_vnd" in result:
+        if "error" not in result and name in ("order.create", "pricing.quote_order") and "total_vnd" in result:
             orders.append(result["total_vnd"])
+    for name, args, result in per_product(calls):
+        if "error" not in result and name == "pricing.get_quote" and "final_price_vnd" in result:
+            price[args.get("sku")] = (result["final_price_vnd"], int(args.get("qty") or 1))
     units = list(price.values())[-6:]
-    out = {sum(k * p for k, p in zip(qty, units)) for qty in itertools.product(range(MAX_BASKET_QTY + 1), repeat=len(units))}
+    counts = [sorted(set(range(MAX_BASKET_QTY + 1)) | {qty}) for _, qty in units]
+    out = {sum(k * p for k, (p, _) in zip(qty, units)) for qty in itertools.product(*counts)}
     out |= {sum(c) for n in range(1, min(len(orders), 6) + 1) for c in itertools.combinations(orders[-6:], n)}
     return out | {v + fee for v in out for fee in SHIPPING_FEES_VND}
 

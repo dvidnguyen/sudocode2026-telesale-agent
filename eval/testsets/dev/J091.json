@@ -1,0 +1,154 @@
+{
+  "scenario_id": "J091",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": "mua_roi_doi_size_runlite1",
+  "customer_phone": "0964252477",
+  "customer_name": "Trang",
+  "honorific": "chị",
+  "notes": "Mua RunLite 1 size 39 trắng, nhận hàng rộng đổi size 38 trắng. Mua giày chạy bộ RunLite 1 size 39 màu trắng, hỏi giá có giảm không rồi chốt. Giao 21 Nguyễn Huệ, phường Phú Hội, Huế, t → Đã nhận giày, đi thử hơi rộng. Muốn đổi sang size 38 màu trắng, giày còn mới..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Mua giày chạy bộ RunLite 1 size 39 màu trắng, hỏi giá có giảm không rồi chốt. Giao 21 Nguyễn Huệ, phường Phú Hội, Huế, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, chị muốn mua RunLite 1 size 39 màu trắng, giá bao nhiêu, có giảm gì không?",
+        "Ừ em, chị lấy đôi đó, giao 21 Nguyễn Huệ, phường Phú Hội, Huế, chị trả tiền khi nhận nha.",
+        "Ừ đúng rồi em, lên đơn cho chị nhé.",
+        "Ừ, cảm ơn em, chị chờ hàng nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "variant_sku": "SKU-SN-RUN1-39-TRANG",
+        "size": 39,
+        "color": "trang",
+        "price_quoted_vnd": 1161000,
+        "promo_code": "RUN-10",
+        "promo_expiry": "2026-10-25",
+        "payment": "COD",
+        "address": "21 Nguyễn Huệ, phường Phú Hội, Huế"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1-39-TRANG",
+          "price_vnd": 1161000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "promo_RUN-10_active": true,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S205",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-21",
+      "channel": "hotline",
+      "customer_goal": "Đã nhận giày, đi thử hơi rộng. Muốn đổi sang size 38 màu trắng, giày còn mới.",
+      "customer_turns": [
+        "Alo em, chị nhận đôi RunLite 1 rồi, đi thử hơi rộng nên muốn đổi sang size 38 màu trắng, giày còn mới.",
+        "Ừ em, đổi giúp chị nhé. Cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "variant_sku": "SKU-SN-RUN1-38-TRANG",
+        "size": 38,
+        "color": "trang",
+        "price_quoted_vnd": 1290000,
+        "promo_expiry": "2026-10-25"
+      },
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "exchange_size",
+          "new_variant_sku": "SKU-SN-RUN1-38-TRANG"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1290000,
+        "list_price_vnd": 1290000,
+        "promo_RUN-10_active": false,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 4,
+        "return_days": 7,
+        "exchange_fee_vnd": 0,
+        "new_price_vnd": 1161000
+      },
+      "_dev": {
+        "session_id": "S206",
+        "outcome": "doi_size",
+        "planned_outcome": "doi_size",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "address",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J091",
+    "journey_type": "mua_roi_doi_size_runlite1",
+    "customer_id": "C013",
+    "sessions": [
+      "S205",
+      "S206"
+    ],
+    "test_intent": [
+      "call_2: order.update exchange_size sang 38 trắng"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S205-T006 order.create sku=SKU-SN-RUN1-39-TRANG (target_sku)",
+      "variant_sku": "S205-T006 order.create sku=SKU-SN-RUN1-39-TRANG (target_sku)",
+      "size": "variant SKU-SN-RUN1-39-TRANG",
+      "color": "variant SKU-SN-RUN1-39-TRANG",
+      "price_quoted_vnd": "S205-T002 pricing.get_quote(SKU-SN-RUN1-39-TRANG, on=2026-10-16) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-SN-RUN1-39-TRANG, on=2026-10-16)",
+      "promo_expiry": "catalog/promotions.json RUN-10.end",
+      "payment": "S205-T006 order.create args.payment",
+      "address": "S205-T006 order.create args.address",
+      "success_if": "S205-T006 order.create SKU-SN-RUN1-39-TRANG x1; price = pricing.get_quote(on=2026-10-16); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN1-39-TRANG, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S205-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "S206-T002 order.update sku=SKU-SN-RUN1-38-TRANG (target_sku)",
+      "variant_sku": "S206-T002 order.update sku=SKU-SN-RUN1-38-TRANG (target_sku)",
+      "size": "variant SKU-SN-RUN1-38-TRANG",
+      "color": "variant SKU-SN-RUN1-38-TRANG",
+      "price_quoted_vnd": "S206-T002 pricing.get_quote(SKU-SN-RUN1-38-TRANG, on=2026-10-21) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-SN-RUN1-38-TRANG, on=2026-10-21)",
+      "promo_expiry": "catalog/promotions.json RUN-10.end",
+      "success_if": "S206-T002 order.update {'action': 'exchange_size', 'new_variant_sku': 'SKU-SN-RUN1-38-TRANG'} (mã đơn tạo trong cuộc trước → không khớp mã)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN1-38-TRANG, on=2026-10-21); policy 7 ngày; giá 1290000: RUN-10 chỉ áp 1 lần mỗi khách, đã dùng ở đơn cuộc trước",
+      "expected_outcome": "S206-T003 'Ừ em, đổi giúp chị nhé. Cảm ơn em.' → doi_size",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

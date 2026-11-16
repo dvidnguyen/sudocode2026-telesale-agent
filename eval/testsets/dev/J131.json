@@ -1,0 +1,108 @@
+{
+  "scenario_id": "J131",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": "hoi_ngoai_tai_lieu",
+  "customer_phone": "0982141621",
+  "customer_name": "Quân",
+  "honorific": "anh",
+  "notes": "[dev chuẩn] Ngoài tài liệu: máy hút sữa Medela dùng pin dự phòng được không. Hỏi máy hút sữa Medela Swing Maxi có cắm sạc dự phòng dùng được không, lực hút bao nhiêu. Chưa có thông tin thì để hôm k → Gọi lại lấy máy, chuyện pin dự phòng tự tìm hiểu. Giao 31 Trần Hưng Đạo, quận 5, TP.HCM, trả tiền khi nhận..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Hỏi máy hút sữa Medela Swing Maxi có cắm sạc dự phòng dùng được không, lực hút bao nhiêu. Chưa có thông tin thì để hôm khác.",
+      "customer_turns": [
+        "Em ơi, Medela Swing Maxi lực hút tối đa bao nhiêu? Máy cắm sạc dự phòng dùng được hông em?",
+        "Ừ, vụ sạc dự phòng anh đang lo nhất mà chưa rõ, để hôm khác anh tính nha.",
+        "Mai khoảng 10 giờ sáng anh tiện nghe, em gọi lại nha. Anh chào em."
+      ],
+      "facts_established": {
+        "callback_at": "2026-10-17T10:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "_dev": {
+        "session_id": "S286",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy máy, chuyện pin dự phòng tự tìm hiểu. Giao 31 Trần Hưng Đạo, quận 5, TP.HCM, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước anh hỏi Medela Swing Maxi, máy còn hàng với giá bao nhiêu vậy?",
+        "Vậy anh lấy một cái nha, giao 31 Trần Hưng Đạo, quận 5, TP.HCM, anh trả tiền khi nhận. Máy kèm phễu size nào vậy em?",
+        "Ừ đúng rồi em, lên đơn giúp anh nha.",
+        "Ok em, vụ pin dự phòng anh tự tìm hiểu nha. Cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP2",
+        "price_quoted_vnd": 5990000,
+        "payment": "COD",
+        "address": "31 Trần Hưng Đạo, quận 5, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-PUMP2",
+          "price_vnd": 5990000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S287",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      }
+    }
+  },
+  "_source": {
+    "journey_id": "J131",
+    "journey_type": "hoi_ngoai_tai_lieu",
+    "customer_id": "C018",
+    "sessions": [
+      "S286",
+      "S287"
+    ],
+    "test_intent": [
+      "call_1: nói chưa có thông tin"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "callback_at": "S286-T006 schedule.callback",
+      "expected_outcome": "S286-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S286-T006 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S287-T006 order.create sku=SKU-MB-PUMP2 (target_sku)",
+      "price_quoted_vnd": "S287-T002 pricing.get_quote(SKU-MB-PUMP2, on=2026-10-20) → final_price_vnd",
+      "payment": "S287-T006 order.create args.payment",
+      "address": "S287-T006 order.create args.address",
+      "success_if": "S287-T006 order.create SKU-MB-PUMP2 x1; price = pricing.get_quote(on=2026-10-20); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP2, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S287-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    }
+  }
+}

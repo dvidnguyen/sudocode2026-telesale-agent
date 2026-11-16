@@ -1,0 +1,366 @@
+{
+  "session_id": "S254",
+  "journey_id": "J115",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C029",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0930048764",
+  "call_date": "2026-11-11",
+  "target_sku": "SKU-WF-UF",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S254-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị có hỏi máy lọc nước UF Sunhouse, hôm nay giá thế nào em?",
+      "spoken_text": "Alo em, hôm trước chị có hỏi máy lọc nước u ép săn hao, hôm nay giá thế nào em?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "688daa03cacb",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S254-T002",
+      "speaker": "A",
+      "text": "Chị Hà ơi, hôm nay máy lọc nước UF Sunhouse còn 2.796.500đ, đã áp dụng ưu đãi 11/11 giảm 493.500đ ạ. Phí giao hàng đang được miễn phí; giá hôm trước là trước khi chương trình 11/11 bắt đầu.",
+      "spoken_text": "Chị Hà ơi, hôm nay máy lọc nước u ép săn hao còn hai triệu bảy trăm chín mươi sáu nghìn năm trăm, đã áp dụng ưu đãi mười một tháng mười một giảm bốn trăm chín mươi ba nghìn năm trăm ạ. Phí giao hàng đang được miễn phí; giá hôm trước là trước khi chương trình mười một tháng mười một bắt đầu.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5c38facd19a4",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.796.500đ",
+          "spoken": "hai triệu bảy trăm chín mươi sáu nghìn năm trăm",
+          "value": 2796500
+        },
+        {
+          "kind": "date",
+          "source": "11/11",
+          "spoken": "mười một tháng mười một",
+          "value": "11/11"
+        },
+        {
+          "kind": "money",
+          "source": "493.500đ",
+          "spoken": "bốn trăm chín mươi ba nghìn năm trăm",
+          "value": 493500
+        },
+        {
+          "kind": "date",
+          "source": "11/11",
+          "spoken": "mười một tháng mười một",
+          "value": "11/11"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "customer_phone": "0930048764",
+            "on": "2026-11-11"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "list_price_vnd": 3290000,
+            "final_price_vnd": 2796500,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "11-11",
+                "type": "percent",
+                "discount_vnd": 493500
+              }
+            ],
+            "expired_promos": [
+              "NAM-SHIP0"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S254-T003",
+      "speaker": "C",
+      "text": "Còn hàng không em? Nếu còn thì chị lấy một cái nhé.",
+      "spoken_text": "Còn hàng không em? Nếu còn thì chị lấy một cái nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9345b8d8cff2",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S254-T004",
+      "speaker": "A",
+      "text": "Dạ, máy còn hàng ạ; hôm nay giá là 2.796.500đ, đang miễn phí giao hàng. Chị cho em xin địa chỉ giao hàng đầy đủ nhé?",
+      "spoken_text": "Dạ, máy còn hàng ạ; hôm nay giá là hai triệu bảy trăm chín mươi sáu nghìn năm trăm, đang miễn phí giao hàng. Chị cho em xin địa chỉ giao hàng đầy đủ nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "163311b8d5f2",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.796.500đ",
+          "spoken": "hai triệu bảy trăm chín mươi sáu nghìn năm trăm",
+          "value": 2796500
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "on": "2026-11-11"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "in_stock": true,
+            "qty": 20
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "qty": 1,
+            "customer_phone": "0930048764",
+            "on": "2026-11-11"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "list_price_vnd": 3290000,
+            "final_price_vnd": 2796500,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "11-11",
+                "type": "percent",
+                "discount_vnd": 493500
+              }
+            ],
+            "expired_promos": [
+              "NAM-SHIP0"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S254-T005",
+      "speaker": "C",
+      "text": "17 Nguyễn Khuyến, Đống Đa, Hà Nội em nhé, chị thanh toán khi nhận hàng.",
+      "spoken_text": "mười bảy Nguyễn Khuyến, Đống Đa, Hà Nội em nhé, chị thanh toán khi nhận hàng.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a977530509d6",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S254-T006",
+      "speaker": "A",
+      "text": "Chị Hà, em xác nhận đơn gồm 1 máy lọc nước UF Sunhouse giá 2.796.500đ, giao đến 17 Nguyễn Khuyến, Đống Đa, Hà Nội, thanh toán khi nhận hàng; dự kiến giao trong 1–2 ngày làm việc ạ. Chị xác nhận giúp em nhé?",
+      "spoken_text": "Chị Hà, em xác nhận đơn gồm một máy lọc nước u ép săn hao giá hai triệu bảy trăm chín mươi sáu nghìn năm trăm, giao đến mười bảy Nguyễn Khuyến, Đống Đa, Hà Nội, thanh toán khi nhận hàng; dự kiến giao trong một đến hai ngày làm việc ạ. Chị xác nhận giúp em nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d24bbdfd439d",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.796.500đ",
+          "spoken": "hai triệu bảy trăm chín mươi sáu nghìn năm trăm",
+          "value": 2796500
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "on": "2026-11-11"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "in_stock": true,
+            "qty": 20
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "qty": 1,
+            "customer_phone": "0930048764",
+            "address": "17 Nguyễn Khuyến, Đống Đa, Hà Nội",
+            "on": "2026-11-11"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "list_price_vnd": 3290000,
+            "final_price_vnd": 2796500,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "11-11",
+                "type": "percent",
+                "discount_vnd": 493500
+              }
+            ],
+            "expired_promos": [
+              "NAM-SHIP0"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S254-T007",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn giúp chị nhé.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn giúp chị nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "e979032a6402",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S254-T008",
+      "speaker": "A",
+      "text": "Đơn của chị đã được tạo thành công, mã đơn là OD600007 ạ. Dự kiến giao ngày 13/11; vì thanh toán khi nhận hàng, shop sẽ gọi xác nhận trước khi giao nhé chị.",
+      "spoken_text": "Đơn của chị đã được tạo thành công, mã đơn là ô đê sáu trăm nghìn không trăm linh bảy ạ. Dự kiến giao ngày mười ba tháng mười một; vì thanh toán khi nhận hàng, shop sẽ gọi xác nhận trước khi giao nhé chị.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a0f31904f73f",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600007",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh bảy",
+          "value": "OD600007"
+        },
+        {
+          "kind": "date",
+          "source": "13/11",
+          "spoken": "mười ba tháng mười một",
+          "value": "13/11"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0930048764",
+            "sku": "SKU-WF-UF",
+            "qty": 1,
+            "price_vnd": 2796500,
+            "payment": "COD",
+            "address": "17 Nguyễn Khuyến, Đống Đa, Hà Nội",
+            "on": "2026-11-11"
+          },
+          "result": {
+            "order_id": "OD600007",
+            "status": "created",
+            "total_vnd": 2796500,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-11-13"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S254-T009",
+      "speaker": "C",
+      "text": "Ừ, chị biết rồi, cảm ơn em nhé.",
+      "spoken_text": "Ừ, chị biết rồi, cảm ơn em nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b6151bd37d2c",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J115",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 9,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Đoan Trang",
+      "dialect": "bac",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

@@ -1,0 +1,264 @@
+{
+  "session_id": "S173",
+  "journey_id": "J075",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C023",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0976158464",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-AP-MINI",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S173-T001",
+      "speaker": "C",
+      "text": "Alo, hôm trước chị hỏi AirPure Mini ấy, ông xã đồng ý rồi, chị lấy một cái nhé. Địa chỉ 21 ngõ 45 Hào Nam, Đống Đa, Hà Nội—à nhầm, số 12 chứ không phải 21; chị thanh toán lúc nhận hàng.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S173-T002",
+      "speaker": "A",
+      "text": "Chị Thu lấy 1 máy lọc không khí AirPure Mini giá 2.190.000đ, giao đến số 12 ngõ 45 Hào Nam, Đống Đa, Hà Nội, thanh toán khi nhận hàng; dự kiến giao trong 1–2 ngày làm việc ạ. Đơn được miễn phí giao hàng, chị xác nhận giúp em thông tin đơn như vậy nhé?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-MINI",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AP-MINI",
+            "in_stock": true,
+            "qty": 8
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-MINI",
+            "qty": 1,
+            "customer_phone": "0976158464",
+            "address": "12 ngõ 45 Hào Nam, Đống Đa, Hà Nội",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AP-MINI",
+            "list_price_vnd": 2190000,
+            "final_price_vnd": 2190000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S173-T003",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn giúp chị nhé.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "sản phẩm và số lượng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ",
+            "kind": "confirm"
+          },
+          {
+            "slot": "thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S173-T004",
+      "speaker": "A",
+      "text": "Em xin lỗi, hệ thống chưa nhận diện được địa chỉ giao hàng. Chị xác nhận giúp em địa chỉ là số 12 ngõ 45 Hào Nam, Đống Đa, Hà Nội đúng không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S173-T005",
+      "speaker": "C",
+      "text": "Đúng rồi em, số 12 ngõ 45 Hào Nam, Đống Đa, Hà Nội nhé.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S173-T006",
+      "speaker": "A",
+      "text": "Vậy chị Thu lấy 1 máy lọc không khí AirPure Mini giá 2.190.000đ, giao đến số 12 ngõ 45 Hào Nam, Đống Đa, Hà Nội và thanh toán khi nhận hàng nhé. Máy đang còn hàng, giao miễn phí; dự kiến giao trong 1–2 ngày làm việc ạ. Chị xác nhận giúp em đơn này nhé?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-MINI",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AP-MINI",
+            "in_stock": true,
+            "qty": 8
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-MINI",
+            "qty": 1,
+            "customer_phone": "0976158464",
+            "address": "12 ngõ 45 Hào Nam, Đống Đa, Hà Nội",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-AP-MINI",
+            "list_price_vnd": 2190000,
+            "final_price_vnd": 2190000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S173-T007",
+      "speaker": "C",
+      "text": "Chị xác nhận rồi mà em, lên đơn giúp chị nhé.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "phương thức thanh toán",
+            "kind": "confirm"
+          },
+          {
+            "slot": "đơn hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S173-T008",
+      "speaker": "A",
+      "text": "Đơn của chị Thu đã tạo thành công, mã OD600011 ạ. Dự kiến giao ngày 22/10; vì đơn COD trên 2.000.000đ, bên em sẽ gọi xác nhận trước khi giao nhé.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0976158464",
+            "sku": "SKU-AP-MINI",
+            "qty": 1,
+            "price_vnd": 2190000,
+            "payment": "COD",
+            "address": "12 ngõ 45 Hào Nam, Đống Đa, Hà Nội",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600011",
+            "status": "created",
+            "total_vnd": 2190000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S173-T009",
+      "speaker": "C",
+      "text": "Ừ, chị biết rồi, cảm ơn em nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked order.create: address_unknown",
+    "blocked order.create: read_back_price",
+    "blocked customer turn repeating an earlier turn"
+  ],
+  "simulator_log": {
+    "scenario_id": "J075",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      2,
+      2
+    ],
+    "outcome": "chot_don",
+    "n_turns": 9,
+    "ended_by": "customer"
+  }
+}

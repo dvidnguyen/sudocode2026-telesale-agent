@@ -13,7 +13,7 @@ from simulator.llm.types import LLMClient
 
 def create_llm_client(provider: ProviderName) -> LLMClient:
     config = get_provider_config(provider)
-    if provider == "openai":
+    if provider in ("openai", "openai2"):
         return OpenAIProvider(config)
     if provider == "deepseek":
         return DeepSeekProvider(config)

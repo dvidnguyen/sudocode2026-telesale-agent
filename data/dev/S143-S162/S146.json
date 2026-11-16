@@ -1,0 +1,339 @@
+{
+  "session_id": "S146",
+  "journey_id": "J062",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C049",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0928144976",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-MB-PUMP2",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S146-T001",
+      "speaker": "C",
+      "text": "Alo em, anh chốt lại 3 món đó nha, còn xe đẩy thì bỏ đi, giao về 120 Lý Tự Trọng, quận 1, TP.HCM. Anh muốn nhận hàng rồi thanh toán, nếu hông được thì anh chuyển khoản cũng được, em lên đơn giúp anh luôn nha.",
+      "spoken_text": "Alo em, anh chốt lại ba món đó nha, còn xe đẩy thì bỏ đi, giao về một trăm hai mươi Lý Tự Trọng, quận một, thành phố Hồ Chí Minh. Anh muốn nhận hàng rồi thanh toán, nếu hông được thì anh chuyển khoản cũng được, em lên đơn giúp anh luôn nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "59d03d2afe82",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S146-T002",
+      "speaker": "A",
+      "text": "Dạ anh, 3 món còn lại hôm nay là máy hút sữa Medela Swing Maxi 5.990.000đ, máy tiệt trùng sấy khô Moaz Bebe 1.890.000đ, máy hâm sữa Fatz 4 chức năng 490.000đ; tổng 8.370.000đ, có freeship và COD 0đ ạ. Giao về 120 Lý Tự Trọng, quận 1, TP.HCM, thanh toán COD được; nếu anh muốn chuyển khoản thì em cũng làm được ạ. Anh đồng ý thì em lên đơn ngay cho anh nhé?",
+      "spoken_text": "Dạ anh, ba món còn lại hôm nay là máy hút sữa mê đê la xuynh mác xi năm triệu chín trăm chín mươi nghìn, máy tiệt trùng sấy khô mo át bê bê một triệu tám trăm chín mươi nghìn, máy hâm sữa phát bốn chức năng bốn trăm chín mươi nghìn; tổng tám triệu ba trăm bảy mươi nghìn, có freeship và cê ô đê không đồng ạ. Giao về một trăm hai mươi Lý Tự Trọng, quận một, thành phố Hồ Chí Minh, thanh toán cê ô đê được; nếu anh muốn chuyển khoản thì em cũng làm được ạ. Anh đồng ý thì em lên đơn ngay cho anh nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4d14551e22a3",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        },
+        {
+          "kind": "money",
+          "source": "1.890.000đ",
+          "spoken": "một triệu tám trăm chín mươi nghìn",
+          "value": 1890000
+        },
+        {
+          "kind": "money",
+          "source": "490.000đ",
+          "spoken": "bốn trăm chín mươi nghìn",
+          "value": 490000
+        },
+        {
+          "kind": "money",
+          "source": "8.370.000đ",
+          "spoken": "tám triệu ba trăm bảy mươi nghìn",
+          "value": 8370000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-STER",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-STER",
+            "in_stock": true,
+            "qty": 10
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-MON",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-MB-MON",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-MB-PUMP2",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-STER",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0928144976",
+            "address": "120 Lý Tự Trọng, quận 1, TP.HCM",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-MB-PUMP2",
+                "list_price_vnd": 5990000,
+                "final_price_vnd": 5990000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-MB-STER",
+                "list_price_vnd": 1890000,
+                "final_price_vnd": 1890000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 2,
+                "sku": "SKU-MB-MON",
+                "list_price_vnd": 490000,
+                "final_price_vnd": 490000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-MB-PUMP2",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  5990000
+                ],
+                "line_total_vnd": 5990000
+              },
+              {
+                "sku": "SKU-MB-STER",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1890000
+                ],
+                "line_total_vnd": 1890000
+              },
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  490000
+                ],
+                "line_total_vnd": 490000
+              }
+            ],
+            "total_vnd": 8370000,
+            "order_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S146-T003",
+      "speaker": "C",
+      "text": "Ok em, lên đơn giúp anh luôn nha.",
+      "spoken_text": "ok em, lên đơn giúp anh luôn nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "58302c8d5203",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S146-T004",
+      "speaker": "A",
+      "text": "Dạ anh, em đã lên đơn rồi ạ. Mã đơn của anh là OD600010, tổng 8.370.000đ, dự kiến giao 20/10; đơn COD trên 2.000.000đ nên bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_text": "Dạ anh, em đã lên đơn rồi ạ. Mã đơn của anh là ô đê sáu trăm nghìn không trăm mười, tổng tám triệu ba trăm bảy mươi nghìn, dự kiến giao hai mươi tháng mười; đơn cê ô đê trên hai triệu nên bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b6e3cfd628e5",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600010",
+          "spoken": "ô đê sáu trăm nghìn không trăm mười",
+          "value": "OD600010"
+        },
+        {
+          "kind": "money",
+          "source": "8.370.000đ",
+          "spoken": "tám triệu ba trăm bảy mươi nghìn",
+          "value": 8370000
+        },
+        {
+          "kind": "date",
+          "source": "20/10",
+          "spoken": "hai mươi tháng mười",
+          "value": "20/10"
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0928144976",
+            "lines": [
+              {
+                "sku": "SKU-MB-PUMP2",
+                "qty": 1,
+                "price_vnd": 5990000
+              },
+              {
+                "sku": "SKU-MB-STER",
+                "qty": 1,
+                "price_vnd": 1890000
+              },
+              {
+                "sku": "SKU-MB-MON",
+                "qty": 1,
+                "price_vnd": 490000
+              }
+            ],
+            "payment": "COD",
+            "address": "120 Lý Tự Trọng, quận 1, TP.HCM",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "order_id": "OD600010",
+            "status": "created",
+            "total_vnd": 8370000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-20"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S146-T005",
+      "speaker": "C",
+      "text": "Ok em, vậy để anh chờ bên giao gọi xác nhận nha.",
+      "spoken_text": "ok em, vậy để anh chờ bên giao gọi xác nhận nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2c8d72aaafa7",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked order.create: read_back_price, read_back_address",
+    "blocked stale price [8370000] (product not quoted again this session)",
+    "blocked stale price [8370000] (product not quoted again this session)"
+  ],
+  "simulator_log": {
+    "scenario_id": "J062",
+    "call": "call_2",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chot_don",
+    "n_turns": 5,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Adam",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

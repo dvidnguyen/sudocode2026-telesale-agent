@@ -18,10 +18,9 @@ import re
 import unicodedata
 from pathlib import Path
 
-from core.speech import normalize
 from core.speech.entities import extract_entities
 from core.speech.tn import load_lexicon
-from simulator.audio.spoken import check_turn, src_hash
+from simulator.audio.spoken import check_turn, spoken_tn, src_hash
 
 DATA_ROOT = Path(__file__).resolve().parents[2] / "data"
 DEV_DIR = DATA_ROOT / "dev"
@@ -76,7 +75,7 @@ def build_dialogue(rec: dict, skus: dict[str, str]) -> tuple[dict, dict]:
             continue
         if t.get("spoken_src_sha1") != src_hash(t["text"]):
             problems.append(f"{t['turn_id']}: text changed after spoken_text was made")
-        errs = check_turn(t["text"], normalize(t["text"], t["spoken_dialect"]), t["spoken_text"], t["spoken_dialect"])
+        errs = check_turn(t["text"], spoken_tn(t["text"], t["spoken_dialect"]), t["spoken_text"], t["spoken_dialect"])
         if errs and t.get("spoken_status") != "fallback_tn":
             problems.append(f"{t['turn_id']}: {errs}")
         if t["turn_id"] not in timing:
@@ -98,7 +97,7 @@ def build_dialogue(rec: dict, skus: dict[str, str]) -> tuple[dict, dict]:
         "agent_gender": rec["agent"]["gender"], "agent_region": rec["agent"]["dialect"],
         "scenario_ref": f"{session['journey_id']} call_{session['session_no']}",
         "noisy": False,
-        "note": f"TTS ZeroTTS: agent {rec['agent']['voice']}, khách {rec['customer']['voice']}; "
+        "note": f"TTS VieNeu-TTS v3 Turbo: agent {rec['agent']['voice']}, khách {rec['customer']['voice']}; "
                 f"session region {session['region']}, outcome {session.get('outcome')}",
         "audio": rec["wav"], "duration_sec": rec["duration_sec"],
         "turns": turns,
@@ -122,7 +121,7 @@ def build() -> dict:
             json.dumps(segs, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     gt = {
         "description": f"Bộ ASR của team: {len(dialogues)} hội thoại hotline từ data/dev, lời nói tạo bằng "
-                       "simulator.audio.spoken, audio bằng ZeroTTS (simulator.audio.synth). Cùng format asr/ground_truth.json của BTC.",
+                       "simulator.audio.spoken, audio bằng VieNeu-TTS v3 Turbo (simulator.audio.synth). Cùng format asr/ground_truth.json của BTC.",
         "hypotheses_format": "asr_team/hypotheses.json = {\"<id>\": {\"text\": \"...\", \"entities\": {...}, "
                              "\"turns\": [{\"idx\": 1, \"speaker\": \"A|C\", \"start\": 0.0, \"end\": 3.2, \"text\": \"...\", \"entities\": {...}}]}}",
         "normalization_rule": NORMALIZATION_RULE,

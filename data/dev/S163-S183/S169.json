@@ -1,0 +1,208 @@
+{
+  "session_id": "S169",
+  "journey_id": "J073",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C010",
+  "persona_id": "khach_da_mua_doi_size",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0993186032",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-MB-STER",
+  "audio_required": true,
+  "planned_outcome": "chua_mua",
+  "outcome": "tu_choi",
+  "outcome_source": "customer",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S169-T001",
+      "speaker": "C",
+      "text": "Alo em, anh nhận máy rồi, còn nguyên hộp mà người nhà vừa tặng cái giống vậy nên anh muốn trả lấy lại tiền. Bình sữa mua chỗ khác bóc seal rồi thì shop có nhận đổi trả không em?",
+      "spoken_text": "Alo em, anh nhận máy rồi, còn nguyên hộp mà người nhà vừa tặng cái giống vậy nên anh muốn trả lấy lại tiền. Bình sữa mua chỗ khác bóc seal rồi thì shop có nhận đổi trả không em?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9019f0b05d63",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S169-T002",
+      "speaker": "A",
+      "text": "Máy tiệt trùng được trả trong 7 ngày kể từ ngày anh ký nhận, nếu còn nguyên tem, hộp và chưa qua sử dụng; đơn COD hoàn tiền qua chuyển khoản sau khi shop nhận và kiểm tra hàng. Bình sữa mua ở nơi khác shop em không nhận đổi trả nếu đã bóc seal; anh nhận máy ngày nào và máy đã qua sử dụng chưa ạ?",
+      "spoken_text": "Máy tiệt trùng được trả trong bảy ngày kể từ ngày anh ký nhận, nếu còn nguyên tem, hộp và chưa qua sử dụng; đơn cê ô đê hoàn tiền qua chuyển khoản sau khi shop nhận và kiểm tra hàng. Bình sữa mua ở nơi khác shop em không nhận đổi trả nếu đã bóc seal; anh nhận máy ngày nào và máy đã qua sử dụng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9760ca7e593d",
+      "spoken_entities": [],
+      "tool_calls": [
+        {
+          "name": "order.status",
+          "args": {
+            "order_id": "OD600006"
+          },
+          "result": {
+            "orders": [
+              {
+                "order_id": "OD600006",
+                "customer_phone": "0993186032",
+                "sku": "SKU-MB-STER",
+                "lines": [
+                  {
+                    "sku": "SKU-MB-STER",
+                    "price_vnd": 1890000
+                  }
+                ],
+                "qty": 1,
+                "price_vnd": 1890000,
+                "total_vnd": 1890000,
+                "promos": [
+                  "COD-0",
+                  "MOM-FREESHIP"
+                ],
+                "payment": "COD",
+                "address": "40 Lê Văn Sỹ, phường 13, quận 3, TP.HCM",
+                "created_on": "2026-10-15",
+                "status": "created"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S169-T003",
+      "speaker": "C",
+      "text": "Máy anh chưa mở hộp, ngày nhận thì anh không nhớ chính xác, em kiểm tra đơn giúp anh nha.",
+      "spoken_text": "Máy anh chưa mở hộp, ngày nhận thì anh không nhớ chính xác, em kiểm tra đơn giúp anh nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "fcef5ea4e4fe",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S169-T004",
+      "speaker": "A",
+      "text": "Em kiểm tra đơn rồi, shop đã lên lịch lấy máy về. Đơn COD sẽ được hoàn 1.890.000đ qua chuyển khoản trong 3–5 ngày làm việc sau khi shop nhận và kiểm tra hàng đạt điều kiện ạ.",
+      "spoken_text": "Em kiểm tra đơn rồi, shop đã lên lịch lấy máy về. Đơn cê ô đê sẽ được hoàn một triệu tám trăm chín mươi nghìn qua chuyển khoản trong ba đến năm ngày làm việc sau khi shop nhận và kiểm tra hàng đạt điều kiện ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "6248bb298356",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.890.000đ",
+          "spoken": "một triệu tám trăm chín mươi nghìn",
+          "value": 1890000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.update",
+          "args": {
+            "order_id": "OD600006",
+            "action": "return",
+            "reason": "Máy còn nguyên hộp, chưa mở; người nhà tặng máy giống vậy. Khách không nhớ chính xác ngày nhận hàng.",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600006",
+            "action": "return",
+            "reason": "Máy còn nguyên hộp, chưa mở; người nhà tặng máy giống vậy. Khách không nhớ chính xác ngày nhận hàng.",
+            "refund_vnd": 1890000,
+            "refund_days": "3-5 ngày làm việc",
+            "status": "pickup_scheduled"
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-STER",
+            "customer_phone": "0993186032",
+            "address": "40 Lê Văn Sỹ, phường 13, quận 3, TP.HCM",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-MB-STER",
+            "list_price_vnd": 1890000,
+            "final_price_vnd": 1890000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S169-T005",
+      "speaker": "C",
+      "text": "Ừ, vậy em kiểm tra giúp anh nha. Bình sữa bóc seal thì anh biết rồi, cảm ơn em.",
+      "spoken_text": "Ừ, vậy em kiểm tra giúp anh nha. Bình sữa bóc seal thì anh biết rồi, cảm ơn em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1dd45e436504",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked stale price [1890000] (product not quoted again this session)",
+    "outcome tu_choi != planned chua_mua"
+  ],
+  "simulator_log": {
+    "scenario_id": "J073",
+    "call": "call_2",
+    "persona_id": "khach_da_mua_doi_size",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "tu_choi",
+    "n_turns": 5,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Adam",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

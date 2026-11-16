@@ -1,0 +1,220 @@
+{
+  "session_id": "S157",
+  "journey_id": "J068",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C021",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0901304118",
+  "call_date": "2026-10-23",
+  "target_sku": "SKU-AF-XM",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S157-T001",
+      "speaker": "C",
+      "text": "Alo em, nồi chiên không dầu Xiaomi 4.5L giá bao nhiêu?",
+      "spoken_text": "Alo em, nồi chiên không dầu xao mi bốn phẩy năm lít giá bao nhiêu?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b44ae58b32bd",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S157-T002",
+      "speaker": "A",
+      "text": "Nồi chiên Xiaomi 4.5L hiện giá 1.590.000đ, bảo hành 12 tháng chị nhé.",
+      "spoken_text": "Nồi chiên xao mi bốn phẩy năm lít hiện giá một triệu năm trăm chín mươi nghìn, bảo hành mười hai tháng chị nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5796acd8e042",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        },
+        {
+          "kind": "money",
+          "source": "1.590.000đ",
+          "spoken": "một triệu năm trăm chín mươi nghìn",
+          "value": 1590000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Xiaomi 4.5L"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AF-XM",
+                "name": "Nồi chiên không dầu Xiaomi 4.5L",
+                "category": "gia-dung/noi-chien",
+                "list_price_vnd": 1590000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-XM",
+            "customer_phone": "0901304118",
+            "on": "2026-10-23"
+          },
+          "result": {
+            "sku": "SKU-AF-XM",
+            "list_price_vnd": 1590000,
+            "final_price_vnd": 1590000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S157-T003",
+      "speaker": "C",
+      "text": "Ừ, để chị hỏi ông xã đã, sáng thứ Hai 26/10 lúc 9 giờ em gọi lại chị nhé.",
+      "spoken_text": "Ừ, để chị hỏi ông xã đã, sáng thứ Hai hai mươi sáu tháng mười lúc chín giờ em gọi lại chị nhé.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a34cfb4c949e",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "26/10",
+          "spoken": "hai mươi sáu tháng mười",
+          "value": "26/10"
+        },
+        {
+          "kind": "time",
+          "source": "9 giờ",
+          "spoken": "chín giờ",
+          "value": "09:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S157-T004",
+      "speaker": "A",
+      "text": "Lịch thứ Hai 26/10 trúng ngày shop nghỉ nên em đã dời sang thứ Ba 27/10 lúc 9 giờ sáng, em sẽ gọi chị lúc đó nhé.",
+      "spoken_text": "Lịch thứ Hai hai mươi sáu tháng mười trúng ngày shop nghỉ nên em đã dời sang thứ Ba hai mươi bảy tháng mười lúc chín giờ sáng, em sẽ gọi chị lúc đó nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "35c32b30b4d1",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "26/10",
+          "spoken": "hai mươi sáu tháng mười",
+          "value": "26/10"
+        },
+        {
+          "kind": "date",
+          "source": "27/10",
+          "spoken": "hai mươi bảy tháng mười",
+          "value": "27/10"
+        },
+        {
+          "kind": "time",
+          "source": "9 giờ",
+          "spoken": "chín giờ",
+          "value": "09:00"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0901304118",
+            "callback_at": "2026-10-26T09:00",
+            "note": "Gọi lại chị Yến về nồi chiên Xiaomi 4.5L"
+          },
+          "result": {
+            "callback_id": "CB0005",
+            "customer_phone": "0901304118",
+            "callback_at": "2026-10-27T09:00",
+            "moved_from": "2026-10-26T09:00",
+            "note": "Gọi lại chị Yến về nồi chiên Xiaomi 4.5L"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J068",
+    "call": "call_1",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 4,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

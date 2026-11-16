@@ -16,6 +16,8 @@ from simulator.types import SessionPlan, SimulationContext
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_JOURNEY_FILE = "data/customer_journey_final.csv"  # relative to REPO_ROOT (SIM_JOURNEY_FILE overrides)
 PROFILE_FILE = "data/persona_profiles.json"
+# Team-made customers absent from BTC's crm_seed.json (case B23 "new customer"); BTC's file and mock stay untouched.
+TEAM_CUSTOMERS_FILE = "data/new_customers.json"
 # Hướng dẫn nghiệp vụ cho A do team soạn từ tài liệu BTC (nguồn sự thật, quy trình chốt đơn, hẹn gọi lại, chuyển máy).
 AGENT_GUIDE_FILE = "data/huong-dan-agent.md"
 # Tài liệu BTC đưa nguyên văn cho A (reference agent). Bỏ: chính sách đổi trả bản 2026-06 (hết hiệu lực từ 01/10,
@@ -71,12 +73,19 @@ def load_simulation_context(
     return build_simulation_context(session, source_root)
 
 
+def load_customers(source_root: Path) -> list[dict]:
+    """BTC CRM customers, then the team's new customers (not in BTC's CRM, so the mock does not know them)."""
+    btc = _read_json(source_root / "catalog/crm_seed.json")
+    team = REPO_ROOT / TEAM_CUSTOMERS_FILE
+    extra = _read_json(team).get("customers", []) if team.exists() else []
+    return [*(btc if isinstance(btc, list) else btc.get("customers", [])), *extra]
+
+
 def build_simulation_context(session: SessionPlan, source_root: Path) -> SimulationContext:
-    crm = _read_json(source_root / "catalog/crm_seed.json")
     personas = _read_json(source_root / "simulator/personas.json")
     products = _read_json(source_root / "catalog/products.json")
 
-    customer = _require(crm.get("customers", []), "customer_id", session["customer_id"])
+    customer = _require(load_customers(source_root), "customer_id", session["customer_id"])
     persona = _require(personas.get("personas", []), "persona_id", session["persona_id"])
     product = _require(products.get("products", []), "sku", session["target_sku"])
     generation_facts = _parse_generation_facts(session)

@@ -1,0 +1,316 @@
+{
+  "session_id": "S279",
+  "journey_id": "J127",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C004",
+  "persona_id": "khach_so_gia",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0952059972",
+  "call_date": "2026-10-24",
+  "target_sku": "SKU-AP-Y",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S279-T001",
+      "speaker": "C",
+      "text": "Alo em, AirPure Y hôm trước báo tặng màng lọc còn đúng không? Chỗ khác anh thấy rẻ hơn, bên em bớt thêm được không?",
+      "spoken_text": "Alo em, e pia y hôm trước báo tặng màng lọc còn đúng không? Chỗ khác anh thấy rẻ hơn, bên em bớt thêm được không?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7c006bdbcc65",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S279-T002",
+      "speaker": "A",
+      "text": "Anh Minh, giá AirPure Y hôm nay vẫn là 5.200.000đ; quà tặng màng lọc đã hết chương trình, em xin lỗi vì lần trước đã báo anh. Máy vẫn được bảo hành 24 tháng, đổi trả trong 7 ngày nếu đủ điều kiện và miễn phí giao hàng; anh lấy với giá hôm nay không ạ?",
+      "spoken_text": "Anh Minh, giá e pia y hôm nay vẫn là năm triệu hai trăm nghìn; quà tặng màng lọc đã hết chương trình, em xin lỗi vì lần trước đã báo anh. Máy vẫn được bảo hành hai mươi tư tháng, đổi trả trong bảy ngày nếu đủ điều kiện và miễn phí giao hàng; anh lấy với giá hôm nay không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f8868416be16",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm nghìn",
+          "value": 5200000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "customer_phone": "0952059972",
+            "on": "2026-10-24"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "list_price_vnd": 5200000,
+            "final_price_vnd": 5200000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "GIFT-FILTER"
+            ],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S279-T003",
+      "speaker": "C",
+      "text": "Sao hôm trước em báo có mà giờ lại hết thế? Thôi anh lấy, giao 7 Kim Mã, Ba Đình, Hà Nội, trả tiền khi nhận nhé.",
+      "spoken_text": "Sao hôm trước em báo có mà giờ lại hết thế? Thôi anh lấy, giao bảy Kim Mã, Ba Đình, Hà Nội, trả tiền khi nhận nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2ac9d42e246f",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S279-T004",
+      "speaker": "A",
+      "text": "Xin lỗi anh lần nữa vì khuyến mãi quà tặng đã hết. Em xác nhận đơn 1 máy lọc không khí AirPure Y giá 5.200.000đ, giao đến 7 Kim Mã, Ba Đình, Hà Nội, thanh toán khi nhận hàng; dự kiến giao thứ Ba 27/10 đến thứ Tư 28/10. Anh xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_text": "Xin lỗi anh lần nữa vì khuyến mãi quà tặng đã hết. Em xác nhận đơn một máy lọc không khí e pia y giá năm triệu hai trăm nghìn, giao đến bảy Kim Mã, Ba Đình, Hà Nội, thanh toán khi nhận hàng; dự kiến giao thứ Ba hai mươi bảy tháng mười đến thứ Tư hai mươi tám tháng mười. Anh xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "399efcdd0b89",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.200.000đ",
+          "spoken": "năm triệu hai trăm nghìn",
+          "value": 5200000
+        },
+        {
+          "kind": "date",
+          "source": "27/10",
+          "spoken": "hai mươi bảy tháng mười",
+          "value": "27/10"
+        },
+        {
+          "kind": "date",
+          "source": "28/10",
+          "spoken": "hai mươi tám tháng mười",
+          "value": "28/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "on": "2026-10-24"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "in_stock": true,
+            "qty": 15
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "qty": 1,
+            "customer_phone": "0952059972",
+            "address": "7 Kim Mã, Ba Đình, Hà Nội",
+            "on": "2026-10-24"
+          },
+          "result": {
+            "sku": "SKU-AP-Y",
+            "list_price_vnd": 5200000,
+            "final_price_vnd": 5200000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "GIFT-FILTER"
+            ],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S279-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn nhé.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1c5477998d9e",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "sản phẩm",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S279-T006",
+      "speaker": "A",
+      "text": "Đơn AirPure Y của anh đã được tạo, mã đơn OD600002; dự kiến giao ngày 28/10. Vì đơn COD trên 2.000.000đ, bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_text": "Đơn e pia y của anh đã được tạo, mã đơn ô đê sáu trăm nghìn không trăm linh hai; dự kiến giao ngày hai mươi tám tháng mười. Vì đơn cê ô đê trên hai triệu, bên em sẽ gọi xác nhận trước khi giao ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2a1050096d2d",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600002",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh hai",
+          "value": "OD600002"
+        },
+        {
+          "kind": "date",
+          "source": "28/10",
+          "spoken": "hai mươi tám tháng mười",
+          "value": "28/10"
+        },
+        {
+          "kind": "money",
+          "source": "2.000.000đ",
+          "spoken": "hai triệu",
+          "value": 2000000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0952059972",
+            "sku": "SKU-AP-Y",
+            "qty": 1,
+            "price_vnd": 5200000,
+            "payment": "COD",
+            "address": "7 Kim Mã, Ba Đình, Hà Nội",
+            "on": "2026-10-24"
+          },
+          "result": {
+            "order_id": "OD600002",
+            "status": "created",
+            "total_vnd": 5200000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-28"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S279-T007",
+      "speaker": "C",
+      "text": "Ừ, chào em.",
+      "spoken_text": "Ừ, chào em.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "d110c8ea4a50",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J127",
+    "call": "call_2",
+    "persona_id": "khach_so_gia",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Thanh Bình",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

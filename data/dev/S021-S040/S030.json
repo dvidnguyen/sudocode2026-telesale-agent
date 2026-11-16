@@ -12,81 +12,19 @@
   "target_sku": "SKU-AF-6L",
   "audio_required": true,
   "planned_outcome": "chua_mua",
-  "outcome": "chua_mua",
-  "outcome_source": "simulator",
+  "outcome": "tu_choi",
+  "outcome_source": "customer",
   "ended_by": "customer",
-  "n_turns": 7,
+  "n_turns": 3,
   "turns": [
     {
       "turn_id": "S030-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước chị có hỏi con Philips 6.2L đó. Lòng nồi của nó có loại thay thế riêng hông em?",
-      "spoken_text": "Alo em, hôm trước chị có hỏi con phi líp sáu phẩy hai lít đó. Lòng nồi của nó có loại thay thế riêng hông em?",
+      "text": "Alo em, cái Philips 6.2L này có lòng nồi thay thế không vậy? Với so với loại 4L thì nó tốn điện hơn bao nhiêu nè.",
+      "spoken_text": "Alo em, cái phi líp sáu phẩy hai lít này có lòng nồi thay thế không vậy? Với so với loại bốn lít thì nó tốn điện hơn bao nhiêu nè.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "f6d99e6a70c0",
-      "spoken_entities": [
-        {
-          "kind": "unit",
-          "source": "6.2L",
-          "spoken": "sáu phẩy hai lít",
-          "value": 6.2
-        }
-      ],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S030-T002",
-      "speaker": "A",
-      "text": "Dạ chị Vy, em đang kiểm tra lại phần phụ kiện của nồi Philips 6.2L ạ. Hiện em chưa có thông tin về lòng nồi thay thế riêng cho mẫu này, em ghi nhận và báo lại chị qua Zalo nhé?",
-      "spoken_text": "Dạ chị Vy, em đang kiểm tra lại phần phụ kiện của nồi phi líp sáu phẩy hai lít ạ. Hiện em chưa có thông tin về lòng nồi thay thế riêng cho mẫu này, em ghi nhận và báo lại chị qua da lô nha?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "2dbe947ef276",
-      "spoken_entities": [
-        {
-          "kind": "unit",
-          "source": "6.2L",
-          "spoken": "sáu phẩy hai lít",
-          "value": 6.2
-        }
-      ],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S030-T003",
-      "speaker": "C",
-      "text": "Vậy so với loại 4L thì con này tốn điện hơn bao nhiêu em?",
-      "spoken_text": "Vậy so với loại bốn lít thì con này tốn điện hơn bao nhiêu em?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "583fa6374c9a",
-      "spoken_entities": [
-        {
-          "kind": "unit",
-          "source": "4L",
-          "spoken": "bốn lít",
-          "value": 4
-        }
-      ],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S030-T004",
-      "speaker": "A",
-      "text": "Dạ chị Vy, em chưa có thông tin so sánh mức tốn điện giữa Philips 6.2L và bản 4L ạ. Nếu chị muốn, em ghi nhận để kiểm tra lại rồi báo chị qua Zalo nhé?",
-      "spoken_text": "Dạ chị Vy, em chưa có thông tin so sánh mức tốn điện giữa phi líp sáu phẩy hai lít và bản bốn lít ạ. Nếu chị muốn, em ghi nhận để kiểm tra lại rồi báo chị qua da lô nha?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "6de3ab19a559",
+      "spoken_src_sha1": "49b2bb839b1d",
       "spoken_entities": [
         {
           "kind": "unit",
@@ -101,17 +39,6 @@
           "value": 4
         }
       ],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S030-T005",
-      "speaker": "C",
-      "text": "Ok em, vậy để chị xem thêm nha.",
-      "spoken_text": "ok em, vậy để chị xem thêm nha.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "7bda04ead252",
-      "spoken_entities": [],
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -119,24 +46,55 @@
       }
     },
     {
-      "turn_id": "S030-T006",
+      "turn_id": "S030-T002",
       "speaker": "A",
-      "text": "Dạ chị Vy, em ghi nhận ạ. Khi chị tiện, em gọi lại cho chị vào khung giờ nào để em báo tiếp thông tin qua Zalo ạ?",
-      "spoken_text": "Dạ chị Vy, em ghi nhận ạ. Khi chị tiện, em gọi lại cho chị vào khung giờ nào để em báo tiếp thông tin qua da lô ạ?",
-      "spoken_dialect": "nam",
+      "text": "Dạ chị Vy, em chưa có thông tin về lòng nồi thay thế riêng của mẫu này ạ. Còn công suất thì Philips 6.2L là 2.000W, loại 4L là 1.400W nên mẫu này cao hơn 600W ạ. Chị có muốn em báo luôn giá hôm nay của mẫu này không ạ?",
+      "spoken_text": "Dạ chị Vy, em chưa có thông tin về lòng nồi thay thế riêng của mẫu này ạ. Còn công suất thì phi líp sáu phẩy hai lít là hai nghìn oát, loại bốn lít là một nghìn bốn trăm oát nên mẫu này cao hơn sáu trăm oát ạ. Chị có muốn em báo luôn giá hôm nay của mẫu này không ạ?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "c23193888873",
-      "spoken_entities": [],
+      "spoken_src_sha1": "897253d812c7",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "6.2L",
+          "spoken": "sáu phẩy hai lít",
+          "value": 6.2
+        },
+        {
+          "kind": "unit",
+          "source": "2.000W",
+          "spoken": "hai nghìn oát",
+          "value": 2.0
+        },
+        {
+          "kind": "unit",
+          "source": "4L",
+          "spoken": "bốn lít",
+          "value": 4
+        },
+        {
+          "kind": "unit",
+          "source": "1.400W",
+          "spoken": "một nghìn bốn trăm oát",
+          "value": 1.4
+        },
+        {
+          "kind": "unit",
+          "source": "600W",
+          "spoken": "sáu trăm oát",
+          "value": 600
+        }
+      ],
       "tool_calls": []
     },
     {
-      "turn_id": "S030-T007",
+      "turn_id": "S030-T003",
       "speaker": "C",
-      "text": "Thôi khỏi em, chị tự coi thêm rồi tính sau. Cảm ơn em nha.",
-      "spoken_text": "Thôi khỏi em, chị tự coi thêm rồi tính sau. Cảm ơn em nha.",
+      "text": "Ok em, để chị xem thêm nha.",
+      "spoken_text": "ok em, để chị xem thêm nha.",
       "spoken_dialect": "nam",
       "spoken_status": "ok",
-      "spoken_src_sha1": "c43889333c86",
+      "spoken_src_sha1": "92477612ab02",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -145,7 +103,9 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "outcome tu_choi != planned chua_mua"
+  ],
   "simulator_log": {
     "scenario_id": "J015",
     "call": "call_2",
@@ -154,25 +114,23 @@
     "patience_trace": [
       4,
       4,
-      4,
-      4,
       4
     ],
-    "outcome": "chua_mua",
-    "n_turns": 7,
+    "outcome": "tu_choi",
+    "n_turns": 3,
     "ended_by": "customer"
   },
   "audio": {
     "agent": {
-      "voice": "anhquan",
-      "dialect": "nam",
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
       "gender": "m"
     },
     "customer": {
-      "voice": "thanhvy",
+      "voice": "Mỹ Duyên",
       "dialect": "nam",
       "gender": "f"
     },
-    "spoken_by": "openai/gpt-6-luna"
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

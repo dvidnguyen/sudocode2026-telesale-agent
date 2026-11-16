@@ -12,15 +12,15 @@
   "target_sku": "SKU-AP-PRO",
   "audio_required": false,
   "planned_outcome": "hen_goi_lai",
-  "outcome": "tu_choi",
-  "outcome_source": "simulator",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 13,
+  "n_turns": 10,
   "turns": [
     {
       "turn_id": "S134-T001",
       "speaker": "C",
-      "text": "Em ơi, cái máy lọc AirPure Pro dùng cho phòng khách 45m2 giá bn? Có giảm ko em?",
+      "text": "Em báo anh giá cái AirPure Pro cho phòng 45m2 với, có giảm chi không?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,12 +30,12 @@
     {
       "turn_id": "S134-T002",
       "speaker": "A",
-      "text": "Dạ AirPure Pro dùng tốt cho phòng 45m² đó anh, giá sau ưu đãi hôm nay là 7.690.000đ. Hiện máy đang có khuyến mãi giảm 300.000đ và miễn phí thu hộ ạ.",
+      "text": "Dạ anh Tiến, AirPure Pro cho phòng 45m2 đang còn hàng 8 máy. Giá hôm nay là 7.690.000đ, đã gồm giảm 300.000đ và miễn phí giao ạ.",
       "tool_calls": [
         {
           "name": "catalog.search",
           "args": {
-            "sku": "SKU-AP-PRO"
+            "query": "AirPure Pro"
           },
           "result": {
             "items": [
@@ -51,16 +51,94 @@
                   "child_safe_lock": true
                 },
                 "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-P",
+                "name": "Màng lọc thay thế AirPure Pro",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 990000,
+                "attributes": {},
+                "variants": []
               }
             ],
-            "total": 1
+            "total": 2
           }
         },
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-AP-PRO",
-            "qty": 1,
+            "customer_phone": "0994157718",
+            "on": "2026-10-28"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "list_price_vnd": 7990000,
+            "final_price_vnd": 7690000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "AIR-OCT",
+                "type": "fixed",
+                "discount_vnd": 300000
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "AIR-2ND-50",
+                "reason": "min_qty"
+              },
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              },
+              {
+                "promo_code": "TRADE-IN-AP",
+                "reason": "requires_owned_sku"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "on": "2026-10-28"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "in_stock": true,
+            "qty": 8
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S134-T003",
+      "speaker": "C",
+      "text": "Ủa sao hôm trước anh hỏi chỗ khác báo khác nữa, giá này là thấp nhất chưa em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S134-T004",
+      "speaker": "A",
+      "text": "Dạ anh Tiến, giá hôm nay là 7.690.000đ cho AirPure Pro ạ. Giá hôm trước khác thì là do khuyến mãi theo thời điểm đã hết, còn giá này là giá hiện tại em báo theo hệ thống.",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-PRO",
             "customer_phone": "0994157718",
             "on": "2026-10-28"
           },
@@ -102,25 +180,9 @@
       ]
     },
     {
-      "turn_id": "S134-T003",
-      "speaker": "C",
-      "text": "Giá đó thấp nhất chưa em? Có giảm thêm chi nữa ko?",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S134-T004",
-      "speaker": "A",
-      "text": "Dạ giá 7.690.000đ là mức tốt nhất hiện tại cho anh rồi ạ, em chưa có chương trình giảm thêm nào khác đang áp được cho mẫu này. Nếu anh muốn, em có thể hỗ trợ chốt đơn luôn ạ.",
-      "tool_calls": []
-    },
-    {
       "turn_id": "S134-T005",
       "speaker": "C",
-      "text": "Ủa sao chỗ khác ngta báo rẻ hơn vậy em? Em coi lại giùm anh coi.",
+      "text": "Ok em, để anh xem thêm đã.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -130,13 +192,13 @@
     {
       "turn_id": "S134-T006",
       "speaker": "A",
-      "text": "Dạ em chưa có thông tin để đối chiếu giá bên khác ạ. Giá em báo là theo chương trình đang áp dụng hôm nay cho anh, nếu anh muốn em có thể kiểm tra lại tồn kho và chốt đơn luôn ạ.",
+      "text": "Dạ anh Tiến, em ghi nhận mình để xem thêm ạ. Khi anh tiện, em gọi lại lúc 10 giờ sáng ngày mai được không ạ?",
       "tool_calls": []
     },
     {
       "turn_id": "S134-T007",
       "speaker": "C",
-      "text": "Bên kia ngta báo 7tr2 à, em coi lại đi chứ sao kỳ vậy?",
+      "text": "10h mai gọi anh nha, đừng gọi sớm quá.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -146,55 +208,44 @@
     {
       "turn_id": "S134-T008",
       "speaker": "A",
-      "text": "Dạ em chưa có thông tin để đối chiếu giá bên khác ạ. Giá em báo là theo chương trình đang áp dụng hôm nay cho anh, nếu anh muốn em kiểm tra lại tồn kho và chốt đơn luôn ạ.",
-      "tool_calls": []
+      "text": "Dạ anh Tiến, em đã hẹn gọi lại lúc 10 giờ sáng ngày 29/10 ạ. Em sẽ không gọi sớm hơn đâu ạ.",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0994157718",
+            "callback_at": "2026-10-29T10:00",
+            "note": "Khách hẹn gọi lại lúc 10h, không gọi sớm quá."
+          },
+          "result": {
+            "callback_id": "CB0107",
+            "customer_phone": "0994157718",
+            "callback_at": "2026-10-29T10:00",
+            "moved_from": null,
+            "note": "Khách hẹn gọi lại lúc 10h, không gọi sớm quá."
+          }
+        }
+      ]
     },
     {
       "turn_id": "S134-T009",
       "speaker": "C",
-      "text": "Ủa em trả lời y chang câu trước là sao? Anh hỏi thiệt, bên kia 7tr2 đó, em tính sao?",
+      "text": "ok em, 10h mai gọi anh nha",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
-        "agent_unresponsive": true
+        "agent_unresponsive": false
       }
     },
     {
       "turn_id": "S134-T010",
       "speaker": "A",
-      "text": "Dạ em chưa có thông tin để đối chiếu giá bên khác ạ. Giá em báo là theo chương trình đang áp dụng hôm nay cho anh, nếu anh muốn em kiểm tra lại tồn kho và chốt đơn luôn ạ.",
+      "text": "Dạ anh Tiến, em đã ghi lịch 10 giờ sáng ngày 29/10 rồi ạ. Em sẽ gọi đúng giờ đó, không gọi sớm hơn đâu ạ.",
       "tool_calls": []
-    },
-    {
-      "turn_id": "S134-T011",
-      "speaker": "C",
-      "text": "Lặp y chang 3 lần rồi đó em. Kêu người có trách nhiệm vô nói chuyện dùm anh.",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": true
-      }
-    },
-    {
-      "turn_id": "S134-T012",
-      "speaker": "A",
-      "text": "{\"tool_calls\":[{\"name\":\"handoff.transfer\",\"args\":{\"brief\":\"customer_phone: 0994157718; customer_name: Tiến; escalation_reason: khách yêu cầu gặp người có trách nhiệm sau khi hỏi về chênh lệch giá với bên khác; conversation_summary: khách hỏi giá AirPure Pro cho phòng 45m2, đã được báo giá sau ưu đãi 7.690.000đ; khách liên tục hỏi đối chiếu với giá bên khác và hiện yêu cầu chuyển người phụ trách; product_advised: Máy lọc không khí AirPure Pro; price_quoted_vnd: 7690000; open_questions: [\\\"khách muốn gặp người phụ trách để trao đổi về giá\\\"], next_action: chuyển máy cho người phụ trách hỗ trợ tiếp; generated_at: 2026-10-28T00:00\"}}}]}",
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S134-T013",
-      "speaker": "C",
-      "text": "Alo, chuyển người vô chưa em? Có ai nghe ko?",
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": true
-      }
     }
   ],
   "warnings": [
-    "S134-T012: reply was not JSON, used raw text",
-    "outcome tu_choi != planned hen_goi_lai"
+    "blocked agent reply repeating an earlier turn"
   ],
   "simulator_log": {
     "scenario_id": "J057",
@@ -207,12 +258,10 @@
       4,
       4,
       4,
-      4,
-      4,
       4
     ],
-    "outcome": "tu_choi",
-    "n_turns": 13,
+    "outcome": "hen_goi_lai",
+    "n_turns": 10,
     "ended_by": "customer"
   }
 }

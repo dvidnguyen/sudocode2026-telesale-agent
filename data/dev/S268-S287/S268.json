@@ -1,0 +1,306 @@
+{
+  "session_id": "S268",
+  "journey_id": "J122",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C021",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0901304118",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-AF-6L",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S268-T001",
+      "speaker": "C",
+      "text": "Alo em, nồi chiên không dầu Xiaomi 4.5L giá bao nhiêu?",
+      "spoken_text": "Alo em, nồi chiên không dầu xao mi bốn phẩy năm lít giá bao nhiêu?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b44ae58b32bd",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S268-T002",
+      "speaker": "A",
+      "text": "Chị Yến ơi, nồi chiên không dầu Xiaomi 4.5L hôm nay giá 1.590.000đ ạ.",
+      "spoken_text": "Chị Yến ơi, nồi chiên không dầu xao mi bốn phẩy năm lít hôm nay giá một triệu năm trăm chín mươi nghìn ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "76b5e0f092b5",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        },
+        {
+          "kind": "money",
+          "source": "1.590.000đ",
+          "spoken": "một triệu năm trăm chín mươi nghìn",
+          "value": 1590000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Xiaomi 4.5L"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AF-XM",
+                "name": "Nồi chiên không dầu Xiaomi 4.5L",
+                "category": "gia-dung/noi-chien",
+                "list_price_vnd": 1590000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-XM",
+            "customer_phone": "0901304118",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-AF-XM",
+            "list_price_vnd": 1590000,
+            "final_price_vnd": 1590000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S268-T003",
+      "speaker": "C",
+      "text": "Nhà chị 6 người, hay nấu nhiều nên chị đổi qua Philips 6.2L. Con đó giá bao nhiêu em, để chị hỏi ông xã đã.",
+      "spoken_text": "Nhà chị sáu người, hay nấu nhiều nên chị đổi qua phi líp sáu phẩy hai lít. Con đó giá bao nhiêu em, để chị hỏi ông xã đã.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f19ecb12cbce",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "6.2L",
+          "spoken": "sáu phẩy hai lít",
+          "value": 6.2
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S268-T004",
+      "speaker": "A",
+      "text": "Nồi Philips 6.2L hôm nay giá 3.990.000đ, được miễn phí giao hàng và bảo hành 12 tháng ạ. Chị hỏi ông xã xong thì em gọi lại lúc nào tiện cho chị?",
+      "spoken_text": "Nồi phi líp sáu phẩy hai lít hôm nay giá ba triệu chín trăm chín mươi nghìn, được miễn phí giao hàng và bảo hành mười hai tháng ạ. Chị hỏi ông xã xong thì em gọi lại lúc nào tiện cho chị?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "ac14fcd966a2",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "6.2L",
+          "spoken": "sáu phẩy hai lít",
+          "value": 6.2
+        },
+        {
+          "kind": "money",
+          "source": "3.990.000đ",
+          "spoken": "ba triệu chín trăm chín mươi nghìn",
+          "value": 3990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Philips 6.2L"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AF-6L",
+                "name": "Nồi chiên không dầu Philips 6.2L",
+                "category": "gia-dung/noi-chien",
+                "list_price_vnd": 3990000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "customer_phone": "0901304118",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "list_price_vnd": 3990000,
+            "final_price_vnd": 3990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S268-T005",
+      "speaker": "C",
+      "text": "Tầm 6 giờ tối em gọi lại chị nhé, chị hỏi ông xã đã.",
+      "spoken_text": "Tầm sáu giờ tối em gọi lại chị nha, chị hỏi ông xã đã.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "12a1c51c9f63",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "6 giờ",
+          "spoken": "sáu giờ",
+          "value": "18:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S268-T006",
+      "speaker": "A",
+      "text": "Dạ, em đã hẹn gọi lại chị lúc 6 giờ tối nay để trao đổi về nồi Philips 6.2L nhé. Em chào chị ạ.",
+      "spoken_text": "Dạ, em đã hẹn gọi lại chị lúc sáu giờ tối nay để trao đổi về nồi phi líp sáu phẩy hai lít nha. Em chào chị ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "95cc47467b35",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "6 giờ",
+          "spoken": "sáu giờ",
+          "value": "18:00"
+        },
+        {
+          "kind": "unit",
+          "source": "6.2L",
+          "spoken": "sáu phẩy hai lít",
+          "value": 6.2
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0901304118",
+            "callback_at": "2026-10-16T18:00",
+            "note": "Gọi lại để trao đổi về nồi chiên không dầu Philips 6.2L sau khi chị hỏi ý kiến ông xã."
+          },
+          "result": {
+            "callback_id": "CB0003",
+            "customer_phone": "0901304118",
+            "callback_at": "2026-10-16T18:00",
+            "moved_from": null,
+            "note": "Gọi lại để trao đổi về nồi chiên không dầu Philips 6.2L sau khi chị hỏi ý kiến ông xã."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J122",
+    "call": "call_1",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

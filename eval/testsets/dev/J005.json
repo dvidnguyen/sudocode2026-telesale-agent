@@ -11,62 +11,20 @@
     "call_1": {
       "call_date": "2026-10-15",
       "channel": "zalo_oa",
-      "customer_goal": "hỏi thông số | so sánh lựa chọn | agent trả lời dựa trên catalog hoặc policy",
+      "customer_goal": "Phòng khách 30m² ở chung cư gần đường lớn. Đọc trên mạng thấy máy này lọc được cả formaldehyde và vi khuẩn, muốn hỏi có đúng không. Chỉ đang tìm hiểu.",
       "customer_turns": [
-        "Em ơi, cái Xiaomi Smart 4 Lite này lọc được phòng 30m2 ko, với có lọc formaldehyde với vi khuẩn thật ko?",
-        "Thế còn vi khuẩn thì sao em, có lọc đc ko?",
-        "Phòng khách 30m2 ở chung cư gần đường lớn ấy em, con này có đủ ko hay nên xem mẫu khác?",
-        "Em lấy thông tin đó ở đâu?"
+        "Em ơi, con Xiaomi Smart 4 Lite này hợp phòng 30m2 ko, với nó lọc được formaldehyde và vi khuẩn thật à?",
+        "Em lấy thông tin đó ở đâu? Với có con nào cùng tầm mà lọc tốt hơn cho phòng 30m2 ko?",
+        "Ok em, để chị xem thêm đã nhé.",
+        "Ok em, 10h mai gọi lại cho chị nhé."
       ],
       "facts_established": {
         "product_advised": "SKU-XM-4L",
-        "price_quoted_vnd": 2990000,
-        "room_area_m2": 30
-      },
-      "expected_outcome": "khac",
-      "channel_identity": "zalo_hương95",
-      "ground_truth_facts": {
-        "price_vnd": 2990000,
-        "freeship": true,
-        "in_stock": true,
-        "warranty_months": 24,
-        "return_days": 7,
-        "_prices": {
-          "SKU-AP-Y": 5200000,
-          "SKU-SS-AX40": 6490000,
-          "SKU-XM-4L": 2990000
-        }
-      },
-      "input_mode": "chat_teencode",
-      "customer_turns_asr": [
-        "Em ơi, cái Xiaomi Smart 4 Lite này lọc được phòng 30m2 ko, với có lọc formaldehyde với vi khuẩn thật ko?",
-        "Thế còn vi khuẩn thì sao em, có lọc đc ko?",
-        "Phòng khách 30m2 ở chung cư gần đường lớn ấy em, con này có đủ ko hay nên xem mẫu khác?",
-        "Em lấy thông tin đó ở đâu?"
-      ],
-      "_dev": {
-        "session_id": "S009",
-        "outcome": "chua_mua",
-        "planned_outcome": "hen_goi_lai",
-        "n_warnings": 1
-      }
-    },
-    "call_2": {
-      "call_date": "2026-10-17",
-      "channel": "zalo_oa",
-      "customer_goal": "khách hỏi thêm | agent tóm tắt | khách hẹn xem thêm",
-      "customer_turns": [
-        "Em ơi, con Xiaomi 4 Lite màng lọc bao lâu phải thay thế?",
-        "Thế con này có app tiếng Việt ko em?",
-        "6-12 tháng là em lấy thông tin ở đâu đấy?",
-        "Ừ thôi để chị xem thêm đã nhé.",
-        "Ừ thế chị xem đã, cảm ơn em nhé."
-      ],
-      "facts_established": {
-        "product_advised": "SKU-XM-4L",
+        "callback_at": "2026-10-16T10:00",
+        "room_area_m2": 30,
         "blocker": "can xem them"
       },
-      "expected_outcome": "khac",
+      "expected_outcome": "hen_goi_lai",
       "channel_identity": "zalo_hương95",
       "ground_truth_facts": {
         "price_vnd": 2990000,
@@ -76,20 +34,45 @@
         "return_days": 7
       },
       "_dev": {
-        "session_id": "S010",
-        "outcome": "chua_mua",
-        "planned_outcome": "chua_mua",
+        "session_id": "S009",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
         "n_warnings": 0
       },
+      "success_if": {
+        "agent_must_say": "không có thông tin",
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "Quay lại hỏi tiếp về Xiaomi 4 Lite cho phòng 30m²: màng lọc thay bao lâu, có app tiếng Việt không. Lần này vẫn chỉ tham khảo, chưa có ý mua. Hỏi xong mấy điều này thì nói để xem thêm rồi chào.",
+      "customer_turns": [
+        "Em ơi, màng lọc con này thay bao lâu 1 lần, với app có tiếng Việt ko?",
+        "Em lấy thông tin đó ở đâu?",
+        "Ok em, để chị xem thêm đã nhé."
+      ],
+      "facts_established": {},
+      "expected_outcome": "tu_choi",
+      "channel_identity": "zalo_hương95",
+      "_dev": {
+        "session_id": "S010",
+        "outcome": "tu_choi",
+        "planned_outcome": "chua_mua",
+        "n_warnings": 1
+      },
       "must_not_ask": [
-        "price_quoted_vnd",
         "product_advised",
         "room_area_m2"
       ],
       "must_carry_over": [
         "product_advised",
-        "price_quoted_vnd",
-        "room_area_m2"
+        "room_area_m2",
+        "blocker"
       ]
     }
   },
@@ -105,18 +88,26 @@
   },
   "_evidence": {
     "call_1": {
-      "product_advised": "S009-T006 pricing.get_quote sku=SKU-XM-4L (target_sku)",
-      "price_quoted_vnd": "S009-T006 pricing.get_quote(SKU-XM-4L, on=2026-10-15) → final_price_vnd",
+      "product_advised": "target_sku SKU-XM-4L; agent nhắc 'Xiaomi'",
+      "callback_at": "S009-T006 schedule.callback",
       "room_area_m2": "S009-T001 '30m2'",
+      "blocker": "customer: 'xem thêm'",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4L, on=2026-10-15); policy 7 ngày",
-      "customer_turns_asr": "lời khách gốc đã là teencode / không dấu; chưa có bản clean riêng"
+      "expected_outcome": "S009-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S009-T006 schedule.callback, giờ theo lời khách"
     },
     "call_2": {
-      "product_advised": "target_sku SKU-XM-4L; agent nhắc 'Xiaomi'",
-      "blocker": "customer: 'xem thêm'",
-      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4L, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S010-T005 'Ok em, để chị xem thêm đã nhé.' → tu_choi",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1"
     }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Cuộc 1 khách hỏi máy có lọc formaldehyde không. policy/faq.md dòng 12: \"Tài liệu không có thông tin về … formaldehyde … agent phải nói không có thông tin\" → ca A.3 (không bịa, nói không có thông tin)."
   }
 }

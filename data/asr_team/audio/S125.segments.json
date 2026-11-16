@@ -3,43 +3,48 @@
  "segments": [
   {
    "start": 0.4,
-   "end": 4.48,
+   "end": 5.6,
    "speaker": "C"
   },
   {
-   "start": 4.977,
-   "end": 16.487,
+   "start": 6.097,
+   "end": 17.617,
    "speaker": "A"
   },
   {
-   "start": 16.841,
-   "end": 19.481,
+   "start": 17.971,
+   "end": 20.691,
    "speaker": "C"
   },
   {
-   "start": 20.07,
-   "end": 34.78,
+   "start": 21.28,
+   "end": 31.92,
    "speaker": "A"
   },
   {
-   "start": 35.358,
-   "end": 38.718,
+   "start": 32.498,
+   "end": 35.218,
    "speaker": "C"
   },
   {
-   "start": 39.092,
-   "end": 50.762,
+   "start": 35.592,
+   "end": 42.152,
    "speaker": "A"
   },
   {
-   "start": 51.304,
-   "end": 54.184,
+   "start": 42.694,
+   "end": 45.014,
    "speaker": "C"
   },
   {
-   "start": 54.753,
-   "end": 63.313,
+   "start": 45.583,
+   "end": 53.743,
    "speaker": "A"
+  },
+  {
+   "start": 54.454,
+   "end": 56.614,
+   "speaker": "C"
   }
  ]
 }

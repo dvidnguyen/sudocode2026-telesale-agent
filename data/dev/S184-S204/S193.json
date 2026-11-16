@@ -1,0 +1,182 @@
+{
+  "session_id": "S193",
+  "journey_id": "J085",
+  "session_no": 2,
+  "session_count": 3,
+  "customer_id": "C110",
+  "persona_id": "khach_goi_lan_3_het_kien_nhan",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0340183919",
+  "call_date": "2026-10-19",
+  "target_sku": "SKU-WF-UF",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S193-T001",
+      "speaker": "C",
+      "text": "Alo em, cái máy UF Sunhouse hôm trước bảo hành bao lâu, giao có miễn phí hông?",
+      "spoken_text": "Alo em, cái máy u ép săn hao hôm trước bảo hành bao lâu, giao có miễn phí hông?",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "00472caac161",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S193-T002",
+      "speaker": "A",
+      "text": "Máy UF Sunhouse bảo hành 36 tháng ạ, giao hàng hiện đang miễn phí.",
+      "spoken_text": "Máy u ép săn hao bảo hành ba mươi sáu tháng ạ, giao hàng hiện đang miễn phí.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "182c902bab15",
+      "spoken_entities": [],
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "customer_phone": "0340183919",
+            "on": "2026-10-19"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "list_price_vnd": 3290000,
+            "final_price_vnd": 3290000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S193-T003",
+      "speaker": "C",
+      "text": "Lắp đặt có mất phí không em? Thôi chú coi thêm, tự gọi lại sau nha.",
+      "spoken_text": "Lắp đặt có mất phí không em? Thôi chú coi thêm, tự gọi lại sau nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "dd88ed78e1d5",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S193-T004",
+      "speaker": "A",
+      "text": "Phí lắp đặt hiện em chưa có thông tin, em ghi nhận để kiểm tra lại ạ. Chú muốn em gọi lại lúc nào để báo phí và mình trao đổi tiếp ạ?",
+      "spoken_text": "Phí lắp đặt hiện em chưa có thông tin, em ghi nhận để kiểm tra lại ạ. Chú muốn em gọi lại lúc nào để báo phí và mình trao đổi tiếp ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "b2b3346ef19f",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S193-T005",
+      "speaker": "C",
+      "text": "Mai 3 giờ chiều gọi chú nha, chào em.",
+      "spoken_text": "Mai ba giờ chiều gọi chú nha, chào em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9d1f1a10d933",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "3 giờ",
+          "spoken": "ba giờ",
+          "value": "15:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S193-T006",
+      "speaker": "A",
+      "text": "",
+      "spoken_text": null,
+      "spoken_dialect": "bac",
+      "spoken_status": "skipped",
+      "spoken_src_sha1": "da39a3ee5e6b",
+      "spoken_entities": [],
+      "spoken_skip_reason": "empty text (tool call only, nothing said)",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0340183919",
+            "callback_at": "2026-10-20T15:00",
+            "note": "Gọi lại về máy lọc nước UF Sunhouse và kiểm tra phí lắp đặt"
+          },
+          "result": {
+            "callback_id": "CB0017",
+            "customer_phone": "0340183919",
+            "callback_at": "2026-10-20T15:00",
+            "moved_from": null,
+            "note": "Gọi lại về máy lọc nước UF Sunhouse và kiểm tra phí lắp đặt"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J085",
+    "call": "call_2",
+    "persona_id": "khach_goi_lan_3_het_kien_nhan",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 6,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Adam",
+      "dialect": "nam",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

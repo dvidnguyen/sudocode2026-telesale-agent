@@ -15,16 +15,16 @@
   "outcome": "chot_don",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 11,
+  "n_turns": 9,
   "turns": [
     {
       "turn_id": "S002-T001",
       "speaker": "C",
-      "text": "Alo em, hôm trước chị nhắn Facebook hỏi con AirPure X cho phòng ngủ 20m2, thông tin bên em báo hôm đó vẫn thế chứ?",
-      "spoken_text": "Alo em, hôm trước chị nhắn phây búc hỏi con e pia x cho phòng ngủ hai mươi mét vuông, thông tin bên em báo hôm đó vẫn thế chứ?",
+      "text": "Alo em, hôm trước chị có hỏi cái AirPure X cho phòng 20m2 ấy, thông tin bên em vẫn đúng như hôm nhắn chứ?",
+      "spoken_text": "Alo em, hôm trước chị có hỏi cái e pia x cho phòng hai mươi mét vuông ấy, thông tin bên em vẫn đúng như hôm nhắn chứ?",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "f2993473bdb2",
+      "spoken_src_sha1": "82b072ce4f1d",
       "spoken_entities": [
         {
           "kind": "area_m2",
@@ -42,60 +42,44 @@
     {
       "turn_id": "S002-T002",
       "speaker": "A",
-      "text": "Dạ chị Hoa, AirPure X vẫn hợp phòng 20m² ạ. Em kiểm tra lại giá và tình trạng hàng cho chị ngay nhé.",
-      "spoken_text": "Dạ chị Hoa, e pia x vẫn hợp phòng hai mươi mét vuông ạ. Em kiểm tra lại giá và tình trạng hàng cho chị ngay nha.",
-      "spoken_dialect": "nam",
+      "text": "Dạ đúng chị ạ, AirPure X vẫn hợp phòng 20m² và hôm nay giá vẫn là 4.890.000đ. Máy còn hàng, đang có quà tặng màng lọc thay thế và freeship ạ. Chương trình cũ AP-SEP đã hết rồi nên giá hôm nay là giá hiện tại của máy nhé.",
+      "spoken_text": "Dạ đúng chị ạ, e pia x vẫn hợp phòng hai mươi mét vuông và hôm nay giá vẫn là bốn triệu tám trăm chín mươi nghìn. Máy còn hàng, đang có quà tặng màng lọc thay thế và freeship ạ. Chương trình cũ a pê ét e pê đã hết rồi nên giá hôm nay là giá hiện tại của máy nhé.",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "86647a13c5de",
+      "spoken_src_sha1": "f98c8f829d02",
       "spoken_entities": [
         {
           "kind": "area_m2",
           "source": "20m²",
           "spoken": "hai mươi mét vuông",
           "value": 20
-        }
-      ],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S002-T003",
-      "speaker": "C",
-      "text": "Ừ em kiểm tra đi. Hôm trước báo chị 4 triệu 890 với tặng màng lọc, vẫn thế chứ?",
-      "spoken_text": "Ừ em kiểm tra đi. Hôm trước báo chị bốn triệu tám trăm chín mươi với tặng màng lọc, vẫn thế chứ?",
-      "spoken_dialect": "bac",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "0357b2c6e2e6",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "4 triệu",
-          "spoken": "bốn triệu",
-          "value": 4000000
-        }
-      ],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S002-T004",
-      "speaker": "A",
-      "text": "Dạ đúng rồi chị, giá AirPure X hôm nay vẫn 4.890.000đ và vẫn tặng kèm màng lọc ạ. Em kiểm tra thêm tồn kho cho chị ngay nhé.",
-      "spoken_text": "Dạ đúng rồi chị, giá e pia x hôm nay vẫn bốn triệu tám trăm chín mươi ngàn và vẫn tặng kèm màng lọc ạ. Em kiểm tra thêm tồn kho cho chị ngay nha.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "d59f67e4e827",
-      "spoken_entities": [
+        },
         {
           "kind": "money",
           "source": "4.890.000đ",
-          "spoken": "bốn triệu tám trăm chín mươi ngàn",
+          "spoken": "bốn triệu tám trăm chín mươi nghìn",
           "value": 4890000
+        },
+        {
+          "kind": "code",
+          "source": "AP-SEP",
+          "spoken": "a pê ét e pê",
+          "value": "AP-SEP"
         }
       ],
       "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-X",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AP-X",
+            "in_stock": true,
+            "qty": 40
+          }
+        },
         {
           "name": "pricing.get_quote",
           "args": {
@@ -144,13 +128,13 @@
       ]
     },
     {
-      "turn_id": "S002-T005",
+      "turn_id": "S002-T003",
       "speaker": "C",
-      "text": "Thế còn hàng không em? Chị muốn lấy luôn cho phòng ngủ.",
-      "spoken_text": "Thế còn hàng không em? Chị muốn lấy luôn cho phòng ngủ.",
+      "text": "Ừ thế chốt cho chị con AirPure X nhé, giao về 27 ngõ 94 Trần Quốc Hoàn, Cầu Giấy, Hà Nội, chị trả tiền khi nhận hàng.",
+      "spoken_text": "Ừ thế chốt cho chị con e pia x nhé, giao về hai mươi bảy ngõ chín mươi tư Trần Quốc Hoàn, Cầu Giấy, Hà Nội, chị trả tiền khi nhận hàng.",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "60edd42d8c61",
+      "spoken_src_sha1": "21f3ec700ff7",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -159,14 +143,56 @@
       }
     },
     {
+      "turn_id": "S002-T004",
+      "speaker": "A",
+      "text": "Dạ chị xác nhận giúp em lại địa chỉ 27 ngõ 94 Trần Quốc Hoàn, Cầu Giấy, Hà Nội và thanh toán COD đúng không ạ?",
+      "spoken_text": "Dạ chị xác nhận giúp em lại địa chỉ hai mươi bảy ngõ chín mươi tư Trần Quốc Hoàn, Cầu Giấy, Hà Nội và thanh toán cê ô đê đúng không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "60e36aa4bd20",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S002-T005",
+      "speaker": "C",
+      "text": "Đúng rồi em, địa chỉ đó và COD nhé.",
+      "spoken_text": "Đúng rồi em, địa chỉ đó và cê ô đê nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "9332c6eff5e7",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
       "turn_id": "S002-T006",
       "speaker": "A",
-      "text": "Dạ chị Hoa, AirPure X hiện còn hàng ạ. Nếu chị muốn em lên đơn luôn thì em xin chị cho em địa chỉ nhận hàng và hình thức thanh toán nhé.",
-      "spoken_text": "Dạ chị Hoa, e pia x hiện còn hàng ạ. Nếu chị muốn em lên đơn luôn thì em xin chị cho em địa chỉ nhận hàng và hình thức thanh toán nha.",
-      "spoken_dialect": "nam",
+      "text": "Dạ chị, em đọc lại đơn để chị xác nhận nhé: 1 máy AirPure X, giá 4.890.000đ, giao 27 ngõ 94 Trần Quốc Hoàn, Cầu Giấy, Hà Nội, thanh toán COD. Máy đang còn hàng và có quà tặng màng lọc thay thế kèm freeship ạ, chị đồng ý thì em lên đơn luôn nhé?",
+      "spoken_text": "Dạ chị, em đọc lại đơn để chị xác nhận nhé: một máy e pia x, giá bốn triệu tám trăm chín mươi nghìn, giao hai mươi bảy ngõ chín mươi tư Trần Quốc Hoàn, Cầu Giấy, Hà Nội, thanh toán cê ô đê. Máy đang còn hàng và có quà tặng màng lọc thay thế kèm freeship ạ, chị đồng ý thì em lên đơn luôn nhé?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "8c459b9793cf",
-      "spoken_entities": [],
+      "spoken_src_sha1": "bcd81fa7cb1f",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "4.890.000đ",
+          "spoken": "bốn triệu tám trăm chín mươi nghìn",
+          "value": 4890000
+        }
+      ],
       "tool_calls": [
         {
           "name": "inventory.check",
@@ -185,11 +211,11 @@
     {
       "turn_id": "S002-T007",
       "speaker": "C",
-      "text": "Giao về 27 ngõ 94 Trần Quốc Hoàn, Cầu Giấy, Hà Nội nhé. Chị trả tiền khi nhận hàng.",
-      "spoken_text": "Giao về hai mươi bảy ngõ chín mươi tư Trần Quốc Hoàn, Cầu Giấy, Hà Nội nhé. Chị trả tiền khi nhận hàng.",
+      "text": "Ok em, lên đơn luôn nhé.",
+      "spoken_text": "ok em, lên đơn luôn nhé.",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "50a3810dd452",
+      "spoken_src_sha1": "1c9f0866320b",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -200,62 +226,23 @@
     {
       "turn_id": "S002-T008",
       "speaker": "A",
-      "text": "Dạ em ghi nhận địa chỉ 27 ngõ 94 Trần Quốc Hoàn, Cầu Giấy, Hà Nội và thanh toán COD ạ. Em đọc lại đơn cho chị: 1 máy lọc không khí AirPure X, giá 4.890.000đ, tặng kèm màng lọc, giao về đúng địa chỉ trên, thanh toán khi nhận hàng; chị nghe đúng rồi thì nhắn em nhé.",
-      "spoken_text": "Dạ em ghi nhận địa chỉ hai mươi bảy ngõ chín mươi tư Trần Quốc Hoàn, Cầu Giấy, Hà Nội và thanh toán cê ô đê ạ. Em đọc lại đơn cho chị: một máy lọc không khí e pia x, giá bốn triệu tám trăm chín mươi ngàn, tặng kèm màng lọc, giao về đúng địa chỉ trên, thanh toán khi nhận hàng; chị nghe đúng rồi thì nhắn em nha.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "b6146c365e4f",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "4.890.000đ",
-          "spoken": "bốn triệu tám trăm chín mươi ngàn",
-          "value": 4890000
-        }
-      ],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S002-T009",
-      "speaker": "C",
-      "text": "Ừ đúng rồi, em lên đơn luôn đi.",
-      "spoken_text": "Ừ đúng rồi, em lên đơn luôn đi.",
+      "text": "Dạ em lên đơn thành công rồi chị nhé, mã đơn của chị là OD600001. Dự kiến giao ngày 20/10 ạ, đơn COD này bên em sẽ gọi xác nhận trước khi giao.",
+      "spoken_text": "Dạ em lên đơn thành công rồi chị nhé, mã đơn của chị là ô đê sáu trăm nghìn không trăm linh một. Dự kiến giao ngày hai mươi tháng mười ạ, đơn cê ô đê này bên em sẽ gọi xác nhận trước khi giao.",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "73c2bbf68f08",
-      "spoken_entities": [],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S002-T010",
-      "speaker": "A",
-      "text": "Dạ em lên đơn thành công cho chị rồi ạ, mã đơn OD600001. Dự kiến giao ngày 20/10/2026, đơn COD trên 2 triệu bên em sẽ gọi xác nhận trước khi giao ạ.",
-      "spoken_text": "Dạ em lên đơn thành công cho chị rồi ạ, mã đơn ô đê sáu trăm ngàn không trăm lẻ một. Dự kiến giao ngày hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu, đơn cê ô đê trên hai triệu bên em sẽ gọi xác nhận trước khi giao ạ.",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "fd4cf9b40091",
+      "spoken_src_sha1": "22bbc1637c14",
       "spoken_entities": [
         {
           "kind": "order_id",
           "source": "OD600001",
-          "spoken": "ô đê sáu trăm ngàn không trăm lẻ một",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh một",
           "value": "OD600001"
         },
         {
           "kind": "date",
-          "source": "20/10/2026",
-          "spoken": "hai mươi tháng mười năm hai ngàn không trăm hai mươi sáu",
-          "value": "20/10/2026"
-        },
-        {
-          "kind": "money",
-          "source": "2 triệu",
-          "spoken": "hai triệu",
-          "value": 2000000
+          "source": "20/10",
+          "spoken": "hai mươi tháng mười",
+          "value": "20/10"
         }
       ],
       "tool_calls": [
@@ -281,13 +268,13 @@
       ]
     },
     {
-      "turn_id": "S002-T011",
+      "turn_id": "S002-T009",
       "speaker": "C",
-      "text": "Ừ ok em, chị chờ giao nhé.",
-      "spoken_text": "Ừ ok em, chị chờ giao nhé.",
+      "text": "Ok em, cảm ơn em nhé.",
+      "spoken_text": "ok em, cảm ơn em nhé.",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "9169634fb49c",
+      "spoken_src_sha1": "a1023b68ff7c",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -296,7 +283,10 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked order.create: read_back_address",
+    "blocked order.create: read_back_price"
+  ],
   "simulator_log": {
     "scenario_id": "J001",
     "call": "call_2",
@@ -308,24 +298,23 @@
       3,
       3,
       3,
-      3,
       3
     ],
     "outcome": "chot_don",
-    "n_turns": 11,
+    "n_turns": 9,
     "ended_by": "customer"
   },
   "audio": {
     "agent": {
-      "voice": "anhquan",
-      "dialect": "nam",
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
       "gender": "m"
     },
     "customer": {
-      "voice": "baotrang",
+      "voice": "Đoan Trang",
       "dialect": "bac",
       "gender": "f"
     },
-    "spoken_by": "openai/gpt-6-luna"
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

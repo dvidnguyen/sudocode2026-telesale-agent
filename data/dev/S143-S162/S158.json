@@ -1,0 +1,242 @@
+{
+  "session_id": "S158",
+  "journey_id": "J068",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C021",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0901304118",
+  "call_date": "2026-10-27",
+  "target_sku": "SKU-AF-XM",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S158-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị có hỏi cái nồi chiên em tư vấn, nhà chị đồng ý lấy một cái. Giờ còn hàng, giá vẫn như hôm trước không em?",
+      "spoken_text": "Alo em, hôm trước chị có hỏi cái nồi chiên em tư vấn, nhà chị đồng ý lấy một cái. Giờ còn hàng, giá vẫn như hôm trước không em?",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "77e0ca376a10",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S158-T002",
+      "speaker": "A",
+      "text": "Nồi chiên này còn hàng chị nhé, giá hôm nay vẫn là 1.590.000đ. Chị cho em xin địa chỉ giao hàng đầy đủ để em chuẩn bị đơn ạ?",
+      "spoken_text": "Nồi chiên này còn hàng chị nhé, giá hôm nay vẫn là một triệu năm trăm chín mươi nghìn. Chị cho em xin địa chỉ giao hàng đầy đủ để em chuẩn bị đơn ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "eb054ac9aaa4",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "1.590.000đ",
+          "spoken": "một triệu năm trăm chín mươi nghìn",
+          "value": 1590000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-XM",
+            "on": "2026-10-27"
+          },
+          "result": {
+            "sku": "SKU-AF-XM",
+            "in_stock": true,
+            "qty": 25
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-XM",
+            "customer_phone": "0901304118",
+            "on": "2026-10-27"
+          },
+          "result": {
+            "sku": "SKU-AF-XM",
+            "list_price_vnd": 1590000,
+            "final_price_vnd": 1590000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S158-T003",
+      "speaker": "C",
+      "text": "Giao chị 45 Lê Duẩn, Hải Châu, Đà Nẵng, chị trả tiền khi nhận hàng nhé.",
+      "spoken_text": "Giao chị bốn mươi lăm Lê Duẩn, Hải Châu, Đà Nẵng, chị trả tiền khi nhận hàng nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5add3b68ec58",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S158-T004",
+      "speaker": "A",
+      "text": "Em xác nhận đơn gồm 1 nồi chiên Xiaomi 4.5L giá 1.590.000đ, giao đến 45 Lê Duẩn, Hải Châu, Đà Nẵng, thanh toán khi nhận hàng; dự kiến giao ngày 28–29/10. Thông tin vậy đúng chưa chị?",
+      "spoken_text": "Em xác nhận đơn gồm một nồi chiên xao mi bốn phẩy năm lít giá một triệu năm trăm chín mươi nghìn, giao đến bốn mươi lăm Lê Duẩn, Hải Châu, Đà Nẵng, thanh toán khi nhận hàng; dự kiến giao ngày hai mươi tám đến hai mươi chín tháng mười. Thông tin vậy đúng chưa chị?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "43e9fc6e9390",
+      "spoken_entities": [
+        {
+          "kind": "unit",
+          "source": "4.5L",
+          "spoken": "bốn phẩy năm lít",
+          "value": 4.5
+        },
+        {
+          "kind": "money",
+          "source": "1.590.000đ",
+          "spoken": "một triệu năm trăm chín mươi nghìn",
+          "value": 1590000
+        },
+        {
+          "kind": "date",
+          "source": "28–29/10",
+          "spoken": "hai mươi tám đến hai mươi chín tháng mười",
+          "value": "28–29/10"
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S158-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, em lên đơn giúp chị nhé.",
+      "spoken_text": "Ừ đúng rồi em, em lên đơn giúp chị nha.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "1f271ec58df7",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "số lượng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S158-T006",
+      "speaker": "A",
+      "text": "Em đã tạo đơn cho chị, mã đơn OD600007; dự kiến giao ngày 29/10, chị thanh toán khi nhận hàng nhé.",
+      "spoken_text": "Em đã tạo đơn cho chị, mã đơn ô đê sáu trăm nghìn không trăm linh bảy; dự kiến giao ngày hai mươi chín tháng mười, chị thanh toán khi nhận hàng nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a6a25319f942",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600007",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh bảy",
+          "value": "OD600007"
+        },
+        {
+          "kind": "date",
+          "source": "29/10",
+          "spoken": "hai mươi chín tháng mười",
+          "value": "29/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0901304118",
+            "sku": "SKU-AF-XM",
+            "qty": 1,
+            "price_vnd": 1590000,
+            "payment": "COD",
+            "address": "45 Lê Duẩn, Hải Châu, Đà Nẵng",
+            "on": "2026-10-27"
+          },
+          "result": {
+            "order_id": "OD600007",
+            "status": "created",
+            "total_vnd": 1590000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-29"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J068",
+    "call": "call_2",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 6,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

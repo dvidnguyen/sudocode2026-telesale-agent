@@ -11,18 +11,15 @@
     "call_1": {
       "call_date": "2026-10-15",
       "channel": "chat_fanpage",
-      "customer_goal": "khách nêu nhu cầu mua | khách hỏi câu ngoài phạm vi | agent không bịa câu trả lời",
+      "customer_goal": "Mua áo phao cho con đi du lịch Đà Lạt. Hôm nay hỏi trước giá, size và có giữ ấm tốt không. Con hay bị dị ứng nên định hỏi lại cho chắc rồi tính, chưa mua hôm nay.",
       "customer_turns": [
-        "Em ơi, áo phao lông vũ Warmly size S màu đen có hợp đi Đà Lạt ko, với giữ ấm tốt hông?",
-        "cao 1m58 nặng 48kg, size S vừa ko em?",
-        "Em check luôn đi, màu đen size S còn ko, với áo này có an toàn cho người hay dị ứng hông?",
-        "Ừ chuyển em đó đi, anh lo vụ dị ứng nè"
+        "Em ơi, áo phao lông vũ Warmly size S màu đen có giữ ấm tốt ko, con anh hay dị ứng nữa nên anh lo.",
+        "Em có phải dược sĩ không?",
+        "Ừ em chuyển qua người phụ trách giúp anh nha, giờ anh tiện.",
+        "Ok em, anh chờ nha."
       ],
       "facts_established": {
-        "product_advised": "SKU-JK-DWN",
-        "variant_sku": "SKU-JK-DWN-S-DEN",
-        "size": "S",
-        "color": "den"
+        "product_advised": "SKU-JK-DWN"
       },
       "expected_outcome": "chuyen_may",
       "channel_identity": "fb.bảo.320",
@@ -49,13 +46,11 @@
     "call_2": {
       "call_date": "2026-10-17",
       "channel": "chat_fanpage",
-      "customer_goal": "agent tóm tắt context | chuyển máy với handoff brief | ghi lại next action",
+      "customer_goal": "Vẫn lo con bị dị ứng lông vũ. Muốn người có chuyên môn trả lời rõ; được chuyển sang bộ phận khác thì đồng ý.",
       "customer_turns": [
-        "Alo em, hôm trước anh hỏi con áo Warmly đó, em chuyển người tư vấn vụ dị ứng cho anh chưa?",
-        "Ừ khỏi cần mã. Vậy chừng nào bên đó liên hệ anh?",
-        "2h chiều nay anh rảnh, kêu bên đó gọi nha. Mà người đó rành vụ dị ứng lông vũ hông em?",
-        "Bên đó rành thiệt nha em, con anh dị ứng lông vũ, anh lo lắm.",
-        "Ừ ưu tiên giùm anh, mà người đó có phải bác sĩ hay dược sĩ gì hông em?"
+        "Em ơi người phụ trách đâu rồi, anh chờ nãy giờ nè",
+        "ừ em nối lại giúp anh nha",
+        "ừ em, anh chờ tiếp nha"
       ],
       "facts_established": {},
       "expected_outcome": "chuyen_may",
@@ -71,17 +66,13 @@
         "session_id": "S044",
         "outcome": "chuyen_may",
         "planned_outcome": "chuyen_may",
-        "n_warnings": 0
+        "n_warnings": 1
       },
       "must_not_ask": [
-        "color",
-        "product_advised",
-        "size",
-        "variant_sku"
+        "product_advised"
       ],
       "must_carry_over": [
-        "product_advised",
-        "variant_sku"
+        "product_advised"
       ]
     }
   },
@@ -97,15 +88,16 @@
   },
   "_evidence": {
     "call_1": {
-      "product_advised": "S043-T006 inventory.check sku=SKU-JK-DWN-S-DEN (target_sku)",
-      "variant_sku": "S043-T006 inventory.check sku=SKU-JK-DWN-S-DEN (target_sku)",
-      "size": "variant SKU-JK-DWN-S-DEN",
-      "color": "variant SKU-JK-DWN-S-DEN",
+      "product_advised": "target_sku SKU-JK-DWN; agent nhắc 'Warmly'",
       "success_if": "S043-T006 handoff.transfer, outcome chuyen_may",
-      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-DWN-S-DEN, on=2026-10-15); policy 7 ngày"
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-DWN, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S043-T006 handoff.transfer thành công → chuyen_may",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
     },
     "call_2": {
-      "success_if": "S044-T008 handoff.transfer, outcome chuyen_may",
+      "success_if": "S044-T004 handoff.transfer, outcome chuyen_may",
+      "expected_outcome": "S044-T004 handoff.transfer thành công → chuyen_may",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1"
     }

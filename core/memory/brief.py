@@ -86,10 +86,17 @@ def _focus(quotes: list[dict], advised: list[dict]) -> list[tuple[dict, str]]:
     picked = sorted((e for e in advised if e["source"] == "llm" and e["session_id"] == last),
                     key=lambda e: e["payload"].get("rank", 0))
     if picked:
-        return [(latest[e["payload"]["sku"]], e["payload"].get("reason", "")) for e in picked
-                if e["payload"]["sku"] in latest][:MAX_PRODUCTS]
-    ordered = sorted(latest.values(), key=lambda q: q.get("quoted_on") or "", reverse=True)
-    return [(q, "") for q in ordered[:MAX_PRODUCTS]]
+        out = [(latest[e["payload"]["sku"]], e["payload"].get("reason", "")) for e in picked
+               if e["payload"]["sku"] in latest]
+    else:
+        ordered = sorted(latest.values(), key=lambda q: q.get("quoted_on") or "", reverse=True)
+        out = [(q, "") for q in ordered]
+    # Named by the customer but never quoted (advised from the docs): kept, with no quoted price.
+    named = sorted((e for e in advised if e["source"] == "rule" and e["payload"]["sku"] not in latest),
+                   key=lambda e: e["payload"].get("rank", 0))
+    out += [({"sku": e["payload"]["sku"], "price_quoted_vnd": None, "promo_codes": [], "quoted_on": None},
+             e["payload"].get("reason", "")) for e in named]
+    return list({q["sku"]: (q, r) for q, r in reversed(out)}.values())[::-1][:MAX_PRODUCTS]
 
 
 def _products(focus: list[tuple[dict, str]], tools: Tools, on: str, phone: str | None) -> tuple[list[dict], list[str]]:
@@ -115,7 +122,7 @@ def _products(focus: list[tuple[dict, str]], tools: Tools, on: str, phone: str |
             gone = [c for c in codes if c not in today_codes]
             warnings.append(f"KM {', '.join(gone)} báo ngày {q.get('quoted_on')} cho {name} không còn áp dụng hôm nay; "
                             "không giữ giá cũ, báo khách giá hiện tại.")
-        if today.get("final_price_vnd") not in (None, q.get("price_quoted_vnd")):
+        if q.get("price_quoted_vnd") is not None and today.get("final_price_vnd") not in (None, q.get("price_quoted_vnd")):
             warnings.append(f"Giá {name} hôm nay là {vnd(today.get('final_price_vnd'))}, "
                             f"khác giá đã báo {vnd(q.get('price_quoted_vnd'))} ngày {q.get('quoted_on')}.")
         if stock.get("in_stock") is False:

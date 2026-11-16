@@ -15,12 +15,12 @@
   "outcome": "chot_don",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 7,
+  "n_turns": 5,
   "turns": [
     {
       "turn_id": "S099-T001",
       "speaker": "C",
-      "text": "Em có bớt thêm hay tặng gì k, chứ 2,99tr vẫn cao hơn chỗ kia.",
+      "text": "Ok em, lên đơn cho anh. Giao 14 Hai Bà Trưng, phường Thạch Thang, Hải Châu, Đà Nẵng, anh trả tiền khi nhận hàng nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,14 +30,26 @@
     {
       "turn_id": "S099-T002",
       "speaker": "A",
-      "text": "Dạ anh Tiến, hôm nay máy Xiaomi Smart 4 Lite vẫn 2.990.000đ, đã gồm miễn phí vận chuyển và miễn phí thu hộ, em không có chương trình giảm thêm hay quà tặng cho mẫu này ạ. Giá này đi kèm bảo hành 24 tháng và đổi trả 7 ngày nếu lỗi, anh thấy ổn thì em xin địa chỉ để chốt đơn nhé?",
+      "text": "Dạ anh Tiến, em đọc lại đơn mình nhé: 1 máy lọc không khí Xiaomi Smart 4 Lite, giá 2.990.000đ, giao 14 Hai Bà Trưng, phường Thạch Thang, Hải Châu, Đà Nẵng, thanh toán COD ạ. Anh xác nhận giúp em đúng thông tin này rồi em lên đơn luôn nhé?",
       "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-XM-4L",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-XM-4L",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
         {
           "name": "pricing.get_quote",
           "args": {
             "sku": "SKU-XM-4L",
-            "qty": 1,
             "customer_phone": "0994157718",
+            "address": "14 Hai Bà Trưng, phường Thạch Thang, Hải Châu, Đà Nẵng",
             "on": "2026-10-22"
           },
           "result": {
@@ -71,49 +83,17 @@
     {
       "turn_id": "S099-T003",
       "speaker": "C",
-      "text": "Chưa giảm thêm được hả em, vậy cho anh chốt luôn. Giao 14 Hai Bà Trưng, phường Thạch Thang, Hải Châu, Đà Nẵng, anh trả tiền khi nhận hàng.",
+      "text": "Đúng rồi em, lên đơn đi nha.",
       "events": {
-        "reasked_slots": []
-      }
-    },
-    {
-      "turn_id": "S099-T004",
-      "speaker": "A",
-      "text": "Dạ anh Tiến, em đọc lại đơn: 1 máy lọc không khí Xiaomi Smart 4 Lite, giá 2.990.000đ đã gồm miễn phí vận chuyển và thu hộ 0đ, giao về 14 Hai Bà Trưng, phường Thạch Thanh, quận Hải Châu, Đà Nẵng, thanh toán khi nhận hàng, dự kiến giao 23–24/10. Anh xác nhận giúp em đúng chưa ạ?",
-      "tool_calls": [
-        {
-          "name": "inventory.check",
-          "args": {
-            "sku": "SKU-XM-4L",
-            "on": "2026-10-22"
-          },
-          "result": {
-            "sku": "SKU-XM-4L",
-            "in_stock": true,
-            "qty": 12
-          }
-        }
-      ]
-    },
-    {
-      "turn_id": "S099-T005",
-      "speaker": "C",
-      "text": "Thạch Thang nha em, đúng rồi, lên đơn đi.",
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "địa chỉ nhận hàng",
-            "kind": "confirm"
-          }
-        ],
+        "reasked_slots": [],
         "price_conflict": false,
         "agent_unresponsive": false
       }
     },
     {
-      "turn_id": "S099-T006",
+      "turn_id": "S099-T004",
       "speaker": "A",
-      "text": "Dạ em lên đơn xong cho anh rồi ạ, mã đơn OD600010, dự kiến giao ngày 24/10. Đơn trên 2 triệu nên shop sẽ gọi xác nhận trước khi giao, anh chú ý nghe máy giúp em nhé.",
+      "text": "Dạ anh Tiến, em đã lên đơn OD600005 cho mình rồi ạ. Tổng tiền 2.990.000đ, dự kiến giao 24/10; đơn COD trên 2.000.000đ nên bên em sẽ gọi xác nhận trước khi giao. Anh nhớ để máy nghe máy giúp em nhé.",
       "tool_calls": [
         {
           "name": "order.create",
@@ -123,11 +103,11 @@
             "qty": 1,
             "price_vnd": 2990000,
             "payment": "COD",
-            "address": "14 Hai Bà Trưng, phường Thạch Thang, quận Hải Châu, Đà Nẵng",
+            "address": "14 Hai Bà Trưng, phường Thạch Thang, Hải Châu, Đà Nẵng",
             "on": "2026-10-22"
           },
           "result": {
-            "order_id": "OD600010",
+            "order_id": "OD600005",
             "status": "created",
             "total_vnd": 2990000,
             "needs_confirmation_call": true,
@@ -137,9 +117,9 @@
       ]
     },
     {
-      "turn_id": "S099-T007",
+      "turn_id": "S099-T005",
       "speaker": "C",
-      "text": "Ok em, vậy chốt vậy nha.",
+      "text": "Ok em, cảm ơn nha.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -147,7 +127,9 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked order.create: read_back_price, read_back_address"
+  ],
   "simulator_log": {
     "scenario_id": "J043",
     "call": "call_3",
@@ -157,11 +139,10 @@
       2,
       2,
       2,
-      2,
       2
     ],
     "outcome": "chot_don",
-    "n_turns": 7,
+    "n_turns": 5,
     "ended_by": "customer"
   }
 }

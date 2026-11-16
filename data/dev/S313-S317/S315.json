@@ -1,0 +1,350 @@
+{
+  "session_id": "S315",
+  "journey_id": "J144",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C046",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0965237355",
+  "call_date": "2026-10-22",
+  "target_sku": "SKU-MB-PUMP2",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 11,
+  "turns": [
+    {
+      "turn_id": "S315-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị hỏi máy Medela Swing Maxi đó, giờ chị gọi lại hỏi tiếp nè.",
+      "spoken_text": "Dạ em, hôm trước chị hỏi máy mê đê la xuynh mác xi đó, giờ chị gọi lại hỏi tiếp nè.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f1ad1b4b4101",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S315-T002",
+      "speaker": "A",
+      "text": "Chị Xuân, lần trước chị nói ông xã nghiêng về Medela; Medela nhẹ hơn, còn Spectra S1 có pin sạc. Chị ưu tiên máy nhẹ gọn hay dùng được không cần cắm điện ạ?",
+      "spoken_text": "Chị Xuân, lần trước chị nói ông xã nghiêng về mê đê la; mê đê la nhẹ hơn, còn xpéc tra ét một có pin sạc. Chị ưu tiên máy nhẹ gọn hay dùng được không cần cắm điện ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "8d0f80ab7db0",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S315-T003",
+      "speaker": "C",
+      "text": "Chị ưu tiên gọn nhẹ, mà máy chạy ban đêm có ồn không em? Ông xã đồng ý Medela rồi.",
+      "spoken_text": "Chị ưu tiên gọn nhẹ, mà máy chạy ban đêm có ồn không em? Ông xã đồng ý mê đê la rồi.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0c1e96e1bb19",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S315-T004",
+      "speaker": "A",
+      "text": "Độ ồn của Medela em chưa có thông tin xác nhận, chị Xuân ạ; ông xã đã đồng ý Medela rồi thì chị muốn mình chốt mẫu này không ạ?",
+      "spoken_text": "Độ ồn của mê đê la em chưa có thông tin xác nhận, chị Xuân ạ; ông xã đã đồng ý mê đê la rồi thì chị muốn mình chốt mẫu này không ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "7fae0691a107",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S315-T005",
+      "speaker": "C",
+      "text": "Chị muốn chốt Medela, em kiểm tra giá hôm nay với còn hàng không rồi báo chị nha.",
+      "spoken_text": "Chị muốn chốt mê đê la, em kiểm tra giá hôm nay với còn hàng không rồi báo chị nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "392433980f1c",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S315-T006",
+      "speaker": "A",
+      "text": "Medela Swing Maxi hiện còn hàng, giá hôm nay là 5.990.000đ, bảo hành 12 tháng và miễn phí giao hàng ạ. Chị cho em xin địa chỉ giao hàng đầy đủ nhé?",
+      "spoken_text": "mê đê la xuynh mác xi hiện còn hàng, giá hôm nay là năm triệu chín trăm chín mươi nghìn, bảo hành mười hai tháng và miễn phí giao hàng ạ. Chị cho em xin địa chỉ giao hàng đầy đủ nhé?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "4f3e2d0342a1",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
+            "customer_phone": "0965237355",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "list_price_vnd": 5990000,
+            "final_price_vnd": 5990000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S315-T007",
+      "speaker": "C",
+      "text": "Em lên đơn Medela giúp chị, giao 30 Lê Lai, phường Bến Thành, quận 1, TP.HCM; chị trả tiền khi nhận nha.",
+      "spoken_text": "Em lên đơn mê đê la giúp chị, giao ba mươi Lê Lai, phường Bến Thành, quận một, thành phố Hồ Chí Minh; chị trả tiền khi nhận nha.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a07d223f1653",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S315-T008",
+      "speaker": "A",
+      "text": "Em xác nhận đơn 1 máy Medela Swing Maxi, giá 5.990.000đ, giao đến 30 Lê Lai, phường Bến Thành, quận 1, TP.HCM; chị thanh toán khi nhận hàng. Dự kiến giao trong 1–2 ngày làm việc, và bên em sẽ gọi xác nhận trước khi giao; chị xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_text": "Em xác nhận đơn một máy mê đê la xuynh mác xi, giá năm triệu chín trăm chín mươi nghìn, giao đến ba mươi Lê Lai, phường Bến Thành, quận một, thành phố Hồ Chí Minh; chị thanh toán khi nhận hàng. Dự kiến giao trong một đến hai ngày làm việc, và bên em sẽ gọi xác nhận trước khi giao; chị xác nhận giúp em đơn này đúng chưa ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "5e4b517b77eb",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "in_stock": true,
+            "qty": 18
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-PUMP2",
+            "qty": 1,
+            "customer_phone": "0965237355",
+            "address": "30 Lê Lai, phường Bến Thành, quận 1, TP.HCM",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP2",
+            "list_price_vnd": 5990000,
+            "final_price_vnd": 5990000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S315-T009",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em.",
+      "spoken_text": "Ừ đúng rồi em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2ccd2ba4b98a",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "máy Medela Swing Maxi",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "thanh toán khi nhận",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S315-T010",
+      "speaker": "A",
+      "text": "Dạ đơn Medela của chị đã được tạo, mã đơn OD600001, tổng tiền 5.990.000đ. Dự kiến giao ngày 24/10; bên em sẽ gọi xác nhận trước khi giao, chị thanh toán khi nhận hàng ạ.",
+      "spoken_text": "Dạ đơn mê đê la của chị đã được tạo, mã đơn ô đê sáu trăm nghìn không trăm linh một, tổng tiền năm triệu chín trăm chín mươi nghìn. Dự kiến giao ngày hai mươi tư tháng mười; bên em sẽ gọi xác nhận trước khi giao, chị thanh toán khi nhận hàng ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "0de24c791527",
+      "spoken_entities": [
+        {
+          "kind": "order_id",
+          "source": "OD600001",
+          "spoken": "ô đê sáu trăm nghìn không trăm linh một",
+          "value": "OD600001"
+        },
+        {
+          "kind": "money",
+          "source": "5.990.000đ",
+          "spoken": "năm triệu chín trăm chín mươi nghìn",
+          "value": 5990000
+        },
+        {
+          "kind": "date",
+          "source": "24/10",
+          "spoken": "hai mươi tư tháng mười",
+          "value": "24/10"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0965237355",
+            "sku": "SKU-MB-PUMP2",
+            "qty": 1,
+            "price_vnd": 5990000,
+            "payment": "COD",
+            "address": "30 Lê Lai, phường Bến Thành, quận 1, TP.HCM",
+            "on": "2026-10-22"
+          },
+          "result": {
+            "order_id": "OD600001",
+            "status": "created",
+            "total_vnd": 5990000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-24"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S315-T011",
+      "speaker": "C",
+      "text": "Ừ, ok em, cảm ơn em nha, chị chào em.",
+      "spoken_text": "Ừ, ok em, cảm ơn em nha, chị chào em.",
+      "spoken_dialect": "nam",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "636230779496",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J144",
+    "call": "call_3",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "outcome": "chot_don",
+    "n_turns": 11,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Mỹ Duyên",
+      "dialect": "nam",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

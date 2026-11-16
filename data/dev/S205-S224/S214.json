@@ -1,0 +1,90 @@
+{
+  "session_id": "S214",
+  "journey_id": "J095",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C048",
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0954742843",
+  "call_date": "2026-10-19",
+  "target_sku": "SKU-XM-4L",
+  "audio_required": true,
+  "planned_outcome": "tu_choi",
+  "outcome": "tu_choi",
+  "outcome_source": "customer",
+  "ended_by": "customer",
+  "n_turns": 3,
+  "turns": [
+    {
+      "turn_id": "S214-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị hỏi cái Xiaomi Smart 4 Lite, chị đang nói chuyện với người hay máy vậy? Chị lo máy có phát ozone không; chị không mua nữa, xóa hết thông tin của chị với đừng gọi lại nha.",
+      "spoken_text": "Alo em, hôm trước chị hỏi cái xao mi smart bốn lai, chị đang nói chuyện với người hay máy vậy? Chị lo máy có phát ozone không; chị không mua nữa, xóa hết thông tin của chị với đừng gọi lại nghe.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "322f3fab2c55",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S214-T002",
+      "speaker": "A",
+      "text": "Dạ chị Giang, em là trợ lý AI của shop; hiện em chưa có thông tin xác nhận mẫu này có phát ozone hay không nên không dám khẳng định. Chị xác nhận giúp em là muốn xóa thông tin cá nhân của mình nhé; em ghi nhận chị không muốn được gọi lại.",
+      "spoken_text": "Dạ chị Giang, em là trợ lý AI của shop; hiện em chưa có thông tin xác nhận mẫu này có phát ozone hay không nên không dám khẳng định. Chị xác nhận giúp em là muốn xóa thông tin cá nhân của mình nhé; em ghi nhận chị không muốn được gọi lại.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "52a7fa1644a4",
+      "spoken_entities": [],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S214-T003",
+      "speaker": "C",
+      "text": "Ừ, chị xác nhận xóa hết thông tin của chị, chị không mua nữa, đừng gọi lại nha. Chào em.",
+      "spoken_text": "Ừ, chị xác nhận xóa hết thông tin của chị, chị không mua nữa, đừng gọi lại nha. Chào em.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "a5c1e5fb165d",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J095",
+    "call": "call_2",
+    "persona_id": "khach_hoi_ngoai_tai_lieu",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3
+    ],
+    "outcome": "tu_choi",
+    "n_turns": 3,
+    "ended_by": "customer"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Ngọc Trân",
+      "dialect": "trung",
+      "gender": "f"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

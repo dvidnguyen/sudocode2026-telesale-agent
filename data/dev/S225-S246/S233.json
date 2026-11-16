@@ -1,0 +1,227 @@
+{
+  "session_id": "S233",
+  "journey_id": "J105",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C014",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0925877188",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-AP-FLT-X",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S233-T001",
+      "speaker": "C",
+      "text": "Alo em, anh đang dùng AirPure X, màng lọc thay thế loại nào, bao lâu thay một lần và giá bao nhiêu? Anh hỏi vợ đã nhé.",
+      "spoken_text": "Alo em, anh đang dùng e pia x, màng lọc thay thế loại nào, bao lâu thay một lần và giá bao nhiêu? Anh hỏi vợ đã nghe.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "3ee96973215d",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S233-T002",
+      "speaker": "A",
+      "text": "Màng lọc thay thế AirPure X/Y dùng được cho máy của anh, thường thay sau 8–12 tháng; giá hôm nay là 690.000đ. Anh tiện để em gọi lại ngày nào, khoảng mấy giờ sau khi mình hỏi vợ ạ?",
+      "spoken_text": "Màng lọc thay thế e pia x hoặc e pia y dùng được cho máy của anh, thường thay sau tám đến mười hai tháng; giá hôm nay là sáu trăm chín mươi nghìn. Anh tiện để em gọi lại ngày nào, khoảng mấy giờ sau khi mình hỏi vợ ạ?",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f521f2d2d7ea",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "690.000đ",
+          "spoken": "sáu trăm chín mươi nghìn",
+          "value": 690000
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "AirPure filter"
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "category": "gia-dung/phu-kien"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AP-FLT-X",
+                "name": "Màng lọc thay thế AirPure X/Y",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 690000,
+                "attributes": {},
+                "variants": []
+              },
+              {
+                "sku": "SKU-AP-FLT-P",
+                "name": "Màng lọc thay thế AirPure Pro",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 990000,
+                "attributes": {},
+                "variants": []
+              },
+              {
+                "sku": "SKU-XM-FLT",
+                "name": "Màng lọc thay thế Xiaomi Smart 4",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 590000,
+                "attributes": {},
+                "variants": []
+              },
+              {
+                "sku": "SKU-WF-CORE",
+                "name": "Bộ lõi lọc thay thế RO 1-2-3",
+                "category": "gia-dung/phu-kien",
+                "list_price_vnd": 390000,
+                "attributes": {},
+                "variants": []
+              }
+            ],
+            "total": 4
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AP-FLT-X",
+            "customer_phone": "0925877188",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "sku": "SKU-AP-FLT-X",
+            "list_price_vnd": 690000,
+            "final_price_vnd": 690000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S233-T003",
+      "speaker": "C",
+      "text": "Mai tầm 5 giờ em gọi lại nhé, anh hỏi vợ đã.",
+      "spoken_text": "Mai tầm năm giờ em gọi lại nha, anh hỏi vợ đã.",
+      "spoken_dialect": "trung",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "143f8e0c7d37",
+      "spoken_entities": [
+        {
+          "kind": "time",
+          "source": "5 giờ",
+          "spoken": "năm giờ",
+          "value": "05:00"
+        }
+      ],
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S233-T004",
+      "speaker": "A",
+      "text": "Dạ em đã hẹn gọi lại anh vào ngày 17/10 lúc 5 giờ chiều nhé. Em cảm ơn anh, chào anh ạ.",
+      "spoken_text": "Dạ em đã hẹn gọi lại anh vào ngày mười bảy tháng mười lúc năm giờ chiều nhé. Em cảm ơn anh, chào anh ạ.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "f353fe5f2f53",
+      "spoken_entities": [
+        {
+          "kind": "date",
+          "source": "17/10",
+          "spoken": "mười bảy tháng mười",
+          "value": "17/10"
+        },
+        {
+          "kind": "time",
+          "source": "5 giờ",
+          "spoken": "năm giờ",
+          "value": "17:00"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0925877188",
+            "callback_at": "2026-10-17T17:00",
+            "note": "Gọi lại để trao đổi sau khi anh hỏi vợ về màng lọc thay thế AirPure X."
+          },
+          "result": {
+            "callback_id": "CB0015",
+            "customer_phone": "0925877188",
+            "callback_at": "2026-10-17T17:00",
+            "moved_from": null,
+            "note": "Gọi lại để trao đổi sau khi anh hỏi vợ về màng lọc thay thế AirPure X."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J105",
+    "call": "call_1",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 4,
+    "ended_by": "agent"
+  },
+  "audio": {
+    "agent": {
+      "voice": "Xuân Vĩnh",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "customer": {
+      "voice": "Quang Sơn",
+      "dialect": "trung",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
+  }
+}

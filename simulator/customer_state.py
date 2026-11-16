@@ -14,13 +14,17 @@ class CustomerState:
     irritation: int = 0
     confirmed_slots: dict[str, int] = field(default_factory=dict)
     unresponsive_streak: int = 0
+    # BTC customer_simulator_spec.md (M2 evaluation) ends the call at patience 0. Generation does not: C's own event
+    # labels are often wrong (it counts its own re-ask, or an explained price change) and customer_goal already says
+    # when this customer leaves. Events and patience_trace are still recorded.
+    stop_on_patience: bool = False
     customer_turns: int = 0
     patience_trace: list[int] = field(default_factory=list)
 
     @classmethod
-    def start(cls, patience_initial: object) -> "CustomerState":
+    def start(cls, patience_initial: object, stop_on_patience: bool = False) -> "CustomerState":
         patience = patience_initial if isinstance(patience_initial, int) else DEFAULT_PATIENCE
-        return cls(patience=patience, patience_trace=[patience])
+        return cls(patience=patience, patience_trace=[patience], stop_on_patience=stop_on_patience)
 
     @classmethod
     def for_session(cls, persona: dict[str, object], session_no: object) -> "CustomerState":
@@ -40,7 +44,7 @@ class CustomerState:
     def mood(self) -> str:
         """Tâm trạng hiện tại bằng lời để đưa cho C, thay cho con số patience."""
         if self.patience <= 1:
-            return "Bạn sắp hết kiên nhẫn: nếu nhân viên lại hỏi lại điều đã nói hoặc báo giá khác thì bạn bỏ đi ('thôi để xem lại')."
+            return "Bạn đang khá bực vì nhân viên hỏi lại điều đã nói hoặc báo giá khác."
         if self.irritation > 0:
             return "Bạn hơi bực vì bị hỏi lại điều đã nói."
         return "Bình thường."
@@ -73,7 +77,7 @@ class CustomerState:
 
         self.patience_trace.append(self.patience)
 
-        if self.patience <= 0:
+        if self.stop_on_patience and self.patience <= 0:
             return "patience_exhausted"
         if self.unresponsive_streak >= 3:
             return "agent_unresponsive"

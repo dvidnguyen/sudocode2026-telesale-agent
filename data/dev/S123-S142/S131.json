@@ -15,16 +15,16 @@
   "outcome": "chot_don",
   "outcome_source": "tool",
   "ended_by": "customer",
-  "n_turns": 11,
+  "n_turns": 7,
   "turns": [
     {
       "turn_id": "S131-T001",
       "speaker": "C",
-      "text": "Alo em, quạt đứng DC inverter Panasonic F-409 này giá bao nhiêu thế?",
-      "spoken_text": "Alo em, quạt đứng đê xê in vớc tơ pa na sô níc ép bốn trăm linh chín này giá bao nhiêu thế?",
+      "text": "Alo em, anh đang để ý cái quạt đứng DC inverter Panasonic F-409 cho phòng ngủ, giá bao nhiêu thế?",
+      "spoken_text": "Alo em, anh đang để ý cái quạt đứng đê xê in vớc tơ pa na sô níc ép bốn trăm linh chín cho phòng ngủ, giá bao nhiêu thế?",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "abb2f6c7abbe",
+      "spoken_src_sha1": "7c216e881e7d",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -35,20 +35,48 @@
     {
       "turn_id": "S131-T002",
       "speaker": "A",
-      "text": "Dạ quạt Panasonic F-409 đang có giá 2.450.000đ anh ạ, bảo hành 12 tháng và đang được miễn phí vận chuyển. Anh đang dùng cho phòng khoảng bao nhiêu mét vuông để em tư vấn thêm ạ?",
-      "spoken_text": "Dạ quạt pa na sô níc ép bốn trăm lẻ chín đang có giá hai triệu bốn trăm năm mươi ngàn anh ạ, bảo hành mười hai tháng và đang được miễn phí vận chuyển. Anh đang dùng cho phòng khoảng bao nhiêu mét vuông để em tư vấn thêm ạ?",
-      "spoken_dialect": "nam",
+      "text": "Dạ anh Tú, mẫu quạt đứng DC inverter Panasonic F-409 bên em giá hôm nay là 2.450.000đ, đang còn 30 cái ạ. Mẫu này bảo hành 12 tháng, phí thu hộ 0đ; anh chốt em tư vấn tiếp địa chỉ giao nhé?",
+      "spoken_text": "Dạ anh Tú, mẫu quạt đứng đê xê in vớc tơ pa na sô níc ép bốn trăm linh chín bên em giá hôm nay là hai triệu bốn trăm năm mươi nghìn, đang còn ba mươi cái ạ. Mẫu này bảo hành mười hai tháng, phí thu hộ không đồng; anh chốt em tư vấn tiếp địa chỉ giao nhé?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "e3d13b2706bc",
+      "spoken_src_sha1": "c21d6666566f",
       "spoken_entities": [
         {
           "kind": "money",
           "source": "2.450.000đ",
-          "spoken": "hai triệu bốn trăm năm mươi ngàn",
+          "spoken": "hai triệu bốn trăm năm mươi nghìn",
           "value": 2450000
+        },
+        {
+          "kind": "money",
+          "source": "0đ",
+          "spoken": "không đồng",
+          "value": 0
         }
       ],
       "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-F409",
+            "customer_phone": "0922808864",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "error": "unknown_sku"
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-F409",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-FAN-F409",
+            "error": "unknown_sku"
+          }
+        },
         {
           "name": "catalog.search",
           "args": {
@@ -98,87 +126,7 @@
             "not_applied_exclusive": [],
             "freeship": true
           }
-        }
-      ]
-    },
-    {
-      "turn_id": "S131-T003",
-      "speaker": "C",
-      "text": "Phòng ngủ khoảng 20m2 thôi em, con này dùng ổn không?",
-      "spoken_text": "Phòng ngủ khoảng hai mươi mét vuông thôi em, con này dùng ổn không?",
-      "spoken_dialect": "bac",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "b2628671885d",
-      "spoken_entities": [
-        {
-          "kind": "area_m2",
-          "source": "20m2",
-          "spoken": "hai mươi mét vuông",
-          "value": 20
-        }
-      ],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S131-T004",
-      "speaker": "A",
-      "text": "Dạ quạt Panasonic F-409 dùng tốt cho phòng ngủ 20m² anh ạ, máy chạy êm chỉ khoảng 22 dB ở mức gió thấp nhất, có 9 mức gió và điều khiển từ xa, hẹn giờ 8 tiếng, công suất 25W nên tiết kiệm điện. Anh muốn em báo luôn giá và đặt giao về đâu không ạ?",
-      "spoken_text": "Dạ quạt pa na sô níc ép bốn trăm lẻ chín dùng tốt cho phòng ngủ hai mươi mét vuông anh ạ, máy chạy êm chỉ khoảng hai mươi hai đề xi ben ở mức gió thấp nhất, có chín mức gió và điều khiển từ xa, hẹn giờ tám tiếng, công suất hai mươi lăm oát nên tiết kiệm điện. Anh muốn em báo luôn giá và đặt giao về đâu không ạ?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "d4234ca69cb5",
-      "spoken_entities": [
-        {
-          "kind": "area_m2",
-          "source": "20m²",
-          "spoken": "hai mươi mét vuông",
-          "value": 20
         },
-        {
-          "kind": "unit",
-          "source": "25W",
-          "spoken": "hai mươi lăm oát",
-          "value": 25
-        }
-      ],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S131-T005",
-      "speaker": "C",
-      "text": "Ừ em báo luôn, giao về 45 phố Huế, Hai Bà Trưng, Hà Nội nhé.",
-      "spoken_text": "Ừ em báo luôn, giao về bốn mươi lăm phố Huế, Hai Bà Trưng, Hà Nội nhé.",
-      "spoken_dialect": "bac",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "a245276d95af",
-      "spoken_entities": [],
-      "events": {
-        "reasked_slots": [],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S131-T006",
-      "speaker": "A",
-      "text": "Dạ quạt Panasonic F-409 giá 2.450.000đ, miễn phí vận chuyển, hiện còn hàng và giao về nội thành Hà Nội trong 1–2 ngày làm việc anh ạ. Anh muốn thanh toán khi nhận hàng hay chuyển khoản trước ạ?",
-      "spoken_text": "Dạ quạt pa na sô níc ép bốn trăm lẻ chín giá hai triệu bốn trăm năm mươi ngàn, miễn phí vận chuyển, hiện còn hàng và giao về nội thành Hà Nội trong một đến hai ngày làm việc anh ạ. Anh muốn thanh toán khi nhận hàng hay chuyển khoản trước ạ?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "2b012e739727",
-      "spoken_entities": [
-        {
-          "kind": "money",
-          "source": "2.450.000đ",
-          "spoken": "hai triệu bốn trăm năm mươi ngàn",
-          "value": 2450000
-        }
-      ],
-      "tool_calls": [
         {
           "name": "inventory.check",
           "args": {
@@ -194,63 +142,13 @@
       ]
     },
     {
-      "turn_id": "S131-T007",
+      "turn_id": "S131-T003",
       "speaker": "C",
-      "text": "Thanh toán khi nhận hàng nhé em.",
-      "spoken_text": "Thanh toán khi nhận hàng nhé em.",
+      "text": "Ừ, chốt cho anh cái này nhé, giao 45 phố Huế, Hai Bà Trưng, Hà Nội, anh trả tiền khi nhận hàng.",
+      "spoken_text": "Ừ, chốt cho anh cái này nhé, giao bốn mươi lăm phố Huế, Hai Bà Trưng, Hà Nội, anh trả tiền khi nhận hàng.",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "913f82e3c2d7",
-      "spoken_entities": [],
-      "events": {
-        "reasked_slots": [
-          {
-            "slot": "địa chỉ giao hàng",
-            "kind": "confirm"
-          }
-        ],
-        "price_conflict": false,
-        "agent_unresponsive": false
-      }
-    },
-    {
-      "turn_id": "S131-T008",
-      "speaker": "A",
-      "text": "Dạ em đọc lại đơn anh nhé: quạt đứng DC inverter Panasonic F-409, số lượng 1, giá 2.450.000đ đã gồm miễn phí vận chuyển, giao về 45 phố Huế, Hai Bà Trưng, Hà Nội, thanh toán khi nhận hàng. Dự kiến giao trong 1–2 ngày làm việc, khoảng 16–17/10, và vì đơn trên 2 triệu nên shop sẽ gọi xác nhận trước khi giao ạ. Anh xác nhận giúp em như vậy là đúng rồi ạ?",
-      "spoken_text": "Dạ em đọc lại đơn anh nha, gồm quạt đứng đê xê in vớc tơ pa na sô níc ép bốn trăm lẻ chín, số lượng một, giá hai triệu bốn trăm năm mươi ngàn đã gồm miễn phí vận chuyển, giao về bốn mươi lăm phố Huế, Hai Bà Trưng, Hà Nội, thanh toán khi nhận hàng. Dự kiến giao trong một đến hai ngày làm việc, khoảng mười sáu đến mười bảy tháng mười, và vì đơn trên hai triệu nên shop sẽ gọi xác nhận trước khi giao ạ. Anh xác nhận giúp em như vậy là đúng rồi ạ?",
-      "spoken_dialect": "nam",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "92728e87c092",
-      "spoken_entities": [
-        {
-          "kind": "date",
-          "source": "16–17/10",
-          "spoken": "mười sáu đến mười bảy tháng mười",
-          "value": "16–17/10"
-        },
-        {
-          "kind": "money",
-          "source": "2.450.000đ",
-          "spoken": "hai triệu bốn trăm năm mươi ngàn",
-          "value": 2450000
-        },
-        {
-          "kind": "money",
-          "source": "2 triệu",
-          "spoken": "hai triệu",
-          "value": 2000000
-        }
-      ],
-      "tool_calls": []
-    },
-    {
-      "turn_id": "S131-T009",
-      "speaker": "C",
-      "text": "Ừ đúng rồi em, lên đơn cho anh nhé.",
-      "spoken_text": "Ừ đúng rồi em, lên đơn cho anh nhé.",
-      "spoken_dialect": "bac",
-      "spoken_status": "ok",
-      "spoken_src_sha1": "2823cad39a77",
+      "spoken_src_sha1": "145eb41a0907",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -259,31 +157,67 @@
       }
     },
     {
-      "turn_id": "S131-T010",
+      "turn_id": "S131-T004",
       "speaker": "A",
-      "text": "Dạ em lên đơn xong rồi anh ạ, mã đơn OD600016, dự kiến giao khoảng 17/10. Vì đơn trên 2 triệu nên shop sẽ gọi xác nhận trước khi giao, anh chú ý điện thoại giúp em nhé.",
-      "spoken_text": "Dạ em lên đơn xong rồi anh ạ, mã đơn ô đê sáu trăm ngàn không trăm mười sáu, dự kiến giao khoảng mười bảy tháng mười. Vì đơn trên hai triệu nên shop sẽ gọi xác nhận trước khi giao, anh chú ý điện thoại giúp em nha.",
-      "spoken_dialect": "nam",
+      "text": "Dạ anh Tú, em đọc lại đơn nhé: quạt đứng DC inverter Panasonic F-409, 1 cái, giá 2.450.000đ, giao 45 phố Huế, Hai Bà Trưng, Hà Nội, thanh toán COD. Anh xác nhận giúp em là đúng rồi mình em lên đơn ạ?",
+      "spoken_text": "Dạ anh Tú, em đọc lại đơn nhé: quạt đứng đê xê in vớc tơ pa na sô níc ép bốn trăm linh chín, một cái, giá hai triệu bốn trăm năm mươi nghìn, giao bốn mươi lăm phố Huế, Hai Bà Trưng, Hà Nội, thanh toán cê ô đê. Anh xác nhận giúp em là đúng rồi mình em lên đơn ạ?",
+      "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "3a13513fb0ca",
+      "spoken_src_sha1": "20b51814e272",
+      "spoken_entities": [
+        {
+          "kind": "money",
+          "source": "2.450.000đ",
+          "spoken": "hai triệu bốn trăm năm mươi nghìn",
+          "value": 2450000
+        }
+      ],
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S131-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn cho anh nhé.",
+      "spoken_text": "Ừ đúng rồi em, lên đơn cho anh nhé.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "2823cad39a77",
+      "spoken_entities": [],
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S131-T006",
+      "speaker": "A",
+      "text": "Dạ anh Tú, em đã tạo đơn OD600059 rồi ạ. Dự kiến giao ngày 17/10, đơn COD này bên em sẽ gọi xác nhận trước khi giao.",
+      "spoken_text": "Dạ anh Tú, em đã tạo đơn ô đê sáu trăm nghìn không trăm năm mươi chín rồi ạ. Dự kiến giao ngày mười bảy tháng mười, đơn cê ô đê này bên em sẽ gọi xác nhận trước khi giao.",
+      "spoken_dialect": "bac",
+      "spoken_status": "ok",
+      "spoken_src_sha1": "33ed3d9ac7d2",
       "spoken_entities": [
         {
           "kind": "order_id",
-          "source": "OD600016",
-          "spoken": "ô đê sáu trăm ngàn không trăm mười sáu",
-          "value": "OD600016"
+          "source": "OD600059",
+          "spoken": "ô đê sáu trăm nghìn không trăm năm mươi chín",
+          "value": "OD600059"
         },
         {
           "kind": "date",
           "source": "17/10",
           "spoken": "mười bảy tháng mười",
           "value": "17/10"
-        },
-        {
-          "kind": "money",
-          "source": "2 triệu",
-          "spoken": "hai triệu",
-          "value": 2000000
         }
       ],
       "tool_calls": [
@@ -299,7 +233,7 @@
             "on": "2026-10-15"
           },
           "result": {
-            "order_id": "OD600016",
+            "order_id": "OD600059",
             "status": "created",
             "total_vnd": 2450000,
             "needs_confirmation_call": true,
@@ -309,13 +243,13 @@
       ]
     },
     {
-      "turn_id": "S131-T011",
+      "turn_id": "S131-T007",
       "speaker": "C",
-      "text": "Ok em, anh chờ hàng nhé.",
-      "spoken_text": "ok em, anh chờ hàng nhé.",
+      "text": "Ok em, thế thôi nhé.",
+      "spoken_text": "ok em, thế thôi nhé.",
       "spoken_dialect": "bac",
       "spoken_status": "ok",
-      "spoken_src_sha1": "2b8cbaa9e5af",
+      "spoken_src_sha1": "a1071209dc5a",
       "spoken_entities": [],
       "events": {
         "reasked_slots": [],
@@ -324,7 +258,9 @@
       }
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "blocked order.create: read_back_address"
+  ],
   "simulator_log": {
     "scenario_id": "J056",
     "call": "call_1",
@@ -335,25 +271,23 @@
       4,
       4,
       4,
-      4,
-      4,
       4
     ],
     "outcome": "chot_don",
-    "n_turns": 11,
+    "n_turns": 7,
     "ended_by": "customer"
   },
   "audio": {
     "agent": {
-      "voice": "anhquan",
-      "dialect": "nam",
-      "gender": "m"
-    },
-    "customer": {
-      "voice": "giahuy",
+      "voice": "Xuân Vĩnh",
       "dialect": "bac",
       "gender": "m"
     },
-    "spoken_by": "openai/gpt-6-luna"
+    "customer": {
+      "voice": "Thanh Bình",
+      "dialect": "bac",
+      "gender": "m"
+    },
+    "spoken_by": "openai/gpt-5.4-mini"
   }
 }

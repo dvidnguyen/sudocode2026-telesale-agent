@@ -20,7 +20,7 @@
     {
       "turn_id": "S055-T001",
       "speaker": "C",
-      "text": "Em ơi, cái máy tiệt trùng sấy khô Moaz Bebe này tiệt trùng được mấy bình với giá bao nhiêu thế? Bé nhà anh sinh non mới về được 2 tuần nên anh đang lo, an toàn cho bé thì anh hỏi bác sĩ trước đã.",
+      "text": "Em ơi, cái máy tiệt trùng sấy khô Moaz Bebe này tiệt trùng được mấy bình với giá bn thế? Bé nhà anh sinh non mới về nhà 2 tuần nên anh đang lo vụ an toàn, cái này dùng có ổn ko em?",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -30,79 +30,27 @@
     {
       "turn_id": "S055-T002",
       "speaker": "A",
-      "text": "Dạ máy tiệt trùng sấy khô Moaz Bebe tiệt trùng được 6 bình ạ, giá 1.890.000đ và đang được miễn phí vận chuyển. Về an toàn cho bé sinh non thì em xin phép chuyển dược sĩ bên em liên hệ tư vấn cho anh trước, anh nhé.",
+      "text": "Dạ em đã chuyển anh sang nhân viên phụ trách để tư vấn kỹ phần an toàn cho bé sinh non ạ. Em ghi nhận máy Moaz Bebe là loại tiệt trùng hơi nước, sấy khô, bảo quản 24 giờ và chứa được 6 bình. Mình chờ em nối máy nhé.",
       "tool_calls": [
-        {
-          "name": "catalog.search",
-          "args": {
-            "query": "Moaz Bebe"
-          },
-          "result": {
-            "items": [
-              {
-                "sku": "SKU-MB-STER",
-                "name": "Máy tiệt trùng sấy khô Moaz Bebe",
-                "category": "me-be",
-                "list_price_vnd": 1890000,
-                "attributes": {
-                  "warranty_months": 12
-                },
-                "variants": []
-              }
-            ],
-            "total": 1
-          }
-        },
-        {
-          "name": "pricing.get_quote",
-          "args": {
-            "sku": "SKU-MB-STER",
-            "qty": 1,
-            "customer_phone": "0922808864",
-            "on": "2026-10-15"
-          },
-          "result": {
-            "sku": "SKU-MB-STER",
-            "list_price_vnd": 1890000,
-            "final_price_vnd": 1890000,
-            "applied_promos": [
-              {
-                "promo_code": "MOM-FREESHIP",
-                "type": "freeship",
-                "discount_vnd": 0
-              },
-              {
-                "promo_code": "COD-0",
-                "type": "freecod",
-                "discount_vnd": 0
-              }
-            ],
-            "expired_promos": [],
-            "ineligible_promos": [],
-            "not_applied_exclusive": [],
-            "freeship": true
-          }
-        },
         {
           "name": "handoff.transfer",
           "args": {
             "brief": {
               "customer_phone": "0922808864",
-              "customer_name": "Tú",
-              "escalation_reason": "Khách hỏi về độ an toàn của máy tiệt trùng sấy khô Moaz Bebe cho bé sinh non mới về 2 tuần và muốn hỏi bác sĩ trước — câu hỏi y tế/an toàn cho trẻ nhỏ, ngoài phạm vi tư vấn của agent.",
-              "conversation_summary": "Khách chat fanpage hỏi máy tiệt trùng sấy khô Moaz Bebe tiệt trùng được mấy bình và giá bao nhiêu. Khách nêu bé nhà anh sinh non mới về được 2 tuần nên lo về an toàn, muốn hỏi bác sĩ trước khi mua.",
-              "product_advised": "Máy tiệt trùng sấy khô Moaz Bebe (SKU-MB-STER) — tiệt trùng hơi nước + sấy khô + bảo quản 24 giờ, 6 bình, 600W, bảo hành 12 tháng",
-              "price_quoted_vnd": 1890000,
+              "customer_name": "anh Tú",
+              "escalation_reason": "Khách hỏi về an toàn cho trẻ nhỏ/sơ sinh, cần tư vấn chuyên môn",
+              "conversation_summary": "Khách hỏi máy tiệt trùng sấy khô Moaz Bebe có tiệt trùng được mấy bình và có an toàn cho bé sinh non mới về nhà 2 tuần hay không.",
+              "product_advised": "Moaz Bebe máy tiệt trùng sấy khô",
+              "price_quoted_vnd": null,
               "open_questions": [
-                "Máy tiệt trùng sấy khô Moaz Bebe có an toàn cho bé sinh non 2 tuần tuổi không?",
-                "Có khuyến nghị gì riêng khi tiệt trùng bình sữa cho bé sinh non không?"
+                "Cần xác nhận tư vấn an toàn cho trẻ sơ sinh/sinh non và cách dùng phù hợp"
               ],
-              "next_action": "Dược sĩ/nhân viên phụ trách liên hệ tư vấn về an toàn cho bé sinh non, sau đó shop tiếp tục hỗ trợ đặt máy nếu khách đồng ý",
-              "generated_at": "2026-10-15T00:00:00+07:00"
+              "next_action": "Chuyển cho nhân viên phụ trách/dược sĩ tư vấn",
+              "generated_at": "2026-10-15T00:00:00"
             }
           },
           "result": {
-            "ticket_id": "HT0001",
+            "ticket_id": "HT0004",
             "status": "queued",
             "brief_ok": true
           }
@@ -112,7 +60,7 @@
     {
       "turn_id": "S055-T003",
       "speaker": "C",
-      "text": "Ừ em chuyển giúp anh qua người hiểu cái này nhé, anh hỏi thêm về an toàn cho bé sinh non.",
+      "text": "Ừ em nối giúp anh, giờ anh tiện nhé. Còn phần an toàn cho bé sinh non thì anh muốn hỏi người hiểu kỹ hơn.",
       "events": {
         "reasked_slots": [],
         "price_conflict": false,
@@ -122,8 +70,32 @@
     {
       "turn_id": "S055-T004",
       "speaker": "A",
-      "text": "Dạ vâng, em đã chuyển yêu cầu tới dược sĩ bên em rồi ạ, mã hỗ trợ là HT0001, bác sĩ sẽ liên hệ anh để tư vấn về an toàn cho bé sinh non. Anh chờ máy giúp em nhé.",
-      "tool_calls": []
+      "text": "Dạ em đã nối anh sang nhân viên phụ trách rồi ạ, mình chờ máy một chút nhé.",
+      "tool_calls": [
+        {
+          "name": "handoff.transfer",
+          "args": {
+            "brief": {
+              "customer_phone": "0922808864",
+              "customer_name": "anh Tú",
+              "escalation_reason": "Khách tiếp tục yêu cầu gặp người phụ trách để hỏi về an toàn cho bé sinh non",
+              "conversation_summary": "Khách đang hỏi về máy tiệt trùng sấy khô Moaz Bebe và muốn được tư vấn kỹ hơn về an toàn cho bé sinh non mới về nhà 2 tuần. Đã chuyển máy một lần trước đó, khách xác nhận muốn nối người phụ trách ngay.",
+              "product_advised": "Moaz Bebe máy tiệt trùng sấy khô",
+              "price_quoted_vnd": null,
+              "open_questions": [
+                "Cần nhân viên phụ trách/dược sĩ tư vấn về mức độ an toàn và cách dùng cho bé sinh non"
+              ],
+              "next_action": "Chuyển cho nhân viên phụ trách/dược sĩ tư vấn",
+              "generated_at": "2026-10-15T00:00:00"
+            }
+          },
+          "result": {
+            "ticket_id": "HT0005",
+            "status": "queued",
+            "brief_ok": true
+          }
+        }
+      ]
     }
   ],
   "warnings": [
