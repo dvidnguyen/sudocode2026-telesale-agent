@@ -11,8 +11,10 @@ document, else `.env`). `PUT /runtime` rebuilds the agent for new calls. `create
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
+import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -159,4 +161,12 @@ def main() -> None:
     import uvicorn
 
     load_env_file()
-    uvicorn.run("gateway.api:app", host=os.environ.get("API_HOST", "127.0.0.1"), port=int(os.environ.get("API_PORT", "8000")))
+    host = os.environ.get("API_HOST", "127.0.0.1")
+    port = int(os.environ.get("API_PORT", "8000"))
+    if sys.platform == "win32":
+        # psycopg async does not run on ProactorEventLoop (Windows default).
+        server = uvicorn.Server(uvicorn.Config("gateway.api:app", host=host, port=port))
+        with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+            runner.run(server.serve())
+        return
+    uvicorn.run("gateway.api:app", host=host, port=port)
