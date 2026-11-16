@@ -148,7 +148,7 @@ Danh sách hội thoại nằm trong RAM của `harness-api`: restart gateway l�
 
 Trên UI **không nhập key**. Key chỉ ở `.env`, đây là quyết định ở spec `docs/specs/models-page.md`. Các bước:
 
-1. Điền key vào `.env`, ví dụ `DEEPSEEK_API_KEY=...`, rồi **restart `harness-api`**. Gateway chỉ đọc `.env` lúc khởi động, và biến đã `export` trong shell sẽ thắng `.env`.
+1. Điền key vào `.env`, ví dụ `DEEPSEEK_API_KEY=...`, rồi **restart `harness-api`**. Gateway chỉ đọc `.env` lúc khởi động. Key chỉ đặt trong `.env`, đừng `export` trong shell: subprocess `mcp-memory` không nhận biến shell (trừ `DEEPSEEK_*`) mà tự đọc file `.env`.
 2. Tab **Provider**: thẻ provider chuyển sang "có key". Bấm **Kiểm tra** để ping: chấm xanh là gọi được, đỏ là lỗi (key sai, hết hạn hay hết tiền), xám là chưa kiểm.
 3. Ping thành công thì hiện danh sách **Mới phát hiện**: những model provider đang mở mà danh mục chưa có. Bấm **Thêm** để đưa vào danh mục.
 4. Tab **Danh mục**: bật model và nhập giá vào / ra cho mỗi 1M token. Giá này dùng để tính cột $ ở Trace. Model đang được một vai dùng thì không tắt được (báo 409); phải đổi vai trước.

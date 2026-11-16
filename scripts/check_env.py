@@ -159,7 +159,7 @@ def postgres() -> tuple[dict | None, dict | None]:
     return runtime, users
 
 
-def providers(saved_runtime: dict | None, do_ping: bool) -> str:
+def providers(saved_runtime: dict | None, root_env: dict[str, str], do_ping: bool) -> str:
     """Which providers the running system needs, and whether their keys are there. → RAG choice."""
     print("Model và key")
     from core.llm_registry.providers import PROVIDERS, has_key, ping
@@ -176,10 +176,6 @@ def providers(saved_runtime: dict | None, do_ping: bool) -> str:
     need: dict[str, list[str]] = {}
     for role, r in cfg.roles.items():
         need.setdefault(r.provider, []).append(role)
-    # end_call consolidation runs inside the mcp-memory subprocess on `.env` HARNESS_PROVIDER, not on the
-    # extractor role of the Models page (mcp_servers/memory/server.py: build_model()).
-    env_provider = os.environ.get("HARNESS_PROVIDER", "deepseek").strip().lower()
-    need.setdefault(env_provider, []).append("ghi memory cuối cuộc (mcp-memory, theo HARNESS_PROVIDER)")
     if judge_on:
         need.setdefault("typesafe", []).append("judge")
 
@@ -205,7 +201,27 @@ def providers(saved_runtime: dict | None, do_ping: bool) -> str:
                 warn(f"{p.label}: ping lỗi {res['error']}")
     if not judge_on:
         print("  · Jev (judge) đang tắt: không cần TYPESAFE_API_KEY")
+    consolidation(root_env)
     return cfg.switches.rag
+
+
+def consolidation(root_env: dict[str, str]) -> None:
+    """end_call writes memory inside the mcp-memory subprocess with `build_model()`: `HARNESS_PROVIDER` of `.env`, not
+    the extractor role of the Models page. Its env is filtered (core/mcp/servers.py PASS_ENV: DEEPSEEK_* only), so
+    for these values the subprocess reads the `.env` file itself; a key exported only in the shell does not reach it."""
+    from core.llm_registry.providers import PROVIDERS
+
+    provider = root_env.get("HARNESS_PROVIDER", "deepseek").strip().lower() or "deepseek"
+    if provider not in PROVIDERS or PROVIDERS[provider].kind != "chat":
+        bad(f"HARNESS_PROVIDER={provider!r} trong .env không hợp lệ", "đặt openai hoặc deepseek")
+        return
+    key_env = PROVIDERS[provider].key_env or ""
+    has = bool(root_env.get(key_env, "").strip()) or (provider == "deepseek" and bool(os.environ.get(key_env, "").strip()))
+    if has:
+        ok(f"ghi memory cuối cuộc (mcp-memory): {provider}, có {key_env} trong .env")
+    else:
+        bad(f"ghi memory cuối cuộc (mcp-memory) dùng {provider} theo HARNESS_PROVIDER của .env nhưng .env thiếu {key_env}",
+            f"điền {key_env} vào .env (không chỉ export trong shell), hoặc đổi HARNESS_PROVIDER")
 
 
 def rag(choice: str) -> None:
@@ -253,10 +269,9 @@ def accounts(users: dict | None, gate: bool) -> None:
 
 def ports() -> None:
     print("Cổng")
-    for port, what in ((8000, "harness-api"), (3000, "UI")):
+    api_port = int(os.environ.get("API_PORT", "8000"))
+    for port, what in ((api_port, "harness-api"), (3000, "UI")):
         print(f"  · {port} ({what}): {'đang có tiến trình nghe' if port_busy(port) else 'trống'}")
-    for port, what in ((5432, "Postgres"), (6333, "Qdrant")):
-        (ok if port_busy(port) else bad)(f"{port} ({what}) {'đang chạy' if port_busy(port) else 'không có gì nghe'}")
 
 
 def main() -> None:
@@ -264,9 +279,9 @@ def main() -> None:
     parser.add_argument("--ping", action="store_true", help="call each provider with a key once (models listing)")
     args = parser.parse_args()
     tools()
-    _, ui = env_files()
+    root, ui = env_files()
     saved, users = postgres()
-    choice = providers(saved, args.ping)
+    choice = providers(saved, root, args.ping)
     rag(choice)
     accounts(users, ui.get("AUTH_REQUIRED", "false").lower() == "true")
     ports()

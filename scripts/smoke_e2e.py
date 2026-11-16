@@ -74,6 +74,9 @@ def main() -> None:
         if args.login:
             r = client.post("/api/auth/login", json={"login": args.login, "password": getpass.getpass("Mật khẩu: ")})
             check(r, "login")
+            # `next start` marks the cookies Secure; httpx would not send them back over http://localhost.
+            client.cookies.clear()
+            client.headers["Cookie"] = "; ".join(f"{c.name}={c.value}" for c in r.cookies.jar)
             print(f"✓ đăng nhập {args.login}")
 
         started = time.perf_counter()
