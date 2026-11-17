@@ -41,7 +41,7 @@ from core.loop.knowledge import Retriever, policy_search_tool
 from core.loop.llm import build_model
 from core.loop.router import tool_sets
 from core.loop.judge import Judge
-from core.loop.nodes import (after_approve, after_guard, make_agent, make_approve, make_guard, make_perceive, make_retrieve,
+from core.loop.nodes import (FORCEABLE_TOOLS, after_approve, after_guard, make_agent, make_approve, make_guard, make_perceive, make_retrieve,
                              make_route, make_turn)
 from core.loop.state import CallState
 from core.loop.tools import build_tools, in_memory_client
@@ -121,13 +121,20 @@ def build_graph(
     base = model or build_model()
     by_name = {t.name: t for t in tools}
 
+    def named(model):  # LangSmith shows "reply_model" (retries) → "reply_try" (model + empty check), not RunnableSequence
+        attempt = model | RunnableLambda(_require_reply)
+        attempt.name = "reply_try"  # with_config(run_name=…) is lost inside with_retry
+        return attempt.with_retry(stop_after_attempt=AGENT_ATTEMPTS).with_config(run_name="reply_model")
+
     def bound(names: tuple[str, ...]):
         subset = [by_name[n] for n in names if n in by_name] or tools
-        return ((base.bind_tools(subset).with_config(tags=["reply"]) | RunnableLambda(_require_reply))
-                .with_retry(stop_after_attempt=AGENT_ATTEMPTS))
+        return named(base.bind_tools(subset).with_config(tags=["reply"]))
 
     # One model binding per route (core/loop/router.py): the turn only carries the tool schemas it can use.
     llm = {intent: bound(names) for intent, names in tool_sets().items()}
+    for name in FORCEABLE_TOOLS:  # guard regeneration after a booking claimed without the tool (nodes.make_guard)
+        if name in by_name:
+            llm[f"force:{name}"] = named(base.bind_tools([by_name[name]], tool_choice=name).with_config(tags=["reply"]))
     decider = decider or LLMDecider(factory=build_model)  # model built on first identify call
 
     builder = StateGraph(CallState, context_schema=CallContext)
@@ -136,7 +143,7 @@ def build_graph(
     builder.add_node("turn", make_turn(llm, crm, decider, brief_tools))
     builder.add_node("agent", make_agent(llm))
     builder.add_node("tools", ToolNode(tools, wrap_tool_call=stop_repeated, awrap_tool_call=astop_repeated))
-    builder.add_node("guard", make_guard())
+    builder.add_node("guard", make_guard(judge=judge if judge and judge.enabled else None))
     builder.add_edge(START, "perceive")
     if retriever:
         builder.add_node("retrieve", make_retrieve(retriever))
@@ -148,7 +155,7 @@ def build_graph(
     routes = ROUTES
     if judge and judge.approve_enabled:  # guard layer 2 checkpoint B sits between the model and the tools
         builder.add_node("approve", make_approve(judge))
-        builder.add_conditional_edges("approve", after_approve, {"tools": "tools", "agent": "agent"})
+        builder.add_conditional_edges("approve", after_approve, {"tools": "tools", "agent": "agent", END: END})
         routes = {**ROUTES, "tools": "approve"}
     builder.add_conditional_edges("turn", tools_condition, routes)
     builder.add_conditional_edges("agent", tools_condition, routes)

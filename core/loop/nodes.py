@@ -15,10 +15,12 @@ from core.identity.decide import Decider
 from core.identity.evidence import mark_asked
 from core.identity.model import CrmLookup, Customer
 from core.loop.versions import version_note
-from core.loop.judge import Judge, approve_state
-from core.loop.judge.decide import APPROVE_NOTES
+from core.loop.judge import Judge, approve_state, verify_state
+from core.loop.judge.questions import YES
+from core.loop.judge.decide import APPROVE_FALLBACK, APPROVE_NOTES, APPROVE_NOTES_CLOSING, STRICT_TOOLS
 from core.loop.judge.questions import APPROVE_QUESTIONS
 from core.loop.knowledge import MAX_DOCS_KEPT, Doc, Retriever, docs_block, search_query
+from core.loop.observe import turn_messages
 from core.loop.prompts import SYSTEM_PROMPT, brief_block, call_block, customer_block, earlier_block, route_block
 from core.loop.router import route as route_turn
 from core.loop import guard, pii
@@ -108,7 +110,7 @@ def make_perceive():
     """
 
     async def perceive(state: CallState) -> dict:
-        update: dict = {"guard_note": "", "guard_attempts": 0, "guard_events": [], "judge_events": []}
+        update: dict = {"guard_note": "", "guard_attempts": 0, "guard_force_tool": "", "guard_events": [], "judge_events": []}
         messages = state["messages"]
         last = messages[-1] if messages else None
         if isinstance(last, HumanMessage):
@@ -125,12 +127,37 @@ def make_perceive():
     return perceive
 
 
-def make_guard(attempts: int = 1):
-    """Guard node: check the final reply before it reaches the customer (rules, no LLM).
+FORCEABLE_TOOLS = ("schedule__callback",)  # tools the guard may force on a regeneration (not order__create: consent)
+JUDGED_KINDS = ("unbooked",)  # layer-1 findings that Jev confirms or clears when the verify checkpoint is "on"
+JUDGE_GUARD_TIMEOUT_S = 1.5  # Jev slower than this: the layer-1 finding stands (fail closed on the rule, not open)
 
-    Long numbers are masked in place. Ungrounded amounts, internal data or a human claim → the reply is removed
-    and `agent` regenerates it with a correction note (`attempts` times); still bad → fixed fallback reply.
+
+def make_guard(attempts: int = 1, judge: Judge | None = None):
+    """Guard node: check the final reply before it reaches the customer.
+
+    Layer 1 (rules): long numbers are masked in place; ungrounded amounts, internal data, a human claim... → the
+    reply is removed and `agent` regenerates it with a correction note (`attempts` times); still bad → fixed
+    fallback reply. Layer 2 (Jev, verify mode "on"): a rule finding in `JUDGED_KINDS` ("em đặt lịch gọi lại…" with
+    no tool) is put to Jev's `promise` question; below `YES` it is cleared, an error or a timeout keeps it.
     """
+
+    async def judged(state: CallState, messages: list, found: dict) -> dict:
+        if not (judge and judge.verify_mode == "on" and set(found) & set(JUDGED_KINDS)):
+            return {}
+        _, turn = turn_messages(messages)
+        vstate = verify_state(messages, turn, docs_block(state.get("docs") or []), state.get("version_note") or "",
+                              state.get("brief"))
+        if not vstate:
+            return {}
+        try:
+            out = await asyncio.wait_for(judge.verify(vstate), JUDGE_GUARD_TIMEOUT_S)
+        except asyncio.TimeoutError:
+            return {"error": "timeout"}
+        p = (out.get("answers") or {}).get("promise")
+        cleared = []
+        if isinstance(p, (int, float)) and p < YES:
+            cleared = [kind for kind in JUDGED_KINDS if found.pop(kind, None) is not None]
+        return {"promise": p, "ms": out.get("ms"), "error": out.get("error"), "cleared": cleared}
 
     async def check(state: CallState) -> dict:
         messages = state["messages"]
@@ -142,18 +169,27 @@ def make_guard(attempts: int = 1):
         found = guard.problems(text, messages[:-1], extra, (state.get("brief") or {}).get("must_not_ask"))
         if guard.stalled(text):  # "em kiểm tra…" and no tool call: the lookup never happened
             found["stall"] = []
+        jev = await judged(state, messages, found)
         if not found:
             update: dict = {"guard_note": ""}
+            if jev.get("cleared"):  # layer 1 flagged it, Jev said it is not an empty promise: kept, recorded
+                update["guard_events"] = [*(state.get("guard_events") or []), {"kinds": jev["cleared"], "removed": "",
+                                                                               "action": "cleared_by_judge", "judge": jev}]
             if text != reply.text:
                 update["messages"] = [AIMessage(text, id=reply.id, response_metadata=reply.response_metadata)]
             return update
         log.info("guard: %s", found)
         tried = state.get("guard_attempts", 0)
         event = {"kinds": sorted(found), "removed": text[:200], "action": "regenerate" if tried < attempts else "fallback"}
+        if jev:
+            event["judge"] = jev
         events = [*(state.get("guard_events") or []), event]
         if tried < attempts:
+            # a callback said to be booked but not booked: the regeneration must call the tool (gpt-4.1-mini kept
+            # writing "em đặt lịch…" after the note alone, dev J094)
+            force = next((t for t in found.get("unbooked") or [] if t in FORCEABLE_TOOLS), "")
             return {"messages": [RemoveMessage(id=reply.id)], "guard_note": guard.note(found),
-                    "guard_attempts": tried + 1, "guard_events": events}
+                    "guard_attempts": tried + 1, "guard_force_tool": force, "guard_events": events}
         meta = {**reply.response_metadata, "fallback": "guard", "guard": sorted(found)}
         return {"messages": [AIMessage(guard.fallback(found), id=reply.id, response_metadata=meta)], "guard_note": "",
                 "guard_events": events}
@@ -164,8 +200,9 @@ def make_guard(attempts: int = 1):
 def make_approve(judge: Judge):
     """Approve node (guard layer 2, checkpoint B): before `tools`, ask Jev whether a hard-to-undo tool call is
     backed by the conversation (spec guard-approve-tool). Results go to `judge_events` (trace). Shadow: the tool
-    always runs. On: a refused call of a tool in `BLOCKING_TOOLS` is dropped and the agent regenerates with a note,
-    once per tool per turn (the second attempt runs, so a stubborn model cannot loop)."""
+    always runs. On: a refused call of a tool in `BLOCKING_TOOLS` is dropped and the agent regenerates with a note
+    (closing turn: `APPROVE_NOTES_CLOSING`), once per tool per turn. A second refused call runs, so a stubborn model
+    cannot loop, except for `STRICT_TOOLS`: it is replaced by the fixed `APPROVE_FALLBACK` reply and the turn ends."""
 
     async def approve(state: CallState) -> dict:
         messages = state["messages"]
@@ -177,16 +214,30 @@ def make_approve(judge: Judge):
         blocked_before = {e["tool"] for e in events if (e.get("decision") or {}).get("action") == "block"}
         results = []
         for call in calls:
-            out = await judge.approve(approve_state(messages, call, state.get("brief")), call["name"])
-            if (out.get("decision") or {}).get("action") == "block" and call["name"] in blocked_before:
-                out["decision"] = {**out["decision"], "action": "allowed_after_block"}
+            known = tuple(v for t, v in (state.get("pii") or {}).items() if t.startswith("[ADDRESS_"))
+            judged = approve_state(messages, call, state.get("brief"), known)
+            out = await judge.approve(judged, call["name"])
+            if (out.get("decision") or {}).get("action") == "block":
+                out.setdefault("state", judged)  # masked; kept on a refusal for the C.5 ticket (core/feedback/issues.py)
+                if call["name"] in blocked_before:
+                    action = "block_final" if call["name"] in STRICT_TOOLS else "allowed_after_block"
+                    out["decision"] = {**out["decision"], "action": action}
             results.append(out)
         events += results
+        final = [r["tool"] for r in results if (r.get("decision") or {}).get("action") == "block_final"]
+        if final:  # refused twice in the turn: the fixed reply, no third model call (after_approve ends the turn)
+            log.info("approve: blocked again %s", final)
+            text = " ".join(dict.fromkeys(APPROVE_FALLBACK[t] for t in final))
+            return {"messages": [AIMessage(text, id=reply.id, response_metadata=reply.response_metadata)],
+                    "guard_note": "", "judge_events": events}
         blocked = [r["tool"] for r in results if (r.get("decision") or {}).get("action") == "block"]
         if not blocked:
             return {"judge_events": events}
         log.info("approve: blocked %s", blocked)
-        note = "## Sửa câu trả lời\n" + "\n".join("- " + APPROVE_NOTES[t] for t in blocked)
+        humans = [m for m in messages if isinstance(m, HumanMessage)]
+        closing = bool(humans) and humans[-1].text.startswith("[Hệ thống:")
+        notes = {**APPROVE_NOTES, **(APPROVE_NOTES_CLOSING if closing else {})}
+        note = "## Sửa câu trả lời\n" + "\n".join("- " + notes[t] for t in blocked)
         return {"messages": [RemoveMessage(id=reply.id)], "guard_note": note,
                 "guard_attempts": state.get("guard_attempts", 0) + 1, "judge_events": events}
 
@@ -194,9 +245,13 @@ def make_approve(judge: Judge):
 
 
 def after_approve(state: CallState) -> str:
-    """Run the tools when the tool-call message is still there; a blocked call was removed → back to the agent."""
+    """Run the tools when the tool-call message is still there; a blocked call was removed → back to the agent;
+    refused twice (`block_final`, the fixed reply is in place) → end of the turn."""
     last = state["messages"][-1] if state["messages"] else None
-    return "tools" if isinstance(last, AIMessage) and last.tool_calls else "agent"
+    if isinstance(last, AIMessage) and last.tool_calls:
+        return "tools"
+    final = any((e.get("decision") or {}).get("action") == "block_final" for e in state.get("judge_events") or [])
+    return "__end__" if final else "agent"
 
 
 def after_guard(state: CallState) -> str:
@@ -251,6 +306,9 @@ def _pick(llms: dict[str, Runnable] | Runnable, state: CallState) -> Runnable:
     """The model bound to this turn's tool subset (`llms` by intent), or the single model given."""
     if not isinstance(llms, dict):
         return llms
+    forced = state.get("guard_force_tool")
+    if forced and f"force:{forced}" in llms:
+        return llms[f"force:{forced}"]
     return llms.get((state.get("route") or {}).get("intent", "khac"), llms["khac"])
 
 
@@ -325,6 +383,9 @@ def make_agent(llms: dict[str, Runnable] | Runnable):
         prompt = _prompt(state.get("customer"), state["messages"], state.get("docs"), state.get("brief"),
                          state.get("guard_note") or "", on=state.get("on"), route=state.get("route"),
                          versions=state.get("version_note") or "")
-        return {"messages": [await _invoke(_pick(llms, state), prompt)]}
+        update: dict = {"messages": [await _invoke(_pick(llms, state), prompt)]}
+        if state.get("guard_force_tool"):
+            update["guard_force_tool"] = ""  # forced once; the reply after the tool result is free
+        return update
 
     return agent

@@ -132,6 +132,11 @@ def build_server(memory: LongTermMemory | None = None, extractor: BaseChatModel 
         """Ngày khách yêu cầu xóa dữ liệu (QT-06), `date: null` nếu chưa."""
         return {"date": await mem(ctx).forgotten_on(customer_id)}
 
+    @mcp.tool(name="memory__new_customer", annotations=READ)
+    async def new_customer(phone: str, ctx: Context) -> dict:
+        """Mã tạm của khách chưa có trong CRM đã từng gọi từ số này, `customer_id: null` nếu chưa."""
+        return {"customer_id": await mem(ctx).new_customer_id(phone)}
+
     @mcp.tool(name="memory__brief", annotations=READ)
     async def brief(customer_id: str, on: str, ctx: Context, name: str | None = None,
                     honorific: str | None = None) -> dict:

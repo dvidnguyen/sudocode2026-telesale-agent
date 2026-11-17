@@ -46,7 +46,10 @@ def tool_rows(messages: list[BaseMessage]) -> list[dict]:
                     result = json.loads(raw)
                 except (TypeError, ValueError):
                     result = {"text": raw}
-                out.append({"name": tool_name(c["name"]), "args": c["args"], "result": result})
+                # a tool that resolved the model's arguments (order__create: "AF-6L" → SKU-AF-6L) reports what it
+                # actually sent in `_args`; the trace shows that call
+                args = result.get("_args") if isinstance(result, dict) and isinstance(result.get("_args"), dict) else c["args"]
+                out.append({"name": tool_name(c["name"]), "args": args, "result": result})
     return out
 
 

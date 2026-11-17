@@ -36,6 +36,7 @@ from core.loop.state import CallState
 from core.mcp.client import MCPClient, ToolError
 from core.mcp.proxies import CATALOG, MEMORY
 from core.loop.router import fold
+from core.memory import variants
 from core.memory.consolidate import tool_calls
 
 PHONE_REF = "SĐT người nhận nếu khác SĐT khách, dạng [PHONE_n]; bỏ trống = SĐT khách"
@@ -63,6 +64,47 @@ UNKNOWN_SKU = ("Mã này không có trong catalog (mã sai, KHÔNG phải hết 
 
 def _sku(value: str | None) -> str | None:
     return value.strip().upper() if isinstance(value, str) else value
+
+
+NEAR_MAX = 5  # items a relaxed catalog search returns
+# Color words the model writes in made-up codes → the catalog's variant color.
+COLOR_WORDS = {"black": "den", "den": "den", "white": "trang", "trang": "trang", "gray": "xam", "grey": "xam",
+               "xam": "xam", "beige": "be", "be": "be", "navy": "navy"}
+GENERIC_WORDS = {"may", "loc", "khong", "khi", "nuoc", "giay", "ao", "quat", "noi", "chien", "the", "thao", "chay", "bo"}
+
+
+def _words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", fold(text or "")) if w not in GENERIC_WORDS}
+
+
+def _one_product(items: list[dict], query: str) -> str | None:
+    """The single product `query` names among search `items`: the only item, else the only non-accessory, else
+    the only item whose name words are exactly the query words ("AirPure X", not "Màng lọc AirPure X")."""
+    if len(items) == 1:
+        return items[0]["sku"]
+    main = [it for it in items if not variants.is_accessory(it["sku"])]
+    if len(main) == 1:
+        return main[0]["sku"]
+    exact = [it for it in main if _words(it.get("name", "")) == _words(query)]
+    return exact[0]["sku"] if len(exact) == 1 else None
+
+
+def _is_variant_word(word: str) -> bool:
+    """A size ("42", "L") or colour ("BLACK", "den") word of a made-up variant code."""
+    w = fold(word)
+    return w in COLOR_WORDS or bool(re.fullmatch(r"\d{2}|xs|s|m|l|xl|xxl", w))
+
+
+def _variant_of(item: dict, words: list[str]) -> str | None:
+    """The variant of `item` with the size and / or color among `words` (["BLACK", "42"]); None when not unique."""
+    low = [fold(w) for w in words]
+    color = next((COLOR_WORDS[w] for w in low if w in COLOR_WORDS), None)
+    size = next((w.upper() for w in low if re.fullmatch(r"\d{2}|xs|s|m|l|xl|xxl", w)), None)
+    if not (color or size):
+        return None
+    hits = [v["variant_sku"] for v in item.get("variants") or []
+            if (not color or v.get("color") == color) and (not size or str(v.get("size")).upper() == size)]
+    return hits[0] if len(hits) == 1 else None
 
 
 def _offered(state: CallState) -> set[str]:
@@ -182,9 +224,20 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         code = text[4:] if text.startswith("SKU-") else value.strip()
         queries = [code, code.replace("-", " "), re.sub(r"(?<=[A-Za-z])(?=\d)", "-", code)]
         for query in dict.fromkeys(queries):
-            items = (await run("catalog__search", query=query)).get("items") or []
-            if len(items) == 1:
-                return items[0]["sku"]
+            sku = _one_product((await run("catalog__search", query=query)).get("items") or [], query)
+            if sku:
+                return sku
+        # "RUNLITE-2-PRO-BLACK-42": drop trailing size / colour words until one product matches, then pick its
+        # variant from them. Only size / colour may be dropped: "RO9-LOI" (the filter core) is not the RO9 machine.
+        words = [w for w in re.split(r"[-\s_]+", code) if w]
+        for cut in range(len(words) - 1, 0, -1):
+            if not all(_is_variant_word(w) for w in words[cut:]):
+                break
+            items = (await run("catalog__search", query=" ".join(words[:cut]))).get("items") or []
+            sku = _one_product(items, " ".join(words[:cut]))
+            if sku:
+                item = next(it for it in items if it["sku"] == sku)
+                return _variant_of(item, words[cut:]) or sku
         return None
 
     @tool("crm__get_customer")
@@ -222,10 +275,46 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         max_price_vnd lọc cứng: rỗng nghĩa là không có mẫu trong tầm đó, không phải hết hàng. Tối đa 2 lần tìm:
         không ra thì tìm lại cùng category bỏ max_price_vnd, giới thiệu mẫu gần nhất còn hàng kèm chênh giá; vẫn
         không có thì nói hiện bên em hết loại này. Không hỏi khách nâng ngân sách, không tìm lại cùng một kiểu."""
-        return await call(
-            "catalog__search", query=query, category=category, sku=_sku(sku), max_price_vnd=max_price_vnd,
-            min_room_area_m2=min_room_area_m2, include_discontinued=include_discontinued,
-        )
+        args = dict(query=query, category=category, sku=_sku(sku), max_price_vnd=max_price_vnd,
+                    min_room_area_m2=min_room_area_m2, include_discontinued=include_discontinued)
+        result = await run("catalog__search", **args)
+        if result.get("items") or result.get("error"):
+            return dump(result)
+        if sku:  # a made-up code ("AirPure-Y"): the product it names
+            resolved = await _resolve_sku(sku)
+            if resolved and resolved != _sku(sku):
+                return dump({**await run("catalog__search", **{**args, "sku": resolved}), "note": f"mã {sku} → {resolved}"})
+            # no single product: the words of the code as a relaxed search ("Philips-Airfryer-6.2L" → the Philips
+            # 6.2L air fryer; dev J069 said "chưa có mẫu" and never quoted it, so call 2 forgot it)
+            near = await _near(re.sub(r"^SKU-", "", sku, flags=re.I).replace("-", " "), {**args, "sku": None})
+            if near:
+                return dump({"items": near, "total": len(near),
+                             "note": f"không có mã {sku}; đây là các mẫu gần nhất theo tên, chọn đúng mẫu khách hỏi"})
+        if category and not (await run("catalog__search", category=category)).get("items"):
+            # A category that does not exist ("giay-chay-bo") is a wrong guess, not "no product": search without it.
+            fixed = await run("catalog__search", **{**args, "category": None})
+            if fixed.get("items"):
+                return dump({**fixed, "note": f"không có danh mục '{category}', đã tìm không theo danh mục"})
+            args, result = {**args, "category": None}, fixed
+        if query and max_price_vnd is None and min_room_area_m2 is None:
+            near = await _near(query, args)  # every word must match in the mock: a long query finds nothing (J143)
+            if near:
+                return dump({"items": near, "total": len(near),
+                             "note": "không mẫu nào có đủ mọi từ; đây là các mẫu khớp nhiều từ nhất, chọn đúng mẫu khách hỏi"})
+        return dump(result)
+
+    async def _near(query: str, args: dict) -> list[dict]:
+        """Items matching the most words of `query` (at least 2), best first, at most `NEAR_MAX`."""
+        words = list(dict.fromkeys(w for w in re.findall(r"\w+", query.lower()) if len(w) >= 2))
+        if len(words) < 2:
+            return []
+        found: dict[str, dict] = {}
+        for w in words:
+            for it in (await run("catalog__search", **{**args, "query": w})).get("items") or []:
+                found.setdefault(it["sku"], it)
+        name_words = lambda it: set(re.findall(r"\w+", f"{it.get('name', '')} {it.get('sku', '')}".lower()))  # noqa: E731
+        scored = sorted(((len(set(words) & name_words(it)), it) for it in found.values()), key=lambda x: -x[0])
+        return [it for score, it in scored if score >= 2][:NEAR_MAX]
 
     @tool("inventory__check")
     async def inventory_check(sku: Annotated[str, "SKU hoặc variant_sku"], runtime: ToolRuntime[CallContext, CallState]) -> str:
@@ -250,11 +339,19 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         resolved = await _resolve_sku(sku)
         if not resolved:
             return dump({"error": "unknown_sku", "detail": UNKNOWN_SKU})
-        return await call(
-            "pricing__get_quote", runtime, sku=resolved, on=on_of(runtime), qty=qty,
+        quote = await run(
+            "pricing__get_quote", sku=resolved, on=on_of(runtime), qty=qty,
             customer_phone=phone_of(runtime, phone_ref), address=pii.restore(address, vault_of(runtime)),
             basket_skus=[_sku(s) for s in basket_skus] if basket_skus else None,
         )
+        item = next(iter((await run("catalog__search", sku=resolved)).get("items") or []), {})
+        attrs = item.get("attributes") or {}
+        if attrs.get("discontinued") and not quote.get("error"):
+            # The mock quotes a discontinued SKU at list price; order__create then fails out_of_stock (J076).
+            quote = {**quote, "discontinued": True, "successor_sku": attrs.get("successor_sku"),
+                     "note": "Mẫu NGỪNG BÁN, không lên đơn được: không báo giá này như giá bán; báo khách mẫu đã ngừng "
+                             "và tra pricing__get_quote cho successor_sku."}
+        return dump(quote, runtime)
 
     @tool("pricing__quote_order")
     async def pricing_quote_order(
@@ -343,7 +440,12 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
             created["detail"] = ("Giá trong đơn khác giá hiện hành. Tạo lại đơn với đúng giá trong expected_units / "
                                  "expected_price_vnd và nói giá đó cho khách.")
         if isinstance(created, dict) and created.get("order_id") and not created.get("error"):
-            created = {**created, "_skus": [it["sku"] for it in fresh]}
+            # `_args`: what the shop system received (resolved SKUs, filled prices); the trace records these, not the
+            # model's spelling ("Samsung-AX40"), since BTC scores the call that was made
+            sent = ({"sku": fresh[0]["sku"], "qty": fresh[0]["qty"], "price_vnd": fresh[0]["price_vnd"]} if single
+                    else {"lines": fresh})
+            sent.update({k: v for k, v in (("promo_code", promo_code), ("payment", payment), ("address", address)) if v})
+            created = {**created, "_skus": [it["sku"] for it in fresh], "_args": sent}
         return dump(created, runtime)
 
     @tool("order__status")

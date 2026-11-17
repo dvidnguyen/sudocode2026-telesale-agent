@@ -97,6 +97,19 @@ def named_products(text: str) -> list[str]:
     return sorted(keep, key=lambda s: -len(hits[s]))
 
 
+@lru_cache(maxsize=1)
+def _names() -> dict[str, str]:
+    raw = json.loads((btc_dir() / "catalog" / "products.json").read_text(encoding="utf-8"))
+    products = raw["products"] if isinstance(raw, dict) else raw
+    return {p["sku"]: p.get("name") or "" for p in products}
+
+
+def product_name(sku: str | None) -> str:
+    """Catalog name of a product SKU or of a variant's parent ("SKU-SN-RUN2-42-DEN" → "Giày chạy bộ RunLite 2 Pro")."""
+    v = variant_of(sku)
+    return _names().get(v["parent"] if v else (sku or ""), "")
+
+
 def is_accessory(sku: str | None) -> bool:
     """True for a spare part / accessory (catalog category `*/phu-kien`), e.g. a replacement filter."""
     return bool(sku) and _name_tokens().get(sku, (None, None, False))[2]

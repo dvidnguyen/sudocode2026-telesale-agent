@@ -128,12 +128,12 @@ def call_products(messages: list[BaseMessage], brief: dict | None = None) -> dic
             for it in r.get("items") or []:
                 if it.get("sku"):
                     out.setdefault(it["sku"], it.get("name") or "")
-        elif name == "pricing__get_quote" and r.get("sku"):
-            out.setdefault(r["sku"], r.get("name") or "")
+        elif name == "pricing__get_quote" and r.get("sku"):  # a quote has no name: the catalog's (variant → parent)
+            out.setdefault(r["sku"], r.get("name") or variants.product_name(r["sku"]))
         elif name == "pricing__quote_order":
             for u in r.get("units") or []:
                 if u.get("sku"):
-                    out.setdefault(u["sku"], u.get("name") or "")
+                    out.setdefault(u["sku"], u.get("name") or variants.product_name(u["sku"]))
     return out
 
 
@@ -145,19 +145,30 @@ def focus_sku_of(messages: list[BaseMessage], brief: dict | None = None) -> str 
     `<field>:<sku>`."""
     products = call_products(messages, brief)
     said = _fold(" ".join(m.text for m in messages if isinstance(m, HumanMessage)))
-    best, best_score = None, 0
-    for sku, name in products.items():
-        tokens = _name_tokens(name)
-        score = sum(1 for t in tokens if re.search(rf"(?<![a-z0-9]){re.escape(t)}(?![a-z0-9])", said))
-        if tokens and score == len(tokens) and score > best_score:  # every distinctive token of the name was said
-            best, best_score = sku, score
-    if best:
-        return best
+    tokens = {sku: _name_tokens(name) for sku, name in products.items()}
+
+    def at(t: str) -> int | None:
+        m = re.search(rf"(?<![a-z0-9]){re.escape(t)}(?![a-z0-9])", said)
+        return m.start() if m else None
+
+    named = []  # (accessory?, first mention, -tokens said, sku)
+    for sku, toks in tokens.items():
+        others = set().union(*(v for k, v in tokens.items() if k != sku))
+        hits = {t: at(t) for t in toks if at(t) is not None}
+        # every name token said, or a token only this product has ("HikePro" for "Giày trekking HikePro")
+        own = [t for t in hits if t not in others and len(t) >= 3 and re.search(r"[a-z]", t)]
+        if toks and (len(hits) == len(toks) or own):
+            named.append((variants.is_accessory(sku), min(hits.values()), -len(hits), sku))
+    named_main = [n for n in named if not n[0]]
+    if named_main:  # the main product the customer named first
+        return min(named_main)[3]
     # The product carried over from earlier calls comes before this call's quotes: a customer calling back about
     # "cái máy đó" and asking for its filter price is still talking about the machine (E11).
     advised = [p.get("sku") for p in (brief or {}).get("products_advised") or [] if p.get("sku")]
     if advised:
         return advised[0]
+    if named:  # only an accessory was named and no earlier product: that accessory
+        return min(named)[3]
     quoted = []
     for name, _args, r in tool_results(messages):
         if r.get("error"):

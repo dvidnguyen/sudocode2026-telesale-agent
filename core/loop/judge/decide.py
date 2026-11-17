@@ -34,7 +34,11 @@ def verify_decision(answers: dict, mode: str = "shadow") -> dict:
 
 # Checkpoint (B): tools the checkpoint may stop in mode "on". Grows with the rollout (spec guard-approve-tool:
 # handoff first, then order__create, then privacy__delete_data once a staff approval flow exists). Empty = flag only.
-BLOCKING_TOOLS: tuple[str, ...] = ("handoff__transfer",)  # 2026-11-15: 5/5 on the dev-set shadow, 6/6 calibration
+BLOCKING_TOOLS: tuple[str, ...] = ("handoff__transfer", "order__create")
+# order__create: only `confirmed` decides. Replay on the dev-91 trace (2026-11-16, closing-turn state fixed):
+# `same_order` gave 0.56-0.79 on correct orders (0.09 on J078, a correct one), `confirmed` < 0.5 caught 6 orders
+# placed with no agreement (J006, J018, J021, J022, J042, J112) and 1 correct order (J045, 0.43).
+DECISIVE: dict[str, tuple[str, ...]] = {"order__create": ("confirmed",)}  # 2026-11-15: 5/5 on the dev-set shadow, 6/6 calibration
 # Correction for the regenerated reply when a tool call is blocked (the note goes through the agent's guard_note).
 APPROVE_NOTES = {
     "order__create": "Lượt vừa rồi gọi order__create khi khách chưa đồng ý hoặc đơn khác với những gì đã đọc lại. "
@@ -43,6 +47,22 @@ APPROVE_NOTES = {
                          "pháp lý / khiếu nại. Không chuyển máy: tự trả lời theo tài liệu và kết quả tool.",
     "privacy__delete_data": "Lượt vừa rồi gọi privacy__delete_data khi khách chưa xác nhận rõ. Hỏi lại một câu "
                             "\"mình muốn xóa thông tin cá nhân đúng không ạ\" và chờ khách đồng ý.",
+}
+
+
+# Closing turn (the customer said nothing, the harness cue): the customer is leaving, so no "please confirm" question
+# (dev J114 call_1: after the block the agent asked "chị lấy 1 đôi… đúng không ạ?" to a customer who only wanted a
+# hotline); confirm what was agreed and say goodbye.
+APPROVE_NOTES_CLOSING = {
+    "order__create": "Lượt chốt: khách chưa đồng ý mua nên không tạo đơn. Không hỏi chốt đơn, không đọc lại đơn; "
+                     "xác nhận điều đã hẹn với khách (nếu có) rồi chào và kết thúc cuộc gọi.",
+}
+# Tools whose second refused call in the same turn is still refused (others run on the second try so a stubborn
+# model cannot loop): the turn then ends with the fixed reply below, no third model call.
+STRICT_TOOLS: tuple[str, ...] = ("order__create",)
+APPROVE_FALLBACK = {
+    "order__create": "Dạ, em chưa tạo đơn ạ. Khi nào mình muốn đặt, mình gọi hoặc nhắn em, em lên đơn ngay ạ. "
+                     "Em cảm ơn mình ạ.",
 }
 
 
@@ -57,8 +77,9 @@ def tool_decision(tool: str, answers: dict, mode: str = "shadow") -> dict:
     if not keys or len(probs) < len(keys):
         return {"approved": True, "below": [], "unsettled": [], "action": "none"}
     at = APPROVE_AT[tool]
-    below = [k for k in keys if probs[k] < at]
-    approved = len(below) < len(keys) if tool == "handoff__transfer" else not below
+    decisive = DECISIVE.get(tool, keys)  # the answers that decide; the others are only recorded
+    below = [k for k in decisive if probs[k] < at]
+    approved = len(below) < len(decisive) if tool == "handoff__transfer" else not below
     unsettled = sorted(k for k, v in probs.items() if NO < v < YES)
     action = "block" if not approved and mode == "on" and tool in BLOCKING_TOOLS else "none"
     return {"approved": approved, "below": below if not approved else [], "unsettled": unsettled, "action": action}
