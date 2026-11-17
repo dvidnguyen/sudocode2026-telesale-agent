@@ -29,6 +29,10 @@
 - Dọn code/tài liệu thừa C.5: gộp tài liệu C.5 về một file checklist `docs/plan-m1/c5-cai-tien.md` + báo cáo số đo `docs/eval/c5-m1-eval-2026-11-16.md`, bỏ các file dư (`c5-co-che-cai-tien-m1.pdf`, `c5-phan-loai-candidate-m1.pdf`, `c5-plan-dev-knowledge-gap.md`, `c5-cac-case-ghi-nhan.md`), xóa biến `tmp_path`/import `asyncio` dư từ đợt chuyển SQLite và thư mục cache `core/feedback/`.
 
 ### Docs
+- Chạy sạch từ đầu về đúng **99 chunk BTC gốc** (xóa DB `c5`, `qa_tickets`, `ui_turn_feedback`, `ui_calls`, `knowledge/approved/` và re-index Qdrant `99 → 106` chunks), chạy lại đầy đủ **Baseline → Round 0 → Dev (`91` kịch bản / `192` calls: `66` M1 candidates, `85` Ticket QA) → duyệt & publish `7` tài liệu chuẩn BTC (`7/7` `knowledge_gap check` & `answer_regression` PASS hạng 1) → Round 1 (`test_v1`: `CCR 85,6% → 88,0%`, `M1 candidates 49 → 46`, `TSR 85,2% ≥ 70%`, `Guardrail = 0`) → test `5` cuộc gọi live qua Web UI có nút `👍/👎` (`2 👍 · 3 👎`, `4` M1 pending, tổng `89` QA tickets)**. Xuất đầy đủ tại:
+  - Báo cáo số đo chi tiết: `docs/eval/c5-m1-eval-2026-11-17.md`
+  - Tài liệu nghiệp vụ raise & thống kê phân nhóm (ngôn ngữ phổ thông dễ hiểu): `docs/plan-m1/c5-nghiep-vu-raise-va-phan-loai.md`
+  - Tài liệu & PDF sơ đồ luồng tổng quan + cơ chế feedback 3 tầng: `docs/plan-m1/c5-luong-hoat-dong-va-feedback.md` & `docs/plan-m1/c5-luong-hoat-dong-va-feedback.pdf`
 - Plan C.5 mô tả luồng vận hành hiện tại qua PostgreSQL, phân biệt bước đã có, thao tác thủ công và giới hạn kiểm chứng; giữ riêng nhánh feedback, không mặc định RAG hay duyệt người.
 ### Fixed
 

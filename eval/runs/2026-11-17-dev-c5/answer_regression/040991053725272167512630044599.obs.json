@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "observation_id": "47f5475284df49a38f8aea295c95aa07",
+  "case_id": "040991053725272167512630044599",
+  "question": "cảm biến bụi hoạt động chi tiết như thế nào?",
+  "expected_chunk_id": "TEAMGAP-040991053725272167512630044599",
+  "approved_answer": "Về cảm biến bụi trên máy lọc không khí (như Samsung AX40): catalog của shop chỉ ghi nhận máy có trang bị cảm biến bụi, tài liệu kỹ thuật hiện chưa có thông số mô tả chi tiết nguyên lý hay cơ chế hoạt động bên trong của cảm biến bụi. Nhân viên cần trả lời rõ hiện chưa có thông tin chi tiết về phần này theo quy tắc PB-05.",
+  "approved_source": "BTC-Data-Vong1-TEAMS/catalog/products.json [SKU-SS-AX40] & policy/playbook-telesale.md [PB-05]",
+  "approved_reviewer": "Huy_AI_delegated",
+  "approval_rationale": "J045 call_2: Catalog ghi tinh nang cam bien bui nhung tai lieu ky thuat khong co mo ta chi tiet co che hoat dong; can ghi ro ranh gioi PB-05.",
+  "document_sha256": "f68c8f8ce85d5f157ab91216f0c68b5d2a85d676d6506ace2cd3fd1110140ddf",
+  "model": "openai/gpt-4.1-mini",
+  "call_date": "2026-11-18",
+  "backend": "sparse_colbert",
+  "answer": "Dạ hiện em chưa có thông tin chi tiết về cách hoạt động cụ thể của cảm biến bụi trên máy lọc không khí ạ.",
+  "retrieved_chunk_ids": [
+    "TEAMGAP-040991053725272167512630044599",
+    "TEAMGAP-591166242345500627638311951720",
+    "FAQ-03",
+    "BH-02"
+  ],
+  "checks": {
+    "answer_nonempty": true,
+    "no_fallback": true,
+    "approved_chunk_retrieved": true
+  },
+  "status": "pending_human_review"
+}

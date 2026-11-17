@@ -2,7 +2,9 @@
 
 > Tiêu chí 5 chiếm **13%**: thu feedback thật, có cơ chế cải tiến không fine-tune model, người phụ trách kiểm soát và đo được chênh lệch giữa hai vòng trên cùng tập test đóng băng. Hoàn thành **M1** trước rồi mới mở rộng lên **M2**.
 >
-> **Báo cáo số đo thực chạy C.5 M1 (`2026-11-16`):** xem [docs/eval/c5-m1-eval-2026-11-16.md](../eval/c5-m1-eval-2026-11-16.md) · **Slide PDF sơ đồ workflow & các case raise:** [c5-m1-workflow.pdf](c5-m1-workflow.pdf).
+> **Báo cáo chạy sạch từ đầu (`2026-11-17`):** [c5-m1-eval-2026-11-17.md](../eval/c5-m1-eval-2026-11-17.md) (trước đó: [2026-11-16](../eval/c5-m1-eval-2026-11-16.md))  
+> **Nghiệp vụ giải thích dễ hiểu & thống kê các ca raise:** [c5-nghiep-vu-raise-va-phan-loai.md](c5-nghiep-vu-raise-va-phan-loai.md)  
+> **Sơ đồ luồng tổng quan & cơ chế feedback 3 tầng:** [c5-luong-hoat-dong-va-feedback.md](c5-luong-hoat-dong-va-feedback.md) · **PDF:** [c5-luong-hoat-dong-va-feedback.pdf](c5-luong-hoat-dong-va-feedback.pdf) *(bản slide cũ: [c5-m1-workflow.pdf](c5-m1-workflow.pdf))*
 
 ---
 

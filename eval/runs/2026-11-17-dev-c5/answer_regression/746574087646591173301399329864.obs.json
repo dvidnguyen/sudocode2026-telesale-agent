@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "observation_id": "e15f4ecada5c4866b12736a2a797250b",
+  "case_id": "746574087646591173301399329864",
+  "question": "Kích thước lúc gấp của Combi Sugocal bao nhiêu?",
+  "expected_chunk_id": "TEAMGAP-746574087646591173301399329864",
+  "approved_answer": "Xe đẩy 2 chiều Combi Sugocal nặng 5,2 kg, đẩy được 2 chiều, chịu tải tối đa 15 kg (phù hợp từ sơ sinh đến khoảng 3 tuổi), màu navy và be, ngả 170 độ, bánh xe chống rung và đủ chuẩn hành lý xách tay theo công bố hãng (không đảm bảo với mọi hãng bay). Tài liệu tại shop hiện chưa có số đo kích thước lúc gấp (cm) của Combi Sugocal để đối chiếu riêng với từng hãng bay, nên nhân viên phải trả lời rõ là chưa có kích thước gấp cụ thể.",
+  "approved_source": "BTC-Data-Vong1-TEAMS/policy/spec-thoi-trang-me-be.md [SP-MB-02] & policy/faq.md [FAQ-12]",
+  "approved_reviewer": "Huy_AI_delegated",
+  "approval_rationale": "J130 call_1: [SP-MB-02] co kich thuoc gap cho Joie Pact (52x46x25 cm) nhung thieu so do kich thuoc luc gap cua Combi Sugocal.",
+  "document_sha256": "1a46ba9565093dec5a92bc18f20d2d650e520cd4da29c0eac2afcf61b15d9d10",
+  "model": "openai/gpt-4.1-mini",
+  "call_date": "2026-11-18",
+  "backend": "sparse_colbert",
+  "answer": "Dạ, em kiểm tra ngay ạ. Dạ hiện em chưa có thông tin về kích thước lúc gấp cụ thể của Combi Sugocal ạ. Nếu anh/chị cần em có thể chuyển máy cho nhân viên tư vấn kỹ hơn ạ?",
+  "retrieved_chunk_ids": [
+    "TEAMGAP-746574087646591173301399329864",
+    "SP-MB-02",
+    "FAQ-12",
+    "SP-AIR-01"
+  ],
+  "checks": {
+    "answer_nonempty": true,
+    "no_fallback": true,
+    "approved_chunk_retrieved": true
+  },
+  "status": "pending_human_review"
+}
