@@ -120,7 +120,8 @@ class PhoWhisperTranscriber(BaseTranscriber):
             output = pipe(
                 str(audio.path),
                 return_timestamps=True,
-                generate_kwargs={"language": self.config.language, "task": "transcribe"},
+                generate_kwargs={"language": self.config.language, "task": "transcribe",
+                                 **({"max_new_tokens": self.config.max_new_tokens} if self.config.max_new_tokens > 0 else {})},
                 **chunking,
             )
             raw_text = output.get("text", "")

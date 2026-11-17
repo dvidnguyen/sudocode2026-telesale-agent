@@ -1,0 +1,265 @@
+#!/usr/bin/env bash
+# Set up the voice call (docs/voicestream/README.md): ASR libs + model, VieNeu-TTS server, UI deps.
+# Everything is downloaded under models/voice/ (gitignored); the choice is written to .env.voice for run_voice.sh.
+#
+# Usage: bash scripts/setup_voice.sh                 interactive: scans the machine, lists options (+ Other)
+#        bash scripts/setup_voice.sh [flags]         no questions (CI, scripts, re-runs)
+#   --profile        auto (detect) · gpu (NVIDIA) · mac (Apple Silicon) · cpu (no GPU) · cpu-low (weak CPU)
+#   --asr            phowhisper-small · phowhisper-medium · whisper-small · whisper-base
+#                    (phowhisper = best on product names / entities; whisper = faster-whisper int8, faster on CPU)
+#   --asr-model      any other ASR model: a Hugging Face repo id or a local folder (with --asr-backend)
+#   --asr-backend    phowhisper (transformers Whisper checkpoints) · faster_whisper (CTranslate2 checkpoints)
+#   --device         auto (CUDA, then Apple GPU, else CPU) · cpu · cuda
+#   --tts            vieneu · none (agent answers in text only)
+#   --tts-backend    onnx (CPU) · pytorch (NVIDIA GPU)
+#   --tts-precision  fp32 · int8 (CPU only, ≈2× faster, needs VNNI: Intel ≥ Ice Lake / Alder Lake, AMD Zen 4)
+#   --tts-voice      VieNeu preset (default "Xuân Vĩnh", the agent voice of the audio dataset)
+#   --no-ui          skip `pnpm install` for ui/
+#   --interactive    ask even when flags are given · --yes  never ask
+# Idempotent: what is already there (model folder, VieNeu clone, venvs) is kept. Run scripts/install.sh first.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+ROOT="$(pwd)"
+
+PROFILE=auto
+ASR=""; ASR_MODEL=""; ASR_BACKEND_IN=""; DEVICE=""; TTS=""; TTS_BACKEND=""; PRECISION=""
+VOICE="Xuân Vĩnh"
+WITH_UI=1
+INTERACTIVE=0
+if [ $# -eq 0 ] && [ -t 0 ]; then INTERACTIVE=1; fi
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --profile) PROFILE="$2"; shift 2 ;;
+    --asr) ASR="$2"; shift 2 ;;
+    --asr-model) ASR_MODEL="$2"; shift 2 ;;
+    --asr-backend) ASR_BACKEND_IN="$2"; shift 2 ;;
+    --device) DEVICE="$2"; shift 2 ;;
+    --tts) TTS="$2"; shift 2 ;;
+    --tts-backend) TTS_BACKEND="$2"; shift 2 ;;
+    --tts-precision) PRECISION="$2"; shift 2 ;;
+    --tts-voice) VOICE="$2"; shift 2 ;;
+    --no-ui) WITH_UI=0; shift ;;
+    --interactive) INTERACTIVE=1; shift ;;
+    --yes|-y) INTERACTIVE=0; shift ;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    *) echo "Tham số không hợp lệ: $1 (xem --help)" >&2; exit 2 ;;
+  esac
+done
+
+# --- scan the machine -------------------------------------------------------------------------------------------
+has_vnni() {  # int8 ONNX without VNNI "babbles" (VieNeu docs/streaming.md), so int8 only when detected
+  if [ -r /proc/cpuinfo ]; then grep -qiE 'avx512_vnni|avx_vnni' /proc/cpuinfo
+  else sysctl -n machdep.cpu.leaf7_features machdep.cpu.features 2>/dev/null | grep -qi 'VNNI'; fi
+}
+OS="$(uname -s) $(uname -m)"
+if [ -r /proc/cpuinfo ]; then CPU="$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ *//')"
+else CPU="$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo '?')"; fi
+if [ -r /proc/meminfo ]; then RAM_GB=$(( $(grep MemTotal /proc/meminfo | awk '{print $2}') / 1024 / 1024 ))
+else RAM_GB=$(( $(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1024 / 1024 / 1024 )); fi
+NVIDIA=""
+if command -v nvidia-smi >/dev/null 2>&1; then NVIDIA="$(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | head -2 | tr '\n' ';')"; fi
+APPLE=0; [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ] && APPLE=1
+VNNI=0; has_vnni && VNNI=1
+INT8=fp32; [ "$VNNI" = 1 ] && INT8=int8
+if [ -n "$NVIDIA" ]; then DETECTED=gpu; elif [ "$APPLE" = 1 ]; then DETECTED=mac; else DETECTED=cpu; fi
+
+echo "Máy này:"
+echo "  hệ điều hành  $OS"
+echo "  CPU           $CPU · VNNI: $([ "$VNNI" = 1 ] && echo có || echo không)"
+echo "  RAM           ${RAM_GB} GB"
+echo "  GPU NVIDIA    ${NVIDIA:-không có}"
+echo "  Apple Silicon $([ "$APPLE" = 1 ] && echo có || echo không)"
+echo "  → đề xuất --profile $DETECTED"
+[ "$RAM_GB" -gt 0 ] && [ "$RAM_GB" -lt 8 ] && echo "  (RAM < 8 GB: nên chọn cpu-low hoặc tắt TTS)"
+echo
+
+# --- interactive menus --------------------------------------------------------------------------------------------
+# choose [--no-other] "question" default_index option... → $PICK (first word of the option, or free text when the
+# last item "Other" is picked; $PICK_OTHER=1 then)
+choose() {
+  local other=1
+  if [ "$1" = --no-other ]; then other=0; shift; fi
+  local q="$1" def="$2"; shift 2
+  local n=$# i=1 ans
+  echo "$q"
+  for opt in "$@"; do
+    if [ "$i" = "$def" ]; then echo "  $i) $opt  [mặc định]"; else echo "  $i) $opt"; fi
+    i=$((i + 1))
+  done
+  [ "$other" = 1 ] && echo "  $((n + 1))) Other (tự nhập)"
+  local max=$((n + other))
+  while true; do
+    printf "Chọn [%s]: " "$def"; read -r ans || ans=""
+    ans="${ans:-$def}"
+    if [ "$other" = 1 ] && [ "$ans" = "$((n + 1))" ]; then printf "Nhập giá trị: "; read -r PICK; [ -n "$PICK" ] && { PICK_OTHER=1; return; }; continue; fi
+    case "$ans" in *[!0-9]*|"") echo "Nhập số từ 1 tới $max";; *)
+      if [ "$ans" -ge 1 ] && [ "$ans" -le "$n" ]; then
+        i=1; for opt in "$@"; do [ "$i" = "$ans" ] && { PICK="${opt%% *}"; PICK_OTHER=0; return; }; i=$((i + 1)); done
+      fi
+      echo "Nhập số từ 1 tới $max";;
+    esac
+  done
+}
+
+if [ "$INTERACTIVE" = 1 ]; then
+  case "$DETECTED" in gpu) d=1 ;; mac) d=2 ;; *) d=3 ;; esac
+  choose --no-other "1. Cấu hình máy:" "$d" \
+    "gpu       — card NVIDIA: PhoWhisper-small trên CUDA, VieNeu trên GPU" \
+    "mac       — Apple Silicon: PhoWhisper-small trên GPU Mac, VieNeu CPU" \
+    "cpu       — không GPU: faster-whisper small int8, VieNeu CPU ($INT8)" \
+    "cpu-low   — máy yếu: faster-whisper base int8, VieNeu CPU ($INT8)" \
+    "custom    — tự chọn từng phần (ASR, thiết bị, TTS, giọng; mỗi phần có Other để tự nhập)"
+  PROFILE="$PICK"
+  if [ "$PROFILE" = custom ]; then
+    PROFILE="$DETECTED"
+    echo
+    choose "2. Model ASR:" 1 \
+      "phowhisper-small   — bắt tên sản phẩm / entity tốt nhất (~0,9 GB)" \
+      "phowhisper-medium  — chính xác hơn, nặng hơn, nên có GPU (~3 GB)" \
+      "whisper-small      — faster-whisper int8, nhanh trên CPU, kém tên sản phẩm" \
+      "whisper-base       — nhẹ nhất, nghe sai nhiều"
+    if [ "$PICK_OTHER" = 1 ]; then
+      ASR_MODEL="$PICK"
+      choose --no-other "   Loại model:" 1 "phowhisper      — checkpoint Whisper của transformers (vd vinai/PhoWhisper-large)" \
+                                 "faster_whisper  — checkpoint CTranslate2 (vd Systran/faster-whisper-medium)"
+      ASR_BACKEND_IN="$PICK"
+    else ASR="$PICK"; fi
+    echo
+    case "$DETECTED" in gpu) d=3 ;; mac) d=1 ;; *) d=2 ;; esac
+    choose --no-other "3. Thiết bị chạy ASR (core/asr chỉ nhận ba giá trị này):" "$d" "auto  — CUDA, rồi GPU Mac, rồi CPU" "cpu" "cuda  — card NVIDIA"
+    DEVICE="$PICK"
+    echo
+    case "$DETECTED" in gpu) d=3 ;; *) [ "$VNNI" = 1 ] && d=2 || d=1 ;; esac
+    choose "4. TTS:" "$d" \
+      "onnx-fp32     — VieNeu trên CPU, máy nào cũng chạy" \
+      "onnx-int8     — VieNeu CPU nhanh ~2×, CHỈ khi CPU có VNNI (máy này: $([ "$VNNI" = 1 ] && echo có || echo không))" \
+      "pytorch-fp32  — VieNeu trên card NVIDIA" \
+      "none          — không TTS, agent trả lời bằng chữ"
+    [ "$PICK_OTHER" = 1 ] && { echo "TTS hiện chỉ có VieNeu; engine khác cần thêm client trong core/voice/tts.py" >&2; exit 2; }
+    case "$PICK" in none) TTS=none ;; *) TTS=vieneu; TTS_BACKEND="${PICK%-*}"; PRECISION="${PICK#*-}" ;; esac
+  fi
+  if [ "${TTS:-vieneu}" = vieneu ]; then
+    echo
+    choose "5. Giọng agent (VieNeu):" 1 "Xuân Vĩnh   — nam, Bắc (giọng agent của dataset audio)" \
+      "Ngọc Huyền  — nữ, Bắc" "Hải Đăng    — nam, Bắc" "Mai Anh     — nữ, Bắc" "Thục Đoan" "Quang Sơn   — nam, Trung"
+    if [ "$PICK_OTHER" = 1 ]; then VOICE="$PICK"
+    else case "$PICK" in Xuân) VOICE="Xuân Vĩnh" ;; Ngọc) VOICE="Ngọc Huyền" ;; Hải) VOICE="Hải Đăng" ;; Mai) VOICE="Mai Anh" ;;
+      Thục) VOICE="Thục Đoan" ;; Quang) VOICE="Quang Sơn" ;; esac; fi
+  fi
+  echo
+fi
+
+[ "$PROFILE" = auto ] && PROFILE="$DETECTED"
+case "$PROFILE" in
+  gpu)     P_ASR=phowhisper-small; P_DEVICE=cuda; P_TTS_BACKEND=pytorch; P_PRECISION=fp32 ;;
+  mac)     P_ASR=phowhisper-small; P_DEVICE=auto; P_TTS_BACKEND=onnx;    P_PRECISION=fp32 ;;
+  cpu)     P_ASR=whisper-small;    P_DEVICE=cpu;  P_TTS_BACKEND=onnx;    P_PRECISION=$INT8 ;;
+  cpu-low) P_ASR=whisper-base;     P_DEVICE=cpu;  P_TTS_BACKEND=onnx;    P_PRECISION=$INT8 ;;
+  *) echo "--profile không hợp lệ: $PROFILE" >&2; exit 2 ;;
+esac
+[ -z "$ASR_MODEL" ] && ASR="${ASR:-$P_ASR}"
+DEVICE="${DEVICE:-$P_DEVICE}"; TTS="${TTS:-vieneu}"
+TTS_BACKEND="${TTS_BACKEND:-$P_TTS_BACKEND}"; PRECISION="${PRECISION:-$P_PRECISION}"
+
+ASR_PATH=""
+if [ -n "$ASR_MODEL" ]; then
+  case "${ASR_BACKEND_IN:-}" in
+    phowhisper|faster_whisper) BACKEND="$ASR_BACKEND_IN" ;;
+    "") case "$ASR_MODEL" in *faster*) BACKEND=faster_whisper ;; *) BACKEND=phowhisper ;; esac ;;
+    *) echo "--asr-backend không hợp lệ: $ASR_BACKEND_IN" >&2; exit 2 ;;
+  esac
+  if [ -d "$ASR_MODEL" ]; then REPO=""; ASR_PATH="$(cd "$ASR_MODEL" && pwd)"
+  else REPO="$ASR_MODEL"; DIR="$(basename "$ASR_MODEL")"; fi
+  ASR_LABEL="$ASR_MODEL"; ASR_FLAG="--asr-model $ASR_MODEL --asr-backend $BACKEND"
+else
+  case "$ASR" in
+    phowhisper-small)  REPO=vinai/PhoWhisper-small;          BACKEND=phowhisper;     DIR=PhoWhisper-small ;;
+    phowhisper-medium) REPO=vinai/PhoWhisper-medium;         BACKEND=phowhisper;     DIR=PhoWhisper-medium ;;
+    whisper-small)     REPO=Systran/faster-whisper-small;    BACKEND=faster_whisper; DIR=faster-whisper-small ;;
+    whisper-base)      REPO=Systran/faster-whisper-base;     BACKEND=faster_whisper; DIR=faster-whisper-base ;;
+    *) echo "--asr không hợp lệ: $ASR (model khác: --asr-model)" >&2; exit 2 ;;
+  esac
+  ASR_LABEL="$ASR"; ASR_FLAG="--asr $ASR"
+fi
+case "$DEVICE" in auto|cpu|cuda) ;; *) echo "--device không hợp lệ: $DEVICE" >&2; exit 2 ;; esac
+case "$TTS" in vieneu|none) ;; *) echo "--tts không hợp lệ: $TTS" >&2; exit 2 ;; esac
+case "$PRECISION" in fp32|int8) ;; *) echo "--tts-precision không hợp lệ: $PRECISION" >&2; exit 2 ;; esac
+case "$TTS_BACKEND" in onnx|pytorch) ;; *) echo "--tts-backend không hợp lệ: $TTS_BACKEND" >&2; exit 2 ;; esac
+[ "$PRECISION" = int8 ] && [ "$VNNI" = 0 ] && echo "Cảnh báo: int8 trên CPU không có VNNI có thể đọc sai (VieNeu docs/streaming.md)"
+
+echo "Sẽ cài: ASR $ASR_LABEL ($BACKEND) trên $DEVICE · TTS $TTS ($TTS_BACKEND, $PRECISION, $VOICE)"
+CMD="bash scripts/setup_voice.sh --yes --profile $PROFILE $ASR_FLAG --device $DEVICE --tts $TTS --tts-backend $TTS_BACKEND --tts-precision $PRECISION --tts-voice \"$VOICE\""
+echo "Lệnh tương đương (chạy lại không cần hỏi): $CMD"
+if [ "$INTERACTIVE" = 1 ]; then
+  printf "Tiếp tục? [Y/n]: "; read -r ok || ok=""
+  case "$ok" in n|N|no|NO) echo "Đã dừng."; exit 0 ;; esac
+fi
+
+
+if [ -x .venv/bin/python ]; then PY=.venv/bin/python; elif [ -x .venv/Scripts/python.exe ]; then PY=.venv/Scripts/python.exe
+else echo "Chưa có .venv: chạy bash scripts/install.sh trước" >&2; exit 1; fi
+
+VOICE_DIR="models/voice"
+[ -n "$ASR_PATH" ] || ASR_PATH="$VOICE_DIR/asr/$DIR"
+VIENEU_DIR="$VOICE_DIR/VieNeu-TTS"
+mkdir -p "$VOICE_DIR/asr"
+
+echo "== 1/5 Thư viện ASR vào .venv (torch, transformers, faster-whisper, av)"
+if command -v uv >/dev/null 2>&1; then uv pip install --python "$PY" -e '.[asr]'; else "$PY" -m pip install -e '.[asr]'; fi
+
+echo "== 2/5 Model ASR ${REPO:-thư mục local} → $ASR_PATH"
+if [ -z "$REPO" ] || [ -e "$ASR_PATH/config.json" ]; then
+  echo "đã có, bỏ qua"
+else
+  "$PY" -c 'import sys; from huggingface_hub import snapshot_download
+snapshot_download(sys.argv[1], local_dir=sys.argv[2],
+                  allow_patterns=["*.json", "*.txt", "*.bin", "*.safetensors", "*.model", "*.tiktoken"])' "$REPO" "$ASR_PATH"
+fi
+
+if [ "$TTS" = vieneu ]; then
+  echo "== 3/5 VieNeu-TTS → $VIENEU_DIR"
+  [ -e "$VIENEU_DIR/pyproject.toml" ] || git clone --depth 1 https://github.com/pnnbao97/VieNeu-TTS "$VIENEU_DIR"
+  command -v uv >/dev/null 2>&1 || { echo "VieNeu-TTS cần uv (https://docs.astral.sh/uv/)" >&2; exit 1; }
+  if [ "$TTS_BACKEND" = pytorch ]; then (cd "$VIENEU_DIR" && uv sync --extra cuda); else (cd "$VIENEU_DIR" && uv sync); fi
+
+  echo "== 4/5 Tải trước model TTS (khởi động server một lần rồi tắt)"
+  PORT=8019 HOST=127.0.0.1 VIENEU_BACKEND="$TTS_BACKEND" VIENEU_PRECISION="$PRECISION" \
+    "$VIENEU_DIR/.venv/bin/python" -m apps.openai_speech >"$VOICE_DIR/tts-setup.log" 2>&1 &
+  TTS_PID=$!
+  ok=0
+  for _ in $(seq 1 300); do
+    if curl -s -m 1 http://127.0.0.1:8019/health >/dev/null 2>&1; then ok=1; break; fi
+    kill -0 "$TTS_PID" 2>/dev/null || break
+    sleep 1
+  done
+  kill "$TTS_PID" 2>/dev/null || true
+  wait "$TTS_PID" 2>/dev/null || true
+  [ "$ok" = 1 ] || { echo "VieNeu không khởi động được, xem $VOICE_DIR/tts-setup.log" >&2; exit 1; }
+  echo "TTS sẵn sàng"
+else
+  echo "== 3/5, 4/5 Bỏ qua TTS (--tts none): agent trả lời bằng chữ"
+fi
+
+if [ "$WITH_UI" = 1 ]; then
+  echo "== 5/5 UI (pnpm install)"
+  if command -v pnpm >/dev/null 2>&1; then pnpm --dir ui install; else echo "Chưa có pnpm: bỏ qua UI (README mục Cài đặt)"; fi
+fi
+
+if [ "$BACKEND" = faster_whisper ]; then EXTRA=$'ASR_COMPUTE_TYPE=int8\nASR_BEAM_SIZE=1'; else EXTRA=""; fi
+cat > .env.voice <<EOF
+# Written by scripts/setup_voice.sh $(date +%Y-%m-%d). Same setup again: $CMD
+# Read by scripts/run_voice.sh on top of .env. Machine-specific, not committed.
+ASR_BACKEND=$BACKEND
+ASR_MODEL_NAME=$(case "$ASR_PATH" in /*) echo "$ASR_PATH" ;; *) echo "$ROOT/$ASR_PATH" ;; esac)
+ASR_DEVICE=$DEVICE
+$EXTRA
+VOICE_TTS=$TTS
+VOICE_TTS_DIR=$ROOT/$VIENEU_DIR
+VOICE_TTS_URL=http://127.0.0.1:8011
+VOICE_TTS_VOICE="$VOICE"
+VIENEU_BACKEND=$TTS_BACKEND
+VIENEU_PRECISION=$PRECISION
+EOF
+echo
+echo "Xong. Cấu hình ở .env.voice. Chạy: bash scripts/run_voice.sh  → mở http://localhost:3000/call"

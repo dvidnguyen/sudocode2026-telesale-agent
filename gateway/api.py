@@ -29,6 +29,7 @@ from core.memory.db import open_pool
 from gateway.auth_routes import router as auth_router
 from gateway.call_routes import router as call_router
 from gateway.knowledge_routes import router as knowledge_router
+from gateway.voice_routes import router as voice_router
 from gateway.models_routes import price_of
 from gateway.models_routes import router as models_router
 
@@ -139,6 +140,7 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.include_router(call_router)
     app.include_router(models_router)
     app.include_router(knowledge_router)
+    app.include_router(voice_router)
 
     @app.exception_handler(AuthError)
     async def auth_error(_: Request, exc: AuthError) -> JSONResponse:

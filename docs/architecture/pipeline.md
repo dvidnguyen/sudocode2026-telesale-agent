@@ -137,6 +137,8 @@ Cuộc 2 (`on=2026-10-17`):
 
 ## 4. Đã nối và còn mở
 
+Gọi thoại (voice) bọc hai đầu của luồng này (tiếng → chữ, chữ → tiếng), agent giữ nguyên: `docs/voicestream/README.md`.
+
 Đã nối từ bản 2026-11-07: trace JSONL + `run_eval.py` (C.4), chuẩn hóa đầu vào trước `pii.redact` (C.1 mục D, PR #30),
 MCP `mcp-memory` / `mcp-catalog` (C.3), stream câu trả lời với TTFT đo tại harness (C.2), router, playbook tách khỏi
 code, lượt chốt cuộc. Lỗi còn mở và số đo before / after: `docs/plan-m1/c2-harness.md`.
