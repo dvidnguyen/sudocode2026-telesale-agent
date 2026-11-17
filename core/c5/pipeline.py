@@ -175,26 +175,30 @@ class C5Pipeline:
             await self._set_status(conn, ref, revision, "processing", None)
             await conn.execute("UPDATE c5_revisions SET consolidate_status=%s,extraction_source=NULL,message_fingerprint=%s WHERE call_ref=%s AND revision=%s", (consolidate_status,fingerprint,ref,revision))
         try:
-            signals = _handoffs(messages, handoff_signals) + _observed(messages)
+            handoff_rows = _handoffs(messages, handoff_signals)
+            observed_rows = _observed(messages)
+            previous_rows = []
             async with self.connection() as conn:
-                rows = await (await conn.execute("""SELECT c.id,g.question,c.question_missing_reason FROM c5_candidates c
+                rows = await (await conn.execute("""SELECT c.id,g.question,c.question_missing_reason,c.question_status FROM c5_candidates c
                     JOIN gaps g ON g.id=c.id WHERE c.call_ref=%s AND c.revision=(
                     SELECT MAX(revision) FROM c5_candidates WHERE call_ref=%s AND revision<%s)""", (ref,ref,revision))).fetchall()
                 for row in rows:
-                    missing = row["question_missing_reason"]
-                    previous = await (await conn.execute("""SELECT turn,evidence FROM c5_occurrences
-                        WHERE candidate_id=%s AND evidence IS NOT NULL ORDER BY source_id LIMIT 1""", (row["id"],))).fetchone()
-                    if missing and previous and any(s[2] is None and s[1] == previous["turn"] and s[5] == previous["evidence"] for s in signals):
+                    q_prev = (row["question"] or "").strip()
+                    if row["question_missing_reason"] or not q_prev or q_prev == CLOSING_CUE or row["question_status"] == "answered":
                         continue
-                    signals.append((f"previous:{row['id']}" + (f":{missing}" if missing else ""),
-                        previous["turn"] if missing and previous else None,
-                        None if missing else row["question"], "unknown", None,
-                        previous["evidence"] if missing and previous else None))
-            if questions is not None:
-                signals.extend((f"consolidate:{i}",None,q,"unresolved",None,None) for i,q in enumerate(questions))
+                    previous_rows.append((f"previous:{row['id']}", None, q_prev, "unknown", None, None))
+            open_rows = [
+                (f"consolidate:{i}", None, q.strip(), "unresolved", None, None)
+                for i, q in enumerate(questions or [])
+                if isinstance(q, str) and q.strip() and q.strip() != CLOSING_CUE
+            ] if questions is not None else []
+            model_rows = []
             status, reason, origin = "completed", None, None
             conversation, agent_turns = _conversation(messages)
-            uncertain_turns = {turn for _,turn,_,_,_,_ in _observed(messages)}
+            uncertain_turns = {turn for _, turn, _, _, _, _ in observed_rows} | {
+                turn for turn, _, reply in _turns(messages)
+                if reply.response_metadata.get("fallback") in ("llm_error", "turn_error", "guard")
+            }
             if not conversation or not agent_turns or not any(
                     customer and customer.strip() and customer != CLOSING_CUE for _,customer,_ in _turns(messages)):
                 status, reason = "insufficient_data", "missing_conversation"
@@ -204,8 +208,10 @@ class C5Pipeline:
                 if cases is None:
                     reason = "uncertainty_not_available"
                 else:
-                    signals.extend((f"consolidate_case:{i}",turn,q,"answered" if answered is not None else "unknown",answered,None)
-                                   for i,(turn,q,answered) in enumerate(cases))
+                    model_rows = [
+                        (f"consolidate_case:{i}", turn, q, "answered" if answered is not None else "unknown", answered, None)
+                        for i, (turn, q, answered) in enumerate(cases)
+                    ]
             else:
                 origin = "independent"
                 try:
@@ -215,24 +221,29 @@ class C5Pipeline:
                     reply = await model.ainvoke([SystemMessage(
                         "Inspect this synthetic sales call. Return only JSON: "
                         '{"uncertain_cases":[{"question":"customer question or issue","turn":1,"answered_later_turn":null}]}. '
-                        "Raise every case where the agent lacks information, cannot confirm, will check later, "
-                        "or otherwise expresses uncertainty, including cases answered later. "
+                        "Raise ONLY genuine customer questions or concerns where the agent lacks information, "
+                        "cannot confirm, will check later, or expresses uncertainty, including cases answered later. "
+                        "Do NOT raise questions asked by the agent, greetings, closing cues, system errors, "
+                        "or routine medical/human-transfer handoffs without a knowledge gap. "
                         "Use the numbered turn where the agent was uncertain. Set answered_later_turn to a "
                         "later agent turn only when that turn provides the substantive answer; otherwise null. "
                         "Do not infer an answer from a promise to check or a handoff. "
-                        "Return an empty array only if there are no uncertainty cases."),
+                        "Return an empty array if there are no qualifying customer uncertainty cases."),
                         HumanMessage(hide(conversation))])
                     data = json.loads(reply.text)
                     cases = _uncertain_cases(data.get("uncertain_cases"),agent_turns,uncertain_turns) if isinstance(data,dict) else None
                     if cases is None:
                         status,reason = "failed","invalid_extraction"
                     else:
-                        signals.extend((f"independent:{i}",turn,q,"answered" if answered is not None else "unknown",answered,None)
-                                       for i,(turn,q,answered) in enumerate(cases))
+                        model_rows = [
+                            (f"independent:{i}", turn, q, "answered" if answered is not None else "unknown", answered, None)
+                            for i, (turn, q, answered) in enumerate(cases)
+                        ]
                 except Exception:
                     status,reason = "failed","extraction_error"
             if interrupted and status == "completed":
                 status,reason = "pending","interrupted"
+            signals = _finalize_signals(handoff_rows, observed_rows, previous_rows, open_rows, model_rows)
             async with self.connection() as conn, conn.transaction():
                 current = await self._state(conn,ref,lock=True)
                 if current["revision"] != revision or current["status"] != "processing":
@@ -295,3 +306,74 @@ class C5Pipeline:
             later_unknown = any(o["question_status"] == "unknown" and o["turn"] is not None and latest is not None and o["turn"] >= latest for o in occurrences)
             status = "unknown" if later_unknown or (unresolved and latest is not None) else ("unresolved" if unresolved else "answered" if latest is not None else "unknown")
             await conn.execute("UPDATE c5_candidates SET question_status=%s WHERE id=%s",(status,row["id"]))
+
+
+def _norm_q(text: str | None) -> str:
+    if not text:
+        return ""
+    cleaned = "".join(ch if ch.isalnum() or ch.isspace() else " " for ch in hide(text).casefold())
+    return " ".join(cleaned.split())
+
+
+def _q_match(a: str | None, b: str | None) -> bool:
+    na, nb = _norm_q(a), _norm_q(b)
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+    return min(len(na.split()), len(nb.split())) >= 3 and (na in nb or nb in na)
+
+
+def _is_question_unresolved(question: str, model_rows: list, open_rows: list, handoff_rows: list) -> bool:
+    if any(_q_match(o[2], question) for o in open_rows) or any(_q_match(h[2], question) for h in handoff_rows):
+        return True
+    matching = [m for m in model_rows if _q_match(m[2], question)]
+    latest = max((m[4] for m in matching if m[3] == "answered" and m[4] is not None), default=None)
+    return any(m[3] == "unknown" and (latest is None or m[1] is None or m[1] >= latest) for m in matching)
+
+
+def _finalize_signals(handoff_rows: list, observed_rows: list, previous_rows: list, open_rows: list, model_rows: list) -> list:
+    kept_model = [m for m in model_rows if _is_question_unresolved(m[2], model_rows, open_rows, handoff_rows)]
+    resolved_questions = [m[2] for m in model_rows if not _is_question_unresolved(m[2], model_rows, open_rows, handoff_rows)]
+    kept_previous = [p for p in previous_rows if not any(_q_match(p[2], rq) for rq in resolved_questions)]
+    model_turns = {m[1] for m in model_rows if m[1] is not None}
+    kept_turns = {m[1] for m in kept_model if m[1] is not None} | {h[1] for h in handoff_rows if h[1] is not None}
+
+    canonicals: list[tuple[int | None, str]] = []
+
+    def canonical(q: str | None, turn: int | None = None) -> str:
+        text = (q or "").strip()
+        if not text or text == CLOSING_CUE:
+            return ""
+        for _, existing in canonicals:
+            if _q_match(text, existing):
+                return existing
+        canonicals.append((turn, text))
+        return text
+
+    final: list = []
+    ordered_model = [m for m in kept_model if m[3] != "answered"] + [m for m in kept_model if m[3] == "answered"]
+    for sid, turn, q, q_status, ans_turn, ev in ordered_model:
+        cq = canonical(q, turn)
+        if cq:
+            final.append((sid, turn, cq, q_status, ans_turn, ev))
+    for sid, turn, q, q_status, ans_turn, ev in handoff_rows:
+        cq = canonical(q, turn)
+        if cq:
+            final.append((sid, turn, cq, q_status, ans_turn, ev))
+    for sid, turn, q, q_status, ans_turn, ev in open_rows:
+        cq = canonical(q, None)
+        if cq:
+            final.append((sid, turn, cq, q_status, ans_turn, ev))
+    for sid, turn, q, q_status, ans_turn, ev in kept_previous:
+        cq = canonical(q, None)
+        if cq:
+            final.append((sid, turn, cq, q_status, ans_turn, ev))
+    for sid, turn, q, q_status, ans_turn, ev in observed_rows:
+        if turn in model_turns and turn not in kept_turns:
+            continue
+        matched = next((existing for c_turn, existing in canonicals if c_turn == turn), None)
+        cq = matched or canonical(q, turn)
+        if cq:
+            final.append((sid, turn, cq, q_status, ans_turn, ev))
+    return final

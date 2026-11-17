@@ -109,7 +109,8 @@ Không tự coi mọi candidate hoặc câu `question_open` là thiếu kiến t
 - [ ] **Quản trị Production:** chốt phân quyền RBAC/role DB hẹp, chính sách retention/backup và phê duyệt sử dụng dữ liệu khách thật *(hiện giữ opt-in `C5_SYNTHETIC_AUTHORIZED=true` cho dữ liệu giả lập, ghi nhận duyệt/publish yêu cầu `supervisor` khi `AUTH_REQUIRED=true`)*.
 
 ### B. Knowledge Gap Loop (Capture → Review → Publish → RAG → Regression)
-- [x] Tự thu candidate từ `consolidate` (`open_questions` + `uncertain_cases`), fallback `independent`, `handoff` và quan sát câu trả lời cuối/fallback, giữ occurrence qua resume; cộng thêm đề xuất từ Trace & nút 👎 trên Web UI (`/c5/propose`).
+- [x] Siết luật raise candidate đúng định nghĩa BTC (*"câu hỏi agent không trả lời được"*): bỏ lượt `closing_cue`/trống/orphan, bỏ `agent_fallback` lỗi kỹ thuật, bỏ handoff y tế/gặp người (`cau_hoi_y_te`, `khach_yeu_cau_gap_nguoi`, chỉ giữ `ngoai_pham_vi_tai_lieu`), loại câu đã trả lời được ở lượt sau (`answered_later_turn`), và gộp trùng cùng lượt (`agent_uncertainty` + `consolidate_case` + `consolidate` về 1 candidate duy nhất).
+- [x] Tự thu candidate từ `consolidate` (`open_questions` + `uncertain_cases`), fallback `independent`, `handoff` ngoài tài liệu và quan sát từ chối trả lời của agent; cộng thêm đề xuất từ Trace & nút 👎 trên Web UI (`/c5/propose`), mặc định lọc hàng đợi `scope=actionable` (hiện UI + ca thật sự chưa trả lời, ẩn `test-v1`/nhiễu cũ nhưng có nút xem toàn bộ `scope=all`).
 - [x] Đo `coverage` trên tập `dev` (`72/72` calls qua `core.c5.coverage`: `event_recall = 22/23 = 95,65%`, `missed_events = 1`, `false_raise = 1/50 = 2,0%`, dưới ủy quyền `Huy_AI_delegated`).
 - [x] Phân loại candidate tách bạch `knowledge_gap` (`2`) khỏi `handoff` (`5`), `unclear` (`7`), `tool` (`4`) trong `c5.gaps`; không bịa nguồn.
 - [x] Publish `2` tài liệu BTC-grounded vào `knowledge/approved/` và tạo `2` case riêng ở `eval/testsets/knowledge_regression/` (không sửa file BTC gốc).

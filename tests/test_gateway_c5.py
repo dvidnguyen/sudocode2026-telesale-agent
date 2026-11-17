@@ -233,3 +233,68 @@ def test_qt06_privacy_delete_retires_ui_gaps_and_scrubs_call(c5_client, monkeypa
     assert re_propose.status_code == 409
     call_detail = client.get(f"/calls/{sid}").json()
     assert call_detail["turns"] == [] and call_detail["brief"] == {}
+
+
+def test_c5_scope_filters_legacy_noise_and_keeps_actionable(c5_client):
+    from core.c5 import CallIdentity
+    from core.c5.pipeline import _digest
+
+    client, app, _ = c5_client
+    store = app.state.c5_store
+
+    async def seed() -> dict[str, str]:
+        ids: dict[str, str] = {}
+        specs = [
+            ("act", "dev-c5-20261116", "Chưa có giá thay màng RO 10 lõi?", "unknown", None, "agent_uncertainty"),
+            ("tv1", "test-v1-round0", "Câu từ test_v1 cũ?", "unknown", None, "agent_uncertainty"),
+            ("ans", "dev-c5-20261116", "Câu đã trả lời lượt sau?", "answered", None, "consolidate_case"),
+            ("fbk", "dev-c5-20261116", "Lỗi kỹ thuật fallback?", "unknown", None, "agent_fallback"),
+            ("blk", "dev-c5-20261116", "", "unknown", "closing_cue", "agent_uncertainty"),
+        ]
+        async with store.connection() as conn, conn.transaction():
+            for idx, (tag, run_id, q, q_stat, missing, src_type) in enumerate(specs):
+                ident = CallIdentity("eval", "exec", "cfg", f"sc-{tag}", f"call_{idx}", f"sess-{tag}", run_id=run_id)
+                call_ref = _digest(ident.__dict__)
+                scen_ref = _digest([ident.source, ident.execution_id, ident.config, ident.scenario])
+                sess_ref = _digest(ident.__dict__)
+                cid = str(990000000000000000000000000000 + idx).zfill(30)
+                ids[tag] = cid
+                await conn.execute(
+                    "INSERT INTO c5_calls (call_ref, revision, source, execution_id, config, scenario, call, session, run_id, status) "
+                    "VALUES (%s, 1, %s, %s, %s, %s, %s, %s, %s, 'completed')",
+                    (call_ref, ident.source, ident.execution_id, ident.config, ident.scenario, ident.call, ident.session, run_id),
+                )
+                await conn.execute(
+                    "INSERT INTO c5_revisions (call_ref, revision, status) VALUES (%s, 1, 'completed')",
+                    (call_ref,),
+                )
+                await conn.execute(
+                    "INSERT INTO gaps (id, scenario_ref, session_ref, question) VALUES (%s, %s, %s, %s)",
+                    (cid, scen_ref, sess_ref, q),
+                )
+                await conn.execute(
+                    "INSERT INTO c5_candidates (id, call_ref, revision, question_status, question_missing_reason) "
+                    "VALUES (%s, %s, 1, %s, %s)",
+                    (cid, call_ref, q_stat, missing),
+                )
+                await conn.execute(
+                    "INSERT INTO c5_occurrences (candidate_id, source_id, source_type, turn, question_status) "
+                    "VALUES (%s, %s, %s, 1, %s)",
+                    (cid, f"{src_type}:{idx}", src_type, q_stat),
+                )
+        return ids
+
+    seeded = client.portal.call(seed) if hasattr(client, "portal") else asyncio.run(seed())
+    act_cands = client.get("/c5/candidates").json()["candidates"]
+    act_ids = {c["id"] for c in act_cands}
+    assert seeded["act"] in act_ids
+    for hidden in ("tv1", "ans", "fbk", "blk"):
+        assert seeded[hidden] not in act_ids
+
+    all_cands = client.get("/c5/candidates", params={"scope": "all"}).json()["candidates"]
+    all_ids = {c["id"] for c in all_cands}
+    assert set(seeded.values()) <= all_ids
+
+    s_act = client.get("/c5/summary").json()
+    s_all = client.get("/c5/summary", params={"scope": "all"}).json()
+    assert s_act["gaps"]["pending"] == 1 and s_all["gaps"]["pending"] == 5

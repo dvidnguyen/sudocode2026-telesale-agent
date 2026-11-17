@@ -253,20 +253,52 @@ class RegressionReviewBody(BaseModel):
     rationale: str = Field(min_length=1, max_length=1000)
 
 
+def _gap_scope_where(scope: Literal["actionable", "all"], published_ids: set[str]) -> tuple[str, tuple[Any, ...]]:
+    """SQL WHERE clause keeping C.5 queue aligned with BTC unanswered-question scope by default."""
+    base = "(c.id IS NULL OR k.call_ref IS NOT NULL)"
+    if scope == "all":
+        return base, ()
+    actionable = (
+        f"{base} AND ("
+        "g.id = ANY(%s::text[]) OR ("
+        "NULLIF(BTRIM(g.question), '') IS NOT NULL AND ("
+        "c.id IS NULL OR ("
+        "NOT STARTS_WITH(COALESCE(k.run_id, ''), 'test-v1') "
+        "AND c.question_missing_reason IS NULL "
+        "AND COALESCE(c.question_status, 'unknown') <> 'answered' "
+        "AND (NOT EXISTS (SELECT 1 FROM c5_occurrences o WHERE o.candidate_id = g.id AND o.source_type = 'agent_fallback') "
+        "OR EXISTS (SELECT 1 FROM c5_occurrences o WHERE o.candidate_id = g.id AND o.source_type <> 'agent_fallback'))"
+        "))))"
+    )
+    return actionable, (sorted(published_ids),)
+
+
 @router.get("/summary")
-async def c5_summary(request: Request) -> dict:
+async def c5_summary(request: Request, scope: Literal["actionable", "all"] = "actionable") -> dict:
     store = _store(request)
     root = _root(request)
     published_ids = _approved_ids(root)
     cases = _regression_cases(root)
     latest_obs, reviews_by_sha = _scan_regression_artifacts(root)
+    where_sql, where_params = _gap_scope_where(scope, published_ids)
+    calls_sql = (
+        "SELECT status, COUNT(*) AS n FROM c5_calls WHERE NOT STARTS_WITH(COALESCE(run_id, ''), 'test-v1') GROUP BY status"
+        if scope == "actionable"
+        else "SELECT status, COUNT(*) AS n FROM c5_calls GROUP BY status"
+    )
 
     async with store.connection() as conn:
-        calls_rows = await (
-            await conn.execute("SELECT status, COUNT(*) AS n FROM c5_calls GROUP BY status")
-        ).fetchall()
+        calls_rows = await (await conn.execute(calls_sql)).fetchall()
         gap_rows = await (
-            await conn.execute("SELECT category, approved, COUNT(*) AS n FROM gaps GROUP BY category, approved")
+            await conn.execute(
+                "SELECT g.category, g.approved, COUNT(*) AS n "
+                "FROM gaps g "
+                "LEFT JOIN c5_candidates c ON c.id = g.id "
+                "LEFT JOIN c5_calls k ON k.call_ref = c.call_ref AND k.revision = c.revision "
+                f"WHERE {where_sql} "
+                "GROUP BY g.category, g.approved",
+                where_params,
+            )
         ).fetchall()
 
     calls_by_status = {r["status"]: int(r["n"]) for r in calls_rows}
@@ -294,6 +326,7 @@ async def c5_summary(request: Request) -> dict:
     feedback_stats = await ui_store.feedback_summary() if ui_store is not None else {"up": 0, "down": 0, "total": 0, "down_by_reason": {}}
 
     return {
+        "scope": scope,
         "calls": {"total": sum(calls_by_status.values()), "by_status": calls_by_status},
         "gaps": {
             "pending": pending,
@@ -313,9 +346,11 @@ async def list_candidates(
     category: str = "all",
     q: str = "",
     limit: int = Query(200, ge=1, le=500),
+    scope: Literal["actionable", "all"] = "actionable",
 ) -> dict:
     store = _store(request)
     published_ids = _approved_ids(_root(request))
+    where_sql, where_params = _gap_scope_where(scope, published_ids)
 
     async with store.connection() as conn:
         rows = await (
@@ -328,8 +363,9 @@ async def list_candidates(
                 "FROM gaps g "
                 "LEFT JOIN c5_candidates c ON c.id = g.id "
                 "LEFT JOIN c5_calls k ON k.call_ref = c.call_ref AND k.revision = c.revision "
-                "WHERE c.id IS NULL OR k.call_ref IS NOT NULL "
-                "ORDER BY g.approved ASC, k.started_at DESC NULLS LAST, g.id DESC"
+                f"WHERE {where_sql} "
+                "ORDER BY g.approved ASC, k.started_at DESC NULLS LAST, g.id DESC",
+                where_params,
             )
         ).fetchall()
 

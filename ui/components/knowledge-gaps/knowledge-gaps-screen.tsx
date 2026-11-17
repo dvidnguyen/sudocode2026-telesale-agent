@@ -9,10 +9,16 @@ import { RoundsTab } from "@/components/knowledge-gaps/rounds-tab"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ApiError, getC5Summary, listC5Candidates, listC5Regressions, listC5Rounds } from "@/lib/api"
 import type { C5Candidate, C5PublishResult, C5RegressionCase, C5RoundsResponse, C5Summary } from "@/lib/types"
+
+const SCOPE_ITEMS = {
+  actionable: "Chỉ ca chưa trả lời (UI + dev)",
+  all: "Hiện cả test_v1 & ca nhiễu cũ",
+} as const
 
 type Data = {
   summary: C5Summary
@@ -35,13 +41,14 @@ function Tile({ label, value, hint }: { label: string; value: React.ReactNode; h
 
 export function KnowledgeGapsScreen() {
   const [data, setData] = React.useState<Data | null>(null)
+  const [scope, setScope] = React.useState<"actionable" | "all">("actionable")
   const [error, setError] = React.useState<string | null>(null)
   const [notice, setNotice] = React.useState<string | null>(null)
   const [reloads, setReloads] = React.useState(0)
 
   React.useEffect(() => {
     let cancelled = false
-    Promise.all([getC5Summary(), listC5Candidates(), listC5Regressions(), listC5Rounds()])
+    Promise.all([getC5Summary(scope), listC5Candidates({ scope }), listC5Regressions(), listC5Rounds()])
       .then(([summary, cand, regressions, rounds]) => {
         if (!cancelled) {
           setData({ summary, candidates: cand.candidates, regressions, rounds })
@@ -56,7 +63,7 @@ export function KnowledgeGapsScreen() {
     return () => {
       cancelled = true
     }
-  }, [reloads])
+  }, [reloads, scope])
 
   function handlePublished(res: C5PublishResult) {
     setNotice(
@@ -74,12 +81,28 @@ export function KnowledgeGapsScreen() {
           <div>
             <h1 className="text-xl font-semibold">Lỗ hổng kiến thức · C.5</h1>
             <p className="text-sm text-muted-foreground">
-              Vòng cải tiến Knowledge Gap Loop: gom tín hiệu chưa chắc chắn → người duyệt phân loại → publish vào RAG &amp; kiểm chứng hồi quy.
+              Vòng cải tiến Knowledge Gap Loop: ghi nhận câu hỏi Agent chưa trả lời được → người duyệt phân loại → publish vào RAG &amp; kiểm chứng hồi quy.
             </p>
           </div>
-          <Button variant="ghost" size="icon-sm" onClick={() => setReloads((n) => n + 1)} aria-label="Tải lại">
-            <RefreshCw />
-          </Button>
+          <div className="flex items-center gap-2">
+            <Select items={SCOPE_ITEMS} value={scope} onValueChange={(v) => setScope((v as "actionable" | "all") ?? "actionable")}>
+              <SelectTrigger className="w-64 min-w-0" aria-label="Phạm vi hiển thị candidate">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {Object.entries(SCOPE_ITEMS).map(([k, label]) => (
+                    <SelectItem key={k} value={k}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+            <Button variant="ghost" size="icon-sm" onClick={() => setReloads((n) => n + 1)} aria-label="Tải lại">
+              <RefreshCw />
+            </Button>
+          </div>
         </div>
 
         {error ? <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p> : null}

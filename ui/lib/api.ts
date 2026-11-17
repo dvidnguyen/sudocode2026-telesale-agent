@@ -180,16 +180,19 @@ export function submitTurnFeedback(
   )
 }
 
-export function getC5Summary() {
-  return json<C5Summary>("/c5/summary")
+export function getC5Summary(scope: "actionable" | "all" = "actionable") {
+  return json<C5Summary>(`/c5/summary?scope=${encodeURIComponent(scope)}`)
 }
 
-export function listC5Candidates(params: { status?: string; category?: string; q?: string; limit?: number } = {}) {
+export function listC5Candidates(
+  params: { status?: string; category?: string; q?: string; limit?: number; scope?: "actionable" | "all" } = {},
+) {
   const sp = new URLSearchParams()
   if (params.status && params.status !== "all") sp.set("status", params.status)
   if (params.category && params.category !== "all") sp.set("category", params.category)
   if (params.q?.trim()) sp.set("q", params.q.trim())
   if (params.limit) sp.set("limit", String(params.limit))
+  if (params.scope) sp.set("scope", params.scope)
   const qs = sp.toString()
   return json<{ candidates: C5Candidate[]; total: number }>(`/c5/candidates${qs ? `?${qs}` : ""}`)
 }
