@@ -16,6 +16,81 @@
 
 ## [Unreleased]
 
+### Added
+- Trace LangSmith trọn một cuộc gọi trong một Thread (`core/tracing.py`, chỉ chạy khi `LANGSMITH_TRACING=true`):
+  `call.start` (nhận diện + Call Brief nạp từ long-term memory), một run `turn` mỗi lượt khách nói (input câu khách
+  nói, output câu khách nghe thật, gồm câu chờ của harness và "Dạ, " lượt chốt; bên trong là LangGraph và
+  `turn.observe` = ghi chú lượt + Jev verify; lần gọi model hiện tên `reply_model` → `reply_try`; mỗi lần hỏi Jev
+  là run `jev.approve` / `jev.verify` với input là state Jev đọc, output là điểm và quyết định),
+  `memory.consolidate` (cuối cuộc: lần gọi model tóm tắt và các fact ghi / thay / xoá; tiến trình mcp-memory nhận
+  biến `LANGSMITH_*` khi tiến trình chính đang trace). SĐT và địa chỉ được che trước khi gửi.
+
+### Fixed
+- Lên đơn ở lượt chốt khi khách chưa đồng ý mua (dev J031, J114 call_1, J125 call_1): Jev cho qua vì input sai.
+  - Jev đọc đoạn hội thoại liền mạch (`conversation`: 8 câu gần nhất của khách và agent, bỏ câu nhắc lượt chốt),
+    nên câu "Ừ" được đọc cùng câu nó trả lời. Cách chia `agent_recap` / `customer_turns_after` theo vị trí làm
+    mất câu đọc lại đơn (J078) hoặc lấy nhầm câu chờ / câu hỏi thanh toán (J123, J143).
+  - Bước che địa chỉ trước khi gửi Jev xóa nhầm "đường nhựa", "ông xã" (J125: Jev chỉ còn thấy "Ừ,"). Giờ che
+    đúng địa chỉ cuộc gọi đã biết (vault, `address` của đơn) trước; luật chỉ che từ chỉ địa chỉ đi kèm tên riêng
+    hoặc số.
+  - Ngưỡng `confirmed` của `order__create` tăng từ 0,5 lên 0,8.
+  - Đơn bị chặn ở lượt chốt: ghi chú bảo agent xác nhận điều đã hẹn rồi chào, không hỏi chốt đơn nữa (J114 call_1
+    trước đó hỏi "chị lấy 1 đôi… đúng không ạ?" với khách chỉ hỏi hotline).
+  - `order__create` bị chặn lần hai trong cùng lượt vẫn bị chặn (`block_final`): lượt kết thúc bằng câu cố định
+    "Dạ, em chưa tạo đơn ạ…", không còn cho chạy ở lần thử thứ hai như các tool khác. Mỗi lần như vậy ghi một ticket
+    C.5 vào `logs/c5_issues.jsonl` (`core/feedback/issues.py`): bằng chứng đã che PII (khách nói, khách nghe, các lần
+    Jev từ chối kèm input Jev đọc), các loại lỗi gợi ý, tác động, ô để người duyệt ghi quyết định và kết quả kiểm chứng.
+  - Chạy lại Jev trên 87 đơn của dev91-r2: chặn 5/5 đơn sai (cao nhất 0,24), cho qua 82/82 đơn đúng (thấp nhất
+    0,89). Input cũ: chặn 0/5 đơn sai.
+- Harness, từ lượt dev 31 kịch bản 2026-11-16 (`docs/eval/dev31-2026-11-16.md`):
+  - `_resolve_sku`: mã tự đặt khớp nhiều mẫu thì chọn sản phẩm chính / đúng tên ("AirPure-X" → `SKU-AP-X`, không
+    lẫn màng lọc); mã có thừa chữ thì bỏ dần từ cuối và chọn biến thể theo size / màu ("RUNLITE-2-PRO-BLACK-42" →
+    `SKU-SN-RUN2-42-DEN`). Trước đó J071 cuộc 1 không lên được đơn;
+  - `catalog__search`: mã tự đặt được quy về SKU thật; danh mục không tồn tại ("giay-chay-bo") thì tìm lại không theo
+    danh mục, kèm `note`. Danh mục đúng mà hết hàng trong tầm giá vẫn trả rỗng (HD-08 giữ nguyên);
+  - `pricing__get_quote` báo `discontinued` + `successor_sku` cho mẫu ngừng bán (J076 báo giá AirPure X bản 2024
+    rồi lên đơn lỗi `out_of_stock`);
+  - `observe.focus_sku_of` (sản phẩm nào mang claim `price_vnd` cho script BTC): sản phẩm chính trước phụ kiện, rồi
+    sản phẩm khách nhắc trước; một từ chỉ sản phẩm đó có ("HikePro") là đủ. Trước đó J079 lấy đôi tất, J145 lấy áo,
+    làm giá đúng bị so với giá của món khác. Báo giá biến thể không kèm tên nên lấy tên sản phẩm gốc từ catalog
+    (`variants.product_name`); chỉ nhắc phụ kiện thì vẫn ưu tiên sản phẩm của Call Brief (E11).
+- Từ cả bộ dev 91 kịch bản (`eval/runs/2026-11-16-dev91-full/`):
+  - trace ghi tham số tool đã thực sự gửi (`order__create` trả `_args` sau khi quy SKU): J077, J084, J122 tạo đơn
+    đúng mà bị chấm trượt vì trace ghi "Samsung-AX40", "AF-6L";
+  - guard 2 lớp cho câu "đã làm" mà không có tool: lớp 1 regex bắt cả câu không có "đã" ("Dạ em đặt lịch gọi lại
+    cho chị lúc 10 giờ…", "lên đơn … rồi"; câu mời / câu hỏi thì không); lớp 2 Jev (`promise`, verify mode `on`)
+    quyết định trong node guard, dưới 0,7 thì cho qua, lỗi / quá 1,5 s thì giữ kết luận lớp 1. Stream giữ câu đó
+    lại chờ guard thay vì cắt. Phát lại trên trace dev: bắt 5/5 ca trượt (J079, J117, J118, J120, J121), không chặn
+    ca đúng nào. `order__create` chưa cho Jev chặn: approve từ chối 23/83 lần tạo đơn ở cuộc đúng (lượt chốt);
+  - Call Brief giữ tối đa 6 sản phẩm (trước 3; J092 mất món thứ 4);
+  - khách chưa có trong CRM gọi bằng một số (caller ID) được nhớ: bảng `new_customers` (SĐT → mã tạm), cuộc sau
+    từ số đó nạp Call Brief (J090 cuộc 2 trước đó bắt đầu từ số không). Số dùng chung / SĐT khách tự đọc vẫn không ghi;
+  - quy mã tự đặt chỉ bỏ chữ cuối khi là size / màu ("SKU-WF-RO9-Loi" từng thành máy RO9, J143);
+  - guard ép gọi `schedule__callback` ở lần sinh lại sau câu "đã đặt lịch" không có tool (J094: model vẫn chỉ viết
+    chữ sau ghi chú); luật hứa suông thêm làm thủ tục trả / đổi hàng không có `order__update` (J073);
+  - Jev approve ở lượt chốt: câu hệ thống `[Hệ thống: …]` không còn bị coi là lời khách, lấy 2 lượt khách thật gần
+    nhất và câu agent đọc lại trước đó. `order__create` vào `BLOCKING_TOOLS`, chỉ `confirmed` < 0,5 quyết định
+    (`same_order` chỉ ghi lại). Phát lại trên trace dev 91: chặn 6 đơn tạo khi khách chưa đồng ý (J006, J018, J021,
+    J022, J042, J112), chặn nhầm 1 đơn đúng (J045, 0,43);
+  - `catalog__search` câu tìm dài không mẫu nào khớp đủ từ thì trả tối đa 5 mẫu khớp nhiều từ nhất kèm `note`
+    (J143: "bộ lõi thay thế máy lọc nước RO Karofi 9 lõi" ra rỗng nên không lên đơn bộ lõi). Không áp khi lọc theo
+    giá / diện tích (HD-08 giữ nguyên);
+  - TTFT: model gọi tool ngay mà chưa có câu nào thì harness nói câu chờ khi thấy tool call đầu tiên; lượt chốt nói
+    "Dạ, " ngay rồi nối phần model viết (bỏ "Dạ" lặp). Đo 10 / 1 luồng: TTFT p95 2.362 / 1.852 ms trước thay đổi này.
+    Sửa ngay sau đó: cuối lượt chốt so câu cuối đã bỏ "Dạ" với phần đã gửi, trước đó cả câu bị gửi lại trên dòng mới
+    (thấy ở trace LangSmith `fail-1117-J069-call_1`);
+  - `catalog__search` với mã tự đặt không quy được về một SKU thì tìm gần đúng theo chữ của mã ("Philips-Airfryer-6.2L"
+    → `SKU-AF-6L`). J069 trước đó nói "chưa có mẫu", không báo giá nồi chiên nên cuộc 2 thiếu món.
+
+### Added
+- Nhãn `memory_expectation` để dò lỗi bộ nhớ, **chỉ cho `dev`** (2026-11-16): 25/91 kịch bản (~27 %), sinh bằng luật
+  (`build_from_dev.add_memory_probes`), không sửa tay. Có 9 cuộc khách đổi giá trị (size / biến thể / giá đổi theo
+  KM) → giá trị mới + `superseded`; 1 cuộc xin xóa dữ liệu (J095) → `deleted_all`; 15 cuộc phải ghi slot mà cuộc
+  sau dựa vào. Không coi là "thay giá trị cũ" khi khách mua thêm món khác hoặc mua đơn thứ hai. Không dò PII
+  (địa chỉ, SĐT). BTC chỉ dùng nhãn này để sàng lọc (`memory_checks`), không tính vào 5 chỉ số Phụ lục A, và các
+  kịch bản public không có nhãn này nên `test_v2` giữ nguyên format (chỉ có 4 nhãn tay sẵn có). `standard` 0 lỗi,
+  625 test pass.
+
 ### Fixed
 
 - README: khối lệnh mỗi dòng một lệnh, không còn comment cùng dòng (2026-11-16). zsh trên macOS không coi `#` là comment khi dán vào terminal nên `bash scripts/install.sh   # …` báo `no matches found`, `uv pip` lỗi parse `#`, `cd ..  # web UI` báo `too many arguments`; giải thích chuyển ra ngoài khối, `cd ui && pnpm …` đổi thành `pnpm --dir ui …`, gateway và UI tách khối theo terminal.

@@ -1,0 +1,1 @@
+Chạy lại ca lỗi và ca từng bị chặn nhầm sau khi sửa input Jev (J031 J042 J114 J125 J078 J123 J129 J130 J131 J143), run id fix3-1117, có trace LangSmith. Report chấm trên đúng 10 kịch bản này (baseline = full, chỉ đọc TSR / claim).
