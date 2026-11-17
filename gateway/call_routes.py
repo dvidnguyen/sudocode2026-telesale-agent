@@ -12,6 +12,7 @@ import logging
 import time
 from collections.abc import AsyncIterator
 from datetime import datetime
+from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
@@ -257,6 +258,12 @@ async def turn(session_id: str, body: TurnBody, request: Request) -> StreamingRe
                 info["customer"], info["brief"] = customer, values.get("brief") or info.get("brief") or {}
                 row["customer"], row["brief"] = customer, info["brief"]
             await _save_call(request, info)
+            qa_store = getattr(request.app.state, "qa_store", None)
+            if qa_store is not None:
+                try:
+                    await qa_store.sync_ui_turn(getattr(request.app.state, "c5_root", None) or Path(__file__).resolve().parents[1], info, row)
+                except Exception as exc:
+                    log.warning("QA sync_ui_turn failed: %s", type(exc).__name__)
             yield f"data: {json.dumps({'done': True, 'turn': row}, ensure_ascii=False)}\n\n"
         except Exception as exc:  # the stream must end with an event the client understands
             log.warning("turn failed: %s", type(exc).__name__)
@@ -298,7 +305,7 @@ async def submit_turn_feedback(
             proposed_case_id = proposed["case_id"]
 
     voter = getattr(user, "display_name", None)
-    return await ui_store.upsert_feedback(
+    saved_fb = await ui_store.upsert_feedback(
         session_id,
         turn_no,
         vote=body.vote,
@@ -307,6 +314,18 @@ async def submit_turn_feedback(
         proposed_case_id=proposed_case_id,
         voter=voter,
     )
+    qa_store = getattr(request.app.state, "qa_store", None)
+    if qa_store is not None and body.vote == "down":
+        try:
+            await qa_store.sync_ui_turn(
+                getattr(request.app.state, "c5_root", None) or Path(__file__).resolve().parents[1],
+                info,
+                turn_row,
+                fb=saved_fb,
+            )
+        except Exception as exc:
+            log.warning("QA feedback sync failed: %s", type(exc).__name__)
+    return saved_fb
 
 
 @router.get("/calls/{session_id}/trace")

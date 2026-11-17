@@ -4,6 +4,7 @@ import * as React from "react"
 import { RefreshCw } from "lucide-react"
 
 import { CandidatesTab } from "@/components/knowledge-gaps/candidates-tab"
+import { QaTicketsTab } from "@/components/knowledge-gaps/qa-tickets-tab"
 import { RegressionTab } from "@/components/knowledge-gaps/regression-tab"
 import { RoundsTab } from "@/components/knowledge-gaps/rounds-tab"
 import { Button } from "@/components/ui/button"
@@ -12,8 +13,8 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ApiError, getC5Summary, listC5Candidates, listC5Regressions, listC5Rounds } from "@/lib/api"
-import type { C5Candidate, C5PublishResult, C5RegressionCase, C5RoundsResponse, C5Summary } from "@/lib/types"
+import { ApiError, getC5Summary, listC5Candidates, listC5Regressions, listC5Rounds, listQaTickets } from "@/lib/api"
+import type { C5Candidate, C5PublishResult, C5RegressionCase, C5RoundsResponse, C5Summary, QaTicket, QaTicketSummary } from "@/lib/types"
 
 const SCOPE_ITEMS = {
   actionable: "Chỉ ca chưa trả lời (UI + dev)",
@@ -25,6 +26,7 @@ type Data = {
   candidates: C5Candidate[]
   regressions: C5RegressionCase[]
   rounds: C5RoundsResponse
+  qa: { tickets: QaTicket[]; summary: QaTicketSummary }
 }
 
 function Tile({ label, value, hint }: { label: string; value: React.ReactNode; hint?: React.ReactNode }) {
@@ -48,10 +50,10 @@ export function KnowledgeGapsScreen() {
 
   React.useEffect(() => {
     let cancelled = false
-    Promise.all([getC5Summary(scope), listC5Candidates({ scope }), listC5Regressions(), listC5Rounds()])
-      .then(([summary, cand, regressions, rounds]) => {
+    Promise.all([getC5Summary(scope), listC5Candidates({ scope }), listC5Regressions(), listC5Rounds(), listQaTickets()])
+      .then(([summary, cand, regressions, rounds, qa]) => {
         if (!cancelled) {
-          setData({ summary, candidates: cand.candidates, regressions, rounds })
+          setData({ summary, candidates: cand.candidates, regressions, rounds, qa })
           setError(null)
         }
       })
@@ -141,7 +143,8 @@ export function KnowledgeGapsScreen() {
 
             <Tabs defaultValue="candidates">
               <TabsList>
-                <TabsTrigger value="candidates">Hàng đợi Candidate ({data.candidates.length})</TabsTrigger>
+                <TabsTrigger value="candidates">Lỗ hổng kiến thức M1 ({data.candidates.length})</TabsTrigger>
+                <TabsTrigger value="qa">Ticket Guard &amp; Tool ({data.qa.summary.total})</TabsTrigger>
                 <TabsTrigger value="regression">Kiểm chứng hồi quy ({data.regressions.length})</TabsTrigger>
                 <TabsTrigger value="rounds">Đánh giá theo vòng ({data.rounds.rounds.length})</TabsTrigger>
               </TabsList>
@@ -150,6 +153,15 @@ export function KnowledgeGapsScreen() {
                   candidates={data.candidates}
                   onReload={() => setReloads((n) => n + 1)}
                   onPublished={handlePublished}
+                  onError={(msg) => setError(msg || null)}
+                />
+              </TabsContent>
+              <TabsContent value="qa">
+                <QaTicketsTab
+                  tickets={data.qa.tickets}
+                  summary={data.qa.summary}
+                  onReload={() => setReloads((n) => n + 1)}
+                  onNotice={(msg) => setNotice(msg || null)}
                   onError={(msg) => setError(msg || null)}
                 />
               </TabsContent>

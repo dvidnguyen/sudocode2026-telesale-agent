@@ -437,3 +437,96 @@ export type C5RoundsResponse = {
   rounds: C5RoundItem[]
   ui_feedback: C5FeedbackSummary
 }
+
+export type QaTicketStatus = "open" | "triaged" | "approved" | "rejected" | "applied" | "verified"
+
+export type QaTicketCategory =
+  | "knowledge_gap"
+  | "retrieval"
+  | "tool"
+  | "prompt"
+  | "guard_false_positive"
+  | "guard_ok"
+  | "label_error"
+  | "handoff"
+  | "unclear"
+
+export type QaFixLayer = "tool_desc" | "prompt" | "code_guard" | "rag_doc" | "retrieval" | "none"
+
+export type QaTriggerSource =
+  | "guard_fallback"
+  | "guard_regenerate"
+  | "guard_flag"
+  | "jev_flag"
+  | "tool_error"
+  | "tool_empty"
+  | "turn_error"
+  | "ui_feedback"
+  | "manual"
+
+export type QaTicketSummary = {
+  total: number
+  open: number
+  triaged: number
+  approved: number
+  rejected: number
+  applied: number
+  verified: number
+  heard_wrong: number
+  blocked_draft: number
+}
+
+export type QaTicket = {
+  id: string
+  trigger_source: QaTriggerSource
+  severity: "high" | "medium"
+  status: QaTicketStatus
+  source_kind: string
+  run_id: string | null
+  run_dir: string | null
+  scenario: string | null
+  call_name: string | null
+  session_id: string | null
+  turn: number | null
+  trace_ref: string | null
+  git_revision: string | null
+  playbook_version: string | null
+  catalog_version: string | null
+  customer_text: string
+  draft_agent_text: string | null
+  final_agent_text: string
+  tool_calls: C5ContextToolCall[]
+  retrieved_docs: C5ContextDoc[]
+  guard_notes: { kinds?: string[]; action?: string; removed?: string; source?: string; tool?: string; findings?: string[] }[]
+  customer_heard_wrong: boolean
+  impact_summary: string
+  repeat_count: number
+  suggested_category: QaTicketCategory
+  diagnosis_note: string
+  proposed_fix_layer: QaFixLayer
+  proposed_fix_note: string | null
+  confirmed_category: QaTicketCategory | null
+  fix_layer: QaFixLayer | null
+  target_files: string[]
+  risk_note: string | null
+  regression_test_ref: string | null
+  decision_rationale: string | null
+  reviewer: string | null
+  reviewed_at: string | null
+  verification_note: string | null
+  verified_golden_set: string | null
+  rollback_ref: string | null
+  linked_gap_id: string | null
+  created_at: string | null
+  updated_at: string | null
+}
+
+export type QaTicketContext = {
+  ticket_id: string
+  available: boolean
+  reason: string | null
+  outcome: string | null
+  brief: C5CandidateContext["brief"]
+  highlight_turns: number[]
+  turns: C5ContextTurn[]
+}

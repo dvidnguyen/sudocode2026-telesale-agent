@@ -28,6 +28,7 @@ from core.kb.chunks import load_chunks
 from core.loop.pii import hide
 from core.rag_sparse_colbert.impl.ingest import ingest_chunks, parse_markdown
 from gateway.deps import optional_user, supervisor_or_open
+from gateway.trace_helpers import find_eval_context, format_ui_turns, sanitize_brief
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/c5", tags=["c5"], dependencies=[Depends(optional_user)])
@@ -439,170 +440,6 @@ async def list_candidates(
     return {"candidates": items, "total": len(items)}
 
 
-def _mask_value(val: Any) -> Any:
-    if isinstance(val, str):
-        return hide(val)
-    if isinstance(val, list):
-        return [_mask_value(x) for x in val]
-    if isinstance(val, dict):
-        return {k: _mask_value(v) for k, v in val.items()}
-    return val
-
-
-def _summarize_tool_result(result: Any) -> dict[str, str]:
-    if not isinstance(result, dict):
-        text = hide(str(result)) if result is not None else ""
-        return {"status": "ok", "summary": text[:200]}
-    if result.get("error"):
-        return {"status": "error", "summary": hide(str(result["error"]))[:200]}
-    if isinstance(result.get("items"), list):
-        items = result["items"]
-        if not items:
-            return {"status": "empty", "summary": "0 kết quả"}
-        labels = [
-            (
-                f"{x.get('name') or x.get('sku') or '?'}"
-                + (f" ({x.get('sku')})" if x.get("sku") and x.get("name") else "")
-            )
-            if isinstance(x, dict)
-            else str(x)
-            for x in items[:3]
-        ]
-        more = f" (+{len(items) - 3})" if len(items) > 3 else ""
-        return {"status": "ok", "summary": hide(f"{len(items)} kết quả: " + ", ".join(labels) + more)[:220]}
-    if "final_price_vnd" in result or "list_price_vnd" in result:
-        price = result.get("final_price_vnd") if result.get("final_price_vnd") is not None else result.get("list_price_vnd")
-        promos = result.get("applied_promos") or []
-        promo_txt = (
-            " · KM: "
-            + ", ".join(str(p.get("promo_code") or p.get("code") or p) if isinstance(p, dict) else str(p) for p in promos[:2])
-            if promos
-            else ""
-        )
-        return {"status": "ok", "summary": hide(f"Giá: {price:,}đ{promo_txt}" if isinstance(price, (int, float)) else str(price))}
-    if result.get("ticket_id"):
-        return {"status": "ok", "summary": hide(f"Ticket {result['ticket_id']}")}
-    if isinstance(result.get("docs"), list):
-        docs = result["docs"]
-        if not docs:
-            return {"status": "empty", "summary": "0 tài liệu"}
-        ids = [str(d.get("chunk_id") or d.get("id") or "?") for d in docs[:4] if isinstance(d, dict)]
-        return {"status": "ok", "summary": hide(f"{len(docs)} tài liệu: " + ", ".join(ids))}
-    return {"status": "ok", "summary": hide(json.dumps(result, ensure_ascii=False))[:220]}
-
-
-def _format_tool_calls(raw_calls: Any) -> list[dict]:
-    out = []
-    for tc in raw_calls or []:
-        if not isinstance(tc, dict):
-            continue
-        parsed = _summarize_tool_result(tc.get("result"))
-        out.append(
-            {
-                "name": str(tc.get("name") or "").replace("__", "."),
-                "args": _mask_value(tc.get("args") if isinstance(tc.get("args"), dict) else {}),
-                "status": parsed["status"],
-                "summary": parsed["summary"],
-            }
-        )
-    return out
-
-
-def _sanitize_brief(brief: Any) -> dict | None:
-    if not isinstance(brief, dict) or not brief:
-        return None
-    keep = ("products", "products_advised", "blockers", "open_blockers", "open_questions", "facts", "stale_warnings")
-    out = {k: _mask_value(brief[k]) for k in keep if brief.get(k)}
-    return out or None
-
-
-def _extract_docs(retrieval: Any) -> list[dict]:
-    docs = retrieval.get("docs") if isinstance(retrieval, dict) else None
-    if not isinstance(docs, list):
-        return []
-    out = []
-    for d in docs[:6]:
-        if not isinstance(d, dict):
-            continue
-        snippet = d.get("text") or d.get("snippet")
-        out.append(
-            {
-                "chunk_id": str(d.get("chunk_id") or d.get("id") or ""),
-                "title": hide(str(d["title"])) if d.get("title") else None,
-                "snippet": hide(str(snippet).strip())[:180] if snippet else None,
-                "score": d.get("score"),
-            }
-        )
-    return out
-
-
-def _find_eval_context(
-    root: Path,
-    *,
-    run_id: str | None,
-    execution_id: str | None,
-    call_ref: str | None,
-    scenario: str | None,
-    call_name: str | None,
-) -> tuple[str | None, str | None, dict | None, list[dict]]:
-    runs_dir = root / "eval" / "runs"
-    if not runs_dir.exists() or not scenario or not call_name:
-        return None, None, None, []
-
-    chosen_dir: Path | None = None
-    outcome: str | None = None
-    candidates = sorted((d for d in runs_dir.iterdir() if d.is_dir() and (d / "full.jsonl").exists()), reverse=True)
-    for d in candidates:
-        hpath = d / "handoff.json"
-        if hpath.exists():
-            try:
-                handoff = json.loads(hpath.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                continue
-            if (run_id and handoff.get("run_id") == run_id) or (execution_id and handoff.get("execution_id") == execution_id):
-                chosen_dir = d
-                for entry in handoff.get("calls") or []:
-                    if (call_ref and entry.get("call_ref") == call_ref) or (
-                        entry.get("scenario_id") == scenario and entry.get("call") == call_name
-                    ):
-                        outcome = entry.get("outcome")
-                        break
-                break
-    if chosen_dir is None:
-        return None, None, None, []
-
-    turns: list[dict] = []
-    brief: dict | None = None
-    for line in (chosen_dir / "full.jsonl").read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        try:
-            r = json.loads(line)
-        except ValueError:
-            continue
-        if r.get("scenario_id") != scenario or r.get("call") != call_name:
-            continue
-        if brief is None and r.get("_brief"):
-            brief = _sanitize_brief(r.get("_brief"))
-        turns.append(
-            {
-                "turn": int(r.get("turn") or 0),
-                "customer_text": hide(str(r.get("customer_text") or r.get("_customer_text_norm") or "")),
-                "agent_text": hide(str(r.get("agent_text") or "")),
-                "intent": r.get("_intent"),
-                "route": r.get("_route"),
-                "fallback": r.get("_fallback"),
-                "pre_tool_sentence": hide(str(r["_pre_tool_sentence"])) if r.get("_pre_tool_sentence") else None,
-                "tool_calls": _format_tool_calls(r.get("tool_calls")),
-                "retrieved_docs": [],
-                "guard": [],
-                "feedback": None,
-            }
-        )
-    turns.sort(key=lambda t: t["turn"])
-    return chosen_dir.name, outcome, brief, turns
-
-
 @router.get("/candidates/{case_id}/context")
 async def candidate_context(case_id: str, request: Request) -> dict:
     if not SAFE_ID.fullmatch(case_id):
@@ -668,23 +505,7 @@ async def candidate_context(case_id: str, request: Request) -> dict:
                 for t_no, item in fb.items()
                 if isinstance(item, dict) and item.get("proposed_case_id") == case_id
             )
-        turns = [
-            {
-                "turn": int(t.get("turn") or 0),
-                "customer_text": hide(str(t.get("customer_text") or "")),
-                "agent_text": hide(str(t.get("agent_text") or "")),
-                "intent": None,
-                "route": t.get("route"),
-                "fallback": t.get("fallback"),
-                "pre_tool_sentence": hide(str(t["pre_tool_sentence"])) if t.get("pre_tool_sentence") else None,
-                "tool_calls": _format_tool_calls(t.get("tool_calls")),
-                "retrieved_docs": _extract_docs(t.get("retrieval")),
-                "guard": t.get("guard") or [],
-                "feedback": fb.get(t.get("turn")),
-            }
-            for t in (ui_info.get("turns") or [])
-        ]
-        turns.sort(key=lambda t: t["turn"])
+        turns = format_ui_turns(ui_info, fb)
         return {
             "case_id": case_id,
             "available": bool(turns),
@@ -693,12 +514,12 @@ async def candidate_context(case_id: str, request: Request) -> dict:
             "run_dir": None,
             "session_id": ui_session,
             "outcome": (ui_info.get("result") or {}).get("outcome"),
-            "brief": _sanitize_brief(ui_info.get("brief")),
+            "brief": sanitize_brief(ui_info.get("brief")),
             "highlight_turns": highlight_turns,
             "turns": turns,
         }
 
-    run_dir, outcome, brief, turns = _find_eval_context(
+    run_dir, outcome, brief, turns = find_eval_context(
         _root(request),
         run_id=row["run_id"],
         execution_id=row["execution_id"],

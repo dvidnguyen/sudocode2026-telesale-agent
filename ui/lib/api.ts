@@ -26,6 +26,9 @@ import type {
   ModelsSummary,
   Playbook,
   ProviderStatus,
+  QaTicket,
+  QaTicketContext,
+  QaTicketSummary,
   RuntimeDoc,
   RuntimeView,
   StreamEvent,
@@ -247,4 +250,48 @@ export function reviewC5Regression(
 
 export function listC5Rounds() {
   return json<C5RoundsResponse>("/c5/rounds")
+}
+
+export function listQaTickets(
+  params: { status?: string; category?: string; trigger_source?: string; impact?: string; q?: string } = {},
+) {
+  const sp = new URLSearchParams()
+  if (params.status && params.status !== "all") sp.set("status", params.status)
+  if (params.category && params.category !== "all") sp.set("category", params.category)
+  if (params.trigger_source && params.trigger_source !== "all") sp.set("trigger_source", params.trigger_source)
+  if (params.impact && params.impact !== "all") sp.set("impact", params.impact)
+  if (params.q?.trim()) sp.set("q", params.q.trim())
+  const qs = sp.toString()
+  return json<{ tickets: QaTicket[]; total: number; summary: QaTicketSummary }>(`/qa/tickets${qs ? `?${qs}` : ""}`)
+}
+
+export function syncQaTickets() {
+  return json<{ synced: number; runs_scanned: string[] }>("/qa/tickets/sync", { method: "POST" })
+}
+
+export function getQaTicketContext(ticketId: string) {
+  return json<QaTicketContext>(`/qa/tickets/${encodeURIComponent(ticketId)}/context`)
+}
+
+export function decideQaTicket(
+  ticketId: string,
+  body: {
+    decision: "approve" | "request_revision" | "reject" | "mark_applied" | "mark_verified"
+    rationale: string
+    confirmed_category?: string
+    fix_layer?: string
+    target_files?: string[]
+    risk_note?: string
+    regression_test_ref?: string
+    trace_ref?: string
+    verification_note?: string
+    verified_golden_set?: string
+    rollback_ref?: string
+    push_to_m1?: boolean
+  },
+) {
+  return json<QaTicket>(`/qa/tickets/${encodeURIComponent(ticketId)}/decision`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  })
 }

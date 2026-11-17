@@ -103,3 +103,66 @@ export const FEEDBACK_REASON_LABEL: Record<string, string> = {
   hoi_lai_hoac_dai: "Hỏi lại thông tin hoặc dài dòng",
   khac: "Khác",
 }
+
+export const QA_STATUS_LABEL: Record<string, string> = {
+  open: "Mới (open)",
+  triaged: "Cần sửa tầng",
+  approved: "Đã duyệt sửa",
+  rejected: "Từ chối (đóng)",
+  applied: "Đã áp dụng",
+  verified: "Đã kiểm chứng",
+}
+
+export const QA_STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+  open: "outline",
+  triaged: "secondary",
+  approved: "default",
+  rejected: "outline",
+  applied: "secondary",
+  verified: "secondary",
+}
+
+export const QA_CATEGORY_LABEL: Record<string, string> = {
+  knowledge_gap: "Thiếu kiến thức (KB)",
+  retrieval: "RAG tìm trượt",
+  tool: "Lỗi tool / tham số",
+  prompt: "Prompt / hướng dẫn",
+  guard_false_positive: "Guard bắt nhầm",
+  guard_ok: "Guard chạy đúng",
+  label_error: "Sai nhãn kịch bản",
+  handoff: "Chuyển chuyên viên",
+  unclear: "Ngoài phạm vi / Mơ hồ",
+}
+
+export const QA_CATEGORY_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+  knowledge_gap: "default",
+  retrieval: "outline",
+  tool: "destructive",
+  prompt: "secondary",
+  guard_false_positive: "destructive",
+  guard_ok: "outline",
+  label_error: "outline",
+  handoff: "outline",
+  unclear: "secondary",
+}
+
+export const QA_FIX_LAYER_LABEL: Record<string, string> = {
+  tool_desc: "Mô tả tool / tham số",
+  prompt: "Prompt / Playbook",
+  code_guard: "Code / Guard",
+  retrieval: "Truy hồi RAG",
+  rag_doc: "Tài liệu RAG (M1)",
+  none: "Không cần sửa",
+}
+
+export const QA_TRIGGER_LABEL: Record<string, string> = {
+  guard_fallback: "Guard Fallback",
+  guard_regenerate: "Guard Chặn Nháp",
+  guard_flag: "Guard Cờ QA",
+  jev_flag: "Jev Cảnh Báo",
+  tool_error: "Tool Trả Lỗi",
+  tool_empty: "Tool Rỗng Bất Thường",
+  turn_error: "Lỗi Hệ Thống",
+  ui_feedback: "Feedback 👎 UI",
+  manual: "Tạo Thủ Công",
+}

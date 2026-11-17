@@ -123,7 +123,7 @@ Không tự coi mọi candidate hoặc câu `question_open` là thiếu kiến t
 - [x] Xuất và phân tích cả cải thiện lẫn hồi quy trong [docs/eval/c5-m1-eval-2026-11-16.md](../eval/c5-m1-eval-2026-11-16.md) (`TSR 85,2%`, `TSR ca khó 75,0% → 91,7%`, `RQR 3,6% → 3,2%`, `CCR 76,0% → 73,6%`, `HR giá&KM 3,7% → 4,0%`, `HR mọi claim 4,8% → 7,7%`, `Guardrail = 0`).
 - [ ] **So sánh tự động `core.c5.feedback.compare` đủ 30/30 kịch bản:** CLI hiện **fail-closed đúng thiết kế** (`comparison_eligible = False`) do `test_v1` có 2–3 kịch bản xóa dữ liệu `QT-06` (`J049/J057/J058`) bị loại khỏi `runner`; chỉ dùng cho subset không có `QT-06` hoặc đối chiếu song song với `BTC reference_eval.py`.
 
-### D. Checklist M2 (chưa triển khai — mở cho giai đoạn sau)
-- [ ] Xây cơ chế thứ hai thực thụ (vd. **Reflection có kiểm soát** sinh bài học có cấu trúc sau cuộc gọi, kiểm chứng với chính sách/guardrail trước khi lưu).
+### D. Checklist M2 (từng bước triển khai sau M1)
+- [x] **Tách luồng Ticket Sự cố Guard / Jev / Tool / Prompt (`public.qa_tickets`, `/qa/*`, tab `Ticket Guard & Tool` trên `/knowledge-gaps`):** thu các tín hiệu kỹ thuật/hành vi từ runtime UI & tập `dev` (chặn `test_v1`, bỏ qua search rỗng đúng khi agent từ chối trung thực, tách tác động *"khách đã nghe sai"* vs *"guard chặn kịp ở nháp"*), cho phép duyệt / sửa đúng tầng / từ chối / kiểm chứng trước-sau & rollback mà không làm nhiễu `c5.gaps` của M1.
 - [ ] Chạy ít nhất **3 vòng** trên cùng golden set cố định, lưu version tài liệu/cấu hình và ngưỡng rollback khi tụt chỉ số.
 - [ ] Khắc phục các ca tool/retrieval phát hiện từ `dev` (`J012 call_2` SKU lookup, `J042 call_2` `SP-AIR-01` ranking, `HR mọi claim`) và tối ưu latency trên GPU/production.

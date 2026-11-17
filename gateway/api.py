@@ -35,6 +35,8 @@ from gateway.call_routes import router as call_router
 from gateway.knowledge_routes import router as knowledge_router
 from gateway.models_routes import price_of
 from gateway.models_routes import router as models_router
+from gateway.qa_routes import router as qa_router
+from gateway.qa_tickets import QaTicketStore
 from gateway.ui_store import UiStore, init_ui_schema
 
 log = logging.getLogger(__name__)
@@ -128,6 +130,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.config = ConfigStore(pool)
         app.state.kb = KbStore(pool)
         app.state.ui_store = UiStore(pool)
+        app.state.qa_store = QaTicketStore(pool)
+        app.state.qa_bootstrapped = False
         await app.state.models.seed()
         await app.state.kb.seed()
         app.state.kb_meta = await app.state.kb.list_meta()
@@ -149,6 +153,8 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.state.calls = {}
     app.state.kb_meta = {}
     app.state.ui_store = None
+    app.state.qa_store = None
+    app.state.qa_bootstrapped = False
     app.state.c5_store = None
     app.state.c5 = None
     app.state.c5_root = None
@@ -160,6 +166,7 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.include_router(models_router)
     app.include_router(knowledge_router)
     app.include_router(c5_router)
+    app.include_router(qa_router)
 
     @app.exception_handler(AuthError)
     async def auth_error(_: Request, exc: AuthError) -> JSONResponse:

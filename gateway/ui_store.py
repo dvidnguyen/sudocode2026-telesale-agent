@@ -43,6 +43,52 @@ CREATE TABLE IF NOT EXISTS ui_turn_feedback (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (session_id, turn)
 );
+
+CREATE TABLE IF NOT EXISTS qa_tickets (
+    id TEXT PRIMARY KEY,
+    trigger_source TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open',
+    source_kind TEXT NOT NULL,
+    run_id TEXT,
+    run_dir TEXT,
+    scenario TEXT,
+    call_name TEXT,
+    session_id TEXT,
+    turn INTEGER,
+    trace_ref TEXT,
+    git_revision TEXT,
+    playbook_version TEXT,
+    catalog_version TEXT,
+    customer_text TEXT NOT NULL DEFAULT '',
+    draft_agent_text TEXT,
+    final_agent_text TEXT NOT NULL DEFAULT '',
+    tool_calls JSONB NOT NULL DEFAULT '[]'::jsonb,
+    retrieved_docs JSONB NOT NULL DEFAULT '[]'::jsonb,
+    guard_notes JSONB NOT NULL DEFAULT '[]'::jsonb,
+    customer_heard_wrong BOOLEAN NOT NULL DEFAULT TRUE,
+    impact_summary TEXT NOT NULL DEFAULT '',
+    repeat_count INTEGER NOT NULL DEFAULT 1,
+    suggested_category TEXT NOT NULL DEFAULT 'tool',
+    diagnosis_note TEXT NOT NULL DEFAULT '',
+    proposed_fix_layer TEXT NOT NULL DEFAULT 'none',
+    proposed_fix_note TEXT,
+    confirmed_category TEXT,
+    fix_layer TEXT,
+    target_files JSONB NOT NULL DEFAULT '[]'::jsonb,
+    risk_note TEXT,
+    regression_test_ref TEXT,
+    decision_rationale TEXT,
+    reviewer TEXT,
+    reviewed_at TIMESTAMPTZ,
+    verification_note TEXT,
+    verified_golden_set TEXT,
+    rollback_ref TEXT,
+    linked_gap_id TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_qa_tickets_status ON qa_tickets (status, severity);
 """
 
 
@@ -123,6 +169,7 @@ class UiStore:
         summary = {"status": "restricted", "reason": "privacy_request", "candidates": 0, "candidate_ids": []}
         async with self.pool.connection() as conn:
             await conn.execute("DELETE FROM ui_turn_feedback WHERE session_id=%s", (session_id,))
+            await conn.execute("DELETE FROM qa_tickets WHERE session_id=%s", (session_id,))
             await conn.execute(
                 "UPDATE ui_calls SET identity='{}'::jsonb, customer=NULL, brief='{}'::jsonb, "
                 "turns='[]'::jsonb, ended=TRUE, c5_summary=%s::jsonb, updated_at=now() WHERE session_id=%s",
@@ -207,3 +254,23 @@ class UiStore:
             "total": up + down,
             "down_by_reason": {r["reason"]: int(r["n"]) for r in reasons},
         }
+
+    async def all_feedback(self) -> dict[str, dict[int, dict]]:
+        async with self.pool.connection() as conn:
+            rows = await (
+                await conn.execute(
+                    "SELECT session_id, turn, vote, reason, note, proposed_case_id, voter, updated_at "
+                    "FROM ui_turn_feedback ORDER BY session_id, turn"
+                )
+            ).fetchall()
+        out: dict[str, dict[int, dict]] = {}
+        for r in rows:
+            out.setdefault(r["session_id"], {})[int(r["turn"])] = {
+                "vote": r["vote"],
+                "reason": r["reason"],
+                "note": r["note"],
+                "proposed_case_id": r["proposed_case_id"],
+                "voter": r["voter"],
+                "updated_at": r["updated_at"].isoformat(timespec="seconds") if r.get("updated_at") else None,
+            }
+        return out
