@@ -13,12 +13,18 @@ import { NewCallDialog } from "@/components/conversations/new-call-dialog"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Spinner } from "@/components/ui/spinner"
+import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { initials } from "@/components/user-menu"
-import { ApiError, endCall, getCall, getTimeline, listCalls, patchCall, startCall, streamTurn } from "@/lib/api"
-import { STATUS_LABEL, who } from "@/lib/format"
-import type { CallBrief, CallSummary, CustomerPublic, EndCallResult, Identity, Timeline, TurnRow } from "@/lib/types"
+import { ApiError, endCall, getCall, getTimeline, listCalls, patchCall, startCall, streamTurn, submitTurnFeedback } from "@/lib/api"
+import { FEEDBACK_REASON_LABEL, STATUS_LABEL, who } from "@/lib/format"
+import type { CallBrief, CallSummary, CustomerPublic, EndCallResult, Identity, Timeline, TurnFeedback, TurnRow } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export type StaffUser = { name: string }
@@ -45,9 +51,18 @@ function errorText(e: unknown): string {
 
 function messagesOf(turns: TurnRow[]): ChatMessage[] {
   return turns.flatMap((t) => [
-    ...(t.customer_text ? [{ id: `${t.turn}-c`, role: "customer" as const, text: t.customer_text, at: t.at }] : []),
-    { id: `${t.turn}-a`, role: "agent" as const, text: t.agent_text, at: t.at },
+    ...(t.customer_text ? [{ id: `${t.turn}-c`, role: "customer" as const, text: t.customer_text, at: t.at, turn: t.turn }] : []),
+    { id: `${t.turn}-a`, role: "agent" as const, text: t.agent_text, at: t.at, turn: t.turn, feedback: t.feedback ?? null },
   ])
+}
+
+type DownDraft = {
+  turn: number
+  customerQuestion: string
+  reason: string
+  note: string
+  createGap: boolean
+  question: string
 }
 
 // Inbox: calls opened on this gateway (left), the live chat (middle), customer + call facts, Call Brief and
@@ -64,6 +79,8 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
   const [error, setError] = React.useState<string | null>(null)
   const [startError, setStartError] = React.useState<string | null>(null)
   const [panelOpen, setPanelOpen] = React.useState(true)
+  const [downDraft, setDownDraft] = React.useState<DownDraft | null>(null)
+  const [savingFeedback, setSavingFeedback] = React.useState(false)
 
   const refreshCalls = React.useCallback(async () => {
     try {
@@ -168,7 +185,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
     const n = active.turns.length + 1
     const now = new Date().toISOString()
     setBusy(true)
-    setActive((a) => a && { ...a, messages: [...a.messages, { id: `${n}-c`, role: "customer", text, at: now }, { id: `${n}-a`, role: "agent", text: "", pending: true }] })
+    setActive((a) => a && { ...a, messages: [...a.messages, { id: `${n}-c`, role: "customer", text, at: now, turn: n }, { id: `${n}-a`, role: "agent", text: "", pending: true, turn: n }] })
     try {
       for await (const ev of streamTurn(sessionId, text)) {
         if ("chunk" in ev) {
@@ -182,7 +199,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
                 turns: [...a.turns, row],
                 customer: row.customer ?? a.customer,
                 brief: row.brief ?? a.brief,
-                messages: a.messages.map((m) => (m.id === `${n}-a` ? { ...m, text: row.agent_text || m.text, at: row.at, pending: false } : m)),
+                messages: a.messages.map((m) => (m.id === `${n}-a` ? { ...m, text: row.agent_text || m.text, at: row.at, pending: false, turn: row.turn, feedback: row.feedback ?? null } : m)),
               },
           )
         } else {
@@ -221,6 +238,66 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
       await refreshCalls()
     } catch (e) {
       setError(errorText(e))
+    }
+  }
+
+  function applyFeedback(turn: number, feedback: TurnFeedback) {
+    setActive(
+      (a) =>
+        a && {
+          ...a,
+          turns: a.turns.map((t) => (t.turn === turn ? { ...t, feedback } : t)),
+          messages: a.messages.map((m) => (m.role === "agent" && m.turn === turn ? { ...m, feedback } : m)),
+        },
+    )
+  }
+
+  async function onFeedback(turn: number, vote: "up" | "down", _agentText: string, existing?: TurnFeedback | null) {
+    if (!active || savingFeedback) return
+    if (vote === "up") {
+      setSavingFeedback(true)
+      try {
+        const res = await submitTurnFeedback(active.sessionId, turn, { vote: "up" })
+        applyFeedback(turn, res)
+        setError(null)
+      } catch (e) {
+        setError(errorText(e))
+      } finally {
+        setSavingFeedback(false)
+      }
+      return
+    }
+    const turnRow = active.turns.find((t) => t.turn === turn)
+    const customerQuestion = turnRow?.customer_text ?? ""
+    const reason = existing?.reason ?? "thieu_kien_thuc"
+    setDownDraft({
+      turn,
+      customerQuestion,
+      reason,
+      note: existing?.note ?? "",
+      createGap: !existing?.proposed_case_id && reason === "thieu_kien_thuc",
+      question: customerQuestion,
+    })
+  }
+
+  async function submitDownFeedback() {
+    if (!active || !downDraft || savingFeedback) return
+    setSavingFeedback(true)
+    try {
+      const res = await submitTurnFeedback(active.sessionId, downDraft.turn, {
+        vote: "down",
+        reason: downDraft.reason,
+        note: downDraft.note.trim() || undefined,
+        create_gap: downDraft.createGap,
+        question: downDraft.createGap ? downDraft.question.trim() || undefined : undefined,
+      })
+      applyFeedback(downDraft.turn, res)
+      setDownDraft(null)
+      setError(null)
+    } catch (e) {
+      setError(errorText(e))
+    } finally {
+      setSavingFeedback(false)
     }
   }
 
@@ -277,7 +354,12 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
               </div>
             </div>
             {error ? <p className="border-b bg-destructive/5 px-4 py-2 text-sm text-destructive">{error}</p> : null}
-            <MessageList messages={active.messages} customerName={who(active.customer)} />
+            <MessageList
+              messages={active.messages}
+              customerName={who(active.customer)}
+              onFeedback={onFeedback}
+              feedbackDisabled={savingFeedback || Boolean(active.result?.deleted)}
+            />
             {active.result ? <EndCallSummary result={active.result} /> : <Composer onSend={onSend} busy={busy} disabled={false} />}
           </>
         ) : (
@@ -311,6 +393,85 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
           )}
         </aside>
       ) : null}
+
+      <Dialog open={downDraft !== null} onOpenChange={(o) => !o && setDownDraft(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Góp ý câu trả lời · Lượt {downDraft?.turn}</DialogTitle>
+            <DialogDescription>Ghi nhận feedback nhân viên cho vòng cải tiến C.5 (ghi chú tự động che PII).</DialogDescription>
+          </DialogHeader>
+          {downDraft ? (
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="fb-reason">Nguyên nhân</FieldLabel>
+                <Select
+                  items={FEEDBACK_REASON_LABEL}
+                  value={downDraft.reason}
+                  onValueChange={(v) =>
+                    setDownDraft((d) =>
+                      d && v ? { ...d, reason: v, createGap: v === "thieu_kien_thuc" ? true : d.createGap } : d,
+                    )
+                  }
+                >
+                  <SelectTrigger id="fb-reason" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {Object.entries(FEEDBACK_REASON_LABEL).map(([k, label]) => (
+                        <SelectItem key={k} value={k}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="fb-note">Ghi chú (tuỳ chọn)</FieldLabel>
+                <Textarea
+                  id="fb-note"
+                  rows={2}
+                  value={downDraft.note}
+                  onChange={(e) => setDownDraft((d) => d && { ...d, note: e.target.value })}
+                  placeholder="Mô tả ngắn điểm agent trả lời chưa ổn…"
+                />
+              </Field>
+              <Field orientation="horizontal">
+                <div className="flex flex-1 flex-col gap-0.5">
+                  <FieldLabel htmlFor="fb-propose">Đẩy thành candidate C.5</FieldLabel>
+                  <FieldDescription>Tạo ngay một mục chờ duyệt ở trang Lỗ hổng kiến thức.</FieldDescription>
+                </div>
+                <Switch
+                  id="fb-propose"
+                  checked={downDraft.createGap}
+                  onCheckedChange={(checked) => setDownDraft((d) => d && { ...d, createGap: checked })}
+                />
+              </Field>
+              {downDraft.createGap ? (
+                <Field>
+                  <FieldLabel htmlFor="fb-question">Câu hỏi cần bổ sung kiến thức</FieldLabel>
+                  <Textarea
+                    id="fb-question"
+                    rows={2}
+                    value={downDraft.question}
+                    onChange={(e) => setDownDraft((d) => d && { ...d, question: e.target.value })}
+                  />
+                </Field>
+              ) : null}
+            </FieldGroup>
+          ) : null}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDownDraft(null)} disabled={savingFeedback}>
+              Huỷ
+            </Button>
+            <Button onClick={() => void submitDownFeedback()} disabled={savingFeedback}>
+              {savingFeedback ? <Spinner data-icon="inline-start" /> : null}
+              Lưu góp ý
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

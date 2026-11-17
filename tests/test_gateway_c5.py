@@ -1,0 +1,235 @@
+"""Integration tests for Gateway C.5 endpoints, turn feedback, QT-06 privacy scrubbing, and regression review."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import sys
+import uuid
+
+import psycopg
+import pytest
+from fastapi.testclient import TestClient
+from langchain_core.messages import AIMessage
+from langgraph.checkpoint.memory import InMemorySaver
+
+from app import CallAgent
+from config.env import load_env_file, optional_env
+from core.identity.decide import FakeDecider
+from core.loop.knowledge import FakeRetriever
+from core.memory.connect import MemoryDB
+from gateway.api import create_app
+from tests.test_app import FakeToolModel
+
+
+def _c5_agent() -> CallAgent:
+    model = FakeToolModel(
+        messages=iter(
+            [
+                AIMessage("Hiện em chưa có thông tin về màng lọc RO model K100 ạ."),
+                AIMessage("Dạ em chào chị, hẹn gặp lại ạ."),
+            ]
+        )
+    )
+    extractor = FakeToolModel(messages=iter([AIMessage('{"uncertain_cases":[]}')]))
+    agent = CallAgent(
+        MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None),
+        model=model,
+        decider=FakeDecider(),
+        extractor=extractor,
+        retriever=FakeRetriever([]),
+    )
+    agent.harness_filler = False
+    return agent
+
+
+@pytest.fixture
+def c5_client(monkeypatch, tmp_path):
+    load_env_file()
+    uri = optional_env("HARNESS_POSTGRES_URI", "")
+    if not uri:
+        pytest.skip("HARNESS_POSTGRES_URI not set")
+    pg_schema = f"test_{uuid.uuid4().hex[:12]}"
+    c5_schema = f"c5_test_{uuid.uuid4().hex[:12]}"
+    try:
+        admin = psycopg.connect(uri, autocommit=True, connect_timeout=3)
+    except psycopg.OperationalError as exc:
+        pytest.skip(f"cannot connect to Postgres: {exc}")
+    admin.execute(f"CREATE SCHEMA {pg_schema}")
+    sep = "&" if "?" in uri else "?"
+    monkeypatch.setenv("HARNESS_POSTGRES_URI", f"{uri}{sep}options=-csearch_path%3D{pg_schema}")
+    monkeypatch.setenv("C5_POSTGRES_SCHEMA", c5_schema)
+    monkeypatch.setenv("C5_SYNTHETIC_AUTHORIZED", "true")
+    monkeypatch.setenv("AUTH_JWT_SECRET", "gateway-c5-test-secret-" + "x" * 24)
+    monkeypatch.delenv("AUTH_REQUIRED", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+
+    app = create_app(agent=_c5_agent())
+    app.state.c5_root = tmp_path
+    opts = {"loop_factory": asyncio.SelectorEventLoop} if sys.platform == "win32" else None
+    try:
+        with TestClient(app, backend_options=opts) as client:
+            yield client, app, tmp_path
+    finally:
+        admin.execute(f"DROP SCHEMA IF EXISTS {pg_schema} CASCADE")
+        admin.execute(f"DROP SCHEMA IF EXISTS {c5_schema} CASCADE")
+        admin.close()
+
+
+def test_c5_disabled_returns_503(monkeypatch, tmp_path):
+    load_env_file()
+    uri = optional_env("HARNESS_POSTGRES_URI", "")
+    if not uri:
+        pytest.skip("HARNESS_POSTGRES_URI not set")
+    pg_schema = f"test_{uuid.uuid4().hex[:12]}"
+    try:
+        admin = psycopg.connect(uri, autocommit=True, connect_timeout=3)
+    except psycopg.OperationalError as exc:
+        pytest.skip(f"cannot connect to Postgres: {exc}")
+    admin.execute(f"CREATE SCHEMA {pg_schema}")
+    sep = "&" if "?" in uri else "?"
+    monkeypatch.setenv("HARNESS_POSTGRES_URI", f"{uri}{sep}options=-csearch_path%3D{pg_schema}")
+    monkeypatch.setenv("C5_SYNTHETIC_AUTHORIZED", "false")
+    monkeypatch.setenv("AUTH_JWT_SECRET", "gateway-c5-disabled-" + "y" * 24)
+    opts = {"loop_factory": asyncio.SelectorEventLoop} if sys.platform == "win32" else None
+    try:
+        with TestClient(create_app(agent=_c5_agent()), backend_options=opts) as client:
+            r = client.get("/c5/summary")
+            assert r.status_code == 503 and r.json()["detail"]["code"] == "c5_disabled"
+    finally:
+        admin.execute(f"DROP SCHEMA IF EXISTS {pg_schema} CASCADE")
+        admin.close()
+
+
+def test_c5_full_ui_loop_review_publish_regression_and_rounds(c5_client):
+    client, app, root = c5_client
+
+    # Start call -> stream uncertainty turn -> give thumbs down + create gap -> end call
+    started = client.post("/calls", json={"identity": {"phone": "0984726714"}}).json()
+    sid = started["session_id"]
+    with client.stream("POST", f"/calls/{sid}/turns", json={"text": "Màng lọc RO model K100 giá bao nhiêu em?"}) as r:
+        assert r.status_code == 200
+        events = [json.loads(line[6:]) for line in r.iter_lines() if line.startswith("data: ")]
+    assert events[-1]["done"] is True
+
+    fb = client.post(
+        f"/calls/{sid}/turns/1/feedback",
+        json={
+            "vote": "down",
+            "reason": "thieu_kien_thuc",
+            "note": "Khách hỏi mã K100, SĐT 0984726714",
+            "create_gap": True,
+        },
+    )
+    assert fb.status_code == 200
+    fb_body = fb.json()
+    assert fb_body["vote"] == "down" and "0984726714" not in (fb_body["note"] or "")
+    case_id = fb_body["proposed_case_id"]
+    assert case_id and case_id.startswith("UIGAP")
+
+    # End call: triggers C5Pipeline.finish + returns C5 summary
+    ended = client.post(f"/calls/{sid}/end").json()
+    assert ended["c5"]["status"] == "completed" and ended["c5"]["candidates"] >= 1
+
+    # Feedback persists on GET /calls/{id} and /calls/{id}/trace
+    call_detail = client.get(f"/calls/{sid}").json()
+    assert call_detail["turns"][0]["feedback"]["vote"] == "down"
+    trace_detail = client.get(f"/calls/{sid}/trace").json()
+    assert trace_detail["turns"][0]["feedback"]["proposed_case_id"] == case_id
+
+    # Summary & candidate list show both manual UIGAP and automatic ABSTAIN candidate
+    cands = client.get("/c5/candidates").json()["candidates"]
+    by_id = {c["id"]: c for c in cands}
+    assert case_id in by_id and by_id[case_id]["approved"] is False
+
+    # Review & publish UIGAP
+    rev = client.post(
+        f"/c5/candidates/{case_id}/review",
+        json={
+            "category": "knowledge_gap",
+            "rationale": "Chưa có giá lẻ màng RO K100 trong catalog.",
+            "answer": "Hiện shop chưa kinh doanh lẻ màng RO model K100.",
+            "source": "BTC catalog/products.json",
+        },
+    )
+    assert rev.status_code == 200 and rev.json()["approved"] is True
+
+    pub = client.post(f"/c5/candidates/{case_id}/publish")
+    assert pub.status_code == 200
+    pub_body = pub.json()
+    assert pub_body["chunk_id"] == f"TEAMGAP-{case_id}"
+    assert (root / pub_body["doc_path"]).exists()
+    assert (root / pub_body["case_path"]).exists()
+
+    # Check retrieval endpoint
+    app.state.retriever = FakeRetriever(
+        [{"chunk_id": f"TEAMGAP-{case_id}", "source_file": f"{case_id}.md", "title": "Approved", "text": "Hiện shop chưa kinh doanh lẻ màng RO model K100.", "score": 8.0}]
+    )
+    chk = client.post("/c5/regressions/check")
+    assert chk.status_code == 200 and chk.json()["passed"] is True
+
+    # Run answer_regression using injected fast fake turn & review pass
+    async def fake_reg_turn(_q: str) -> dict:
+        return {
+            "answer": "Hiện shop chưa kinh doanh lẻ màng RO model K100 ạ.",
+            "docs": [{"chunk_id": f"TEAMGAP-{case_id}", "text": "Hiện shop chưa kinh doanh lẻ màng RO model K100."}],
+            "fallback": None,
+            "model": "fake/test",
+            "call_date": "2026-11-17",
+        }
+
+    app.state.regression_turn = fake_reg_turn
+    obs = client.post(f"/c5/regressions/{case_id}/run")
+    assert obs.status_code == 200
+    obs_body = obs.json()
+    assert obs_body["status"] == "pending_human_review"
+
+    adjudicated = client.post(
+        f"/c5/regressions/{case_id}/review",
+        json={"observation_id": obs_body["observation_id"], "verdict": "pass", "rationale": "Truy hồi và trả lời đúng nguồn."},
+    )
+    assert adjudicated.status_code == 200 and adjudicated.json()["verdict"] == "pass"
+
+    # Regression list reflects pass status & summary updates
+    regs = client.get("/c5/regressions").json()["cases"]
+    assert len(regs) == 1 and regs[0]["review"]["verdict"] == "pass"
+    summary = client.get("/c5/summary").json()
+    assert summary["gaps"]["published"] == 1 and summary["regressions"]["passed"] == 1
+    assert summary["feedback"]["down"] == 1
+
+    # Rounds endpoint returns ui_feedback even when eval/runs is empty in tmp_path
+    rounds = client.get("/c5/rounds").json()
+    assert rounds["rounds"] == [] and rounds["ui_feedback"]["down"] == 1
+
+
+def test_qt06_privacy_delete_retires_ui_gaps_and_scrubs_call(c5_client, monkeypatch):
+    from core.memory.consolidate import ConsolidateResult
+
+    client, app, _ = c5_client
+    started = client.post("/calls", json={"identity": {"phone": "0984726714"}}).json()
+    sid = started["session_id"]
+    with client.stream("POST", f"/calls/{sid}/turns", json={"text": "Giá lõi K100 bao nhiêu?"}) as r:
+        assert r.status_code == 200
+        _ = list(r.iter_lines())
+
+    fb = client.post(
+        f"/calls/{sid}/turns/1/feedback",
+        json={"vote": "down", "reason": "thieu_kien_thuc", "create_gap": True},
+    )
+    assert fb.status_code == 200
+    case_id = fb.json()["proposed_case_id"]
+
+    async def fake_end_call(_sid: str) -> ConsolidateResult:
+        return ConsolidateResult(deleted=True, outcome="khac", summary_ok=True)
+
+    monkeypatch.setattr(app.state.agent, "end_call", fake_end_call)
+    ended = client.post(f"/calls/{sid}/end").json()
+    assert ended["deleted"] is True and ended["c5"]["status"] == "restricted"
+
+    # Candidate must be removed & retired, and proposing again from the deleted call must fail with 409
+    cands = client.get("/c5/candidates").json()["candidates"]
+    assert all(c["id"] != case_id for c in cands)
+    re_propose = client.post("/c5/propose", json={"session_id": sid, "turn": 1, "question": "Câu hỏi khác"})
+    assert re_propose.status_code == 409
+    call_detail = client.get(f"/calls/{sid}").json()
+    assert call_detail["turns"] == [] and call_detail["brief"] == {}

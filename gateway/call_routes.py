@@ -12,6 +12,7 @@ import logging
 import time
 from collections.abc import AsyncIterator
 from datetime import datetime
+from typing import Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -22,6 +23,7 @@ from pydantic import BaseModel, Field
 from app import CallAgent
 from core.loop.observe import turn_messages
 from core.memory.consolidate import channel_of
+from gateway.c5_routes import propose_ui_gap, retire_ui_gaps, ui_call_identity
 from gateway.deps import optional_user
 
 log = logging.getLogger(__name__)
@@ -51,6 +53,20 @@ class TurnBody(BaseModel):
 
 class PatchBody(BaseModel):
     assignee: str | None = Field(None, max_length=80, description="staff display name; null = unassigned")
+
+
+class TurnFeedbackBody(BaseModel):
+    vote: Literal["up", "down"]
+    reason: str | None = Field(None, max_length=60)
+    note: str | None = Field(None, max_length=500)
+    create_gap: bool = False
+    question: str | None = Field(None, max_length=1000)
+
+
+async def _save_call(request: Request, info: dict) -> None:
+    ui_store = getattr(request.app.state, "ui_store", None)
+    if ui_store is not None:
+        await ui_store.save_call(info)
 
 
 def get_agent(request: Request) -> CallAgent:
@@ -170,10 +186,17 @@ async def start_call(body: StartBody, request: Request) -> dict:
     info = registry(request).setdefault(session_id, {
         "session_id": session_id, "identity": identity, "on": on, "channel": body.channel or channel_of(identity),
         "started_at": datetime.now().isoformat(timespec="seconds"), "turns": [], "ended": False, "result": None,
-        "assignee": None, "model": _model_label(request),
+        "assignee": None, "model": _model_label(request), "c5_summary": None,
     })
     info["brief"] = brief or {}
     info["customer"] = _customer_public(values.get("customer"))
+    await _save_call(request, info)
+    c5 = getattr(request.app.state, "c5", None)
+    if c5 is not None:
+        try:
+            await c5.start(ui_call_identity(session_id, info.get("model")))
+        except Exception as exc:
+            log.warning("C5 start failed: %s", type(exc).__name__)
     return {"session_id": session_id, "brief": info["brief"], "customer": info["customer"]}
 
 
@@ -182,7 +205,13 @@ async def get_call(session_id: str, request: Request) -> dict:
     info = registry(request).get(session_id)
     if not info:
         raise HTTPException(404, {"code": "not_found", "message": "không có cuộc gọi này"})
-    return {**_summary(info), "brief": info.get("brief") or {}, "turns": info["turns"], "result": info.get("result")}
+    ui_store = getattr(request.app.state, "ui_store", None)
+    fb = await ui_store.session_feedback(session_id) if ui_store is not None else {}
+    turns = [{**t, "feedback": fb.get(t["turn"])} for t in info["turns"]]
+    result = info.get("result")
+    if isinstance(result, dict) and info.get("c5_summary") is not None and "c5" not in result:
+        result = {**result, "c5": info.get("c5_summary")}
+    return {**_summary(info), "brief": info.get("brief") or {}, "turns": turns, "result": result}
 
 
 @router.patch("/calls/{session_id}")
@@ -192,6 +221,7 @@ async def patch_call(session_id: str, body: PatchBody, request: Request) -> dict
     if not info:
         raise HTTPException(404, {"code": "not_found", "message": "không có cuộc gọi này"})
     info["assignee"] = body.assignee or None
+    await _save_call(request, info)
     return _summary(info)
 
 
@@ -204,6 +234,12 @@ async def turn(session_id: str, body: TurnBody, request: Request) -> StreamingRe
         raise HTTPException(404, {"code": "not_found", "message": "không có cuộc gọi này"})
     if info["ended"]:
         raise HTTPException(409, {"code": "call_ended", "message": "cuộc gọi đã kết thúc"})
+    c5 = getattr(request.app.state, "c5", None)
+    if c5 is not None:
+        try:
+            await c5.mark_changed(ui_call_identity(session_id, info.get("model")))
+        except Exception as exc:
+            log.warning("C5 mark_changed failed: %s", type(exc).__name__)
 
     async def events() -> AsyncIterator[str]:
         started = time.perf_counter()
@@ -220,6 +256,7 @@ async def turn(session_id: str, body: TurnBody, request: Request) -> StreamingRe
             if customer != info.get("customer"):  # identified mid-call: the UI refreshes the brief panel
                 info["customer"], info["brief"] = customer, values.get("brief") or info.get("brief") or {}
                 row["customer"], row["brief"] = customer, info["brief"]
+            await _save_call(request, info)
             yield f"data: {json.dumps({'done': True, 'turn': row}, ensure_ascii=False)}\n\n"
         except Exception as exc:  # the stream must end with an event the client understands
             log.warning("turn failed: %s", type(exc).__name__)
@@ -227,6 +264,49 @@ async def turn(session_id: str, body: TurnBody, request: Request) -> StreamingRe
 
     return StreamingResponse(events(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@router.post("/calls/{session_id}/turns/{turn_no}/feedback")
+async def submit_turn_feedback(
+    session_id: str,
+    turn_no: int,
+    body: TurnFeedbackBody,
+    request: Request,
+    user=Depends(optional_user),
+) -> dict:
+    """Save staff 👍/👎 feedback for a turn (with PII-masked note); optionally raise a C.5 candidate."""
+    info = registry(request).get(session_id)
+    if not info:
+        raise HTTPException(404, {"code": "not_found", "message": "không có cuộc gọi này"})
+    if (info.get("result") or {}).get("deleted") or (info.get("c5_summary") or {}).get("status") == "restricted":
+        raise HTTPException(409, {"code": "restricted", "message": "cuộc gọi đã xóa dữ liệu theo QT-06"})
+    turn_row = next((t for t in info["turns"] if t.get("turn") == turn_no), None)
+    if turn_row is None:
+        raise HTTPException(404, {"code": "not_found", "message": "không có lượt thoại này"})
+    ui_store = getattr(request.app.state, "ui_store", None)
+    if ui_store is None:
+        raise HTTPException(503, {"code": "storage_unavailable", "message": "chưa có kết nối Postgres"})
+
+    proposed_case_id: str | None = None
+    if body.vote == "down" and body.create_gap:
+        c5_store = getattr(request.app.state, "c5_store", None)
+        if c5_store is not None:
+            q_text = (body.question or turn_row.get("customer_text") or "").strip()
+            if not q_text:
+                raise HTTPException(400, {"code": "invalid_value", "message": "cần câu hỏi khách để tạo candidate C.5"})
+            proposed = await propose_ui_gap(c5_store, session_id=session_id, question=q_text, turn=turn_no)
+            proposed_case_id = proposed["case_id"]
+
+    voter = getattr(user, "display_name", None)
+    return await ui_store.upsert_feedback(
+        session_id,
+        turn_no,
+        vote=body.vote,
+        reason=body.reason,
+        note=body.note,
+        proposed_case_id=proposed_case_id,
+        voter=voter,
+    )
 
 
 @router.get("/calls/{session_id}/trace")
@@ -237,12 +317,14 @@ async def trace(session_id: str, request: Request) -> dict:
     if not info:
         raise HTTPException(404, {"code": "not_found", "message": "không có cuộc gọi này"})
     notes = await agent.turn_notes(session_id)  # waits for the last observe step
+    ui_store = getattr(request.app.state, "ui_store", None)
+    fb = await ui_store.session_feedback(session_id) if ui_store is not None else {}
     rows = []
     for row in info["turns"]:
         note = notes.get(str(row["turn"])) or {}
         rows.append({**row, "intent": note.get("intent"), "questions": note.get("questions"), "claims": note.get("claims"),
                      "facts": note.get("facts"), "facts_used": note.get("facts_used"), "judge": note.get("judge"),
-                     "note_source": note.get("source")})
+                     "note_source": note.get("source"), "feedback": fb.get(row["turn"])})
     return {**_summary(info), "turns": rows}
 
 
@@ -253,9 +335,53 @@ async def end_call(session_id: str, request: Request) -> dict:
     if not info:
         raise HTTPException(404, {"code": "not_found", "message": "không có cuộc gọi này"})
     result = await agent.end_call(session_id)
-    out = {"written": result.written, "deleted": result.deleted, "outcome": result.outcome, "summary_ok": result.summary_ok,
-           "writes": result.writes, "events": result.events}
-    info["ended"], info["result"] = True, out
+    out: dict = {
+        "written": result.written, "deleted": result.deleted, "outcome": result.outcome, "summary_ok": result.summary_ok,
+        "writes": result.writes, "events": result.events,
+    }
+
+    c5_summary = None
+    c5 = getattr(request.app.state, "c5", None)
+    if c5 is not None:
+        try:
+            values = (await agent.graph.aget_state(agent._config(session_id))).values
+            state = await c5.finish(
+                ui_call_identity(session_id, info.get("model")),
+                values.get("messages", []),
+                result,
+                model=getattr(agent, "_extractor", None),
+            )
+            c5_summary = {
+                "status": state["status"],
+                "reason": state.get("reason"),
+                "candidates": len(state.get("candidates") or []),
+                "candidate_ids": state.get("candidates") or [],
+            }
+        except Exception as exc:
+            log.warning("C5 finish failed: %s", type(exc).__name__)
+
+    ui_store = getattr(request.app.state, "ui_store", None)
+    if result.deleted:
+        c5_store = getattr(request.app.state, "c5_store", None)
+        if c5_store is not None:
+            try:
+                await retire_ui_gaps(c5_store, session_id)
+            except Exception as exc:
+                log.warning("C5 retire_ui_gaps failed: %s", type(exc).__name__)
+        if c5_summary is None:
+            c5_summary = {"status": "restricted", "reason": "privacy_request", "candidates": 0, "candidate_ids": []}
+        info["identity"] = {}
+        info["customer"] = None
+        info["brief"] = {}
+        info["turns"] = []
+        if ui_store is not None:
+            await ui_store.scrub_call(session_id)
+    elif ui_store is not None:
+        await ui_store.save_call({**info, "ended": True, "result": out, "c5_summary": c5_summary})
+
+    if c5_summary is not None:
+        out["c5"] = c5_summary
+    info["ended"], info["result"], info["c5_summary"] = True, out, c5_summary
     return out
 
 

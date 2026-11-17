@@ -1,0 +1,209 @@
+"""PostgreSQL persistence for web UI calls and turn-level staff feedback in the `public` schema.
+
+Kept separate from schema `c5`, which enforces a strict 7-relation allowlist in `core.c5.store.Store`.
+Customer phones/identifiers are redacted before saving feedback notes or on QT-06 data deletion.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from psycopg_pool import AsyncConnectionPool
+
+from core.loop.pii import hide
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS ui_calls (
+    session_id TEXT PRIMARY KEY,
+    identity JSONB NOT NULL DEFAULT '{}'::jsonb,
+    call_on TEXT NOT NULL,
+    channel TEXT NOT NULL,
+    started_at TEXT NOT NULL,
+    customer JSONB,
+    brief JSONB NOT NULL DEFAULT '{}'::jsonb,
+    turns JSONB NOT NULL DEFAULT '[]'::jsonb,
+    ended BOOLEAN NOT NULL DEFAULT FALSE,
+    result JSONB,
+    assignee TEXT,
+    model TEXT,
+    cost_usd DOUBLE PRECISION,
+    c5_summary JSONB,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS ui_turn_feedback (
+    session_id TEXT NOT NULL,
+    turn INTEGER NOT NULL,
+    vote TEXT NOT NULL CHECK (vote IN ('up', 'down')),
+    reason TEXT,
+    note TEXT,
+    proposed_case_id TEXT,
+    voter TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (session_id, turn)
+);
+"""
+
+
+async def init_ui_schema(pool: AsyncConnectionPool) -> None:
+    """Create UI gateway tables if missing. Safe to call repeatedly."""
+    async with pool.connection() as conn:
+        await conn.execute(SCHEMA, prepare=False)
+
+
+def _dump(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False)
+
+
+class UiStore:
+    def __init__(self, pool: AsyncConnectionPool):
+        self.pool = pool
+
+    async def load_calls(self, limit: int = 200) -> dict[str, dict]:
+        async with self.pool.connection() as conn:
+            cur = await conn.execute(
+                "SELECT session_id, identity, call_on, channel, started_at, customer, brief, turns, "
+                "ended, result, assignee, model, cost_usd, c5_summary "
+                "FROM ui_calls ORDER BY updated_at DESC LIMIT %s",
+                (limit,),
+            )
+            rows = await cur.fetchall()
+        out: dict[str, dict] = {}
+        for r in rows:
+            out[r["session_id"]] = {
+                "session_id": r["session_id"],
+                "identity": r["identity"] or {},
+                "on": r["call_on"],
+                "channel": r["channel"],
+                "started_at": r["started_at"],
+                "customer": r["customer"],
+                "brief": r["brief"] or {},
+                "turns": r["turns"] or [],
+                "ended": bool(r["ended"]),
+                "result": r["result"],
+                "assignee": r["assignee"],
+                "model": r["model"],
+                "cost_usd": r["cost_usd"],
+                "c5_summary": r["c5_summary"],
+            }
+        return out
+
+    async def save_call(self, info: dict) -> None:
+        async with self.pool.connection() as conn:
+            await conn.execute(
+                "INSERT INTO ui_calls (session_id, identity, call_on, channel, started_at, customer, brief, "
+                "turns, ended, result, assignee, model, cost_usd, c5_summary, updated_at) "
+                "VALUES (%s, %s::jsonb, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s, %s::jsonb, %s, %s, %s, %s::jsonb, now()) "
+                "ON CONFLICT (session_id) DO UPDATE SET "
+                "identity=EXCLUDED.identity, call_on=EXCLUDED.call_on, channel=EXCLUDED.channel, "
+                "customer=EXCLUDED.customer, brief=EXCLUDED.brief, turns=EXCLUDED.turns, ended=EXCLUDED.ended, "
+                "result=EXCLUDED.result, assignee=EXCLUDED.assignee, model=EXCLUDED.model, "
+                "cost_usd=EXCLUDED.cost_usd, c5_summary=EXCLUDED.c5_summary, updated_at=now()",
+                (
+                    info["session_id"],
+                    _dump(info.get("identity") or {}),
+                    info["on"],
+                    info.get("channel") or "hotline",
+                    info["started_at"],
+                    _dump(info["customer"]) if info.get("customer") is not None else None,
+                    _dump(info.get("brief") or {}),
+                    _dump(info.get("turns") or []),
+                    bool(info.get("ended")),
+                    _dump(info["result"]) if info.get("result") is not None else None,
+                    info.get("assignee"),
+                    info.get("model"),
+                    info.get("cost_usd"),
+                    _dump(info["c5_summary"]) if info.get("c5_summary") is not None else None,
+                ),
+            )
+
+    async def scrub_call(self, session_id: str) -> None:
+        """Remove personal content on QT-06 data deletion while keeping lifecycle tombstone."""
+        summary = {"status": "restricted", "reason": "privacy_request", "candidates": 0, "candidate_ids": []}
+        async with self.pool.connection() as conn:
+            await conn.execute("DELETE FROM ui_turn_feedback WHERE session_id=%s", (session_id,))
+            await conn.execute(
+                "UPDATE ui_calls SET identity='{}'::jsonb, customer=NULL, brief='{}'::jsonb, "
+                "turns='[]'::jsonb, ended=TRUE, c5_summary=%s::jsonb, updated_at=now() WHERE session_id=%s",
+                (_dump(summary), session_id),
+            )
+
+    async def upsert_feedback(
+        self,
+        session_id: str,
+        turn: int,
+        *,
+        vote: str,
+        reason: str | None = None,
+        note: str | None = None,
+        proposed_case_id: str | None = None,
+        voter: str | None = None,
+    ) -> dict:
+        clean_note = hide(note.strip())[:500] if note and note.strip() else None
+        clean_reason = reason.strip()[:60] if reason and reason.strip() else None
+        async with self.pool.connection() as conn:
+            cur = await conn.execute(
+                "INSERT INTO ui_turn_feedback (session_id, turn, vote, reason, note, proposed_case_id, voter, updated_at) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, now()) "
+                "ON CONFLICT (session_id, turn) DO UPDATE SET "
+                "vote=EXCLUDED.vote, reason=EXCLUDED.reason, note=EXCLUDED.note, "
+                "proposed_case_id=COALESCE(EXCLUDED.proposed_case_id, ui_turn_feedback.proposed_case_id), "
+                "voter=EXCLUDED.voter, updated_at=now() "
+                "RETURNING session_id, turn, vote, reason, note, proposed_case_id, voter, updated_at",
+                (session_id, turn, vote, clean_reason, clean_note, proposed_case_id, voter),
+            )
+            row = await cur.fetchone()
+        return {
+            "session_id": row["session_id"],
+            "turn": row["turn"],
+            "vote": row["vote"],
+            "reason": row["reason"],
+            "note": row["note"],
+            "proposed_case_id": row["proposed_case_id"],
+            "voter": row["voter"],
+            "updated_at": row["updated_at"].isoformat(timespec="seconds") if row.get("updated_at") else None,
+        }
+
+    async def session_feedback(self, session_id: str) -> dict[int, dict]:
+        async with self.pool.connection() as conn:
+            cur = await conn.execute(
+                "SELECT turn, vote, reason, note, proposed_case_id, voter, updated_at "
+                "FROM ui_turn_feedback WHERE session_id=%s ORDER BY turn",
+                (session_id,),
+            )
+            rows = await cur.fetchall()
+        return {
+            int(r["turn"]): {
+                "vote": r["vote"],
+                "reason": r["reason"],
+                "note": r["note"],
+                "proposed_case_id": r["proposed_case_id"],
+                "voter": r["voter"],
+                "updated_at": r["updated_at"].isoformat(timespec="seconds") if r.get("updated_at") else None,
+            }
+            for r in rows
+        }
+
+    async def feedback_summary(self) -> dict:
+        async with self.pool.connection() as conn:
+            counts = await (
+                await conn.execute(
+                    "SELECT COUNT(*) FILTER (WHERE vote='up') AS up, "
+                    "COUNT(*) FILTER (WHERE vote='down') AS down FROM ui_turn_feedback"
+                )
+            ).fetchone()
+            reasons = await (
+                await conn.execute(
+                    "SELECT COALESCE(reason, 'khac') AS reason, COUNT(*) AS n "
+                    "FROM ui_turn_feedback WHERE vote='down' GROUP BY 1 ORDER BY n DESC"
+                )
+            ).fetchall()
+        up = int((counts or {}).get("up") or 0)
+        down = int((counts or {}).get("down") or 0)
+        return {
+            "up": up,
+            "down": down,
+            "total": up + down,
+            "down_by_reason": {r["reason"]: int(r["n"]) for r in reasons},
+        }

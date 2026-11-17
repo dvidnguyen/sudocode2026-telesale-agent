@@ -29,21 +29,25 @@ from core.kb import KbStore, init_kb_schema
 from core.llm_registry import ConfigStore, ModelStore, RuntimeConfig, init_registry_schema
 from core.memory.db import open_pool
 from gateway.auth_routes import router as auth_router
+from gateway.c5_routes import close_c5_runtime, open_c5_runtime
+from gateway.c5_routes import router as c5_router
 from gateway.call_routes import router as call_router
 from gateway.knowledge_routes import router as knowledge_router
 from gateway.models_routes import price_of
 from gateway.models_routes import router as models_router
+from gateway.ui_store import UiStore, init_ui_schema
 
 log = logging.getLogger(__name__)
 
 
-def _retriever(name: str):
+def _retriever(name: str, app: FastAPI | None = None):
     """The policy RAG retriever, warmed once; None when off or unavailable."""
     if name == "none":
         return None
     from core.loop.knowledge import QdrantRetriever
 
-    retriever = QdrantRetriever.named(name)
+    meta_fn = (lambda: getattr(app.state, "kb_meta", {})) if app is not None else None
+    retriever = QdrantRetriever.named(name, meta_of=meta_fn)
     try:
         retriever.warm_up()  # BGE-M3 load takes seconds; do it before the first call
     except Exception as exc:  # missing deps, Qdrant down, no index
@@ -84,7 +88,7 @@ async def _agent(app: FastAPI, runtime: RuntimeConfig) -> AsyncIterator[None]:
             async def rebuild(cfg: RuntimeConfig) -> CallAgent:
                 rag = cfg.switches.rag
                 if rag not in retrievers:
-                    retrievers[rag] = _retriever(rag)
+                    retrievers[rag] = _retriever(rag, app)
                 r = cfg.roles
                 decider_role = r["decider"]
                 agent = CallAgent(
@@ -118,16 +122,24 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await init_auth_schema(pool)
         await init_registry_schema(pool)
         await init_kb_schema(pool)
+        await init_ui_schema(pool)
         app.state.auth = AuthService(pool, config)
         app.state.models = ModelStore(pool)
         app.state.config = ConfigStore(pool)
         app.state.kb = KbStore(pool)
+        app.state.ui_store = UiStore(pool)
         await app.state.models.seed()
         await app.state.kb.seed()
+        app.state.kb_meta = await app.state.kb.list_meta()
+        app.state.calls = await app.state.ui_store.load_calls()
+        await open_c5_runtime(app)
         runtime = await load_runtime(app)
         app.state.prices = price_of(await app.state.models.list(), runtime.roles["agent"].provider, runtime.roles["agent"].model)
-        async with _agent(app, runtime):
-            yield
+        try:
+            async with _agent(app, runtime):
+                yield
+        finally:
+            await close_c5_runtime(app)
 
 
 def create_app(agent: CallAgent | None = None) -> FastAPI:
@@ -135,12 +147,19 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.state.agent = agent
     app.state.rebuild = None  # set by the lifespan when it builds the agent itself
     app.state.calls = {}
+    app.state.kb_meta = {}
+    app.state.ui_store = None
+    app.state.c5_store = None
+    app.state.c5 = None
+    app.state.c5_root = None
+    app.state.regression_turn = None
     app.state.pings = {}  # provider name → last ping result
     app.state.retriever = getattr(agent, "_retriever", None) if agent is not None else None  # Tri thức "Thử tìm"
     app.include_router(auth_router)
     app.include_router(call_router)
     app.include_router(models_router)
     app.include_router(knowledge_router)
+    app.include_router(c5_router)
 
     @app.exception_handler(AuthError)
     async def auth_error(_: Request, exc: AuthError) -> JSONResponse:

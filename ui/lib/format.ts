@@ -75,3 +75,31 @@ export const JUDGE_MODE_LABEL: Record<string, string> = { off: "Tắt", shadow: 
 
 export const KB_STATUS_LABEL: Record<string, string> = { hieu_luc: "Hiệu lực", het_hieu_luc: "Hết hiệu lực", noi_bo: "Nội bộ", an: "Ẩn" }
 export const KB_STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = { hieu_luc: "secondary", het_hieu_luc: "outline", noi_bo: "destructive", an: "outline" }
+
+export function pct(value: number | null | undefined): string {
+  return typeof value === "number" ? `${value.toFixed(1)}%` : "–"
+}
+
+export const C5_CATEGORY_LABEL: Record<string, string> = {
+  knowledge_gap: "Thiếu kiến thức",
+  retrieval: "Lỗi truy hồi",
+  tool: "Lỗi tool",
+  unclear: "Ngoài phạm vi / Mơ hồ",
+  handoff: "Chuyển người thật",
+}
+
+export const C5_CATEGORY_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+  knowledge_gap: "default",
+  retrieval: "outline",
+  tool: "destructive",
+  unclear: "secondary",
+  handoff: "outline",
+}
+
+export const FEEDBACK_REASON_LABEL: Record<string, string> = {
+  thieu_kien_thuc: "Thiếu kiến thức / chính sách",
+  sai_gia_km: "Sai giá hoặc khuyến mãi",
+  loi_tool: "Lỗi gọi tool / tồn kho",
+  hoi_lai_hoac_dai: "Hỏi lại thông tin hoặc dài dòng",
+  khac: "Khác",
+}

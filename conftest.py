@@ -15,6 +15,9 @@ os.environ.setdefault("HARNESS_NORMALIZATION_MODEL", "off")
 for _name in ("HARNESS_JUDGE", "HARNESS_JUDGE_VERIFY", "HARNESS_JUDGE_APPROVE"):
     os.environ[_name] = ""
 
+# Gateway tests must not read or mutate the live `c5` schema unless a test opts in with a throwaway schema.
+os.environ["C5_SYNTHETIC_AUTHORIZED"] = "false"
+
 
 @pytest.fixture(scope="session")
 def event_loop_policy():

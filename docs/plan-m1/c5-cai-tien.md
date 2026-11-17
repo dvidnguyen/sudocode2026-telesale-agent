@@ -103,18 +103,19 @@ Không tự coi mọi candidate hoặc câu `question_open` là thiếu kiến t
 
 ### A. Hạ tầng, Thu feedback & Đảm bảo dữ liệu
 - [x] Chốt danh tính cuộc gọi/lượt (`run_id`, `execution_id`, `config`, `scenario`, `call`, `session`), lifecycle (`pending` -> `processing` -> `completed`/`failed`/`insufficient_data`/`restricted`) và khóa chống lặp (`c5-writer:<schema>`).
-- [x] Kết nối đủ **2 nguồn feedback**: call outcome/signals (`--c5-feedback-out`) và báo cáo evaluator tự động (`core.c5.feedback.runner`, giữ riêng `HR giá&KM` và `HR mọi claim`).
-- [x] Bàn giao trước teardown schema tạm C.4, xử lý timeout/skip (`independent` fallback) và tombstone `restricted` khi xóa dữ liệu `QT-06`.
+- [x] Kết nối đủ **3/4 nguồn feedback M1 của BTC**: call outcome/signals (`--c5-feedback-out`), báo cáo evaluator tự động (`core.c5.feedback.runner`, giữ riêng `HR giá&KM` và `HR mọi claim`), **và nút 👍/👎 + ghi chú che PII của nhân viên trên Web UI** (`POST /calls/{id}/turns/{turn}/feedback`, lưu trong `public.ui_turn_feedback`).
+- [x] Bàn giao trước teardown schema tạm C.4, xử lý timeout/skip (`independent` fallback) và tombstone `restricted` khi xóa dữ liệu `QT-06` (cả CLI lẫn Web UI `ui_calls`/`ui_turn_feedback`/`UIGAP*`).
 - [x] Kiểm tra PII trên tập giả lập (`0` PII thô trong `49` candidates và log `dev`; địa chỉ dạng `[ADDRESS_n]`).
-- [ ] **Quản trị Production:** chốt phân quyền RBAC/role DB hẹp, chính sách retention/backup và phê duyệt sử dụng dữ liệu khách thật *(hiện mới kiểm chứng `readonly` fixture trong test và chạy với PostgreSQL/Qdrant local tạm cho dữ liệu giả lập)*.
+- [ ] **Quản trị Production:** chốt phân quyền RBAC/role DB hẹp, chính sách retention/backup và phê duyệt sử dụng dữ liệu khách thật *(hiện giữ opt-in `C5_SYNTHETIC_AUTHORIZED=true` cho dữ liệu giả lập, ghi nhận duyệt/publish yêu cầu `supervisor` khi `AUTH_REQUIRED=true`)*.
 
 ### B. Knowledge Gap Loop (Capture → Review → Publish → RAG → Regression)
-- [x] Tự thu candidate từ `consolidate` (`open_questions` + `uncertain_cases`), fallback `independent`, `handoff` và quan sát câu trả lời cuối/fallback, giữ occurrence qua resume.
+- [x] Tự thu candidate từ `consolidate` (`open_questions` + `uncertain_cases`), fallback `independent`, `handoff` và quan sát câu trả lời cuối/fallback, giữ occurrence qua resume; cộng thêm đề xuất từ Trace & nút 👎 trên Web UI (`/c5/propose`).
 - [x] Đo `coverage` trên tập `dev` (`72/72` calls qua `core.c5.coverage`: `event_recall = 22/23 = 95,65%`, `missed_events = 1`, `false_raise = 1/50 = 2,0%`, dưới ủy quyền `Huy_AI_delegated`).
 - [x] Phân loại candidate tách bạch `knowledge_gap` (`2`) khỏi `handoff` (`5`), `unclear` (`7`), `tool` (`4`) trong `c5.gaps`; không bịa nguồn.
 - [x] Publish `2` tài liệu BTC-grounded vào `knowledge/approved/` và tạo `2` case riêng ở `eval/testsets/knowledge_regression/` (không sửa file BTC gốc).
-- [x] Re-index Qdrant (`101` chunks trong `telesale_policy_sparse_colbert`), sửa `warm_up()` trong `knowledge_gap.py` và xác nhận `knowledge_gap check` **2/2 PASS**.
+- [x] Re-index Qdrant (`101` chunks trong `telesale_policy_sparse_colbert`), sửa `warm_up()` trong `knowledge_gap.py` và xác nhận `knowledge_gap check` **2/2 PASS**; nối **publish nóng từ Web UI** (`ingest_chunks` + `reindex_chunks` dùng lại BGE-M3 trên RAM + `kb.seed()` + `kb_chunk_meta` nối vào `QdrantRetriever`).
 - [x] Chạy `core.c5.answer_regression` qua `CallAgent` + `gpt-4.1-mini` + Qdrant thật: `2/2` truy hồi chunk `TEAMGAP-*` ở hạng 1 và đạt `review --verdict pass` *(ủy quyền `Huy_AI_delegated`)*.
+- [x] **Tích hợp Web UI & Gateway C.5 (`/knowledge-gaps`):** `gateway/c5_routes.py`, `gateway/ui_store.py`, `gateway/call_routes.py` (`start` / `mark_changed` / `finish` / `👍👎`), trang `/knowledge-gaps` gồm 4 KPI + 3 tab (`Hàng đợi Candidate` kèm Sheet review/publish · `Kiểm chứng hồi quy` · `Đánh giá theo vòng` Round 0 vs Round 1). *(Nhân sự phụ trách vẫn cần rà lại trực tiếp các ca đã duyệt dưới tên ủy quyền trước khi nộp/demo.)*
 
 ### C. Đo kiểm định lượng M1 (Round 0 → Round 1 trên `test_v1`)
 - [x] Khóa tập `eval/testsets/test_v1/` (`30` kịch bản, `74` calls, `455` lượt) và chạy **Round 0** (trước publish) → áp dụng cải tiến RAG → **Round 1** trên cùng cấu hình (`gpt-4.1-mini`, `sparse_colbert`, `--parallel 1`, `--c5-synthetic`).
