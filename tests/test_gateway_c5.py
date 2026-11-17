@@ -298,3 +298,135 @@ def test_c5_scope_filters_legacy_noise_and_keeps_actionable(c5_client):
     s_act = client.get("/c5/summary").json()
     s_all = client.get("/c5/summary", params={"scope": "all"}).json()
     assert s_act["gaps"]["pending"] == 1 and s_all["gaps"]["pending"] == 5
+
+
+def test_c5_candidate_context_ui_eval_and_qt06(c5_client):
+    from core.c5 import CallIdentity
+    from core.c5.pipeline import _digest
+
+    client, app, root = c5_client
+    store = app.state.c5_store
+
+    # 1. Eval run context (with >240 chars agent reply, tool call, outcome, and raw PII masked)
+    ident = CallIdentity("c4", "exec-ctx", "full", "J999", "call_1", "sess-eval-ctx", run_id="dev-ctx-run")
+    call_ref = _digest(ident.__dict__)
+    scen_ref = _digest([ident.source, ident.execution_id, ident.config, ident.scenario])
+    sess_ref = _digest(ident.__dict__)
+    eval_cid = str(880000000000000000000000000001).zfill(30)
+
+    r_ident = CallIdentity("c4", "exec-rest", "full", "J998", "call_1", "sess-rest-ctx", run_id="dev-ctx-run")
+    r_call_ref = _digest(r_ident.__dict__)
+    r_cid = str(880000000000000000000000000002).zfill(30)
+
+    run_dir = root / "eval" / "runs" / "2026-11-17-dev-ctx"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "handoff.json").write_text(
+        json.dumps(
+            {
+                "run_id": "dev-ctx-run",
+                "execution_id": "exec-ctx",
+                "calls": [{"scenario_id": "J999", "call": "call_1", "call_ref": call_ref, "outcome": "tu_choi"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    long_reply = "Dạ phần chi tiết bảo hành phụ kiện này " + ("rất dài " * 40) + "SĐT 0984726714 ạ."
+    (run_dir / "full.jsonl").write_text(
+        "\n".join(
+            [
+                json.dumps(
+                    {
+                        "scenario_id": "J999",
+                        "call": "call_1",
+                        "turn": 1,
+                        "customer_text": "Shop có bán lòng nồi lẻ không? Số mình 0984726714.",
+                        "agent_text": "Để em tra catalog nhé.",
+                        "_route": "hoi_san_pham",
+                        "_intent": "hoi_san_pham",
+                        "_brief": {"blockers": ["chưa chốt"]},
+                        "tool_calls": [
+                            {"name": "catalog.search", "args": {"query": "lòng nồi lẻ"}, "result": {"items": [], "total": 0}}
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+                json.dumps(
+                    {
+                        "scenario_id": "J999",
+                        "call": "call_1",
+                        "turn": 2,
+                        "customer_text": "Sao lâu vậy em?",
+                        "agent_text": long_reply,
+                        "_route": "khac",
+                        "_intent": "khac",
+                        "_fallback": None,
+                        "tool_calls": [],
+                    },
+                    ensure_ascii=False,
+                ),
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    async def seed_eval() -> None:
+        async with store.connection() as conn, conn.transaction():
+            for cref, sc, sess, status, cid in [
+                (call_ref, ident, "sess-eval-ctx", "completed", eval_cid),
+                (r_call_ref, r_ident, "sess-rest-ctx", "restricted", r_cid),
+            ]:
+                await conn.execute(
+                    "INSERT INTO c5_calls (call_ref, revision, source, execution_id, config, scenario, call, session, run_id, status) "
+                    "VALUES (%s, 1, %s, %s, %s, %s, %s, %s, %s, %s)",
+                    (cref, sc.source, sc.execution_id, sc.config, sc.scenario, sc.call, sess, sc.run_id, status),
+                )
+                await conn.execute("INSERT INTO c5_revisions (call_ref, revision, status) VALUES (%s, 1, %s)", (cref, status))
+                await conn.execute(
+                    "INSERT INTO gaps (id, scenario_ref, session_ref, question) VALUES (%s, %s, %s, %s)",
+                    (cid, scen_ref, sess_ref, "Shop có bán lòng nồi lẻ không?"),
+                )
+                await conn.execute(
+                    "INSERT INTO c5_candidates (id, call_ref, revision, question_status) VALUES (%s, %s, 1, 'unknown')",
+                    (cid, cref),
+                )
+                await conn.execute(
+                    "INSERT INTO c5_occurrences (candidate_id, source_id, source_type, turn, question_status) "
+                    "VALUES (%s, 'agent_uncertainty:2', 'agent_uncertainty', 2, 'unknown')",
+                    (cid,),
+                )
+
+    client.portal.call(seed_eval) if hasattr(client, "portal") else asyncio.run(seed_eval())
+
+    ctx_eval = client.get(f"/c5/candidates/{eval_cid}/context")
+    assert ctx_eval.status_code == 200
+    body = ctx_eval.json()
+    assert body["available"] is True and body["source_kind"] == "eval" and body["outcome"] == "tu_choi"
+    assert body["run_dir"] == "2026-11-17-dev-ctx" and body["highlight_turns"] == [2]
+    assert len(body["turns"]) == 2
+    assert body["turns"][0]["tool_calls"][0]["status"] == "empty"
+    assert "0 kết quả" in body["turns"][0]["tool_calls"][0]["summary"]
+    assert "0984726714" not in body["turns"][0]["customer_text"]
+    assert len(body["turns"][1]["agent_text"]) > 250 and "0984726714" not in body["turns"][1]["agent_text"]
+
+    # 2. Restricted QT-06 call never exposes turns
+    ctx_rest = client.get(f"/c5/candidates/{r_cid}/context")
+    assert ctx_rest.status_code == 200
+    rbody = ctx_rest.json()
+    assert rbody["available"] is False and rbody["reason"] == "restricted" and rbody["turns"] == []
+
+    # 3. Live UI call + manual UIGAP proposal resolves session context + feedback highlight_turns
+    started = client.post("/calls", json={"identity": {"phone": "0984726714"}}).json()
+    sid = started["session_id"]
+    with client.stream("POST", f"/calls/{sid}/turns", json={"text": "Giá màng lọc RO K100 bao nhiêu?"}) as r:
+        assert r.status_code == 200
+        _ = list(r.iter_lines())
+    fb = client.post(
+        f"/calls/{sid}/turns/1/feedback",
+        json={"vote": "down", "reason": "thieu_kien_thuc", "create_gap": True},
+    ).json()
+    ui_cid = fb["proposed_case_id"]
+    ctx_ui = client.get(f"/c5/candidates/{ui_cid}/context")
+    assert ctx_ui.status_code == 200
+    ubody = ctx_ui.json()
+    assert ubody["available"] is True and ubody["source_kind"] == "ui" and ubody["highlight_turns"] == [1]
+    assert ubody["turns"][0]["feedback"]["vote"] == "down"

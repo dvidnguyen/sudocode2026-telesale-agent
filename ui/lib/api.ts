@@ -2,6 +2,7 @@
 // A 401 `token_expired` is refreshed once through the BFF (/api/auth/refresh) and the call retried.
 import type {
   C5Candidate,
+  C5CandidateContext,
   C5Category,
   C5PublishResult,
   C5RegressionCase,
@@ -195,6 +196,10 @@ export function listC5Candidates(
   if (params.scope) sp.set("scope", params.scope)
   const qs = sp.toString()
   return json<{ candidates: C5Candidate[]; total: number }>(`/c5/candidates${qs ? `?${qs}` : ""}`)
+}
+
+export function getC5CandidateContext(caseId: string) {
+  return json<C5CandidateContext>(`/c5/candidates/${encodeURIComponent(caseId)}/context`)
 }
 
 export function proposeC5Gap(body: { session_id: string; turn?: number; question: string }) {

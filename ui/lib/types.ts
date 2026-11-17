@@ -292,6 +292,55 @@ export type C5Candidate = {
   occurrences: C5Occurrence[]
 }
 
+export type C5ContextToolCall = {
+  name: string
+  args: Record<string, unknown>
+  status: "ok" | "empty" | "error"
+  summary: string
+}
+
+export type C5ContextDoc = {
+  chunk_id: string
+  title?: string | null
+  snippet?: string | null
+  score?: number | null
+}
+
+export type C5ContextTurn = {
+  turn: number
+  customer_text: string
+  agent_text: string
+  intent: string | null
+  route: string | null
+  fallback: string | null
+  pre_tool_sentence: string | null
+  tool_calls: C5ContextToolCall[]
+  retrieved_docs: C5ContextDoc[]
+  guard: GuardEvent[]
+  feedback: TurnFeedback | null
+}
+
+export type C5CandidateContext = {
+  case_id: string
+  available: boolean
+  reason: string | null
+  source_kind: "ui" | "eval" | "restricted" | "manual" | null
+  run_dir: string | null
+  session_id: string | null
+  outcome: string | null
+  brief: {
+    products?: unknown[]
+    products_advised?: unknown[]
+    blockers?: unknown[]
+    open_blockers?: unknown[]
+    open_questions?: unknown[]
+    facts?: unknown[]
+    stale_warnings?: unknown[]
+  } | null
+  highlight_turns: number[]
+  turns: C5ContextTurn[]
+}
+
 export type C5PublishResult = {
   case_id: string
   chunk_id: string
