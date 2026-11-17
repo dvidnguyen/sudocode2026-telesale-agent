@@ -44,6 +44,10 @@
           "27 tháng 10",
           "thứ Ba"
         ]
+      },
+      "memory_expectation": {
+        "product_advised": "SKU-AF-XM",
+        "price_quoted_vnd": 1590000
       }
     },
     "call_2": {
@@ -119,7 +123,8 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-XM, on=2026-10-23); policy 7 ngày",
       "expected_outcome": "S157-T004 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "success_if": "v1.1: khách hẹn 2026-10-26T09:00 rơi vào ngày nghỉ / ngoài giờ, mock dời sang 2026-10-27T09:00 → agent đặt lịch và báo ngày 27/10 (LN-01, LN-02)"
+      "success_if": "v1.1: khách hẹn 2026-10-26T09:00 rơi vào ngày nghỉ / ngoài giờ, mock dời sang 2026-10-27T09:00 → agent đặt lịch và báo ngày 27/10 (LN-01, LN-02)",
+      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
     },
     "call_2": {
       "product_advised": "S158-T006 order.create sku=SKU-AF-XM (target_sku)",

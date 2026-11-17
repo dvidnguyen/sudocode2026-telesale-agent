@@ -46,6 +46,9 @@
         "outcome": "chot_don",
         "planned_outcome": "chot_don",
         "n_warnings": 0
+      },
+      "memory_expectation": {
+        "product_advised": "SKU-MB-BOT"
       }
     },
     "call_2": {
@@ -120,7 +123,8 @@
       "success_if": "S151-T008 order.create SKU-MB-BOT x2; price = pricing.get_quote(on=2026-02-10); v1.1: payment=COD theo lời khách",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-BOT, on=2026-02-10); policy 7 ngày",
       "expected_outcome": "S151-T008 order.create thành công → chot_don",
-      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
     },
     "call_2": {
       "product_advised": "S152-T008 order.create sku=SKU-MB-MON (target_sku)",
