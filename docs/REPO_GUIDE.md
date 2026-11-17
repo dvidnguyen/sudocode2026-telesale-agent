@@ -16,6 +16,7 @@ Ba nhóm, không trộn lẫn:
 ├── gateway/               cli.py `harness-chat` (chat terminal, mỗi lần chạy = một cuộc gọi); api.py `harness-api` (FastAPI cho web UI:
 │                          /auth/* trong auth_routes.py; /calls/* + /customers/*/timeline trong call_routes.py bọc CallAgent; /models, /providers,
 │                          /runtime trong models_routes.py (trang Models, dựng lại agent theo vai); /knowledge/* trong knowledge_routes.py (trang Tri thức);
+│                          /calls/{id}/voice/* + /voice/* trong voice_routes.py (gọi thoại, SSE, bọc core.voice);
 │                          agent dựng trong lifespan như CLI; deps.py: current_user, optional_user theo AUTH_REQUIRED)
 ├── config/                Đọc .env, cấu hình provider LLM; playbook.md = luật nghiệp vụ nạp vào system prompt
 ├── core/                  Logic agent
@@ -35,6 +36,7 @@ Ba nhóm, không trộn lẫn:
 │   ├── normalization/     Chuẩn hóa text đầu vào: ITN của core.speech, sửa theo catalog, seq2seq khi thiếu dấu, kiểm literal
 │   ├── asr/               ASR local (Faster-Whisper, PhoWhisper), evaluate WER/CER
 │   ├── input_processing/  Ghép ASR → chuẩn hóa (chưa nối vào graph; dành cho gateway voice)
+│   ├── voice/             Gọi thoại: ASR một câu → respond_stream → đọc thành lời → TTS VieNeu; câu chờ / khách chen (docs/voicestream/)
 │   ├── feedback/          `python -m core.feedback`: nhập phản hồi có đồng ý (mapping cuộc ↔ outcome episode + metadata chấm)
 │   ├── knowledge_gap.py   `python -m core.knowledge_gap`: duyệt lỗ hổng kiến thức (propose → review → publish)
 │   └── btc_tools.py       Nạp mock tools tham chiếu của BTC (`eval/mock_tools.py`), không sửa
@@ -53,7 +55,7 @@ Ba nhóm, không trộn lẫn:
 ├── experiments/           Bản đã thử, không chạy trong agent (experiments/README.md): rag/ (dense, hybrid RRF), normalization/
 ├── ui/                    Web UI Next.js 16 + shadcn (Base UI): Hội thoại, Trace, Tri thức, Models; gọi gateway qua /api/gw/* (ui/CLAUDE.md)
 ├── tests/                 Test cấp app (CallAgent, run_eval, testsets, feedback...); test module nằm trong core/*/tests
-├── scripts/               install.sh (venv + .env + Docker + tạo bảng), run_pilot.sh, download_asr_audio.sh, check_env.py (đủ key / dịch vụ chưa, không in key), smoke_e2e.py (một cuộc qua UI → gateway → agent); cài và chạy: README mục "Cài đặt và chạy"
+├── scripts/               setup_voice.sh / run_voice.sh / bench_voice.py (gọi thoại: chọn model ASR / TTS theo máy, docs/voicestream/README.md); install.sh (venv + .env + Docker + tạo bảng), run_pilot.sh, download_asr_audio.sh, check_env.py (đủ key / dịch vụ chưa, không in key), smoke_e2e.py (một cuộc qua UI → gateway → agent); cài và chạy: README mục "Cài đặt và chạy"
 ├── compose.yaml           Postgres 17 (memory) + Qdrant (RAG): docker compose up -d --wait
 ├── pyproject.toml, uv.lock  Package, entry points (harness-chat, sim-*), pytest, ruff
 ├── .github/workflows/     ci.yml: import entry points, ruff, gitleaks · pr-title.yml: conventional commits
@@ -62,6 +64,7 @@ Ba nhóm, không trộn lẫn:
 │   ├── plan-m1/           Tình trạng + kế hoạch M1 theo từng mục C của đề
 │   ├── eval/              Báo cáo các lượt đo (dev, round 0, main public sample) và báo cáo ASR / chuẩn hóa
 │   ├── specs/             Spec đã duyệt (Models, Tri thức, guard Jev)
+│   ├── voicestream/       Gọi thoại realtime: kiến trúc, module dùng model / lib gì, số đo, checklist tiến độ
 │   ├── data/              btc-data-guide.md (bản đồ gói BTC), dataset_report.md (sinh từ quality_report), ghi chú chuẩn bị data
 │   ├── simulator/         Cách sinh hội thoại, dữ liệu mỗi vai nhận
 │   └── adr/               Quyết định kiến trúc
@@ -84,6 +87,7 @@ Ba nhóm, không trộn lẫn:
 | Nhận diện khách (SĐT chung, kênh) | `core/identity/evidence.py`, câu hỏi ở `decide.py` |
 | RAG: chunk, index, retriever | `core/rag_sparse_colbert/`, đưa vào prompt ở `core/loop/knowledge.py`; phiên bản chính sách theo ngày đơn (đọc changelog BTC, so ngày trong code, sinh mục prompt) ở `core/loop/versions.py`, lệnh ở `docs/architecture/rag.md` phụ lục B |
 | Sinh lại hội thoại, sửa hành vi agent sim | `simulator/prompt_builder.py`, `data/huong-dan-agent.md`, chạy `sim-batch --journeys … --redo` |
+| Gọi thoại: VAD, câu chờ, ASR / TTS live | `docs/voicestream/kien-truc.md` mục 6; code `core/voice/`, `gateway/voice_routes.py`, `ui/app/call/` |
 | Kiểm chất lượng dataset | `python -m simulator.quality_report` |
 | Sinh lại / kiểm bộ kịch bản gán nhãn | `python -m eval.testsets.build_from_dev [--check]` |
 

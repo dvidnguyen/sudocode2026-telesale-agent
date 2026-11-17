@@ -5,6 +5,7 @@ import {
   Cpu,
   Lightbulb,
   MessageSquareText,
+  PhoneCall,
   Settings,
   Users,
   type LucideIcon,
@@ -22,6 +23,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { title: "Hội thoại", href: "/conversations", icon: MessageSquareText },
       { title: "Khách hàng", href: "/customers", icon: Users },
       { title: "Lịch gọi lại", href: "/callbacks", icon: CalendarClock },
+      { title: "Gọi thử (voice)", href: "/call", icon: PhoneCall },
     ],
   },
   {
