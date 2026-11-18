@@ -36,8 +36,8 @@ def test_independent_fixture_reports_each_sample_and_bartpho_baseline() -> None:
     assert report["sample_count"] == len(samples)
     assert 0.0 <= report["exact_match"] <= 1.0
     assert report["status_counts"] == {"success": len(samples)}
-    assert report["provider"] == "yammdd"
-    assert report["model"] == "yammdd/vietnamese-error-correction"
+    assert report["provider"] == "none"
+    assert report["model"] == "none"
 
 
 def test_semantic_review_metrics_use_only_manually_reviewed_samples() -> None:

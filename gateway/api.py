@@ -15,6 +15,9 @@ import asyncio
 import logging
 import os
 import sys
+
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -186,9 +189,24 @@ app = create_app()
 
 
 def main() -> None:
-    import uvicorn
+    import sys
+    import asyncio
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
+    import uvicorn
     load_env_file()
+    loop_factory = asyncio.SelectorEventLoop if sys.platform == "win32" else "auto"
+    uvicorn.run(
+        app,
+        host=os.environ.get("API_HOST", "127.0.0.1"),
+        port=int(os.environ.get("API_PORT", "8000")),
+        loop=loop_factory,
+    )
+
+
+if __name__ == "__main__":
+    main()
     host = os.environ.get("API_HOST", "127.0.0.1")
     port = int(os.environ.get("API_PORT", "8000"))
     if sys.platform == "win32":

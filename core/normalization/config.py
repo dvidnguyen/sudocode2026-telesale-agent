@@ -5,20 +5,19 @@ from dataclasses import dataclass
 
 
 SUPPORTED_PROVIDERS = {
-    "yammdd",
-    "yammdd_local",
-    "huggingface_local",
+    "none",
 }
 
 SUPPORTED_MODELS = {
-    "yammdd/vietnamese-error-correction",
+    "none",
+    "",
 }
 
 
 @dataclass(frozen=True)
 class NormalizationConfig:
-    provider: str = "yammdd"
-    model_id: str = "yammdd/vietnamese-error-correction"
+    provider: str = "none"
+    model_id: str = "none"
     device: str = "auto"
     cache_dir: str | None = "./models"
     max_input_length: int = 512
@@ -57,8 +56,8 @@ class NormalizationConfig:
         if cache_dir_val is not None:
             cache_dir_val = cache_dir_val.strip() or None
 
-        provider = os.getenv("NORMALIZATION_PROVIDER", "yammdd").strip().lower()
-        model_id = os.getenv("NORMALIZATION_MODEL_ID", "yammdd/vietnamese-error-correction").strip()
+        provider = os.getenv("NORMALIZATION_PROVIDER", "none").strip().lower()
+        model_id = os.getenv("NORMALIZATION_MODEL_ID", "none").strip()
         num_beams = _int_env("NORMALIZATION_NUM_BEAMS", 4)
 
         return cls(

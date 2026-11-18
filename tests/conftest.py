@@ -4,9 +4,13 @@ import sys
 import os
 import uuid
 
-import psycopg
+try:
+    import psycopg
+    from psycopg import sql
+except ImportError:
+    psycopg = None
+    sql = None
 import pytest
-from psycopg import sql
 
 
 @pytest.fixture(scope="session")

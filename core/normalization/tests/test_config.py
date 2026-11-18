@@ -7,8 +7,8 @@ from core.normalization.config import NormalizationConfig
 
 def test_default_configuration() -> None:
     config = NormalizationConfig()
-    assert config.provider == "yammdd"
-    assert config.model_id == "yammdd/vietnamese-error-correction"
+    assert config.provider == "none"
+    assert config.model_id == "none"
     assert config.device == "auto"
     assert config.cache_dir == "./models"
     assert config.num_beams == 4
@@ -18,8 +18,8 @@ def test_default_configuration() -> None:
 def test_configuration_reads_provider_settings_from_environment(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("NORMALIZATION_PROVIDER", "yammdd")
-    monkeypatch.setenv("NORMALIZATION_MODEL_ID", "yammdd/vietnamese-error-correction")
+    monkeypatch.setenv("NORMALIZATION_PROVIDER", "none")
+    monkeypatch.setenv("NORMALIZATION_MODEL_ID", "none")
     monkeypatch.setenv("NORMALIZATION_DEVICE", "cpu")
     monkeypatch.setenv("NORMALIZATION_CACHE_DIR", "./test_models")
     monkeypatch.setenv("NORMALIZATION_MAX_INPUT_LENGTH", "256")
@@ -29,8 +29,8 @@ def test_configuration_reads_provider_settings_from_environment(
 
     config = NormalizationConfig.from_env()
 
-    assert config.provider == "yammdd"
-    assert config.model_id == "yammdd/vietnamese-error-correction"
+    assert config.provider == "none"
+    assert config.model_id == "none"
     assert config.device == "cpu"
     assert config.cache_dir == "./test_models"
     assert config.max_input_length == 256

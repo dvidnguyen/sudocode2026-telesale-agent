@@ -11,7 +11,7 @@ from core.normalization.normalizer import TextNormalizer
 
 
 class FakeNormalizationModel:
-    model_name = "yammdd/vietnamese-error-correction"
+    model_name = "mock_model"
 
     def __init__(
         self,
@@ -55,8 +55,8 @@ def test_model_output_flows_through_normalizer() -> None:
     assert result.raw_text == "sp nay co ship cod k a?"
     assert result.normalized_text == "Sản phẩm này có ship COD không ạ?"
     assert model.calls == ["sp nay co ship cod k a?"]
-    assert result.metadata["provider"] == "yammdd"
-    assert result.metadata["model"] == "yammdd/vietnamese-error-correction"
+    assert result.metadata["provider"] == "none"
+    assert result.metadata["model"] == "none"
     assert result.metadata["provider_latency_ms"] == 12.5
     assert result.metadata["fallback_used"] is False
     assert result.metadata["model_inference_success"] is True

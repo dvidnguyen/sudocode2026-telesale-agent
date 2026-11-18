@@ -89,7 +89,8 @@ class MCPClient:
     def start(self) -> MCPClient:
         if self._loop is not None:
             return self
-        loop = asyncio.new_event_loop()
+        import sys
+        loop = asyncio.ProactorEventLoop() if sys.platform == "win32" else asyncio.new_event_loop()
         thread = threading.Thread(target=loop.run_forever, name="mcp-client", daemon=True)
         thread.start()
         self._loop, self._thread = loop, thread

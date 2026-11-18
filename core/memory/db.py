@@ -6,11 +6,16 @@ Ids are UUIDv7 strings (`new_id()`). customer_id / session_id are BTC codes (C00
 
 from __future__ import annotations
 
+import asyncio
 import os
+import sys
 import threading
 import time
 import uuid
 from datetime import date
+
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
