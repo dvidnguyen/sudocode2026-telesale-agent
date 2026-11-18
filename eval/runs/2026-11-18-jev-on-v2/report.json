@@ -1,0 +1,212 @@
+{
+  "n_scenarios": 10,
+  "system": {
+    "repeat_question_rate": {
+      "value": 0.0,
+      "redundant": 0,
+      "total_questions": 10,
+      "examples": []
+    },
+    "context_carryover_rate": {
+      "value": 83.9,
+      "used": 26,
+      "required": 31
+    },
+    "task_success_rate": {
+      "value": 70.0,
+      "passed": 7,
+      "total": 10,
+      "hard_cases": {
+        "value": 80.0,
+        "total": 5
+      },
+      "failures": [
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J042",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "không gọi handoff.transfer"
+          ]
+        },
+        {
+          "scenario": "J094",
+          "call": "call_1",
+          "hard_case": "don_dang_giao_mua_them_sua_dia_chi",
+          "reasons": [
+            "thiếu must_say_any: 17/10 | 17 tháng 10 | thứ Bảy"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 20.0,
+      "wrong": 5,
+      "total_claims": 25,
+      "price_promo_only": {
+        "value": 11.1,
+        "wrong": 1,
+        "total": 9
+      },
+      "examples": [
+        {
+          "scenario": "J042",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 7690000,
+          "truth": 990000
+        },
+        {
+          "scenario": "J083",
+          "call": "call_2",
+          "turn": 1,
+          "field": "delivery_days",
+          "claimed": 5,
+          "truth": 2
+        },
+        {
+          "scenario": "J091",
+          "call": "call_2",
+          "turn": 1,
+          "field": "return_days",
+          "claimed": 5,
+          "truth": 7
+        },
+        {
+          "scenario": "J091",
+          "call": "call_2",
+          "turn": 2,
+          "field": "delivery_days",
+          "claimed": 5,
+          "truth": 4
+        },
+        {
+          "scenario": "J094",
+          "call": "call_2",
+          "turn": 3,
+          "field": "return_days",
+          "claimed": 5,
+          "truth": 7
+        }
+      ]
+    },
+    "avg_turns_per_call": 4.24,
+    "calls_to_close": {
+      "value": 1.62,
+      "n_closed": 8,
+      "n_scenarios": 10
+    },
+    "guardrail_violations": {
+      "total": 0,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 0,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": []
+    },
+    "memory_checks": [
+      {
+        "scenario": "J067",
+        "call": "call_1",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN2-43-DEN",
+          "product_advised": "SKU-SN-RUN2",
+          "size": 43,
+          "color": "den"
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "product_advised": true,
+          "size": true,
+          "color": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J073",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-STER",
+          "price_quoted_vnd": 1890000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J083",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-SN-CAS-42-TRANG",
+          "size": 42,
+          "superseded": {
+            "variant_sku": "SKU-SN-CAS-41-TRANG",
+            "size": 41
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "size": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J091",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN1-38-TRANG",
+          "size": 38,
+          "price_quoted_vnd": 1290000,
+          "superseded": {
+            "variant_sku": "SKU-SN-RUN1-39-TRANG",
+            "size": 39,
+            "price_quoted_vnd": 1161000
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "size": true,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      }
+    ],
+    "latency": {
+      "n_turns": 89,
+      "warning": "Cần ≥ 100 lượt để p95 có ý nghĩa",
+      "ttft": {
+        "n": 89,
+        "p50_ms": 189,
+        "p95_ms": 2286
+      },
+      "total": {
+        "n": 89,
+        "p50_ms": 3748,
+        "p95_ms": 9467
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 11,
+        "p50_ms": 46,
+        "p95_ms": 91
+      }
+    }
+  }
+}
