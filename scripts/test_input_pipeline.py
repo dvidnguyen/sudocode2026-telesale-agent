@@ -1,5 +1,4 @@
 import json
-import os
 import re
 import sys
 import time
@@ -117,7 +116,6 @@ def run_test():
         hyp = hypotheses.get(sid, {})
         raw_text = hyp.get("text", "")
         time_info = timing.get(sid, {})
-        gt_info = gt_map.get(sid, {})
         
         audio_sec = time_info.get("audio_sec", 0)
         asr_sec = time_info.get("asr_sec", 0)

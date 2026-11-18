@@ -207,12 +207,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-    host = os.environ.get("API_HOST", "127.0.0.1")
-    port = int(os.environ.get("API_PORT", "8000"))
-    if sys.platform == "win32":
-        # psycopg async does not run on ProactorEventLoop (Windows default).
-        server = uvicorn.Server(uvicorn.Config("gateway.api:app", host=host, port=port))
-        with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
-            runner.run(server.serve())
-        return
-    uvicorn.run("gateway.api:app", host=host, port=port)

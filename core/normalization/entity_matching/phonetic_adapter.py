@@ -1,15 +1,12 @@
 from __future__ import annotations
 
-import itertools
 import json
 import logging
 import os
 import re
 import unicodedata
-from collections import OrderedDict
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 _LOGGER = logging.getLogger(__name__)
 

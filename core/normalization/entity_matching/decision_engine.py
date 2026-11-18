@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 from core.normalization.entity_matching.config import PhoneticMatchingConfig
 from core.normalization.entity_matching.schemas import (
@@ -70,4 +70,3 @@ class DecisionEngine:
 
         # Không đủ độ tin cậy
         return DecisionType.KEEP_ORIGINAL, top1
-
