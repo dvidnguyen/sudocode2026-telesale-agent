@@ -3,6 +3,7 @@ import {
   BookOpen,
   CalendarClock,
   Cpu,
+  LayoutDashboard,
   Lightbulb,
   MessageSquareText,
   PhoneCall,
@@ -20,6 +21,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "operations",
     title: "Vận hành",
     items: [
+      { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
       { title: "Hội thoại", href: "/conversations", icon: MessageSquareText },
       { title: "Khách hàng", href: "/customers", icon: Users },
       { title: "Lịch gọi lại", href: "/callbacks", icon: CalendarClock },

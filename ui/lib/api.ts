@@ -295,3 +295,8 @@ export function decideQaTicket(
     body: JSON.stringify(body),
   })
 }
+
+// GET helper for feature modules that keep their own types (lib/dashboard.ts).
+export function gwGet<T>(path: string) {
+  return json<T>(path)
+}
