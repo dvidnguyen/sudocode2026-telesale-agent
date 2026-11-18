@@ -391,6 +391,15 @@ def test_shop_subject_availability_phrases_are_claims_too():
     assert guard.unverified("Dạ hiện shop chưa có thông tin về size 38 ạ.", no_tools) == []
 
 
+def test_the_unbooked_fallback_fits_the_claimed_tool():
+    """dev J073: a return claimed without the tool got the callback fallback "em đang đặt lịch trên hệ thống"."""
+    assert "đổi size, đổi mẫu hay trả hàng" in guard.fallback({"unbooked": ["order__update"]})
+    assert "chưa tạo" in guard.fallback({"unbooked": ["order__create"]})
+    assert guard.fallback({"unbooked": ["schedule__callback"]}) == guard.FALLBACK["unbooked"]
+    for text in guard.UNBOOKED_FALLBACK.values():
+        assert "đã" not in text and "đang" not in text  # never says the action is done or under way
+
+
 def test_fallbacks_abstain_without_promising_a_follow_up():
     for kind in ("price", "warranty"):
         assert any(k in guard.FALLBACK[kind] for k in scorer().ABSTAIN_KW)
@@ -445,6 +454,9 @@ async def test_a_booking_claim_forces_the_tool_on_the_regeneration():
     assert _pick(llms, {"guard_force_tool": ""}) == "free"
     order = [HumanMessage("ok lên đơn"), AIMessage("Dạ em lên đơn cho chị rồi ạ.")]
     assert (await make_guard()({"messages": order}))["guard_force_tool"] == ""  # an order is never forced (consent)
+    # dev J073: a return said to be in progress with no order__update → forced; the approve checkpoint checks it next
+    ret = [HumanMessage("Anh muốn trả máy này"), AIMessage("Dạ em sẽ hỗ trợ anh làm thủ tục trả hàng ngay ạ.")]
+    assert (await make_guard()({"messages": ret}))["guard_force_tool"] == "order__update"
 
     called = {}
 

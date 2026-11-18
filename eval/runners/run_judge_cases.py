@@ -26,7 +26,8 @@ load_env_file(ROOT / ".env")
 from core.loop.judge import Judge  # noqa: E402
 from core.loop.judge.questions import VERSION  # noqa: E402
 
-KEYS = ("claims_availability", "availability_in_evidence", "compat_claim", "compat_in_evidence", "medical_opinion", "promise", "contradicts")
+KEYS = ("claims_availability", "availability_in_evidence", "compat_claim", "compat_in_evidence", "medical_opinion", "promise", "contradicts",
+        "policy_number_claim", "policy_number_in_evidence")
 DEFAULT_FILES = (ROOT / "eval" / "judge" / "verify_cases.json", ROOT / "eval" / "judge" / "approve_cases.json")
 
 

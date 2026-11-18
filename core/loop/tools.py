@@ -388,6 +388,9 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT khách. Xin khách SĐT nhận hàng rồi truyền "
                          "phone_ref=[PHONE_n]."})
+        if address and pii.not_an_address(pii.restore(address, vault_of(runtime))):
+            return dump({"error": "invalid_address", "detail": f"{address} là số điện thoại, không phải địa chỉ giao. "
+                         "Chưa tạo đơn: xin khách địa chỉ giao (số nhà, đường, phường / xã, quận / huyện, tỉnh)."})
         items = [{"sku": await _resolve_sku(ln.sku), "qty": ln.qty, "price_vnd": ln.price_vnd} for ln in lines] if lines \
             else [{"sku": await _resolve_sku(sku), "qty": qty, "price_vnd": price_vnd}]
         if any(not it["sku"] for it in items):
@@ -473,11 +476,19 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         new_variant_sku: Annotated[str | None, "variant_sku mới, bắt buộc khi đổi size/sản phẩm"] = None,
         reason: Annotated[str | None, "Lý do"] = None,
     ) -> str:
-        """Đổi size/sản phẩm hoặc trả hàng theo chính sách DT-03/DT-07. Trả phí, chênh lệch, tiền hoàn."""
-        return await call(
-            "order__update", runtime, order_id=order_id, action=action, new_variant_sku=_sku(new_variant_sku),
-            reason=reason, on=on_of(runtime),
-        )
+        """Đổi size/sản phẩm, trả hàng hoặc sửa địa chỉ theo chính sách DT-03/DT-07; gọi khi khách đã yêu cầu đúng việc
+        đó. Chưa gọi thì không nói "em đã / đang làm thủ tục". Kết quả, nói đúng nghĩa từng field:
+        `fee_vnd` = phí đổi khách trả (lần đổi đầu 0đ); `extra_payment_vnd` = khách trả thêm phần chênh giá (>0 thì
+        KHÔNG nói "không phát sinh phí"); `refund_vnd` = tiền shop hoàn; `refund_days` = thời gian HOÀN TIỀN, không
+        phải thời gian đổi hay giao lại hàng; `status` pickup_scheduled = shop sẽ đến lấy hàng."""
+        result = await run("order__update", order_id=order_id, action=action, new_variant_sku=_sku(new_variant_sku),
+                           reason=reason, on=on_of(runtime))
+        if isinstance(result, dict) and not result.get("error"):
+            # dev J083 / J091: "lấy lại giày trong 3-5 ngày" — the tool has no pickup date; refund_days filled the gap
+            result["note"] = ("Kết quả không có ngày lấy / giao hàng cụ thể: không nêu số ngày cho việc đó. refund_days "
+                              "chỉ là thời gian hoàn tiền" + ("; khách trả thêm extra_payment_vnd, không nói 'không phát "
+                              "sinh phí'" if (result.get("extra_payment_vnd") or 0) > 0 else "") + ".")
+        return dump(result, runtime)
 
     @tool("schedule__callback")
     async def schedule_callback(

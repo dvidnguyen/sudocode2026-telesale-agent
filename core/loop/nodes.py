@@ -127,7 +127,10 @@ def make_perceive():
     return perceive
 
 
-FORCEABLE_TOOLS = ("schedule__callback",)  # tools the guard may force on a regeneration (not order__create: consent)
+# Tools the guard may force on a regeneration (not order__create: consent). order__update (dev J073: "em đang làm thủ
+# tục trả hàng" twice with no call) goes through the approve checkpoint like any call, so a forced call the customer
+# did not ask for is refused there (`update_requested`).
+FORCEABLE_TOOLS = ("schedule__callback", "order__update")
 JUDGED_KINDS = ("unbooked",)  # layer-1 findings that Jev confirms or clears when the verify checkpoint is "on"
 JUDGE_GUARD_TIMEOUT_S = 1.5  # Jev slower than this: the layer-1 finding stands (fail closed on the rule, not open)
 

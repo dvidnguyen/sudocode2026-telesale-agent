@@ -422,6 +422,9 @@ class CallAgent:
                                   products=call_products(messages, values.get("brief")))
         update: dict = {}
         address = note.facts.get("address")
+        if address and pii.not_an_address(pii.restore(address, values.get("pii") or {})):
+            note.facts.pop("address")  # a phone read as an address is never stored (dev J018)
+            address = None
         if address and not address.startswith("[ADDRESS_"):  # into the vault before anything else sees the turn
             vault, token = pii.add(values.get("pii"), "ADDRESS", address)
             note.facts["address"] = token

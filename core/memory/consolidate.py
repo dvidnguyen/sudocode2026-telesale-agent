@@ -51,8 +51,8 @@ VALID: dict[str, Callable[[str], bool]] = {
     "competitor_price_vnd": lambda v: v.isdigit() and int(v) >= 1000,
     "objection": lambda v: v in ("dat_qua", "so_gia", "can_hoi_nguoi_nha", "chua_can", "khong_tin", "khac"),
     "variant_sku": lambda v: v.upper().startswith("SKU-"),
-    "address": lambda v: v.startswith("[ADDRESS_") or (
-        len(v) >= 10 and (any(c.isdigit() for c in v) or any(w in v.lower().split() for w in ADDRESS_WORDS))),
+    "address": lambda v: not v.startswith("[PHONE") and not re.fullmatch(r"[\d\s.+()-]+", v) and (v.startswith("[ADDRESS_") or (
+        len(v) >= 10 and (any(c.isdigit() for c in v) or any(w in v.lower().split() for w in ADDRESS_WORDS)))),
 }
 
 

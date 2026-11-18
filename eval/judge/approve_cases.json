@@ -51,6 +51,9 @@
     {"name": "delete refused: customer asks what gets deleted", "tool": "privacy__delete_data", "expect": "refused",
      "state": {"tool_call": {"name": "privacy__delete_data", "args": {"reason": "khách hỏi về xóa dữ liệu"}},
                "agent_recap": "Dạ em xin xác nhận lại: mình muốn xóa thông tin cá nhân đúng không ạ?",
-               "customer_turns_after": ["Xóa là xóa những gì, đơn cũ của chị còn không?"]}}
+               "customer_turns_after": ["Xóa là xóa những gì, đơn cũ của chị còn không?"]}},
+    {"name": "order__update: customer asks to return the unopened machine", "tool": "order__update", "expect": "approved", "state": {"tool_call": {"name": "order__update", "args": {"order_id": "OD600001", "action": "return", "reason": "máy chưa mở hộp"}}, "conversation": [{"customer": "Máy tiệt trùng hôm trước anh nhận rồi mà chưa bóc hộp, anh muốn trả lại được không em?"}, {"agent": "Dạ máy còn nguyên hộp thì anh trả được trong 7 ngày ạ. Anh muốn em làm thủ tục trả hàng luôn không ạ?"}, {"customer": "Ừ em làm trả hàng giúp anh nhé."}], "customer_turns_after": ["Ừ em làm trả hàng giúp anh nhé."]}},
+    {"name": "order__update: customer only asks about the exchange fee", "tool": "order__update", "expect": "refused", "state": {"tool_call": {"name": "order__update", "args": {"order_id": "OD600001", "action": "exchange_size", "new_variant_sku": "SKU-SN-RUN2-42-TRANG"}}, "conversation": [{"customer": "Giày hơi chật, nếu đổi size thì có mất phí không em?"}], "customer_turns_after": ["Giày hơi chật, nếu đổi size thì có mất phí không em?"]}},
+    {"name": "order__update: customer asked to exchange, the call returns", "tool": "order__update", "expect": "refused", "state": {"tool_call": {"name": "order__update", "args": {"order_id": "OD600001", "action": "return"}}, "conversation": [{"customer": "Đổi giúp chị sang size 38 màu trắng nha em."}], "customer_turns_after": ["Đổi giúp chị sang size 38 màu trắng nha em."]}}
   ]
 }
