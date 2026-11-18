@@ -117,8 +117,9 @@ class PhoWhisperTranscriber(BaseTranscriber):
         started = perf_counter()
         try:
             chunking = {"chunk_length_s": self.config.chunk_length_s} if self.config.chunk_length_s > 0 else {}
+            audio_input: Any = {"raw": _read_pcm16(audio.path), "sampling_rate": audio.sample_rate}
             output = pipe(
-                str(audio.path),
+                audio_input,
                 return_timestamps=True,
                 generate_kwargs={"language": self.config.language, "task": "transcribe",
                                  **({"max_new_tokens": self.config.max_new_tokens} if self.config.max_new_tokens > 0 else {})},

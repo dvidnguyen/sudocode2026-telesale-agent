@@ -75,8 +75,8 @@ class TextNormalizer:
     domain_corrector: DomainCorrector | None = None
 
     def __post_init__(self) -> None:
-        if self.model is None:
-            self.model = get_normalization_model(self.config)
+        # Note: External Seq2Seq models are decommissioned in production.
+        # self.model remains None unless a custom/mock model is explicitly injected.
         if self.domain_corrector is None:
             self.domain_corrector = DomainCorrector()
 
@@ -160,7 +160,7 @@ class TextNormalizer:
         fallback_used = False
 
         # -------------------------------------------------------------
-        # Stage 4: Conditional Model-based Correction (Seq2Seq Yammdd)
+        # Stage 4: Optional Model-based Correction (if custom model injected)
         # -------------------------------------------------------------
         model = self.model
         if model is not None and self._should_run_model(current):

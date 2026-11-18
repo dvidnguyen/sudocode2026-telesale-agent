@@ -14,11 +14,11 @@ Vietnamese chat well; a wrong rewrite is worse than none.
 - Idempotent: `normalize_text(normalize_text(x)) == normalize_text(x)`. PII tokens (`[PHONE_1]`,
   `[ADDRESS_1]`) and the closing cue are left as they are.
 
-One function for both channels (chat text and ASR transcripts), in this order:
-teencode (rules here) -> core.normalization (core.speech ITN for money / phone / order id / date / time /
-area / COD / product names, domain correction, seq2seq only for text without diacritics, literal checks)
--> remaining number words -> units (`m²` -> `m2`). Callers run it BEFORE PII redaction, so a phone said in
-words ("không chín một bảy...") becomes digits and gets masked.
+# One function for both channels (chat text and ASR transcripts), in this order:
+# teencode (rules here) -> core.normalization (core.speech ITN for money / phone / order id / date / time /
+# area / COD / product names, domain correction, phonetic entity matching, literal checks)
+# -> remaining number words -> units (`m²` -> `m2`). Callers run it BEFORE PII redaction, so a phone said in
+# words ("không chín một bảy...") becomes digits and gets masked.
 """
 
 from __future__ import annotations
@@ -64,6 +64,10 @@ def _teencode(text: str) -> str:
         low = tok.lower()
         if len(tok) >= 2 and tok.isupper():
             return tok  # "DC inverter", "USB", "COD": a code, not chat shorthand
+        if low in ("dc", "đc"):
+            after_tail = text[m.end():m.end() + 15]
+            if re.match(r"^\s+(?:inverter|invester|motor|động cơ)\b", after_tail, re.I):
+                return "DC"
         if low in _GUARDED:
             before = text[max(0, m.start() - 2):m.start()]
             after = text[m.end():m.end() + 2]
@@ -175,23 +179,12 @@ def _units(text: str) -> str:
 # ----------------------------------------------------------------------------- entry point
 @lru_cache(maxsize=1)
 def _pipeline():
-    """core.normalization.TextNormalizer, built once. The seq2seq model (yammdd, ~800 MB, text without
-    diacritics only) is OFF unless HARNESS_NORMALIZATION_MODEL=on: on the test-set chat turns it wrote
-    "lát" as a swear word, "nghe máy" as "nghe mày", "tắt" as "tốt" and "kg" as "không" (2026-11-12,
-    data/asr_team/runs/normalize_check.json); the agent LLM reads unaccented chat well enough."""
+    """core.normalization.TextNormalizer, built once without seq2seq model.
+    The pipeline runs deterministic ITN, Domain Correction, and Phonetic Entity Matching."""
     from core.normalization.config import NormalizationConfig
-    from core.normalization.model import ModelNormalizationResult
     from core.normalization.normalizer import TextNormalizer
 
-    if os.getenv("HARNESS_NORMALIZATION_MODEL", "off").lower() in ("off", "0", "false"):
-        class _NoModel:
-            model_name = "off"
-
-            def normalize(self, text: str) -> ModelNormalizationResult:
-                return ModelNormalizationResult(text=text, success=True, model_used=False)
-
-        return TextNormalizer(NormalizationConfig(), model=_NoModel())
-    return TextNormalizer()
+    return TextNormalizer(NormalizationConfig(), model=None)
 
 
 def _input_pipeline(text: str) -> str:

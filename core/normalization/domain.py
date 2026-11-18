@@ -39,19 +39,58 @@ class DomainLexicon:
         self.asr_correction_map: dict[str, str] = {
             "xiao mi": "Xiaomi",
             "xao mi": "Xiaomi",
+            "sao mi": "Xiaomi",
+            "sau mi": "Xiaomi",
+            "xào mi": "Xiaomi",
             "e pia": "AirPure",
             "e pia x": "AirPure X",
             "e pia y": "AirPure Y",
             "e pia mi ni": "AirPure Mini",
+            "e pi x": "AirPure X",
+            "e pi y": "AirPure Y",
+            "e pi e": "AirPure Y",
+            "ép bi e": "AirPure Y",
+            "ép pi e": "AirPure Y",
+            "ép bi y": "AirPure Y",
+            "e pi mi ni": "AirPure Mini",
+            "ép bi ni": "AirPure Mini",
+            "ép pi mi ni": "AirPure Mini",
+            "e pi pro": "AirPure Pro",
+            "e pi pờ rồ": "AirPure Pro",
             "ka rô phi": "Karofi",
+            "roca rô phi": "Karofi",
+            "dô ca rô phi": "Karofi",
+            "rô ca rô phi": "Karofi",
+            "ru ca rô phi": "Karofi",
             "kang ga ru": "Kangaroo",
             "săn hao": "Sunhouse",
             "pa na sô níc": "Panasonic",
+            "pan na sô ních": "Panasonic",
+            "panatso nức": "Panasonic",
             "sen cô": "Senko",
+            "sen kô": "Senko",
             "lóc en lóc": "Lock&Lock",
             "phi líp": "Philips",
             "run lai": "RunLite",
+            "giun lai": "RunLite",
+            "rum lai": "RunLite",
+            "rung lai": "RunLite",
+            "jun lai": "RunLite",
+            "trắc kinh": "HikePro",
+            "quanh bờ rếch": "Windbreak",
+            "ùin bếch": "Windbreak",
+            "ùn bếch": "Windbreak",
+            "chích cô": "Chicco",
+            "xe rối bác": "xe đẩy Joie Pact",
+            "xe dôi bắt": "xe đẩy Joie Pact",
+            "dôi bắt": "Joie Pact",
+            "spech cha": "Spectra",
+            "bình pi dơn": "bình Pigeon",
             "cê ô đê": "COD",
+            "xê ô đê": "COD",
+            "seo đê": "COD",
+            "seo đen": "COD",
+            "co đê": "COD",
             "sai zeo": "size L",
             "sai l": "size L",
             "sai m": "size M",
@@ -109,6 +148,21 @@ class DomainCorrector:
             if re.search(pattern, out):
                 out = re.sub(pattern, standard, out)
                 applied.append((sound_err, standard))
+
+        # 1.5. Thử nghiệm Phân tích Âm vị (Phonetic Entity Matching)
+        # Chỉ kích hoạt khi flag HARNESS_PHONETIC_ENTITY_MATCHING=on
+        try:
+            from core.normalization.entity_matching import normalize_with_phonetic_matching, PhoneticMatchingConfig
+            cfg = PhoneticMatchingConfig.from_env()
+            if cfg.enabled:
+                out_phonetic, traces = normalize_with_phonetic_matching(out, config=cfg)
+                if out_phonetic != out:
+                    for tr in traces:
+                        if tr.decision.value == "AUTO_CORRECT" and tr.original != tr.replacement:
+                            applied.append((tr.original, tr.replacement))
+                    out = out_phonetic
+        except Exception as _exc:
+            _LOGGER.debug("Phonetic entity matching skipped or failed: %s", _exc)
 
         # 2. Xử lý ngữ cảnh SIZE: "size m" -> "size M", "size s" -> "size S"
         # Tránh biến 'm' thành 'mình', 's' thành 'sao', 'l' thành 'lớn'

@@ -1,4 +1,4 @@
-"""Vietnamese text normalization powered by local yammdd/vietnamese-error-correction."""
+"""Vietnamese text normalization pipeline (Structured ITN + Domain Correction)."""
 
 from core.normalization.config import NormalizationConfig
 from core.normalization.model import (
@@ -7,7 +7,6 @@ from core.normalization.model import (
     get_normalization_model,
 )
 from core.normalization.normalizer import TextNormalizer, TextNormalizerProtocol
-from core.normalization.providers.yammdd_provider import YammddNormalizer
 from core.normalization.schemas import (
     NormalizationEvent,
     NormalizationResult,
@@ -23,6 +22,5 @@ __all__ = [
     "NormalizationStatus",
     "TextNormalizer",
     "TextNormalizerProtocol",
-    "YammddNormalizer",
     "get_normalization_model",
 ]

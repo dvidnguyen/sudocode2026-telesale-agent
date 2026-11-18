@@ -71,6 +71,19 @@ def parse_number(ws: list[str], i: int) -> tuple[int, int, bool] | None:
     """(value, next index, has_scale) for the number words at i, or None."""
     value, k, last_scale, has_scale = 0, i, None, False
     while True:
+        # Colloquial after millions: e.g. "bốn triệu tám chín mươi" -> 4.890.000đ
+        if last_scale and last_scale >= 1_000_000:
+            d = _digit(ws, k)
+            if d is not None and k + 1 < len(ws):
+                tens = _chunk(ws, k + 1)
+                if tens is not None:
+                    tens_val, tens_k, _ = tens
+                    if 10 <= tens_val <= 99:
+                        value = value + (d * 100 + tens_val) * 1000
+                        k = tens_k
+                        if k < len(ws) and ws[k] in ("nghìn", "ngàn"):
+                            k += 1
+                        break
         got = _chunk(ws, k)
         if got is None:
             if last_scale and k < len(ws) and ws[k] == "rưỡi":
@@ -154,22 +167,40 @@ _QUESTION_END = {None, "đồng", "?", ".", ",", "ạ", "a", "à", "ha", "hả",
 
 
 def _cod_words(ws: list[str], i: int) -> int:
-    """How many words at i spell COD the way people or ASR write it: cê ô đê, xê ô đê, c o d, co đê, cod."""
+    """How many words at i spell COD the way people or ASR write it: cê ô đê, xê ô đê, c o d, co đê, cod, seo đê, seo đen."""
     if ws[i] == "cod":
         return 1
     if ws[i] in ("cê", "xê", "c", "co", "cơ", "sê") and ws[i + 1:i + 2] in (["ô"], ["o"]) \
             and ws[i + 2:i + 3] in (["đê"], ["d"], ["dê"], ["đ"]):
         return 3
-    if ws[i] in ("co", "cô") and ws[i + 1:i + 2] in (["đê"], ["d"]):
+    if ws[i] in ("co", "cô", "seo") and ws[i + 1:i + 2] in (["đê"], ["d"], ["đen"]):
         return 2
+    if i > 0 and ws[i - 1] in ("toán", "nhận", "thanh") and ws[i] == "co":
+        return 1
     return 0
 
 
 def _order_prefix(ws: list[str], i: int) -> int:
-    """Words at i that say the order-id prefix: ô đê, o đê, od."""
+    """Words at i that say the order-id prefix: ô đê, o đê, od, ô d, o d, ồ đê, ồ d."""
     if ws[i] == "od":
         return 1
-    return 2 if ws[i:i + 2] in (["ô", "đê"], ["o", "đê"]) else 0
+    return 2 if ws[i:i + 2] in (["ô", "đê"], ["o", "đê"], ["ô", "d"], ["o", "d"], ["ồ", "đê"], ["ồ", "d"]) else 0
+
+
+def _clean_asr_noise(text: str) -> str:
+    # Collapse repetitive word loops (excluding digits in phone numbers / amounts)
+    # "nhẫn nhẫn nhẫn..." -> "nhẫn"
+    def _collapse(m: re.Match) -> str:
+        word = m.group(1).lower()
+        if word in DIGIT or word in ("không", "linh", "lẻ", "chục", "trăm", "nghìn", "ngàn", "triệu"):
+            return m.group(0)
+        return m.group(1)
+
+    text = re.sub(r"\b(\w+)(?:\s+\1){3,}\b", _collapse, text)
+    # Collapse trailing ASR hallucination loops: "a... t. t. t. t." -> ""
+    text = re.sub(r"(?:\s*[a-z]\s*\.){4,}", "", text)
+    text = re.sub(r"\.{4,}", "...", text)
+    return text
 
 
 def _fmt_money(v: int) -> str:
@@ -180,6 +211,7 @@ def _fmt_money(v: int) -> str:
 
 def itn(text: str) -> str:
     """Rewrite spoken numbers, codes and product names in text to their written form."""
+    text = _clean_asr_noise(text)
     toks = [(m.group(0).lower(), m.start(), m.end()) for m in _TOKEN.finditer(text)]
     ws = [t[0] for t in toks]
     table = rewrites()
@@ -197,10 +229,31 @@ def itn(text: str) -> str:
             i += n + 1 if promo else n
             continue
         # order id: "ô đê" + number
-        if (n := _order_prefix(ws, i)) and (got := parse_number(ws, i + n)):
-            edits.append((i, got[1], f"OD{got[0]}"))
-            i = got[1]
-            continue
+        if (n := _order_prefix(ws, i)):
+            got = parse_number(ws, i + n)
+            if got:
+                edits.append((i, got[1], f"OD{got[0]}"))
+                i = got[1]
+                continue
+            # digit-by-digit: e.g. "sáu không không không không..."
+            j = i + n
+            digits = []
+            while j < len(ws) and (ws[j] in DIGIT or ws[j] in ("không", "mười")):
+                if ws[j] in DIGIT:
+                    digits.append(str(DIGIT[ws[j]]))
+                    j += 1
+                elif ws[j] == "không":
+                    digits.append("0")
+                    j += 1
+                elif ws[j] == "mười":
+                    digits.append("10")
+                    j += 1
+                else:
+                    break
+            if len(digits) >= 4:
+                edits.append((i, j, f"OD{''.join(digits)}"))
+                i = j
+                continue
         # lexicon phrases, longest first
         hit = next(((n, table[tuple(ws[i:i + n])]) for n in range(min(longest, len(ws) - i), 1, -1)
                     if tuple(ws[i:i + n]) in table), None)

@@ -99,18 +99,15 @@ Lỗi cụ thể của `StructuredITN`:
 
 Vì thế bước ② gọi `core.speech.itn`. `StructuredITN` vẫn giữ trong repo, cùng test của nó. Phần đổi số của C2 vẫn chạy ở bước ③, nhưng chỉ lo những số mà `core.speech` để nguyên.
 
-### 5.2 Model seq2seq (yammdd) mặc định tắt
-Model này thêm dấu cho chat không dấu. Bật thử trên 22 lượt chat không dấu của bộ test, nó **viết sai nghiêm trọng**:
+### 5.2 Model seq2seq (yammdd) đã được loại bỏ hoàn toàn
+Model này trước đây được dùng để thêm dấu cho chat không dấu. Tuy nhiên trong thực nghiệm trên tập test, nó **gây sai lệch ngữ nghĩa nghiêm trọng**:
 - "lát có ai gọi" → chèn từ tục;
 - "nghe máy" → "nghe mày";
 - "hẹn giờ tắt" → "hẹn giờ tốt";
 - "bn kg" → "bao nhiêu không".
 
-Bước kiểm literal chỉ bảo vệ số và mã, không bảo vệ chữ. Lần nạp đầu còn mất 5,6 s. Trong khi đó LLM của agent đọc chat không dấu đủ tốt.
-
-Cách bật lại: `HARNESS_NORMALIZATION_MODEL=on`. Kết quả khi bật lưu ở `data/asr_team/runs/normalize_check_model_on.json`.
-
-Model cũng **chỉ được chạy khi text thật sự thiếu dấu**: tỷ lệ từ có dấu < 0,2, hoặc có từ teencode và < 0,45. Trước đây chỉ cần có "nha", "shop" hay "e" là model chạy, nên 197/485 lượt text ASR có dấu bị kích hoạt. Giờ là 0.
+Lần nạp đầu còn mất 5,6 s và mỗi lượt suy luận mất 1,5–2,5 s trên CPU. Trong khi đó LLM của agent đọc chat không dấu và teencode đã rất tốt.
+Vì vậy, bước model yammdd đã được **loại bỏ hoàn toàn khỏi luồng xử lý**. Pipeline hiện tại chạy 100% logic xác định (deterministic) gồm Teencode, Speech ITN, Domain Correction và Phonetic G2P Entity Matching với thời gian xử lý cực nhanh (< 1,2 ms).
 
 ### 5.3 Chuẩn hóa trước, che PII sau
 `pii.redact` chỉ bắt chuỗi chữ số. Nếu che trước rồi mới chuẩn hóa, SĐT đọc bằng chữ sẽ lọt lên LLM và vào bộ nhớ. Đã đổi thứ tự ở cả `CallAgent.respond_stream` (`app.py`) lẫn `perceive` (`core/loop/nodes.py`). Có test: `test_perceive_masks_a_phone_said_in_words`.

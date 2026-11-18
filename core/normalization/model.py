@@ -25,14 +25,24 @@ class BaseTextNormalizationModel(Protocol):
         ...
 
 
+class NoOpNormalizationModel:
+    model_name: str = "none"
+
+    def normalize(self, text: str) -> ModelNormalizationResult:
+        return ModelNormalizationResult(
+            text=text,
+            success=True,
+            model_used=False,
+            latency_ms=0.0,
+            device="cpu",
+        )
+
+
 def get_normalization_model(
     config: NormalizationConfig | None = None,
 ) -> BaseTextNormalizationModel:
-    """Factory to instantiate the Yammdd normalization model provider."""
-    cfg = config or NormalizationConfig.from_env()
-    from core.normalization.providers.yammdd_provider import YammddNormalizer
-
-    return YammddNormalizer(cfg)
+    """Return a no-op normalization model as external Seq2Seq models have been removed."""
+    return NoOpNormalizationModel()
 
 
 # Alias for backward compatibility if referenced

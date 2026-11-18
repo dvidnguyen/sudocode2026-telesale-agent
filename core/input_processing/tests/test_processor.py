@@ -15,11 +15,10 @@ from core.asr.schemas import ASRErrorInfo, ASRResult
 from core.input_processing.processor import InputProcessor
 from core.normalization.config import NormalizationConfig
 from core.normalization.normalizer import TextNormalizer
-from core.normalization.providers.yammdd_provider import YammddNormalizer
 
 
 class FakeNormalizationModel:
-    model_name = "yammdd/vietnamese-error-correction"
+    model_name = "mock_model"
 
     def normalize(self, text: str):
         from core.normalization.model import ModelNormalizationResult
@@ -135,26 +134,14 @@ def test_audio_error_is_returned_without_normalization(tmp_path: Path) -> None:
     assert result.error.source == "asr"
 
 
-def test_text_and_audio_use_local_yammdd_through_normalizer(
+def test_text_and_audio_use_model_through_normalizer(
     tmp_path: Path,
 ) -> None:
-    if torch is None:
-        pytest.skip("torch is required for mocked tensor generation in this test")
     raw = "e muon mua 2 sp gia 500k"
     expected = "Em muốn mua 2 sản phẩm giá 500k"
 
-    mock_tokenizer = MagicMock()
-    mock_tokenizer.return_value = {"input_ids": torch.tensor([[1, 2, 3]])}
-    mock_tokenizer.decode.return_value = expected
-
-    mock_model = MagicMock()
-    mock_model.generate.return_value = torch.tensor([[1, 2, 3]])
-
     config = NormalizationConfig(enable_domain_correction=False, enable_itn=False)
-    normalizer_model = YammddNormalizer(config)
-    normalizer_model._tokenizer = mock_tokenizer
-    normalizer_model._model = mock_model
-    normalizer_model._resolved_device = "cpu"
+    normalizer_model = FakeNormalizationModel()
 
     processor = InputProcessor(
         normalizer=TextNormalizer(config, normalizer_model),
@@ -168,11 +155,8 @@ def test_text_and_audio_use_local_yammdd_through_normalizer(
 
     assert from_text.normalized_text == expected
     assert from_audio.normalized_text == expected
-    assert from_text.metadata["provider"] == "yammdd"
-    assert from_audio.metadata["provider"] == "yammdd"
-    assert from_text.metadata["model"] == "yammdd/vietnamese-error-correction"
-    assert from_audio.metadata["model"] == "yammdd/vietnamese-error-correction"
-    assert mock_model.generate.call_count == 2
+    assert from_text.metadata["model"] == "none"
+    assert from_audio.metadata["model"] == "none"
     assert from_audio.metadata["asr"] == {"model": "fake"}
 
 
