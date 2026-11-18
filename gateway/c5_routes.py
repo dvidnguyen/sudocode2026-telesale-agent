@@ -404,8 +404,12 @@ async def list_candidates(
             continue
         if status == "published" and not is_pub:
             continue
-        if category != "all" and r["category"] != category:
-            continue
+        if category != "all":
+            if category == "knowledge_gap":
+                if r["category"] not in ("knowledge_gap", "handoff"):
+                    continue
+            elif r["category"] != category:
+                continue
         question_text = None if r["question_missing_reason"] else r["question"]
         if needle and needle not in f"{cid} {question_text or ''} {r['scenario'] or ''} {r['rationale'] or ''}".casefold():
             continue

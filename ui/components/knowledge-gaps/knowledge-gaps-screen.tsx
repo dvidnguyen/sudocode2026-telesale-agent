@@ -127,7 +127,9 @@ export function KnowledgeGapsScreen() {
               <Tile
                 label="Đã phân loại"
                 value={data.summary.gaps.reviewed}
-                hint={`${data.summary.gaps.by_category.knowledge_gap} bổ sung tài liệu, ${data.summary.gaps.by_category.tool} lỗi tra cứu`}
+                hint={`${
+                  data.summary.gaps.by_category.knowledge_gap + (data.summary.gaps.by_category.handoff ?? 0)
+                } thiếu thông tin, ${data.summary.gaps.by_category.tool} lỗi tra cứu`}
               />
               <Tile
                 label="Đã cập nhật vào sổ tay"

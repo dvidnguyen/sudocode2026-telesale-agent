@@ -430,3 +430,30 @@ def test_c5_candidate_context_ui_eval_and_qt06(c5_client):
     ubody = ctx_ui.json()
     assert ubody["available"] is True and ubody["source_kind"] == "ui" and ubody["highlight_turns"] == [1]
     assert ubody["turns"][0]["feedback"]["vote"] == "down"
+
+
+def test_knowledge_gap_filter_includes_handoff_without_requiring_publish_source(c5_client):
+    client, _app, _root = c5_client
+    started = client.post("/calls", json={"identity": {"phone": "0984726714"}}).json()
+    sid = started["session_id"]
+    with client.stream("POST", f"/calls/{sid}/turns", json={"text": "Bé sơ sinh dị ứng dùng máy này được không?"}) as r:
+        assert r.status_code == 200
+        _ = list(r.iter_lines())
+    fb = client.post(
+        f"/calls/{sid}/turns/1/feedback",
+        json={"vote": "down", "reason": "thieu_kien_thuc", "create_gap": True},
+    ).json()
+    handoff_id = fb["proposed_case_id"]
+    client.post(f"/calls/{sid}/end")
+
+    # Reviewing the handoff sub-mode inside Thiếu thông tin succeeds without fake answer/source
+    rev = client.post(
+        f"/c5/candidates/{handoff_id}/review",
+        json={"category": "handoff", "rationale": "Thiếu thông tin y tế, cần chuyển nhân viên chuyên môn."},
+    )
+    assert rev.status_code == 200 and rev.json()["category"] == "handoff"
+
+    # Filtering by knowledge_gap includes both knowledge_gap and handoff rows
+    filtered = client.get("/c5/candidates?category=knowledge_gap").json()["candidates"]
+    assert any(c["id"] == handoff_id and c["category"] == "handoff" for c in filtered)
+

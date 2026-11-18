@@ -244,7 +244,8 @@ export type Promotion = { promo_code: string; name: string; applies_to: string[]
 export type Catalog = { products: Product[]; promotions: Promotion[]; inventory: { reference_date: string; rule: string; events: Record<string, unknown>[] } }
 
 // C.5 Knowledge Gap Loop & Feedback (gateway/c5_routes.py)
-export type C5Category = "knowledge_gap" | "retrieval" | "tool" | "unclear" | "handoff"
+export type C5PrimaryCategory = "knowledge_gap" | "retrieval" | "tool" | "unclear"
+export type C5Category = C5PrimaryCategory | "handoff"
 
 export type C5FeedbackSummary = {
   up: number

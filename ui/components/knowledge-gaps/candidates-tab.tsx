@@ -19,21 +19,27 @@ import { ApiError, getC5CandidateContext, publishC5Candidate, reviewC5Candidate 
 import {
   C5_CATEGORY_LABEL,
   C5_CATEGORY_VARIANT,
+  C5_PRIMARY_CATEGORY_LABEL,
   FEEDBACK_REASON_LABEL,
   OUTCOME_LABEL,
   humanRouteLabel,
   sourceOriginLabel,
 } from "@/lib/format"
-import type { C5Candidate, C5CandidateContext, C5Category, C5PublishResult } from "@/lib/types"
+import type { C5Candidate, C5CandidateContext, C5Category, C5PrimaryCategory, C5PublishResult } from "@/lib/types"
 
-const CATEGORIES: C5Category[] = ["knowledge_gap", "retrieval", "tool", "unclear", "handoff"]
+const PRIMARY_CATEGORIES: C5PrimaryCategory[] = ["knowledge_gap", "retrieval", "tool", "unclear"]
 
-const CATEGORY_HINT: Record<C5Category, string> = {
-  knowledge_gap: "Chỉ chọn và đưa vào sổ tay khi tài liệu hãng thật sự thiếu và có nguồn xác thực rõ ràng.",
+const CATEGORY_HINT: Record<C5PrimaryCategory, string> = {
+  knowledge_gap:
+    "Chọn khi tài liệu hiện tại chưa đủ thông tin (thông số sản phẩm, chính sách, y tế hoặc kênh hỗ trợ trực tiếp).",
   retrieval: "Chọn khi tài liệu đã có sẵn trong kho nhưng trợ lý tìm chưa trúng ở lượt này.",
   tool: "Chọn khi lỗi nằm ở bước tra giá, kiểm kho hoặc gõ sai mã sản phẩm — không đưa giá cố định vào sổ tay.",
-  unclear: "Chọn khi câu hỏi chưa rõ ngữ cảnh, khách mặc cả so giá, hoặc thông tin hãng chủ đích không công bố.",
-  handoff: "Chọn cho các câu hỏi y tế, dị ứng hoặc khách yêu cầu gặp nhân viên trực tiếp.",
+  unclear: "Chọn khi câu hỏi chưa rõ ngữ cảnh, khách mặc cả so giá, câu xã giao hoặc trùng chủ đề đã bổ sung.",
+}
+
+function toPrimaryCategory(category: C5Category | null): C5PrimaryCategory {
+  if (!category || category === "handoff") return "knowledge_gap"
+  return category
 }
 
 const STATUS_FILTER = {
@@ -280,7 +286,10 @@ function CandidateSheet({
   onClose: () => void
   onError: (msg: string) => void
 }) {
-  const [category, setCategory] = React.useState<C5Category>(candidate.category ?? "knowledge_gap")
+  const [category, setCategory] = React.useState<C5PrimaryCategory>(toPrimaryCategory(candidate.category))
+  const [missingMode, setMissingMode] = React.useState<"publishable" | "handoff">(
+    candidate.category === "handoff" ? "handoff" : "publishable",
+  )
   const [rationale, setRationale] = React.useState(candidate.rationale ?? "")
   const [answer, setAnswer] = React.useState(candidate.answer ?? "")
   const [source, setSource] = React.useState(candidate.source ?? "")
@@ -303,18 +312,22 @@ function CandidateSheet({
     }
   }, [candidate.id])
 
+  const needsDoc = category === "knowledge_gap" && missingMode === "publishable"
+
   async function submitReview() {
     if (!rationale.trim()) return
+    const backendCategory: C5Category =
+      category === "knowledge_gap" && missingMode === "handoff" ? "handoff" : category
     setBusy(true)
     try {
       await reviewC5Candidate(candidate.id, {
-        category,
+        category: backendCategory,
         rationale: rationale.trim(),
-        answer: category === "knowledge_gap" ? answer.trim() : undefined,
-        source: category === "knowledge_gap" ? source.trim() : undefined,
+        answer: backendCategory === "knowledge_gap" ? answer.trim() : undefined,
+        source: backendCategory === "knowledge_gap" ? source.trim() : undefined,
       })
       onReviewed()
-      if (category !== "knowledge_gap") onClose()
+      if (backendCategory !== "knowledge_gap") onClose()
     } catch (e) {
       onError(e instanceof ApiError ? e.message : "Không thể lưu phân loại.")
     } finally {
@@ -357,6 +370,7 @@ function CandidateSheet({
                 <Badge variant={C5_CATEGORY_VARIANT[candidate.category ?? "unclear"]}>
                   {C5_CATEGORY_LABEL[candidate.category ?? "unclear"]}
                 </Badge>
+                {candidate.category === "handoff" ? <Badge variant="outline">Chuyển nhân viên</Badge> : null}
                 {candidate.published ? <Badge variant="secondary">Đã cập nhật vào sổ tay</Badge> : null}
                 <span className="text-xs text-muted-foreground">Người duyệt: {candidate.reviewer ?? "Hệ thống"}</span>
               </div>
@@ -382,18 +396,18 @@ function CandidateSheet({
               <Field>
                 <FieldLabel htmlFor="c5-cat">Phân loại nguyên nhân</FieldLabel>
                 <Select
-                  items={C5_CATEGORY_LABEL}
+                  items={C5_PRIMARY_CATEGORY_LABEL}
                   value={category}
-                  onValueChange={(v) => v && setCategory(v as C5Category)}
+                  onValueChange={(v) => v && setCategory(v as C5PrimaryCategory)}
                 >
                   <SelectTrigger id="c5-cat" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      {CATEGORIES.map((c) => (
+                      {PRIMARY_CATEGORIES.map((c) => (
                         <SelectItem key={c} value={c}>
-                          {C5_CATEGORY_LABEL[c]}
+                          {C5_PRIMARY_CATEGORY_LABEL[c]}
                         </SelectItem>
                       ))}
                     </SelectGroup>
@@ -401,6 +415,45 @@ function CandidateSheet({
                 </Select>
                 <FieldDescription>{CATEGORY_HINT[category]}</FieldDescription>
               </Field>
+              {category === "knowledge_gap" ? (
+                <Field>
+                  <FieldLabel>Cách xử lý thiếu thông tin</FieldLabel>
+                  <div className="grid gap-2">
+                    <button
+                      type="button"
+                      aria-pressed={missingMode === "publishable"}
+                      onClick={() => setMissingMode("publishable")}
+                      className={
+                        missingMode === "publishable"
+                          ? "rounded-lg border border-primary bg-primary/5 p-2.5 text-left transition-colors"
+                          : "rounded-lg border p-2.5 text-left transition-colors hover:bg-muted/40"
+                      }
+                    >
+                      <p className="text-xs font-semibold text-foreground">Bổ sung vào sổ tay (đã có nguồn hãng)</p>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        Viết câu trả lời chuẩn và nguồn đối chiếu để đưa vào kho tìm kiếm cho trợ lý tự trả lời.
+                      </p>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={missingMode === "handoff"}
+                      onClick={() => setMissingMode("handoff")}
+                      className={
+                        missingMode === "handoff"
+                          ? "rounded-lg border border-primary bg-primary/5 p-2.5 text-left transition-colors"
+                          : "rounded-lg border p-2.5 text-left transition-colors hover:bg-muted/40"
+                      }
+                    >
+                      <p className="text-xs font-semibold text-foreground">
+                        Chưa có nguồn hoặc chuyển nhân viên chuyên môn
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        Dùng cho thiếu thông tin y tế, dị ứng hoặc xin số hotline — ghi nhận thiếu nhưng không nạp vào sổ tay.
+                      </p>
+                    </button>
+                  </div>
+                </Field>
+              ) : null}
               <Field>
                 <FieldLabel htmlFor="c5-rationale">Lý do và kết luận</FieldLabel>
                 <Textarea
@@ -411,7 +464,7 @@ function CandidateSheet({
                   placeholder="Nêu rõ lý do phân loại dựa theo cuộc trò chuyện bên trái..."
                 />
               </Field>
-              {category === "knowledge_gap" ? (
+              {needsDoc ? (
                 <>
                   <Field>
                     <FieldLabel htmlFor="c5-answer">Câu trả lời chuẩn bổ sung cho trợ lý</FieldLabel>
@@ -446,7 +499,7 @@ function CandidateSheet({
                   busy ||
                   !candidate.reviewable ||
                   !rationale.trim() ||
-                  (category === "knowledge_gap" && (!answer.trim() || !source.trim()))
+                  (needsDoc && (!answer.trim() || !source.trim()))
                 }
               >
                 {busy ? <Spinner data-icon="inline-start" /> : <CheckCircle2 data-icon="inline-start" />}
@@ -478,16 +531,118 @@ export function CandidatesTab({
 }) {
   const [status, setStatus] = React.useState("all")
   const [category, setCategory] = React.useState("all")
+  const [th1View, setTh1View] = React.useState<"all" | "doc" | "handoff">("all")
   const [q, setQ] = React.useState("")
   const [selected, setSelected] = React.useState<C5Candidate | null>(null)
 
-  const catItems = { all: "Mọi phân loại", ...C5_CATEGORY_LABEL }
+  const counts = React.useMemo(() => {
+    let pending = 0
+    let doc = 0
+    let handoff = 0
+    let retrieval = 0
+    let tool = 0
+    let unclear = 0
+    for (const c of candidates) {
+      if (!c.approved) {
+        pending += 1
+        continue
+      }
+      if (c.category === "knowledge_gap") doc += 1
+      else if (c.category === "handoff") handoff += 1
+      else if (c.category === "retrieval") retrieval += 1
+      else if (c.category === "tool") tool += 1
+      else if (c.category === "unclear") unclear += 1
+    }
+    return { pending, doc, handoff, knowledge_gap: doc + handoff, retrieval, tool, unclear }
+  }, [candidates])
+
+  const caseCards: {
+    key: "pending" | C5PrimaryCategory
+    title: string
+    count: number
+    subline: string
+    rule: string
+  }[] = [
+    {
+      key: "pending",
+      title: "Chờ phân loại",
+      count: counts.pending,
+      subline: "Câu hỏi mới chưa kiểm tra",
+      rule: "Các câu hỏi đang chờ duyệt. Bấm vào từng dòng để phân loại vào 1 trong 4 nhóm từ TH1 đến TH4.",
+    },
+    {
+      key: "knowledge_gap",
+      title: "TH1: Thiếu thông tin",
+      count: counts.knowledge_gap,
+      subline: `${counts.doc} sổ tay, ${counts.handoff} chuyển nhân viên`,
+      rule: "Tài liệu hiện chưa đủ thông tin. Nếu có nguồn hãng thì bổ sung vào sổ tay; nếu chưa có nguồn hoặc là ca y tế, dị ứng, hotline thì chuyển nhân viên.",
+    },
+    {
+      key: "retrieval",
+      title: "TH2: Tìm nhầm tài liệu",
+      count: counts.retrieval,
+      subline: "Đã có sẵn, cần chỉnh tìm kiếm",
+      rule: "Thông tin đã có trong tài liệu gốc nhưng trợ lý tìm chưa trúng ở lượt nói đó. Không viết thêm bài mới để tránh trùng lặp.",
+    },
+    {
+      key: "tool",
+      title: "TH3: Lỗi công cụ tra cứu",
+      count: counts.tool,
+      subline: "Lỗi tra giá, tồn kho, sai mã",
+      rule: "Lỗi nằm ở bước tra giá, kiểm kho hoặc gõ sai mã sản phẩm. Không lưu giá hay tồn kho cố định vào sổ tay.",
+    },
+    {
+      key: "unclear",
+      title: "TH4: Ngoài phạm vi",
+      count: counts.unclear,
+      subline: "Mặc cả, hẹn gọi lại, câu trùng",
+      rule: "Các câu hỏi mặc cả so giá, hẹn gọi lại hoặc câu trùng lặp chủ đề đã được bổ sung trước đó.",
+    },
+  ]
+
+  function resetAllFilters() {
+    setStatus("all")
+    setCategory("all")
+    setTh1View("all")
+  }
+
+  function toggleCaseCard(key: "pending" | C5PrimaryCategory) {
+    const isPendingActive = key === "pending" && status === "pending" && category === "all"
+    const isCatActive = key !== "pending" && category === key && status === "all"
+    if (isPendingActive || isCatActive) {
+      resetAllFilters()
+      return
+    }
+    if (key === "pending") {
+      setStatus("pending")
+      setCategory("all")
+      setTh1View("all")
+      return
+    }
+    setCategory(key)
+    setStatus("all")
+    setTh1View("all")
+  }
+
+  const activeCard = caseCards.find((card) =>
+    card.key === "pending" ? status === "pending" && category === "all" : category === card.key,
+  )
+
+  const catItems = { all: "Mọi phân loại", ...C5_PRIMARY_CATEGORY_LABEL }
   const needle = q.trim().toLowerCase()
   const shown = candidates.filter((c) => {
     if (status === "pending" && c.approved) return false
     if (status === "reviewed" && (!c.approved || c.published)) return false
     if (status === "published" && !c.published) return false
-    if (category !== "all" && c.category !== category) return false
+    if (category !== "all") {
+      if (category === "knowledge_gap") {
+        if (c.category !== "knowledge_gap" && c.category !== "handoff") return false
+        if (th1View === "doc" && c.category !== "knowledge_gap") return false
+        if (th1View === "handoff" && c.category !== "handoff") return false
+      } else if (c.category !== category) {
+        return false
+      }
+    }
     if (needle && !`${c.id} ${c.question ?? ""} ${c.scenario ?? ""} ${c.rationale ?? ""}`.toLowerCase().includes(needle)) {
       return false
     }
@@ -496,7 +651,87 @@ export function CandidatesTab({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-2 md:grid-cols-[1fr_200px_190px]">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-medium text-muted-foreground">Quản lý nhanh theo từng trường hợp</p>
+          <Button
+            type="button"
+            size="xs"
+            variant={status === "all" && category === "all" ? "secondary" : "ghost"}
+            onClick={resetAllFilters}
+          >
+            Xem tất cả ({candidates.length})
+          </Button>
+        </div>
+
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {caseCards.map((card) => {
+            const isActive =
+              card.key === "pending" ? status === "pending" && category === "all" : category === card.key
+            const isPendingHighlight = card.key === "pending" && card.count > 0 && !isActive
+            return (
+              <button
+                key={card.key}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => toggleCaseCard(card.key)}
+                className={
+                  isActive
+                    ? "flex flex-col justify-between gap-1.5 rounded-lg border-2 border-primary bg-primary/5 p-3 text-left transition-colors"
+                    : isPendingHighlight
+                      ? "flex flex-col justify-between gap-1.5 rounded-lg border border-amber-500/50 bg-amber-500/5 p-3 text-left transition-colors hover:bg-amber-500/10"
+                      : "flex flex-col justify-between gap-1.5 rounded-lg border bg-card p-3 text-left transition-colors hover:bg-muted/40"
+                }
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-xs font-semibold leading-snug text-foreground">{card.title}</span>
+                  <span className="text-base leading-none font-semibold tabular-nums text-foreground">{card.count}</span>
+                </div>
+                <p className="text-[11px] leading-snug text-muted-foreground">{card.subline}</p>
+              </button>
+            )
+          })}
+        </div>
+
+        {activeCard ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-xs">
+            <div className="min-w-0 flex-1">
+              <span className="font-semibold text-foreground">{activeCard.title}: </span>
+              <span className="text-muted-foreground">{activeCard.rule}</span>
+            </div>
+            {category === "knowledge_gap" ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={th1View === "all" ? "secondary" : "outline"}
+                  onClick={() => setTh1View("all")}
+                >
+                  Tất cả TH1 ({counts.knowledge_gap})
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={th1View === "doc" ? "secondary" : "outline"}
+                  onClick={() => setTh1View("doc")}
+                >
+                  Bổ sung sổ tay ({counts.doc})
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={th1View === "handoff" ? "secondary" : "outline"}
+                  onClick={() => setTh1View("handoff")}
+                >
+                  Chuyển nhân viên ({counts.handoff})
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+
+      <div className="grid gap-2 md:grid-cols-[1fr_200px_210px]">
         <InputGroup>
           <InputGroupAddon>
             <Search />
@@ -523,7 +758,14 @@ export function CandidatesTab({
             </SelectGroup>
           </SelectContent>
         </Select>
-        <Select items={catItems} value={category} onValueChange={(v) => setCategory(v ?? "all")}>
+        <Select
+          items={catItems}
+          value={category}
+          onValueChange={(v) => {
+            setCategory(v ?? "all")
+            setTh1View("all")
+          }}
+        >
           <SelectTrigger className="w-full min-w-0" aria-label="Lọc phân loại">
             <SelectValue />
           </SelectTrigger>
@@ -543,9 +785,9 @@ export function CandidatesTab({
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[46%]">Câu hỏi khách hàng</TableHead>
-              <TableHead className="hidden w-44 lg:table-cell">Nguồn phát hiện</TableHead>
-              <TableHead className="w-40">Phân loại</TableHead>
+              <TableHead className="w-[42%]">Câu hỏi khách hàng</TableHead>
+              <TableHead className="hidden w-40 lg:table-cell">Nguồn phát hiện</TableHead>
+              <TableHead className="w-48">Phân loại</TableHead>
               <TableHead className="hidden w-40 md:table-cell">Trạng thái</TableHead>
               <TableHead className="w-20 text-right">Xem</TableHead>
             </TableRow>
@@ -571,6 +813,8 @@ export function CandidatesTab({
                 <TableCell className="hidden whitespace-normal md:table-cell">
                   {c.published ? (
                     <Badge variant="secondary">Đã đưa vào sổ tay</Badge>
+                  ) : c.approved && c.category === "handoff" ? (
+                    <Badge variant="outline">Chuyển nhân viên</Badge>
                   ) : c.approved ? (
                     <Badge variant="outline">Đã duyệt</Badge>
                   ) : (
