@@ -1,8 +1,5 @@
 from __future__ import annotations
 
-import os
-import pytest
-
 from core.loop.normalize import normalize_text
 from core.normalization.domain import DomainCorrector
 from core.normalization.entity_matching import (
@@ -10,12 +7,8 @@ from core.normalization.entity_matching import (
     DecisionType,
     PhoneticMatchingConfig,
     get_matcher,
-    normalize_with_phonetic_matching,
 )
-from core.normalization.entity_matching.candidate_retriever import CandidateRetriever
 from core.normalization.entity_matching.catalog_aliases import CatalogAliasManager
-from core.normalization.entity_matching.context_scorer import ContextScorer
-from core.normalization.entity_matching.decision_engine import DecisionEngine
 from core.normalization.entity_matching.phonetic_adapter import (
     analyze_English_word,
     analyze_Vietnamese_word,
@@ -24,7 +17,6 @@ from core.normalization.entity_matching.phonetic_adapter import (
 from core.normalization.entity_matching.phonetic_encoder import PhoneticEncoder
 from core.normalization.entity_matching.phonetic_similarity import (
     compute_phonetic_similarity,
-    phoneme_sequence_alignment,
     phoneme_tuple_similarity,
 )
 

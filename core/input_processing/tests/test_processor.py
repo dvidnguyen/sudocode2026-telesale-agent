@@ -2,9 +2,6 @@ from __future__ import annotations
 
 import wave
 from pathlib import Path
-from unittest.mock import MagicMock
-
-import pytest
 
 try:
     import torch
@@ -184,4 +181,3 @@ def test_hybrid_input_processor_full_pipeline(tmp_path: Path) -> None:
     assert "sản phẩm" in text_res.normalized_text or "sp" in text_res.normalized_text
     assert text_res.input_type == "text"
     assert text_res.raw_text == chat_text
-
