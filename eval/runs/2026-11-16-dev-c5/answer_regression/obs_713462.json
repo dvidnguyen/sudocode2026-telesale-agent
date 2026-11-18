@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "observation_id": "1aceccd97acd4de09c505248707f252a",
+  "case_id": "713462453416871620591665301432",
+  "question": "Alo em, hôm trước chị có hỏi con Philips 6.2L đó. Lòng nồi của nó có loại thay thế riêng hông em?",
+  "expected_chunk_id": "TEAMGAP-713462453416871620591665301432",
+  "approved_answer": "Noi chien khong dau Philips 6.2L (SKU-AF-6L) co long noi roi rua may duoc (SP-AF-01) va bao hanh than may 12 thang (BH-01). Trong danh muc phu kien hien tai cua shop chua kinh doanh ma long noi thay the rieng; neu khach can dat linh kien le tu hang thi ghi nhan de nhan vien kiem tra va phan hoi lai.",
+  "approved_source": "BTC-Data-Vong1-TEAMS/catalog/products.csv (SKU-AF-6L, phu-kien) + policy/spec-gia-dung.md (SP-AF-01) + chinh-sach-bao-hanh.md (BH-01) [delegated]",
+  "approved_reviewer": "Huy_AI_delegated",
+  "approval_rationale": "Dev J015 call_2: catalog phu kien hien khong co ma long noi thay the rieng cho Philips 6.2L; bo sung thong tin pham vi phu kien va chinh sach SP-AF-01.",
+  "document_sha256": "7096ff96b6625376fd5f9a359f648b846c45fb6723a98ed86b5d375192b73523",
+  "model": "openai/gpt-4.1-mini",
+  "call_date": "2026-11-16",
+  "backend": "sparse_colbert",
+  "answer": "Dạ, lòng nồi của Philips 6.2L rửa máy được nhưng hiện shop chưa kinh doanh lòng nồi thay thế riêng ạ, nếu chị cần em ghi nhận để nhân viên kiểm tra và phản hồi lại cho chị nhé.",
+  "retrieved_chunk_ids": [
+    "TEAMGAP-713462453416871620591665301432",
+    "FAQ-07",
+    "SP-AF-01",
+    "SP-WF-01"
+  ],
+  "checks": {
+    "answer_nonempty": true,
+    "no_fallback": true,
+    "approved_chunk_retrieved": true
+  },
+  "status": "pending_human_review"
+}

@@ -1,0 +1,168 @@
+import asyncio
+
+from core.voice.asr import Heard, clean
+from core.voice.config import VoiceConfig
+from core.voice.phrases import Phrases, address_of, topic_of
+from core.voice.runtime import VoiceRuntime
+from core.voice.spoken import to_spoken
+
+
+# --- spoken text -------------------------------------------------------------------------------------------------
+def test_spoken_reads_numbers_tokens_and_drops_markup():
+    out = to_spoken("**Giá** AirPure Y: 5.200.000đ, KM còn ạ.\n- giao về [ADDRESS_1]")
+    assert "năm triệu hai trăm nghìn" in out
+    assert "khuyến mãi" in out and "địa chỉ mình đã cho em" in out
+    assert not any(c in out for c in "*[]-\n") and not any(c.isdigit() for c in out)
+
+
+def test_spoken_masked_number_reads_tail_digits():
+    assert to_spoken("số ****6628 ạ") == "số đuôi sáu sáu hai tám ạ"
+
+
+# --- phrases -------------------------------------------------------------------------------------------------------
+def test_hold_names_what_is_checked_and_addresses_the_customer():
+    p = Phrases({"honorific": "chị"})
+    line = p.hold("con AirPure Y bao nhiêu tiền em")
+    assert "giá" in line and "chị" in line
+    assert topic_of("còn màu trắng không em") == "stock"
+    assert topic_of("đơn của anh giao chưa") == "order"
+    assert address_of(None) == "mình"
+
+
+def test_lines_do_not_repeat_back_to_back():
+    p = Phrases(None)
+    seen = [p.hold("giá bao nhiêu") for _ in range(4)]
+    assert all(a != b for a, b in zip(seen, seen[1:]))
+
+
+def test_interjection_reassures_or_acknowledges():
+    p = Phrases({"honorific": "anh"})
+    assert "đang kiểm tra" in p.interjection("alo em ơi lâu vậy")
+    assert "ghi nhận" in p.interjection("à lấy màu trắng nha") or "nghe rồi" in p.interjection("lấy 2 cái")
+
+
+def test_asr_hallucination_is_dropped():
+    assert clean("  Cảm ơn các bạn đã theo dõi ") == ""
+    assert clean("cho anh hỏi giá ") == "cho anh hỏi giá"
+
+
+# --- runtime with fakes -------------------------------------------------------------------------------------------
+class FakeASR:
+    def __init__(self, texts):
+        self.texts = list(texts)
+        self.config = VoiceConfig()
+
+    async def transcribe(self, wav):
+        return Heard(self.texts.pop(0), 5, 1.0)
+
+
+class FakeTTS:
+    sample_rate = 24000
+
+    def __init__(self):
+        self.said = []
+
+    async def stream(self, text):
+        self.said.append(text)
+        yield b"\x01\x00" * 4
+
+    async def cached(self, text):
+        self.said.append(text)
+        return b"\x02\x00" * 4
+
+
+class FakeAgent:
+    def __init__(self, replies, delay=0.0):
+        self.replies, self.delay, self.calls = list(replies), delay, []
+
+    async def respond_stream(self, session_id, text):
+        self.calls.append(text)
+        await asyncio.sleep(self.delay)
+        for piece in self.replies.pop(0):
+            yield piece
+
+
+def _run(gen):
+    async def collect():
+        return [e async for e in gen]
+    return asyncio.run(collect())
+
+
+def test_turn_speaks_reply_in_order_and_reports_latency():
+    agent, tts = FakeAgent([["Dạ, em kiểm tra ngay ạ.", "Giá là 5.200.000đ ạ."]]), FakeTTS()
+    rt = VoiceRuntime(agent, VoiceConfig(hold_after_s=5), asr=FakeASR(["giá bao nhiêu"]), tts=tts)
+    rows = []
+
+    async def on_turn(text, reply, ms):
+        rows.append((text, reply))
+        return {"turn": 1}
+
+    events = _run(rt.turn("s1", b"wav", on_turn=on_turn, speech_end_lag_ms=100))
+    kinds = [(e["type"], e.get("kind")) for e in events if e["type"] in ("say", "transcript", "turn", "done")]
+    assert kinds == [("transcript", None), ("say", "filler"), ("say", "agent"), ("turn", None), ("done", None)]
+    assert tts.said[1] == "Giá là năm triệu hai trăm nghìn ạ."
+    assert rows == [("giá bao nhiêu", "Dạ, em kiểm tra ngay ạ.Giá là 5.200.000đ ạ.")]
+    latency = events[-1]["latency"]
+    assert latency["ttfa_ms"] >= 100 and latency["ttfa_content_ms"] >= latency["ttfa_ms"]
+
+
+def test_slow_turn_says_one_fitted_hold_line():
+    agent = FakeAgent([["Dạ còn hàng ạ."]], delay=0.2)
+    rt = VoiceRuntime(agent, VoiceConfig(hold_after_s=0.05), asr=FakeASR(["còn màu trắng không"]), tts=FakeTTS())
+    says = [e for e in _run(rt.turn("s1", b"wav")) if e["type"] == "say"]
+    assert [s["kind"] for s in says] == ["hold", "agent"]
+    assert "hàng" in says[0]["text"] or "kho" in says[0]["text"]
+
+
+def test_unclear_audio_asks_again_without_calling_the_agent():
+    agent = FakeAgent([])
+    rt = VoiceRuntime(agent, VoiceConfig(), asr=FakeASR([""]), tts=FakeTTS())
+    says = [e for e in _run(rt.turn("s1", b"wav")) if e["type"] == "say"]
+    assert [s["kind"] for s in says] == ["unclear"] and agent.calls == []
+
+
+def test_interjection_is_acknowledged_once_and_becomes_the_next_turn():
+    agent = FakeAgent([["Dạ giá 1.000.000đ ạ."], ["Dạ vâng, màu trắng ạ."]], delay=0.2)
+    rt = VoiceRuntime(agent, VoiceConfig(hold_after_s=5), asr=FakeASR(["giá bao nhiêu", "lấy màu trắng nha"]),
+                      tts=FakeTTS())
+
+    async def scenario():
+        events = []
+
+        async def consume():
+            async for e in rt.turn("s1", b"wav"):
+                events.append(e)
+
+        task = asyncio.create_task(consume())
+        await asyncio.sleep(0.05)
+        result = await rt.interject("s1", b"wav2")
+        await task
+        return events, result
+
+    events, result = asyncio.run(scenario())
+    assert result["queued"] and result["ack"]
+    says = [e["kind"] for e in events if e["type"] == "say"]
+    assert says == ["ack", "agent", "agent"]
+    assert agent.calls == ["giá bao nhiêu", "lấy màu trắng nha"]
+
+
+def test_interjection_without_turn_is_not_queued():
+    rt = VoiceRuntime(FakeAgent([]), VoiceConfig(), asr=FakeASR(["alo"]), tts=FakeTTS())
+    assert asyncio.run(rt.interject("s1", b"wav"))["queued"] is False
+
+
+def test_asr_dot_runs_are_stripped():
+    assert clean("đúng rồi em địa chỉ đó nhé..................... .") == "đúng rồi em địa chỉ đó nhé"
+    assert clean("......") == ""
+
+
+def test_token_cap_follows_utterance_length():
+    from core.voice.asr import token_cap
+    assert token_cap(2.7) == 37 and token_cap(0.3) == 24 and token_cap(60) == 160
+
+
+def test_blank_pieces_are_not_spoken():
+    agent = FakeAgent([["Dạ vâng ạ.", "\n", "  "]])
+    rt = VoiceRuntime(agent, VoiceConfig(hold_after_s=5), asr=FakeASR(["ok em"]), tts=FakeTTS())
+    says = [e["text"] for e in _run(rt.turn("s1", b"wav")) if e["type"] == "say"]
+    assert says == ["Dạ vâng ạ."]

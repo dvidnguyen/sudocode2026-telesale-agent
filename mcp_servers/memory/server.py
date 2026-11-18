@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 import os
 import time
 import unicodedata
@@ -195,5 +196,13 @@ def build_server(memory: LongTermMemory | None = None, extractor: BaseChatModel 
 mcp = build_server()
 
 if __name__ == "__main__":
-    mcp.run("stdio")
+    if sys.platform == "win32":
+        import asyncio
+        import selectors
+
+        # FastMCP's subprocess needs a psycopg-compatible loop without changing the client's loop policy.
+        with asyncio.Runner(loop_factory=lambda: asyncio.SelectorEventLoop(selectors.SelectSelector())) as runner:
+            runner.run(mcp.run_stdio_async())
+    else:
+        mcp.run("stdio")
 

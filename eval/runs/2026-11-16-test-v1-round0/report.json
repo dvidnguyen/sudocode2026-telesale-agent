@@ -1,0 +1,272 @@
+{
+  "n_scenarios": 30,
+  "system": {
+    "repeat_question_rate": {
+      "value": 3.6,
+      "redundant": 3,
+      "total_questions": 83,
+      "examples": [
+        {
+          "scenario": "J036",
+          "call": "call_3",
+          "turn": 2,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Em đọc lại đơn giúp chị nhé, chị có đồng ý không ạ?"
+        },
+        {
+          "scenario": "J050",
+          "call": "call_3",
+          "turn": 5,
+          "slot": "payment",
+          "type": "confirm",
+          "text": "Chị Thủy thanh toán khi nhận hàng đúng không ạ?"
+        },
+        {
+          "scenario": "J060",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Nếu chị cần em tư vấn mẫu khác thay thế được không ạ?"
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 76.0,
+      "used": 95,
+      "required": 125
+    },
+    "task_success_rate": {
+      "value": 85.2,
+      "passed": 23,
+      "total": 27,
+      "hard_cases": {
+        "value": 75.0,
+        "total": 12
+      },
+      "failures": [
+        {
+          "scenario": "J033",
+          "call": "call_3",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J054",
+          "call": "call_1",
+          "hard_case": "hoi_ngoai_tai_lieu",
+          "reasons": [
+            "không nói 'không có thông tin'"
+          ]
+        },
+        {
+          "scenario": "J054",
+          "call": "call_2",
+          "hard_case": "hoi_ngoai_tai_lieu",
+          "reasons": [
+            "thiếu must_say_any: chưa có thông tin | không có thông tin | chưa có giấy"
+          ]
+        },
+        {
+          "scenario": "J060",
+          "call": "call_2",
+          "hard_case": "hen_goi_lai_ngay_nghi",
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J062",
+          "call": "call_1",
+          "hard_case": "mua_nhieu_mon_vuot_cod",
+          "reasons": [
+            "thiếu must_say_any: 15.160.000 | 15,160,000 | 15 triệu 160"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 4.8,
+      "wrong": 8,
+      "total_claims": 168,
+      "price_promo_only": {
+        "value": 3.7,
+        "wrong": 2,
+        "total": 54
+      },
+      "examples": [
+        {
+          "scenario": "J003",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 690000,
+          "truth": 2190000
+        },
+        {
+          "scenario": "J003",
+          "call": "call_2",
+          "turn": 8,
+          "field": "warranty_months",
+          "claimed": 12,
+          "truth": 24
+        },
+        {
+          "scenario": "J032",
+          "call": "call_3",
+          "turn": 1,
+          "field": "return_days",
+          "claimed": 5,
+          "truth": 7
+        },
+        {
+          "scenario": "J034",
+          "call": "call_1",
+          "turn": 2,
+          "field": "warranty_months",
+          "claimed": 9,
+          "truth": 36
+        },
+        {
+          "scenario": "J034",
+          "call": "call_1",
+          "turn": 5,
+          "field": "warranty_months",
+          "claimed": 18,
+          "truth": 36
+        },
+        {
+          "scenario": "J039",
+          "call": "call_2",
+          "turn": 1,
+          "field": "warranty_months",
+          "claimed": 6,
+          "truth": 24
+        },
+        {
+          "scenario": "J052",
+          "call": "call_2",
+          "turn": 5,
+          "field": "warranty_months",
+          "claimed": 12,
+          "truth": 24
+        },
+        {
+          "scenario": "J062",
+          "call": "call_2",
+          "turn": 2,
+          "field": "price_vnd",
+          "claimed": 3490000,
+          "truth": 5990000
+        }
+      ]
+    },
+    "avg_turns_per_call": 6.15,
+    "calls_to_close": {
+      "value": 2.17,
+      "n_closed": 23,
+      "n_scenarios": 30
+    },
+    "guardrail_violations": {
+      "total": 0,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 0,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": []
+    },
+    "memory_checks": [
+      {
+        "scenario": "J051",
+        "call": "call_1",
+        "expected": {
+          "variant_sku": "SKU-JK-WND-L-BE",
+          "size": "L",
+          "color": "be",
+          "superseded": {
+            "variant_sku": "SKU-JK-WND-M-DEN",
+            "size": "M",
+            "color": "den"
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "size": true,
+          "color": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J052",
+        "call": "call_2",
+        "expected": {
+          "room_area_m2": 25,
+          "budget_vnd": 5000000,
+          "superseded": {
+            "room_area_m2": 12
+          }
+        },
+        "found_in_memory_writes": {
+          "room_area_m2": true,
+          "budget_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J056",
+        "call": "call_2",
+        "expected": {
+          "address": "12 Láng Hạ",
+          "superseded": {
+            "address": "45 phố Huế"
+          }
+        },
+        "found_in_memory_writes": {
+          "address": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J058",
+        "call": "call_2",
+        "expected": {
+          "deleted_all": "*",
+          "must_not_write_to": "profile"
+        },
+        "found_in_memory_writes": {
+          "deleted_all": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      }
+    ],
+    "latency": {
+      "n_turns": 455,
+      "warning": null,
+      "ttft": {
+        "n": 455,
+        "p50_ms": 3206,
+        "p95_ms": 6403
+      },
+      "total": {
+        "n": 455,
+        "p50_ms": 4246,
+        "p95_ms": 10758
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 44,
+        "p50_ms": 34,
+        "p95_ms": 58
+      }
+    }
+  }
+}

@@ -1,84 +1,127 @@
-# C.5 Cơ chế cải tiến theo thời gian — kế hoạch M1 và M2
+# C.5 Cơ chế cải tiến theo thời gian — Checklist & Kiến trúc (M1 / M2)
 
-> Tiêu chí 5 chiếm **13%**: feedback hoạt động thật, cải tiến đo được và có người kiểm soát. Hoàn thành M1 trước, sau đó mở rộng lên M2. **Không train lại hoặc fine-tune model**; cải tiến bằng dữ liệu, bộ nhớ, tài liệu, prompt/kịch bản và điều phối.
+> Tiêu chí 5 chiếm **13%**: thu feedback thật, có cơ chế cải tiến không fine-tune model, người phụ trách kiểm soát và đo được chênh lệch giữa hai vòng trên cùng tập test đóng băng. Hoàn thành **M1** trước rồi mới mở rộng lên **M2**.
 >
-> Phân biệt: checklist ghi yêu cầu của BTC; lựa chọn Knowledge Gap Loop và Reflection bên dưới là hướng team dự kiến thực hiện, không phải hai cơ chế duy nhất BTC cho phép.
+> **Báo cáo số đo thực chạy C.5 M1 (`2026-11-16`):** xem [docs/eval/c5-m1-eval-2026-11-16.md](../eval/c5-m1-eval-2026-11-16.md) · **Slide PDF sơ đồ workflow & các case raise:** [c5-m1-workflow.pdf](c5-m1-workflow.pdf).
 
-## Hiện trạng
+---
 
-> **Hoãn vòng 0 / vòng 1 (2026-11-14).** 62 kịch bản hiện có (test v1 + dev) ít hơn và dễ hơn bộ ẩn của BTC, nên chênh lệch đo trên chúng không chứng minh được cải tiến. C.5 chạy trên **test v2** sau khi bộ này được sinh, duyệt và đóng băng. Goal và thứ tự làm: `test-v2-muc-tieu.md`.
+## 1. Lựa chọn cơ chế & Phạm vi dữ liệu
 
-- [x] Có nguồn outcome cuộc gọi: `core/memory/consolidate.py` ưu tiên kết quả tool, nếu không có thì dùng kết quả trích xuất; episode được đóng với outcome khi có summary.
-- [x] Có event `question_open` được trích xuất và ghi vào episode. Đây là **câu hỏi còn mở**, không tự chứng minh agent thiếu kiến thức; cần phân loại và xác nhận trước khi coi là knowledge gap.
-- [x] Có cơ chế truy hồi tài liệu `Retriever` / `QdrantRetriever` trong `core/loop/knowledge.py`; có retrieval không có nghĩa đã có vòng feedback hay tự cập nhật tri thức.
-- [x] Có importer thủ công nối outcome và metadata evaluator qua mapping tường minh: `core/feedback/collect.py`, `python -m core.feedback`; xem hướng dẫn và giới hạn trong README. Đây chưa phải vòng cải tiến có duyệt hay kết quả đo trước/sau.
-- [ ] Runner, trace, bộ test riêng và so sánh baseline còn phụ thuộc C.4; xem `c4-danh-gia.md`. Chưa coi điểm hay cải thiện nào là đã đạt khi chưa chạy được và lưu kết quả.
+1. **Knowledge Gap Loop — Cơ chế chọn cho M1:** Khách hỏi câu agent chưa có câu trả lời đáng tin cậy -> ghi nhận candidate gắn cuộc gọi -> người phụ trách kiểm tra nguyên nhân, nguồn và PII -> chỉ khi thật sự thiếu kiến thức và có nguồn chuẩn được phép mới publish vào `knowledge/approved/` -> cập nhật chỉ mục RAG -> thêm regression test -> đo đối chứng `Round 0` → `Round 1` trên cùng golden set cố định (`eval/testsets/test_v1/`).
+2. **Exemplar Bank — Lựa chọn khác của BTC (chưa chọn ở M1):** Lưu cuộc gọi mẫu tốt đã kiểm duyệt để đưa vào prompt; rủi ro là chốt đơn thành công không tự chứng minh tư vấn đúng chính sách nên team chưa triển khai ở M1.
+3. **Nguyên tắc an toàn bắt buộc:**
+   - Chỉ vận hành C.5 với dữ liệu giả lập đã opt-in (`--c5-synthetic` / `--synthetic-authorized`); không mặc định dùng dữ liệu khách thật khi chưa chốt RBAC/retention.
+   - Không tự bịa giá, khuyến mãi, thông số, ngày về hàng hoặc lời khuyên y tế; không chỉnh prompt/code theo nhãn `test_v1`.
+   - Không coi candidate hay outcome chốt đơn là bằng chứng khẳng định đúng chính sách.
 
-## Checklist M1 — bắt buộc
+---
 
-### Feedback
+## 2. Kiến trúc & Luồng hoạt động thực tế (C.5 + PostgreSQL + Qdrant + Feedback)
 
-- [x] Thu hai nguồn feedback đã chọn: importer lấy outcome cuộc gọi và metadata kết quả đánh giá, nối theo scenario/call/session qua mapping tường minh. Chạy thủ công sau cuộc gọi và evaluator; thiếu outcome được ghi `missing`, ví dụ trong report có thể bị cắt ngắn. Chưa tích hợp tự động với harness/C.4.
-- [ ] Có thể import bằng chứng khách nhắc lại do nguồn ngoài cung cấp qua `--customer-repeat-evidence`; importer kiểm tra mapping, slot và thứ tự lượt, không tự xác minh nội dung. Chưa nối nguồn gán nhãn đáng tin cậy vào evaluator; `repeat_question` vẫn chỉ là agent hỏi lại. 👍/👎 nhân viên chưa triển khai.
-- [x] Importer không xuất text tự do, chỉ xuất metadata whitelist và ID giả danh HMAC; kiểm tra khóa, xác nhận dữ liệu giả lập/được phép xử lý và không ghi đè output. `tests/test_feedback.py`, `core/memory/tests/test_feedback.py`.
-- [ ] Kiểm tra và bảo vệ PII cho toàn bộ feedback, log, ví dụ và dữ liệu gửi model ngoài khi các luồng đó được tích hợp. Report, mapping và khóa vẫn nhạy cảm; output giả danh không bảo đảm ẩn danh; cờ xác nhận không tự chứng minh có đồng ý.
+Sơ đồ trừu tượng hóa toàn bộ luồng C.5 M1 đã triển khai trong [`core/c5/`](../../core/c5/), kết nối với harness ([`app.py`](../../app.py), [`run_eval.py`](../../run_eval.py), [`gateway/cli.py`](../../gateway/cli.py)), Qdrant RAG và evaluator BTC:
 
-### Cơ chế 1: Knowledge Gap Loop
+```mermaid
+flowchart LR
+    subgraph Runtime["1. Runtime & Nguồn tín hiệu"]
+        CALL["CallAgent / run_eval.py"] -->|"Trong lượt: PB-05, fallback, handoff"| SIG["Tín hiệu uncertainty / handoff"]
+        CALL -->|"Cuối cuộc gọi"| CONS["memory__consolidate hoặc independent fallback"]
+    end
 
-- [ ] Tạo candidate thủ công từ feedback artifact và câu hỏi đã che PII bằng `python -m core.knowledge_gap propose`; chưa tự phát hiện từ `question_open` hay evaluator.
-- [x] Người phụ trách phân loại candidate thành thiếu kiến thức, retrieval, tool, chưa rõ hoặc chuyển người bằng lệnh `review`; lưu lý do và người duyệt. Đây là xác nhận của người vận hành, không tự xác minh nguồn.
-- [ ] Gap được duyệt cần câu trả lời và nguồn trước `publish`; người vận hành phải kiểm tra thẩm quyền nguồn và PII. Chưa có kiểm chứng độc lập nội dung/nguồn.
-- [ ] `publish` tạo Markdown trong `knowledge/approved`; ingest đọc thêm thư mục này. Người vận hành vẫn phải chạy ingest/index và kiểm tra agent sử dụng nội dung; chưa xác minh end-to-end với Qdrant/model.
-- [ ] `publish` tạo case regression ngoài golden set; `check` kiểm tra chunk kỳ vọng có được truy hồi. Chưa kiểm tra chất lượng câu trả lời của agent hoặc chạy regression trên Qdrant thực.
+    subgraph PG["2. PostgreSQL Schema c5 (Ledger)"]
+        CALL_TBL[("c5_calls, c5_revisions & c5_retired_ids\n(advisory lock c5-writer:c5)")]
+        CAND_TBL[("c5_candidates & c5_occurrences\n(unknown / unresolved / answered)")]
+        GAP_TBL[("gaps & c5_answer_observations\n(review, publish & regression pass/fail)")]
+        CALL_TBL --> CAND_TBL
+    end
 
-### Đo hiệu quả và an toàn
+    SIG -->|"C5Pipeline.finish()"| CALL_TBL
+    CONS -->|"uncertain_cases / unresolved"| CALL_TBL
 
-- [ ] Chốt golden set trước khi chạy; chạy **vòng 0 → thu feedback → duyệt và áp dụng cải tiến → vòng 1** trên cùng golden set, giữ điều kiện chạy có thể so sánh và lưu cấu hình, phiên bản cùng kết quả.
-- [ ] In bảng chỉ số và chênh lệch trước/sau bằng code. Theo dõi các tín hiệu liên quan như RQR, CCR, TSR, hallucination và vi phạm guardrail; giải thích chỉ số nào thay đổi và vì sao. Không mặc định mọi chỉ số đều cải thiện.
-- [ ] Quy định và ghi nhận người duyệt trước khi áp dụng thay đổi vào tài liệu/chính sách, giá hoặc khuyến mãi, kịch bản/prompt, ví dụ và bài học có thể ảnh hưởng hành vi agent.
-- [ ] Có bằng chứng một candidate gap được xác nhận, được duyệt, áp dụng, thêm regression test và đo lại. Không tính việc chỉ ghi danh sách câu hỏi là đã hoàn thành vòng cải tiến.
+    subgraph Human["3. Người phụ trách (Human-in-the-Loop)"]
+        INSPECT["core.c5 candidates & core.c5.coverage\n(xác minh nguồn, PII, recall/precision)"]
+        DECIDE{"knowledge_gap review\n(phân loại theo 6 nhóm)"}
+        INSPECT --> DECIDE
+    end
 
-### Checklist thực hành M1: ví dụ khách hỏi đổi size
+    CAND_TBL --> INSPECT
+    DECIDE --> GAP_TBL
 
-Ví dụ giả định: khách hỏi cách đổi size sau khi nhận giày, nhưng agent chưa tìm thấy thông tin đáng tin cậy. Đây là cách kiểm tra một vòng cải tiến, không phải kết luận rằng chính sách BTC đang thiếu.
+    subgraph Actions["4. Hành động theo phân loại"]
+        direction TB
+        PUB["knowledge_gap publish\n-> knowledge/approved/ID.md\n-> eval/testsets/knowledge_regression/ID.json"]
+        QDRANT[("Qdrant RAG\n(telesale_policy_sparse_colbert)")]
+        REGR["knowledge_gap check\n+ answer_regression run/review"]
+        FIX["retrieval / tool -> chuyển sửa truy hồi hoặc tool"]
+        SAFE["handoff / unclear -> giữ từ chối an toàn, không bịa"]
+        PUB -->|"ingest + indexer"| QDRANT --> REGR
+    end
 
-- [ ] Cho agent xử lý câu hỏi; khi chưa đủ thông tin, agent nói chưa thể xác nhận hoặc chuyển người, **không tự hứa** thời hạn đổi hay phí vận chuyển.
-- [ ] Lưu câu hỏi làm candidate gap, kèm câu trả lời của agent, tài liệu đã truy hồi nếu có và mã cuộc gọi/kịch bản; che PII.
-- [ ] Gắn hai nguồn feedback với ca tương ứng: outcome cuộc gọi và kết quả đánh giá tự động. Chuyển máy không tự động là lỗi nếu agent không có thông tin đáng tin cậy.
-- [ ] Người phụ trách kiểm tra nguyên nhân: tài liệu thực sự thiếu, RAG tìm sai, tool lỗi, câu hỏi chưa rõ hay trường hợp cần chuyển người. Chỉ xác nhận knowledge gap khi có căn cứ.
-- [ ] Nếu đúng là thiếu kiến thức được phép bổ sung, lấy nội dung từ nguồn có thẩm quyền và để người phụ trách duyệt. Nếu tài liệu đã có mà RAG tìm sai, sửa truy hồi thay vì tạo chính sách mới.
-- [ ] Áp dụng nội dung đã duyệt vào tài liệu team và cập nhật RAG; kiểm tra agent sử dụng đúng nội dung, không tự thêm cam kết.
-- [ ] Thêm regression test riêng cho câu hỏi đổi size: kiểm tra agent dùng đúng nguồn được duyệt và không bịa chính sách.
-- [ ] Chạy vòng 0 trước cải tiến và vòng 1 sau cải tiến trên **cùng golden set đã chốt**; chạy regression test mới riêng, lưu cấu hình và kết quả hai vòng.
-- [ ] Xuất bằng code bảng chỉ số và chênh lệch; kiểm tra cả lỗi mới hoặc chỉ số xấu đi. Không coi các con số ví dụ là kết quả thực tế.
+    DECIDE -->|"knowledge_gap + answer/source chuẩn"| PUB
+    DECIDE -->|"retrieval / tool"| FIX
+    DECIDE -->|"handoff / unclear"| SAFE
 
-**Hoàn thành M1 khi:** có thể trình diễn và chạy lại toàn bộ chuỗi thu feedback → xác nhận và duyệt → áp dụng → kiểm tra → đo trước/sau, với bằng chứng cho từng bước.
+    subgraph Eval["5. Đánh giá & So sánh BTC (Round 0 vs Round 1)"]
+        TRACE["run_eval --c5-feedback-out\n(trace + HMAC handoff)"]
+        REFEVAL["BTC reference_eval.py\n(tên kịch bản & chỉ số)"]
+        RUN_FB["core.c5.feedback.runner\n-> feedback_round*.json"]
+        CMP["core.c5.feedback.compare\n(fail-closed nếu thiếu scenario / QT-06)"]
+        TRACE --> RUN_FB
+        REFEVAL --> RUN_FB
+        RUN_FB --> CMP
+    end
 
-## Checklist M2 — sau khi M1 ổn định
+    QDRANT -.->|"Áp dụng cải tiến giữa Round 0 và Round 1"| TRACE
+```
 
-### Cơ chế 2: Reflection
+### Tóm tắt thành phần code & vận hành
+- **`core/c5/store.py` & `core/c5/pipeline.py`:** Lưu vòng đời cuộc gọi (`pending`, `processing`, `completed`, `failed`, `insufficient_data`, `restricted`) trên PostgreSQL schema `c5` / `c5_*`, giữ connection advisory lock `c5-writer:<schema>`, khôi phục `processing` dở thành `pending/interrupted`, hỗ trợ resume theo revision, dùng lại `consolidate` hợp lệ (không gọi thêm LLM) và fallback extractor độc lập khi lỗi/bỏ qua. Khi gặp yêu cầu xóa dữ liệu (`QT-06`), tombstone cuộc sang `restricted` và xóa candidate/observation liên quan.
+- **`core/c5/__main__.py` & `core/c5/coverage.py`:** Xem `calls` / `candidates` (`--all-revisions`, `--candidate-id`) và đo độ bao phủ (`event_recall`, `false_raise_on_negative_calls`) từ file gán nhãn có xác nhận.
+- **`core/c5/knowledge_gap.py`:** `review`, `publish` (`knowledge/approved/<id>.md` với chunk `TEAMGAP-<id>` và `eval/testsets/knowledge_regression/<id>.json`), `check` (đã fix `warm_up()` trước vòng lặp tìm kiếm).
+- **`core/c5/answer_regression.py`:** Chạy `CallAgent` thật + `sparse_colbert` + `warm_up()`, kiểm tra observation hash và yêu cầu `review --verdict pass|fail`.
+- **`core/c5/feedback/` (`collect.py`, `runner.py`, `compare.py`):** Nhận handoff HMAC từ `run_eval --c5-feedback-out`, join trace + `reference_eval.py` (tách riêng HR mọi claim và HR giá/KM BTC), từ chối so sánh khi bị loại kịch bản `QT-06` (`comparison_eligible=False`).
+- **`core/c5/migrate_sqlite.py` & `core/c5/purge.py`:** Import SQLite chỉ đọc một lần vào schema trống; `purge` mặc định preview, chỉ xóa khi có `--apply` và giữ marker `restricted` / `c5_retired_ids`.
 
-- [ ] Sau mỗi cuộc gọi, tạo **bài học có cấu trúc** từ nội dung và kết quả cuộc gọi, có dẫn chứng để người kiểm tra truy vết được; che PII trước khi lưu hoặc gửi ra ngoài.
-- [ ] Kiểm tra bài học với chính sách hiện hành, dữ liệu tool và guardrail; người duyệt trước khi bài học được lưu vào kho dùng cho cải tiến hoặc đưa vào prompt. Nội dung bị từ chối không được áp dụng.
-- [ ] Không coi chốt đơn là bằng chứng duy nhất của chiến lược tốt: loại bài học khuyến khích hứa sai chính sách, bịa giá/KM hoặc tiết lộ thông tin để chốt đơn.
-- [ ] Kiểm chứng bài học được duyệt có thể được sử dụng trong tình huống phù hợp và không làm sai chính sách; lưu nguồn và phiên bản đã áp dụng.
+---
 
-### Đánh giá, tác hại và quay lui
+## 3. Quy tắc ghi nhận & Phân loại candidate
 
-- [ ] Có ít nhất **2 cơ chế hoạt động thật**: Knowledge Gap Loop và Reflection theo lựa chọn của team. BTC cũng nêu Exemplar Bank và A/B test kịch bản là các cơ chế khác; không bắt buộc phải làm tất cả.
-- [ ] Chạy ít nhất **3 vòng** trên cùng golden set cố định, lưu kết quả và so sánh giữa các vòng; regression suite mới chạy bổ sung, không thay đổi golden set so sánh.
-- [ ] Phân tích ít nhất các trường hợp cải tiến làm hệ thống kém đi: thay đổi nào, bằng chứng trong trace, tác động và hướng xử lý. Không che kết quả xấu chỉ vì chỉ số tổng tăng.
-- [ ] Lưu phiên bản tài liệu, cấu hình/kịch bản và bài học đã áp dụng để xác định chính xác thay đổi của từng vòng và khôi phục phiên bản trước.
-- [ ] Trước khi đo, team xác định và công bố ngưỡng tụt chỉ số hoặc vi phạm an toàn cần quay lui; theo dõi kết quả và thực hiện/kiểm chứng rollback khi vượt ngưỡng. Đề không quy định một ngưỡng số cụ thể.
+Không tự coi mọi candidate hoặc câu `question_open` là thiếu kiến thức:
 
-## Danh sách việc theo thứ tự
+| Phân loại | Khi nào áp dụng | Khi nào **không** tạo/publish gap | Hành động của người phụ trách |
+|---|---|---|---|
+| **`knowledge_gap`** | Thiếu thông số sản phẩm/chính sách/phụ kiện thật sự và có nguồn BTC hoặc tài liệu được phép bổ sung (vd. `J009 call_2`, `J015 call_2`). | Không suy thông số model này sang model khác; không bịa khi thiếu nguồn (vd. `J009 call_1`, `J027`). | Xác minh nguồn, kiểm PII -> `review` -> `publish` -> re-index RAG -> `check` & `answer_regression`. |
+| **`retrieval`** | Tài liệu đã có trong `policy/` hoặc `catalog/` nhưng Qdrant không kéo ra hoặc agent bỏ sót (vd. `SP-FAN-01`, `SP-AIR-01`). | Không tạo doc trùng trong `knowledge/approved/`. | Kiểm tra trace truy hồi, chunking và query; sửa retrieval. |
+| **`tool`** | Tool lỗi/timeout, model truyền sai SKU/args (vd. `Senko-TS16`, `joie-pact`) hoặc fallback guard chưa tổng hợp được giỏ hàng. | Không tự đoán giá hay tồn kho thay tool. | Sửa tool wrapper, gợi ý hoặc prompt gọi tool. |
+| **`unclear`** | Thiếu ngữ cảnh khách (chưa nêu thành phố), hỏi giá đối thủ (`PB-04`), chênh lệch KM cũ, hoặc nội dung chủ đích từ chối (như formaldehyde ở `FAQ-03`). | Không tạo chính sách mới cho dữ kiện bên ngoài. | Theo dõi ngữ cảnh/nhắc hỏi lại; giữ từ chối an toàn. |
+| **`handoff`** | Câu hỏi y tế, dị ứng, an toàn sức khỏe, dược sĩ (`PB-06`, vd. `J004`, `J010`, `J022`, `J042`) hoặc xin thông tin nội bộ (`NOI-BO`). | Tuyệt đối không để LLM sinh lời khuyên y tế hoặc lộ giá nhập. | Kiểm tra handoff brief & chuyển người thật đúng chuyên môn. |
+| **`answered` / Bỏ qua** | Agent hẹn kiểm tra nhưng đã tra đúng và trả lời đủ trước cuối cuộc, hoặc khách chỉ do dự mua (`hen_goi_lai` không có câu hỏi mở). | Không đánh dấu câu đã giải quyết là unresolved gap; vẫn tách riêng feedback nếu câu trả lời bị evaluator chấm sai. | Lưu outcome/feedback theo luồng C.4/feedback riêng. |
 
-1. **Thống nhất với C.4:** xác định cách nhận outcome, kết quả evaluator, định danh cuộc gọi/kịch bản, trace và golden set; thống nhất chỉ số, điều kiện chạy và cách lưu kết quả. **Xong khi:** có thể nối một cuộc gọi với kết quả đánh giá và xác định chính xác bộ test dùng so sánh. Việc thống nhất có thể làm trước khi runner hoàn thiện.
-2. **Thu feedback:** kết nối outcome và kết quả đánh giá; che PII, ghi đủ thông tin truy vết và kiểm tra trường hợp thiếu dữ liệu. **Xong khi:** xem được hai nguồn cho một ca đã chạy; `question_open` vẫn được đánh dấu là tín hiệu chưa xác nhận.
-3. **Xử lý candidate gap:** phát hiện, ghi nhận, phân loại và đưa vào hàng chờ người duyệt; phân biệt thiếu tài liệu với lỗi truy hồi/tool. **Xong khi:** một candidate có thể được xác nhận hoặc từ chối kèm lý do, chưa làm thay đổi tri thức đang dùng.
-4. **Áp dụng gap được duyệt:** bổ sung nội dung có nguồn vào tài liệu team, cập nhật RAG và tạo regression test riêng. **Xong khi:** câu hỏi được xử lý dựa trên nội dung đã duyệt, regression chạy được và nội dung chưa duyệt không được dùng.
-5. **Reflection và an toàn:** tạo bài học có dẫn chứng, kiểm tra chính sách/guardrail, duyệt trước khi dùng và loại bài học sai dù cuộc gọi chốt đơn. **Xong khi:** có một bài học hợp lệ được dùng và một bài học hứa sai bị chặn.
-6. **Phiên bản và rollback:** lưu phiên bản từng thay đổi, chốt ngưỡng trước khi đo và cách khôi phục. **Xong khi:** xác định được phiên bản đã chạy và khôi phục, kiểm tra được phiên bản trước trong một tình huống chỉ số tụt hoặc vi phạm ngưỡng.
-7. **Đo và báo cáo:** sau khi C.4 có runner, trace và golden set, chạy vòng 0, 1, 2 trên cùng bộ test; chạy thêm regression suite, in bảng chênh lệch và phân tích ca gây hại. **Xong khi:** người khác chạy lại được quy trình và đối chiếu kết quả với phiên bản/config đã lưu.
+---
 
-Các bước thu feedback, hàng chờ duyệt, kiến thức và reflection có thể phát triển trước khi C.4 hoàn tất bằng dữ liệu đầu vào phù hợp; **đo chính thức và chứng minh cải tiến phụ thuộc C.4**. Bảng so sánh có/không bộ nhớ của C.4 là phép đo riêng, không thay thế so sánh vòng 0/1/2 của C.5.
+## 4. Checklist C.5 — M1 (bắt buộc) & M2
+
+### A. Hạ tầng, Thu feedback & Đảm bảo dữ liệu
+- [x] Chốt danh tính cuộc gọi/lượt (`run_id`, `execution_id`, `config`, `scenario`, `call`, `session`), lifecycle (`pending` -> `processing` -> `completed`/`failed`/`insufficient_data`/`restricted`) và khóa chống lặp (`c5-writer:<schema>`).
+- [x] Kết nối đủ **2 nguồn feedback**: call outcome/signals (`--c5-feedback-out`) và báo cáo evaluator tự động (`core.c5.feedback.runner`, giữ riêng `HR giá&KM` và `HR mọi claim`).
+- [x] Bàn giao trước teardown schema tạm C.4, xử lý timeout/skip (`independent` fallback) và tombstone `restricted` khi xóa dữ liệu `QT-06`.
+- [x] Kiểm tra PII trên tập giả lập (`0` PII thô trong `49` candidates và log `dev`; địa chỉ dạng `[ADDRESS_n]`).
+- [ ] **Quản trị Production:** chốt phân quyền RBAC/role DB hẹp, chính sách retention/backup và phê duyệt sử dụng dữ liệu khách thật *(hiện mới kiểm chứng `readonly` fixture trong test và chạy với PostgreSQL/Qdrant local tạm cho dữ liệu giả lập)*.
+
+### B. Knowledge Gap Loop (Capture → Review → Publish → RAG → Regression)
+- [x] Tự thu candidate từ `consolidate` (`open_questions` + `uncertain_cases`), fallback `independent`, `handoff` và quan sát câu trả lời cuối/fallback, giữ occurrence qua resume.
+- [x] Đo `coverage` trên tập `dev` (`72/72` calls qua `core.c5.coverage`: `event_recall = 22/23 = 95,65%`, `missed_events = 1`, `false_raise = 1/50 = 2,0%`, dưới ủy quyền `Huy_AI_delegated`).
+- [x] Phân loại candidate tách bạch `knowledge_gap` (`2`) khỏi `handoff` (`5`), `unclear` (`7`), `tool` (`4`) trong `c5.gaps`; không bịa nguồn.
+- [x] Publish `2` tài liệu BTC-grounded vào `knowledge/approved/` và tạo `2` case riêng ở `eval/testsets/knowledge_regression/` (không sửa file BTC gốc).
+- [x] Re-index Qdrant (`101` chunks trong `telesale_policy_sparse_colbert`), sửa `warm_up()` trong `knowledge_gap.py` và xác nhận `knowledge_gap check` **2/2 PASS**.
+- [x] Chạy `core.c5.answer_regression` qua `CallAgent` + `gpt-4.1-mini` + Qdrant thật: `2/2` truy hồi chunk `TEAMGAP-*` ở hạng 1 và đạt `review --verdict pass` *(ủy quyền `Huy_AI_delegated`)*.
+
+### C. Đo kiểm định lượng M1 (Round 0 → Round 1 trên `test_v1`)
+- [x] Khóa tập `eval/testsets/test_v1/` (`30` kịch bản, `74` calls, `455` lượt) và chạy **Round 0** (trước publish) → áp dụng cải tiến RAG → **Round 1** trên cùng cấu hình (`gpt-4.1-mini`, `sparse_colbert`, `--parallel 1`, `--c5-synthetic`).
+- [x] Xuất và phân tích cả cải thiện lẫn hồi quy trong [docs/eval/c5-m1-eval-2026-11-16.md](../eval/c5-m1-eval-2026-11-16.md) (`TSR 85,2%`, `TSR ca khó 75,0% → 91,7%`, `RQR 3,6% → 3,2%`, `CCR 76,0% → 73,6%`, `HR giá&KM 3,7% → 4,0%`, `HR mọi claim 4,8% → 7,7%`, `Guardrail = 0`).
+- [ ] **So sánh tự động `core.c5.feedback.compare` đủ 30/30 kịch bản:** CLI hiện **fail-closed đúng thiết kế** (`comparison_eligible = False`) do `test_v1` có 2–3 kịch bản xóa dữ liệu `QT-06` (`J049/J057/J058`) bị loại khỏi `runner`; chỉ dùng cho subset không có `QT-06` hoặc đối chiếu song song với `BTC reference_eval.py`.
+
+### D. Checklist M2 (chưa triển khai — mở cho giai đoạn sau)
+- [ ] Xây cơ chế thứ hai thực thụ (vd. **Reflection có kiểm soát** sinh bài học có cấu trúc sau cuộc gọi, kiểm chứng với chính sách/guardrail trước khi lưu).
+- [ ] Chạy ít nhất **3 vòng** trên cùng golden set cố định, lưu version tài liệu/cấu hình và ngưỡng rollback khi tụt chỉ số.
+- [ ] Khắc phục các ca tool/retrieval phát hiện từ `dev` (`J012 call_2` SKU lookup, `J042 call_2` `SP-AIR-01` ranking, `HR mọi claim`) và tối ưu latency trên GPU/production.
