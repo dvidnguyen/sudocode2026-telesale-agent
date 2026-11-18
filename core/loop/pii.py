@@ -61,6 +61,13 @@ def hide(text: str, vault: Vault | None = None) -> str:
     return guard.LONG_NUMBER_RX.sub(lambda m: guard._hide(guard._digits(m.group())), text)
 
 
+def speak(text: str, vault: Vault | None) -> str:
+    """Text for the customer: address tokens → the address (read back when closing an order); phone tokens stay."""
+    if not text or not vault:
+        return text
+    return TOKEN_RX.sub(lambda m: vault.get(m.group(), m.group()) if m.group().startswith("[ADDRESS_") else m.group(), text)
+
+
 def restore(text: str | None, vault: Vault | None) -> str | None:
     """Tokens → real values (tool arguments)."""
     if not text or not vault:

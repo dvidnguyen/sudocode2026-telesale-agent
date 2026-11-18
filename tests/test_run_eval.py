@@ -166,3 +166,16 @@ def test_file_logger_creates_the_output_folder(tmp_path):
     log_path = tmp_path / "runs" / "new" / "full.jsonl.log"  # README command on a fresh clone: runs/ does not exist
     file_logger(log_path)("== start")
     assert log_path.read_text(encoding="utf-8") == "== start\n"
+
+
+def test_trace_records_the_arguments_the_tool_actually_sent():
+    """dev91 J077 / J084 / J122: the order was created with SKU-SS-AX40 but the trace showed the model's "Samsung-AX40"."""
+    from langchain_core.messages import HumanMessage, ToolMessage
+
+    sent = {"sku": "SKU-SS-AX40", "qty": 1, "price_vnd": 6490000, "payment": "bank"}
+    msgs = [HumanMessage("chốt nhé"),
+            AIMessage("", tool_calls=[{"id": "1", "name": "order__create", "args": {"sku": "Samsung-AX40", "price_vnd": 6490000}}]),
+            ToolMessage(json.dumps({"order_id": "OD1", "_skus": ["SKU-SS-AX40"], "_args": sent}), tool_call_id="1"),
+            AIMessage("Dạ em lên đơn rồi ạ.")]
+    rows = trace.tool_rows(msgs)
+    assert rows[0]["name"] == "order.create" and rows[0]["args"] == sent

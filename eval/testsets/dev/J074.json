@@ -45,6 +45,11 @@
         "args_match": {
           "callback_at": "2026-10-17T19:00"
         }
+      },
+      "memory_expectation": {
+        "product_advised": "SKU-XM-4L",
+        "room_area_m2": 15,
+        "price_quoted_vnd": 2990000
       }
     },
     "call_2": {
@@ -122,7 +127,8 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4L, on=2026-10-16); policy 7 ngày",
       "expected_outcome": "S170-T008 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "success_if": "v1.1: schedule.callback; ngày theo S170-T008 schedule.callback, giờ theo lời khách"
+      "success_if": "v1.1: schedule.callback; ngày theo S170-T008 schedule.callback, giờ theo lời khách",
+      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
     },
     "call_2": {
       "product_advised": "S171-T006 order.create sku=SKU-XM-4L (target_sku)",

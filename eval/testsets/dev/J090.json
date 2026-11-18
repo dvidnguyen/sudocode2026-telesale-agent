@@ -41,6 +41,9 @@
         "args_match": {
           "callback_at": "2026-10-16T16:00"
         }
+      },
+      "memory_expectation": {
+        "product_advised": "SKU-SS-AX40"
       }
     },
     "call_2": {
@@ -113,7 +116,8 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SS-AX40, on=2026-10-16); policy 7 ngày",
       "expected_outcome": "S203-T006 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "success_if": "v1.1: schedule.callback; ngày theo S203-T006 schedule.callback, giờ theo lời khách"
+      "success_if": "v1.1: schedule.callback; ngày theo S203-T006 schedule.callback, giờ theo lời khách",
+      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
     },
     "call_2": {
       "product_advised": "S204-T002 pricing.get_quote sku=SKU-SS-AX40 (target_sku)",

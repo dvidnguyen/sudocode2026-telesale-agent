@@ -77,6 +77,9 @@ class MemoryProxy:
     async def forget(self, customer_id: str, on: str) -> None:
         await self._c.call(self._s, "memory__forget", {"customer_id": customer_id, "on": on})
 
+    async def new_customer_id(self, phone: str) -> str | None:
+        return (await self._c.call(self._s, "memory__new_customer", {"phone": phone}))["customer_id"]
+
     async def brief(self, customer_id: str, on: str, name: str | None = None, honorific: str | None = None) -> dict:
         """Precomputed Call Brief from the server (no freshness check); `build_brief` is the full one."""
         return await self._c.call(self._s, "memory__brief", {"customer_id": customer_id, "on": on, "name": name,

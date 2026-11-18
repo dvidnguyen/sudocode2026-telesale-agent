@@ -27,6 +27,7 @@ class CallState(MessagesState):
     brief: dict  # Call Brief built at start_call (core/memory/brief.py); {} when none
     guard_note: str  # correction for the regenerated reply; "" when the last reply passed the guard
     guard_attempts: int  # regenerations asked by the guard in this turn
+    guard_force_tool: str  # tool the regenerated reply must call (a booking claimed but not made); "" otherwise
     guard_events: list  # what the guard did this turn: [{"kinds", "removed", "action": regenerate | fallback | flag}], for the trace
     judge_events: list  # approve checkpoint results this turn: [{"tool", "answers", "decision", ...}] (core/loop/judge), for the trace
     pii: dict  # PII vault: "[PHONE_1]" → "0984726714"; the only place real phones / addresses are kept

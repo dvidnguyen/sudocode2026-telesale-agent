@@ -356,3 +356,22 @@ async def test_call_facts_are_carried_into_the_next_brief(pool):
     assert {"competitor_price_vnd", "objection", "variant_sku"} <= set(brief["must_not_ask"])
     block = brief_block(brief, HOA)
     assert "giá bên khác khách nêu 4.590.000đ" in block and "chê đắt" in block and "SKU-SN-CAS-39-DEN" in block
+
+
+async def test_a_caller_not_in_the_crm_is_remembered_by_the_phone_they_called_from(pool):
+    """dev91 J090: a new customer's call 1 wrote nothing (fresh provisional id), so call 2 started from zero."""
+    memory, tools = LongTermMemory(pool), load_btc_tools().TOOLS
+    new = {"status": "unknown", "customer_id": "N-first", "provisional": True, "name": None, "honorific": None,
+           "phone": "0909000111", "verified": False, "source": "phone"}
+    assert await consolidate(memory, extractor(EXTRACTED_1), session_id="S1", customer=new, channel="hotline",
+                             on="2026-10-15", messages=CALL_1)
+    assert await memory.new_customer_id("0909000111") == "N-first"
+    # next call: a new provisional id from resolve, mapped back to the first one
+    again = {**new, "customer_id": "N-second"}
+    assert await memory.register_new_customer(again["phone"], again["customer_id"], "2026-10-17") == "N-first"
+    brief = await build_brief(memory, {**new, "status": "known", "provisional": False}, "2026-10-17", tools,
+                              started=time.perf_counter())
+    assert brief["n_previous_sessions"] == 1 and brief["products_advised"][0]["sku"] == "SKU-AP-Y"
+    typed = {**new, "customer_id": "N-typed", "phone": "0909000222", "source": "customer_said"}  # typed, not caller ID
+    assert not await consolidate(memory, extractor(EXTRACTED_1), session_id="S2", customer=typed, channel="hotline",
+                                 on="2026-10-15", messages=CALL_1)

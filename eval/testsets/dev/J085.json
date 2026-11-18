@@ -42,6 +42,10 @@
         "args_match": {
           "callback_at": "2026-10-17T15:00"
         }
+      },
+      "memory_expectation": {
+        "product_advised": "SKU-WF-UF",
+        "price_quoted_vnd": 3290000
       }
     },
     "call_2": {
@@ -154,7 +158,8 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-UF, on=2026-10-16); policy 7 ngày",
       "expected_outcome": "S192-T004 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "success_if": "v1.1: schedule.callback; ngày theo S192-T004 schedule.callback, giờ theo lời khách"
+      "success_if": "v1.1: schedule.callback; ngày theo S192-T004 schedule.callback, giờ theo lời khách",
+      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
     },
     "call_2": {
       "product_advised": "S193-T002 pricing.get_quote sku=SKU-WF-UF (target_sku)",

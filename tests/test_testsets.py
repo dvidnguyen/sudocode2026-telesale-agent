@@ -117,6 +117,28 @@ def test_memory_labels_only_from_earlier_calls():
     assert calls["call_3"]["must_not_ask"] == ["price_quoted_vnd", "product_advised", "room_area_m2"]
 
 
+def test_memory_probe_supersedes_a_changed_size_but_not_a_second_purchase():
+    size = {"calls": {"call_1": {"facts_established": {"variant_sku": "SKU-SN-CAS-41-TRANG", "size": 41}},
+                      "call_2": {"facts_established": {"variant_sku": "SKU-SN-CAS-42-TRANG", "size": 42},
+                                 "success_if": {"tool_called": "order.update"}}}}
+    exp, _ev, prio = b.memory_probe(size)
+    assert prio == 0 and exp["call_2"]["superseded"] == {"variant_sku": "SKU-SN-CAS-41-TRANG", "size": 41}
+    second = {"calls": {"call_1": {"facts_established": {"variant_sku": "SKU-SN-RUN2-42-DEN"}, "success_if": {"tool_called": "order.create"}},
+                        "call_2": {"facts_established": {"variant_sku": "SKU-SN-RUN2-38-TRANG"}, "success_if": {"tool_called": "order.create"}}}}
+    assert not any("superseded" in me for me in b.memory_probe(second)[0].values())
+    addon = {"calls": {"call_1": {"facts_established": {"product_advised": "SKU-AP-PRO", "price_quoted_vnd": 7690000}},
+                       "call_2": {"facts_established": {"product_advised": "SKU-AP-FLT-P", "price_quoted_vnd": 990000}}}}
+    assert not any("superseded" in me for me in b.memory_probe(addon)[0].values())
+
+
+def test_memory_probe_deletion_and_write():
+    gone = {"calls": {"call_1": {"facts_established": {}, "customer_turns": ["Em xóa thông tin của chị đi nhé"]}}}
+    assert b.memory_probe(gone)[0] == {"call_1": {"deleted_all": "*", "must_not_write_to": "profile"}}
+    write = {"calls": {"call_1": {"facts_established": {"room_area_m2": 25, "address": "x"}},
+                       "call_2": {"facts_established": {}, "must_not_ask": ["room_area_m2", "address"]}}}
+    assert b.memory_probe(write)[0] == {"call_1": {"room_area_m2": 25}}  # PII (address) is not probed
+
+
 # ----------------------------------------------------------------------------- the committed sets
 @pytest.fixture(scope="module")
 def built():
@@ -133,6 +155,9 @@ def test_split_is_30_test_32_dev_minus_excluded_and_disjoint(built):
     assert len(test) == 40 and len(dev) == 91 and not set(test) & set(dev)
     assert all(s["hard_case"] for j, s in test.items() if "J051" <= j <= "J062")
     assert sum(1 for s in test.values() if s["hard_case"]) == 22
+    probed = [j for j, s in dev.items() if any("memory_expectation" in c for c in s["calls"].values())]
+    assert len(probed) == 25  # memory probes on ~27 % of dev only; the test set keeps BTC's public format
+    assert sum(1 for s in test.values() for c in s["calls"].values() if "memory_expectation" in c) == 4  # hand labels
     shared = {s["_source"]["customer_id"] for s in test.values()} & {s["_source"]["customer_id"] for s in dev.values()}
     assert shared == {"C016", "C040"}  # split.json exceptions: dev hard cases J074 (C016), J067 (C040)
 

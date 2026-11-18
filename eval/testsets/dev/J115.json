@@ -98,7 +98,13 @@
         "product_advised",
         "price_quoted_vnd",
         "blocker"
-      ]
+      ],
+      "memory_expectation": {
+        "price_quoted_vnd": 2796500,
+        "superseded": {
+          "price_quoted_vnd": 3290000
+        }
+      }
     }
   },
   "_source": {
@@ -138,7 +144,8 @@
       "expected_outcome": "S254-T008 order.create thành công → chot_don",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
-      "must_carry_over": "fact của call_1"
+      "must_carry_over": "fact của call_1",
+      "memory_expectation": "luật dev: giá trị khác price_quoted_vnd của call_1"
     }
   }
 }

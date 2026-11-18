@@ -23,6 +23,8 @@ def _spec(module: str, env_overrides: dict[str, str] | None = None) -> StdioServ
     env = {k: v for k, v in os.environ.items() if k in PASS_ENV or k.startswith("DEEPSEEK_")}
     env["PYTHONPATH"] = str(ROOT)
     env["LANGSMITH_TRACING"] = "false"
+    if os.environ.get("LANGSMITH_TRACING", "").lower() == "true":  # traced run: the memory server's consolidate joins
+        env.update({k: v for k, v in os.environ.items() if k.startswith("LANGSMITH_")})  # the call's thread
     env.update(env_overrides or {})
     return StdioServerParameters(command=sys.executable, args=["-m", module], cwd=str(ROOT), env=env)
 

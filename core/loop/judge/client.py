@@ -9,9 +9,12 @@ import logging
 import time
 from collections.abc import Awaitable, Callable
 
+from langsmith import traceable
+
 from config.env import optional_env
 from core.loop.judge import questions
 from core.loop.judge.decide import tool_decision, verify_decision
+from core.tracing import scrub
 
 log = logging.getLogger(__name__)
 
@@ -66,6 +69,9 @@ class Judge:
             self._client = AsyncTypeSafeClient(model=self.model, timeout=self.timeout_s)
         return _answers_of(await self._client.system_one(state=state, questions=qs))
 
+    # LangSmith runs (no-op unless LANGSMITH_TRACING=true): input = the state Jev read, output = answers + decision.
+    @traceable(name="jev.verify", run_type="chain", process_inputs=lambda raw: scrub({"state": raw.get("state")}),
+               process_outputs=scrub)
     async def verify(self, state: dict) -> dict:
         """Ask the verify questions about `state` → {"version", "model", "ms", "answers", "decision"} or {"error"}."""
         ask = self._ask or self._jev
@@ -82,6 +88,8 @@ class Judge:
             out["state"] = state  # kept so the answers can be rerun with new wording (PII already masked)
         return out
 
+    @traceable(name="jev.approve", run_type="chain",
+               process_inputs=lambda raw: scrub({"tool": raw.get("tool"), "state": raw.get("state")}), process_outputs=scrub)
     async def approve(self, state: dict, tool: str) -> dict:
         """Ask the approve questions of `tool` about `state` → {"tool", "version", "model", "ms", "answers", "decision"}
         or {"tool", ..., "error"}. Synchronous in the turn (the tool waits), so `timeout_s` bounds the cost."""

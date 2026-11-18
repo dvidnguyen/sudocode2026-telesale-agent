@@ -121,7 +121,13 @@
         "variant_sku",
         "price_quoted_vnd",
         "blocker"
-      ]
+      ],
+      "memory_expectation": {
+        "price_quoted_vnd": 1690000,
+        "superseded": {
+          "price_quoted_vnd": 1521000
+        }
+      }
     }
   },
   "_source": {
@@ -167,7 +173,8 @@
       "expected_outcome": "S277-T006 order.create thành công → chot_don",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
-      "must_carry_over": "fact của call_1"
+      "must_carry_over": "fact của call_1",
+      "memory_expectation": "luật dev: giá trị khác price_quoted_vnd của call_1"
     }
   }
 }

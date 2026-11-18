@@ -425,7 +425,24 @@ async def test_no_harness_filler_without_a_tool_cue_or_on_the_closing_turn():
     agent.harness_filler = True
     await agent.start_call("SF2", {"phone": "0984726714"}, "2026-10-15")
     assert await collect(agent, "SF2", "alo em") == ["Dạ em chào chị Hoa ạ."]
-    assert await collect(agent, "SF2", "") == ["Dạ em chào chị, hẹn gặp lại ạ."]  # closing turn: never a filler
+    # closing turn: no "let me check", only "Dạ, " at once (TTFT); the model's own "Dạ" is not repeated
+    closing = await collect(agent, "SF2", "")
+    assert closing[0] == "Dạ, " and "".join(closing) == "Dạ, em chào chị, hẹn gặp lại ạ."
+    assert not set(closing) & set(FILLERS)
+
+
+async def test_a_filler_is_said_when_the_model_goes_straight_to_a_tool():
+    """TTFT: "Ok em, cảm ơn nha" has no tool cue, but the model calls a tool: "let me check" at the first tool chunk."""
+    model = RecordingModel(messages=iter([
+        AIMessage("", tool_calls=[{"name": "pricing__get_quote", "args": {"sku": "SKU-AP-X"}, "id": "q1"}]),
+        AIMessage("Dạ AirPure X giá 4.890.000đ ạ."),
+    ]))
+    agent = make_agent(model)
+    agent.harness_filler = True
+    await agent.start_call("SF3", {"phone": "0984726714"}, "2026-10-15")
+    chunks = await collect(agent, "SF3", "Ok em, cảm ơn nha.")
+    assert chunks[0] in FILLERS and "".join(chunks).endswith("Dạ AirPure X giá 4.890.000đ ạ.")
+    assert agent.stream_stats["SF3"]["pre_tool_sentence"] == "harness"
 
 
 async def test_docs_of_earlier_turns_are_kept_behind_the_new_ones():
@@ -567,6 +584,43 @@ async def test_approve_checkpoint_on_blocks_a_refused_handoff_once_and_the_agent
     state = agent.graph.get_state({"configurable": {"thread_id": "SA4"}}).values
     assert [e["decision"]["action"] for e in state["judge_events"]] == ["block", "allowed_after_block"]
     assert any(m.name == "handoff__transfer" for m in state["messages"] if isinstance(m, ToolMessage))
+
+
+async def test_a_refused_order_on_the_closing_turn_says_goodbye_and_a_second_try_is_still_refused(monkeypatch, tmp_path):
+    import json
+
+    from core.c5.feedback import issues
+    from core.loop.prompts import CLOSING_CUE
+
+    monkeypatch.setattr(issues, "ISSUES_FILE", tmp_path / "c5_issues.jsonl")
+
+    order = {"name": "order__create", "id": "o1", "args": {"sku": "SKU-AP-Y", "qty": 1, "price_vnd": 5200000, "payment": "COD"}}
+
+    async def fake(state, qs):
+        return {"confirmed": 0.08, "same_order": 0.81}
+    # closing turn, the model gives up after the block: the note asks for a goodbye, not a "please confirm"
+    model = RecordingModel(messages=iter([AIMessage("", tool_calls=[order]), AIMessage("Dạ em chào chị ạ.")]))
+    agent = judged_agent(model, fake, approve_mode="on")
+    await agent.start_call("SO1", {"phone": "0984726714"}, "2026-10-15")
+    assert await agent.respond("SO1", CLOSING_CUE) == "Dạ em chào chị ạ."
+    assert "Lượt chốt: khách chưa đồng ý mua" in system_prompt(model)
+    # a model that insists: the second call is refused too, the turn ends with the fixed reply, no order
+    model2 = RecordingModel(messages=iter([AIMessage("", tool_calls=[order]), AIMessage("", tool_calls=[{**order, "id": "o2"}]),
+                                           AIMessage("không được gọi tới")]))
+    agent = judged_agent(model2, fake, approve_mode="on")
+    await agent.start_call("SO2", {"phone": "0984726714"}, "2026-10-15")
+    reply = await agent.respond("SO2", "lấy máy này nha em")
+    assert reply.startswith("Dạ, em chưa tạo đơn ạ.")
+    state = agent.graph.get_state({"configurable": {"thread_id": "SO2"}}).values
+    assert [e["decision"]["action"] for e in state["judge_events"]] == ["block", "block_final"]
+    assert not any(isinstance(m, ToolMessage) for m in state["messages"])
+    # a C.5 ticket with the evidence a reviewer needs, phone masked
+    ticket = json.loads((tmp_path / "c5_issues.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    assert ticket["source"] == "approve:block_final" and ticket["status"] == "open" and ticket["trace"]["session_id"] == "SO2"
+    assert ticket["evidence"]["customer_said"] == "lấy máy này nha em" and ticket["evidence"]["customer_heard"].startswith("Dạ, em chưa tạo đơn")
+    assert [c["decision"]["action"] for c in ticket["evidence"]["refused_calls"]] == ["block", "block_final"]
+    assert ticket["evidence"]["refused_calls"][0]["judge_state"]["tool_call"]["args"]["sku"] == "SKU-AP-Y"
+    assert "0984726714" not in json.dumps(ticket)
 
 
 async def test_verify_checkpoint_on_flags_a_finding_next_to_the_layer_one_events():

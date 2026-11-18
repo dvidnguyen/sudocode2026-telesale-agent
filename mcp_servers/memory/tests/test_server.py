@@ -46,7 +46,8 @@ async def test_tool_list_marks_reads_and_writes(client):
     tools = {t["name"]: t["read_only"] for t in await client.list_tools("memory")}
     assert {n for n, ro in tools.items() if ro} == {
         "memory__profile", "memory__profile_history", "memory__episodes", "memory__episode", "memory__events",
-        "memory__open_items", "memory__timeline", "memory__forgotten_on", "memory__search", "memory__brief"}
+        "memory__open_items", "memory__timeline", "memory__forgotten_on", "memory__search", "memory__brief",
+            "memory__new_customer"}
     assert {n for n, ro in tools.items() if not ro} == {"memory__consolidate", "memory__forget"}
 
 

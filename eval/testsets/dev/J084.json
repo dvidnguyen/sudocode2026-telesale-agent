@@ -44,6 +44,10 @@
         "outcome": "hen_goi_lai",
         "planned_outcome": "hen_goi_lai",
         "n_warnings": 0
+      },
+      "memory_expectation": {
+        "product_advised": "SKU-MB-PUMP2",
+        "price_quoted_vnd": 5990000
       }
     },
     "call_2": {
@@ -118,7 +122,8 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP2, on=2026-10-17); policy 7 ngày",
       "expected_outcome": "S190-T006 schedule.callback thành công → hen_goi_lai",
       "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
-      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
     },
     "call_2": {
       "product_advised": "S191-T006 order.create sku=SKU-MB-PUMP2 (target_sku)",
