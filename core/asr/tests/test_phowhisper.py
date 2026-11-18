@@ -8,7 +8,8 @@ from unittest.mock import MagicMock
 from core.asr.config import ASRConfig
 from core.asr.evaluate import evaluate_asr_dataset
 from core.asr.preprocessor import PreparedAudio
-from core.asr.transcriber import FasterWhisperTranscriber, PhoWhisperTranscriber, get_transcriber
+from core.asr.transcriber import WhisperTurboTranscriber, PhoWhisperTranscriber, get_transcriber
+import pytest
 
 
 def _create_wav(path: Path) -> Path:
@@ -21,15 +22,18 @@ def _create_wav(path: Path) -> Path:
 
 
 def test_backend_config_and_factory() -> None:
-    cfg_fw = ASRConfig(backend="faster_whisper")
-    assert cfg_fw.backend == "faster_whisper"
-    t_fw = get_transcriber(cfg_fw)
-    assert isinstance(t_fw, FasterWhisperTranscriber)
+    cfg_turbo = ASRConfig(backend="whisper_turbo")
+    assert cfg_turbo.backend == "whisper_turbo"
+    t_turbo = get_transcriber(cfg_turbo)
+    assert isinstance(t_turbo, WhisperTurboTranscriber)
 
     cfg_pho = ASRConfig(backend="phowhisper")
     assert cfg_pho.backend == "phowhisper"
     t_pho = get_transcriber(cfg_pho)
     assert isinstance(t_pho, PhoWhisperTranscriber)
+
+    with pytest.raises(ValueError, match="Faster-Whisper has been removed"):
+        get_transcriber(ASRConfig(backend="faster_whisper"))
 
 
 def test_phowhisper_transcriber_with_mocked_pipeline(tmp_path: Path) -> None:

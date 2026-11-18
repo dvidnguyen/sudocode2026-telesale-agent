@@ -150,13 +150,15 @@ def rewrites() -> dict[tuple[str, ...], str]:
     2+ words only, so a lone common word is never rewritten) plus the explicit itn_aliases."""
     lex = load_lexicon()
     out: dict[tuple[str, ...], str] = {}
-    for term in lex["terms"]:
+    for term, spoken in lex["terms"].items():
         if term in lex.get("itn_skip", []):
             continue
-        for dialect in ("bac", "nam"):
-            words = tuple(w.lower() for w in _WORD.findall(normalize(term, dialect).text))
-            if len(words) >= 2:
-                out.setdefault(words, term)
+        spoken_list = spoken if isinstance(spoken, list) else [spoken]
+        for form in spoken_list:
+            for dialect in ("bac", "nam"):
+                words = tuple(w.lower() for w in _WORD.findall(normalize(form, dialect).text))
+                if len(words) >= 2:
+                    out.setdefault(words, term)
     for spoken, written in lex.get("itn_aliases", {}).items():
         out[tuple(_WORD.findall(spoken.lower()))] = written
     return out
@@ -255,7 +257,7 @@ def itn(text: str) -> str:
                 i = j
                 continue
         # lexicon phrases, longest first
-        hit = next(((n, table[tuple(ws[i:i + n])]) for n in range(min(longest, len(ws) - i), 1, -1)
+        hit = next(((n, table[tuple(ws[i:i + n])]) for n in range(min(longest, len(ws) - i), 0, -1)
                     if tuple(ws[i:i + n]) in table), None)
         if hit:
             edits.append((i, i + hit[0], hit[1]))

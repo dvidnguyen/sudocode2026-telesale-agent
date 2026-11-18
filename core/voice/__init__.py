@@ -5,6 +5,11 @@ this package only turns audio into the customer text and the streamed reply into
 """
 
 from core.voice.config import VoiceConfig
-from core.voice.runtime import VoiceRuntime
+
+def __getattr__(name: str):
+    if name == "VoiceRuntime":
+        from core.voice.runtime import VoiceRuntime
+        return VoiceRuntime
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 __all__ = ["VoiceConfig", "VoiceRuntime"]

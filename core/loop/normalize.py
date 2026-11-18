@@ -197,10 +197,40 @@ def _input_pipeline(text: str) -> str:
     return res.normalized_text if res.status == "success" and res.normalized_text else text
 
 
-def normalize_text(text: str) -> str:
-    """Canonical form of one customer turn, chat or ASR (see module docstring). Idempotent."""
+def normalize_text_whisper_turbo(text: str) -> str:
+    """Canonical form of a customer turn transcribed by Whisper Large-v3-Turbo.
+    Handles hallucination stripping, formatted phone numbers (092-9486-628),
+    mixed numerical scales (5 triệu 490 ngàn), order IDs (OD 600001), and brand rewrites."""
     if not text or text.startswith("[Hệ thống:"):
         return text
+    from core.normalization.whisper_normalizer import normalize_whisper_turbo_text
+
+    # 1. Specialized Whisper Turbo normalization pass
+    out = normalize_whisper_turbo_text(text)
+    # 2. Standard pipeline passes (teencode, numbers, units)
+    out = _teencode(out)
+    out = _input_pipeline(out)
+    out = _numbers(out)
+    out = _units(out)
+    return re.sub(r"[ \t]{2,}", " ", out).strip()
+
+
+def normalize_text(text: str, asr_engine: str | None = None) -> str:
+    """Canonical form of one customer turn, chat or ASR (see module docstring). Idempotent.
+    Pass asr_engine='whisper_turbo' (or set ASR_BACKEND=whisper_turbo) to activate the
+    dedicated Whisper Turbo normalization pipeline."""
+    if not text or text.startswith("[Hệ thống:"):
+        return text
+
+    engine = asr_engine or os.getenv("ASR_BACKEND", "")
+    if engine in ("whisper_turbo", "whisper", "openai/whisper-large-v3-turbo"):
+        return normalize_text_whisper_turbo(text)
+
+    # Check for strong Whisper Turbo indicators (e.g. YouTube credit hallucinations or hyphenated mobile phones)
+    if ("ghiền mì gõ" in text.lower() or "subscribe" in text.lower() or
+            re.search(r"\b0\d{2,3}-\d{3,4}-\d{3,4}\b", text)):
+        return normalize_text_whisper_turbo(text)
+
     out = _teencode(text)
     out = _input_pipeline(out)
     out = _numbers(out)  # number words core.speech leaves alone ("hai mươi tư tháng" -> 24 tháng)
