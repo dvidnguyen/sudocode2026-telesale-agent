@@ -17,8 +17,8 @@ import { ApiError, getC5Summary, listC5Candidates, listC5Regressions, listC5Roun
 import type { C5Candidate, C5PublishResult, C5RegressionCase, C5RoundsResponse, C5Summary, QaTicket, QaTicketSummary } from "@/lib/types"
 
 const SCOPE_ITEMS = {
-  actionable: "Chỉ ca chưa trả lời (UI + dev)",
-  all: "Hiện cả test_v1 & ca nhiễu cũ",
+  actionable: "Ưu tiên xử lý",
+  all: "Toàn bộ dữ liệu",
 } as const
 
 type Data = {
@@ -78,17 +78,17 @@ export function KnowledgeGapsScreen() {
 
   return (
     <ScrollArea className="min-h-0 min-w-0 flex-1">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4">
+      <div className="mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-4 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h1 className="text-xl font-semibold">Lỗ hổng kiến thức · C.5</h1>
-            <p className="text-sm text-muted-foreground">
-              Vòng cải tiến Knowledge Gap Loop: ghi nhận câu hỏi Agent chưa trả lời được → người duyệt phân loại → publish vào RAG &amp; kiểm chứng hồi quy.
+            <h1 className="text-xl font-semibold tracking-tight">Quản lý Kiến thức &amp; Chất lượng tư vấn</h1>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              Theo dõi các câu hỏi khách còn thiếu thông tin và rà soát những tình huống trợ lý trả lời chưa trọn vẹn.
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Select items={SCOPE_ITEMS} value={scope} onValueChange={(v) => setScope((v as "actionable" | "all") ?? "actionable")}>
-              <SelectTrigger className="w-64 min-w-0" aria-label="Phạm vi hiển thị candidate">
+              <SelectTrigger className="w-44 min-w-0" aria-label="Phạm vi hiển thị candidate">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -120,35 +120,35 @@ export function KnowledgeGapsScreen() {
           <>
             <div className="grid gap-3 md:grid-cols-4">
               <Tile
-                label="Candidate chờ duyệt"
+                label="Cần xem xét"
                 value={data.summary.gaps.pending}
-                hint={`Tổng ${data.summary.calls.total} cuộc trong ledger c5 (${data.summary.calls.by_status.restricted ?? 0} đã xóa QT-06)`}
+                hint={`Trên tổng ${data.summary.calls.total} cuộc gọi đã ghi nhận`}
               />
               <Tile
-                label="Đã duyệt phân loại"
+                label="Đã phân loại"
                 value={data.summary.gaps.reviewed}
-                hint={`${data.summary.gaps.by_category.knowledge_gap} thiếu kiến thức · ${data.summary.gaps.by_category.tool} tool · ${data.summary.gaps.by_category.handoff} handoff · ${data.summary.gaps.by_category.unclear} mơ hồ`}
+                hint={`${data.summary.gaps.by_category.knowledge_gap} bổ sung tài liệu, ${data.summary.gaps.by_category.tool} lỗi tra cứu`}
               />
               <Tile
-                label="Đã publish vào RAG"
+                label="Đã cập nhật vào sổ tay"
                 value={data.summary.gaps.published}
-                hint="Tự động đồng bộ vào collection Qdrant"
+                hint="Tự động đồng bộ vào kho tìm kiếm"
               />
               <Tile
-                label="Hồi quy đạt · Vote UI"
-                value={`${data.summary.regressions.passed}/${data.summary.regressions.total}`}
-                hint={`${data.summary.feedback.up} 👍 · ${data.summary.feedback.down} 👎 từ màn Hội thoại`}
+                label="Đánh giá chất lượng"
+                value={`${data.summary.regressions.passed}/${data.summary.regressions.total} đạt`}
+                hint={`${data.summary.feedback.up} hài lòng, ${data.summary.feedback.down} cần cải thiện`}
               />
             </div>
 
-            <Tabs defaultValue="candidates">
-              <TabsList>
-                <TabsTrigger value="candidates">Lỗ hổng kiến thức M1 ({data.candidates.length})</TabsTrigger>
-                <TabsTrigger value="qa">Ticket Guard &amp; Tool ({data.qa.summary.total})</TabsTrigger>
-                <TabsTrigger value="regression">Kiểm chứng hồi quy ({data.regressions.length})</TabsTrigger>
-                <TabsTrigger value="rounds">Đánh giá theo vòng ({data.rounds.rounds.length})</TabsTrigger>
+            <Tabs defaultValue="candidates" className="w-full min-w-0">
+              <TabsList className="max-w-full flex-wrap">
+                <TabsTrigger value="candidates">Bổ sung kiến thức ({data.candidates.length})</TabsTrigger>
+                <TabsTrigger value="qa">Phiếu kiểm tra chất lượng ({data.qa.summary.total})</TabsTrigger>
+                <TabsTrigger value="regression">Kiểm chứng câu trả lời ({data.regressions.length})</TabsTrigger>
+                <TabsTrigger value="rounds">Kết quả đối chứng ({data.rounds.rounds.length})</TabsTrigger>
               </TabsList>
-              <TabsContent value="candidates">
+              <TabsContent value="candidates" className="min-w-0">
                 <CandidatesTab
                   candidates={data.candidates}
                   onReload={() => setReloads((n) => n + 1)}
@@ -156,7 +156,7 @@ export function KnowledgeGapsScreen() {
                   onError={(msg) => setError(msg || null)}
                 />
               </TabsContent>
-              <TabsContent value="qa">
+              <TabsContent value="qa" className="min-w-0">
                 <QaTicketsTab
                   tickets={data.qa.tickets}
                   summary={data.qa.summary}
@@ -165,14 +165,14 @@ export function KnowledgeGapsScreen() {
                   onError={(msg) => setError(msg || null)}
                 />
               </TabsContent>
-              <TabsContent value="regression">
+              <TabsContent value="regression" className="min-w-0">
                 <RegressionTab
                   cases={data.regressions}
                   onReload={() => setReloads((n) => n + 1)}
                   onError={(msg) => setError(msg || null)}
                 />
               </TabsContent>
-              <TabsContent value="rounds">
+              <TabsContent value="rounds" className="min-w-0">
                 <RoundsTab data={data.rounds} />
               </TabsContent>
             </Tabs>

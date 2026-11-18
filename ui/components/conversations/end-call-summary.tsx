@@ -23,11 +23,11 @@ export function EndCallSummary({ result }: { result: EndCallResult }) {
         {result.written ? <Badge variant={result.summary_ok ? "outline" : "destructive"}>{result.summary_ok ? "tóm tắt ok" : "tóm tắt chờ"}</Badge> : null}
         {result.c5 ? (
           result.c5.status === "restricted" ? (
-            <Badge variant="destructive">C.5: restricted (QT-06)</Badge>
+            <Badge variant="destructive">Đã xóa theo yêu cầu riêng tư</Badge>
           ) : (
             <Link href="/knowledge-gaps">
               <Badge variant={result.c5.candidates > 0 ? "default" : "outline"} className="hover:opacity-90">
-                {result.c5.candidates > 0 ? `C.5: ${result.c5.candidates} candidate → duyệt` : `C.5: ${result.c5.status}`}
+                {result.c5.candidates > 0 ? `Có ${result.c5.candidates} câu cần xem xét` : "Thông tin đầy đủ"}
               </Badge>
             </Link>
           )

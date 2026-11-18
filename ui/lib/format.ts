@@ -81,11 +81,11 @@ export function pct(value: number | null | undefined): string {
 }
 
 export const C5_CATEGORY_LABEL: Record<string, string> = {
-  knowledge_gap: "Thiếu kiến thức",
-  retrieval: "Lỗi truy hồi",
-  tool: "Lỗi tool",
-  unclear: "Ngoài phạm vi / Mơ hồ",
-  handoff: "Chuyển người thật",
+  knowledge_gap: "Thiếu thông tin",
+  retrieval: "Tìm nhầm tài liệu",
+  tool: "Lỗi công cụ tra cứu",
+  unclear: "Ngoài phạm vi",
+  handoff: "Chuyển nhân viên",
 }
 
 export const C5_CATEGORY_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
@@ -97,20 +97,20 @@ export const C5_CATEGORY_VARIANT: Record<string, "default" | "secondary" | "dest
 }
 
 export const FEEDBACK_REASON_LABEL: Record<string, string> = {
-  thieu_kien_thuc: "Thiếu kiến thức / chính sách",
+  thieu_kien_thuc: "Thiếu kiến thức hoặc chính sách",
   sai_gia_km: "Sai giá hoặc khuyến mãi",
-  loi_tool: "Lỗi gọi tool / tồn kho",
+  loi_tool: "Lỗi tra cứu hoặc tồn kho",
   hoi_lai_hoac_dai: "Hỏi lại thông tin hoặc dài dòng",
-  khac: "Khác",
+  khac: "Lý do khác",
 }
 
 export const QA_STATUS_LABEL: Record<string, string> = {
-  open: "Mới (open)",
-  triaged: "Cần sửa tầng",
+  open: "Mới ghi nhận",
+  triaged: "Chờ chỉnh sửa",
   approved: "Đã duyệt sửa",
-  rejected: "Từ chối (đóng)",
-  applied: "Đã áp dụng",
-  verified: "Đã kiểm chứng",
+  rejected: "Từ chối",
+  applied: "Đã sửa xong",
+  verified: "Đã kiểm tra lại",
 }
 
 export const QA_STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
@@ -123,15 +123,15 @@ export const QA_STATUS_VARIANT: Record<string, "default" | "secondary" | "destru
 }
 
 export const QA_CATEGORY_LABEL: Record<string, string> = {
-  knowledge_gap: "Thiếu kiến thức (KB)",
-  retrieval: "RAG tìm trượt",
-  tool: "Lỗi tool / tham số",
-  prompt: "Prompt / hướng dẫn",
-  guard_false_positive: "Guard bắt nhầm",
-  guard_ok: "Guard chạy đúng",
-  label_error: "Sai nhãn kịch bản",
-  handoff: "Chuyển chuyên viên",
-  unclear: "Ngoài phạm vi / Mơ hồ",
+  knowledge_gap: "Thiếu thông tin",
+  retrieval: "Tìm tài liệu chưa trúng",
+  tool: "Lỗi tra giá hoặc tồn kho",
+  prompt: "Câu chữ hoặc quy trình",
+  guard_false_positive: "Bộ lọc chặn nhầm",
+  guard_ok: "Bộ lọc hoạt động đúng",
+  label_error: "Nhầm tiêu chí đánh giá",
+  handoff: "Cần chuyển nhân viên",
+  unclear: "Ngoài phạm vi hoặc chưa rõ",
 }
 
 export const QA_CATEGORY_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
@@ -147,22 +147,48 @@ export const QA_CATEGORY_VARIANT: Record<string, "default" | "secondary" | "dest
 }
 
 export const QA_FIX_LAYER_LABEL: Record<string, string> = {
-  tool_desc: "Mô tả tool / tham số",
-  prompt: "Prompt / Playbook",
-  code_guard: "Code / Guard",
-  retrieval: "Truy hồi RAG",
-  rag_doc: "Tài liệu RAG (M1)",
-  none: "Không cần sửa",
+  tool_desc: "Cập nhật hướng dẫn công cụ",
+  prompt: "Chỉnh kịch bản trả lời",
+  code_guard: "Điều chỉnh bộ lọc an toàn",
+  retrieval: "Cải thiện tìm kiếm tài liệu",
+  rag_doc: "Bổ sung sổ tay kiến thức",
+  none: "Không cần chỉnh sửa",
 }
 
 export const QA_TRIGGER_LABEL: Record<string, string> = {
-  guard_fallback: "Guard Fallback",
-  guard_regenerate: "Guard Chặn Nháp",
-  guard_flag: "Guard Cờ QA",
-  jev_flag: "Jev Cảnh Báo",
-  tool_error: "Tool Trả Lỗi",
-  tool_empty: "Tool Rỗng Bất Thường",
-  turn_error: "Lỗi Hệ Thống",
-  ui_feedback: "Feedback 👎 UI",
-  manual: "Tạo Thủ Công",
+  guard_fallback: "Phải dùng câu thay thế",
+  guard_regenerate: "Chặn kịp từ bản nháp",
+  guard_flag: "Cảnh báo từ bộ lọc",
+  jev_flag: "Cảnh báo kiểm tra chéo",
+  tool_error: "Công cụ tra cứu gặp lỗi",
+  tool_empty: "Tìm kiếm không ra sản phẩm",
+  turn_error: "Sự cố kết nối hệ thống",
+  ui_feedback: "Đánh giá chưa đạt từ nhân viên",
+  manual: "Ghi nhận thủ công",
+}
+
+export function sourceOriginLabel(scenario?: string | null, callName?: string | null, fallback?: string | null): string {
+  if (!scenario || scenario.startsWith("ui:") || fallback === "ui_proposal" || fallback === "ui") {
+    return "Cuộc gọi trực tiếp"
+  }
+  const match = /^call_(\d+)$/i.exec(callName ?? "")
+  if (match) {
+    return `Kịch bản ${scenario} (Lần ${match[1]})`
+  }
+  return `Kịch bản ${scenario}`
+}
+
+export function humanRouteLabel(value?: string | null): string {
+  if (!value) return ""
+  const map: Record<string, string> = {
+    chuyen_may: "Chuyển nhân viên",
+    tu_van: "Tư vấn sản phẩm",
+    dat_hang: "Đặt hàng",
+    tra_cuu_don: "Tra cứu đơn hàng",
+    doi_tra: "Đổi trả",
+    bao_hanh: "Bảo hành",
+    hoi_gia: "Hỏi giá và khuyến mãi",
+    guard: "Bộ lọc an toàn",
+  }
+  return map[value] ?? value.replace(/_/g, " ")
 }

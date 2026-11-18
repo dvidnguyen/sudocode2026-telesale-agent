@@ -1,10 +1,24 @@
 "use client"
 
 import * as React from "react"
-import { CheckCircle2, Eye, RefreshCw, RotateCcw, Search, ShieldAlert, ShieldCheck, Wrench, XCircle } from "lucide-react"
+import {
+  CheckCircle2,
+  ChevronDown,
+  Code2,
+  Eye,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  Settings2,
+  ShieldAlert,
+  ShieldCheck,
+  Wrench,
+  XCircle,
+} from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
@@ -23,6 +37,7 @@ import {
   QA_STATUS_LABEL,
   QA_STATUS_VARIANT,
   QA_TRIGGER_LABEL,
+  sourceOriginLabel,
 } from "@/lib/format"
 import type { QaFixLayer, QaTicket, QaTicketCategory, QaTicketContext, QaTicketSummary } from "@/lib/types"
 
@@ -39,19 +54,29 @@ const DEFAULT_LAYER_BY_CAT: Record<QaTicketCategory, QaFixLayer> = {
 }
 
 const IMPACT_FILTER = {
-  all: "Mọi tác động",
-  heard_wrong: "Khách ĐÃ nghe sai",
-  blocked_draft: "Guard chặn ở nháp",
+  all: "Mọi mức tác động",
+  heard_wrong: "Khách đã nghe câu chưa chuẩn",
+  blocked_draft: "Đã chặn kịp trước khi gửi",
 } as const
 
-const TRIGGER_FILTER = { all: "Mọi nguồn bắt", ...QA_TRIGGER_LABEL } as const
-const CAT_FILTER = { all: "Mọi phân loại", ...QA_CATEGORY_LABEL } as const
+const TRIGGER_FILTER = { all: "Mọi nguồn phát hiện", ...QA_TRIGGER_LABEL } as const
+const CAT_FILTER = { all: "Mọi nguyên nhân", ...QA_CATEGORY_LABEL } as const
 const STATUS_FILTER = { all: "Mọi trạng thái", ...QA_STATUS_LABEL } as const
 
 function compactArgs(args: Record<string, unknown>): string {
   const entries = Object.entries(args).slice(0, 3)
   if (!entries.length) return ""
-  return entries.map(([k, v]) => `${k}=${typeof v === "string" ? v : JSON.stringify(v)}`).join(", ")
+  return entries
+    .map(([k, v]) => {
+      const s = typeof v === "string" ? v : JSON.stringify(v)
+      return `${k}=${s.length > 60 ? `${s.slice(0, 60)}…` : s}`
+    })
+    .join(", ")
+}
+
+function cleanTextForDisplay(value?: string | null): string {
+  if (!value) return ""
+  return value.replace(/\s*\([a-z0-9_.,\s]+\)/gi, (m) => (m.includes("_") ? "" : m)).trim()
 }
 
 function QaTicketSheet({
@@ -77,6 +102,8 @@ function QaTicketSheet({
   const [goldenSet, setGoldenSet] = React.useState(ticket.verified_golden_set ?? "eval/testsets/dev")
   const [rollbackRef, setRollbackRef] = React.useState(ticket.rollback_ref ?? ticket.git_revision ?? "")
   const [verifyNote, setVerifyNote] = React.useState(ticket.verification_note ?? "")
+  const [showTech, setShowTech] = React.useState(false)
+  const [showAdvForm, setShowAdvForm] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
 
   const [ctxState, setCtxState] = React.useState<{ id: string; data: QaTicketContext | null } | null>(null)
@@ -126,161 +153,82 @@ function QaTicketSheet({
       onUpdated()
       onNotice(
         updated.linked_gap_id
-          ? `Đã cập nhật ticket ${updated.id} (${QA_STATUS_LABEL[updated.status]}) và đẩy candidate ${updated.linked_gap_id} sang tab Lỗ hổng kiến thức M1.`
-          : `Đã cập nhật ticket ${updated.id} → ${QA_STATUS_LABEL[updated.status] ?? updated.status}.`,
+          ? `Đã duyệt phiếu kiểm tra và chuyển câu hỏi sang mục Bổ sung kiến thức.`
+          : `Đã lưu quyết định xử lý: ${QA_STATUS_LABEL[updated.status] ?? updated.status}.`,
       )
     } catch (e) {
-      onError(e instanceof ApiError ? e.message : "Không thể lưu quyết định ticket QA.")
+      onError(e instanceof ApiError ? e.message : "Không thể lưu quyết định cho phiếu kiểm tra.")
     } finally {
       setBusy(false)
     }
   }
 
+  const originDesc = `${sourceOriginLabel(ticket.scenario, ticket.call_name, ticket.source_kind)}${
+    ticket.turn !== null ? ` · Lượt ${ticket.turn}` : ""
+  }`
+
   return (
     <SheetContent className="flex w-full flex-col gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-5xl">
       <SheetHeader className="border-b">
         <div className="flex flex-wrap items-center gap-2 pr-8">
-          <SheetTitle className="font-mono text-sm">{ticket.id}</SheetTitle>
+          <SheetTitle className="text-base">Phiếu kiểm tra chất lượng</SheetTitle>
           <Badge variant={QA_STATUS_VARIANT[ticket.status] ?? "outline"}>{QA_STATUS_LABEL[ticket.status] ?? ticket.status}</Badge>
           <Badge variant={ticket.customer_heard_wrong ? "destructive" : "secondary"}>
-            {ticket.customer_heard_wrong ? "Khách ĐÃ nghe sai / lỗi" : "Guard chặn kịp ở nháp"}
+            {ticket.customer_heard_wrong ? "Khách đã nghe câu chưa chuẩn" : "Đã chặn kịp từ bản nháp"}
           </Badge>
           {ticket.repeat_count > 1 ? <Badge variant="outline">Lặp {ticket.repeat_count} lần</Badge> : null}
         </div>
-        <SheetDescription>
-          {ticket.scenario ?? ticket.source_kind}
-          {ticket.call_name ? ` · ${ticket.call_name}` : ""}
-          {ticket.turn !== null ? ` · lượt ${ticket.turn}` : ""}
-          {ticket.run_id ? ` · ${ticket.run_id}` : ""}
-        </SheetDescription>
+        <SheetDescription>{originDesc}</SheetDescription>
       </SheetHeader>
 
       <div className="grid min-h-0 flex-1 grid-cols-1 overflow-auto md:grid-cols-[1.2fr_0.8fr] md:overflow-hidden">
         <div className="flex flex-col gap-4 border-b p-4 md:min-h-0 md:overflow-auto md:border-r md:border-b-0">
-          {/* Impact & Machine Suggested Diagnosis */}
+          {/* Plain-language Summary */}
           <div
             className={
               ticket.customer_heard_wrong
-                ? "rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-xs"
-                : "rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-xs"
+                ? "rounded-lg border border-destructive/40 bg-destructive/5 p-3.5 text-xs"
+                : "rounded-lg border border-amber-500/40 bg-amber-500/5 p-3.5 text-xs"
             }
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-semibold text-foreground">{ticket.impact_summary}</span>
+              <span className="font-semibold text-foreground">{cleanTextForDisplay(ticket.impact_summary)}</span>
               <Badge variant={QA_CATEGORY_VARIANT[ticket.suggested_category] ?? "outline"}>
-                Đề xuất: {QA_CATEGORY_LABEL[ticket.suggested_category] ?? ticket.suggested_category}
+                Gợi ý: {QA_CATEGORY_LABEL[ticket.suggested_category] ?? ticket.suggested_category}
               </Badge>
             </div>
-            {ticket.diagnosis_note ? <p className="mt-1.5 text-muted-foreground">{ticket.diagnosis_note}</p> : null}
-            {ticket.proposed_fix_note ? <p className="mt-1 text-muted-foreground">Gợi ý sửa: {ticket.proposed_fix_note}</p> : null}
+            {ticket.diagnosis_note ? (
+              <p className="mt-1.5 text-muted-foreground">
+                {ticket.diagnosis_note.replace("Chẩn đoán máy đề xuất (chưa xác nhận): ", "")}
+              </p>
+            ) : null}
           </div>
 
-          {/* 3-Layer Speech Evidence (masked PII) */}
+          {/* Customer / Draft / Final Reply */}
           <div className="flex flex-col gap-2">
-            <p className="text-xs font-medium text-muted-foreground">Bằng chứng tại lượt xảy ra (đã che PII)</p>
+            <p className="text-xs font-medium text-muted-foreground">Nội dung trao đổi tại thời điểm phát hiện</p>
             <div className="rounded-md bg-muted p-3 text-xs">
-              <span className="font-semibold text-foreground">Khách hỏi: </span>
-              <span className="whitespace-pre-wrap">{ticket.customer_text || "(trống / lượt kết thúc)"}</span>
+              <span className="font-semibold text-foreground">Khách hàng hỏi: </span>
+              <span className="whitespace-pre-wrap">{ticket.customer_text || "(kết thúc cuộc gọi)"}</span>
             </div>
             {ticket.draft_agent_text ? (
               <div className="rounded-md border border-amber-500/50 bg-amber-500/5 p-3 text-xs">
-                <p className="mb-1 font-semibold text-amber-700 dark:text-amber-300">Agent ĐỊNH nói (bản nháp bị Guard chặn):</p>
+                <p className="mb-1 font-semibold text-amber-700 dark:text-amber-300">Câu trợ lý định nói (đã bị bộ lọc giữ lại):</p>
                 <p className="whitespace-pre-wrap">{ticket.draft_agent_text}</p>
               </div>
             ) : null}
             <div className="rounded-md border p-3 text-xs">
-              <span className="font-semibold text-foreground">Khách THỰC SỰ nghe: </span>
+              <span className="font-semibold text-foreground">Câu trả lời gửi tới khách: </span>
               <span className="whitespace-pre-wrap text-muted-foreground">{ticket.final_agent_text || "(không có phản hồi)"}</span>
             </div>
-          </div>
-
-          {/* Tool calls, Docs & Guard/Jev */}
-          {ticket.tool_calls.length > 0 || ticket.guard_notes.length > 0 || ticket.retrieved_docs.length > 0 ? (
-            <div className="flex flex-col gap-2">
-              <p className="text-xs font-medium text-muted-foreground">Tool calls, RAG &amp; Guard / Jev</p>
-              <div className="flex flex-col gap-1.5 rounded-md border p-3 text-xs">
-                {ticket.tool_calls.map((tc, i) => (
-                  <div key={i} className="flex flex-wrap items-baseline gap-1.5">
-                    <Badge
-                      variant="outline"
-                      className={
-                        tc.status === "error"
-                          ? "border-destructive/50 font-mono text-destructive"
-                          : tc.status === "empty"
-                            ? "border-amber-500/50 font-mono text-amber-700 dark:text-amber-300"
-                            : "font-mono"
-                      }
-                    >
-                      {tc.name}
-                      {compactArgs(tc.args) ? `(${compactArgs(tc.args)})` : ""}
-                    </Badge>
-                    <span className="text-muted-foreground">→ {tc.summary}</span>
-                  </div>
-                ))}
-                {ticket.retrieved_docs.length > 0 ? (
-                  <div className="flex flex-wrap items-center gap-1 pt-1">
-                    <span className="font-medium">RAG:</span>
-                    {ticket.retrieved_docs.map((d, idx) => (
-                      <Badge key={idx} variant="secondary" className="font-mono text-[10px]">
-                        {d.chunk_id || d.title || "doc"}
-                      </Badge>
-                    ))}
-                  </div>
-                ) : null}
-                {ticket.guard_notes.map((g, gi) => (
-                  <div key={gi} className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] text-muted-foreground">
-                    <Badge variant="outline" className="font-mono text-[10px]">
-                      {g.source ?? `guard:${g.action ?? "event"}`}
-                    </Badge>
-                    <span>{(g.kinds ?? g.findings ?? []).join(", ") || "flagged"}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {/* Traceability Metadata */}
-          <div className="grid gap-2 rounded-md border bg-muted/30 p-3 text-xs sm:grid-cols-2">
-            <div>
-              <span className="text-muted-foreground">Nguồn bắt: </span>
-              <span className="font-medium">{QA_TRIGGER_LABEL[ticket.trigger_source] ?? ticket.trigger_source}</span>
-            </div>
-            <div>
-              <span className="text-muted-foreground">Git / Catalog: </span>
-              <span className="font-mono">
-                {ticket.git_revision ?? "–"} · {ticket.catalog_version ?? "–"}
-              </span>
-            </div>
-            <div>
-              <span className="text-muted-foreground">Playbook / Run: </span>
-              <span className="font-mono">
-                {ticket.playbook_version ?? "–"} · {ticket.run_dir ?? ticket.run_id ?? "–"}
-              </span>
-            </div>
-            <div className="truncate">
-              <span className="text-muted-foreground">Trace: </span>
-              {ticket.trace_ref?.startsWith("http") || ticket.trace_ref?.startsWith("/") ? (
-                <a href={ticket.trace_ref} target="_blank" rel="noreferrer" className="font-mono text-primary hover:underline">
-                  {ticket.trace_ref}
-                </a>
-              ) : (
-                <span className="font-mono">{ticket.trace_ref ?? "–"}</span>
-              )}
-            </div>
-            {ticket.linked_gap_id ? (
-              <div className="sm:col-span-2">
-                <span className="text-muted-foreground">Đã liên kết Knowledge Gap M1: </span>
-                <span className="font-mono font-medium">{ticket.linked_gap_id}</span>
-              </div>
-            ) : null}
           </div>
 
           {/* Full Conversation Context */}
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-muted-foreground">Ngữ cảnh các lượt trong cuộc gọi</p>
+              <p className="text-xs font-medium text-muted-foreground">Bối cảnh các lượt trong cuộc gọi</p>
               {context?.outcome ? (
-                <Badge variant="outline">Kết thúc: {OUTCOME_LABEL[context.outcome] ?? context.outcome}</Badge>
+                <Badge variant="outline">Kết quả: {OUTCOME_LABEL[context.outcome] ?? context.outcome}</Badge>
               ) : null}
             </div>
             {ctxLoading ? (
@@ -288,8 +236,8 @@ function QaTicketSheet({
             ) : !context?.available ? (
               <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
                 {context?.reason === "restricted"
-                  ? "Cuộc gọi đã bị xóa dữ liệu theo QT-06; không còn hội thoại chi tiết."
-                  : "Không tìm thấy full transcript ngoài bằng chứng lượt trên."}
+                  ? "Cuộc gọi này đã được xóa dữ liệu theo yêu cầu riêng tư của khách."
+                  : "Không có thêm lượt trao đổi khác ngoài nội dung phía trên."}
               </p>
             ) : (
               <div className="flex flex-col gap-2">
@@ -306,12 +254,11 @@ function QaTicketSheet({
                     >
                       <div className="mb-1 flex items-center gap-1.5 font-medium">
                         <span>Lượt {t.turn}</span>
-                        {isHit ? <Badge variant="default">Lượt của ticket</Badge> : null}
-                        {t.fallback ? <Badge variant="destructive">fallback: {t.fallback}</Badge> : null}
+                        {isHit ? <Badge variant="default">Lượt xảy ra sự cố</Badge> : null}
                       </div>
                       <p className="whitespace-pre-wrap">
-                        <span className="font-medium">Khách: </span>
-                        {t.customer_text || <span className="italic text-muted-foreground">(trống)</span>}
+                        <span className="font-medium">Khách hàng: </span>
+                        {t.customer_text || <span className="italic text-muted-foreground">(kết thúc cuộc gọi)</span>}
                       </p>
                       <p className="mt-1 whitespace-pre-wrap text-muted-foreground">
                         <span className="font-medium text-foreground">Trợ lý: </span>
@@ -323,23 +270,118 @@ function QaTicketSheet({
               </div>
             )}
           </div>
+
+          {/* Collapsible Technical Details */}
+          <Collapsible open={showTech} onOpenChange={setShowTech}>
+            <CollapsibleTrigger render={<Button type="button" variant="outline" size="xs" className="w-fit" />}>
+              <Code2 data-icon="inline-start" />
+              {showTech ? "Ẩn chi tiết kỹ thuật" : "Xem chi tiết kỹ thuật"}
+              <ChevronDown className={showTech ? "ml-1 size-3.5 rotate-180 transition-transform" : "ml-1 size-3.5 transition-transform"} />
+            </CollapsibleTrigger>
+
+            <CollapsibleContent className="mt-3 flex flex-col gap-3 rounded-lg border bg-muted/30 p-3 text-xs">
+              <div className="grid gap-1.5 sm:grid-cols-2">
+                <div className="break-all">
+                  <span className="text-muted-foreground">Mã phiếu: </span>
+                  <span className="font-mono">{ticket.id}</span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Nguồn kích hoạt: </span>
+                  <span>{QA_TRIGGER_LABEL[ticket.trigger_source] ?? ticket.trigger_source}</span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Mã nguồn / Bảng giá: </span>
+                  <span className="font-mono">{ticket.git_revision ?? "–"} · {ticket.catalog_version ?? "–"}</span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Playbook / Đợt chạy: </span>
+                  <span className="font-mono">{ticket.playbook_version ?? "–"} · {ticket.run_dir ?? ticket.run_id ?? "–"}</span>
+                </div>
+                <div className="sm:col-span-2 break-all">
+                  <span className="text-muted-foreground">Đường dẫn nhật ký: </span>
+                  {ticket.trace_ref?.startsWith("http") || ticket.trace_ref?.startsWith("/") ? (
+                    <a href={ticket.trace_ref} target="_blank" rel="noreferrer" className="font-mono text-primary hover:underline">
+                      {ticket.trace_ref}
+                    </a>
+                  ) : (
+                    <span className="font-mono">{ticket.trace_ref ?? "–"}</span>
+                  )}
+                </div>
+                {ticket.linked_gap_id ? (
+                  <div className="sm:col-span-2 break-all">
+                    <span className="text-muted-foreground">Đã liên kết sang mục kiến thức: </span>
+                    <span className="font-mono font-medium">{ticket.linked_gap_id}</span>
+                  </div>
+                ) : null}
+              </div>
+
+              {ticket.tool_calls.length > 0 || ticket.guard_notes.length > 0 || ticket.retrieved_docs.length > 0 ? (
+                <div className="flex flex-col gap-2 rounded-md border bg-background p-2.5">
+                  <p className="font-medium text-muted-foreground">Công cụ đã chạy, tài liệu &amp; cảnh báo</p>
+                  {ticket.tool_calls.map((tc, i) => (
+                    <div key={i} className="flex flex-col gap-0.5 border-l-2 border-muted pl-2 text-[11px]">
+                      <Badge
+                        variant="outline"
+                        className={
+                          tc.status === "error"
+                            ? "h-auto w-fit max-w-full whitespace-normal break-all border-destructive/50 py-0.5 font-mono text-destructive"
+                            : tc.status === "empty"
+                              ? "h-auto w-fit max-w-full whitespace-normal break-all border-amber-500/50 py-0.5 font-mono text-amber-700 dark:text-amber-300"
+                              : "h-auto w-fit max-w-full whitespace-normal break-all py-0.5 font-mono"
+                        }
+                      >
+                        {tc.name}
+                        {compactArgs(tc.args) ? `(${compactArgs(tc.args)})` : ""}
+                      </Badge>
+                      <span className="break-words text-muted-foreground">Kết quả: {tc.summary}</span>
+                    </div>
+                  ))}
+                  {ticket.retrieved_docs.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-1 pt-1">
+                      <span className="font-medium">Tài liệu kéo lên:</span>
+                      {ticket.retrieved_docs.map((d, idx) => (
+                        <Badge key={idx} variant="secondary" className="font-mono text-[10px]">
+                          {d.chunk_id || d.title || "doc"}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : null}
+                  {ticket.guard_notes.map((g, gi) => (
+                    <div key={gi} className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] text-muted-foreground">
+                      <Badge variant="outline" className="font-mono text-[10px]">
+                        {g.source ?? `guard:${g.action ?? "event"}`}
+                      </Badge>
+                      <span>{(g.kinds ?? g.findings ?? []).join(", ") || "flagged"}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              {ticket.proposed_fix_note ? (
+                <p className="text-muted-foreground">
+                  <span className="font-medium text-foreground">Gợi ý hướng sửa kỹ thuật: </span>
+                  {ticket.proposed_fix_note}
+                </p>
+              ) : null}
+            </CollapsibleContent>
+          </Collapsible>
         </div>
 
-        {/* Right Pane: Reviewer Triage & Verification */}
+        {/* Right Pane: Clean Decision Form */}
         <div className="flex flex-col justify-between gap-4 p-4 md:min-h-0 md:overflow-auto">
           <div className="flex flex-col gap-4">
             <div className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-              <p className="font-semibold text-foreground">Hướng dẫn người duyệt ra quyết định</p>
+              <p className="font-semibold text-foreground">Hướng dẫn xử lý</p>
               <ul className="mt-1 list-disc space-y-1 pl-4">
-                <li><strong>Duyệt:</strong> Bằng chứng chỉ rõ nguyên nhân, sửa đúng tầng, không đụng gói BTC.</li>
-                <li><strong>Sửa lại:</strong> Nguyên nhân đúng nhưng chọn sai tầng sửa (vd. đổi từ code sang mô tả tool/prompt).</li>
-                <li><strong>Từ chối:</strong> Guard/Agent chạy đúng thiết kế (<code>guard_ok</code>), nhãn sai, hoặc đòi sửa dữ liệu BTC.</li>
+                <li><strong>Duyệt:</strong> Xác nhận nguyên nhân và hướng khắc phục phù hợp để đội kỹ thuật xử lý.</li>
+                <li><strong>Sửa lại:</strong> Chỉnh lại nhóm nguyên nhân hoặc cách khắc phục đúng gốc rễ hơn.</li>
+                <li><strong>Từ chối:</strong> Hệ thống đã hoạt động đúng quy định hoặc chặn lỗi kịp trước khi gửi khách.</li>
               </ul>
             </div>
 
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="qa-cat">Phân loại nguyên nhân</FieldLabel>
+                <FieldLabel htmlFor="qa-cat">Nguyên nhân gốc</FieldLabel>
                 <Select items={QA_CATEGORY_LABEL} value={category} onValueChange={(v) => v && handleCategoryChange(v as QaTicketCategory)}>
                   <SelectTrigger id="qa-cat" className="w-full">
                     <SelectValue />
@@ -357,7 +399,7 @@ function QaTicketSheet({
               </Field>
 
               <Field>
-                <FieldLabel htmlFor="qa-layer">Tầng đề xuất sửa</FieldLabel>
+                <FieldLabel htmlFor="qa-layer">Hướng xử lý đề xuất</FieldLabel>
                 <Select items={QA_FIX_LAYER_LABEL} value={fixLayer} onValueChange={(v) => v && setFixLayer(v as QaFixLayer)}>
                   <SelectTrigger id="qa-layer" className="w-full">
                     <SelectValue />
@@ -372,7 +414,7 @@ function QaTicketSheet({
                     </SelectGroup>
                   </SelectContent>
                 </Select>
-                <FieldDescription>Chọn tầng sửa đúng gốc rễ, tránh vá cứng bằng code cho lỗi tool/RAG.</FieldDescription>
+                <FieldDescription>Chọn đúng tầng để khắc phục triệt để thay vì sửa chắp vá.</FieldDescription>
               </Field>
 
               {category === "knowledge_gap" && !ticket.linked_gap_id ? (
@@ -383,82 +425,82 @@ function QaTicketSheet({
                     checked={pushToM1}
                     onChange={(e) => setPushToM1(e.target.checked)}
                   />
-                  <span>Khi bấm Duyệt, đẩy luôn sang tab Lỗ hổng kiến thức M1 để biên soạn RAG</span>
+                  <span>Khi bấm Duyệt, chuyển câu hỏi này sang mục Bổ sung kiến thức</span>
                 </label>
               ) : null}
 
               <Field>
-                <FieldLabel htmlFor="qa-files">File dự kiến sửa (cách nhau dấu phẩy)</FieldLabel>
-                <Input
-                  id="qa-files"
-                  value={targetFiles}
-                  onChange={(e) => setTargetFiles(e.target.value)}
-                  placeholder="vd: core/mcp/servers.py, core/loop/prompts.py"
-                />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="qa-risk">Rủi ro &amp; tác dụng phụ cần tránh</FieldLabel>
-                <Input
-                  id="qa-risk"
-                  value={riskNote}
-                  onChange={(e) => setRiskNote(e.target.value)}
-                  placeholder="vd: Không làm chậm TTFT hoặc chặn nhầm SKU hợp lệ"
-                />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="qa-reg">Mã test hồi quy sẽ thêm</FieldLabel>
-                <Input
-                  id="qa-reg"
-                  value={regressionRef}
-                  onChange={(e) => setRegressionRef(e.target.value)}
-                  placeholder="vd: tests/test_app.py::test_j069_4_items"
-                />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="qa-trace">Link trace LangSmith / Log</FieldLabel>
-                <Input
-                  id="qa-trace"
-                  value={traceRef}
-                  onChange={(e) => setTraceRef(e.target.value)}
-                  placeholder="https://smith.langchain.com/... hoặc eval/runs/..."
-                />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="qa-rationale">Lý do quyết định của người duyệt</FieldLabel>
+                <FieldLabel htmlFor="qa-rationale">Nhận xét và lý do quyết định</FieldLabel>
                 <Textarea
                   id="qa-rationale"
                   rows={3}
                   value={rationale}
                   onChange={(e) => setRationale(e.target.value)}
-                  placeholder="Ghi rõ vì sao duyệt, yêu cầu sửa tầng nào, hoặc vì sao từ chối..."
+                  placeholder="Ghi ngắn gọn lý do duyệt, cần sửa điểm nào hoặc vì sao từ chối..."
                 />
               </Field>
             </FieldGroup>
 
-            {ticket.status === "approved" || ticket.status === "applied" || ticket.status === "verified" ? (
-              <div className="flex flex-col gap-3 rounded-md border p-3">
-                <p className="text-xs font-semibold">Kiểm chứng trước/sau &amp; Rollback</p>
+            {/* Collapsible Optional Dev/Verification Metadata */}
+            <Collapsible open={showAdvForm} onOpenChange={setShowAdvForm}>
+              <CollapsibleTrigger render={<Button type="button" variant="ghost" size="xs" className="px-1 text-muted-foreground" />}>
+                <Settings2 data-icon="inline-start" />
+                {showAdvForm ? "Ẩn thông tin ghi nhận cho kỹ thuật" : "Thông tin bổ sung cho kỹ thuật (tuỳ chọn)"}
+                <ChevronDown className={showAdvForm ? "ml-1 size-3.5 rotate-180 transition-transform" : "ml-1 size-3.5 transition-transform"} />
+              </CollapsibleTrigger>
+
+              <CollapsibleContent className="mt-2 flex flex-col gap-3 rounded-md border bg-muted/20 p-3">
                 <FieldGroup>
                   <Field>
-                    <FieldLabel htmlFor="qa-gold">Golden set kiểm chứng</FieldLabel>
+                    <FieldLabel htmlFor="qa-files">Tệp dự kiến chỉnh sửa</FieldLabel>
+                    <Input
+                      id="qa-files"
+                      value={targetFiles}
+                      onChange={(e) => setTargetFiles(e.target.value)}
+                      placeholder="Ngăn cách bằng dấu phẩy nếu nhiều tệp"
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="qa-risk">Lưu ý tránh tác dụng phụ</FieldLabel>
+                    <Input
+                      id="qa-risk"
+                      value={riskNote}
+                      onChange={(e) => setRiskNote(e.target.value)}
+                      placeholder="Ví dụ: Không làm chậm tốc độ phản hồi"
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="qa-reg">Tên bài kiểm tra bổ sung</FieldLabel>
+                    <Input id="qa-reg" value={regressionRef} onChange={(e) => setRegressionRef(e.target.value)} placeholder="Tuỳ chọn" />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="qa-trace">Đường dẫn nhật ký đối chiếu</FieldLabel>
+                    <Input id="qa-trace" value={traceRef} onChange={(e) => setTraceRef(e.target.value)} placeholder="Tuỳ chọn" />
+                  </Field>
+                </FieldGroup>
+              </CollapsibleContent>
+            </Collapsible>
+
+            {ticket.status === "approved" || ticket.status === "applied" || ticket.status === "verified" ? (
+              <div className="flex flex-col gap-3 rounded-md border p-3">
+                <p className="text-xs font-semibold">Xác nhận sau khi khắc phục</p>
+                <FieldGroup>
+                  <Field>
+                    <FieldLabel htmlFor="qa-gold">Bộ dữ liệu kiểm tra lại</FieldLabel>
                     <Input id="qa-gold" value={goldenSet} onChange={(e) => setGoldenSet(e.target.value)} />
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor="qa-rollback">Phiên bản quay lui (Rollback)</FieldLabel>
+                    <FieldLabel htmlFor="qa-rollback">Phiên bản dự phòng khi cần hoàn tác</FieldLabel>
                     <Input id="qa-rollback" value={rollbackRef} onChange={(e) => setRollbackRef(e.target.value)} />
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor="qa-verify">Kết quả chạy trước/sau</FieldLabel>
+                    <FieldLabel htmlFor="qa-verify">Kết quả chạy thử lại</FieldLabel>
                     <Textarea
                       id="qa-verify"
                       rows={2}
                       value={verifyNote}
                       onChange={(e) => setVerifyNote(e.target.value)}
-                      placeholder="vd: Pass regression J069; TSR/HR trên testset không tụt"
+                      placeholder="Ghi nhận kết quả kiểm tra sau khi sửa..."
                     />
                   </Field>
                 </FieldGroup>
@@ -486,7 +528,7 @@ function QaTicketSheet({
                 {ticket.status === "approved" ? (
                   <Button variant="outline" disabled={busy || !rationale.trim()} onClick={() => void submitDecision("mark_applied")}>
                     <Wrench data-icon="inline-start" />
-                    Đã áp dụng sửa
+                    Đã sửa xong
                   </Button>
                 ) : null}
                 <Button
@@ -496,7 +538,7 @@ function QaTicketSheet({
                   onClick={() => void submitDecision("mark_verified")}
                 >
                   <ShieldCheck data-icon="inline-start" />
-                  Xác nhận đã kiểm chứng
+                  Đã kiểm tra lại
                 </Button>
               </div>
             ) : null}
@@ -554,9 +596,9 @@ export function QaTicketsTab({
     try {
       const res = await syncQaTickets()
       onReload()
-      onNotice(`Đã đồng bộ ${res.synced} tín hiệu Guard / Tool từ UI và ${res.runs_scanned.join(", ") || "chưa có run dev"}.`)
+      onNotice(`Đã cập nhật ${res.synced} phiếu kiểm tra chất lượng mới nhất.`)
     } catch (e) {
-      onError(e instanceof ApiError ? e.message : "Không thể đồng bộ ticket QA.")
+      onError(e instanceof ApiError ? e.message : "Không thể cập nhật danh sách phiếu.")
     } finally {
       setSyncing(false)
     }
@@ -564,28 +606,28 @@ export function QaTicketsTab({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-xs">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center gap-4">
           <span>
-            Chờ xử lý: <strong className="tabular-nums">{summary.open + summary.triaged}</strong>
+            Chờ xem xét: <strong className="tabular-nums">{summary.open + summary.triaged}</strong>
           </span>
           <span className="text-destructive">
-            Khách nghe sai: <strong className="tabular-nums">{summary.heard_wrong}</strong>
+            Khách đã nghe chưa chuẩn: <strong className="tabular-nums">{summary.heard_wrong}</strong>
           </span>
           <span className="text-amber-700 dark:text-amber-300">
-            Guard chặn nháp: <strong className="tabular-nums">{summary.blocked_draft}</strong>
+            Chặn kịp từ nháp: <strong className="tabular-nums">{summary.blocked_draft}</strong>
           </span>
           <span>
-            Đã duyệt / Kiểm chứng: <strong className="tabular-nums">{summary.approved + summary.applied + summary.verified}</strong>
+            Đã xử lý xong: <strong className="tabular-nums">{summary.approved + summary.applied + summary.verified}</strong>
           </span>
         </div>
         <Button size="xs" variant="outline" onClick={() => void handleSync()} disabled={syncing}>
           {syncing ? <Spinner data-icon="inline-start" /> : <RefreshCw data-icon="inline-start" />}
-          Quét lại dev &amp; UI
+          Cập nhật danh sách
         </Button>
       </div>
 
-      <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-[1.2fr_170px_180px_190px_165px]">
+      <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-[1.2fr_190px_190px_185px_165px]">
         <InputGroup>
           <InputGroupAddon>
             <Search />
@@ -594,12 +636,12 @@ export function QaTicketsTab({
             type="text"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Tìm mã ticket, kịch bản, tool, nội dung…"
-            aria-label="Tìm ticket QA"
+            placeholder="Tìm theo câu hỏi, nội dung hoặc kịch bản..."
+            aria-label="Tìm phiếu kiểm tra"
           />
         </InputGroup>
         <Select items={IMPACT_FILTER} value={impact} onValueChange={(v) => setImpact(v ?? "all")}>
-          <SelectTrigger className="w-full min-w-0" aria-label="Lọc tác động">
+          <SelectTrigger className="w-full min-w-0" aria-label="Lọc mức tác động">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -613,7 +655,7 @@ export function QaTicketsTab({
           </SelectContent>
         </Select>
         <Select items={TRIGGER_FILTER} value={trigger} onValueChange={(v) => setTrigger(v ?? "all")}>
-          <SelectTrigger className="w-full min-w-0" aria-label="Lọc nguồn bắt">
+          <SelectTrigger className="w-full min-w-0" aria-label="Lọc nguồn phát hiện">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -627,7 +669,7 @@ export function QaTicketsTab({
           </SelectContent>
         </Select>
         <Select items={CAT_FILTER} value={category} onValueChange={(v) => setCategory(v ?? "all")}>
-          <SelectTrigger className="w-full min-w-0" aria-label="Lọc phân loại">
+          <SelectTrigger className="w-full min-w-0" aria-label="Lọc nguyên nhân">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -641,7 +683,7 @@ export function QaTicketsTab({
           </SelectContent>
         </Select>
         <Select items={STATUS_FILTER} value={status} onValueChange={(v) => setStatus(v ?? "all")}>
-          <SelectTrigger className="w-full min-w-0" aria-label="Lọc vòng đời">
+          <SelectTrigger className="w-full min-w-0" aria-label="Lọc trạng thái">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -660,55 +702,53 @@ export function QaTicketsTab({
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-36">Mã · Kịch bản</TableHead>
-              <TableHead className="w-44">Tác động · Nguồn</TableHead>
-              <TableHead className="w-[36%]">Khách hỏi · Bằng chứng</TableHead>
-              <TableHead className="hidden w-40 md:table-cell">Phân loại</TableHead>
-              <TableHead className="hidden w-32 sm:table-cell">Vòng đời</TableHead>
-              <TableHead className="w-12" />
+              <TableHead className="w-48">Mức ảnh hưởng</TableHead>
+              <TableHead className="w-[40%]">Nội dung cuộc hội thoại</TableHead>
+              <TableHead className="hidden w-40 lg:table-cell">Nguồn</TableHead>
+              <TableHead className="hidden w-40 md:table-cell">Nguyên nhân</TableHead>
+              <TableHead className="hidden w-32 sm:table-cell">Trạng thái</TableHead>
+              <TableHead className="w-16 text-right">Xem</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {shown.map((t) => {
               const effCat = t.confirmed_category ?? t.suggested_category
               return (
-                <TableRow key={t.id} className="align-top">
-                  <TableCell className="max-w-0 truncate text-xs">
-                    <div className="font-mono font-medium">{t.id.slice(0, 12)}…</div>
-                    <div className="truncate text-muted-foreground">
-                      {t.scenario ?? t.source_kind}
-                      {t.turn !== null ? ` · T${t.turn}` : ""}
-                    </div>
-                  </TableCell>
+                <TableRow
+                  key={t.id}
+                  className="cursor-pointer align-top hover:bg-muted/40"
+                  onClick={() => setSelectedId(t.id)}
+                >
                   <TableCell className="whitespace-normal">
                     <div className="flex flex-col items-start gap-1">
                       <Badge variant={t.customer_heard_wrong ? "destructive" : "secondary"}>
                         <ShieldAlert className="mr-1 size-3" />
-                        {t.customer_heard_wrong ? "Khách nghe sai" : "Chặn ở nháp"}
+                        {t.customer_heard_wrong ? "Khách đã nghe" : "Chặn kịp ở nháp"}
                       </Badge>
                       <span className="text-[11px] text-muted-foreground">
                         {QA_TRIGGER_LABEL[t.trigger_source] ?? t.trigger_source}
-                        {t.repeat_count > 1 ? ` · ×${t.repeat_count}` : ""}
+                        {t.repeat_count > 1 ? ` (lặp ${t.repeat_count} lần)` : ""}
                       </span>
                     </div>
                   </TableCell>
                   <TableCell className="max-w-0 whitespace-normal">
                     <div className="line-clamp-2 font-medium" title={t.customer_text}>
-                      {t.customer_text || t.final_agent_text || t.impact_summary}
+                      {t.customer_text || t.final_agent_text || cleanTextForDisplay(t.impact_summary)}
                     </div>
-                    <div className="mt-0.5 truncate text-xs text-muted-foreground" title={t.impact_summary}>
-                      {t.tool_calls.length > 0 ? `[${t.tool_calls.map((tc) => tc.name).join(", ")}] ` : ""}
-                      {t.impact_summary}
+                    <div className="mt-0.5 truncate text-xs text-muted-foreground">
+                      {cleanTextForDisplay(t.impact_summary)}
                     </div>
+                  </TableCell>
+                  <TableCell className="hidden max-w-0 truncate text-xs text-muted-foreground lg:table-cell">
+                    {sourceOriginLabel(t.scenario, t.call_name, t.source_kind)}
+                    {t.turn !== null ? ` (Lượt ${t.turn})` : ""}
                   </TableCell>
                   <TableCell className="hidden whitespace-normal md:table-cell">
                     <div className="flex flex-col items-start gap-1">
                       <Badge variant={QA_CATEGORY_VARIANT[effCat] ?? "outline"}>
                         {QA_CATEGORY_LABEL[effCat] ?? effCat}
                       </Badge>
-                      {!t.confirmed_category ? (
-                        <span className="text-[10px] text-muted-foreground">đề xuất</span>
-                      ) : null}
+                      {!t.confirmed_category ? <span className="text-[10px] text-muted-foreground">Máy gợi ý</span> : null}
                     </div>
                   </TableCell>
                   <TableCell className="hidden whitespace-normal sm:table-cell">
@@ -716,8 +756,16 @@ export function QaTicketsTab({
                       {QA_STATUS_LABEL[t.status] ?? t.status}
                     </Badge>
                   </TableCell>
-                  <TableCell>
-                    <Button variant="ghost" size="icon-sm" onClick={() => setSelectedId(t.id)} aria-label={`Xem ${t.id}`}>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setSelectedId(t.id)
+                      }}
+                      aria-label="Xem phiếu kiểm tra"
+                    >
                       <Eye />
                     </Button>
                   </TableCell>
@@ -727,7 +775,7 @@ export function QaTicketsTab({
           </TableBody>
         </Table>
         {shown.length === 0 ? (
-          <p className="p-4 text-sm text-muted-foreground">Không có ticket QA nào khớp bộ lọc (hoặc chưa chạy lượt dev/UI có sự cố).</p>
+          <p className="p-4 text-sm text-muted-foreground">Không có phiếu nào khớp bộ lọc hiện tại.</p>
         ) : null}
       </div>
 

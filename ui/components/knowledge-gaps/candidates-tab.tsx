@@ -1,10 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { CheckCircle2, ExternalLink, Eye, Search, Sparkles } from "lucide-react"
+import { CheckCircle2, ChevronDown, Code2, ExternalLink, Eye, Search, Sparkles } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
@@ -15,30 +16,42 @@ import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
 import { ApiError, getC5CandidateContext, publishC5Candidate, reviewC5Candidate } from "@/lib/api"
-import { C5_CATEGORY_LABEL, C5_CATEGORY_VARIANT, OUTCOME_LABEL } from "@/lib/format"
+import {
+  C5_CATEGORY_LABEL,
+  C5_CATEGORY_VARIANT,
+  FEEDBACK_REASON_LABEL,
+  OUTCOME_LABEL,
+  humanRouteLabel,
+  sourceOriginLabel,
+} from "@/lib/format"
 import type { C5Candidate, C5CandidateContext, C5Category, C5PublishResult } from "@/lib/types"
 
 const CATEGORIES: C5Category[] = ["knowledge_gap", "retrieval", "tool", "unclear", "handoff"]
 
 const CATEGORY_HINT: Record<C5Category, string> = {
-  knowledge_gap: "Chỉ chọn & publish khi tài liệu công ty thật sự thiếu và có nguồn BTC gốc hợp lệ (không bịa giá/thông số).",
-  retrieval: "Dùng khi tài liệu BTC đã có sẵn nhưng RAG kéo trượt hoặc xếp hạng thấp — sửa retrieval, không tạo doc trùng.",
-  tool: "Dùng khi lỗi nằm ở tool tra giá/tồn kho hoặc model truyền sai SKU — sửa tool/prompt, không cứng hóa giá vào KB.",
-  unclear: "Dùng khi thiếu bối cảnh từ khách, khách hỏi giá đối thủ (chênh giá bên khác) hoặc nội dung chủ đích không công bố.",
-  handoff: "Dùng cho ca y tế/dược sĩ, xin thông tin nội bộ hoặc khách đòi gặp người thật — giữ nguyên ranh giới chuyển người.",
+  knowledge_gap: "Chỉ chọn và đưa vào sổ tay khi tài liệu hãng thật sự thiếu và có nguồn xác thực rõ ràng.",
+  retrieval: "Chọn khi tài liệu đã có sẵn trong kho nhưng trợ lý tìm chưa trúng ở lượt này.",
+  tool: "Chọn khi lỗi nằm ở bước tra giá, kiểm kho hoặc gõ sai mã sản phẩm — không đưa giá cố định vào sổ tay.",
+  unclear: "Chọn khi câu hỏi chưa rõ ngữ cảnh, khách mặc cả so giá, hoặc thông tin hãng chủ đích không công bố.",
+  handoff: "Chọn cho các câu hỏi y tế, dị ứng hoặc khách yêu cầu gặp nhân viên trực tiếp.",
 }
 
 const STATUS_FILTER = {
   all: "Mọi trạng thái",
   pending: "Chờ duyệt",
-  reviewed: "Đã duyệt (chưa publish)",
-  published: "Đã publish RAG",
+  reviewed: "Đã duyệt (chưa nạp)",
+  published: "Đã đưa vào sổ tay",
 } as const
 
 function compactArgs(args: Record<string, unknown>): string {
   const entries = Object.entries(args).slice(0, 3)
   if (!entries.length) return ""
-  return entries.map(([k, v]) => `${k}=${typeof v === "string" ? v : JSON.stringify(v)}`).join(", ")
+  return entries
+    .map(([k, v]) => {
+      const s = typeof v === "string" ? v : JSON.stringify(v)
+      return `${k}=${s.length > 60 ? `${s.slice(0, 60)}…` : s}`
+    })
+    .join(", ")
 }
 
 function CallContextPane({
@@ -50,6 +63,7 @@ function CallContextPane({
   context: C5CandidateContext | null
   loading: boolean
 }) {
+  const [showTech, setShowTech] = React.useState(false)
   const highlightSet = React.useMemo(() => new Set(context?.highlight_turns ?? []), [context])
 
   function scrollToTurn(turnNo: number) {
@@ -57,52 +71,30 @@ function CallContextPane({
     el?.scrollIntoView({ behavior: "smooth", block: "center" })
   }
 
+  const turnsWithTech = React.useMemo(
+    () => (context?.turns ?? []).filter((t) => t.tool_calls.length > 0 || t.retrieved_docs.length > 0 || t.guard.length > 0),
+    [context],
+  )
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-lg bg-muted p-3 text-sm">
-        <p className="text-xs font-medium text-muted-foreground">Câu hỏi / Tín hiệu cần xem xét</p>
+      <div className="rounded-lg bg-muted p-3.5 text-sm">
+        <p className="text-xs font-medium text-muted-foreground">Câu hỏi của khách hàng</p>
         <p className="mt-1 whitespace-pre-wrap font-medium">
-          {candidate.question ?? `(thiếu câu hỏi: ${candidate.question_missing_reason ?? "không có ngữ cảnh khách"})`}
+          {candidate.question ?? `(chưa tách được câu hỏi: ${candidate.question_missing_reason ?? "thiếu ngữ cảnh"})`}
         </p>
       </div>
 
-      {candidate.occurrences.length > 0 ? (
-        <div className="flex flex-col gap-1.5">
-          <p className="text-xs font-medium text-muted-foreground">Tín hiệu hệ thống ghi nhận ({candidate.occurrences.length})</p>
-          <div className="flex flex-col gap-1.5">
-            {candidate.occurrences.map((o) => (
-              <div key={o.source_id} className="rounded-md border px-3 py-2 text-xs">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge variant="outline" className="font-mono">{o.source_type}</Badge>
-                  {o.turn !== null ? <span>lượt {o.turn}</span> : null}
-                  <span className="text-muted-foreground">· trạng thái: {o.question_status}</span>
-                  {o.answer_turn !== null ? <span className="text-success">· đã trả lời ở lượt {o.answer_turn}</span> : null}
-                </div>
-                {o.evidence && !(context?.available && o.turn !== null) ? (
-                  <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{o.evidence}</p>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-medium text-muted-foreground">
-            Bối cảnh đầy đủ cuộc gọi {context?.turns.length ? `(${context.turns.length} lượt)` : ""}
+            Nội dung cuộc gọi {context?.turns.length ? `(${context.turns.length} lượt)` : ""}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">
             {context?.outcome ? (
               <Badge variant={context.outcome === "chot_don" ? "secondary" : context.outcome === "tu_choi" ? "destructive" : "outline"}>
-                Kết thúc: {OUTCOME_LABEL[context.outcome] ?? context.outcome}
+                Kết quả: {OUTCOME_LABEL[context.outcome] ?? context.outcome}
               </Badge>
-            ) : null}
-            {context?.run_dir ? <Badge variant="outline" className="font-mono text-[11px]">{context.run_dir}</Badge> : null}
-            {context?.source_kind === "ui" ? (
-              <a href="/trace" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                Mở Trace UI <ExternalLink className="size-3" />
-              </a>
             ) : null}
             {context?.available && context.highlight_turns.length > 0 ? (
               <Button size="xs" variant="outline" onClick={() => scrollToTurn(context.highlight_turns[0])}>
@@ -114,8 +106,8 @@ function CallContextPane({
 
         {context?.brief?.blockers && context.brief.blockers.length > 0 ? (
           <div className="rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">Hồ sơ trước cuộc gọi: </span>
-            {context.brief.blockers.map((b) => String(b)).join(" · ")}
+            <span className="font-medium text-foreground">Thông tin trước cuộc gọi: </span>
+            {context.brief.blockers.map((b) => String(b)).join(", ")}
           </div>
         ) : null}
 
@@ -127,8 +119,8 @@ function CallContextPane({
         ) : context && !context.available ? (
           <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
             {context.reason === "restricted"
-              ? "Cuộc gọi này đã được xóa dữ liệu theo yêu cầu riêng tư QT-06; không còn nội dung hội thoại để hiển thị."
-              : "Không tìm thấy log hội thoại chi tiết của cuộc gọi này trong eval/runs hoặc phiên UI hiện tại."}
+              ? "Cuộc gọi này đã xóa dữ liệu theo yêu cầu riêng tư của khách nên không còn nội dung hiển thị."
+              : "Không tìm thấy nhật ký hội thoại chi tiết của cuộc gọi này."}
           </p>
         ) : context?.turns.length ? (
           <div className="flex flex-col gap-2">
@@ -146,81 +138,131 @@ function CallContextPane({
                 >
                   <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                     <span className="font-semibold">Lượt {t.turn}</span>
-                    {isHit ? <Badge variant="default">Lượt ghi nhận lỗi</Badge> : null}
-                    {t.route ? <Badge variant="outline" className="font-mono text-[11px]">{t.route}</Badge> : null}
-                    {t.intent && t.intent !== t.route ? (
-                      <Badge variant="ghost" className="font-mono text-[11px]">{t.intent}</Badge>
-                    ) : null}
-                    {t.fallback ? <Badge variant="destructive">fallback: {t.fallback}</Badge> : null}
+                    {isHit ? <Badge variant="default">Điểm cần xem xét</Badge> : null}
+                    {t.route ? <Badge variant="outline">{humanRouteLabel(t.route)}</Badge> : null}
                     {t.feedback ? (
                       <Badge variant={t.feedback.vote === "down" ? "destructive" : "secondary"}>
-                        {t.feedback.vote === "down" ? "👎" : "👍"}
-                        {t.feedback.reason ? ` ${t.feedback.reason}` : ""}
+                        {t.feedback.vote === "down" ? "Cần cải thiện" : "Hài lòng"}
+                        {t.feedback.reason ? `: ${FEEDBACK_REASON_LABEL[t.feedback.reason] ?? t.feedback.reason}` : ""}
                       </Badge>
                     ) : null}
                   </div>
 
                   <div className="space-y-1.5">
                     <p className="whitespace-pre-wrap">
-                      <span className="font-semibold text-foreground">Khách: </span>
-                      {t.customer_text || <span className="italic text-muted-foreground">(trống / kết thúc cuộc gọi)</span>}
+                      <span className="font-semibold text-foreground">Khách hàng: </span>
+                      {t.customer_text || <span className="italic text-muted-foreground">(kết thúc cuộc gọi)</span>}
                     </p>
                     <p className="whitespace-pre-wrap text-muted-foreground">
                       <span className="font-semibold text-foreground">Trợ lý: </span>
                       {t.agent_text || <span className="italic">(không có phản hồi)</span>}
                     </p>
                   </div>
-
-                  {t.tool_calls.length > 0 || t.retrieved_docs.length > 0 || t.guard.length > 0 ? (
-                    <div className="mt-2 flex flex-col gap-1 border-t pt-2">
-                      {t.tool_calls.map((tc, idx) => (
-                        <div key={idx} className="flex flex-wrap items-baseline gap-1.5 text-[11px]">
-                          <Badge
-                            variant="outline"
-                            className={
-                              tc.status === "error"
-                                ? "border-destructive/50 font-mono text-destructive"
-                                : tc.status === "empty"
-                                  ? "border-amber-500/50 font-mono text-amber-700 dark:text-amber-300"
-                                  : "font-mono"
-                            }
-                          >
-                            {tc.name}
-                            {compactArgs(tc.args) ? `(${compactArgs(tc.args)})` : ""}
-                          </Badge>
-                          <span className="text-muted-foreground">→ {tc.summary}</span>
-                        </div>
-                      ))}
-                      {t.retrieved_docs.length > 0 ? (
-                        <div className="flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
-                          <span className="font-medium text-foreground">RAG:</span>
-                          {t.retrieved_docs.map((d, idx) => (
-                            <Badge key={`${d.chunk_id}-${idx}`} variant="secondary" className="font-mono text-[10px]">
-                              {d.chunk_id || d.title || "doc"}
-                            </Badge>
-                          ))}
-                        </div>
-                      ) : null}
-                      {t.guard.length > 0 ? (
-                        <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                          <span className="font-medium text-destructive">Guard:</span>
-                          {t.guard.flatMap((g, gi) =>
-                            g.kinds.map((k) => (
-                              <Badge key={`${gi}-${k}`} variant="outline" className="border-destructive/40 text-[10px]">
-                                {k} ({g.action})
-                              </Badge>
-                            )),
-                          )}
-                        </div>
-                      ) : null}
-                    </div>
-                  ) : null}
                 </div>
               )
             })}
           </div>
         ) : null}
       </div>
+
+      {/* Collapsible Technical Evidence Drawer Section */}
+      <Collapsible open={showTech} onOpenChange={setShowTech}>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+          <CollapsibleTrigger render={<Button type="button" variant="outline" size="xs" />}>
+            <Code2 data-icon="inline-start" />
+            {showTech ? "Ẩn chi tiết kỹ thuật" : "Xem chi tiết kỹ thuật"}
+            <ChevronDown className={showTech ? "ml-1 size-3.5 rotate-180 transition-transform" : "ml-1 size-3.5 transition-transform"} />
+          </CollapsibleTrigger>
+          {context?.source_kind === "ui" ? (
+            <a href="/trace" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
+              Mở Trace UI <ExternalLink className="size-3" />
+            </a>
+          ) : null}
+        </div>
+
+        <CollapsibleContent className="mt-3 flex flex-col gap-3 rounded-lg border bg-muted/30 p-3 text-xs">
+          <div className="grid gap-1.5 sm:grid-cols-2">
+            <div className="break-all">
+              <span className="text-muted-foreground">Mã bản ghi: </span>
+              <span className="font-mono">{candidate.id}</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Nguồn / Run: </span>
+              <span className="font-mono">{candidate.run_id ?? candidate.origin}</span>
+            </div>
+          </div>
+
+          {candidate.occurrences.length > 0 ? (
+            <div className="flex flex-col gap-1.5">
+              <p className="font-medium text-muted-foreground">Tín hiệu hệ thống ghi nhận ({candidate.occurrences.length})</p>
+              {candidate.occurrences.map((o) => (
+                <div key={o.source_id} className="rounded-md border bg-background p-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant="outline" className="font-mono text-[11px]">{o.source_type}</Badge>
+                    {o.turn !== null ? <span>Lượt {o.turn}</span> : null}
+                    <span className="text-muted-foreground">Trạng thái: {o.question_status}</span>
+                    {o.answer_turn !== null ? <span className="text-success">Đã trả lời ở lượt {o.answer_turn}</span> : null}
+                  </div>
+                  {o.evidence ? <p className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">{o.evidence}</p> : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          {turnsWithTech.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              <p className="font-medium text-muted-foreground">Công cụ, tài liệu RAG &amp; bộ lọc theo lượt</p>
+              {turnsWithTech.map((t) => (
+                <div key={t.turn} className="flex flex-col gap-1.5 rounded-md border bg-background p-2.5">
+                  <span className="font-semibold">Lượt {t.turn}</span>
+                  {t.tool_calls.map((tc, idx) => (
+                    <div key={idx} className="flex flex-col gap-0.5 border-l-2 border-muted pl-2 text-[11px]">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge
+                          variant="outline"
+                          className={
+                            tc.status === "error"
+                              ? "h-auto max-w-full whitespace-normal break-all border-destructive/50 py-0.5 font-mono text-destructive"
+                              : tc.status === "empty"
+                                ? "h-auto max-w-full whitespace-normal break-all border-amber-500/50 py-0.5 font-mono text-amber-700 dark:text-amber-300"
+                                : "h-auto max-w-full whitespace-normal break-all py-0.5 font-mono"
+                          }
+                        >
+                          {tc.name}
+                          {compactArgs(tc.args) ? `(${compactArgs(tc.args)})` : ""}
+                        </Badge>
+                      </div>
+                      <span className="break-words text-muted-foreground">Kết quả: {tc.summary}</span>
+                    </div>
+                  ))}
+                  {t.retrieved_docs.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                      <span className="font-medium">Tài liệu kéo lên:</span>
+                      {t.retrieved_docs.map((d, idx) => (
+                        <Badge key={`${d.chunk_id}-${idx}`} variant="secondary" className="font-mono text-[10px]">
+                          {d.chunk_id || d.title || "doc"}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : null}
+                  {t.guard.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                      <span className="font-medium text-destructive">Cảnh báo bộ lọc:</span>
+                      {t.guard.flatMap((g, gi) =>
+                        g.kinds.map((k) => (
+                          <Badge key={`${gi}-${k}`} variant="outline" className="border-destructive/40 text-[10px]">
+                            {k} ({g.action})
+                          </Badge>
+                        )),
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   )
 }
@@ -287,7 +329,7 @@ function CandidateSheet({
       onPublished(res)
       onClose()
     } catch (e) {
-      onError(e instanceof ApiError ? e.message : "Publish thất bại.")
+      onError(e instanceof ApiError ? e.message : "Không thể cập nhật vào sổ tay kiến thức.")
     } finally {
       setBusy(false)
     }
@@ -296,13 +338,10 @@ function CandidateSheet({
   return (
     <SheetContent className="flex w-full flex-col gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-5xl">
       <SheetHeader className="border-b">
-        <SheetTitle className="font-mono text-sm">
-          {candidate.id}
-        </SheetTitle>
+        <SheetTitle className="text-base">Xem xét bổ sung kiến thức</SheetTitle>
         <SheetDescription>
-          {candidate.scenario ? `${candidate.scenario} · ${candidate.call_name ?? "call"}` : `Nguồn: ${candidate.origin}`}
-          {candidate.call_status ? ` · ${candidate.call_status}` : ""}
-          {candidate.run_id ? ` · ${candidate.run_id}` : ""}
+          {sourceOriginLabel(candidate.scenario, candidate.call_name, candidate.origin)}
+          {candidate.approved ? " · Đã phân loại" : " · Đang chờ duyệt"}
         </SheetDescription>
       </SheetHeader>
 
@@ -313,20 +352,16 @@ function CandidateSheet({
 
         <div className="flex flex-col justify-between p-4 md:min-h-0 md:overflow-auto">
           {candidate.approved ? (
-            <div className="flex flex-col gap-3 rounded-lg border p-3 text-sm">
+            <div className="flex flex-col gap-3 rounded-lg border p-3.5 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant={C5_CATEGORY_VARIANT[candidate.category ?? "unclear"]}>
                   {C5_CATEGORY_LABEL[candidate.category ?? "unclear"]}
                 </Badge>
-                {candidate.published ? (
-                  <Badge variant="secondary" className="max-w-full truncate font-mono" title={`TEAMGAP-${candidate.id}`}>
-                    Đã publish TEAMGAP-{candidate.id.slice(0, 12)}…
-                  </Badge>
-                ) : null}
-                <span className="text-xs text-muted-foreground">Duyệt bởi {candidate.reviewer ?? "?"}</span>
+                {candidate.published ? <Badge variant="secondary">Đã cập nhật vào sổ tay</Badge> : null}
+                <span className="text-xs text-muted-foreground">Người duyệt: {candidate.reviewer ?? "Hệ thống"}</span>
               </div>
               <div>
-                <p className="text-xs font-medium text-muted-foreground">Lý do phân loại</p>
+                <p className="text-xs font-medium text-muted-foreground">Kết luận duyệt</p>
                 <p className="mt-0.5 whitespace-pre-wrap">{candidate.rationale}</p>
               </div>
               {candidate.answer ? (
@@ -337,15 +372,15 @@ function CandidateSheet({
               ) : null}
               {candidate.source ? (
                 <div>
-                  <p className="text-xs font-medium text-muted-foreground">Nguồn BTC</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{candidate.source}</p>
+                  <p className="text-xs font-medium text-muted-foreground">Tài liệu tham chiếu</p>
+                  <p className="mt-0.5 break-all text-xs text-muted-foreground">{candidate.source}</p>
                 </div>
               ) : null}
             </div>
           ) : (
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="c5-cat">Phân loại</FieldLabel>
+                <FieldLabel htmlFor="c5-cat">Phân loại nguyên nhân</FieldLabel>
                 <Select
                   items={C5_CATEGORY_LABEL}
                   value={category}
@@ -367,34 +402,34 @@ function CandidateSheet({
                 <FieldDescription>{CATEGORY_HINT[category]}</FieldDescription>
               </Field>
               <Field>
-                <FieldLabel htmlFor="c5-rationale">Lý do & kết luận duyệt</FieldLabel>
+                <FieldLabel htmlFor="c5-rationale">Lý do và kết luận</FieldLabel>
                 <Textarea
                   id="c5-rationale"
                   rows={3}
                   value={rationale}
                   onChange={(e) => setRationale(e.target.value)}
-                  placeholder="Ghi rõ lỗi ở đâu (thiếu trong KB, RAG kéo hụt, tool sai SKU, hay khách hỏi ngoài phạm vi)…"
+                  placeholder="Nêu rõ lý do phân loại dựa theo cuộc trò chuyện bên trái..."
                 />
               </Field>
               {category === "knowledge_gap" ? (
                 <>
                   <Field>
-                    <FieldLabel htmlFor="c5-answer">Câu trả lời chuẩn (không chứa PII hoặc tiêu đề ##)</FieldLabel>
+                    <FieldLabel htmlFor="c5-answer">Câu trả lời chuẩn bổ sung cho trợ lý</FieldLabel>
                     <Textarea
                       id="c5-answer"
                       rows={5}
                       value={answer}
                       onChange={(e) => setAnswer(e.target.value)}
-                      placeholder="Viết đúng theo catalog/policy BTC, nêu rõ phạm vi nếu catalog chưa có…"
+                      placeholder="Viết câu trả lời chính xác theo tài liệu hãng, không chứa số điện thoại hay địa chỉ khách hàng..."
                     />
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor="c5-source">Nguồn BTC tham chiếu</FieldLabel>
+                    <FieldLabel htmlFor="c5-source">Nguồn tài liệu đối chiếu</FieldLabel>
                     <Input
                       id="c5-source"
                       value={source}
                       onChange={(e) => setSource(e.target.value)}
-                      placeholder="vd: BTC-Data-Vong1-TEAMS/catalog/products.json (SKU-…)"
+                      placeholder="Ví dụ: Tài liệu thông số gia dụng hoặc chính sách đổi trả của shop"
                     />
                   </Field>
                 </>
@@ -415,12 +450,12 @@ function CandidateSheet({
                 }
               >
                 {busy ? <Spinner data-icon="inline-start" /> : <CheckCircle2 data-icon="inline-start" />}
-                {candidate.reviewable ? "Lưu duyệt candidate" : "Cuộc gọi chưa hoàn tất"}
+                {candidate.reviewable ? "Lưu kết quả duyệt" : "Cuộc gọi chưa kết thúc"}
               </Button>
             ) : candidate.category === "knowledge_gap" && !candidate.published ? (
               <Button className="w-full" onClick={() => void submitPublish()} disabled={busy}>
                 {busy ? <Spinner data-icon="inline-start" /> : <Sparkles data-icon="inline-start" />}
-                Publish vào RAG & Tạo Regression
+                Cập nhật vào sổ tay &amp; Tạo bài kiểm tra
               </Button>
             ) : null}
           </div>
@@ -470,8 +505,8 @@ export function CandidatesTab({
             type="text"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Tìm theo mã candidate, câu hỏi, kịch bản…"
-            aria-label="Tìm candidate"
+            placeholder="Tìm theo câu hỏi khách hàng hoặc tên kịch bản..."
+            aria-label="Tìm câu hỏi"
           />
         </InputGroup>
         <Select items={STATUS_FILTER} value={status} onValueChange={(v) => setStatus(v ?? "all")}>
@@ -508,49 +543,50 @@ export function CandidatesTab({
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-32">Mã</TableHead>
-              <TableHead className="w-[40%]">Câu hỏi / Tín hiệu</TableHead>
-              <TableHead className="hidden w-36 lg:table-cell">Nguồn · Cuộc</TableHead>
-              <TableHead className="w-36">Phân loại</TableHead>
-              <TableHead className="hidden w-36 md:table-cell">Trạng thái</TableHead>
-              <TableHead className="w-12" />
+              <TableHead className="w-[46%]">Câu hỏi khách hàng</TableHead>
+              <TableHead className="hidden w-44 lg:table-cell">Nguồn phát hiện</TableHead>
+              <TableHead className="w-40">Phân loại</TableHead>
+              <TableHead className="hidden w-40 md:table-cell">Trạng thái</TableHead>
+              <TableHead className="w-20 text-right">Xem</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {shown.map((c) => (
-              <TableRow key={c.id} className="align-top">
-                <TableCell className="font-mono text-xs">{c.id.slice(0, 12)}…</TableCell>
+              <TableRow key={c.id} className="cursor-pointer align-top hover:bg-muted/40" onClick={() => setSelected(c)}>
                 <TableCell className="max-w-0 whitespace-normal">
                   <div className="line-clamp-2 font-medium" title={c.question ?? ""}>
-                    {c.question ?? <span className="text-muted-foreground italic">Thiếu câu hỏi khách ({c.question_missing_reason ?? "empty"})</span>}
+                    {c.question ?? <span className="italic text-muted-foreground">Chưa trích được câu hỏi khách</span>}
                   </div>
-                  {c.rationale ? (
-                    <div className="mt-0.5 truncate text-xs text-muted-foreground" title={c.rationale}>
-                      {c.rationale}
-                    </div>
-                  ) : null}
                 </TableCell>
                 <TableCell className="hidden max-w-0 truncate text-xs text-muted-foreground lg:table-cell">
-                  {c.scenario ? `${c.scenario} · ${c.call_name ?? ""}` : c.origin}
+                  {sourceOriginLabel(c.scenario, c.call_name, c.origin)}
                 </TableCell>
                 <TableCell className="whitespace-normal">
                   {c.category ? (
                     <Badge variant={C5_CATEGORY_VARIANT[c.category]}>{C5_CATEGORY_LABEL[c.category]}</Badge>
                   ) : (
-                    <Badge variant="outline">Chưa phân loại</Badge>
+                    <Badge variant="outline">Chờ phân loại</Badge>
                   )}
                 </TableCell>
                 <TableCell className="hidden whitespace-normal md:table-cell">
                   {c.published ? (
-                    <Badge variant="secondary">Đã publish RAG</Badge>
+                    <Badge variant="secondary">Đã đưa vào sổ tay</Badge>
                   ) : c.approved ? (
                     <Badge variant="outline">Đã duyệt</Badge>
                   ) : (
                     <Badge variant="outline">Chờ duyệt</Badge>
                   )}
                 </TableCell>
-                <TableCell>
-                  <Button variant="ghost" size="icon-sm" onClick={() => setSelected(c)} aria-label={`Xem ${c.id}`}>
+                <TableCell className="text-right">
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setSelected(c)
+                    }}
+                    aria-label="Xem chi tiết câu hỏi"
+                  >
                     <Eye />
                   </Button>
                 </TableCell>
@@ -558,7 +594,7 @@ export function CandidatesTab({
             ))}
           </TableBody>
         </Table>
-        {shown.length === 0 ? <p className="p-4 text-sm text-muted-foreground">Không có candidate nào khớp bộ lọc.</p> : null}
+        {shown.length === 0 ? <p className="p-4 text-sm text-muted-foreground">Không có câu hỏi nào khớp bộ lọc hiện tại.</p> : null}
       </div>
 
       <Sheet open={selected !== null} onOpenChange={(o) => !o && setSelected(null)}>
