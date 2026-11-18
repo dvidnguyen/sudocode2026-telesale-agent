@@ -118,17 +118,23 @@ async def test_positive_call_without_candidate_is_a_miss(examples):
     assert report["calls"][0]["missed_event_ids"] == ["missed-event"]
 
 
-async def test_null_question_many_to_one_and_stale_revision(tmp_path):
+async def test_many_to_one_and_stale_revision_ignores_orphan(tmp_path):
     path = None
     pipeline = await C5Pipeline.open(synthetic_authorized=True)
     path = pipeline.store
-    call = identity("null-question")
+    call = identity("many-to-one")
     (await pipeline.start(call))
-    messages = [AIMessage("Em chưa rõ ạ."), HumanMessage("Câu giả lập?"), AIMessage("Em chưa biết ạ.")]
+    messages = [
+        AIMessage("Em chưa rõ ạ."),
+        HumanMessage("Câu giả lập một?"),
+        AIMessage("Em chưa rõ câu một ạ."),
+        HumanMessage("Câu giả lập hai?"),
+        AIMessage("Em chưa biết câu hai ạ."),
+    ]
     valid = ConsolidateResult(open_questions_status="valid", open_questions=[], uncertain_cases=[])
     await pipeline.finish(call, messages, valid)
     candidates = (await pipeline.candidates(call))
-    assert len(candidates) == 2 and any(c["question"] is None for c in candidates)
+    assert len(candidates) == 2 and all(c["question"] for c in candidates)
     links = [("E1", candidate["id"]) for candidate in candidates]
     labels = dataset((await annotation(pipeline, call, ["E1"], links)))
     report = (await assess(path, labels, synthetic_authorized=True))

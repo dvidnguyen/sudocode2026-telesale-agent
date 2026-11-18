@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "observation_id": "9d40c5760d154421a5ad9cc90784a79a",
+  "case_id": "905219400349102865546617700293",
+  "question": "đế giày RunLite 1 có chống lật cổ chân không?",
+  "expected_chunk_id": "TEAMGAP-905219400349102865546617700293",
+  "approved_answer": "Giày chạy bộ RunLite 1 có thân upper vải lưới và đế EVA, nặng khoảng 240 g/chiếc (size 41), form giày ôm nên khách nên chọn lớn hơn nửa size so với giày thường. Tài liệu sản phẩm của shop hiện chưa có thông tin về thiết kế chống lật cổ chân hay độ phù hợp riêng cho bàn chân bè đối với mẫu RunLite 1.",
+  "approved_source": "BTC-Data-Vong1-TEAMS/policy/spec-thoi-trang-me-be.md [SP-SN-01, SP-SN-02] & policy/faq.md [FAQ-09]",
+  "approved_reviewer": "Huy_AI_delegated",
+  "approval_rationale": "J017 call_1: [SP-SN-02] chi mo ta RunLite 1 upper vai luoi + de EVA 240g, chua co thong tin chong lat co chan hay do be ban chan.",
+  "document_sha256": "60dc2e5effd9b78348efb08da21243962f1e71753407703c426bc44b3f9b4ef4",
+  "model": "openai/gpt-4.1-mini",
+  "call_date": "2026-11-18",
+  "backend": "sparse_colbert",
+  "answer": "Dạ, hiện em chưa có thông tin về thiết kế chống lật cổ chân của đế giày RunLite 1 ạ.",
+  "retrieved_chunk_ids": [
+    "TEAMGAP-905219400349102865546617700293",
+    "SP-SN-02",
+    "SP-SN-01",
+    "FAQ-09"
+  ],
+  "checks": {
+    "answer_nonempty": true,
+    "no_fallback": true,
+    "approved_chunk_retrieved": true
+  },
+  "status": "pending_human_review"
+}

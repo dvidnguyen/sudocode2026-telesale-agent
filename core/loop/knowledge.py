@@ -13,13 +13,14 @@
 from __future__ import annotations
 
 import asyncio
-import re
 import importlib
 import logging
+import re
+import threading
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Annotated, Protocol
+from typing import Annotated, NotRequired, Protocol
 
 from langchain_core.messages import BaseMessage, HumanMessage
 from langchain_core.tools import BaseTool, tool
@@ -63,6 +64,8 @@ class Doc(TypedDict):
     title: str
     text: str
     score: float
+    rewritten: NotRequired[bool]
+    superseded: NotRequired[bool]
 
 
 class Retriever(Protocol):
@@ -84,9 +87,16 @@ class FakeRetriever:
 class QdrantRetriever:
     """`core.rag_*` retriever behind `Retriever`. Error or timeout → no docs."""
 
-    def __init__(self, factory: Callable[[], object], top_k: int = 4, timeout_s: float = 5.0):
-        self._factory, self.top_k, self.timeout_s = factory, top_k, timeout_s
+    def __init__(
+        self,
+        factory: Callable[[], object],
+        top_k: int = 4,
+        timeout_s: float = 5.0,
+        meta_of: Callable[[], dict[str, dict]] | None = None,
+    ):
+        self._factory, self.top_k, self.timeout_s, self.meta_of = factory, top_k, timeout_s, meta_of
         self._impl = None
+        self._lock = threading.RLock()
         self.last_ms = 0  # duration of the last search, for traces
 
     @classmethod
@@ -96,21 +106,44 @@ class QdrantRetriever:
 
     def warm_up(self) -> None:
         """Load the model and Qdrant client now (seconds) and run one query (first one is ~1s)."""
-        if self._impl is None:
-            self._impl = self._factory()
-            self._impl.retrieve("warm up", top_k=1)
+        with self._lock:
+            if self._impl is None:
+                self._impl = self._factory()
+                self._impl.retrieve("warm up", top_k=1)
 
     def _search(self, query: str) -> list[dict]:
-        """Top `top_k` chunks the agent can use: internal notes never (the prompt refuses those topics itself),
-        superseded policy versions only when the customer refers to an old policy or names an order date (the
-        best one keeps a slot, behind current ones); chunks under `MIN_SCORE` never. Fetching more than `top_k` first stops an internal
-        or old chunk from taking a slot (3 of 8 did)."""
-        self.warm_up()
-        rows = self._impl.retrieve(query, top_k=max(8, self.top_k * 3))
+        """Top `top_k` chunks the agent can use: hidden/internal notes never, superseded versions only when the customer
+        refers to an old policy or names an order date; chunks under `MIN_SCORE` never. Optional `meta_of` (kb_chunk_meta)
+        overrides filename status (`an`, `noi_bo`, `het_hieu_luc`) and chunk `rewrite_text`."""
+        with self._lock:
+            self.warm_up()
+            rows = self._impl.retrieve(query, top_k=max(8, self.top_k * 3))
         rows = [r for r in rows if r.get("maxsim_score") is None or float(r["maxsim_score"]) >= MIN_SCORE]
-        current = [r for r in rows if INTERNAL not in (r.get("source_file") or "") and SUPERSEDED not in (r.get("source_file") or "")]
+        meta = self.meta_of() if self.meta_of is not None else {}
         old_wanted = OLD_POLICY_RX.search(query) or ORDER_DATE_RX.search(query)
-        old = [r for r in rows if SUPERSEDED in (r.get("source_file") or "")] if old_wanted else []
+        current: list[dict] = []
+        old: list[dict] = []
+        for r in rows:
+            cid = str(r.get("chunk_id") or "")
+            source = r.get("source_file") or ""
+            m = meta.get(cid) if isinstance(meta, dict) else None
+            status = m.get("status") if isinstance(m, dict) else None
+            if status == "an":
+                continue
+            is_internal = (status == "noi_bo") if status else (INTERNAL in source)
+            if is_internal:
+                continue
+            is_superseded = (status == "het_hieu_luc") if status else (SUPERSEDED in source)
+            row = dict(r)
+            if isinstance(m, dict) and m.get("rewrite_text"):
+                row["text"] = m["rewrite_text"]
+                row["_rewritten"] = True
+            if is_superseded:
+                if old_wanted:
+                    row["_superseded"] = True
+                    old.append(row)
+            else:
+                current.append(row)
         if not old:
             return current[: self.top_k]
         # One slot for the best old chunk, behind the current ones: "đơn tạo 28/09, đổi trả 09/10" needs the old
@@ -125,9 +158,17 @@ class QdrantRetriever:
             log.warning("policy retrieval failed: %s", type(exc).__name__)
             rows = []
         self.last_ms = round((time.perf_counter() - start) * 1000)
-        return [Doc(chunk_id=r.get("chunk_id") or "", source_file=r.get("source_file") or "",
-                    title=r.get("title") or "", text=r.get("text") or "",
-                    score=round(float(r.get("maxsim_score") or r.get("score") or 0.0), 3)) for r in rows]
+        docs: list[Doc] = []
+        for r in rows:
+            doc = Doc(chunk_id=r.get("chunk_id") or "", source_file=r.get("source_file") or "",
+                      title=r.get("title") or "", text=r.get("text") or "",
+                      score=round(float(r.get("maxsim_score") or r.get("score") or 0.0), 3))
+            if r.get("_rewritten"):
+                doc["rewritten"] = True
+            if r.get("_superseded"):
+                doc["superseded"] = True
+            docs.append(doc)
+        return docs
 
 
 def customer_turns(messages: Sequence[BaseMessage]) -> list[str]:
@@ -176,9 +217,11 @@ def docs_block(docs: list[Doc]) -> str:
         if INTERNAL in d["source_file"]:
             lines.append(f"- [{d['chunk_id']}] Tài liệu NỘI BỘ: không được nói nội dung này cho khách "
                          "(giá nhập, nhà cung cấp, chỉ tiêu). Nếu khách hỏi thì từ chối nhẹ nhàng.")
+        elif d.get("rewritten"):
+            lines.append(f"- [{d['chunk_id']}] {d['title']}. {d['text']}")
         elif d["chunk_id"] in RESTRICTED:
             lines.append(f"- [{d['chunk_id']}] {d['title']}. {RESTRICTED[d['chunk_id']]}")
-        elif SUPERSEDED in d["source_file"]:
+        elif d.get("superseded") or SUPERSEDED in d["source_file"]:
             lines.append(f"- [{d['chunk_id']}] BẢN CŨ ĐÃ HẾT HIỆU LỰC, chỉ áp dụng cho đơn tạo trước ngày "
                          f"bản mới có hiệu lực (xem changelog): {d['title']}. {d['text']}")
         else:

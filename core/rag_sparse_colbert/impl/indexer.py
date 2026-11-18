@@ -46,28 +46,31 @@ def load_chunks(path: Path) -> list[dict[str, Any]]:
     return chunks
 
 
-def main() -> None:
-    if not CHUNKS_FILE.exists():
-        raise FileNotFoundError(f"Chunks file does not exist: {CHUNKS_FILE}")
-    chunks = load_chunks(CHUNKS_FILE)
+def reindex_chunks(
+    *,
+    chunks: list[dict[str, Any]] | None = None,
+    bge_model: Any | None = None,
+    client: QdrantClient | None = None,
+    write_report: bool = True,
+) -> dict[str, Any]:
+    """(Re)build the Qdrant policy collection; reuses `bge_model`/`client` when provided."""
+    if chunks is None:
+        if not CHUNKS_FILE.exists():
+            raise FileNotFoundError(f"Chunks file does not exist: {CHUNKS_FILE}")
+        chunks = load_chunks(CHUNKS_FILE)
     if not chunks:
         raise ValueError("No chunks to index.")
     chunk_ids = [chunk["chunk_id"] for chunk in chunks]
     if len(chunk_ids) != len(set(chunk_ids)):
         raise ValueError("Duplicate chunk_id values; fix the input before indexing.")
 
-    offline_report = json.loads(EVALUATION_REPORT_FILE.read_text(encoding="utf-8"))
-    offline_efficiency = offline_report.get("offline_efficiency")
-    if not isinstance(offline_efficiency, dict):
-        raise ValueError(f"Missing offline_efficiency in {EVALUATION_REPORT_FILE}")
-
     texts = [
         format_chunk_text(chunk["source_note"], chunk["title"], chunk["text"])
         for chunk in chunks
     ]
     embedding_started_at = perf_counter()
-    bge_model = load_bge_model()
-    bge_vectors = encode_bge(bge_model, texts)
+    model = bge_model if bge_model is not None else load_bge_model()
+    bge_vectors = encode_bge(model, texts)
     bm25_encoder = create_bm25_encoder(average_segmented_length(texts))
     bm25_vectors = embed_bm25_documents(bm25_encoder, texts)
     if any(
@@ -80,10 +83,10 @@ def main() -> None:
     embedding_ms = round((perf_counter() - embedding_started_at) * 1000, 3)
 
     indexing_started_at = perf_counter()
-    client = QdrantClient(url=QDRANT_URL, timeout=QDRANT_TIMEOUT_SECONDS)
-    if client.collection_exists(COLLECTION_NAME):
-        client.delete_collection(COLLECTION_NAME)
-    client.create_collection(
+    qdrant = client if client is not None else QdrantClient(url=QDRANT_URL, timeout=QDRANT_TIMEOUT_SECONDS)
+    if qdrant.collection_exists(COLLECTION_NAME):
+        qdrant.delete_collection(COLLECTION_NAME)
+    qdrant.create_collection(
         collection_name=COLLECTION_NAME,
         vectors_config={
             DENSE_VECTOR_NAME: models.VectorParams(
@@ -136,32 +139,48 @@ def main() -> None:
             )
         )
 
-    client.upload_points(
+    qdrant.upload_points(
         collection_name=COLLECTION_NAME,
         points=points,
         batch_size=1,
         wait=True,
     )
-    info = client.get_collection(COLLECTION_NAME)
-    offline_efficiency["embedding_ms"] = embedding_ms
-    offline_efficiency["indexing_ms"] = round(
-        (perf_counter() - indexing_started_at) * 1000, 3
-    )
-    stages = ("ingestion_ms", "chunking_ms", "embedding_ms", "indexing_ms")
-    offline_efficiency["complete"] = all(
-        isinstance(offline_efficiency.get(stage), (int, float)) for stage in stages
-    )
-    offline_efficiency["total_ms"] = (
-        round(sum(offline_efficiency[stage] for stage in stages), 3)
-        if offline_efficiency["complete"]
-        else None
-    )
-    offline_efficiency["unit"] = "ms"
-    EVALUATION_REPORT_FILE.write_text(
-        json.dumps(offline_report, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    print(f"Collection: {COLLECTION_NAME} | Points: {info.points_count}")
+    info = qdrant.get_collection(COLLECTION_NAME)
+    indexing_ms = round((perf_counter() - indexing_started_at) * 1000, 3)
+
+    if write_report:
+        offline_report = json.loads(EVALUATION_REPORT_FILE.read_text(encoding="utf-8"))
+        offline_efficiency = offline_report.get("offline_efficiency")
+        if not isinstance(offline_efficiency, dict):
+            raise ValueError(f"Missing offline_efficiency in {EVALUATION_REPORT_FILE}")
+        offline_efficiency["embedding_ms"] = embedding_ms
+        offline_efficiency["indexing_ms"] = indexing_ms
+        stages = ("ingestion_ms", "chunking_ms", "embedding_ms", "indexing_ms")
+        offline_efficiency["complete"] = all(
+            isinstance(offline_efficiency.get(stage), (int, float)) for stage in stages
+        )
+        offline_efficiency["total_ms"] = (
+            round(sum(offline_efficiency[stage] for stage in stages), 3)
+            if offline_efficiency["complete"]
+            else None
+        )
+        offline_efficiency["unit"] = "ms"
+        EVALUATION_REPORT_FILE.write_text(
+            json.dumps(offline_report, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    return {
+        "collection": COLLECTION_NAME,
+        "points": info.points_count,
+        "bm25_encoder": bm25_encoder,
+        "embedding_ms": embedding_ms,
+        "indexing_ms": indexing_ms,
+    }
+
+
+def main() -> None:
+    result = reindex_chunks(write_report=True)
+    print(f"Collection: {result['collection']} | Points: {result['points']}")
 
 
 if __name__ == "__main__":

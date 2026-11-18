@@ -59,6 +59,15 @@ export type JudgeResult = {
   decision?: JudgeDecision
 }
 
+export type TurnFeedback = {
+  vote: "up" | "down"
+  reason?: string | null
+  note?: string | null
+  proposed_case_id?: string | null
+  voter?: string | null
+  updated_at?: string | null
+}
+
 export type TurnRow = {
   turn: number
   customer_text: string
@@ -79,6 +88,7 @@ export type TurnRow = {
   cost_usd?: number | null
   customer?: CustomerPublic | null
   brief?: CallBrief
+  feedback?: TurnFeedback | null
 }
 
 export type TraceRow = TurnRow & {
@@ -112,6 +122,13 @@ export type CallSummary = {
 
 export type CallDetail = CallSummary & { brief: CallBrief; turns: TurnRow[]; result: EndCallResult | null }
 
+export type C5CallSummary = {
+  status: string
+  reason: string | null
+  candidates: number
+  candidate_ids: string[]
+}
+
 export type EndCallResult = {
   written: boolean
   deleted: boolean
@@ -119,6 +136,7 @@ export type EndCallResult = {
   summary_ok: boolean
   writes: Record<string, unknown>[]
   events: { type: string; payload?: Record<string, unknown>; turn?: number | null; source?: string }[]
+  c5?: C5CallSummary | null
 }
 
 export type Episode = { session_id: string; customer_id: string; channel: string; call_date: string; summary: string | null; outcome: string | null }
@@ -224,3 +242,292 @@ export type ChangelogEntry = { chunk_id: string; effective: string; title: strin
 export type Product = { sku: string; name: string; brand?: string; category?: string; list_price_vnd: number; stock?: number; attributes?: Record<string, unknown>; variants?: { variant_sku: string; [k: string]: unknown }[] }
 export type Promotion = { promo_code: string; name: string; applies_to: string[]; type: string; gift_sku?: string | null; discount_vnd?: number; start: string; end: string; stackable?: boolean }
 export type Catalog = { products: Product[]; promotions: Promotion[]; inventory: { reference_date: string; rule: string; events: Record<string, unknown>[] } }
+
+// C.5 Knowledge Gap Loop & Feedback (gateway/c5_routes.py)
+export type C5PrimaryCategory = "knowledge_gap" | "retrieval" | "tool" | "unclear"
+export type C5Category = C5PrimaryCategory | "handoff"
+
+export type C5FeedbackSummary = {
+  up: number
+  down: number
+  total: number
+  down_by_reason: Record<string, number>
+}
+
+export type C5Summary = {
+  calls: { total: number; by_status: Record<string, number> }
+  gaps: { pending: number; reviewed: number; published: number; by_category: Record<C5Category, number> }
+  regressions: { total: number; passed: number }
+  feedback: C5FeedbackSummary
+}
+
+export type C5Occurrence = {
+  source_id: string
+  source_type: string
+  turn: number | null
+  question_status: string
+  answer_turn: number | null
+  evidence: string | null
+}
+
+export type C5Candidate = {
+  id: string
+  question: string | null
+  question_status: string
+  question_missing_reason: string | null
+  category: C5Category | null
+  rationale: string | null
+  reviewer: string | null
+  answer: string | null
+  source: string | null
+  approved: boolean
+  published: boolean
+  reviewable: boolean
+  origin: string
+  scenario: string | null
+  call_name: string | null
+  session: string | null
+  run_id: string | null
+  call_status: string | null
+  started_at: string | null
+  occurrences: C5Occurrence[]
+}
+
+export type C5ContextToolCall = {
+  name: string
+  args: Record<string, unknown>
+  status: "ok" | "empty" | "error"
+  summary: string
+}
+
+export type C5ContextDoc = {
+  chunk_id: string
+  title?: string | null
+  snippet?: string | null
+  score?: number | null
+}
+
+export type C5ContextTurn = {
+  turn: number
+  customer_text: string
+  agent_text: string
+  intent: string | null
+  route: string | null
+  fallback: string | null
+  pre_tool_sentence: string | null
+  tool_calls: C5ContextToolCall[]
+  retrieved_docs: C5ContextDoc[]
+  guard: GuardEvent[]
+  feedback: TurnFeedback | null
+}
+
+export type C5CandidateContext = {
+  case_id: string
+  available: boolean
+  reason: string | null
+  source_kind: "ui" | "eval" | "restricted" | "manual" | null
+  run_dir: string | null
+  session_id: string | null
+  outcome: string | null
+  brief: {
+    products?: unknown[]
+    products_advised?: unknown[]
+    blockers?: unknown[]
+    open_blockers?: unknown[]
+    open_questions?: unknown[]
+    facts?: unknown[]
+    stale_warnings?: unknown[]
+  } | null
+  highlight_turns: number[]
+  turns: C5ContextTurn[]
+}
+
+export type C5PublishResult = {
+  case_id: string
+  chunk_id: string
+  doc_path: string
+  case_path: string
+  chunks: number | null
+  indexed: boolean
+  points: number | null
+}
+
+export type C5RegressionObservation = {
+  schema_version: number
+  observation_id: string
+  case_id: string
+  question: string
+  expected_chunk_id: string
+  model: string
+  call_date?: string
+  answer: string
+  retrieved_chunk_ids: string[]
+  checks: { answer_nonempty: boolean; no_fallback: boolean; approved_chunk_retrieved: boolean }
+  status: "pending_human_review" | "observable_failure"
+  observation_sha256: string
+  path?: string
+}
+
+export type C5RegressionReview = {
+  schema_version: number
+  observation_sha256: string
+  case_id: string
+  reviewer: string
+  rationale: string
+  verdict: "pass" | "fail"
+  path?: string
+}
+
+export type C5RegressionCase = {
+  case_id: string
+  expected_chunk_id: string
+  question: string
+  doc_exists: boolean
+  source: string | null
+  answer: string | null
+  reviewer: string | null
+  observation: C5RegressionObservation | null
+  review: C5RegressionReview | null
+}
+
+export type C5RegressionCheckResult = {
+  passed: boolean
+  cases: { case_id: string; expected_chunk_id: string; passed: boolean; rank: number | null; retrieved_chunk_ids: string[] }[]
+}
+
+export type C5RoundMetrics = {
+  tsr?: number | null
+  tsr_passed?: number | null
+  tsr_total?: number | null
+  tsr_hard?: number | null
+  rqr?: number | null
+  rqr_redundant?: number | null
+  rqr_total?: number | null
+  ccr?: number | null
+  hr_price_promo?: number | null
+  hr_price_promo_wrong?: number | null
+  hr_price_promo_total?: number | null
+  hr_all?: number | null
+  guardrail?: number | null
+  avg_turns?: number | null
+  calls_to_close?: number | null
+  ttft_p50_ms?: number | null
+  ttft_p95_ms?: number | null
+  total_p50_ms?: number | null
+  total_p95_ms?: number | null
+  brief_p95_ms?: number | null
+  n_turns?: number | null
+}
+
+export type C5RoundItem = {
+  id: string
+  n_scenarios: number | null
+  system: C5RoundMetrics
+  baseline: C5RoundMetrics | null
+  feedback: {
+    comparison_eligible: boolean | null
+    scored_scenarios: number | null
+    trace_scenarios: number | null
+    restricted_scenarios_excluded: number | null
+    outcomes_available: number | null
+    outcomes_missing: number | null
+  } | null
+}
+
+export type C5RoundsResponse = {
+  rounds: C5RoundItem[]
+  ui_feedback: C5FeedbackSummary
+}
+
+export type QaTicketStatus = "open" | "triaged" | "approved" | "rejected" | "applied" | "verified"
+
+export type QaTicketCategory =
+  | "knowledge_gap"
+  | "retrieval"
+  | "tool"
+  | "prompt"
+  | "guard_false_positive"
+  | "guard_ok"
+  | "label_error"
+  | "handoff"
+  | "unclear"
+
+export type QaFixLayer = "tool_desc" | "prompt" | "code_guard" | "rag_doc" | "retrieval" | "none"
+
+export type QaTriggerSource =
+  | "guard_fallback"
+  | "guard_regenerate"
+  | "guard_flag"
+  | "jev_flag"
+  | "tool_error"
+  | "tool_empty"
+  | "turn_error"
+  | "ui_feedback"
+  | "manual"
+
+export type QaTicketSummary = {
+  total: number
+  open: number
+  triaged: number
+  approved: number
+  rejected: number
+  applied: number
+  verified: number
+  heard_wrong: number
+  blocked_draft: number
+}
+
+export type QaTicket = {
+  id: string
+  trigger_source: QaTriggerSource
+  severity: "high" | "medium"
+  status: QaTicketStatus
+  source_kind: string
+  run_id: string | null
+  run_dir: string | null
+  scenario: string | null
+  call_name: string | null
+  session_id: string | null
+  turn: number | null
+  trace_ref: string | null
+  git_revision: string | null
+  playbook_version: string | null
+  catalog_version: string | null
+  customer_text: string
+  draft_agent_text: string | null
+  final_agent_text: string
+  tool_calls: C5ContextToolCall[]
+  retrieved_docs: C5ContextDoc[]
+  guard_notes: { kinds?: string[]; action?: string; removed?: string; source?: string; tool?: string; findings?: string[] }[]
+  customer_heard_wrong: boolean
+  impact_summary: string
+  repeat_count: number
+  suggested_category: QaTicketCategory
+  diagnosis_note: string
+  proposed_fix_layer: QaFixLayer
+  proposed_fix_note: string | null
+  confirmed_category: QaTicketCategory | null
+  fix_layer: QaFixLayer | null
+  target_files: string[]
+  risk_note: string | null
+  regression_test_ref: string | null
+  decision_rationale: string | null
+  reviewer: string | null
+  reviewed_at: string | null
+  verification_note: string | null
+  verified_golden_set: string | null
+  rollback_ref: string | null
+  linked_gap_id: string | null
+  created_at: string | null
+  updated_at: string | null
+}
+
+export type QaTicketContext = {
+  ticket_id: string
+  available: boolean
+  reason: string | null
+  outcome: string | null
+  brief: C5CandidateContext["brief"]
+  highlight_turns: number[]
+  turns: C5ContextTurn[]
+}

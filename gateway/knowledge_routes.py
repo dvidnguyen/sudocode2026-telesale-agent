@@ -61,7 +61,9 @@ async def patch_doc(chunk_id: str, body: MetaPatch, request: Request, user=Depen
         raise HTTPException(400, {"code": "invalid_value", "message": f"status phải là {' | '.join(STATUSES)}"})
     if not fields:
         raise HTTPException(400, {"code": "invalid_value", "message": "không có gì để sửa"})
-    return await kb(request).upsert(chunk_id, by=getattr(user, "display_name", None), **fields)
+    row = await kb(request).upsert(chunk_id, by=getattr(user, "display_name", None), **fields)
+    request.app.state.kb_meta = await kb(request).list_meta()
+    return row
 
 
 @router.get("/search")

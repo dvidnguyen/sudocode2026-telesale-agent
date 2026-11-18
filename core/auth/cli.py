@@ -55,7 +55,9 @@ def main() -> None:
     sub.add_parser("list")
     for name in ("disable", "enable"):
         sub.add_parser(name).add_argument("username")
-    sys.exit(asyncio.run(run(parser.parse_args())))
+    # psycopg async does not run on ProactorEventLoop (Windows default).
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop if sys.platform == "win32" else None) as runner:
+        sys.exit(runner.run(run(parser.parse_args())))
 
 
 if __name__ == "__main__":

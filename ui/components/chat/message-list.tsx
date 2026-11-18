@@ -1,20 +1,43 @@
 "use client"
 
 import * as React from "react"
-import { Bot, Check, User } from "lucide-react"
+import Link from "next/link"
+import { Bot, Check, ThumbsDown, ThumbsUp, User } from "lucide-react"
 
+import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { timeOfDay } from "@/lib/format"
+import type { TurnFeedback } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
-export type ChatMessage = { id: string; role: "customer" | "agent" | "staff"; text: string; at?: string; pending?: boolean }
+export type ChatMessage = {
+  id: string
+  role: "customer" | "agent" | "staff"
+  text: string
+  at?: string
+  pending?: boolean
+  turn?: number
+  feedback?: TurnFeedback | null
+}
 
 const SENDER: Record<ChatMessage["role"], string> = { customer: "Khách", agent: "Agent AI", staff: "Nhân sự" }
 
 // Bubbles for one call, inbox convention: the customer (the other party) on the left, our side on the right.
 // A small sender line above each bubble says who wrote it (the customer, the AI agent, or a staff member) and
-// when; the last agent bubble grows sentence by sentence while the gateway streams.
-export function MessageList({ messages, customerName, className }: { messages: ChatMessage[]; customerName?: string; className?: string }) {
+// when; completed agent turns also offer 👍 / 👎 staff feedback controls for C.5.
+export function MessageList({
+  messages,
+  customerName,
+  onFeedback,
+  feedbackDisabled,
+  className,
+}: {
+  messages: ChatMessage[]
+  customerName?: string
+  onFeedback?: (turn: number, vote: "up" | "down", messageText: string, feedback?: TurnFeedback | null) => void
+  feedbackDisabled?: boolean
+  className?: string
+}) {
   const endRef = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" })
@@ -53,6 +76,41 @@ export function MessageList({ messages, customerName, className }: { messages: C
                   {m.pending ? <span className="ml-0.5 inline-block w-2 animate-pulse" aria-label="đang trả lời">▍</span> : null}
                 </div>
               </div>
+              {m.role === "agent" && !m.pending && m.turn && onFeedback ? (
+                <div className="flex items-center gap-1 px-9 pt-0.5">
+                  <button
+                    type="button"
+                    disabled={feedbackDisabled}
+                    onClick={() => onFeedback(m.turn!, "up", m.text, m.feedback)}
+                    aria-label={`Đánh giá tốt lượt ${m.turn}`}
+                    className={cn(
+                      "inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50",
+                      m.feedback?.vote === "up" && "bg-success/15 text-success hover:bg-success/20 hover:text-success",
+                    )}
+                  >
+                    <ThumbsUp className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={feedbackDisabled}
+                    onClick={() => onFeedback(m.turn!, "down", m.text, m.feedback)}
+                    aria-label={`Đánh giá chưa tốt lượt ${m.turn}`}
+                    className={cn(
+                      "inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50",
+                      m.feedback?.vote === "down" && "bg-destructive/15 text-destructive hover:bg-destructive/20 hover:text-destructive",
+                    )}
+                  >
+                    <ThumbsDown className="size-3.5" />
+                  </button>
+                  {m.feedback?.proposed_case_id ? (
+                    <Link href="/knowledge-gaps" className="ml-1">
+                      <Badge variant="outline" className="h-5 text-[11px] hover:bg-muted">
+                        C.5 candidate
+                      </Badge>
+                    </Link>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           )
         })}

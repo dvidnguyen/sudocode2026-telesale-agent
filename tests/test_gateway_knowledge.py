@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import sys
 import uuid
 
 import psycopg
@@ -36,7 +38,8 @@ def client(monkeypatch):
     try:
         agent = fake_agent()
         agent._retriever = FakeRetriever(DOCS)  # what `app.state.retriever` reads for a test agent
-        with TestClient(create_app(agent=agent)) as c:
+        opts = {"loop_factory": asyncio.SelectorEventLoop} if sys.platform == "win32" else None
+        with TestClient(create_app(agent=agent), backend_options=opts) as c:
             yield c
     finally:
         admin.execute(f"DROP SCHEMA {schema} CASCADE")
@@ -45,7 +48,8 @@ def client(monkeypatch):
 
 def test_docs_are_seeded_and_editable(client):
     body = client.get("/knowledge/docs").json()
-    assert body["summary"]["total"] == 99 and body["summary"]["by_status"]["noi_bo"] == 4 and body["summary"]["by_status"]["het_hieu_luc"] == 5
+    btc_docs = [d for d in body["docs"] if not d["chunk_id"].startswith("TEAMGAP-")]
+    assert len(btc_docs) == 99 and body["summary"]["total"] == len(body["docs"]) and body["summary"]["by_status"]["noi_bo"] == 4 and body["summary"]["by_status"]["het_hieu_luc"] == 5
     by = {d["chunk_id"]: d for d in body["docs"]}
     assert by["DT-OLD-01"]["effective_to"] == "2026-10-01" and by["KM-06"]["rewrite_text"] and by["FAQ-01"]["source"] is None
     r = client.patch("/knowledge/docs/FAQ-01", json={"status": "an", "note": "trùng"})
