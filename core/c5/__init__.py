@@ -63,21 +63,16 @@ def _conversation(messages: list) -> tuple[str, set[int]]:
     return "\n".join(lines), {number for number, _, _ in turns if number}
 
 
-def _observed(messages: list) -> list[tuple[str, int, str | None, str, int | None, str]]:
+def _observed(messages: list) -> list[tuple[str, int, str, str, int | None, str]]:
     signals = []
     for turn, customer, reply in _turns(messages):
-        fallback = reply.response_metadata.get("fallback")
-        if ABSTAIN_RX.search(reply.text) or "chưa thể xác nhận" in reply.text.casefold():
-            source = "agent_uncertainty"
-        elif fallback in ("llm_error", "turn_error", "guard"):
-            source = "agent_fallback"
-        else:
+        if customer is None or not customer.strip() or customer.strip() == CLOSING_CUE:
             continue
-        missing = "no_customer" if customer is None else "closing_cue" if customer == CLOSING_CUE else "empty_customer"
-        context = customer.strip()[:240] if customer and customer != CLOSING_CUE and customer.strip() else None
+        if not (ABSTAIN_RX.search(reply.text) or "chưa thể xác nhận" in reply.text.casefold()):
+            continue
+        context = customer.strip()[:240]
         evidence = hide(reply.text.strip())[:240]
-        signals.append((f"{source}:{turn}" + (f":{missing}" if context is None else ""),
-                        turn, context, "unknown", None, evidence))
+        signals.append((f"agent_uncertainty:{turn}", turn, context, "unknown", None, evidence))
     return signals
 
 
@@ -103,12 +98,18 @@ def _handoffs(messages: list, extra: list | None) -> list[tuple[str, int | None,
         if name != "handoff__transfer" or result.get("error") or not result.get("ticket_id"):
             continue
         brief = args.get("brief")
+        reason = brief.get("escalation_reason") if isinstance(brief, dict) else None
+        if isinstance(reason, str) and reason.strip() and reason.strip() != "ngoai_pham_vi_tai_lieu":
+            continue
         questions = _questions(brief.get("open_questions")) if isinstance(brief, dict) else None
         for index, question in enumerate(questions or []):
             signals.append((f"handoff:{call_index}:{index}", turn, question, "unknown", None, None))
     # Explicit signals must carry a stable source identifier and optional turn.
     for signal in extra or []:
         if not isinstance(signal, dict):
+            continue
+        reason = signal.get("escalation_reason")
+        if isinstance(reason, str) and reason.strip() and reason.strip() != "ngoai_pham_vi_tai_lieu":
             continue
         question, source, turn = signal.get("question"), signal.get("source_id"), signal.get("turn")
         if (isinstance(question, str) and question.strip() and isinstance(source, str) and source.strip()

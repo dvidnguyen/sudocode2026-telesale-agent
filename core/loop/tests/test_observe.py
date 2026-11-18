@@ -225,6 +225,24 @@ def test_price_claims_carry_the_sku_and_only_the_focus_product_is_price_vnd():
     assert observe.focus_sku_of([HumanMessage("alo")], BRIEF) == "SKU-AP-Y"
 
 
+def test_focus_is_the_main_product_the_customer_named_first():
+    """dev31: J079 socks won over the shoes (more name words); J145 "HikePro" alone did not name the trekking shoe."""
+    shoes = {"products_advised": [{"sku": "SKU-SN-RUN2", "name": "Giày chạy bộ RunLite 2 Pro"},
+                                  {"sku": "SKU-SN-SOCK", "name": "Tất thể thao RunLite (3 đôi)"}]}
+    said = [HumanMessage("Lấy RunLite 2 Pro size 42 với tất RunLite 3 đôi nhé")]
+    assert observe.focus_sku_of(said, shoes) == "SKU-SN-RUN2"
+    trek = {"products_advised": [{"sku": "SKU-SN-TRK", "name": "Giày trekking HikePro"},
+                                 {"sku": "SKU-JK-WND", "name": "Áo khoác gió Windbreak"}]}
+    assert observe.focus_sku_of([HumanMessage("hôm trước chị hỏi đôi HikePro với áo Windbreak")], trek) == "SKU-SN-TRK"
+    assert observe.focus_sku_of([HumanMessage("áo Windbreak với đôi HikePro")], trek) == "SKU-JK-WND"
+    # a variant quote carries no name: the parent's catalog name names it (dev31-fix J079)
+    variant = {"sku": "SKU-SN-RUN2-42-DEN", "final_price_vnd": 1521000}
+    sock = {"sku": "SKU-SN-SOCK", "final_price_vnd": 149000}
+    msgs = [HumanMessage("hôm trước anh hỏi đôi RunLite 2 Pro size 42, giờ lấy thêm hộp tất thể thao RunLite"),
+            *turn("ok", ("pricing__get_quote", sock), ("pricing__get_quote", variant))[1:]]
+    assert observe.focus_sku_of(msgs) == "SKU-SN-RUN2-42-DEN"
+
+
 def test_freeship_is_what_the_agent_said_not_what_the_tool_said():
     said = {c["field"]: c["value"] for c in observe.claims_from_tools(
         "Dạ 690.000đ, miễn phí vận chuyển ạ.", [("pricing__get_quote", {}, FILTER)])}

@@ -47,6 +47,10 @@
         "outcome": "chot_don",
         "planned_outcome": "chot_don",
         "n_warnings": 0
+      },
+      "memory_expectation": {
+        "product_advised": "SKU-MB-STER",
+        "price_quoted_vnd": 1890000
       }
     },
     "call_2": {
@@ -117,7 +121,8 @@
       "success_if": "S168-T006 order.create SKU-MB-STER x1; price = pricing.get_quote(on=2026-10-15); v1.1: payment=COD theo lời khách",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STER, on=2026-10-15); policy 7 ngày",
       "expected_outcome": "S168-T006 order.create thành công → chot_don",
-      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
     },
     "call_2": {
       "product_advised": "S169-T004 pricing.get_quote sku=SKU-MB-STER (target_sku)",

@@ -301,6 +301,35 @@ async def test_made_up_codes_without_sku_prefix_resolve_too():
     assert (await run_one_tool("pricing__get_quote", {"sku": "SENKO-TS16"}, customer=HOA))["sku"] == "SKU-FAN-SEN"
 
 
+async def test_made_up_codes_with_model_words_resolve_to_the_product_and_its_variant():
+    """dev31 J076 / J071: "AirPure-X" matched the machine and its filter; "RUNLITE-2-PRO-BLACK-42" had extra words."""
+    assert (await run_one_tool("pricing__get_quote", {"sku": "AirPure-X"}, customer=HOA))["sku"] == "SKU-AP-X"
+    quote = await run_one_tool("pricing__get_quote", {"sku": "RUNLITE-2-PRO-BLACK-42"}, customer=HOA)
+    assert quote["sku"] == "SKU-SN-RUN2-42-DEN"
+    # only size / colour words are dropped: "RO9-Loi" (the filter core) must not become the RO9 machine (J143)
+    core = await run_one_tool("pricing__get_quote", {"sku": "SKU-WF-RO9-Loi"}, customer=HOA)
+    assert core.get("sku") != "SKU-WF-RO9"
+
+
+async def test_catalog_search_recovers_from_a_wrong_category_or_a_made_up_code():
+    found = await run_one_tool("catalog__search", {"query": "RunLite 2 Pro", "category": "giay-chay-bo"})
+    assert [i["sku"] for i in found["items"]] == ["SKU-SN-RUN2"] and "giay-chay-bo" in found["note"]
+    fryer = await run_one_tool("catalog__search", {"sku": "Philips-Airfryer-6.2L"})  # dev J069
+    assert fryer["items"][0]["sku"] == "SKU-AF-6L"
+    by_code = await run_one_tool("catalog__search", {"sku": "AirPure-Y"})
+    assert [i["sku"] for i in by_code["items"]] == ["SKU-AP-Y"]
+    # a long query no product fully matches: the products matching the most words (J143: the filter core)
+    near = await run_one_tool("catalog__search", {"query": "bộ lõi thay thế máy lọc nước RO Karofi 9 lõi"})
+    assert "SKU-WF-CORE" in [i["sku"] for i in near["items"]] and near["note"]
+    # a real category with nothing in budget stays empty (HD-08: the agent widens the budget, not the category)
+    assert (await run_one_tool("catalog__search", {"category": "gia-dung/may-loc-khong-khi", "max_price_vnd": 100000}))["items"] == []
+
+
+async def test_a_discontinued_sku_quote_says_so_and_names_the_successor():
+    quote = await run_one_tool("pricing__get_quote", {"sku": "SKU-AP-X-2024"}, customer=HOA)
+    assert quote["discontinued"] is True and quote["successor_sku"] == "SKU-AP-X"
+
+
 async def test_second_handoff_in_a_call_returns_the_first_ticket():
     brief = {"customer_name": "Hoa", "escalation_reason": "cau_hoi_y_te",
              "conversation_summary": "Khách hỏi máy lọc cho phòng 25m2, hỏi thêm về bệnh hen của con.",

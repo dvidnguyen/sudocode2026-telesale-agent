@@ -43,7 +43,7 @@ from core.loop.graph import build_graph
 from core.loop.judge import Judge, verify_state
 from core.loop.knowledge import Retriever, docs_block
 from core.loop.llm import build_model
-from core.loop.nodes import ProviderUnavailable, is_fallback
+from core.loop.nodes import JUDGED_KINDS, ProviderUnavailable, is_fallback
 from core.loop.normalize import normalize_text
 from core.loop.observe import call_products, focus_sku_of, observe_turn, turn_messages
 from core.loop.prompts import CLOSING_CUE, FILLERS, tool_cue
@@ -53,7 +53,10 @@ from core.mcp.proxies import MemoryProxy, catalog_tools
 from core.memory.pending import PENDING_FILE, queue_pending
 from core.memory.brief import build_brief
 from core.memory.connect import MemoryDB
-from core.memory.consolidate import ConsolidateResult, channel_of, consolidate
+from core.memory.consolidate import ConsolidateResult, channel_of, consolidate, new_caller
+from core.c5.feedback.issues import append_issue, block_final_issue
+from core.tracing import step, stream_step
+from langsmith import get_current_run_tree
 
 log = logging.getLogger(__name__)
 # End of a sentence: . ? ! … followed by whitespace, or a newline. A dot inside "4.401.000đ" is not one, and a
@@ -66,6 +69,21 @@ def _sentence_end(text: str, after: int) -> int | None:
     """Index just past the last sentence end beyond `after`, or None."""
     ends = [m.end() for m in SENTENCE_END_RX.finditer(text)]
     return ends[-1] if ends and ends[-1] > after else None
+
+
+CLOSING_OPENER = "Dạ, "  # said at once on the closing turn (TTFT); the model's reply continues it
+OPENER_RX = re.compile(r"^\s*dạ\s*[,.!]?\s*", re.I)
+
+
+LOWER_AFTER_OPENER = {"em", "anh", "chị", "cô", "chú", "bác", "bạn", "mình", "vâng", "cảm", "chúc", "hẹn", "rất", "xin"}
+
+
+def after_opener(text: str) -> str:
+    """The model's reply after the harness's "Dạ, ": its own leading "Dạ" dropped; a pronoun or a polite word that
+    starts it goes to lower case ("Em cảm ơn" → "em cảm ơn"), a name or a product stays as written."""
+    rest = OPENER_RX.sub("", text, count=1)
+    first = rest.split(" ", 1)[0]
+    return first.lower() + rest[len(first):] if first.lower() in LOWER_AFTER_OPENER else rest
 
 
 class CallAgent:
@@ -112,6 +130,7 @@ class CallAgent:
     def _config(session_id: str) -> dict:
         return {"configurable": {"thread_id": session_id}}
 
+    @step("call.start")
     async def start_call(self, session_id: str, identity: dict, on: str, channel: str | None = None) -> dict:
         """Open a call: resolve the customer, build the Call Brief, store both in the call state.
 
@@ -126,6 +145,10 @@ class CallAgent:
         customer = resolve(identity, self.crm)
         memory = self.context.long_term_memory
         brief = {}
+        if memory and new_caller(customer):  # not in the CRM but called before from this phone: their memory
+            known_id = await memory.new_customer_id(customer["phone"])
+            if known_id:
+                customer = {**customer, "customer_id": known_id, "status": "known", "provisional": False}
         if memory and customer["status"] == "known":
             brief = await build_brief(memory, customer, on, self.btc_tools, started=started)
         values = {"on": on, "identity": identity, "channel": channel or channel_of(identity),
@@ -137,10 +160,17 @@ class CallAgent:
         """Run one turn (customer text → agent ⇄ tools) and return the final agent reply (after the guard)."""
         async for _ in self.respond_stream(session_id, text):
             pass
-        messages = (await self.graph.aget_state(self._config(session_id))).values.get("messages", [])
-        return messages[-1].text if messages else ""
+        values = (await self.graph.aget_state(self._config(session_id))).values
+        messages = values.get("messages", [])
+        return pii.speak(messages[-1].text, values.get("pii")) if messages else ""  # the address, not "[ADDRESS_1]"
 
+    @stream_step("turn")
     async def respond_stream(self, session_id: str, text: str):
+        """Run one turn and yield the reply as it is generated (`_stream`); traced as the `turn` run of the call's
+        thread: input the customer text, output what they heard (harness filler / closing opener + reply)."""
+        async for piece in self._stream(session_id, text):
+            yield piece
+    async def _stream(self, session_id: str, text: str):
         """Run one turn and yield the reply as it is generated (TTFT = first chunk).
 
         Tokens of the customer-facing model calls (tag "reply") are forwarded as they arrive, with the guard
@@ -169,8 +199,12 @@ class CallAgent:
         # A turn can produce several messages (a short "let me check" before a tool call, then the answer):
         # `sent_by_msg` keeps what was sent for each message so the end of the turn sends only what is missing.
         sent, pending, cut, current = "", "", False, None
+        # A sentence whose only finding Jev decides (`JUDGED_KINDS`, verify mode "on") is held, not cut: nothing more
+        # is streamed and the graph's guard (rule + Jev) settles it; the end of the turn sends what it kept.
+        hold, judged = False, self._judge.verify_mode == "on"
         sent_by_msg: dict[str, str] = {}
         started, first_at = time.perf_counter(), {}  # message id → seconds when its first sentence was sent
+        turn_run = get_current_run_tree()  # the `turn` run (LangSmith), parent of this turn's observe step
         # One "let me check" per turn: once one was said before a tool call, a later message's short opening
         # sentence (no number) is held until we know whether that message also calls a tool (then it is dropped).
         tool_ids: set[str] = set()  # messages seen carrying tool calls
@@ -179,11 +213,16 @@ class CallAgent:
         # order...). The model's own filler is then dropped (a tool-calling message after a filler); a reply that
         # needs no tool follows the filler after a short hold. Off for the closing turn.
         if self.harness_filler and text.strip() and tool_cue(masked):
-            filler = FILLERS[self._filler_i.get(session_id, 0) % len(FILLERS)]
-            self._filler_i[session_id] = self._filler_i.get(session_id, 0) + 1
+            filler = self._next_filler(session_id)
             sent, filler_said = filler, True
             first_at["harness"] = time.perf_counter() - started
             yield filler
+        # Closing turn (the customer said nothing): "Dạ, " at once, the model's reply follows without its own "Dạ".
+        opened = opener_said = bool(self.harness_filler and not text.strip())
+        if opened:
+            sent = CLOSING_OPENER
+            first_at["opener"] = time.perf_counter() - started
+            yield CLOSING_OPENER
         try:
             async for mode, data in self.graph.astream(turn, config, context=self.context,
                                                       stream_mode=["updates", "messages"]):
@@ -207,6 +246,11 @@ class CallAgent:
                     tool_ids.add(chunk.id)
                     filler_said = filler_said or bool(sent_by_msg.get(chunk.id))
                     held.pop(chunk.id, None)  # a second "let me check": never said
+                    if self.harness_filler and not sent:  # the model went straight to a tool: "let me check" now
+                        filler = self._next_filler(session_id)
+                        sent, filler_said = filler, True
+                        first_at["harness"] = time.perf_counter() - started
+                        yield filler
                 if not chunk.text or (meta.get("langgraph_node") == "turn" and not draft_safe):
                     continue
                 pieces: list[tuple[str, str]] = []  # (message id, text) ready to check and send
@@ -220,6 +264,8 @@ class CallAgent:
                     pieces.append((current, pending[:end]))
                     pending = pending[end:]
                 for msg_id, ready in pieces:
+                    if hold:
+                        break
                     if filler_said and not sent_by_msg.get(msg_id):  # first words of a message after the filler
                         if msg_id in tool_ids and len((held.get(msg_id, "") + ready).split()) <= HOLD_MAX_WORDS \
                                 and not re.search(r"\d", held.get(msg_id, "") + ready):
@@ -232,9 +278,15 @@ class CallAgent:
                         if not complete and len(ready.split()) <= HOLD_MAX_WORDS and not re.search(r"\d", ready):
                             held[msg_id] = ready
                             continue
+                    if opened:  # first model words after the closing "Dạ, "
+                        ready, opened = after_opener(ready), False
                     if not ready.strip():
                         continue
-                    if guard.problems(guard.mask_output(sent + ready), history, extra, (brief or {}).get("must_not_ask")):
+                    found = guard.problems(guard.mask_output(sent + ready), history, extra, (brief or {}).get("must_not_ask"))
+                    if found and judged and set(found) <= set(JUDGED_KINDS):
+                        hold, pending = True, ""
+                        break
+                    if found:
                         cut, pending = True, ""
                         break
                     ready = guard.mask_output(ready)
@@ -244,7 +296,7 @@ class CallAgent:
                     first_at.setdefault(msg_id, time.perf_counter() - started)
                     filler_said = filler_said or msg_id in tool_ids
                     sent += ready
-                    yield ready
+                    yield pii.speak(ready, vault)  # the customer hears the address, not "[ADDRESS_1]"
         except ProviderUnavailable:
             raise
         except Exception as exc:
@@ -254,6 +306,10 @@ class CallAgent:
         values = (await self.graph.aget_state(config)).values
         last = values["messages"][-1] if values.get("messages") else None
         final = last.text if last is not None else ""
+        # after the closing "Dạ, " the streamed text lost the model's own "Dạ": compare and send without it
+        # (dev J069: the whole reply was sent again on a new line because "Dạ anh…" did not start with "anh…")
+        if final and opener_said and not cut:
+            final = after_opener(final)
         already = sent_by_msg.get(getattr(last, "id", None), "").strip()
         if final and not cut and final.startswith(already):
             rest = final[len(already):]  # the unsent end of the final message
@@ -263,9 +319,24 @@ class CallAgent:
             rest = ("\n" if sent else "") + final  # withdrawn after streaming began: the replacement on a new line
         if rest:
             first_at.setdefault(getattr(last, "id", None), time.perf_counter() - started)
-            yield rest
+            yield pii.speak(rest, values.get("pii") or vault)
         self.stream_stats[session_id] = self._ttft(values.get("messages", []), first_at)
-        self._pending[session_id] = asyncio.create_task(self._observe(config, values))
+        self._raise_issues(session_id, text, sent + rest, values)
+        self._pending[session_id] = asyncio.create_task(self._observe(config, values, turn_run))
+
+    @staticmethod
+    def _raise_issues(session_id: str, text: str, heard: str, values: dict) -> None:
+        """C.5 ticket for a turn whose order was refused twice (core/c5/feedback/issues.py); never fails the turn."""
+        try:
+            turn = sum(isinstance(m, HumanMessage) for m in values.get("messages", []))
+            addresses = tuple(v for t, v in (values.get("pii") or {}).items() if t.startswith("[ADDRESS_"))
+            issue = block_final_issue(session_id, turn, "" if text.startswith("[Hệ thống:") else text, heard,
+                                      values.get("judge_events") or [], addresses)
+            if issue:
+                append_issue(issue)
+                log.info("C.5 issue %s raised (%s)", issue["id"], issue["source"])
+        except Exception as exc:
+            log.warning("C.5 issue not written: %s", type(exc).__name__)
 
     @staticmethod
     def _ttft(messages: list, first_at: dict) -> dict:
@@ -274,10 +345,16 @@ class CallAgent:
         written after the tool results (a message without tool calls)."""
         tool_msgs = {m.id for m in messages if isinstance(m, AIMessage) and m.tool_calls}
         heard = [t for t in first_at.values() if t is not None]
-        content = [t for mid, t in first_at.items() if mid not in tool_msgs and mid != "harness" and t is not None]
+        content = [t for mid, t in first_at.items() if mid not in tool_msgs and mid not in ("harness", "opener") and t is not None]
         ms = lambda xs: round(min(xs) * 1000) if xs else None  # noqa: E731
         pre = "harness" if "harness" in first_at else bool(set(first_at) & tool_msgs)
         return {"ttft_ms": ms(heard), "ttft_content_ms": ms(content), "pre_tool_sentence": pre}
+
+    def _next_filler(self, session_id: str) -> str:
+        """The next "let me check" sentence of the session (they rotate so a call does not repeat one)."""
+        i = self._filler_i.get(session_id, 0)
+        self._filler_i[session_id] = i + 1
+        return FILLERS[i % len(FILLERS)]
 
     @staticmethod
     def _decider_runs(state: dict, masked: str, vault: dict) -> bool:
@@ -298,11 +375,16 @@ class CallAgent:
             except Exception as exc:  # never fails the call
                 log.warning("observe failed: %s", type(exc).__name__)
 
-    async def _observe(self, config: dict, values: dict) -> None:
-        """Extract the last turn into `turn_notes`; an address said by the customer goes into the vault."""
+    async def _observe(self, config: dict, values: dict, parent=None) -> None:
+        """Extract the last turn into `turn_notes` (`turn.observe` run of the call's thread)."""
+        await self._observe_turn(config["configurable"]["thread_id"], config, values, ls_parent=parent)
+
+    @step("turn.observe", drop=("config", "values"))
+    async def _observe_turn(self, session_id: str, config: dict, values: dict) -> dict:
+        """Turn notes and Jev verify of the last turn; an address said by the customer goes into the vault."""
         n, turn = turn_messages(values.get("messages", []))
         if not n:
-            return
+            return {}
         messages = values.get("messages", [])
         note = await observe_turn(self._observer, n, turn, values.get("brief"), on=values.get("on"),
                                   focus_sku=focus_sku_of(messages, values.get("brief")),
@@ -331,6 +413,7 @@ class CallAgent:
                                                "action": "flag", "risk": decision.get("risk")}]
         update["turn_notes"] = {str(n): note.to_dict()}
         await self.graph.aupdate_state(config, update, as_node="guard")
+        return {"turn": n, "note": update["turn_notes"][str(n)], "guard_events": update.get("guard_events")}
 
     async def _recover(self, config: dict) -> str:
         """Drop what the failed turn wrote after the customer message, then add the fallback reply."""

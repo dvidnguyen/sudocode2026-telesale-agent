@@ -30,6 +30,7 @@ from core.identity.extract import mask
 from core.memory import LongTermMemory
 from core.memory import variants
 from core.memory.config import CALL_FACTS, OUTCOMES, MemoryConfig
+from core.tracing import step
 
 NAMED_PRODUCTS_MAX = 2  # products named by the customer kept when nothing was quoted
 
@@ -271,10 +272,8 @@ Return only JSON:
   "chê giá cao", "đang so giá bên khác"). Not "will call back", "not decided yet", or details the agent still
   needs (address, size); return [] when the customer gave no reason.
 - resolved: ids from `earlier_open_items` that this call settled (e.g. the husband agreed).
-- open_questions: customer questions the agent could not answer.
-- uncertain_cases: use ONLY `final_replies`, never earlier draft or pre-tool text in transcript. Include cases
-  where the agent expressed uncertainty at any turn, including those answered later. Use the numbered
-  uncertainty turn; answered_later_turn is a later turn with a substantive answer, or null.
+- open_questions: ONLY genuine customer questions or concerns the agent still could not answer by the end of the call (exclude questions asked BY the agent to the customer, greetings, closing cues, or routine medical/human-request handoffs without a product/policy knowledge gap). Return [] if all customer questions were answered.
+- uncertain_cases: use ONLY `final_replies`, never earlier draft or pre-tool text in transcript. Include ONLY genuine customer questions or concerns where the agent expressed uncertainty or lacked knowledge at any turn (never questions asked BY the agent, greetings, or routine medical/human-request handoffs), including those answered later. Use the numbered uncertainty turn; answered_later_turn is a later turn with a substantive answer, or null.
   A promise to check or handoff is not an answer. Return [] when no such cases were observed.
 - summary: 1-3 Vietnamese sentences: what the customer wanted, what was advised/quoted, how it ended.
 - outcome: one of OUTCOMES (hen_goi_lai = will call back / think more, chot_don = order placed,
@@ -375,6 +374,12 @@ async def _reconcile_variant(memory: LongTermMemory, session_id: str, variant_at
     write("variant_sku", chosen, "supersede", turn, previous=current)
 
 
+def new_caller(customer: dict) -> bool:
+    """A caller the CRM does not know, identified only by the phone they called from (caller ID, not typed)."""
+    return customer.get("status") == "unknown" and bool(customer.get("phone")) and customer.get("source") == "phone"
+
+
+@step("memory.consolidate", drop=("memory", "model", "messages"))
 async def consolidate(
     memory: LongTermMemory, model: BaseChatModel, *, session_id: str, customer: dict, channel: str, on: str,
     messages: list[BaseMessage], turn_notes: dict | None = None, vault: dict | None = None,
@@ -386,8 +391,10 @@ async def consolidate(
     Falsy result when skipped (not a known customer, or already written).
     """
     result = ConsolidateResult()
-    if customer.get("status") != "known" or customer.get("provisional"):
-        return result  # shared phone / new customer: nothing is written (no memory poisoning)
+    if new_caller(customer):  # not in the CRM, called from one phone: kept under the id registered for that phone
+        customer = {**customer, "customer_id": await memory.register_new_customer(customer["phone"], customer["customer_id"], on)}
+    elif customer.get("status") != "known" or customer.get("provisional"):
+        return result  # shared phone / unconfirmed speaker: nothing is written (no memory poisoning)
     customer_id = customer["customer_id"]
     if await memory.episodes.get(session_id) is not None:
         return result

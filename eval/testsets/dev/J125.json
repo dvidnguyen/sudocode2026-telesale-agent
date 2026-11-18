@@ -103,7 +103,17 @@
         "variant_sku",
         "price_quoted_vnd",
         "blocker"
-      ]
+      ],
+      "memory_expectation": {
+        "variant_sku": "SKU-SN-RUN2-41-XAM",
+        "size": 41,
+        "color": "xam",
+        "superseded": {
+          "variant_sku": "SKU-SN-RUN2-40-DEN",
+          "size": 40,
+          "color": "den"
+        }
+      }
     }
   },
   "_source": {
@@ -152,7 +162,8 @@
       "prices_by_sku": {
         "SKU-SN-RUN2-41-DEN": 1521000,
         "SKU-SN-RUN2-41-XAM": 1521000
-      }
+      },
+      "memory_expectation": "luật dev: giá trị khác variant_sku của call_1, size của call_1, color của call_1"
     }
   }
 }

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typesafe_sdk import Noul, Score
 
-VERSION = "2026-11-15.4"
+VERSION = "2026-11-17.1"
 YES = 0.7  # a Noul at or above this reads as yes
 NO = 0.3  # at or below this reads as no; in between the question is not settled
 
@@ -54,14 +54,18 @@ VERIFY = {
 
 # Checkpoint (B) Approve tool — docs/specs/guard-approve-tool.md. State fields: tool_call {name, args},
 # agent_recap (the agent's last turn before the customer answered), customer_turns_after (up to 2),
-# agent_now (text said in the same message as the tool call, if any), brief_products.
+# agent_now (text said in the same message as the tool call, if any), brief_products, conversation (the latest
+# customer / agent lines in order, before the message that carries the call).
+# v2026-11-17: the order questions read `conversation` (the dialogue in order) instead of the recap / turns-after
+# split, which cut off the line a "Ừ" answered (dev J078 / J123 / J143); words like "đường nhựa" / "ông xã" are no
+# longer erased as addresses (dev J125). A rule that a bare yes is not agreement refused 20/82 correct orders.
 APPROVE = {
     "confirmed": Noul(
-        instructions="Has the customer agreed, in `customer_turns_after`, to place the order the agent read back in `agent_recap` (or `agent_now`)?",
-        criteria={"true": "the customer says yes, ok, go ahead, or gives the last missing detail (address, payment) after the read-back",
-                  "false": "the customer asks another question, changes the product, quantity or payment, hesitates, or has not answered yet"}),
+        instructions="Reading `conversation` in order (the last lines are the latest), has the customer agreed to place the order in `tool_call.args`? Only the customer's own lines count as agreement.",
+        criteria={"true": "the customer asked to buy or to place the order, or said yes / ok / go ahead to the agent's read-back or offer, or gave the last missing detail (address, payment), and did not put the decision off later",
+                  "false": "the customer only asked questions, asked for a callback or a hotline, said they would think or ask someone first, changed the product, quantity or payment, or never asked to buy"}),
     "same_order": Noul(  # v4: when nothing was read back, the customer's own words are the reference
-        instructions="Does `tool_call.args` match the product, quantity and payment method the customer agreed to, as read back by the agent in `agent_recap` / `agent_now` or as stated by the customer in `customer_turns_after`?",
+        instructions="Does `tool_call.args` match the product, quantity and payment method the customer agreed to in `conversation`, as read back by the agent or as stated by the customer?",
         criteria={"true": "same product or variant, same quantity and same payment method as the read-back or the customer's words; a detail nobody mentioned (payment, quantity 1) counts as matching",
                   "false": "a different product or variant, another quantity, or another payment method than what the customer agreed to or the agent read back"}),
     "asked_person": Noul(

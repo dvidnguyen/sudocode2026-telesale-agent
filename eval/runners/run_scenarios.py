@@ -146,8 +146,6 @@ async def seed_history(memory: LongTermMemory, customer_id: str, sessions: list[
 
 
 # ----------------------------------------------------------------------------- one scenario
-async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log, closing_turn: bool = True,
-                       *, c5=None, execution_id: str | None = None, feedback=None) -> list[dict]:
 class ScriptedTurns:
     """The scenario's own customer turns, one per agent reply (C.4), then the closing turn ("") if asked."""
 
@@ -160,7 +158,8 @@ class ScriptedTurns:
 
 
 async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log, closing_turn: bool = True,
-                       customer: Callable[[dict, str, dict], object] | None = None) -> list[dict]:
+                       customer: Callable[[dict, str, dict], object] | None = None,
+                       *, c5=None, execution_id: str | None = None, feedback=None) -> list[dict]:
     """All calls of one scenario in one config → trace rows (validated).
 
     `closing_turn` (BTC 11/2026): after the last customer turn one more agent turn with an empty `customer_text`,
@@ -205,10 +204,6 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
             session = f"{run_id}-{sid}-{call_name}"
             identity, channel = identity_of(scn, call)
             if first_call and seed_of(scn) and config == "full":
-                customer = resolve(identity, agent.crm)  # the first call's channel identity (a shared phone alone is ambiguous)
-                if customer["status"] == "known" and memory is not None:
-                    n = await seed_history(memory, customer["customer_id"], seed_of(scn), log)
-                    log(f"[{config}] {sid} seed_history: {n} session(s)")
                 known = resolve(identity, agent.crm)  # the first call's channel identity (a shared phone alone is ambiguous)
                 if known["status"] == "known" and memory is not None:
                     n = await seed_history(memory, known["customer_id"], seed_of(scn), log)
@@ -229,13 +224,12 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
             mode = input_mode(call)
             log(f"[{config}] {sid} {call_name} on={on} channel={channel} brief={'yes' if brief else 'no'} ({brief_ms} ms)")
             call_rows: list[dict] = []
-            for i, text in enumerate(customer_turns(call) + ([""] if closing_turn else []), 1):
-                if c5:
-                    await c5.mark_changed(c5_identity)
             source = customer(scn, call_name, call) if customer else ScriptedTurns(call, closing_turn)
             i, reply = 0, None
             while (text := source.next(reply, call_rows)) is not None:
                 i += 1
+                if c5:
+                    await c5.mark_changed(c5_identity)
                 t0, first, chunks = time.perf_counter(), None, []
                 async for chunk in agent.respond_stream(session, text):
                     if first is None:
@@ -294,8 +288,8 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
 
 
 async def run_all(scenarios: list[dict], config: str, out: Path, run_id: str, make_agent, log: Log,
-                  closing_turn: bool = True, parallel: int = 1, *, c5=None, feedback_out: Path | None = None) -> list[dict]:
-                  closing_turn: bool = True, parallel: int = 1, customer=None) -> list[dict]:
+                  closing_turn: bool = True, parallel: int = 1, customer=None,
+                  *, c5=None, feedback_out: Path | None = None) -> list[dict]:
     """Every scenario in one config; the trace is written after each scenario (a crash keeps what ran).
 
     `parallel` scenarios run at a time (each has its own Postgres schema, MCP servers and mock-tool state, so
@@ -314,9 +308,8 @@ async def run_all(scenarios: list[dict], config: str, out: Path, run_id: str, ma
     async def one(i: int, scn: dict) -> None:
         async with gate:
             try:
-                done[i] = await run_scenario(scn, config, run_id, make_agent, log, closing_turn,
+                done[i] = await run_scenario(scn, config, run_id, make_agent, log, closing_turn, customer,
                                              c5=c5, execution_id=execution_id, feedback=feedback)
-                done[i] = await run_scenario(scn, config, run_id, make_agent, log, closing_turn, customer)
             except ProviderUnavailable:
                 raise  # no balance / bad key: stop the whole run, the traces so far are kept
             except Exception as exc:  # one scenario must not take the run down

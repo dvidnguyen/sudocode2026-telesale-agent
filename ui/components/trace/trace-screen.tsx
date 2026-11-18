@@ -1,17 +1,22 @@
 "use client"
 
 import * as React from "react"
-import { RefreshCw } from "lucide-react"
+import Link from "next/link"
+import { Lightbulb, RefreshCw, ThumbsDown, ThumbsUp } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { getTrace, listCalls } from "@/lib/api"
+import { ApiError, getTrace, listCalls, proposeC5Gap } from "@/lib/api"
 import { identityLabel, ms, usd, who } from "@/lib/format"
 import type { CallSummary, GuardEvent, JudgeResult, TraceRow } from "@/lib/types"
 
@@ -79,6 +84,9 @@ export function TraceScreen() {
   const [trace, setTrace] = React.useState<{ for: string; rows: TraceRow[] } | null>(null)
   const [error, setError] = React.useState<string | null>(null)
   const [reloads, setReloads] = React.useState(0)
+  const [proposeTurn, setProposeTurn] = React.useState<{ turn: number; question: string } | null>(null)
+  const [proposing, setProposing] = React.useState(false)
+  const [notice, setNotice] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -115,6 +123,23 @@ export function TraceScreen() {
   }, [sessionId, reloads])
   const rows = trace?.for === sessionId ? trace.rows : null
 
+  async function submitProposal() {
+    if (!sessionId || !proposeTurn || proposing) return
+    const q = proposeTurn.question.trim()
+    if (q.length < 2) return
+    setProposing(true)
+    try {
+      const res = await proposeC5Gap({ session_id: sessionId, turn: proposeTurn.turn, question: q })
+      setNotice(res.created ? `Đã thêm candidate ${res.case_id.slice(0, 12)}… vào hàng đợi C.5.` : "Candidate này đã có sẵn trong C.5.")
+      setError(null)
+      setProposeTurn(null)
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Không thể đề xuất candidate C.5.")
+    } finally {
+      setProposing(false)
+    }
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex h-12 items-center gap-2 border-b px-4">
@@ -140,6 +165,11 @@ export function TraceScreen() {
         <Button variant="ghost" size="icon-sm" onClick={() => setReloads((n) => n + 1)} aria-label="Tải lại">
           <RefreshCw />
         </Button>
+        {notice ? (
+          <Link href="/knowledge-gaps" className="text-xs text-primary underline underline-offset-4">
+            {notice}
+          </Link>
+        ) : null}
         {error ? <span className="text-sm text-destructive">{error}</span> : null}
       </div>
       {!sessionId ? (
@@ -169,6 +199,7 @@ export function TraceScreen() {
                 <TableHead className="w-20 text-right">TTFT</TableHead>
                 <TableHead className="w-20 text-right">Tổng</TableHead>
                 <TableHead className="w-24 text-right">Token · $</TableHead>
+                <TableHead className="w-28">C.5</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -201,12 +232,66 @@ export function TraceScreen() {
                     {r.tokens ? `${r.tokens.input}·${r.tokens.output}` : "–"}
                     <span className="block text-muted-foreground">{usd(r.cost_usd)}</span>
                   </TableCell>
+                  <TableCell>
+                    <div className="flex flex-col items-start gap-1">
+                      {r.feedback?.vote === "up" ? (
+                        <Badge variant="outline" className="gap-1 text-success">
+                          <ThumbsUp className="size-3" /> tốt
+                        </Badge>
+                      ) : r.feedback?.vote === "down" ? (
+                        <Badge variant="destructive" className="gap-1">
+                          <ThumbsDown className="size-3" /> chưa ổn
+                        </Badge>
+                      ) : null}
+                      {r.customer_text ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2 text-xs"
+                          onClick={() => setProposeTurn({ turn: r.turn, question: r.customer_text })}
+                        >
+                          <Lightbulb data-icon="inline-start" />
+                          Đề xuất
+                        </Button>
+                      ) : null}
+                    </div>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </ScrollArea>
       )}
+      <Dialog open={proposeTurn !== null} onOpenChange={(o) => !o && setProposeTurn(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Đề xuất lỗ hổng C.5 · Lượt {proposeTurn?.turn}</DialogTitle>
+            <DialogDescription>Đẩy câu hỏi chưa rõ hoặc thiếu dữ liệu sang hàng đợi duyệt trên trang Lỗ hổng kiến thức.</DialogDescription>
+          </DialogHeader>
+          {proposeTurn ? (
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="trace-propose-q">Câu hỏi khách (tự động che PII khi lưu)</FieldLabel>
+                <Textarea
+                  id="trace-propose-q"
+                  rows={3}
+                  value={proposeTurn.question}
+                  onChange={(e) => setProposeTurn((p) => p && { ...p, question: e.target.value })}
+                />
+              </Field>
+            </FieldGroup>
+          ) : null}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setProposeTurn(null)} disabled={proposing}>
+              Huỷ
+            </Button>
+            <Button onClick={() => void submitProposal()} disabled={proposing || (proposeTurn?.question.trim().length ?? 0) < 2}>
+              {proposing ? <Spinner data-icon="inline-start" /> : null}
+              Đẩy vào hàng đợi C.5
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

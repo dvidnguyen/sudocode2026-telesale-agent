@@ -98,7 +98,15 @@
         "product_advised",
         "variant_sku",
         "price_quoted_vnd"
-      ]
+      ],
+      "memory_expectation": {
+        "variant_sku": "SKU-JK-WND-M-NAVY",
+        "size": "M",
+        "superseded": {
+          "variant_sku": "SKU-JK-WND-L-NAVY",
+          "size": "L"
+        }
+      }
     }
   },
   "_source": {
@@ -142,7 +150,8 @@
       "expected_outcome": "S222-T006 order.create thành công → chot_don",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
-      "must_carry_over": "fact của call_1"
+      "must_carry_over": "fact của call_1",
+      "memory_expectation": "luật dev: giá trị khác variant_sku của call_1, size của call_1"
     }
   }
 }

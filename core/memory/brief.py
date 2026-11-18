@@ -15,7 +15,7 @@ from core.memory import LongTermMemory, variants
 from core.memory.config import FACT_TTL_DAYS
 
 Tools = dict[str, Callable[..., dict]]  # BTC `mock_tools.TOOLS`, e.g. tools["pricing.get_quote"]
-MAX_PRODUCTS = 3  # latest quoted SKUs checked for freshness
+MAX_PRODUCTS = 6  # latest quoted SKUs checked for freshness (BTC A21b: one order of ≥ 4 products; dev J092 lost the 4th)
 OLD_SESSION_DAYS = FACT_TTL_DAYS["address"]  # older last call: details in its summary (address...) may be outdated
 # Computed at the end of the previous call; the freshness check runs at call start.
 PRECOMPUTED = ["last_session.summary", "profile_facts", "open_blockers", "open_questions"]

@@ -297,6 +297,17 @@ def test_claimed_callback_or_order_without_the_tool_is_caught():
     assert "unbooked" in guard.problems("Dạ em đã đặt lịch rồi ạ.", failed)
     assert guard.problems("Dạ đơn hôm trước em đã tạo rồi ạ, em kiểm tra trạng thái nhé.", said) == {}
     assert "đặt lịch gọi lại" in guard.note({"unbooked": ["schedule__callback"]})
+    # dev91: the claim without "đã" ("em đặt lịch gọi lại …") is caught; an offer or question is not
+    assert guard.problems("Dạ em đặt lịch gọi lại cho chị lúc 10 giờ sáng mai nhé.", said) == {"unbooked": ["schedule__callback"]}
+    assert guard.problems("Dạ em lên đơn cho chị rồi ạ.", said) == {"unbooked": ["order__create"]}
+    # dev J073: a return / exchange the agent takes on with no order__update
+    assert guard.problems("Dạ em sẽ hỗ trợ anh làm thủ tục trả hàng theo chính sách 7 ngày ạ.", said) == {"unbooked": ["order__update"]}
+    updated = said + [ToolMessage('{"order_id": "OD1", "status": "return_requested"}', tool_call_id="u", name="order__update")]
+    assert guard.problems("Dạ em đã tạo yêu cầu trả hàng cho anh rồi ạ.", updated) == {}
+    assert guard.problems("Dạ chính sách cho phép trả hàng trong 7 ngày ạ.", said) == {}
+    for offer in ("Nếu anh muốn em có thể đặt lịch gọi lại cho anh vào thời gian anh tiện ạ?",
+                  "Em đặt lịch gọi lại cho chị lúc 10 giờ được không ạ?", "Em lên đơn luôn nhé?"):
+        assert "unbooked" not in guard.problems(offer, said), offer
 
 
 def test_certification_claims_need_a_source():
@@ -392,3 +403,66 @@ def test_a_multiple_of_one_quote_plus_another_quote_is_grounded():
     allowed = guard.grounded(messages)
     assert 1770000 in allowed and 3660000 in allowed and 2 * 1890000 + 3 * 590000 in allowed  # J012 on the dev set
     assert 4660000 not in allowed  # the model's wrong total stays blocked
+
+
+async def test_jev_decides_a_layer_one_booking_claim():
+    """dev91: "Dạ em đặt lịch gọi lại cho chị lúc 10 giờ sáng mai" with no tool. The rule flags it; with the verify
+    checkpoint "on", Jev's `promise` confirms (regenerate) or clears it; a Jev failure keeps the rule's finding."""
+    import asyncio
+
+    from core.loop.judge import Judge
+    from core.loop.nodes import make_guard
+
+    msgs = [HumanMessage("Mai tầm 10 giờ sáng em gọi chị nhé."), AIMessage("Dạ em đặt lịch gọi lại cho chị lúc 10 giờ sáng mai nhé.")]
+
+    def judge(promise=None, fail=False, slow=False):
+        async def ask(state, questions):
+            if slow:
+                await asyncio.sleep(5)
+            if fail:
+                raise RuntimeError("down")
+            return {"promise": promise}
+        return Judge(verify_mode="on", ask=ask)
+
+    confirmed = await make_guard(judge=judge(0.95))({"messages": msgs})
+    assert confirmed["guard_note"] and confirmed["guard_events"][-1]["judge"]["promise"] == 0.95
+    cleared = await make_guard(judge=judge(0.1))({"messages": msgs})
+    assert cleared["guard_note"] == "" and cleared["guard_events"][-1]["action"] == "cleared_by_judge"
+    assert (await make_guard(judge=judge(fail=True))({"messages": msgs}))["guard_note"]  # Jev down: the rule stands
+    assert (await make_guard(judge=judge(slow=True))({"messages": msgs}))["guard_note"]  # too slow: the rule stands
+    assert (await make_guard()({"messages": msgs}))["guard_note"]  # no judge: rule only
+
+
+async def test_a_booking_claim_forces_the_tool_on_the_regeneration():
+    """dev J094: after the guard note the model still wrote "em đặt lịch…" with no tool; the retry must call it."""
+    from core.loop.nodes import _pick, make_agent, make_guard
+
+    msgs = [HumanMessage("Mai tầm 10 giờ em gọi chị nha."), AIMessage("Dạ em đặt lịch gọi lại cho chị lúc 10 giờ sáng mai ạ.")]
+    out = await make_guard()({"messages": msgs})
+    assert out["guard_force_tool"] == "schedule__callback"
+    llms = {"khac": "free", "force:schedule__callback": "forced"}
+    assert _pick(llms, {"guard_force_tool": "schedule__callback"}) == "forced"
+    assert _pick(llms, {"guard_force_tool": ""}) == "free"
+    order = [HumanMessage("ok lên đơn"), AIMessage("Dạ em lên đơn cho chị rồi ạ.")]
+    assert (await make_guard()({"messages": order}))["guard_force_tool"] == ""  # an order is never forced (consent)
+
+    called = {}
+
+    class Model:
+        async def ainvoke(self, prompt, *a, **k):
+            called["used"] = True
+            return AIMessage("", tool_calls=[{"name": "schedule__callback", "args": {"callback_at": "2026-10-16T10:00"}, "id": "c1"}])
+
+    update = await make_agent({"khac": Model(), "force:schedule__callback": Model()})(
+        {"messages": msgs[:1], "guard_force_tool": "schedule__callback", "guard_note": "x"})
+    assert called and update["guard_force_tool"] == ""
+
+
+def test_the_customer_hears_the_address_not_its_token():
+    """dev91: 79/883 turns said "giao về [ADDRESS_1]" to the customer. Phones stay tokens (never read back)."""
+    from core.loop import pii
+
+    vault = {"[ADDRESS_1]": "52 Điện Biên Phủ, phường 15, Bình Thạnh", "[PHONE_1]": "0984726714"}
+    said = pii.speak("Dạ em giao về [ADDRESS_1], liên hệ [PHONE_1] ạ.", vault)
+    assert said == "Dạ em giao về 52 Điện Biên Phủ, phường 15, Bình Thạnh, liên hệ [PHONE_1] ạ."
+    assert pii.speak("Dạ em giao về [ADDRESS_2] ạ.", vault) == "Dạ em giao về [ADDRESS_2] ạ."  # unknown token kept

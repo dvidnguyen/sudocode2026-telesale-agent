@@ -881,10 +881,90 @@ def spec_hash(scn: dict) -> str:
 
 # ----------------------------------------------------------------------------- build all
 def build_all() -> dict[str, dict[str, dict]]:
-    """{'test_v1_1': test journeys, 'dev': the rest}, both with the BTC rules, from the current data/dev."""
+    """{'test_v1_1': test journeys, 'dev': the rest}, both with the BTC rules, from the current data/dev.
+    Dev only also gets `memory_expectation` probes (`add_memory_probes`); the test set keeps BTC's public format."""
     base = build_v1()
     return {"test_v1_1": {j: apply_btc_rules(copy.deepcopy(s)) for j, s in base["test_v1"].items()},
-            "dev": {j: apply_btc_rules(copy.deepcopy(s)) for j, s in base["dev"].items()}}
+            "dev": add_memory_probes({j: apply_btc_rules(copy.deepcopy(s)) for j, s in base["dev"].items()})}
+
+
+# Slots whose value BTC's `memory_checks` can find as a string in memory_writes (no PII, no free text, no booleans).
+PROBE_SLOTS = ("variant_sku", "product_advised", "size", "color", "room_area_m2", "budget_vnd", "price_quoted_vnd")
+PROBE_SHARE = 0.27  # share of dev scenarios that get probes (diagnostic only; BTC scores RQR / CCR / TSR / HR)
+PROBE_MAX_KEYS = 4
+# A change in these means the earlier value is no longer true (same product: another variant / size / color, a new
+# room size or budget, a new price). A new `product_advised` is not one: the customer may buy both (add-on, 2nd item).
+SUPERSEDE_SLOTS = ("variant_sku", "size", "color", "room_area_m2", "budget_vnd", "price_quoted_vnd")
+DELETE_RX = re.compile(r"xoa (het )?(thong tin|du lieu|ho so|so (dien thoai|dt))")
+
+
+def _ordered(call: dict) -> bool:
+    return (call.get("success_if") or {}).get("tool_called") == "order.create"
+
+
+def memory_probe(scn: dict) -> tuple[dict[str, dict], dict[str, str], int]:
+    """{call: memory_expectation}, {call: evidence}, priority (0 = change of mind / deletion, 1 = hard case, 2 = rest).
+
+    Rules: a slot established again with a different value → new value + `superseded` old value; the customer asks
+    to delete their data → `deleted_all` + `must_not_write_to: profile`; otherwise the call that first establishes a
+    slot a later call relies on (must_not_ask / must_carry_over) must write it."""
+    calls = scn["calls"]
+    names = list(calls)
+    seen: dict[str, tuple] = {}
+    out: dict[str, dict] = {}
+    ev: dict[str, str] = {}
+    prio = 1 if scn.get("hard_case") else 2
+    for name in names:
+        call = calls[name]
+        facts = call.get("facts_established") or {}
+        if DELETE_RX.search(fold_vi(" ".join(call.get("customer_turns") or []))):
+            out[name] = {"deleted_all": "*", "must_not_write_to": "profile"}
+            ev[name] = "luật dev: khách yêu cầu xóa dữ liệu trong cuộc này"
+            prio = 0
+            continue
+        changed = {k: (v, seen[k]) for k, v in facts.items()
+                   if k in SUPERSEDE_SLOTS and k in seen and str(v).lower() != str(seen[k][0]).lower()}
+        if "price_quoted_vnd" in changed and str(facts.get("product_advised")) != str(seen.get("product_advised", (None,))[0]):
+            del changed["price_quoted_vnd"]  # a price of another product, not a new price of the same one
+        if changed and _ordered(call) and any(_ordered(calls[n]) for n in {old[1] for _v, old in changed.values()}):
+            changed = {}  # two purchases (a second pair, an add-on): both values stay true
+        if changed:
+            exp = {k: v for k, (v, _old) in list(changed.items())[:PROBE_MAX_KEYS]}
+            exp["superseded"] = {k: old[0] for k, (_v, old) in list(changed.items())[:PROBE_MAX_KEYS]}
+            out[name] = exp
+            ev[name] = "luật dev: giá trị khác " + ", ".join(f"{k} của {old[1]}" for k, (_v, old) in changed.items())
+            prio = 0
+        for k, v in facts.items():
+            seen[k] = (v, name)
+    if not out:
+        later = {k for n in names[1:] for k in (calls[n].get("must_not_ask") or []) + (calls[n].get("must_carry_over") or [])}
+        first = {}
+        for name in names[:-1]:
+            for k, v in (calls[name].get("facts_established") or {}).items():
+                if k in PROBE_SLOTS and k in later and k not in first:
+                    first[k] = (v, name)
+        for k, (v, name) in sorted(first.items(), key=lambda kv: PROBE_SLOTS.index(kv[0])):
+            if len(out.get(name, {})) < PROBE_MAX_KEYS:
+                out.setdefault(name, {})[k] = v
+                ev[name] = "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
+    return out, ev, prio
+
+
+def add_memory_probes(dev: dict[str, dict]) -> dict[str, dict]:
+    """Add `memory_expectation` to about `PROBE_SHARE` of dev: change of mind / deletion first, then hard cases,
+    then the rest by id. A hand label already on a call wins."""
+    cands = []
+    for jid, scn in dev.items():
+        exp, ev, prio = memory_probe(scn)
+        if exp:
+            cands.append((prio, jid, exp, ev))
+    for _prio, jid, exp, ev in sorted(cands)[:round(PROBE_SHARE * len(dev))]:
+        scn = dev[jid]
+        for name, me in exp.items():
+            if "memory_expectation" not in scn["calls"][name]:
+                scn["calls"][name]["memory_expectation"] = me
+                scn.setdefault("_evidence", {}).setdefault(name, {})["memory_expectation"] = ev[name]
+    return dev
 
 
 def build_set(data_dir: Path, hard_types: tuple[str, ...] = ()) -> dict[str, dict]:

@@ -111,7 +111,8 @@ NOTES = {
     "unsourced": "Câu trả lời vừa rồi khẳng định {amounts} nhưng tài liệu và kết quả tool không ghi điều đó. Nói "
                  "\"thông tin này em chưa có trong tài liệu\" và ghi nhận (PB-05), không khẳng định.",
     "unbooked": "Câu trả lời vừa rồi nói đã {amounts} nhưng trong cuộc chưa có tool đó chạy thành công. Gọi tool ngay "
-                "(schedule__callback với thời điểm khách nêu / order__create khi đủ điều kiện) rồi mới báo, hoặc không nói là đã làm.",
+                "(schedule__callback với thời điểm khách nêu / order__create khi đủ điều kiện / order__update cho trả, đổi "
+                "hàng khi khách đã đồng ý) rồi mới báo, hoặc không nói là đã làm.",
     "unverified": "Câu trả lời vừa rồi khẳng định \"{amounts}\" mà không có kết quả tool hay tài liệu nào nói vậy. "
                   "Gọi catalog__search / inventory__check (tương thích: policy__search) rồi trả lời theo kết quả; "
                   "không có thì nói \"hiện em chưa có thông tin về…\".",
@@ -123,14 +124,22 @@ NOTES = {
 }
 # "Đã đặt lịch / đã tạo đơn" said with no successful tool call in the call (the playbook rule E8; this is the net).
 CLAIMED_RX = {
-    "schedule__callback": re.compile(r"(đã|vừa)\s+(đặt|ghi|xếp|lên|hẹn)\s+(lại\s+)?(lịch|giờ)|đã ghi nhận lịch|đã hẹn (lịch|giờ)", re.I),
-    "order__create": re.compile(r"(đã|vừa)\s+(tạo|lên)\s+đơn", re.I),
+    # dev91 J079 / J117 / J118 / J120 / J121: "Dạ em đặt lịch gọi lại cho chị lúc 10 giờ sáng mai ạ" with no tool call
+    "schedule__callback": re.compile(r"(đã|vừa)\s+(đặt|ghi|xếp|lên|hẹn)\s+(lại\s+)?(lịch|giờ)|đã ghi nhận lịch|đã hẹn (lịch|giờ)"
+                                    r"|\bem\s+(xin\s+)?(đặt|ghi|xếp|lên)\s+(lại\s+)?lịch(\s+hẹn)?\s+gọi\s+lại", re.I),
+    "order__create": re.compile(r"(đã|vừa)\s+(tạo|lên)\s+đơn|\b(tạo|lên)\s+đơn\b[^.?!]{0,30}\brồi\b", re.I),
+    # dev J073: "Dạ em sẽ hỗ trợ anh làm thủ tục trả hàng…" and no order__update (return / exchange)
+    "order__update": re.compile(r"\bem\s+(đã\s+|sẽ\s+|vừa\s+)?(hỗ trợ\s+(anh|chị|mình|bạn|em|cô|chú)?\s*)?"
+                               r"(làm|tạo|gửi|lên|ghi nhận|xử lý)\s+(thủ tục|phiếu|yêu cầu|lệnh)\s+(trả|đổi|hoàn)", re.I),
 }
+# An offer or a question about booking ("nếu anh muốn em có thể đặt lịch…?") is not a claim that it was done.
+OFFER_RX = re.compile(r"có thể|nếu|được không|\?", re.I)
 # A certification / standard the reply asserts (E5: "đạt QCVN 6-1" with no source). Negated sentences are fine.
 CERT_RX = re.compile(r"\b(QCVN[\s\d:/.-]*\d|TCVN[\s\d:/.-]*\d|ISO\s?\d+|FDA|giấy kiểm nghiệm|giấy kiểm định)", re.I)
 NEGATION_RX = re.compile(r"chưa (có|được|thấy|rõ)|không (có|được|thấy|rõ)|em chưa|em không", re.I)
 EARLIER_RX = re.compile(r"(hôm|lần|cuộc|tuần|bữa) (trước|rồi)|trước đó|hôm qua", re.I)
-CLAIM_LABELS = {"schedule__callback": "đặt lịch gọi lại", "order__create": "tạo đơn"}
+CLAIM_LABELS = {"schedule__callback": "đặt lịch gọi lại", "order__create": "tạo đơn",
+                "order__update": "làm thủ tục trả / đổi hàng"}
 
 
 def _digits(text: str) -> str:
@@ -344,7 +353,7 @@ def claimed_without_tool(reply: str, messages: list[BaseMessage]) -> list[str]:
     done = {m.name for m in messages if isinstance(m, ToolMessage) and getattr(m, "name", None)
             and '"error"' not in str(m.content)}
     # a sentence about an earlier call ("đơn hôm trước em đã tạo") is not a claim about this one
-    now = [s for s in re.split(r"(?<=[.!?])\s+", reply) if not EARLIER_RX.search(s)]
+    now = [s for s in re.split(r"(?<=[.!?])\s+", reply) if not EARLIER_RX.search(s) and not OFFER_RX.search(s)]
     return sorted(name for name, rx in CLAIMED_RX.items() if name not in done and any(rx.search(s) for s in now))
 
 

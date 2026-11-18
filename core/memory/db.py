@@ -69,6 +69,14 @@ CREATE TABLE IF NOT EXISTS forgotten (
     customer_id TEXT PRIMARY KEY,
     requested_on DATE NOT NULL
 );
+
+-- Callers not in the CRM: the phone they called from → the provisional id their memory is kept under, so the
+-- next call from that phone loads it (a phone shared by several CRM customers never gets here).
+CREATE TABLE IF NOT EXISTS new_customers (
+    phone TEXT PRIMARY KEY,
+    customer_id TEXT NOT NULL,
+    first_seen DATE NOT NULL
+);
 """
 
 

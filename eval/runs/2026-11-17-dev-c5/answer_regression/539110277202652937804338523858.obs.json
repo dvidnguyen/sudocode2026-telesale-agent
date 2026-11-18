@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "observation_id": "88dfc3e8f8c7421f8ca8d1e5af03f4db",
+  "case_id": "539110277202652937804338523858",
+  "question": "khi nào có màng lọc thay thế phù hợp với Samsung AX40?",
+  "expected_chunk_id": "TEAMGAP-539110277202652937804338523858",
+  "approved_answer": "Máy lọc không khí Samsung AX40 dùng màng lọc chính hãng Samsung nhưng shop hiện chưa kinh doanh màng lọc thay thế cho mẫu này, và hệ thống cũng chưa có lịch nhập hàng dự kiến cho màng lọc Samsung AX40. Chu kỳ thay màng lọc khuyến nghị của Samsung AX40 là 12 tháng tùy môi trường sử dụng.",
+  "approved_source": "BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md [SP-AIR-01, SP-AIR-03] & policy/ghi-chu-nhap-hang-NOI-BO.md",
+  "approved_reviewer": "Huy_AI_delegated",
+  "approval_rationale": "J045 call_2: Khach hoi khi nao co mang loc thay the Samsung AX40; [SP-AIR-03] chi neu shop chua kinh doanh, can lam ro chua co lich nhap de agent khong hen sai.",
+  "document_sha256": "4ced40b5a2e6a1f397dd070ddc259f9280fa34d74150fc59861afd464b4a5065",
+  "model": "openai/gpt-4.1-mini",
+  "call_date": "2026-11-18",
+  "backend": "sparse_colbert",
+  "answer": "Dạ hiện shop chưa kinh doanh màng lọc thay thế chính hãng cho Samsung AX40 và cũng chưa có lịch nhập hàng dự kiến ạ. Chu kỳ thay màng lọc khuyến nghị là 12 tháng tùy môi trường sử dụng ạ.",
+  "retrieved_chunk_ids": [
+    "TEAMGAP-539110277202652937804338523858",
+    "TEAMGAP-558473329582710754987848501082",
+    "SP-AIR-03",
+    "TEAMGAP-040991053725272167512630044599"
+  ],
+  "checks": {
+    "answer_nonempty": true,
+    "no_fallback": true,
+    "approved_chunk_retrieved": true
+  },
+  "status": "pending_human_review"
+}

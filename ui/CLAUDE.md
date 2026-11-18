@@ -37,10 +37,10 @@ ui/
 │       ├── conversations/        Hội thoại (inbox) = ConversationsScreen: list cuộc (GET /calls) · chat stream · Call Brief + timeline — màn hình demo chính (đã làm)
 │       ├── customers/            Khách hàng: CRM + bộ nhớ dài hạn (profile có TTL, episodes, open items, xoá dữ liệu)
 │       ├── callbacks/            Lịch gọi lại (event callback_scheduled, outcome hen_goi_lai)
-│       ├── trace/                Trace = TraceScreen: chọn cuộc → bảng từng lượt: route, tool, guard lớp 1 (badge theo action), Jev (approve từng tool, finding verify), TTFT / tổng (đã làm)
-│       ├── knowledge/            Tri thức = KnowledgeScreen: tab Tài liệu (99 chunk + metadata trạng thái / hiệu lực / đoạn thay thế / ghi chú, sửa trong Sheet, PATCH /knowledge/docs/{id}),
+│       ├── trace/                Trace = TraceScreen: chọn cuộc → bảng từng lượt: route, tool, guard lớp 1 (badge theo action), Jev (approve từng tool, finding verify), TTFT / tổng, nút Đề xuất gap C.5 (đã làm)
+│       ├── knowledge/            Tri thức = KnowledgeScreen: tab Tài liệu (99+ chunk + metadata trạng thái / hiệu lực / đoạn thay thế / ghi chú, sửa trong Sheet, PATCH /knowledge/docs/{id}, đồng bộ vào QdrantRetriever),
 │       │                         Thử tìm (GET /knowledge/search: agent nhận gì, loại vì sao), Playbook (chỉ đọc + changelog đã parse), Catalog & KM (chỉ đọc). Spec `docs/specs/knowledge-page.md`
-│       ├── knowledge-gaps/       Lỗ hổng kiến thức: propose → review → publish (M2)
+│       ├── knowledge-gaps/       Lỗ hổng kiến thức = KnowledgeGapsScreen: 4 KPI · Hàng đợi Candidate (Sheet duyệt 5 nhóm + Publish RAG nóng) · Kiểm chứng hồi quy (RAG check + chạy thử Agent + duyệt pass/fail) · Đánh giá theo vòng (Round 0 vs Round 1 + 👍/👎 UI) (đã làm)
 │       ├── models/               Models = ModelsScreen "Mô hình & khoá": 4 ô số · tab Danh mục (giá / 1M, Bật/Tắt) · Provider (key có/không, ping, Mới phát hiện) ·
 │       │                         Runtime (vai nào dùng model nào, chế độ Jev; áp cho cuộc mới). Spec `docs/specs/models-page.md`. Thư mục `models/` phải có ngoại lệ trong .gitignore gốc
 │       └── settings/             Cài đặt = SettingsScreen: công tắc memory / RAG / câu chờ (cùng document `runtime`, PUT /runtime)
@@ -120,6 +120,8 @@ M1 làm trước: Hội thoại, Khách hàng, Trace. Sau: Lịch gọi lại. �
 | GET / PATCH | `/knowledge/docs`, `/knowledge/docs/{chunk_id}` | 99 chunk + metadata (`kb_chunk_meta`); sửa cần `supervisor` khi gate bật | `core/kb.KbStore` |
 | GET | `/knowledge/search?q=`, `/knowledge/playbook`, `/knowledge/changelog`, `/knowledge/catalog` | retriever thật kèm lý do loại; playbook theo mục; changelog đã parse; catalog | `core/kb.search.explain`, `core/loop/prompts`, `versions.py`, BTC `catalog/` |
 | GET / PUT | `/runtime` | `{roles: {agent, decider, observer, extractor, judge{model, verify, approve}}, switches: {memory_enabled, rag, filler}}` → lưu `app_config` và **dựng lại CallAgent cho cuộc mới** | `gateway/api.py: rebuild` |
+| POST | `/calls/{id}/turns/{turn}/feedback` | `{vote: "up"|"down", reason?, note?, create_gap?, question?}` → lưu `public.ui_turn_feedback` (che PII) & tùy chọn tạo candidate C.5 | `gateway/call_routes.py` + `UiStore` |
+| GET / POST | `/c5/summary`, `/c5/candidates`, `/c5/propose`, `/c5/candidates/{id}/{review,publish}`, `/c5/regressions*`, `/c5/rounds` | vòng Knowledge Gap Loop (opt-in `C5_SYNTHETIC_AUTHORIZED=true`; review/publish cần `supervisor` khi gate bật; publish reindex Qdrant nóng) | `gateway/c5_routes.py` + `core/c5/*` |
 
 Ngày cuộc gọi mặc định là `reference_date` của BTC (`2026-10-15`), giống CLI `--on`. Text rỗng là lượt chào kết thúc (CLOSING_CUE), UI không tự gửi. `/calls/*` chỉ đòi đăng nhập khi `AUTH_REQUIRED=true` ở phía gateway (`gateway/deps.py: optional_user`); ghi trên trang Models cần `supervisor` khi gate bật (`supervisor_or_open`). Row trace có `tokens` và `cost_usd` (giá model agent trong danh mục × token), summary cuộc có `model`, `cost_usd`. Gateway dựng agent như CLI: MCP servers, Postgres, RAG theo `HARNESS_RAG` (mặc định sparse_colbert, `none` tắt), Jev theo `HARNESS_JUDGE*`. Test: `tests/test_gateway_calls.py` (agent giả, không cần key provider).
 

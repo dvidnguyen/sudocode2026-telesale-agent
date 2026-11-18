@@ -1,5 +1,5 @@
-import { SectionPlaceholder } from "@/components/section-placeholder"
+import { KnowledgeGapsScreen } from "@/components/knowledge-gaps/knowledge-gaps-screen"
 
 export default function Page() {
-  return <SectionPlaceholder title="Lỗ hổng kiến thức" />
+  return <KnowledgeGapsScreen />
 }

@@ -95,7 +95,15 @@
         "product_advised",
         "variant_sku",
         "price_quoted_vnd"
-      ]
+      ],
+      "memory_expectation": {
+        "variant_sku": "SKU-SN-CAS-42-TRANG",
+        "size": 42,
+        "superseded": {
+          "variant_sku": "SKU-SN-CAS-41-TRANG",
+          "size": 41
+        }
+      }
     }
   },
   "_source": {
@@ -135,7 +143,8 @@
       "expected_outcome": "S189-T003 'Ừ em, vậy đổi giúp anh nha, cảm ơn em.' → doi_size",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
-      "must_carry_over": "fact của call_1"
+      "must_carry_over": "fact của call_1",
+      "memory_expectation": "luật dev: giá trị khác variant_sku của call_1, size của call_1"
     }
   }
 }

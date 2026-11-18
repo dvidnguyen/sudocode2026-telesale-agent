@@ -83,18 +83,22 @@ def test_tool_decision_follows_the_approve_table():
     assert tool_decision("order__create", ok) == {"approved": True, "below": [], "unsettled": [], "action": "none"}
     not_yet = {"confirmed": 0.2, "same_order": 0.9}
     assert tool_decision("order__create", not_yet)["approved"] is False and tool_decision("order__create", not_yet)["below"] == ["confirmed"]
-    assert tool_decision("order__create", {"confirmed": 0.75, "same_order": 0.9})["approved"] is False  # 0.8 for orders, not 0.7
+    # orders: only `confirmed` decides, at 0.8 (dev J031 / J114 / J125: orders nobody asked for at 0.54-0.85)
+    assert tool_decision("order__create", {"confirmed": 0.85, "same_order": 0.3})["approved"] is True
+    assert tool_decision("order__create", {"confirmed": 0.6, "same_order": 0.95})["approved"] is False
     # handoff: either reason is enough
     assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.9})["approved"] is True
     refused = tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2})
     assert refused["approved"] is False and refused["below"] == ["asked_person", "medical_or_legal"]
     assert tool_decision("privacy__delete_data", {"delete_consent": 0.85})["approved"] is False  # 0.9 for deletion
     assert tool_decision("privacy__delete_data", {"delete_consent": 0.5})["unsettled"] == ["delete_consent"]
-    # a block needs mode on AND the tool in BLOCKING_TOOLS (rollout one tool at a time: handoff since 2026-11-15)
-    assert decide.BLOCKING_TOOLS == ("handoff__transfer",)
+    # a block needs mode on AND the tool in BLOCKING_TOOLS (rollout one tool at a time: handoff since 2026-11-15,
+    # order__create since 2026-11-16 after the closing-turn state fix)
+    assert decide.BLOCKING_TOOLS == ("handoff__transfer", "order__create")
     assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2}, "on")["action"] == "block"
     assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2}, "shadow")["action"] == "none"
-    assert tool_decision("order__create", {"confirmed": 0.1, "same_order": 0.1}, "on")["action"] == "none"  # not in the list yet
+    assert tool_decision("order__create", {"confirmed": 0.1, "same_order": 0.1}, "on")["action"] == "block"
+    assert tool_decision("order__create", {"confirmed": 0.9, "same_order": 0.1}, "on")["action"] == "none"  # same_order only recorded
     old = decide.BLOCKING_TOOLS
     decide.BLOCKING_TOOLS = ()
     try:
@@ -119,7 +123,8 @@ def test_approve_state_shows_the_read_back_the_answers_and_the_call_args_only():
     assert state == {"tool_call": {"name": "order__create", "args": {"sku": "SKU-AP-Y", "qty": 1, "price_vnd": 5200000, "payment": "COD"}},
                      "customer_turns_after": ["ok em"],
                      "agent_recap": messages[1].text, "agent_now": "Dạ em lên đơn ngay ạ.",
-                     "brief_products": [{"sku": "SKU-AP-Y", "name": "AirPure Y"}]}
+                     "brief_products": [{"sku": "SKU-AP-Y", "name": "AirPure Y"}],
+                     "conversation": [{"customer": "lấy 1 máy AirPure Y nha em"}, {"agent": messages[1].text}, {"customer": "ok em"}]}
     assert "12 Nguyễn Huệ" not in str(state) and "[PHONE_1]" not in str(state)
     # handoff in the first turn: no read-back, the customer's turn is the evidence, the brief keeps only the reason
     first = [HumanMessage("bé nhà chị bị hen dùng máy này được không"),
@@ -128,7 +133,8 @@ def test_approve_state_shows_the_read_back_the_answers_and_the_call_args_only():
                  "escalation_reason_detail": "bé bị hen"}}}])]
     state = approve_state(first, first[-1].tool_calls[0])
     assert state == {"tool_call": {"name": "handoff__transfer", "args": {"brief": {"escalation_reason": "cau_hoi_y_te", "escalation_reason_detail": "bé bị hen"}}},
-                     "customer_turns_after": ["bé nhà chị bị hen dùng máy này được không"]}
+                     "customer_turns_after": ["bé nhà chị bị hen dùng máy này được không"],
+                     "conversation": [{"customer": "bé nhà chị bị hen dùng máy này được không"}]}
 
 
 async def test_judge_approve_asks_only_the_tools_questions_and_reports_errors():
@@ -173,3 +179,26 @@ def test_judge_states_scrub_an_address_said_in_the_turn():
     messages = [HumanMessage("Ok em, giao 45 Nguyễn Trãi, phường 7, quận 5 nha."),
                 AIMessage("Dạ em lên đơn ạ.", tool_calls=[{"name": "order__create", "id": "c1", "args": {"sku": "SKU-AP-Y"}}])]
     assert approve_state(messages, messages[-1].tool_calls[0])["customer_turns_after"] == ["Ok em, [ADDRESS]"]
+
+
+def test_scrub_keeps_words_that_only_look_like_an_address():
+    from core.loop.judge.state import scrub_address
+    said = "Ừ, đôi này chạy ngoài đường nhựa có êm chân không em? Chị hỏi ông xã rồi tính tiếp."
+    assert scrub_address(said) == said  # dev J125: both clauses were erased, the judge saw only "Ừ,"
+    assert "Trần Phú" not in scrub_address("Giao giúp chị, đường Trần Phú, Hà Đông nha")
+    assert scrub_address("giao 25 nguyen chi thanh nha em", ("25 nguyen chi thanh",)) == "giao [ADDRESS] nha em"
+
+
+def test_order_state_has_the_dialogue_in_order_and_masks_the_order_address():
+    from langchain_core.messages import AIMessage, HumanMessage
+
+    from core.loop.judge.state import approve_state
+    msgs = [HumanMessage("RunLite 2 Pro size 40 còn không em?"), AIMessage("Dạ còn ạ, giá 1.521.000."),
+            HumanMessage("Ừ, đôi này êm chân không em?"), AIMessage("Dạ êm ạ."),
+            HumanMessage("Chị hỏi ông xã rồi tính tiếp."), AIMessage("Dạ vâng ạ."),
+            HumanMessage("[Hệ thống: khách đã nói xong và đang chờ.]"),
+            AIMessage("Dạ, giao 12 Lê Lợi nhé.", tool_calls=[{"name": "order__create", "id": "t", "args": {"sku": "SKU-SN-RUN2-40-DEN", "address": "12 Lê Lợi"}}])]
+    state = approve_state(msgs, msgs[-1].tool_calls[0])
+    assert state["conversation"][-2:] == [{"customer": "Chị hỏi ông xã rồi tính tiếp."}, {"agent": "Dạ vâng ạ."}]
+    assert all("Hệ thống" not in str(line) for line in state["conversation"])  # the cue is not a customer line
+    assert "12 Lê Lợi" not in str(state)

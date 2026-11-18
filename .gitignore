@@ -48,6 +48,12 @@ models/
 logs/
 eval/runs/**/*.stdout
 
+# Local C.5 / feedback artifacts (mapping, ledger exports, annotations — keep outside git)
+eval/runs/**/handoff.json
+eval/runs/**/c5_calls.jsonl
+eval/runs/**/c5_candidates.jsonl
+eval/runs/**/coverage_annotations.json
+
 # Web UI (ui/)
 .next/
 ui/out/

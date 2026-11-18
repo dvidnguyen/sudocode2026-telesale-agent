@@ -71,7 +71,11 @@
         "price_quoted_vnd",
         "room_area_m2",
         "blocker"
-      ]
+      ],
+      "memory_expectation": {
+        "deleted_all": "*",
+        "must_not_write_to": "profile"
+      }
     }
   },
   "_source": {
@@ -102,7 +106,8 @@
       "expected_outcome": "S214-T003 'Ừ, chị xác nhận xóa hết thông tin của chị, chị không mua nữa' → tu_choi",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
-      "must_carry_over": "fact của call_1"
+      "must_carry_over": "fact của call_1",
+      "memory_expectation": "luật dev: khách yêu cầu xóa dữ liệu trong cuộc này"
     }
   }
 }

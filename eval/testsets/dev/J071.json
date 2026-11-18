@@ -56,6 +56,11 @@
         "outcome": "chot_don",
         "planned_outcome": "chot_don",
         "n_warnings": 0
+      },
+      "memory_expectation": {
+        "variant_sku": "SKU-SN-RUN2-42-DEN",
+        "product_advised": "SKU-SN-RUN2",
+        "price_quoted_vnd": 1521000
       }
     },
     "call_2": {
@@ -146,7 +151,8 @@
       "success_if": "S163-T008 order.create SKU-SN-RUN2-42-DEN x1; price = pricing.get_quote(on=2026-10-16); v1.1: payment=COD theo lời khách",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN2-42-DEN, on=2026-10-16); policy 7 ngày",
       "expected_outcome": "S163-T008 order.create thành công → chot_don",
-      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
     },
     "call_2": {
       "product_advised": "S164-T006 order.create sku=SKU-SN-RUN2-38-TRANG (target_sku)",

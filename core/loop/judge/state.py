@@ -14,6 +14,7 @@ EARLIER_RESULT_CHARS = 200
 EARLIER_TOOLS_MAX = 8  # most recent tool calls of earlier turns in the call that verify sees
 DOCS_CHARS = 3000
 CUSTOMER_TURNS_AFTER = 2  # customer turns after the agent's read-back that the approve questions look at
+CONVERSATION_LINES = 8  # latest customer / agent lines (cue and tool-only messages left out) the approve questions read
 # Tool args the judge sees, per guarded tool (no address, no phone_ref: both may be raw PII mid-turn).
 APPROVE_ARGS = {
     "order__create": ("sku", "qty", "price_vnd", "lines", "promo_code", "payment"),
@@ -21,10 +22,13 @@ APPROVE_ARGS = {
     "privacy__delete_data": ("reason",),
 }
 HANDOFF_BRIEF_KEYS = ("escalation_reason", "escalation_reason_detail", "open_questions", "next_action")
-# An address the customer says in the current turn is tokenised only after the turn (the observer finds it), so the
-# judge states scrub it by rule: a clause with an address word, or a house number before a capitalised name,
-# and the clauses between two such clauses, become [ADDRESS]. Best effort; the questions never need the address.
-ADDRESS_WORD_RX = re.compile(r"\b(?:phường|quận|huyện|xã|thị trấn|tỉnh|thành phố|tp\.?\s?hcm|hà nội|đà nẵng|cần thơ|đường|ngõ|ngách|hẻm|số nhà|tòa|chung cư|khu phố|kp|lô)\b", re.I)
+# The judge is an outside API, so addresses are masked before a state is sent. First the exact values the call
+# knows (vault, `address` of the tool call); then, for an address said this turn before the observer tokenised
+# it, by rule: a clause with an address word followed by a name or a number ("đường Trần Phú", "phường 5"), a
+# city name, or a house number before a capitalised name, and the clauses between two such clauses, become
+# [ADDRESS]. The word alone is not enough (dev J125: "đường nhựa", "ông xã" erased the customer's refusal).
+ADDRESS_WORD_RX = re.compile(r"(?i:\b(?:phường|quận|huyện|xã|thị trấn|tỉnh|thành phố|đường|ngõ|ngách|hẻm|số nhà|tòa|chung cư|khu phố|kp|lô))\s+(?:[A-ZĐÀ-Ỹ]|\d)"
+                             r"|(?i:\b(?:tp\.?\s?hcm|hà nội|đà nẵng|cần thơ|hồ chí minh)\b)")
 # "giao 45 Nguyễn Trãi", "ở số 12 Láng Hạ": a place cue, a house number, then a capitalised name (case-sensitive)
 HOUSE_NO_RX = re.compile(r"(?i:\b(?:số nhà|số|giao(?: về| tới| đến)?|ở|tại|về|địa chỉ|nhà))\s+(?:(?i:số)\s*)?\d{1,4}[a-zA-Z]?(?:/\d+)*\s+[A-ZĐÀ-Ỹ]")
 SENTENCE_RX = re.compile(r"(?<=[.!?])\s+")
@@ -85,8 +89,10 @@ def verify_state(messages: list[BaseMessage], turn: list[BaseMessage], docs_text
     return state
 
 
-def scrub_address(text: str) -> str:
-    """`text` with address clauses replaced by [ADDRESS] (see ADDRESS_WORD_RX)."""
+def scrub_address(text: str, known: tuple[str, ...] = ()) -> str:
+    """`text` with the `known` addresses, then address clauses (see ADDRESS_WORD_RX), replaced by [ADDRESS]."""
+    for value in sorted({k for k in known if k and len(k) >= 4}, key=len, reverse=True):
+        text = text.replace(value, "[ADDRESS]")
     out = []
     for sentence in SENTENCE_RX.split(text):
         clauses = sentence.split(",")
@@ -107,21 +113,40 @@ def _args_of(name: str, args: dict) -> dict:
     return kept
 
 
-def approve_state(messages: list[BaseMessage], call: dict, brief: dict | None = None) -> dict:
+def _is_cue(text: str) -> bool:
+    """A harness message in the customer slot (the closing-turn cue), not something the customer said."""
+    return text.lstrip().startswith("[Hệ thống:")
+
+
+def approve_state(messages: list[BaseMessage], call: dict, brief: dict | None = None, known: tuple[str, ...] = ()) -> dict:
     """State for the approve questions about `call` (the last message carries it): the agent's read-back before the
-    customer's latest turns, those turns, what the agent says beside the call, and the products advised so far."""
-    humans = [i for i, m in enumerate(messages) if isinstance(m, HumanMessage)]
+    customer's latest turns, those turns, what the agent says beside the call, and the products advised so far.
+    `known`: addresses the call knows (vault values), masked like the call's own `address` arg."""
+    args = call.get("args") or {}
+    known = (*known, *(v for v in (args.get("address"),) if isinstance(v, str)))
+    scrub = lambda text: scrub_address(text, known)  # noqa: E731
+    humans = [i for i, m in enumerate(messages) if isinstance(m, HumanMessage) and not _is_cue(m.text)]
     last_h = humans[-1] if humans else 0
-    recap_at = next((i for i in range(last_h - 1, -1, -1) if isinstance(messages[i], AIMessage) and messages[i].text), None)
-    after = [scrub_address(m.text) for m in messages[(recap_at + 1 if recap_at is not None else 0):]
-             if isinstance(m, HumanMessage) and m.text]
-    state: dict = {"tool_call": {"name": call["name"], "args": _args_of(call["name"], call.get("args") or {})},
+    closing = any(isinstance(m, HumanMessage) and _is_cue(m.text) for m in messages[last_h + 1:])
+    # Closing turn (BTC: the customer says nothing, the harness sends a cue): the customer agreed, if at all, in
+    # their last real turns, after the read-back that came before them; the cue is not a customer turn (dev J018 /
+    # J006: with the cue as the customer turn, `confirmed` was ~0.05 on every closing order, right or wrong).
+    anchor = humans[-CUSTOMER_TURNS_AFTER] if closing and len(humans) >= CUSTOMER_TURNS_AFTER else last_h
+    recap_at = next((i for i in range(anchor - 1, -1, -1) if isinstance(messages[i], AIMessage) and messages[i].text), None)
+    after = [scrub(m.text) for m in messages[(recap_at + 1 if recap_at is not None else 0):]
+             if isinstance(m, HumanMessage) and m.text and not _is_cue(m.text)]
+    state: dict = {"tool_call": {"name": call["name"], "args": _args_of(call["name"], args)},
                    "customer_turns_after": after[-CUSTOMER_TURNS_AFTER:]}
+    # The dialogue in order, so a "Ừ" is read against the line it answers (dev J078: the read-back the customer said
+    # yes to fell outside the recap / turns-after split; J123 / J143: the recap was a stall or a payment question).
+    lines = [{"customer" if isinstance(m, HumanMessage) else "agent": scrub(m.text)} for m in messages[:-1]
+             if isinstance(m, (HumanMessage, AIMessage)) and m.text and not (isinstance(m, HumanMessage) and _is_cue(m.text))]
+    state["conversation"] = lines[-CONVERSATION_LINES:]
     if recap_at is not None:
-        state["agent_recap"] = scrub_address(messages[recap_at].text)
+        state["agent_recap"] = scrub(messages[recap_at].text)
     now = messages[-1].text if messages and isinstance(messages[-1], AIMessage) else ""
     if now:
-        state["agent_now"] = scrub_address(now)
+        state["agent_now"] = scrub(now)
     products = [{"sku": p.get("sku"), "name": p.get("name")} for p in (brief or {}).get("products_advised") or [] if p.get("sku")]
     if products:
         state["brief_products"] = products
