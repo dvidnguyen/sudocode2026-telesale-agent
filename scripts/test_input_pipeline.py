@@ -58,7 +58,6 @@ def run_test():
     hypotheses_path = runs_dir / "hypotheses.json"
     timing_path = runs_dir / "timing.json"
     meta_path = runs_dir / "meta.json"
-    ground_truth_path = PROJECT_ROOT / "data" / "asr_team" / "ground_truth.json"
     
     if not hypotheses_path.exists():
         print(f"Lỗi: Không tìm thấy file {hypotheses_path}")
@@ -70,11 +69,6 @@ def run_test():
         timing = json.load(f)
     with open(meta_path, "r", encoding="utf-8") as f:
         meta = json.load(f)
-    with open(ground_truth_path, "r", encoding="utf-8") as f:
-        gt_data = json.load(f)
-        
-    gt_map = {d["id"]: d for d in gt_data.get("dialogues", [])}
-    
     pii_vault = {}
     
     results = {
