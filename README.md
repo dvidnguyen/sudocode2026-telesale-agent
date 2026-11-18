@@ -4,7 +4,7 @@ Agent telesale / call-center cho SUDO CODE 2026 vòng 1. Agent nhận diện kh�
 
 Một cuộc gọi đi qua `CallAgent` (`app.py`) theo 3 bước: `start_call` → `respond` (mỗi lượt) → `end_call`.
 
-Đọc tiếp: luồng xử lý đầy đủ `docs/architecture/pipeline.md` · MCP `docs/architecture/mcp.md` · audio từ kịch bản + bộ test ASR `docs/architecture/audio.md` · đầu vào audio + text `docs/architecture/input-pipeline.md` · so sánh ASR `docs/architecture/asr-benchmark.md` · cấu trúc repo `docs/REPO_GUIDE.md` · kế hoạch và tiến độ M1 `docs/plan-m1/`.
+Đọc tiếp: luồng xử lý đầy đủ `docs/architecture/pipeline.md` · MCP `docs/architecture/mcp.md` · audio từ kịch bản + bộ test ASR `docs/architecture/audio.md` · đầu vào audio + text `docs/architecture/input-pipeline.md` · so sánh ASR `docs/architecture/asr-benchmark.md` · cấu trúc repo `docs/REPO_GUIDE.md` · kế hoạch và tiến độ M1 `docs/plan-m1/` · **gọi thoại realtime (voice): [`docs/voicestream/README.md`](docs/voicestream/README.md)**.
 
 ## Cài đặt và chạy
 
@@ -40,6 +40,8 @@ Mọi lệnh trong README chạy từ thư mục gốc repo. Mỗi dòng trong k
    ```
 
 `install.sh --no-db` chỉ cài Python, `--test` chạy pytest sau khi cài. Không có `uv` thì script dùng `python -m venv` + pip.
+
+Gọi thoại (voice, M2) cài riêng: chạy `bash scripts/setup_voice.sh`. Script quét máy (GPU NVIDIA / Mac / chỉ CPU), cho chọn model ASR, TTS và giọng từ danh sách (có Other để tự nhập), rồi chạy `bash scripts/run_voice.sh`. Từng bước và cách chỉnh theo máy: [docs/voicestream/README.md](docs/voicestream/README.md#1-chạy).
 
 ### 3. Biến môi trường
 

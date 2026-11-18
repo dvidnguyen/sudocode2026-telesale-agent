@@ -33,6 +33,7 @@ from gateway.c5_routes import close_c5_runtime, open_c5_runtime
 from gateway.c5_routes import router as c5_router
 from gateway.call_routes import router as call_router
 from gateway.knowledge_routes import router as knowledge_router
+from gateway.voice_routes import router as voice_router
 from gateway.models_routes import price_of
 from gateway.models_routes import router as models_router
 from gateway.qa_routes import router as qa_router
@@ -167,6 +168,7 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.include_router(knowledge_router)
     app.include_router(c5_router)
     app.include_router(qa_router)
+    app.include_router(voice_router)
 
     @app.exception_handler(AuthError)
     async def auth_error(_: Request, exc: AuthError) -> JSONResponse:
