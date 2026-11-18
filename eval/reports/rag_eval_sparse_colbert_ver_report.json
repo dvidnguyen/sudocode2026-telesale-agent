@@ -2,9 +2,9 @@
   "offline_efficiency": {
     "ingestion_ms": 4.278,
     "chunking_ms": 1.033,
-    "embedding_ms": 131367.448,
-    "indexing_ms": 26323.277,
-    "total_ms": 157696.036,
+    "embedding_ms": 11441.547,
+    "indexing_ms": 5891.157,
+    "total_ms": 17338.015,
     "unit": "ms",
     "complete": true
   },

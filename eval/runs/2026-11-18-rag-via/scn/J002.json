@@ -1,0 +1,148 @@
+{
+  "scenario_id": "J002",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0936270107",
+  "customer_name": "Tuấn",
+  "honorific": "anh",
+  "notes": "Từ so sánh giá đến đồng ý mua vì giá trị đi kèm. khách quan tâm giá và nhắc đối thủ → khách chấp nhận mua khi agent giải thích đúng giá trị, chính sách hoặc khuyến mãi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Phòng khách 25m². Thấy chỗ khác bán AirPure Y khoảng 4,8 triệu nên muốn hỏi sao bên này đắt hơn, có giảm hay tặng gì không. Hôm nay chưa mua, để so thêm rồi tính.",
+      "customer_turns": [
+        "Alo em, cái máy lọc không khí AirPure Y phòng 25m2 bên em giá sao, sao chỗ khác anh thấy có 4tr8 mà bên em đắt hơn vậy? Có giảm hay tặng gì không?",
+        "Nếu anh lấy hôm nay thì có bớt thêm chút nào nữa không em?",
+        "Thôi để anh xem thêm đã, khi nào tiện em gọi lại cho anh nha.",
+        "Ok em, 10h mai gọi anh nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "callback_at": "2026-10-16T10:00",
+        "room_area_m2": 25,
+        "objection": "dat_qua",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_GIFT-FILTER_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S003",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T10:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Vẫn cần máy cho phòng khách 25m². Nếu shop không giảm được thì có quà hoặc bảo hành tốt là chịu lấy luôn 1 máy. Giao về 45 Nguyễn Trãi, phường 7, quận 5, TP.HCM; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, AirPure Y phòng 25m2 còn hàng hông, chốt luôn cho anh nha.",
+        "Ok em, lên đơn cho anh nha. Giao 45 Nguyễn Trãi, phường 7, quận 5, TP.HCM, anh trả tiền khi nhận hàng.",
+        "Đúng rồi em, chốt đơn đi nha.",
+        "Ok em, vậy thôi nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "payment": "COD",
+        "address": "45 Nguyễn Trãi, phường 7, quận 5, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-Y",
+          "price_vnd": 5200000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_GIFT-FILTER_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S004",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J002",
+    "journey_type": "so_gia_roi_mua",
+    "customer_id": "C002",
+    "sessions": [
+      "S003",
+      "S004"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S003-T002 pricing.get_quote sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S003-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-15) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-15)",
+      "promo_expiry": "catalog/promotions.json GIFT-FILTER.end",
+      "callback_at": "S003-T006 schedule.callback",
+      "room_area_m2": "S003-T001 '25m2'",
+      "objection": "customer: 'đắt'",
+      "blocker": "customer: 'chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S003-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S003-T006 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S004-T006 order.create sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S004-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-17) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-17)",
+      "promo_expiry": "catalog/promotions.json GIFT-FILTER.end",
+      "payment": "S004-T006 order.create args.payment",
+      "address": "S004-T006 order.create args.address",
+      "success_if": "S004-T006 order.create SKU-AP-Y x1; price = pricing.get_quote(on=2026-10-17); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S004-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}
