@@ -1,0 +1,16 @@
+{
+  "dataset": "data/asr_team/audio",
+  "ground_truth": "data/asr_team/ground_truth.json",
+  "n_audios": 43,
+  "precision": "FP16",
+  "device": "cuda:0",
+  "decoding": {
+    "language": "vi",
+    "task": "transcribe",
+    "chunk_length_s": 30.0,
+    "stride_length_s": 4.0,
+    "return_timestamps": true
+  },
+  "baseline_model": "vinai/PhoWhisper-small",
+  "candidate_model": "openai/whisper-large-v3-turbo"
+}

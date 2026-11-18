@@ -1,0 +1,1426 @@
+{
+  "phowhisper": {
+    "model_name": "PhoWhisper-small",
+    "phone_accuracy": {
+      "correct": 1,
+      "total": 1,
+      "accuracy": 100.0,
+      "details": [
+        {
+          "session_id": "S011",
+          "expected": [
+            "0929486628"
+          ],
+          "actual": [
+            "0929486628"
+          ],
+          "match": true
+        }
+      ]
+    },
+    "money_accuracy": {
+      "slot_level": {
+        "correct": 39,
+        "total": 39,
+        "accuracy": 100.0
+      },
+      "instance_level": {
+        "correct": 91,
+        "total": 91,
+        "accuracy": 100.0
+      },
+      "details": [
+        {
+          "session_id": "S002",
+          "expected": [
+            4890000,
+            2000000
+          ],
+          "actual": [
+            4890000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S003",
+          "expected": [
+            4800000,
+            5200000
+          ],
+          "actual": [
+            4800000,
+            5200000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S004",
+          "expected": [
+            4800000,
+            5200000,
+            2000000
+          ],
+          "actual": [
+            4800000,
+            5200000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S011",
+          "expected": [
+            9000000,
+            5490000,
+            590000,
+            1590000,
+            7670000,
+            2450000
+          ],
+          "actual": [
+            9000000,
+            5490000,
+            590000,
+            1590000,
+            7670000,
+            2450000
+          ],
+          "match": true,
+          "instance_matches": 6,
+          "instance_total": 6
+        },
+        {
+          "session_id": "S012",
+          "expected": [
+            5490000
+          ],
+          "actual": [
+            5490000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S014",
+          "expected": [
+            6490000
+          ],
+          "actual": [
+            6490000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S015",
+          "expected": [
+            5500000,
+            5990000
+          ],
+          "actual": [
+            5500000,
+            5990000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S016",
+          "expected": [
+            5500000,
+            5990000,
+            0,
+            2000000
+          ],
+          "actual": [
+            5500000,
+            5990000,
+            0,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 4,
+          "instance_total": 4
+        },
+        {
+          "session_id": "S023",
+          "expected": [
+            1590000,
+            1770000,
+            3360000
+          ],
+          "actual": [
+            1590000,
+            1770000,
+            3360000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S024",
+          "expected": [
+            1770000,
+            25000,
+            1795000
+          ],
+          "actual": [
+            1770000,
+            25000,
+            1795000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S035",
+          "expected": [
+            1521000,
+            149000,
+            690000,
+            2360000,
+            1670000
+          ],
+          "actual": [
+            1521000,
+            149000,
+            690000,
+            2360000,
+            1670000
+          ],
+          "match": true,
+          "instance_matches": 5,
+          "instance_total": 5
+        },
+        {
+          "session_id": "S036",
+          "expected": [
+            1819000,
+            1521000,
+            298000,
+            149000,
+            25000,
+            1844000
+          ],
+          "actual": [
+            1819000,
+            1521000,
+            298000,
+            149000,
+            25000,
+            1844000
+          ],
+          "match": true,
+          "instance_matches": 6,
+          "instance_total": 6
+        },
+        {
+          "session_id": "S039",
+          "expected": [
+            1750000,
+            1990000
+          ],
+          "actual": [
+            1750000,
+            1990000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S040",
+          "expected": [
+            1990000
+          ],
+          "actual": [
+            1990000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S046",
+          "expected": [
+            4290000
+          ],
+          "actual": [
+            4290000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S050",
+          "expected": [
+            3490000,
+            2000000
+          ],
+          "actual": [
+            3490000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S054",
+          "expected": [
+            490000
+          ],
+          "actual": [
+            490000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S058",
+          "expected": [
+            578000
+          ],
+          "actual": [
+            578000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S059",
+          "expected": [
+            4990000,
+            3490000,
+            8480000
+          ],
+          "actual": [
+            4990000,
+            3490000,
+            8480000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S060",
+          "expected": [
+            4990000,
+            0
+          ],
+          "actual": [
+            4990000,
+            0
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S075",
+          "expected": [
+            2000000,
+            3490000
+          ],
+          "actual": [
+            2000000,
+            3490000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S077",
+          "expected": [
+            390000
+          ],
+          "actual": [
+            390000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S078",
+          "expected": [
+            390000
+          ],
+          "actual": [
+            390000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S087",
+          "expected": [
+            4890000,
+            2000000
+          ],
+          "actual": [
+            4890000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S090",
+          "expected": [
+            5200000,
+            0,
+            4900000
+          ],
+          "actual": [
+            5200000,
+            0,
+            4900000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S093",
+          "expected": [
+            2190000
+          ],
+          "actual": [
+            2190000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S108",
+          "expected": [
+            5990000,
+            400000
+          ],
+          "actual": [
+            5990000,
+            400000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S121",
+          "expected": [
+            690000,
+            25000,
+            2000000
+          ],
+          "actual": [
+            690000,
+            25000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S122",
+          "expected": [
+            690000
+          ],
+          "actual": [
+            690000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S123",
+          "expected": [
+            4890000
+          ],
+          "actual": [
+            4890000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S124",
+          "expected": [
+            5000000,
+            4890000
+          ],
+          "actual": [
+            5000000,
+            4890000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S125",
+          "expected": [
+            4390000,
+            500000
+          ],
+          "actual": [
+            4390000,
+            500000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S126",
+          "expected": [
+            500000,
+            4890000,
+            4600000,
+            4800000,
+            2000000
+          ],
+          "actual": [
+            500000,
+            4890000,
+            4600000,
+            4800000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 5,
+          "instance_total": 5
+        },
+        {
+          "session_id": "S130",
+          "expected": [
+            1740000,
+            1392000
+          ],
+          "actual": [
+            1740000,
+            1392000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S131",
+          "expected": [
+            2450000,
+            2000000
+          ],
+          "actual": [
+            2450000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S137",
+          "expected": [
+            3990000
+          ],
+          "actual": [
+            3990000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S143",
+          "expected": [
+            6490000
+          ],
+          "actual": [
+            6490000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S144",
+          "expected": [
+            5900000,
+            6490000,
+            600000
+          ],
+          "actual": [
+            5900000,
+            6490000,
+            600000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S146",
+          "expected": [
+            3490000,
+            11860000,
+            5990000,
+            1890000,
+            490000
+          ],
+          "actual": [
+            3490000,
+            11860000,
+            5990000,
+            1890000,
+            490000
+          ],
+          "match": true,
+          "instance_matches": 5,
+          "instance_total": 5
+        }
+      ]
+    },
+    "overall_entity_accuracy": {
+      "slot_level": {
+        "correct": 177,
+        "total": 188,
+        "accuracy": 94.15
+      },
+      "instance_level": {
+        "correct": 249,
+        "total": 265,
+        "accuracy": 93.96
+      }
+    },
+    "by_entity_type": {
+      "date": {
+        "slot": {
+          "correct": 34,
+          "total": 34,
+          "accuracy": 100.0
+        },
+        "instance": {
+          "correct": 37,
+          "total": 37,
+          "recall": 100.0
+        }
+      },
+      "order_id": {
+        "slot": {
+          "correct": 23,
+          "total": 23,
+          "accuracy": 100.0
+        },
+        "instance": {
+          "correct": 27,
+          "total": 27,
+          "recall": 100.0
+        }
+      },
+      "payment": {
+        "slot": {
+          "correct": 20,
+          "total": 21,
+          "accuracy": 95.24
+        },
+        "instance": {
+          "correct": 20,
+          "total": 21,
+          "recall": 95.24
+        }
+      },
+      "phone": {
+        "slot": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 100.0
+        },
+        "instance": {
+          "correct": 1,
+          "total": 1,
+          "recall": 100.0
+        }
+      },
+      "price_vnd": {
+        "slot": {
+          "correct": 39,
+          "total": 39,
+          "accuracy": 100.0
+        },
+        "instance": {
+          "correct": 91,
+          "total": 91,
+          "recall": 100.0
+        }
+      },
+      "room_area_m2": {
+        "slot": {
+          "correct": 10,
+          "total": 11,
+          "accuracy": 90.91
+        },
+        "instance": {
+          "correct": 14,
+          "total": 16,
+          "recall": 87.5
+        }
+      },
+      "sku": {
+        "slot": {
+          "correct": 34,
+          "total": 42,
+          "accuracy": 80.95
+        },
+        "instance": {
+          "correct": 38,
+          "total": 50,
+          "recall": 76.0
+        }
+      },
+      "time": {
+        "slot": {
+          "correct": 16,
+          "total": 17,
+          "accuracy": 94.12
+        },
+        "instance": {
+          "correct": 21,
+          "total": 22,
+          "recall": 95.45
+        }
+      }
+    }
+  },
+  "whisper_turbo": {
+    "model_name": "Whisper-large-v3-turbo",
+    "phone_accuracy": {
+      "correct": 0,
+      "total": 1,
+      "accuracy": 0.0,
+      "details": [
+        {
+          "session_id": "S011",
+          "expected": [
+            "0929486628"
+          ],
+          "actual": [],
+          "match": false
+        }
+      ]
+    },
+    "money_accuracy": {
+      "slot_level": {
+        "correct": 37,
+        "total": 39,
+        "accuracy": 94.87
+      },
+      "instance_level": {
+        "correct": 80,
+        "total": 91,
+        "accuracy": 87.91
+      },
+      "details": [
+        {
+          "session_id": "S002",
+          "expected": [
+            4890000,
+            2000000
+          ],
+          "actual": [
+            4890000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S003",
+          "expected": [
+            4800000,
+            5200000
+          ],
+          "actual": [
+            4800000,
+            5200000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S004",
+          "expected": [
+            4800000,
+            5200000,
+            2000000
+          ],
+          "actual": [
+            4800000,
+            5200000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S011",
+          "expected": [
+            9000000,
+            5490000,
+            590000,
+            1590000,
+            7670000,
+            2450000
+          ],
+          "actual": [
+            9000000,
+            16590,
+            1590000,
+            7670000,
+            2450000,
+            5490000,
+            16590000
+          ],
+          "match": true,
+          "instance_matches": 5,
+          "instance_total": 6
+        },
+        {
+          "session_id": "S012",
+          "expected": [
+            5490000
+          ],
+          "actual": [
+            5490000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S014",
+          "expected": [
+            6490000
+          ],
+          "actual": [
+            6490000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S015",
+          "expected": [
+            5500000,
+            5990000
+          ],
+          "actual": [
+            5000000,
+            5990000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S016",
+          "expected": [
+            5500000,
+            5990000,
+            0,
+            2000000
+          ],
+          "actual": [
+            5000000,
+            5990000,
+            0,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 4
+        },
+        {
+          "session_id": "S023",
+          "expected": [
+            1590000,
+            1770000,
+            3360000
+          ],
+          "actual": [],
+          "match": false,
+          "instance_matches": 0,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S024",
+          "expected": [
+            1770000,
+            25000,
+            1795000
+          ],
+          "actual": [
+            1770000,
+            25000,
+            1795000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S035",
+          "expected": [
+            1521000,
+            149000,
+            690000,
+            2360000,
+            1670000
+          ],
+          "actual": [
+            1521000,
+            149000,
+            690000,
+            2360000,
+            1670000
+          ],
+          "match": true,
+          "instance_matches": 5,
+          "instance_total": 5
+        },
+        {
+          "session_id": "S036",
+          "expected": [
+            1819000,
+            1521000,
+            298000,
+            149000,
+            25000,
+            1844000
+          ],
+          "actual": [
+            1500000,
+            25000,
+            1844000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 6
+        },
+        {
+          "session_id": "S039",
+          "expected": [
+            1750000,
+            1990000
+          ],
+          "actual": [
+            1750000,
+            1990000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S040",
+          "expected": [
+            1990000
+          ],
+          "actual": [],
+          "match": false,
+          "instance_matches": 0,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S046",
+          "expected": [
+            4290000
+          ],
+          "actual": [
+            4290000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S050",
+          "expected": [
+            3490000,
+            2000000
+          ],
+          "actual": [
+            3490000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S054",
+          "expected": [
+            490000
+          ],
+          "actual": [
+            490000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S058",
+          "expected": [
+            578000
+          ],
+          "actual": [
+            578000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S059",
+          "expected": [
+            4990000,
+            3490000,
+            8480000
+          ],
+          "actual": [
+            4990000,
+            3490000,
+            8480000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S060",
+          "expected": [
+            4990000,
+            0
+          ],
+          "actual": [
+            4990000,
+            0
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S075",
+          "expected": [
+            2000000,
+            3490000
+          ],
+          "actual": [
+            2000000,
+            3490000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S077",
+          "expected": [
+            390000
+          ],
+          "actual": [
+            390000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S078",
+          "expected": [
+            390000
+          ],
+          "actual": [
+            390000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S087",
+          "expected": [
+            4890000,
+            2000000
+          ],
+          "actual": [
+            4890000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S090",
+          "expected": [
+            5200000,
+            0,
+            4900000
+          ],
+          "actual": [
+            0,
+            5200000,
+            4000000,
+            4900000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S093",
+          "expected": [
+            2190000
+          ],
+          "actual": [
+            2190000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S108",
+          "expected": [
+            5990000,
+            400000
+          ],
+          "actual": [
+            5990000,
+            400000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S121",
+          "expected": [
+            690000,
+            25000,
+            2000000
+          ],
+          "actual": [
+            690000,
+            25000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S122",
+          "expected": [
+            690000
+          ],
+          "actual": [
+            690000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S123",
+          "expected": [
+            4890000
+          ],
+          "actual": [
+            4890000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S124",
+          "expected": [
+            5000000,
+            4890000
+          ],
+          "actual": [
+            5000000,
+            4890000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S125",
+          "expected": [
+            4390000,
+            500000
+          ],
+          "actual": [
+            4390000,
+            500000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S126",
+          "expected": [
+            500000,
+            4890000,
+            4600000,
+            4800000,
+            2000000
+          ],
+          "actual": [
+            500000,
+            4890000,
+            4600000,
+            4800000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 5,
+          "instance_total": 5
+        },
+        {
+          "session_id": "S130",
+          "expected": [
+            1740000,
+            1392000
+          ],
+          "actual": [
+            1740000,
+            1000000,
+            1392000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S131",
+          "expected": [
+            2450000,
+            2000000
+          ],
+          "actual": [
+            2450000,
+            2000000
+          ],
+          "match": true,
+          "instance_matches": 2,
+          "instance_total": 2
+        },
+        {
+          "session_id": "S137",
+          "expected": [
+            3990000
+          ],
+          "actual": [
+            3990000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S143",
+          "expected": [
+            6490000
+          ],
+          "actual": [
+            6490000
+          ],
+          "match": true,
+          "instance_matches": 1,
+          "instance_total": 1
+        },
+        {
+          "session_id": "S144",
+          "expected": [
+            5900000,
+            6490000,
+            600000
+          ],
+          "actual": [
+            5900000,
+            6490000,
+            600000
+          ],
+          "match": true,
+          "instance_matches": 3,
+          "instance_total": 3
+        },
+        {
+          "session_id": "S146",
+          "expected": [
+            3490000,
+            11860000,
+            5990000,
+            1890000,
+            490000
+          ],
+          "actual": [
+            3490000,
+            11860000,
+            5990000,
+            1890000,
+            490000
+          ],
+          "match": true,
+          "instance_matches": 5,
+          "instance_total": 5
+        }
+      ]
+    },
+    "overall_entity_accuracy": {
+      "slot_level": {
+        "correct": 154,
+        "total": 188,
+        "accuracy": 81.91
+      },
+      "instance_level": {
+        "correct": 216,
+        "total": 265,
+        "accuracy": 81.51
+      }
+    },
+    "by_entity_type": {
+      "date": {
+        "slot": {
+          "correct": 32,
+          "total": 34,
+          "accuracy": 94.12
+        },
+        "instance": {
+          "correct": 35,
+          "total": 37,
+          "recall": 94.59
+        }
+      },
+      "order_id": {
+        "slot": {
+          "correct": 19,
+          "total": 23,
+          "accuracy": 82.61
+        },
+        "instance": {
+          "correct": 23,
+          "total": 27,
+          "recall": 85.19
+        }
+      },
+      "payment": {
+        "slot": {
+          "correct": 20,
+          "total": 21,
+          "accuracy": 95.24
+        },
+        "instance": {
+          "correct": 20,
+          "total": 21,
+          "recall": 95.24
+        }
+      },
+      "phone": {
+        "slot": {
+          "correct": 0,
+          "total": 1,
+          "accuracy": 0.0
+        },
+        "instance": {
+          "correct": 0,
+          "total": 1,
+          "recall": 0.0
+        }
+      },
+      "price_vnd": {
+        "slot": {
+          "correct": 37,
+          "total": 39,
+          "accuracy": 94.87
+        },
+        "instance": {
+          "correct": 80,
+          "total": 91,
+          "recall": 87.91
+        }
+      },
+      "room_area_m2": {
+        "slot": {
+          "correct": 11,
+          "total": 11,
+          "accuracy": 100.0
+        },
+        "instance": {
+          "correct": 15,
+          "total": 16,
+          "recall": 93.75
+        }
+      },
+      "sku": {
+        "slot": {
+          "correct": 19,
+          "total": 42,
+          "accuracy": 45.24
+        },
+        "instance": {
+          "correct": 23,
+          "total": 50,
+          "recall": 46.0
+        }
+      },
+      "time": {
+        "slot": {
+          "correct": 16,
+          "total": 17,
+          "accuracy": 94.12
+        },
+        "instance": {
+          "correct": 20,
+          "total": 22,
+          "recall": 90.91
+        }
+      }
+    }
+  }
+}

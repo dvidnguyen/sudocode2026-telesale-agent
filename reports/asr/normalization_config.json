@@ -1,0 +1,140 @@
+{
+  "version": "2.0.0",
+  "description": "Standardized text and entity normalization specifications for ASR benchmark.",
+  "text_normalization": {
+    "raw_text": {
+      "description": "Minimal normalization for measuring raw acoustic/transcription output.",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Unicode normalization",
+          "standard": "NFC"
+        },
+        {
+          "step": 2,
+          "action": "Case folding",
+          "standard": "lowercase"
+        },
+        {
+          "step": 3,
+          "action": "Whitespace cleanup",
+          "standard": "strip and collapse multiple whitespace"
+        }
+      ],
+      "punctuation": "preserved",
+      "numbers": "preserved as transcribed",
+      "vietnamese_diacritics": "strictly preserved"
+    },
+    "normalized_text": {
+      "description": "Comprehensive normalization pipeline for standard WER/CER speech evaluation.",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Spoken Text Normalization (TN)",
+          "engine": "core.speech.normalize(text, 'bac')",
+          "rules": [
+            "Numbers formatted with thousand separators (4.890.000) or plain digits converted to Northern spoken Vietnamese.",
+            "Dates (20/10/2026) converted to spoken Vietnamese.",
+            "Times (10:00) converted to spoken Vietnamese.",
+            "Units (m2) converted to 'mét vuông'."
+          ]
+        },
+        {
+          "step": 2,
+          "action": "Dialect canonicalization",
+          "rules": [
+            "ngàn -> nghìn ((?<!\\w)ngàn(?!\\w))",
+            "trăm lẻ -> trăm linh ((?<!\\w)trăm lẻ(?!\\w))"
+          ]
+        },
+        {
+          "step": 3,
+          "action": "Unicode NFC normalization",
+          "standard": "NFC"
+        },
+        {
+          "step": 4,
+          "action": "Case folding",
+          "standard": "lowercase"
+        },
+        {
+          "step": 5,
+          "action": "Punctuation stripping",
+          "rule": "re.sub(r'[^\\w\\s]', ' ', text)",
+          "note": "Replaces all punctuation with spaces to prevent words from coalescing."
+        },
+        {
+          "step": 6,
+          "action": "Whitespace collapsing",
+          "rule": "re.sub(r'\\s+', ' ', text).strip()"
+        }
+      ],
+      "vietnamese_diacritics": "strictly preserved",
+      "spelling_correction": "none (no post-hoc correction or LLM modification applied)"
+    }
+  },
+  "entity_normalization": {
+    "phone": {
+      "description": "Vietnamese mobile phone number normalization.",
+      "rules": [
+        "Strip all non-digits: whitespace, dots, hyphens, parentheses.",
+        "Convert '+84' or '84' country prefix to leading '0'.",
+        "Validate exact 10 digits matching regex '^0\\d{9}$'.",
+        "No partial matches allowed; missing or extra digits result in zero credit."
+      ]
+    },
+    "price_vnd": {
+      "description": "VND monetary amount normalization.",
+      "rules": [
+        "Strip thousand separators ('.', ',') and currency markers ('đ', 'VND', 'đồng').",
+        "Parse colloquial multipliers ('k' -> 1000, 'triệu' -> 1000000, 'nghìn'/'ngàn' -> 1000).",
+        "Cast to exact integer VND amount.",
+        "Compare by strict integer equality (int(actual) == int(expected)); no tolerance or digit guessing."
+      ]
+    },
+    "order_id": {
+      "description": "Order code normalization.",
+      "rules": [
+        "Uppercase conversion and strip leading/trailing whitespace.",
+        "Strict format: 'OD' followed by 6 digits (e.g. 'OD600001')."
+      ]
+    },
+    "sku": {
+      "description": "Product SKU mapping.",
+      "rules": [
+        "Resolved via domain catalog lexicon mapping in core.speech.entities.extract_entities.",
+        "Exact SKU code matching (e.g. 'SKU-AP-X', 'SKU-MB-PUMP2')."
+      ]
+    },
+    "room_area_m2": {
+      "description": "Room area in square meters.",
+      "rules": [
+        "Strip 'm2' and 'mét vuông', cast integer area value."
+      ]
+    },
+    "date": {
+      "description": "Date normalization.",
+      "rules": [
+        "Resolved to ISO-8601 'YYYY-MM-DD' using dialogue call_date context."
+      ]
+    },
+    "time": {
+      "description": "Time normalization.",
+      "rules": [
+        "Resolved to 'HH:MM' 24-hour time format."
+      ]
+    },
+    "payment": {
+      "description": "Payment method normalization.",
+      "rules": [
+        "Standardized uppercase string, primarily 'COD'."
+      ]
+    }
+  },
+  "evaluation_principles": {
+    "identical_pipeline_for_both_models": true,
+    "no_manual_transcript_edits": true,
+    "no_llm_hallucination_repair": true,
+    "unboxed_list_comparison": true
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "PhoWhisper_Normalized_WER": 8.71,
+  "WhisperTurbo_Normalized_WER": 21.24,
+  "PhoWhisper_Raw_WER": 19.24,
+  "WhisperTurbo_Raw_WER": 39.68,
+  "PhoWhisper_Normalized_CER": 4.79,
+  "WhisperTurbo_Normalized_CER": 18.38,
+  "PhoWhisper_Raw_CER": 8.21,
+  "WhisperTurbo_Raw_CER": 33.01,
+  "PhoWhisper_Slot_Entity_Accuracy": 94.15,
+  "WhisperTurbo_Slot_Entity_Accuracy": 81.91,
+  "PhoWhisper_Instance_Entity_Accuracy": 93.96,
+  "WhisperTurbo_Instance_Entity_Accuracy": 81.51,
+  "PhoWhisper_Phone_Accuracy": 100.0,
+  "WhisperTurbo_Phone_Accuracy": 0.0,
+  "PhoWhisper_Money_Instance_Accuracy": 100.0,
+  "WhisperTurbo_Money_Instance_Accuracy": 87.91,
+  "PhoWhisper_RTF_Mean": 0.3099,
+  "WhisperTurbo_RTF_Mean": 0.1825,
+  "PhoWhisper_VRAM_Peak_MB": 855.02,
+  "WhisperTurbo_VRAM_Peak_MB": 1782.99
+}
