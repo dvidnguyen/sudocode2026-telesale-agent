@@ -6,6 +6,7 @@
 **Đọc nhanh trong một phút**
 - Đề C.3 cho chọn: **MCP** (đóng gói hệ thống nghiệp vụ thành server) hoặc **A2A** (nhiều agent phối hợp). Chọn MCP vì thứ cần chia sẻ trong bài này là *dữ liệu và hành động* (CRM, giá, kho, đơn, bộ nhớ khách), không phải *quyết định* giữa nhiều bộ não.
 - Hai server, cùng SDK chính thức `mcp` 1.30 (FastMCP), chạy stdio: `mcp-catalog` bọc `eval/mock_tools.py` của BTC không sửa; `mcp-memory` bọc `core/memory` trên Postgres (server bắt buộc của đề).
+- M2 (2026-11-18) thêm hai server nữa: `mcp-knowledge` (RAG chính sách, mục 4b) và `mcp-order` (tách 3 tool đơn hàng khỏi catalog, mục 3b).
 - Agent, graph, prompt, guard không đổi. Đổi duy nhất: hàm được gọi ở đâu. Lớp chính sách (điền ngày / SĐT, chặn SKU chưa báo giá, lọc theo khách, che SĐT) **vẫn ở harness**.
 - Overhead đo được: mỗi lần gọi tool qua stdio p95 **0,87 ms** (ngưỡng đặt 20 ms); khởi động server 345 ms.
 
@@ -44,14 +45,43 @@ Bọc 9 hàm trong `BTC-Data-Vong1-TEAMS/eval/mock_tools.py`, logic BTC không s
 | `catalog__search(query, category, sku, max_price_vnd, min_room_area_m2, include_discontinued)` | đọc | giá niêm yết |
 | `inventory__check(sku, on)` | đọc | theo ngày |
 | `pricing__get_quote(sku, on, qty, customer_phone, address, basket_skus)` | đọc | KM có lợi nhất; field `_internal_*` bị bỏ |
-| `order__status(order_id, customer_phone)` | đọc | |
-| `order__create(customer_phone, sku, on, qty, price_vnd, promo_code, payment, address, basket_skus)` | ghi | lỗi nghiệp vụ trả trong kết quả: `out_of_stock`, `price_mismatch`, `cod_limit_exceeded` |
-| `order__update(order_id, action, on, new_variant_sku, reason)` | ghi | |
+| `pricing__quote_order(lines, on, customer_phone, address)` | đọc | giá từng máy của đơn nhiều dòng (BTC 11/2026) |
 | `schedule__callback(customer_phone, callback_at, note)` | ghi | `moved_from` khi rơi ngày nghỉ |
 | `handoff__transfer(brief)` | ghi | brief theo `handoff_brief.schema.json` |
-| `reset_state()` | admin | xoá đơn / lịch / ticket / KM 1 lần; đầu mỗi lần chạy eval; không bind cho LLM |
+| `reset_state()` | admin | xoá đơn / lịch / ticket / KM 1 lần (cả phía `mcp-order`); đầu mỗi lần chạy eval; không bind cho LLM |
 
-Lỗi: exception trong hàm BTC → `{"error": "tool_failed", "detail": …}` **trong kết quả** (không phải MCP error) để agent đọc được. Trạng thái mock (`_ORDERS`…) nằm trong process server: baseline và full chạy hai server riêng là tách biệt tự nhiên.
+Ba tool đơn hàng (`order__create`, `order__status`, `order__update`) chuyển sang `mcp-order` từ 2026-11-18 (mục 3b).
+
+Lỗi: exception trong hàm BTC → `{"error": "tool_failed", "detail": …}` **trong kết quả** (không phải MCP error) để agent đọc được.
+
+## 3b. `mcp-order` (đơn hàng) — `mcp_servers/order/server.py` (2026-11-18, đề C.3 M2)
+
+| Tool | Loại | Ghi chú |
+|---|---|---|
+| `order__create(customer_phone, on, sku, qty, price_vnd, promo_code, payment, address, basket_skus, lines)` | ghi | một sản phẩm hoặc nhiều dòng; lỗi nghiệp vụ trong kết quả: `out_of_stock`, `price_mismatch` (kèm `expected_units`), `cod_limit_exceeded` |
+| `order__status(order_id, customer_phone)` | đọc | đơn cũ trong CRM và đơn vừa tạo |
+| `order__update(order_id, action, on, new_variant_sku, reason)` | ghi | `exchange_size`, `exchange_product`, `return`, `update_address`. Không có xoá đơn: huỷ hay trả đều là `update` |
+
+Harness chọn server theo tên tool (`core/mcp/proxies.py: server_for`: `order__*` → `order`, còn lại → `catalog`). Luật chính sách của harness (chỉ đặt SKU đã báo giá, lọc đơn theo khách, che SĐT) giữ nguyên.
+
+**Trạng thái dùng chung — `core/btc_state.py`.** Mock BTC giữ đơn, KM đã dùng, lịch gọi lại và ticket trong biến của module, và các tool đọc chéo của nhau:
+- `crm__get_customer` (catalog) trả kèm đơn mà `order__create` vừa tạo.
+- `pricing__get_quote` (catalog) xem KM "1 lần/khách" đã dùng chưa (`_ONCE_USED`, do `order__create` ghi).
+- `order__update` (order) và `handoff__transfer` (catalog) cùng thêm vào `_TICKETS`: mã `HT000n` đếm cả hai, phí đổi lần 2 (60.000đ) đếm ticket đổi trước đó.
+
+Hai process thì không chung biến được, nên trạng thái nằm ở bảng Postgres `btc_state(kind, seq, data)`:
+- Trước mỗi lần gọi tool, server nạp toàn bộ bảng vào module BTC. Sau khi gọi, server ghi thêm những dòng mới (chỉ thêm, vì BTC không bao giờ sửa hay xoá một mục).
+- Cả bước nạp, gọi và ghi nằm trong một transaction, giữ một advisory lock theo schema. Nhờ vậy hai server, hoặc hai cuộc gọi cùng lúc trên gateway, không bao giờ cấp trùng mã `OD` / `CB` / `HT`.
+- Cột `json` (không phải `jsonb`) giữ đúng thứ tự key của BTC. `_ONCE_USED` đọc lại thành tuple, nếu để list thì phép so của BTC không bao giờ khớp.
+- Postgres lỗi thì tool trả `{"error": "state_unavailable"}`, không trả kết quả từ trạng thái cũ.
+- Không có `HARNESS_POSTGRES_URI` (test, `in_memory_client`): hai server dựng trên **cùng một** module BTC (`btc_servers`), không cần DB.
+
+Hệ quả cần biết:
+- **Đơn còn nguyên qua restart gateway** (trước đây mất hết). Demo cuộc 3 "gọi lại đổi size" an toàn hơn.
+- Cũng vì thế, KM "1 lần/khách" đã dùng trong lúc thử trên DB dev sẽ **còn tính** ở lần demo sau. Muốn về trạng thái sạch: gọi tool admin `reset_state` của catalog, hoặc `DELETE FROM btc_state;` trên DB dev.
+- Eval: mỗi kịch bản có schema Postgres riêng (runner truyền `HARNESS_POSTGRES_URI` cho mọi server), nên vẫn tách biệt như cũ.
+
+Pilot so sánh với cách cũ (một module, một process): `docs/eval/order-split-2026-11-18.md`.
 
 ## 4. `mcp-memory` — `mcp_servers/memory/server.py`
 
@@ -71,6 +101,33 @@ Bọc `core/memory` (profile, episodes, events, QT-06, consolidate). Lifespan m�
 | `memory__forget(customer_id, on)` | ghi, có log | QT-06 |
 
 `messages` đi dưới dạng `messages_to_dict` của LangChain. `address_map` chỉ gồm token `[ADDRESS_n]` → chuỗi thật (để `profile_facts.address` lưu địa chỉ thật trong kho nội bộ, còn mọi text giữ token). Server chạy local cùng máy; nếu sau này tách máy thì đây là chỗ cần cân nhắc lại.
+
+## 4b. `mcp-knowledge` (RAG chính sách / FAQ) — `mcp_servers/knowledge/server.py` (2026-11-18, đề C.3 M2)
+
+**Vì sao tách ra MCP khi node `retrieve` đã làm được việc.** Chất lượng không đổi: server dùng đúng `QdrantRetriever` mà agent vẫn chạy (BGE-M3 + Qdrant, không trả chunk nội bộ, chỉ trả bản cũ khi câu hỏi nhắc đến chính sách cũ). Thứ thay đổi là ai giữ model và ai được gọi:
+- BGE-M3 chỉ nạp **một lần** trong server, thay vì gateway, runner eval và trang Tri thức mỗi nơi tự nạp.
+- Copilot cho nhân viên (nhánh `feat/bonus-assist`) và client MCP khác (Inspector, Claude Desktop) gọi chung được.
+- Đây là ví dụ cho phần "phân quyền theo tool" của đề: server chỉ có tool đọc.
+
+| Tool | Loại | Dùng bởi |
+|---|---|---|
+| `knowledge__search(query, variant?)` | đọc | node `retrieve` (tìm sẵn mỗi lượt) và tool `policy__search` của agent, qua `KnowledgeProxy` |
+| `knowledge__candidates(query, variant?, k)` | đọc | trang Tri thức, mục "Thử tìm": các kết quả thô trước khi lọc, để giải thích vì sao một chunk bị loại |
+| `knowledge__reindex(variant?)` | admin | C.5 publish: nhúng lại file chunk vào Qdrant bằng model server đang giữ; không bind cho LLM |
+
+- Phần che số liệu nội bộ (`docs_block`) và ghi chú phiên bản (`version_note`) vẫn nằm ở agent. Server chỉ trả tài liệu.
+- Tìm lỗi hoặc timeout thì trả `docs: []`, agent trả lời không có tài liệu, giống hành vi cũ.
+- Server nạp sẵn model của biến thể `HARNESS_RAG` trước khi nhận yêu cầu (client chờ tối đa 60 s lúc khởi động).
+- Metadata chunk (`kb_chunk_meta`: ẩn, nội bộ, hết hiệu lực, bản viết lại; sửa ở trang Tri thức và khi C.5 publish) được server đọc thẳng từ Postgres ở mỗi lần tìm, giống `app.state.kb_meta` của gateway ở chế độ in-process. Đọc lỗi thì dùng bản đọc được gần nhất.
+
+Công tắc `HARNESS_RAG_VIA=mcp|inproc` (`core/mcp/servers.py: rag_via`):
+
+| Chạy ở đâu | Khi `mcp` | Khi `inproc` |
+|---|---|---|
+| Gateway và CLI | thêm server `knowledge` vào cùng `MCPClient` | như trước |
+| Runner eval | **một** server knowledge dùng chung cho cả run (server catalog và memory thì mỗi kịch bản một cặp) | như trước |
+
+Số đo so sánh hai chế độ: `docs/eval/rag-via-mcp-2026-11-18.md`.
 
 ## 5. Harness giữ gì — `core/loop/tools.py`, `core/mcp/`
 
@@ -119,7 +176,7 @@ LANGSMITH_TRACING=false .venv/bin/pytest -q mcp_servers # 12 test: in-memory + 1
 
 | Muốn | Mở |
 |---|---|
-| Thêm tool nghiệp vụ | `mcp_servers/catalog/server.py` (bọc hàm) + wrapper chính sách trong `core/loop/tools.py` |
+| Thêm tool nghiệp vụ | `mcp_servers/catalog/server.py` hoặc `mcp_servers/order/server.py` (đơn hàng) (bọc hàm) + wrapper chính sách trong `core/loop/tools.py`; tool đơn hàng mới đặt tên `order__*` để `server_for` định tuyến đúng |
 | Cho LLM thêm tool đọc của memory | `core/loop/tools.py: build_tools(memory=True)` |
 | Đổi backend memory | `mcp_servers/memory/server.py` lifespan; proxy phía harness không đổi |
 | Timeout, env truyền cho server | `.env` `MCP_TOOL_TIMEOUT`; `core/mcp/servers.py: PASS_ENV` |

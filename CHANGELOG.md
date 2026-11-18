@@ -17,6 +17,38 @@
 ## [Unreleased]
 
 ### Added
+- `mcp-order` (đề C.3 M2): `order__create`, `order__status`, `order__update` tách khỏi `mcp-catalog` thành server riêng (`mcp_servers/order`).
+  - Harness định tuyến theo tên tool (`server_for`: `order__*` → `order`).
+  - Trạng thái mock BTC (đơn, KM 1 lần/khách, lịch gọi lại, ticket) nằm ở bảng Postgres `btc_state` (`core/btc_state.py`). Mỗi lần gọi tool: nạp, gọi, ghi thêm, trong một transaction giữ advisory lock. Nhờ vậy CRM và báo giá bên catalog thấy đơn và KM đã dùng bên order, mã ticket không trùng.
+  - Đơn còn nguyên qua restart gateway. Muốn reset: tool admin `reset_state` hoặc `DELETE FROM btc_state`.
+- `mcp-knowledge` đọc `kb_chunk_meta` từ Postgres (chunk ẩn / nội bộ / bản viết lại của trang Tri thức và C.5) và có tool admin `knowledge__reindex`, để C.5 publish vẫn nhúng lại Qdrant khi RAG chạy qua MCP.
+- `mcp-knowledge` (đề C.3 M2): RAG chính sách / FAQ thành MCP server chỉ đọc.
+  - Tool `knowledge__search` (node `retrieve` và `policy__search` gọi qua `KnowledgeProxy`) và `knowledge__candidates` (trang Tri thức "Thử tìm").
+  - Công tắc `HARNESS_RAG_VIA=mcp|inproc`, mặc định `mcp`. Runner eval dùng một server knowledge chung cho cả run.
+  - Pilot 10 journey dev: tài liệu truy hồi giống hệt (74/74), TSR 10/10 ở cả hai chế độ, truy hồi chậm hơn khoảng 20 ms (p50). Chi tiết: `docs/eval/rag-via-mcp-2026-11-18.md`.
+- Trang Dashboard (`/dashboard`, spec `docs/specs/dashboard-page.md`).
+  - Tab **Vận hành** gồm:
+    - số cuộc theo ngày và kênh;
+    - kết quả cuộc gọi;
+    - handoff kèm lý do;
+    - ticket lỗi (fallback, guard, hàng đợi C.5, lỗ hổng kiến thức);
+    - độ trễ p50/p95;
+    - chi phí mỗi cuộc theo vai trò.
+  - Biểu đồ có tương tác (SVG/CSS, không thêm thư viện):
+    - đường/vùng có crosshair, rê chuột hoặc phím ← →;
+    - donut liên kết với danh sách thanh;
+    - thanh độ trễ có vạch ngưỡng của đề;
+    - ô số có % so với kỳ trước;
+    - so sánh hệ thống với baseline bằng cặp thanh.
+  - Tab **Chất lượng (C.4)** đọc `eval/runs/*/report.json`, so hệ thống với baseline. Mặc định chọn run đủ bộ mới nhất, cảnh báo khi chọn run pilot. Có thêm chi phí của run và Recall@k của RAG.
+  - Số vận hành lưu ở Postgres (`core/ops`: `ops_calls`, `ops_turns`; chỉ số đo, không lưu SĐT hay lời nói), gateway ghi sau mỗi lượt và khi kết thúc cuộc.
+  - Giá từng vai trò lấy theo model runtime trong danh mục Models. Ô "chi phí / cuộc" của trang Models dùng cùng nguồn.
+  - `CallAgent.tool_outcome()`, `CallAgent.forget_usage()`.
+  - `eval.runners` được đưa vào package để `harness-api` import được. Cần chạy lại `uv pip install -e '.[dev]'`.
+- Chi phí mỗi cuộc gọi tính đủ mọi lần gọi LLM (tiêu chí 7): `core/usage.py` đếm token theo vai trò (agent gồm cả bản
+  nháp bị bỏ và lần sinh lại, decider, observer, extractor; token cache riêng), `CallAgent.usage(session_id)`. Trace
+  eval ghi `_tokens.by_role` mỗi lượt (extractor ở lượt cuối của cuộc). `eval.runners.cost` cộng theo vai trò, thêm
+  `--price-cached`, `--role-price ROLE=IN,OUT[,CACHED]` và bảng chia theo vai trò; trace cũ vẫn đọc được (cận dưới).
 - Trace LangSmith trọn một cuộc gọi trong một Thread (`core/tracing.py`, chỉ chạy khi `LANGSMITH_TRACING=true`):
   `call.start` (nhận diện + Call Brief nạp từ long-term memory), một run `turn` mỗi lượt khách nói (input câu khách
   nói, output câu khách nghe thật, gồm câu chờ của harness và "Dạ, " lượt chốt; bên trong là LangGraph và
@@ -41,6 +73,8 @@
 - C.5 M1 Knowledge Gap Loop end-to-end trên dữ liệu giả lập (`gpt-4.1-mini`, `sparse_colbert` trên Qdrant `v1.20.1`, PostgreSQL 18 tạm): chạy `eval/testsets/dev/` (`2026-11-16-dev-c5`, 32 kịch bản / 72 calls / 476 lượt, 49 candidates trên 22 calls, 0 PII thô), đo `core.c5.coverage` dưới ủy quyền `Huy_AI_delegated` (`event_recall=22/23`, `missed_events=1` ở `J012 call_2`, `false_raise=1/50` ở `J015 call_1`), duyệt 18 candidate (`2 knowledge_gap`, `5 handoff`, `7 unclear`, `4 tool`), publish `556707525828771194207722382325` (`SKU-WF-CORE` & phạm vi lõi lọc) và `713462453416871620591665301432` (Philips 6.2L lòng nồi thay thế) bám sát catalog/policy BTC, re-index 101 chunks, kiểm tra `knowledge_gap check` (`2/2 PASS`) và `answer_regression` (`2/2 pass` qua `CallAgent` thật). Đo Round 0 (`2026-11-16-test-v1-round0`) vs Round 1 (`2026-11-16-test-v1-round1`) trên `eval/testsets/test_v1/` (`30` kịch bản / `455` lượt, `--parallel 1`): theo `BTC reference_eval.py`, `TSR` giữ `85,2%` (`TSR ca khó` tăng `75,0% → 91,7%`), `RQR` giảm `3,6% → 3,2%`, `CCR` giảm nhẹ `76,0% → 73,6%`, `HR giá&KM` `3,7% → 4,0%`, `HR mọi claim` tăng `4,8% → 7,7%`, `guardrail=0`; theo `core.c5.feedback.runner` (loại `QT-06` `restricted`), `comparison_eligible=False` ở cả hai vòng (`28/30` và `27/30` kịch bản) nên `core.c5.feedback.compare` fail-closed đúng thiết kế. Chi tiết đánh giá tại `docs/eval/c5-m1-eval-2026-11-16.md` và checklist hợp nhất tại `docs/plan-m1/c5-cai-tien.md`.
 
 ### Fixed
+- `gateway/api.py` trên main có đoạn thừa sau `main()` (`return` ngoài hàm), `harness-api` không import được: bỏ đoạn thừa.
+- Dashboard: ô ticket đọc QA ticket (`qa_tickets`) và lỗ hổng kiến thức (schema `c5`, bảng `gaps`) trên Postgres sau khi C.5 chuyển khỏi SQLite; không có store thì đọc file cũ như trước.
 - Lên đơn ở lượt chốt khi khách chưa đồng ý mua (dev J031, J114 call_1, J125 call_1): Jev cho qua vì input sai.
   - Jev đọc đoạn hội thoại liền mạch (`conversation`: 8 câu gần nhất của khách và agent, bỏ câu nhắc lượt chốt),
     nên câu "Ừ" được đọc cùng câu nó trả lời. Cách chia `agent_recap` / `customer_turns_after` theo vị trí làm
