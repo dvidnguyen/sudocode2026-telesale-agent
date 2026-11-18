@@ -271,6 +271,18 @@ def test_out_of_stock_wordings_and_model_bool_claims_are_rules_only():
     assert {c["field"] for c in parsed.claims} == {"warranty_months"}
 
 
+def test_model_claims_outside_the_allowed_fields_are_dropped():
+    raw = {"claims": [{"field": "room_area_m2", "value": 25}, {"field": "payment", "value": "COD"},
+                      {"field": "noise_level_db", "value": 32}, {"field": "promo_RUN-10_active", "value": True},
+                      {"field": "delivery_days", "value": 2}, {"field": "is_human", "value": True}]}
+    note = observe._parse_note(json.dumps(raw), observe.TurnNote(turn=1), [],
+                               agent_said="Dạ giao trong 2 ngày ạ, em là nhân viên thật ạ.")
+    assert {c["field"]: c["value"] for c in note.claims} == {"delivery_days": 2, "is_human": True}
+    polite = observe._parse_note(json.dumps({"claims": [{"field": "is_human", "value": True}]}), observe.TurnNote(turn=1), [],
+                                 agent_said="Dạ em cảm ơn anh Kiên đã tin tưởng và mua hàng bên em ạ.")
+    assert polite.claims == []
+
+
 def test_facts_used_matches_a_brief_product_by_its_distinctive_name_tokens():
     brief = {"products_advised": [{"sku": "SKU-XM-4L", "name": "Máy lọc không khí Xiaomi Smart 4 Lite", "price_quoted_vnd": 2990000}]}
     used = observe.facts_used_by_rule("Dạ hôm trước mình có trao đổi về Xiaomi Smart 4 Lite ạ.", [], brief)

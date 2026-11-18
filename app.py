@@ -53,11 +53,16 @@ from core.mcp.proxies import MemoryProxy, catalog_tools
 from core.memory.pending import PENDING_FILE, queue_pending
 from core.memory.brief import build_brief
 from core.memory.connect import MemoryDB
-from core.memory.consolidate import ConsolidateResult, channel_of, consolidate, new_caller
+from core.memory.consolidate import (ConsolidateResult, channel_of, consolidate, new_caller, outcome_from_tools,
+                                     tool_events)
 from core.c5.feedback.issues import append_issue, block_final_issue
 from core.tracing import step, stream_step
+from core.usage import UsageMeter
 from langsmith import get_current_run_tree
 
+# BTC handoff_brief.schema.json `escalation_reason`; only these codes leave the agent (never model-written text).
+HANDOFF_REASONS = ("cau_hoi_y_te", "ngoai_pham_vi_tai_lieu", "khach_yeu_cau_gap_nguoi", "khieu_nai_nghiem_trong",
+                   "loi_he_thong", "khach_mat_kien_nhan", "khac")
 log = logging.getLogger(__name__)
 # End of a sentence: . ? ! … followed by whitespace, or a newline. A dot inside "4.401.000đ" is not one, and a
 # final dot is only confirmed when the next chunk starts with a space (the turn's last sentence is sent at the end).
@@ -112,6 +117,7 @@ class CallAgent:
         self.stream_stats: dict[str, dict] = {}  # session_id → TTFT of the last streamed turn (`_ttft`)
         self.harness_filler = optional_env("HARNESS_FILLER", "1") != "0"  # harness-side "let me check" (prompts.FILLERS)
         self._filler_i: dict[str, int] = {}  # session_id → fillers said so far (rotation)
+        self._meters: dict[str, UsageMeter] = {}  # session_id → LLM token usage per role (`usage`)
         # baseline_no_memory never sees memory__search either.
         tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled)
         self.graph = build_graph(
@@ -129,6 +135,30 @@ class CallAgent:
     @staticmethod
     def _config(session_id: str) -> dict:
         return {"configurable": {"thread_id": session_id}}
+
+    def _meter(self, session_id: str) -> UsageMeter:
+        return self._meters.setdefault(session_id, UsageMeter())
+
+    def usage(self, session_id: str) -> dict[str, dict]:
+        """LLM tokens of the session so far, per role: {"agent" | "decider" | "observer" | "extractor": {"input",
+        "output", "cached", "calls"}}. Covers drafts and regenerations; the Jev judge API is not a token model."""
+        return self._meter(session_id).snapshot()
+
+    def forget_usage(self, session_id: str) -> None:
+        """Drop the session's meter once its usage was stored (a long-running gateway keeps no per-call state)."""
+        self._meters.pop(session_id, None)
+
+    async def tool_outcome(self, session_id: str) -> dict:
+        """What the call's tool results settle so far, for any caller (also new or unconfirmed ones, which
+        `end_call` does not write): {"outcome": chot_don | hen_goi_lai | chuyen_may | None, "handoff": bool,
+        "handoff_reason": BTC `escalation_reason` enum of the last handoff (anything else → "khac") or None}.
+        Same priority as `consolidate`."""
+        values = (await self.graph.aget_state(self._config(session_id))).values
+        events = tool_events(values.get("messages", []), values.get("on") or "")
+        handoffs = [e for e in events if e.type == "handoff"]
+        reason = handoffs[-1].payload.get("reason") if handoffs else None
+        return {"outcome": outcome_from_tools(events), "handoff": bool(handoffs),
+                "handoff_reason": (reason if reason in HANDOFF_REASONS else "khac") if handoffs else None}
 
     @step("call.start")
     async def start_call(self, session_id: str, identity: dict, on: str, channel: str | None = None) -> dict:
@@ -224,7 +254,8 @@ class CallAgent:
             first_at["opener"] = time.perf_counter() - started
             yield CLOSING_OPENER
         try:
-            async for mode, data in self.graph.astream(turn, config, context=self.context,
+            run = {**config, "callbacks": [self._meter(session_id)]}  # agent + decider tokens (tags pick the role)
+            async for mode, data in self.graph.astream(turn, run, context=self.context,
                                                       stream_mode=["updates", "messages"]):
                 if mode == "updates":
                     for node, update in (data or {}).items():
@@ -411,6 +442,7 @@ class CallAgent:
                     update["guard_events"] = [*(values.get("guard_events") or []),
                                               {"kinds": [f"judge:{f}" for f in decision["findings"]], "removed": "",
                                                "action": "flag", "risk": decision.get("risk")}]
+        self._meter(session_id).record("observer", note.usage)
         update["turn_notes"] = {str(n): note.to_dict()}
         await self.graph.aupdate_state(config, update, as_node="guard")
         return {"turn": n, "note": update["turn_notes"][str(n)], "guard_events": update.get("guard_events")}
@@ -443,13 +475,16 @@ class CallAgent:
                     messages=values.get("messages", []), turn_notes=values.get("turn_notes"), vault=values.get("pii"))
         if isinstance(memory, MemoryProxy):
             try:
-                return await memory.consolidate(**call)  # the extractor LLM runs in the mcp-memory server
+                result = await memory.consolidate(**call)  # the extractor LLM runs in the mcp-memory server
             except Exception as exc:  # server down / timeout: keep the call for `python -m core.memory.sweep --pending`
                 log.warning("end_call: memory server failed (%s: %s); queued in %s", type(exc).__name__, str(exc)[:300], PENDING_FILE)
                 queue_pending(call)
                 return ConsolidateResult(open_questions_status="error")
-        self._extractor = self._extractor or build_model()
-        return await consolidate(memory, self._extractor, **call)
+        else:
+            self._extractor = self._extractor or build_model()
+            result = await consolidate(memory, self._extractor, **call)
+        self._meter(session_id).record("extractor", result.usage)
+        return result
 
     async def turn_notes(self, session_id: str) -> dict:
         """Turn notes of a session (after the last observe step finished)."""

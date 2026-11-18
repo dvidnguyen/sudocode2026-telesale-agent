@@ -640,11 +640,14 @@ async def publish_candidate(case_id: str, request: Request) -> dict:
             await kb.seed()
             request.app.state.kb_meta = await kb.list_meta()
         retriever = getattr(request.app.state, "retriever", None)
-        if retriever is not None and getattr(retriever, "_impl", None) is not None:
+        info = None
+        if retriever is not None and callable(getattr(retriever, "reindex", None)):  # RAG in mcp-knowledge
+            info = await retriever.reindex()
+        elif retriever is not None and getattr(retriever, "_impl", None) is not None:
             info = await asyncio.to_thread(_hot_reindex_qdrant, retriever)
-            if info is not None:
-                indexed = True
-                points = info["points"]
+        if info is not None:
+            indexed = True
+            points = info["points"]
 
     return {
         "case_id": case_id,

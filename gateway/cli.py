@@ -15,7 +15,8 @@ from config.env import load_env_file
 from core.loop.knowledge import RETRIEVERS, QdrantRetriever
 from core.loop.llm import build_model
 from core.mcp.client import MCPClient
-from core.mcp.servers import local_servers, tool_timeout_s
+from core.mcp.proxies import KnowledgeProxy
+from core.mcp.servers import local_servers, rag_via, tool_timeout_s
 from core.memory.connect import open_db
 
 
@@ -24,16 +25,19 @@ async def run(args: argparse.Namespace) -> None:
     load_env_file()
     print(f"Session: {session_id}\nNhập /quit để thoát.")
 
+    via_mcp = args.rag != "none" and rag_via() == "mcp"
     retriever = None
-    if args.rag != "none":
+    if args.rag != "none" and not via_mcp:
         retriever = QdrantRetriever.named(args.rag)
         try:
             retriever.warm_up()  # BGE-M3 load takes seconds; do it before the call starts
         except Exception as exc:  # missing deps, Qdrant down, no index
             print(f"!!! RAG TẮT ({args.rag}): {type(exc).__name__}\n!!! Agent chạy không có tài liệu chính sách.")
             retriever = None
-    # Business systems and memory as MCP servers (stdio subprocesses of this interpreter).
-    with MCPClient(local_servers(), timeout_s=tool_timeout_s()) as mcp:
+    # Business systems, memory (and policy RAG with HARNESS_RAG_VIA=mcp) as MCP servers (stdio subprocesses).
+    with MCPClient(local_servers(knowledge=via_mcp), timeout_s=tool_timeout_s()) as mcp:
+        if via_mcp:
+            retriever = KnowledgeProxy(mcp, variant=args.rag)
         async with open_db() as db:  # short-term checkpoint; long-term memory goes through mcp-memory
             agent = CallAgent(db, retriever=retriever, observer=build_model(), mcp=mcp)
             identity = {k: v for k, v in (("phone", args.phone), ("zalo_id", args.zalo_id), ("fb_id", args.fb_id)) if v}

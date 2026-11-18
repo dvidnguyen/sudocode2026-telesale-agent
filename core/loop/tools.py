@@ -1,4 +1,4 @@
-"""The agent's tools: BTC's 9 business tools reached through the `mcp-catalog` server, plus
+"""The agent's tools: BTC's 9 business tools reached through `mcp-catalog` and `mcp-order` (`order__*`), plus
 `privacy__delete_data` (ours, QT-06) and `memory__search` (ours, over `mcp-memory`, read-only).
 
 This file is the harness policy layer; the servers hold no notion of a call:
@@ -34,7 +34,7 @@ from core.loop import pii
 from core.loop.context import CallContext
 from core.loop.state import CallState
 from core.mcp.client import MCPClient, ToolError
-from core.mcp.proxies import CATALOG, MEMORY
+from core.mcp.proxies import MEMORY, server_for
 from core.loop.router import fold
 from core.memory import variants
 from core.memory.consolidate import tool_calls
@@ -52,10 +52,10 @@ class OrderLine(QuoteLine):
 
 
 def in_memory_client() -> MCPClient:
-    """Client over an in-process `mcp-catalog` with its own BTC state (tests, and callers without servers)."""
-    from mcp_servers.catalog.server import build_server
+    """Client over in-process `mcp-catalog` + `mcp-order` sharing one BTC state (tests, and callers without servers)."""
+    from mcp_servers.catalog.server import btc_servers
 
-    return MCPClient({CATALOG: build_server(load_btc_tools())}).start()
+    return MCPClient(btc_servers(load_btc_tools())).start()
 
 
 UNKNOWN_SKU = ("Mã này không có trong catalog (mã sai, KHÔNG phải hết hàng). Gọi catalog__search theo tên mẫu khách "
@@ -201,7 +201,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
 
     async def run(name: str, **kwargs) -> dict:
         try:
-            return await client.call(CATALOG, name, {k: v for k, v in kwargs.items() if v is not None})
+            return await client.call(server_for(name), name, {k: v for k, v in kwargs.items() if v is not None})
         except ToolError as exc:
             return {"error": "tool_error", "detail": str(exc)[:200]}
 

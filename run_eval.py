@@ -31,6 +31,7 @@ from config.env import load_env_file  # noqa: E402
 load_env_file()
 
 from core.loop.knowledge import RETRIEVERS, QdrantRetriever  # noqa: E402
+from core.mcp.servers import rag_via  # noqa: E402
 from config.env import required_env  # noqa: E402
 from core.loop.llm import model_label  # noqa: E402
 from core.loop.llm import build_model  # noqa: E402
@@ -61,8 +62,21 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def make_retriever(name: str, log):
+    """Policy retriever for the whole run. `HARNESS_RAG_VIA=mcp`: a proxy to ONE `mcp-knowledge` server shared by all
+    scenarios (the per-scenario MCP servers are catalog + memory only), closed at exit."""
     if name == "none":
         return None
+    if rag_via() == "mcp":
+        import atexit
+
+        from core.mcp.client import MCPClient
+        from core.mcp.proxies import KnowledgeProxy
+        from core.mcp.servers import knowledge_server, tool_timeout_s
+
+        client = MCPClient({"knowledge": knowledge_server()}, timeout_s=tool_timeout_s()).start()
+        atexit.register(client.close)
+        log(f"RAG via mcp-knowledge ({name})")
+        return KnowledgeProxy(client, variant=name)
     retriever = QdrantRetriever.named(name)
     try:
         retriever.warm_up()

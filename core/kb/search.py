@@ -18,7 +18,12 @@ async def explain(retriever: Retriever, query: str, meta: dict[str, dict]) -> di
     kept = await retriever.search(query)
     kept_ids = {d["chunk_id"] for d in kept}
     impl = getattr(retriever, "_impl", None)
-    raw = await asyncio.to_thread(impl.retrieve, query, CANDIDATES) if impl is not None and hasattr(impl, "retrieve") else list(kept)
+    if callable(getattr(retriever, "raw", None)):  # mcp-knowledge (core.mcp.proxies.KnowledgeProxy)
+        raw = await retriever.raw(query, CANDIDATES) or list(kept)
+    elif impl is not None and hasattr(impl, "retrieve"):
+        raw = await asyncio.to_thread(impl.retrieve, query, CANDIDATES)
+    else:
+        raw = list(kept)
     old_wanted = bool(OLD_POLICY_RX.search(query) or ORDER_DATE_RX.search(query))
     candidates = []
     for r in raw:

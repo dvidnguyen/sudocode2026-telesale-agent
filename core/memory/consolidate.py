@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 
+from core import usage
 from core.identity.extract import mask
 from core.memory import LongTermMemory
 from core.memory import variants
@@ -76,6 +77,7 @@ class ConsolidateResult:
     open_questions_status: str = "skipped"  # valid, missing, invalid, error, or skipped
     uncertain_cases: list[dict] | None = None  # optional C5 signals; validated by the consumer
     message_fingerprint: str | None = None
+    usage: dict | None = None  # extractor tokens (`core.usage`); None when no model call was made
 
     def __bool__(self) -> bool:
         return self.written or self.deleted
@@ -136,6 +138,7 @@ class Extracted:
     open_questions: list[str] | None = None
     open_questions_status: str = "error"
     uncertain_cases: list[dict] | None = None
+    usage: dict | None = None  # tokens of the model call (`core.usage.of_message`)
 
 
 def tool_calls(messages: list[BaseMessage]) -> list[tuple[int, str, dict, dict]]:
@@ -328,11 +331,14 @@ async def extract(model: BaseChatModel, messages: list[BaseMessage], open_items:
               "agent": mask(reply.text, {}, [])} for n, customer, reply in final_replies(messages)]
     user = json.dumps({"earlier_open_items": earlier, "quoted": products, "transcript": transcript(messages),
                        "final_replies": final}, ensure_ascii=False)
+    reply = None
     try:
         reply = await model.ainvoke([SystemMessage(system), HumanMessage(user)])
-        return _parse(reply.text, config, {e["id"] for e in open_items}, {p["sku"] for p in products})
+        out = _parse(reply.text, config, {e["id"] for e in open_items}, {p["sku"] for p in products})
     except Exception:  # model error or bad JSON
-        return Extracted()
+        out = Extracted()
+    out.usage = usage.of_message(reply)
+    return out
 
 
 def channel_of(identity: dict) -> str:
@@ -412,6 +418,7 @@ async def consolidate(
     result.open_questions_status = extracted.open_questions_status
     result.uncertain_cases = extracted.uncertain_cases
     result.message_fingerprint = message_fingerprint(messages)
+    result.usage = extracted.usage
     events = tool_events(messages, on)
     source = lambda turn: f"{session_id}#turn{turn}" if turn is not None else f"{session_id}#end"  # noqa: E731
 

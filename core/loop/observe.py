@@ -26,6 +26,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from core.loop import guard
 from core.memory import variants
 from core.memory.config import CALL_FACTS, EPISODE_SLOTS, FACT_TTL_DAYS
+from core.usage import of_message
 
 log = logging.getLogger(__name__)
 
@@ -67,6 +68,7 @@ class TurnNote:
     facts_used: list[str] = field(default_factory=list)  # slots from earlier calls used in this turn
     source: str = "rules"  # rules | llm | llm_failed
     judge: dict | None = None  # guard layer 2 (core/loop/judge) result for this turn, when enabled
+    usage: dict | None = None  # observer model tokens (`core.usage`); None for a rules-only note
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -280,6 +282,8 @@ def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]], focus_s
 NUMERIC_CLAIMS = ("delivery_days", "return_days", "warranty_months", "exchange_fee_vnd", "restock_days")
 BOOL_CLAIMS = ("in_stock", "freeship", "promo_active")
 DATE_CLAIMS = ("restock_date",)
+# Claim fields the observe model may add (prices, promos, stock and freeship come from the rules only)
+MODEL_CLAIMS = (*NUMERIC_CLAIMS, *DATE_CLAIMS, "policy_version", "is_human")
 VERSION_RX = re.compile(r"^\d{4}-\d{2}$")
 
 
@@ -373,9 +377,10 @@ Rules:
 - questions: EVERY question the agent asks the customer, one entry each. slot = the information asked for
   (SLOTS; "khac" if none fits). type "open" = asks for a value the agent does not have ("phòng mình bao nhiêu m²?");
   "confirm" = asks to confirm a value it already states ("vẫn size L đúng không ạ?"). Never leave a question out.
-- claims: facts the agent states that can be checked against a catalog or policy: return_days, warranty_months,
-  delivery_days, exchange_fee_vnd, in_stock, restock_date, policy_version, freeship, promo_active. Prices and
-  promo codes are already extracted by rules: leave them out.
+- claims: facts the agent states that can be checked against a catalog or policy, ONLY these fields:
+  return_days, warranty_months, delivery_days, exchange_fee_vnd, restock_days, restock_date, policy_version,
+  is_human (the agent says it is a real person). Prices, promos, stock and freeship are already extracted by
+  rules: leave them out. No other field (room size, payment, product features...): those are not claims.
 - facts: what the CUSTOMER states this turn, only keys in FACT_KEYS, values short
   ("25", "true", "trắng", "L", "COD", "chồng"; address = the full address string).
   competitor_price_vnd = a price the customer saw elsewhere ("bên kia bán 4590k" → "4590000");
@@ -417,8 +422,10 @@ def _parse_note(text: str, note: TurnNote, known: list[str], customer_said: str 
     for c in data.get("claims") or []:
         if not isinstance(c, dict) or not c.get("field") or c["field"] in have or str(c["field"]).startswith("price"):
             continue
-        if c["field"] in BOOL_CLAIMS:
-            continue  # stock / freeship / promo claims come from the rules only (the model read them wrong too often)
+        if c["field"] not in MODEL_CLAIMS:
+            continue  # stock / freeship / promo come from the rules only; other fields are not checkable claims
+        if c["field"] == "is_human" and not (agent_said and guard.HUMAN_RX.search(agent_said)):
+            continue  # "Dạ em ..." is politeness, not a claim to be human
         value = _claim_value(str(c["field"]), c.get("value"))
         if value is None:
             continue  # a date for delivery_days, "current" for policy_version: not comparable with BTC's truth
@@ -490,7 +497,9 @@ async def observe_turn(model: BaseChatModel | None, turn_no: int, turn: list[Bas
 
         reply = await asyncio.wait_for(
             model.ainvoke([SystemMessage(system), HumanMessage(json.dumps(payload, ensure_ascii=False))]), timeout_s)
-        return _parse_note(reply.text, note, known, payload["customer_said"], payload["agent_said"], on)
+        parsed = _parse_note(reply.text, note, known, payload["customer_said"], payload["agent_said"], on)
+        parsed.usage = of_message(reply)
+        return parsed
     except Exception as exc:  # timeout, provider error, bad JSON: keep the rules note
         log.warning("observe failed on turn %d: %s", turn_no, type(exc).__name__)
         note.source = "llm_failed"

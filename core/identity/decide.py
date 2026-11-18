@@ -178,7 +178,8 @@ class LLMDecider:
         for attempt in range(1 + self.retries):
             try:
                 reply = await asyncio.wait_for(
-                    self._llm().ainvoke([SystemMessage(LLM_SYSTEM), HumanMessage(prompt)]), self.timeout_s
+                    self._llm().ainvoke([SystemMessage(LLM_SYSTEM), HumanMessage(prompt)], config={"tags": ["decider"]}),
+                    self.timeout_s
                 )
                 raw = json.loads(re.sub(r"^```(?:json)?|```$", "", reply.text.strip()).strip())
                 if isinstance(raw, dict):

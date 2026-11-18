@@ -1,5 +1,5 @@
 """`harness-api`: HTTP gateway for the web UI (ui/): `/auth/*` (gateway/auth_routes.py) and `/calls/*` +
-`/customers/*/timeline` around one `CallAgent` (gateway/call_routes.py).
+`/customers/*/timeline` around one `CallAgent` (gateway/call_routes.py), `/dashboard/*` (gateway/dashboard_routes.py).
 
 Errors come back as `{"detail": {"code": ..., "message": ...}}` with `code` from `AuthError`.
 Access tokens are read from `Authorization: Bearer` or the `access` cookie (the UI proxies requests
@@ -31,13 +31,15 @@ from core.auth import AuthConfig, AuthError, AuthService, init_auth_schema
 from core.kb import KbStore, init_kb_schema
 from core.llm_registry import ConfigStore, ModelStore, RuntimeConfig, init_registry_schema
 from core.memory.db import open_pool
+from core.ops import OpsStore, init_ops_schema
 from gateway.auth_routes import router as auth_router
 from gateway.c5_routes import close_c5_runtime, open_c5_runtime
 from gateway.c5_routes import router as c5_router
 from gateway.call_routes import router as call_router
+from gateway.dashboard_routes import router as dashboard_router
 from gateway.knowledge_routes import router as knowledge_router
 from gateway.voice_routes import router as voice_router
-from gateway.models_routes import price_of
+from gateway.models_routes import set_prices
 from gateway.models_routes import router as models_router
 from gateway.qa_routes import router as qa_router
 from gateway.qa_tickets import QaTicketStore
@@ -46,10 +48,15 @@ from gateway.ui_store import UiStore, init_ui_schema
 log = logging.getLogger(__name__)
 
 
-def _retriever(name: str, app: FastAPI | None = None):
-    """The policy RAG retriever, warmed once; None when off or unavailable."""
+def _retriever(name: str, app: FastAPI | None = None, mcp=None):
+    """The policy RAG retriever, warmed once; None when off or unavailable. With `HARNESS_RAG_VIA=mcp` it is a proxy to
+    `mcp-knowledge` (the server warms the model itself and reads `kb_chunk_meta` from Postgres)."""
     if name == "none":
         return None
+    if mcp is not None and "knowledge" in mcp.servers():
+        from core.mcp.proxies import KnowledgeProxy
+
+        return KnowledgeProxy(mcp, variant=name)
     from core.loop.knowledge import QdrantRetriever
 
     meta_fn = (lambda: getattr(app.state, "kb_meta", {})) if app is not None else None
@@ -84,17 +91,17 @@ async def _agent(app: FastAPI, runtime: RuntimeConfig) -> AsyncIterator[None]:
     from core.loop.judge import Judge
     from core.loop.llm import build_model
     from core.mcp.client import MCPClient
-    from core.mcp.servers import local_servers, tool_timeout_s
+    from core.mcp.servers import local_servers, rag_via, tool_timeout_s
     from core.memory.connect import open_db
 
-    with MCPClient(local_servers(), timeout_s=tool_timeout_s()) as mcp:
+    with MCPClient(local_servers(knowledge=rag_via() == "mcp"), timeout_s=tool_timeout_s()) as mcp:
         async with open_db() as db:
             retrievers: dict[str, object] = {}
 
             async def rebuild(cfg: RuntimeConfig) -> CallAgent:
                 rag = cfg.switches.rag
                 if rag not in retrievers:
-                    retrievers[rag] = _retriever(rag, app)
+                    retrievers[rag] = _retriever(rag, app, mcp)
                 r = cfg.roles
                 decider_role = r["decider"]
                 agent = CallAgent(
@@ -129,6 +136,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await init_registry_schema(pool)
         await init_kb_schema(pool)
         await init_ui_schema(pool)
+        await init_ops_schema(pool)
+        app.state.ops = OpsStore(pool)
         app.state.auth = AuthService(pool, config)
         app.state.models = ModelStore(pool)
         app.state.config = ConfigStore(pool)
@@ -142,7 +151,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.calls = await app.state.ui_store.load_calls()
         await open_c5_runtime(app)
         runtime = await load_runtime(app)
-        app.state.prices = price_of(await app.state.models.list(), runtime.roles["agent"].provider, runtime.roles["agent"].model)
+        set_prices(app.state, await app.state.models.list(), runtime)
         try:
             async with _agent(app, runtime):
                 yield
@@ -163,6 +172,8 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.state.c5 = None
     app.state.c5_root = None
     app.state.regression_turn = None
+    app.state.ops = None  # OpsStore, opened by the lifespan (Dashboard tables)
+    app.state.role_prices = {}
     app.state.pings = {}  # provider name → last ping result
     app.state.retriever = getattr(agent, "_retriever", None) if agent is not None else None  # Tri thức "Thử tìm"
     app.include_router(auth_router)
@@ -172,6 +183,7 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.include_router(c5_router)
     app.include_router(qa_router)
     app.include_router(voice_router)
+    app.include_router(dashboard_router)
 
     @app.exception_handler(AuthError)
     async def auth_error(_: Request, exc: AuthError) -> JSONResponse:
@@ -207,12 +219,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-    host = os.environ.get("API_HOST", "127.0.0.1")
-    port = int(os.environ.get("API_PORT", "8000"))
-    if sys.platform == "win32":
-        # psycopg async does not run on ProactorEventLoop (Windows default).
-        server = uvicorn.Server(uvicorn.Config("gateway.api:app", host=host, port=port))
-        with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
-            runner.run(server.serve())
-        return
-    uvicorn.run("gateway.api:app", host=host, port=port)

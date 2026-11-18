@@ -247,7 +247,7 @@ async def test_gateway_failure_hands_off_checkpoint_before_teardown(tmp_path, mo
             events.append("teardown")
 
     monkeypatch.setattr(cli, "load_env_file", lambda: None)
-    monkeypatch.setattr(cli, "local_servers", lambda: {})
+    monkeypatch.setattr(cli, "local_servers", lambda **_: {})
     monkeypatch.setattr(cli, "tool_timeout_s", lambda: 1)
     monkeypatch.setattr(cli, "MCPClient", mcp)
     monkeypatch.setattr(cli, "open_db", db)
