@@ -16,6 +16,17 @@
 
 ## [Unreleased]
 
+### Changed
+- Playbook 2026-11-18.1: chưa có địa chỉ giao thì không tạo đơn (BTC `policy/playbook-telesale.md`: đọc lại cả địa chỉ trước `order.create`); hỏi gộp thanh toán + địa chỉ một câu; khách hẹn gửi địa chỉ sau thì hẹn gọi lại (dev J018: đơn tạo ở call_1 làm mất KM RUN-10 của call_2).
+- Jev (questions 2026-11-18.1):
+  - Guard được ép gọi `order__update` khi câu trả lời hứa làm thủ tục đổi / trả mà chưa gọi tool (dev J073). Lời gọi bị ép qua checkpoint approve với câu hỏi mới `update_requested`; `order__update` vào `BLOCKING_TOOLS` và `STRICT_TOOLS`.
+  - Câu dự phòng "unbooked" theo đúng tool: hết dùng câu "em đang đặt lịch" cho đơn hàng.
+  - Verify thêm cặp `policy_number_claim` / `policy_number_in_evidence` (cờ `unverified_policy_number`), `promise` không tính câu chào kết thúc (dev J067).
+  - Hiệu chuẩn `eval/runners/run_judge_cases.py`: 31/33 (ca fail cũ "đọc lại 2 máy, gọi 1 máy" có từ khi chỉ `confirmed` quyết định đơn; J083 lưng chừng).
+- Mô tả tool `order__update`: nghĩa từng field kết quả (`refund_days` là thời gian hoàn tiền, `extra_payment_vnd` > 0 thì không nói "không phát sinh phí"); kết quả kèm `note` do harness thêm (không có ngày lấy hàng cụ thể).
+- SĐT không bao giờ là địa chỉ (`pii.not_an_address`): wrapper `order__create` trả `invalid_address`, observer bỏ fact, memory từ chối `address` dạng `[PHONE_n]` hoặc chỉ có số (dev J018: "Anh ở [PHONE_1], em ghi giúp anh địa chỉ" → đơn và memory nhận SĐT làm địa chỉ).
+- Đo Jev bật trên 10 journey dev (`docs/eval/jev-on-2026-11-18.md`): TSR 6/10 (Jev tắt) → 8/10, HR 6/29 → 0/20; J018, J083, J091 pass 3/3 lần, J073 2/3 (Jev `update_requested` 0,77 dưới ngưỡng 0,8).
+
 ### Added
 - `mcp-order` (đề C.3 M2): `order__create`, `order__status`, `order__update` tách khỏi `mcp-catalog` thành server riêng (`mcp_servers/order`).
   - Harness định tuyến theo tên tool (`server_for`: `order__*` → `order`).
