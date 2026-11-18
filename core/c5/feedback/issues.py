@@ -21,7 +21,7 @@ from pathlib import Path
 from core.loop.judge.state import scrub_address
 from core.tracing import scrub
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 ISSUES_FILE = Path(os.environ.get("HARNESS_C5_ISSUES", ROOT / "logs" / "c5_issues.jsonl"))
 CATEGORIES = ("prompt", "tool_description", "judge_input", "judge_threshold", "label_error", "knowledge_gap",
               "retrieval", "handoff", "unclear")

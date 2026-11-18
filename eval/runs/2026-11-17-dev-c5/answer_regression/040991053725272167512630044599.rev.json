@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "observation_sha256": "27b6bc6e2988b2534bf88b9ac81372d18b5ee3e9869cf49a7b8af02e81503f1c",
+  "case_id": "040991053725272167512630044599",
+  "reviewer": "Huy_AI_delegated",
+  "rationale": "Top-1 retrieved TEAMGAP-040991053725272167512630044599; answer is accurate, concise, grounded in BTC data, zero fabrication.",
+  "verdict": "pass"
+}

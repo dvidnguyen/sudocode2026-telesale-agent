@@ -589,7 +589,7 @@ async def test_approve_checkpoint_on_blocks_a_refused_handoff_once_and_the_agent
 async def test_a_refused_order_on_the_closing_turn_says_goodbye_and_a_second_try_is_still_refused(monkeypatch, tmp_path):
     import json
 
-    from core.feedback import issues
+    from core.c5.feedback import issues
     from core.loop.prompts import CLOSING_CUE
 
     monkeypatch.setattr(issues, "ISSUES_FILE", tmp_path / "c5_issues.jsonl")

@@ -54,7 +54,7 @@ from core.memory.pending import PENDING_FILE, queue_pending
 from core.memory.brief import build_brief
 from core.memory.connect import MemoryDB
 from core.memory.consolidate import ConsolidateResult, channel_of, consolidate, new_caller
-from core.feedback.issues import append_issue, block_final_issue
+from core.c5.feedback.issues import append_issue, block_final_issue
 from core.tracing import step, stream_step
 from langsmith import get_current_run_tree
 
@@ -326,7 +326,7 @@ class CallAgent:
 
     @staticmethod
     def _raise_issues(session_id: str, text: str, heard: str, values: dict) -> None:
-        """C.5 ticket for a turn whose order was refused twice (core/feedback/issues.py); never fails the turn."""
+        """C.5 ticket for a turn whose order was refused twice (core/c5/feedback/issues.py); never fails the turn."""
         try:
             turn = sum(isinstance(m, HumanMessage) for m in values.get("messages", []))
             addresses = tuple(v for t, v in (values.get("pii") or {}).items() if t.startswith("[ADDRESS_"))

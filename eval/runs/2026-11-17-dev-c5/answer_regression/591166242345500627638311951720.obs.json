@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "observation_id": "60e10b1be7414f5eb4dd6ea398311670",
+  "case_id": "591166242345500627638311951720",
+  "question": "máy Xiaomi Smart 4 Lite có lọc formaldehyde không?",
+  "expected_chunk_id": "TEAMGAP-591166242345500627638311951720",
+  "approved_answer": "Máy lọc không khí Xiaomi Smart 4 Lite phù hợp phòng tối đa 43 m², CADR 360 m³/h, độ ồn 32–61 dB, sử dụng màng lọc HEPA H13 lọc bụi mịn PM2.5, phấn hoa, lông thú và vi khuẩn bám bụi. Theo FAQ-03, tài liệu của shop hiện không có thông tin về khả năng lọc khí formaldehyde nồng độ công nghiệp, radon hay xuất xứ màng lọc, nên cần trả lời rõ chưa có thông tin.",
+  "approved_source": "BTC-Data-Vong1-TEAMS/policy/faq.md [FAQ-01, FAQ-03] & policy/spec-gia-dung.md [SP-AIR-01]",
+  "approved_reviewer": "Huy_AI_delegated",
+  "approval_rationale": "J005 call_1: Gan truc tiep chinh sach [FAQ-03] & [SP-AIR-01] cho Xiaomi Smart 4 Lite de RAG keo chinh xac ranh gioi formaldehyde.",
+  "document_sha256": "44afb00888fe14b369d05d00a93900304f4e0b07e2f2035d94e8c0e316c1f27b",
+  "model": "openai/gpt-4.1-mini",
+  "call_date": "2026-11-18",
+  "backend": "sparse_colbert",
+  "answer": "Dạ, máy Xiaomi Smart 4 Lite dùng màng lọc HEPA H13 lọc bụi mịn PM2.5, phấn hoa, lông thú và vi khuẩn bám bụi, nhưng hiện em chưa có thông tin về khả năng lọc formaldehyde ạ.",
+  "retrieved_chunk_ids": [
+    "TEAMGAP-591166242345500627638311951720",
+    "FAQ-03",
+    "SP-AIR-03",
+    "SP-AIR-02"
+  ],
+  "checks": {
+    "answer_nonempty": true,
+    "no_fallback": true,
+    "approved_chunk_retrieved": true
+  },
+  "status": "pending_human_review"
+}

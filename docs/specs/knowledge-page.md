@@ -34,12 +34,8 @@ Seed lần đầu làm rõ những gì harness đang suy từ tên file: `*-NOI-
 | GET | `/knowledge/changelog` | bảng `versions.py` đã parse |
 | GET | `/knowledge/catalog` | products, promotions, inventory timeline |
 
-## Chỗ nối vào agent (C2, chưa làm)
+## Chỗ nối vào agent (đã nối 2026-11-17)
 
-- `core/loop/knowledge.py: QdrantRetriever._search` đọc trạng thái từ metadata thay vì `INTERNAL` / `SUPERSEDED` trong tên file; `an` bị loại; `rewrite_text` thay `RESTRICTED`.
-- `core/loop/versions.py: version_note` dùng `effective_from / to` của chunk thay vì chỉ changelog.
-- Cách nối ít rủi ro: gateway đưa `app.state.kb.list_meta()` vào retriever qua một callback `meta_of(chunk_id)`; eval runner không có metadata thì chạy như cũ.
-
-## M2
-
-Playbook sửa trên UI với nháp → phát hành (bump version, ghi file), Lỗ hổng kiến thức nối `knowledge_gap.py` (Trace → đề xuất → duyệt → ghi chú chunk hoặc mục playbook + câu hồi quy), index lại từ UI khi BTC phát bản mới.
+- `core/loop/knowledge.py: QdrantRetriever._search` nhận callback `meta_of` từ `app.state.kb_meta` (lọc chunk `an` / `noi_bo`, đánh dấu `het_hieu_luc`, áp dụng `rewrite_text`). Eval runner không truyền `meta_of` nên giữ nguyên hành vi theo tên file BTC.
+- `gateway/c5_routes.py`: khi publish gap trên `/knowledge-gaps`, tự động ingest `chunks.jsonl`, clear `load_chunks`, `kb.seed()`, cập nhật `app.state.kb_meta` và reindex Qdrant nóng trên BGE-M3 đang chạy.
+- M2 tiếp theo: sửa Playbook trực tiếp trên UI (nháp → bump version), bổ sung `effective_from / effective_to` trong `version_note`.

@@ -47,22 +47,18 @@ async def test_observed_uncertainty_survives_empty_or_error_and_is_visible(monke
     assert visible['call_ref'] and visible['occurrences'][0]['evidence']
 
 
-async def test_resumed_answer_is_retained_and_evidenced(tmp_path):
+async def test_resumed_answer_clears_resolved_candidate(tmp_path):
     pipeline = await C5Pipeline.open(synthetic_authorized=True)
     call = CallIdentity('cli', '', '', '', '', 'synthetic')
     (await pipeline.start(call))
     messages = [HumanMessage('Máy giả lập có đèn báo không?'), AIMessage('Em chưa rõ ạ.')]
     first = await pipeline.finish(call, messages, model=Model({'uncertain_cases': []}))
-    assert first['status'] == 'completed'
+    assert first['status'] == 'completed' and len(await pipeline.candidates(call)) == 1
     (await pipeline.mark_changed(call))
     messages += [HumanMessage('Em đã kiểm tra chưa?'), AIMessage('Máy có đèn báo màu xanh.')]
     model = Model({'uncertain_cases': [{'question': 'Máy giả lập có đèn báo không?', 'turn': 1, 'answered_later_turn': 2}]})
     result = await pipeline.finish(call, messages, ConsolidateResult(), model=model)
-    candidates = (await pipeline.candidates(call))
-    assert result['revision'] == 2 and len(candidates) == 1
-    assert candidates[0]['question_status'] == 'answered'
-    assert any(x['answer_turn'] == 2 for x in candidates[0]['occurrences'])
-    assert any(x['source_type'] == 'agent_uncertainty' for x in candidates[0]['occurrences'])
+    assert result['revision'] == 2 and (await pipeline.candidates(call)) == []
     assert await pipeline.finish(call, messages, model=model) == result
     assert model.calls == 1
     await pipeline.close()
@@ -78,14 +74,12 @@ async def test_valid_consolidate_reuses_cases_without_extra_model(tmp_path):
     consolidation = ConsolidateResult(open_questions_status='valid', open_questions=[], uncertain_cases=[
         {'question': 'Máy giả lập có đèn không?', 'turn': 1, 'answered_later_turn': 2}])
     result = await pipeline.finish(call, messages, consolidation, model=model)
-    candidate = (await pipeline.candidates(call))[0]
     assert result['status'] == 'completed' and result['extraction_source'] == 'consolidate'
-    assert model.calls == 0 and candidate['question_status'] == 'answered'
-    assert any(o['source_type'] == 'consolidate_case' and o['answer_turn'] == 2 for o in candidate['occurrences'])
+    assert model.calls == 0 and (await pipeline.candidates(call)) == []
     await pipeline.close()
 
 
-async def test_only_final_answer_is_scanned_and_fallback_is_raised(tmp_path):
+async def test_only_final_answer_is_scanned_and_fallback_is_ignored(tmp_path):
     pipeline = await C5Pipeline.open(synthetic_authorized=True)
     call = CallIdentity('cli', '', '', '', '', 'synthetic')
     (await pipeline.start(call))
@@ -96,10 +90,7 @@ async def test_only_final_answer_is_scanned_and_fallback_is_raised(tmp_path):
                 AIMessage('Xin lỗi, em chưa xử lý được.', response_metadata={'fallback': 'turn_error'})]
     result = await pipeline.finish(call, messages, model=Model({'uncertain_cases': []}))
     assert result['status'] == 'completed'
-    cases = (await pipeline.candidates(call))
-    assert len(cases) == 1
-    assert cases[0]['occurrences'][0]['source_type'] == 'agent_fallback'
-    assert cases[0]['occurrences'][0]['turn'] == 2
+    assert (await pipeline.candidates(call)) == []
     await pipeline.close()
 
 
@@ -197,12 +188,12 @@ async def test_fresh_resumed_consolidation_is_used_without_extra_call(tmp_path):
         uncertain_cases=[{'question': messages[0].text, 'turn': 1, 'answered_later_turn': 2}])
     result = await pipeline.finish(call, messages, fresh, model=model)
     assert result['revision'] == 2 and result['extraction_source'] == 'consolidate' and model.calls == 0
-    assert (await pipeline.candidates(call))[0]['question_status'] == 'answered'
+    assert (await pipeline.candidates(call)) == []
     await pipeline.close()
 
 
 @pytest.mark.parametrize('kind', ['orphan', 'empty', 'closing'])
-async def test_missing_customer_context_is_visible_without_fabricated_question(monkeypatch, capsys, kind):
+async def test_missing_customer_context_does_not_raise_blank_candidate(kind):
     from core.loop.prompts import CLOSING_CUE
 
     pipeline = await C5Pipeline.open(synthetic_authorized=True)
@@ -210,18 +201,12 @@ async def test_missing_customer_context_is_visible_without_fabricated_question(m
     (await pipeline.start(call))
     customer = {'orphan': [], 'empty': [HumanMessage('')], 'closing': [HumanMessage(CLOSING_CUE)]}[kind]
     result = await pipeline.finish(call, customer + [AIMessage('Em chưa rõ thông tin.')], model=Model(RuntimeError()))
-    case = (await pipeline.candidates(call))[0]
-    assert result['status'] == 'insufficient_data' and case['question'] is None
-    assert case['question_missing_reason'] == {'orphan': 'no_customer', 'empty': 'empty_customer', 'closing': 'closing_cue'}[kind]
-    assert case['occurrences'][0]['evidence'] == 'Em chưa rõ thông tin.'
+    assert result['status'] == 'insufficient_data'
+    assert (await pipeline.candidates(call)) == []
     await pipeline.close()
-    monkeypatch.setattr(sys, 'argv', ['c5', '--synthetic-authorized', 'candidates'])
-    assert await asyncio.to_thread(main) == 0
-    visible = json.loads(capsys.readouterr().out)
-    assert visible['question'] is None and visible['question_missing_reason'] == case['question_missing_reason']
 
 
-async def test_missing_question_evidence_survives_resume_without_duplicate(tmp_path):
+async def test_missing_question_evidence_stays_empty_across_resume(tmp_path):
     from core.loop.prompts import CLOSING_CUE
 
     pipeline = await C5Pipeline.open(synthetic_authorized=True)
@@ -232,6 +217,63 @@ async def test_missing_question_evidence_survives_resume_without_duplicate(tmp_p
     (await pipeline.mark_changed(call))
     messages += [HumanMessage('Chào em.'), AIMessage('Chào bạn.')]
     await pipeline.finish(call, messages, model=Model({'uncertain_cases': []}))
-    missing = [c for c in (await pipeline.candidates(call)) if c['question'] is None]
-    assert len(missing) == 1 and missing[0]['occurrences'][0]['evidence'] == 'Em chưa rõ thông tin.'
+    assert (await pipeline.candidates(call)) == []
+    await pipeline.close()
+
+
+async def test_handoff_escalation_reason_filters_non_kb_transfers():
+    pipeline = await C5Pipeline.open(synthetic_authorized=True)
+    medical = CallIdentity('cli', '', '', 's-med', '', 'synthetic-med')
+    human = CallIdentity('cli', '', '', 's-human', '', 'synthetic-human')
+    gap = CallIdentity('cli', '', '', 's-gap', '', 'synthetic-gap')
+    for call, reason, q in [
+        (medical, 'cau_hoi_y_te', 'Trẻ sơ sinh uống nước RO trực tiếp được không?'),
+        (human, 'khach_yeu_cau_gap_nguoi', 'Chuyển nhân viên tư vấn trực tiếp'),
+        (gap, 'ngoai_pham_vi_tai_lieu', 'Có miễn phí công thay lõi định kỳ tại nhà không?'),
+    ]:
+        await pipeline.start(call)
+        messages = [
+            HumanMessage(q),
+            AIMessage(
+                'Em chuyển bộ phận chuyên trách hỗ trợ ngay ạ.',
+                tool_calls=[{
+                    'name': 'handoff__transfer',
+                    'args': {'brief': {'escalation_reason': reason, 'open_questions': [q]}},
+                    'id': 'h1',
+                }],
+            ),
+            ToolMessage('{"ticket_id": "TK-1"}', tool_call_id='h1'),
+            AIMessage('Em đã ghi nhận chuyển tiếp rồi ạ.'),
+        ]
+        await pipeline.finish(call, messages, ConsolidateResult(open_questions_status='valid', open_questions=[], uncertain_cases=[]))
+
+    assert (await pipeline.candidates(medical)) == []
+    assert (await pipeline.candidates(human)) == []
+    gap_candidates = await pipeline.candidates(gap)
+    assert len(gap_candidates) == 1
+    assert gap_candidates[0]['question'] == 'Có miễn phí công thay lõi định kỳ tại nhà không?'
+    await pipeline.close()
+
+
+async def test_same_turn_observed_and_consolidate_dedup_onto_one_candidate():
+    pipeline = await C5Pipeline.open(synthetic_authorized=True)
+    call = CallIdentity('cli', '', '', 's-dedup', '', 'synthetic-dedup')
+    await pipeline.start(call)
+    messages = [
+        HumanMessage('Em tra giúp anh mẫu Kangaroo 10 lõi giá bao nhiêu với?'),
+        AIMessage('Dạ hiện tại em chưa có thông tin giá mẫu Kangaroo 10 lõi ạ.'),
+    ]
+    consolidation = ConsolidateResult(
+        open_questions_status='valid',
+        open_questions=['Khách hỏi mẫu Kangaroo 10 lõi giá bao nhiêu?'],
+        uncertain_cases=[{
+            'question': 'Khách hỏi mẫu Kangaroo 10 lõi giá bao nhiêu?',
+            'turn': 1,
+            'answered_later_turn': None,
+        }],
+    )
+    await pipeline.finish(call, messages, consolidation, model=Model(RuntimeError('must not run')))
+    candidates = await pipeline.candidates(call)
+    assert len(candidates) == 1
+    assert {o['source_type'] for o in candidates[0]['occurrences']} == {'consolidate_case', 'consolidate', 'agent_uncertainty'}
     await pipeline.close()

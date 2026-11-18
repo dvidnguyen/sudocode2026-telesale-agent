@@ -218,7 +218,7 @@ def make_approve(judge: Judge):
             judged = approve_state(messages, call, state.get("brief"), known)
             out = await judge.approve(judged, call["name"])
             if (out.get("decision") or {}).get("action") == "block":
-                out.setdefault("state", judged)  # masked; kept on a refusal for the C.5 ticket (core/feedback/issues.py)
+                out.setdefault("state", judged)  # masked; kept on a refusal for the C.5 ticket (core/c5/feedback/issues.py)
                 if call["name"] in blocked_before:
                     action = "block_final" if call["name"] in STRICT_TOOLS else "allowed_after_block"
                     out["decision"] = {**out["decision"], "action": action}

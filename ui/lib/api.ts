@@ -1,26 +1,40 @@
 // Browser client for the gateway, through the same-origin rewrite /api/gw/* (cookies travel along).
 // A 401 `token_expired` is refreshed once through the BFF (/api/auth/refresh) and the call retried.
 import type {
+  C5Candidate,
+  C5CandidateContext,
+  C5Category,
+  C5PublishResult,
+  C5RegressionCase,
+  C5RegressionCheckResult,
+  C5RegressionObservation,
+  C5RegressionReview,
+  C5RoundsResponse,
+  C5Summary,
   CallBrief,
   CallDetail,
   CallSummary,
   Catalog,
   ChangelogEntry,
   CustomerPublic,
+  EndCallResult,
+  Identity,
   KbDoc,
   KbDocsResponse,
   KbSearch,
-  Playbook,
-  EndCallResult,
-  Identity,
   LlmModel,
   ModelsSummary,
+  Playbook,
   ProviderStatus,
+  QaTicket,
+  QaTicketContext,
+  QaTicketSummary,
   RuntimeDoc,
   RuntimeView,
   StreamEvent,
   Timeline,
   TraceRow,
+  TurnFeedback,
 } from "@/lib/types"
 
 export class ApiError extends Error {
@@ -156,4 +170,128 @@ export function getChangelog() {
 
 export function getCatalog() {
   return json<Catalog>("/knowledge/catalog")
+}
+
+// Turn feedback & C.5 Knowledge Gap Loop
+export function submitTurnFeedback(
+  sessionId: string,
+  turn: number,
+  body: { vote: "up" | "down"; reason?: string; note?: string; create_gap?: boolean; question?: string },
+) {
+  return json<TurnFeedback & { session_id: string; turn: number }>(
+    `/calls/${encodeURIComponent(sessionId)}/turns/${turn}/feedback`,
+    { method: "POST", body: JSON.stringify(body) },
+  )
+}
+
+export function getC5Summary(scope: "actionable" | "all" = "actionable") {
+  return json<C5Summary>(`/c5/summary?scope=${encodeURIComponent(scope)}`)
+}
+
+export function listC5Candidates(
+  params: { status?: string; category?: string; q?: string; limit?: number; scope?: "actionable" | "all" } = {},
+) {
+  const sp = new URLSearchParams()
+  if (params.status && params.status !== "all") sp.set("status", params.status)
+  if (params.category && params.category !== "all") sp.set("category", params.category)
+  if (params.q?.trim()) sp.set("q", params.q.trim())
+  if (params.limit) sp.set("limit", String(params.limit))
+  if (params.scope) sp.set("scope", params.scope)
+  const qs = sp.toString()
+  return json<{ candidates: C5Candidate[]; total: number }>(`/c5/candidates${qs ? `?${qs}` : ""}`)
+}
+
+export function getC5CandidateContext(caseId: string) {
+  return json<C5CandidateContext>(`/c5/candidates/${encodeURIComponent(caseId)}/context`)
+}
+
+export function proposeC5Gap(body: { session_id: string; turn?: number; question: string }) {
+  return json<{ case_id: string; created: boolean; question: string; approved: boolean }>("/c5/propose", {
+    method: "POST",
+    body: JSON.stringify(body),
+  })
+}
+
+export function reviewC5Candidate(
+  caseId: string,
+  body: { category: C5Category; rationale: string; answer?: string; source?: string },
+) {
+  return json<{ id: string; category: C5Category; reviewer: string; approved: boolean }>(
+    `/c5/candidates/${encodeURIComponent(caseId)}/review`,
+    { method: "POST", body: JSON.stringify(body) },
+  )
+}
+
+export function publishC5Candidate(caseId: string) {
+  return json<C5PublishResult>(`/c5/candidates/${encodeURIComponent(caseId)}/publish`, { method: "POST" })
+}
+
+export function listC5Regressions() {
+  return json<{ cases: C5RegressionCase[] }>("/c5/regressions").then((r) => r.cases)
+}
+
+export function checkC5Regressions() {
+  return json<C5RegressionCheckResult>("/c5/regressions/check", { method: "POST" })
+}
+
+export function runC5Regression(caseId: string) {
+  return json<C5RegressionObservation>(`/c5/regressions/${encodeURIComponent(caseId)}/run`, { method: "POST" })
+}
+
+export function reviewC5Regression(
+  caseId: string,
+  body: { observation_id: string; verdict: "pass" | "fail"; rationale: string },
+) {
+  return json<C5RegressionReview>(`/c5/regressions/${encodeURIComponent(caseId)}/review`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  })
+}
+
+export function listC5Rounds() {
+  return json<C5RoundsResponse>("/c5/rounds")
+}
+
+export function listQaTickets(
+  params: { status?: string; category?: string; trigger_source?: string; impact?: string; q?: string } = {},
+) {
+  const sp = new URLSearchParams()
+  if (params.status && params.status !== "all") sp.set("status", params.status)
+  if (params.category && params.category !== "all") sp.set("category", params.category)
+  if (params.trigger_source && params.trigger_source !== "all") sp.set("trigger_source", params.trigger_source)
+  if (params.impact && params.impact !== "all") sp.set("impact", params.impact)
+  if (params.q?.trim()) sp.set("q", params.q.trim())
+  const qs = sp.toString()
+  return json<{ tickets: QaTicket[]; total: number; summary: QaTicketSummary }>(`/qa/tickets${qs ? `?${qs}` : ""}`)
+}
+
+export function syncQaTickets() {
+  return json<{ synced: number; runs_scanned: string[] }>("/qa/tickets/sync", { method: "POST" })
+}
+
+export function getQaTicketContext(ticketId: string) {
+  return json<QaTicketContext>(`/qa/tickets/${encodeURIComponent(ticketId)}/context`)
+}
+
+export function decideQaTicket(
+  ticketId: string,
+  body: {
+    decision: "approve" | "request_revision" | "reject" | "mark_applied" | "mark_verified"
+    rationale: string
+    confirmed_category?: string
+    fix_layer?: string
+    target_files?: string[]
+    risk_note?: string
+    regression_test_ref?: string
+    trace_ref?: string
+    verification_note?: string
+    verified_golden_set?: string
+    rollback_ref?: string
+    push_to_m1?: boolean
+  },
+) {
+  return json<QaTicket>(`/qa/tickets/${encodeURIComponent(ticketId)}/decision`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  })
 }

@@ -18,7 +18,7 @@ from core.memory.db import open_pool
 
 def test_seed_meta_makes_the_file_name_rules_explicit():
     by = {c["chunk_id"]: c for c in load_chunks()}
-    assert len(by) == 99
+    assert sum(1 for cid in by if not cid.startswith("TEAMGAP-")) == 99
     assert seed_meta(by["NB-01"])["status"] == "noi_bo"
     old = seed_meta(by["DT-OLD-01"])
     assert old["status"] == "het_hieu_luc" and old["effective_to"].isoformat() == "2026-10-01" and "changelog" in old["note"]
@@ -55,7 +55,7 @@ async def test_seed_then_edit(pool):
     n = await store.seed()
     assert n > 0 and await store.seed() == 0
     docs = {d["chunk_id"]: d for d in await store.docs()}
-    assert len(docs) == 99 and docs["NB-01"]["status"] == "noi_bo" and docs["FAQ-01"]["status"] == "hieu_luc" and docs["FAQ-01"]["source"] is None
+    assert sum(1 for cid in docs if not cid.startswith("TEAMGAP-")) == 99 and docs["NB-01"]["status"] == "noi_bo" and docs["FAQ-01"]["status"] == "hieu_luc" and docs["FAQ-01"]["source"] is None
     edited = await store.upsert("FAQ-01", by="an", status="an", note="trùng FAQ-02")
     assert edited["status"] == "an" and edited["source"] == "manual" and edited["updated_by"] == "an"
     with pytest.raises(ValueError):

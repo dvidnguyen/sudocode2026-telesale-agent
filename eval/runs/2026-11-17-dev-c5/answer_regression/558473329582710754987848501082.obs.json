@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "observation_id": "0283ba01d11240189eff6644aedb8871",
+  "case_id": "558473329582710754987848501082",
+  "question": "Alo em, Samsung AX40 lọc phòng tối đa bao nhiêu m2? Anh cũng muốn biết máy có phát ozone không, với có chứng nhận an toàn nào không.",
+  "expected_chunk_id": "TEAMGAP-558473329582710754987848501082",
+  "approved_answer": "Máy lọc không khí Samsung AX40 (SKU-SS-AX40) dùng cho phòng diện tích tối đa 40 m², công suất lọc CADR 400 m³/h, độ ồn 24–50 dB, công suất 45 W, tuổi thọ màng lọc 12 tháng, kích thước 36×26×58 cm, có khóa trẻ em và điều khiển qua app SmartThings. Tài liệu hãng tại shop hiện chưa có thông tin về việc máy có phát ozone hay không hoặc chứng nhận an toàn riêng, nên nhân viên cần nói rõ chưa có thông tin theo PB-05 chứ không tự suy đoán. Màng lọc thay thế chính hãng Samsung shop hiện chưa kinh doanh.",
+  "approved_source": "BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md [SP-AIR-01, SP-AIR-03] & playbook-telesale.md [PB-05]",
+  "approved_reviewer": "Huy_AI_delegated",
+  "approval_rationale": "J129 call_1: Agent bo sot bang [SP-AIR-01], bao nham dien tich 45m2 va tu suy doan khong phat ozone. Can bo sung thong so chuan Samsung AX40 (<=40m2) kem ranh gioi chua co du lieu ozone/chung nhan theo PB-05.",
+  "document_sha256": "ef4d25bdf9d4e24133902779f6c68f46291818bdcbad67347100dba463315285",
+  "model": "openai/gpt-4.1-mini",
+  "call_date": "2026-11-18",
+  "backend": "sparse_colbert",
+  "answer": "Dạ, em kiểm tra ngay ạ. Dạ máy lọc Samsung AX40 phù hợp cho phòng tối đa 40 m2 ạ, còn về việc máy có phát ozone hay không và chứng nhận an toàn thì hiện em chưa có thông tin ạ.",
+  "retrieved_chunk_ids": [
+    "TEAMGAP-558473329582710754987848501082",
+    "TEAMGAP-040991053725272167512630044599",
+    "TEAMGAP-539110277202652937804338523858",
+    "SP-AIR-02"
+  ],
+  "checks": {
+    "answer_nonempty": true,
+    "no_fallback": true,
+    "approved_chunk_retrieved": true
+  },
+  "status": "pending_human_review"
+}
