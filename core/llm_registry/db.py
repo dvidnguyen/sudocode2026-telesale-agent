@@ -8,7 +8,7 @@ SCHEMA = """
 -- The company's model catalog: what may be used, at what price, switched on or off.
 CREATE TABLE IF NOT EXISTS llm_models (
     id TEXT PRIMARY KEY,                       -- UUIDv7
-    provider TEXT NOT NULL,                    -- openai | deepseek | typesafe | local
+    provider TEXT NOT NULL,                    -- openai | deepseek | vllm | typesafe | local
     model TEXT NOT NULL,
     kind TEXT NOT NULL CHECK (kind IN ('chat', 'judge', 'embedding')),
     tool_call BOOLEAN NOT NULL DEFAULT false,

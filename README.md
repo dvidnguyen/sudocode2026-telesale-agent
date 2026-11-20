@@ -53,8 +53,9 @@ cp ui/.env.example ui/.env.local
 
 | Biến (`.env`) | Cần khi | Ghi chú |
 |---|---|---|
-| `HARNESS_PROVIDER` | luôn luôn | `deepseek` hoặc `openai`: model cho agent, observer, extractor và bước ghi memory cuối cuộc |
-| `DEEPSEEK_API_KEY` / `OPENAI_API_KEY` | luôn luôn | key của provider đã chọn ở trên; model đặt bằng `DEEPSEEK_MODEL` / `OPENAI_MODEL` |
+| `HARNESS_PROVIDER` | luôn luôn | `deepseek`, `openai` hoặc `vllm`: model cho agent, observer, extractor và bước ghi memory cuối cuộc |
+| `DEEPSEEK_API_KEY` / `OPENAI_API_KEY` | khi dùng provider tương ứng | key của provider; model đặt bằng `DEEPSEEK_MODEL` / `OPENAI_MODEL` |
+| `VLLM_BASE_URL`, `VLLM_MODEL`, `VLLM_API_KEY` | khi dùng vLLM | URL OpenAI-compatible, model ID; key chỉ cần khi vLLM yêu cầu |
 | `HARNESS_POSTGRES_URI` | luôn luôn | giá trị mẫu đã khớp `compose.yaml` |
 | `HARNESS_RAG` | tuỳ chọn | `sparse_colbert` (mặc định, cần Qdrant + index) hoặc `none` |
 | `TYPESAFE_API_KEY`, `HARNESS_JUDGE` | tuỳ chọn | guard lớp 2 bằng Jev; mặc định `HARNESS_JUDGE=off` thì không cần key |
@@ -65,6 +66,16 @@ cp ui/.env.example ui/.env.local
 Hai lưu ý khi sửa `.env`:
 - Mỗi biến chỉ khai một dòng. Nếu một biến xuất hiện hai lần, dòng đầu tiên được dùng.
 - Không viết comment cùng dòng với giá trị, vì phần comment sẽ bị đọc thành giá trị.
+
+**vLLM qua SSH tunnel riêng:** chạy vLLM trên máy GPU với host `127.0.0.1` và port `8000`. Từ máy chạy Agent, giữ tunnel mở:
+
+```bash
+ssh -N -L 18000:127.0.0.1:8000 -p <ssh-port> <ssh-user>@<gpu-host>
+```
+
+Trong `.env`, đặt `HARNESS_PROVIDER=vllm`, `VLLM_BASE_URL=http://127.0.0.1:18000/v1` và `VLLM_MODEL` bằng ID từ `GET /v1/models`. Nếu vLLM bật xác thực, đặt `VLLM_API_KEY` cùng giá trị. Tunnel không tự tạo khi chạy Agent; nếu Agent chạy trong container, localhost là của container đó và cần định tuyến riêng. Trên web, cấu hình runtime lưu trong DB ưu tiên hơn `.env`: chọn provider `vllm` và model trong trang Models. Không mở vLLM không xác thực ra Internet.
+
+**GPU Manager:** cài dependency bằng `python -m pip install -r GPU_VLLM/BACKEND/requirements.txt`, rồi chạy `python -m uvicorn main:app --host 127.0.0.1 --port 8507` từ `GPU_VLLM/BACKEND/` và mở `http://127.0.0.1:8507`. Cấu hình SSH mặc định tùy chọn qua `BACKEND/.env` (`GPU_SSH_HOST`, `GPU_SSH_PORT`, `GPU_SSH_USERNAME`, `GPU_SSH_PASSWORD` hoặc private key); file này không được commit. Mật khẩu lưu trong file local là plaintext; ưu tiên SSH key và giới hạn quyền truy cập. Dashboard có quyền sử dụng credential SSH, chỉ bind localhost và không công khai.
 
 Kiểm tra môi trường trước khi chạy:
 

@@ -17,6 +17,8 @@
 ## [Unreleased]
 
 ### Added
+- Thêm provider `vllm` tương thích OpenAI cho Agent và Models registry, dùng endpoint riêng qua SSH tunnel; hỗ trợ chat và tool calling.
+- Thêm `GPU_VLLM`: dashboard local theo dõi GPU và process qua SSH, quản lý vLLM, model và log; không lưu credential trong source.
 - MCP ngoài (điểm thưởng đề): Google Calendar (`@cocal/google-calendar-mcp@2.8.1`) và Google Sheets (`mcp-google-sheets@0.6.3`) qua service account, client riêng khởi động nền (`core/integrations/`, `docs/architecture/mcp.md` mục 4c).
   - `schedule__callback` kiểm lịch team còn trống (`get-freebusy`); kín thì `slot_busy` kèm 3 giờ trống, agent hỏi khách. Guard không ép đặt lịch sau `slot_busy`.
   - Lịch gọi lại → sự kiện trên lịch team (`GOOGLE_CALENDAR_SYNC=on`, mặc định tắt; chỉ lịch đặt sau khi bật; không trùng; không gửi tên / SĐT đầy đủ / ghi chú).

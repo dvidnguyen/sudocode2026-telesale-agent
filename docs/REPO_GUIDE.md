@@ -53,6 +53,7 @@ Ba nhóm, không trộn lẫn:
 │   ├── reports/           Recall@k các bản RAG, bảng so sánh
 │   └── review/            Trang duyệt journey ca khó
 ├── experiments/           Bản đã thử, không chạy trong agent (experiments/README.md): rag/ (dense, hybrid RRF), normalization/
+├── GPU_VLLM/              Dashboard local quản lý GPU và vLLM qua SSH: BACKEND/ (FastAPI, cấu hình SSH cục bộ), UI/ (HTML/CSS/JS)
 ├── ui/                    Web UI Next.js 16 + shadcn (Base UI): Hội thoại, Trace, Tri thức, Models; gọi gateway qua /api/gw/* (ui/CLAUDE.md)
 ├── tests/                 Test cấp app (CallAgent, run_eval, testsets, feedback...); test module nằm trong core/*/tests
 ├── scripts/               setup_voice.sh / run_voice.sh / bench_voice.py (gọi thoại: chọn model ASR / TTS theo máy, docs/voicestream/README.md); install.sh (venv + .env + Docker + tạo bảng), run_pilot.sh, download_asr_audio.sh, check_env.py (đủ key / dịch vụ chưa, không in key), smoke_e2e.py (một cuộc qua UI → gateway → agent); cài và chạy: README mục "Cài đặt và chạy"

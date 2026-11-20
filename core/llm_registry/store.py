@@ -20,6 +20,7 @@ SEED: tuple[dict, ...] = (
     {"provider": "openai", "model": "gpt-5.4", "kind": "chat", "tool_call": True},
     {"provider": "openai", "model": "gpt-4.1-mini", "kind": "chat", "tool_call": True, "price_in": 0.40, "price_out": 1.60,
      "note": "giá OpenAI 2026-11-12 (eval/runners/cost.py)"},
+    {"provider": "vllm", "model": "Qwen/Qwen2.5-14B-Instruct-AWQ", "kind": "chat", "tool_call": True},
     {"provider": "typesafe", "model": "jev-1.14.0", "kind": "judge", "tool_call": False},
     {"provider": "local", "model": "bge-m3", "kind": "embedding", "tool_call": False, "note": "encoder RAG chạy trên máy"},
 )
