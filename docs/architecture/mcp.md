@@ -129,6 +129,35 @@ Công tắc `HARNESS_RAG_VIA=mcp|inproc` (`core/mcp/servers.py: rag_via`):
 
 Số đo so sánh hai chế độ: `docs/eval/rag-via-mcp-2026-11-18.md`.
 
+## 4c. MCP ngoài: Google Calendar và Google Sheets — `core/integrations/` (2026-11-18, điểm thưởng)
+
+Đề: "Kết nối MCP server **có sẵn ngoài đời** (Google Calendar cho lịch gọi lại, Google Sheets/Notion cho bảng giá)". Khác 4 server ở trên (team tự viết), đây là server **người khác viết**, cắm vào harness.
+
+| | Google Calendar | Google Sheets |
+|---|---|---|
+| Server | `@cocal/google-calendar-mcp@2.8.1` ([nspady](https://github.com/nspady/google-calendar-mcp)), chạy bằng `npx` | `mcp-google-sheets@0.6.3` ([xing5](https://github.com/xing5/mcp-google-sheets)), chạy bằng `uvx`, ghim `mcp<2` |
+| Tool bật | `get-freebusy`, `create-event`, `update-event`, `delete-event`, `list-events` (`manage-accounts` server luôn bật, harness không gọi) | `list_sheets`, `get_sheet_data`, `create_sheet`, `update_cells` |
+| Xác thực | Service account, `GOOGLE_SERVICE_ACCOUNT_KEY`; lịch "Gọi lại – Team sale" chia sẻ cho service account ("Make changes to events") | Cùng service account, `SERVICE_ACCOUNT_PATH`; file bảng giá chia sẻ cho service account (Editor) |
+| Dùng để | (A) mỗi lịch gọi lại thành sự kiện 15 phút trên lịch team; (C) kiểm khung giờ còn trống khi đặt lịch | Bảng giá shop: đổ từ `products.json`, đối chiếu định kỳ với catalog |
+
+**Không chung `MCPClient` với agent.** Hai server chạy trên client riêng (`core/integrations/google.py: Google`), khởi động nền sau khi gateway lên: lần đầu `npx` / `uvx` tải gói mất vài chục giây, mạng lỗi thì chỉ phần tích hợp tắt, agent vẫn chạy. Không có biến trong `.env` thì cả hai tắt. `run_eval`, CLI và regression C.5 không bật, nên luồng chấm của BTC không đổi.
+
+**Không cho LLM gọi trực tiếp.** Agent vẫn chỉ thấy tool BTC; harness gọi Google ở hai chỗ:
+- (C) `schedule__callback` (`core/loop/tools.py: _busy_slot`): trước khi đặt, hỏi `get-freebusy` khung giờ khách nói. Khung đã đủ `CALLBACK_SLOT_CAPACITY` (mặc định 1 / 15 phút, chưa có phân bổ nhân viên) thì trả `{"error": "slot_busy", "free": [3 giờ trống gần nhất trong giờ làm việc LN-01 / LN-02]}`, **chưa đặt**; agent hỏi khách. Khách vẫn muốn giờ cũ thì agent gọi lại đúng giờ đó và lần này được đặt. Guard không ép gọi `schedule__callback` sau `slot_busy` trong cùng lượt (tránh model tự chọn giờ khách chưa đồng ý). Lịch lỗi / chậm quá 3 s → đặt như không có tích hợp. Đo 2026-11-18 trên lịch thật: `get-freebusy` p50 379 ms, max 1,26 s (10 lần).
+- (A) `calendar_sync.CallbackMirror` (nền, sau lượt): đọc dòng `callback` trong `btc_state` → `create-event`.
+  - Bật bằng `GOOGLE_CALENDAR_SYNC=on` (mặc định tắt). Lần chạy đầu ghi mốc thời gian: chỉ lịch đặt **sau** mốc được đẩy lên, lịch thử cũ trong DB dev không tràn lên lịch thật.
+  - Khoá = mã lịch + thời điểm ghi dòng `btc_state` (BTC đánh số lại từ CB0001 sau reset); event id suy ra từ khoá nên chạy lại không tạo trùng. Lỗi thì thử lại tối đa 5 lần.
+  - Gửi đi: mã khách, 4 số cuối SĐT, mã lịch, giờ. Không tên, không SĐT đầy đủ, không ghi chú tự do (ghi chú có thể chứa địa chỉ).
+  - Cùng một cuộc đặt lại giờ khác: dời sự kiện cũ (`update-event`). Khác cuộc: mỗi lần đặt là một sự kiện (BTC không có khái niệm "cùng một lịch").
+  - Ngày trong kịch bản là ngày BTC (10/2026), nên sự kiện demo nằm ở tháng 10/2026 trên lịch.
+- Sheets (`price_sheet.py`): `python -m core.integrations.price_sheet --seed` ghi tab `bang_gia` (một dòng mỗi SKU bán được, giá niêm yết + chênh biến thể; hỏi trước khi ghi; không đụng tab khác). Gateway đối chiếu mỗi `PRICE_CHECK_MINUTES` phút: khớp / lệch / thiếu / thừa / không đọc được. **Agent không báo giá từ Sheet**: giá nói với khách vẫn từ `pricing__get_quote` (mcp-catalog) vì KM theo ngày, 1 lần/khách, AIR-2ND-50 là logic BTC chấm chéo.
+
+Gateway: `GET /integrations` (trạng thái, số sự kiện đã lên lịch, kết quả đối chiếu), `POST /integrations/price-check`, `POST /integrations/calendar/sync`, `POST /integrations/calendar/reset` (supervisor: xoá các sự kiện gateway đã tạo, dời mốc; dọn demo thì kèm `DELETE FROM btc_state`). Dashboard tab Vận hành có hai dòng Google trong khung ticket. `scripts/check_env.py` báo biến nào đã có.
+
+Đã cân nhắc MCP chính chủ của Google (`calendarmcp.googleapis.com`, `sheetsmcp.googleapis.com`): Developer Preview (phải xin vào chương trình), chỉ OAuth theo người dùng, tài liệu không nói hỗ trợ service account; chưa hợp với gateway chạy nền. Lớp `Calendar` / `PriceSheet` gom tên tool một chỗ, đổi server sau chỉ sửa ở đó.
+
+Cài đặt cho máy mới: tạo Google Cloud project, bật Calendar API + Sheets API + Drive API, tạo service account + key JSON (để ngoài repo, `chmod 600`), chia sẻ lịch và file Sheet cho email service account, điền 4 biến trong `.env.example` (mục MCP ngoài). Key JSON chỉ chuyển qua kênh riêng, không qua git / chat.
+
 ## 5. Harness giữ gì — `core/loop/tools.py`, `core/mcp/`
 
 | Giữ ở harness | Vì sao |

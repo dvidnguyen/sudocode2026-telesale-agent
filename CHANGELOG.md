@@ -16,7 +16,20 @@
 
 ## [Unreleased]
 
+### Added
+- MCP ngoài (điểm thưởng đề): Google Calendar (`@cocal/google-calendar-mcp@2.8.1`) và Google Sheets (`mcp-google-sheets@0.6.3`) qua service account, client riêng khởi động nền (`core/integrations/`, `docs/architecture/mcp.md` mục 4c).
+  - `schedule__callback` kiểm lịch team còn trống (`get-freebusy`); kín thì `slot_busy` kèm 3 giờ trống, agent hỏi khách. Guard không ép đặt lịch sau `slot_busy`.
+  - Lịch gọi lại → sự kiện trên lịch team (`GOOGLE_CALENDAR_SYNC=on`, mặc định tắt; chỉ lịch đặt sau khi bật; không trùng; không gửi tên / SĐT đầy đủ / ghi chú).
+  - Bảng giá: đổ `products.json` sang tab `bang_gia`, đối chiếu định kỳ với catalog; agent vẫn báo giá từ mcp-catalog.
+  - `GET /integrations`, price-check, calendar sync / reset; Dashboard có hai dòng Google; `check_env.py` mục Google.
+
+### Added
+- Giao thức đo (`docs/eval/eval-protocol.md`, 2026-11-19): `eval/testsets/protocol.json` (vai trò sửa / báo cáo / đã dùng theo mã băm nội dung), `eval/protocol.py` + sổ `eval/runs/ledger.jsonl` (mỗi lần `run_eval` ghi commit, observer, phiên bản bộ đo; banner nói tập là sửa hay báo cáo), `_observer_version` (mã băm `observe.py`) trong trace, tổng kết lượt observer lỗi (`llm_failed`) cuối lần chạy. Phát hiện: `test_v2` giống `test_v1_1` từng byte và cả hai, cùng `test_v1`, đã dùng để sửa nên hiện **chưa có tập báo cáo sạch**.
+- `eval/runners/observer_agreement.py`: phát lại trace qua nhiều observer trên cùng văn bản, đo đồng thuận (intent, claim, slot câu hỏi, `facts_used`). 2026-11-19, 89 lượt, gpt-4.1-mini và deepseek-v4-flash: claim giống nhau gần hết, `facts_used` trùng 0,80, intent 70/89.
+- `eval/runners/observer_worksheet.py`: mẫu 40 lượt để người gắn nhãn đúng cho observer (`eval/labels/observer_sample.json`, chưa gắn) và chấm precision / recall từng observer.
+
 ### Changed
+- Observer riêng cho eval (2026-11-19): `HARNESS_OBSERVER_PROVIDER` / `HARNESS_OBSERVER_MODEL` đặt model của bước trích intent, câu hỏi, claim chính sách và facts mỗi lượt, tách khỏi agent (`core/loop/llm.py: build_observer`, vai `observer` của `RuntimeConfig.from_env`). Lý do: HR / RQR / CCR tính từ các nhãn này; cùng model với agent thì agent tự chấm, và tối ưu theo số đo dễ thành overfit vào chính bộ trích của nó. `run_eval` ghi `observer=` ở dòng đầu và cảnh báo khi trùng agent, trace ghi `_observer_model`. Claim giá / KM / tồn kho / freeship vốn từ luật, không đổi. Số đo trước ngày này là tự chấm.
 - Playbook 2026-11-18.1: chưa có địa chỉ giao thì không tạo đơn (BTC `policy/playbook-telesale.md`: đọc lại cả địa chỉ trước `order.create`); hỏi gộp thanh toán + địa chỉ một câu; khách hẹn gửi địa chỉ sau thì hẹn gọi lại (dev J018: đơn tạo ở call_1 làm mất KM RUN-10 của call_2).
 - Jev (questions 2026-11-18.1):
   - Guard được ép gọi `order__update` khi câu trả lời hứa làm thủ tục đổi / trả mà chưa gọi tool (dev J073). Lời gọi bị ép qua checkpoint approve với câu hỏi mới `update_requested`; `order__update` vào `BLOCKING_TOOLS` và `STRICT_TOOLS`.
