@@ -13,7 +13,6 @@ from core.normalization.config import NormalizationConfig
 from core.normalization.domain import DomainCorrector
 from core.normalization.model import (
     BaseTextNormalizationModel,
-    get_normalization_model,
 )
 from core.normalization.schemas import NormalizationEvent, NormalizationResult
 from core.speech.itn import itn as speech_itn

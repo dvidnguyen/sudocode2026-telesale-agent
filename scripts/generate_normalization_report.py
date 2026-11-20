@@ -3,7 +3,6 @@
 Generate comprehensive Markdown report from audio_and_chat_normalization_results.json
 """
 import json
-import os
 
 JSON_PATH = "reports/audio_and_chat_normalization_results.json"
 OUTPUT_MD_PATH = "reports/NORMALIZATION_AUDIO_AND_CHAT_REPORT.md"
@@ -50,8 +49,8 @@ def main():
     lines.append("")
     lines.append(f"> **Thời gian tạo:** `{data.get('timestamp')}`  ")
     lines.append(f"> **Mô hình ASR sử dụng:** `{data.get('model_asr')}`  ")
-    lines.append(f"> **Nguồn dữ liệu:** Runs ASR offline PhoWhisper Small (`data/asr_team/runs/core-phowhisper-small`) & Chat Log Khách hàng (`data/channels/conversations`)  ")
-    lines.append(f"> **File kết quả chi tiết:** [audio_and_chat_normalization_results.json](file:///d:/sudocode2026-telesale-agent/reports/audio_and_chat_normalization_results.json)  ")
+    lines.append("> **Nguồn dữ liệu:** Runs ASR offline PhoWhisper Small (`data/asr_team/runs/core-phowhisper-small`) & Chat Log Khách hàng (`data/channels/conversations`)  ")
+    lines.append("> **File kết quả chi tiết:** [audio_and_chat_normalization_results.json](file:///d:/sudocode2026-telesale-agent/reports/audio_and_chat_normalization_results.json)  ")
     lines.append("")
 
     lines.append("---")
@@ -115,15 +114,15 @@ def main():
         lines.append(f"- **Thực thể Ground Truth:** {format_entities_dict(s['ground_truth_entities'])}")
         lines.append(f"- **Thực thể Sau Chuẩn Hóa:** {format_entities_dict(s['extracted_entities_after'])}")
         lines.append(f"- **Chi tiết khớp thực thể:** {format_matches(s['entity_matches'])}")
-        lines.append(f"- **Các chuyển đổi ITN:**")
+        lines.append("- **Các chuyển đổi ITN:**")
         if s["itn_conversions"]:
             for itn in s["itn_conversions"]:
                 lines.append(f"  - `{itn.get('type')}`: `{itn.get('converted_value')}` ({itn.get('description')})")
         else:
             lines.append("  - *(Không có ITN được áp dụng)*")
-        lines.append(f"- **Câu gốc (Raw PhoWhisper ASR):**")
+        lines.append("- **Câu gốc (Raw PhoWhisper ASR):**")
         lines.append(f"  > *\"{s['raw_text']}\"*")
-        lines.append(f"- **Câu sau chuẩn hóa (Normalized Text):**")
+        lines.append("- **Câu sau chuẩn hóa (Normalized Text):**")
         lines.append(f"  > *\"{s['normalized_text']}\"*")
         lines.append("")
 

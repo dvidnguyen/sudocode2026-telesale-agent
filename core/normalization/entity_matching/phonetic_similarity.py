@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 from core.normalization.entity_matching.phonetic_adapter import caculate_character_overlapping
 from core.normalization.entity_matching.schemas import PhoneticRepresentation, PhoneticToken

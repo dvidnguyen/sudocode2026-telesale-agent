@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 from typing import Any, Dict, Optional
 
 from core.normalization.entity_matching.config import PhoneticMatchingConfig
@@ -45,7 +44,6 @@ class ContextScorer:
             return 0.50  # Neutral prior if no context is provided
 
         ctx_lower = context_text.lower()
-        score = 0.0
 
         # 1. Category Score (0.45)
         cat_match = 0.0
