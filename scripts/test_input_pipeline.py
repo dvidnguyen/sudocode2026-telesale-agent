@@ -1,5 +1,4 @@
 import json
-import os
 import re
 import sys
 import time
@@ -72,10 +71,8 @@ def run_test():
     with open(meta_path, "r", encoding="utf-8") as f:
         meta = json.load(f)
     with open(ground_truth_path, "r", encoding="utf-8") as f:
-        gt_data = json.load(f)
-        
-    gt_map = {d["id"]: d for d in gt_data.get("dialogues", [])}
-    
+        json.load(f)  # ground truth is read to validate the file, not used below
+
     pii_vault = {}
     
     results = {
@@ -117,7 +114,6 @@ def run_test():
         hyp = hypotheses.get(sid, {})
         raw_text = hyp.get("text", "")
         time_info = timing.get(sid, {})
-        gt_info = gt_map.get(sid, {})
         
         audio_sec = time_info.get("audio_sec", 0)
         asr_sec = time_info.get("asr_sec", 0)

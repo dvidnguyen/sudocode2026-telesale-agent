@@ -28,10 +28,12 @@ from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 from app import CallAgent
+from core import usage
 from core.identity import resolve
 from core.loop.nodes import ProviderUnavailable
 from core.loop.observe import turn_messages
-from core.loop.llm import model_label
+from core.loop.llm import model_label, observer_label
+from core.loop.observe import observe_version
 from core.loop.prompts import PLAYBOOK_VERSION
 from core.memory import LongTermMemory
 from core.memory.config import CHANNELS, FACT_TTL_DAYS, OUTCOMES
@@ -96,14 +98,27 @@ def customer_turns(call: dict) -> list[str]:
 
 
 # ----------------------------------------------------------------------------- seed history
-def _tokens(turn_msgs: list) -> dict | None:
-    """Input / output tokens of the agent calls of one turn (provider usage metadata), for cost tracking."""
+def _tokens(turn_msgs: list, by_role: dict | None = None) -> dict | None:
+    """Tokens of one turn for cost tracking (`eval.runners.cost`).
+
+    `input` / `output`: the agent model, from the kept messages' usage metadata (older traces have only these).
+    `by_role`: every model call of the turn as metered by `CallAgent.usage` (agent incl. dropped drafts and
+    regenerations, decider, observer; extractor on the last turn of a call), {"input", "output", "cached", "calls"}.
+    """
     tot = {"input": 0, "output": 0}
     for m in turn_msgs:
         u = getattr(m, "usage_metadata", None) or {}
         tot["input"] += int(u.get("input_tokens") or 0)
         tot["output"] += int(u.get("output_tokens") or 0)
-    return tot if tot["input"] or tot["output"] else None
+    if by_role:
+        tot["by_role"] = by_role
+    return tot if tot["input"] or tot["output"] or by_role else None
+
+
+def _usage(agent, session: str) -> dict:
+    """`CallAgent.usage` when the agent has it (test doubles may not)."""
+    get = getattr(agent, "usage", None)
+    return get(session) if callable(get) else {}
 
 
 def seed_of(scn: dict) -> list[dict]:
@@ -230,6 +245,7 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                 i += 1
                 if c5:
                     await c5.mark_changed(c5_identity)
+                before = _usage(agent, session)
                 t0, first, chunks = time.perf_counter(), None, []
                 async for chunk in agent.respond_stream(session, text):
                     if first is None:
@@ -257,7 +273,9 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                            "customer_text_norm": seen if (text and seen != text) else None,
                            "playbook_version": PLAYBOOK_VERSION if i == 1 else None,
                            "model": model_label() if i == 1 else None,
-                           "tokens": _tokens(turn_msgs),
+                           "observer_model": observer_label() if i == 1 else None,
+                           "observer_version": observe_version() if i == 1 else None,
+                           "tokens": _tokens(turn_msgs, usage.diff(_usage(agent, session), before)),
                            "route": (state.get("route") or {}).get("intent"),
                            "retrieval": state.get("retrieval") or None,
                            "guard": state.get("guard_events") or None,
@@ -268,8 +286,14 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                                       "blockers": brief.get("open_blockers")} if (i == 1 and brief) else None),
                            "fallback": getattr(last, "response_metadata", {}).get("fallback") if last else None})
                 call_rows.append(row)
-                log(f"    T{i} ttft {ttft_ms} / total {total_ms} ms | tools={[c['name'] for c in row['tool_calls']]}")
+                log(f"    T{i} ttft {ttft_ms} / total {total_ms} ms | tools={[c['name'] for c in row['tool_calls']]} | {reply[:100]}")
+            before = _usage(agent, session)
             result = await agent.end_call(session)
+            end_usage = usage.diff(_usage(agent, session), before)
+            if end_usage and call_rows:  # extractor tokens go on the call's last turn
+                tok = call_rows[-1].setdefault("_tokens", None) or {"input": 0, "output": 0}
+                tok["by_role"] = {**(tok.get("by_role") or {}), **end_usage}
+                call_rows[-1]["_tokens"] = tok
             if c5:
                 state = (await agent.graph.aget_state(agent._config(session))).values
                 await c5.finish(c5_identity, state.get("messages", []), result)

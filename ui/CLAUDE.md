@@ -34,6 +34,7 @@ ui/
 │   ├── api/auth/{login,logout,refresh}/route.ts  BFF: gọi gateway /auth/*, đặt / xoá cookie `access` + `refresh` (httpOnly, Lax). Browser không bao giờ thấy token
 │   └── (app)/                    Màn hình có sidebar. Trang khách (`/chat`, sau này) nằm ngoài group này
 │       ├── layout.tsx            SidebarProvider + AppSidebar + SidebarInset + AppHeader
+│       ├── dashboard/            Dashboard = DashboardScreen: tab Vận hành (GET /dashboard/ops?days=7|30) · tab Chất lượng C.4 (GET /dashboard/eval/runs[/{name}]). Spec `docs/specs/dashboard-page.md`
 │       ├── conversations/        Hội thoại (inbox) = ConversationsScreen: list cuộc (GET /calls) · chat stream · Call Brief + timeline — màn hình demo chính (đã làm)
 │       ├── customers/            Khách hàng: CRM + bộ nhớ dài hạn (profile có TTL, episodes, open items, xoá dữ liệu)
 │       ├── callbacks/            Lịch gọi lại (event callback_scheduled, outcome hen_goi_lai)
@@ -67,6 +68,7 @@ ui/
 │   ├── trace/trace-screen.tsx    Bảng trace (shadcn table) từ GET /calls/{id}/trace, cột token · chi phí
 │   ├── models/                   ModelsScreen, CatalogTable (Switch bật tắt, giá nhập + Lưu, 409 model_in_use → báo đổi vai trước), ProvidersTab (ping, thêm model phát hiện),
 │   │                             RuntimeTab (Select theo vai chỉ liệt kê model đang bật đúng loại; remount theo applied_at)
+│   ├── dashboard/                DashboardScreen, OpsTab, EvalTab, charts.tsx (cột chồng + thanh ngang bằng HTML/CSS: tooltip, nút Xem bảng, màu `--viz-*` trong globals.css), Tile
 │   ├── settings/settings-screen.tsx  Ba Switch cho runtime.switches
 │   ├── knowledge/                KnowledgeScreen, DocsTab (lọc file / trạng thái / chữ, Sheet editor), SearchTab, PlaybookTab (Collapsible từng mục), CatalogTab
 │   └── ui/                       shadcn; các file đã sửa tay liệt kê ở Quy ước (đã add: sidebar, avatar, badge, card, tabs, dropdown-menu, select,
@@ -80,6 +82,7 @@ ui/
 │   ├── auth/session.ts           DAL `getCurrentUser()` (server-only, đọc cookies()) → user, hoặc null khi gate tắt, hoặc redirect /login khi gate bật
 │   ├── api.ts                    Client gọi gateway qua /api/gw/*: listCalls, getCall, startCall, streamTurn (SSE qua fetch + ReadableStream, yield từng `data:`),
 │   │                             endCall, getTrace, getTimeline; 401 token_expired → POST /api/auth/refresh rồi gọi lại một lần
+│   ├── dashboard.ts              Type + fetcher của /dashboard/* (tách khỏi types.ts), thứ tự / màu kênh
 │   ├── format.ts                 vnd(), ms(), nhãn outcome / channel, who(customer)
 │   └── types.ts                  Type theo gateway/call_routes.py và schema BTC (CallBrief, TurnRow, TraceRow, EndCallResult, Episode, EpisodeEvent)
 ├── proxy.ts                      Gate trang (Next 16 đổi tên middleware): access hợp lệ → đi; hết hạn + có refresh → gọi gateway đổi token, ghi cookie mới
@@ -119,6 +122,7 @@ M1 làm trước: Hội thoại, Khách hàng, Trace. Sau: Lịch gọi lại. �
 | GET | `/providers`, POST `/providers/{name}/ping` | key có/không, base URL, ping + `discovered` | `core/llm_registry.providers` |
 | GET / PATCH | `/knowledge/docs`, `/knowledge/docs/{chunk_id}` | 99 chunk + metadata (`kb_chunk_meta`); sửa cần `supervisor` khi gate bật | `core/kb.KbStore` |
 | GET | `/knowledge/search?q=`, `/knowledge/playbook`, `/knowledge/changelog`, `/knowledge/catalog` | retriever thật kèm lý do loại; playbook theo mục; changelog đã parse; catalog | `core/kb.search.explain`, `core/loop/prompts`, `versions.py`, BTC `catalog/` |
+| GET | `/dashboard/ops?days=`, `/dashboard/eval/runs`, `/dashboard/eval/runs/{name}` | Số vận hành (bảng `ops_calls` / `ops_turns`, gateway ghi mỗi lượt và lúc end) · chỉ số C.4 của một eval run so với baseline | `core/ops.OpsStore`, `eval/runs/*/report.json` (không qua CallAgent) |
 | GET / PUT | `/runtime` | `{roles: {agent, decider, observer, extractor, judge{model, verify, approve}}, switches: {memory_enabled, rag, filler}}` → lưu `app_config` và **dựng lại CallAgent cho cuộc mới** | `gateway/api.py: rebuild` |
 | POST | `/calls/{id}/turns/{turn}/feedback` | `{vote: "up"|"down", reason?, note?, create_gap?, question?}` → lưu `public.ui_turn_feedback` (che PII) & tùy chọn tạo candidate C.5 | `gateway/call_routes.py` + `UiStore` |
 | GET / POST | `/c5/summary`, `/c5/candidates`, `/c5/propose`, `/c5/candidates/{id}/{review,publish}`, `/c5/regressions*`, `/c5/rounds` | vòng Knowledge Gap Loop (opt-in `C5_SYNTHETIC_AUTHORIZED=true`; review/publish cần `supervisor` khi gate bật; publish reindex Qdrant nóng) | `gateway/c5_routes.py` + `core/c5/*` |

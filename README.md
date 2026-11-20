@@ -19,7 +19,7 @@ Hệ thống gồm core (agent `CallAgent`, MCP servers, memory trên Postgres, 
 
 ### 2. Cài thư viện
 
-Mọi lệnh trong README chạy từ thư mục gốc repo. Mỗi dòng trong khối lệnh là một lệnh chạy được: dán cả khối hay từng dòng đều được. Khối lệnh không có comment vì zsh (shell mặc định của macOS) không coi `#` là comment khi dán vào terminal, phần sau `#` thành tham số và lệnh lỗi.
+Mọi lệnh trong README chạy từ thư mục gốc repo.
 
 1. Tạo `.venv`, cài thư viện Python (`-e '.[dev]'`), tạo `.env` từ `.env.example`, bật Postgres + Qdrant bằng Docker và tạo bảng memory:
 
@@ -33,7 +33,7 @@ Mọi lệnh trong README chạy từ thư mục gốc repo. Mỗi dòng trong k
    uv pip install --python .venv/bin/python "FlagEmbedding>=1.3.5,<2" "qdrant-client>=1.15,<2" fastembed pyvi
    ```
 
-3. Thư viện web UI (`--dir ui` chạy trong `ui/`, không cần `cd`):
+3. Thư viện web UI 
 
    ```bash
    pnpm --dir ui install

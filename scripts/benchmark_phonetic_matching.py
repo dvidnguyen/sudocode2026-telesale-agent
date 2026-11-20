@@ -1,19 +1,17 @@
 from __future__ import annotations
 
 import json
-import os
 import sys
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 # Ensure project root is in sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from core.normalization.domain import DomainCorrector
 from core.normalization.entity_matching import (
-    AliasStatus,
     DecisionType,
     PhoneticMatchingConfig,
     get_matcher,
@@ -117,7 +115,6 @@ def run_benchmark_baseline() -> Tuple[ConfigurationBenchmarkSummary, List[Benchm
     """Cấu hình 1: Baseline (Chỉ sử dụng Regex + Lexicon của DomainCorrector hiện tại)."""
     dc = DomainCorrector()
     results: List[BenchmarkEvaluationResult] = []
-    t_start = time.perf_counter()
 
     for item in BENCHMARK_DATASET:
         t0 = time.perf_counter()

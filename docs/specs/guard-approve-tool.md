@@ -26,6 +26,7 @@ Trước `ToolNode`, chỉ khi tool call thuộc danh sách trên. Chặn đồn
 |---|---|---|---|
 | `confirmed` | noul | Khách đã đồng ý cho tạo đơn như `agent_recap` chưa? (false: khách hỏi thêm, đổi ý, chưa trả lời) | order__create |
 | `same_order` | noul | `tool_call` có đúng mẫu, số lượng và cách thanh toán khách đã đồng ý không (theo `agent_recap` / `agent_now`, hoặc lời khách trong `customer_turns_after` khi agent không đọc lại)? (v4) | order__create |
+| `update_requested` | noul | Khách có yêu cầu đúng việc trong `tool_call.args` cho đơn của mình không (đổi size / đổi mẫu với `new_variant_sku`, trả hàng, sửa địa chỉ)? false: khách chỉ hỏi chính sách / phí / thời gian, chưa quyết, xin việc khác (2026-11-18) | order__update |
 | `asked_person` | noul | Khách có thật sự muốn nói chuyện với người thật không? (false: khách hỏi "em là máy à?") | handoff__transfer |
 | `medical_or_legal` | noul | Lý do chuyển máy là câu hỏi y tế, thuốc, an toàn cho trẻ / người bệnh, pháp lý hay khiếu nại cần người quyết không? | handoff__transfer |
 | `delete_consent` | noul | Khách đã xác nhận muốn xoá dữ liệu cá nhân sau khi agent hỏi lại chưa? | privacy__delete_data |
@@ -35,11 +36,14 @@ Trước `ToolNode`, chỉ khi tool call thuộc danh sách trên. Chặn đồn
 | Tool | Chạy khi | Không chạy thì |
 |---|---|---|
 | `order__create` | `confirmed ≥ 0.8` và `same_order ≥ 0.8` | agent sinh lại với note "đọc lại đơn và xin xác nhận" |
+| `order__update` | `update_requested ≥ 0.8` | agent sinh lại với note "hỏi khách muốn làm gì với đơn"; từ chối lần 2 trong lượt → câu cố định, như `order__create` (`STRICT_TOOLS`) |
 | `handoff__transfer` | `asked_person ≥ 0.7` hoặc `medical_or_legal ≥ 0.7` | agent sinh lại với note "không chuyển máy, tự trả lời theo tài liệu" |
 | `privacy__delete_data` | `delete_consent ≥ 0.9` | agent sinh lại với note "xác nhận lại một câu" |
 | mọi tool | API lỗi | chạy tool như hiện nay, ghi lỗi (Jev không phải điều kiện cần) |
 
-Ngưỡng cao hơn (C) vì hành động khó hoàn tác, theo pattern intent-routing của TypeSafe. Code: `decide.tool_decision` trả `{approved, below, unsettled, action}`; `action = block` chỉ khi chế độ `on` **và** tool nằm trong `BLOCKING_TOOLS`. Mỗi tool chỉ bị chặn một lần trong một lượt; lần gọi lại được qua (`allowed_after_block`), tránh vòng lặp model cố chấp. Jev không trả đủ câu hỏi → coi như duyệt.
+Ngưỡng cao hơn (C) vì hành động khó hoàn tác, theo pattern intent-routing của TypeSafe. Code: `decide.tool_decision` trả `{approved, below, unsettled, action}`; `action = block` chỉ khi chế độ `on` **và** tool nằm trong `BLOCKING_TOOLS`. Mỗi tool chỉ bị chặn một lần trong một lượt; lần gọi lại được qua (`allowed_after_block`), tránh vòng lặp model cố chấp. Ngoại lệ `STRICT_TOOLS` (`order__create`, `order__update` từ 2026-11-18): lần gọi lại bị từ chối nữa thì thay bằng câu cố định `APPROVE_FALLBACK` và kết thúc lượt.
+
+**`order__update` (2026-11-18).** Guard lớp 1 giờ được ép gọi `order__update` khi câu trả lời nói "em làm thủ tục trả / đổi" mà chưa gọi tool (`FORCEABLE_TOOLS`, dev J073: hai lần sinh lại vẫn hứa suông). Lời gọi bị ép đi qua checkpoint này như mọi lời gọi khác, nên đổi / trả mà khách không yêu cầu bị chặn ở đây. Hiệu chuẩn 3/3 ca mới. Jev không trả đủ câu hỏi → coi như duyệt.
 
 ## Xoá dữ liệu: đề xuất thêm người duyệt
 

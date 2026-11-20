@@ -1,0 +1,10 @@
+Chỉ số                                Baseline      Hệ thống
+Repeat-Question Rate (%)                     -          13.3
+Context Carryover Rate (%)                   -          74.2
+Task Success Rate (%)                        -          80.0
+Hallucination Rate giá&KM (%)                -           0.0
+Số lượt TB / cuộc                            -          4.24
+TSR riêng ca khó (%)                                    80.0
+Vi phạm guardrail (số ca)                    -             0
+Latency: {"n_turns": 89, "warning": "Cần ≥ 100 lượt để p95 có ý nghĩa", "ttft": {"n": 89, "p50_ms": 189, "p95_ms": 2121}, "total": {"n": 89, "p50_ms": 3236, "p95_ms": 6992}, "ttfa": null, "call_brief": {"n": 11, "p50_ms": 52, "p95_ms": 73}}
+→ eval/runs/2026-11-18-jev-on-v3/report.json

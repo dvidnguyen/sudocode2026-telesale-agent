@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 from core.normalization.entity_matching.config import PhoneticMatchingConfig
 from core.normalization.entity_matching.schemas import (

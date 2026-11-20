@@ -20,6 +20,7 @@ APPROVE_ARGS = {
     "order__create": ("sku", "qty", "price_vnd", "lines", "promo_code", "payment"),
     "handoff__transfer": ("brief",),
     "privacy__delete_data": ("reason",),
+    "order__update": ("order_id", "action", "new_variant_sku", "reason"),
 }
 HANDOFF_BRIEF_KEYS = ("escalation_reason", "escalation_reason_detail", "open_questions", "next_action")
 # The judge is an outside API, so addresses are masked before a state is sent. First the exact values the call

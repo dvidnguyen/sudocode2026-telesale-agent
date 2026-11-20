@@ -342,3 +342,21 @@ async def test_second_handoff_in_a_call_returns_the_first_ticket():
     outs = [json.loads(m.content) for m in result["messages"] if isinstance(m, ToolMessage)]
     assert outs[0].get("ticket_id") and outs[1]["error"] == "already_transferred"
     assert outs[1]["ticket_id"] == outs[0]["ticket_id"]
+
+
+async def test_a_phone_is_never_an_order_address():
+    """dev J018: "Anh ở 0982141621, em ghi giúp anh địa chỉ" → the model passed [PHONE_1] as the address."""
+    from core.loop import pii
+
+    assert pii.not_an_address("[PHONE_1]") and pii.not_an_address("0982141621") and pii.not_an_address("")
+    assert not pii.not_an_address("88 Cách Mạng Tháng 8, phường 6, quận 3") and not pii.not_an_address("[ADDRESS_1]")
+    order = {"sku": "SKU-AP-Y", "price_vnd": 5200000, "address": "[PHONE_1]"}
+    out = await run_one_tool("order__create", order, customer=HOA)
+    assert out["error"] == "invalid_address" and "order_id" not in out
+
+
+async def test_order_update_says_what_refund_days_means():
+    """dev J083 / J091: the refund time "3-5 ngày" was said as the pickup time; the result now says it."""
+    oanh = {**HOA, "customer_id": "C031", "name": "Oanh", "phone": "0985003703"}  # CRM seed order OD188213
+    out = await run_one_tool("order__update", {"order_id": "OD188213", "action": "return"}, customer=oanh)
+    assert "refund_days" in out and "hoàn tiền" in out["note"]

@@ -375,3 +375,10 @@ async def test_a_caller_not_in_the_crm_is_remembered_by_the_phone_they_called_fr
     typed = {**new, "customer_id": "N-typed", "phone": "0909000222", "source": "customer_said"}  # typed, not caller ID
     assert not await consolidate(memory, extractor(EXTRACTED_1), session_id="S2", customer=typed, channel="hotline",
                                  on="2026-10-15", messages=CALL_1)
+
+
+def test_a_phone_is_not_a_valid_address_fact():
+    from core.memory.consolidate import VALID
+
+    assert not VALID["address"]("[PHONE_1]") and not VALID["address"]("0982 141 621")
+    assert VALID["address"]("[ADDRESS_1]") and VALID["address"]("88 Cách Mạng Tháng 8, phường 6, quận 3")
