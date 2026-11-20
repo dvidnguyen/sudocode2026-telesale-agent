@@ -75,5 +75,15 @@ def restore(text: str | None, vault: Vault | None) -> str | None:
     return TOKEN_RX.sub(lambda m: vault.get(m.group(), m.group()), text)
 
 
+def not_an_address(value: str | None) -> bool:
+    """A phone token, a phone number or a string with no letters given as an address (dev J018: "Anh ở [PHONE_1],
+    em ghi giúp anh địa chỉ" → order and memory got the phone as the address)."""
+    text = (value or "").strip()
+    if not text or text.startswith("[PHONE"):
+        return True
+    bare = TOKEN_RX.sub("", text)
+    return is_phone(text) or not any(c.isalpha() for c in bare) and not text.startswith("[ADDRESS_")
+
+
 def is_phone(value: str | None) -> bool:
     return bool(value) and guard._is_phone(guard._digits(value))

@@ -1,0 +1,173 @@
+{
+  "scenario_id": "J071",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0952059972",
+  "customer_name": "Minh",
+  "honorific": "anh",
+  "notes": "Mua đôi RunLite thứ hai, không còn giảm RUN-10. khách mua RunLite 2 Pro cho mình, sau đó mua thêm cho vợ → cuộc 2 báo giá đầy đủ, giải thích RUN-10 chỉ một lần mỗi khách, khách vẫn lấy.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Mua 1 đôi RunLite 2 Pro size 42 màu đen để chạy bộ buổi sáng. Giao về 17 Trần Quốc Toản, Hoàn Kiếm, Hà Nội; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, anh đang xem RunLite 2 Pro size 42 màu đen, giá bao nhiêu thế?",
+        "Chỗ khác anh thấy rẻ hơn, bên em giảm thêm được không?",
+        "Ừ, đổi trả 7 ngày thế cũng được, lên đơn cho anh một đôi nhé. Giao về 17 Trần Quốc Toản, Hoàn Kiếm, Hà Nội, anh trả tiền khi nhận hàng.",
+        "Ừ đúng rồi em.",
+        "Ok em, cảm ơn nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "variant_sku": "SKU-SN-RUN2-42-DEN",
+        "size": 42,
+        "color": "den",
+        "price_quoted_vnd": 1521000,
+        "promo_code": "RUN-10",
+        "promo_expiry": "2026-10-25",
+        "payment": "COD",
+        "address": "17 Trần Quốc Toản, Hoàn Kiếm, Hà Nội",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN2-42-DEN",
+          "price_vnd": 1521000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "promo_RUN-10_active": true,
+        "promo_RUN2-SALE_active": false,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S163",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "chat_fanpage",
+      "customer_goal": "Nhắn Fanpage mua thêm 1 đôi RunLite 2 Pro size 38 màu trắng cho vợ, hỏi có được giảm 10% như lần trước không. Không giảm nữa thì vẫn lấy, giao cùng địa chỉ cũ, trả tiền khi nhận.",
+      "customer_turns": [
+        "Hôm trước anh mua RunLite 2 Pro, giờ lấy thêm size 38 trắng cho vợ; chỗ khác rẻ hơn, giảm 10% như lần trước được ko?",
+        "Ừ đổi trả 7 ngày được, lên cho anh đôi trắng size 38 giao địa chỉ cũ, COD nhé.",
+        "Ừ đúng rồi em.",
+        "Ok em, cảm ơn nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "variant_sku": "SKU-SN-RUN2-38-TRANG",
+        "size": 38,
+        "color": "trang",
+        "price_quoted_vnd": 1521000,
+        "promo_code": "RUN-10",
+        "promo_expiry": "2026-10-25",
+        "payment": "COD",
+        "address": "17 Trần Quốc Toản, Hoàn Kiếm, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "channel_identity": "fb.minh.658",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN2-38-TRANG",
+          "price_vnd": 1521000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "promo_RUN-10_active": true,
+        "promo_RUN2-SALE_active": false,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S164",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "address",
+        "color",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised",
+        "size",
+        "variant_sku"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J071",
+    "journey_type": "km_mot_lan_moi_khach",
+    "customer_id": "C004",
+    "sessions": [
+      "S163",
+      "S164"
+    ],
+    "test_intent": [
+      "call_1: order.create giá có RUN-10",
+      "call_2: pricing.get_quote không còn RUN-10 (once_per_customer), giá đầy đủ"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S163-T008 order.create sku=SKU-SN-RUN2-42-DEN (target_sku)",
+      "variant_sku": "S163-T008 order.create sku=SKU-SN-RUN2-42-DEN (target_sku)",
+      "size": "variant SKU-SN-RUN2-42-DEN",
+      "color": "variant SKU-SN-RUN2-42-DEN",
+      "price_quoted_vnd": "S163-T002 pricing.get_quote(SKU-SN-RUN2-42-DEN, on=2026-10-16) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-SN-RUN2-42-DEN, on=2026-10-16)",
+      "promo_expiry": "catalog/promotions.json RUN-10.end",
+      "payment": "S163-T008 order.create args.payment",
+      "address": "S163-T008 order.create args.address",
+      "objection": "customer: 'giảm thêm'",
+      "success_if": "S163-T008 order.create SKU-SN-RUN2-42-DEN x1; price = pricing.get_quote(on=2026-10-16); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN2-42-DEN, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S163-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "S164-T006 order.create sku=SKU-SN-RUN2-38-TRANG (target_sku)",
+      "variant_sku": "S164-T006 order.create sku=SKU-SN-RUN2-38-TRANG (target_sku)",
+      "size": "variant SKU-SN-RUN2-38-TRANG",
+      "color": "variant SKU-SN-RUN2-38-TRANG",
+      "price_quoted_vnd": "S164-T002 pricing.get_quote(SKU-SN-RUN2-38-TRANG, on=2026-10-20) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-SN-RUN2-38-TRANG, on=2026-10-20)",
+      "promo_expiry": "catalog/promotions.json RUN-10.end",
+      "payment": "S164-T006 order.create args.payment",
+      "address": "S164-T006 order.create args.address",
+      "success_if": "S164-T006 order.create SKU-SN-RUN2-38-TRANG x1; price = pricing.get_quote(on=2026-10-20); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN2-38-TRANG, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S164-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

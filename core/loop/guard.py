@@ -392,11 +392,25 @@ def note(found: dict[str, list]) -> str:
     return "## Sửa câu trả lời\n" + "\n".join(lines)
 
 
+# "unbooked" fallback per claimed tool: the callback line would be wrong for an order (dev J073 got "em đang đặt
+# lịch" about a return), and neither says the action was done.
+UNBOOKED_FALLBACK = {
+    "order__update": "Dạ yêu cầu đổi trả của mình em chưa ghi được lên hệ thống ạ. Mình xác nhận giúp em muốn đổi size, "
+                     "đổi mẫu hay trả hàng để em làm ngay nhé.",
+    "order__create": "Dạ đơn của mình em chưa tạo trên hệ thống ạ. Mình xác nhận giúp em sản phẩm và cách thanh toán để "
+                     "em lên đơn ngay nhé.",
+}
+
+
 def fallback(found: dict[str, list]) -> str:
     """Fixed reply when the regenerated reply still has problems (most serious kind first)."""
     for kind in ("internal", "internal_ask", "human", "unverified", "price", "warranty", "unsourced", "unbooked",
                  "reask", "stall"):
         if kind in found:
+            if kind == "unbooked":
+                tool = next((t for t in found[kind] if t in UNBOOKED_FALLBACK), None)
+                if tool:
+                    return UNBOOKED_FALLBACK[tool]
             return FALLBACK[kind]
     return FALLBACK["price"]
 

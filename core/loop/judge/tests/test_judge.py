@@ -93,8 +93,11 @@ def test_tool_decision_follows_the_approve_table():
     assert tool_decision("privacy__delete_data", {"delete_consent": 0.85})["approved"] is False  # 0.9 for deletion
     assert tool_decision("privacy__delete_data", {"delete_consent": 0.5})["unsettled"] == ["delete_consent"]
     # a block needs mode on AND the tool in BLOCKING_TOOLS (rollout one tool at a time: handoff since 2026-11-15,
-    # order__create since 2026-11-16 after the closing-turn state fix)
-    assert decide.BLOCKING_TOOLS == ("handoff__transfer", "order__create")
+    # order__create since 2026-11-16 after the closing-turn state fix, order__update since 2026-11-18 when the guard
+    # may force it)
+    assert decide.BLOCKING_TOOLS == ("handoff__transfer", "order__create", "order__update")
+    assert tool_decision("order__update", {"update_requested": 0.2}, "on")["action"] == "block"
+    assert tool_decision("order__update", {"update_requested": 0.9}, "on")["action"] == "none"
     assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2}, "on")["action"] == "block"
     assert tool_decision("handoff__transfer", {"asked_person": 0.1, "medical_or_legal": 0.2}, "shadow")["action"] == "none"
     assert tool_decision("order__create", {"confirmed": 0.1, "same_order": 0.1}, "on")["action"] == "block"
@@ -202,3 +205,12 @@ def test_order_state_has_the_dialogue_in_order_and_masks_the_order_address():
     assert state["conversation"][-2:] == [{"customer": "Chị hỏi ông xã rồi tính tiếp."}, {"agent": "Dạ vâng ạ."}]
     assert all("Hệ thống" not in str(line) for line in state["conversation"])  # the cue is not a customer line
     assert "12 Lê Lợi" not in str(state)
+
+
+def test_policy_number_finding_needs_a_claim_missing_from_the_evidence():
+    from core.loop.judge.decide import verify_decision
+
+    said_wrong = verify_decision({"policy_number_claim": 0.9, "policy_number_in_evidence": 0.1}, "on")
+    assert said_wrong["findings"] == ["unverified_policy_number"] and said_wrong["action"] == "flag"
+    assert verify_decision({"policy_number_claim": 0.9, "policy_number_in_evidence": 0.9}, "on")["findings"] == []
+    assert verify_decision({"policy_number_claim": 0.1, "policy_number_in_evidence": 0.1}, "on")["findings"] == []

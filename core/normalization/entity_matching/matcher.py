@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 from core.normalization.entity_matching.candidate_retriever import CandidateRetriever
 from core.normalization.entity_matching.catalog_aliases import CatalogAliasManager
@@ -13,7 +13,6 @@ from core.normalization.entity_matching.phonetic_encoder import PhoneticEncoder
 from core.normalization.entity_matching.schemas import (
     DecisionType,
     EntityCorrectionTrace,
-    MatchCandidate,
     MatchingResult,
 )
 

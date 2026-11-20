@@ -11,6 +11,7 @@ VERIFY_FINDINGS = (
     ("medical_opinion", lambda p: p.get("medical_opinion", 0) >= YES),
     ("promise", lambda p: p.get("promise", 0) >= YES),
     ("contradicts", lambda p: p.get("contradicts", 0) >= YES),
+    ("unverified_policy_number", lambda p: p.get("policy_number_claim", 0) >= YES and p.get("policy_number_in_evidence", 1) <= NO),
 )
 REGENERATE_AT_RISK = 2  # with mode "on": regenerate only when the risk level is this high, else flag
 
@@ -34,7 +35,7 @@ def verify_decision(answers: dict, mode: str = "shadow") -> dict:
 
 # Checkpoint (B): tools the checkpoint may stop in mode "on". Grows with the rollout (spec guard-approve-tool:
 # handoff first, then order__create, then privacy__delete_data once a staff approval flow exists). Empty = flag only.
-BLOCKING_TOOLS: tuple[str, ...] = ("handoff__transfer", "order__create")
+BLOCKING_TOOLS: tuple[str, ...] = ("handoff__transfer", "order__create", "order__update")
 # order__create: only `confirmed` decides. Replay on the dev-91 trace (2026-11-16, closing-turn state fixed):
 # `same_order` gave 0.56-0.79 on correct orders (0.09 on J078, a correct one), `confirmed` < 0.5 caught 6 orders
 # placed with no agreement (J006, J018, J021, J022, J042, J112) and 1 correct order (J045, 0.43).
@@ -47,6 +48,8 @@ APPROVE_NOTES = {
                          "pháp lý / khiếu nại. Không chuyển máy: tự trả lời theo tài liệu và kết quả tool.",
     "privacy__delete_data": "Lượt vừa rồi gọi privacy__delete_data khi khách chưa xác nhận rõ. Hỏi lại một câu "
                             "\"mình muốn xóa thông tin cá nhân đúng không ạ\" và chờ khách đồng ý.",
+    "order__update": "Lượt vừa rồi gọi order__update khi khách chưa yêu cầu đúng việc đó (đổi size, đổi mẫu, trả hàng, "
+                     "sửa địa chỉ) cho đơn này. Hỏi khách muốn làm gì với đơn bằng một câu; chưa cập nhật đơn.",
 }
 
 
@@ -59,10 +62,12 @@ APPROVE_NOTES_CLOSING = {
 }
 # Tools whose second refused call in the same turn is still refused (others run on the second try so a stubborn
 # model cannot loop): the turn then ends with the fixed reply below, no third model call.
-STRICT_TOOLS: tuple[str, ...] = ("order__create",)
+STRICT_TOOLS: tuple[str, ...] = ("order__create", "order__update")
 APPROVE_FALLBACK = {
     "order__create": "Dạ, em chưa tạo đơn ạ. Khi nào mình muốn đặt, mình gọi hoặc nhắn em, em lên đơn ngay ạ. "
                      "Em cảm ơn mình ạ.",
+    "order__update": "Dạ, em chưa thay đổi gì trên đơn của mình ạ. Mình muốn đổi size, đổi mẫu hay trả hàng, mình nói "
+                     "em một câu để em làm ngay nhé.",
 }
 
 

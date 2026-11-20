@@ -1,0 +1,129 @@
+{
+  "scenario_id": "J006",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": null,
+  "customer_phone": "0929486628",
+  "customer_name": "Nam",
+  "honorific": "anh",
+  "notes": "Mua nhiều món và cần agent tổng kết trước khi chốt. khách có nhiều nhu cầu trong một hành trình → agent tổng hợp đúng giỏ hàng, giá và ràng buộc thanh toán.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Mới chuyển nhà, phòng khách khoảng 55m². Cần máy lọc không khí cho phòng khách, thêm 1 quạt đứng và 1 nồi chiên không dầu, ngân sách tổng tầm 9 triệu. Hôm nay hỏi trước, muốn shop tính tổng rồi mới quyết.",
+      "customer_turns": [
+        "Alo em, anh đang xem cái máy lọc không khí Xiaomi Smart 4 Pro cho phòng khách khoảng 55m2, với thêm 1 quạt đứng và 1 nồi chiên không dầu nữa. Em tính giúp anh tổng tiền trước xem có vừa tầm 9 triệu không nhé.",
+        "Thế là bao nhiêu tất cả em?",
+        "Ừ, thế để anh xem thêm đã nhé.",
+        "Tầm 7h tối nay em gọi lại cho anh nhé, để anh xem thêm đã.",
+        "Ừ, 7h tối nay em gọi lại cho anh nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-XM-4P",
+        "callback_at": "2026-10-15T19:00",
+        "room_area_m2": 55,
+        "budget_vnd": 9000000,
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 5490000,
+        "promo_XM-COMBO_active": true,
+        "freeship": true,
+        "in_stock": false,
+        "restock_date": "2026-10-19",
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S011",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-15T19:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại để chốt máy Xiaomi 4 Pro cho phòng khách 55m²; mấy món khác để sau. Nếu chưa có hàng thì muốn biết bao giờ có và có giữ hàng được không. Giao về 18 ngõ 120 Trần Duy Hưng, Cầu Giấy, Hà Nội; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, cái máy lọc không khí Xiaomi Smart 4 Pro cho phòng khách 55m2 còn không, với anh chốt mỗi cái đó thôi, mấy món kia bỏ sau nhé. Giao về 18 ngõ 120 Trần Duy Hưng, Cầu Giấy, Hà Nội, anh trả tiền khi nhận hàng.",
+        "Ừ, thế em giữ giúp anh đến 19/10 nhé, có hàng thì gọi anh luôn.",
+        "Ừ, có hàng thì em gọi anh nhé, thôi anh chờ đến hôm đó."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-XM-4P",
+        "price_quoted_vnd": 5490000,
+        "promo_code": "XM-COMBO",
+        "promo_expiry": "2026-11-14"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 5490000,
+        "promo_XM-COMBO_active": true,
+        "freeship": true,
+        "in_stock": false,
+        "restock_date": "2026-10-19",
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S012",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "budget_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J006",
+    "journey_type": "mua_nhieu_mon_can_tong_ket",
+    "customer_id": "C006",
+    "sessions": [
+      "S011",
+      "S012"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-XM-4P; agent nhắc 'Xiaomi'",
+      "callback_at": "S011-T008 schedule.callback",
+      "room_area_m2": "S011-T001 '55m2'",
+      "budget_vnd": "S011-T001 'Em tính giúp anh tổng tiền trước xem có vừa tầm 9 triệu khôn'",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4P, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S011-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S011-T008 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S012-T002 pricing.get_quote sku=SKU-XM-4P (target_sku)",
+      "price_quoted_vnd": "S012-T002 pricing.get_quote(SKU-XM-4P, on=2026-10-17) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-XM-4P, on=2026-10-17)",
+      "promo_expiry": "catalog/promotions.json XM-COMBO.end",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4P, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S012-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

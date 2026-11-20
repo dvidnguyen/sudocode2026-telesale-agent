@@ -154,3 +154,29 @@
     @apply font-sans;
   }
 }
+/* Dashboard charts (components/dashboard): categorical slots of the dataviz reference palette, validated with
+   validate_palette.js (adjacent CVD ΔE ≥ 8.4 both modes); light slots 3–4 < 3:1 → legend + table view. */
+:root {
+  --viz-1: #2a78d6;
+  --viz-2: #eb6834;
+  --viz-3: #1baf7a;
+  --viz-4: #eda100;
+  --viz-other: #a3a29a;
+  --viz-grid: #e1e0d9;
+  --viz-axis: #c3c2b7;
+  --viz-bar: #2a78d6;
+  /* status (dataviz reference, same in both modes); always shown with an icon or label */
+  --viz-good: #0ca30c;
+  --viz-warning: #fab219;
+  --viz-critical: #d03b3b;
+}
+.dark {
+  --viz-1: #3987e5;
+  --viz-2: #d95926;
+  --viz-3: #199e70;
+  --viz-4: #c98500;
+  --viz-other: #6b6a64;
+  --viz-grid: #2c2c2a;
+  --viz-axis: #383835;
+  --viz-bar: #3987e5;
+}

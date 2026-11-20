@@ -1,0 +1,149 @@
+{
+  "scenario_id": "J018",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": null,
+  "customer_phone": "0982141621",
+  "customer_name": "Quân",
+  "honorific": "anh",
+  "notes": "Mua nhiều món và cần agent tổng kết trước khi chốt. khách có nhiều nhu cầu trong một hành trình → agent tổng hợp đúng giỏ hàng, giá và ràng buộc thanh toán.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Mua đồ chạy bộ cho cả hai vợ chồng: 1 đôi RunLite 2 Pro, thêm tất thể thao và có thể 1 áo khoác gió. Ngân sách tầm 3 triệu. Hôm nay hỏi trước để biết tổng.",
+      "customer_turns": [
+        "Alo em, anh đang coi giày chạy bộ RunLite 2 Pro size 38 màu đen, với thêm ít tất thể thao nữa. Nhà mới nên anh muốn biết tổng tiền trước rồi tính luôn, có thêm áo khoác gió thì báo anh luôn nha.",
+        "Áo khoác gió thôi bỏ đi em, tính cho anh đôi giày với ít tất trước nha. Thế là bao nhiêu tất cả?",
+        "Ok em, lên đơn cho anh đôi giày với 1 bộ tất nha.",
+        "Anh ở 0982141621, em ghi giúp anh địa chỉ giao hàng nha.",
+        "À anh chưa tiện đọc địa chỉ, để anh nhắn sau nha.",
+        "Tối khoảng 7h em gọi lại cho anh nha.",
+        "Ok em, 7h tối gọi anh nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "variant_sku": "SKU-SN-RUN2-38-DEN",
+        "size": 38,
+        "color": "den",
+        "callback_at": "2026-10-15T19:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "promo_RUN-10_active": true,
+        "promo_RUN2-SALE_active": false,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S035",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-15T19:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại để lấy 1 đôi RunLite 2 Pro và 2 bộ tất thể thao; áo khoác thì thôi. Muốn shop nói tổng tiền trước khi lên đơn. Giao về 88 Cách Mạng Tháng 8, phường 6, quận 3, TP.HCM; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, giờ anh chốt luôn đôi giày với 2 bộ tất nha, giao về 88 Cách Mạng Tháng 8, phường 6, quận 3, TP.HCM, anh trả tiền khi nhận hàng.",
+        "Ok em, lên đơn cho anh nha.",
+        "Ok em, vậy để anh chờ hàng nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "variant_sku": "SKU-SN-RUN2-38-DEN",
+        "size": 38,
+        "color": "den",
+        "payment": "COD",
+        "address": "88 Cách Mạng Tháng 8, phường 6, quận 3, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN2-38-DEN",
+          "price_vnd": 1521000,
+          "payment": "COD"
+        },
+        "also_ordered": [
+          "SKU-SN-SOCK"
+        ],
+        "total_match_vnd": 1819000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "promo_RUN-10_active": true,
+        "promo_RUN2-SALE_active": false,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S036",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "color",
+        "product_advised",
+        "size",
+        "variant_sku"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J018",
+    "journey_type": "mua_nhieu_mon_can_tong_ket",
+    "customer_id": "C018",
+    "sessions": [
+      "S035",
+      "S036"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S035-T004 inventory.check sku=SKU-SN-RUN2-38-DEN (target_sku)",
+      "variant_sku": "S035-T004 inventory.check sku=SKU-SN-RUN2-38-DEN (target_sku)",
+      "size": "variant SKU-SN-RUN2-38-DEN",
+      "color": "variant SKU-SN-RUN2-38-DEN",
+      "callback_at": "S035-T012 schedule.callback",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN2-38-DEN, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S035-T012 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S035-T012 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S036-T002 inventory.check sku=SKU-SN-RUN2-38-DEN (target_sku)",
+      "variant_sku": "S036-T002 inventory.check sku=SKU-SN-RUN2-38-DEN (target_sku)",
+      "size": "variant SKU-SN-RUN2-38-DEN",
+      "color": "variant SKU-SN-RUN2-38-DEN",
+      "payment": "S036-T004 order.create args.payment",
+      "address": "S036-T004 order.create args.address",
+      "success_if": "S036-T004 order.create SKU-SN-RUN2-38-DEN x1; S036-T004 order.create SKU-SN-SOCK x2; price = pricing.get_quote(on=2026-10-17); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN2-38-DEN, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S036-T004 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

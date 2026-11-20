@@ -1,4 +1,4 @@
-"""The agent's tools: BTC's 9 business tools reached through the `mcp-catalog` server, plus
+"""The agent's tools: BTC's 9 business tools reached through `mcp-catalog` and `mcp-order` (`order__*`), plus
 `privacy__delete_data` (ours, QT-06) and `memory__search` (ours, over `mcp-memory`, read-only).
 
 This file is the harness policy layer; the servers hold no notion of a call:
@@ -34,7 +34,7 @@ from core.loop import pii
 from core.loop.context import CallContext
 from core.loop.state import CallState
 from core.mcp.client import MCPClient, ToolError
-from core.mcp.proxies import CATALOG, MEMORY
+from core.mcp.proxies import MEMORY, server_for
 from core.loop.router import fold
 from core.memory import variants
 from core.memory.consolidate import tool_calls
@@ -52,10 +52,38 @@ class OrderLine(QuoteLine):
 
 
 def in_memory_client() -> MCPClient:
-    """Client over an in-process `mcp-catalog` with its own BTC state (tests, and callers without servers)."""
-    from mcp_servers.catalog.server import build_server
+    """Client over in-process `mcp-catalog` + `mcp-order` sharing one BTC state (tests, and callers without servers)."""
+    from mcp_servers.catalog.server import btc_servers
 
-    return MCPClient({CATALOG: build_server(load_btc_tools())}).start()
+    return MCPClient(btc_servers(load_btc_tools())).start()
+
+
+async def _busy_slot(callbacks, callback_at: str, earlier: list) -> dict | None:
+    """`slot_busy` result when the team calendar is full at `callback_at` (Google Calendar, part C), else None.
+    No calendar, a time out of hours (BTC moves it), a time the customer kept after hearing it is full, or any
+    calendar error: None, the booking goes on as without the integration."""
+    calendar = getattr(callbacks, "calendar", None)
+    if calendar is None:
+        return None
+    if any(name == "schedule__callback" and r.get("error") == "slot_busy" and r.get("requested") == callback_at
+           for _t, name, _a, r in earlier):
+        return None  # told it is full, the customer still wants it
+    from core.integrations import slots
+
+    try:
+        start = slots.local(callback_at)
+        if not slots.open_at(start):
+            return None
+        busy = await calendar.busy(*slots.window(start))
+    except Exception:
+        return None
+    if slots.is_free(start, busy, callbacks.capacity):
+        return None
+    free = [t.strftime("%Y-%m-%dT%H:%M") for t in slots.free_slots(start, busy, callbacks.capacity)]
+    return {"error": "slot_busy", "requested": callback_at, "free": free,
+            "detail": "Khung giờ này bên em đã kín lịch gọi lại, chưa đặt lịch. Báo khách và hỏi khách chọn một giờ "
+                      "trong `free`; khách chọn giờ nào thì gọi lại tool với giờ đó. Khách vẫn muốn đúng giờ cũ thì gọi "
+                      "lại tool đúng giờ cũ. Không nói là đã đặt lịch."}
 
 
 UNKNOWN_SKU = ("Mã này không có trong catalog (mã sai, KHÔNG phải hết hàng). Gọi catalog__search theo tên mẫu khách "
@@ -180,9 +208,10 @@ def stated_qty(texts: list[str]) -> tuple[set[int], str] | None:
     return allowed, said[-1][1]
 
 
-def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[BaseTool]:
+def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks=None) -> list[BaseTool]:
     """Tools over `client` (`in_memory_client()` when None). `memory=True` adds `memory__search` (needs the
-    `memory` server on the client)."""
+    `memory` server on the client). `callbacks`: `core.integrations.calendar_sync.CallbackHooks` (gateway only):
+    `schedule__callback` checks the team Google Calendar for a free slot and tells the mirror about a moved booking."""
     client = client or in_memory_client()
 
     def on_of(runtime: ToolRuntime[CallContext, CallState]) -> str:
@@ -201,7 +230,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
 
     async def run(name: str, **kwargs) -> dict:
         try:
-            return await client.call(CATALOG, name, {k: v for k, v in kwargs.items() if v is not None})
+            return await client.call(server_for(name), name, {k: v for k, v in kwargs.items() if v is not None})
         except ToolError as exc:
             return {"error": "tool_error", "detail": str(exc)[:200]}
 
@@ -388,6 +417,9 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT khách. Xin khách SĐT nhận hàng rồi truyền "
                          "phone_ref=[PHONE_n]."})
+        if address and pii.not_an_address(pii.restore(address, vault_of(runtime))):
+            return dump({"error": "invalid_address", "detail": f"{address} là số điện thoại, không phải địa chỉ giao. "
+                         "Chưa tạo đơn: xin khách địa chỉ giao (số nhà, đường, phường / xã, quận / huyện, tỉnh)."})
         items = [{"sku": await _resolve_sku(ln.sku), "qty": ln.qty, "price_vnd": ln.price_vnd} for ln in lines] if lines \
             else [{"sku": await _resolve_sku(sku), "qty": qty, "price_vnd": price_vnd}]
         if any(not it["sku"] for it in items):
@@ -473,11 +505,19 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         new_variant_sku: Annotated[str | None, "variant_sku mới, bắt buộc khi đổi size/sản phẩm"] = None,
         reason: Annotated[str | None, "Lý do"] = None,
     ) -> str:
-        """Đổi size/sản phẩm hoặc trả hàng theo chính sách DT-03/DT-07. Trả phí, chênh lệch, tiền hoàn."""
-        return await call(
-            "order__update", runtime, order_id=order_id, action=action, new_variant_sku=_sku(new_variant_sku),
-            reason=reason, on=on_of(runtime),
-        )
+        """Đổi size/sản phẩm, trả hàng hoặc sửa địa chỉ theo chính sách DT-03/DT-07; gọi khi khách đã yêu cầu đúng việc
+        đó. Chưa gọi thì không nói "em đã / đang làm thủ tục". Kết quả, nói đúng nghĩa từng field:
+        `fee_vnd` = phí đổi khách trả (lần đổi đầu 0đ); `extra_payment_vnd` = khách trả thêm phần chênh giá (>0 thì
+        KHÔNG nói "không phát sinh phí"); `refund_vnd` = tiền shop hoàn; `refund_days` = thời gian HOÀN TIỀN, không
+        phải thời gian đổi hay giao lại hàng; `status` pickup_scheduled = shop sẽ đến lấy hàng."""
+        result = await run("order__update", order_id=order_id, action=action, new_variant_sku=_sku(new_variant_sku),
+                           reason=reason, on=on_of(runtime))
+        if isinstance(result, dict) and not result.get("error"):
+            # dev J083 / J091: "lấy lại giày trong 3-5 ngày" — the tool has no pickup date; refund_days filled the gap
+            result["note"] = ("Kết quả không có ngày lấy / giao hàng cụ thể: không nêu số ngày cho việc đó. refund_days "
+                              "chỉ là thời gian hoàn tiền" + ("; khách trả thêm extra_payment_vnd, không nói 'không phát "
+                              "sinh phí'" if (result.get("extra_payment_vnd") or 0) > 0 else "") + ".")
+        return dump(result, runtime)
 
     @tool("schedule__callback")
     async def schedule_callback(
@@ -489,12 +529,22 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         """Đặt lịch gọi lại. Gọi ngay trong lượt khách nêu thời điểm (kể cả câu ngắn "10h sáng mai nha"), một lần
         cho mỗi thời điểm. Lịch chỉ tồn tại khi tool trả `callback_id`: chưa gọi thì không nói "đã đặt / đã ghi lịch".
         Khách nói khoảng giờ ("3-5h chiều") thì đặt mốc đầu. Nếu rơi vào ngày nghỉ/ngoài giờ, lịch bị dời
-        (`moved_from`) và phải báo khách thời điểm mới."""
+        (`moved_from`) và phải báo khách thời điểm mới. Lỗi `slot_busy`: khung đó đã kín lịch, CHƯA đặt; báo khách và
+        hỏi khách chọn một giờ trong `free`, khách chọn giờ nào thì gọi lại với giờ đó (khách vẫn muốn giờ cũ thì
+        gọi lại đúng giờ cũ)."""
         phone = phone_of(runtime, phone_ref)
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT để gọi lại. Xin khách SĐT rồi truyền phone_ref."})
-        return await call("schedule__callback", runtime, customer_phone=phone, callback_at=callback_at,
-                          note=pii.restore(note, vault_of(runtime)))
+        earlier = tool_calls(runtime.state.get("messages", []))
+        busy = await _busy_slot(callbacks, callback_at, earlier)
+        if busy:
+            return dump(busy, runtime)
+        result = await run("schedule__callback", customer_phone=phone, callback_at=callback_at,
+                           note=pii.restore(note, vault_of(runtime)))
+        if callbacks is not None and isinstance(result, dict) and result.get("callback_id"):
+            booked = [r["callback_id"] for _t, name, _a, r in earlier if name == "schedule__callback" and r.get("callback_id")]
+            callbacks.booked(result["callback_id"], replaces=booked[-1] if booked else None)
+        return dump(result, runtime)
 
     @tool("handoff__transfer")
     async def handoff_transfer(brief: HandoffBrief, runtime: ToolRuntime[CallContext, CallState]) -> str:

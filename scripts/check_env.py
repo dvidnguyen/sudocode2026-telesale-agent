@@ -274,6 +274,29 @@ def accounts(users: dict | None, gate: bool) -> None:
         ok(msg)
 
 
+def google() -> None:
+    """MCP ngoài (điểm thưởng): Google Calendar / Google Sheets. Optional; only says what is set, never the values."""
+    print("Google Calendar / Google Sheets (MCP ngoài, tuỳ chọn)")
+    groups = (("Google Calendar", "npx", ("GOOGLE_SERVICE_ACCOUNT_KEY", "GOOGLE_CALENDAR_ID")),
+              ("Google Sheets", "uvx", ("SERVICE_ACCOUNT_PATH", "GOOGLE_PRICE_SHEET_ID")))
+    for label, command, keys in groups:
+        missing = [k for k in keys if not os.environ.get(k)]
+        key_file = os.environ.get(keys[0])
+        if len(missing) == len(keys):
+            print(f"  · {label}: chưa cấu hình (bỏ qua được)")
+        elif missing:
+            warn(f"{label}: thiếu {', '.join(missing)}")
+        elif not Path(key_file).expanduser().is_file():
+            warn(f"{label}: {keys[0]} trỏ tới file không tồn tại")
+        elif not shutil.which(command):
+            warn(f"{label}: chưa có lệnh {command}")
+        else:
+            ok(f"{label}: đủ biến, file key có")
+    sync = os.environ.get("GOOGLE_CALENDAR_SYNC", "off")
+    print(f"    GOOGLE_CALENDAR_SYNC={sync} (on = lịch gọi lại lên lịch team) · "
+          f"CALLBACK_SLOT_CHECK={os.environ.get('CALLBACK_SLOT_CHECK', 'on')}")
+
+
 def ports() -> None:
     print("Cổng")
     api_port = int(os.environ.get("API_PORT", "8000"))
@@ -291,6 +314,7 @@ def main() -> None:
     choice = providers(saved, root, args.ping)
     rag(choice)
     accounts(users, ui.get("AUTH_REQUIRED", "false").lower() == "true")
+    google()
     ports()
     print()
     if failed:

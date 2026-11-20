@@ -22,7 +22,7 @@ from core.mcp.proxies import MemoryProxy
 from core.mcp.servers import local_servers
 from core.memory.connect import MemoryDB
 from core.memory.tests.conftest import pool, schema_uri  # noqa: F401 (fixtures)
-from mcp_servers.catalog.server import build_server as catalog_server
+from mcp_servers.catalog.server import btc_servers
 from mcp_servers.memory.server import build_server as memory_server
 from tests.fakes import StreamToolCalls
 
@@ -71,7 +71,7 @@ def check(brief: dict, model: RecordingModel) -> None:
 
 async def test_agent_over_in_memory_servers(schema_uri):  # noqa: F811
     extractor = GenericFakeChatModel(messages=iter([AIMessage(json.dumps(EXTRACTED, ensure_ascii=False))]))
-    specs = {"catalog": catalog_server(load_btc_tools()), "memory": memory_server(uri=schema_uri, extractor=extractor)}
+    specs = {**btc_servers(load_btc_tools()), "memory": memory_server(uri=schema_uri, extractor=extractor)}
     model = model_for_two_calls()
     with MCPClient(specs, timeout_s=30) as mcp:
         agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
@@ -90,7 +90,7 @@ async def test_agent_over_in_memory_servers(schema_uri):  # noqa: F811
 async def test_agent_over_stdio_subprocesses(schema_uri):  # noqa: F811
     model = model_for_two_calls()
     with MCPClient(local_servers(env_overrides={"HARNESS_POSTGRES_URI": schema_uri}), timeout_s=90) as mcp:
-        assert mcp.servers() == ["catalog", "memory"]
+        assert mcp.servers() == ["catalog", "order", "memory"]
         agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
                           decider=FakeDecider(), mcp=mcp)
         brief, _ = await two_calls(agent, model)
@@ -106,7 +106,7 @@ async def test_end_call_queues_the_write_when_memory_is_down_and_sweep_replays_i
     monkeypatch.setattr("app.PENDING_FILE", queue)
     monkeypatch.setattr("app.queue_pending", lambda call: pending.queue_pending(call, queue))
     extractor = GenericFakeChatModel(messages=iter([AIMessage(json.dumps(EXTRACTED, ensure_ascii=False))] * 2))
-    specs = {"catalog": catalog_server(load_btc_tools()), "memory": memory_server(uri=schema_uri, extractor=extractor)}
+    specs = {**btc_servers(load_btc_tools()), "memory": memory_server(uri=schema_uri, extractor=extractor)}
     model = model_for_two_calls()
     with MCPClient(specs, timeout_s=30) as mcp:
         agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,

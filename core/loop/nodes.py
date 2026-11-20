@@ -6,7 +6,7 @@ import asyncio
 import logging
 import time
 
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, RemoveMessage, SystemMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, RemoveMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import Runnable
 from langgraph.runtime import Runtime
 
@@ -127,9 +127,22 @@ def make_perceive():
     return perceive
 
 
-FORCEABLE_TOOLS = ("schedule__callback",)  # tools the guard may force on a regeneration (not order__create: consent)
+# Tools the guard may force on a regeneration (not order__create: consent). order__update (dev J073: "em đang làm thủ
+# tục trả hàng" twice with no call) goes through the approve checkpoint like any call, so a forced call the customer
+# did not ask for is refused there (`update_requested`).
+FORCEABLE_TOOLS = ("schedule__callback", "order__update")
 JUDGED_KINDS = ("unbooked",)  # layer-1 findings that Jev confirms or clears when the verify checkpoint is "on"
 JUDGE_GUARD_TIMEOUT_S = 1.5  # Jev slower than this: the layer-1 finding stands (fail closed on the rule, not open)
+
+
+def _refused_slot(messages: list, tool: str) -> bool:
+    """The calendar refused a callback time in this turn (`slot_busy`): forcing the tool now would let the model pick
+    a slot from `free` the customer never agreed to, so the regeneration asks instead."""
+    if tool != "schedule__callback":
+        return False
+    last_human = max((i for i, m in enumerate(messages) if isinstance(m, HumanMessage)), default=-1)
+    return any(isinstance(m, ToolMessage) and m.name == tool and '"slot_busy"' in str(m.content)
+               for m in messages[last_human + 1:])
 
 
 def make_guard(attempts: int = 1, judge: Judge | None = None):
@@ -187,7 +200,7 @@ def make_guard(attempts: int = 1, judge: Judge | None = None):
         if tried < attempts:
             # a callback said to be booked but not booked: the regeneration must call the tool (gpt-4.1-mini kept
             # writing "em đặt lịch…" after the note alone, dev J094)
-            force = next((t for t in found.get("unbooked") or [] if t in FORCEABLE_TOOLS), "")
+            force = next((t for t in found.get("unbooked") or [] if t in FORCEABLE_TOOLS and not _refused_slot(messages, t)), "")
             return {"messages": [RemoveMessage(id=reply.id)], "guard_note": guard.note(found),
                     "guard_attempts": tried + 1, "guard_force_tool": force, "guard_events": events}
         meta = {**reply.response_metadata, "fallback": "guard", "guard": sorted(found)}

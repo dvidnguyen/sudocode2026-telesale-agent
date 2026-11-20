@@ -40,7 +40,7 @@ Ba nhóm, không trộn lẫn:
 │   ├── feedback/          `python -m core.feedback`: nhập phản hồi có đồng ý (mapping cuộc ↔ outcome episode + metadata chấm)
 │   ├── knowledge_gap.py   `python -m core.knowledge_gap`: duyệt lỗ hổng kiến thức (propose → review → publish)
 │   └── btc_tools.py       Nạp mock tools tham chiếu của BTC (`eval/mock_tools.py`), không sửa
-├── mcp_servers/           Hai MCP server (C.3): catalog/ bọc tool BTC, memory/ bọc long-term memory
+├── mcp_servers/           MCP server (C.3): catalog/ bọc tool BTC, order/ tool đơn hàng (trạng thái chung qua core/btc_state.py), memory/ long-term memory, knowledge/ RAG chính sách
 ├── simulator/             Sinh hội thoại C-A (sim-batch, sim-sample, sim-preflight), audio/ (lời nói, TTS, ground truth ASR),
 │                          quality_report, validate_facts, journey_drafts. Đọc BTC qua SIM_DATA_ROOT, data team ở data/
 ├── data/                  Data team tự tạo (data/README.md): customer_journey_final.csv, persona_profiles.json,

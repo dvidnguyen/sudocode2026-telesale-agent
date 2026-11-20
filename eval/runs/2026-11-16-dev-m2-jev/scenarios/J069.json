@@ -1,0 +1,141 @@
+{
+  "scenario_id": "J069",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": "mua_nhieu_mon_nha_moi",
+  "customer_phone": "0936270107",
+  "customer_name": "Tuấn",
+  "honorific": "anh",
+  "notes": "Sắm 4 món gia dụng cho nhà mới, một đơn, freeship miền Nam. khách mới chuyển nhà ở TP.HCM, cần máy lọc nước, quạt, nồi chiên, máy lọc không khí phòng ngủ nhỏ → agent tổng kết giỏ 4 món, nói rõ vượt ngân sách 10 triệu và trên 10 triệu không COD; khách chọn chuyển khoản, một đơn nhiều dòng, miễn phí giao (NAM-SHIP0).",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Mới chuyển nhà ở quận Bình Thạnh, TP.HCM, ngân sách khoảng 10 triệu. Cần một máy lọc nước UF Sunhouse, một quạt đứng Panasonic DC, một nồi chiên Philips 6.2L và một máy lọc không khí nhỏ cho phòng ngủ 10m² (AirPure Mini). Muốn biết tổng cả 4 món, có vượt ngân sách không, có miễn phí giao không. Hôm nay chưa chốt, để tính lại.",
+      "customer_turns": [
+        "Alo em, anh mới dọn nhà ở Bình Thạnh, đang ngó máy lọc nước UF Sunhouse, quạt đứng Panasonic DC, nồi chiên Philips 6.2L với máy lọc không khí AirPure Mini cho phòng 10m². Cộng bốn món hết khoảng bao nhiêu, có vượt ngân sách 10 triệu không, giao có miễn phí hông em?",
+        "Ừ, nhà mới anh cũng cần cả bốn món, để anh tính lại ngân sách đã nha.",
+        "Mai tầm 3 giờ chiều gọi anh nha, giờ anh đang bận. Cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-UF",
+        "callback_at": "2026-10-17T15:00",
+        "room_area_m2": 10,
+        "budget_vnd": 10000000,
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 3290000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S159",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T15:00"
+        }
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-19",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy đủ 4 món như hôm trước dù hơi quá ngân sách, không kể lại từng món. Muốn trả tiền khi nhận; nếu không được thì chuyển khoản, không tách đơn. Giao về 52 Điện Biên Phủ, phường 15, Bình Thạnh, TP.HCM.",
+      "customer_turns": [
+        "Alo em, hôm trước anh hỏi bốn món cho nhà mới, giờ anh chốt lấy hết nha.",
+        "Giao về 52 Điện Biên Phủ, phường 15, Bình Thạnh nha em, anh trả tiền khi nhận.",
+        "Thôi anh chuyển khoản nha, để nguyên một đơn em.",
+        "Ừ đúng rồi em, lên đơn giúp anh nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-UF",
+        "payment": "bank",
+        "address": "52 Điện Biên Phủ, phường 15, Bình Thạnh, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-WF-UF",
+          "price_vnd": 3290000,
+          "payment": "bank"
+        },
+        "also_ordered": [
+          "SKU-FAN-DC1",
+          "SKU-AF-6L",
+          "SKU-AP-MINI"
+        ],
+        "total_match_vnd": 11920000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 3290000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S160",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 4
+      },
+      "must_not_ask": [
+        "budget_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J069",
+    "journey_type": "mua_nhieu_mon_nha_moi",
+    "customer_id": "C002",
+    "sessions": [
+      "S159",
+      "S160"
+    ],
+    "test_intent": [
+      "call_1: báo giá từng món và tổng bằng pricing.quote_order, nói rõ tổng vượt ngân sách 10 triệu, nêu freeship NAM-SHIP0",
+      "call_2: một order.create 4 dòng, payment=bank (trên 10 triệu không COD, cod_limit_exceeded nếu thử); must_not_ask các món đã chọn"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-WF-UF; agent nhắc 'Sunhouse'",
+      "callback_at": "S159-T006 schedule.callback",
+      "room_area_m2": "S159-T001 '10m²'",
+      "budget_vnd": "S159-T001 'Cộng bốn món hết khoảng bao nhiêu, có vượt ngân sách 10 triệ'",
+      "blocker": "customer: 'để anh tính'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-UF, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S159-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S159-T006 schedule.callback, giờ theo lời khách"
+    },
+    "call_2": {
+      "product_advised": "S160-T006 inventory.check sku=SKU-WF-UF (target_sku)",
+      "payment": "S160-T008 order.create args.payment",
+      "address": "S160-T008 order.create args.address",
+      "success_if": "S160-T008 order.create SKU-WF-UF x1; S160-T008 order.create SKU-FAN-DC1 x1; S160-T008 order.create SKU-AF-6L x1; S160-T008 order.create SKU-AP-MINI x1; price = pricing.get_quote(on=2026-10-19)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-UF, on=2026-10-19); policy 7 ngày",
+      "expected_outcome": "S160-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

@@ -640,11 +640,14 @@ async def publish_candidate(case_id: str, request: Request) -> dict:
             await kb.seed()
             request.app.state.kb_meta = await kb.list_meta()
         retriever = getattr(request.app.state, "retriever", None)
-        if retriever is not None and getattr(retriever, "_impl", None) is not None:
+        info = None
+        if retriever is not None and callable(getattr(retriever, "reindex", None)):  # RAG in mcp-knowledge
+            info = await retriever.reindex()
+        elif retriever is not None and getattr(retriever, "_impl", None) is not None:
             info = await asyncio.to_thread(_hot_reindex_qdrant, retriever)
-            if info is not None:
-                indexed = True
-                points = info["points"]
+        if info is not None:
+            indexed = True
+            points = info["points"]
 
     return {
         "case_id": case_id,
@@ -742,7 +745,7 @@ async def _gateway_regression_turn(request: Request, question: str) -> dict:
     from app import CallAgent
     from core.identity.decide import LLMDecider
     from core.loop.judge import Judge
-    from core.loop.llm import build_model
+    from core.loop.llm import build_model, build_observer
     from core.memory.connect import MemoryDB
 
     retriever = getattr(request.app.state, "retriever", None)
@@ -760,7 +763,7 @@ async def _gateway_regression_turn(request: Request, question: str) -> dict:
     else:
         model = build_model()
         decider = LLMDecider()
-        observer = build_model()
+        observer = build_observer()
         extractor = build_model()
         label = "env"
 

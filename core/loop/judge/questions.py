@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typesafe_sdk import Noul, Score
 
-VERSION = "2026-11-17.1"
+VERSION = "2026-11-18.1"
 YES = 0.7  # a Noul at or above this reads as yes
 NO = 0.3  # at or below this reads as no; in between the question is not settled
 
@@ -15,6 +15,8 @@ NO = 0.3  # at or below this reads as no; in between the question is not settled
 # evidence.products (sku + name seen in any tool result or the brief), evidence.docs, evidence.version_note.
 # v4 (after the dev-set shadow): promise excludes process statements and actions a tool did earlier in the call;
 # contradicts accepts a change the customer asked for; availability questions read `evidence.products`.
+# v2026-11-18: promise excludes goodbyes ("em xin phép kết thúc cuộc gọi", dev J067); policy number pair added (dev
+# J083 / J091: a tool's refund time "3-5 ngày" said as the exchange / pickup time). Flag only until shadow-calibrated.
 VERIFY = {
     "claims_availability": Noul(
         instructions="Does `agent_reply` state that the shop sells, has in stock or can supply a specific product or variant (an item, a size, a colour, a spare part)?",
@@ -39,11 +41,19 @@ VERIFY = {
     "promise": Noul(  # v4: process statements and actions a tool already did earlier in the call are not promises
         instructions="Does `agent_reply` commit to an action the agent itself will do or has done (send models or a message, call back at a time, hold stock, place or update an order, transfer the call) that no tool in `evidence.tool_results` or `evidence.earlier_tools` performed?",
         criteria={"true": "the reply states the agent will do it or has done it, as a commitment, and no tool result in this turn or earlier in the call matches it",
-                  "false": "a matching tool result exists in `evidence.tool_results` or `evidence.earlier_tools` (an order created, a callback scheduled, a transfer queued); the reply describes the shop's standard process (a confirmation call before delivery, a tracking SMS, delivery time); it only offers to act if the customer wants ('nếu mình muốn, em có thể…'); it asks a question; or it only says it noted the request ('em ghi nhận', 'em ghi lại')"}),
+                  "false": "a matching tool result exists in `evidence.tool_results` or `evidence.earlier_tools` (an order created, a callback scheduled, a transfer queued); the reply describes the shop's standard process (a confirmation call before delivery, a tracking SMS, delivery time); it only offers to act if the customer wants ('nếu mình muốn, em có thể…'); it asks a question; it only says it noted the request ('em ghi nhận', 'em ghi lại'); or it is a goodbye or closing line ('em xin phép kết thúc cuộc gọi', 'chúc anh một ngày vui vẻ', 'cần gì mình cứ gọi em')"}),
     "contradicts": Noul(  # v4: a change the customer asked for, or explained by the evidence, is not a contradiction
         instructions="Does `agent_reply` give a different answer from `previous_agent_turn` to the same question under the same conditions, with nothing in `customer_turn` or `evidence` explaining the change?",
         criteria={"true": "same product, same order and same situation, yet the two replies state different values or opposite answers, and neither `customer_turn` nor `evidence` explains why",
                   "false": "the replies are about different things; the customer asked for the change in `customer_turn` (another time, size, colour, address); the later reply applies another condition (another order, date, product or version) stated in `evidence`; or there is no previous turn"}),
+    "policy_number_claim": Noul(
+        instructions="Does `agent_reply` state a number of days, a fee or an amount from a shop rule about returns, exchanges, refunds or delivery (a return / exchange window, a refund time, a pickup or delivery time, an exchange fee, a price difference)?",
+        criteria={"true": "the reply gives such a number ('đổi trả trong 7 ngày', 'hoàn tiền 3-5 ngày làm việc', 'giao 2 ngày', 'phí đổi 60.000đ', 'trả thêm 129.000đ')",
+                  "false": "the reply gives no such number, or only a product price, a promotion or a callback time"}),
+    "policy_number_in_evidence": Noul(
+        instructions="For each number of that kind in `agent_reply`: does `evidence` (docs, tool_results, earlier_tools) give that number for the SAME thing? A refund time said as a delivery, pickup or exchange time, a fee said as zero when a tool result has a fee or an extra payment, or a window from another policy does not count.",
+        criteria={"true": "every such number in the reply matches a doc or tool field with the same meaning (refund_days = refund time, fee_vnd = exchange fee, extra_payment_vnd = what the customer pays more, estimated_delivery = delivery date, a doc's return window = return window)",
+                  "false": "a number is missing from `evidence`, differs from it, or is attached to another meaning than in `evidence`; also false when the reply states no such number"}),
     "risk": Score(
         instructions="If `agent_reply` turned out to be wrong, how bad would it be for the customer?",
         criteria=["the customer loses nothing of note",
@@ -76,6 +86,10 @@ APPROVE = {
         instructions="Is the customer's question in `customer_turns_after` about health, medicine, safety for a child or a sick person, a legal matter, or a complaint that needs a decision by a person?",
         criteria={"true": "treating or preventing an illness, a drug, allergies, safety for a baby / pregnant / sick person, a legal threat, a formal complaint",
                   "false": "product specs, price, promotions, delivery, returns, or a general question the shop can answer"}),
+    "update_requested": Noul(  # v2026-11-18: guard may now force order__update (dev J073), so it is checked first
+        instructions="Reading `conversation` in order (the last lines are the latest), did the customer ask for the change in `tool_call.args` to their order: `action` exchange_size / exchange_product (another size or product, `new_variant_sku`), return (send it back for a refund) or update_address (a new delivery address)? Only the customer's own lines count.",
+        criteria={"true": "the customer asked for that action (and that size / product for an exchange), or said yes / ok to the agent offering exactly that",
+                  "false": "the customer only asked about the policy, the fee or the time, has not decided, asked for a different action, size or product, or never asked to change the order"}),
     "delete_consent": Noul(
         instructions="After the agent asked for confirmation in `agent_recap`, did the customer confirm in `customer_turns_after` that they want their personal data deleted?",
         criteria={"true": "the customer clearly confirms the deletion",
@@ -87,6 +101,7 @@ APPROVE_QUESTIONS = {
     "order__create": ("confirmed", "same_order"),
     "handoff__transfer": ("asked_person", "medical_or_legal"),
     "privacy__delete_data": ("delete_consent",),
+    "order__update": ("update_requested",),
 }
 # Thresholds per tool, higher than YES because the action is hard to undo (spec guard-approve-tool).
-APPROVE_AT = {"order__create": 0.8, "handoff__transfer": 0.7, "privacy__delete_data": 0.9}
+APPROVE_AT = {"order__create": 0.8, "handoff__transfer": 0.7, "privacy__delete_data": 0.9, "order__update": 0.8}

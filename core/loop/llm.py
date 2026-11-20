@@ -22,6 +22,33 @@ def provider_name(provider: str | None = None) -> str:
     return name
 
 
+def observer_choice() -> tuple[str, str]:
+    """(provider, model) of the observer: `HARNESS_OBSERVER_PROVIDER` / `HARNESS_OBSERVER_MODEL`, else the agent's.
+
+    The observer labels the turn (intent, questions, policy claims, facts used) that HR, RQR and CCR are computed
+    from. On the agent's own model the agent grades itself, and an agent tuned on those numbers learns what its own
+    extractor misses. Set another model family for evals (docs/eval/observer-split-2026-11-19.md)."""
+    load_env_file()
+    provider = provider_name(optional_env("HARNESS_OBSERVER_PROVIDER", "") or None)
+    model = optional_env("HARNESS_OBSERVER_MODEL", "") or get_provider_config(provider).model  # type: ignore[arg-type]
+    return provider, model
+
+
+def observer_label() -> str:
+    return "/".join(observer_choice())
+
+
+def observer_is_agent() -> bool:
+    """True when the observer runs on the agent's own provider and model (self-labelled metrics)."""
+    return observer_label() == model_label()
+
+
+def build_observer() -> BaseChatModel:
+    """Chat model of the observer role (see `observer_choice`)."""
+    provider, model = observer_choice()
+    return build_model(provider, model)
+
+
 def model_label(provider: str | None = None, model: str | None = None) -> str:
     """`<provider>/<model>` for logs and traces (no secrets)."""
     name = provider_name(provider)

@@ -62,6 +62,7 @@ async def test_config_store_round_trips_the_runtime_document(pool):
 
 
 def test_runtime_config_from_env_and_validation(monkeypatch):
+    monkeypatch.setenv("HARNESS_OBSERVER_PROVIDER", "")  # a developer's .env may split the observer (not what this checks)
     monkeypatch.setenv("HARNESS_PROVIDER", "openai")
     monkeypatch.setenv("OPENAI_MODEL", "gpt-5.4-mini")
     monkeypatch.setenv("HARNESS_JUDGE", "shadow")

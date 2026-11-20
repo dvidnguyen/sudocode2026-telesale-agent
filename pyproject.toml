@@ -47,14 +47,14 @@ py-modules = ["app"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["config", "config.*", "core", "core.*", "gateway", "gateway.*", "simulator", "simulator.*"]
+include = ["config", "config.*", "core", "core.*", "eval", "eval.runners", "gateway", "gateway.*", "simulator", "simulator.*"]
 exclude = ["core.*.tests*","simulator.tests*"]
 
 [tool.setuptools.package-data]
 "core.speech" = ["lexicon.json"]
 
 [tool.pytest.ini_options]
-testpaths = ["simulator/tests", "core/memory/tests", "core/auth/tests", "core/kb/tests", "core/llm_registry/tests", "core/loop/tests", "core/loop/judge/tests", "core/identity/tests", "core/speech/tests", "core/asr/tests", "core/voice/tests", "core/normalization/tests", "core/input_processing/tests", "mcp_servers", "tests", "experiments/normalization/tests"]
+testpaths = ["simulator/tests", "core/memory/tests", "core/auth/tests", "core/kb/tests", "core/llm_registry/tests", "core/ops/tests", "core/integrations/tests", "core/loop/tests", "core/loop/judge/tests", "core/identity/tests", "core/speech/tests", "core/asr/tests", "core/voice/tests", "core/normalization/tests", "core/input_processing/tests", "mcp_servers", "tests", "experiments/normalization/tests"]
 asyncio_mode = "auto"
 pythonpath = ["."]
 

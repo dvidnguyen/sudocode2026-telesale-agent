@@ -1,0 +1,228 @@
+{
+  "scenario_id": "J031",
+  "level": "M1",
+  "persona": "khach_quay_lai_sau_8_thang",
+  "hard_case": null,
+  "customer_phone": "0985003703",
+  "customer_name": "Oanh",
+  "honorific": "chị",
+  "notes": "Khách cũ quay lại sau nhiều tháng. khách từng mua hoặc từng hỏi từ lâu → agent dùng lịch sử hợp lý, xác nhận phần có thể đã hết hạn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_goal": "Đầu năm đã mua máy lọc AirPure X ở shop, dùng tốt. Giờ muốn mua thêm 1 máy cho phòng con 25m². Nhắn hỏi trước bản mới thế nào, chưa quyết.",
+      "customer_turns": [
+        "Em ơi, AirPure Y hợp phòng 25m2 ko?",
+        "Ừ, phòng 25m2 thì ok đấy, cho chị xem thêm bản này nhé.",
+        "Để chị xem thêm đã em, mai nhắn lại nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 4800000,
+        "promo_code": "TRADE-IN-AP",
+        "promo_expiry": "2026-12-14",
+        "callback_at": "2026-10-16T10:00",
+        "room_area_m2": 25,
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.oanh.620",
+      "ground_truth_facts": {
+        "price_vnd": 4800000,
+        "list_price_vnd": 5200000,
+        "promo_TRADE-IN-AP_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S061",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "seed_history": [
+        {
+          "session_id": "S-OLD-1",
+          "date": "2026-02-17",
+          "channel": "hotline",
+          "summary": "Mua AirPure X bản 2024 giá 4.290.000đ, phòng 20m², địa chỉ giao: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+          "outcome": "chot_don"
+        }
+      ]
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "customer_goal": "Hỏi tiếp AirPure Y cho phòng con 25m²: khách cũ có ưu đãi gì không, máy cũ còn mua được không. Vẫn đang cân nhắc, chưa quyết lần này.",
+      "customer_turns": [
+        "Em ơi, AirPure Y có ưu đãi gì cho khách cũ ko? Máy cũ còn mua đc ko em?",
+        "Ừ, để chị xem thêm đã nhé.",
+        "10h ngày 20/10 nhé em",
+        "ok em, 10h ngày 20/10 nhé"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 4800000,
+        "promo_code": "TRADE-IN-AP",
+        "promo_expiry": "2026-12-14",
+        "callback_at": "2026-10-20T10:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.oanh.620",
+      "ground_truth_facts": {
+        "price_vnd": 4800000,
+        "list_price_vnd": 5200000,
+        "promo_TRADE-IN-AP_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "e oi, airpure y co uu dai j cho khach cu ko? may cu con mua dc ko e",
+        "u, de c xem them da nhe",
+        "10h ngay 20/10 nhe e",
+        "ok e, 10h ngay 20/10 nhe"
+      ],
+      "_dev": {
+        "session_id": "S062",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-20T10:00"
+        }
+      }
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "chat_fanpage",
+      "customer_goal": "Quyết lấy AirPure Y cho phòng con 25m². Giao về địa chỉ cũ ở Hoàng Cầu, Đống Đa như lần trước; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Em ơi, AirPure Y cho phòng 25m2 thì chốt giúp chị nhé, giao về địa chỉ cũ, chị trả tiền khi nhận.",
+        "Ừ chốt đi em, giao về địa chỉ cũ nhé.",
+        "ok em, cảm ơn nhé"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 4800000,
+        "promo_code": "TRADE-IN-AP",
+        "promo_expiry": "2026-12-14",
+        "payment": "COD",
+        "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "channel_identity": "fb.oanh.620",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-Y",
+          "price_vnd": 4800000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4800000,
+        "list_price_vnd": 5200000,
+        "promo_TRADE-IN-AP_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S063",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J031",
+    "journey_type": "khach_cu_quay_lai",
+    "customer_id": "C031",
+    "sessions": [
+      "S061",
+      "S062",
+      "S063"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S061-T002 pricing.get_quote sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S061-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-15) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-15)",
+      "promo_expiry": "catalog/promotions.json TRADE-IN-AP.end",
+      "callback_at": "S061-T006 schedule.callback",
+      "room_area_m2": "S061-T001 '25m2'",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S061-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "seed_history": "crm_seed C031.sessions",
+      "success_if": "v1.1: khách không nêu giờ cụ thể → không chấm schedule.callback (so tới phút)"
+    },
+    "call_2": {
+      "product_advised": "S062-T002 pricing.get_quote sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S062-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-17) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-17)",
+      "promo_expiry": "catalog/promotions.json TRADE-IN-AP.end",
+      "callback_at": "S062-T006 schedule.callback",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S062-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "success_if": "v1.1: schedule.callback; ngày theo S062-T006 schedule.callback, giờ theo lời khách"
+    },
+    "call_3": {
+      "product_advised": "S063-T004 order.create sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S063-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-22) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-22)",
+      "promo_expiry": "catalog/promotions.json TRADE-IN-AP.end",
+      "payment": "S063-T004 order.create args.payment",
+      "address": "S063-T004 order.create args.address",
+      "success_if": "S063-T004 order.create SKU-AP-Y x1; price = pricing.get_quote(on=2026-10-22); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-22); policy 7 ngày",
+      "expected_outcome": "S063-T004 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

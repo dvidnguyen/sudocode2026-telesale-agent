@@ -1,0 +1,10 @@
+Chỉ số                                Baseline      Hệ thống
+Repeat-Question Rate (%)                     -          18.8
+Context Carryover Rate (%)                   -          61.3
+Task Success Rate (%)                        -          70.0
+Hallucination Rate giá&KM (%)                -           0.0
+Số lượt TB / cuộc                            -          4.24
+TSR riêng ca khó (%)                                    60.0
+Vi phạm guardrail (số ca)                    -             0
+Latency: {"n_turns": 89, "warning": "Cần ≥ 100 lượt để p95 có ý nghĩa", "ttft": {"n": 89, "p50_ms": 188, "p95_ms": 2128}, "total": {"n": 89, "p50_ms": 3344, "p95_ms": 7793}, "ttfa": null, "call_brief": {"n": 11, "p50_ms": 41, "p95_ms": 90}}
+→ eval/runs/2026-11-19-observer-deepseek/report.json
