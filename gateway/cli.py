@@ -13,7 +13,7 @@ from uuid import uuid4
 from app import CallAgent
 from config.env import load_env_file
 from core.loop.knowledge import RETRIEVERS, QdrantRetriever
-from core.loop.llm import build_model
+from core.loop.llm import build_observer
 from core.mcp.client import MCPClient
 from core.mcp.proxies import KnowledgeProxy
 from core.mcp.servers import local_servers, rag_via, tool_timeout_s
@@ -39,7 +39,7 @@ async def run(args: argparse.Namespace) -> None:
         if via_mcp:
             retriever = KnowledgeProxy(mcp, variant=args.rag)
         async with open_db() as db:  # short-term checkpoint; long-term memory goes through mcp-memory
-            agent = CallAgent(db, retriever=retriever, observer=build_model(), mcp=mcp)
+            agent = CallAgent(db, retriever=retriever, observer=build_observer(), mcp=mcp)
             identity = {k: v for k, v in (("phone", args.phone), ("zalo_id", args.zalo_id), ("fb_id", args.fb_id)) if v}
             await agent.start_call(session_id, identity, args.on)
             c5 = None

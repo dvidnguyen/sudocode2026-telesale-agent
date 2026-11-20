@@ -30,6 +30,16 @@ from core.usage import of_message
 
 log = logging.getLogger(__name__)
 
+
+def observe_version() -> str:
+    """Short hash of this file (prompt, rules, validators): the measuring instrument. It goes into every eval trace
+    (`_observer_version`); numbers from two versions are not comparable, and the instrument is not changed in the
+    same round as the agent (docs/eval/eval-protocol.md)."""
+    import hashlib
+    from pathlib import Path
+
+    return hashlib.sha1(Path(__file__).read_bytes()).hexdigest()[:8]
+
 PROFILE_SLOTS = tuple(FACT_TTL_DAYS)
 FACT_KEYS = PROFILE_SLOTS + CALL_FACTS  # what `facts` may contain
 SLOTS = PROFILE_SLOTS + EPISODE_SLOTS + ("phone", "name", "khac")

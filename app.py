@@ -104,6 +104,7 @@ class CallAgent:
         observer: BaseChatModel | None = None,
         mcp: MCPClient | None = None,
         judge: Judge | None = None,
+        callbacks=None,
     ):
         # One catalog session: tools, identification and the brief see the same CRM and orders.
         self.mcp = mcp or in_memory_client()
@@ -119,7 +120,9 @@ class CallAgent:
         self._filler_i: dict[str, int] = {}  # session_id → fillers said so far (rotation)
         self._meters: dict[str, UsageMeter] = {}  # session_id → LLM token usage per role (`usage`)
         # baseline_no_memory never sees memory__search either.
-        tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled)
+        # callbacks: Google Calendar hooks (gateway only, `core.integrations.calendar_sync.CallbackHooks`); None in eval
+        tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled,
+                                                                  callbacks=callbacks)
         self.graph = build_graph(
             model=model, tools=tools, checkpointer=db.checkpointer, crm=self.crm, decider=decider,
             retriever=retriever, brief_tools=self.btc_tools, client=self.mcp, judge=self._judge,

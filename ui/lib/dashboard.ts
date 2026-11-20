@@ -40,6 +40,16 @@ export type OpsSummary = {
     c5: { total: number; by_status: Record<string, number>; by_source: Record<string, number>; error?: string }
     knowledge_gaps: { total: number; approved: number; pending: number; by_category: Record<string, number>; error?: string }
   }
+  integrations?: {
+    google_calendar: {
+      configured: boolean; server: string; sync: boolean; slot_check: boolean
+      events?: { synced: number; moved: number; failed: number; retrying: number }
+    }
+    google_sheets: {
+      configured: boolean; server: string; checked_at: string | null; error: string | null
+      counts: { match: number; mismatch: number; missing: number; extra: number; unreadable: number } | null
+    }
+  }
 }
 
 export type EvalRunRef = { name: string; date: string | null; n_scenarios: number | null; has_baseline: boolean; note: string | null }

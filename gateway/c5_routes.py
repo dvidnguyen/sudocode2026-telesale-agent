@@ -745,7 +745,7 @@ async def _gateway_regression_turn(request: Request, question: str) -> dict:
     from app import CallAgent
     from core.identity.decide import LLMDecider
     from core.loop.judge import Judge
-    from core.loop.llm import build_model
+    from core.loop.llm import build_model, build_observer
     from core.memory.connect import MemoryDB
 
     retriever = getattr(request.app.state, "retriever", None)
@@ -763,7 +763,7 @@ async def _gateway_regression_turn(request: Request, question: str) -> dict:
     else:
         model = build_model()
         decider = LLMDecider()
-        observer = build_model()
+        observer = build_observer()
         extractor = build_model()
         label = "env"
 

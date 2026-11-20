@@ -32,7 +32,8 @@ from core import usage
 from core.identity import resolve
 from core.loop.nodes import ProviderUnavailable
 from core.loop.observe import turn_messages
-from core.loop.llm import model_label
+from core.loop.llm import model_label, observer_label
+from core.loop.observe import observe_version
 from core.loop.prompts import PLAYBOOK_VERSION
 from core.memory import LongTermMemory
 from core.memory.config import CHANNELS, FACT_TTL_DAYS, OUTCOMES
@@ -272,6 +273,8 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                            "customer_text_norm": seen if (text and seen != text) else None,
                            "playbook_version": PLAYBOOK_VERSION if i == 1 else None,
                            "model": model_label() if i == 1 else None,
+                           "observer_model": observer_label() if i == 1 else None,
+                           "observer_version": observe_version() if i == 1 else None,
                            "tokens": _tokens(turn_msgs, usage.diff(_usage(agent, session), before)),
                            "route": (state.get("route") or {}).get("intent"),
                            "retrieval": state.get("retrieval") or None,

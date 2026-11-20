@@ -134,6 +134,7 @@ function OpsBody({ data }: { data: OpsSummary }) {
     ...(["regenerate", "fallback", "flag"] as const).map((a) => ({ label: GUARD_TEXT[a], value: String(tk.guard[a]), alert: a === "fallback" && tk.guard[a] > 0 })),
     { label: "Ticket QA đang mở / tổng", value: tk.c5.error ? "lỗi đọc" : `${tk.c5.by_status.open ?? 0} / ${tk.c5.total}`, alert: (tk.c5.by_status.open ?? 0) > 0 },
     { label: "Lỗ hổng kiến thức chờ duyệt / tổng", value: tk.knowledge_gaps.error ? "lỗi đọc" : `${tk.knowledge_gaps.pending} / ${tk.knowledge_gaps.total}`, alert: tk.knowledge_gaps.pending > 0 },
+    ...integrationRows(data.integrations),
   ]
 
   return (
@@ -312,4 +313,28 @@ function OpsBody({ data }: { data: OpsSummary }) {
       </Card>
     </>
   )
+}
+
+
+/** Google Calendar (callbacks on the team calendar) and Google Sheets (price list vs catalog) rows. */
+function integrationRows(g: OpsSummary["integrations"]): { label: string; value: string; alert: boolean }[] {
+  if (!g) return []
+  const cal = g.google_calendar
+  const sheet = g.google_sheets
+  const server = (s: string, configured: boolean) => (!configured ? "chưa cấu hình" : s === "ready" ? null : s === "starting" ? "đang kết nối" : s)
+  const calState = server(cal.server, cal.configured)
+  const ev = cal.events
+  const rows = [{
+    label: "Google Calendar: lịch gọi lại đã lên lịch team",
+    value: calState ?? (!cal.sync ? "đồng bộ đang tắt" : ev ? `${ev.synced + ev.moved}${ev.retrying + ev.failed ? ` · lỗi ${ev.retrying + ev.failed}` : ""}` : "0"),
+    alert: Boolean(calState && cal.configured) || Boolean(ev && ev.failed > 0),
+  }]
+  const sheetState = server(sheet.server, sheet.configured)
+  const c = sheet.counts
+  rows.push({
+    label: "Google Sheets: bảng giá lệch catalog",
+    value: sheetState ?? (sheet.error ? (sheet.error === "no_tab" ? "chưa có tab bang_gia" : `lỗi ${sheet.error}`) : c ? `${c.mismatch + c.missing + c.extra + c.unreadable} / ${c.match + c.mismatch + c.missing + c.unreadable}` : "chưa kiểm"),
+    alert: Boolean(c && c.mismatch + c.missing + c.extra + c.unreadable > 0) || Boolean(sheet.error),
+  })
+  return rows
 }

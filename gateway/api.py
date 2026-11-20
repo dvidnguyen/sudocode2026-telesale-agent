@@ -37,6 +37,8 @@ from gateway.c5_routes import close_c5_runtime, open_c5_runtime
 from gateway.c5_routes import router as c5_router
 from gateway.call_routes import router as call_router
 from gateway.dashboard_routes import router as dashboard_router
+from gateway.integration_routes import close_integrations, open_integrations
+from gateway.integration_routes import router as integration_router
 from gateway.knowledge_routes import router as knowledge_router
 from gateway.voice_routes import router as voice_router
 from gateway.models_routes import set_prices
@@ -111,6 +113,7 @@ async def _agent(app: FastAPI, runtime: RuntimeConfig) -> AsyncIterator[None]:
                     extractor=build_model(r["extractor"].provider, r["extractor"].model),
                     judge=Judge(mode="off", model=cfg.judge.model, verify_mode=cfg.judge.verify, approve_mode=cfg.judge.approve),
                     memory_enabled=cfg.switches.memory_enabled, retriever=retrievers[rag], mcp=mcp,
+                    callbacks=getattr(app.state, "callbacks", None),
                 )
                 agent.harness_filler = cfg.switches.filler
                 app.state.agent, app.state.runtime, app.state.retriever = agent, cfg, retrievers[rag]
@@ -152,10 +155,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await open_c5_runtime(app)
         runtime = await load_runtime(app)
         set_prices(app.state, await app.state.models.list(), runtime)
+        await open_integrations(app, pool)  # Google Calendar / Sheets in the background; off without settings
         try:
             async with _agent(app, runtime):
                 yield
         finally:
+            await close_integrations(app)
             await close_c5_runtime(app)
 
 
@@ -173,6 +178,7 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.state.c5_root = None
     app.state.regression_turn = None
     app.state.ops = None  # OpsStore, opened by the lifespan (Dashboard tables)
+    app.state.google = app.state.callbacks = app.state.callback_mirror = app.state.price_check = None
     app.state.role_prices = {}
     app.state.pings = {}  # provider name → last ping result
     app.state.retriever = getattr(agent, "_retriever", None) if agent is not None else None  # Tri thức "Thử tìm"
@@ -184,6 +190,7 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.include_router(qa_router)
     app.include_router(voice_router)
     app.include_router(dashboard_router)
+    app.include_router(integration_router)
 
     @app.exception_handler(AuthError)
     async def auth_error(_: Request, exc: AuthError) -> JSONResponse:

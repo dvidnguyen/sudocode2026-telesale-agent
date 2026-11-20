@@ -58,6 +58,34 @@ def in_memory_client() -> MCPClient:
     return MCPClient(btc_servers(load_btc_tools())).start()
 
 
+async def _busy_slot(callbacks, callback_at: str, earlier: list) -> dict | None:
+    """`slot_busy` result when the team calendar is full at `callback_at` (Google Calendar, part C), else None.
+    No calendar, a time out of hours (BTC moves it), a time the customer kept after hearing it is full, or any
+    calendar error: None, the booking goes on as without the integration."""
+    calendar = getattr(callbacks, "calendar", None)
+    if calendar is None:
+        return None
+    if any(name == "schedule__callback" and r.get("error") == "slot_busy" and r.get("requested") == callback_at
+           for _t, name, _a, r in earlier):
+        return None  # told it is full, the customer still wants it
+    from core.integrations import slots
+
+    try:
+        start = slots.local(callback_at)
+        if not slots.open_at(start):
+            return None
+        busy = await calendar.busy(*slots.window(start))
+    except Exception:
+        return None
+    if slots.is_free(start, busy, callbacks.capacity):
+        return None
+    free = [t.strftime("%Y-%m-%dT%H:%M") for t in slots.free_slots(start, busy, callbacks.capacity)]
+    return {"error": "slot_busy", "requested": callback_at, "free": free,
+            "detail": "Khung giờ này bên em đã kín lịch gọi lại, chưa đặt lịch. Báo khách và hỏi khách chọn một giờ "
+                      "trong `free`; khách chọn giờ nào thì gọi lại tool với giờ đó. Khách vẫn muốn đúng giờ cũ thì gọi "
+                      "lại tool đúng giờ cũ. Không nói là đã đặt lịch."}
+
+
 UNKNOWN_SKU = ("Mã này không có trong catalog (mã sai, KHÔNG phải hết hàng). Gọi catalog__search theo tên mẫu khách "
                "nói để lấy đúng SKU rồi tra lại; không báo khách là hết hàng.")
 
@@ -180,9 +208,10 @@ def stated_qty(texts: list[str]) -> tuple[set[int], str] | None:
     return allowed, said[-1][1]
 
 
-def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[BaseTool]:
+def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks=None) -> list[BaseTool]:
     """Tools over `client` (`in_memory_client()` when None). `memory=True` adds `memory__search` (needs the
-    `memory` server on the client)."""
+    `memory` server on the client). `callbacks`: `core.integrations.calendar_sync.CallbackHooks` (gateway only):
+    `schedule__callback` checks the team Google Calendar for a free slot and tells the mirror about a moved booking."""
     client = client or in_memory_client()
 
     def on_of(runtime: ToolRuntime[CallContext, CallState]) -> str:
@@ -500,12 +529,22 @@ def build_tools(client: MCPClient | None = None, memory: bool = False) -> list[B
         """Đặt lịch gọi lại. Gọi ngay trong lượt khách nêu thời điểm (kể cả câu ngắn "10h sáng mai nha"), một lần
         cho mỗi thời điểm. Lịch chỉ tồn tại khi tool trả `callback_id`: chưa gọi thì không nói "đã đặt / đã ghi lịch".
         Khách nói khoảng giờ ("3-5h chiều") thì đặt mốc đầu. Nếu rơi vào ngày nghỉ/ngoài giờ, lịch bị dời
-        (`moved_from`) và phải báo khách thời điểm mới."""
+        (`moved_from`) và phải báo khách thời điểm mới. Lỗi `slot_busy`: khung đó đã kín lịch, CHƯA đặt; báo khách và
+        hỏi khách chọn một giờ trong `free`, khách chọn giờ nào thì gọi lại với giờ đó (khách vẫn muốn giờ cũ thì
+        gọi lại đúng giờ cũ)."""
         phone = phone_of(runtime, phone_ref)
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT để gọi lại. Xin khách SĐT rồi truyền phone_ref."})
-        return await call("schedule__callback", runtime, customer_phone=phone, callback_at=callback_at,
-                          note=pii.restore(note, vault_of(runtime)))
+        earlier = tool_calls(runtime.state.get("messages", []))
+        busy = await _busy_slot(callbacks, callback_at, earlier)
+        if busy:
+            return dump(busy, runtime)
+        result = await run("schedule__callback", customer_phone=phone, callback_at=callback_at,
+                           note=pii.restore(note, vault_of(runtime)))
+        if callbacks is not None and isinstance(result, dict) and result.get("callback_id"):
+            booked = [r["callback_id"] for _t, name, _a, r in earlier if name == "schedule__callback" and r.get("callback_id")]
+            callbacks.booked(result["callback_id"], replaces=booked[-1] if booked else None)
+        return dump(result, runtime)
 
     @tool("handoff__transfer")
     async def handoff_transfer(brief: HandoffBrief, runtime: ToolRuntime[CallContext, CallState]) -> str:

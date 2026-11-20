@@ -34,7 +34,8 @@ from core.loop.knowledge import RETRIEVERS, QdrantRetriever  # noqa: E402
 from core.mcp.servers import rag_via  # noqa: E402
 from config.env import required_env  # noqa: E402
 from core.loop.llm import model_label  # noqa: E402
-from core.loop.llm import build_model  # noqa: E402
+from core.loop.llm import build_observer, observer_is_agent, observer_label  # noqa: E402
+from core.loop.observe import observe_version  # noqa: E402
 from eval.runners.run_scenarios import CONFIGS, file_logger, load_scenarios, production_agents, run_all  # noqa: E402
 
 
@@ -94,7 +95,11 @@ async def amain(args: argparse.Namespace) -> int:
         log(f"!! no scenario in {args.scenarios}")
         return 2
     run_id = args.run_id or time.strftime("%Y%m%d-%H%M%S")
-    log(f"== run_id={run_id} config={args.config} scenarios={len(scenarios)} rag={args.rag} model={model_label()} out={args.out}")
+    log(f"== run_id={run_id} config={args.config} scenarios={len(scenarios)} rag={args.rag} model={model_label()} "
+        f"observer={observer_label()} out={args.out}")
+    if observer_is_agent():
+        log("!! observer = model của agent: intent, câu hỏi và claim chính sách do chính agent tự trích, nên HR / RQR / CCR "
+            "tự chấm. Đặt HARNESS_OBSERVER_PROVIDER (và HARNESS_OBSERVER_MODEL) sang model khác họ trước khi dùng số đo.")
     try:  # preflight: Postgres (checkpoints, memory) must be up, or every scenario crashes at once
         import psycopg
 
@@ -103,8 +108,13 @@ async def amain(args: argparse.Namespace) -> int:
     except Exception as exc:
         log(f"!! Postgres không kết nối được ({type(exc).__name__}): bật Docker (`docker start telesale-postgres`) rồi chạy lại.")
         return 3
+    from eval import protocol  # noqa: E402
+
+    protocol.register(Path(args.scenarios), out=str(args.out), config=args.config, observer=observer_label(),
+                      instrument=observe_version(), model=model_label(), judge=os.environ.get("HARNESS_JUDGE", "off"),
+                      n_scenarios=len(scenarios), log=log)
     retriever = make_retriever(args.rag, log)
-    make_agent = production_agents(retriever=retriever, observer=build_model())
+    make_agent = production_agents(retriever=retriever, observer=build_observer())
     c5 = None
     if args.c5_synthetic:
         from core.c5 import C5Pipeline
@@ -116,6 +126,13 @@ async def amain(args: argparse.Namespace) -> int:
     finally:
         if c5:
             await c5.close()
+    if rows:
+        fell = [r for r in rows if r.get("_note_source") not in (None, "llm")]
+        if fell:  # the observer model failed on these turns: their labels are rules only, which changes HR / RQR / CCR
+            log(f"!! observer: {len(fell)}/{len(rows)} lượt không trích được bằng model (lùi về luật, note_source=llm_failed); "
+                "nhãn các lượt này khác hẳn, xem trace trước khi tin số đo.")
+        else:
+            log(f"== observer: {len(rows)}/{len(rows)} lượt trích bằng model ({observer_label()}, bộ đo {observe_version()})")
     return 0 if rows else 1
 
 

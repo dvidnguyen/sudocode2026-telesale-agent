@@ -46,9 +46,13 @@ class RuntimeConfig:
         """What the harness does today with `.env` alone: one model for every chat role."""
         provider = optional_env("HARNESS_PROVIDER", "deepseek").strip().lower()
         model = status(provider)["default_model"] if provider in PROVIDERS else ""
+        roles = {r: Role(provider, model) for r in ROLES}
+        obs_provider = optional_env("HARNESS_OBSERVER_PROVIDER", "").strip().lower()
+        if obs_provider in PROVIDERS:  # the observer labels the turn the metrics come from: another model than the agent
+            roles["observer"] = Role(obs_provider, optional_env("HARNESS_OBSERVER_MODEL", "") or status(obs_provider)["default_model"])
         mode = optional_env("HARNESS_JUDGE", "off").lower()
         return cls(
-            roles={r: Role(provider, model) for r in ROLES},
+            roles=roles,
             judge=JudgeRole(optional_env("TYPESAFE_MODEL", "jev-1.14.0"), optional_env("HARNESS_JUDGE_VERIFY", mode).lower(),
                             optional_env("HARNESS_JUDGE_APPROVE", mode).lower()),
             switches=Switches(memory_enabled=True, rag=optional_env("HARNESS_RAG", "sparse_colbert"),

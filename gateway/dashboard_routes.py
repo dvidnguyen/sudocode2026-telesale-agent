@@ -15,6 +15,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from core.ops import issues
+from gateway.integration_routes import status as integration_status
 from eval.runners import cost as run_cost
 from eval.runners.score import ROWS, dig
 from gateway.deps import optional_user
@@ -107,6 +108,7 @@ async def ops(request: Request, days: int = Query(7, ge=1, le=90)) -> dict:
     qa, c5 = getattr(request.app.state, "qa_store", None), getattr(request.app.state, "c5_store", None)
     out["tickets"]["c5"] = await issues.qa_counts(qa.pool) if qa is not None else issues.c5_counts()
     out["tickets"]["knowledge_gaps"] = await issues.gap_counts_pg(c5) if c5 is not None else issues.gap_counts()
+    out["integrations"] = await integration_status(request.app)
     return out
 
 
