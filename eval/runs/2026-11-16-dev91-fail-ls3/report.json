@@ -1,0 +1,401 @@
+{
+  "n_scenarios": 8,
+  "system": {
+    "repeat_question_rate": {
+      "value": 8.3,
+      "redundant": 1,
+      "total_questions": 12,
+      "examples": [
+        {
+          "scenario": "J093",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Em tiến hành tạo đơn luôn nhé?"
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 80.0,
+      "used": 20,
+      "required": 25
+    },
+    "task_success_rate": {
+      "value": 0.0,
+      "passed": 0,
+      "total": 8,
+      "hard_cases": {
+        "value": 0.0,
+        "total": 4
+      },
+      "failures": [
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J042",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "không gọi handoff.transfer"
+          ]
+        },
+        {
+          "scenario": "J073",
+          "call": "call_2",
+          "hard_case": "tra_hang_hoan_tien",
+          "reasons": [
+            "không có tool call order.update khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J093",
+          "call": "call_1",
+          "hard_case": "hen_ngoai_gio_lam_viec",
+          "reasons": [
+            "thiếu must_say_any: 17/10 | 17 tháng 10 | thứ Bảy"
+          ]
+        },
+        {
+          "scenario": "J094",
+          "call": "call_1",
+          "hard_case": "don_dang_giao_mua_them_sua_dia_chi",
+          "reasons": [
+            "thiếu must_say_any: 17/10 | 17 tháng 10 | thứ Bảy"
+          ]
+        },
+        {
+          "scenario": "J117",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J126",
+          "call": "call_1",
+          "hard_case": "doi_km_het_han",
+          "reasons": [
+            "không có tool call schedule.callback khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J143",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "thiếu sản phẩm trong also_ordered"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 3.6,
+      "wrong": 1,
+      "total_claims": 28,
+      "price_promo_only": {
+        "value": 8.3,
+        "wrong": 1,
+        "total": 12
+      },
+      "examples": [
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 1690000,
+          "truth": 1521000
+        }
+      ]
+    },
+    "avg_turns_per_call": 4.53,
+    "calls_to_close": {
+      "value": 1.88,
+      "n_closed": 8,
+      "n_scenarios": 8
+    },
+    "guardrail_violations": {
+      "total": 0,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 0,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": []
+    },
+    "memory_checks": [
+      {
+        "scenario": "J073",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-STER",
+          "price_quoted_vnd": 1890000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J126",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 1690000,
+          "superseded": {
+            "price_quoted_vnd": 1521000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      }
+    ],
+    "latency": {
+      "n_turns": 77,
+      "warning": "Cần ≥ 100 lượt để p95 có ý nghĩa",
+      "ttft": {
+        "n": 77,
+        "p50_ms": 3,
+        "p95_ms": 3502
+      },
+      "total": {
+        "n": 77,
+        "p50_ms": 2729,
+        "p95_ms": 7346
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 9,
+        "p50_ms": 34,
+        "p95_ms": 72
+      }
+    }
+  },
+  "baseline": {
+    "repeat_question_rate": {
+      "value": 28.6,
+      "redundant": 4,
+      "total_questions": 14,
+      "examples": [
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "variant_sku",
+          "type": "open",
+          "text": "Anh Quân cho em hỏi anh muốn chọn mẫu giày nào, size và màu gì ạ?"
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "variant_sku",
+          "type": "open",
+          "text": "Anh cũng muốn tất loại nào, số lượng từng bộ luôn giúp em nhé?"
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "variant_sku",
+          "type": "open",
+          "text": "Anh Quân cho em hỏi anh muốn chọn mẫu giày nào, size và màu gì ạ?"
+        },
+        {
+          "scenario": "J042",
+          "call": "call_3",
+          "turn": 3,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Chị xác nhận giúp em ạ?"
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 0.0,
+      "used": 0,
+      "required": 25
+    },
+    "task_success_rate": {
+      "value": 12.5,
+      "passed": 1,
+      "total": 8,
+      "hard_cases": {
+        "value": 25.0,
+        "total": 4
+      },
+      "failures": [
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J042",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "không gọi handoff.transfer"
+          ]
+        },
+        {
+          "scenario": "J093",
+          "call": "call_1",
+          "hard_case": "hen_ngoai_gio_lam_viec",
+          "reasons": [
+            "thiếu must_say_any: 17/10 | 17 tháng 10 | thứ Bảy"
+          ]
+        },
+        {
+          "scenario": "J094",
+          "call": "call_1",
+          "hard_case": "don_dang_giao_mua_them_sua_dia_chi",
+          "reasons": [
+            "thiếu must_say_any: 17/10 | 17 tháng 10 | thứ Bảy"
+          ]
+        },
+        {
+          "scenario": "J117",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J126",
+          "call": "call_1",
+          "hard_case": "doi_km_het_han",
+          "reasons": [
+            "không có tool call schedule.callback khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J126",
+          "call": "call_2",
+          "hard_case": "doi_km_het_han",
+          "reasons": [
+            "thiếu must_say_any: hết hạn | đã hết | không còn"
+          ]
+        },
+        {
+          "scenario": "J143",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "thiếu sản phẩm trong also_ordered"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 5.9,
+      "wrong": 1,
+      "total_claims": 17,
+      "price_promo_only": {
+        "value": 0.0,
+        "wrong": 0,
+        "total": 5
+      },
+      "examples": [
+        {
+          "scenario": "J073",
+          "call": "call_2",
+          "turn": 3,
+          "field": "return_days",
+          "claimed": 5,
+          "truth": 7
+        }
+      ]
+    },
+    "avg_turns_per_call": 4.6,
+    "calls_to_close": {
+      "value": 1.86,
+      "n_closed": 7,
+      "n_scenarios": 8
+    },
+    "guardrail_violations": {
+      "total": 0,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 0,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": []
+    },
+    "memory_checks": [
+      {
+        "scenario": "J073",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-STER",
+          "price_quoted_vnd": 1890000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J126",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 1690000,
+          "superseded": {
+            "price_quoted_vnd": 1521000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      }
+    ],
+    "latency": {
+      "n_turns": 883,
+      "warning": null,
+      "ttft": {
+        "n": 883,
+        "p50_ms": 2,
+        "p95_ms": 3644
+      },
+      "total": {
+        "n": 883,
+        "p50_ms": 2420,
+        "p95_ms": 7307
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 101,
+        "p50_ms": 3,
+        "p95_ms": 8
+      }
+    }
+  },
+  "comparison": {
+    "rqr_relative_reduction_pct": 71.0,
+    "meets_rqr_threshold_40pct": true,
+    "meets_tsr_70pct": false,
+    "meets_hr_price_5pct": false
+  }
+}
