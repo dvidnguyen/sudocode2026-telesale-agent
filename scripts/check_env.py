@@ -190,7 +190,9 @@ def providers(saved_runtime: dict | None, root_env: dict[str, str], do_ping: boo
         if p.key_env is None:
             continue
         roles = need.get(name)
-        if roles and not has_key(name):
+        if name == "vllm":
+            print(f"  · {p.label}: API key tùy chọn; kiểm tra kết nối bằng --ping")
+        elif roles and not has_key(name):
             bad(f"{p.label}: thiếu {p.key_env}, đang cần cho {', '.join(roles)}", f"điền {p.key_env} vào .env rồi restart harness-api")
         elif roles:
             ok(f"{p.label}: có {p.key_env} (dùng cho {', '.join(roles)})")
@@ -203,7 +205,7 @@ def providers(saved_runtime: dict | None, root_env: dict[str, str], do_ping: boo
             if res["ok"]:
                 ok(f"{p.label}: ping {res['ms']} ms, {len(res['models'])} model")
             elif roles:
-                bad(f"{p.label}: ping lỗi {res['error']}", "key sai / hết hạn / hết tiền: thay key trong .env")
+                bad(f"{p.label}: ping lỗi {res['error']}", "kiểm tra endpoint, kết nối và quyền truy cập")
             else:
                 warn(f"{p.label}: ping lỗi {res['error']}")
     if not judge_on:
@@ -213,14 +215,15 @@ def providers(saved_runtime: dict | None, root_env: dict[str, str], do_ping: boo
 
 
 def consolidation(root_env: dict[str, str]) -> None:
-    """end_call writes memory inside the mcp-memory subprocess with `build_model()`: `HARNESS_PROVIDER` of `.env`, not
-    the extractor role of the Models page. Its env is filtered (core/mcp/servers.py PASS_ENV: DEEPSEEK_* only), so
-    for these values the subprocess reads the `.env` file itself; a key exported only in the shell does not reach it."""
+    """Check the model used for the memory consolidation subprocess."""
     from core.llm_registry.providers import PROVIDERS
 
     provider = root_env.get("HARNESS_PROVIDER", "deepseek").strip().lower() or "deepseek"
     if provider not in PROVIDERS or PROVIDERS[provider].kind != "chat":
-        bad(f"HARNESS_PROVIDER={provider!r} trong .env không hợp lệ", "đặt openai hoặc deepseek")
+        bad(f"HARNESS_PROVIDER={provider!r} trong .env không hợp lệ", "đặt openai, deepseek hoặc vllm")
+        return
+    if provider == "vllm":
+        ok("ghi memory cuối cuộc (mcp-memory): vllm qua tunnel riêng; API key tùy cấu hình server")
         return
     key_env = PROVIDERS[provider].key_env or ""
     has = bool(root_env.get(key_env, "").strip()) or (provider == "deepseek" and bool(os.environ.get(key_env, "").strip()))

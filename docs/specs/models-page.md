@@ -37,6 +37,7 @@ Thứ tự ưu tiên: DB `runtime` → `.env` (`HARNESS_PROVIDER`, `OPENAI_MODEL
 |---|---|---|---|---|
 | openai | `OPENAI_API_KEY` | `OPENAI_BASE_URL` / api.openai.com | `GET /v1/models` | có, lọc tiền tố gpt-, o |
 | deepseek | `DEEPSEEK_API_KEY` | `DEEPSEEK_BASE_URL` / api.deepseek.com | `GET /models` | có |
+| vllm | `VLLM_API_KEY` nếu server yêu cầu | `VLLM_BASE_URL` / `http://127.0.0.1:18000/v1` | `GET /models` | có, theo ID server |
 | typesafe | `TYPESAFE_API_KEY` | SDK | `AsyncTypeSafeClient` `GET /models` | có |
 | local | — | — | luôn ok | bge-m3 |
 

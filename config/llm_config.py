@@ -6,7 +6,7 @@ from typing import Literal
 
 from config.env import int_env, list_env, number_env, optional_env
 
-ProviderName = Literal["openai", "openai2", "deepseek"]
+ProviderName = Literal["openai", "openai2", "deepseek", "vllm"]
 LLMRole = Literal["customer", "agent"]
 
 
@@ -43,6 +43,13 @@ def get_provider_config(provider: ProviderName) -> ProviderConfig:
             model=optional_env("DEEPSEEK_MODEL", "deepseek-v4-flash"),
             temperature=_optional_temperature("DEEPSEEK_TEMPERATURE", 0.3),
             max_output_tokens=int_env("DEEPSEEK_MAX_OUTPUT_TOKENS", 2000),
+        ),
+        "vllm": ProviderConfig(
+            provider="vllm",
+            api_key_env="VLLM_API_KEY",
+            model=optional_env("VLLM_MODEL", "Qwen/Qwen2.5-14B-Instruct-AWQ"),
+            temperature=0,
+            max_output_tokens=int_env("VLLM_MAX_OUTPUT_TOKENS", 2000),
         ),
     }
     return configs[provider]

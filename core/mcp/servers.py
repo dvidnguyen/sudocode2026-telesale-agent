@@ -16,11 +16,12 @@ from config.env import optional_env
 
 ROOT = Path(__file__).resolve().parents[2]
 PASS_ENV = ("HARNESS_POSTGRES_URI", "HARNESS_POSTGRES_POOL_SIZE", "DEEPSEEK_API_KEY", "DEEPSEEK_BASE_URL",
-            "DEEPSEEK_MODEL", "DEEPSEEK_THINKING", "SIM_DATA_ROOT", "MCP_MEMORY_WRITE_LOG", "PATH", "HOME")
+            "DEEPSEEK_MODEL", "DEEPSEEK_THINKING", "HARNESS_PROVIDER", "HARNESS_AGENT_TEMPERATURE",
+            "SIM_DATA_ROOT", "MCP_MEMORY_WRITE_LOG", "PATH", "HOME")
 
 
 def _spec(module: str, env_overrides: dict[str, str] | None = None) -> StdioServerParameters:
-    env = {k: v for k, v in os.environ.items() if k in PASS_ENV or k.startswith("DEEPSEEK_")}
+    env = {k: v for k, v in os.environ.items() if k in PASS_ENV or k.startswith(("DEEPSEEK_", "OPENAI_", "VLLM_"))}
     env["PYTHONPATH"] = str(ROOT)
     env["LANGSMITH_TRACING"] = "false"
     if os.environ.get("LANGSMITH_TRACING", "").lower() == "true":  # traced run: the memory server's consolidate joins

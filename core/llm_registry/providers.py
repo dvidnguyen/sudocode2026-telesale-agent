@@ -30,6 +30,7 @@ class Provider:
 PROVIDERS: dict[str, Provider] = {
     "openai": Provider("openai", "OpenAI", "OPENAI_API_KEY", "OPENAI_BASE_URL", "https://api.openai.com/v1", "OPENAI_MODEL", "gpt-5.4-mini", "chat"),
     "deepseek": Provider("deepseek", "DeepSeek", "DEEPSEEK_API_KEY", "DEEPSEEK_BASE_URL", "https://api.deepseek.com", "DEEPSEEK_MODEL", "deepseek-v4-flash", "chat"),
+    "vllm": Provider("vllm", "vLLM (self-hosted)", "VLLM_API_KEY", "VLLM_BASE_URL", "http://127.0.0.1:18000/v1", "VLLM_MODEL", "Qwen/Qwen2.5-14B-Instruct-AWQ", "chat"),
     "typesafe": Provider("typesafe", "TypeSafe (Jev)", "TYPESAFE_API_KEY", "TYPESAFE_BASE_URL", "https://api.typesafe.ai", "TYPESAFE_MODEL", "jev-1.14.0", "judge"),
     "local": Provider("local", "Local (máy này)", None, None, "", None, "bge-m3", "embedding"),
 }
@@ -45,7 +46,7 @@ def chat_like(names: list[str]) -> list[str]:
 
 def has_key(name: str) -> bool:
     p = PROVIDERS[name]
-    return p.key_env is None or bool(os.environ.get(p.key_env, "").strip())
+    return p.key_env is None or name == "vllm" or bool(os.environ.get(p.key_env, "").strip())
 
 
 def base_url(name: str) -> str:
@@ -64,11 +65,12 @@ async def _openai_compatible_models(name: str) -> list[str]:
     p = PROVIDERS[name]
     key = os.environ.get(p.key_env or "", "")
     async with httpx.AsyncClient(timeout=PING_TIMEOUT_S) as client:
-        r = await client.get(f"{base_url(name).rstrip('/')}/models", headers={"Authorization": f"Bearer {key}"})
+        headers = {"Authorization": f"Bearer {key}"} if key else {}
+        r = await client.get(f"{base_url(name).rstrip('/')}/models", headers=headers)
         r.raise_for_status()
         data = r.json().get("data") or []
     names = [str(m.get("id")) for m in data if m.get("id")]
-    return chat_like(names) or sorted(set(names))
+    return sorted(set(names)) if name == "vllm" else chat_like(names) or sorted(set(names))
 
 
 async def _typesafe_models() -> list[str]:

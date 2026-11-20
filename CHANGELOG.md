@@ -17,6 +17,8 @@
 ## [Unreleased]
 
 ### Added
+- Thêm provider `vllm` tương thích OpenAI cho Agent và Models registry, dùng endpoint riêng qua SSH tunnel; hỗ trợ chat và tool calling.
+- Thêm `GPU_VLLM`: dashboard local theo dõi GPU và process qua SSH, quản lý vLLM, model và log; không lưu credential trong source.
 - Trace LangSmith trọn một cuộc gọi trong một Thread (`core/tracing.py`, chỉ chạy khi `LANGSMITH_TRACING=true`):
   `call.start` (nhận diện + Call Brief nạp từ long-term memory), một run `turn` mỗi lượt khách nói (input câu khách
   nói, output câu khách nghe thật, gồm câu chờ của harness và "Dạ, " lượt chốt; bên trong là LangGraph và
