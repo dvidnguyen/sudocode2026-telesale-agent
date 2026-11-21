@@ -75,6 +75,8 @@ ssh -N -L 18000:127.0.0.1:8000 -p <ssh-port> <ssh-user>@<gpu-host>
 
 Trong `.env`, đặt `HARNESS_PROVIDER=vllm`, `VLLM_BASE_URL=http://127.0.0.1:18000/v1` và `VLLM_MODEL` bằng ID từ `GET /v1/models`. Nếu vLLM bật xác thực, đặt `VLLM_API_KEY` cùng giá trị. Tunnel không tự tạo khi chạy Agent; nếu Agent chạy trong container, localhost là của container đó và cần định tuyến riêng. Trên web, cấu hình runtime lưu trong DB ưu tiên hơn `.env`: chọn provider `vllm` và model trong trang Models. Không mở vLLM không xác thực ra Internet.
 
+Tùy chỉnh vLLM: `VLLM_MAX_OUTPUT_TOKENS` mặc định **512**, `VLLM_TIMEOUT` mặc định **120 giây**. `VLLM_TEMPERATURE` ghi đè `HARNESS_AGENT_TEMPERATURE`; nếu không khai biến này thì dùng nhiệt độ chung (mặc định 0), nếu khai rỗng thì không gửi tham số temperature. Tổng prompt và output vẫn phải nằm trong context mà server vLLM phục vụ. Các tùy chọn này đọc khi dựng model; khởi động lại gateway sau khi sửa.
+
 **GPU Manager:** cài dependency bằng `python -m pip install -r GPU_VLLM/BACKEND/requirements.txt`, rồi chạy `python -m uvicorn main:app --host 127.0.0.1 --port 8507` từ `GPU_VLLM/BACKEND/` và mở `http://127.0.0.1:8507`. Cấu hình SSH mặc định tùy chọn qua `BACKEND/.env` (`GPU_SSH_HOST`, `GPU_SSH_PORT`, `GPU_SSH_USERNAME`, `GPU_SSH_PASSWORD` hoặc private key); file này không được commit. Mật khẩu lưu trong file local là plaintext; ưu tiên SSH key và giới hạn quyền truy cập. Dashboard có quyền sử dụng credential SSH, chỉ bind localhost và không công khai.
 
 Kiểm tra môi trường trước khi chạy:
