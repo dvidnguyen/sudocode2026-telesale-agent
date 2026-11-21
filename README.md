@@ -473,7 +473,7 @@ Lệnh BTC chạy khi chấm (`BTC-Data-Vong1-TEAMS/README.md`, "Quy trình ch�
    python -m eval.runners.score --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --full runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json
    ```
 
-Bộ test riêng của team nằm ở `eval/testsets/test_v1/` (30 kịch bản, 74 cuộc, 381 lượt khách; 12 ca khó J051–J062). Thay `BTC-Data-Vong1-TEAMS/test_set/public_sample` bằng `eval/testsets/test_v1` trong các lệnh trên. Bộ này **đóng băng sau khi duyệt**: chỉ chạy để chấm vòng 0 / vòng 1, không đọc nhãn hay transcript khi chỉnh prompt / code; muốn thử nghiệm thì dùng `eval/testsets/dev/` (32 kịch bản còn lại) hoặc 7 mẫu BTC.
+Bộ test riêng của team nằm ở `eval/testsets/private_v1/` (30 kịch bản, 74 cuộc, 381 lượt khách; 12 ca khó J051–J062). Thay `BTC-Data-Vong1-TEAMS/test_set/public_sample` bằng `eval/testsets/test_v1` trong các lệnh trên. Bộ này **đóng băng sau khi duyệt**: chỉ chạy để chấm vòng 0 / vòng 1, không đọc nhãn hay transcript khi chỉnh prompt / code; muốn thử nghiệm thì dùng `eval/testsets/dev/` (32 kịch bản còn lại) hoặc 7 mẫu BTC.
 
 Theo gói cập nhật BTC 11/2026 (`mock_tools.py`, `reference_eval.py`, `tools.schema.json` chép đè vào `BTC-Data-Vong1-TEAMS/`): sau lượt khách cuối của mỗi cuộc, runner gửi thêm **một lượt agent với `customer_text` rỗng** để agent đọc lại đơn và gọi `order.create` (`--no-closing-turn` để tắt; harness thay chuỗi rỗng bằng `CLOSING_CUE` trong `core/loop/prompts.py`). Trace ghi `tool_calls[].result` nên script chấm nhận mã đơn tạo ở cuộc trước. Đơn từ 2 máy lọc không khí: agent báo giá bằng `pricing__quote_order` rồi tạo một đơn `order__create(lines=[...])`.
 

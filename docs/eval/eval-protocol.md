@@ -11,13 +11,13 @@
 
 ## 2. Tập kịch bản: vai trò và hiện trạng
 
-Vai trò ghi ở `eval/testsets/protocol.json`, khớp theo **mã băm nội dung** (`eval/protocol.py`), nên một bản sao đổi tên vẫn chung lịch sử.
+Tên theo vai trò (đổi 2026-11-20): `public` = tập công khai để sửa agent, `private_*` = tập giữ riêng để đo; các báo cáo cũ trong `docs/eval/` và `eval/runs/` vẫn dùng tên cũ (`dev`, `test_v1`, `test_v1_1`, `test_v2`). Vai trò ghi ở `eval/testsets/protocol.json`, khớp theo **mã băm nội dung** (`eval/protocol.py`), nên một bản sao đổi tên vẫn chung lịch sử.
 
 | Tập | Vai trò | Lý do |
 |---|---|---|
-| `dev` (91 journey) | **sửa** | Đọc từng ca, sửa agent theo đó |
-| `test_v1` (30) | đã dùng | Chạy hơn 9 vòng 09–17/11, ca thất bại đã dùng để sửa |
-| `test_v1_1` (40) = `test_v2` (40) | đã dùng | **Hai thư mục giống nhau từng byte** (cùng mã băm). `test_v1_1` chạy ở các vòng loopfix / newcode / jev (15–16/11) khi đang sửa |
+| `public` (91 journey, trước là `dev`) | **sửa** | Đọc từng ca, sửa agent theo đó |
+| `private_v1` (30, trước là `test_v1`) | đã dùng | Chạy hơn 9 vòng 09–17/11, ca thất bại đã dùng để sửa |
+| `private_v2` (40; gồm cả tập cũ `test_v1_1`, đã gộp 2026-11-20 vì giống nhau từng byte) | đã dùng | Bản đóng băng 16/11 của `test_v1_1`. `test_v1_1` chạy ở các vòng loopfix / newcode / jev (15–16/11) khi đang sửa |
 | *(tập báo cáo sạch)* | **chưa có** | Cần sinh mới, mục 2.1 |
 
 **Hệ quả cần nói thẳng khi trình bày:** số trên `test_v1`, `test_v1_1`, `test_v2` không phải ước lượng độc lập; số trên 10 journey dev dùng cho các đợt sửa J018 / J073 / J083 / J091 cũng vậy.

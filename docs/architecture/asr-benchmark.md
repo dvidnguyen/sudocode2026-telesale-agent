@@ -163,7 +163,7 @@ Cấp hội thoại: mỗi key, model chỉ cần đoán trúng một giá trị
 
 ## 4. Những điều số liệu chưa nói được
 
-- **Audio là TTS sạch.** Cuộc gọi thật có nhiễu và băng thông điện thoại, nên WER sẽ cao hơn. Bộ của BTC có 4/12 hội thoại nhiễu, nhưng audio D01–D04 chưa có trong repo.
+- **Audio là TTS sạch.** Cuộc gọi thật có nhiễu và băng thông điện thoại, nên WER sẽ cao hơn. Audio D01–D04 có ở `data/asr_btc/audio/` (WAV không vào git; bản gốc ở thư mục `D01-04` cạnh repo) nhưng cũng là TTS sạch của team theo đáp án BTC, không phải bản có nhiễu; BTC chỉ đánh dấu D02 là có nhiễu trong `BTC-Data-Vong1-TEAMS/asr/ground_truth.json`. Chưa có audio nhiễu nào.
 - **Tên sản phẩm được đọc theo kiểu Việt hóa** ("e pia y"), giống quy ước đáp án của BTC. Model nào viết theo kiểu tiếng Việt thì có lợi ở cột SKU.
 - **Chỉ có 1 SĐT** trong cả bộ, nên cột SĐT không có ý nghĩa thống kê.
 - **Thời gian của các dòng tham khảo bị nhiễu:** lúc chạy, máy dùng chung với session khác. Số đo lúc máy rảnh, trên nhóm chọn model, là: whisper.cpp turbo 3,6 s / phút, PhoWhisper-small (GPU) 2,8 s / phút, PhoWhisper-medium (GPU) 6,7 s / phút.
