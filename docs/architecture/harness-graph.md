@@ -181,7 +181,7 @@ sách bằng regex, câu hỏi theo dấu `?`), rồi một lần gọi model ch
 dùng. Địa chỉ khách vừa nói vào vault thành `[ADDRESS_n]`. Kết quả ở `state.turn_notes`; trace BTC đọc questions /
 claims / facts_used từ đây.
 
-**Cuối cuộc, `end_call` → `consolidate` (`core/memory/consolidate.py`, chạy trong `mcp-memory`)**: chỉ ghi khi khách
+**Cuối cuộc, `end_call` → `extract_call` (model vai `extractor`, chạy trong harness) → `consolidate` (`core/memory/consolidate.py`, ghi trong `mcp-memory`)**: chỉ ghi khi khách
 `known` và không tạm (SĐT chung chưa rõ ai thì không ghi). Sự kiện từ kết quả tool (sản phẩm, báo giá, đơn, đổi đơn,
 lịch gọi lại, chuyển máy), fact theo lượt (đổi ý trong cuộc → `set` rồi `supersede`), một lần gọi model cho tóm tắt,
 kết quả cuộc gọi, rào cản, câu hỏi còn mở. Khách chốt size / màu sau lần báo giá cuối thì mã biến thể được tra lại trong

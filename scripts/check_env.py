@@ -210,28 +210,8 @@ def providers(saved_runtime: dict | None, root_env: dict[str, str], do_ping: boo
                 warn(f"{p.label}: ping lỗi {res['error']}")
     if not judge_on:
         print("  · Jev (judge) đang tắt: không cần TYPESAFE_API_KEY")
-    consolidation(root_env)
+    print("  · ghi memory cuối cuộc: trích bằng vai extractor ở trên, server mcp-memory chỉ lưu (không gọi LLM)")
     return cfg.switches.rag
-
-
-def consolidation(root_env: dict[str, str]) -> None:
-    """Check the model used for the memory consolidation subprocess."""
-    from core.llm.providers import PROVIDERS
-
-    provider = root_env.get("HARNESS_PROVIDER", "deepseek").strip().lower() or "deepseek"
-    if provider not in PROVIDERS or PROVIDERS[provider].kind != "chat":
-        bad(f"HARNESS_PROVIDER={provider!r} trong .env không hợp lệ", "đặt openai, deepseek hoặc vllm")
-        return
-    if provider == "vllm":
-        ok("ghi memory cuối cuộc (mcp-memory): vllm qua tunnel riêng; API key tùy cấu hình server")
-        return
-    key_env = PROVIDERS[provider].key_env or ""
-    has = bool(root_env.get(key_env, "").strip()) or (provider == "deepseek" and bool(os.environ.get(key_env, "").strip()))
-    if has:
-        ok(f"ghi memory cuối cuộc (mcp-memory): {provider}, có {key_env} trong .env")
-    else:
-        bad(f"ghi memory cuối cuộc (mcp-memory) dùng {provider} theo HARNESS_PROVIDER của .env nhưng .env thiếu {key_env}",
-            f"điền {key_env} vào .env (không chỉ export trong shell), hoặc đổi HARNESS_PROVIDER")
 
 
 def rag(choice: str) -> None:

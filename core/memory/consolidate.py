@@ -5,7 +5,8 @@
   Two values of one slot in the same call → the later one supersedes the earlier (customer changed their mind).
 - LLM events (`source="llm"`): one model call over the masked transcript → products still being considered
   (ranked, with a reason), blockers, open questions, summary, outcome; profile facts only for slots the turn
-  notes did not cover.
+  notes did not cover. The call runs on the agent side (`extract_call`, the runtime's `extractor` role); the
+  result reaches `consolidate` as `extracted`, so the writer (in-process or the `mcp-memory` server) needs no model.
 - Outcome: tool results decide first (order → chot_don, handoff → chuyen_may, callback → hen_goi_lai), the
   model only when no tool settled it.
 Returns `ConsolidateResult`: every write as `{"key", "value", "op": set | supersede | delete, "source",
@@ -21,7 +22,7 @@ import json
 import re
 import unicodedata
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
@@ -341,6 +342,37 @@ async def extract(model: BaseChatModel, messages: list[BaseMessage], open_items:
     return out
 
 
+def skip_reason(customer: dict, messages: list[BaseMessage]) -> str | None:
+    """Why `consolidate` writes nothing the model is needed for: unconfirmed speaker or a deletion request."""
+    if not new_caller(customer) and (customer.get("status") != "known" or customer.get("provisional")):
+        return "not_known"
+    if any(name == DELETE_TOOL for _, name, _, _ in tool_calls(messages)):
+        return "delete"
+    return None
+
+
+async def extract_call(memory, model: BaseChatModel, *, session_id: str, customer: dict,
+                       messages: list[BaseMessage]) -> Extracted | None:
+    """End-of-call extraction on the agent side; None when `consolidate` will not need it (skipped, deletion
+    request, session already written). `memory`: `LongTermMemory` or `MemoryProxy` (reads only)."""
+    if skip_reason(customer, messages) or await memory.episodes.get(session_id) is not None:
+        return None
+    customer_id = customer.get("customer_id")
+    if new_caller(customer):  # registered at write time; earlier calls from this phone keep their open items
+        customer_id = await memory.new_customer_id(customer["phone"]) or customer_id
+    open_items = await memory.episodes.open_items(customer_id) if customer_id else []
+    config = getattr(memory.profile, "config", None) or MemoryConfig()
+    return await extract(model, messages, open_items, config)
+
+
+def extracted_to_dict(extracted: Extracted | None) -> dict | None:
+    return None if extracted is None else asdict(extracted)
+
+
+def extracted_from_dict(data: dict | None) -> Extracted | None:
+    return None if data is None else Extracted(**{k: v for k, v in data.items() if k in Extracted.__dataclass_fields__})
+
+
 def channel_of(identity: dict) -> str:
     """BTC channel from the gateway identity: fb → chat_fanpage, zalo → zalo_oa, else hotline."""
     if identity.get("fb_id"):
@@ -387,10 +419,14 @@ def new_caller(customer: dict) -> bool:
 
 @step("memory.consolidate", drop=("memory", "model", "messages"))
 async def consolidate(
-    memory: LongTermMemory, model: BaseChatModel, *, session_id: str, customer: dict, channel: str, on: str,
-    messages: list[BaseMessage], turn_notes: dict | None = None, vault: dict | None = None,
+    memory: LongTermMemory, model: BaseChatModel | None = None, *, session_id: str, customer: dict, channel: str,
+    on: str, messages: list[BaseMessage], turn_notes: dict | None = None, vault: dict | None = None,
+    extracted: Extracted | None = None,
 ) -> ConsolidateResult:
     """Write one call into long-term memory, or delete the customer's memory after a confirmed request (QT-06).
+
+    `extracted`: the agent-side extraction (`extract_call`). Without it, `model` extracts here (tests, scripts);
+    with neither, events and turn-note facts are written and the episode stays open for `core.memory.sweep`.
 
     `turn_notes`: `CallState.turn_notes` (facts per turn). `vault`: PII vault, so an `[ADDRESS_n]` token is
     stored and reported (writes list = BTC `memory_writes`) as the real address; messages keep the token.
@@ -413,7 +449,8 @@ async def consolidate(
                               "customer_id": customer_id})
         return result
     open_items = await memory.episodes.open_items(customer_id)
-    extracted = await extract(model, messages, open_items, memory.profile.config)
+    if extracted is None:
+        extracted = await extract(model, messages, open_items, memory.profile.config) if model is not None else Extracted()
     result.open_questions = extracted.open_questions
     result.open_questions_status = extracted.open_questions_status
     result.uncertain_cases = extracted.uncertain_cases

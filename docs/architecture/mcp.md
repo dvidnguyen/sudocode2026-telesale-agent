@@ -85,7 +85,7 @@ Pilot so sánh với cách cũ (một module, một process): `docs/eval/order-s
 
 ## 4. `mcp-memory` — `mcp_servers/memory/server.py`
 
-Bọc `core/memory` (profile, episodes, events, QT-06, consolidate). Lifespan mở một pool Postgres (`HARNESS_POSTGRES_URI`), tạo bảng nếu thiếu. Extractor LLM (DeepSeek) chạy **trong process server**, nên subprocess cần `DEEPSEEK_API_KEY` (`core/mcp/servers.py` truyền đúng các biến cần).
+Bọc `core/memory` (profile, episodes, events, QT-06, consolidate). Lifespan mở một pool Postgres (`HARNESS_POSTGRES_URI`), tạo bảng nếu thiếu. Server **không gọi LLM**: lần trích cuối cuộc chạy ở harness bằng model của vai `extractor` (`extract_call` trong `core/memory/consolidate.py`), kết quả gửi kèm trong `extracted`. Vì vậy subprocess không nhận key model nào (`core/mcp/servers.py` chỉ truyền URI Postgres, data root, đường dẫn log).
 
 | Tool | Loại | Dùng bởi |
 |---|---|---|
@@ -97,7 +97,7 @@ Bọc `core/memory` (profile, episodes, events, QT-06, consolidate). Lifespan m�
 | `memory__forgotten_on(customer_id)` | đọc | brief (QT-06) |
 | `memory__brief(customer_id, on, name, honorific)` | đọc | Call Brief **tính sẵn** từ bộ nhớ (`precomputed_parts`): cuộc trước, fact, sản phẩm đã báo, rào cản, `must_not_ask`; `freshness_checked: false`. UI / client khác dùng thẳng; harness dùng `build_brief` = phần này + CRM seed + giá / tồn kho hôm nay qua catalog |
 | `memory__search(customer_id, query, limit)` | đọc | **LLM** (tool duy nhất của memory mà agent được bind) |
-| `memory__consolidate(session_id, customer, channel, on, messages, turn_notes, address_map)` | ghi, có log | `end_call` |
+| `memory__consolidate(session_id, customer, channel, on, messages, turn_notes, address_map, extracted)` | ghi, có log | `end_call` |
 | `memory__forget(customer_id, on)` | ghi, có log | QT-06 |
 
 `messages` đi dưới dạng `messages_to_dict` của LangChain. `address_map` chỉ gồm token `[ADDRESS_n]` → chuỗi thật (để `profile_facts.address` lưu địa chỉ thật trong kho nội bộ, còn mọi text giữ token). Server chạy local cùng máy; nếu sau này tách máy thì đây là chỗ cần cân nhắc lại.
