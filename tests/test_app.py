@@ -9,10 +9,10 @@ from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import Field
 
 from app import CallAgent
-from core.loop.prompts import FILLERS
+from core.agent.prompts import FILLERS
 from core.identity.decide import Answer, FakeDecider
-from core.loop import guard
-from core.loop.knowledge import FakeRetriever, QdrantRetriever
+from core.agent import guard
+from core.knowledge.retriever import FakeRetriever, QdrantRetriever
 from core.memory.connect import MemoryDB
 from tests.fakes import StreamToolCalls
 
@@ -104,7 +104,7 @@ async def test_phone_typed_in_chat_identifies_before_agent_answers():
     assert (customer["status"], customer["customer_id"]) == ("known", "C017")
     assert "chị Hạnh" in system_prompt(model)  # same turn: identify ran before the agent
     # The typed phone went through the vault: token in the message, real number only in `pii`
-    # ("sdt" → "số điện thoại" is the text normaliser, core/loop/normalize.py).
+    # ("sdt" → "số điện thoại" is the text normaliser, core/agent/normalize.py).
     assert state["messages"][-2].text == "số điện thoại minh [PHONE_1] de minh goi hotline sau nhe"
     assert state["pii"] == {"[PHONE_1]": "0994893949"}
     assert "0994893949" not in "\n".join(str(m.content) for call in model.seen for m in call)
@@ -492,7 +492,7 @@ async def test_an_order_date_in_the_turn_puts_the_policy_version_in_the_prompt_a
 
 
 async def test_judge_in_shadow_mode_records_its_answers_in_the_turn_note_without_changing_the_reply():
-    from core.loop.judge import Judge
+    from core.agent.judge import Judge
 
     seen: list[dict] = []
 
@@ -518,7 +518,7 @@ HANDOFF = {"name": "handoff__transfer", "id": "h1", "args": {"brief": {
 
 
 def judged_agent(model, ask, approve_mode="shadow", verify_mode="off"):
-    from core.loop.judge import Judge
+    from core.agent.judge import Judge
     agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model, decider=FakeDecider(),
                       judge=Judge(mode="off", ask=ask, approve_mode=approve_mode, verify_mode=verify_mode))
     agent.harness_filler = False
@@ -559,7 +559,7 @@ async def test_approve_checkpoint_api_error_lets_the_tool_run():
 
 
 async def test_approve_checkpoint_on_blocks_a_refused_handoff_once_and_the_agent_answers_instead(monkeypatch):
-    from core.loop.judge import decide
+    from core.agent.judge import decide
 
     monkeypatch.setattr(decide, "BLOCKING_TOOLS", ("handoff__transfer",))
 
@@ -589,8 +589,8 @@ async def test_approve_checkpoint_on_blocks_a_refused_handoff_once_and_the_agent
 async def test_a_refused_order_on_the_closing_turn_says_goodbye_and_a_second_try_is_still_refused(monkeypatch, tmp_path):
     import json
 
-    from core.c5.feedback import issues
-    from core.loop.prompts import CLOSING_CUE
+    from core.backoffice.improve.feedback import issues
+    from core.agent.prompts import CLOSING_CUE
 
     monkeypatch.setattr(issues, "ISSUES_FILE", tmp_path / "c5_issues.jsonl")
 

@@ -20,7 +20,7 @@ ops_calls (session_id TEXT PK, channel TEXT, customer_id TEXT NULL, customer_sta
            model TEXT NULL, started_at TIMESTAMPTZ, ended_at TIMESTAMPTZ NULL, n_turns INT,
            outcome TEXT NULL,          -- kết quả end_call; nếu không có thì lấy từ tool (CallAgent.tool_outcome)
            handoff BOOL, handoff_reason TEXT NULL,  -- enum escalation_reason của BTC, giá trị lạ → khac
-           usage JSONB,                -- core.usage theo vai trò, cộng dồn đến lượt mới nhất
+           usage JSONB,                -- core.observability.usage theo vai trò, cộng dồn đến lượt mới nhất
            cost_usd NUMERIC NULL,      -- NULL khi có vai trò đã chạy mà chưa có giá
            updated_at TIMESTAMPTZ)
 ops_turns (session_id TEXT, turn INT, at TIMESTAMPTZ, ttft_ms INT NULL, total_ms INT, route TEXT NULL,

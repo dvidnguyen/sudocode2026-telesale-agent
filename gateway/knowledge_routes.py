@@ -11,12 +11,12 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
-from core.btc_tools import btc_dir
-from core.kb import KbStore
-from core.kb.db import STATUSES
-from core.kb.search import explain
-from core.loop.prompts import PLAYBOOK_PATH, load_playbook_meta
-from core.loop.versions import changes
+from core.btc.mock_tools import btc_dir
+from core.knowledge.chunk_meta import KbStore
+from core.knowledge.chunk_meta.db import STATUSES
+from core.knowledge.chunk_meta.search import explain
+from core.agent.prompts import PLAYBOOK_PATH, load_playbook_meta
+from core.knowledge.versions import changes
 from gateway.deps import optional_user, supervisor_or_open
 
 router = APIRouter(prefix="/knowledge", tags=["knowledge"], dependencies=[Depends(optional_user)])

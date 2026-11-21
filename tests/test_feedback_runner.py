@@ -4,8 +4,8 @@ from types import SimpleNamespace
 import pytest
 from langchain_core.messages import AIMessage
 
-from core.c5.feedback.compare import compare
-from core.c5.feedback.runner import Handoff, join
+from core.backoffice.improve.feedback.compare import compare
+from core.backoffice.improve.feedback.runner import Handoff, join
 from eval.runners.run_scenarios import load_scenarios, run_all
 from tests.test_run_eval import SAMPLES, agents
 
@@ -115,7 +115,7 @@ def test_compare_requires_matching_complete_executions():
 
 
 def test_scenario_digest_keeps_call_order():
-    from core.c5.feedback.runner import scenario_digest
+    from core.backoffice.improve.feedback.runner import scenario_digest
     assert scenario_digest({"calls": {"call_1": {}, "call_2": {}}}) != scenario_digest({"calls": {"call_2": {}, "call_1": {}}})
 
 
@@ -136,7 +136,7 @@ async def test_interrupted_handoff_failure_privacy_unverified(tmp_path):
 async def test_fatal_provider_failure_awaits_parallel_cancellation(tmp_path, monkeypatch):
     import asyncio
     import eval.runners.run_scenarios as runner
-    from core.loop.nodes import ProviderUnavailable
+    from core.agent.nodes import ProviderUnavailable
 
     started, cleaned = asyncio.Event(), asyncio.Event()
 

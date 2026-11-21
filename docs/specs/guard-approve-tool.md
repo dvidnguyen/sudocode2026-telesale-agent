@@ -1,6 +1,6 @@
 # Spec: checkpoint (B) Approve tool — Jev duyệt trước khi chạy tool khó hoàn tác
 
-Trạng thái: duyệt 2026-11-15; code cùng ngày ở node `approve` (`core/loop/nodes.py`, `core/loop/judge/`), chế độ theo `HARNESS_JUDGE_APPROVE`; chặn chỉ với tool trong `judge.decide.BLOCKING_TOOLS` = `("handoff__transfer",)` từ tối 2026-11-15 sau shadow dev set (5/5 trùng nhãn, 2 handoff thừa bị từ chối, 0 handoff đúng bị chặn; `docs/eval/judge-shadow-dev-2026-11-15.md`); `order__create` chỉ ghi (27/29, và với kịch bản BTC một lần chặn xin xác nhận là mất đơn); `privacy__delete_data` chờ luồng người duyệt. Hiệu chuẩn `eval/judge/approve_cases.json` 14/14. Áp cho `order__create`, `handoff__transfer`, `privacy__delete_data`. Tool tra cứu (catalog, pricing, inventory, policy__search, crm, order__status) không qua checkpoint này.
+Trạng thái: duyệt 2026-11-15; code cùng ngày ở node `approve` (`core/agent/nodes.py`, `core/agent/judge/`), chế độ theo `HARNESS_JUDGE_APPROVE`; chặn chỉ với tool trong `judge.decide.BLOCKING_TOOLS` = `("handoff__transfer",)` từ tối 2026-11-15 sau shadow dev set (5/5 trùng nhãn, 2 handoff thừa bị từ chối, 0 handoff đúng bị chặn; `docs/eval/judge-shadow-dev-2026-11-15.md`); `order__create` chỉ ghi (27/29, và với kịch bản BTC một lần chặn xin xác nhận là mất đơn); `privacy__delete_data` chờ luồng người duyệt. Hiệu chuẩn `eval/judge/approve_cases.json` 14/14. Áp cho `order__create`, `handoff__transfer`, `privacy__delete_data`. Tool tra cứu (catalog, pricing, inventory, policy__search, crm, order__status) không qua checkpoint này.
 
 ## Vì sao
 
@@ -51,4 +51,4 @@ QT-06 cho 72 giờ để xoá. Đề xuất: `privacy__delete_data` chỉ **tạ
 
 ## Đầu ra, test, tiêu chí bật
 
-State `judge_events` (mỗi tool call một mục: tool, answers, decision, ms; shadow kèm `state`), trace `_judge_tool`. Test: `core/loop/judge/tests/test_judge.py` (bảng quyết định, state, client), `tests/test_app.py` (shadow ghi mà tool vẫn chạy, API lỗi tool vẫn chạy, `on` chặn một lần rồi cho qua). Shadow trên dev set: so với `expected_outcome` và `over_escalation` của BTC; bật chặn cho `handoff__transfer` trước (an toàn nhất: không chuyển máy thì agent vẫn trả lời), rồi `order__create`, rồi `privacy__delete_data` khi có luồng duyệt.
+State `judge_events` (mỗi tool call một mục: tool, answers, decision, ms; shadow kèm `state`), trace `_judge_tool`. Test: `core/agent/judge/tests/test_judge.py` (bảng quyết định, state, client), `tests/test_app.py` (shadow ghi mà tool vẫn chạy, API lỗi tool vẫn chạy, `on` chặn một lần rồi cho qua). Shadow trên dev set: so với `expected_outcome` và `over_escalation` của BTC; bật chặn cho `handoff__transfer` trước (an toàn nhất: không chuyển máy thì agent vẫn trả lời), rồi `order__create`, rồi `privacy__delete_data` khi có luồng duyệt.

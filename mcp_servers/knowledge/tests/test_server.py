@@ -3,7 +3,7 @@ as the agent's `Retriever` over it."""
 
 from __future__ import annotations
 
-from core.loop.knowledge import Doc, FakeRetriever
+from core.knowledge.retriever import Doc, FakeRetriever
 from core.mcp.client import MCPClient
 from core.mcp.proxies import KnowledgeProxy
 from mcp_servers.knowledge.server import build_server
@@ -49,7 +49,7 @@ async def test_candidates_come_from_the_raw_retriever():
 
 async def test_chunk_metadata_hides_chunks_like_the_gateway(monkeypatch):
     """Retrievers the server builds read chunk metadata (hidden status, rewritten text), as the gateway's do."""
-    from core.loop.knowledge import QdrantRetriever
+    from core.knowledge.retriever import QdrantRetriever
     from mcp_servers.knowledge import server
 
     class Impl:

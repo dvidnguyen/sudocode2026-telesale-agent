@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from config.env import load_env_file, optional_env
-from core.loop.knowledge import FakeRetriever
+from core.knowledge.retriever import FakeRetriever
 from gateway.api import create_app
 from tests.test_gateway_calls import fake_agent
 

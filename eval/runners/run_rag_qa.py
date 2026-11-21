@@ -6,7 +6,7 @@ Each question is one fresh call (unknown caller, BTC reference date), one custom
 Outputs in the folder:
 - `rag_results.json`: `{qid: {retrieved_chunk_ids, abstained, answer}}`, the file `reference_eval.py --rag` reads.
   `retrieved_chunk_ids` = the retrieve node's chunks, then chunks the agent fetched itself with `policy__search`.
-- `report.json`: `core.rag_eval.evaluate_retrieval` (recall@3/5, abstain rates, false abstain, per question).
+- `report.json`: `core.knowledge.rag_eval.evaluate_retrieval` (recall@3/5, abstain rates, false abstain, per question).
 - `answers.md`: every answer next to BTC's `expected_answer`, grouped by type, for the manual / LLM-judge pass that
   gives `version_accuracy` (6 version_conflict questions) and checks the 13 abstain cases.
 `abstained` follows BTC's keyword list (`ABSTAIN_KW`), so the number matches what the organisers compute.
@@ -36,8 +36,8 @@ load_env_file()
 
 from langchain_core.messages import AIMessage, ToolMessage  # noqa: E402
 
-from core.loop.knowledge import RETRIEVERS  # noqa: E402
-from core.rag_eval import evaluate_retrieval, load_questions  # noqa: E402
+from core.knowledge.retriever import RETRIEVERS  # noqa: E402
+from core.knowledge.rag_eval import evaluate_retrieval, load_questions  # noqa: E402
 
 QA = REPO / "BTC-Data-Vong1-TEAMS" / "rag" / "qa_labeled.json"
 REFERENCE_DATE = "2026-10-15"
@@ -130,7 +130,7 @@ def write_outputs(out: Path, questions: list[dict], results: dict[str, dict[str,
 
 
 async def amain(args: argparse.Namespace) -> int:
-    from core.loop.llm import build_observer, model_label
+    from core.llm.factory import build_observer, model_label
     from eval.runners.run_scenarios import file_logger, production_agents
     from run_eval import make_retriever
 

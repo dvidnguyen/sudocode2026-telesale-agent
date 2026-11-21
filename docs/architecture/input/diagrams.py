@@ -25,7 +25,7 @@ s.frame(40, 580, 420, 200, "Kênh chat (text)")
 s.pill(250, 650, 290, 56, "Khách nhắn Zalo / Fanpage")
 s.text(250, 730, "teencode, không dấu, '5tr2', 'ship cod k'", size=14, color="#374151")
 
-s.frame(520, 120, 760, 830, "normalize_text · core/loop/normalize.py")
+s.frame(520, 120, 760, 830, "normalize_text · core/agent/normalize.py")
 s.box(550, 180, 700, 70, "① Teencode (luật C2)\nko → không · bn → bao nhiêu · đc → được · giữ mã viết hoa (DC, USB, COD)", stroke=CYAN, size=14)
 s.block(550, 280, 700, 350, "② core.normalization · TextNormalizer", [
     "dọn Unicode, khoảng trắng",

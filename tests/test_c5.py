@@ -4,9 +4,9 @@ import json
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from core.c5 import C5Pipeline, CallIdentity
+from core.backoffice.improve import C5Pipeline, CallIdentity
 from core.memory.config import MemoryConfig
-from core.c5.knowledge_gap import publish, review
+from core.backoffice.improve.knowledge_gap import publish, review
 from core.memory.consolidate import ConsolidateResult, _parse
 from eval.runners.run_scenarios import run_all
 from tests.test_run_eval import agents
@@ -132,9 +132,9 @@ async def test_deletion_restricts_even_without_memory_and_after_resume(tmp_path)
 
 
 async def test_c4_integration_separates_config_and_execution(tmp_path, monkeypatch):
-    import core.loop.llm
+    import core.llm.factory
     model = Model('{"uncertain_cases": []}')
-    monkeypatch.setattr(core.loop.llm, "build_model", lambda: model)
+    monkeypatch.setattr(core.llm.factory, "build_model", lambda: model)
     pipeline = await C5Pipeline.open(synthetic_authorized=True)
     scn = {"scenario_id": "S1", "customer_phone": "0000000000", "calls": {"call_1": {"customer_turns": ["Xin chào"], "channel": "hotline"}}}
     for config in ("full", "baseline_no_memory", "full"):

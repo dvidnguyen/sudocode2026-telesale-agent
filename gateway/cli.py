@@ -12,8 +12,8 @@ from uuid import uuid4
 
 from app import CallAgent
 from config.env import load_env_file
-from core.loop.knowledge import RETRIEVERS, QdrantRetriever
-from core.loop.llm import build_observer
+from core.knowledge.retriever import RETRIEVERS, QdrantRetriever
+from core.llm.factory import build_observer
 from core.mcp.client import MCPClient
 from core.mcp.proxies import KnowledgeProxy
 from core.mcp.servers import local_servers, rag_via, tool_timeout_s
@@ -45,7 +45,7 @@ async def run(args: argparse.Namespace) -> None:
             c5 = None
             c5_identity = None
             if args.c5_synthetic:
-                from core.c5 import C5Pipeline, CallIdentity
+                from core.backoffice.improve import C5Pipeline, CallIdentity
                 c5 = await C5Pipeline.open(synthetic_authorized=True)
                 c5_identity = CallIdentity("cli", "", "", "", "", session_id)
             if c5:

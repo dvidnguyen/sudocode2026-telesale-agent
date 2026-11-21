@@ -8,7 +8,7 @@ import time
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from core.loop.tools import load_btc_tools
+from core.agent.tools import load_btc_tools
 from core.memory import LongTermMemory, variants
 from core.memory.brief import build_brief
 from core.memory.consolidate import consolidate

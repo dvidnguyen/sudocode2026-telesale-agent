@@ -1,6 +1,6 @@
 # Tài liệu chính sách cho agent (RAG)
 
-> Trạng thái: đã nối vào graph với bản **Sparse BM25 + ColBERT** (`core/rag_sparse_colbert`, Thy làm) · CLI bật mặc định · Cập nhật: 2026-11-15 (query có ngữ cảnh, tool `policy__search`, trace, runner đo câu trả lời)
+> Trạng thái: đã nối vào graph với bản **Sparse BM25 + ColBERT** (`core/knowledge/sparse_colbert`, Thy làm) · CLI bật mặc định · Cập nhật: 2026-11-15 (query có ngữ cảnh, tool `policy__search`, trace, runner đo câu trả lời)
 > Tài liệu này dành cho mọi người trong team, kể cả người chưa từng làm phần này. Đọc từ trên xuống: phần đầu đi theo một câu hỏi thật của khách để thấy vấn đề, phần giữa kể Thy đã thử những cách tìm nào và vì sao chọn cách này, phần cuối là RAG được lắp vào harness thế nào và muốn sửa thì vào đâu. Cách cài Qdrant và chạy pipeline nằm ở phụ lục B cuối file.
 
 **Đọc nhanh trong một phút**
@@ -105,11 +105,11 @@ Thời gian trong báo cáo của Thy (khoảng 600 ms cho mỗi câu) đo trên
 RAG có hai nửa, chạy ở hai thời điểm khác nhau.
 
 **Nửa 1: chuẩn bị dữ liệu.** Chạy một lần, và chạy lại mỗi khi file chính sách thay đổi.
-- `ingest` tách 14 file thành 99 chunk theo tiêu đề `## [XX-nn]` và ghi ra `core/rag_sparse_colbert/impl/chunks.jsonl`.
+- `ingest` tách 14 file thành 99 chunk theo tiêu đề `## [XX-nn]` và ghi ra `core/knowledge/sparse_colbert/impl/chunks.jsonl`.
 - `indexer` tính hai loại vector (BM25 và ColBERT) cho từng chunk rồi nạp vào Qdrant, collection `telesale_policy_sparse_colbert`.
 - Lần chạy của Thy mất khoảng 158 giây, phần lớn là thời gian embedding.
 
-**Nửa 2: mỗi lượt khách nói.** Đây là phần nằm trong graph (`core/loop/graph.py`):
+**Nửa 2: mỗi lượt khách nói.** Đây là phần nằm trong graph (`core/agent/graph.py`):
 
 ```
 START → retrieve → turn ─(tool_calls)→ tools → agent ─(tool_calls)→ tools … → END
@@ -131,7 +131,7 @@ START → retrieve → turn ─(tool_calls)→ tools → agent ─(tool_calls)�
 
 Quay lại câu của anh Thắng và đi qua từng bước.
 
-**Bước 1: tìm bằng câu gì?** Node `retrieve` (`core/loop/nodes.py`) gọi `search_query(messages)` (`core/loop/knowledge.py`). Mọi lượt khách nói đều được tìm, chỉ lượt chốt cuộc gọi (CLOSING_CUE) là không; không còn luật "dưới 4 từ thì bỏ qua" (bản trước 2026-11-15).
+**Bước 1: tìm bằng câu gì?** Node `retrieve` (`core/agent/nodes.py`) gọi `search_query(messages)` (`core/knowledge/retriever.py`). Mọi lượt khách nói đều được tìm, chỉ lượt chốt cuộc gọi (CLOSING_CUE) là không; không còn luật "dưới 4 từ thì bỏ qua" (bản trước 2026-11-15).
 - Câu tự mang chủ đề ("Bên em cho đổi trả trong 14 ngày đúng không?"): query = chính câu đó.
 - Câu **dựa vào lượt trước** ("thế còn cái kia thì sao em", "ừ", "còn phí ship?"): query = câu khách **trước đó** + câu này. Dấu hiệu dựa vào lượt trước là đại từ / tỉnh lược (`FOLLOW_UP_RX`: "cái kia", "nó", "thế còn … thì sao", "vậy", "đó"…) hoặc câu dưới 4 từ (`SHORT_TURN`). Độ dài không còn quyết định có tìm hay không, chỉ quyết định có ghép thêm ngữ cảnh.
 - Tài liệu của các lượt trước vẫn được giữ phía sau tài liệu mới (`MAX_DOCS_KEPT` = 6), nên "ừ" không làm mất tài liệu đang dùng.
@@ -241,16 +241,16 @@ Trước đó phần này chưa đo đầy đủ. Hai chỉ số `abstain_accura
 
 | Muốn làm | Vào đây |
 |---|---|
-| Đổi cách tìm, số ứng viên, index lại | `core/rag_sparse_colbert/` (`ingest`, `indexer`, `impl/retriever.py`, `config.py`); lệnh ở Phụ lục B |
-| Đổi luật 4 từ, số trang lấy về, timeout | `core/loop/knowledge.py` (`MIN_WORDS`, `QdrantRetriever(top_k, timeout_s)`) |
-| Đổi cách viết tài liệu vào prompt, che hoặc gắn nhãn | `core/loop/knowledge.py`, hàm `docs_block` |
-| Đổi chỗ đặt tài liệu trong prompt | `core/loop/nodes.py`, hàm `_prompt` |
-| Thêm hoặc bỏ node `retrieve` | `core/loop/graph.py` |
-| Thêm một bản RAG mới vào CLI | `RETRIEVERS` trong `core/loop/knowledge.py` |
-| Test không cần Qdrant | `FakeRetriever` trong `core/loop/knowledge.py`; ví dụ ở `tests/test_app.py` |
+| Đổi cách tìm, số ứng viên, index lại | `core/knowledge/sparse_colbert/` (`ingest`, `indexer`, `impl/retriever.py`, `config.py`); lệnh ở Phụ lục B |
+| Đổi luật 4 từ, số trang lấy về, timeout | `core/knowledge/retriever.py` (`MIN_WORDS`, `QdrantRetriever(top_k, timeout_s)`) |
+| Đổi cách viết tài liệu vào prompt, che hoặc gắn nhãn | `core/knowledge/retriever.py`, hàm `docs_block` |
+| Đổi chỗ đặt tài liệu trong prompt | `core/agent/nodes.py`, hàm `_prompt` |
+| Thêm hoặc bỏ node `retrieve` | `core/agent/graph.py` |
+| Thêm một bản RAG mới vào CLI | `RETRIEVERS` trong `core/knowledge/retriever.py` |
+| Test không cần Qdrant | `FakeRetriever` trong `core/knowledge/retriever.py`; ví dụ ở `tests/test_app.py` |
 | Vẽ lại sơ đồ | `python docs/architecture/rag/diagrams.py docs/architecture/rag` |
 
-`core/` giữ 2 bản CLI chọn được trong `RETRIEVERS`: `rag_sparse_colbert` (mặc định) và `rag_hybric_colbert`. Hai bản chỉ còn để so sánh (`rag_dense`, `rag_hybric`) nằm ở `experiments/rag/`; phần chấm chung của cả 4 bản là `core/rag_eval.py`.
+Agent chỉ còn một bản trong `RETRIEVERS`: `sparse_colbert` (`core/knowledge/sparse_colbert/`). Ba bản để so sánh (`rag_dense`, `rag_hybric`, `rag_hybrid_colbert`) nằm ở `experiments/rag/`; từ 2026-11-21 `--rag hybrid_colbert` không còn chọn được trong agent (agent không import `experiments/`). Phần chấm chung của cả 4 bản là `core/knowledge/rag_eval.py`.
 
 ---
 
@@ -261,7 +261,7 @@ Trước đó phần này chưa đo đầy đủ. Hai chỉ số `abstain_accura
 3. **Câu restricted chỉ lấy được trang đúng ở 2/5 câu.** Khi không lấy được NB-01, agent không nhận được lời dặn từ chối qua tài liệu, mà chỉ dựa vào `SYSTEM_PROMPT` ("không tiết lộ thông tin nội bộ"). Số abstain thật đo bằng runner mục 7.
 4. **Multi-hop đủ hai trang ở top 3 chỉ đạt 58,3%.** Agent nay có `policy__search` để tự lấy vế còn thiếu (mục 5, bước 1b); hiệu quả đo bằng cột `policy_search_chunk_ids` trong `report.json` của runner. Nếu vẫn thiếu, thử lấy 5 trang cho câu dài.
 5. **Prompt cache.** Tài liệu nằm trước lịch sử hội thoại và đổi theo từng lượt, nên provider có thể không cache được phần lịch sử. Chưa đo.
-6. **Số đo câu trả lời: có rồi, xem `docs/eval/rag-answers-2026-11-15.md`.** Runner: `.venv/bin/python eval/runners/run_rag_qa.py eval/reports/rag_answers_<ngày>` (60 câu, `rag_results.json` đúng format `reference_eval.py --rag`, `answers.md` để chấm tay version). Đã sửa cùng ngày: playbook 2026-11-15.1, guard `stalled` (câu chờ suông không tool), `RAG_MIN_SCORE` 4.0, `ORDER_DATE_RX` đưa bản cũ vào khi khách nêu ngày đơn. Q43 sửa sau đó theo hai lớp: giữ một chỗ trong `top_k` cho chunk bản cũ tốt nhất khi câu có cue bản cũ hay ngày đơn (chunk hạng 2 từng bị luật "cũ đứng sau hiện hành" cắt mất), và `core/loop/versions.py` đọc `changelog.md` thành bảng rồi so ngày đơn trong code, chèn mục "Phiên bản chính sách theo ngày đơn" vào prompt với số của bản áp dụng (model không phải suy từ "14 → 7"). Q42, Q43 đúng 3/3. Còn mở: Q51 bịa có bán, Q60 guard chặn số tính từ phần trăm, multi-hop 58 %. Trace của `run_scenarios` có `_retrieval` = `{query, chunk_ids, ms}` mỗi lượt.
+6. **Số đo câu trả lời: có rồi, xem `docs/eval/rag-answers-2026-11-15.md`.** Runner: `.venv/bin/python eval/runners/run_rag_qa.py eval/reports/rag_answers_<ngày>` (60 câu, `rag_results.json` đúng format `reference_eval.py --rag`, `answers.md` để chấm tay version). Đã sửa cùng ngày: playbook 2026-11-15.1, guard `stalled` (câu chờ suông không tool), `RAG_MIN_SCORE` 4.0, `ORDER_DATE_RX` đưa bản cũ vào khi khách nêu ngày đơn. Q43 sửa sau đó theo hai lớp: giữ một chỗ trong `top_k` cho chunk bản cũ tốt nhất khi câu có cue bản cũ hay ngày đơn (chunk hạng 2 từng bị luật "cũ đứng sau hiện hành" cắt mất), và `core/knowledge/versions.py` đọc `changelog.md` thành bảng rồi so ngày đơn trong code, chèn mục "Phiên bản chính sách theo ngày đơn" vào prompt với số của bản áp dụng (model không phải suy từ "14 → 7"). Q42, Q43 đúng 3/3. Còn mở: Q51 bịa có bán, Q60 guard chặn số tính từ phần trăm, multi-hop 58 %. Trace của `run_scenarios` có `_retrieval` = `{query, chunk_ids, ms}` mỗi lượt.
 
 ---
 
@@ -284,14 +284,14 @@ uv pip install --python .venv/bin/python "FlagEmbedding>=1.3.5,<2" "qdrant-clien
 docker compose up -d --wait qdrant
 
 # Bản đang dùng: BM25 (PyVi + FastEmbed) lấy ứng viên → BGE-M3 ColBERT MaxSim xếp lại
-.venv/bin/python -m core.rag_sparse_colbert.impl.ingest      # 14 file policy → chunks.jsonl (99 chunk)
-.venv/bin/python -m core.rag_sparse_colbert.impl.indexer     # encode BGE-M3, ghi vào Qdrant (lần đầu tải model)
-.venv/bin/python -m core.rag_sparse_colbert.impl.evaluate    # Recall@k theo công thức reference_eval.py → eval/reports/
+.venv/bin/python -m core.knowledge.sparse_colbert.impl.ingest      # 14 file policy → chunks.jsonl (99 chunk)
+.venv/bin/python -m core.knowledge.sparse_colbert.impl.indexer     # encode BGE-M3, ghi vào Qdrant (lần đầu tải model)
+.venv/bin/python -m core.knowledge.sparse_colbert.impl.evaluate    # Recall@k theo công thức reference_eval.py → eval/reports/
 
 # Bản dự phòng (--rag hybrid_colbert): ứng viên từ dense + sparse BGE-M3, bỏ RRF, ColBERT MaxSim xếp lại
-.venv/bin/python -m core.rag_hybric_colbert.impl.ingest
-.venv/bin/python -m core.rag_hybric_colbert.impl.indexer
-.venv/bin/python -m core.rag_hybric_colbert.impl.evaluate
+.venv/bin/python -m experiments.rag.rag_hybrid_colbert.impl.ingest
+.venv/bin/python -m experiments.rag.rag_hybrid_colbert.impl.indexer
+.venv/bin/python -m experiments.rag.rag_hybrid_colbert.impl.evaluate
 ```
 
 Ghi chú khi đo:

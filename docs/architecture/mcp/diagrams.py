@@ -17,7 +17,7 @@ s.block(65, 170, 590, 230, "LLM chỉ thấy tool đọc", [
 ], color=CYAN)
 s.text(360, 418, "(tool ghi được LLM gọi, nhưng harness điền SĐT / ngày / địa chỉ và chặn SKU chưa báo giá)",
        size=13, color="#374151")
-s.block(65, 445, 590, 200, "Lớp chính sách (core/loop/tools.py)", [
+s.block(65, 445, 590, 200, "Lớp chính sách (core/agent/tools.py)", [
     "điền `on`, SĐT từ state / vault, địa chỉ thật từ vault",
     "lọc crm / order__status theo khách đang nói · che SĐT trong kết quả",
     "timeout → tool_timeout · lỗi server → tool_error → agent nói sẽ kiểm tra lại",

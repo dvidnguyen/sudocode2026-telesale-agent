@@ -6,7 +6,7 @@
 **Đọc nhanh trong một phút** *(2026-11-14)*
 - **Dataset** đủ mọi ngưỡng M1: 146 phiên / 62 journey, 50 khách đa phiên, 22 khách đa kênh, 3 ngành, 3 miền, 12 persona; 43 phiên có audio (62,3 phút, giọng Bắc + Nam).
 - **PII**: SĐT, địa chỉ, CCCD, số tài khoản đều được che trước khi gửi model ngoài và trước khi ghi log / trace (mục A).
-- **Trích xuất**: có cả theo lượt (`core/loop/observe.py` → `questions[]`, `claims[]`, `facts_used`) lẫn cuối cuộc (`consolidate` → `memory_writes`).
+- **Trích xuất**: có cả theo lượt (`core/agent/observe.py` → `questions[]`, `claims[]`, `facts_used`) lẫn cuối cuộc (`consolidate` → `memory_writes`).
 - **ASR + chuẩn hóa**: đã chọn PhoWhisper-small (WER 7,6 %, entity 85,5 % trên nhóm held-out). ITN đổi chữ thành số / mã đơn / SĐT. `normalize_text` (teencode, số đọc bằng chữ) chạy trước bước che PII (mục D).
 - **Còn thiếu cho M1**:
   - audio D01–D04: BTC trả lời là team tự sinh theo ground truth BTC đã có (2026-11-14); D03 cần giọng miền Trung (đang làm);
@@ -33,13 +33,13 @@ Dataset (bảng C.1)
 
 Pipeline xử lý (bảng "Pipeline xử lý")
 - [x] Voice: ASR local + WER/CER ≥ 20 file + chuẩn hóa số *(xong 2026-11-12, mục D.8–D.10: PhoWhisper-small, chấm 43 file của team bằng `wer_cer` của BTC, ITN `core/speech/itn.py`. Còn chờ audio D01–D04 của BTC để chấm thêm bộ `asr/`)*
-- [x] Text: chuẩn hóa teencode / không dấu / code-switching *(xong 2026-11-11 → 11-12: `core/loop/normalize.py` + `core.normalization`, nối vào harness ở D.11. SAMPLE-06 của BTC qua)*
+- [x] Text: chuẩn hóa teencode / không dấu / code-switching *(xong 2026-11-11 → 11-12: `core/agent/normalize.py` + `core.normalization`, nối vào harness ở D.11. SAMPLE-06 của BTC qua)*
 - [x] Trích xuất cuối cuộc: sản phẩm, giá đã báo, blocker, summary, outcome (`consolidate`)
-- [x] Trích xuất theo lượt: intent, questions, claims, facts_used, người ra quyết định, hẹn gọi lại *(Claude, thứ tự 3 — xong 2026-11-07: `core/loop/observe.py`, node chạy nền sau reply, `CallState.turn_notes`)*
+- [x] Trích xuất theo lượt: intent, questions, claims, facts_used, người ra quyết định, hẹn gọi lại *(Claude, thứ tự 3 — xong 2026-11-07: `core/agent/observe.py`, node chạy nền sau reply, `CallState.turn_notes`)*
 - [x] Đổi tên field bộ nhớ (biến `child_size` → `size`, `preferred_color` → `color`, `payment_method` → `payment`) theo đúng tên trong kịch bản BTC, vì script chấm so chuỗi *(Claude, thứ tự 2 — xong 2026-11-07; thêm `decision_maker`; danh sách field theo cuộc `EPISODE_SLOTS` trong `core/memory/config.py`)*
 - [x] `memory_writes` có `op set | supersede | delete` + nguồn `call_n#turn_m` *(Claude, thứ tự 4 — xong 2026-11-07: `ConsolidateResult.writes`, outcome theo tool trước, blocker không ghi trùng, `core/memory/sweep.py`)*
 - [x] PII: che CCCD / STK trước LLM, trong checkpoint và câu trả lời
-- [x] PII: che SĐT khi gửi model ngoài và trong log / trace *(Claude, thứ tự 1 — xong 2026-11-07: vault `[PHONE_n]` trong `core/loop/pii.py`, harness điền `customer_phone` cho tool, prompt không còn SĐT)*
+- [x] PII: che SĐT khi gửi model ngoài và trong log / trace *(Claude, thứ tự 1 — xong 2026-11-07: vault `[PHONE_n]` trong `core/agent/pii.py`, harness điền `customer_phone` cho tool, prompt không còn SĐT)*
 - [x] PII: che địa chỉ khi gửi model ngoài và trong log / trace *(Claude, thứ tự 5 — xong 2026-11-07: `[ADDRESS_n]` từ extractor, tool tra vault; LLM còn thấy địa chỉ trong đúng lượt khách nói, ghi rõ ở A.3.6)*
 - [x] Bộ nhớ: whitelist key, lọc giá trị rác, khách đổi ý → `superseded_by`
 - [x] Xóa toàn bộ dữ liệu 1 khách theo yêu cầu (QT-06, vốn là M2)
@@ -72,11 +72,11 @@ Lưu ý khi chạy: `.env` đang bật LangSmith (test cũng gửi trace lên, �
 | Catalog | ≥ 30 SKU | ✅ 33 SKU dùng trong hội thoại (catalog BTC 40 SKU) | như trên |
 | Persona | ≥ 3 (do dự, so giá, đã mua gọi lại) | ✅ 12 persona BTC | `simulator/personas.json` |
 | Voice: ASR local + WER/CER ≥ 20 file + chuẩn hóa số | bắt buộc M1 | ✅ PhoWhisper-small, 43 file của team, WER 7,6 %, entity 85,5 % (held-out); ⚠️ chưa chấm bộ D01–D04 của BTC | `core/asr/`, `core/speech/itn.py`, `docs/architecture/asr-benchmark.md` |
-| Text: chuẩn hóa teencode / không dấu / code-switching | bắt buộc M1 | ✅ chạy trước bước che PII ở `respond_stream` và `perceive` | `core/loop/normalize.py`, `app.py` (`normalize_text`) |
-| Trích xuất có cấu trúc (intent, sản phẩm, size/màu, giá đã báo, hẹn gọi lại, người quyết định, kết quả) | bắt buộc M1 | ✅ theo lượt + cuối cuộc. ⚠️ Claim giá đôi khi gán nhầm sản phẩm (E11, `c2-harness.md`) | `core/loop/observe.py`, `core/memory/consolidate.py` |
-| PII: che SĐT / CCCD / địa chỉ khi lưu log và gửi model ngoài | bắt buộc M1 | ✅ `[PHONE_n]`, `[ADDRESS_n]`, CCCD, STK | `core/loop/pii.py`, mục A |
+| Text: chuẩn hóa teencode / không dấu / code-switching | bắt buộc M1 | ✅ chạy trước bước che PII ở `respond_stream` và `perceive` | `core/agent/normalize.py`, `app.py` (`normalize_text`) |
+| Trích xuất có cấu trúc (intent, sản phẩm, size/màu, giá đã báo, hẹn gọi lại, người quyết định, kết quả) | bắt buộc M1 | ✅ theo lượt + cuối cuộc. ⚠️ Claim giá đôi khi gán nhầm sản phẩm (E11, `c2-harness.md`) | `core/agent/observe.py`, `core/memory/consolidate.py` |
+| PII: che SĐT / CCCD / địa chỉ khi lưu log và gửi model ngoài | bắt buộc M1 | ✅ `[PHONE_n]`, `[ADDRESS_n]`, CCCD, STK | `core/agent/pii.py`, mục A |
 | Bộ nhớ: ghi gì / không ghi gì; khách đổi ý → vô hiệu giá trị cũ | bắt buộc M1 | ✅ whitelist key + `VALID`; `superseded_by` | `consolidate.py:28`, `core/memory/db.py:20` |
-| Xóa toàn bộ dữ liệu 1 khách theo yêu cầu | M2 (đã làm) | ✅ QT-06 | `core/loop/tools.py:257` |
+| Xóa toàn bộ dữ liệu 1 khách theo yêu cầu | M2 (đã làm) | ✅ QT-06 | `core/agent/tools.py:257` |
 
 ---
 
@@ -114,14 +114,14 @@ Theo dõi một SĐT khách đọc trong chat và một địa chỉ giao hàng 
 
 Lý do giữ tên: xưng hô đúng tên là yêu cầu nghiệp vụ (đề D: "xưng hô anh/chị/em theo ngữ cảnh"); đề liệt kê SĐT / CCCD / địa chỉ, không liệt kê tên. Long-term memory là kho nội bộ, không phải "log"; đề yêu cầu che khi *lưu log* và *gửi model ngoài*. Cách hiểu này ghi rõ trong báo cáo, **chưa xác minh với BTC**.
 
-**Cơ chế token (vault).** Một `dict` trong state: `pii = {"[PHONE_1]": "0984726714", "[ADDRESS_1]": "12 Nguyễn Huệ, Q1"}`. Văn bản ở mọi nơi khác mang token. Harness thay token bằng giá trị thật đúng lúc cần: khi gọi tool, khi nhận diện. Đề xếp "tokenization để nghiệp vụ vẫn dùng được" vào M2, nhưng SĐT thì bắt buộc phải làm theo cách này ngay ở M1, vì không có cách nào vừa che SĐT trước LLM vừa để LLM điền `customer_phone` cho `order.create`. Giải pháp: **LLM không cần biết SĐT**; harness điền `customer_phone` từ `state.customer.phone` hoặc `state.pii`, giống cách `on` đang được điền từ state (`core/loop/tools.py:114`).
+**Cơ chế token (vault).** Một `dict` trong state: `pii = {"[PHONE_1]": "0984726714", "[ADDRESS_1]": "12 Nguyễn Huệ, Q1"}`. Văn bản ở mọi nơi khác mang token. Harness thay token bằng giá trị thật đúng lúc cần: khi gọi tool, khi nhận diện. Đề xếp "tokenization để nghiệp vụ vẫn dùng được" vào M2, nhưng SĐT thì bắt buộc phải làm theo cách này ngay ở M1, vì không có cách nào vừa che SĐT trước LLM vừa để LLM điền `customer_phone` cho `order.create`. Giải pháp: **LLM không cần biết SĐT**; harness điền `customer_phone` từ `state.customer.phone` hoặc `state.pii`, giống cách `on` đang được điền từ state (`core/agent/tools.py:114`).
 
 ### A.3 Việc cần làm
 
 Thứ tự theo phụ thuộc. Mỗi bước có tiêu chí xong.
 
 **A.3.1 Tách bước che PII thành một hàm thuần, chạy trước checkpoint**
-- Hiện có hai chỗ che: `app.respond` (`app.py:99`) và node `perceive` (`nodes.py:78`). Gộp thành `core/loop/pii.py` với `redact(text, vault) -> (masked_text, vault)`: tìm SĐT bằng `extract.find_phones`, CCCD/STK bằng `guard.LONG_NUMBER_RX`, gán token theo thứ tự xuất hiện, cùng số thì cùng token trong suốt cuộc.
+- Hiện có hai chỗ che: `app.respond` (`app.py:99`) và node `perceive` (`nodes.py:78`). Gộp thành `core/agent/pii.py` với `redact(text, vault) -> (masked_text, vault)`: tìm SĐT bằng `extract.find_phones`, CCCD/STK bằng `guard.LONG_NUMBER_RX`, gán token theo thứ tự xuất hiện, cùng số thì cùng token trong suốt cuộc.
 - `app.respond` gọi `redact` trước khi tạo `HumanMessage`, ghi `vault` vào state (`CallState.pii`). `perceive` chỉ còn reset guard.
 - Xong khi: test `test_raw_cccd_never_reaches_any_checkpoint` mở rộng thành "raw phone never reaches any checkpoint"; cùng SĐT ở hai lượt ra cùng token.
 
@@ -132,7 +132,7 @@ Thứ tự theo phụ thuộc. Mỗi bước có tiêu chí xong.
 
 **A.3.3 Bỏ SĐT khỏi prompt và khỏi schema tool mà LLM thấy**
 - `customer_block`: bỏ dòng "SĐT khách (dùng cho tool…)" (`prompts.py:59`).
-- Tool wrapper (`core/loop/tools.py`): `pricing__get_quote`, `order__create`, `schedule__callback` bỏ tham số `customer_phone` khỏi schema LLM; harness điền từ `state.customer.phone`. Trường hợp SĐT nhận hàng khác SĐT khách: LLM truyền `phone_ref="[PHONE_2]"`, harness tra vault. `handoff__transfer`: `customer_phone` của `HandoffBrief` do harness điền sau khi LLM gọi (giống `generated_at`).
+- Tool wrapper (`core/agent/tools.py`): `pricing__get_quote`, `order__create`, `schedule__callback` bỏ tham số `customer_phone` khỏi schema LLM; harness điền từ `state.customer.phone`. Trường hợp SĐT nhận hàng khác SĐT khách: LLM truyền `phone_ref="[PHONE_2]"`, harness tra vault. `handoff__transfer`: `customer_phone` của `HandoffBrief` do harness điền sau khi LLM gọi (giống `generated_at`).
 - Kết quả tool trả về có SĐT (`crm__get_customer`) → thay bằng token trước khi đưa vào `ToolMessage` (`dump()`).
 - Call Brief: `brief["customer_phone"]` giữ trong state (schema BTC bắt buộc) nhưng `brief_block` không in; `guard.extra_of` dùng brief để ground số tiền, không vào prompt — kiểm tra lại rằng `extra` không được đưa vào prompt ở chỗ nào.
 - Xong khi: test "prompt string gửi model không chứa dãy 10 số bắt đầu bằng 0"; `order__create` vẫn tạo đơn đúng SĐT trong `SAMPLE-01`/`SAMPLE-05` (chạy tay với Postgres).
@@ -231,7 +231,7 @@ class ConsolidateResult:
 ### B.3 Việc cần làm
 
 1. **Đổi tên key profile theo BTC** (`config.py:FACT_TTL_DAYS`, `prompts.py:FACT_LABELS`, `consolidate.py:VALID`, test). Thêm `decision_maker` vào event `blocker_raised.payload`. DB cũ: key cũ không còn trong whitelist nên `profile.current` tự bỏ qua (`profile/store.py:62`); không cần migrate.
-2. **`observe` node + `turn_notes`**: `core/loop/observe.py` (prompt, parse, luật claim từ tool), `CallState.turn_notes: dict[int, dict]`, `app.respond` tạo task nền và join lượt sau. Fake model trong test trả JSON cố định.
+2. **`observe` node + `turn_notes`**: `core/agent/observe.py` (prompt, parse, luật claim từ tool), `CallState.turn_notes: dict[int, dict]`, `app.respond` tạo task nền và join lượt sau. Fake model trong test trả JSON cố định.
 3. **Luật claim**: hàm `claims_from_tools(reply, tool_results)` → `price_vnd`, `list_price_vnd`, `promo_<CODE>_active`, `in_stock`, `restock_date`, `freeship`. Test với `SAMPLE-01` call_2 (giá 5.200.000, GIFT-FILTER còn hạn) và `SAMPLE-05` (KM hết).
 4. **Consolidate v2**: `ConsolidateResult`, `facts` từ `turn_notes`, `set/supersede` trong cuộc, outcome theo luật, blocker gộp, `profile.set` trả `op`. `CallAgent.end_call` trả `ConsolidateResult` thay vì `bool` (gateway CLI in ra số fact đã ghi).
 5. **Sweep**: `core/memory/sweep.py` + test.
@@ -375,7 +375,7 @@ Vì sao làm ITN trước: SAMPLE-06 của BTC (`test_set/public_sample/`) đưa
 - Chấm: `reference_eval.py --asr <dir>` đọc `ground_truth.json` + `hypotheses.json`.
 - Diarization, streaming, sửa lỗi ASR bằng từ điển sản phẩm là M2.
 
-**Điểm nối vào harness:** một hàm `normalize(text) -> text` đặt ở node `perceive` (`core/loop/nodes.py:78`), chạy trước `redact` của mục A. `AgentHarness/normalize.py` (MVP cũ) có bản rule-based để tham khảo.
+**Điểm nối vào harness:** một hàm `normalize(text) -> text` đặt ở node `perceive` (`core/agent/nodes.py:78`), chạy trước `redact` của mục A. `AgentHarness/normalize.py` (MVP cũ) có bản rule-based để tham khảo.
 
 ---
 
@@ -406,7 +406,7 @@ Số đo ngày 2026-11-11 trên `data/dev` (146 phiên) và `data/asr_team` (43 
 | Voice | sửa lỗi ASR bằng từ điển tên sản phẩm ("Xiao Mi" → Xiaomi, "sai z eo" → size L) | `core/speech/lexicon.json` có cách đọc từng tên | dùng bảng này theo chiều ngược sau ASR (cùng chỗ với ITN, D.9) |
 | Voice | xử lý audio nhiễu | chưa | chọn ASR chịu nhiễu, đo bằng `wer_noisy` (D.6 + D.8) |
 | Voice | xử lý theo luồng (streaming) | ZeroTTS đã stream được ở phía TTS (`synthesize_stream`, độ trễ đến âm thanh đầu tiên khoảng 90–170 ms) | ASR streaming + VAD; TN trước TTS cho câu trả lời agent (D.11) |
-| Trích xuất | loại phản đối + cách xử lý · sentiment · cam kết đã hứa với khách | có một phần: `objection` trong slot bộ nhớ (`core/memory/config.py`), cam kết trong `core/loop/observe.py`, sentiment chỉ thấy trong `core/loop/tools.py`. **Chưa kiểm kỹ có đủ theo đề không** | rà lại cả ba field, thêm "cách xử lý phản đối" |
+| Trích xuất | loại phản đối + cách xử lý · sentiment · cam kết đã hứa với khách | có một phần: `objection` trong slot bộ nhớ (`core/memory/config.py`), cam kết trong `core/agent/observe.py`, sentiment chỉ thấy trong `core/agent/tools.py`. **Chưa kiểm kỹ có đủ theo đề không** | rà lại cả ba field, thêm "cách xử lý phản đối" |
 | PII | tokenization để nghiệp vụ vẫn dùng được + xóa toàn bộ dữ liệu 1 khách theo yêu cầu | có `forget(customer_id)` cho bộ nhớ (`core/memory/__init__.py`); chưa có tokenization | token hóa SĐT / địa chỉ; kiểm "xóa 1 khách" có xóa hết cả log, checkpoint, trace không |
 
 **Thứ tự đề xuất:**

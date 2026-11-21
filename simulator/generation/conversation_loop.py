@@ -393,8 +393,8 @@ def _tool_outcome(calls: list[ToolCall]) -> str | None:
 
 
 def _counts_as(call: ToolCall, outcome: str) -> bool:
-    # order.update còn dùng cho return / update_address, chỉ đổi hàng mới tính là doi_size.
-    return outcome != "doi_size" or call.args.get("action") in ("exchange_size", "exchange_product")
+    # After-sales change of an existing order (exchange, new address / recipient) counts as doi_size; a return does not.
+    return outcome != "doi_size" or call.args.get("action") in ("exchange_size", "exchange_product", "update_address")
 
 
 def _unverified_prices(

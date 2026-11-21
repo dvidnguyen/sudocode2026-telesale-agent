@@ -1012,7 +1012,7 @@ def add_memory_probes(dev: dict[str, dict]) -> dict[str, dict]:
 def build_set(data_dir: Path, hard_types: tuple[str, ...] = ()) -> dict[str, dict]:
     """Scenarios with the BTC rules v1.1 for every journey in `data_dir` (a generation run other than data/dev).
     A journey whose type is in `hard_types` is tagged `hard_case`. No split, no overrides."""
-    from core.loop.observe import SLOTS
+    from core.agent.observe import SLOTS
 
     truth = Truth(load_mock_tools())
     sessions, meta, crm = load_sessions(data_dir), load_journey_meta(), load_crm()
@@ -1039,7 +1039,7 @@ def btc_format_errors(scn: dict, truth: Truth) -> list[str]:
 
 def build_v1() -> dict[str, dict[str, dict]]:
     """{'test_v1': {jid: scenario}, 'dev': {...}} with the v1 rules — pure function of the sources."""
-    from core.loop.observe import SLOTS  # BTC slot vocabulary the trace uses
+    from core.agent.observe import SLOTS  # BTC slot vocabulary the trace uses
 
     truth = Truth(load_mock_tools())
     sessions, meta, crm, split = load_sessions(), load_journey_meta(), load_crm(), load_split()

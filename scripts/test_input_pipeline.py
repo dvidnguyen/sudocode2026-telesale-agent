@@ -8,10 +8,10 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from core.loop.normalize import normalize_text
+from core.agent.normalize import normalize_text
 
 # =============================================================================
-# PII Redaction Logic (Trích xuất từ core.loop.pii và core.identity.extract)
+# PII Redaction Logic (Trích xuất từ core.agent.pii và core.identity.extract)
 # =============================================================================
 PHONE_RX = re.compile(r"(?:\+84|0)(?:[ .-]?\d){9,10}\b")
 LONG_NUMBER_RX = re.compile(r"(?<![\w*])\d(?:[ -]?\d){8,13}(?![\w*])")

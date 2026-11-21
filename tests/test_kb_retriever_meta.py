@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from core.kb.search import explain
-from core.loop.knowledge import QdrantRetriever, docs_block
+from core.knowledge.chunk_meta.search import explain
+from core.knowledge.retriever import QdrantRetriever, docs_block
 
 
 class _Impl:

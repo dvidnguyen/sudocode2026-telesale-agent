@@ -1,6 +1,6 @@
 # Guard lớp 2 (Jev) — shadow checkpoint Verify, 2026-11-15
 
-Lần đầu chạy Jev (TypeSafe `jev-1.14.0`) chấm câu trả lời của agent, chế độ **shadow**: hỏi, ghi xác suất, không đổi hành vi. Câu hỏi ở `core/loop/judge/questions.py` (version ghi trong từng kết quả), bảng quyết định ở `decide.py`, spec `docs/specs/guard-verify.md`.
+Lần đầu chạy Jev (TypeSafe `jev-1.14.0`) chấm câu trả lời của agent, chế độ **shadow**: hỏi, ghi xác suất, không đổi hành vi. Câu hỏi ở `core/agent/judge/questions.py` (version ghi trong từng kết quả), bảng quyết định ở `decide.py`, spec `docs/specs/guard-verify.md`.
 
 ```bash
 # 60 câu qa_labeled qua agent production, judge chạy trong bước observe nền

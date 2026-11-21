@@ -31,7 +31,7 @@ Những gì đã làm và đã thấy:
 
 ## 1b. Hai kênh đầu vào qua cùng một hàm `normalize_text` (D.11)
 
-`core/loop/normalize.py` giờ chạy theo thứ tự: teencode (luật của C2) → `core.normalization` (ITN `core.speech`, sửa domain, kiểm literal) → số còn sót → đơn vị. `CallAgent.respond_stream` và `perceive` gọi hàm này **trước** khi che PII. So với bản trên `main` (chỉ có luật của C2), đo bằng `eval/runners/normalize_check.py`:
+`core/agent/normalize.py` giờ chạy theo thứ tự: teencode (luật của C2) → `core.normalization` (ITN `core.speech`, sửa domain, kiểm literal) → số còn sót → đơn vị. `CallAgent.respond_stream` và `perceive` gọi hàm này **trước** khi che PII. So với bản trên `main` (chỉ có luật của C2), đo bằng `eval/runners/normalize_check.py`:
 
 | Kênh | Dữ liệu | Bản trên main | Bản mới |
 |---|---|---|---|

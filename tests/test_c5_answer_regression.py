@@ -3,9 +3,9 @@ import copy
 
 import pytest
 
-from core.c5.answer_regression import adjudicate, load_case, production_turn, record_observation, run_case, write_new
-from core.c5.knowledge_gap import propose, publish, review
-from core.c5.store import Store
+from core.backoffice.improve.answer_regression import adjudicate, load_case, production_turn, record_observation, run_case, write_new
+from core.backoffice.improve.knowledge_gap import propose, publish, review
+from core.backoffice.improve.store import Store
 
 
 @pytest.fixture
@@ -84,8 +84,9 @@ async def test_observable_failure_cannot_be_approved(case, docs, fallback, answe
 
 async def test_production_agent_consumes_retrieved_fixture(case, monkeypatch):
     from langchain_core.messages import AIMessage
-    from core.loop import graph, llm
-    from core.loop.knowledge import FakeRetriever, QdrantRetriever
+    from core.agent import graph
+    from core.llm import factory as llm
+    from core.knowledge.retriever import FakeRetriever, QdrantRetriever
     from tests.test_app import FakeToolModel
 
     db, root = case
@@ -139,8 +140,8 @@ async def test_review_rejects_tampering_and_stale_case(case, change):
 async def test_production_turn_captures_all_streamed_text_and_fallback(monkeypatch):
     import app
     from types import SimpleNamespace
-    from core.loop.knowledge import QdrantRetriever
-    from core.loop import llm
+    from core.knowledge.retriever import QdrantRetriever
+    from core.llm import factory as llm
 
     class Agent:
         graph = None
@@ -178,7 +179,7 @@ async def test_production_turn_captures_all_streamed_text_and_fallback(monkeypat
 async def test_warmup_failure_does_not_start_agent(monkeypatch):
     import app
     from types import SimpleNamespace
-    from core.loop.knowledge import QdrantRetriever
+    from core.knowledge.retriever import QdrantRetriever
 
     def fail():
         raise RuntimeError("backend unavailable")

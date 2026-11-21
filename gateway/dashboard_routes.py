@@ -1,6 +1,6 @@
 """`/dashboard/*`: the Dashboard page (docs/specs/dashboard-page.md). Read-only, no AI logic.
 
-- `GET /dashboard/ops?days=`: calls served by this gateway (`core.ops.OpsStore`) plus the offline review queues.
+- `GET /dashboard/ops?days=`: calls served by this gateway (`core.backoffice.ops.OpsStore`) plus the offline review queues.
 - `GET /dashboard/eval/runs`, `GET /dashboard/eval/runs/{name}`: the C.4 metrics of an eval run, system vs
   baseline, from BTC's `report.json` (rows and thresholds of `eval/runners/score.py`), the run's cost
   (`eval/runners/cost.py` at the Models catalog price of the trace's model) and the policy RAG Recall@k (`eval/reports/rag_eval_<variant>_ver_report.json`).
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
-from core.ops import issues
+from core.backoffice.ops import issues
 from gateway.integration_routes import status as integration_status
 from eval.runners import cost as run_cost
 from eval.runners.score import ROWS, dig

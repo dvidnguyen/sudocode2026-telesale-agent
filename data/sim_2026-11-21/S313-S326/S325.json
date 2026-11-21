@@ -1,0 +1,115 @@
+{
+  "session_id": "S325",
+  "journey_id": "J148",
+  "session_no": 2,
+  "session_count": 3,
+  "customer_id": "C007",
+  "persona_id": "khach_da_kenh_mau_thuan",
+  "region": "nam",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_thảo13",
+  "call_date": "2026-11-04",
+  "target_sku": "SKU-FAN-SEN",
+  "audio_required": false,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 4,
+  "turns": [
+    {
+      "turn_id": "S325-T001",
+      "speaker": "C",
+      "text": "Em ơi, chị hỏi lại quạt Senko TS16, giao Q7 vẫn miễn phí hông? Bên nào cũng báo khác, cho chị giá thấp nhất từng báo nha, vài hôm nữa chị mới đặt.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S325-T002",
+      "speaker": "A",
+      "text": "Dạ hôm trước chị hỏi quạt Senko TS16 và phí giao quận 7 ạ. Giá hôm nay là 590.000đ, giao quận 7 vẫn miễn phí; chị nói giá thấp nhất từng báo thì hôm nay vẫn đúng mức đó, còn vài hôm nữa giá có thể thay đổi, em gọi lại thứ Sáu 6/11 lúc 10 giờ sáng được không ạ?",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "customer_phone": "0960161055",
+            "address": "Quận 7, TP.HCM",
+            "on": "2026-11-04"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "list_price_vnd": 590000,
+            "final_price_vnd": 590000,
+            "applied_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S325-T003",
+      "speaker": "C",
+      "text": "Ừ, thứ Sáu 10h gọi chị nha, cảm ơn em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S325-T004",
+      "speaker": "A",
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0960161055",
+            "callback_at": "2026-11-06T10:00",
+            "note": "Gọi lại về quạt đứng Senko TS16 và phí giao quận 7."
+          },
+          "result": {
+            "callback_id": "CB0005",
+            "customer_phone": "0960161055",
+            "callback_at": "2026-11-06T10:00",
+            "moved_from": null,
+            "note": "Gọi lại về quạt đứng Senko TS16 và phí giao quận 7."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J148",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_mau_thuan",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 4,
+    "ended_by": "customer"
+  }
+}

@@ -39,7 +39,7 @@ sim-batch = "simulator.generation.batch_run:main"
 sim-preflight = "simulator.generation.preflight:main"
 harness-chat = "gateway.cli:main"
 harness-api = "gateway.api:main"
-harness-user = "core.auth.cli:main"
+harness-user = "core.backoffice.auth.cli:main"
 
 [tool.setuptools]
 include-package-data = false
@@ -54,7 +54,7 @@ exclude = ["core.*.tests*","simulator.tests*"]
 "core.speech" = ["lexicon.json"]
 
 [tool.pytest.ini_options]
-testpaths = ["simulator/tests", "core/memory/tests", "core/auth/tests", "core/kb/tests", "core/llm_registry/tests", "core/ops/tests", "core/integrations/tests", "core/loop/tests", "core/loop/judge/tests", "core/identity/tests", "core/speech/tests", "core/asr/tests", "core/voice/tests", "core/normalization/tests", "core/input_processing/tests", "mcp_servers", "tests", "experiments/normalization/tests"]
+testpaths = ["simulator/tests", "core/memory/tests", "core/backoffice/auth/tests", "core/knowledge/chunk_meta/tests", "core/llm/tests", "core/backoffice/ops/tests", "core/integrations/tests", "core/agent/tests", "core/knowledge/tests", "core/agent/judge/tests", "core/identity/tests", "core/speech/tests", "core/asr/tests", "core/voice/tests", "core/normalization/tests", "core/input_processing/tests", "mcp_servers", "tests", "experiments/normalization/tests"]
 asyncio_mode = "auto"
 pythonpath = ["."]
 

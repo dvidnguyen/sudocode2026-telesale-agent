@@ -62,6 +62,10 @@ AGENT_RULES: tuple[Rule, ...] = (
          "HD-07 sau bán, HD-08 tìm không thấy), rồi playbook và chính sách BTC.",
          ("HD-00", "HD-01", "HD-02", "HD-03", "HD-04", "HD-05", "HD-06", "HD-07", "HD-08")),
     Rule("- Nếu khách quay lại, dùng previous_sessions để tiếp nối; không hỏi lại thông tin đã có.", ("HD-05", "PB-01")),
+    Rule("- Khách quay lại (previous_sessions không rỗng): lượt nói đầu tiên của cuộc mở bằng một câu xác nhận 1–2 "
+         "thông tin của cuộc trước (sản phẩm, rào cản hoặc đơn đã đặt), ví dụ \"Dạ hôm trước chị hỏi AirPure Y cho "
+         "phòng 22m² ạ\", rồi mới trả lời câu khách hỏi; kể cả khi khách tự nhắc sản phẩm. Không đọc quá 2 thông tin "
+         "cũ.", ("PB-01",)),
     Rule("- Khách nói một điều khác với previous_sessions (diện tích, ngân sách, size, số người dùng): nói ra chỗ khác, "
          "hỏi xác nhận một câu rồi tư vấn theo điều khách xác nhận; không lặng lẽ dùng một trong hai.", ("HD-05",)),
     Rule("- Khi schedule.callback trả moved_from khác null, phải báo khách lịch đã bị dời.", ("LN-01", "LN-02")),

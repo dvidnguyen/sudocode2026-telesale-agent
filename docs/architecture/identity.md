@@ -495,9 +495,9 @@ Benchmark: `python -m core.identity.bench` chạy decider trên `core/identity/b
 | `core/identity/bench/` | Bộ lượt có nhãn và script benchmark (mục 9) |
 | `core/identity/evidence.py` | Đọc kết quả của Jev theo ba vùng (mục 6.4) và áp luật an toàn. Đây là chỗ duy nhất được phép đổi `state.customer` |
 | `core/identity/model.py` | Kiểu dữ liệu `Customer`, `Candidate` theo mục 12.1 |
-| `core/loop/nodes.py` | Node `turn` chạy bước `identify` (mục 5) song song với bản nháp của agent, sinh lại nếu khối "Khách hàng" đổi (mục 6.5) |
-| `core/loop/prompts.py` | Khối "Khách hàng" trong prompt theo trạng thái, `asked` và `hint` (mục 12.4) |
-| `core/loop/tools.py` | Rút gọn kết quả `crm__get_customer` và `order__status` theo `state.customer` (mục 11) |
+| `core/agent/nodes.py` | Node `turn` chạy bước `identify` (mục 5) song song với bản nháp của agent, sinh lại nếu khối "Khách hàng" đổi (mục 6.5) |
+| `core/agent/prompts.py` | Khối "Khách hàng" trong prompt theo trạng thái, `asked` và `hint` (mục 12.4) |
+| `core/agent/tools.py` | Rút gọn kết quả `crm__get_customer` và `order__status` theo `state.customer` (mục 11) |
 | `app.py` | `start_call` gọi bước tra cứu rồi lưu kết quả vào state; session đã có `customer` thì giữ nguyên |
 | `core/memory` | Lưu và tra liên kết đã học, chuyển dữ liệu từ hồ sơ tạm sang hồ sơ thật, xoá dữ liệu khi khách yêu cầu |
 
@@ -519,8 +519,8 @@ Benchmark: `python -m core.identity.bench` chạy decider trên `core/identity/b
 
 > Trạng thái (2026-11-04): **đã implement bản đơn giản**, chưa có bảng lọc theo `verified`, `brief_view`, tải sẵn ứng viên hay `matches_record` bên dưới.
 > - `start_call`: khách **đã biết** → `build_brief` (`core/memory/brief.py`), lưu vào `state.brief`.
-> - Giữa cuộc: khách vừa thành **đã biết** (chưa chắc → đã biết khi xác nhận tên; chưa biết → đã biết khi tự đọc SĐT) → node `turn` gọi `build_brief` trước khi agent trả lời lại (`core/loop/nodes.py`, `brief_for`).
-> - Agent chỉ thấy khối "Khách quay lại" khi khách đang **đã biết** và đúng `customer_id` của brief (`brief_block` trong `core/loop/prompts.py`).
+> - Giữa cuộc: khách vừa thành **đã biết** (chưa chắc → đã biết khi xác nhận tên; chưa biết → đã biết khi tự đọc SĐT) → node `turn` gọi `build_brief` trước khi agent trả lời lại (`core/agent/nodes.py`, `brief_for`).
+> - Agent chỉ thấy khối "Khách quay lại" khi khách đang **đã biết** và đúng `customer_id` của brief (`brief_block` trong `core/agent/prompts.py`).
 > - Phần thiết kế chi tiết dưới đây giữ lại để tham khảo; làm tiếp khi có ca BTC cần.
 
 **Nguyên tắc: tải và hiển thị là hai việc khác nhau.** Brief có thể đã nằm trong state, nhưng agent chỉ thấy phần mà trạng thái hiện tại cho phép. Một hàm duy nhất, `brief_view(brief, customer)`, quyết định phần đó. Khối "Khách hàng" trong prompt và tool CRM đều đọc qua hàm này, nên không có chỗ nào hiển thị lệch.
@@ -566,7 +566,7 @@ brief_view(brief, customer)   → phần agent được thấy, theo (status, ve
 |---|---|
 | `build_brief(customer_id, on)`, tóm tắt tính sẵn lúc `end_call` | `core/memory` (người phụ trách memory) |
 | `brief_view`, bảng lọc ở trên, câu hỏi `matches_record` | `core/identity` |
-| Bắt chuyển trạng thái, tải sẵn ứng viên, ghi `call_brief_latency_ms` | `core/loop/nodes.py`, `app.py` |
+| Bắt chuyển trạng thái, tải sẵn ứng viên, ghi `call_brief_latency_ms` | `core/agent/nodes.py`, `app.py` |
 | `state.briefs` (brief theo `customer_id`), `state.brief_ms` | `CallState` |
 
 Ở cấu hình `baseline_no_memory` không có brief (mục 12.5); các bước còn lại giữ nguyên.

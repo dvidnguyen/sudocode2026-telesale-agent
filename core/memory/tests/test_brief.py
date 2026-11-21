@@ -12,9 +12,9 @@ from pydantic import Field
 
 from app import CallAgent
 from core.identity.decide import FakeDecider
-from core.loop.prompts import brief_block
+from core.agent.prompts import brief_block
 from core.memory.connect import MemoryDB
-from core.loop.tools import load_btc_tools
+from core.agent.tools import load_btc_tools
 from core.memory import LongTermMemory
 from core.memory.brief import build_brief
 from core.memory.config import MemoryConfig

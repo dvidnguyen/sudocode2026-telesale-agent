@@ -17,6 +17,24 @@
 ## [Unreleased]
 
 ### Added
+- Bổ sung 10 journey đã duyệt (public 9, private 1: J138): 23 phiên ở `data/sim_2026-11-21/`, kịch bản ở `eval/testsets/add_2026-11-21/`. Tier A của public tăng từ 22 lên 26/31. Báo cáo: `docs/eval/test-v2-bo-sung-2026-11-21.md`.
+
+### Fixed
+- Simulator:
+  - Cuộc gọi lại: lượt đầu của agent giả lập mở bằng câu xác nhận cuộc trước (PB-01).
+  - Judge G01 bắt được khách giả lập lệch goal.
+  - `update_address` tính là `doi_size`.
+  - Beat của nháp J142–J166 đã được đưa vào prompt khách.
+  - Request LLM có timeout (`SIM_LLM_TIMEOUT_S`, mặc định 300 s).
+- Vai `extractor` chọn trên trang Models nay thật sự được dùng để ghi long-term memory. Trước đây, khi memory chạy qua `mcp-memory` (mặc định), server tự dựng model theo `HARNESS_PROVIDER` của `.env` và bỏ qua lựa chọn đó. Giờ lần trích cuối cuộc chạy ở harness (`core/memory/consolidate.py: extract_call`), `memory__consolidate` nhận kết quả trong `extracted` và chỉ ghi. Server MCP không gọi LLM nên không còn nhận key model. Cuộc gọi xếp hàng chờ (`pending_consolidate.jsonl`) mang theo `extracted`; hàng cũ không có `extracted` vẫn ghi được, episode để mở cho `core.memory.sweep`.
+
+### Changed
+- Sắp lại `core/` theo việc (ADR `docs/adr/0003-core-layout.md`), chỉ dời và đổi tên, không đổi logic: `core/loop` → `core/agent`; `core/loop/llm.py` + `config/llm_config.py` + `core/llm_registry/` → `core/llm/` (`factory.py`, `settings.py`, ...); `core/loop/knowledge.py`, `versions.py`, `core/kb`, `core/rag_sparse_colbert`, `core/rag_eval.py` → `core/knowledge/` (`retriever.py`, `chunk_meta/`, `sparse_colbert/`); `core/btc_tools.py` / `btc_state.py` → `core/btc/`; `core/tracing.py` / `usage.py` → `core/observability/`; `core/auth`, `core/ops`, `core/c5` → `core/backoffice/` (`c5` thành `improve`, lệnh `python -m core.backoffice.improve`; route `/c5/*`, env `C5_*`, schema Postgres `c5` giữ nguyên); `GPU_VLLM/` → `tools/gpu_vllm/`.
+- `core/rag_hybric_colbert` → `experiments/rag/rag_hybrid_colbert`; `--rag hybrid_colbert` không còn chọn được trong agent.
+
+### Added
+- Thêm provider `vllm` tương thích OpenAI cho Agent và Models registry, dùng endpoint riêng qua SSH tunnel; hỗ trợ chat và tool calling.
+- Thêm `GPU_VLLM`: dashboard local theo dõi GPU và process qua SSH, quản lý vLLM, model và log; không lưu credential trong source.
 - MCP ngoài (điểm thưởng đề): Google Calendar (`@cocal/google-calendar-mcp@2.8.1`) và Google Sheets (`mcp-google-sheets@0.6.3`) qua service account, client riêng khởi động nền (`core/integrations/`, `docs/architecture/mcp.md` mục 4c).
   - `schedule__callback` kiểm lịch team còn trống (`get-freebusy`); kín thì `slot_busy` kèm 3 giờ trống, agent hỏi khách. Guard không ép đặt lịch sau `slot_busy`.
   - Lịch gọi lại → sự kiện trên lịch team (`GOOGLE_CALENDAR_SYNC=on`, mặc định tắt; chỉ lịch đặt sau khi bật; không trùng; không gửi tên / SĐT đầy đủ / ghi chú).
@@ -29,6 +47,7 @@
 - `eval/runners/observer_worksheet.py`: mẫu 40 lượt để người gắn nhãn đúng cho observer (`eval/labels/observer_sample.json`, chưa gắn) và chấm precision / recall từng observer.
 
 ### Changed
+- Provider vLLM: thêm `VLLM_TIMEOUT` (120 giây), nhiệt độ riêng `VLLM_TEMPERATURE` (ưu tiên hơn `HARNESS_AGENT_TEMPERATURE`, khai rỗng để bỏ tham số), giảm output mặc định xuống 512 token cho model context ngắn. Trang Models ghi đúng key tùy chọn và lọc model không phân biệt hoa/thường.
 - Observer riêng cho eval (2026-11-19): `HARNESS_OBSERVER_PROVIDER` / `HARNESS_OBSERVER_MODEL` đặt model của bước trích intent, câu hỏi, claim chính sách và facts mỗi lượt, tách khỏi agent (`core/loop/llm.py: build_observer`, vai `observer` của `RuntimeConfig.from_env`). Lý do: HR / RQR / CCR tính từ các nhãn này; cùng model với agent thì agent tự chấm, và tối ưu theo số đo dễ thành overfit vào chính bộ trích của nó. `run_eval` ghi `observer=` ở dòng đầu và cảnh báo khi trùng agent, trace ghi `_observer_model`. Claim giá / KM / tồn kho / freeship vốn từ luật, không đổi. Số đo trước ngày này là tự chấm.
 - Playbook 2026-11-18.1: chưa có địa chỉ giao thì không tạo đơn (BTC `policy/playbook-telesale.md`: đọc lại cả địa chỉ trước `order.create`); hỏi gộp thanh toán + địa chỉ một câu; khách hẹn gửi địa chỉ sau thì hẹn gọi lại (dev J018: đơn tạo ở call_1 làm mất KM RUN-10 của call_2).
 - Jev (questions 2026-11-18.1):
@@ -97,6 +116,7 @@
 - C.5 M1 Knowledge Gap Loop end-to-end trên dữ liệu giả lập (`gpt-4.1-mini`, `sparse_colbert` trên Qdrant `v1.20.1`, PostgreSQL 18 tạm): chạy `eval/testsets/dev/` (`2026-11-16-dev-c5`, 32 kịch bản / 72 calls / 476 lượt, 49 candidates trên 22 calls, 0 PII thô), đo `core.c5.coverage` dưới ủy quyền `Huy_AI_delegated` (`event_recall=22/23`, `missed_events=1` ở `J012 call_2`, `false_raise=1/50` ở `J015 call_1`), duyệt 18 candidate (`2 knowledge_gap`, `5 handoff`, `7 unclear`, `4 tool`), publish `556707525828771194207722382325` (`SKU-WF-CORE` & phạm vi lõi lọc) và `713462453416871620591665301432` (Philips 6.2L lòng nồi thay thế) bám sát catalog/policy BTC, re-index 101 chunks, kiểm tra `knowledge_gap check` (`2/2 PASS`) và `answer_regression` (`2/2 pass` qua `CallAgent` thật). Đo Round 0 (`2026-11-16-test-v1-round0`) vs Round 1 (`2026-11-16-test-v1-round1`) trên `eval/testsets/test_v1/` (`30` kịch bản / `455` lượt, `--parallel 1`): theo `BTC reference_eval.py`, `TSR` giữ `85,2%` (`TSR ca khó` tăng `75,0% → 91,7%`), `RQR` giảm `3,6% → 3,2%`, `CCR` giảm nhẹ `76,0% → 73,6%`, `HR giá&KM` `3,7% → 4,0%`, `HR mọi claim` tăng `4,8% → 7,7%`, `guardrail=0`; theo `core.c5.feedback.runner` (loại `QT-06` `restricted`), `comparison_eligible=False` ở cả hai vòng (`28/30` và `27/30` kịch bản) nên `core.c5.feedback.compare` fail-closed đúng thiết kế. Chi tiết đánh giá tại `docs/eval/c5-m1-eval-2026-11-16.md` và checklist hợp nhất tại `docs/plan-m1/c5-cai-tien.md`.
 
 ### Fixed
+- Voice ASR: chỉ báo `loaded=true` sau lần nhận dạng thành công, không báo sẵn sàng sau warmup lỗi thiếu PyAV; có regression test lỗi rồi nạp lại thành công và hướng dẫn chẩn đoán ASR/TTS.
 - `gateway/api.py` trên main có đoạn thừa sau `main()` (`return` ngoài hàm), `harness-api` không import được: bỏ đoạn thừa.
 - Dashboard: ô ticket đọc QA ticket (`qa_tickets`) và lỗ hổng kiến thức (schema `c5`, bảng `gaps`) trên Postgres sau khi C.5 chuyển khỏi SQLite; không có store thì đọc file cũ như trước.
 - Lên đơn ở lượt chốt khi khách chưa đồng ý mua (dev J031, J114 call_1, J125 call_1): Jev cho qua vì input sai.

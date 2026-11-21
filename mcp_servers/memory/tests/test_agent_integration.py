@@ -8,14 +8,13 @@ from __future__ import annotations
 
 import json
 
-import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import Field
 
 from app import CallAgent
-from core.btc_tools import load_btc_tools
+from core.btc.mock_tools import load_btc_tools
 from core.identity.decide import FakeDecider
 from core.mcp.client import MCPClient
 from core.mcp.proxies import MemoryProxy
@@ -71,11 +70,11 @@ def check(brief: dict, model: RecordingModel) -> None:
 
 async def test_agent_over_in_memory_servers(schema_uri):  # noqa: F811
     extractor = GenericFakeChatModel(messages=iter([AIMessage(json.dumps(EXTRACTED, ensure_ascii=False))]))
-    specs = {**btc_servers(load_btc_tools()), "memory": memory_server(uri=schema_uri, extractor=extractor)}
+    specs = {**btc_servers(load_btc_tools()), "memory": memory_server(uri=schema_uri)}
     model = model_for_two_calls()
     with MCPClient(specs, timeout_s=30) as mcp:
         agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
-                          decider=FakeDecider(), mcp=mcp)
+                          decider=FakeDecider(), mcp=mcp, extractor=extractor)
         assert isinstance(agent.context.long_term_memory, MemoryProxy)
         assert "memory__search" in {t.name for t in agent.graph.nodes["tools"].bound.tools_by_name.values()}
         brief, _ = await two_calls(agent, model)
@@ -86,13 +85,14 @@ async def test_agent_over_in_memory_servers(schema_uri):  # noqa: F811
         assert quote["final_price_vnd"] == 5200000 and "_internal_price_floor_vnd" not in quote
 
 
-@pytest.mark.skipif("DEEPSEEK_API_KEY" not in __import__("os").environ, reason="stdio memory server consolidates with DeepSeek")
 async def test_agent_over_stdio_subprocesses(schema_uri):  # noqa: F811
+    """Real subprocesses with no model key in their env: the extractor runs in the harness (a fake one here)."""
+    extractor = GenericFakeChatModel(messages=iter([AIMessage(json.dumps(EXTRACTED, ensure_ascii=False))]))
     model = model_for_two_calls()
     with MCPClient(local_servers(env_overrides={"HARNESS_POSTGRES_URI": schema_uri}), timeout_s=90) as mcp:
         assert mcp.servers() == ["catalog", "order", "memory"]
         agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
-                          decider=FakeDecider(), mcp=mcp)
+                          decider=FakeDecider(), mcp=mcp, extractor=extractor)
         brief, _ = await two_calls(agent, model)
         assert brief["is_returning"] and brief["products_advised"][0]["sku"] == "SKU-AP-Y"
 
@@ -105,12 +105,12 @@ async def test_end_call_queues_the_write_when_memory_is_down_and_sweep_replays_i
     monkeypatch.setattr(pending, "PENDING_FILE", queue)
     monkeypatch.setattr("app.PENDING_FILE", queue)
     monkeypatch.setattr("app.queue_pending", lambda call: pending.queue_pending(call, queue))
-    extractor = GenericFakeChatModel(messages=iter([AIMessage(json.dumps(EXTRACTED, ensure_ascii=False))] * 2))
-    specs = {**btc_servers(load_btc_tools()), "memory": memory_server(uri=schema_uri, extractor=extractor)}
+    extractor = GenericFakeChatModel(messages=iter([AIMessage(json.dumps(EXTRACTED, ensure_ascii=False))]))
+    specs = {**btc_servers(load_btc_tools()), "memory": memory_server(uri=schema_uri)}
     model = model_for_two_calls()
     with MCPClient(specs, timeout_s=30) as mcp:
         agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
-                          decider=FakeDecider(), mcp=mcp)
+                          decider=FakeDecider(), mcp=mcp, extractor=extractor)
         await agent.start_call("S1", {"phone": "0984726714"}, "2026-10-15")
         await agent.respond("S1", "phòng 25m2 có bé nhỏ, máy nào hợp em")
         await agent.respond("S1", "để chị hỏi ông xã đã")
@@ -122,6 +122,7 @@ async def test_end_call_queues_the_write_when_memory_is_down_and_sweep_replays_i
         assert not await agent.end_call("S1")  # nothing written, but nothing lost either
         queued = pending.read_pending(queue)
         assert [q["session_id"] for q in queued] == ["S1"] and queued[0]["turn_notes"]
+        assert queued[0]["extracted"]["summary"]  # the extraction travels with the queued call: no model on replay
         assert "0984726714" not in json.dumps(queued[0]["messages"])  # tokens only in the queue
 
         async def call_tool(payload: dict) -> dict:
@@ -129,3 +130,13 @@ async def test_end_call_queues_the_write_when_memory_is_down_and_sweep_replays_i
 
         assert await replay_pending(call_tool, queue) == (1, 0) and not queue.exists()
         assert (await MemoryProxy(mcp).episodes.get("S1"))["outcome"] == "hen_goi_lai"
+
+
+def test_mcp_servers_get_no_model_key(monkeypatch):
+    """No server calls an LLM, so no model key or provider choice reaches a server subprocess."""
+    for name in ("OPENAI_API_KEY", "DEEPSEEK_API_KEY", "VLLM_API_KEY", "HARNESS_PROVIDER"):
+        monkeypatch.setenv(name, "x")
+    monkeypatch.setenv("HARNESS_POSTGRES_URI", "postgresql://db")
+    for spec in local_servers(knowledge=True).values():
+        assert spec.env["HARNESS_POSTGRES_URI"] == "postgresql://db"
+        assert not {"OPENAI_API_KEY", "DEEPSEEK_API_KEY", "VLLM_API_KEY", "HARNESS_PROVIDER"} & set(spec.env)

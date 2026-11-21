@@ -9,8 +9,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from config.env import load_env_file, optional_env
-from core.llm_registry import RuntimeConfig, providers
-from core.llm_registry.store import SEED
+from core.llm import RuntimeConfig, providers
+from core.llm.store import SEED
 from gateway.api import create_app
 from tests.test_gateway_calls import fake_agent
 

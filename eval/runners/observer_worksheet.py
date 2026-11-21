@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from core.loop.observe import MODEL_CLAIMS  # noqa: E402
+from core.agent.observe import MODEL_CLAIMS  # noqa: E402
 from eval.runners.observer_agreement import brief_of  # noqa: E402
 
 

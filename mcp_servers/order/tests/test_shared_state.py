@@ -6,8 +6,8 @@ import threading
 
 import pytest
 
-from core.btc_state import BtcStore, runner
-from core.btc_tools import load_btc_tools
+from core.btc.state import BtcStore, runner
+from core.btc.mock_tools import load_btc_tools
 from core.mcp.client import MCPClient
 from core.memory.tests.conftest import schema_uri  # noqa: F401
 from mcp_servers.catalog.server import build_server as catalog_server

@@ -40,7 +40,7 @@ def test_a_copy_under_another_name_shares_role_and_history(tmp_path, monkeypatch
 
 
 def test_the_instrument_version_is_a_hash_of_observe_py():
-    from core.loop.observe import observe_version
+    from core.agent.observe import observe_version
 
     assert len(observe_version()) == 8 and observe_version() == observe_version()
 

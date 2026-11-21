@@ -87,7 +87,7 @@ async def test_calendar_and_sheet_wrappers_through_mcp():
 # --- callback mirror (Postgres) ------------------------------------------------------------------------------------
 @pytest.fixture
 async def mirror_pool(schema_uri):  # noqa: F811
-    from core.btc_state import DDL
+    from core.btc.state import DDL
     from core.memory.db import open_pool
 
     async with open_pool(uri=schema_uri) as pool:
@@ -164,8 +164,8 @@ async def test_mirror_retries_a_failed_create_and_a_crash_does_not_duplicate(mir
 async def test_a_full_slot_asks_the_customer_and_a_kept_time_is_booked():
     from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-    from core.loop.graph import build_graph
-    from core.loop.tests.test_graph import HOA, FakeDecider, FakeToolModel
+    from core.agent.graph import build_graph
+    from core.agent.tests.test_graph import HOA, FakeDecider, FakeToolModel
 
     server, _ = fake_calendar([("2026-10-15T19:00:00+07:00", "2026-10-15T19:15:00+07:00")])
     booked = []
@@ -180,7 +180,7 @@ async def test_a_full_slot_asks_the_customer_and_a_kept_time_is_booked():
     with MCPClient({"google_calendar": server}) as client:
         hooks = Hooks()
         hooks.google = type("G", (), {"calendar": Calendar(client, CAL)})()
-        from core.loop.tools import build_tools, in_memory_client
+        from core.agent.tools import build_tools, in_memory_client
 
         tools = build_tools(in_memory_client(), callbacks=hooks)
         model = FakeToolModel(messages=iter([call("2026-10-15T19:00"), call("2026-10-15T19:00"),
@@ -197,7 +197,7 @@ async def test_a_full_slot_asks_the_customer_and_a_kept_time_is_booked():
 async def test_the_guard_does_not_force_a_booking_after_slot_busy():
     from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-    from core.loop.nodes import make_guard
+    from core.agent.nodes import make_guard
 
     msgs = [HumanMessage("7h tối gọi anh"),
             AIMessage("", tool_calls=[{"name": "schedule__callback", "args": {"callback_at": "2026-10-15T19:00"}, "id": "c1"}]),

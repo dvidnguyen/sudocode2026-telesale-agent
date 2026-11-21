@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-from core.c5.feedback.collect import collect_feedback
+from core.backoffice.improve.feedback.collect import collect_feedback
 from core.memory.config import OUTCOMES
 
 
@@ -136,7 +136,7 @@ async def test_customer_repeat_input_must_be_a_list():
 
 async def test_cli_reads_customer_repeat_evidence(tmp_path, monkeypatch):
     from argparse import Namespace
-    from core.c5.feedback import __main__ as cli
+    from core.backoffice.improve.feedback import __main__ as cli
 
     mapping = [{"scenario_id": "scenario", "call": "call_1", "session_id": "session"}]
     evidence = [{"scenario_id": "scenario", "call": "call_1", "slot": "room_area_m2",

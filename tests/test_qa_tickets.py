@@ -16,7 +16,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from app import CallAgent
 from config.env import load_env_file, optional_env
 from core.identity.decide import FakeDecider
-from core.loop.knowledge import FakeRetriever
+from core.knowledge.retriever import FakeRetriever
 from core.memory.connect import MemoryDB
 from core.memory.consolidate import ConsolidateResult
 from gateway.api import create_app

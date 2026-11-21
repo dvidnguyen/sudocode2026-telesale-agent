@@ -12,7 +12,7 @@
 > - Phần 9: còn mở.
 
 **Đọc nhanh trong một phút**
-- Khách **gọi điện** hay **nhắn tin** thì cuối cùng cũng thành **một câu text**, rồi đi qua **cùng một hàm** `normalize_text` (`core/loop/normalize.py`) trước khi tới agent. Không có 2 pipeline riêng.
+- Khách **gọi điện** hay **nhắn tin** thì cuối cùng cũng thành **một câu text**, rồi đi qua **cùng một hàm** `normalize_text` (`core/agent/normalize.py`) trước khi tới agent. Không có 2 pipeline riêng.
 - Kênh gọi điện thêm một bước phía trước: **ASR PhoWhisper-small** (`core/asr`), cắt đoạn 30 s, dùng GPU khi có.
 - `normalize_text` chạy 4 bước: teencode → chữ thành số, mã, tên (ITN) và sửa domain → số còn sót → đơn vị. Mỗi bước chỉ đụng vào phần nó lo, nên chạy đúng cho cả text ASR (có dấu, số viết bằng chữ) lẫn text chat (teencode, không dấu, "5tr2").
 - **Chuẩn hóa xong mới che PII.** Nhờ vậy SĐT đọc bằng chữ ("không chín một bảy…") được đổi thành chữ số rồi bị che thành `[PHONE_1]`. Trước đây nó lọt qua.
@@ -34,9 +34,9 @@ Có 4 phần, mỗi phần một chỗ trong code:
 | Phần | Ở đâu | Làm gì |
 |---|---|---|
 | ASR | `core/asr` (của Thy) | audio → text thô |
-| Chuẩn hóa | `core/loop/normalize.py` → `core/normalization` (Thy) → `core/speech/itn.py` | text thô → text chuẩn: số, mã, tên viết đúng dạng |
-| Che PII | `core/loop/pii.py` | SĐT, địa chỉ → token; CCCD, STK → `****1234` |
-| Agent | `app.py`, `core/loop/nodes.py` | `perceive` → `retrieve` → `turn` → `tools` ⇄ `agent` → `guard` |
+| Chuẩn hóa | `core/agent/normalize.py` → `core/normalization` (Thy) → `core/speech/itn.py` | text thô → text chuẩn: số, mã, tên viết đúng dạng |
+| Che PII | `core/agent/pii.py` | SĐT, địa chỉ → token; CCCD, STK → `****1234` |
+| Agent | `app.py`, `core/agent/nodes.py` | `perceive` → `retrieve` → `turn` → `tools` ⇄ `agent` → `guard` |
 
 `core/speech/lexicon.json` là **bảng cách đọc dùng chung cho 2 chiều**: chiều vào (ITN, sửa lỗi ASR) và chiều ra (TN trước khi đưa vào TTS). Tên nào TTS đọc được thì ITN cũng đổi ngược lại được.
 
@@ -85,7 +85,7 @@ Sau 4 bước, `pii.redact` thay SĐT bằng `[PHONE_n]`, địa chỉ bằng `[
 
 ### 5.1 Chỉ giữ một ITN: `core.speech.itn`
 Có 3 bộ đổi chữ thành số:
-- `core/loop/normalize.py` của C2;
+- `core/agent/normalize.py` của C2;
 - `StructuredITN` của Thy;
 - `core/speech/itn.py`.
 
@@ -110,7 +110,7 @@ Lần nạp đầu còn mất 5,6 s và mỗi lượt suy luận mất 1,5–2,5
 Vì vậy, bước model yammdd đã được **loại bỏ hoàn toàn khỏi luồng xử lý**. Pipeline hiện tại chạy 100% logic xác định (deterministic) gồm Teencode, Speech ITN, Domain Correction và Phonetic G2P Entity Matching với thời gian xử lý cực nhanh (< 1,2 ms).
 
 ### 5.3 Chuẩn hóa trước, che PII sau
-`pii.redact` chỉ bắt chuỗi chữ số. Nếu che trước rồi mới chuẩn hóa, SĐT đọc bằng chữ sẽ lọt lên LLM và vào bộ nhớ. Đã đổi thứ tự ở cả `CallAgent.respond_stream` (`app.py`) lẫn `perceive` (`core/loop/nodes.py`). Có test: `test_perceive_masks_a_phone_said_in_words`.
+`pii.redact` chỉ bắt chuỗi chữ số. Nếu che trước rồi mới chuẩn hóa, SĐT đọc bằng chữ sẽ lọt lên LLM và vào bộ nhớ. Đã đổi thứ tự ở cả `CallAgent.respond_stream` (`app.py`) lẫn `perceive` (`core/agent/nodes.py`). Có test: `test_perceive_masks_a_phone_said_in_words`.
 
 ### 5.4 Dạng output
 - Tiền viết thành `4.890.000đ`. Trước đây là "4 triệu 890 nghìn"; `guard.amounts` đọc được cả hai dạng.
@@ -157,7 +157,7 @@ PYTHONPATH=. python -m eval.runners.normalize_check \
 PYTHONPATH=. python -m eval.runners.run_asr --config core-phowhisper-small-v2 --subset all
 ```
 
-Test: `core/loop/tests/test_normalize.py`, `core/speech/tests`, `core/normalization/tests`, `core/asr/tests`. `conftest.py` ở thư mục gốc tắt model seq2seq khi chạy test.
+Test: `core/agent/tests/test_normalize.py`, `core/speech/tests`, `core/normalization/tests`, `core/asr/tests`. `conftest.py` ở thư mục gốc tắt model seq2seq khi chạy test.
 
 ## 8. Số đo
 

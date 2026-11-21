@@ -5,9 +5,11 @@ Agent telesale tiếng Việt có long-term memory. Đọc `docs/REPO_GUIDE.md` 
 ## Ba nhóm, không trộn
 
 - **Code agent:** `app.py` (`CallAgent`: `start_call` → `respond` / `respond_stream` → `end_call`), `gateway/`, `config/`, `core/`, `mcp_servers/`.
+  `core/` chia theo việc (ADR `docs/adr/0003-core-layout.md`): `agent/` graph một lượt, `llm/` model, `memory/`, `identity/`, `knowledge/` RAG,
+  `mcp/`, `integrations/`, `btc/`, `observability/`; `backoffice/` (auth, ops, improve = C.5) là backend UI, code chạy trong cuộc gọi không import nó.
 - **Data:** `BTC-Data-Vong1-TEAMS/` là gói BTC phát, **không sửa**. Data team tự tạo ở `data/`.
 - **Đo và thử:** `eval/`, `simulator/`, `experiments/` (agent không import từ `experiments/`).
-- **Web UI:** `ui/` (Next.js) + gateway API trong `gateway/` (`api.py`, `auth_routes.py`, `deps.py`) + auth nhân viên trong `core/auth/`. Xem `ui/CLAUDE.md`.
+- **Web UI:** `ui/` (Next.js) + gateway API trong `gateway/` (`api.py`, `auth_routes.py`, `deps.py`) + auth nhân viên trong `core/backoffice/auth/`. Xem `ui/CLAUDE.md`.
 
 ## Lệnh
 

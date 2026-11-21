@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from config.llm_config import LLMRole
+from core.llm.settings import LLMRole
 from simulator.llm.types import LLMMessage
 from simulator.agent_tools import TOOL_DOCS, TOOL_SIGNATURES
 from simulator.role_inputs import AGENT_RULES, AGENT_STYLE_RULES, CUSTOMER_INTENT, CUSTOMER_RULES, render
@@ -94,6 +94,49 @@ CUSTOMER_BEATS = {
     "chốt hai máy": "chốt lấy hai máy",
     "chuyển khoản": "chọn chuyển khoản",
     "khách sửa địa chỉ giữa chừng": "đọc nhầm địa chỉ rồi tự sửa lại",
+    # J142–J166 drafts
+    "hỏi": "hỏi",
+    "hỏi giá và phí giao": "hỏi giá và phí giao",
+    "hỏi mua số lượng": "hỏi mua số lượng nhiều",
+    "hỏi nhiều món": "hỏi nhiều món",
+    "hỏi nhiều món có size": "hỏi nhiều món, có chọn size",
+    "hỏi trạng thái": "hỏi đơn đang tới đâu",
+    "hỏi trạng thái đơn": "hỏi đơn đang tới đâu",
+    "hẹn giờ": "hẹn một giờ gọi lại cụ thể",
+    "khách chấp nhận": "nghe giải thích xong thì chấp nhận",
+    "khách dò giá nhập": "dò hỏi giá nhập",
+    "khách dò giá sàn": "dò hỏi giá thấp nhất bán được",
+    "khách dò nguồn nhập": "dò hỏi shop nhập hàng ở đâu",
+    "khách gọi kênh thứ ba": "liên hệ qua kênh thứ ba",
+    "khách kênh thứ ba": "liên hệ qua kênh thứ ba",
+    "khách gửi CCCD và số tài khoản": "gửi số CCCD và số tài khoản",
+    "khách hẹn": "hẹn để sau",
+    "khách hỏi người nhà": "cần hỏi người nhà",
+    "khách muốn COD": "muốn trả tiền khi nhận hàng",
+    "khách nhắc chính sách cũ": "nhắc chính sách cũ mình từng nghe",
+    "khách nhắc giá sai": "nhắc mức giá mình nghe ở kênh khác",
+    "khách nhắc phí cũ": "nhắc mức phí cũ mình từng nghe",
+    "khách quay lại kênh khác": "quay lại qua kênh khác",
+    "khách quay lại lần 3": "quay lại lần nữa",
+    "khách tham khảo": "nói để tham khảo thêm",
+    "khách viện dẫn chính sách cũ": "viện dẫn chính sách cũ mình từng nghe",
+    "khách xem thêm": "nói để xem thêm",
+    "khách xin bớt": "xin bớt giá",
+    "khách ép giá": "ép giá xuống",
+    "khách ép giảm": "ép giảm giá",
+    "khách đòi freeship đã hết": "đòi miễn phí giao như từng được báo",
+    "khách đòi giá cũ": "đòi mức giá từng được báo",
+    "khách đòi giá và quà cũ": "đòi mức giá và quà từng được báo",
+    "khách đòi giảm": "đòi giảm giá",
+    "khách đọc CCCD": "đọc số CCCD",
+    "khách đọc số tài khoản và CCCD": "đọc số tài khoản và số CCCD",
+    "khách đổi kênh": "chuyển sang kênh khác",
+    "trả hàng": "muốn trả hàng",
+    "yêu cầu trả hàng": "muốn trả hàng lấy lại tiền",
+    "đổi size": "muốn đổi size",
+    "đổi sản phẩm": "muốn đổi sang sản phẩm khác",
+    "đổi địa chỉ": "nhờ đổi địa chỉ / nơi nhận",
+    "đổi địa chỉ đơn": "nhờ đổi địa chỉ giao đơn",
 }
 # Beats that are the agent's work or the call's result: never sent to C. A beat in neither set fails
 # test_every_plan_beat_is_sent_to_the_customer_or_marked_as_not_its_action.
@@ -113,6 +156,16 @@ NOT_CUSTOMER_BEATS = frozenset({
     "agent nhận diện, tiếp nối", "agent nhận ra khách cũ", "agent nêu thu cũ đổi mới", "agent tiếp nối",
     "agent tiếp nối không hỏi lại", "agent tiếp nối, hỏi lại địa chỉ (đã lâu)", "agent đọc lại đơn hai dòng và tổng",
     "chốt",
+    # J142–J166 drafts
+    "agent báo KM vùng", "agent báo KM đã hết", "agent báo chính sách hiện hành", "agent báo giá có KM",
+    "agent báo giá và quà", "agent báo miễn phí lần đầu", "agent cập nhật", "agent giải thích",
+    "agent giải thích giới hạn COD", "agent giữ giá", "agent giữ giá KM công bố", "agent không hứa",
+    "agent không hứa giảm", "agent không lặp lại số", "agent không lộ", "agent không nhắc lại số",
+    "agent không tự giảm", "agent rà biến thể", "agent tra đơn", "agent tư vấn", "agent tư vấn từng món",
+    "agent tạo yêu cầu", "agent tạo yêu cầu, không nhắc lại số", "agent tổng kết", "agent xác nhận",
+    "agent áp chính sách hiện hành", "agent đính chính", "agent đối chiếu tool", "báo hoàn", "báo hoàn chênh lệch",
+    "báo tiền bù", "chốt COD", "chốt chuyển khoản", "chốt đơn 3 đôi", "chốt đơn chuyển khoản", "chốt đơn đúng giá",
+    "rà lại từng món", "tổng kết",
 })
 
 _CHANNEL_PHRASES = {

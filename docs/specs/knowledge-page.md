@@ -6,7 +6,7 @@ Trạng thái: bản thử 2026-11-16 theo kiểm kê trong chat; phần đọc 
 
 | Nguồn | Vào agent bằng | Quản lý ở đâu |
 |---|---|---|
-| 14 file `BTC-Data-Vong1-TEAMS/policy/*.md` → 99 chunk `## [XX-nn]` (ingest `core/rag_sparse_colbert`) | RAG mỗi lượt + tool `policy__search` | tab **Tài liệu**: lớp metadata riêng trong Postgres `kb_chunk_meta` |
+| 14 file `BTC-Data-Vong1-TEAMS/policy/*.md` → 99 chunk `## [XX-nn]` (ingest `core/knowledge/sparse_colbert`) | RAG mỗi lượt + tool `policy__search` | tab **Tài liệu**: lớp metadata riêng trong Postgres `kb_chunk_meta` |
 | `config/playbook.md` (biên từ PB-01…11, QT-06, KM, `data/huong-dan-agent.md` HD-00…07) | system prompt, version ghi vào trace | tab **Playbook**: chỉ đọc (M1); sửa + phát hành version là M2 |
 | `catalog/` 40 sản phẩm, 13 KM, tồn theo ngày, 50 khách CRM | tool qua `mcp-catalog` | tab **Catalog & KM**: chỉ đọc |
 | `rag/qa_labeled.json` 60 câu có `relevant_chunk_ids` | bộ đo, không vào agent | `eval/runners/run_rag_qa.py` |
@@ -14,7 +14,7 @@ Trạng thái: bản thử 2026-11-16 theo kiểm kê trong chat; phần đọc 
 
 Gói BTC không bao giờ bị sửa. Mọi "chỉnh" là metadata của mình đè lên.
 
-## Metadata chunk (`core/kb`)
+## Metadata chunk (`core/knowledge/chunk_meta`)
 
 ```sql
 kb_chunk_meta (chunk_id PK, status hieu_luc|het_hieu_luc|noi_bo|an, effective_from, effective_to,
@@ -36,6 +36,6 @@ Seed lần đầu làm rõ những gì harness đang suy từ tên file: `*-NOI-
 
 ## Chỗ nối vào agent (đã nối 2026-11-17)
 
-- `core/loop/knowledge.py: QdrantRetriever._search` nhận callback `meta_of` từ `app.state.kb_meta` (lọc chunk `an` / `noi_bo`, đánh dấu `het_hieu_luc`, áp dụng `rewrite_text`). Eval runner không truyền `meta_of` nên giữ nguyên hành vi theo tên file BTC.
+- `core/knowledge/retriever.py: QdrantRetriever._search` nhận callback `meta_of` từ `app.state.kb_meta` (lọc chunk `an` / `noi_bo`, đánh dấu `het_hieu_luc`, áp dụng `rewrite_text`). Eval runner không truyền `meta_of` nên giữ nguyên hành vi theo tên file BTC.
 - `gateway/c5_routes.py`: khi publish gap trên `/knowledge-gaps`, tự động ingest `chunks.jsonl`, clear `load_chunks`, `kb.seed()`, cập nhật `app.state.kb_meta` và reindex Qdrant nóng trên BGE-M3 đang chạy.
 - M2 tiếp theo: sửa Playbook trực tiếp trên UI (nháp → bump version), bổ sung `effective_from / effective_to` trong `version_note`.

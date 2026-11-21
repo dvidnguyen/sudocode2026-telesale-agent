@@ -1,6 +1,6 @@
 """PostgreSQL persistence for web UI calls and turn-level staff feedback in the `public` schema.
 
-Kept separate from schema `c5`, which enforces a strict 7-relation allowlist in `core.c5.store.Store`.
+Kept separate from schema `c5`, which enforces a strict 7-relation allowlist in `core.backoffice.improve.store.Store`.
 Customer phones/identifiers are redacted before saving feedback notes or on QT-06 data deletion.
 """
 
@@ -11,7 +11,7 @@ from typing import Any
 
 from psycopg_pool import AsyncConnectionPool
 
-from core.loop.pii import hide
+from core.agent.pii import hide
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS ui_calls (

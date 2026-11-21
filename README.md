@@ -53,8 +53,9 @@ cp ui/.env.example ui/.env.local
 
 | Biến (`.env`) | Cần khi | Ghi chú |
 |---|---|---|
-| `HARNESS_PROVIDER` | luôn luôn | `deepseek` hoặc `openai`: model cho agent, observer, extractor và bước ghi memory cuối cuộc |
-| `DEEPSEEK_API_KEY` / `OPENAI_API_KEY` | luôn luôn | key của provider đã chọn ở trên; model đặt bằng `DEEPSEEK_MODEL` / `OPENAI_MODEL` |
+| `HARNESS_PROVIDER` | luôn luôn | `deepseek`, `openai` hoặc `vllm`: model cho agent, observer, extractor và bước ghi memory cuối cuộc |
+| `DEEPSEEK_API_KEY` / `OPENAI_API_KEY` | khi dùng provider tương ứng | key của provider; model đặt bằng `DEEPSEEK_MODEL` / `OPENAI_MODEL` |
+| `VLLM_BASE_URL`, `VLLM_MODEL`, `VLLM_API_KEY` | khi dùng vLLM | URL OpenAI-compatible, model ID; key chỉ cần khi vLLM yêu cầu |
 | `HARNESS_POSTGRES_URI` | luôn luôn | giá trị mẫu đã khớp `compose.yaml` |
 | `HARNESS_RAG` | tuỳ chọn | `sparse_colbert` (mặc định, cần Qdrant + index) hoặc `none` |
 | `TYPESAFE_API_KEY`, `HARNESS_JUDGE` | tuỳ chọn | guard lớp 2 bằng Jev; mặc định `HARNESS_JUDGE=off` thì không cần key |
@@ -65,6 +66,18 @@ cp ui/.env.example ui/.env.local
 Hai lưu ý khi sửa `.env`:
 - Mỗi biến chỉ khai một dòng. Nếu một biến xuất hiện hai lần, dòng đầu tiên được dùng.
 - Không viết comment cùng dòng với giá trị, vì phần comment sẽ bị đọc thành giá trị.
+
+**vLLM qua SSH tunnel riêng:** chạy vLLM trên máy GPU với host `127.0.0.1` và port `8000`. Từ máy chạy Agent, giữ tunnel mở:
+
+```bash
+ssh -N -L 18000:127.0.0.1:8000 -p <ssh-port> <ssh-user>@<gpu-host>
+```
+
+Trong `.env`, đặt `HARNESS_PROVIDER=vllm`, `VLLM_BASE_URL=http://127.0.0.1:18000/v1` và `VLLM_MODEL` bằng ID từ `GET /v1/models`. Nếu vLLM bật xác thực, đặt `VLLM_API_KEY` cùng giá trị. Tunnel không tự tạo khi chạy Agent; nếu Agent chạy trong container, localhost là của container đó và cần định tuyến riêng. Trên web, cấu hình runtime lưu trong DB ưu tiên hơn `.env`: chọn provider `vllm` và model trong trang Models. Không mở vLLM không xác thực ra Internet.
+
+Tùy chỉnh vLLM: `VLLM_MAX_OUTPUT_TOKENS` mặc định **512**, `VLLM_TIMEOUT` mặc định **120 giây**. `VLLM_TEMPERATURE` ghi đè `HARNESS_AGENT_TEMPERATURE`; nếu không khai biến này thì dùng nhiệt độ chung (mặc định 0), nếu khai rỗng thì không gửi tham số temperature. Tổng prompt và output vẫn phải nằm trong context mà server vLLM phục vụ. Các tùy chọn này đọc khi dựng model; khởi động lại gateway sau khi sửa.
+
+**GPU Manager:** cài dependency bằng `python -m pip install -r tools/gpu_vllm/BACKEND/requirements.txt`, rồi chạy `python -m uvicorn main:app --host 127.0.0.1 --port 8507` từ `tools/gpu_vllm/BACKEND/` và mở `http://127.0.0.1:8507`. Cấu hình SSH mặc định tùy chọn qua `BACKEND/.env` (`GPU_SSH_HOST`, `GPU_SSH_PORT`, `GPU_SSH_USERNAME`, `GPU_SSH_PASSWORD` hoặc private key); file này không được commit. Mật khẩu lưu trong file local là plaintext; ưu tiên SSH key và giới hạn quyền truy cập. Dashboard có quyền sử dụng credential SSH, chỉ bind localhost và không công khai.
 
 Kiểm tra môi trường trước khi chạy:
 
@@ -86,10 +99,10 @@ Thiếu gì thì script in cách sửa và trả exit code 1.
 - **Index RAG chính sách** (99 chunk từ `BTC-Data-Vong1-TEAMS/policy/` vào Qdrant). Lần đầu mất vài phút vì phải tải BGE-M3:
 
   ```bash
-  .venv/bin/python -m core.rag_sparse_colbert.impl.indexer
+  .venv/bin/python -m core.knowledge.sparse_colbert.impl.indexer
   ```
 
-  File `chunks.jsonl` đã có trong repo; khi sửa policy thì chạy `.venv/bin/python -m core.rag_sparse_colbert.impl.ingest` trước rồi index lại.
+  File `chunks.jsonl` đã có trong repo; khi sửa policy thì chạy `.venv/bin/python -m core.knowledge.sparse_colbert.impl.ingest` trước rồi index lại.
 - **Catalog, CRM, KM, tồn kho**: đọc thẳng từ gói BTC qua mock tool (`mcp_servers/catalog/`), không cần seed.
 
 ### 5. Chạy core
@@ -173,16 +186,18 @@ Script đặt file vào `data/asr_team/audio/`, cạnh `ground_truth.json` và c
 | `gateway/api.py` + `*_routes.py` | Gateway FastAPI cho web UI (`harness-api`): đăng nhập, cuộc gọi (SSE từng câu), trace, timeline bộ nhớ, Models, Tri thức; chỉ bọc `CallAgent` |
 | `ui/` | Web UI Next.js: Hội thoại (inbox + Call Brief + dòng thời gian), Trace, Tri thức, Models (`ui/CLAUDE.md`) |
 | `core/identity/` | Biết ai đang nói: tra CRM lúc bắt máy, theo dõi lại từng lượt (chung SĐT, khách tự đọc số) |
-| `core/loop/` | LangGraph: `perceive → retrieve → turn → tools ⇄ agent → guard`, prompt, 10 tool, guardrail. `pii.py`: vault che SĐT / địa chỉ trước khi vào model và checkpoint. `observe.py`: trích xuất theo lượt (intent, questions, claims, facts) chạy nền sau mỗi câu trả lời |
-| `core/loop/judge/` | Guard lớp 2 bằng Jev (TypeSafe): duyệt tool trước khi gọi, kiểm câu trả lời sau lượt; `HARNESS_JUDGE*` |
-| `core/auth/`, `core/llm_registry/`, `core/kb/` | Tài khoản nhân sự (`harness-user`); danh mục model + vai → model của trang Models; metadata 99 chunk chính sách của trang Tri thức |
+| `core/agent/` | LangGraph: `perceive → retrieve → turn → tools ⇄ agent → guard`, prompt, 10 tool, guardrail. `pii.py`: vault che SĐT / địa chỉ trước khi vào model và checkpoint. `observe.py`: trích xuất theo lượt (intent, questions, claims, facts) chạy nền sau mỗi câu trả lời |
+| `core/agent/judge/` | Guard lớp 2 bằng Jev (TypeSafe): duyệt tool trước khi gọi, kiểm câu trả lời sau lượt; `HARNESS_JUDGE*` |
+| `core/backoffice/auth/`, `core/llm/`, `core/knowledge/chunk_meta/` | Tài khoản nhân sự (`harness-user`); danh mục model + vai → model của trang Models; metadata 99 chunk chính sách của trang Tri thức |
 | `mcp_servers/` | Hai MCP server (C.3): `catalog/` bọc tool BTC, `memory/` bọc long-term memory; CLI tự spawn qua stdio |
 | `core/mcp/` | Client MCP của harness (`MCPClient`), proxy giữ dáng cũ cho brief / identity, danh sách server local |
 | `core/memory/` | Long-term memory trên Postgres. Gồm Call Brief lúc bắt máy, consolidate lúc kết thúc cuộc (trả `memory_writes` theo BTC) và `sweep.py` đóng cuộc bị lỗi trích xuất |
-| `core/rag_sparse_colbert/` | RAG policy đang dùng: BM25 + ColBERT rerank (BGE-M3) trên Qdrant |
-| `core/rag_hybric_colbert/` | RAG dự phòng (`--rag hybrid_colbert`); `core/rag_eval.py` chấm retrieval chung cho mọi bản |
-| `experiments/` | Bản đã thử, không chạy trong agent: RAG dense / hybrid RRF, playground chuẩn hóa (`experiments/README.md`) |
-| `config/` | Đọc `.env`, cấu hình LLM provider |
+| `core/knowledge/sparse_colbert/` | RAG policy đang dùng: BM25 + ColBERT rerank (BGE-M3) trên Qdrant |
+| `core/knowledge/` | RAG chính sách: `retriever.py` (đưa tài liệu vào prompt, tool `policy__search`), `versions.py` (bản chính sách theo ngày đơn), `chunk_meta/` (metadata trang Tri thức), `rag_eval.py` (chấm retrieval chung) |
+| `core/btc/`, `core/observability/` | Mock tool + trạng thái chung của BTC; tracing và token theo vai |
+| `core/backoffice/` | Backend cho web UI, ngoài đường gọi: `auth/`, `ops/` (số đo Dashboard), `improve/` (C.5: phản hồi, lỗ hổng kiến thức, answer regression) |
+| `experiments/` | Bản đã thử, không chạy trong agent: RAG dense / hybrid RRF / hybrid ColBERT, playground chuẩn hóa (`experiments/README.md`) |
+| `config/` | Đọc `.env` (`env.py`), `playbook.md`; cấu hình model nằm ở `core/llm/` |
 | `BTC-Data-Vong1-TEAMS/` | Gói BTC phát: dữ liệu, policy, schema, mock tools, script chấm (**không sửa**, gói mới thì chép đè) |
 | `data/` | Data team tự tạo: kế hoạch journey, `dev/` (308 hội thoại đã sinh), `new_customers.json` (15 khách team tạo), `asr_team/` (`data/README.md`) |
 | `simulator/` | Sinh hội thoại C-A từ journey (`sim-batch`, `sim-sample`), audio + ground truth ASR (`simulator/audio/`) |
@@ -191,7 +206,7 @@ Script đặt file vào `data/asr_team/audio/`, cạnh `ground_truth.json` và c
 | `data/asr_team/` | Bộ test ASR của team (format `asr/` của BTC): `ground_truth.json`, segments, manifest; WAV không vào git |
 | `run_eval.py` | Entry point BTC chạy khi chấm chéo: kịch bản → trace JSONL (mục "Đánh giá") |
 | `eval/runners/` | Runner C.4 (`run_scenarios.py`), ghi + validate trace (`trace.py`), bảng A.6 (`score.py`), vòng dev 7 mẫu (`run_samples.py`); `eval/runs/<ngày>/` kết quả từng lần chạy; `eval/reports/` báo cáo RAG; `eval/review/` trang duyệt journey |
-| `config/playbook.md` | Luật nghiệp vụ của agent (playbook BTC PB-*, QT, KM, HD) có `version`; nạp vào system prompt lúc chạy, sửa luật ở đây không sửa code; `HARNESS_PLAYBOOK` trỏ file khác. `core/loop/prompts.py` chỉ giữ khung (vai, cách nói, cơ chế câu chờ, token PII) |
+| `config/playbook.md` | Luật nghiệp vụ của agent (playbook BTC PB-*, QT, KM, HD) có `version`; nạp vào system prompt lúc chạy, sửa luật ở đây không sửa code; `HARNESS_PLAYBOOK` trỏ file khác. `core/agent/prompts.py` chỉ giữ khung (vai, cách nói, cơ chế câu chờ, token PII) |
 | `eval/testsets/` | Kịch bản gán nhãn format BTC sinh từ `data/dev`: `test_v1/` (30 kịch bản đóng băng, gồm 12 ca khó) và `dev/` (32 kịch bản để chỉnh). `split.json` tiêu chí chia, `build_from_dev.py` sinh lại + `--check`, `overrides.json` nhãn tay có bằng chứng, `review.py` trang duyệt nhãn (`review_state.json`) |
 | `scripts/` | `install.sh` (cài + Docker + tạo bảng), `check_env.py` (đủ key / dịch vụ chưa), `smoke_e2e.py` (một cuộc qua UI), `download_asr_audio.sh` |
 | `tests/`, `core/*/tests/` | Test cấp app và test của từng module |
@@ -293,7 +308,7 @@ Runner C.4 có thể bàn giao feedback **giả lập** trước khi xóa schema
 
 ```bash
 python run_eval.py --scenarios <synthetic-dir> --config full --out <protected-trace.jsonl> --c5-synthetic --c5-feedback-out <protected-handoff.json>
-python -m core.c5.feedback.runner --handoff <protected-handoff.json> --trace <protected-trace.jsonl> --scenarios <synthetic-dir> --out <protected-feedback.json> --synthetic-authorized
+python -m core.backoffice.improve.feedback.runner --handoff <protected-handoff.json> --trace <protected-trace.jsonl> --scenarios <synthetic-dir> --out <protected-feedback.json> --synthetic-authorized
 ```
 
 Thiết lập `FEEDBACK_HMAC_KEY` tối thiểu 32 byte UTF-8 trước lệnh thứ hai. Handoff ghi run/config/execution/scenario/call/session và `call_ref` của ledger; ghi riêng từng cuộc trước teardown, kể cả bị gián đoạn. Outcome chỉ được ghi khi consolidate đã đóng episode thành công; thiếu, lỗi, baseline không memory hoặc bị hạn chế không được suy ra outcome. Các scenario chạy song song dùng cùng execution nhưng không gộp cuộc; mỗi lần chạy `full` hay `baseline_no_memory` tạo execution và handoff riêng. Nếu process chết, handoff có thể chưa hoàn tất; lệnh đánh giá từ chối file chưa gắn hash trace. File đã tồn tại không bị ghi đè.
@@ -304,7 +319,7 @@ Nếu bàn giao gián đoạn không xác định được trạng thái quyền
 Sau hai execution độc lập cùng config, dùng cùng khóa HMAC để tạo hai feedback rồi chạy:
 
 ```bash
-python -m core.c5.feedback.compare --before <round0-feedback.json> --after <round1-feedback.json> --out <protected-comparison.json> --synthetic-authorized
+python -m core.backoffice.improve.feedback.compare --before <round0-feedback.json> --after <round1-feedback.json> --out <protected-comparison.json> --synthetic-authorized
 ```
 
 Lệnh in và lưu metric trước/sau và chênh lệch, gồm cả chiều xấu đi; tỷ lệ dùng điểm phần trăm, số vi phạm dùng số lượng. Chỉ so sánh khi hai execution hoàn tất đủ mọi scenario/call đã chọn, cùng nội dung scenario, config và phiên bản file evaluator; không trộn `full` với `baseline_no_memory`. Nó không chứng minh tập được C.4 công nhận là golden set, nguồn được duyệt, thay đổi đã áp dụng, model/RAG/playbook giống nhau hay nguyên nhân cải thiện. Người vận hành phải kiểm soát và lưu riêng các cấu hình đó, quyền duyệt và phiên bản chính thức; chưa có số liệu vòng 0/vòng 1 chỉ vì có công cụ.
@@ -324,7 +339,7 @@ Với nguồn ngoài runner, sau khi cuộc gọi kết thúc và evaluator đã
 Mỗi cặp scenario/call và mỗi session phải duy nhất; không suy đoán mapping theo thứ tự. Dùng report riêng cho cấu hình tương ứng; importer chỉ đọc `system`, không đọc `baseline`. Thiết lập `HARNESS_POSTGRES_URI` và `FEEDBACK_HMAC_KEY` (ít nhất 32 byte UTF-8, lưu bí mật và ổn định nếu cần đối chiếu các lần import), rồi chạy:
 
 ```bash
-python -m core.c5.feedback --report report.json --mapping mapping.json --run-id RUN-01 --out feedback.json --synthetic-authorized
+python -m core.backoffice.improve.feedback --report report.json --mapping mapping.json --run-id RUN-01 --out feedback.json --synthetic-authorized
 ```
 
 Cờ xác nhận dữ liệu giả lập là trách nhiệm người vận hành, không tự kiểm chứng nguồn; không dùng importer này cho dữ liệu khách thật. Lưu report, mapping và khóa riêng trong nơi được bảo vệ; không commit. Output không ghi đè file đã tồn tại, chỉ chứa outcome, số liệu, evidence whitelist và mã HMAC; đây là dữ liệu giả danh, không bảo đảm ẩn danh tuyệt đối. Thiếu episode/outcome được ghi `missing`, không mặc định là `khac`.
@@ -345,14 +360,14 @@ python run_eval.py --scenarios <synthetic-dir> --config full --out <protected-tr
 
 Không bật với dữ liệu khách thật; cờ là xác nhận của người vận hành, không tự kiểm chứng nguồn. C.5 lưu trong schema PostgreSQL riêng (`c5` mặc định, `C5_POSTGRES_SCHEMA` có thể cấu hình) cùng database memory; schema riêng không tự cách ly nếu role có quyền rộng. Người vận hành phải cấp quyền tối thiểu, bảo vệ kết nối, database, backup, trace, checkpoint, pending và bản sao. Không tự khẳng định mã hóa, retention, xóa toàn bộ hay an toàn dữ liệu thật. C.5 lưu câu hỏi, định danh và đoạn bằng chứng; regex không bảo đảm ẩn danh hoặc che đủ tên/địa chỉ.
 
-C.5 ghi trạng thái từng call/revision và candidate vào PostgreSQL dùng cho review (`python -m core.c5.knowledge_gap --synthetic-authorized review ...`). Run C.4 có execution ID riêng, phân biệt cấu hình, scenario và call; CLI tiếp tục cùng session thì thêm revision khi có lượt mới. `completed` với danh sách rỗng là phân tích hợp lệ không tìm thấy câu; thiếu dữ liệu, lỗi và cuộc bị hạn chế không phải kết quả rỗng. Lần `end_call` lặp cùng revision không tạo candidate trùng. Nếu có yêu cầu xóa, C.5 hạn chế cuộc và xóa candidate/observation liên quan trong C.5; file đã publish, index, trace, checkpoint hoặc bản sao cần xử lý riêng.
+C.5 ghi trạng thái từng call/revision và candidate vào PostgreSQL dùng cho review (`python -m core.backoffice.improve.knowledge_gap --synthetic-authorized review ...`). Run C.4 có execution ID riêng, phân biệt cấu hình, scenario và call; CLI tiếp tục cùng session thì thêm revision khi có lượt mới. `completed` với danh sách rỗng là phân tích hợp lệ không tìm thấy câu; thiếu dữ liệu, lỗi và cuộc bị hạn chế không phải kết quả rỗng. Lần `end_call` lặp cùng revision không tạo candidate trùng. Nếu có yêu cầu xóa, C.5 hạn chế cuộc và xóa candidate/observation liên quan trong C.5; file đã publish, index, trace, checkpoint hoặc bản sao cần xử lý riêng.
 
 Nếu process dừng giữa bước phân tích, lần mở database kế tiếp chuyển `processing` thành `pending/interrupted` và cập nhật thời điểm; có thể gọi lại `finish` với checkpoint giả lập còn tồn tại để thử lại cùng revision. Database không lưu transcript đầy đủ, không tự khôi phục checkpoint bị mất, không tự lên lịch hay giới hạn retry; `pending` sau ngắt cuộc không chứng minh cuộc đã kết thúc. Cần bảo vệ checkpoint và người vận hành đối soát, quyết định retry hoặc xử lý thủ công.
 
-Chỉ một process C.5 ghi ledger tại một thời điểm; advisory lock giữ trên kết nối ghi, mất kết nối thì process không tiếp tục ghi. Review/publish dùng transaction và khóa cùng candidate/call. Để chuyển dữ liệu giả lập cũ, dừng writer và chạy `python -m core.c5.migrate_sqlite --sqlite <protected-old.sqlite> --synthetic-authorized` vào schema C.5 **trống**; nguồn mở chỉ đọc, transaction đích rollback nếu lỗi/xung đột. Không tự xóa hay sửa SQLite; kiểm tra bản sao, quyền và kết quả trước khi ngừng dùng nguồn. Không có runtime SQLite fallback.
+Chỉ một process C.5 ghi ledger tại một thời điểm; advisory lock giữ trên kết nối ghi, mất kết nối thì process không tiếp tục ghi. Review/publish dùng transaction và khóa cùng candidate/call. Để chuyển dữ liệu giả lập cũ, dừng writer và chạy `python -m core.backoffice.improve.migrate_sqlite --sqlite <protected-old.sqlite> --synthetic-authorized` vào schema C.5 **trống**; nguồn mở chỉ đọc, transaction đích rollback nếu lỗi/xung đột. Không tự xóa hay sửa SQLite; kiểm tra bản sao, quyền và kết quả trước khi ngừng dùng nguồn. Không có runtime SQLite fallback.
 Tên schema phải là `c5` hoặc bắt đầu bằng `c5_`; store từ chối schema có bảng/view/sequence ngoài danh sách C.5. Kiểm tra này không chứng minh schema hay role thực sự được cách ly: người vận hành vẫn phải dành riêng schema, xác minh đối tượng sẵn có và không cấp quyền ghi rộng cho ứng dụng khác. Import từ chối nếu SQLite có call/revision `restricted` hoặc observation mồ côi; không tự chép identity/fingerprint hạn chế hay bỏ observation. Người có thẩm quyền phải kiểm kê và đối soát thủ công trên bản sao được phép, không sửa nguồn gốc; sau đó chỉ nhập bản sao giả lập đã được xử lý hợp lệ. Cờ giả lập không cấp quyền xử lý dữ liệu thật.
 
-Retention là cấu hình/quyết định của người vận hành, không có thời hạn mặc định hay chính sách đã được user phê duyệt. Khi writer đã dừng, `python -m core.c5.purge --before <ISO-8601-with-timezone> --synthetic-authorized` chỉ preview; thêm `--apply` để xóa transaction các cuộc và tham chiếu cũ. Có thể chọn `--call-ref <ref>` hoặc `--gap-id <id>` cho case standalone thay `--before`. Marker `restricted` và ID bị retire giữ lại để chặn tái xử lý/tái sử dụng, không tự hết hạn. Lệnh không xóa tài liệu đã publish, Qdrant, observation file, feedback, trace, log, checkpoint, SQLite cũ hay bản sao/backup; cần đối soát và xử lý riêng, bao gồm khi khôi phục backup. Call-ref không phải mapping khách hàng, không chứng minh xóa toàn bộ dữ liệu của một khách.
+Retention là cấu hình/quyết định của người vận hành, không có thời hạn mặc định hay chính sách đã được user phê duyệt. Khi writer đã dừng, `python -m core.backoffice.improve.purge --before <ISO-8601-with-timezone> --synthetic-authorized` chỉ preview; thêm `--apply` để xóa transaction các cuộc và tham chiếu cũ. Có thể chọn `--call-ref <ref>` hoặc `--gap-id <id>` cho case standalone thay `--before`. Marker `restricted` và ID bị retire giữ lại để chặn tái xử lý/tái sử dụng, không tự hết hạn. Lệnh không xóa tài liệu đã publish, Qdrant, observation file, feedback, trace, log, checkpoint, SQLite cũ hay bản sao/backup; cần đối soát và xử lý riêng, bao gồm khi khôi phục backup. Call-ref không phải mapping khách hàng, không chứng minh xóa toàn bộ dữ liệu của một khách.
 `--before` không chọn gap standalone không có timestamp; phải xử lý riêng bằng `--gap-id`. Sau purge thông thường, chặn nguồn replay ở bên ngoài nếu không muốn tái tạo cuộc; chỉ marker `restricted` được giữ để ngăn xử lý lại cuộc bị hạn chế. Marker/ID giữ lại cũng có thể là dữ liệu nhạy cảm. Khi publish, DB và filesystem không có transaction chung: nếu process chết giữa hai bên, phải đối soát file với ledger trước khi index hoặc dùng tài liệu.
 
 Trước purge theo retention, dừng mọi writer/reviewer và lập inventory ở nơi được bảo vệ, dùng schema thực tế (ví dụ schema mặc định `c5`):
@@ -381,7 +396,7 @@ Khi session tiếp tục, consolidate hợp lệ chỉ được dùng lại nế
 
 **Kiểm chứng trước cutover PostgreSQL trên dữ liệu giả lập:** bộ test liên quan đạt **141 passed, 1 deselected, 0 skipped** trên Windows/Python 3.14; test pytest stdio có model thật được bỏ chọn và đường stdio MCP thật được chạy riêng. Smoke dùng `gpt-4.1-mini`, PostgreSQL tạm và MCP stdio, tắt RAG: runner C.4 `full` và `baseline_no_memory` đều `completed` với ledger riêng; CLI tiếp tục session đạt revision 2 `completed` và giữ tín hiệu không chắc. Năm candidate hiện tại trong ba cuộc đều `unknown`, không có knowledge gap được duyệt; việc nhóm câu theo chữ chuẩn hóa không chứng minh đó là năm câu hỏi khác nghĩa. Baseline có hành vi chờ/chuyển người lặp; smoke không đánh giá chất lượng tư vấn. Không đo số lượt gọi mạng thực tế; regression riêng xác nhận consolidate mới khi resume không gọi model bổ sung. Dữ liệu, database, trace và log của smoke đã được xóa sau khi dừng PostgreSQL tạm. Hai lần bỏ sót trước đó vẫn là bằng chứng lịch sử và không được chạy lại. Xem [checklist C.5](docs/plan-m1/c5-cai-tien.md) và [báo cáo đánh giá C.5 M1](docs/eval/c5-m1-eval-2026-11-16.md) để biết chi tiết và giới hạn; chưa đo độ bao phủ phát hiện.
 
-Xem trạng thái và candidate revision hiện tại bằng `python -m core.c5 --synthetic-authorized calls` hoặc thay `calls` bằng `candidates`; mỗi candidate hiển thị occurrence, nguồn, lượt và bằng chứng khi có. Lệnh in dữ liệu giả lập ra terminal: tránh ghi log hay chia sẻ đầu ra. Dùng `id` candidate với `core.c5.knowledge_gap --synthetic-authorized review ...`; chỉ revision hiện tại `completed` được review/publish, case trong lần phân tích lỗi vẫn xem được nhưng phải xử lý lỗi trước khi review. Ví dụ `propose` dưới đây chỉ dành cho đường nhập feedback thủ công.
+Xem trạng thái và candidate revision hiện tại bằng `python -m core.backoffice.improve --synthetic-authorized calls` hoặc thay `calls` bằng `candidates`; mỗi candidate hiển thị occurrence, nguồn, lượt và bằng chứng khi có. Lệnh in dữ liệu giả lập ra terminal: tránh ghi log hay chia sẻ đầu ra. Dùng `id` candidate với `core.backoffice.improve.knowledge_gap --synthetic-authorized review ...`; chỉ revision hiện tại `completed` được review/publish, case trong lần phân tích lỗi vẫn xem được nhưng phải xử lý lỗi trước khi review. Ví dụ `propose` dưới đây chỉ dành cho đường nhập feedback thủ công.
 
 Trong view `candidates`, thêm `--candidate-id <id>` để lọc, `--all-revisions` để xem cả lịch sử; mặc định chỉ hiện revision hiện tại. Mỗi dòng có trạng thái và lý do của cuộc hiện tại, trạng thái revision, revision hiện tại và nguồn trích xuất, cùng occurrence; revision cũ chỉ để đối chiếu, không được review/publish. Các cờ này không in thêm transcript nhưng output vẫn nhạy cảm.
 
@@ -414,7 +429,7 @@ File JSON sau minh họa **cấu trúc**, không phải kết quả hay nhãn ng
 Mỗi cuộc đúng một lần, `events` là danh sách đầy đủ sự kiện do người xác nhận (mảng rỗng nghĩa là negative), `candidate_ids` là toàn bộ ID của revision hiện tại (kể cả chưa ghép), `matches` là toàn bộ liên kết do người xác nhận, `adjudicated: true` xác nhận đã hoàn tất đối chiếu. Ghi cả snapshot `revision`, `status`, `reason`, `extraction_source` đúng như lệnh `calls`; mọi candidate phải thuộc đúng cuộc/revision. Bất kỳ snapshot cũ, ID thiếu/thừa/trùng hoặc liên kết không hợp lệ sẽ bị từ chối. Bao gồm cả các cuộc không assessable để thống kê trạng thái; dữ liệu sự kiện của chúng không vào chỉ số.
 
 ```bash
-python -m core.c5.coverage --annotations <protected-labels.json> --synthetic-authorized
+python -m core.backoffice.improve.coverage --annotations <protected-labels.json> --synthetic-authorized
 ```
 
 JSON stdout gồm số cuộc đã gán nhãn, tổng cuộc hiện tại trong ledger và số cuộc chưa được gán nhãn; status counts và phân vùng chỉ tính trên các cuộc có trong file nhãn. Output cũng có chi tiết ID chưa ghép và chỉ số kèm tử/mẫu số. Chỉ `completed` với nguồn `consolidate` hoặc `independent` và không có lý do lỗi là assessable; `consolidate_partial`, `failed`, `restricted` và trạng thái chưa hoàn tất/thiếu dữ liệu được báo riêng. Event recall đo sự kiện được ghép, false-raise rate đo cuộc negative có candidate; candidate chưa ghép không tự chứng minh sai nếu adjudication sai. Mẫu số bằng 0 cho `rate: null`. Đây là kết quả trên mẫu đã chọn, không phải bằng chứng bao phủ mọi cuộc hay kiến thức thiếu; xem lại chất lượng nhãn và thiên lệch lấy mẫu.
@@ -422,12 +437,12 @@ JSON stdout gồm số cuộc đã gán nhãn, tổng cuộc hiện tại trong 
 Chạy tại thư mục repo; cần artifact `feedback.json` từ bước trên và `session_ref` của cuộc gọi trong artifact. Chỉ nhập dữ liệu giả lập được phép xử lý; tránh đưa dữ liệu nhạy cảm vào tham số dòng lệnh, lịch sử shell hoặc log.
 
 ```bash
-python -m core.c5.knowledge_gap --synthetic-authorized propose --feedback feedback.json --id G1 --session-ref <session_ref> --question "Câu hỏi giả lập?"
-python -m core.c5.knowledge_gap --synthetic-authorized review --id G1 --category knowledge_gap --rationale "Đã xác nhận thiếu kiến thức" --reviewer QA --answer "Nội dung đã duyệt" --source "Nguồn có thẩm quyền"
-python -m core.c5.knowledge_gap --synthetic-authorized publish --id G1
-python -m core.rag_sparse_colbert.impl.ingest
-python -m core.rag_sparse_colbert.impl.indexer
-python -m core.c5.knowledge_gap --synthetic-authorized check
+python -m core.backoffice.improve.knowledge_gap --synthetic-authorized propose --feedback feedback.json --id G1 --session-ref <session_ref> --question "Câu hỏi giả lập?"
+python -m core.backoffice.improve.knowledge_gap --synthetic-authorized review --id G1 --category knowledge_gap --rationale "Đã xác nhận thiếu kiến thức" --reviewer QA --answer "Nội dung đã duyệt" --source "Nguồn có thẩm quyền"
+python -m core.backoffice.improve.knowledge_gap --synthetic-authorized publish --id G1
+python -m core.knowledge.sparse_colbert.impl.ingest
+python -m core.knowledge.sparse_colbert.impl.indexer
+python -m core.backoffice.improve.knowledge_gap --synthetic-authorized check
 ```
 
 Các phân loại khác: `retrieval`, `tool`, `unclear`, `handoff`; chúng không được publish thành kiến thức. `review` ghi nhận xác nhận của người vận hành, không tự xác thực nguồn hay quyền truy cập. `publish` tạo Markdown trong `knowledge/approved/` và case truy hồi trong `eval/testsets/knowledge_regression/`, không ghi đè. `check` chỉ kiểm tra chunk được truy hồi; `NOT RETRIEVED` không chứng minh tài liệu bị thiếu, còn `ERROR` nghĩa là truy hồi không được kiểm tra do lỗi hoặc timeout. Ingest/index yêu cầu các phụ thuộc RAG, Qdrant và model; indexer hiện **xóa và tạo lại collection**. Duyệt, reindex và chạy regression vẫn do người vận hành thực hiện.
@@ -437,8 +452,8 @@ Các phân loại khác: `retrieval`, `tool`, `unclear`, `handoff`; chúng khôn
 Sau khi case giả lập đã được người phụ trách review/publish và sparse index được cập nhật có kiểm soát, chạy tại root repo:
 
 ```bash
-python -m core.c5.answer_regression --synthetic-authorized run --id G1 --out <protected-observation.json>
-python -m core.c5.answer_regression --synthetic-authorized review --observation <protected-observation.json> --reviewer <reviewer> --rationale "Lý do kiểm tra" --verdict pass --out <protected-review.json>
+python -m core.backoffice.improve.answer_regression --synthetic-authorized run --id G1 --out <protected-observation.json>
+python -m core.backoffice.improve.answer_regression --synthetic-authorized review --observation <protected-observation.json> --reviewer <reviewer> --rationale "Lý do kiểm tra" --verdict pass --out <protected-review.json>
 ```
 
 Lệnh `run` kiểm tra candidate vẫn thuộc revision hiện tại đã hoàn tất, đối chiếu case và tài liệu đã publish với review trong database, rồi chạy một cuộc một lượt qua `CallAgent` thật, memory tắt, sparse retriever và model cấu hình. File kết quả ghi câu trả lời, nội dung/nguồn đã duyệt, ID chunk truy hồi và model; không ghi đè. `observable_failure` nếu không có câu trả lời, có fallback, hoặc chunk có đúng ID và nội dung đã duyệt không xuất hiện trong docs của agent; retrieval rỗng hoặc timeout không chứng minh tài liệu thiếu. `pending_human_review` chỉ nghĩa các kiểm tra quan sát này đạt, **không phải câu trả lời đúng**. Người phụ trách phải đối chiếu câu trả lời với nguồn, xem có căn cứ và cam kết không được phép hay không, rồi ghi `pass` hoặc `fail` bằng lệnh review; không thể `pass` một `observable_failure`. Review ghi hash kết quả, người và lý do nhưng không xác thực danh tính hay nội dung. Trường hợp sai trả mã lỗi khác 0; rerun tạo file mới để truy vết. Chỉ dùng dữ liệu giả lập được phép; bảo vệ/xóa file, log và bản sao vì regex không bảo đảm ẩn danh. Đây là regression riêng, không phải golden set hay đánh giá BTC chính thức.
@@ -475,7 +490,7 @@ Lệnh BTC chạy khi chấm (`BTC-Data-Vong1-TEAMS/README.md`, "Quy trình ch�
 
 Bộ test riêng của team nằm ở `eval/testsets/private_v1/` (30 kịch bản, 74 cuộc, 381 lượt khách; 12 ca khó J051–J062). Thay `BTC-Data-Vong1-TEAMS/test_set/public_sample` bằng `eval/testsets/test_v1` trong các lệnh trên. Bộ này **đóng băng sau khi duyệt**: chỉ chạy để chấm vòng 0 / vòng 1, không đọc nhãn hay transcript khi chỉnh prompt / code; muốn thử nghiệm thì dùng `eval/testsets/dev/` (32 kịch bản còn lại) hoặc 7 mẫu BTC.
 
-Theo gói cập nhật BTC 11/2026 (`mock_tools.py`, `reference_eval.py`, `tools.schema.json` chép đè vào `BTC-Data-Vong1-TEAMS/`): sau lượt khách cuối của mỗi cuộc, runner gửi thêm **một lượt agent với `customer_text` rỗng** để agent đọc lại đơn và gọi `order.create` (`--no-closing-turn` để tắt; harness thay chuỗi rỗng bằng `CLOSING_CUE` trong `core/loop/prompts.py`). Trace ghi `tool_calls[].result` nên script chấm nhận mã đơn tạo ở cuộc trước. Đơn từ 2 máy lọc không khí: agent báo giá bằng `pricing__quote_order` rồi tạo một đơn `order__create(lines=[...])`.
+Theo gói cập nhật BTC 11/2026 (`mock_tools.py`, `reference_eval.py`, `tools.schema.json` chép đè vào `BTC-Data-Vong1-TEAMS/`): sau lượt khách cuối của mỗi cuộc, runner gửi thêm **một lượt agent với `customer_text` rỗng** để agent đọc lại đơn và gọi `order.create` (`--no-closing-turn` để tắt; harness thay chuỗi rỗng bằng `CLOSING_CUE` trong `core/agent/prompts.py`). Trace ghi `tool_calls[].result` nên script chấm nhận mã đơn tạo ở cuộc trước. Đơn từ 2 máy lọc không khí: agent báo giá bằng `pricing__quote_order` rồi tạo một đơn `order__create(lines=[...])`.
 
 - Sinh lại `test_v1/` + `dev/` từ `data/dev`, catalog, CRM (nhãn kèm bằng chứng `_evidence`):
 

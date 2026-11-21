@@ -8,21 +8,21 @@ Guard là chỗ harness quyết định một câu của model có được tớ
 
 ```text
 khách nói
-  ├─ lớp 0  che PII, chuẩn hoá                                   core/loop/pii.py, normalize.py
-  ├─ retrieve  docs + version_note                                core/loop/knowledge.py, versions.py
-  ├─ (A) ROUTE        regex hiện tại → bộ tool, cue chuyển máy    core/loop/router.py      [Jev: spec guard-route]
+  ├─ lớp 0  che PII, chuẩn hoá                                   core/agent/pii.py, normalize.py
+  ├─ retrieve  docs + version_note                                core/knowledge/retriever.py, versions.py
+  ├─ (A) ROUTE        regex hiện tại → bộ tool, cue chuyển máy    core/agent/router.py      [Jev: spec guard-route]
   ├─ turn / agent → model trả lời, có thể gọi tool
-  │     ├─ (B) APPROVE TOOL  node `approve` (core/loop/nodes.py): Jev chấm order__create,
+  │     ├─ (B) APPROVE TOOL  node `approve` (core/agent/nodes.py): Jev chấm order__create,
   │     │                    handoff__transfer, privacy__delete_data trước khi chạy; ghi `judge_events`
   │     └─ tool tra cứu chạy thẳng                                  [spec guard-approve-tool]
-  ├─ (C) VERIFY       lớp 1 luật code (~1 ms, từng câu khi stream + câu cuối)   core/loop/guard.py, nodes.py
+  ├─ (C) VERIFY       lớp 1 luật code (~1 ms, từng câu khi stream + câu cuối)   core/agent/guard.py, nodes.py
   │                   lớp 2 Jev trên câu cuối + bằng chứng       [spec guard-verify]
   └─ stream → observe (Jev verify, nền) → trace ghi `guard` (lớp 1 + cờ lớp 2), `judge`, `judge_tool`
 ```
 
 Khi lớp 1 thấy lỗi: câu bị xoá khỏi lịch sử, `guard_note` nói lỗi gì, `agent` sinh lại **một lần**; vẫn lỗi → câu cố định trong `guard.FALLBACK`. Khi stream, mỗi câu được kiểm ngay khi kết thúc câu; câu vi phạm không ra ngoài.
 
-## 2. Lớp 1 — luật code (`core/loop/guard.py`)
+## 2. Lớp 1 — luật code (`core/agent/guard.py`)
 
 | Luật (`kind`) | Bắt gì | Nguồn hợp lệ | Thêm ngày |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Khi lớp 1 thấy lỗi: câu bị xoá khỏi lịch sử, `guard_note` nói l
 
 Thứ tự ưu tiên khi chọn câu fallback: `internal`, `internal_ask`, `human`, `unverified`, `price`, `warranty`, `reask`, `stall`.
 
-Thêm một luật: (1) regex hoặc hàm trong `guard.py` + dòng trong `problems()` (hoặc kiểm riêng như `stalled` nếu chỉ áp cho câu cuối); (2) `NOTES[kind]` là ghi chú cho lần sinh lại, `FALLBACK[kind]` là câu cố định; (3) test trong `core/loop/tests/test_guard.py` với ca đúng, ca sai và ca dễ bắt nhầm; (4) dòng trong bảng trên. Trước khi thêm, tự hỏi: luật này code có kiểm chính xác được không? Nếu phải hiểu nghĩa thì là câu hỏi cho lớp 2.
+Thêm một luật: (1) regex hoặc hàm trong `guard.py` + dòng trong `problems()` (hoặc kiểm riêng như `stalled` nếu chỉ áp cho câu cuối); (2) `NOTES[kind]` là ghi chú cho lần sinh lại, `FALLBACK[kind]` là câu cố định; (3) test trong `core/agent/tests/test_guard.py` với ca đúng, ca sai và ca dễ bắt nhầm; (4) dòng trong bảng trên. Trước khi thêm, tự hỏi: luật này code có kiểm chính xác được không? Nếu phải hiểu nghĩa thì là câu hỏi cho lớp 2.
 
 Các luật mới nhất học từ `docs/eval/rag-answers-2026-11-15.md`: Q51 nói "có bán màng lọc Sharp" mà không gọi tool (`unverified`), Q52 trả giá bán khi khách hỏi giá nhập (`internal_ask`), Q60 bị chặn oan số 8 % × giá (`price` với phần trăm), Q26 "em kiểm tra" rồi dừng (`stall`).
 
@@ -48,14 +48,14 @@ Jev trả lời câu hỏi có đáp án đóng (`noul` = xác suất đúng, `c
 
 - Một câu một nhận định, hỏi điều quan sát được ("câu trả lời có khẳng định shop bán món khách hỏi không?"), tách "có khẳng định" và "có trong bằng chứng" thành hai câu; code gộp thành bảng quyết định.
 - Ngày, số, so sánh, đếm: để code (Jev đọc ngày như chữ). `versions.py` và `grounded` giữ nguyên.
-- Toàn bộ câu hỏi, criteria, ngưỡng trong **một module** `core/loop/judge/questions.py`, có version; ngưỡng khởi điểm 0.7 / 0.3; ngưỡng cao hơn cho hành động khó hoàn tác.
+- Toàn bộ câu hỏi, criteria, ngưỡng trong **một module** `core/agent/judge/questions.py`, có version; ngưỡng khởi điểm 0.7 / 0.3; ngưỡng cao hơn cho hành động khó hoàn tác.
 - Lỗi API là lỗi (không chặn, chỉ ghi), không phải "no". Key `TYPESAFE_API_KEY` chỉ ở server.
 - Rollout: shadow (ghi xác suất, không đổi hành vi) → đặt ngưỡng từ dữ liệu → cắm cờ cho QA → chặn nhánh an toàn nhất. Tiếng Việt chưa được docs xác nhận; shadow là để đo.
 
-Code (`core/loop/judge/`):
+Code (`core/agent/judge/`):
 
 ```text
-core/loop/judge/
+core/agent/judge/
 ├── questions.py  câu hỏi, criteria, ngưỡng (YES 0.7 / NO 0.3), VERSION — file duy nhất người review sửa. Nhóm VERIFY (8 câu)
 │                 và nhóm APPROVE (5 câu, `APPROVE_QUESTIONS` tool → câu hỏi, `APPROVE_AT` ngưỡng 0.8 / 0.7 / 0.9)
 ├── decide.py     bảng quyết định thuần code: verify_decision (findings, unsettled, risk, action none | flag | regenerate);
@@ -69,7 +69,7 @@ core/loop/judge/
 Hai checkpoint chạy ở đâu:
 
 - **Verify (C):** bước `observe` nền của `app.py` (`CallAgent._observe`), sau khi câu trả lời đã stream, không chạm TTFT; kết quả vào `turn_notes[n]["judge"]`, trace `judge`, report của `run_rag_qa.py`. Chế độ `on`: finding thành một event `{"kinds": ["judge:<finding>"], "action": "flag", "risk"}` trong `guard_events`, cạnh event lớp 1, để trang Trace và QA đọc một chỗ. Câu đã tới khách nên `on` chỉ cờ; sinh lại với `risk = 2` cần đường đồng bộ trong node `guard` (bước 4 của rollout, quyết định theo số shadow).
-- **Approve tool (B):** node `approve` trong graph (`core/loop/graph.py`, chỉ được thêm khi `HARNESS_JUDGE_APPROVE` khác off), giữa `turn` / `agent` và `tools`, chỉ cho 3 tool khó hoàn tác; tool tra cứu không qua. Đồng bộ trong lượt (tool phải chờ, ~300 ms), ngân sách bằng timeout của client. Kết quả vào state `judge_events` (trace `judge_tool`). Shadow: tool luôn chạy. `on`: tool bị từ chối và nằm trong `BLOCKING_TOOLS` thì message gọi tool bị xoá, `guard_note` nhận ghi chú của tool đó (`APPROVE_NOTES`), `agent` sinh lại; mỗi tool chỉ chặn một lần một lượt, lần gọi lại được qua (`allowed_after_block`) để model cố chấp không tạo vòng lặp. Lỗi API: tool chạy như thường, event ghi `error`.
+- **Approve tool (B):** node `approve` trong graph (`core/agent/graph.py`, chỉ được thêm khi `HARNESS_JUDGE_APPROVE` khác off), giữa `turn` / `agent` và `tools`, chỉ cho 3 tool khó hoàn tác; tool tra cứu không qua. Đồng bộ trong lượt (tool phải chờ, ~300 ms), ngân sách bằng timeout của client. Kết quả vào state `judge_events` (trace `judge_tool`). Shadow: tool luôn chạy. `on`: tool bị từ chối và nằm trong `BLOCKING_TOOLS` thì message gọi tool bị xoá, `guard_note` nhận ghi chú của tool đó (`APPROVE_NOTES`), `agent` sinh lại; mỗi tool chỉ chặn một lần một lượt, lần gọi lại được qua (`allowed_after_block`) để model cố chấp không tạo vòng lặp. Lỗi API: tool chạy như thường, event ghi `error`.
 
 Hiệu chuẩn: `eval/judge/verify_cases.json` (11) và `approve_cases.json` (14), chạy `eval/runners/run_judge_cases.py` (25/25 ngày 2026-11-15 với questions 2026-11-15.4). Shadow dev set: `eval/runners/judge_shadow_report.py <trace> --labels eval/judge/shadow_labels_2026-11-15.json` → `docs/eval/judge-shadow-dev-2026-11-15.md`: approve 32/34 trùng nhãn (handoff 5/5), verify 16/24 cờ đúng, 0/20 lượt sạch cờ nhầm; quyết định: chặn `handoff__transfer`, verify chỉ cờ. Key `TYPESAFE_API_KEY` trong `.env`; `.env` được nạp bởi `config.env.load_env_file` nên mọi tiến trình harness đều thấy.
 
