@@ -11,7 +11,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from app import CallAgent
 from core.identity.decide import FakeDecider
-from core.loop.knowledge import FakeRetriever
+from core.knowledge.retriever import FakeRetriever
 from core.memory.connect import MemoryDB
 from eval.runners import run_rag_qa
 from tests.test_app import RecordingModel

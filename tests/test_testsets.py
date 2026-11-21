@@ -175,7 +175,7 @@ def test_committed_sets_match_a_fresh_build(built):
 
 
 def test_every_scenario_passes_problems(built, truth):
-    from core.loop.observe import SLOTS
+    from core.agent.observe import SLOTS
 
     for scenarios in built.values():
         for scn in scenarios.values():

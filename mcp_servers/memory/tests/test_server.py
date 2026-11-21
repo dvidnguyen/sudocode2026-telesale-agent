@@ -9,7 +9,7 @@ import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from core.btc_tools import load_btc_tools
+from core.btc.mock_tools import load_btc_tools
 from core.mcp.client import MCPClient
 from core.mcp.proxies import MemoryProxy
 from core.memory.brief import build_brief

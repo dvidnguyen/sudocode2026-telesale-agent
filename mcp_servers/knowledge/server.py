@@ -27,7 +27,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
 from config.env import load_env_file
-from core.loop.knowledge import RETRIEVERS, QdrantRetriever
+from core.knowledge.retriever import RETRIEVERS, QdrantRetriever
 
 load_env_file()  # Qdrant URL / model settings from .env (stdio children get only PASS_ENV)
 logging.basicConfig(level=logging.WARNING)  # stdio: keep stderr quiet
@@ -71,7 +71,7 @@ def reindex(retriever) -> dict:
     impl = retriever._impl
     if not hasattr(impl, "bge_model") or not hasattr(impl, "client"):
         return {"error": "not_supported"}
-    from core.rag_sparse_colbert.impl.indexer import reindex_chunks
+    from core.knowledge.sparse_colbert.impl.indexer import reindex_chunks
 
     with retriever._lock:
         res = reindex_chunks(bge_model=impl.bge_model, client=impl.client, write_report=False)

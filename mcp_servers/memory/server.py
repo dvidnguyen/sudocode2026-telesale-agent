@@ -87,7 +87,7 @@ def build_server(memory: LongTermMemory | None = None, extractor: BaseChatModel 
     def model(ctx: Context) -> BaseChatModel:
         st = ctx.request_context.lifespan_context
         if st["extractor"] is None:
-            from core.loop.llm import build_model
+            from core.llm.factory import build_model
 
             st["extractor"] = build_model()
         return st["extractor"]

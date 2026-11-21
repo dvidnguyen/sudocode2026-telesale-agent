@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from core.loop.normalize import fold
+from core.agent.normalize import fold
 
 # What the customer's turn is about (folded text: lower-case, no diacritics) → what "let me check" should name.
 _TOPICS = (

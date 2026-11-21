@@ -6,8 +6,8 @@ import sys
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from core.c5 import C5Pipeline, CallIdentity
-from core.c5.__main__ import main
+from core.backoffice.improve import C5Pipeline, CallIdentity
+from core.backoffice.improve.__main__ import main
 from core.memory.consolidate import ConsolidateResult
 
 
@@ -194,7 +194,7 @@ async def test_fresh_resumed_consolidation_is_used_without_extra_call(tmp_path):
 
 @pytest.mark.parametrize('kind', ['orphan', 'empty', 'closing'])
 async def test_missing_customer_context_does_not_raise_blank_candidate(kind):
-    from core.loop.prompts import CLOSING_CUE
+    from core.agent.prompts import CLOSING_CUE
 
     pipeline = await C5Pipeline.open(synthetic_authorized=True)
     call = CallIdentity('cli', '', '', '', '', 'synthetic')
@@ -207,7 +207,7 @@ async def test_missing_customer_context_does_not_raise_blank_candidate(kind):
 
 
 async def test_missing_question_evidence_stays_empty_across_resume(tmp_path):
-    from core.loop.prompts import CLOSING_CUE
+    from core.agent.prompts import CLOSING_CUE
 
     pipeline = await C5Pipeline.open(synthetic_authorized=True)
     call = CallIdentity('cli', '', '', '', '', 'synthetic')

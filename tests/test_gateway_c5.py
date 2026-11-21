@@ -16,7 +16,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from app import CallAgent
 from config.env import load_env_file, optional_env
 from core.identity.decide import FakeDecider
-from core.loop.knowledge import FakeRetriever
+from core.knowledge.retriever import FakeRetriever
 from core.memory.connect import MemoryDB
 from gateway.api import create_app
 from tests.test_app import FakeToolModel
@@ -236,8 +236,8 @@ def test_qt06_privacy_delete_retires_ui_gaps_and_scrubs_call(c5_client, monkeypa
 
 
 def test_c5_scope_filters_legacy_noise_and_keeps_actionable(c5_client):
-    from core.c5 import CallIdentity
-    from core.c5.pipeline import _digest
+    from core.backoffice.improve import CallIdentity
+    from core.backoffice.improve.pipeline import _digest
 
     client, app, _ = c5_client
     store = app.state.c5_store
@@ -301,8 +301,8 @@ def test_c5_scope_filters_legacy_noise_and_keeps_actionable(c5_client):
 
 
 def test_c5_candidate_context_ui_eval_and_qt06(c5_client):
-    from core.c5 import CallIdentity
-    from core.c5.pipeline import _digest
+    from core.backoffice.improve import CallIdentity
+    from core.backoffice.improve.pipeline import _digest
 
     client, app, root = c5_client
     store = app.state.c5_store

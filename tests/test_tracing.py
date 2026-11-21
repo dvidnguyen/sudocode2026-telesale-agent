@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from core.tracing import scrub, step, stream_step
+from core.observability.tracing import scrub, step, stream_step
 
 
 def test_scrub_masks_phones_and_drops_pii_keys():

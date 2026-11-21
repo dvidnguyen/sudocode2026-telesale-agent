@@ -9,7 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from core.loop.pii import hide
+from core.agent.pii import hide
 
 
 def mask_value(val: Any) -> Any:

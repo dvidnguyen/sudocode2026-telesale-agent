@@ -70,7 +70,7 @@ async def _main(pending: bool) -> None:
     import sys
 
     from config.env import load_env_file
-    from core.loop.llm import build_model
+    from core.llm.factory import build_model
     from core.memory.connect import open_db
 
     load_env_file()

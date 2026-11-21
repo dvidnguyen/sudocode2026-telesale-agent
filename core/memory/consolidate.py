@@ -1,7 +1,7 @@
 """End-of-call consolidation: one finished call → episode, events and profile facts (long-term memory).
 
 - Tool events (`source="tool"`): read from the tool calls and results in the call, no LLM.
-- Turn notes (`core/loop/observe.py`, written after each reply): profile facts per turn with their source turn.
+- Turn notes (`core/agent/observe.py`, written after each reply): profile facts per turn with their source turn.
   Two values of one slot in the same call → the later one supersedes the earlier (customer changed their mind).
 - LLM events (`source="llm"`): one model call over the masked transcript → products still being considered
   (ranked, with a reason), blockers, open questions, summary, outcome; profile facts only for slots the turn
@@ -26,12 +26,12 @@ from dataclasses import dataclass, field
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 
-from core import usage
+from core.observability import usage
 from core.identity.extract import mask
 from core.memory import LongTermMemory
 from core.memory import variants
 from core.memory.config import CALL_FACTS, OUTCOMES, MemoryConfig
-from core.tracing import step
+from core.observability.tracing import step
 
 NAMED_PRODUCTS_MAX = 2  # products named by the customer kept when nothing was quoted
 
@@ -77,7 +77,7 @@ class ConsolidateResult:
     open_questions_status: str = "skipped"  # valid, missing, invalid, error, or skipped
     uncertain_cases: list[dict] | None = None  # optional C5 signals; validated by the consumer
     message_fingerprint: str | None = None
-    usage: dict | None = None  # extractor tokens (`core.usage`); None when no model call was made
+    usage: dict | None = None  # extractor tokens (`core.observability.usage`); None when no model call was made
 
     def __bool__(self) -> bool:
         return self.written or self.deleted
@@ -138,7 +138,7 @@ class Extracted:
     open_questions: list[str] | None = None
     open_questions_status: str = "error"
     uncertain_cases: list[dict] | None = None
-    usage: dict | None = None  # tokens of the model call (`core.usage.of_message`)
+    usage: dict | None = None  # tokens of the model call (`core.observability.usage.of_message`)
 
 
 def tool_calls(messages: list[BaseMessage]) -> list[tuple[int, str, dict, dict]]:

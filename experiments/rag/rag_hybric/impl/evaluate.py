@@ -31,7 +31,7 @@ from experiments.rag.rag_hybric.config import (  # noqa: E402
     RETRIEVAL_CANDIDATE_LIMIT,
 )
 from experiments.rag.rag_hybric.impl.retriever import HybridRetriever  # noqa: E402
-from core.rag_eval import evaluate_retrieval, load_questions  # noqa: E402
+from core.knowledge.rag_eval import evaluate_retrieval, load_questions  # noqa: E402
 
 QA_FILE = PROJECT_ROOT / "BTC-Data-Vong1-TEAMS" / "rag" / "qa_labeled.json"
 OFFLINE_STAGES = ("ingestion_ms", "chunking_ms", "embedding_ms", "indexing_ms")

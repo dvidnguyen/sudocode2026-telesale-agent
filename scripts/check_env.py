@@ -28,7 +28,7 @@ os.chdir(ROOT)
 
 from config.env import load_env_file  # noqa: E402
 
-RAG_COLLECTION = "telesale_policy_sparse_colbert"  # core/rag_sparse_colbert/config.py
+RAG_COLLECTION = "telesale_policy_sparse_colbert"  # core/knowledge/sparse_colbert/config.py
 RAG_LIBS = ("FlagEmbedding", "fastembed", "pyvi", "qdrant_client")
 
 failed = 0
@@ -169,8 +169,8 @@ def postgres() -> tuple[dict | None, dict | None]:
 def providers(saved_runtime: dict | None, root_env: dict[str, str], do_ping: bool) -> str:
     """Which providers the running system needs, and whether their keys are there. → RAG choice."""
     print("Model và key")
-    from core.llm_registry.providers import PROVIDERS, has_key, ping
-    from core.llm_registry.runtime import RuntimeConfig
+    from core.llm.providers import PROVIDERS, has_key, ping
+    from core.llm.runtime import RuntimeConfig
 
     cfg = RuntimeConfig.from_dict(saved_runtime) if saved_runtime else RuntimeConfig.from_env()
     src = "trang Models (Postgres, ưu tiên hơn .env)" if saved_runtime else ".env (chưa lưu Runtime trên trang Models)"
@@ -216,7 +216,7 @@ def providers(saved_runtime: dict | None, root_env: dict[str, str], do_ping: boo
 
 def consolidation(root_env: dict[str, str]) -> None:
     """Check the model used for the memory consolidation subprocess."""
-    from core.llm_registry.providers import PROVIDERS
+    from core.llm.providers import PROVIDERS
 
     provider = root_env.get("HARNESS_PROVIDER", "deepseek").strip().lower() or "deepseek"
     if provider not in PROVIDERS or PROVIDERS[provider].kind != "chat":

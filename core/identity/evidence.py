@@ -81,7 +81,7 @@ async def identify_turn(
 ) -> tuple[Customer, dict]:
     """Apply one customer turn. Returns (customer, slot updates).
 
-    `vault`: PII vault of the call (`core/loop/pii.py`); the text then carries `[PHONE_n]` tokens and the
+    `vault`: PII vault of the call (`core/agent/pii.py`); the text then carries `[PHONE_n]` tokens and the
     phones come from the vault. Without a vault the phones are read from the raw text.
     """
     check_asked = asking_due(customer, turn)

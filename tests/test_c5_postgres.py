@@ -12,11 +12,11 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
-from core.c5 import C5Pipeline, CallIdentity, _digest
-from core.c5.knowledge_gap import propose
-from core.c5.migrate_sqlite import migrate
-from core.c5.purge import purge
-from core.c5.store import Store, mutation_lock
+from core.backoffice.improve import C5Pipeline, CallIdentity, _digest
+from core.backoffice.improve.knowledge_gap import propose
+from core.backoffice.improve.migrate_sqlite import migrate
+from core.backoffice.improve.purge import purge
+from core.backoffice.improve.store import Store, mutation_lock
 from core.memory.consolidate import ConsolidateResult
 
 

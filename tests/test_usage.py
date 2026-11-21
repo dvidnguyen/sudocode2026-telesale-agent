@@ -1,7 +1,7 @@
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 
-from core.usage import UsageMeter, diff, of_message
+from core.observability.usage import UsageMeter, diff, of_message
 
 
 def _msg(i, o, cached=0):
@@ -31,7 +31,7 @@ def test_record_and_diff():
 
 
 def test_cost_usd_prices_each_role_and_refuses_unknown_prices():
-    from core.usage import cost_usd
+    from core.observability.usage import cost_usd
 
     m = 1_000_000
     usage = {"agent": {"input": m, "output": m, "cached": m // 2, "calls": 3},

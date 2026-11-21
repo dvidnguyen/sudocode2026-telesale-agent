@@ -15,7 +15,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import Field
 
 from app import CallAgent
-from core.btc_tools import load_btc_tools
+from core.btc.mock_tools import load_btc_tools
 from core.identity.decide import FakeDecider
 from core.mcp.client import MCPClient
 from core.mcp.proxies import MemoryProxy

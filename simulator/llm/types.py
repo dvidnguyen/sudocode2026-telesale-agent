@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal, Protocol
 
-from config.llm_config import LLMRole, ProviderName
+from core.llm.settings import LLMRole, ProviderName
 
 MessageRole = Literal["system", "developer", "user", "assistant"]
 

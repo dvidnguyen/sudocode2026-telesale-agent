@@ -3,7 +3,7 @@
 - Profile (`profile/`): durable facts; a new value supersedes the old one; TTL per key.
 - Episodic (`episodic/`): one row per call plus dated events (what happened, when).
 
-Short-term (per-call state) is the LangGraph checkpointer (`CallState` in `core/loop`).
+Short-term (per-call state) is the LangGraph checkpointer (`CallState` in `core/agent`).
 `connect.py`: `open_db()` opens both layers on one Postgres pool.
 """
 

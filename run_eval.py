@@ -30,12 +30,12 @@ from config.env import load_env_file  # noqa: E402
 
 load_env_file()
 
-from core.loop.knowledge import RETRIEVERS, QdrantRetriever  # noqa: E402
+from core.knowledge.retriever import RETRIEVERS, QdrantRetriever  # noqa: E402
 from core.mcp.servers import rag_via  # noqa: E402
 from config.env import required_env  # noqa: E402
-from core.loop.llm import model_label  # noqa: E402
-from core.loop.llm import build_observer, observer_is_agent, observer_label  # noqa: E402
-from core.loop.observe import observe_version  # noqa: E402
+from core.llm.factory import model_label  # noqa: E402
+from core.llm.factory import build_observer, observer_is_agent, observer_label  # noqa: E402
+from core.agent.observe import observe_version  # noqa: E402
 from eval.runners.run_scenarios import CONFIGS, file_logger, load_scenarios, production_agents, run_all  # noqa: E402
 
 
@@ -117,7 +117,7 @@ async def amain(args: argparse.Namespace) -> int:
     make_agent = production_agents(retriever=retriever, observer=build_observer())
     c5 = None
     if args.c5_synthetic:
-        from core.c5 import C5Pipeline
+        from core.backoffice.improve import C5Pipeline
         c5 = await C5Pipeline.open(synthetic_authorized=True)
     try:
         rows = await run_all(scenarios, args.config, args.out, run_id, make_agent, log,

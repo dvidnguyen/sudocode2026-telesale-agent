@@ -29,9 +29,9 @@ from core.identity import evidence as ev
 from core.identity import resolve
 from core.identity.decide import LABELS, Answer, LLMDecider, questions_for
 from core.identity.extract import find_phones
-from core.loop.llm import build_model
-from core.loop.prompts import customer_block
-from core.btc_tools import btc_dir, load_btc_tools
+from core.llm.factory import build_model
+from core.agent.prompts import customer_block
+from core.btc.mock_tools import btc_dir, load_btc_tools
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[2]

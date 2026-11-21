@@ -26,8 +26,8 @@ from config.env import load_env_file  # noqa: E402
 
 load_env_file()
 
-from core.loop.knowledge import RETRIEVERS  # noqa: E402
-from core.loop.llm import build_observer  # noqa: E402
+from core.knowledge.retriever import RETRIEVERS  # noqa: E402
+from core.llm.factory import build_observer  # noqa: E402
 from eval.runners import score  # noqa: E402
 from eval.runners.run_scenarios import CONFIGS, file_logger, load_scenarios, production_agents, run_all  # noqa: E402
 from run_eval import make_retriever  # noqa: E402
@@ -45,7 +45,7 @@ async def amain(args: argparse.Namespace) -> int:
     make_agent = production_agents(retriever=make_retriever(args.rag, log), observer=build_observer())
     c5 = None
     if args.c5_synthetic:
-        from core.c5 import C5Pipeline
+        from core.backoffice.improve import C5Pipeline
         c5 = await C5Pipeline.open(synthetic_authorized=True)
     try:
         for config in args.configs:

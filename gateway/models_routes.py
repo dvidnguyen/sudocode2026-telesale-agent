@@ -8,8 +8,8 @@ import statistics
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from core.llm_registry import ConfigStore, ModelStore, RuntimeConfig
-from core.llm_registry import providers as prov
+from core.llm import ConfigStore, ModelStore, RuntimeConfig
+from core.llm import providers as prov
 from gateway.deps import optional_user, supervisor_or_open
 
 router = APIRouter(tags=["models"], dependencies=[Depends(optional_user)])

@@ -24,9 +24,9 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from pydantic import BaseModel, Field
 
 from app import CallAgent
-from core.loop.observe import turn_messages
+from core.agent.observe import turn_messages
 from core.memory.consolidate import channel_of
-from core.usage import cost_usd
+from core.observability.usage import cost_usd
 from gateway.c5_routes import propose_ui_gap, retire_ui_gaps, ui_call_identity
 from gateway.deps import optional_user
 

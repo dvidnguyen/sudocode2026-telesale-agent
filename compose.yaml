@@ -2,7 +2,7 @@
 #
 # postgres: short-term memory (LangGraph checkpointer, state per thread_id) and long-term memory
 #           (core/memory: profile_facts, episodes, episode_events...). Required.
-# qdrant:   policy RAG index (core/rag_sparse_colbert, docs/architecture/rag.md). Without it the agent runs
+# qdrant:   policy RAG index (core/knowledge/sparse_colbert, docs/architecture/rag.md). Without it the agent runs
 #           without documents (`--rag none`). Only Qdrant: docker compose up -d qdrant
 #
 # Values come from .env (read by compose), with the defaults below as fallback.

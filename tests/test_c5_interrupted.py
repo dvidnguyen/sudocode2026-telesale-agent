@@ -1,7 +1,7 @@
 """An interrupted synthetic call is not falsely reported as final."""
 from langchain_core.messages import AIMessage, HumanMessage
 
-from core.c5 import C5Pipeline, CallIdentity
+from core.backoffice.improve import C5Pipeline, CallIdentity
 from core.memory.consolidate import ConsolidateResult
 
 

@@ -5,7 +5,7 @@ Tools: `order__create` (one product or several lines; price must match the quote
 return, address change, per the return policy). No delete: a cancel or return is an update.
 
 Orders, once-per-customer promo use and tickets are shared with `mcp-catalog` (CRM shows new orders, pricing checks
-promo use, handoff numbers its ticket after the exchange tickets) through Postgres (`core/btc_state.py`) when
+promo use, handoff numbers its ticket after the exchange tickets) through Postgres (`core/btc/state.py`) when
 `HARNESS_POSTGRES_URI` is set. The harness fills `on` and `customer_phone`; the LLM never sees a phone number.
 
 Run: `python -m mcp_servers.order.server` (stdio).
@@ -19,8 +19,8 @@ from typing import Literal
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-from core.btc_state import BtcStore, runner
-from core.btc_tools import load_btc_tools
+from core.btc.state import BtcStore, runner
+from core.btc.mock_tools import load_btc_tools
 
 logging.basicConfig(level=logging.WARNING)  # stdio: keep stderr quiet
 READ = ToolAnnotations(readOnlyHint=True, idempotentHint=True)

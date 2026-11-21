@@ -5,7 +5,7 @@ Errors come back as `{"detail": {"code": ..., "message": ...}}` with `code` from
 Access tokens are read from `Authorization: Bearer` or the `access` cookie (the UI proxies requests
 through Next.js rewrites, so the browser's cookies reach this server). Dependencies: `gateway/deps.py`.
 The agent is built like the CLI (`gateway/cli.py`): the two MCP servers as subprocesses, Postgres for the
-checkpoint, policy RAG and the model of each role per the runtime config (core/llm_registry: the saved `runtime`
+checkpoint, policy RAG and the model of each role per the runtime config (core/llm: the saved `runtime`
 document, else `.env`). `PUT /runtime` rebuilds the agent for new calls. `create_app(agent=...)` skips that for tests.
 """
 
@@ -27,11 +27,11 @@ from fastapi.responses import JSONResponse
 
 from app import CallAgent
 from config.env import load_env_file
-from core.auth import AuthConfig, AuthError, AuthService, init_auth_schema
-from core.kb import KbStore, init_kb_schema
-from core.llm_registry import ConfigStore, ModelStore, RuntimeConfig, init_registry_schema
+from core.backoffice.auth import AuthConfig, AuthError, AuthService, init_auth_schema
+from core.knowledge.chunk_meta import KbStore, init_kb_schema
+from core.llm import ConfigStore, ModelStore, RuntimeConfig, init_registry_schema
 from core.memory.db import open_pool
-from core.ops import OpsStore, init_ops_schema
+from core.backoffice.ops import OpsStore, init_ops_schema
 from gateway.auth_routes import router as auth_router
 from gateway.c5_routes import close_c5_runtime, open_c5_runtime
 from gateway.c5_routes import router as c5_router
@@ -59,7 +59,7 @@ def _retriever(name: str, app: FastAPI | None = None, mcp=None):
         from core.mcp.proxies import KnowledgeProxy
 
         return KnowledgeProxy(mcp, variant=name)
-    from core.loop.knowledge import QdrantRetriever
+    from core.knowledge.retriever import QdrantRetriever
 
     meta_fn = (lambda: getattr(app.state, "kb_meta", {})) if app is not None else None
     retriever = QdrantRetriever.named(name, meta_of=meta_fn)
@@ -90,8 +90,8 @@ async def _agent(app: FastAPI, runtime: RuntimeConfig) -> AsyncIterator[None]:
         yield
         return
     from core.identity.decide import LLMDecider
-    from core.loop.judge import Judge
-    from core.loop.llm import build_model
+    from core.agent.judge import Judge
+    from core.llm.factory import build_model
     from core.mcp.client import MCPClient
     from core.mcp.servers import local_servers, rag_via, tool_timeout_s
     from core.memory.connect import open_db

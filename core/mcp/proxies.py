@@ -120,7 +120,7 @@ def consolidate_payload(*, session_id: str, customer: dict, channel: str, on: st
 
 
 class KnowledgeProxy:
-    """`Retriever` (core.loop.knowledge) over `mcp-knowledge`: the same docs as the in-process retriever.
+    """`Retriever` (core.knowledge.retriever) over `mcp-knowledge`: the same docs as the in-process retriever.
     Error, timeout or a dead server → no docs (the turn goes on without policy documents) and a warning."""
 
     def __init__(self, client: MCPClient, variant: str, server: str = "knowledge", timeout_s: float = 6.0):
