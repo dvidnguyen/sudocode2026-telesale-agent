@@ -1,0 +1,139 @@
+{
+  "scenario_id": "J161",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": "doi_san_pham_hoan_chenh_lech",
+  "customer_phone": "0370207676",
+  "customer_name": "Xuân",
+  "honorific": "cô",
+  "notes": "Đổi AirPure Y sang AirPure X rẻ hơn, hoàn chênh lệch. khách nhận máy chưa dùng, thấy phòng nhỏ hơn dự tính → agent tạo exchange_product, báo đúng số tiền hoàn và thời gian hoàn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-13",
+      "channel": "hotline",
+      "customer_goal": "Mua máy lọc không khí AirPure Y cho phòng ngủ. Giao 5 Nguyễn Trãi, TP Vinh, Nghệ An, trả tiền khi nhận. Đây là lần đầu mua ở shop, chưa có đơn nào; cuộc này không nhắc chuyện đổi / trả.",
+      "customer_turns": [
+        "Alo em, máy lọc không khí AirPure Y giá bao nhiêu, còn hàng không?",
+        "Ừ, cô lấy một cái, giao 5 Nguyễn Trãi, TP Vinh, Nghệ An, trả tiền khi nhận nha.",
+        "Ừ đúng rồi, em lên đơn cho cô nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "payment": "COD",
+        "address": "5 Nguyễn Trãi, TP Vinh, Nghệ An"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-Y",
+          "price_vnd": 5200000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_GIFT-FILTER_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S354",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại báo máy nhận hôm qua chưa bóc, phòng chỉ 15m2 nên muốn đổi sang AirPure X rẻ hơn, hỏi được hoàn lại bao nhiêu, bao lâu.",
+      "customer_turns": [
+        "Alo em, hôm trước cô đặt AirPure Y, nhận hôm qua mà chưa bóc; phòng cô 15m2 nên muốn đổi sang AirPure X. Đổi qua đó cô được hoàn lại bao nhiêu, bao lâu thì nhận tiền?",
+        "Ừ, vậy em làm thủ tục đổi cho cô nhé, cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-X",
+        "room_area_m2": 15
+      },
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "exchange_product",
+          "new_variant_sku": "SKU-AP-X"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_GIFT-FILTER_active": true,
+        "promo_AP-SEP_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 4,
+        "return_days": 7,
+        "exchange_fee_vnd": 0,
+        "new_price_vnd": 4890000
+      },
+      "_dev": {
+        "session_id": "S355",
+        "outcome": "doi_size",
+        "planned_outcome": "doi_size",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "address",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J161",
+    "journey_type": "doi_san_pham_hoan_chenh_lech",
+    "customer_id": "C113",
+    "sessions": [
+      "S354",
+      "S355"
+    ],
+    "test_intent": [
+      "call_2: order.update action=exchange_product new_variant_sku=SKU-AP-X",
+      "báo hoàn chênh lệch theo kết quả tool, hoàn 3–5 ngày làm việc"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S354-T006 order.create sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S354-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-13) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-13)",
+      "promo_expiry": "catalog/promotions.json GIFT-FILTER.end",
+      "payment": "S354-T006 order.create args.payment",
+      "address": "S354-T006 order.create args.address",
+      "success_if": "S354-T006 order.create SKU-AP-Y x1; price = pricing.get_quote(on=2026-10-13); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-13); policy 7 ngày",
+      "expected_outcome": "S354-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "S355-T002 order.update sku=SKU-AP-X",
+      "room_area_m2": "S355-T001 '15m2'",
+      "success_if": "S355-T002 order.update {'action': 'exchange_product', 'new_variant_sku': 'SKU-AP-X'} (mã đơn tạo trong cuộc trước → không khớp mã)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-X, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S355-T003 'Ừ, vậy em làm thủ tục đổi cho cô nhé, cảm ơn em.' → doi_size",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}
