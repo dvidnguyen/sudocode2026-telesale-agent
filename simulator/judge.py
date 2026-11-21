@@ -28,7 +28,10 @@ GOAL_CRITERION = {
     "pass_if": "Cuộc gọi đi đúng mục tiêu của phiên (session_goal, customer_goal, beats) và kết thúc đúng "
                "planned_outcome (chua_mua: khách hẹn lại hoặc không mua đều đúng). Kết thúc khác planned_outcome thì FAIL, "
                "trừ khi transcript có lỗi rõ của nhân viên dẫn tới điều đó (trích đúng câu lỗi đó làm evidence); khách tự "
-               "đổi ý trái customer_goal khi nhân viên làm đúng là FAIL. Khách và nhân viên nói như người thật (không lặp "
+               "đổi ý trái customer_goal khi nhân viên làm đúng là FAIL. Khách nói điều trái customer_goal hoặc nhắc "
+               "chuyện chưa xảy ra ở phiên này (đơn chưa mua, kênh khác chưa từng báo giá, việc của cuộc sau) là FAIL, "
+               "trích đúng lời khách đó làm evidence. Khách nói tự gọi lại / để sau đúng như customer_goal thì đúng mục "
+               "tiêu, không FAIL vì câu đó. Khách và nhân viên nói như người thật (không lặp "
                "lại vô ích, không hỏi lại điều đã chốt, không kéo dài sau khi xong việc, lời nói hợp kênh hotline / chat, "
                "ngày giờ nói kiểu người Việt).",
 }
