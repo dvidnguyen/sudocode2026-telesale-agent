@@ -247,11 +247,12 @@ if [ "$WITH_UI" = 1 ]; then
 fi
 
 if [ "$BACKEND" = faster_whisper ]; then EXTRA=$'ASR_COMPUTE_TYPE=int8\nASR_BEAM_SIZE=1'; else EXTRA=""; fi
+case "$ASR_PATH" in /*) ASR_ABS="$ASR_PATH" ;; *) ASR_ABS="$ROOT/$ASR_PATH" ;; esac
 cat > .env.voice <<EOF
 # Written by scripts/setup_voice.sh $(date +%Y-%m-%d). Same setup again: $CMD
 # Read by scripts/run_voice.sh on top of .env. Machine-specific, not committed.
 ASR_BACKEND=$BACKEND
-ASR_MODEL_NAME=$(case "$ASR_PATH" in /*) echo "$ASR_PATH" ;; *) echo "$ROOT/$ASR_PATH" ;; esac)
+ASR_MODEL_NAME=$ASR_ABS
 ASR_DEVICE=$DEVICE
 $EXTRA
 VOICE_TTS=$TTS
