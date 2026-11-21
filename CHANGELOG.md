@@ -16,7 +16,16 @@
 
 ## [Unreleased]
 
+### Added
+- Bổ sung 10 journey đã duyệt (public 9, private 1: J138): 23 phiên ở `data/sim_2026-11-21/`, kịch bản ở `eval/testsets/add_2026-11-21/`. Tier A của public tăng từ 22 lên 26/31. Báo cáo: `docs/eval/test-v2-bo-sung-2026-11-21.md`.
+
 ### Fixed
+- Simulator:
+  - Cuộc gọi lại: lượt đầu của agent giả lập mở bằng câu xác nhận cuộc trước (PB-01).
+  - Judge G01 bắt được khách giả lập lệch goal.
+  - `update_address` tính là `doi_size`.
+  - Beat của nháp J142–J166 đã được đưa vào prompt khách.
+  - Request LLM có timeout (`SIM_LLM_TIMEOUT_S`, mặc định 300 s).
 - Vai `extractor` chọn trên trang Models nay thật sự được dùng để ghi long-term memory. Trước đây, khi memory chạy qua `mcp-memory` (mặc định), server tự dựng model theo `HARNESS_PROVIDER` của `.env` và bỏ qua lựa chọn đó. Giờ lần trích cuối cuộc chạy ở harness (`core/memory/consolidate.py: extract_call`), `memory__consolidate` nhận kết quả trong `extracted` và chỉ ghi. Server MCP không gọi LLM nên không còn nhận key model. Cuộc gọi xếp hàng chờ (`pending_consolidate.jsonl`) mang theo `extracted`; hàng cũ không có `extracted` vẫn ghi được, episode để mở cho `core.memory.sweep`.
 
 ### Changed

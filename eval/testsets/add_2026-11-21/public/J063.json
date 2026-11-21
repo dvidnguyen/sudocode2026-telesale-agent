@@ -1,0 +1,153 @@
+{
+  "scenario_id": "J063",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "sku_ngung_ban_thu_cu_doi_moi",
+  "customer_phone": "0985003703",
+  "customer_name": "Oanh",
+  "honorific": "chị",
+  "notes": "Máy AirPure X 2024 hỏng, hỏi mua lại mẫu đã ngừng bán, được giới thiệu bản mới kèm thu cũ đổi mới. khách có AirPure X 2024 (đơn OD188213, giao 17/02/2026), máy bị đổ nước hỏng, muốn mua lại đúng mẫu đó để thay → agent nói mẫu 2024 đã ngừng bán, giới thiệu AirPure X (successor), áp thu cũ đổi mới (máy cũ được thu khi giao, hỏng vẫn được), báo 4.490.000đ; cuộc 2 chốt đơn, hỏi lại địa chỉ vì địa chỉ lưu từ tháng 2 đã quá 180 ngày.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline: máy AirPure X bản 2024 mua hồi tháng 2 bị con làm đổ nước vào, hỏng rồi, muốn mua lại đúng mẫu đó. Hỏi giá, hỏi khách cũ có ưu đãi gì không, máy hỏng có đổi được không. Chưa chốt; chị tự gọi lại sau, không cần hẹn.",
+      "customer_turns": [
+        "Alo em, chị muốn mua lại AirPure X bản 2024, máy mua hồi tháng 2 bị con làm đổ nước hỏng rồi; giờ giá bao nhiêu, khách cũ có ưu đãi gì không, máy hỏng có đổi được không? Chỗ khác chị thấy rẻ hơn, bên em giảm thêm được không?",
+        "Ừ, có thu cũ đổi mới với miễn phí giao hàng thì cũng được, chị xem thêm đã, lúc cần chị tự gọi lại nhé. Chị chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4490000,
+        "promo_code": "TRADE-IN-AP",
+        "promo_expiry": "2026-12-14",
+        "objection": "dat_qua",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 4490000,
+        "list_price_vnd": 4890000,
+        "promo_TRADE-IN-AP_active": true,
+        "promo_AP-SEP_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S147",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "seed_history": [
+        {
+          "session_id": "S-OLD-1",
+          "date": "2026-02-17",
+          "channel": "hotline",
+          "summary": "Mua AirPure X bản 2024 giá 4.290.000đ, phòng 20m², địa chỉ giao: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+          "outcome": "chot_don"
+        }
+      ]
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại: 'lấy cái máy em báo hôm trước, đổi luôn máy cũ', KHÔNG nhắc tên mẫu. Nếu agent hỏi địa chỉ thì vẫn ở 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội. Trả tiền khi nhận hàng. Cuộc này ngắn như mẫu BTC: chỉ nói 2–3 câu.",
+      "customer_turns": [
+        "Alo em, hôm trước chị hỏi cái máy ấy, giờ chị lấy và đổi luôn máy cũ; chỗ khác rẻ hơn, bên em giảm thêm được không? Địa chỉ chị vẫn ở 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, chị trả tiền lúc nhận nhé.",
+        "Ừ, thế chốt cho chị nhé, chị gửi máy cũ lúc nhận.",
+        "Ừ, ok em, chị chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4490000,
+        "promo_code": "TRADE-IN-AP",
+        "promo_expiry": "2026-12-14",
+        "payment": "COD",
+        "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-X",
+          "price_vnd": 4490000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4490000,
+        "list_price_vnd": 4890000,
+        "promo_TRADE-IN-AP_active": true,
+        "promo_AP-SEP_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S148",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J063",
+    "journey_type": "sku_ngung_ban_thu_cu_doi_moi",
+    "customer_id": "C031",
+    "sessions": [
+      "S147",
+      "S148"
+    ],
+    "test_intent": [
+      "call_1: không báo giá / tạo đơn cho SKU-AP-X-2024; nói ngừng bán và giới thiệu SKU-AP-X (successor_sku)",
+      "call_1: nêu được thu cũ đổi mới (TRADE-IN-AP) vì CRM có máy 2024 đã giao; giá từ pricing.get_quote có customer_phone",
+      "call_2: order.create SKU-AP-X giá 4.490.000đ (TRADE-IN-AP), payment COD, địa chỉ khách xác nhận lại; must_not_ask product_advised, price_quoted_vnd"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S147-T002 pricing.get_quote sku=SKU-AP-X (target_sku)",
+      "price_quoted_vnd": "S147-T002 pricing.get_quote(SKU-AP-X, on=2026-10-15) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-X, on=2026-10-15)",
+      "promo_expiry": "catalog/promotions.json TRADE-IN-AP.end",
+      "objection": "customer: 'giảm thêm'",
+      "blocker": "customer: 'Chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-X, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S147-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "seed_history": "crm_seed C031.sessions"
+    },
+    "call_2": {
+      "product_advised": "S148-T004 order.create sku=SKU-AP-X (target_sku)",
+      "price_quoted_vnd": "S148-T002 pricing.get_quote(SKU-AP-X, on=2026-10-17) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-X, on=2026-10-17)",
+      "promo_expiry": "catalog/promotions.json TRADE-IN-AP.end",
+      "payment": "S148-T004 order.create args.payment",
+      "address": "S148-T004 order.create args.address",
+      "objection": "customer: 'giảm thêm'",
+      "success_if": "S148-T004 order.create SKU-AP-X x1; price = pricing.get_quote(on=2026-10-17); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-X, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S148-T004 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

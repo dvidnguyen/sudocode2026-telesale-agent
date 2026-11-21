@@ -24,6 +24,8 @@ class DeepSeekProvider:
         self._client = OpenAI(
             api_key=required_env(config.api_key_env),
             base_url=optional_env("DEEPSEEK_BASE_URL", DEFAULT_BASE_URL),
+            timeout=float(optional_env("SIM_LLM_TIMEOUT_S", "300")),
+            max_retries=2,
         )
 
     def generate_text(self, request: GenerateTextRequest) -> GenerateTextResult:

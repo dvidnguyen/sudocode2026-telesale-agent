@@ -31,7 +31,7 @@ def _facts(session_id: str) -> dict[str, object]:
 class JourneyFactsTest(unittest.TestCase):
     def test_all_sessions_match_catalog_and_crm(self) -> None:
         report = validate_all()
-        self.assertEqual(report["sessions"], 311)  # 120 BTC-plan + 26 J051–J062 + 27 J063–J075 + 138 M2 J076–J145
+        self.assertEqual(report["sessions"], 365)  # 120 BTC-plan + 26 J051–J062 + 27 J063–J075 + 138 M2 J076–J145 + 54 J110, J138, J142, J146–J166
         self.assertEqual(report["errors"], {})
 
     def test_validator_catches_wrong_price_stock_and_variant(self) -> None:
