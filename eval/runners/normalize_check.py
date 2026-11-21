@@ -1,4 +1,4 @@
-"""Check core.loop.normalize.normalize_text on both input channels, against the version on origin/main.
+"""Check core.agent.normalize.normalize_text on both input channels, against the version on origin/main.
 
     PYTHONPATH=. HARNESS_NORMALIZATION_MODEL=on \
         python -m eval.runners.normalize_check --asr-configs core-fasterwhisper-small core-phowhisper-small-v2
@@ -20,7 +20,7 @@ import types
 from collections import Counter
 from pathlib import Path
 
-from core.loop.normalize import normalize_text as new_normalize
+from core.agent.normalize import normalize_text as new_normalize
 from core.speech.entities import extract_entities
 from simulator.audio.ground_truth import ASR_DIR, DEV_DIR, sku_by_term
 
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def old_normalize():
     """normalize_text as it is on origin/main (C2 rules only), loaded from git without touching the tree."""
-    src = subprocess.run(["git", "show", "origin/main:core/loop/normalize.py"], cwd=ROOT, check=True,
+    src = subprocess.run(["git", "show", "origin/main:core/agent/normalize.py"], cwd=ROOT, check=True,
                          capture_output=True, text=True).stdout
     mod = types.ModuleType("old_normalize")
     exec(compile(src, "old_normalize.py", "exec"), mod.__dict__)

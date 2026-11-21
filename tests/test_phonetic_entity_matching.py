@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 
-from core.loop.normalize import normalize_text
+from core.agent.normalize import normalize_text
 from core.normalization.domain import DomainCorrector
 from core.normalization.entity_matching import (
     AliasStatus,

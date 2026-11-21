@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from config.env import load_env_file, optional_env
-from core.auth.service import AuthService
+from core.backoffice.auth.service import AuthService
 from gateway.api import create_app
 
 

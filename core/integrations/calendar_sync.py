@@ -1,6 +1,6 @@
 """Callbacks → events on the team Google Calendar (part A). Background, after the call path; never blocks a turn.
 
-Source: the `callback` rows of `btc_state` (`core/btc_state.py`, written by `schedule__callback` in `mcp-catalog`).
+Source: the `callback` rows of `btc_state` (`core/btc/state.py`, written by `schedule__callback` in `mcp-catalog`).
 Each row becomes one 15-minute event; `callback_sync` records which rows are on the calendar.
 
 - Off unless `GOOGLE_CALENDAR_SYNC=on`. The first pass stores a watermark (`integration_state`): only callbacks

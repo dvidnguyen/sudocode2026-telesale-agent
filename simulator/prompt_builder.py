@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from config.llm_config import LLMRole
+from core.llm.settings import LLMRole
 from simulator.llm.types import LLMMessage
 from simulator.agent_tools import TOOL_DOCS, TOOL_SIGNATURES
 from simulator.role_inputs import AGENT_RULES, AGENT_STYLE_RULES, CUSTOMER_INTENT, CUSTOMER_RULES, render

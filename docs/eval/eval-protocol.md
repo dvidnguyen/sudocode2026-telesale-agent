@@ -7,7 +7,7 @@
 | Thứ | Bị nhiễm thế nào | Cách giữ |
 |---|---|---|
 | **Tập kịch bản** | Sửa agent theo từng ca lỗi của tập nào thì tập đó chỉ còn đo được "agent đã sửa cho đúng ca đó" | Tách tập sửa (đọc từng ca) và tập báo cáo (chỉ đọc số tổng), mục 2 |
-| **Bộ đo** (`core/loop/observe.py`: trích claim, câu hỏi, `facts_used`; script chấm) | Cùng model với agent thì agent tự chấm; sửa luật trích theo ca lỗi thì đo được thứ mình vừa viết | Observer khác họ với agent, đóng băng bộ đo trong mỗi vòng, mục 3 |
+| **Bộ đo** (`core/agent/observe.py`: trích claim, câu hỏi, `facts_used`; script chấm) | Cùng model với agent thì agent tự chấm; sửa luật trích theo ca lỗi thì đo được thứ mình vừa viết | Observer khác họ với agent, đóng băng bộ đo trong mỗi vòng, mục 3 |
 
 ## 2. Tập kịch bản: vai trò và hiện trạng
 

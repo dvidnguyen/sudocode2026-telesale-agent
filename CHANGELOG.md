@@ -16,6 +16,13 @@
 
 ## [Unreleased]
 
+### Fixed
+- Vai `extractor` chọn trên trang Models nay thật sự được dùng để ghi long-term memory. Trước đây, khi memory chạy qua `mcp-memory` (mặc định), server tự dựng model theo `HARNESS_PROVIDER` của `.env` và bỏ qua lựa chọn đó. Giờ lần trích cuối cuộc chạy ở harness (`core/memory/consolidate.py: extract_call`), `memory__consolidate` nhận kết quả trong `extracted` và chỉ ghi. Server MCP không gọi LLM nên không còn nhận key model. Cuộc gọi xếp hàng chờ (`pending_consolidate.jsonl`) mang theo `extracted`; hàng cũ không có `extracted` vẫn ghi được, episode để mở cho `core.memory.sweep`.
+
+### Changed
+- Sắp lại `core/` theo việc (ADR `docs/adr/0003-core-layout.md`), chỉ dời và đổi tên, không đổi logic: `core/loop` → `core/agent`; `core/loop/llm.py` + `config/llm_config.py` + `core/llm_registry/` → `core/llm/` (`factory.py`, `settings.py`, ...); `core/loop/knowledge.py`, `versions.py`, `core/kb`, `core/rag_sparse_colbert`, `core/rag_eval.py` → `core/knowledge/` (`retriever.py`, `chunk_meta/`, `sparse_colbert/`); `core/btc_tools.py` / `btc_state.py` → `core/btc/`; `core/tracing.py` / `usage.py` → `core/observability/`; `core/auth`, `core/ops`, `core/c5` → `core/backoffice/` (`c5` thành `improve`, lệnh `python -m core.backoffice.improve`; route `/c5/*`, env `C5_*`, schema Postgres `c5` giữ nguyên); `GPU_VLLM/` → `tools/gpu_vllm/`.
+- `core/rag_hybric_colbert` → `experiments/rag/rag_hybrid_colbert`; `--rag hybrid_colbert` không còn chọn được trong agent.
+
 ### Added
 - Thêm provider `vllm` tương thích OpenAI cho Agent và Models registry, dùng endpoint riêng qua SSH tunnel; hỗ trợ chat và tool calling.
 - Thêm `GPU_VLLM`: dashboard local theo dõi GPU và process qua SSH, quản lý vLLM, model và log; không lưu credential trong source.

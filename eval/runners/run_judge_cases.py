@@ -5,7 +5,7 @@
 Default: both files in eval/judge/ (`verify_cases.json`: expected findings; `approve_cases.json`, `"checkpoint":
 "approve"`: expected approved / refused per tool). Needs TYPESAFE_API_KEY. Prints one line per case with the
 probabilities that matter and PASS / FAIL on the decision table; exits 1 when any case fails. Re-run after any
-change to core/loop/judge/questions.py.
+change to core/agent/judge/questions.py.
 """
 
 from __future__ import annotations
@@ -23,8 +23,8 @@ from config.env import load_env_file  # noqa: E402
 
 load_env_file(ROOT / ".env")
 
-from core.loop.judge import Judge  # noqa: E402
-from core.loop.judge.questions import VERSION  # noqa: E402
+from core.agent.judge import Judge  # noqa: E402
+from core.agent.judge.questions import VERSION  # noqa: E402
 
 KEYS = ("claims_availability", "availability_in_evidence", "compat_claim", "compat_in_evidence", "medical_opinion", "promise", "contradicts",
         "policy_number_claim", "policy_number_in_evidence")

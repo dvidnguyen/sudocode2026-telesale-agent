@@ -33,8 +33,8 @@ load_env_file(ROOT / ".env")
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage  # noqa: E402
 
-from core.loop.llm import build_model  # noqa: E402
-from core.loop.observe import MODEL_CLAIMS, call_products, focus_sku_of, observe_turn, turn_messages  # noqa: E402
+from core.llm.factory import build_model  # noqa: E402
+from core.agent.observe import MODEL_CLAIMS, call_products, focus_sku_of, observe_turn, turn_messages  # noqa: E402
 
 
 def brief_of(row: dict) -> dict | None:

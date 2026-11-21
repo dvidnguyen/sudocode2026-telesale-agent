@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from config.env import optional_env, required_env
-from config.llm_config import ProviderConfig
+from core.llm.settings import ProviderConfig
 from simulator.llm.types import GenerateTextRequest, GenerateTextResult, LLMMessage
 
 DEFAULT_BASE_URL = "https://api.deepseek.com"

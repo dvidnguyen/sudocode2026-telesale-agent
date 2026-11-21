@@ -11,7 +11,7 @@ LONG_NUMBER_RX = re.compile(r"(?<!\d)\d(?:[\s.\-]?\d){8,}(?!\d)")  # CCCD, bank 
 # Words that may stand right before a person's name.
 NAME_LEAD = r"(?:co|chi|anh|em|chu|bac|ba|ong|di|me|bo|la|ten|minh|toi)"
 NAME_TAIL = {"day", "ne", "nha", "a", "oi"}  # words that may follow a name
-TOKEN_RX = re.compile(r"\[(PHONE|ADDRESS)_(\d+)\]")  # PII vault tokens (core/loop/pii.py)
+TOKEN_RX = re.compile(r"\[(PHONE|ADDRESS)_(\d+)\]")  # PII vault tokens (core/agent/pii.py)
 
 
 def fold(text: str) -> str:

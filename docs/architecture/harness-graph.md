@@ -28,7 +28,7 @@
  teencode, số,       SĐT / địa chỉ → [PHONE_n] / [ADDRESS_n]                     │
  ITN core.speech     CCCD / STK → ****1234                                       │
    (lời khách rỗng = lượt chốt cuộc → CLOSING_CUE)                               ▼
- ┌──────────────────────────────────────────── graph (core/loop/graph.py) ────────────────────────────────────┐
+ ┌──────────────────────────────────────────── graph (core/agent/graph.py) ────────────────────────────────────┐
  │ perceive ──► [retrieve] ──► route ──► turn ──(tool_calls)──► tools ──► agent ──(tool_calls)──► tools …     │
  │ reset guard   docs RAG      intent →   identify ∥ draft       qua mcp-catalog   trả lời sau tool           │
  │               (nếu bật)     bộ tool +  (+ brief giữa cuộc)    + kiểm của harness                           │
@@ -50,7 +50,7 @@ Vòng harness đề yêu cầu (nhận thức → truy hồi → lập kế ho�
 | Nhận thức | `normalize_text`, `pii.redact`, `perceive`, `identify_turn` trong `turn` | Đưa lời khách về một dạng, che PII, xác định ai đang nói |
 | Truy hồi | `start_call` (Call Brief), `retrieve` (RAG), `turn` (brief giữa cuộc) | Nạp ngữ cảnh khách cũ và tài liệu chính sách |
 | Lập kế hoạch | `route` (luật) rồi `turn` / `agent` (model) | Route giới hạn những việc được làm; model chọn trả lời luôn hay gọi tool nào |
-| Gọi tool | `tools` (`core/loop/tools.py` → `mcp-catalog`) | Tool BTC với `on` = ngày gọi; harness điền SĐT, địa chỉ thật và kiểm tham số |
+| Gọi tool | `tools` (`core/agent/tools.py` → `mcp-catalog`) | Tool BTC với `on` = ngày gọi; harness điền SĐT, địa chỉ thật và kiểm tham số |
 | Quan sát | `ToolMessage` → `agent`; `observe` sau lượt | Agent đọc kết quả tool; observe trích dữ liệu có cấu trúc của lượt |
 | Kiểm tra | `guard` (cuối lượt) và kiểm từng câu khi stream | Chặn câu sai luật trước khi tới khách |
 | Ghi nhớ | checkpoint mỗi lượt (short-term), `consolidate` ở `end_call` qua `mcp-memory` (long-term) | Lưu lịch sử cuộc gọi; cuối cuộc ghi fact, sự kiện, tóm tắt |
@@ -58,7 +58,7 @@ Vòng harness đề yêu cầu (nhận thức → truy hồi → lập kế ho�
 ## 2. Trước graph: `CallAgent.respond_stream` (`app.py`)
 
 1. Đợi bước `observe` của lượt trước (giữ thứ tự `turn_notes`).
-2. `normalize_text` (`core/loop/normalize.py`): teencode ("ko" → "không"), số đọc bằng chữ, SĐT / mã đơn / ngày giờ
+2. `normalize_text` (`core/agent/normalize.py`): teencode ("ko" → "không"), số đọc bằng chữ, SĐT / mã đơn / ngày giờ
    / tiền theo `core.speech` ITN, đơn vị (`m²` → `m2`). Một hàm cho cả chat và transcript ASR. Lời khách rỗng là lượt
    chốt cuộc của BTC: model nhận `CLOSING_CUE` thay vì chuỗi rỗng.
 3. `pii.redact` **sau** chuẩn hóa (SĐT đọc bằng chữ đã thành số nên cũng bị che): SĐT → `[PHONE_n]`, địa chỉ đã biết →
@@ -72,7 +72,7 @@ Vòng harness đề yêu cầu (nhận thức → truy hồi → lập kế ho�
 
 Lượt bị crash: message dở của lượt bị xóa, khách nhận câu xin lỗi cố định, lượt sau chạy bình thường.
 
-## 3. `route`: chọn bộ tool và gợi ý cho lượt (`core/loop/router.py`)
+## 3. `route`: chọn bộ tool và gợi ý cho lượt (`core/agent/router.py`)
 
 Luật trên lời khách đã chuẩn hóa và bỏ dấu, không gọi model, không thêm latency. Đây là vai Orchestrator / Router của
 bảng agent trong đề, làm trong cùng graph. Route quyết hai thứ: **bộ tool** (mỗi route một binding model dựng sẵn lúc
@@ -102,7 +102,7 @@ Luật đặc biệt:
 - Lý do tool chuyển máy chỉ có ở `chuyen_may`: `reference_eval.py` của BTC đếm mọi lời gọi `handoff.transfer` là
   chuyển máy thừa khi kịch bản không cần, kể cả khi tool từ chối, nên phải chặn trước khi model gọi.
 
-## 4. Prompt mỗi lần gọi model (`core/loop/nodes.py: _prompt`, `core/loop/prompts.py`)
+## 4. Prompt mỗi lần gọi model (`core/agent/nodes.py: _prompt`, `core/agent/prompts.py`)
 
 Hai system message, phần tĩnh trước để provider cache prefix:
 - Tĩnh: `SYSTEM_PROMPT` = `FRAME` (vai, cách nói, cơ chế câu chờ, token PII; trong code) + playbook
@@ -112,7 +112,7 @@ Hai system message, phần tĩnh trước để provider cache prefix:
 Sau đó là 16 lượt khách gần nhất dạng message (`MEMORY_HISTORY_TURNS`; không tách cặp tool call / kết quả); lượt cũ
 hơn thành dòng `KH:` / `AG:`, bỏ JSON tool. Trace ghi `_playbook_version` ở lượt 1 mỗi cuộc.
 
-## 5. Tool: lớp chính sách của harness (`core/loop/tools.py`)
+## 5. Tool: lớp chính sách của harness (`core/agent/tools.py`)
 
 Server MCP không biết gì về cuộc gọi; mọi kiểm tra theo cuộc gọi nằm ở wrapper:
 
@@ -129,7 +129,7 @@ Server MCP không biết gì về cuộc gọi; mọi kiểm tra theo cuộc g�
 Lỗi tầng MCP: quá `MCP_TOOL_TIMEOUT` → `{"error": "tool_timeout"}`; server chết giữa cuộc → kết nối lại một lần rồi
 `{"error": "tool_error"}`. Playbook dặn agent nói sẽ kiểm tra lại, không bịa kết quả.
 
-## 6. Guardrail (`core/loop/guard.py`, node `guard` và kiểm từng câu khi stream)
+## 6. Guardrail (`core/agent/guard.py`, node `guard` và kiểm từng câu khi stream)
 
 > Thiết kế ba lớp (luật code · Jev · đo) và bảng luật đầy đủ ở `guardrail.md`; spec từng checkpoint ở `docs/specs/guard-*.md`. Mục này là tóm tắt lớp 1.
 
@@ -176,12 +176,12 @@ Không tự chuyển máy khi hệ thống lỗi: khách phải đồng ý trư�
 | Working (một cuộc) | Checkpoint LangGraph theo `session_id`: messages (đã token hóa), `pii` vault, `customer`, `brief`, `docs`, `route`, `turn_notes` | 16 lượt gần nhất dạng message, lượt cũ hơn rút gọn |
 | Episodic + profile (nhiều cuộc) | Postgres qua `mcp-memory`: `episodes`, `episode_events`, `profile_facts` (TTL, `superseded_by`), `forgotten` | Call Brief lúc bắt máy, hoặc giữa cuộc khi khách vừa được xác nhận |
 
-**Sau mỗi lượt, `observe` (`core/loop/observe.py`)**: luật trước (claim giá / KM / tồn kho khớp kết quả tool, chính
+**Sau mỗi lượt, `observe` (`core/agent/observe.py`)**: luật trước (claim giá / KM / tồn kho khớp kết quả tool, chính
 sách bằng regex, câu hỏi theo dấu `?`), rồi một lần gọi model cho intent, câu hỏi gán slot, fact khách nói, fact đã
 dùng. Địa chỉ khách vừa nói vào vault thành `[ADDRESS_n]`. Kết quả ở `state.turn_notes`; trace BTC đọc questions /
 claims / facts_used từ đây.
 
-**Cuối cuộc, `end_call` → `consolidate` (`core/memory/consolidate.py`, chạy trong `mcp-memory`)**: chỉ ghi khi khách
+**Cuối cuộc, `end_call` → `extract_call` (model vai `extractor`, chạy trong harness) → `consolidate` (`core/memory/consolidate.py`, ghi trong `mcp-memory`)**: chỉ ghi khi khách
 `known` và không tạm (SĐT chung chưa rõ ai thì không ghi). Sự kiện từ kết quả tool (sản phẩm, báo giá, đơn, đổi đơn,
 lịch gọi lại, chuyển máy), fact theo lượt (đổi ý trong cuộc → `set` rồi `supersede`), một lần gọi model cho tóm tắt,
 kết quả cuộc gọi, rào cản, câu hỏi còn mở. Khách chốt size / màu sau lần báo giá cuối thì mã biến thể được tra lại trong
@@ -200,18 +200,18 @@ Ba tình huống của đề:
 | Việc | File |
 |---|---|
 | Luật nghiệp vụ của agent, từ khóa chuyển máy | `config/playbook.md` (tăng `version`) |
-| Khung prompt, câu chờ, regex lượt cần tool | `core/loop/prompts.py` (`FRAME`, `FILLERS`, `TOOL_CUE_RX`) |
-| Thêm / bỏ node, đổi cạnh, `MAX_STEPS` | `core/loop/graph.py` |
-| Node `perceive`, `retrieve`, `route`, `turn`, `agent`, `guard`, retry model | `core/loop/nodes.py` |
-| Route, bộ tool mỗi route | `core/loop/router.py` |
-| Luật guard, câu fallback | `core/loop/guard.py` |
-| Kiểm tra trong tool (SKU, số lượng, đơn trùng, PII) | `core/loop/tools.py` |
-| Chuẩn hóa đầu vào | `core/loop/normalize.py`, `core/normalization`, `core/speech` (`input-pipeline.md`) |
-| Vault PII | `core/loop/pii.py` |
-| Trích xuất theo lượt | `core/loop/observe.py` |
+| Khung prompt, câu chờ, regex lượt cần tool | `core/agent/prompts.py` (`FRAME`, `FILLERS`, `TOOL_CUE_RX`) |
+| Thêm / bỏ node, đổi cạnh, `MAX_STEPS` | `core/agent/graph.py` |
+| Node `perceive`, `retrieve`, `route`, `turn`, `agent`, `guard`, retry model | `core/agent/nodes.py` |
+| Route, bộ tool mỗi route | `core/agent/router.py` |
+| Luật guard, câu fallback | `core/agent/guard.py` |
+| Kiểm tra trong tool (SKU, số lượng, đơn trùng, PII) | `core/agent/tools.py` |
+| Chuẩn hóa đầu vào | `core/agent/normalize.py`, `core/normalization`, `core/speech` (`input-pipeline.md`) |
+| Vault PII | `core/agent/pii.py` |
+| Trích xuất theo lượt | `core/agent/observe.py` |
 | Stream, câu chờ, lượt crash, TTFT | `app.py` (`respond_stream`, `_recover`, `_ttft`) |
 | Call Brief, ghi bộ nhớ, biến thể | `core/memory/brief.py`, `core/memory/consolidate.py`, `core/memory/variants.py` |
-| RAG, chunk nội bộ / chính sách cũ | `core/loop/knowledge.py` |
-| Test | `core/loop/tests/`, `core/memory/tests/`, `tests/` |
+| RAG, chunk nội bộ / chính sách cũ | `core/knowledge/retriever.py` |
+| Test | `core/agent/tests/`, `core/memory/tests/`, `tests/` |
 
 Lỗi còn mở của vòng lặp (E5, E7, E9–E12, E14–E16), lớp gây lỗi và hướng sửa: `docs/plan-m1/c2-harness.md`.

@@ -1,4 +1,4 @@
-"""`/auth/*`: login, refresh, logout, me. Thin wrappers over `core.auth.AuthService`."""
+"""`/auth/*`: login, refresh, logout, me. Thin wrappers over `core.backoffice.auth.AuthService`."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from core.auth import AccessClaims, AuthService, TokenPair, User
+from core.backoffice.auth import AccessClaims, AuthService, TokenPair, User
 from gateway.deps import current_user, get_auth
 
 router = APIRouter(prefix="/auth", tags=["auth"])

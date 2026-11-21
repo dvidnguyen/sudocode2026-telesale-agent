@@ -19,7 +19,7 @@ import json
 import re
 from datetime import datetime
 
-from core.btc_tools import btc_dir
+from core.btc.mock_tools import btc_dir
 
 TAB = "bang_gia"
 HEADER = ["sku", "ten_san_pham", "size", "mau", "gia_niem_yet_vnd"]

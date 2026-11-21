@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from core.rag_sparse_colbert.impl import ingest
+from core.knowledge.sparse_colbert.impl import ingest
 
 
 @pytest.fixture

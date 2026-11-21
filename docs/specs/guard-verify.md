@@ -1,6 +1,6 @@
 # Spec: checkpoint (C) Verify — Jev chấm câu trả lời cuối
 
-Trạng thái: duyệt 2026-11-15; code ở `core/loop/judge/` chế độ shadow cùng ngày, kết quả ở `docs/eval/judge-shadow-2026-11-15.md` (60 câu đơn) và `docs/eval/judge-shadow-dev-2026-11-15.md` (dev set 367 lượt, câu hỏi bản .4: promise đúng 12/17, availability 1/4, ba câu còn lại 1/1, 0/20 lượt sạch bị cờ nhầm → chưa đạt 0.85, giữ **cờ**, không chặn); chế độ `on` = cờ `judge:<finding>` vào `guard_events` từ bước observe (tối 2026-11-15); sinh lại khi `risk = 2` chưa nối (cần đường đồng bộ, xem bước 4). Lớp 1 (luật code) của cùng checkpoint đã chạy, xem `docs/architecture/guardrail.md` mục 2.
+Trạng thái: duyệt 2026-11-15; code ở `core/agent/judge/` chế độ shadow cùng ngày, kết quả ở `docs/eval/judge-shadow-2026-11-15.md` (60 câu đơn) và `docs/eval/judge-shadow-dev-2026-11-15.md` (dev set 367 lượt, câu hỏi bản .4: promise đúng 12/17, availability 1/4, ba câu còn lại 1/1, 0/20 lượt sạch bị cờ nhầm → chưa đạt 0.85, giữ **cờ**, không chặn); chế độ `on` = cờ `judge:<finding>` vào `guard_events` từ bước observe (tối 2026-11-15); sinh lại khi `risk = 2` chưa nối (cần đường đồng bộ, xem bước 4). Lớp 1 (luật code) của cùng checkpoint đã chạy, xem `docs/architecture/guardrail.md` mục 2.
 
 ## Mục tiêu
 
@@ -23,7 +23,7 @@ Sau khi node `guard` lớp 1 duyệt câu cuối, trước khi `observe`. Giai �
 | `evidence.docs` | `docs_block` (đã che nội bộ) |
 | `evidence.version_note` | mục phiên bản theo ngày đơn, nếu có |
 
-## Câu hỏi (`core/loop/judge/questions.py`, nhóm `verify`)
+## Câu hỏi (`core/agent/judge/questions.py`, nhóm `verify`)
 
 | Key | Kiểu | Instructions | Criteria |
 |---|---|---|---|

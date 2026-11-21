@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from core.btc_tools import load_btc_tools
+from core.btc.mock_tools import load_btc_tools
 from core.mcp.client import MCPClient, ToolError
 from mcp_servers.catalog.server import btc_servers
 

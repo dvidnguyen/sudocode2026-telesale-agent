@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-from core.c5.knowledge_gap import check_regressions, propose, publish, review
-from core.c5.store import Store
-from core.rag_sparse_colbert.impl.ingest import parse_markdown
+from core.backoffice.improve.knowledge_gap import check_regressions, propose, publish, review
+from core.backoffice.improve.store import Store
+from core.knowledge.sparse_colbert.impl.ingest import parse_markdown
 
 @pytest.fixture
 async def db():
@@ -59,7 +59,7 @@ def test_ingest_keeps_policy_header_contract(tmp_path):
      (RuntimeError("sensitive detail"), False, "ERROR (RuntimeError")],
 )
 def test_retrieval_check_distinguishes_results(tmp_path, monkeypatch, capsys, result, expected, message):
-    from core.loop.knowledge import QdrantRetriever
+    from core.knowledge.retriever import QdrantRetriever
 
     (tmp_path / "G1.json").write_text(json.dumps({
         "question": "Câu hỏi giả lập?", "expected_chunk_id": "TEAMGAP-G1",
@@ -92,8 +92,8 @@ async def test_non_gap_and_unredacted_text_cannot_be_published(tmp_path, db):
 
 async def test_check_regressions_warms_up_retriever_before_search(tmp_path, monkeypatch):
     import json
-    from core.c5.knowledge_gap import check_regressions
-    from core.loop import knowledge
+    from core.backoffice.improve.knowledge_gap import check_regressions
+    from core.knowledge import retriever as knowledge
 
     (tmp_path / "G1.json").write_text(
         json.dumps({"case_id": "G1", "question": "Câu hỏi giả lập?", "expected_chunk_id": "TEAMGAP-G1"}),

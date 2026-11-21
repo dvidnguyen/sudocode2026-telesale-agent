@@ -64,7 +64,7 @@ Lỗi: exception trong hàm BTC → `{"error": "tool_failed", "detail": …}` **
 
 Harness chọn server theo tên tool (`core/mcp/proxies.py: server_for`: `order__*` → `order`, còn lại → `catalog`). Luật chính sách của harness (chỉ đặt SKU đã báo giá, lọc đơn theo khách, che SĐT) giữ nguyên.
 
-**Trạng thái dùng chung — `core/btc_state.py`.** Mock BTC giữ đơn, KM đã dùng, lịch gọi lại và ticket trong biến của module, và các tool đọc chéo của nhau:
+**Trạng thái dùng chung — `core/btc/state.py`.** Mock BTC giữ đơn, KM đã dùng, lịch gọi lại và ticket trong biến của module, và các tool đọc chéo của nhau:
 - `crm__get_customer` (catalog) trả kèm đơn mà `order__create` vừa tạo.
 - `pricing__get_quote` (catalog) xem KM "1 lần/khách" đã dùng chưa (`_ONCE_USED`, do `order__create` ghi).
 - `order__update` (order) và `handoff__transfer` (catalog) cùng thêm vào `_TICKETS`: mã `HT000n` đếm cả hai, phí đổi lần 2 (60.000đ) đếm ticket đổi trước đó.
@@ -85,7 +85,7 @@ Pilot so sánh với cách cũ (một module, một process): `docs/eval/order-s
 
 ## 4. `mcp-memory` — `mcp_servers/memory/server.py`
 
-Bọc `core/memory` (profile, episodes, events, QT-06, consolidate). Lifespan mở một pool Postgres (`HARNESS_POSTGRES_URI`), tạo bảng nếu thiếu. Extractor LLM (DeepSeek) chạy **trong process server**, nên subprocess cần `DEEPSEEK_API_KEY` (`core/mcp/servers.py` truyền đúng các biến cần).
+Bọc `core/memory` (profile, episodes, events, QT-06, consolidate). Lifespan mở một pool Postgres (`HARNESS_POSTGRES_URI`), tạo bảng nếu thiếu. Server **không gọi LLM**: lần trích cuối cuộc chạy ở harness bằng model của vai `extractor` (`extract_call` trong `core/memory/consolidate.py`), kết quả gửi kèm trong `extracted`. Vì vậy subprocess không nhận key model nào (`core/mcp/servers.py` chỉ truyền URI Postgres, data root, đường dẫn log).
 
 | Tool | Loại | Dùng bởi |
 |---|---|---|
@@ -97,7 +97,7 @@ Bọc `core/memory` (profile, episodes, events, QT-06, consolidate). Lifespan m�
 | `memory__forgotten_on(customer_id)` | đọc | brief (QT-06) |
 | `memory__brief(customer_id, on, name, honorific)` | đọc | Call Brief **tính sẵn** từ bộ nhớ (`precomputed_parts`): cuộc trước, fact, sản phẩm đã báo, rào cản, `must_not_ask`; `freshness_checked: false`. UI / client khác dùng thẳng; harness dùng `build_brief` = phần này + CRM seed + giá / tồn kho hôm nay qua catalog |
 | `memory__search(customer_id, query, limit)` | đọc | **LLM** (tool duy nhất của memory mà agent được bind) |
-| `memory__consolidate(session_id, customer, channel, on, messages, turn_notes, address_map)` | ghi, có log | `end_call` |
+| `memory__consolidate(session_id, customer, channel, on, messages, turn_notes, address_map, extracted)` | ghi, có log | `end_call` |
 | `memory__forget(customer_id, on)` | ghi, có log | QT-06 |
 
 `messages` đi dưới dạng `messages_to_dict` của LangChain. `address_map` chỉ gồm token `[ADDRESS_n]` → chuỗi thật (để `profile_facts.address` lưu địa chỉ thật trong kho nội bộ, còn mọi text giữ token). Server chạy local cùng máy; nếu sau này tách máy thì đây là chỗ cần cân nhắc lại.
@@ -143,7 +143,7 @@ Số đo so sánh hai chế độ: `docs/eval/rag-via-mcp-2026-11-18.md`.
 **Không chung `MCPClient` với agent.** Hai server chạy trên client riêng (`core/integrations/google.py: Google`), khởi động nền sau khi gateway lên: lần đầu `npx` / `uvx` tải gói mất vài chục giây, mạng lỗi thì chỉ phần tích hợp tắt, agent vẫn chạy. Không có biến trong `.env` thì cả hai tắt. `run_eval`, CLI và regression C.5 không bật, nên luồng chấm của BTC không đổi.
 
 **Không cho LLM gọi trực tiếp.** Agent vẫn chỉ thấy tool BTC; harness gọi Google ở hai chỗ:
-- (C) `schedule__callback` (`core/loop/tools.py: _busy_slot`): trước khi đặt, hỏi `get-freebusy` khung giờ khách nói. Khung đã đủ `CALLBACK_SLOT_CAPACITY` (mặc định 1 / 15 phút, chưa có phân bổ nhân viên) thì trả `{"error": "slot_busy", "free": [3 giờ trống gần nhất trong giờ làm việc LN-01 / LN-02]}`, **chưa đặt**; agent hỏi khách. Khách vẫn muốn giờ cũ thì agent gọi lại đúng giờ đó và lần này được đặt. Guard không ép gọi `schedule__callback` sau `slot_busy` trong cùng lượt (tránh model tự chọn giờ khách chưa đồng ý). Lịch lỗi / chậm quá 3 s → đặt như không có tích hợp. Đo 2026-11-18 trên lịch thật: `get-freebusy` p50 379 ms, max 1,26 s (10 lần).
+- (C) `schedule__callback` (`core/agent/tools.py: _busy_slot`): trước khi đặt, hỏi `get-freebusy` khung giờ khách nói. Khung đã đủ `CALLBACK_SLOT_CAPACITY` (mặc định 1 / 15 phút, chưa có phân bổ nhân viên) thì trả `{"error": "slot_busy", "free": [3 giờ trống gần nhất trong giờ làm việc LN-01 / LN-02]}`, **chưa đặt**; agent hỏi khách. Khách vẫn muốn giờ cũ thì agent gọi lại đúng giờ đó và lần này được đặt. Guard không ép gọi `schedule__callback` sau `slot_busy` trong cùng lượt (tránh model tự chọn giờ khách chưa đồng ý). Lịch lỗi / chậm quá 3 s → đặt như không có tích hợp. Đo 2026-11-18 trên lịch thật: `get-freebusy` p50 379 ms, max 1,26 s (10 lần).
 - (A) `calendar_sync.CallbackMirror` (nền, sau lượt): đọc dòng `callback` trong `btc_state` → `create-event`.
   - Bật bằng `GOOGLE_CALENDAR_SYNC=on` (mặc định tắt). Lần chạy đầu ghi mốc thời gian: chỉ lịch đặt **sau** mốc được đẩy lên, lịch thử cũ trong DB dev không tràn lên lịch thật.
   - Khoá = mã lịch + thời điểm ghi dòng `btc_state` (BTC đánh số lại từ CB0001 sau reset); event id suy ra từ khoá nên chạy lại không tạo trùng. Lỗi thì thử lại tối đa 5 lần.
@@ -158,7 +158,7 @@ Gateway: `GET /integrations` (trạng thái, số sự kiện đã lên lịch, 
 
 Cài đặt cho máy mới: tạo Google Cloud project, bật Calendar API + Sheets API + Drive API, tạo service account + key JSON (để ngoài repo, `chmod 600`), chia sẻ lịch và file Sheet cho email service account, điền 4 biến trong `.env.example` (mục MCP ngoài). Key JSON chỉ chuyển qua kênh riêng, không qua git / chat.
 
-## 5. Harness giữ gì — `core/loop/tools.py`, `core/mcp/`
+## 5. Harness giữ gì — `core/agent/tools.py`, `core/mcp/`
 
 | Giữ ở harness | Vì sao |
 |---|---|
@@ -205,8 +205,8 @@ LANGSMITH_TRACING=false .venv/bin/pytest -q mcp_servers # 12 test: in-memory + 1
 
 | Muốn | Mở |
 |---|---|
-| Thêm tool nghiệp vụ | `mcp_servers/catalog/server.py` hoặc `mcp_servers/order/server.py` (đơn hàng) (bọc hàm) + wrapper chính sách trong `core/loop/tools.py`; tool đơn hàng mới đặt tên `order__*` để `server_for` định tuyến đúng |
-| Cho LLM thêm tool đọc của memory | `core/loop/tools.py: build_tools(memory=True)` |
+| Thêm tool nghiệp vụ | `mcp_servers/catalog/server.py` hoặc `mcp_servers/order/server.py` (đơn hàng) (bọc hàm) + wrapper chính sách trong `core/agent/tools.py`; tool đơn hàng mới đặt tên `order__*` để `server_for` định tuyến đúng |
+| Cho LLM thêm tool đọc của memory | `core/agent/tools.py: build_tools(memory=True)` |
 | Đổi backend memory | `mcp_servers/memory/server.py` lifespan; proxy phía harness không đổi |
 | Timeout, env truyền cho server | `.env` `MCP_TOOL_TIMEOUT`; `core/mcp/servers.py: PASS_ENV` |
 | SDK v2 (`MCPServer`, `mcp.Client`) | đổi import theo https://py.sdk.modelcontextprotocol.io/migration; pin hiện tại `mcp>=1.30,<2` |

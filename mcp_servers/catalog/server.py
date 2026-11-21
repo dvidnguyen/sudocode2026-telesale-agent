@@ -7,7 +7,7 @@ has no notion of a call, the harness fills those in. Internal `_...` fields neve
 Business failures (out of stock, COD limit, bad input) come back as `{"error": ...}` in the result, not as
 MCP errors, so the agent can read them. `reset_state` is an admin tool for eval runs, never bound to the LLM.
 
-State (orders, promo use, callbacks, tickets) is shared with `mcp-order` through Postgres (`core/btc_state.py`) when
+State (orders, promo use, callbacks, tickets) is shared with `mcp-order` through Postgres (`core/btc/state.py`) when
 `HARNESS_POSTGRES_URI` is set; in-process builds share one BTC module instead (`btc_servers`).
 
 Run: `python -m mcp_servers.catalog.server` (stdio).
@@ -20,8 +20,8 @@ import logging
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-from core.btc_state import BtcStore, runner
-from core.btc_tools import load_btc_tools, reset_state
+from core.btc.state import BtcStore, runner
+from core.btc.mock_tools import load_btc_tools, reset_state
 
 logging.basicConfig(level=logging.WARNING)  # stdio: keep stderr quiet
 READ = ToolAnnotations(readOnlyHint=True, idempotentHint=True)

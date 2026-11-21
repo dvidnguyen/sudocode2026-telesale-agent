@@ -1,7 +1,7 @@
 """Trace lines in BTC's format (`schemas/trace_log.schema.json`): one JSONL row per agent turn.
 
 The row is built from what the harness already has after a turn: the checkpoint messages (tool calls and
-results), `turn_notes` (questions, claims, facts_used from `core/loop/observe.py`), `stream_stats` (TTFT) and,
+results), `turn_notes` (questions, claims, facts_used from `core/agent/observe.py`), `stream_stats` (TTFT) and,
 after `end_call`, the `memory_writes` of the call. Rows are validated against the BTC schema before they are
 written; keys starting with `_` are ours (debug / extra measurements) and are ignored by `reference_eval.py`.
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 
-from core.loop.observe import turn_messages
+from core.agent.observe import turn_messages
 
 REPO = Path(__file__).resolve().parents[2]
 SCHEMA_PATH = REPO / "BTC-Data-Vong1-TEAMS" / "schemas" / "trace_log.schema.json"

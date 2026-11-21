@@ -1,6 +1,6 @@
 # Spec: checkpoint (A) Route — Jev chọn intent và cue chuyển máy
 
-Trạng thái: duyệt 2026-11-15, làm **sau cùng** (sau C và B). Regex hiện tại (`core/loop/router.py`, `handoff_cues` trong `config/playbook.md`) đã 0 vi phạm guardrail trên dev set; chỉ thay khi shadow cho thấy Jev tốt hơn trên các ca regex yếu (ví dụ "hẹn" bị bỏ dấu thành "hen").
+Trạng thái: duyệt 2026-11-15, làm **sau cùng** (sau C và B). Regex hiện tại (`core/agent/router.py`, `handoff_cues` trong `config/playbook.md`) đã 0 vi phạm guardrail trên dev set; chỉ thay khi shadow cho thấy Jev tốt hơn trên các ca regex yếu (ví dụ "hẹn" bị bỏ dấu thành "hen").
 
 ## State gửi
 

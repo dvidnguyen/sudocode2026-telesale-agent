@@ -2,7 +2,7 @@
 memory (and knowledge) stay stdio as in production. Everything else is today's code."""
 import sys
 import core.mcp.servers as servers
-from core.btc_tools import load_btc_tools
+from core.btc.mock_tools import load_btc_tools
 from mcp_servers.catalog.server import btc_servers
 
 real = servers.local_servers

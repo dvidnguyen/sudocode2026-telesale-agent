@@ -13,7 +13,7 @@ import re
 import unicodedata
 from functools import lru_cache
 
-from core.btc_tools import btc_dir
+from core.btc.mock_tools import btc_dir
 
 
 def fold(text: str | int | None) -> str:

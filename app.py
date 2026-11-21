@@ -9,7 +9,7 @@ Config: `memory_enabled=False` = `baseline_no_memory` (same graph, long-term mem
 Identity: `start_call` resolves who is calling (CRM, no LLM); the graph re-checks every turn.
 Memory: `start_call` builds the Call Brief for a known customer (`core/memory/brief.py`);
 `end_call` writes the call into long-term memory (`core/memory/consolidate.py`).
-Observe: after each reply, `core/loop/observe.py` extracts intent / questions / claims / facts of the turn in
+Observe: after each reply, `core/agent/observe.py` extracts intent / questions / claims / facts of the turn in
 the background (`CallState.turn_notes`); the next `respond` and `end_call` wait for it. An address the
 customer gave is moved into the PII vault and replaced by `[ADDRESS_n]` in the stored messages.
 Business systems and memory are reached through MCP (`core/mcp`): `mcp` holds the sessions to
@@ -37,27 +37,27 @@ from core.identity import resolve
 from core.identity.decide import Decider, questions_for
 from core.identity.evidence import asking_due, mark_asked
 from core.identity.extract import phones_in
-from core.loop import guard, pii
-from core.loop.context import CallContext
-from core.loop.graph import build_graph
-from core.loop.judge import Judge, verify_state
-from core.loop.knowledge import Retriever, docs_block
-from core.loop.llm import build_model
-from core.loop.nodes import JUDGED_KINDS, ProviderUnavailable, is_fallback
-from core.loop.normalize import normalize_text
-from core.loop.observe import call_products, focus_sku_of, observe_turn, turn_messages
-from core.loop.prompts import CLOSING_CUE, FILLERS, tool_cue
-from core.loop.tools import build_tools, in_memory_client
+from core.agent import guard, pii
+from core.agent.context import CallContext
+from core.agent.graph import build_graph
+from core.agent.judge import Judge, verify_state
+from core.knowledge.retriever import Retriever, docs_block
+from core.llm.factory import build_model
+from core.agent.nodes import JUDGED_KINDS, ProviderUnavailable, is_fallback
+from core.agent.normalize import normalize_text
+from core.agent.observe import call_products, focus_sku_of, observe_turn, turn_messages
+from core.agent.prompts import CLOSING_CUE, FILLERS, tool_cue
+from core.agent.tools import build_tools, in_memory_client
 from core.mcp.client import MCPClient
 from core.mcp.proxies import MemoryProxy, catalog_tools
 from core.memory.pending import PENDING_FILE, queue_pending
 from core.memory.brief import build_brief
 from core.memory.connect import MemoryDB
-from core.memory.consolidate import (ConsolidateResult, channel_of, consolidate, new_caller, outcome_from_tools,
-                                     tool_events)
-from core.c5.feedback.issues import append_issue, block_final_issue
-from core.tracing import step, stream_step
-from core.usage import UsageMeter
+from core.memory.consolidate import (ConsolidateResult, channel_of, consolidate, extract_call, extracted_to_dict,
+                                     new_caller, outcome_from_tools, tool_events)
+from core.backoffice.improve.feedback.issues import append_issue, block_final_issue
+from core.observability.tracing import step, stream_step
+from core.observability.usage import UsageMeter
 from langsmith import get_current_run_tree
 
 # BTC handoff_brief.schema.json `escalation_reason`; only these codes leave the agent (never model-written text).
@@ -360,7 +360,7 @@ class CallAgent:
 
     @staticmethod
     def _raise_issues(session_id: str, text: str, heard: str, values: dict) -> None:
-        """C.5 ticket for a turn whose order was refused twice (core/c5/feedback/issues.py); never fails the turn."""
+        """C.5 ticket for a turn whose order was refused twice (core/backoffice/improve/feedback/issues.py); never fails the turn."""
         try:
             turn = sum(isinstance(m, HumanMessage) for m in values.get("messages", []))
             addresses = tuple(v for t, v in (values.get("pii") or {}).items() if t.startswith("[ADDRESS_"))
@@ -479,16 +479,23 @@ class CallAgent:
         call = dict(session_id=session_id, customer=values["customer"],
                     channel=values.get("channel") or channel_of(values.get("identity") or {}), on=values["on"],
                     messages=values.get("messages", []), turn_notes=values.get("turn_notes"), vault=values.get("pii"))
+        # The extractor LLM runs here, with the runtime's `extractor` model; the writer (mcp-memory or in-process)
+        # only stores what it gets.
+        self._extractor = self._extractor or build_model()
+        extracted = None
         if isinstance(memory, MemoryProxy):
             try:
-                result = await memory.consolidate(**call)  # the extractor LLM runs in the mcp-memory server
+                extracted = extracted_to_dict(await extract_call(memory, self._extractor, session_id=session_id,
+                                                                 customer=call["customer"], messages=call["messages"]))
+                result = await memory.consolidate(**call, extracted=extracted)
             except Exception as exc:  # server down / timeout: keep the call for `python -m core.memory.sweep --pending`
                 log.warning("end_call: memory server failed (%s: %s); queued in %s", type(exc).__name__, str(exc)[:300], PENDING_FILE)
-                queue_pending(call)
+                queue_pending({**call, "extracted": extracted})
                 return ConsolidateResult(open_questions_status="error")
         else:
-            self._extractor = self._extractor or build_model()
-            result = await consolidate(memory, self._extractor, **call)
+            extracted = await extract_call(memory, self._extractor, session_id=session_id, customer=call["customer"],
+                                           messages=call["messages"])
+            result = await consolidate(memory, **call, extracted=extracted)
         self._meter(session_id).record("extractor", result.usage)
         return result
 

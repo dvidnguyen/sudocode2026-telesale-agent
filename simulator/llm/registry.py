@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from config.llm_config import (
+from core.llm.settings import (
     LLMRole,
     ProviderName,
     get_provider_config,

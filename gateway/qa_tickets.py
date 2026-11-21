@@ -15,9 +15,9 @@ from typing import Any
 
 from psycopg_pool import AsyncConnectionPool
 
-from core.loop.observe import ABSTAIN_RX
-from core.loop.pii import hide
-from core.loop.prompts import CLOSING_CUE, PLAYBOOK_VERSION
+from core.agent.observe import ABSTAIN_RX
+from core.agent.pii import hide
+from core.agent.prompts import CLOSING_CUE, PLAYBOOK_VERSION
 from gateway.trace_helpers import (
     catalog_version_short,
     extract_docs,

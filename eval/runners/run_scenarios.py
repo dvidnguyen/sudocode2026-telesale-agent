@@ -28,13 +28,13 @@ from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 from app import CallAgent
-from core import usage
+from core.observability import usage
 from core.identity import resolve
-from core.loop.nodes import ProviderUnavailable
-from core.loop.observe import turn_messages
-from core.loop.llm import model_label, observer_label
-from core.loop.observe import observe_version
-from core.loop.prompts import PLAYBOOK_VERSION
+from core.agent.nodes import ProviderUnavailable
+from core.agent.observe import turn_messages
+from core.llm.factory import model_label, observer_label
+from core.agent.observe import observe_version
+from core.agent.prompts import PLAYBOOK_VERSION
 from core.memory import LongTermMemory
 from core.memory.config import CHANNELS, FACT_TTL_DAYS, OUTCOMES
 from core.memory.connect import MemoryDB
@@ -185,7 +185,7 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
     dates = call_dates(scn["calls"])
     rows: list[dict] = []
     if c5:
-        from core.c5 import CallIdentity
+        from core.backoffice.improve import CallIdentity
         execution_id = execution_id or uuid.uuid4().hex
     active = None
     active_feedback = None
@@ -323,7 +323,7 @@ async def run_all(scenarios: list[dict], config: str, out: Path, run_id: str, ma
     if feedback_out is not None and c5 is None:
         raise ValueError("Feedback handoff requires C5 synthetic authorization")
     if feedback_out is not None:
-        from core.c5.feedback.runner import Handoff
+        from core.backoffice.improve.feedback.runner import Handoff
         feedback = Handoff(feedback_out, run_id, config, execution_id, scenarios, closing_turn=closing_turn)
     else:
         feedback = None
