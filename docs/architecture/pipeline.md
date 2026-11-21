@@ -45,7 +45,7 @@ Sơ đồ sinh bằng `python docs/architecture/pipeline/diagrams.py docs/archit
  └──────────────────────────────────────────────────────────────────────────────────────────────────┘
                                      │
  ┌─ end_call ─────────────────────────▼───────────────────────────────────────────────────────────┐
- │  đợi observe → mcp-memory consolidate: tool events + turn_notes facts + 1 lần LLM (summary…)    │
+ │  đợi observe → extract_call: 1 lần LLM vai extractor (summary…) → mcp-memory consolidate (lưu)  │
  │  → episodes / episode_events / profile_facts (Postgres)  →  ConsolidateResult.writes            │
  └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -106,7 +106,7 @@ Không cộng vào TTFT / total latency vì câu trả lời đã trả trước
 
 ### 2.3 `end_call(session_id)` — `core/memory/consolidate.py`
 
-Chạy trong server `mcp-memory` (`MemoryProxy`); server lỗi thì cuộc gọi vào `logs/pending_consolidate.jsonl`, `python -m core.memory.sweep --pending` ghi lại sau. Chỉ ghi khi `customer.status == known` và không `provisional` (SĐT chung chưa rõ ai thì không ghi: chống memory poisoning), và mỗi session một lần.
+Hai bước. (1) `extract_call` chạy trong harness: một lần gọi model của vai `extractor` (trang Models) trích summary, outcome, rào cản, sản phẩm đang cân nhắc. (2) Server `mcp-memory` (`MemoryProxy`) nhận kết quả đó trong `extracted` và chỉ ghi, không gọi LLM. Server lỗi thì cuộc gọi (kèm `extracted`, nên ghi lại không gọi model lần nữa) vào `logs/pending_consolidate.jsonl`, `python -m core.memory.sweep --pending` ghi lại sau. Chỉ ghi khi `customer.status == known` và không `provisional` (SĐT chung chưa rõ ai thì không ghi: chống memory poisoning), và mỗi session một lần.
 
 | Nguồn | Thành | Ghi vào |
 |---|---|---|
