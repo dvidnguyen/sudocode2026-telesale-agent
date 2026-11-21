@@ -66,6 +66,19 @@ Lệnh này đo trên chính máy:
 
 Còn lại dưới 1000 ms thì chạy lại bước 1 với profile nhẹ hơn.
 
+### 1.1 Chẩn đoán ASR / TTS
+
+`docker compose` chỉ bật Postgres và Qdrant. ASR chạy trong môi trường Python của gateway; TTS VieNeu là server riêng ở cổng `8011`. Hai container `healthy` không có nghĩa gọi thoại đã sẵn sàng.
+
+- `ASR lỗi: audio_dependency_missing`: gateway không import được PyAV (`av`). Cài extra ASR vào **đúng venv đang chạy gateway**, rồi khởi động lại gateway. Trên Windows:
+  ```powershell
+  uv pip install --python .venv/Scripts/python.exe -e ".[asr]"
+  .venv/Scripts/python.exe -c "import av; print(av.__version__)"
+  ```
+  Trên Linux/macOS, thay `.venv/Scripts/python.exe` bằng `.venv/bin/python`.
+- Kiểm tra `GET /voice/health`, gọi `POST /voice/warmup` để nạp model, rồi gọi lại endpoint warmup để đọc lỗi/kết quả tác vụ. `asr.loaded=true` chỉ được đặt sau lần nhận dạng thành công, không phải sau một lần thử bị lỗi. Lần đầu vẫn cần tải đủ model ASR.
+- `tts.ok=false`: kiểm tra backend, model và server VieNeu tại `VOICE_TTS_URL` (mặc định `http://127.0.0.1:8011`). Nếu chưa có `models/voice/VieNeu-TTS` và `.env.voice`, phần cài voice chưa hoàn tất; bật lại Docker không bổ sung những thành phần này.
+
 ## 2. Hiện trạng so với yêu cầu đề bài
 
 Nguồn yêu cầu: đề bài PDF (C.1, C.2, điểm thưởng), `BTC-Data-Vong1-TEAMS/DIEU-CHINH-DE.md` mục 1, `eval/huong-dan-do-latency.md`, `GIAI-DAP-MENTOR.md`. Cập nhật 2026-11-17.
