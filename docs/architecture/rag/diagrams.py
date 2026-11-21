@@ -16,7 +16,7 @@ s.edge([(300, 274), (300, 320)])
 s.box(70, 320, 460, 84, "ingest: tách theo tiêu đề “## [XX-nn]”\n→ chunks.jsonl · 99 chunk", size=16)
 s.edge([(300, 404), (300, 450)])
 s.box(70, 450, 460, 96, "indexer: mỗi chunk có 2 loại vector\nBM25 (tách từ tiếng Việt bằng PyVi)\nColBERT (BGE-M3, một vector cho mỗi token)", size=15)
-s.text(300, 610, "core/rag_sparse_colbert (Thy)\nlệnh chạy: rag.md, phụ lục B", size=14, color="#374151")
+s.text(300, 610, "core/knowledge/sparse_colbert (Thy)\nlệnh chạy: rag.md, phụ lục B", size=14, color="#374151")
 s.box(620, 450, 300, 96, "Qdrant (Docker)\ntelesale_policy_sparse_colbert", stroke=TEAL, size=16, weight=600)
 s.edge([(530, 498), (620, 498)])
 

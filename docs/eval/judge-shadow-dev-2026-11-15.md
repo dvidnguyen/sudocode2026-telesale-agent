@@ -27,7 +27,7 @@ Vi phạm BTC `over_escalation` trong run này: 0 (handoff chỉ ở J010 call_2
 
 ## Vì sao bản .3 cờ sai nhiều, và đã sửa gì
 
-Trên 60 câu hỏi đơn lẻ (`qa_labeled`) `promise` chỉ cờ 2 câu; trên hội thoại nhiều lượt nó cờ 52 lượt vì bằng chứng gửi đi chỉ có tool của **lượt hiện tại**. Đọc 52 lượt đó: khoảng 35 là (a) câu tả quy trình "đơn COD trên 2 triệu bên em sẽ gọi xác nhận trước khi giao" (lấy từ `needs_confirmation_call` của tool), (b) nhắc việc tool đã làm ở lượt trước ("em đã ghi lịch 10h mai", "đơn đã chốt" ở lượt chào), (c) "em ghi nhận". Sửa (bản .4, `core/loop/judge/questions.py`, `state.py`):
+Trên 60 câu hỏi đơn lẻ (`qa_labeled`) `promise` chỉ cờ 2 câu; trên hội thoại nhiều lượt nó cờ 52 lượt vì bằng chứng gửi đi chỉ có tool của **lượt hiện tại**. Đọc 52 lượt đó: khoảng 35 là (a) câu tả quy trình "đơn COD trên 2 triệu bên em sẽ gọi xác nhận trước khi giao" (lấy từ `needs_confirmation_call` của tool), (b) nhắc việc tool đã làm ở lượt trước ("em đã ghi lịch 10h mai", "đơn đã chốt" ở lượt chào), (c) "em ghi nhận". Sửa (bản .4, `core/agent/judge/questions.py`, `state.py`):
 
 - `evidence.earlier_tools`: tối đa 8 tool call của các lượt trước trong cuộc (kết quả rút gọn 200 ký tự); `evidence.products`: mọi `{sku, name}` xuất hiện trong kết quả tool của cuộc hoặc Call Brief.
 - `promise`: loại câu tả quy trình, việc tool đã làm trước đó, "em ghi nhận", câu hỏi, đề nghị có điều kiện.

@@ -6,7 +6,7 @@ sources: BTC policy/playbook-telesale.md (PB-01…PB-11), quy-trinh (QT-06), die
 ---
 # Playbook ứng xử của agent telesale
 
-File này là luật nghiệp vụ mà agent phải theo, được nạp vào system prompt lúc chạy (`core/loop/prompts.py`).
+File này là luật nghiệp vụ mà agent phải theo, được nạp vào system prompt lúc chạy (`core/agent/prompts.py`).
 Sửa luật thì sửa ở đây và tăng `version`; không sửa code. Mỗi cuộc gọi ghi `playbook_version` vào trace.
 Phần đầu `---` là metadata, không vào prompt. Giá, khuyến mãi, tồn kho lấy từ tool; chính sách và thông số lấy từ
 tài liệu RAG — hai thứ đó không viết vào đây.

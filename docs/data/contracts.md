@@ -26,7 +26,7 @@ GIAI-DAP-MENTOR Team 8 câu 2: "chấm chéo 5 chỉ số vẫn dùng `customer_
 | Đầu ra của team | Hợp đồng BTC | Nguồn nói phải theo | Code kiểm |
 |---|---|---|---|
 | Kịch bản test `eval/testsets/*/J*.json` | `BTC-Data-Vong1-TEAMS/schemas/scenario_format.md`, Phụ lục B | README_DATA_GUIDE dòng 13; DIEU-CHINH §11 | `eval/testsets/standard.py` (mục 3) |
-| Tên tool, tham số, kết quả tool | `schemas/tools.schema.json` (bản 11/2026), logic `eval/mock_tools.py` | DIEU-CHINH §3, §10 | harness `core/loop/tools.py`; simulator `simulator/agent_tools.py` |
+| Tên tool, tham số, kết quả tool | `schemas/tools.schema.json` (bản 11/2026), logic `eval/mock_tools.py` | DIEU-CHINH §3, §10 | harness `core/agent/tools.py`; simulator `simulator/agent_tools.py` |
 | Trace của harness | `schemas/trace_log.schema.json` | DIEU-CHINH §2 | `eval/reference_eval.py` đọc được |
 | Call Brief, handoff brief | `schemas/call_brief.schema.json`, `schemas/handoff_brief.schema.json` | DIEU-CHINH §4, §6; GIAI-DAP-MENTOR Team 5 câu 3, 6 | harness |
 | Đáp án ASR `data/asr_team/ground_truth.json` | `asr/ground_truth.json` (`hypotheses_format`, `normalization_rule`) | DIEU-CHINH §8 | `simulator/audio/ground_truth.py` |

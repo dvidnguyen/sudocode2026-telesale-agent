@@ -16,7 +16,7 @@ llm_models (id TEXT PK uuid7, provider TEXT, model TEXT, kind TEXT chat|judge|em
 app_config (key TEXT PK, value JSONB, updated_at, updated_by TEXT NULL)       -- key = 'runtime'
 ```
 
-Seed lần đầu (`core/llm_registry/store.py: seed()`), bật sẵn những con env đang trỏ tới nếu provider có key:
+Seed lần đầu (`core/llm/store.py: seed()`), bật sẵn những con env đang trỏ tới nếu provider có key:
 `deepseek/deepseek-chat`, `deepseek/deepseek-v4-flash`, `openai/gpt-5.4-mini`, `openai/gpt-5.4`, `openai/gpt-4.1-mini`
 (giá 0.40 / 1.60 theo `eval/runners/cost.py`, nguồn OpenAI 2026-11-12), `typesafe/jev-1.14.0` (judge), `local/bge-m3`
 (embedding, chỉ đọc). Giá khác để trống, người dùng nhập; UI không bịa số.
@@ -31,7 +31,7 @@ Seed lần đầu (`core/llm_registry/store.py: seed()`), bật sẵn những co
 
 Thứ tự ưu tiên: DB `runtime` → `.env` (`HARNESS_PROVIDER`, `OPENAI_MODEL`…, `HARNESS_JUDGE*`, `HARNESS_RAG`, `HARNESS_FILLER`) → mặc định code. Runner eval chỉ đọc `.env`; trang Runtime ghi rõ điều này. `MEMORY_HISTORY_TURNS` đọc lúc import (`nodes.HISTORY_TURNS`), không đổi được lúc chạy → không có trên UI.
 
-## Provider (`core/llm_registry/providers.py`)
+## Provider (`core/llm/providers.py`)
 
 | name | key env | base URL | ping | liệt kê model |
 |---|---|---|---|---|
@@ -55,7 +55,7 @@ Ping là thao tác tay (nút Kiểm tra), kết quả `{ok, ms, at, error, disco
 | GET | `/runtime` | runtime + `applied_at`, `source: db|env`, `model_label` |
 | PUT | `/runtime` | runtime → validate (model có trong danh mục và đang bật, provider có key) → lưu `app_config` → **dựng lại `CallAgent`** cho cuộc mới → trả runtime |
 
-Dựng lại: `gateway/api.py` giữ tài nguyên dùng chung (MCP client, `MemoryDB`, retriever đã warm-up) và một closure `rebuild(runtime)` tạo `CallAgent(model=build_model(p, m), decider=LLMDecider(factory=…), observer=…, extractor=…, judge=Judge(model, verify_mode, approve_mode), memory_enabled, retriever nếu rag ≠ none)`, rồi `agent.harness_filler = switches.filler`. Cuộc đang mở giữ agent cũ (cùng checkpoint DB). `core/loop/llm.py: build_model(provider=None, model=None)` thêm hai tham số, mặc định env như cũ (plumbing, không đổi hành vi agent).
+Dựng lại: `gateway/api.py` giữ tài nguyên dùng chung (MCP client, `MemoryDB`, retriever đã warm-up) và một closure `rebuild(runtime)` tạo `CallAgent(model=build_model(p, m), decider=LLMDecider(factory=…), observer=…, extractor=…, judge=Judge(model, verify_mode, approve_mode), memory_enabled, retriever nếu rag ≠ none)`, rồi `agent.harness_filler = switches.filler`. Cuộc đang mở giữ agent cũ (cùng checkpoint DB). `core/llm/factory.py: build_model(provider=None, model=None)` thêm hai tham số, mặc định env như cũ (plumbing, không đổi hành vi agent).
 
 Quyền: khi `AUTH_REQUIRED=true`, `POST /models`, `PATCH /models/*`, `PUT /runtime`, `POST /providers/*/ping` cần `role = supervisor`; GET cần đăng nhập. Gate tắt thì mở như `/calls`.
 
@@ -71,13 +71,13 @@ Chi phí: row trace mỗi lượt có `tokens {input, output}` (usage của các
 
 ## Test
 
-- `core/llm_registry/tests/test_store.py`: seed idempotent, toggle, price, runtime get/put (Postgres schema tạm, skip khi không có).
+- `core/llm/tests/test_store.py`: seed idempotent, toggle, price, runtime get/put (Postgres schema tạm, skip khi không có).
 - `tests/test_gateway_models.py`: routes với agent giả và `rebuild` giả (đếm lần gọi, nhận runtime đúng), ping provider giả, 409 khi tắt model đang dùng, 401/403 khi gate bật.
 - Chạy thật: đổi agent sang `gpt-4.1-mini` trên UI, mở cuộc mới, trace ghi `_model` mới.
 
 ## Thứ tự làm
 
-1. `core/llm_registry` + `build_model(provider, model)` + test store.
+1. `core/llm` + `build_model(provider, model)` + test store.
 2. Gateway routes + rebuild + cost + test.
 3. UI Models (ba tab) + Settings + badge model ở inbox / Trace.
 4. Docs: `ui/CLAUDE.md`, `REPO_GUIDE.md`, CHANGELOG.

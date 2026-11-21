@@ -16,6 +16,10 @@
 
 ## [Unreleased]
 
+### Changed
+- Sắp lại `core/` theo việc (ADR `docs/adr/0003-core-layout.md`), chỉ dời và đổi tên, không đổi logic: `core/loop` → `core/agent`; `core/loop/llm.py` + `config/llm_config.py` + `core/llm_registry/` → `core/llm/` (`factory.py`, `settings.py`, ...); `core/loop/knowledge.py`, `versions.py`, `core/kb`, `core/rag_sparse_colbert`, `core/rag_eval.py` → `core/knowledge/` (`retriever.py`, `chunk_meta/`, `sparse_colbert/`); `core/btc_tools.py` / `btc_state.py` → `core/btc/`; `core/tracing.py` / `usage.py` → `core/observability/`; `core/auth`, `core/ops`, `core/c5` → `core/backoffice/` (`c5` thành `improve`, lệnh `python -m core.backoffice.improve`; route `/c5/*`, env `C5_*`, schema Postgres `c5` giữ nguyên); `GPU_VLLM/` → `tools/gpu_vllm/`.
+- `core/rag_hybric_colbert` → `experiments/rag/rag_hybrid_colbert`; `--rag hybrid_colbert` không còn chọn được trong agent.
+
 ### Added
 - Thêm provider `vllm` tương thích OpenAI cho Agent và Models registry, dùng endpoint riêng qua SSH tunnel; hỗ trợ chat và tool calling.
 - Thêm `GPU_VLLM`: dashboard local theo dõi GPU và process qua SSH, quản lý vLLM, model và log; không lưu credential trong source.

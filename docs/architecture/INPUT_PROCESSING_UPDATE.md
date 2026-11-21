@@ -4,7 +4,7 @@
 > **Cập nhật ngày:** 18/11/2026  
 > **Trạng thái:** Production-ready · Đã kiểm thử và đồng bộ trên 43 hội thoại Audio (PhoWhisper Small) và 51 lượt tin nhắn Chat (Zalo OA / Facebook Fanpage).  
 > **Mã nguồn liên quan:**
-> - [core/loop/normalize.py](file:///d:/sudocode2026-telesale-agent/core/loop/normalize.py) (Điểm vào chính của Normalization)
+> - [core/agent/normalize.py](file:///d:/sudocode2026-telesale-agent/core/agent/normalize.py) (Điểm vào chính của Normalization)
 > - [core/speech/itn.py](file:///d:/sudocode2026-telesale-agent/core/speech/itn.py) (Bộ biến đổi văn bản đọc thành số & mã: Speech ITN)
 > - [core/speech/lexicon.json](file:///d:/sudocode2026-telesale-agent/core/speech/lexicon.json) (Từ điển âm vị 2 chiều cho Catalog & Thuật ngữ)
 > - [core/normalization/domain.py](file:///d:/sudocode2026-telesale-agent/core/normalization/domain.py) (Bộ hiệu chỉnh Domain & ASR Correction Map)
@@ -166,7 +166,7 @@ def _clean_asr_noise(text: str) -> str:
 
 1. **Bảo vệ mã DC (Direct Current):**
    - Luật teencode thông thường chuyển `dc` $\rightarrow$ `được`.
-   - Bổ sung guard condition trong `core/loop/normalize.py`: nếu `dc` đi liền trước các từ khóa động cơ (`inverter`, `invester`, `motor`, `động cơ`), token `DC` được bảo tồn nguyên vẹn (ví dụ: `quạt DC inverter`, không bị biến thành `quạt được inverter`).
+   - Bổ sung guard condition trong `core/agent/normalize.py`: nếu `dc` đi liền trước các từ khóa động cơ (`inverter`, `invester`, `motor`, `động cơ`), token `DC` được bảo tồn nguyên vẹn (ví dụ: `quạt DC inverter`, không bị biến thành `quạt được inverter`).
 2. **Chuẩn hóa kích cỡ đọc bằng lời:**
    - Phiên âm khẩu ngữ kích cỡ được chuẩn hóa về quy chuẩn thương mại điện tử:
      - `sai mờ` $\rightarrow$ `size M`
@@ -242,7 +242,7 @@ Theo yêu cầu chuẩn hóa kiến trúc sản xuất, **mô hình Seq2Seq `yam
 2. **Triệt tiêu độ trễ suy luận trên CPU (Zero Neural Latency):**
    - Loại bỏ mô hình nặng ~800 MB giúp tiết kiệm toàn bộ **1.5s – 2.5s** thời gian suy luận trên CPU cho mỗi lượt thoại, đưa tốc độ chuẩn hóa toàn trình về mức **< 1.2 ms**.
 3. **Triển khai kiến trúc tinh gọn:**
-   - [core/loop/normalize.py](file:///d:/sudocode2026-telesale-agent/core/loop/normalize.py) khởi tạo `TextNormalizer(model=None)` thuần túy, bỏ toàn bộ cờ bật/tắt `HARNESS_NORMALIZATION_MODEL`.
+   - [core/agent/normalize.py](file:///d:/sudocode2026-telesale-agent/core/agent/normalize.py) khởi tạo `TextNormalizer(model=None)` thuần túy, bỏ toàn bộ cờ bật/tắt `HARNESS_NORMALIZATION_MODEL`.
    - Toàn bộ việc nhận diện thực thể, thương hiệu và SKU lệch âm vị được đảm nhiệm chính xác và an toàn tuyệt đối bởi **Tầng 2: Phonetic G2P Entity Matching** kết hợp **Alias Governance** (`VERIFIED` / `CANDIDATE` / `REJECTED`).
 
 ---
@@ -306,7 +306,7 @@ Báo cáo chi tiết 1.032 dòng sẽ được cập nhật tại [reports/NORMA
 ### 5.3. Chạy kiểm thử đơn vị tự động (Unit Tests)
 ```bash
 # Kiểm thử hồi quy module normalize và speech ITN
-pytest core/loop/tests/test_normalize.py core/speech/tests/test_itn.py -v
+pytest core/agent/tests/test_normalize.py core/speech/tests/test_itn.py -v
 ```
 
 ---

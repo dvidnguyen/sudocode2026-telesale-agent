@@ -36,7 +36,7 @@ Bộ nhớ phân tầng
 - [~] Fact từ tool (giá đã báo, đơn) lưu vào state và vào prompt để không gọi lại tool — mới dặn trong prompt (2026-11-11: dùng lại giá đã tra trong cuộc); chưa có state riêng
 
 Tích hợp công cụ
-- [x] ≥ 3 tool: 9 tool BTC + `privacy__delete_data`; tên và tham số theo `tools.schema.json` (`__` thay `.`) — `core/loop/tools.py`
+- [x] ≥ 3 tool: 9 tool BTC + `privacy__delete_data`; tên và tham số theo `tools.schema.json` (`__` thay `.`) — `core/agent/tools.py`
 - [x] Giá lấy từ tool: `order__create` chặn SKU chưa báo giá; guard chặn số tiền không có nguồn
 - [x] Tool nhận `on` = ngày cuộc gọi từ state
 - [x] Handoff brief đúng `handoff_brief.schema.json`
@@ -49,7 +49,7 @@ Guardrail và fallback
 - [x] LLM lỗi / trả rỗng: retry 3, câu xin lỗi cố định, lần 2 đề nghị chuyển máy
 - [x] Tool loop: `MAX_STEPS = 40`; lượt crash được dọn, lịch sử sạch
 - [x] Tool lỗi: trả `{"error": ...}` cho LLM, prompt dặn không bịa
-- [x] Chuẩn hoá text input (`core/loop/normalize.py`, 2026-11-11): teencode, số đọc bằng chữ, đơn vị; điểm nối cho ASR (C.1 mục D); câu không rõ: prompt dặn xin nhắc lại
+- [x] Chuẩn hoá text input (`core/agent/normalize.py`, 2026-11-11): teencode, số đọc bằng chữ, đơn vị; điểm nối cho ASR (C.1 mục D); câu không rõ: prompt dặn xin nhắc lại
 - [ ] KM-06 (giá sàn) và KM-02 (chương trình chưa bắt đầu) còn lọt vào prompt qua RAG *(checklist)*
 - [~] Claim KM / tồn kho / freeship / ngày giao: extractor ghi theo lời agent bằng luật (2026-11-11), HR chấm được; guard chặn trước khi nói thì chưa có
 
@@ -119,7 +119,7 @@ Số đo hiện tại trên 7 mẫu: RQR 0 % · CCR 81 % · TSR 85,7 % (→ 7/7 
    - Đổi cách viết câu chờ (2026-11-09, theo góp ý review): bỏ hết câu mẫu nguyên văn trong prompt, chỉ tả nguyên tắc — câu chờ chỉ đáp nhận + báo đang tra / đang làm thủ tục, **không nhắc chi tiết sắp tra** (tên SP, size, giá, mã đơn…) để câu trả lời sau tool không lặp lại; câu trả lời vào thẳng kết quả, mỗi lượt mở đầu khác. Code (`app.py`): mỗi lượt chỉ một câu chờ — sau câu chờ đầu, câu mở đầu ngắn không có số của message sau được giữ lại tới khi biết message đó có gọi tool không (có → bỏ, không → gửi). Sửa thêm `observe`: "đổi mới trong 30 ngày" (hàng lỗi NSX) không còn bị ghi nhầm thành `return_days` (HR giả ở SAMPLE-07). Đo `eval/runs/2026-11-09-public-sample-pretool-v4/`: RQR 0 % · CCR 71,4 % · HR 0 % · guardrail 0 · TSR 71,4 % (SAMPLE-03 order_id cố định của BTC + SAMPLE-02 cuộc 2 lần này agent đọc lại đơn và xin địa chỉ thay vì tạo đơn — biến động giữa các lần chạy); TTFT p50 1,6 s / p95 3,2 s; câu có nội dung (lượt có tool) p95 4,2 s; lượt > 3 câu **3/39** (trước 6–7/39). Câu chờ thật: "Dạ em kiểm tra tồn kho mẫu đó ngay ạ.", "Dạ em chào anh Việt, em tra giá trên hệ thống ngay ạ."; trả lời: "Dạ hệ thống báo mẫu này hiện không có chương trình giảm giá, giá vẫn 890.000đ ạ…". Còn lại: (a) lượt chào khách quay lại dài 4–5 câu (chào + nhắc phiên trước + câu chờ + kết quả); (b) agent tạo đơn rồi mới xin địa chỉ dù khách nói "giao về địa chỉ cũ" (luật prompt "chưa có địa chỉ vẫn tạo đơn" — có từ trước, cần xem lại cùng TSR); (c) TTFT lượt có tool vẫn ~2,2 s tới câu chờ.
    - Biến động giữa các lần chạy: CCR 81 → 71 % (SAMPLE-05 cuộc 2 lần này không nhắc lại sản phẩm / giá cũ; SAMPLE-03 lần này đủ). 7 mẫu quá ít để kết luận — chờ bộ test v1 (30 kịch bản).
 2. [ ] **CCR**: ~~ghi và nạp~~ đã ghi + nạp `competitor_price_vnd`, `objection`, `variant_sku` (commit `44eebbe`); CCR vẫn 81 % vì ở SAMPLE-02 cuộc 2 agent **không nhắc** giá đối thủ / phản đối dù brief có → cần luật prompt "nhắc lại rào cản cũ khi khách quay lại" (không đọc vẹt). Ngoài ra `objection` bị ghi hai giá trị (so_gia rồi chua_can) — chọn một phản đối chính. Bản cũ:: extractor thêm 3 field vào `facts` (episode-level), consolidate ghi event `competitor_price` / `fact_stated`, brief đưa vào `must_not_ask` + `known_slots` để `facts_used` tính được.
-3. [ ] **Che KM-06 / KM-02** khỏi prompt (giá sàn nội bộ, chương trình chưa bắt đầu) — `core/loop/knowledge.py: docs_block` *(checklist cũ)*.
+3. [ ] **Che KM-06 / KM-02** khỏi prompt (giá sàn nội bộ, chương trình chưa bắt đầu) — `core/knowledge/retriever.py: docs_block` *(checklist cũ)*.
 4. [ ] **Lưu kết quả tool vào state** — các báo giá đã lấy trong cuộc (`pricing__get_quote`: SKU, giá cuối, KM), đơn đã tạo, lịch đã đặt — và đưa vào prompt dạng tóm tắt, để lượt sau không gọi lại `catalog__search` khi đã biết SKU; vẫn gọi `pricing__get_quote` trước khi báo giá / tạo đơn (tính mới).
 5. [ ] **Rút schema tool** (~2,4K token / lần gọi; `handoff__transfer` 714): harness tự dựng HandoffBrief từ state + `turn_notes`, LLM chỉ truyền `escalation_reason` + `detail` → giảm token và latency mỗi lượt.
 6. [x] **Temperature agent** tách khỏi simulator: `HARNESS_AGENT_TEMPERATURE` (mặc định 0) cho agent / observer / extractor; `DEEPSEEK_TEMPERATURE` 0,3 chỉ còn cho simulator *(2026-11-08, chưa commit)*. Đo lại ổn định ở lần chạy 7 mẫu kế tiếp.
@@ -379,7 +379,7 @@ lại eval; mỗi điểm dưới đây có trích trace làm bằng chứng.
 
 ### E11: claim giá phụ kiện thành giá sản phẩm chính
 
-**Claim lấy ra bằng cách nào.** Mỗi lượt, sau khi agent trả lời, node `observe` (`core/loop/observe.py`) chạy hai lớp:
+**Claim lấy ra bằng cách nào.** Mỗi lượt, sau khi agent trả lời, node `observe` (`core/agent/observe.py`) chạy hai lớp:
 
 1. **Luật, không dùng LLM** (`claims_from_tools`, dòng 170). Lớp này lo giá, KM, tồn kho, freeship.
    - Lấy kết quả của tool giá trong lượt (`pricing__get_quote`, `pricing__quote_order`).
@@ -440,7 +440,7 @@ Kỳ vọng: RQR trên 20 kịch bản từ 7,4 % về khoảng 3 %, có thêm b
 - các cuộc bị lỗi: J018 cuộc 1 (lặp lại ở cả `dev-after` lẫn `mix20`) và J031 cuộc 3 (`dev-after`);
 - ba lần ghi lỗi đang nằm trong `logs/pending_consolidate.jsonl`.
 
-Ảnh hưởng: cuộc 2 của J018 bắt đầu mà không nhớ gì từ cuộc 1. PR #31 quy lỗi TSR ở J018 cuộc 2 cho E15 ("lấy đôi" thành số lượng 2). Việc mất bộ nhớ có thể góp phần, **nhưng chưa kiểm chứng**. Nguyên nhân cũng chưa rõ, vì log chỉ in tên lỗi, không in chi tiết. Đã loại trừ khả năng server dùng nhầm DeepSeek: subprocess đọc `HARNESS_PROVIDER=openai` từ `.env` qua `core/loop/llm.py:14`.
+Ảnh hưởng: cuộc 2 của J018 bắt đầu mà không nhớ gì từ cuộc 1. PR #31 quy lỗi TSR ở J018 cuộc 2 cho E15 ("lấy đôi" thành số lượng 2). Việc mất bộ nhớ có thể góp phần, **nhưng chưa kiểm chứng**. Nguyên nhân cũng chưa rõ, vì log chỉ in tên lỗi, không in chi tiết. Đã loại trừ khả năng server dùng nhầm DeepSeek: subprocess đọc `HARNESS_PROVIDER=openai` từ `.env` qua `core/llm/factory.py:14`.
 
 Việc cần làm:
 1. In `detail` của lỗi.
