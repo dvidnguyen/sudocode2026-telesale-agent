@@ -86,7 +86,7 @@ export function ProvidersTab({
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant={p.has_key ? "secondary" : "destructive"}>
                 <KeyRound data-icon="inline-start" />
-                {p.name === "local" ? "không cần key" : p.has_key ? "có key trong .env" : "chưa có key trong .env"}
+                {p.name === "local" ? "không cần key" : p.name === "vllm" ? "key tùy chọn trong .env" : p.has_key ? "có key trong .env" : "chưa có key trong .env"}
               </Badge>
               <span className="text-muted-foreground">mặc định: {p.default_model}</span>
             </div>
@@ -110,7 +110,7 @@ export function ProvidersTab({
                 ) : null}
                 <ul className="flex flex-col gap-1">
                   {p.last_ping.discovered
-                    .filter((m) => m.includes((filter[p.name] ?? "").trim().toLowerCase()))
+                    .filter((m) => m.toLowerCase().includes((filter[p.name] ?? "").trim().toLowerCase()))
                     .slice(0, SHOW)
                     .map((m) => (
                     <li key={m} className="flex items-center justify-between gap-2">
@@ -122,7 +122,7 @@ export function ProvidersTab({
                     </li>
                   ))}
                 </ul>
-                {p.last_ping.discovered.filter((m) => m.includes((filter[p.name] ?? "").trim().toLowerCase())).length > SHOW ? (
+                {p.last_ping.discovered.filter((m) => m.toLowerCase().includes((filter[p.name] ?? "").trim().toLowerCase())).length > SHOW ? (
                   <span className="text-xs text-muted-foreground">Hiện {SHOW} đầu, gõ để lọc tiếp.</span>
                 ) : null}
               </div>

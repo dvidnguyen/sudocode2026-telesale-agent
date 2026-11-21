@@ -76,8 +76,9 @@ def build_model(provider: str | None = None, model: str | None = None) -> BaseCh
             model=model,
             api_key=optional_env("VLLM_API_KEY", "local-vllm") or "local-vllm",
             base_url=optional_env("VLLM_BASE_URL", "http://127.0.0.1:18000/v1"),
-            temperature=float(optional_env("HARNESS_AGENT_TEMPERATURE", "0")),
+            temperature=cfg.temperature,
             max_tokens=cfg.max_output_tokens,
+            timeout=float(optional_env("VLLM_TIMEOUT", "120")),
         )
     if name == "openai":
         # gpt-5 / gpt-6 / o-series are reasoning models: no temperature, an effort level instead

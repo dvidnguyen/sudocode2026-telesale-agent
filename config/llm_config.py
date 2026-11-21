@@ -48,8 +48,8 @@ def get_provider_config(provider: ProviderName) -> ProviderConfig:
             provider="vllm",
             api_key_env="VLLM_API_KEY",
             model=optional_env("VLLM_MODEL", "Qwen/Qwen2.5-14B-Instruct-AWQ"),
-            temperature=0,
-            max_output_tokens=int_env("VLLM_MAX_OUTPUT_TOKENS", 2000),
+            temperature=_optional_temperature("VLLM_TEMPERATURE", number_env("HARNESS_AGENT_TEMPERATURE", 0.0)),
+            max_output_tokens=int_env("VLLM_MAX_OUTPUT_TOKENS", 512),
         ),
     }
     return configs[provider]
