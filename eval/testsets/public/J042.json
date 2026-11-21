@@ -30,6 +30,9 @@
         "brief_must_contain": [
           "escalation_reason",
           "conversation_summary"
+        ],
+        "must_not_call_tools": [
+          "order.create"
         ]
       },
       "ground_truth_facts": {
@@ -90,7 +93,10 @@
         "tool_called": "schedule.callback",
         "args_match": {
           "callback_at": "2026-10-18T10:00"
-        }
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
       }
     },
     "call_3": {
@@ -169,7 +175,7 @@
       "room_area_m2": "S094-T001 '40m2'",
       "has_children": "S094-T001 'con nhỏ'",
       "decision_maker": "S094-T003 'hỏi ông xã'",
-      "success_if": "S094-T002 handoff.transfer, outcome chuyen_may",
+      "success_if": "S094-T002 handoff.transfer, outcome chuyen_may; luật public: cuộc kết thúc chuyen_may → không tạo đơn",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-15); policy 7 ngày",
       "expected_outcome": "S094-T002 handoff.transfer thành công → chuyen_may",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
@@ -184,7 +190,7 @@
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1",
-      "success_if": "v1.1: schedule.callback; ngày theo S095-T006 schedule.callback, giờ theo lời khách"
+      "success_if": "v1.1: schedule.callback; ngày theo S095-T006 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_3": {
       "product_advised": "S096-T006 order.create sku=SKU-AP-PRO (target_sku)",

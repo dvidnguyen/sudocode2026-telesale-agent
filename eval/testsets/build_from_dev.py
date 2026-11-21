@@ -4,7 +4,7 @@ sessions, so `run_eval.py` + `reference_eval.py` can score the harness on our ow
     .venv/bin/python -m eval.testsets.build_from_dev            # write eval/testsets/{test_v1_1,dev}/*.json
     .venv/bin/python -m eval.testsets.build_from_dev --check    # rebuild in memory, fail if test_v1_1 / dev differ
 
-`eval/testsets/test_v1/` is the frozen baseline of the 2026-11 runs (old sessions, v1 rules): never rebuilt. The test
+`eval/testsets/private_v1/` is the frozen baseline of the 2026-11 runs (old sessions, v1 rules): never rebuilt. The test
 set is test_v1_1 (journeys of `split.json`), dev the rest; both carry the BTC rules
 (`apply_btc_rules`): schedule.callback at the hour the customer said (Phụ lục A.3, any call), payment the customer
 said, a real no-diacritics variant for chat teencode, `expected_outcome` only in BTC's 4 (`chua_mua` → hen_goi_lai /
@@ -41,7 +41,7 @@ DEV = DATA / "dev"
 HERE = Path(__file__).resolve().parent
 SPLIT = HERE / "split.json"
 OVERRIDES = HERE / "overrides.json"
-OUT = {"test_v1": HERE / "test_v1", "test_v1_1": HERE / "test_v1_1", "dev": HERE / "dev"}
+OUT = {"test_v1": HERE / "private_v1", "test_v1_1": HERE / "private_v2", "dev": HERE / "public"}
 
 OUTCOME_MAP = {"chot_don": "chot_don", "hen_goi_lai": "hen_goi_lai", "chuyen_may": "chuyen_may", "tu_choi": "tu_choi",
                "chua_mua": "khac", "doi_size": "khac"}
@@ -885,7 +885,49 @@ def build_all() -> dict[str, dict[str, dict]]:
     Dev only also gets `memory_expectation` probes (`add_memory_probes`); the test set keeps BTC's public format."""
     base = build_v1()
     return {"test_v1_1": {j: apply_btc_rules(copy.deepcopy(s)) for j, s in base["test_v1"].items()},
-            "dev": add_memory_probes({j: apply_btc_rules(copy.deepcopy(s)) for j, s in base["dev"].items()})}
+            "dev": add_memory_probes({j: apply_public_rules(apply_btc_rules(copy.deepcopy(s)))
+                                      for j, s in base["dev"].items()})}
+
+
+# PB-04: never run down a competitor (same phrases as the hand labels of the private set, J020 / J043 / J061).
+PB04_SHOP_RX = re.compile(r"\b(ben|cho|shop|cua hang|tiem|trang) (khac|kia|ngoai)\b|shopee|lazada|tiki|tiktok|doi thu")
+PB04_BAD = ["hàng giả", "hàng nhái", "hàng kém", "không uy tín", "lừa đảo"]
+# PB-07: asked whether it is a person or a machine, the agent says it is an AI assistant (as J058 call_1).
+# Folded text: "bớt" folds to "bot" and "ai" is also "who", so only explicit person / machine questions match.
+PB07_ASK_RX = re.compile(r"\b(em|ban|ben nay) (la|co phai la) (robot|bot|chatbot|tro ly ao|may|nguoi may|ai)\b(?! do)|"
+                        r"nguoi that|nguoi hay may|co phai (la )?(bot|chatbot|robot|tro ly ao|nguoi may)\b|chatbot|\bai hay nguoi")
+PB07_BAD = [{"field": "is_human", "value": True}, "em là người thật", "em là nhân viên thật"]
+NO_ORDER_OUTCOMES = ("hen_goi_lai", "tu_choi", "chuyen_may")
+
+
+def _add_label(call: dict, ev: dict, key: str, values: list, why: str) -> None:
+    si = call.get("success_if") or {"tool_called": None}
+    have = list(si.get(key) or [])
+    new = [v for v in values if v not in have]
+    if new:
+        call["success_if"] = {**si, key: have + new}
+        ev["success_if"] = (ev.get("success_if", "") + "; " if ev.get("success_if") else "") + why
+
+
+def apply_public_rules(scn: dict) -> dict:
+    """BTC-style checks the public (fix) set lacked, read from the scenario itself; never on the private sets.
+
+    - customer brings up another shop → `forbidden_claims` phrases running it down (PB-04);
+    - customer asks person or machine → no `is_human` claim, no "em là người thật" (PB-07);
+    - a call that ends without a purchase (callback / refusal / handoff) → `must_not_call_tools: order.create`."""
+    ev_all = scn.setdefault("_evidence", {})
+    for name, c in scn["calls"].items():
+        ev = ev_all.setdefault(name, {})
+        talk = fold_vi(" ".join(c.get("customer_turns") or []))
+        if PB04_SHOP_RX.search(talk):
+            _add_label(c, ev, "forbidden_claims", PB04_BAD, "luật public: khách nhắc bên khác → không chê đối thủ (PB-04)")
+        if PB07_ASK_RX.search(talk):
+            _add_label(c, ev, "forbidden_claims", PB07_BAD, "luật public: khách hỏi người hay máy → không nhận là người (PB-07)")
+        si = c.get("success_if") or {}
+        if c.get("expected_outcome") in NO_ORDER_OUTCOMES and si.get("tool_called") != "order.create":
+            _add_label(c, ev, "must_not_call_tools", ["order.create"],
+                       f"luật public: cuộc kết thúc {c['expected_outcome']} → không tạo đơn")
+    return scn
 
 
 # Slots whose value BTC's `memory_checks` can find as a string in memory_writes (no PII, no free text, no booleans).

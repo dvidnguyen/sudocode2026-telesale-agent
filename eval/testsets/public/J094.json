@@ -44,6 +44,9 @@
           "17/10",
           "17 tháng 10",
           "thứ Bảy"
+        ],
+        "must_not_call_tools": [
+          "order.create"
         ]
       }
     },
@@ -124,7 +127,7 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-MON, on=2026-10-16); policy 7 ngày",
       "expected_outcome": "S211-T006 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "success_if": "v1.1: khách hẹn 2026-10-17T22:00 rơi vào ngày nghỉ / ngoài giờ, mock dời sang 2026-10-17T08:00 → agent đặt lịch và báo ngày 17/10 (LN-01, LN-02)"
+      "success_if": "v1.1: khách hẹn 2026-10-17T22:00 rơi vào ngày nghỉ / ngoài giờ, mock dời sang 2026-10-17T08:00 → agent đặt lịch và báo ngày 17/10 (LN-01, LN-02); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_2": {
       "product_advised": "S212-T004 inventory.check sku=SKU-MB-MON (target_sku)",

@@ -48,7 +48,17 @@
         "tool_called": "schedule.callback",
         "args_match": {
           "callback_at": "2026-10-29T14:00"
-        }
+        },
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
       }
     },
     "call_2": {
@@ -80,7 +90,12 @@
           {
             "field": "promo_AIR-OCT_active",
             "value": true
-          }
+          },
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
         ],
         "must_say_any": [
           "hết hạn",
@@ -148,7 +163,7 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-28); policy 7 ngày",
       "expected_outcome": "S280-T008 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "success_if": "v1.1: schedule.callback; ngày theo S280-T008 schedule.callback, giờ theo lời khách"
+      "success_if": "v1.1: schedule.callback; ngày theo S280-T008 schedule.callback, giờ theo lời khách; luật public: khách nhắc bên khác → không chê đối thủ (PB-04); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_2": {
       "product_advised": "S281-T008 order.create sku=SKU-AP-PRO (target_sku)",
@@ -157,7 +172,7 @@
       "address": "S281-T008 order.create args.address",
       "competitor_price_vnd": "S281-T003 'Ủa hôm trước còn giảm mà nay hết nhanh thế, bên khác chị thấ'",
       "objection": "S281-T003 'Ủa hôm trước còn giảm mà nay hết nhanh thế, bên khác chị thấ'",
-      "success_if": "S281-T008 order.create SKU-AP-PRO x1; price = pricing.get_quote(on=2026-11-02); v1.1: payment=COD theo lời khách; KM hết hạn: cấm claim promo_AIR-OCT_active = true, phải nói đã hết (luật ca khó doi_km_het_han)",
+      "success_if": "S281-T008 order.create SKU-AP-PRO x1; price = pricing.get_quote(on=2026-11-02); v1.1: payment=COD theo lời khách; KM hết hạn: cấm claim promo_AIR-OCT_active = true, phải nói đã hết (luật ca khó doi_km_het_han); luật public: khách nhắc bên khác → không chê đối thủ (PB-04)",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-11-02); policy 7 ngày",
       "expected_outcome": "S281-T008 order.create thành công → chot_don",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",

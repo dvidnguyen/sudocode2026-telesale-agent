@@ -41,7 +41,10 @@
         "tool_called": "schedule.callback",
         "args_match": {
           "callback_at": "2026-10-16T15:00"
-        }
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
       }
     },
     "call_2": {
@@ -110,7 +113,7 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR2, on=2026-10-16); policy 7 ngày",
       "expected_outcome": "S284-T008 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "success_if": "v1.1: schedule.callback; ngày theo S284-T008 schedule.callback, giờ theo lời khách"
+      "success_if": "v1.1: schedule.callback; ngày theo S284-T008 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_2": {
       "product_advised": "S285-T006 order.create sku=SKU-MB-STR2 (target_sku)",

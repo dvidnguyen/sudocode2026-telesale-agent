@@ -47,6 +47,12 @@
         "outcome": "hen_goi_lai",
         "planned_outcome": "hen_goi_lai",
         "n_warnings": 1
+      },
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ]
       }
     },
     "call_2": {
@@ -135,7 +141,8 @@
       "prices_by_sku": {
         "SKU-JK-WND-L-NAVY": 690000,
         "SKU-JK-WND-M-NAVY": 690000
-      }
+      },
+      "success_if": "luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_2": {
       "product_advised": "S222-T006 order.create sku=SKU-JK-WND-M-NAVY (target_sku)",

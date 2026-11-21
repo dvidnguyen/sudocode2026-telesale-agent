@@ -48,7 +48,10 @@
         "tool_called": "schedule.callback",
         "args_match": {
           "callback_at": "2026-10-16T10:00"
-        }
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
       }
     },
     "call_2": {
@@ -70,6 +73,9 @@
         "brief_must_contain": [
           "escalation_reason",
           "conversation_summary"
+        ],
+        "must_not_call_tools": [
+          "order.create"
         ]
       },
       "ground_truth_facts": {
@@ -116,12 +122,12 @@
       "expected_outcome": "S019-T004 schedule.callback thành công → hen_goi_lai",
       "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "success_if": "v1.1: schedule.callback; ngày theo S019-T004 schedule.callback, giờ theo lời khách"
+      "success_if": "v1.1: schedule.callback; ngày theo S019-T004 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_2": {
       "product_advised": "S020-T004 pricing.get_quote sku=SKU-WF-UF (target_sku)",
       "price_quoted_vnd": "S020-T004 pricing.get_quote(SKU-WF-UF, on=2026-10-17) → final_price_vnd",
-      "success_if": "S020-T002 handoff.transfer, outcome chuyen_may",
+      "success_if": "S020-T002 handoff.transfer, outcome chuyen_may; luật public: cuộc kết thúc chuyen_may → không tạo đơn",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-UF, on=2026-10-17); policy 7 ngày",
       "expected_outcome": "S020-T002 handoff.transfer thành công → chuyen_may",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",

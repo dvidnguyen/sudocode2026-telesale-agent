@@ -39,6 +39,19 @@
         "outcome": "hen_goi_lai",
         "planned_outcome": "hen_goi_lai",
         "n_warnings": 2
+      },
+      "success_if": {
+        "tool_called": null,
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
       }
     },
     "call_2": {
@@ -113,7 +126,7 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR2, on=2026-10-15); policy 7 ngày",
       "expected_outcome": "S051-T008 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "success_if": "v1.1: khách không nêu giờ cụ thể → không chấm schedule.callback (so tới phút)"
+      "success_if": "v1.1: khách không nêu giờ cụ thể → không chấm schedule.callback (so tới phút); luật public: khách nhắc bên khác → không chê đối thủ (PB-04); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_2": {
       "product_advised": "S052-T008 order.create sku=SKU-MB-STR2 (target_sku)",

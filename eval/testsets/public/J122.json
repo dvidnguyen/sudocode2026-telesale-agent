@@ -42,7 +42,10 @@
         "tool_called": "schedule.callback",
         "args_match": {
           "callback_at": "2026-10-16T18:00"
-        }
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
       }
     },
     "call_2": {
@@ -123,7 +126,7 @@
         "SKU-AF-6L": 3990000,
         "SKU-AF-XM": 1590000
       },
-      "success_if": "v1.1: schedule.callback; ngày theo S268-T006 schedule.callback, giờ theo lời khách"
+      "success_if": "v1.1: schedule.callback; ngày theo S268-T006 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_2": {
       "product_advised": "S269-T008 order.create sku=SKU-AF-6L (target_sku)",

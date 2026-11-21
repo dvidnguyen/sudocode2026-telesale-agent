@@ -35,6 +35,19 @@
         "outcome": "hen_goi_lai",
         "planned_outcome": "hen_goi_lai",
         "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": null,
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
       }
     },
     "call_2": {
@@ -65,7 +78,13 @@
         "product_advised",
         "price_quoted_vnd",
         "blocker"
-      ]
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
     },
     "call_3": {
       "call_date": "2026-10-22",
@@ -137,14 +156,16 @@
       "blocker": "customer: 'chỗ khác'",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-BAG, on=2026-10-15); policy 7 ngày",
       "expected_outcome": "S082-T006 schedule.callback thành công → hen_goi_lai",
-      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "luật public: khách nhắc bên khác → không chê đối thủ (PB-04); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_2": {
       "blocker": "customer: 'xem thêm'",
       "expected_outcome": "S083-T007 'Ok em, để chị xem thêm đã, khi nào cần chị gọi lại.' → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
-      "must_carry_over": "fact của call_1"
+      "must_carry_over": "fact của call_1",
+      "success_if": "luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_3": {
       "product_advised": "S084-T008 order.create sku=SKU-MB-BAG (target_sku)",

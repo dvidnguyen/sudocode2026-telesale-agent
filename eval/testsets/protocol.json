@@ -1,9 +1,17 @@
 {
   "_note": "Vai trò của từng tập kịch bản. fix = được đọc từng ca và dùng để sửa agent; report = chỉ đọc số tổng, chạy một lần mỗi đợt, không sửa theo ca thất bại; used = đã dùng để sửa, không trích làm số báo cáo. Khớp theo mã băm nội dung (eval/protocol.py). Giao thức: docs/eval/eval-protocol.md",
   "sets": {
-    "dev": {"role": "fix", "reason": "91 journey dev, tập để sửa."},
-    "test_v1": {"role": "used", "reason": "Chạy hơn 9 vòng từ 09/11 đến 17/11, ca thất bại đã dùng để sửa."},
-    "test_v1_1": {"role": "used", "reason": "Chạy ở các vòng loopfix / newcode / jev (15–16/11) khi đang sửa."},
-    "test_v2": {"role": "used", "reason": "Cùng nội dung từng byte với test_v1_1 (cùng mã băm), nên cũng đã dùng để sửa."}
+    "public": {
+      "role": "fix",
+      "reason": "91 journey công khai (public, trước là dev), tập để sửa."
+    },
+    "private_v1": {
+      "role": "used",
+      "reason": "Chạy hơn 9 vòng từ 09/11 đến 17/11, ca thất bại đã dùng để sửa."
+    },
+    "private_v2": {
+      "role": "used",
+      "reason": "Bản đóng băng 16/11 của tập cũ test_v1_1 (đã gộp làm một, 2026-11-20). test_v1_1 chạy ở các vòng loopfix / newcode / jev (15–16/11) khi đang sửa, nên tập này đã dùng để sửa."
+    }
   }
 }

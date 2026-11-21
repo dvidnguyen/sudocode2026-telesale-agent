@@ -51,7 +51,13 @@
           "summary": "Mua AirPure X bản 2024 giá 4.290.000đ, phòng 20m², địa chỉ giao: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
           "outcome": "chot_don"
         }
-      ]
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
     },
     "call_2": {
       "call_date": "2026-10-17",
@@ -110,7 +116,10 @@
         "tool_called": "schedule.callback",
         "args_match": {
           "callback_at": "2026-10-20T10:00"
-        }
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
       }
     },
     "call_3": {
@@ -193,7 +202,7 @@
       "expected_outcome": "S061-T006 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "seed_history": "crm_seed C031.sessions",
-      "success_if": "v1.1: khách không nêu giờ cụ thể → không chấm schedule.callback (so tới phút)"
+      "success_if": "v1.1: khách không nêu giờ cụ thể → không chấm schedule.callback (so tới phút); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_2": {
       "product_advised": "S062-T002 pricing.get_quote sku=SKU-AP-Y (target_sku)",
@@ -208,7 +217,7 @@
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
       "must_carry_over": "fact của call_1",
-      "success_if": "v1.1: schedule.callback; ngày theo S062-T006 schedule.callback, giờ theo lời khách"
+      "success_if": "v1.1: schedule.callback; ngày theo S062-T006 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_3": {
       "product_advised": "S063-T004 order.create sku=SKU-AP-Y (target_sku)",

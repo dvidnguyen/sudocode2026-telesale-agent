@@ -74,7 +74,7 @@ def check(system: dict, baseline: dict | None, lat: dict, t: dict = THRESHOLDS) 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run_dir", type=Path)
-    ap.add_argument("--scenarios", type=Path, default=REPO / "eval" / "testsets" / "dev")
+    ap.add_argument("--scenarios", type=Path, default=REPO / "eval" / "testsets" / "public")
     ap.add_argument("--latency-run", type=Path, default=None, help="folder of a sequential run to read latency from")
     args = ap.parse_args(argv)
     full = args.run_dir / "full.jsonl"

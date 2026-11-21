@@ -41,7 +41,10 @@
         "tool_called": "schedule.callback",
         "args_match": {
           "callback_at": "2026-10-17T10:00"
-        }
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
       }
     },
     "call_2": {
@@ -121,7 +124,7 @@
         "SKU-WF-CORE": 390000,
         "SKU-WF-RO10": 6890000
       },
-      "success_if": "v1.1: schedule.callback; ngày theo S239-T008 schedule.callback, giờ theo lời khách"
+      "success_if": "v1.1: schedule.callback; ngày theo S239-T008 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_2": {
       "product_advised": "S240-T002 pricing.get_quote sku=SKU-WF-RO10 (target_sku)",

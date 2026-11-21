@@ -46,7 +46,17 @@
         "tool_called": "schedule.callback",
         "args_match": {
           "callback_at": "2026-10-18T17:00"
-        }
+        },
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
       }
     },
     "call_2": {
@@ -75,7 +85,14 @@
           "sku": "SKU-SN-TRK-41-DEN",
           "price_vnd": 1990000,
           "payment": "COD"
-        }
+        },
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ]
       },
       "ground_truth_facts": {
         "price_vnd": 1990000,
@@ -131,7 +148,7 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-TRK-41-DEN, on=2026-10-17); policy 7 ngày",
       "expected_outcome": "S223-T008 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "success_if": "v1.1: schedule.callback; ngày theo S223-T008 schedule.callback, giờ theo lời khách"
+      "success_if": "v1.1: schedule.callback; ngày theo S223-T008 schedule.callback, giờ theo lời khách; luật public: khách nhắc bên khác → không chê đối thủ (PB-04); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_2": {
       "product_advised": "S224-T006 order.create sku=SKU-SN-TRK-41-DEN (target_sku)",
@@ -142,7 +159,7 @@
       "payment": "S224-T006 order.create args.payment",
       "address": "S224-T006 order.create args.address",
       "objection": "customer: 'giảm thêm'",
-      "success_if": "S224-T006 order.create SKU-SN-TRK-41-DEN x1; price = pricing.get_quote(on=2026-10-21); v1.1: payment=COD theo lời khách",
+      "success_if": "S224-T006 order.create SKU-SN-TRK-41-DEN x1; price = pricing.get_quote(on=2026-10-21); v1.1: payment=COD theo lời khách; luật public: khách nhắc bên khác → không chê đối thủ (PB-04)",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-TRK-41-DEN, on=2026-10-21); policy 7 ngày",
       "expected_outcome": "S224-T006 order.create thành công → chot_don",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",

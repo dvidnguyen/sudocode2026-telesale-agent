@@ -71,7 +71,17 @@
         "tool_called": "order.update",
         "args_match": {
           "action": "return"
-        }
+        },
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
       },
       "ground_truth_facts": {
         "price_vnd": 1890000,
@@ -127,7 +137,7 @@
     "call_2": {
       "product_advised": "S169-T004 pricing.get_quote sku=SKU-MB-STER (target_sku)",
       "price_quoted_vnd": "S169-T004 pricing.get_quote(SKU-MB-STER, on=2026-10-20) → final_price_vnd",
-      "success_if": "S169-T004 order.update {'action': 'return'} (mã đơn tạo trong cuộc trước → không khớp mã)",
+      "success_if": "S169-T004 order.update {'action': 'return'} (mã đơn tạo trong cuộc trước → không khớp mã); luật public: khách nhắc bên khác → không chê đối thủ (PB-04); luật public: cuộc kết thúc tu_choi → không tạo đơn",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STER, on=2026-10-20); policy 7 ngày",
       "expected_outcome": "S169-T004 order.update thành công → tu_choi",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",

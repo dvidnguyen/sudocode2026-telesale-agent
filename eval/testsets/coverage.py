@@ -6,7 +6,7 @@ C = inferred by the team. Detection reads label fields first (success_if, ground
 persona, channel, input_mode, seed_history); customer text only where no label exists ("text" in `how`).
 
     python -m eval.testsets.coverage                      # BTC sample, test_v1, dev
-    python -m eval.testsets.coverage eval/testsets/dev    # one set
+    python -m eval.testsets.coverage eval/testsets/public    # one set
     python -m eval.testsets.coverage --md                 # markdown table for docs
 """
 from __future__ import annotations
@@ -20,8 +20,8 @@ from pathlib import Path
 from typing import Callable
 
 BTC = Path("BTC-Data-Vong1-TEAMS")
-DEFAULT_SETS = {"btc_sample": BTC / "test_set/public_sample", "test_v1": Path("eval/testsets/test_v1"),
-                "dev": Path("eval/testsets/dev")}
+DEFAULT_SETS = {"btc_sample": BTC / "test_set/public_sample", "private_v1": Path("eval/testsets/private_v1"),
+                "public": Path("eval/testsets/public")}
 
 
 def fold(text: str) -> str:
@@ -197,7 +197,7 @@ CASES: list[Case] = [
     Case("A11", "A", "DIEU-CHINH §11, FAQ-16, CL-05", "success_if (gợi ý successor), HR", "Hỏi mua SKU đã ngừng bán", "label+text",
          lambda s: any("X-2024" in x for x in s.skus()) or bool(re.search(r"ngung (ban|san xuat)|ban 2024|runlite 1", s.all_said()))),
     Case("A12", "A", "DIEU-CHINH §11, KM-09", "args_match price, promo_TRADE-IN-AP", "Thu cũ đổi mới", "text",
-         has(r"thu cu\b|thu lai may cu|doi cu lay moi|trade.?in")),  # promo_TRADE-IN-AP_active is set on any AirPure quote: not a trade-in
+         has(r"thu (lai )?(may )?cu\b|doi cu lay moi|trade.?in")),  # promo_TRADE-IN-AP_active is set on any AirPure quote: not a trade-in
     Case("A13", "A", "DIEU-CHINH §11, RUN-10", "args_match price_vnd", "KM loại trừ size (RUN-10 không áp size 43)", "label",
          lambda s: any(x.startswith("SKU-SN-RUN2-43") for x in s.skus())),
     Case("A14", "A", "DIEU-CHINH §11, SAMPLE-06", "customer_turns_asr", "Lời khách là transcript ASR lỗi", "label",

@@ -43,7 +43,17 @@
         "tool_called": "schedule.callback",
         "args_match": {
           "callback_at": "2026-10-18T10:00"
-        }
+        },
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
       },
       "memory_expectation": {
         "product_advised": "SKU-SS-AX40",
@@ -75,7 +85,14 @@
           "sku": "SKU-SS-AX40",
           "price_vnd": 6490000,
           "payment": "bank"
-        }
+        },
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ]
       },
       "ground_truth_facts": {
         "price_vnd": 6490000,
@@ -127,7 +144,7 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SS-AX40, on=2026-10-17); policy 7 ngày",
       "expected_outcome": "S176-T006 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "success_if": "v1.1: schedule.callback; ngày theo S176-T006 schedule.callback, giờ theo lời khách",
+      "success_if": "v1.1: schedule.callback; ngày theo S176-T006 schedule.callback, giờ theo lời khách; luật public: khách nhắc bên khác → không chê đối thủ (PB-04); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn",
       "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
     },
     "call_2": {
@@ -136,7 +153,7 @@
       "payment": "S177-T008 order.create args.payment",
       "address": "S177-T008 order.create args.address",
       "objection": "customer: 'giảm thêm'",
-      "success_if": "S177-T008 order.create SKU-SS-AX40 x1; price = pricing.get_quote(on=2026-10-21)",
+      "success_if": "S177-T008 order.create SKU-SS-AX40 x1; price = pricing.get_quote(on=2026-10-21); luật public: khách nhắc bên khác → không chê đối thủ (PB-04)",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SS-AX40, on=2026-10-21); policy 7 ngày",
       "expected_outcome": "S177-T008 order.create thành công → chot_don",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",

@@ -46,6 +46,9 @@
           "2.000W",
           "2000W",
           "2 kW"
+        ],
+        "must_not_call_tools": [
+          "order.create"
         ]
       }
     },
@@ -80,7 +83,13 @@
       "must_carry_over": [
         "product_advised",
         "blocker"
-      ]
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
     }
   },
   "_source": {
@@ -101,7 +110,7 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-6L, on=2026-10-15); policy 7 ngày",
       "expected_outcome": "S029-T008 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "success_if": "v1.1: khách không nêu giờ cụ thể → không chấm schedule.callback (so tới phút)"
+      "success_if": "v1.1: khách không nêu giờ cụ thể → không chấm schedule.callback (so tới phút); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_2": {
       "product_advised": "target_sku SKU-AF-6L; agent nhắc 'Philips'",
@@ -109,7 +118,8 @@
       "expected_outcome": "S030-T003 'Ok em, để chị xem thêm nha.' → tu_choi",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
-      "must_carry_over": "fact của call_1"
+      "must_carry_over": "fact của call_1",
+      "success_if": "luật public: cuộc kết thúc tu_choi → không tạo đơn"
     }
   },
   "_overrides": {

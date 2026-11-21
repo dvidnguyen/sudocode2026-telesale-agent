@@ -49,7 +49,10 @@
         "tool_called": "schedule.callback",
         "args_match": {
           "callback_at": "2026-10-17T10:00"
-        }
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
       }
     },
     "call_2": {
@@ -141,7 +144,7 @@
       "expected_outcome": "S266-T006 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "facts_established": "variant_sku = biến thể khách chốt cuối (SKU-SN-RUN1-42-XAM, đặt ở cuộc sau)",
-      "success_if": "v1.1: schedule.callback; ngày theo S266-T006 schedule.callback, giờ theo lời khách"
+      "success_if": "v1.1: schedule.callback; ngày theo S266-T006 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
     },
     "call_2": {
       "product_advised": "S267-T006 order.create sku=SKU-SN-RUN1-42-XAM (target_sku)",

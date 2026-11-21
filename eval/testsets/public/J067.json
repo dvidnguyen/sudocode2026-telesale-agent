@@ -43,6 +43,12 @@
         "planned_outcome": "hen_goi_lai",
         "n_warnings": 0
       },
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
       "memory_expectation": {
         "variant_sku": "SKU-SN-RUN2-43-DEN",
         "product_advised": "SKU-SN-RUN2",
@@ -130,6 +136,7 @@
       "expected_outcome": "S155-T004 schedule.callback thành công → hen_goi_lai",
       "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "luật public: cuộc kết thúc hen_goi_lai → không tạo đơn",
       "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
     },
     "call_2": {

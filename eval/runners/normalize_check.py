@@ -45,7 +45,7 @@ def _flat(ents: dict) -> set[tuple[str, str]]:
 
 
 def chat_turns():
-    for split in ("test_v1", "dev"):
+    for split in ("private_v1", "public"):
         for f in sorted((ROOT / "eval" / "testsets" / split).glob("J*.json")):
             scn = json.loads(f.read_text(encoding="utf-8"))
             for call_name, call in scn["calls"].items():

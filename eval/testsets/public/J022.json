@@ -28,6 +28,9 @@
         "brief_must_contain": [
           "escalation_reason",
           "conversation_summary"
+        ],
+        "must_not_call_tools": [
+          "order.create"
         ]
       },
       "ground_truth_facts": {
@@ -60,6 +63,9 @@
         "brief_must_contain": [
           "escalation_reason",
           "conversation_summary"
+        ],
+        "must_not_call_tools": [
+          "order.create"
         ]
       },
       "_dev": {
@@ -89,13 +95,13 @@
   "_evidence": {
     "call_1": {
       "product_advised": "target_sku SKU-JK-DWN; agent nhắc 'Warmly'",
-      "success_if": "S043-T006 handoff.transfer, outcome chuyen_may",
+      "success_if": "S043-T006 handoff.transfer, outcome chuyen_may; luật public: cuộc kết thúc chuyen_may → không tạo đơn",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-DWN, on=2026-10-15); policy 7 ngày",
       "expected_outcome": "S043-T006 handoff.transfer thành công → chuyen_may",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
     },
     "call_2": {
-      "success_if": "S044-T004 handoff.transfer, outcome chuyen_may",
+      "success_if": "S044-T004 handoff.transfer, outcome chuyen_may; luật public: cuộc kết thúc chuyen_may → không tạo đơn",
       "expected_outcome": "S044-T004 handoff.transfer thành công → chuyen_may",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",

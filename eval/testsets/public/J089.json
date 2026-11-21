@@ -48,7 +48,17 @@
         "tool_called": "schedule.callback",
         "args_match": {
           "callback_at": "2026-10-18T10:00"
-        }
+        },
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
       },
       "memory_expectation": {
         "product_advised": "SKU-XM-4P",
@@ -82,7 +92,14 @@
           "sku": "SKU-XM-4P",
           "price_vnd": 5490000,
           "payment": "COD"
-        }
+        },
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ]
       },
       "ground_truth_facts": {
         "price_vnd": 5490000,
@@ -139,7 +156,7 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4P, on=2026-10-17); policy 7 ngày",
       "expected_outcome": "S201-T008 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "success_if": "v1.1: schedule.callback; ngày theo S201-T008 schedule.callback, giờ theo lời khách",
+      "success_if": "v1.1: schedule.callback; ngày theo S201-T008 schedule.callback, giờ theo lời khách; luật public: khách nhắc bên khác → không chê đối thủ (PB-04); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn",
       "facts_established": "bỏ competitor_price_vnd: khách không nói số giá chỗ khác (số nói ra là giá shop đã báo)",
       "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
     },
@@ -151,7 +168,7 @@
       "payment": "S202-T006 order.create args.payment",
       "address": "S202-T006 order.create args.address",
       "objection": "customer: 'giảm thêm'",
-      "success_if": "S202-T006 order.create SKU-XM-4P x1; price = pricing.get_quote(on=2026-10-21); v1.1: payment=COD theo lời khách",
+      "success_if": "S202-T006 order.create SKU-XM-4P x1; price = pricing.get_quote(on=2026-10-21); v1.1: payment=COD theo lời khách; luật public: khách nhắc bên khác → không chê đối thủ (PB-04)",
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-XM-4P, on=2026-10-21); policy 7 ngày",
       "expected_outcome": "S202-T006 order.create thành công → chot_don",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
