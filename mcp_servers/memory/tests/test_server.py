@@ -13,6 +13,7 @@ from core.btc.mock_tools import load_btc_tools
 from core.mcp.client import MCPClient
 from core.mcp.proxies import MemoryProxy
 from core.memory.brief import build_brief
+from core.memory.consolidate import extract_call, extracted_to_dict
 from core.memory.tests.conftest import pool, schema_uri  # noqa: F401 (fixtures)
 from mcp_servers.memory.server import build_server
 
@@ -37,9 +38,16 @@ VAULT = {"[PHONE_1]": "0912345678", "[ADDRESS_1]": "12 ngõ 38 Hoàng Cầu, Đ�
 
 @pytest.fixture
 def client(schema_uri):  # noqa: F811
-    extractor = GenericFakeChatModel(messages=iter([AIMessage(json.dumps(EXTRACTED, ensure_ascii=False))] * 3))
-    with MCPClient({"memory": build_server(uri=schema_uri, extractor=extractor)}, timeout_s=30) as c:
+    with MCPClient({"memory": build_server(uri=schema_uri)}, timeout_s=30) as c:
         yield c
+
+
+async def write_call(memory: MemoryProxy, **call):
+    """What `CallAgent.end_call` does: extract on the harness side (fake extractor), then write on the server."""
+    extractor = GenericFakeChatModel(messages=iter([AIMessage(json.dumps(EXTRACTED, ensure_ascii=False))]))
+    extracted = await extract_call(memory, extractor, session_id=call["session_id"], customer=call["customer"],
+                                   messages=call["messages"])
+    return await memory.consolidate(**call, extracted=extracted_to_dict(extracted))
 
 
 async def test_tool_list_marks_reads_and_writes(client):
@@ -53,8 +61,8 @@ async def test_tool_list_marks_reads_and_writes(client):
 
 async def test_consolidate_then_brief_through_the_proxy(client):
     memory = MemoryProxy(client)
-    result = await memory.consolidate(session_id="S1", customer=HOA, channel="hotline", on="2026-10-15",
-                                      messages=CALL_1, turn_notes=NOTES, vault=VAULT)
+    result = await write_call(memory, session_id="S1", customer=HOA, channel="hotline", on="2026-10-15",
+                              messages=CALL_1, turn_notes=NOTES, vault=VAULT)
     assert result.written and result.outcome == "hen_goi_lai"
     assert result.open_questions_status == "valid" and result.open_questions == []
     assert {w["key"] for w in result.writes} >= {"room_area_m2", "address", "product_advised", "price_quoted_vnd", "blocker"}
@@ -80,13 +88,25 @@ async def test_consolidate_then_brief_through_the_proxy(client):
 
     hits = await memory.search("C001", "máy lọc AirPure")
     assert hits and hits[0]["session_id"] == "S1"
-    assert not await memory.consolidate(session_id="S1", customer=HOA, channel="hotline", on="2026-10-15",
-                                        messages=CALL_1)  # already written
+    assert not await write_call(memory, session_id="S1", customer=HOA, channel="hotline", on="2026-10-15",
+                                messages=CALL_1)  # already written
 
 
 async def test_forget_removes_everything_and_marks_the_date(client):
     memory = MemoryProxy(client)
-    await memory.consolidate(session_id="S1", customer=HOA, channel="hotline", on="2026-10-15", messages=CALL_1)
+    await write_call(memory, session_id="S1", customer=HOA, channel="hotline", on="2026-10-15", messages=CALL_1)
     await memory.forget("C001", "2026-10-16")
     assert await memory.episodes.recent("C001") == [] and await memory.profile.current("C001", "2026-10-16") == []
     assert await memory.forgotten_on("C001") == "2026-10-16"
+
+
+async def test_server_writes_without_a_model_and_keeps_the_episode_open(client):
+    """No `extracted` (an old queued call): events and turn-note facts are written, no LLM runs on the server,
+    the episode stays open for `core.memory.sweep`."""
+    memory = MemoryProxy(client)
+    result = await memory.consolidate(session_id="S9", customer=HOA, channel="hotline", on="2026-10-15",
+                                      messages=CALL_1, turn_notes=NOTES, vault=VAULT)
+    assert result.written and not result.summary_ok and result.usage is None
+    assert (await memory.episodes.get("S9"))["summary"] is None
+    facts = {f["key"]: f["value"] for f in await memory.profile.current("C001", "2026-10-15")}
+    assert facts["room_area_m2"] == "25"

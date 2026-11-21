@@ -2,7 +2,7 @@
 
 The child process does not inherit the environment by default (MCP SDK), so the variables the servers
 need are passed explicitly: Postgres URI for `mcp-memory` and for the BTC state `mcp-catalog` / `mcp-order` share,
-DeepSeek key for `mcp-memory`, data root for the BTC mock.
+data root for the BTC mock. No model key: no server calls an LLM (the end-of-call extraction runs in the harness).
 """
 
 from __future__ import annotations
@@ -16,13 +16,11 @@ from mcp import StdioServerParameters
 from config.env import optional_env
 
 ROOT = Path(__file__).resolve().parents[2]
-PASS_ENV = ("HARNESS_POSTGRES_URI", "HARNESS_POSTGRES_POOL_SIZE", "DEEPSEEK_API_KEY", "DEEPSEEK_BASE_URL",
-            "DEEPSEEK_MODEL", "DEEPSEEK_THINKING", "HARNESS_PROVIDER", "HARNESS_AGENT_TEMPERATURE",
-            "SIM_DATA_ROOT", "MCP_MEMORY_WRITE_LOG", "PATH", "HOME")
+PASS_ENV = ("HARNESS_POSTGRES_URI", "HARNESS_POSTGRES_POOL_SIZE", "SIM_DATA_ROOT", "MCP_MEMORY_WRITE_LOG", "PATH", "HOME")
 
 
 def _spec(module: str, env_overrides: dict[str, str] | None = None) -> StdioServerParameters:
-    env = {k: v for k, v in os.environ.items() if k in PASS_ENV or k.startswith(("DEEPSEEK_", "OPENAI_", "VLLM_"))}
+    env = {k: v for k, v in os.environ.items() if k in PASS_ENV}
     env["PYTHONPATH"] = str(ROOT)
     env["LANGSMITH_TRACING"] = "false"
     if os.environ.get("LANGSMITH_TRACING", "").lower() == "true":  # traced run: the memory server's consolidate joins

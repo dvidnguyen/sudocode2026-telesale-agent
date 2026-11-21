@@ -3,7 +3,7 @@
 - `UsageMeter`: LangChain callback; one per call session. Every model run that reports usage is added to its
   role, picked from the run tags: `reply` → agent, `decider` / `observer` / `extractor` by name, else `other`.
   Counts what was billed, including drafts and regenerations that never reached the customer.
-- `of_message`: usage of one AIMessage (`usage_metadata`), e.g. the extractor reply returned by mcp-memory.
+- `of_message`: usage of one AIMessage (`usage_metadata`), e.g. the end-of-call extractor reply.
 
 Usage dicts: {"input", "output", "cached", "calls"}; `cached` = input tokens served from the provider cache
 (part of `input`, billed at the cached price).
@@ -99,7 +99,7 @@ class UsageMeter(BaseCallbackHandler):
             add(self.totals.setdefault(role, empty()), usage)
 
     def record(self, role: str, usage: dict | None) -> None:
-        """Add usage measured outside a callback (observer note, extractor result from mcp-memory)."""
+        """Add usage measured outside a callback (observer note, end-of-call extractor result)."""
         if usage:
             with self._lock:
                 add(self.totals.setdefault(role, empty()), usage)

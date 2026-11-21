@@ -53,8 +53,8 @@ from core.mcp.proxies import MemoryProxy, catalog_tools
 from core.memory.pending import PENDING_FILE, queue_pending
 from core.memory.brief import build_brief
 from core.memory.connect import MemoryDB
-from core.memory.consolidate import (ConsolidateResult, channel_of, consolidate, new_caller, outcome_from_tools,
-                                     tool_events)
+from core.memory.consolidate import (ConsolidateResult, channel_of, consolidate, extract_call, extracted_to_dict,
+                                     new_caller, outcome_from_tools, tool_events)
 from core.backoffice.improve.feedback.issues import append_issue, block_final_issue
 from core.observability.tracing import step, stream_step
 from core.observability.usage import UsageMeter
@@ -479,16 +479,23 @@ class CallAgent:
         call = dict(session_id=session_id, customer=values["customer"],
                     channel=values.get("channel") or channel_of(values.get("identity") or {}), on=values["on"],
                     messages=values.get("messages", []), turn_notes=values.get("turn_notes"), vault=values.get("pii"))
+        # The extractor LLM runs here, with the runtime's `extractor` model; the writer (mcp-memory or in-process)
+        # only stores what it gets.
+        self._extractor = self._extractor or build_model()
+        extracted = None
         if isinstance(memory, MemoryProxy):
             try:
-                result = await memory.consolidate(**call)  # the extractor LLM runs in the mcp-memory server
+                extracted = extracted_to_dict(await extract_call(memory, self._extractor, session_id=session_id,
+                                                                 customer=call["customer"], messages=call["messages"]))
+                result = await memory.consolidate(**call, extracted=extracted)
             except Exception as exc:  # server down / timeout: keep the call for `python -m core.memory.sweep --pending`
                 log.warning("end_call: memory server failed (%s: %s); queued in %s", type(exc).__name__, str(exc)[:300], PENDING_FILE)
-                queue_pending(call)
+                queue_pending({**call, "extracted": extracted})
                 return ConsolidateResult(open_questions_status="error")
         else:
-            self._extractor = self._extractor or build_model()
-            result = await consolidate(memory, self._extractor, **call)
+            extracted = await extract_call(memory, self._extractor, session_id=session_id, customer=call["customer"],
+                                           messages=call["messages"])
+            result = await consolidate(memory, **call, extracted=extracted)
         self._meter(session_id).record("extractor", result.usage)
         return result
 
