@@ -38,35 +38,35 @@
     "whisper_turbo": {
       "model_name": "Whisper-large-v3-turbo",
       "raw_wer": {
-        "wer": 39.68,
-        "substitutions": 2238,
-        "deletions": 3914,
-        "insertions": 92,
-        "hits": 9583,
+        "wer": 34.27,
+        "substitutions": 2545,
+        "deletions": 2337,
+        "insertions": 510,
+        "hits": 10853,
         "total_words": 15735
       },
       "raw_cer": {
-        "cer": 33.01,
-        "substitutions": 3324,
-        "deletions": 12942,
-        "insertions": 615,
-        "hits": 34880,
+        "cer": 27.29,
+        "substitutions": 3773,
+        "deletions": 8166,
+        "insertions": 2020,
+        "hits": 39207,
         "total_chars": 51146
       },
       "normalized_wer": {
-        "wer": 21.24,
-        "substitutions": 638,
-        "deletions": 2564,
-        "insertions": 141,
-        "hits": 12536,
+        "wer": 13.35,
+        "substitutions": 568,
+        "deletions": 897,
+        "insertions": 636,
+        "hits": 14273,
         "total_words": 15738
       },
       "normalized_cer": {
-        "cer": 18.38,
-        "substitutions": 887,
-        "deletions": 7566,
-        "insertions": 651,
-        "hits": 41089,
+        "cer": 11.14,
+        "substitutions": 791,
+        "deletions": 2419,
+        "insertions": 2307,
+        "hits": 46332,
         "total_chars": 49542
       }
     }
@@ -97,29 +97,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 29.1,
-        "raw_cer": 22.27,
-        "normalized_wer": 5.88,
-        "normalized_cer": 1.47,
+        "raw_wer": 72.14,
+        "raw_cer": 66.45,
+        "normalized_wer": 58.2,
+        "normalized_cer": 54.4,
         "raw_wer_details": {
-          "substitutions": 41,
-          "deletions": 53,
+          "substitutions": 30,
+          "deletions": 203,
           "insertions": 0,
-          "hits": 229,
+          "hits": 90,
           "total_words": 323,
-          "wer": 29.1
+          "wer": 72.14
         },
         "norm_wer_details": {
-          "substitutions": 8,
-          "deletions": 11,
+          "substitutions": 10,
+          "deletions": 178,
           "insertions": 0,
-          "hits": 304,
+          "hits": 135,
           "total_words": 323,
-          "wer": 5.88
+          "wer": 58.2
         }
       },
-      "winner_wer": "whisper_turbo",
-      "delta_wer": -4.65
+      "winner_wer": "phowhisper",
+      "delta_wer": 47.67
     },
     "S003": {
       "session_id": "S003",
@@ -146,29 +146,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 47.12,
-        "raw_cer": 41.26,
-        "normalized_wer": 34.29,
-        "normalized_cer": 30.41,
+        "raw_wer": 28.27,
+        "raw_cer": 22.3,
+        "normalized_wer": 13.35,
+        "normalized_cer": 11.54,
         "raw_wer_details": {
-          "substitutions": 38,
-          "deletions": 142,
-          "insertions": 0,
-          "hits": 202,
+          "substitutions": 48,
+          "deletions": 25,
+          "insertions": 35,
+          "hits": 309,
           "total_words": 382,
-          "wer": 47.12
+          "wer": 28.27
         },
         "norm_wer_details": {
-          "substitutions": 8,
-          "deletions": 123,
-          "insertions": 0,
-          "hits": 251,
+          "substitutions": 7,
+          "deletions": 6,
+          "insertions": 38,
+          "hits": 369,
           "total_words": 382,
-          "wer": 34.29
+          "wer": 13.35
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 28.01
+      "delta_wer": 7.07
     },
     "S004": {
       "session_id": "S004",
@@ -195,29 +195,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 48.09,
-        "raw_cer": 42.43,
-        "normalized_wer": 32.01,
-        "normalized_cer": 29.82,
+        "raw_wer": 34.33,
+        "raw_cer": 26.82,
+        "normalized_wer": 13.76,
+        "normalized_cer": 11.39,
         "raw_wer_details": {
-          "substitutions": 68,
-          "deletions": 222,
+          "substitutions": 91,
+          "deletions": 116,
           "insertions": 0,
-          "hits": 313,
+          "hits": 396,
           "total_words": 603,
-          "wer": 48.09
+          "wer": 34.33
         },
         "norm_wer_details": {
-          "substitutions": 9,
-          "deletions": 184,
+          "substitutions": 12,
+          "deletions": 71,
           "insertions": 0,
-          "hits": 410,
+          "hits": 520,
           "total_words": 603,
-          "wer": 32.01
+          "wer": 13.76
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 22.89
+      "delta_wer": 4.64
     },
     "S011": {
       "session_id": "S011",
@@ -244,29 +244,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 51.36,
-        "raw_cer": 42.12,
-        "normalized_wer": 36.36,
-        "normalized_cer": 30.63,
+        "raw_wer": 35.73,
+        "raw_cer": 27.2,
+        "normalized_wer": 11.96,
+        "normalized_cer": 9.34,
         "raw_wer_details": {
           "substitutions": 96,
-          "deletions": 226,
-          "insertions": 0,
-          "hits": 305,
+          "deletions": 87,
+          "insertions": 41,
+          "hits": 444,
           "total_words": 627,
-          "wer": 51.36
+          "wer": 35.73
         },
         "norm_wer_details": {
-          "substitutions": 45,
-          "deletions": 181,
-          "insertions": 2,
-          "hits": 401,
+          "substitutions": 16,
+          "deletions": 16,
+          "insertions": 43,
+          "hits": 595,
           "total_words": 627,
-          "wer": 36.36
+          "wer": 11.96
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 30.14
+      "delta_wer": 5.74
     },
     "S012": {
       "session_id": "S012",
@@ -293,29 +293,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 59.08,
-        "raw_cer": 51.4,
-        "normalized_wer": 42.28,
-        "normalized_cer": 40.05,
+        "raw_wer": 34.15,
+        "raw_cer": 25.78,
+        "normalized_wer": 7.59,
+        "normalized_cer": 5.55,
         "raw_wer_details": {
-          "substitutions": 50,
-          "deletions": 168,
+          "substitutions": 86,
+          "deletions": 40,
           "insertions": 0,
-          "hits": 151,
+          "hits": 243,
           "total_words": 369,
-          "wer": 59.08
+          "wer": 34.15
         },
         "norm_wer_details": {
-          "substitutions": 8,
-          "deletions": 148,
+          "substitutions": 19,
+          "deletions": 9,
           "insertions": 0,
-          "hits": 213,
+          "hits": 341,
           "total_words": 369,
-          "wer": 42.28
+          "wer": 7.59
         }
       },
-      "winner_wer": "phowhisper",
-      "delta_wer": 32.25
+      "winner_wer": "whisper_turbo",
+      "delta_wer": -2.44
     },
     "S014": {
       "session_id": "S014",
@@ -343,28 +343,28 @@
       },
       "whisper_turbo": {
         "raw_wer": 39.38,
-        "raw_cer": 26.74,
-        "normalized_wer": 3.09,
-        "normalized_cer": 1.41,
+        "raw_cer": 27.24,
+        "normalized_wer": 3.86,
+        "normalized_cer": 2.05,
         "raw_wer_details": {
-          "substitutions": 52,
-          "deletions": 50,
+          "substitutions": 51,
+          "deletions": 51,
           "insertions": 0,
           "hits": 157,
           "total_words": 259,
           "wer": 39.38
         },
         "norm_wer_details": {
-          "substitutions": 7,
-          "deletions": 1,
+          "substitutions": 8,
+          "deletions": 2,
           "insertions": 0,
-          "hits": 251,
+          "hits": 249,
           "total_words": 259,
-          "wer": 3.09
+          "wer": 3.86
         }
       },
       "winner_wer": "whisper_turbo",
-      "delta_wer": -7.33
+      "delta_wer": -6.56
     },
     "S015": {
       "session_id": "S015",
@@ -391,29 +391,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 35.32,
-        "raw_cer": 28.33,
-        "normalized_wer": 21.82,
-        "normalized_cer": 18.71,
+        "raw_wer": 29.09,
+        "raw_cer": 22.54,
+        "normalized_wer": 12.99,
+        "normalized_cer": 11.13,
         "raw_wer_details": {
-          "substitutions": 55,
-          "deletions": 81,
-          "insertions": 0,
-          "hits": 249,
+          "substitutions": 51,
+          "deletions": 26,
+          "insertions": 35,
+          "hits": 308,
           "total_words": 385,
-          "wer": 35.32
+          "wer": 29.09
         },
         "norm_wer_details": {
-          "substitutions": 18,
-          "deletions": 66,
-          "insertions": 0,
-          "hits": 301,
+          "substitutions": 8,
+          "deletions": 7,
+          "insertions": 35,
+          "hits": 370,
           "total_words": 385,
-          "wer": 21.82
+          "wer": 12.99
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 16.11
+      "delta_wer": 7.28
     },
     "S016": {
       "session_id": "S016",
@@ -440,29 +440,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 46.76,
-        "raw_cer": 39.09,
-        "normalized_wer": 33.33,
-        "normalized_cer": 28.28,
+        "raw_wer": 32.64,
+        "raw_cer": 25.61,
+        "normalized_wer": 12.96,
+        "normalized_cer": 10.81,
         "raw_wer_details": {
-          "substitutions": 64,
-          "deletions": 138,
-          "insertions": 0,
-          "hits": 230,
+          "substitutions": 62,
+          "deletions": 40,
+          "insertions": 39,
+          "hits": 330,
           "total_words": 432,
-          "wer": 46.76
+          "wer": 32.64
         },
         "norm_wer_details": {
-          "substitutions": 27,
-          "deletions": 117,
-          "insertions": 0,
-          "hits": 288,
+          "substitutions": 11,
+          "deletions": 6,
+          "insertions": 39,
+          "hits": 415,
           "total_words": 432,
-          "wer": 33.33
+          "wer": 12.96
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 25.92
+      "delta_wer": 5.55
     },
     "S023": {
       "session_id": "S023",
@@ -489,29 +489,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 67.65,
-        "raw_cer": 64.87,
-        "normalized_wer": 62.53,
-        "normalized_cer": 61.14,
+        "raw_wer": 31.54,
+        "raw_cer": 23.25,
+        "normalized_wer": 7.55,
+        "normalized_cer": 5.29,
         "raw_wer_details": {
-          "substitutions": 21,
-          "deletions": 230,
-          "insertions": 0,
-          "hits": 120,
+          "substitutions": 64,
+          "deletions": 40,
+          "insertions": 13,
+          "hits": 267,
           "total_words": 371,
-          "wer": 67.65
+          "wer": 31.54
         },
         "norm_wer_details": {
-          "substitutions": 7,
-          "deletions": 225,
-          "insertions": 0,
-          "hits": 139,
+          "substitutions": 10,
+          "deletions": 5,
+          "insertions": 13,
+          "hits": 356,
           "total_words": 371,
-          "wer": 62.53
+          "wer": 7.55
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 55.52
+      "delta_wer": 0.54
     },
     "S024": {
       "session_id": "S024",
@@ -538,29 +538,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 38.73,
-        "raw_cer": 29.95,
-        "normalized_wer": 5.57,
-        "normalized_cer": 1.46,
+        "raw_wer": 43.04,
+        "raw_cer": 33.73,
+        "normalized_wer": 13.92,
+        "normalized_cer": 10.79,
         "raw_wer_details": {
-          "substitutions": 74,
-          "deletions": 79,
-          "insertions": 0,
-          "hits": 242,
+          "substitutions": 93,
+          "deletions": 68,
+          "insertions": 9,
+          "hits": 234,
           "total_words": 395,
-          "wer": 38.73
+          "wer": 43.04
         },
         "norm_wer_details": {
-          "substitutions": 14,
-          "deletions": 8,
-          "insertions": 0,
-          "hits": 373,
+          "substitutions": 20,
+          "deletions": 11,
+          "insertions": 24,
+          "hits": 364,
           "total_words": 395,
-          "wer": 5.57
+          "wer": 13.92
         }
       },
-      "winner_wer": "whisper_turbo",
-      "delta_wer": -2.02
+      "winner_wer": "phowhisper",
+      "delta_wer": 6.33
     },
     "S029": {
       "session_id": "S029",
@@ -587,29 +587,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 25.83,
-        "raw_cer": 18.97,
-        "normalized_wer": 6.29,
-        "normalized_cer": 5.53,
+        "raw_wer": 35.76,
+        "raw_cer": 27.94,
+        "normalized_wer": 18.21,
+        "normalized_cer": 15.41,
         "raw_wer_details": {
-          "substitutions": 42,
-          "deletions": 36,
+          "substitutions": 68,
+          "deletions": 40,
           "insertions": 0,
-          "hits": 224,
+          "hits": 194,
           "total_words": 302,
-          "wer": 25.83
+          "wer": 35.76
         },
         "norm_wer_details": {
-          "substitutions": 11,
-          "deletions": 8,
+          "substitutions": 40,
+          "deletions": 15,
           "insertions": 0,
-          "hits": 283,
+          "hits": 247,
           "total_words": 302,
-          "wer": 6.29
+          "wer": 18.21
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 3.31
+      "delta_wer": 15.23
     },
     "S030": {
       "session_id": "S030",
@@ -636,17 +636,17 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 16.67,
-        "raw_cer": 9.12,
+        "raw_wer": 17.22,
+        "raw_cer": 9.3,
         "normalized_wer": 3.89,
         "normalized_cer": 1.86,
         "raw_wer_details": {
-          "substitutions": 21,
+          "substitutions": 22,
           "deletions": 9,
           "insertions": 0,
-          "hits": 150,
+          "hits": 149,
           "total_words": 180,
-          "wer": 16.67
+          "wer": 17.22
         },
         "norm_wer_details": {
           "substitutions": 7,
@@ -685,29 +685,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 32.81,
-        "raw_cer": 30.18,
-        "normalized_wer": 14.69,
-        "normalized_cer": 14.82,
+        "raw_wer": 22.81,
+        "raw_cer": 18.24,
+        "normalized_wer": 2.81,
+        "normalized_cer": 2.55,
         "raw_wer_details": {
-          "substitutions": 36,
-          "deletions": 69,
-          "insertions": 0,
-          "hits": 215,
+          "substitutions": 42,
+          "deletions": 29,
+          "insertions": 2,
+          "hits": 249,
           "total_words": 320,
-          "wer": 32.81
+          "wer": 22.81
         },
         "norm_wer_details": {
           "substitutions": 4,
-          "deletions": 43,
-          "insertions": 0,
-          "hits": 273,
+          "deletions": 3,
+          "insertions": 2,
+          "hits": 313,
           "total_words": 320,
-          "wer": 14.69
+          "wer": 2.81
         }
       },
-      "winner_wer": "phowhisper",
-      "delta_wer": 8.44
+      "winner_wer": "whisper_turbo",
+      "delta_wer": -3.44
     },
     "S036": {
       "session_id": "S036",
@@ -734,29 +734,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 69.14,
-        "raw_cer": 62.79,
-        "normalized_wer": 54.53,
-        "normalized_cer": 52.12,
+        "raw_wer": 39.29,
+        "raw_cer": 33.05,
+        "normalized_wer": 11.59,
+        "normalized_cer": 10.8,
         "raw_wer_details": {
-          "substitutions": 114,
-          "deletions": 424,
-          "insertions": 11,
-          "hits": 256,
+          "substitutions": 182,
+          "deletions": 117,
+          "insertions": 13,
+          "hits": 495,
           "total_words": 794,
-          "wer": 69.14
+          "wer": 39.29
         },
         "norm_wer_details": {
-          "substitutions": 26,
-          "deletions": 380,
-          "insertions": 27,
-          "hits": 388,
+          "substitutions": 29,
+          "deletions": 19,
+          "insertions": 44,
+          "hits": 746,
           "total_words": 794,
-          "wer": 54.53
+          "wer": 11.59
         }
       },
-      "winner_wer": "phowhisper",
-      "delta_wer": 36.02
+      "winner_wer": "whisper_turbo",
+      "delta_wer": -6.92
     },
     "S039": {
       "session_id": "S039",
@@ -783,17 +783,17 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 23.86,
-        "raw_cer": 18.11,
+        "raw_wer": 21.59,
+        "raw_cer": 17.46,
         "normalized_wer": 1.7,
         "normalized_cer": 0.83,
         "raw_wer_details": {
-          "substitutions": 27,
+          "substitutions": 23,
           "deletions": 15,
           "insertions": 0,
-          "hits": 134,
+          "hits": 138,
           "total_words": 176,
-          "wer": 23.86
+          "wer": 21.59
         },
         "norm_wer_details": {
           "substitutions": 3,
@@ -832,29 +832,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 36.26,
-        "raw_cer": 31.16,
-        "normalized_wer": 15.93,
-        "normalized_cer": 16.35,
+        "raw_wer": 40.66,
+        "raw_cer": 33.06,
+        "normalized_wer": 21.7,
+        "normalized_cer": 18.92,
         "raw_wer_details": {
-          "substitutions": 51,
-          "deletions": 81,
+          "substitutions": 65,
+          "deletions": 83,
           "insertions": 0,
-          "hits": 232,
+          "hits": 216,
           "total_words": 364,
-          "wer": 36.26
+          "wer": 40.66
         },
         "norm_wer_details": {
-          "substitutions": 7,
-          "deletions": 51,
+          "substitutions": 24,
+          "deletions": 55,
           "insertions": 0,
-          "hits": 306,
+          "hits": 285,
           "total_words": 364,
-          "wer": 15.93
+          "wer": 21.7
         }
       },
-      "winner_wer": "whisper_turbo",
-      "delta_wer": -3.58
+      "winner_wer": "phowhisper",
+      "delta_wer": 2.19
     },
     "S046": {
       "session_id": "S046",
@@ -881,29 +881,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 46.58,
-        "raw_cer": 41.25,
-        "normalized_wer": 36.2,
-        "normalized_cer": 33.29,
+        "raw_wer": 26.61,
+        "raw_cer": 20.9,
+        "normalized_wer": 10.96,
+        "normalized_cer": 9.68,
         "raw_wer_details": {
-          "substitutions": 49,
-          "deletions": 189,
-          "insertions": 0,
-          "hits": 273,
+          "substitutions": 71,
+          "deletions": 30,
+          "insertions": 35,
+          "hits": 410,
           "total_words": 511,
-          "wer": 46.58
+          "wer": 26.61
         },
         "norm_wer_details": {
           "substitutions": 19,
-          "deletions": 166,
-          "insertions": 0,
-          "hits": 326,
+          "deletions": 0,
+          "insertions": 37,
+          "hits": 492,
           "total_words": 511,
-          "wer": 36.2
+          "wer": 10.96
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 27.39
+      "delta_wer": 2.15
     },
     "S050": {
       "session_id": "S050",
@@ -930,29 +930,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 34.78,
-        "raw_cer": 28.1,
-        "normalized_wer": 7.11,
-        "normalized_cer": 4.67,
+        "raw_wer": 34.39,
+        "raw_cer": 28.47,
+        "normalized_wer": 7.51,
+        "normalized_cer": 4.54,
         "raw_wer_details": {
-          "substitutions": 52,
+          "substitutions": 51,
           "deletions": 35,
           "insertions": 1,
-          "hits": 166,
+          "hits": 167,
           "total_words": 253,
-          "wer": 34.78
+          "wer": 34.39
         },
         "norm_wer_details": {
-          "substitutions": 16,
+          "substitutions": 17,
           "deletions": 1,
           "insertions": 1,
-          "hits": 236,
+          "hits": 235,
           "total_words": 253,
-          "wer": 7.11
+          "wer": 7.51
         }
       },
       "winner_wer": "whisper_turbo",
-      "delta_wer": -5.54
+      "delta_wer": -5.14
     },
     "S054": {
       "session_id": "S054",
@@ -980,9 +980,9 @@
       },
       "whisper_turbo": {
         "raw_wer": 24.25,
-        "raw_cer": 19.86,
-        "normalized_wer": 1.87,
-        "normalized_cer": 0.82,
+        "raw_cer": 20.2,
+        "normalized_wer": 1.12,
+        "normalized_cer": 0.59,
         "raw_wer_details": {
           "substitutions": 34,
           "deletions": 31,
@@ -992,16 +992,16 @@
           "wer": 24.25
         },
         "norm_wer_details": {
-          "substitutions": 5,
+          "substitutions": 3,
           "deletions": 0,
           "insertions": 0,
-          "hits": 263,
+          "hits": 265,
           "total_words": 268,
-          "wer": 1.87
+          "wer": 1.12
         }
       },
       "winner_wer": "whisper_turbo",
-      "delta_wer": -2.61
+      "delta_wer": -3.36
     },
     "S058": {
       "session_id": "S058",
@@ -1028,29 +1028,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 67.73,
-        "raw_cer": 61.17,
-        "normalized_wer": 47.73,
-        "normalized_cer": 48.37,
+        "raw_wer": 43.2,
+        "raw_cer": 33.42,
+        "normalized_wer": 13.07,
+        "normalized_cer": 12.66,
         "raw_wer_details": {
-          "substitutions": 136,
-          "deletions": 39,
-          "insertions": 79,
-          "hits": 200,
+          "substitutions": 90,
+          "deletions": 53,
+          "insertions": 19,
+          "hits": 232,
           "total_words": 375,
-          "wer": 67.73
+          "wer": 43.2
         },
         "norm_wer_details": {
-          "substitutions": 77,
+          "substitutions": 7,
           "deletions": 4,
-          "insertions": 98,
-          "hits": 294,
+          "insertions": 38,
+          "hits": 364,
           "total_words": 375,
-          "wer": 47.73
+          "wer": 13.07
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 39.73
+      "delta_wer": 5.07
     },
     "S059": {
       "session_id": "S059",
@@ -1077,17 +1077,17 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 20.51,
-        "raw_cer": 16.77,
+        "raw_wer": 21.54,
+        "raw_cer": 17.08,
         "normalized_wer": 5.13,
-        "normalized_cer": 3.06,
+        "normalized_cer": 2.9,
         "raw_wer_details": {
-          "substitutions": 28,
+          "substitutions": 30,
           "deletions": 12,
           "insertions": 0,
-          "hits": 155,
+          "hits": 153,
           "total_words": 195,
-          "wer": 20.51
+          "wer": 21.54
         },
         "norm_wer_details": {
           "substitutions": 8,
@@ -1126,29 +1126,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 27.91,
-        "raw_cer": 20.87,
-        "normalized_wer": 2.33,
-        "normalized_cer": 1.22,
+        "raw_wer": 74.03,
+        "raw_cer": 72.17,
+        "normalized_wer": 66.67,
+        "normalized_cer": 66.34,
         "raw_wer_details": {
-          "substitutions": 35,
-          "deletions": 37,
+          "substitutions": 18,
+          "deletions": 173,
           "insertions": 0,
-          "hits": 186,
+          "hits": 67,
           "total_words": 258,
-          "wer": 27.91
+          "wer": 74.03
         },
         "norm_wer_details": {
-          "substitutions": 3,
-          "deletions": 3,
+          "substitutions": 9,
+          "deletions": 163,
           "insertions": 0,
-          "hits": 252,
+          "hits": 86,
           "total_words": 258,
-          "wer": 2.33
+          "wer": 66.67
         }
       },
-      "winner_wer": "whisper_turbo",
-      "delta_wer": -1.16
+      "winner_wer": "phowhisper",
+      "delta_wer": 63.18
     },
     "S075": {
       "session_id": "S075",
@@ -1175,29 +1175,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 41.5,
-        "raw_cer": 35.8,
-        "normalized_wer": 25.16,
-        "normalized_cer": 23.71,
+        "raw_wer": 25.16,
+        "raw_cer": 18.05,
+        "normalized_wer": 4.25,
+        "normalized_cer": 2.53,
         "raw_wer_details": {
-          "substitutions": 49,
-          "deletions": 78,
-          "insertions": 0,
-          "hits": 179,
-          "total_words": 306,
-          "wer": 41.5
-        },
-        "norm_wer_details": {
-          "substitutions": 16,
-          "deletions": 61,
+          "substitutions": 54,
+          "deletions": 23,
           "insertions": 0,
           "hits": 229,
           "total_words": 306,
           "wer": 25.16
+        },
+        "norm_wer_details": {
+          "substitutions": 13,
+          "deletions": 0,
+          "insertions": 0,
+          "hits": 293,
+          "total_words": 306,
+          "wer": 4.25
         }
       },
-      "winner_wer": "phowhisper",
-      "delta_wer": 18.3
+      "winner_wer": "whisper_turbo",
+      "delta_wer": -2.61
     },
     "S076": {
       "session_id": "S076",
@@ -1224,29 +1224,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 17.32,
-        "raw_cer": 10.97,
-        "normalized_wer": 9.94,
-        "normalized_cer": 5.7,
+        "raw_wer": 16.76,
+        "raw_cer": 10.8,
+        "normalized_wer": 8.84,
+        "normalized_cer": 5.33,
         "raw_wer_details": {
-          "substitutions": 21,
+          "substitutions": 20,
           "deletions": 9,
           "insertions": 1,
-          "hits": 149,
+          "hits": 150,
           "total_words": 179,
-          "wer": 17.32
+          "wer": 16.76
         },
         "norm_wer_details": {
-          "substitutions": 10,
+          "substitutions": 8,
           "deletions": 5,
           "insertions": 3,
-          "hits": 166,
+          "hits": 168,
           "total_words": 181,
-          "wer": 9.94
+          "wer": 8.84
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 2.21
+      "delta_wer": 1.11
     },
     "S077": {
       "session_id": "S077",
@@ -1273,29 +1273,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 21.65,
-        "raw_cer": 15.06,
-        "normalized_wer": 5.64,
-        "normalized_cer": 3.63,
+        "raw_wer": 23.71,
+        "raw_cer": 16.16,
+        "normalized_wer": 6.15,
+        "normalized_cer": 3.8,
         "raw_wer_details": {
-          "substitutions": 29,
-          "deletions": 13,
+          "substitutions": 32,
+          "deletions": 14,
           "insertions": 0,
-          "hits": 152,
+          "hits": 148,
           "total_words": 194,
-          "wer": 21.65
+          "wer": 23.71
         },
         "norm_wer_details": {
-          "substitutions": 4,
+          "substitutions": 5,
           "deletions": 4,
           "insertions": 3,
-          "hits": 187,
+          "hits": 186,
           "total_words": 195,
-          "wer": 5.64
+          "wer": 6.15
         }
       },
       "winner_wer": "whisper_turbo",
-      "delta_wer": -3.59
+      "delta_wer": -3.08
     },
     "S078": {
       "session_id": "S078",
@@ -1322,29 +1322,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 38.38,
-        "raw_cer": 30.97,
-        "normalized_wer": 2.02,
-        "normalized_cer": 2.52,
+        "raw_wer": 40.4,
+        "raw_cer": 32.78,
+        "normalized_wer": 4.04,
+        "normalized_cer": 5.05,
         "raw_wer_details": {
           "substitutions": 32,
-          "deletions": 44,
+          "deletions": 48,
           "insertions": 0,
-          "hits": 122,
+          "hits": 118,
           "total_words": 198,
-          "wer": 38.38
+          "wer": 40.4
         },
         "norm_wer_details": {
-          "substitutions": 0,
-          "deletions": 0,
+          "substitutions": 1,
+          "deletions": 3,
           "insertions": 4,
-          "hits": 198,
+          "hits": 194,
           "total_words": 198,
-          "wer": 2.02
+          "wer": 4.04
         }
       },
       "winner_wer": "whisper_turbo",
-      "delta_wer": -4.04
+      "delta_wer": -2.02
     },
     "S087": {
       "session_id": "S087",
@@ -1371,29 +1371,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 43.32,
-        "raw_cer": 36.14,
-        "normalized_wer": 25.41,
-        "normalized_cer": 19.62,
+        "raw_wer": 33.55,
+        "raw_cer": 25.31,
+        "normalized_wer": 6.19,
+        "normalized_cer": 1.31,
         "raw_wer_details": {
-          "substitutions": 43,
-          "deletions": 90,
+          "substitutions": 52,
+          "deletions": 51,
           "insertions": 0,
-          "hits": 174,
+          "hits": 204,
           "total_words": 307,
-          "wer": 43.32
+          "wer": 33.55
         },
         "norm_wer_details": {
-          "substitutions": 16,
-          "deletions": 62,
+          "substitutions": 10,
+          "deletions": 9,
           "insertions": 0,
-          "hits": 229,
+          "hits": 288,
           "total_words": 307,
-          "wer": 25.41
+          "wer": 6.19
         }
       },
-      "winner_wer": "phowhisper",
-      "delta_wer": 18.9
+      "winner_wer": "whisper_turbo",
+      "delta_wer": -0.32
     },
     "S090": {
       "session_id": "S090",
@@ -1420,29 +1420,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 56.8,
-        "raw_cer": 48.37,
-        "normalized_wer": 47.96,
-        "normalized_cer": 43.08,
+        "raw_wer": 27.72,
+        "raw_cer": 19.89,
+        "normalized_wer": 14.63,
+        "normalized_cer": 10.59,
         "raw_wer_details": {
-          "substitutions": 90,
-          "deletions": 244,
-          "insertions": 0,
-          "hits": 254,
+          "substitutions": 102,
+          "deletions": 22,
+          "insertions": 39,
+          "hits": 464,
           "total_words": 588,
-          "wer": 56.8
+          "wer": 27.72
         },
         "norm_wer_details": {
-          "substitutions": 42,
-          "deletions": 240,
-          "insertions": 0,
-          "hits": 306,
+          "substitutions": 32,
+          "deletions": 14,
+          "insertions": 40,
+          "hits": 542,
           "total_words": 588,
-          "wer": 47.96
+          "wer": 14.63
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 40.14
+      "delta_wer": 6.81
     },
     "S093": {
       "session_id": "S093",
@@ -1469,29 +1469,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 39.68,
-        "raw_cer": 31.85,
-        "normalized_wer": 19.35,
-        "normalized_cer": 14.23,
+        "raw_wer": 32.9,
+        "raw_cer": 22.87,
+        "normalized_wer": 7.42,
+        "normalized_cer": 1.28,
         "raw_wer_details": {
-          "substitutions": 35,
-          "deletions": 88,
+          "substitutions": 40,
+          "deletions": 62,
           "insertions": 0,
-          "hits": 187,
+          "hits": 208,
           "total_words": 310,
-          "wer": 39.68
+          "wer": 32.9
         },
         "norm_wer_details": {
-          "substitutions": 8,
-          "deletions": 52,
+          "substitutions": 7,
+          "deletions": 16,
           "insertions": 0,
-          "hits": 250,
+          "hits": 287,
           "total_words": 310,
-          "wer": 19.35
+          "wer": 7.42
         }
       },
-      "winner_wer": "phowhisper",
-      "delta_wer": 8.7
+      "winner_wer": "whisper_turbo",
+      "delta_wer": -3.23
     },
     "S108": {
       "session_id": "S108",
@@ -1519,28 +1519,28 @@
       },
       "whisper_turbo": {
         "raw_wer": 22.96,
-        "raw_cer": 19.21,
-        "normalized_wer": 4.0,
-        "normalized_cer": 1.55,
+        "raw_cer": 18.84,
+        "normalized_wer": 3.85,
+        "normalized_cer": 1.46,
         "raw_wer_details": {
-          "substitutions": 79,
-          "deletions": 76,
+          "substitutions": 83,
+          "deletions": 72,
           "insertions": 0,
           "hits": 520,
           "total_words": 675,
           "wer": 22.96
         },
         "norm_wer_details": {
-          "substitutions": 17,
+          "substitutions": 16,
           "deletions": 10,
           "insertions": 0,
-          "hits": 648,
+          "hits": 649,
           "total_words": 675,
-          "wer": 4.0
+          "wer": 3.85
         }
       },
       "winner_wer": "whisper_turbo",
-      "delta_wer": -0.74
+      "delta_wer": -0.89
     },
     "S121": {
       "session_id": "S121",
@@ -1567,29 +1567,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 22.07,
-        "raw_cer": 16.64,
-        "normalized_wer": 8.11,
-        "normalized_cer": 4.66,
+        "raw_wer": 26.58,
+        "raw_cer": 19.89,
+        "normalized_wer": 12.61,
+        "normalized_cer": 8.01,
         "raw_wer_details": {
-          "substitutions": 35,
-          "deletions": 14,
+          "substitutions": 41,
+          "deletions": 18,
           "insertions": 0,
-          "hits": 173,
+          "hits": 163,
           "total_words": 222,
-          "wer": 22.07
+          "wer": 26.58
         },
         "norm_wer_details": {
-          "substitutions": 12,
-          "deletions": 6,
+          "substitutions": 18,
+          "deletions": 10,
           "insertions": 0,
-          "hits": 204,
+          "hits": 194,
           "total_words": 222,
-          "wer": 8.11
+          "wer": 12.61
         }
       },
       "winner_wer": "whisper_turbo",
-      "delta_wer": -8.56
+      "delta_wer": -4.06
     },
     "S122": {
       "session_id": "S122",
@@ -1616,29 +1616,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 41.08,
-        "raw_cer": 34.83,
-        "normalized_wer": 26.11,
-        "normalized_cer": 22.37,
+        "raw_wer": 29.62,
+        "raw_cer": 23.72,
+        "normalized_wer": 7.64,
+        "normalized_cer": 5.31,
         "raw_wer_details": {
-          "substitutions": 49,
-          "deletions": 80,
+          "substitutions": 53,
+          "deletions": 40,
           "insertions": 0,
-          "hits": 185,
+          "hits": 221,
           "total_words": 314,
-          "wer": 41.08
+          "wer": 29.62
         },
         "norm_wer_details": {
-          "substitutions": 24,
-          "deletions": 58,
+          "substitutions": 17,
+          "deletions": 7,
           "insertions": 0,
-          "hits": 232,
+          "hits": 290,
           "total_words": 314,
-          "wer": 26.11
+          "wer": 7.64
         }
       },
-      "winner_wer": "phowhisper",
-      "delta_wer": 14.65
+      "winner_wer": "whisper_turbo",
+      "delta_wer": -3.82
     },
     "S123": {
       "session_id": "S123",
@@ -1665,29 +1665,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 24.39,
-        "raw_cer": 16.15,
-        "normalized_wer": 5.28,
-        "normalized_cer": 1.41,
+        "raw_wer": 26.83,
+        "raw_cer": 18.39,
+        "normalized_wer": 6.91,
+        "normalized_cer": 2.96,
         "raw_wer_details": {
-          "substitutions": 33,
-          "deletions": 27,
+          "substitutions": 36,
+          "deletions": 30,
           "insertions": 0,
-          "hits": 186,
+          "hits": 180,
           "total_words": 246,
-          "wer": 24.39
+          "wer": 26.83
         },
         "norm_wer_details": {
-          "substitutions": 6,
-          "deletions": 7,
+          "substitutions": 8,
+          "deletions": 9,
           "insertions": 0,
-          "hits": 233,
+          "hits": 229,
           "total_words": 246,
-          "wer": 5.28
+          "wer": 6.91
         }
       },
       "winner_wer": "whisper_turbo",
-      "delta_wer": -4.88
+      "delta_wer": -3.25
     },
     "S124": {
       "session_id": "S124",
@@ -1714,17 +1714,17 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 22.78,
-        "raw_cer": 13.7,
+        "raw_wer": 23.04,
+        "raw_cer": 13.95,
         "normalized_wer": 8.35,
-        "normalized_cer": 2.28,
+        "normalized_cer": 2.62,
         "raw_wer_details": {
-          "substitutions": 48,
-          "deletions": 42,
+          "substitutions": 50,
+          "deletions": 41,
           "insertions": 0,
-          "hits": 305,
+          "hits": 304,
           "total_words": 395,
-          "wer": 22.78
+          "wer": 23.04
         },
         "norm_wer_details": {
           "substitutions": 16,
@@ -1764,9 +1764,9 @@
       },
       "whisper_turbo": {
         "raw_wer": 23.99,
-        "raw_cer": 17.04,
-        "normalized_wer": 3.32,
-        "normalized_cer": 0.88,
+        "raw_cer": 16.93,
+        "normalized_wer": 3.69,
+        "normalized_cer": 0.99,
         "raw_wer_details": {
           "substitutions": 36,
           "deletions": 29,
@@ -1776,16 +1776,16 @@
           "wer": 23.99
         },
         "norm_wer_details": {
-          "substitutions": 3,
+          "substitutions": 4,
           "deletions": 6,
           "insertions": 0,
-          "hits": 262,
+          "hits": 261,
           "total_words": 271,
-          "wer": 3.32
+          "wer": 3.69
         }
       },
       "winner_wer": "whisper_turbo",
-      "delta_wer": -1.85
+      "delta_wer": -1.48
     },
     "S126": {
       "session_id": "S126",
@@ -1812,29 +1812,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 23.94,
-        "raw_cer": 16.76,
-        "normalized_wer": 7.55,
-        "normalized_cer": 2.3,
+        "raw_wer": 22.65,
+        "raw_cer": 16.48,
+        "normalized_wer": 6.81,
+        "normalized_cer": 2.0,
         "raw_wer_details": {
-          "substitutions": 69,
+          "substitutions": 62,
           "deletions": 61,
           "insertions": 0,
-          "hits": 413,
+          "hits": 420,
           "total_words": 543,
-          "wer": 23.94
+          "wer": 22.65
         },
         "norm_wer_details": {
-          "substitutions": 25,
+          "substitutions": 21,
           "deletions": 16,
           "insertions": 0,
-          "hits": 502,
+          "hits": 506,
           "total_words": 543,
-          "wer": 7.55
+          "wer": 6.81
         }
       },
       "winner_wer": "whisper_turbo",
-      "delta_wer": -0.74
+      "delta_wer": -1.48
     },
     "S130": {
       "session_id": "S130",
@@ -1861,29 +1861,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 41.82,
-        "raw_cer": 37.14,
-        "normalized_wer": 16.36,
-        "normalized_cer": 14.12,
+        "raw_wer": 72.73,
+        "raw_cer": 68.68,
+        "normalized_wer": 44.09,
+        "normalized_cer": 45.79,
         "raw_wer_details": {
-          "substitutions": 72,
-          "deletions": 112,
-          "insertions": 0,
-          "hits": 256,
+          "substitutions": 76,
+          "deletions": 73,
+          "insertions": 171,
+          "hits": 291,
           "total_words": 440,
-          "wer": 41.82
+          "wer": 72.73
         },
         "norm_wer_details": {
-          "substitutions": 22,
-          "deletions": 50,
-          "insertions": 0,
-          "hits": 368,
+          "substitutions": 12,
+          "deletions": 5,
+          "insertions": 177,
+          "hits": 423,
           "total_words": 440,
-          "wer": 16.36
+          "wer": 44.09
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 2.27
+      "delta_wer": 30.0
     },
     "S131": {
       "session_id": "S131",
@@ -1910,29 +1910,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 46.68,
-        "raw_cer": 37.44,
-        "normalized_wer": 26.78,
-        "normalized_cer": 24.06,
+        "raw_wer": 35.14,
+        "raw_cer": 25.42,
+        "normalized_wer": 8.11,
+        "normalized_cer": 7.01,
         "raw_wer_details": {
-          "substitutions": 57,
-          "deletions": 133,
-          "insertions": 0,
-          "hits": 217,
+          "substitutions": 65,
+          "deletions": 77,
+          "insertions": 1,
+          "hits": 265,
           "total_words": 407,
-          "wer": 46.68
+          "wer": 35.14
         },
         "norm_wer_details": {
-          "substitutions": 21,
-          "deletions": 88,
-          "insertions": 0,
-          "hits": 298,
+          "substitutions": 8,
+          "deletions": 24,
+          "insertions": 1,
+          "hits": 375,
           "total_words": 407,
-          "wer": 26.78
+          "wer": 8.11
         }
       },
-      "winner_wer": "phowhisper",
-      "delta_wer": 18.43
+      "winner_wer": "whisper_turbo",
+      "delta_wer": -0.24
     },
     "S133": {
       "session_id": "S133",
@@ -1959,29 +1959,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 22.39,
-        "raw_cer": 18.09,
-        "normalized_wer": 5.02,
-        "normalized_cer": 5.03,
+        "raw_wer": 27.41,
+        "raw_cer": 22.86,
+        "normalized_wer": 13.13,
+        "normalized_cer": 12.31,
         "raw_wer_details": {
-          "substitutions": 32,
-          "deletions": 26,
-          "insertions": 0,
-          "hits": 201,
+          "substitutions": 39,
+          "deletions": 18,
+          "insertions": 14,
+          "hits": 202,
           "total_words": 259,
-          "wer": 22.39
+          "wer": 27.41
         },
         "norm_wer_details": {
-          "substitutions": 4,
-          "deletions": 9,
-          "insertions": 0,
+          "substitutions": 5,
+          "deletions": 8,
+          "insertions": 21,
           "hits": 246,
           "total_words": 259,
-          "wer": 5.02
+          "wer": 13.13
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 1.16
+      "delta_wer": 9.27
     },
     "S137": {
       "session_id": "S137",
@@ -2008,29 +2008,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 23.62,
-        "raw_cer": 14.96,
-        "normalized_wer": 3.02,
-        "normalized_cer": 1.11,
+        "raw_wer": 23.12,
+        "raw_cer": 15.11,
+        "normalized_wer": 2.51,
+        "normalized_cer": 0.79,
         "raw_wer_details": {
-          "substitutions": 30,
-          "deletions": 17,
+          "substitutions": 28,
+          "deletions": 18,
           "insertions": 0,
-          "hits": 152,
+          "hits": 153,
           "total_words": 199,
-          "wer": 23.62
+          "wer": 23.12
         },
         "norm_wer_details": {
-          "substitutions": 6,
-          "deletions": 0,
+          "substitutions": 3,
+          "deletions": 2,
           "insertions": 0,
-          "hits": 193,
+          "hits": 194,
           "total_words": 199,
-          "wer": 3.02
+          "wer": 2.51
         }
       },
       "winner_wer": "whisper_turbo",
-      "delta_wer": -0.5
+      "delta_wer": -1.01
     },
     "S143": {
       "session_id": "S143",
@@ -2057,29 +2057,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 23.71,
-        "raw_cer": 16.75,
-        "normalized_wer": 0.43,
-        "normalized_cer": 0.14,
+        "raw_wer": 24.57,
+        "raw_cer": 17.02,
+        "normalized_wer": 1.72,
+        "normalized_cer": 0.54,
         "raw_wer_details": {
-          "substitutions": 31,
+          "substitutions": 32,
           "deletions": 24,
-          "insertions": 0,
-          "hits": 177,
+          "insertions": 1,
+          "hits": 176,
           "total_words": 232,
-          "wer": 23.71
+          "wer": 24.57
         },
         "norm_wer_details": {
-          "substitutions": 1,
+          "substitutions": 3,
           "deletions": 0,
-          "insertions": 0,
-          "hits": 231,
+          "insertions": 1,
+          "hits": 229,
           "total_words": 232,
-          "wer": 0.43
+          "wer": 1.72
         }
       },
       "winner_wer": "whisper_turbo",
-      "delta_wer": -3.88
+      "delta_wer": -2.59
     },
     "S144": {
       "session_id": "S144",
@@ -2106,29 +2106,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 34.4,
-        "raw_cer": 29.19,
-        "normalized_wer": 12.88,
-        "normalized_cer": 12.15,
+        "raw_wer": 37.58,
+        "raw_cer": 31.98,
+        "normalized_wer": 21.12,
+        "normalized_cer": 19.43,
         "raw_wer_details": {
-          "substitutions": 81,
-          "deletions": 178,
+          "substitutions": 87,
+          "deletions": 196,
           "insertions": 0,
-          "hits": 494,
+          "hits": 470,
           "total_words": 753,
-          "wer": 34.4
+          "wer": 37.58
         },
         "norm_wer_details": {
-          "substitutions": 10,
-          "deletions": 84,
-          "insertions": 3,
-          "hits": 659,
+          "substitutions": 26,
+          "deletions": 132,
+          "insertions": 1,
+          "hits": 595,
           "total_words": 753,
-          "wer": 12.88
+          "wer": 21.12
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 6.64
+      "delta_wer": 14.88
     },
     "S146": {
       "session_id": "S146",
@@ -2155,29 +2155,29 @@
         }
       },
       "whisper_turbo": {
-        "raw_wer": 47.93,
-        "raw_cer": 39.8,
-        "normalized_wer": 18.92,
-        "normalized_cer": 14.58,
+        "raw_wer": 51.53,
+        "raw_cer": 41.4,
+        "normalized_wer": 25.59,
+        "normalized_cer": 23.59,
         "raw_wer_details": {
-          "substitutions": 103,
-          "deletions": 163,
-          "insertions": 0,
-          "hits": 289,
+          "substitutions": 157,
+          "deletions": 88,
+          "insertions": 41,
+          "hits": 310,
           "total_words": 555,
-          "wer": 47.93
+          "wer": 51.53
         },
         "norm_wer_details": {
-          "substitutions": 38,
-          "deletions": 67,
-          "insertions": 0,
-          "hits": 450,
+          "substitutions": 44,
+          "deletions": 27,
+          "insertions": 71,
+          "hits": 484,
           "total_words": 555,
-          "wer": 18.92
+          "wer": 25.59
         }
       },
       "winner_wer": "phowhisper",
-      "delta_wer": 6.85
+      "delta_wer": 13.52
     }
   }
 }

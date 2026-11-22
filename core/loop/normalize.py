@@ -16,7 +16,7 @@ Vietnamese chat well; a wrong rewrite is worse than none.
 
 # One function for both channels (chat text and ASR transcripts), in this order:
 # teencode (rules here) -> core.normalization (core.speech ITN for money / phone / order id / date / time /
-# area / COD / product names, domain correction, phonetic entity matching, literal checks)
+# area / COD / product names, rule-based domain correction, literal checks)
 # -> remaining number words -> units (`m²` -> `m2`). Callers run it BEFORE PII redaction, so a phone said in
 # words ("không chín một bảy...") becomes digits and gets masked.
 """
@@ -180,7 +180,7 @@ def _units(text: str) -> str:
 @lru_cache(maxsize=1)
 def _pipeline():
     """core.normalization.TextNormalizer, built once without seq2seq model.
-    The pipeline runs deterministic ITN, Domain Correction, and Phonetic Entity Matching."""
+    The pipeline runs deterministic ITN and Rule-based Domain Correction."""
     from core.normalization.config import NormalizationConfig
     from core.normalization.normalizer import TextNormalizer
 

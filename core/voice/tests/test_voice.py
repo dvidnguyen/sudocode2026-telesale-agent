@@ -157,8 +157,8 @@ def test_asr_dot_runs_are_stripped():
 
 
 def test_token_cap_follows_utterance_length():
-    from core.voice.asr import token_cap
-    assert token_cap(2.7) == 37 and token_cap(0.3) == 24 and token_cap(60) == 160
+    from core.voice.asr import LIVE_MAX_NEW_TOKENS, token_cap
+    assert token_cap(2.7) == 37 and token_cap(0.3) == 24 and token_cap(60) == LIVE_MAX_NEW_TOKENS
 
 
 def test_blank_pieces_are_not_spoken():

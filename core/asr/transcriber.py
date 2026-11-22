@@ -73,7 +73,7 @@ class WhisperTurboTranscriber(BaseTranscriber):
                 chunking["chunk_length_s"] = self.config.chunk_length_s
                 if hasattr(self.config, "stride_length_s") and self.config.stride_length_s > 0:
                     chunking["stride_length_s"] = (
-                        (self.config.stride_length_s, self.config.stride_length_s / 2.0)
+                        (self.config.stride_length_s, self.config.stride_length_s)
                         if isinstance(self.config.stride_length_s, (int, float))
                         else self.config.stride_length_s
                     )
@@ -82,6 +82,8 @@ class WhisperTurboTranscriber(BaseTranscriber):
             gen_kwargs: dict[str, Any] = {
                 "language": self.config.language,
                 "task": "transcribe",
+                # A hallucinated phrase in one chunk should not bias the next.
+                "condition_on_prev_tokens": False,
                 **({"max_new_tokens": self.config.max_new_tokens} if self.config.max_new_tokens > 0 else {}),
             }
             if initial_prompt:

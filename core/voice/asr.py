@@ -17,16 +17,20 @@ from dataclasses import dataclass, replace
 from core.asr.config import ASRConfig
 from core.asr.service import ASRService
 
-# Lines Whisper-family models invent on silence / noise (subtitle credits seen in their training data).
+# Known subtitle-credit phrases that Whisper sometimes inserts at pauses. Keep the
+# match bounded to the credit itself so speech immediately after it survives.
 _HALLUCINATIONS = re.compile(
-    r"(?:hãy\s+(?:subscribe|đăng\s*ký)\s+(?:cho\s+)?kênh[^\n.!?]*|"
-    r"(?:hãy\s+)?(?:like\s+và\s+subscribe|subscribe|đăng\s*ký)[^\n.!?]*|"
-    r"(?:cho\s+kênh\s+|kênh\s+)?ghiền\s+mì\s+gõ[^\n.!?]*|"
-    r"cảm\s+ơn\s+các\s+bạn\s+đã\s+(?:theo\s+dõi|xem)[^\n.!?]*|"
-    r"phụ\s+đề\s+(?:được\s+thực\s+hiện|bởi)[^\n.!?]*|"
-    r"hẹn\s+gặp\s+lại\s+các\s+bạn[^\n.!?]*|"
-    r"để\s+không\s+bỏ\s+lỡ\s+những\s+video\s+hấp\s+dẫn[^\n.!?]*)"
-    r"(?:[.!?…]+|\s*$)",
+    r"(?:hãy\s+subscribe\s+cho\s+kênh\s+[^.!?\n]{1,100}?"
+    r"để\s+không\s+bỏ\s+lỡ\s+những\s+video\s+hấp\s+dẫn|"
+    r"hãy\s+đăng\s*ký\s+cho\s+kênh\s+[^.!?\n]{1,100}?"
+    r"để\s+không\s+bỏ\s+lỡ\s+những\s+video\s+hấp\s+dẫn|"
+    r"(?:hãy\s+)?(?:like\s+và\s+)?subscribe\s+cho\s+kênh\s+ghiền\s+mì\s+gõ|"
+    r"(?:cho\s+kênh\s+|kênh\s+)?ghiền\s+mì\s+gõ|"
+    r"cảm\s+ơn\s+các\s+bạn\s+đã\s+(?:theo\s+dõi(?:\s+video\s+của\s+chúng\s+tôi)?|xem)|"
+    r"phụ\s+đề\s+(?:được\s+thực\s+hiện|bởi)|"
+    r"hẹn\s+gặp\s+lại\s+các\s+bạn|"
+    r"để\s+không\s+bỏ\s+lỡ\s+những\s+video\s+hấp\s+dẫn)"
+    r"(?:[.!?…]+)?",
     re.IGNORECASE,
 )
 

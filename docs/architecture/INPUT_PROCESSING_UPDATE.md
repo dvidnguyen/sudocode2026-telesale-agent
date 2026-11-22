@@ -39,7 +39,7 @@ flowchart TD
         N1["TẦNG 1: Basic Cleanup & ASR Hallucination Filter<br/>• Khử vòng lặp từ lặp vô tận (nhẫn nhẫn...)<br/>• Xóa ký tự rác đuôi âm thanh (a... t. t. t.)"]
         N1 --> N2["TẦNG 2: Guarded Teencode & Chat Slang<br/>• Giải nghĩa teencode (ko, bn, đc, sp, ib)<br/>• Bảo vệ từ viết tắt kỹ thuật (DC, USB, COD)"]
         N2 --> N3["TẦNG 3: Colloquial Speech ITN<br/>• Số tiền nói tắt (bốn triệu tám chín mươi -> 4.890.000đ)<br/>• Thanh toán COD (seo đê, seo đen, thanh toán co, khi nhận hàng)<br/>• Mã đơn hàng (ô đê, ồ đê, ô d, mã đọc từng số)<br/>• Ngày tháng, giờ 24h, diện tích m2, SĐT đọc bằng chữ"]
-        N3 --> N4["TẦNG 4: Domain & Phonetic Entity Alignment (Hybrid Tier 2)<br/>• Khớp âm vị 17 dòng SKU Catalog (AirPure, Karofi, Xiaomi, HikePro...)<br/>• Chuẩn hóa size quần áo / giày dép (sai mờ -> size M, sai ba tám -> size 38)"]
+        N3 --> N4["TẦNG 4: Rule-based Domain & Entity Alignment<br/>• Map chính xác 17 dòng SKU Catalog (AirPure, Karofi, Xiaomi, HikePro...)<br/>• Chuẩn hóa size quần áo / giày dép (sai mờ -> size M, sai ba tám -> size 38)"]
         N4 --> N5["TẦNG 5: Number Words & Unit Canonicalization<br/>• Số từ thông thường còn sót (hai mươi tư tháng -> 24 tháng)<br/>• Quy chuẩn đơn vị (mét vuông, m² -> m2)"]
     end
 
@@ -88,7 +88,7 @@ if last_scale and last_scale >= 1_000_000:
 
 ---
 
-### 2.2. Khớp Âm Vị Toàn Diện Cho Toàn Bộ 17 Dòng Sản Phẩm Catalog (Phonetic Entity Alignment)
+### 2.2. Nhận Diện & Chuẩn Hóa Toàn Bộ 17 Dòng Sản Phẩm Catalog (Rule-based Domain Alignment)
 
 #### Vấn đề trước đây:
 PhoWhisper nhận dạng âm thanh theo nguyên tắc ngữ âm tiếng Việt, tạo ra các chuỗi phiên âm gần đúng nhưng khác hoàn toàn tên thương hiệu tiếng Anh trong Catalog:
@@ -177,73 +177,57 @@ def _clean_asr_noise(text: str) -> str:
 
 ---
 
-### 2.6. Kiến Trúc Phương Án A (Hybrid 2-Tier): Luật Chuẩn Xác & Phân Tích Âm Vị Fuzzy Độc Lập
+### 2.6. Định Hướng Kiến Trúc: Tinh Gọn 100% Rule-Based Deterministic Pipeline
 
-#### Điểm mấu chốt: Phân biệt giữa "Rule-based Mapping" và "Phonetic Analysis"
-Trước đây, việc thêm các biến thể như `"npx": "AirPure X"` hay `"sao mi": "Xiaomi"` trực tiếp vào `lexicon.json` thực chất chỉ là **Rule-based String Replacement** ($O(1)$ mapping theo chuỗi ký tự thô). Phương pháp này:
-- Nhanh nhưng tĩnh, không có khả năng khái quát hóa.
-- Hoàn toàn bất lực trước các lỗi phát âm chệch âm vị mới (out-of-vocabulary) từ ASR như `"sau mi"`, `"pan na sô ních"`, `"đô ga rô fi"`, `"zô ca rô pi"`.
-
-**Phương án A (Hybrid Architecture)** được triển khai nhằm phân định rạch ròi 2 tầng xử lý:
+Nhằm tối ưu hóa tốc độ, độ ổn định tuyệt đối và tránh các lỗi nhận diện mập mờ (false-positive) do so khớp mờ (fuzzy matching) gây ra, hệ thống áp dụng phương pháp **100% Rule-based Deterministic Normalization**:
 
 ```mermaid
 flowchart TD
-    Raw["Raw Text (từ ASR hoặc Chat)"] --> Tier1
+    Raw["Raw Text (từ ASR hoặc Chat)"] --> Stage1
 
-    subgraph Tier1["TẦNG 1: Fast-Path Rule-based & ITN (O(1))"]
-        T1_A["Speech ITN: Số tiền, Ngày tháng, Giờ, Diện tích, SĐT"]
-        T1_B["Thanh toán: COD, COD-0, xê ô đê, seo đê"]
-        T1_C["Thuật ngữ chuẩn xác từ Catalog & Lexicon chuẩn"]
+    subgraph Stage1["BƯỚC 1: Teencode & Basic Clean (Regex Rules)"]
+        S1_A["Giải nghĩa teencode thương mại điện tử (ko, bn, sp, ib)"]
+        S1_B["Khử ký tự rác ASR và vòng lặp từ lặp"]
     end
 
-    Tier1 --> Check{"Đã chuẩn hóa xong<br/>& từ có trong từ điển?"}
-    Check -- "Có (Standard Terms)" --> PII["PII Redaction & Output"]
-    Check -- "Không / Còn biến thể ASR lạ" --> Tier2
+    Stage1 --> Stage2
 
-    subgraph Tier2["TẦNG 2: Deep-Path Phonetic Fuzzy Matching Fallback"]
-        T2_G2P["1. Grapheme-to-Phoneme (G2P)<br/>Phân rã âm tiết: (Initial, Glide, Nucleus, Final, Tone)"]
-        T2_Dist["2. Sub-phoneme Proximity Distance<br/>Ma trận khoảng cách đặc trưng ngữ âm IPA & tiếng Việt"]
-        T2_Align["3. Multi-syllable Sequence Alignment<br/>So khớp chuỗi âm vị đa âm tiết & độ tương đồng mặt chữ"]
-        T2_Ctx["4. Context Scorer<br/>Tái xếp hạng theo Loại hàng (45%), Ý định (25%), Brand (30%)"]
-        T2_Gov["5. Alias Governance & Decision Engine<br/>• VERIFIED + High Margin -> AUTO_CORRECT<br/>• CANDIDATE (chưa xác minh) -> UNCERTAIN<br/>• REJECTED -> KEEP_ORIGINAL"]
-        T2_G2P --> T2_Dist --> T2_Align --> T2_Ctx --> T2_Gov
+    subgraph Stage2["BƯỚC 2: Deterministic Speech ITN (core/speech)"]
+        S2_A["Số tiền khẩu ngữ & chính quy (bốn triệu tám chín mươi -> 4.890.000đ)"]
+        S2_B["Mã đơn hàng, ngày tháng, giờ 24h, SĐT đọc bằng chữ"]
+        S2_C["Phương thức thanh toán COD, chuyển khoản"]
     end
 
-    Tier2 --> PII
+    Stage2 --> Stage3
+
+    subgraph Stage3["BƯỚC 3: Rule-based Domain Correction (core/normalization/domain.py)"]
+        S3_A["Bảng tra từ điển thương hiệu & biến thể ASR (asr_correction_map)"]
+        S3_B["Quy chuẩn kích cỡ thời trang (size M, size S, size 38)"]
+        S3_C["Quy chuẩn màu sắc sản phẩm theo ngữ cảnh"]
+    end
+
+    Stage3 --> PII["PII Redaction & LLM Agent"]
 ```
 
-#### Ma trận quy chuẩn quản trị thực thể (Alias Governance Matrix):
-
-| Cụm từ ASR | Thực thể dự kiến | Độ tương đồng âm vị | Trạng thái Governance | Quyết định hệ thống | Hành động xử lý |
-|---|---|:---:|:---:|:---:|---|
-| `sao mi` / `sau mi` | Xiaomi (Brand) | 1.00 / 0.95 | `VERIFIED` | `AUTO_CORRECT` | Tự động sửa thành `Xiaomi` |
-| `pan na sô ních` | Panasonic (Brand) | 0.98 | `VERIFIED` | `AUTO_CORRECT` | Tự động sửa thành `Panasonic` |
-| `e pi ích` | AirPure X (SKU) | 1.00 | `VERIFIED` | `AUTO_CORRECT` | Tự động sửa thành `AirPure X` |
-| `em bi ích` | AirPure X (SKU) | 0.88 | `CANDIDATE` | `UNCERTAIN` | Gắn cờ nghi vấn, yêu cầu xác nhận |
-| `npx` / `biaz` | AirPure X (SKU) | Biến thể viết tắt/lệch | `CANDIDATE` | `UNCERTAIN` | Không tự ý sửa, cần Agent hỏi lại |
-| `fps` | Không xác định | Thấp / Không đủ căn cứ | `REJECTED` | `KEEP_ORIGINAL` | Giữ nguyên văn bản gốc |
-| `hàng thật`, `bảo hành` | Từ ngữ thông thường | < 0.40 | None | `KEEP_ORIGINAL` | Không can thiệp, giữ nguyên |
-
-- **Tính cô lập thông qua Feature Flag:** Khi đặt `HARNESS_PHONETIC_ENTITY_MATCHING=off`, Tầng 2 hoàn toàn không can thiệp, bảo đảm 100% tính nguyên vẹn cho baseline. Kiểm thử `test_feature_flag_off_preserves_baseline` đạt chuẩn tuyệt đối.
+#### Lợi thế vượt trội của phương pháp Rule-based thuần túy:
+1. **Xác định tuyệt đối (100% Deterministic):** Không có tính bất định, không đoán mò sai lệch ngữ cảnh. Bất kỳ thay đổi nào cũng có thể kiểm soát và thêm/bớt ngay lập tức thông qua bảng tra cứu `lexicon.json` và `domain.py`.
+2. **Tốc độ xử lý siêu tốc ($O(1)$ Hash Map & Compiled Regex):** Thời gian xử lý toàn bộ pipeline chỉ mất **< 1 ms**, không tốn tài nguyên CPU/GPU so với các thuật toán phân tích âm vị (G2P/Phonetic alignment).
+3. **Dễ kiểm thử và bảo trì (Maintainability):** Mỗi quy tắc đều có unit test tương ứng trong `test_domain.py`, `test_tn.py`, `test_itn.py`, không xảy ra hiện tượng "sửa chỗ này hỏng chỗ khác" thường gặp ở các mô hình heuristic âm vị phức tạp.
 
 ---
 
-### 2.7. Quyết Định Kiến Trúc: Loại Bỏ Hoàn Toàn Model Seq2Seq (Yammdd)
+### 2.7. Quyết Định Kiến Trúc: Loại Bỏ Hoàn Toàn Model Seq2Seq (Yammdd) & Phonetic Fuzzy
 
-Theo yêu cầu chuẩn hóa kiến trúc sản xuất, **mô hình Seq2Seq `yammdd/vietnamese-error-correction` đã được loại bỏ hoàn toàn khỏi quy trình Normalization thời gian thực**, vì các căn cứ kỹ thuật sau:
+Theo yêu cầu chuẩn hóa kiến trúc sản xuất, **mô hình Seq2Seq `yammdd/vietnamese-error-correction` và module `phonetic matching` đã được loại bỏ hoàn toàn**, vì các căn cứ kỹ thuật sau:
 
 1. **Loại trừ rủi ro Hallucination & Làm lệch ngữ nghĩa (Semantic Corruption):**
-   - Khi chạy trên tin nhắn chat không dấu, mô hình có hiện tượng tự ý sinh từ tiêu cực hoặc đảo ngược ý nghĩa câu:
-     - *"lát có ai gọi"* $\rightarrow$ chèn từ tục tĩu / chửi thề.
-     - *"nghe máy"* $\rightarrow$ viết nhầm thành *"nghe mày"*.
-     - *"hẹn giờ tắt"* $\rightarrow$ đổi thành *"hẹn giờ tốt"* (đổi ngược hoàn toàn ý định khách hàng).
-     - *"bn kg"* $\rightarrow$ *"bao nhiêu không"* (mất đơn vị cân nặng kg).
-   - Agent LLM ở phía sau đã có khả năng đọc hiểu câu không dấu và teencode rất mạnh, không cần tới mô hình Seq2Seq trung gian dễ gây lỗi.
-2. **Triệt tiêu độ trễ suy luận trên CPU (Zero Neural Latency):**
-   - Loại bỏ mô hình nặng ~800 MB giúp tiết kiệm toàn bộ **1.5s – 2.5s** thời gian suy luận trên CPU cho mỗi lượt thoại, đưa tốc độ chuẩn hóa toàn trình về mức **< 1.2 ms**.
+   - Khi chạy trên tin nhắn chat không dấu, mô hình Seq2Seq có hiện tượng tự ý sinh từ tiêu cực hoặc đảo ngược ý nghĩa câu (*"nghe máy"* $\rightarrow$ *"nghe mày"*, *"hẹn giờ tắt"* $\rightarrow$ *"hẹn giờ tốt"*).
+   - Agent LLM ở phía sau đã có khả năng đọc hiểu câu không dấu và teencode rất mạnh, không cần tới mô hình trung gian dễ gây lỗi.
+2. **Triệt tiêu độ trễ suy luận trên CPU (Zero Latency):**
+   - Loại bỏ mô hình nặng ~800 MB và các thuật toán tính ma trận âm vị giúp đưa tốc độ chuẩn hóa toàn trình về mức tức thì **< 1 ms**.
 3. **Triển khai kiến trúc tinh gọn:**
-   - [core/loop/normalize.py](file:///d:/sudocode2026-telesale-agent/core/loop/normalize.py) khởi tạo `TextNormalizer(model=None)` thuần túy, bỏ toàn bộ cờ bật/tắt `HARNESS_NORMALIZATION_MODEL`.
-   - Toàn bộ việc nhận diện thực thể, thương hiệu và SKU lệch âm vị được đảm nhiệm chính xác và an toàn tuyệt đối bởi **Tầng 2: Phonetic G2P Entity Matching** kết hợp **Alias Governance** (`VERIFIED` / `CANDIDATE` / `REJECTED`).
+   - `core/loop/normalize.py` chạy pipeline deterministic rule-based thuần túy.
+   - Toàn bộ việc nhận diện thực thể, thương hiệu và SKU được đảm nhiệm chính xác và an toàn tuyệt đối bởi **Rule-based Domain Correction** và **Speech ITN**.
 
 ---
 

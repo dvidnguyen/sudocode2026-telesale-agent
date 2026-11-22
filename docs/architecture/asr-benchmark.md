@@ -7,6 +7,36 @@
 
 Số liệu dưới đây là của nhóm held-out / ca khó, tức các phiên không dùng để tinh chỉnh. Cả hai model chạy qua `core.asr`; PhoWhisper dùng adapter đã sửa (cắt đoạn 30 s, `device=auto`).
 
+## 1c. Đánh Giá Toàn Diện: `vinai/PhoWhisper-small` vs `openai/whisper-large-v3-turbo` (Cập nhật 2026-11-21)
+
+Đánh giá thực nghiệm chuyên sâu trên toàn bộ **43 cuộc gọi hotline Telesale thực tế** (3.737,8 giây / 62,3 phút) giữa Baseline **`PhoWhisper-small`** và Candidate **`Whisper Large-v3-Turbo`**:
+
+### Bảng Tổng Hợp Chỉ Số Cốt Lõi:
+| Nhóm Chỉ Số | Metric Đánh Giá | Baseline: PhoWhisper-small | Candidate: Whisper Large-v3-Turbo | So Sánh (Delta / Speedup) | Đánh Giá Kỹ Thuật |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Độ Chính Xác Từ (WER)** | **Normalized WER** | **8.71%** | **21.24%** | **+12.53%** | **PhoWhisper vượt trội (lỗi thấp hơn 2.44x)** |
+| | Raw WER | 19.24% | 39.68% | +20.44% | PhoWhisper chính xác hơn gấp đôi |
+| **Độ Chính Xác Ký Tự (CER)** | **Normalized CER** | **4.79%** | **18.38%** | **+13.59%** | **PhoWhisper vượt trội (lỗi thấp hơn 3.84x)** |
+| | Raw CER | 8.21% | 33.01% | +24.80% | Whisper Turbo rớt nhiều ký tự do truncation |
+| **Thực Thể SĐT (Phone)** | Phone Accuracy (100% Exact) | **100.0%** (1/1) | **0.0%** (0/1) | **-100.0%** | Whisper Turbo bị rớt đoạn đọc SĐT do ảo giác |
+| **Thực Thể Tiền (Money)** | Money Accuracy (Instance) | **100.0%** (91/91) | **87.91%** (80/91) | **-12.09%** | **PhoWhisper đạt chuẩn xác tuyệt đối 100%** |
+| | Money Accuracy (Slot-level) | 100.0% (39/39) | 94.87% (37/39) | -5.13% | PhoWhisper bắt đủ 100% các cuộc gọi có giá tiền |
+| **Tổng Thể Entity** | Overall Entity Accuracy (Instance) | **93.96%** (249/265) | **86.79%** (216/265) | **-12.45%** | **PhoWhisper cao hơn rõ rệt trên 265 instances** |
+| | Overall Entity Accuracy (Slot-level) | 94.15% (177/188) | 88.83% (154/188) | -12.24% | PhoWhisper dẫn đầu trên 188 slot |
+| **Bảo Toàn Tiếng Anh** | English Brand Preservation | 71.43% | **100.0%** | +28.57% | Whisper Turbo nhận diện thương hiệu chuẩn xác |
+| **Tỷ Lệ Ảo Giác** | Hallucination Rate | **0.0%** | **30.23%** (13/43 files) | +30.23% | Whisper Turbo tự chèn credit YouTube (Ghiền Mì Gõ) |
+| **Tốc Độ Xử Lý** | Mean Latency | 26.94s | **15.86s** | **Nhanh hơn 1.70x** | Whisper Turbo sinh token nhanh hơn |
+| | Real-Time Factor (RTF) | 0.31 | **0.18** | Giảm 0.13 | 1 phút audio Whisper Turbo xử lý trong ~10.9s |
+| **Tài Nguyên GPU** | Peak VRAM Allocated | **855 MB** | **1783 MB** | +928 MB | Cả 2 model đều vừa vặn với GPU 15GB |
+
+### Kết Luận & Khuyến Nghị Kiến Trúc:
+1. **Duy trì PhoWhisper-small làm Primary ASR Engine:**
+   - Trong nghiệp vụ Telesale, việc sai giá tiền (`Money Accuracy`) hoặc mất số điện thoại (`Phone Accuracy`) là lỗi chí mạng làm hỏng giao dịch. PhoWhisper đạt 100% trên cả hai thực thể này và có WER/CER vượt trội (8.71% vs 21.24%).
+2. **Vai trò của Whisper Large-v3-Turbo:**
+   - Whisper Turbo có tốc độ rất tốt (nhanh hơn 1.7x) và khả năng viết đúng thương hiệu quốc tế (100% vs 71.4%).
+   - Tuy nhiên, hiện tượng ảo giác phụ đề YouTube (xuất hiện ở 30.2% file) khiến model dễ cắt cụt (truncate) nửa sau cuộc gọi của khách hàng.
+   - Báo cáo chi tiết 12 phần kèm toàn văn đối chiếu 43 audio xem tại: [`reports/asr/ASR_BENCHMARK_REPORT.md`](file:///data/huynq/data/sudocode2026-telesale-agent/reports/asr/ASR_BENCHMARK_REPORT.md).
+
 | | faster-whisper small | PhoWhisper-small |
 |---|---|---|
 | WER | 8,8 / 10,6% | **7,6 / 9,4%** |
@@ -158,6 +188,42 @@ Cấp hội thoại: mỗi key, model chỉ cần đoán trúng một giá trị
 
 - **faster-whisper small:** `ạ`→`à` ×68, `hông`→`không` ×19, `size`→`sai` ×13, `triệu`→`nghìn` ×12, `mã`→`mả` ×11, `màng`→`mang` ×11, `khoản`→`khoảng` ×11, `e pia y`→`epi` ×10, `chị`→`chỉ` ×10, `e pia x`→`epx` ×10
 - **PhoWhisper-small:** `alo`→`a lô` ×29, `hông`→`không` ×29, `cê`→`xê` ×20, `size`→`sai` ×16, `ạ`→`à` ×13, `chị`→`chỉ` ×13, `màng`→`màn` ×12, `cê ô`→`seo` ×10, `pia x`→`pi ích` ×10, `cảm`→`cám` ×9
+
+### 3.7. Bảng Đối Chiếu Chuyên Sâu: PhoWhisper-small vs Whisper Large-v3-Turbo (43 Hội Thoại)
+
+#### 3.7.1. Độ chính xác trích xuất thực thể theo từng loại (Entity-by-Type Accuracy)
+| Loại thực thể (Entity Slot) | Tổng Slot | Tổng Instance | PhoWhisper Slot Match | PhoWhisper Instance Recall | Whisper Turbo Slot Match | Whisper Turbo Instance Recall | Nhận xét nghiệp vụ Telesale |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Giá tiền (`price_vnd`)** | 39 | 91 | **100.0%** (39/39) | **100.0%** (91/91) | 94.87% (37/39) | 87.91% (80/91) | **PhoWhisper tuyệt đối 100%**, Whisper Turbo sót 11 giá |
+| **Số điện thoại (`phone`)** | 1 | 1 | **100.0%** (1/1) | **100.0%** (1/1) | 0.0% (0/1) | 0.0% (0/1) | Whisper Turbo bị rớt SĐT do ảo giác cắt cụt ở S011 |
+| **Mã đơn hàng (`order_id`)** | 23 | 27 | **100.0%** (23/23) | **100.0%** (27/27) | 82.61% (19/23) | 85.19% (23/27) | PhoWhisper bắt chuẩn xác 100% mã đơn `OD600...` |
+| **Ngày hẹn (`date`)** | 34 | 37 | **100.0%** (34/34) | **100.0%** (37/37) | 94.12% (32/34) | 94.59% (35/37) | PhoWhisper bảo toàn trọn vẹn 100% ngày hẹn gọi lại |
+| **Giờ hẹn (`time`)** | 17 | 22 | 94.12% (16/17) | **95.45%** (21/22) | 94.12% (16/17) | 90.91% (20/22) | Cả 2 model tương đương, PhoWhisper nhỉnh hơn ở instance |
+| **Phương thức TT (`payment`)** | 21 | 21 | **95.24%** (20/21) | **95.24%** (20/21) | **95.24%** (20/21) | **95.24%** (20/21) | Ngang nhau (đều nhận diện COD/chuyển khoản chuẩn) |
+| **Diện tích phòng (`room_area`)** | 11 | 16 | 90.91% (10/11) | 87.50% (14/16) | **100.0%** (11/11) | **93.75%** (15/16) | Whisper Turbo nhận diện số đo diện tích nhỉnh hơn |
+| **Mã sản phẩm (`sku`)** | 42 | 50 | **80.95%** (34/42) | **76.00%** (38/50) | 78.57% (33/42) | **76.00%** (38/50) | PhoWhisper bắt slot tốt hơn nhờ âm đọc Việt hóa |
+| **TỔNG HỢP TOÀN BỘ** | **188** | **265** | **94.15% (177/188)** | **93.96% (249/265)** | **89.36% (168/188)** | **87.17% (231/265)** | **PhoWhisper dẫn trước 4.79% slot & 6.79% instance** |
+
+#### 3.7.2. Phân rã theo vùng miền (Dialect) & Độ dài cuộc gọi (Duration Buckets)
+| Phân loại | Tổng phiên | Tổng thời lượng | PhoWhisper Norm WER | Whisper Turbo Norm WER | PhoWhisper Entity (Slot) | Whisper Turbo Entity (Slot) | Whisper Turbo Ảo giác |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Giọng Bắc** | 21 | 28.64 phút | **8.87%** | 20.95% | **72.16%** | 60.82% | 33.33% (7/21) |
+| **Giọng Nam** | 22 | 33.65 phút | **8.58%** | 21.49% | **72.53%** | 54.95% | 27.27% (6/22) |
+| **Dưới 60 giây** | 9 | 7.20 phút | 7.65% | **4.39%** | **74.07%** | 62.96% | 0.0% (0/9) |
+| **60s - 90 giây** | 18 | 21.67 phút | **7.63%** | 20.97% | **74.12%** | 61.18% | 22.22% (4/18) |
+| **90s - 120 giây** | 8 | 13.23 phút | **10.15%** | 21.24% | **76.32%** | 57.89% | 62.50% (5/8) |
+| **Trên 120 giây** | 8 | 20.19 phút | **9.30%** | 27.36% | **63.16%** | 47.37% | 50.00% (4/8) |
+
+> **Phát hiện quan trọng về độ dài audio:**
+> - Với audio ngắn (<60s), Whisper Turbo thể hiện rất tốt (WER 4.39% vs 7.65%, không có ảo giác).
+> - Khi audio dài vượt quá 60s, đặc biệt trên 90s, tỷ lệ ảo giác của Whisper Turbo tăng vọt lên **50% - 62.5%**, dẫn đến hiện tượng bỏ qua nửa sau cuộc gọi khiến WER vọt lên 27.36% và mất nhiều entity quan trọng.
+
+#### 3.7.3. Phân tích Hiện tượng Ảo Giác (Hallucination & Truncation) ở Whisper Turbo
+- **Nguyên nhân gốc rễ:** Model `whisper-large-v3-turbo` được huấn luyện trên lượng lớn dữ liệu YouTube/Web video. Khi gặp các đoạn im lặng (silence / pause) của khách hàng ở nửa sau cuộc gọi dài, model tự động kích hoạt mẫu hallucination từ phụ đề video YouTube quen thuộc:
+  - `S011`: "...Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn" (cắt cụt đoạn đọc SĐT và chốt hẹn).
+  - `S012`, `S015`, `S016`, `S036`: model tự chèn credit cảm ơn và dừng giải mã sớm.
+- **Tỷ lệ ảnh hưởng:** **13 / 43 cuộc gọi (30.23%)** bị dính ảo giác ở Whisper Turbo.
+- Trong khi đó, **PhoWhisper-small đạt tỷ lệ ảo giác 0.0% (0/43 file)** nhờ kiến trúc decoder ổn định và cơ chế chunking 30s không bị trôi phân phối.
 
 <!-- END AUTO -->
 

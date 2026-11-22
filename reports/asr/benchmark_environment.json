@@ -9,7 +9,7 @@
   "gpu_name": "Tesla T4",
   "gpu_compute_capability": "7.5",
   "total_vram_mb": 14911.69,
-  "free_vram_mb": 11908.75,
+  "free_vram_mb": 14806.75,
   "allocated_vram_mb": 0.0,
   "reserved_vram_mb": 0.0
 }

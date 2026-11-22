@@ -2,15 +2,15 @@
   "summary": {
     "model_key": "phowhisper",
     "model_id": "vinai/PhoWhisper-small",
-    "load_time_sec": 1.67,
+    "load_time_sec": 3.23,
     "post_load_allocated_mb": 477.78,
     "post_load_reserved_mb": 498.0,
     "all": {
       "n_sessions": 43,
       "audio_sec": 3737.81,
       "audio_min": 62.3,
-      "inference_sec": 1158.35,
-      "rtf": 0.3099,
+      "inference_sec": 618.88,
+      "rtf": 0.1656,
       "wer": 8.71,
       "cer": 4.79,
       "entity_accuracy": 94.15,
@@ -22,37 +22,30 @@
       "hallucination_count": 0,
       "hallucination_rate": 0.0,
       "latency": {
-        "mean": 26.94,
-        "std": 12.72,
-        "median_p50": 24.32,
-        "p90": 46.02,
-        "p95": 48.9,
-        "min": 11.34,
-        "max": 61.45
+        "mean": 14.39,
+        "std": 7.03,
+        "median_p50": 12.79,
+        "p90": 24.34,
+        "p95": 26.42,
+        "min": 5.97,
+        "max": 36.01
       },
       "peak_vram_mb": {
         "mean": 820.82,
         "max": 855.02
-      },
-      "instance_entity_matches": 249,
-      "instance_total_entities": 265,
-      "instance_entity_accuracy": 93.96,
-      "raw_wer": 19.24,
-      "raw_cer": 8.21,
-      "normalized_wer": 8.71,
-      "normalized_cer": 4.79
+      }
     },
     "subsets": {
       "select": {
         "n_sessions": 10,
         "audio_sec": 1136.77,
         "audio_min": 18.95,
-        "inference_sec": 355.57,
-        "rtf": 0.3128,
+        "inference_sec": 185.39,
+        "rtf": 0.1631,
         "wer": 10.42,
         "cer": 6.34,
-        "entity_accuracy": 68.09,
-        "entity_matches": 32,
+        "entity_accuracy": 95.74,
+        "entity_matches": 45,
         "total_entities": 47,
         "english_term_preservation_rate": 50.0,
         "english_hits": 2,
@@ -60,13 +53,13 @@
         "hallucination_count": 0,
         "hallucination_rate": 0.0,
         "latency": {
-          "mean": 35.56,
-          "std": 12.43,
-          "median_p50": 27.58,
-          "p90": 48.21,
-          "p95": 54.83,
-          "min": 24.32,
-          "max": 61.45
+          "mean": 18.54,
+          "std": 6.48,
+          "median_p50": 14.51,
+          "p90": 25.19,
+          "p95": 28.68,
+          "min": 12.79,
+          "max": 32.17
         },
         "peak_vram_mb": {
           "mean": 820.94,
@@ -77,12 +70,12 @@
         "n_sessions": 23,
         "audio_sec": 1822.09,
         "audio_min": 30.37,
-        "inference_sec": 561.66,
-        "rtf": 0.3083,
+        "inference_sec": 304.67,
+        "rtf": 0.1672,
         "wer": 7.31,
         "cer": 3.58,
-        "entity_accuracy": 77.32,
-        "entity_matches": 75,
+        "entity_accuracy": 97.94,
+        "entity_matches": 95,
         "total_entities": 97,
         "english_term_preservation_rate": 100.0,
         "english_hits": 2,
@@ -90,13 +83,13 @@
         "hallucination_count": 0,
         "hallucination_rate": 0.0,
         "latency": {
-          "mean": 24.42,
-          "std": 12.49,
-          "median_p50": 21.13,
-          "p90": 43.34,
-          "p95": 48.63,
-          "min": 11.34,
-          "max": 59.13
+          "mean": 13.25,
+          "std": 7.43,
+          "median_p50": 11.14,
+          "p90": 25.2,
+          "p95": 26.42,
+          "min": 5.97,
+          "max": 36.01
         },
         "peak_vram_mb": {
           "mean": 821.09,
@@ -107,12 +100,12 @@
         "n_sessions": 10,
         "audio_sec": 778.95,
         "audio_min": 12.98,
-        "inference_sec": 241.12,
-        "rtf": 0.3095,
+        "inference_sec": 128.82,
+        "rtf": 0.1654,
         "wer": 9.47,
         "cer": 5.37,
-        "entity_accuracy": 65.91,
-        "entity_matches": 29,
+        "entity_accuracy": 84.09,
+        "entity_matches": 37,
         "total_entities": 44,
         "english_term_preservation_rate": 100.0,
         "english_hits": 1,
@@ -120,13 +113,13 @@
         "hallucination_count": 0,
         "hallucination_rate": 0.0,
         "latency": {
-          "mean": 24.11,
-          "std": 9.25,
-          "median_p50": 20.96,
-          "p90": 35.36,
-          "p95": 38.94,
-          "min": 12.85,
-          "max": 42.53
+          "mean": 12.88,
+          "std": 4.63,
+          "median_p50": 11.01,
+          "p90": 18.51,
+          "p95": 20.38,
+          "min": 7.77,
+          "max": 22.24
         },
         "peak_vram_mb": {
           "mean": 820.06,
@@ -139,12 +132,12 @@
         "n_sessions": 9,
         "audio_sec": 432.14,
         "audio_min": 7.2,
-        "inference_sec": 122.52,
-        "rtf": 0.2835,
+        "inference_sec": 66.81,
+        "rtf": 0.1546,
         "wer": 7.65,
         "cer": 3.5,
-        "entity_accuracy": 74.07,
-        "entity_matches": 20,
+        "entity_accuracy": 96.3,
+        "entity_matches": 26,
         "total_entities": 27,
         "english_term_preservation_rate": 100.0,
         "english_hits": 1,
@@ -152,13 +145,13 @@
         "hallucination_count": 0,
         "hallucination_rate": 0.0,
         "latency": {
-          "mean": 13.61,
-          "std": 1.73,
-          "median_p50": 12.85,
-          "p90": 16.13,
-          "p95": 16.46,
-          "min": 11.34,
-          "max": 16.78
+          "mean": 7.42,
+          "std": 1.21,
+          "median_p50": 6.92,
+          "p90": 8.71,
+          "p95": 9.44,
+          "min": 5.97,
+          "max": 10.17
         },
         "peak_vram_mb": {
           "mean": 816.56,
@@ -169,12 +162,12 @@
         "n_sessions": 18,
         "audio_sec": 1300.36,
         "audio_min": 21.67,
-        "inference_sec": 392.77,
-        "rtf": 0.302,
+        "inference_sec": 206.93,
+        "rtf": 0.1591,
         "wer": 7.63,
         "cer": 3.83,
-        "entity_accuracy": 74.12,
-        "entity_matches": 63,
+        "entity_accuracy": 91.76,
+        "entity_matches": 78,
         "total_entities": 85,
         "english_term_preservation_rate": 50.0,
         "english_hits": 1,
@@ -182,13 +175,13 @@
         "hallucination_count": 0,
         "hallucination_rate": 0.0,
         "latency": {
-          "mean": 21.82,
-          "std": 3.39,
-          "median_p50": 21.66,
-          "p90": 25.98,
-          "p95": 26.32,
-          "min": 16.58,
-          "max": 27.4
+          "mean": 11.5,
+          "std": 1.66,
+          "median_p50": 11.36,
+          "p90": 13.5,
+          "p95": 13.68,
+          "min": 8.85,
+          "max": 14.33
         },
         "peak_vram_mb": {
           "mean": 820.13,
@@ -199,12 +192,12 @@
         "n_sessions": 8,
         "audio_sec": 793.88,
         "audio_min": 13.23,
-        "inference_sec": 249.01,
-        "rtf": 0.3137,
+        "inference_sec": 130.56,
+        "rtf": 0.1645,
         "wer": 10.15,
         "cer": 6.41,
-        "entity_accuracy": 76.32,
-        "entity_matches": 29,
+        "entity_accuracy": 94.74,
+        "entity_matches": 36,
         "total_entities": 38,
         "english_term_preservation_rate": 100.0,
         "english_hits": 2,
@@ -212,13 +205,13 @@
         "hallucination_count": 0,
         "hallucination_rate": 0.0,
         "latency": {
-          "mean": 31.13,
-          "std": 4.7,
-          "median_p50": 31.0,
-          "p90": 36.36,
-          "p95": 38.47,
-          "min": 24.32,
-          "max": 40.57
+          "mean": 16.32,
+          "std": 2.46,
+          "median_p50": 16.14,
+          "p90": 19.07,
+          "p95": 20.19,
+          "min": 12.79,
+          "max": 21.32
         },
         "peak_vram_mb": {
           "mean": 824.76,
@@ -229,12 +222,12 @@
         "n_sessions": 8,
         "audio_sec": 1211.43,
         "audio_min": 20.19,
-        "inference_sec": 394.05,
-        "rtf": 0.3253,
+        "inference_sec": 214.58,
+        "rtf": 0.1771,
         "wer": 9.3,
         "cer": 5.22,
-        "entity_accuracy": 63.16,
-        "entity_matches": 24,
+        "entity_accuracy": 97.37,
+        "entity_matches": 37,
         "total_entities": 38,
         "english_term_preservation_rate": 50.0,
         "english_hits": 1,
@@ -242,13 +235,13 @@
         "hallucination_count": 0,
         "hallucination_rate": 0.0,
         "latency": {
-          "mean": 49.26,
-          "std": 6.66,
-          "median_p50": 46.55,
-          "p90": 59.83,
-          "p95": 60.64,
-          "min": 42.53,
-          "max": 61.45
+          "mean": 26.82,
+          "std": 4.5,
+          "median_p50": 25.29,
+          "p90": 33.32,
+          "p95": 34.67,
+          "min": 22.24,
+          "max": 36.01
         },
         "peak_vram_mb": {
           "mean": 823.21,
@@ -261,12 +254,12 @@
         "n_sessions": 21,
         "audio_sec": 1718.67,
         "audio_min": 28.64,
-        "inference_sec": 526.96,
-        "rtf": 0.3066,
+        "inference_sec": 278.11,
+        "rtf": 0.1618,
         "wer": 8.87,
         "cer": 4.87,
-        "entity_accuracy": 72.16,
-        "entity_matches": 70,
+        "entity_accuracy": 90.72,
+        "entity_matches": 88,
         "total_entities": 97,
         "english_term_preservation_rate": 75.0,
         "english_hits": 3,
@@ -274,13 +267,13 @@
         "hallucination_count": 0,
         "hallucination_rate": 0.0,
         "latency": {
-          "mean": 25.09,
-          "std": 9.12,
-          "median_p50": 24.79,
-          "p90": 40.57,
-          "p95": 42.53,
-          "min": 12.85,
-          "max": 46.36
+          "mean": 13.24,
+          "std": 4.64,
+          "median_p50": 12.83,
+          "p90": 21.32,
+          "p95": 22.24,
+          "min": 6.92,
+          "max": 24.05
         },
         "peak_vram_mb": {
           "mean": 821.29,
@@ -291,12 +284,12 @@
         "n_sessions": 22,
         "audio_sec": 2019.14,
         "audio_min": 33.65,
-        "inference_sec": 631.39,
-        "rtf": 0.3127,
+        "inference_sec": 340.77,
+        "rtf": 0.1688,
         "wer": 8.58,
         "cer": 4.73,
-        "entity_accuracy": 72.53,
-        "entity_matches": 66,
+        "entity_accuracy": 97.8,
+        "entity_matches": 89,
         "total_entities": 91,
         "english_term_preservation_rate": 66.67,
         "english_hits": 2,
@@ -304,13 +297,13 @@
         "hallucination_count": 0,
         "hallucination_rate": 0.0,
         "latency": {
-          "mean": 28.7,
-          "std": 15.19,
-          "median_p50": 23.0,
-          "p90": 48.9,
-          "p95": 58.63,
-          "min": 11.34,
-          "max": 61.45
+          "mean": 15.49,
+          "std": 8.59,
+          "median_p50": 12.05,
+          "p90": 26.42,
+          "p95": 31.88,
+          "min": 5.97,
+          "max": 36.01
         },
         "peak_vram_mb": {
           "mean": 820.36,
@@ -323,8 +316,8 @@
     {
       "session_id": "S002",
       "duration_sec": 78.85,
-      "inference_sec": 24.83,
-      "rtf": 0.3149,
+      "inference_sec": 12.83,
+      "rtf": 0.1627,
       "peak_allocated_mb": 818.57,
       "peak_reserved_mb": 896.0,
       "subset": "select",
@@ -412,49 +405,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 21.36,
-      "raw_cer": 8.53,
-      "normalized_wer": 10.53,
-      "normalized_cer": 5.19,
-      "raw_wer_details": {
-        "substitutions": 58,
-        "deletions": 8,
-        "insertions": 3,
-        "hits": 257,
-        "total_words": 323,
-        "wer": 21.36
-      },
-      "raw_cer_details": {
-        "substitutions": 34,
-        "deletions": 48,
-        "insertions": 8,
-        "hits": 973,
-        "total_chars": 1055,
-        "cer": 8.53
-      },
-      "norm_wer_details": {
-        "substitutions": 23,
-        "deletions": 8,
-        "insertions": 3,
-        "hits": 292,
-        "total_words": 323,
-        "wer": 10.53
-      },
-      "norm_cer_details": {
-        "substitutions": 29,
-        "deletions": 13,
-        "insertions": 11,
-        "hits": 980,
-        "total_chars": 1022,
-        "cer": 5.19
-      }
+      "english_misses": []
     },
     {
       "session_id": "S003",
       "duration_sec": 85.45,
-      "inference_sec": 26.13,
-      "rtf": 0.3058,
+      "inference_sec": 13.56,
+      "rtf": 0.1587,
       "peak_allocated_mb": 823.34,
       "peak_reserved_mb": 896.0,
       "subset": "select",
@@ -537,49 +494,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 15.18,
-      "raw_cer": 5.47,
-      "normalized_wer": 6.28,
-      "normalized_cer": 2.44,
-      "raw_wer_details": {
-        "substitutions": 55,
-        "deletions": 2,
-        "insertions": 1,
-        "hits": 325,
-        "total_words": 382,
-        "wer": 15.18
-      },
-      "raw_cer_details": {
-        "substitutions": 15,
-        "deletions": 46,
-        "insertions": 6,
-        "hits": 1163,
-        "total_chars": 1224,
-        "cer": 5.47
-      },
-      "norm_wer_details": {
-        "substitutions": 21,
-        "deletions": 2,
-        "insertions": 1,
-        "hits": 359,
-        "total_words": 382,
-        "wer": 6.28
-      },
-      "norm_cer_details": {
-        "substitutions": 15,
-        "deletions": 8,
-        "insertions": 6,
-        "hits": 1164,
-        "total_chars": 1187,
-        "cer": 2.44
-      }
+      "english_misses": []
     },
     {
       "session_id": "S004",
       "duration_sec": 138.92,
-      "inference_sec": 44.67,
-      "rtf": 0.3216,
+      "inference_sec": 23.08,
+      "rtf": 0.1662,
       "peak_allocated_mb": 822.13,
       "peak_reserved_mb": 896.0,
       "subset": "select",
@@ -660,49 +581,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 19.07,
-      "raw_cer": 7.57,
-      "normalized_wer": 9.12,
-      "normalized_cer": 3.92,
-      "raw_wer_details": {
-        "substitutions": 107,
-        "deletions": 5,
-        "insertions": 3,
-        "hits": 491,
-        "total_words": 603,
-        "wer": 19.07
-      },
-      "raw_cer_details": {
-        "substitutions": 42,
-        "deletions": 95,
-        "insertions": 9,
-        "hits": 1791,
-        "total_chars": 1928,
-        "cer": 7.57
-      },
-      "norm_wer_details": {
-        "substitutions": 47,
-        "deletions": 5,
-        "insertions": 3,
-        "hits": 551,
-        "total_words": 603,
-        "wer": 9.12
-      },
-      "norm_cer_details": {
-        "substitutions": 39,
-        "deletions": 23,
-        "insertions": 11,
-        "hits": 1799,
-        "total_chars": 1861,
-        "cer": 3.92
-      }
+      "english_misses": []
     },
     {
       "session_id": "S011",
       "duration_sec": 151.46,
-      "inference_sec": 46.36,
-      "rtf": 0.3061,
+      "inference_sec": 24.05,
+      "rtf": 0.1588,
       "peak_allocated_mb": 818.82,
       "peak_reserved_mb": 896.0,
       "subset": "select",
@@ -808,49 +693,13 @@
       "english_hits": [
         "pro"
       ],
-      "english_misses": [],
-      "raw_wer": 16.43,
-      "raw_cer": 6.81,
-      "normalized_wer": 6.22,
-      "normalized_cer": 3.23,
-      "raw_wer_details": {
-        "substitutions": 84,
-        "deletions": 13,
-        "insertions": 6,
-        "hits": 530,
-        "total_words": 627,
-        "wer": 16.43
-      },
-      "raw_cer_details": {
-        "substitutions": 28,
-        "deletions": 88,
-        "insertions": 21,
-        "hits": 1895,
-        "total_chars": 2011,
-        "cer": 6.81
-      },
-      "norm_wer_details": {
-        "substitutions": 23,
-        "deletions": 10,
-        "insertions": 6,
-        "hits": 594,
-        "total_words": 627,
-        "wer": 6.22
-      },
-      "norm_cer_details": {
-        "substitutions": 22,
-        "deletions": 18,
-        "insertions": 23,
-        "hits": 1909,
-        "total_chars": 1949,
-        "cer": 3.23
-      }
+      "english_misses": []
     },
     {
       "session_id": "S012",
       "duration_sec": 84.52,
-      "inference_sec": 27.4,
-      "rtf": 0.3242,
+      "inference_sec": 14.33,
+      "rtf": 0.1695,
       "peak_allocated_mb": 824.23,
       "peak_reserved_mb": 908.0,
       "subset": "select",
@@ -929,49 +778,13 @@
       "english_hits": [],
       "english_misses": [
         "pro"
-      ],
-      "raw_wer": 20.6,
-      "raw_cer": 8.07,
-      "normalized_wer": 10.03,
-      "normalized_cer": 4.61,
-      "raw_wer_details": {
-        "substitutions": 61,
-        "deletions": 7,
-        "insertions": 8,
-        "hits": 301,
-        "total_words": 369,
-        "wer": 20.6
-      },
-      "raw_cer_details": {
-        "substitutions": 25,
-        "deletions": 66,
-        "insertions": 7,
-        "hits": 1123,
-        "total_chars": 1214,
-        "cer": 8.07
-      },
-      "norm_wer_details": {
-        "substitutions": 22,
-        "deletions": 7,
-        "insertions": 8,
-        "hits": 340,
-        "total_words": 369,
-        "wer": 10.03
-      },
-      "norm_cer_details": {
-        "substitutions": 25,
-        "deletions": 22,
-        "insertions": 7,
-        "hits": 1124,
-        "total_chars": 1171,
-        "cer": 4.61
-      }
+      ]
     },
     {
       "session_id": "S014",
       "duration_sec": 63.62,
-      "inference_sec": 16.58,
-      "rtf": 0.2607,
+      "inference_sec": 8.85,
+      "rtf": 0.1391,
       "peak_allocated_mb": 813.17,
       "peak_reserved_mb": 908.0,
       "subset": "heldout",
@@ -1048,49 +861,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 22.39,
-      "raw_cer": 10.45,
-      "normalized_wer": 10.42,
-      "normalized_cer": 6.42,
-      "raw_wer_details": {
-        "substitutions": 50,
-        "deletions": 6,
-        "insertions": 2,
-        "hits": 203,
-        "total_words": 259,
-        "wer": 22.39
-      },
-      "raw_cer_details": {
-        "substitutions": 21,
-        "deletions": 61,
-        "insertions": 2,
-        "hits": 722,
-        "total_chars": 804,
-        "cer": 10.45
-      },
-      "norm_wer_details": {
-        "substitutions": 19,
-        "deletions": 6,
-        "insertions": 2,
-        "hits": 234,
-        "total_words": 259,
-        "wer": 10.42
-      },
-      "norm_cer_details": {
-        "substitutions": 21,
-        "deletions": 27,
-        "insertions": 2,
-        "hits": 731,
-        "total_chars": 779,
-        "cer": 6.42
-      }
+      "english_misses": []
     },
     {
       "session_id": "S015",
       "duration_sec": 93.34,
-      "inference_sec": 27.76,
-      "rtf": 0.2975,
+      "inference_sec": 14.69,
+      "rtf": 0.1573,
       "peak_allocated_mb": 819.63,
       "peak_reserved_mb": 908.0,
       "subset": "select",
@@ -1156,49 +933,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 15.32,
-      "raw_cer": 5.24,
-      "normalized_wer": 5.71,
-      "normalized_cer": 2.18,
-      "raw_wer_details": {
-        "substitutions": 54,
-        "deletions": 4,
-        "insertions": 1,
-        "hits": 327,
-        "total_words": 385,
-        "wer": 15.32
-      },
-      "raw_cer_details": {
-        "substitutions": 16,
-        "deletions": 46,
-        "insertions": 5,
-        "hits": 1216,
-        "total_chars": 1278,
-        "cer": 5.24
-      },
-      "norm_wer_details": {
-        "substitutions": 17,
-        "deletions": 4,
-        "insertions": 1,
-        "hits": 364,
-        "total_words": 385,
-        "wer": 5.71
-      },
-      "norm_cer_details": {
-        "substitutions": 16,
-        "deletions": 6,
-        "insertions": 5,
-        "hits": 1218,
-        "total_chars": 1240,
-        "cer": 2.18
-      }
+      "english_misses": []
     },
     {
       "session_id": "S016",
       "duration_sec": 99.86,
-      "inference_sec": 31.14,
-      "rtf": 0.3119,
+      "inference_sec": 16.18,
+      "rtf": 0.162,
       "peak_allocated_mb": 818.07,
       "peak_reserved_mb": 908.0,
       "subset": "heldout",
@@ -1281,49 +1022,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 18.52,
-      "raw_cer": 6.92,
-      "normalized_wer": 7.41,
-      "normalized_cer": 3.11,
-      "raw_wer_details": {
-        "substitutions": 71,
-        "deletions": 7,
-        "insertions": 2,
-        "hits": 354,
-        "total_words": 432,
-        "wer": 18.52
-      },
-      "raw_cer_details": {
-        "substitutions": 24,
-        "deletions": 69,
-        "insertions": 4,
-        "hits": 1309,
-        "total_chars": 1402,
-        "cer": 6.92
-      },
-      "norm_wer_details": {
-        "substitutions": 23,
-        "deletions": 7,
-        "insertions": 2,
-        "hits": 402,
-        "total_words": 432,
-        "wer": 7.41
-      },
-      "norm_cer_details": {
-        "substitutions": 22,
-        "deletions": 15,
-        "insertions": 5,
-        "hits": 1314,
-        "total_chars": 1351,
-        "cer": 3.11
-      }
+      "english_misses": []
     },
     {
       "session_id": "S023",
       "duration_sec": 87.85,
-      "inference_sec": 25.91,
-      "rtf": 0.295,
+      "inference_sec": 13.48,
+      "rtf": 0.1535,
       "peak_allocated_mb": 819.63,
       "peak_reserved_mb": 908.0,
       "subset": "select",
@@ -1393,49 +1098,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 16.71,
-      "raw_cer": 6.32,
-      "normalized_wer": 7.01,
-      "normalized_cer": 3.21,
-      "raw_wer_details": {
-        "substitutions": 58,
-        "deletions": 3,
-        "insertions": 1,
-        "hits": 310,
-        "total_words": 371,
-        "wer": 16.71
-      },
-      "raw_cer_details": {
-        "substitutions": 27,
-        "deletions": 43,
-        "insertions": 5,
-        "hits": 1117,
-        "total_chars": 1187,
-        "cer": 6.32
-      },
-      "norm_wer_details": {
-        "substitutions": 22,
-        "deletions": 3,
-        "insertions": 1,
-        "hits": 346,
-        "total_words": 371,
-        "wer": 7.01
-      },
-      "norm_cer_details": {
-        "substitutions": 27,
-        "deletions": 5,
-        "insertions": 5,
-        "hits": 1121,
-        "total_chars": 1153,
-        "cer": 3.21
-      }
+      "english_misses": []
     },
     {
       "session_id": "S024",
       "duration_sec": 92.93,
-      "inference_sec": 30.85,
-      "rtf": 0.332,
+      "inference_sec": 16.11,
+      "rtf": 0.1734,
       "peak_allocated_mb": 824.18,
       "peak_reserved_mb": 908.0,
       "subset": "heldout",
@@ -1516,49 +1185,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 18.99,
-      "raw_cer": 7.23,
-      "normalized_wer": 7.59,
-      "normalized_cer": 3.49,
-      "raw_wer_details": {
-        "substitutions": 71,
-        "deletions": 2,
-        "insertions": 2,
-        "hits": 322,
-        "total_words": 395,
-        "wer": 18.99
-      },
-      "raw_cer_details": {
-        "substitutions": 30,
-        "deletions": 56,
-        "insertions": 6,
-        "hits": 1186,
-        "total_chars": 1272,
-        "cer": 7.23
-      },
-      "norm_wer_details": {
-        "substitutions": 26,
-        "deletions": 2,
-        "insertions": 2,
-        "hits": 367,
-        "total_words": 395,
-        "wer": 7.59
-      },
-      "norm_cer_details": {
-        "substitutions": 30,
-        "deletions": 7,
-        "insertions": 6,
-        "hits": 1196,
-        "total_chars": 1233,
-        "cer": 3.49
-      }
+      "english_misses": []
     },
     {
       "session_id": "S029",
       "duration_sec": 70.7,
-      "inference_sec": 21.13,
-      "rtf": 0.2989,
+      "inference_sec": 11.14,
+      "rtf": 0.1575,
       "peak_allocated_mb": 818.57,
       "peak_reserved_mb": 908.0,
       "subset": "heldout",
@@ -1604,49 +1237,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 13.25,
-      "raw_cer": 5.05,
-      "normalized_wer": 2.98,
-      "normalized_cer": 1.81,
-      "raw_wer_details": {
-        "substitutions": 35,
-        "deletions": 2,
-        "insertions": 3,
-        "hits": 265,
-        "total_words": 302,
-        "wer": 13.25
-      },
-      "raw_cer_details": {
-        "substitutions": 10,
-        "deletions": 29,
-        "insertions": 10,
-        "hits": 931,
-        "total_chars": 970,
-        "cer": 5.05
-      },
-      "norm_wer_details": {
-        "substitutions": 6,
-        "deletions": 0,
-        "insertions": 3,
-        "hits": 296,
-        "total_words": 302,
-        "wer": 2.98
-      },
-      "norm_cer_details": {
-        "substitutions": 6,
-        "deletions": 1,
-        "insertions": 10,
-        "hits": 934,
-        "total_chars": 941,
-        "cer": 1.81
-      }
+      "english_misses": []
     },
     {
       "session_id": "S030",
       "duration_sec": 44.36,
-      "inference_sec": 12.43,
-      "rtf": 0.2801,
+      "inference_sec": 6.56,
+      "rtf": 0.1478,
       "peak_allocated_mb": 818.44,
       "peak_reserved_mb": 908.0,
       "subset": "heldout",
@@ -1679,49 +1276,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 17.22,
-      "raw_cer": 5.9,
-      "normalized_wer": 4.44,
-      "normalized_cer": 1.3,
-      "raw_wer_details": {
-        "substitutions": 27,
-        "deletions": 3,
-        "insertions": 1,
-        "hits": 150,
-        "total_words": 180,
-        "wer": 17.22
-      },
-      "raw_cer_details": {
-        "substitutions": 12,
-        "deletions": 20,
-        "insertions": 1,
-        "hits": 527,
-        "total_chars": 559,
-        "cer": 5.9
-      },
-      "norm_wer_details": {
-        "substitutions": 7,
-        "deletions": 0,
-        "insertions": 1,
-        "hits": 173,
-        "total_words": 180,
-        "wer": 4.44
-      },
-      "norm_cer_details": {
-        "substitutions": 6,
-        "deletions": 0,
-        "insertions": 1,
-        "hits": 532,
-        "total_chars": 538,
-        "cer": 1.3
-      }
+      "english_misses": []
     },
     {
       "session_id": "S035",
       "duration_sec": 73.13,
-      "inference_sec": 22.81,
-      "rtf": 0.3119,
+      "inference_sec": 11.93,
+      "rtf": 0.1632,
       "peak_allocated_mb": 824.15,
       "peak_reserved_mb": 908.0,
       "subset": "heldout",
@@ -1796,49 +1357,13 @@
       "english_hits": [
         "pro"
       ],
-      "english_misses": [],
-      "raw_wer": 15.31,
-      "raw_cer": 7.07,
-      "normalized_wer": 6.25,
-      "normalized_cer": 4.12,
-      "raw_wer_details": {
-        "substitutions": 48,
-        "deletions": 1,
-        "insertions": 0,
-        "hits": 271,
-        "total_words": 320,
-        "wer": 15.31
-      },
-      "raw_cer_details": {
-        "substitutions": 21,
-        "deletions": 48,
-        "insertions": 5,
-        "hits": 978,
-        "total_chars": 1047,
-        "cer": 7.07
-      },
-      "norm_wer_details": {
-        "substitutions": 19,
-        "deletions": 1,
-        "insertions": 0,
-        "hits": 300,
-        "total_words": 320,
-        "wer": 6.25
-      },
-      "norm_cer_details": {
-        "substitutions": 19,
-        "deletions": 17,
-        "insertions": 6,
-        "hits": 983,
-        "total_chars": 1019,
-        "cer": 4.12
-      }
+      "english_misses": []
     },
     {
       "session_id": "S036",
       "duration_sec": 181.47,
-      "inference_sec": 61.45,
-      "rtf": 0.3386,
+      "inference_sec": 32.17,
+      "rtf": 0.1773,
       "peak_allocated_mb": 824.23,
       "peak_reserved_mb": 908.0,
       "subset": "select",
@@ -1929,49 +1454,13 @@
       "english_hits": [],
       "english_misses": [
         "pro"
-      ],
-      "raw_wer": 27.46,
-      "raw_cer": 18.06,
-      "normalized_wer": 18.51,
-      "normalized_cer": 14.92,
-      "raw_wer_details": {
-        "substitutions": 116,
-        "deletions": 96,
-        "insertions": 6,
-        "hits": 582,
-        "total_words": 794,
-        "wer": 27.46
-      },
-      "raw_cer_details": {
-        "substitutions": 43,
-        "deletions": 400,
-        "insertions": 21,
-        "hits": 2126,
-        "total_chars": 2569,
-        "cer": 18.06
-      },
-      "norm_wer_details": {
-        "substitutions": 45,
-        "deletions": 96,
-        "insertions": 6,
-        "hits": 653,
-        "total_words": 794,
-        "wer": 18.51
-      },
-      "norm_cer_details": {
-        "substitutions": 42,
-        "deletions": 309,
-        "insertions": 22,
-        "hits": 2149,
-        "total_chars": 2500,
-        "cer": 14.92
-      }
+      ]
     },
     {
       "session_id": "S039",
       "duration_sec": 44.32,
-      "inference_sec": 13.1,
-      "rtf": 0.2955,
+      "inference_sec": 6.92,
+      "rtf": 0.1562,
       "peak_allocated_mb": 817.55,
       "peak_reserved_mb": 908.0,
       "subset": "heldout",
@@ -2019,49 +1508,13 @@
       "english_hits": [
         "pro"
       ],
-      "english_misses": [],
-      "raw_wer": 14.2,
-      "raw_cer": 6.2,
-      "normalized_wer": 6.82,
-      "normalized_cer": 4.01,
-      "raw_wer_details": {
-        "substitutions": 21,
-        "deletions": 2,
-        "insertions": 2,
-        "hits": 153,
-        "total_words": 176,
-        "wer": 14.2
-      },
-      "raw_cer_details": {
-        "substitutions": 9,
-        "deletions": 26,
-        "insertions": 3,
-        "hits": 578,
-        "total_chars": 613,
-        "cer": 6.2
-      },
-      "norm_wer_details": {
-        "substitutions": 8,
-        "deletions": 2,
-        "insertions": 2,
-        "hits": 166,
-        "total_words": 176,
-        "wer": 6.82
-      },
-      "norm_cer_details": {
-        "substitutions": 8,
-        "deletions": 12,
-        "insertions": 4,
-        "hits": 579,
-        "total_chars": 599,
-        "cer": 4.01
-      }
+      "english_misses": []
     },
     {
       "session_id": "S040",
       "duration_sec": 92.98,
-      "inference_sec": 24.32,
-      "rtf": 0.2616,
+      "inference_sec": 12.79,
+      "rtf": 0.1375,
       "peak_allocated_mb": 815.77,
       "peak_reserved_mb": 908.0,
       "subset": "select",
@@ -2140,49 +1593,13 @@
       "english_hits": [
         "pro"
       ],
-      "english_misses": [],
-      "raw_wer": 30.22,
-      "raw_cer": 19.04,
-      "normalized_wer": 19.51,
-      "normalized_cer": 15.58,
-      "raw_wer_details": {
-        "substitutions": 62,
-        "deletions": 41,
-        "insertions": 7,
-        "hits": 261,
-        "total_words": 364,
-        "wer": 30.22
-      },
-      "raw_cer_details": {
-        "substitutions": 25,
-        "deletions": 191,
-        "insertions": 15,
-        "hits": 997,
-        "total_chars": 1213,
-        "cer": 19.04
-      },
-      "norm_wer_details": {
-        "substitutions": 23,
-        "deletions": 41,
-        "insertions": 7,
-        "hits": 300,
-        "total_words": 364,
-        "wer": 19.51
-      },
-      "norm_cer_details": {
-        "substitutions": 25,
-        "deletions": 142,
-        "insertions": 15,
-        "hits": 1001,
-        "total_chars": 1168,
-        "cer": 15.58
-      }
+      "english_misses": []
     },
     {
       "session_id": "S046",
       "duration_sec": 116.33,
-      "inference_sec": 40.57,
-      "rtf": 0.3487,
+      "inference_sec": 21.32,
+      "rtf": 0.1832,
       "peak_allocated_mb": 855.02,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -2259,49 +1676,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 20.16,
-      "raw_cer": 10.91,
-      "normalized_wer": 8.81,
-      "normalized_cer": 7.26,
-      "raw_wer_details": {
-        "substitutions": 68,
-        "deletions": 34,
-        "insertions": 1,
-        "hits": 409,
-        "total_words": 511,
-        "wer": 20.16
-      },
-      "raw_cer_details": {
-        "substitutions": 36,
-        "deletions": 138,
-        "insertions": 3,
-        "hits": 1448,
-        "total_chars": 1622,
-        "cer": 10.91
-      },
-      "norm_wer_details": {
-        "substitutions": 16,
-        "deletions": 28,
-        "insertions": 1,
-        "hits": 467,
-        "total_words": 511,
-        "wer": 8.81
-      },
-      "norm_cer_details": {
-        "substitutions": 22,
-        "deletions": 88,
-        "insertions": 4,
-        "hits": 1461,
-        "total_chars": 1571,
-        "cer": 7.26
-      }
+      "english_misses": []
     },
     {
       "session_id": "S050",
       "duration_sec": 62.41,
-      "inference_sec": 17.21,
-      "rtf": 0.2758,
+      "inference_sec": 9.01,
+      "rtf": 0.1443,
       "peak_allocated_mb": 816.84,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -2380,49 +1761,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 24.11,
-      "raw_cer": 10.71,
-      "normalized_wer": 12.65,
-      "normalized_cer": 6.94,
-      "raw_wer_details": {
-        "substitutions": 51,
-        "deletions": 9,
-        "insertions": 1,
-        "hits": 193,
-        "total_words": 253,
-        "wer": 24.11
-      },
-      "raw_cer_details": {
-        "substitutions": 31,
-        "deletions": 56,
-        "insertions": 1,
-        "hits": 735,
-        "total_chars": 822,
-        "cer": 10.71
-      },
-      "norm_wer_details": {
-        "substitutions": 22,
-        "deletions": 9,
-        "insertions": 1,
-        "hits": 222,
-        "total_words": 253,
-        "wer": 12.65
-      },
-      "norm_cer_details": {
-        "substitutions": 30,
-        "deletions": 23,
-        "insertions": 2,
-        "hits": 740,
-        "total_chars": 793,
-        "cer": 6.94
-      }
+      "english_misses": []
     },
     {
       "session_id": "S054",
       "duration_sec": 64.68,
-      "inference_sec": 19.44,
-      "rtf": 0.3006,
+      "inference_sec": 10.18,
+      "rtf": 0.1575,
       "peak_allocated_mb": 817.37,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -2499,49 +1844,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 16.79,
-      "raw_cer": 5.56,
-      "normalized_wer": 4.48,
-      "normalized_cer": 1.76,
-      "raw_wer_details": {
-        "substitutions": 44,
-        "deletions": 0,
-        "insertions": 1,
-        "hits": 224,
-        "total_words": 268,
-        "wer": 16.79
-      },
-      "raw_cer_details": {
-        "substitutions": 13,
-        "deletions": 36,
-        "insertions": 0,
-        "hits": 832,
-        "total_chars": 881,
-        "cer": 5.56
-      },
-      "norm_wer_details": {
-        "substitutions": 11,
-        "deletions": 0,
-        "insertions": 1,
-        "hits": 257,
-        "total_words": 268,
-        "wer": 4.48
-      },
-      "norm_cer_details": {
-        "substitutions": 13,
-        "deletions": 2,
-        "insertions": 0,
-        "hits": 835,
-        "total_chars": 850,
-        "cer": 1.76
-      }
+      "english_misses": []
     },
     {
       "session_id": "S058",
       "duration_sec": 88.76,
-      "inference_sec": 25.62,
-      "rtf": 0.2887,
+      "inference_sec": 13.42,
+      "rtf": 0.1512,
       "peak_allocated_mb": 818.5,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -2618,49 +1927,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 19.2,
-      "raw_cer": 7.24,
-      "normalized_wer": 8.0,
-      "normalized_cer": 3.44,
-      "raw_wer_details": {
-        "substitutions": 64,
-        "deletions": 7,
-        "insertions": 1,
-        "hits": 304,
-        "total_words": 375,
-        "wer": 19.2
-      },
-      "raw_cer_details": {
-        "substitutions": 25,
-        "deletions": 57,
-        "insertions": 1,
-        "hits": 1064,
-        "total_chars": 1146,
-        "cer": 7.24
-      },
-      "norm_wer_details": {
-        "substitutions": 22,
-        "deletions": 7,
-        "insertions": 1,
-        "hits": 346,
-        "total_words": 375,
-        "wer": 8.0
-      },
-      "norm_cer_details": {
-        "substitutions": 25,
-        "deletions": 12,
-        "insertions": 1,
-        "hits": 1069,
-        "total_chars": 1106,
-        "cer": 3.44
-      }
+      "english_misses": []
     },
     {
       "session_id": "S059",
       "duration_sec": 45.97,
-      "inference_sec": 12.68,
-      "rtf": 0.2758,
+      "inference_sec": 6.65,
+      "rtf": 0.1447,
       "peak_allocated_mb": 817.54,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -2732,49 +2005,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 16.92,
-      "raw_cer": 7.37,
-      "normalized_wer": 9.23,
-      "normalized_cer": 4.67,
-      "raw_wer_details": {
-        "substitutions": 32,
-        "deletions": 1,
-        "insertions": 0,
-        "hits": 162,
-        "total_words": 195,
-        "wer": 16.92
-      },
-      "raw_cer_details": {
-        "substitutions": 22,
-        "deletions": 22,
-        "insertions": 3,
-        "hits": 594,
-        "total_chars": 638,
-        "cer": 7.37
-      },
-      "norm_wer_details": {
-        "substitutions": 17,
-        "deletions": 1,
-        "insertions": 0,
-        "hits": 177,
-        "total_words": 195,
-        "wer": 9.23
-      },
-      "norm_cer_details": {
-        "substitutions": 21,
-        "deletions": 4,
-        "insertions": 4,
-        "hits": 596,
-        "total_chars": 621,
-        "cer": 4.67
-      }
+      "english_misses": []
     },
     {
       "session_id": "S060",
       "duration_sec": 60.38,
-      "inference_sec": 19.16,
-      "rtf": 0.3174,
+      "inference_sec": 10.05,
+      "rtf": 0.1665,
       "peak_allocated_mb": 823.11,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -2853,49 +2090,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 16.28,
-      "raw_cer": 5.19,
-      "normalized_wer": 3.49,
-      "normalized_cer": 1.1,
-      "raw_wer_details": {
-        "substitutions": 40,
-        "deletions": 2,
-        "insertions": 0,
-        "hits": 216,
-        "total_words": 258,
-        "wer": 16.28
-      },
-      "raw_cer_details": {
-        "substitutions": 8,
-        "deletions": 36,
-        "insertions": 0,
-        "hits": 804,
-        "total_chars": 848,
-        "cer": 5.19
-      },
-      "norm_wer_details": {
-        "substitutions": 7,
-        "deletions": 2,
-        "insertions": 0,
-        "hits": 249,
-        "total_words": 258,
-        "wer": 3.49
-      },
-      "norm_cer_details": {
-        "substitutions": 8,
-        "deletions": 1,
-        "insertions": 0,
-        "hits": 808,
-        "total_chars": 817,
-        "cer": 1.1
-      }
+      "english_misses": []
     },
     {
       "session_id": "S075",
       "duration_sec": 75.82,
-      "inference_sec": 23.2,
-      "rtf": 0.306,
+      "inference_sec": 12.17,
+      "rtf": 0.1605,
       "peak_allocated_mb": 819.79,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -2974,49 +2175,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 17.97,
-      "raw_cer": 6.93,
-      "normalized_wer": 6.86,
-      "normalized_cer": 3.14,
-      "raw_wer_details": {
-        "substitutions": 53,
-        "deletions": 1,
-        "insertions": 1,
-        "hits": 252,
-        "total_words": 306,
-        "wer": 17.97
-      },
-      "raw_cer_details": {
-        "substitutions": 22,
-        "deletions": 47,
-        "insertions": 2,
-        "hits": 956,
-        "total_chars": 1025,
-        "cer": 6.93
-      },
-      "norm_wer_details": {
-        "substitutions": 19,
-        "deletions": 1,
-        "insertions": 1,
-        "hits": 286,
-        "total_words": 306,
-        "wer": 6.86
-      },
-      "norm_cer_details": {
-        "substitutions": 22,
-        "deletions": 7,
-        "insertions": 2,
-        "hits": 958,
-        "total_chars": 987,
-        "cer": 3.14
-      }
+      "english_misses": []
     },
     {
       "session_id": "S076",
       "duration_sec": 42.9,
-      "inference_sec": 11.34,
-      "rtf": 0.2644,
+      "inference_sec": 5.97,
+      "rtf": 0.1391,
       "peak_allocated_mb": 812.92,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -3062,49 +2227,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 18.99,
-      "raw_cer": 6.19,
-      "normalized_wer": 7.73,
-      "normalized_cer": 2.76,
-      "raw_wer_details": {
-        "substitutions": 28,
-        "deletions": 2,
-        "insertions": 4,
-        "hits": 149,
-        "total_words": 179,
-        "wer": 18.99
-      },
-      "raw_cer_details": {
-        "substitutions": 9,
-        "deletions": 24,
-        "insertions": 2,
-        "hits": 532,
-        "total_chars": 565,
-        "cer": 6.19
-      },
-      "norm_wer_details": {
-        "substitutions": 10,
-        "deletions": 2,
-        "insertions": 2,
-        "hits": 169,
-        "total_words": 181,
-        "wer": 7.73
-      },
-      "norm_cer_details": {
-        "substitutions": 9,
-        "deletions": 4,
-        "insertions": 2,
-        "hits": 531,
-        "total_chars": 544,
-        "cer": 2.76
-      }
+      "english_misses": []
     },
     {
       "session_id": "S077",
       "duration_sec": 47.57,
-      "inference_sec": 12.44,
-      "rtf": 0.2614,
+      "inference_sec": 6.54,
+      "rtf": 0.1376,
       "peak_allocated_mb": 812.78,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -3170,49 +2299,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 22.68,
-      "raw_cer": 7.61,
-      "normalized_wer": 9.23,
-      "normalized_cer": 3.8,
-      "raw_wer_details": {
-        "substitutions": 42,
-        "deletions": 0,
-        "insertions": 2,
-        "hits": 152,
-        "total_words": 194,
-        "wer": 22.68
-      },
-      "raw_cer_details": {
-        "substitutions": 17,
-        "deletions": 29,
-        "insertions": 2,
-        "hits": 585,
-        "total_chars": 631,
-        "cer": 7.61
-      },
-      "norm_wer_details": {
-        "substitutions": 17,
-        "deletions": 0,
-        "insertions": 1,
-        "hits": 178,
-        "total_words": 195,
-        "wer": 9.23
-      },
-      "norm_cer_details": {
-        "substitutions": 17,
-        "deletions": 4,
-        "insertions": 2,
-        "hits": 585,
-        "total_chars": 606,
-        "cer": 3.8
-      }
+      "english_misses": []
     },
     {
       "session_id": "S078",
       "duration_sec": 52.55,
-      "inference_sec": 15.97,
-      "rtf": 0.3039,
+      "inference_sec": 8.35,
+      "rtf": 0.1589,
       "peak_allocated_mb": 817.37,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -3278,49 +2371,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 21.72,
-      "raw_cer": 6.8,
-      "normalized_wer": 6.06,
-      "normalized_cer": 2.21,
-      "raw_wer_details": {
-        "substitutions": 40,
-        "deletions": 2,
-        "insertions": 1,
-        "hits": 156,
-        "total_words": 198,
-        "wer": 21.72
-      },
-      "raw_cer_details": {
-        "substitutions": 11,
-        "deletions": 34,
-        "insertions": 0,
-        "hits": 617,
-        "total_chars": 662,
-        "cer": 6.8
-      },
-      "norm_wer_details": {
-        "substitutions": 9,
-        "deletions": 2,
-        "insertions": 1,
-        "hits": 187,
-        "total_words": 198,
-        "wer": 6.06
-      },
-      "norm_cer_details": {
-        "substitutions": 10,
-        "deletions": 3,
-        "insertions": 1,
-        "hits": 621,
-        "total_chars": 634,
-        "cer": 2.21
-      }
+      "english_misses": []
     },
     {
       "session_id": "S087",
       "duration_sec": 75.6,
-      "inference_sec": 24.79,
-      "rtf": 0.3279,
+      "inference_sec": 12.95,
+      "rtf": 0.1713,
       "peak_allocated_mb": 824.93,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -3405,49 +2462,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 20.2,
-      "raw_cer": 6.57,
-      "normalized_wer": 6.51,
-      "normalized_cer": 2.41,
-      "raw_wer_details": {
-        "substitutions": 57,
-        "deletions": 1,
-        "insertions": 4,
-        "hits": 249,
-        "total_words": 307,
-        "wer": 20.2
-      },
-      "raw_cer_details": {
-        "substitutions": 11,
-        "deletions": 49,
-        "insertions": 8,
-        "hits": 975,
-        "total_chars": 1035,
-        "cer": 6.57
-      },
-      "norm_wer_details": {
-        "substitutions": 15,
-        "deletions": 1,
-        "insertions": 4,
-        "hits": 291,
-        "total_words": 307,
-        "wer": 6.51
-      },
-      "norm_cer_details": {
-        "substitutions": 10,
-        "deletions": 5,
-        "insertions": 9,
-        "hits": 979,
-        "total_chars": 994,
-        "cer": 2.41
-      }
+      "english_misses": []
     },
     {
       "session_id": "S090",
       "duration_sec": 141.93,
-      "inference_sec": 46.74,
-      "rtf": 0.3293,
+      "inference_sec": 24.41,
+      "rtf": 0.172,
       "peak_allocated_mb": 823.06,
       "peak_reserved_mb": 944.0,
       "subset": "select",
@@ -3495,49 +2516,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 16.84,
-      "raw_cer": 6.45,
-      "normalized_wer": 7.82,
-      "normalized_cer": 3.51,
-      "raw_wer_details": {
-        "substitutions": 94,
-        "deletions": 4,
-        "insertions": 1,
-        "hits": 490,
-        "total_words": 588,
-        "wer": 16.84
-      },
-      "raw_cer_details": {
-        "substitutions": 40,
-        "deletions": 72,
-        "insertions": 9,
-        "hits": 1763,
-        "total_chars": 1875,
-        "cer": 6.45
-      },
-      "norm_wer_details": {
-        "substitutions": 41,
-        "deletions": 4,
-        "insertions": 1,
-        "hits": 543,
-        "total_words": 588,
-        "wer": 7.82
-      },
-      "norm_cer_details": {
-        "substitutions": 40,
-        "deletions": 15,
-        "insertions": 9,
-        "hits": 1767,
-        "total_chars": 1822,
-        "cer": 3.51
-      }
+      "english_misses": []
     },
     {
       "session_id": "S093",
       "duration_sec": 71.22,
-      "inference_sec": 22.12,
-      "rtf": 0.3107,
+      "inference_sec": 11.57,
+      "rtf": 0.1625,
       "peak_allocated_mb": 824.93,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -3614,49 +2599,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 23.23,
-      "raw_cer": 9.17,
-      "normalized_wer": 10.65,
-      "normalized_cer": 5.2,
-      "raw_wer_details": {
-        "substitutions": 62,
-        "deletions": 9,
-        "insertions": 1,
-        "hits": 239,
-        "total_words": 310,
-        "wer": 23.23
-      },
-      "raw_cer_details": {
-        "substitutions": 34,
-        "deletions": 61,
-        "insertions": 2,
-        "hits": 963,
-        "total_chars": 1058,
-        "cer": 9.17
-      },
-      "norm_wer_details": {
-        "substitutions": 23,
-        "deletions": 9,
-        "insertions": 1,
-        "hits": 278,
-        "total_words": 310,
-        "wer": 10.65
-      },
-      "norm_cer_details": {
-        "substitutions": 34,
-        "deletions": 17,
-        "insertions": 2,
-        "hits": 968,
-        "total_chars": 1019,
-        "cer": 5.2
-      }
+      "english_misses": []
     },
     {
       "session_id": "S108",
       "duration_sec": 155.24,
-      "inference_sec": 49.14,
-      "rtf": 0.3165,
+      "inference_sec": 26.17,
+      "rtf": 0.1685,
       "peak_allocated_mb": 823.06,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -3735,49 +2684,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 14.81,
-      "raw_cer": 5.0,
-      "normalized_wer": 4.74,
-      "normalized_cer": 1.65,
-      "raw_wer_details": {
-        "substitutions": 97,
-        "deletions": 2,
-        "insertions": 1,
-        "hits": 576,
-        "total_words": 675,
-        "wer": 14.81
-      },
-      "raw_cer_details": {
-        "substitutions": 23,
-        "deletions": 79,
-        "insertions": 7,
-        "hits": 2079,
-        "total_chars": 2181,
-        "cer": 5.0
-      },
-      "norm_wer_details": {
-        "substitutions": 29,
-        "deletions": 2,
-        "insertions": 1,
-        "hits": 644,
-        "total_words": 675,
-        "wer": 4.74
-      },
-      "norm_cer_details": {
-        "substitutions": 23,
-        "deletions": 5,
-        "insertions": 7,
-        "hits": 2098,
-        "total_chars": 2126,
-        "cer": 1.65
-      }
+      "english_misses": []
     },
     {
       "session_id": "S121",
       "duration_sec": 50.72,
-      "inference_sec": 14.93,
-      "rtf": 0.2944,
+      "inference_sec": 7.88,
+      "rtf": 0.1554,
       "peak_allocated_mb": 818.67,
       "peak_reserved_mb": 944.0,
       "subset": "hard",
@@ -3845,49 +2758,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 26.13,
-      "raw_cer": 12.83,
-      "normalized_wer": 16.67,
-      "normalized_cer": 10.04,
-      "raw_wer_details": {
-        "substitutions": 53,
-        "deletions": 3,
-        "insertions": 2,
-        "hits": 166,
-        "total_words": 222,
-        "wer": 26.13
-      },
-      "raw_cer_details": {
-        "substitutions": 42,
-        "deletions": 42,
-        "insertions": 7,
-        "hits": 625,
-        "total_chars": 709,
-        "cer": 12.83
-      },
-      "norm_wer_details": {
-        "substitutions": 32,
-        "deletions": 3,
-        "insertions": 2,
-        "hits": 187,
-        "total_words": 222,
-        "wer": 16.67
-      },
-      "norm_cer_details": {
-        "substitutions": 39,
-        "deletions": 21,
-        "insertions": 9,
-        "hits": 627,
-        "total_chars": 687,
-        "cer": 10.04
-      }
+      "english_misses": []
     },
     {
       "session_id": "S122",
       "duration_sec": 72.76,
-      "inference_sec": 21.2,
-      "rtf": 0.2914,
+      "inference_sec": 11.14,
+      "rtf": 0.1531,
       "peak_allocated_mb": 817.37,
       "peak_reserved_mb": 944.0,
       "subset": "hard",
@@ -3960,49 +2837,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 22.29,
-      "raw_cer": 10.81,
-      "normalized_wer": 11.46,
-      "normalized_cer": 7.08,
-      "raw_wer_details": {
-        "substitutions": 65,
-        "deletions": 4,
-        "insertions": 1,
-        "hits": 245,
-        "total_words": 314,
-        "wer": 22.29
-      },
-      "raw_cer_details": {
-        "substitutions": 50,
-        "deletions": 54,
-        "insertions": 4,
-        "hits": 895,
-        "total_chars": 999,
-        "cer": 10.81
-      },
-      "norm_wer_details": {
-        "substitutions": 31,
-        "deletions": 4,
-        "insertions": 1,
-        "hits": 279,
-        "total_words": 314,
-        "wer": 11.46
-      },
-      "norm_cer_details": {
-        "substitutions": 45,
-        "deletions": 16,
-        "insertions": 7,
-        "hits": 900,
-        "total_chars": 961,
-        "cer": 7.08
-      }
+      "english_misses": []
     },
     {
       "session_id": "S123",
       "duration_sec": 60.81,
-      "inference_sec": 16.89,
-      "rtf": 0.2778,
+      "inference_sec": 8.89,
+      "rtf": 0.1461,
       "peak_allocated_mb": 815.46,
       "peak_reserved_mb": 944.0,
       "subset": "hard",
@@ -4078,49 +2919,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 19.92,
-      "raw_cer": 10.31,
-      "normalized_wer": 10.16,
-      "normalized_cer": 7.2,
-      "raw_wer_details": {
-        "substitutions": 42,
-        "deletions": 7,
-        "insertions": 0,
-        "hits": 197,
-        "total_words": 246,
-        "wer": 19.92
-      },
-      "raw_cer_details": {
-        "substitutions": 7,
-        "deletions": 76,
-        "insertions": 0,
-        "hits": 722,
-        "total_chars": 805,
-        "cer": 10.31
-      },
-      "norm_wer_details": {
-        "substitutions": 18,
-        "deletions": 7,
-        "insertions": 0,
-        "hits": 221,
-        "total_words": 246,
-        "wer": 10.16
-      },
-      "norm_cer_details": {
-        "substitutions": 7,
-        "deletions": 49,
-        "insertions": 0,
-        "hits": 722,
-        "total_chars": 778,
-        "cer": 7.2
-      }
+      "english_misses": []
     },
     {
       "session_id": "S124",
       "duration_sec": 98.09,
-      "inference_sec": 27.17,
-      "rtf": 0.277,
+      "inference_sec": 14.23,
+      "rtf": 0.1451,
       "peak_allocated_mb": 817.36,
       "peak_reserved_mb": 944.0,
       "subset": "hard",
@@ -4188,49 +2993,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 20.76,
-      "raw_cer": 8.56,
-      "normalized_wer": 10.63,
-      "normalized_cer": 5.16,
-      "raw_wer_details": {
-        "substitutions": 68,
-        "deletions": 12,
-        "insertions": 2,
-        "hits": 315,
-        "total_words": 395,
-        "wer": 20.76
-      },
-      "raw_cer_details": {
-        "substitutions": 26,
-        "deletions": 72,
-        "insertions": 7,
-        "hits": 1128,
-        "total_chars": 1226,
-        "cer": 8.56
-      },
-      "norm_wer_details": {
-        "substitutions": 28,
-        "deletions": 12,
-        "insertions": 2,
-        "hits": 355,
-        "total_words": 395,
-        "wer": 10.63
-      },
-      "norm_cer_details": {
-        "substitutions": 26,
-        "deletions": 28,
-        "insertions": 7,
-        "hits": 1128,
-        "total_chars": 1182,
-        "cer": 5.16
-      }
+      "english_misses": []
     },
     {
       "session_id": "S125",
       "duration_sec": 63.71,
-      "inference_sec": 20.73,
-      "rtf": 0.3254,
+      "inference_sec": 10.88,
+      "rtf": 0.1707,
       "peak_allocated_mb": 824.93,
       "peak_reserved_mb": 944.0,
       "subset": "hard",
@@ -4307,49 +3076,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 14.02,
-      "raw_cer": 4.72,
-      "normalized_wer": 5.17,
-      "normalized_cer": 1.98,
-      "raw_wer_details": {
-        "substitutions": 36,
-        "deletions": 1,
-        "insertions": 1,
-        "hits": 234,
-        "total_words": 271,
-        "wer": 14.02
-      },
-      "raw_cer_details": {
-        "substitutions": 12,
-        "deletions": 28,
-        "insertions": 4,
-        "hits": 893,
-        "total_chars": 933,
-        "cer": 4.72
-      },
-      "norm_wer_details": {
-        "substitutions": 12,
-        "deletions": 1,
-        "insertions": 1,
-        "hits": 258,
-        "total_words": 271,
-        "wer": 5.17
-      },
-      "norm_cer_details": {
-        "substitutions": 12,
-        "deletions": 2,
-        "insertions": 4,
-        "hits": 896,
-        "total_chars": 910,
-        "cer": 1.98
-      }
+      "english_misses": []
     },
     {
       "session_id": "S126",
       "duration_sec": 125.11,
-      "inference_sec": 42.53,
-      "rtf": 0.3399,
+      "inference_sec": 22.24,
+      "rtf": 0.1778,
       "peak_allocated_mb": 824.93,
       "peak_reserved_mb": 944.0,
       "subset": "hard",
@@ -4432,49 +3165,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 18.97,
-      "raw_cer": 7.01,
-      "normalized_wer": 8.29,
-      "normalized_cer": 3.65,
-      "raw_wer_details": {
-        "substitutions": 99,
-        "deletions": 3,
-        "insertions": 1,
-        "hits": 441,
-        "total_words": 543,
-        "wer": 18.97
-      },
-      "raw_cer_details": {
-        "substitutions": 42,
-        "deletions": 71,
-        "insertions": 10,
-        "hits": 1641,
-        "total_chars": 1754,
-        "cer": 7.01
-      },
-      "norm_wer_details": {
-        "substitutions": 41,
-        "deletions": 3,
-        "insertions": 1,
-        "hits": 499,
-        "total_words": 543,
-        "wer": 8.29
-      },
-      "norm_cer_details": {
-        "substitutions": 39,
-        "deletions": 10,
-        "insertions": 13,
-        "hits": 1648,
-        "total_chars": 1697,
-        "cer": 3.65
-      }
+      "english_misses": []
     },
     {
       "session_id": "S130",
       "duration_sec": 100.97,
-      "inference_sec": 34.56,
-      "rtf": 0.3423,
+      "inference_sec": 18.1,
+      "rtf": 0.1792,
       "peak_allocated_mb": 824.93,
       "peak_reserved_mb": 944.0,
       "subset": "hard",
@@ -4555,49 +3252,13 @@
       "english_hits": [
         "pro"
       ],
-      "english_misses": [],
-      "raw_wer": 23.64,
-      "raw_cer": 14.28,
-      "normalized_wer": 14.09,
-      "normalized_cer": 11.41,
-      "raw_wer_details": {
-        "substitutions": 68,
-        "deletions": 6,
-        "insertions": 30,
-        "hits": 366,
-        "total_words": 440,
-        "wer": 23.64
-      },
-      "raw_cer_details": {
-        "substitutions": 30,
-        "deletions": 74,
-        "insertions": 102,
-        "hits": 1339,
-        "total_chars": 1443,
-        "cer": 14.28
-      },
-      "norm_wer_details": {
-        "substitutions": 26,
-        "deletions": 6,
-        "insertions": 30,
-        "hits": 408,
-        "total_words": 440,
-        "wer": 14.09
-      },
-      "norm_cer_details": {
-        "substitutions": 29,
-        "deletions": 28,
-        "insertions": 103,
-        "hits": 1345,
-        "total_chars": 1402,
-        "cer": 11.41
-      }
+      "english_misses": []
     },
     {
       "session_id": "S131",
       "duration_sec": 99.38,
-      "inference_sec": 32.64,
-      "rtf": 0.3284,
+      "inference_sec": 17.14,
+      "rtf": 0.1725,
       "peak_allocated_mb": 823.11,
       "peak_reserved_mb": 944.0,
       "subset": "hard",
@@ -4676,49 +3337,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 18.67,
-      "raw_cer": 6.19,
-      "normalized_wer": 8.35,
-      "normalized_cer": 3.17,
-      "raw_wer_details": {
-        "substitutions": 65,
-        "deletions": 10,
-        "insertions": 1,
-        "hits": 332,
-        "total_words": 407,
-        "wer": 18.67
-      },
-      "raw_cer_details": {
-        "substitutions": 25,
-        "deletions": 48,
-        "insertions": 11,
-        "hits": 1284,
-        "total_chars": 1357,
-        "cer": 6.19
-      },
-      "norm_wer_details": {
-        "substitutions": 23,
-        "deletions": 10,
-        "insertions": 1,
-        "hits": 374,
-        "total_words": 407,
-        "wer": 8.35
-      },
-      "norm_cer_details": {
-        "substitutions": 25,
-        "deletions": 6,
-        "insertions": 11,
-        "hits": 1295,
-        "total_chars": 1326,
-        "cer": 3.17
-      }
+      "english_misses": []
     },
     {
       "session_id": "S133",
       "duration_sec": 60.09,
-      "inference_sec": 17.62,
-      "rtf": 0.2932,
+      "inference_sec": 10.55,
+      "rtf": 0.1756,
       "peak_allocated_mb": 817.37,
       "peak_reserved_mb": 944.0,
       "subset": "hard",
@@ -4786,49 +3411,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 13.51,
-      "raw_cer": 4.89,
-      "normalized_wer": 3.86,
-      "normalized_cer": 1.63,
-      "raw_wer_details": {
-        "substitutions": 31,
-        "deletions": 3,
-        "insertions": 1,
-        "hits": 225,
-        "total_words": 259,
-        "wer": 13.51
-      },
-      "raw_cer_details": {
-        "substitutions": 8,
-        "deletions": 31,
-        "insertions": 1,
-        "hits": 779,
-        "total_chars": 818,
-        "cer": 4.89
-      },
-      "norm_wer_details": {
-        "substitutions": 7,
-        "deletions": 2,
-        "insertions": 1,
-        "hits": 250,
-        "total_words": 259,
-        "wer": 3.86
-      },
-      "norm_cer_details": {
-        "substitutions": 6,
-        "deletions": 6,
-        "insertions": 1,
-        "hits": 784,
-        "total_chars": 796,
-        "cer": 1.63
-      }
+      "english_misses": []
     },
     {
       "session_id": "S137",
       "duration_sec": 47.31,
-      "inference_sec": 12.85,
-      "rtf": 0.2716,
+      "inference_sec": 7.77,
+      "rtf": 0.1641,
       "peak_allocated_mb": 816.45,
       "peak_reserved_mb": 944.0,
       "subset": "hard",
@@ -4872,49 +3461,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 15.58,
-      "raw_cer": 5.04,
-      "normalized_wer": 3.52,
-      "normalized_cer": 1.27,
-      "raw_wer_details": {
-        "substitutions": 30,
-        "deletions": 0,
-        "insertions": 1,
-        "hits": 169,
-        "total_words": 199,
-        "wer": 15.58
-      },
-      "raw_cer_details": {
-        "substitutions": 8,
-        "deletions": 24,
-        "insertions": 1,
-        "hits": 623,
-        "total_chars": 655,
-        "cer": 5.04
-      },
-      "norm_wer_details": {
-        "substitutions": 6,
-        "deletions": 0,
-        "insertions": 1,
-        "hits": 193,
-        "total_words": 199,
-        "wer": 3.52
-      },
-      "norm_cer_details": {
-        "substitutions": 7,
-        "deletions": 0,
-        "insertions": 1,
-        "hits": 624,
-        "total_chars": 631,
-        "cer": 1.27
-      }
+      "english_misses": []
     },
     {
       "session_id": "S143",
       "duration_sec": 56.44,
-      "inference_sec": 16.78,
-      "rtf": 0.2974,
+      "inference_sec": 10.17,
+      "rtf": 0.1801,
       "peak_allocated_mb": 817.36,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -4982,49 +3535,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 14.22,
-      "raw_cer": 4.09,
-      "normalized_wer": 4.31,
-      "normalized_cer": 0.95,
-      "raw_wer_details": {
-        "substitutions": 29,
-        "deletions": 3,
-        "insertions": 1,
-        "hits": 200,
-        "total_words": 232,
-        "wer": 14.22
-      },
-      "raw_cer_details": {
-        "substitutions": 4,
-        "deletions": 27,
-        "insertions": 0,
-        "hits": 727,
-        "total_chars": 758,
-        "cer": 4.09
-      },
-      "norm_wer_details": {
-        "substitutions": 6,
-        "deletions": 3,
-        "insertions": 1,
-        "hits": 223,
-        "total_words": 232,
-        "wer": 4.31
-      },
-      "norm_cer_details": {
-        "substitutions": 4,
-        "deletions": 3,
-        "insertions": 0,
-        "hits": 728,
-        "total_chars": 735,
-        "cer": 0.95
-      }
+      "english_misses": []
     },
     {
       "session_id": "S144",
       "duration_sec": 187.3,
-      "inference_sec": 59.13,
-      "rtf": 0.3157,
+      "inference_sec": 36.01,
+      "rtf": 0.1922,
       "peak_allocated_mb": 823.09,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -5105,49 +3622,13 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 17.66,
-      "raw_cer": 6.52,
-      "normalized_wer": 6.24,
-      "normalized_cer": 3.09,
-      "raw_wer_details": {
-        "substitutions": 120,
-        "deletions": 11,
-        "insertions": 2,
-        "hits": 622,
-        "total_words": 753,
-        "wer": 17.66
-      },
-      "raw_cer_details": {
-        "substitutions": 37,
-        "deletions": 117,
-        "insertions": 12,
-        "hits": 2391,
-        "total_chars": 2545,
-        "cer": 6.52
-      },
-      "norm_wer_details": {
-        "substitutions": 34,
-        "deletions": 11,
-        "insertions": 2,
-        "hits": 708,
-        "total_words": 753,
-        "wer": 6.24
-      },
-      "norm_cer_details": {
-        "substitutions": 37,
-        "deletions": 27,
-        "insertions": 12,
-        "hits": 2396,
-        "total_chars": 2460,
-        "cer": 3.09
-      }
+      "english_misses": []
     },
     {
       "session_id": "S146",
       "duration_sec": 130.0,
-      "inference_sec": 44.03,
-      "rtf": 0.3387,
+      "inference_sec": 26.45,
+      "rtf": 0.2034,
       "peak_allocated_mb": 826.34,
       "peak_reserved_mb": 944.0,
       "subset": "heldout",
@@ -5243,43 +3724,7 @@
       },
       "has_hallucination": false,
       "english_hits": [],
-      "english_misses": [],
-      "raw_wer": 22.16,
-      "raw_cer": 8.79,
-      "normalized_wer": 12.07,
-      "normalized_cer": 5.57,
-      "raw_wer_details": {
-        "substitutions": 100,
-        "deletions": 23,
-        "insertions": 0,
-        "hits": 432,
-        "total_words": 555,
-        "wer": 22.16
-      },
-      "raw_cer_details": {
-        "substitutions": 68,
-        "deletions": 90,
-        "insertions": 1,
-        "hits": 1651,
-        "total_chars": 1809,
-        "cer": 8.79
-      },
-      "norm_wer_details": {
-        "substitutions": 45,
-        "deletions": 22,
-        "insertions": 0,
-        "hits": 488,
-        "total_words": 555,
-        "wer": 12.07
-      },
-      "norm_cer_details": {
-        "substitutions": 65,
-        "deletions": 33,
-        "insertions": 1,
-        "hits": 1678,
-        "total_chars": 1776,
-        "cer": 5.57
-      }
+      "english_misses": []
     }
   ]
 }

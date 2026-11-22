@@ -107,7 +107,7 @@ Model này trước đây được dùng để thêm dấu cho chat không dấu
 - "bn kg" → "bao nhiêu không".
 
 Lần nạp đầu còn mất 5,6 s và mỗi lượt suy luận mất 1,5–2,5 s trên CPU. Trong khi đó LLM của agent đọc chat không dấu và teencode đã rất tốt.
-Vì vậy, bước model yammdd đã được **loại bỏ hoàn toàn khỏi luồng xử lý**. Pipeline hiện tại chạy 100% logic xác định (deterministic) gồm Teencode, Speech ITN, Domain Correction và Phonetic G2P Entity Matching với thời gian xử lý cực nhanh (< 1,2 ms).
+Vì vậy, bước model yammdd đã được **loại bỏ hoàn toàn khỏi luồng xử lý**. Pipeline hiện tại chạy 100% logic xác định (deterministic) dựa trên luật (rule-based) gồm Teencode, Speech ITN và Domain Correction (`domain.py`, `whisper_normalizer.py`, `lexicon.json`) với thời gian xử lý cực nhanh (< 1 ms).
 
 ### 5.3 Chuẩn hóa trước, che PII sau
 `pii.redact` chỉ bắt chuỗi chữ số. Nếu che trước rồi mới chuẩn hóa, SĐT đọc bằng chữ sẽ lọt lên LLM và vào bộ nhớ. Đã đổi thứ tự ở cả `CallAgent.respond_stream` (`app.py`) lẫn `perceive` (`core/loop/nodes.py`). Có test: `test_perceive_masks_a_phone_said_in_words`.

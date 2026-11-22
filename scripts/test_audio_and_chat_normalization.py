@@ -24,9 +24,6 @@ DEV_DIR = ROOT / "data" / "dev"
 REPORTS_DIR = ROOT / "reports"
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
-# Turn on Phonetic Entity Matching for the experiment
-os.environ["HARNESS_PHONETIC_ENTITY_MATCHING"] = "on"
-
 
 # -----------------------------------------------------------------------------
 # String Normalization & Distance Metrics (WER, CER)

@@ -14,7 +14,8 @@
       "ép pi e",
       "ép bi y",
       "fpe",
-      "epe"
+      "epe",
+      "epi"
     ],
     "AirPure Mini": [
       "e pia mi ni",
@@ -144,6 +145,8 @@
     ],
     "RunLite 2 Pro": [
       "run lai 2 pro",
+      "room light 2 pro",
+      "rung like 2 pro",
       "run lai hai bờ rồ",
       "giun lai hai pờ rồ",
       "rum lai hai pờ rồ",
@@ -253,7 +256,9 @@
       "cê ô đê"
     ],
     "Zalo OA": [
-      "da lô ô a"
+      "da lô ô a",
+      "gia lô OA",
+      "gia lô ô a"
     ],
     "Zalo": [
       "da lô"
@@ -363,6 +368,7 @@
     "e pia y": "AirPure Y",
     "fpe": "AirPure Y",
     "epe": "AirPure Y",
+    "epi": "AirPure Y",
     "e pi mi ni": "AirPure Mini",
     "ép bi ni": "AirPure Mini",
     "ép pi mi ni": "AirPure Mini",
@@ -383,6 +389,8 @@
     "rung lai hai bờ rồ": "RunLite 2 Pro",
     "jun lai hai pro": "RunLite 2 Pro",
     "run lai hai pro": "RunLite 2 Pro",
+    "room light 2 pro": "RunLite 2 Pro",
+    "rung like 2 pro": "RunLite 2 Pro",
     "giày giun lai hai pờ rồ": "giày RunLite 2 Pro",
     "giun lai": "RunLite",
     "rum lai": "RunLite",
@@ -498,6 +506,8 @@
     "nồi chiên không dầu philips 6,2 lit": "nồi chiên Philips 6.2L",
     "nồi chiên không dầu philips 6,2 lít": "nồi chiên Philips 6.2L",
     "gia lô oa": "Zalo OA",
+    "gia lô OA": "Zalo OA",
+    "gia lô ô a": "Zalo OA",
     "gia lô a": "Zalo OA",
     "giao lô oa": "Zalo OA",
     "gia lô": "Zalo",
@@ -505,7 +515,7 @@
     "qua gia lô": "qua Zalo",
     "qua gia lo": "qua Zalo"
   },
-  "itn_aliases_source": "đề C.1 (Xiao Mi, sai z eo), SAMPLE-06 (xiao mi bốn pờ rô), and ASR errors seen on the D.8 model-selection subset S002 S003 S004 S011 S012 S015 S023 S036 S040 S090 (e pi, senco, junlight, bờ rồ). Never add aliases from held-out sessions.",
+  "itn_aliases_source": "đề C.1 (Xiao Mi, sai z eo), SAMPLE-06 (xiao mi bốn pờ rô), and ASR errors seen on the D.8 model-selection subset, including Whisper Turbo outputs in S002 S003 S004 S011 S012 S015 S023 S036 S040 S090 (FPE/EPI, room light/rung like, gia lô OA). Never add aliases from held-out sessions.",
   "letters": {
     "A": "a",
     "B": "bê",
