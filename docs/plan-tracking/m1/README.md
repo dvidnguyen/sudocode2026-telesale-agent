@@ -12,7 +12,7 @@ Mỗi mục C có một file: tình trạng hiện tại (đã có gì, thiếu 
 | TSR ≥ 70% | ✅ 81,5% | ✅ 86,8% |
 | HR giá & KM ≤ 5% | ❌ 7,4% | ✅ 1,3% |
 | TTFT p95 ≤ 3 s | 2,6 s tới câu chờ / 4,3 s tới nội dung | ✅ 2,4 s (có câu chờ) |
-| Total p95 ≤ 8 s | ✅ 4,5 s | ❌ 8,12 s (sát ngưỡng) |
+| Total p95 ≤ 8 s | ✅ 4,5 s | ⚠️ 8,12 s (sát ngưỡng; chạy `--parallel 6`, nhiều khả năng dưới 8 s khi `--parallel` 1–2, chưa đo) |
 | Call Brief ≤ 5 s | ✅ | ✅ |
 | Chuyển máy thừa | 5 | 0 (guardrail 0) |
 
