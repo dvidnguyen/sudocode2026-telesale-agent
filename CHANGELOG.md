@@ -17,9 +17,38 @@
 ## [Unreleased]
 
 ### Added
+- Hai trang vận hành (M1, C.6): `/customers` xem hồ sơ, tuổi / TTL từng thông tin, lịch sử thay đổi, việc còn mở,
+  timeline; xóa một thông tin hoặc toàn bộ dữ liệu QT-06 (supervisor, xác nhận hai bước). `/callbacks` xem lịch gọi
+  lại theo ngày / trạng thái, ghép trạng thái Google Calendar và link sang khách. Gateway `gateway/customer_routes.py`,
+  logic `core/backoffice/customers.py` / `callbacks.py`, UI `ui/components/{customers,callbacks}/`.
+- `memory__forget` nhận `key`: xóa một thông tin mà không đánh dấu khách đã xóa; `LongTermMemory.forget` /
+  `MemoryProxy.forget` trả số dòng đã xóa.
+- Giao thức đo: tập `report` từ chối chạy khi cây bẩn, observer trùng họ với agent hoặc RAG tắt (mở bằng `--force`,
+  ghi vào ledger); ledger thêm `run_id`, `rag`, `rag_via`, `parallel`, `no_closing_turn`, `forced`; full + baseline
+  cùng một `run_id` tính là một đợt. `score.py --totals-only` ẩn danh sách ca fail cho tập report.
+- 23 journey mới vào public (J110/J138/J146–J166; J142 loại vì timeout). J138 dùng C039 trùng khách với test — ngoại lệ đã biết, ghi trong `split.json` và `protocol.json`.
+- 40 journey nháp `report_v1` (J207–J246) và 40 khách mới C201–C240 trong `data/journey_drafts.json` /
+  `data/new_customers.json`; trang duyệt nhãn nhận thêm `report_v1`. Chưa sinh phiên, chờ người phụ trách duyệt.
 - Bổ sung 10 journey đã duyệt (public 9, private 1: J138): 23 phiên ở `data/sim_2026-11-21/`, kịch bản ở `eval/testsets/add_2026-11-21/`. Tier A của public tăng từ 22 lên 26/31. Báo cáo: `docs/eval/test-v2-bo-sung-2026-11-21.md`.
 
 ### Fixed
+- Bộ đo (vòng 1A): phủ định freeship không vượt dấu phẩy; freeship "riêng" của một món; câu "chưa có thông tin"
+  không thành claim; `return_days` không lấy từ thời gian hoàn tiền / ngày làm việc / lỗi nhà sản xuất; biến thể
+  trùng tên sản phẩm cha không gán sai giá; "40m2" không thành size. Thêm `eval/runners/claims_report.py` (mọi claim)
+  và `claims_replay.py` (chạy lại luật trích trên trace cũ).
+- Agent (vòng 1B): đọc đúng giờ hẹn trong `say` của `schedule__callback` và guard so giờ nói với giờ đã đặt; cue
+  chuyển máy khi hỏi an toàn cho trẻ nhỏ / người già; ngưỡng Jev trả hàng 0,7; "chốt" ngay sau khi đọc lại đơn tạo
+  đơn luôn; `order__create` từ chối mã gốc khi có biến thể và tự báo giá biến thể chưa được quote (giữ KM); guard
+  freeship theo tổng đơn; ghi bộ nhớ cho khách mới qua Fanpage / Zalo; `order__update` đổi size ghi giá mới.
+- Trace ghi `_identity` (trạng thái, nguồn, evidence) ở lượt đầu để đọc ca dùng chung SĐT (J117).
+- `schedule__callback` nhận `requested_at`: lịch bị đẩy sang khung làm việc vẫn lưu giờ khách yêu cầu vào
+  `btc_state.moved_from`, nên `/callbacks` thấy lịch đã dời (không chỉ lời báo).
+- `order__create` trả `missing_address` khi chưa có địa chỉ giao (J154: lượt đóng cuộc tạo đơn dù khách chưa cho địa
+  chỉ); bỏ cue chuyển máy `quan ly` đứng một mình (khách hỏi "quản lý duyệt giảm chưa" bị chuyển máy thừa).
+- Kết quả vòng 1 trên `public` 114 journey: TSR 86,0 %, HR giá & KM 3,9 %, RQR giảm 42,9 %, guardrail 1. Vòng 2
+  (lượt cuối theo quy tắc dừng): TSR 86,8 %, HR giá & KM 1,3 %, RQR giảm 54,3 %, guardrail 0, TTFT p95 2,4 s;
+  J093/J094 fail trong lượt này. Kiểm riêng sau vòng 2: J093 2/2 pass, J094 1/2 pass, nên chưa đóng băng. Total p95
+  8,12 s còn trên ngưỡng 8 s. Chi tiết `docs/eval/round1-public-2026-11-22.md`.
 - Simulator:
   - Cuộc gọi lại: lượt đầu của agent giả lập mở bằng câu xác nhận cuộc trước (PB-01).
   - Judge G01 bắt được khách giả lập lệch goal.

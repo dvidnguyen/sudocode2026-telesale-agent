@@ -89,3 +89,14 @@ Mẫu hiện có: `eval/labels/observer_sample.json` (chưa gắn nhãn).
 - Nhãn người chưa có, nên chưa biết observer trích đúng bao nhiêu.
 - Bộ đo có lỗ hổng chung của schema và luật mà đổi model không lấp được.
 - Script `reference_eval.py` của BTC đọc `claims` hệ thống tự báo trong trace: đó là thiết kế của BTC, nên bước trích luôn là một phần của hệ thống nộp.
+
+## 7. Chạy tập `report` (siết từ 2026-11-22)
+
+- `protocol.json` gán `role: report` cho tập báo cáo. `run_eval.py` **từ chối** chạy tập này khi: cây làm việc có
+  thay đổi chưa commit (`git status --untracked-files=no`), observer cùng họ với agent, hoặc `--rag none`. Mở bằng
+  `--force`; ledger ghi `forced: true` và lý do phải nêu trong báo cáo.
+- Mỗi dòng ledger thêm `run_id`, `rag`, `rag_via`, `parallel`, `no_closing_turn`, `forced`. Full và baseline của
+  cùng một đợt dùng **cùng `run_id`** thì tính là một đợt, baseline không bị cảnh báo "chạy lần 2".
+- `score.py --totals-only` in bảng A.6 và số đo thêm, **không** in danh sách ca fail: tập report chỉ đọc số tổng.
+- Lượt chạy chính thức dùng `--parallel 1` (latency hợp lệ), ghi đủ commit, tag, model, observer, `_observer_version`,
+  judge, RAG, ngày, số lượt và lệnh chạy vào báo cáo.

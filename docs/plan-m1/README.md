@@ -61,7 +61,7 @@ kịch bản): TSR 86,7 % (baseline 66,7 %), TSR ca khó 100 %, RQR giảm 43,1 
 | C.1 Dữ liệu & xử lý tiếng Việt | [c1-du-lieu-tieng-viet.md](c1-du-lieu-tieng-viet.md) | 12% | PII, trích xuất, chất lượng transcript: Claude (plan chi tiết, làm theo thứ tự đó). Audio, ASR, WER/CER, chuẩn hóa teencode: team khác | Plan chi tiết |
 | C.2 Harness Agent | [c2-harness.md](c2-harness.md) | 22% | Để sau, bàn với team | Tình trạng + danh sách việc |
 | C.3 MCP / A2A | [c3-mcp.md](c3-mcp.md) | 15% | Claude (MCP, không A2A) | Plan chi tiết |
-| C.4 Đánh giá | [c4-danh-gia.md](c4-danh-gia.md) | 15% | Sau khi xong C.2 và C.3 | Tình trạng + khung plan |
+| C.4 Đánh giá | [c4-danh-gia.md](c4-danh-gia.md) | 15% | Claude | Giao thức đo + vòng 1A/1B xong; vòng 1 public có kết quả; chờ quyết định sinh `report_v1` cho lượt báo cáo |
 | C.5 Cơ chế cải tiến | [c5-cai-tien.md](c5-cai-tien.md) | 13% | Team | Checklist M1 (Knowledge Gap Loop) xong trên giả lập; xem [báo cáo C.5 M1](../eval/c5-m1-eval-2026-11-16.md) |
 | C.6 Sản phẩm & demo | [c6-san-pham-demo.md](c6-san-pham-demo.md) | 13% | Team. UI: giai đoạn này chỉ test trên CLI | Tình trạng |
 | C.4 / C.5 — bộ test v2 | [test-v2-muc-tieu.md](test-v2-muc-tieu.md) | — | Claude lập goal + danh mục; sinh dữ liệu sau khi duyệt | Goal + độ phủ hiện tại, chờ duyệt |
@@ -77,6 +77,8 @@ kịch bản): TSR 86,7 % (baseline 66,7 %), TSR ca khó 100 %, RQR giảm 43,1 
 - 2026-11-12: PR #31 đo C.4 trên test v1 (bảng A.6, chi phí, 12 ca sai), sửa E1–E4, E6, E8, E13; đo lại trên 20 kịch bản: TSR 86,7 %, RQR giảm 43,1 %, chuyển máy thừa 0, HR giá & KM 6,1 % (E11). ASR chọn PhoWhisper-small (PR #29, #30).
 
 - 2026-11-14: rà soát C.1–C.4 trên `main` 7916b2a. Sửa các chỗ docs cũ còn ghi "chưa có" cho phần đã làm. Tìm ra nguyên nhân gốc của E11 (sản phẩm đang tư vấn không được nhớ khi cuộc 1 không gọi tool giá). Ghi lỗi mới E17: ghi bộ nhớ cuối cuộc thất bại ở J018 cuộc 1 và J031 cuộc 3. `pytest` 409 pass, 43 skip (42 test cần Postgres, máy chưa bật DB).
+
+- 2026-11-22: đóng M1 theo `dong-m1-plan.md`. Vòng 1A sửa bộ đo (6 lỗi trích claim, thêm `claims_report.py` / `claims_replay.py`; claim sai trên trace cũ 13→6 và 18→13, không có claim đúng thành sai; `docs/eval/observer-fix-2026-11-21.md`). Vòng 1B sửa agent: giờ hẹn gọi lại, cue an toàn trẻ nhỏ, ngưỡng Jev trả hàng, "chốt" sau đọc lại đơn, `order__create` với biến thể / giá quote, guard freeship, bộ nhớ khách mới qua Fanpage / Zalo, `order__update` ghi giá mới. Thêm hai trang `/customers` (kèm xóa QT-06 từng thông tin / toàn bộ) và `/callbacks`. Giao thức đo siết cho tập `report`; viết 40 journey nháp `report_v1` (J207–J246, 40 khách mới) chờ duyệt. Chưa chạy lượt báo cáo vì chưa có tập `report_v1` được duyệt.
 
 ## Thứ tự làm (chốt 2026-11-07)
 
