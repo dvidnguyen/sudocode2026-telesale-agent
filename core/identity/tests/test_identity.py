@@ -1,4 +1,4 @@
-"""Cases from docs/architecture/identity.md, Appendix A (BTC CRM seed). Decider answers are fixed (`FakeDecider`)."""
+"""Cases from docs/architecture/identity/README.md, Appendix A (BTC CRM seed). Decider answers are fixed (`FakeDecider`)."""
 
 from __future__ import annotations
 

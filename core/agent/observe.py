@@ -34,7 +34,7 @@ log = logging.getLogger(__name__)
 def observe_version() -> str:
     """Short hash of this file (prompt, rules, validators): the measuring instrument. It goes into every eval trace
     (`_observer_version`); numbers from two versions are not comparable, and the instrument is not changed in the
-    same round as the agent (docs/eval/eval-protocol.md)."""
+    same round as the agent (docs/eval/protocol.md)."""
     import hashlib
     from pathlib import Path
 

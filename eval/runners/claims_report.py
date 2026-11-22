@@ -6,7 +6,7 @@
 Same rule as BTC's `hallucination_rate`: a claim is scored when its field name is a key of the call's
 `ground_truth_facts`, and wrong when the value differs. A claim named `<field>:<sku>` is never scored (BTC does not
 know the suffix); it is listed as `unscored` so a mis-attribution is visible. Diagnostic only: on a `report` set
-(docs/eval/eval-protocol.md) do not use the per-case rows to change the agent.
+(docs/eval/protocol.md) do not use the per-case rows to change the agent.
 """
 from __future__ import annotations
 

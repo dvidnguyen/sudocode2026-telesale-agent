@@ -8,7 +8,7 @@ may be read failure by failure. A `report` set is read only as an aggregate, run
 have been used to change the agent it becomes `used` and can no longer be quoted. Sets are matched by the hash of
 their scenario files, so a copy under another name (test_v2 = test_v1_1) shares its history.
 
-Rules are in docs/eval/eval-protocol.md.
+Rules are in docs/eval/protocol.md.
 """
 
 from __future__ import annotations

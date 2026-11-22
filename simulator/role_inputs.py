@@ -2,7 +2,7 @@
 where it comes from, why, and what checks it; plus every note the conversation loop may send back to A (guards).
 
 The prompt builder and the conversation loop take their rule and note texts from here, and the doc
-`docs/architecture/simulator-inputs.md` is generated from it, so code and doc cannot drift:
+`docs/data-simulator/simulator-inputs.md` is generated from it, so code and doc cannot drift:
 
     PYTHONPATH=. python -m simulator.role_inputs --write   # regenerate the doc
     PYTHONPATH=. python -m simulator.role_inputs --check   # exit 1 if the doc is stale
@@ -400,7 +400,7 @@ def cited_ids() -> set[str]:
 
 
 # ---------------------------------------------------------------- doc
-DOC = Path(__file__).resolve().parents[1] / "docs/architecture/simulator-inputs.md"
+DOC = Path(__file__).resolve().parents[1] / "docs/data-simulator/simulator-inputs.md"
 _INTRO = """# Simulator: A và C được đưa gì
 
 Tài liệu này sinh từ `BTC-Data-Vong1-TEAMS/simulator/role_inputs.py`, không sửa tay. Sửa bảng trong code rồi chạy

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Set up the voice call (docs/voicestream/README.md): ASR libs + model, VieNeu-TTS server, UI deps.
+# Set up the voice call (docs/architecture/voice/voicestream/README.md): ASR libs + model, VieNeu-TTS server, UI deps.
 # Everything is downloaded under models/voice/ (gitignored); the choice is written to .env.voice for run_voice.sh.
 #
 # Usage: bash scripts/setup_voice.sh                 interactive: scans the machine, lists options (+ Other)

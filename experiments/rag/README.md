@@ -1,7 +1,7 @@
 # RAG: các bản thử nghiệm
 
 Hai bản RAG chỉ còn để so sánh. Bản agent dùng nằm ở `core/knowledge/sparse_colbert/` (mặc định) và `experiments/rag/rag_hybrid_colbert/`,
-cách cài và lệnh chạy ở `docs/architecture/rag.md` phụ lục B. Cả 4 bản chấm bằng chung `core/knowledge/rag_eval.py` (công thức
+cách cài và lệnh chạy ở `docs/architecture/rag/README.md` phụ lục B. Cả 4 bản chấm bằng chung `core/knowledge/rag_eval.py` (công thức
 `rag_eval` của BTC `reference_eval.py`), nên số đo so được với nhau. Kết quả: `eval/reports/rag_comparison_report.md`.
 
 ```bash

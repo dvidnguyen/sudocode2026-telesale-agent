@@ -3,7 +3,7 @@
 A decider answers typed questions about one masked turn: `choice` (one label from a fixed list) or
 `noul` (probability that a statement is true). It never changes state; `evidence.py` does.
 
-- `questions_for`: question set per customer status (docs/architecture/identity.md §6.3).
+- `questions_for`: question set per customer status (docs/architecture/identity/README.md §6.3).
 - `LLMDecider`: chat model with JSON output (baseline). `FakeDecider`: fixed answers for tests.
 - A Jev decider plugs in here later with the same `ask` signature.
 """

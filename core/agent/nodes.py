@@ -326,7 +326,7 @@ def _pick(llms: dict[str, Runnable] | Runnable, state: CallState) -> Runnable:
 
 
 def make_turn(llms: dict[str, Runnable] | Runnable, crm: CrmLookup, decider: Decider, brief_tools: Tools | None = None):
-    """Turn node: identify the speaker while the agent drafts a reply (docs/architecture/identity.md §6.5).
+    """Turn node: identify the speaker while the agent drafts a reply (docs/architecture/identity/README.md §6.5).
 
     The draft uses the customer block before identification (and `docs` from the retrieve node, if any);
     if identification changes that block, the draft is dropped and the reply is generated again.

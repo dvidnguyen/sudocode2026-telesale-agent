@@ -125,7 +125,7 @@ def markdown(report: dict, full_rows: list[dict], base_rows: list[dict], scenari
                        ("fallback_turns", "Lượt rơi vào câu fallback"),
                        ("turns_over_3_sentences", "Lượt dài hơn 3 câu")]:
         lines.append(f"| {label} | {fmt(ex_b.get(key))} | {fmt(ex_s.get(key))} |")
-    if totals_only:  # a report set: totals only, never the failing cases (docs/eval/eval-protocol.md)
+    if totals_only:  # a report set: totals only, never the failing cases (docs/eval/protocol.md)
         return "\n".join(lines) + "\n"
     lines += ["", "## Ca hệ thống làm sai (đầu vào cho phân tích lỗi)", ""]
     fails = sysr["task_success_rate"].get("failures") or []

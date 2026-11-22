@@ -48,7 +48,7 @@ def knowledge_server(env_overrides: dict[str, str] | None = None) -> StdioServer
 
 def rag_via() -> str:
     """`HARNESS_RAG_VIA`: where policy RAG runs. `mcp` (default) = the `mcp-knowledge` server; `inproc` = inside the
-    agent process (same docs; docs/eval/rag-via-mcp-2026-11-18.md)."""
+    agent process (same docs; docs/eval/reports/2026-11-18/rag-via-mcp-2026-11-18.md)."""
     value = optional_env("HARNESS_RAG_VIA", "mcp").strip().lower()
     if value not in ("mcp", "inproc"):
         raise ValueError(f"HARNESS_RAG_VIA must be mcp | inproc, got {value!r}")

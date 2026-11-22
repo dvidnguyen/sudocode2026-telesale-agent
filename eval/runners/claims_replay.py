@@ -3,7 +3,7 @@
     python -m eval.runners.claims_replay --scenarios eval/testsets/public --trace eval/runs/<run>/full.jsonl \
         --old path/to/observe_before.py [--show-changes]
 
-Why: changing the instrument (docs/eval/eval-protocol.md §3) must not change the agent's trace. Each trace turn is
+Why: changing the instrument (docs/eval/protocol.md §3) must not change the agent's trace. Each trace turn is
 rebuilt from what the trace keeps (customer text, tool calls and results, the reply) and the SAME text goes through
 both versions, so every difference is the instrument's. Rule claims only (price, promo, stock, freeship, return /
 delivery days, warranty, fee): no model call, no cost, deterministic. Claims a model adds (`MODEL_CLAIMS`) are left

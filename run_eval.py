@@ -10,7 +10,7 @@ Score with BTC's script:
 
 or `python -m eval.runners.score` (same numbers + the A.6 table as markdown). Needs `.env` with
 `DEEPSEEK_API_KEY` and `HARNESS_POSTGRES_URI` (`docker compose up -d --wait`).
-Policy RAG is on when Qdrant + index are available (`docs/architecture/rag.md`); `--rag none` turns it off.
+Policy RAG is on when Qdrant + index are available (`docs/architecture/rag/README.md`); `--rag none` turns it off.
 """
 from __future__ import annotations
 

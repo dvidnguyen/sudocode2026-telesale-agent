@@ -1,8 +1,8 @@
-"""The only place that changes `state.customer`: decider answers → new customer (docs/architecture/identity.md §6.4).
+"""The only place that changes `state.customer`: decider answers → new customer (docs/architecture/identity/README.md §6.4).
 
 Safety rules (§11):
 - a known customer is never switched to another person (not checked per turn: BTC cases only need
-  shared phones and channel ids, docs/architecture/identity.md);
+  shared phones and channel ids, docs/architecture/identity/README.md);
 - a candidate is confirmed only at high confidence and only if still in the candidate list;
 - an unclear answer changes nothing: candidates and the provisional id are kept;
 - a failed decider call on a known customer sets `hint` (maybe not the owner) for that turn only;

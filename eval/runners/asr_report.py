@@ -1,4 +1,4 @@
-"""Write the ASR model comparison tables into docs/architecture/asr-benchmark.md.
+"""Write the ASR model comparison tables into docs/architecture/voice/asr-benchmark.md.
 
     PYTHONPATH=. python -m eval.runners.asr_report
 

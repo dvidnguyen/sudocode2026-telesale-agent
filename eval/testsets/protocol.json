@@ -1,5 +1,5 @@
 {
-  "_note": "Vai trò của từng tập kịch bản. fix = được đọc từng ca và dùng để sửa agent; report = chỉ đọc số tổng, chạy một lần mỗi đợt, không sửa theo ca thất bại; used = đã dùng để sửa, không trích làm số báo cáo. Khớp theo mã băm nội dung (eval/protocol.py). Giao thức: docs/eval/eval-protocol.md",
+  "_note": "Vai trò của từng tập kịch bản. fix = được đọc từng ca và dùng để sửa agent; report = chỉ đọc số tổng, chạy một lần mỗi đợt, không sửa theo ca thất bại; used = đã dùng để sửa, không trích làm số báo cáo. Khớp theo mã băm nội dung (eval/protocol.py). Giao thức: docs/eval/protocol.md",
   "sets": {
     "public": {
       "role": "fix",

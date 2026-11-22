@@ -27,7 +27,7 @@ RUNS = ROOT / "eval" / "runs"
 RAG_REPORTS = ROOT / "eval" / "reports"
 NAME = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
 DATE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
-DEFAULT_RAG = "sparse_colbert"  # the variant the agent runs (docs/architecture/rag.md)
+DEFAULT_RAG = "sparse_colbert"  # the variant the agent runs (docs/architecture/rag/README.md)
 TRACE_NAMES = {"full": ("full.jsonl",), "baseline": ("baseline.jsonl", "baseline_no_memory.jsonl")}
 
 
