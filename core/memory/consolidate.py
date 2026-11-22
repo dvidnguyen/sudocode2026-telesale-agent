@@ -100,7 +100,7 @@ EVENT_SLOTS = {
     "product_advised": (("sku", "product_advised"),),
     "price_quoted": (("price_quoted_vnd", "price_quoted_vnd"), ("promo_codes", "promo_code")),
     "order_created": (("order_id", "order_id"), ("sku", "variant_sku"), ("payment", "payment")),
-    "order_updated": (("new_variant_sku", "variant_sku"),),
+    "order_updated": (("new_variant_sku", "variant_sku"), ("price_quoted_vnd", "price_quoted_vnd")),
     "callback_scheduled": (("callback_at", "callback_at"),),
 }
 
@@ -163,9 +163,16 @@ def tool_calls(messages: list[BaseMessage]) -> list[tuple[int, str, dict, dict]]
 def tool_events(messages: list[BaseMessage], on: str) -> list[Event]:
     """Events from successful tool results: quotes, orders, order changes, callbacks, handoffs."""
     events, advised = [], set()
+    unit_price: dict[str, int] = {}  # order_id → unit price seen in order__status / order__create results
     for turn, name, args, result in tool_calls(messages):
         if result.get("error"):
             continue
+        for o in result.get("orders") or [] if name == "order__status" else []:
+            if o.get("order_id") and isinstance(o.get("price_vnd"), int):
+                unit_price[o["order_id"]] = o["price_vnd"]
+        if name == "inventory__check" and result.get("sku") and result["sku"] not in advised:
+            advised.add(result["sku"])  # J145: a variant checked for stock is what the customer is considering
+            events.append(Event("product_advised", {"sku": result["sku"]}, turn))
         if name == "pricing__get_quote" and result.get("sku"):
             sku = result["sku"]
             if sku not in advised:
@@ -186,6 +193,10 @@ def tool_events(messages: list[BaseMessage], on: str) -> list[Event]:
             events.append(Event("order_updated", {
                 "order_id": args.get("order_id"), "action": args.get("action"),
                 "new_variant_sku": args.get("new_variant_sku"), "status": result.get("status"),
+                # the price of the new variant: the order's unit price plus the difference the tool returned (J091)
+                "price_quoted_vnd": (unit_price[args["order_id"]] + result["price_diff_vnd"]
+                                     if args.get("order_id") in unit_price and isinstance(result.get("price_diff_vnd"), int)
+                                     and args.get("action") in ("exchange_size", "exchange_product") else None),
             }, turn))
         elif name == "schedule__callback" and result.get("callback_id"):
             events.append(Event("callback_scheduled", {
@@ -358,7 +369,7 @@ async def extract_call(memory, model: BaseChatModel, *, session_id: str, custome
     if skip_reason(customer, messages) or await memory.episodes.get(session_id) is not None:
         return None
     customer_id = customer.get("customer_id")
-    if new_caller(customer):  # registered at write time; earlier calls from this phone keep their open items
+    if new_caller(customer) and customer.get("source") == "phone":  # registered at write time; earlier calls from this phone keep their open items
         customer_id = await memory.new_customer_id(customer["phone"]) or customer_id
     open_items = await memory.episodes.open_items(customer_id) if customer_id else []
     config = getattr(memory.profile, "config", None) or MemoryConfig()
@@ -413,8 +424,13 @@ async def _reconcile_variant(memory: LongTermMemory, session_id: str, variant_at
 
 
 def new_caller(customer: dict) -> bool:
-    """A caller the CRM does not know, identified only by the phone they called from (caller ID, not typed)."""
-    return customer.get("status") == "unknown" and bool(customer.get("phone")) and customer.get("source") == "phone"
+    """A caller the CRM does not know, identifiable from the call itself: the phone they called from, or the
+    Fanpage / Zalo account they wrote from (J084: a new customer asks on Fanpage first, then calls)."""
+    if customer.get("status") != "unknown":
+        return False
+    if customer.get("source") == "phone":
+        return bool(customer.get("phone"))
+    return customer.get("source") in ("fb_id", "zalo_id")
 
 
 @step("memory.consolidate", drop=("memory", "model", "messages"))
@@ -433,8 +449,10 @@ async def consolidate(
     Falsy result when skipped (not a known customer, or already written).
     """
     result = ConsolidateResult()
-    if new_caller(customer):  # not in the CRM, called from one phone: kept under the id registered for that phone
-        customer = {**customer, "customer_id": await memory.register_new_customer(customer["phone"], customer["customer_id"], on)}
+    if new_caller(customer):
+        if customer.get("source") == "phone":
+            # not in the CRM, called from one phone: kept under the id registered for that phone
+            customer = {**customer, "customer_id": await memory.register_new_customer(customer["phone"], customer["customer_id"], on)}
     elif customer.get("status") != "known" or customer.get("provisional"):
         return result  # shared phone / unconfirmed speaker: nothing is written (no memory poisoning)
     customer_id = customer["customer_id"]

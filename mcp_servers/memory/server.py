@@ -177,11 +177,12 @@ def build_server(memory: LongTermMemory | None = None, uri: str | None = None) -
         return asdict(result)
 
     @mcp.tool(name="memory__forget", annotations=DELETE)
-    async def forget(customer_id: str, on: str, ctx: Context) -> dict:
-        """Xóa toàn bộ profile và lịch sử cuộc gọi của khách (QT-06), ghi ngày yêu cầu."""
-        await mem(ctx).forget(customer_id, on)
-        _log_write("memory__forget", customer_id=customer_id, on=on)
-        return {"ok": True}
+    async def forget(customer_id: str, on: str, ctx: Context, key: str | None = None) -> dict:
+        """Xóa một thông tin (`key`) hoặc toàn bộ profile và lịch sử cuộc gọi của khách (QT-06), ghi ngày yêu cầu
+        khi xóa toàn bộ."""
+        deleted = await mem(ctx).forget(customer_id, on, key)
+        _log_write("memory__forget", customer_id=customer_id, on=on, key=key, deleted=deleted)
+        return {"ok": True, "deleted": deleted}
 
     return mcp
 

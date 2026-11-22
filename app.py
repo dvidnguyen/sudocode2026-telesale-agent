@@ -178,7 +178,7 @@ class CallAgent:
         customer = resolve(identity, self.crm)
         memory = self.context.long_term_memory
         brief = {}
-        if memory and new_caller(customer):  # not in the CRM but called before from this phone: their memory
+        if memory and new_caller(customer) and customer.get("phone"):  # called before from this phone: their memory
             known_id = await memory.new_customer_id(customer["phone"])
             if known_id:
                 customer = {**customer, "customer_id": known_id, "status": "known", "provisional": False}

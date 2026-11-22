@@ -1,7 +1,7 @@
 ---
-version: 2026-11-18.1
-effective: 2026-11-18
-handoff_cues: gap (nguoi|nhan vien|ai|quan ly)|nguoi that|nhan vien (that|phu trach)|nguoi phu trach|quan ly|noi chuyen (voi|truc tiep voi) (nguoi|nhan vien|quan ly|ai)|chuyen (may|nguoi|giup)|chuyen (cho|qua|sang) (nguoi|nhan vien|ben|bo phan|quan ly|duoc si|bac si)|bac si|duoc si|y te|suc khoe|\bbenh\b|\bthuoc\b|di ung|hen suyen|hen phe quan|(bi|benh|nguoi) hen\b|ho hap|tieu duong|sinh non|mang thai|khieu nai|phap ly|an toan (cho|voi) (con|be|tre|nguoi gia|nguoi benh|nguoi lon tuoi|me|ba|bo)
+version: 2026-11-22.1
+effective: 2026-11-22
+handoff_cues: gap (nguoi|nhan vien|ai|quan ly)|nguoi that|nhan vien (that|phu trach)|nguoi phu trach|noi chuyen (voi|truc tiep voi) (nguoi|nhan vien|quan ly|ai)|chuyen (may|nguoi|giup)|chuyen (cho|qua|sang) (nguoi|nhan vien|ben|bo phan|quan ly|duoc si|bac si)|bac si|duoc si|y te|suc khoe|\bbenh\b|\bthuoc\b|di ung|hen suyen|hen phe quan|(bi|benh|nguoi) hen\b|ho hap|tieu duong|sinh non|mang thai|khieu nai|phap ly|an toan (cho|voi) (con|be|tre|nguoi gia|nguoi benh|nguoi lon tuoi|me|ba|bo)|(con nho|tre nho|em be|nguoi gia|me gia).{0,160}an toan|an toan.{0,60}(con nho|tre nho|em be|nguoi gia)
 sources: BTC policy/playbook-telesale.md (PB-01…PB-11), quy-trinh (QT-06), dieu-khoan-khuyen-mai (KM-02, KM-06, KM-07), data/huong-dan-agent.md (HD-01…HD-05), tools.schema.json 11/2026
 ---
 # Playbook ứng xử của agent telesale
@@ -76,9 +76,13 @@ tài liệu RAG — hai thứ đó không viết vào đây.
 ## Giao hàng
 - Miễn phí giao chỉ khi tool trả freeship=true (đơn từ 2 triệu hoặc có KM freeship); không thì nói phí giao sẽ
   báo khi lên đơn.
+- Đã có estimated_delivery của order__create / order__update thì nói đúng NGÀY đó ("giao dự kiến thứ Bảy 17/10"), không nói khoảng "2–4 ngày" từ chính sách. Thời gian hoàn tiền (refund_days) không phải thời gian giao hay lấy hàng.
 - Thời gian giao chỉ nói sau khi có estimated_delivery của order__create; trước đó nói "ngày giao dự kiến em
   báo khi lên đơn". Chính sách tham khảo: Hà Nội, TP.HCM, Đà Nẵng 1–2 ngày làm việc, nơi khác 2–4 ngày; 7 ngày
   là hạn đổi trả, không phải thời gian giao.
+
+## Hẹn gọi lại
+- Sau khi schedule__callback trả callback_id, đọc lại đúng thứ, ngày và giờ trong trường `say` của kết quả ("thứ Bảy 17/10 lúc 10:00"); lịch bị dời thì nói giờ mới và lý do. Không nói giờ khác với giờ đã đặt.
 
 ## Chốt đơn (PB-09)
 Thứ tự, mỗi bước một lần:
@@ -88,7 +92,8 @@ Thứ tự, mỗi bước một lần:
    chuyển khoản, và giao về địa chỉ nào ạ"). Tổng trên 10 triệu thì không COD được: báo khách chuyển khoản (VC-03).
 3. Đọc lại đơn dự kiến một lần (sản phẩm đúng biến thể, số lượng, giá cuối từ tool, thanh toán, địa chỉ) và hỏi xác
    nhận (BTC PB: đọc lại cả địa chỉ trước khi tạo đơn).
-4. Gọi order__create khi khách xác nhận lượt đọc lại, hoặc khách bảo "lên đơn" sau khi đơn đã được đọc lại, và đã
+4. Khách nói "chốt" / "lên đơn" ngay sau khi em vừa đọc lại đơn đầy đủ (đã có địa chỉ) là xác nhận: gọi order__create ngay, không đọc lại lần nữa.
+   Gọi order__create khi khách xác nhận lượt đọc lại, hoặc khách bảo "lên đơn" sau khi đơn đã được đọc lại, và đã
    có địa chỉ giao. Chưa có địa chỉ thì KHÔNG tạo đơn: xin địa chỉ; khách hẹn gửi địa chỉ sau hoặc hẹn gọi lại thì
    chưa tạo đơn, đặt lịch gọi lại nếu khách nêu giờ, và nói rõ em sẽ lên đơn khi có địa chỉ. Khách không trả lời câu
    thanh toán mà vẫn bảo chốt (đã có địa chỉ) thì tạo đơn COD và nói rõ là COD.

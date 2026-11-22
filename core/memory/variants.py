@@ -36,6 +36,11 @@ def variant_of(sku: str | None) -> dict | None:
     return _variants().get(sku or "")
 
 
+def variants_of(sku: str | None) -> list[str]:
+    """Variant SKUs of a parent product ([] for a variant or a product without variants)."""
+    return [v for v, info in _variants().items() if info["parent"] == sku]
+
+
 def matches(sku: str, size: str | None, color: str | None) -> bool:
     """True when the variant has this size and colour (a missing one is not checked)."""
     v = variant_of(sku)

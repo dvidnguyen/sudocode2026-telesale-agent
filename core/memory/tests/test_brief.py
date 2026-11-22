@@ -382,3 +382,16 @@ def test_a_phone_is_not_a_valid_address_fact():
 
     assert not VALID["address"]("[PHONE_1]") and not VALID["address"]("0982 141 621")
     assert VALID["address"]("[ADDRESS_1]") and VALID["address"]("88 Cách Mạng Tháng 8, phường 6, quận 3")
+
+
+async def test_a_new_fanpage_customer_is_remembered_under_the_channel_identity(pool):
+    """J084: a new customer asks on Fanpage (channel identity, no phone yet); the call still writes memory."""
+    memory = LongTermMemory(pool)
+    new = {"status": "unknown", "customer_id": "N-fb", "provisional": True, "name": None, "honorific": None,
+           "phone": None, "verified": False, "source": "fb_id"}
+    result = await consolidate(memory, extractor(EXTRACTED_1), session_id="S1", customer=new, channel="chat_fanpage",
+                               on="2026-10-17", messages=CALL_1)
+    assert result.writes and {w["customer_id"] for w in result.writes} == {"N-fb"}
+    assert [f for f in await memory.profile.current("N-fb", "2026-10-17") if f["key"] == "room_area_m2"]
+    # the phone never typed: nothing to map a later call from, and no row keyed by None
+    assert not [w for w in result.writes if w["key"] == "*"]

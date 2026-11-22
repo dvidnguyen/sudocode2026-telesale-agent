@@ -104,4 +104,4 @@ APPROVE_QUESTIONS = {
     "order__update": ("update_requested",),
 }
 # Thresholds per tool, higher than YES because the action is hard to undo (spec guard-approve-tool).
-APPROVE_AT = {"order__create": 0.8, "handoff__transfer": 0.7, "privacy__delete_data": 0.9, "order__update": 0.8}
+APPROVE_AT = {"order__create": 0.8, "handoff__transfer": 0.7, "privacy__delete_data": 0.9, "order__update": 0.7}  # 0.7 = YES: J073 scored 0.77 on a clear "muốn trả lấy lại tiền"

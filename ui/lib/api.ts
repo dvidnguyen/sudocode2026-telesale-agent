@@ -296,7 +296,11 @@ export function decideQaTicket(
   })
 }
 
-// GET helper for feature modules that keep their own types (lib/dashboard.ts).
+// GET / DELETE helpers for feature modules that keep their own types (lib/dashboard.ts, lib/customers.ts).
 export function gwGet<T>(path: string) {
   return json<T>(path)
+}
+
+export function gwDelete<T>(path: string) {
+  return json<T>(path, { method: "DELETE" })
 }

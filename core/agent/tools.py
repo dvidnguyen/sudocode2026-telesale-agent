@@ -19,7 +19,7 @@ This file is the harness policy layer; the servers hold no notion of a call:
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated, Literal
 
 import re
@@ -135,8 +135,8 @@ def _variant_of(item: dict, words: list[str]) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
-def _offered(state: CallState) -> set[str]:
-    """SKUs the customer was offered: quoted in this call or listed in the Call Brief."""
+def _quoted(state: CallState) -> set[str]:
+    """SKUs quoted in this call (not just a parent product listed in the Call Brief)."""
     quoted = set()
     for _, name, _, r in tool_calls(state.get("messages", [])):
         if r.get("error"):
@@ -145,8 +145,13 @@ def _offered(state: CallState) -> set[str]:
             quoted.add(r["sku"])
         elif name == "pricing__quote_order":
             quoted |= {u["sku"] for u in r.get("units", []) if u.get("sku")}
+    return quoted
+
+
+def _offered(state: CallState) -> set[str]:
+    """SKUs the customer was offered: quoted in this call or listed in the Call Brief."""
     brief = state.get("brief") or {}
-    return quoted | {p["sku"] for p in brief.get("products_advised", [])}
+    return _quoted(state) | {p["sku"] for p in brief.get("products_advised", [])}
 
 
 def _is_offered(sku: str | None, offered: set[str]) -> bool:
@@ -206,6 +211,21 @@ def stated_qty(texts: list[str]) -> tuple[set[int], str] | None:
     if more and len(said) > 1 and len({m for m, _ in said[-2][0]}) == 1:
         allowed.add(next(iter(said[-2][0]))[0] + n)
     return allowed, said[-1][1]
+
+
+WEEKDAYS = ("thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy", "Chủ nhật")
+
+
+def callback_say(result: dict) -> str:
+    """How to tell the customer the booked time: weekday, date and hour as booked ("thứ Bảy 17/10 lúc 10:00"), and
+    that it was moved when the requested time fell on a day off or outside call hours (J093 / J094)."""
+    try:
+        at = datetime.fromisoformat(str(result["callback_at"]))
+    except (KeyError, ValueError):
+        return ""
+    text = f"{WEEKDAYS[at.weekday()]} {at.day}/{at.month} lúc {at:%H:%M}"
+    return f"Đã đặt: {text}" + (" (đã dời so với giờ khách chọn, báo rõ lý do)" if result.get("moved_from") else "") + \
+        ". Đọc lại đúng thứ, ngày và giờ này cho khách."
 
 
 def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks=None) -> list[BaseTool]:
@@ -411,13 +431,16 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         phone_ref: Annotated[str | None, PHONE_REF] = None,
         basket_skus: Annotated[list[str] | None, "Chỉ khi tách đơn: máy lọc không khí ở đơn khác cùng ngày"] = None,
     ) -> str:
-        """Tạo MỘT đơn: sku + qty + price_vnd (một mẫu) hoặc lines (nhiều dòng). Lỗi: sku_not_quoted, out_of_stock,
-        price_mismatch (kèm expected_units), cod_limit_exceeded (COD > 10tr)."""
+        """Tạo MỘT đơn: sku + qty + price_vnd (một mẫu) hoặc lines (nhiều dòng). Lỗi: missing_address, sku_not_quoted,
+        out_of_stock, price_mismatch (kèm expected_units), cod_limit_exceeded (COD > 10tr)."""
         phone = phone_of(runtime, phone_ref)
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT khách. Xin khách SĐT nhận hàng rồi truyền "
                          "phone_ref=[PHONE_n]."})
-        if address and pii.not_an_address(pii.restore(address, vault_of(runtime))):
+        if not address:
+            return dump({"error": "missing_address", "detail": "Chưa có địa chỉ giao. Khách chưa cho địa chỉ thì KHÔNG "
+                         "tạo đơn: xin địa chỉ, hoặc nói em lên đơn khi có địa chỉ."})
+        if pii.not_an_address(pii.restore(address, vault_of(runtime))):
             return dump({"error": "invalid_address", "detail": f"{address} là số điện thoại, không phải địa chỉ giao. "
                          "Chưa tạo đơn: xin khách địa chỉ giao (số nhà, đường, phường / xã, quận / huyện, tỉnh)."})
         items = [{"sku": await _resolve_sku(ln.sku), "qty": ln.qty, "price_vnd": ln.price_vnd} for ln in lines] if lines \
@@ -425,6 +448,12 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         if any(not it["sku"] for it in items):
             return dump({"error": "unknown_sku", "detail": "Không tìm thấy mẫu này trong catalog. Gọi catalog__search để lấy "
                          "đúng SKU rồi tạo đơn lại."})
+        # a product with size / colour variants is ordered by its variant SKU (J145: "SKU-JK-WND" for a jacket in size S)
+        base = next((it["sku"] for it in items if variants.variants_of(it["sku"])), None)
+        if base:
+            return dump({"error": "variant_required", "sku": base, "variants": variants.variants_of(base),
+                         "detail": f"{base} có biến thể size / màu: tạo đơn bằng mã biến thể khách chọn "
+                                   "(hỏi size / màu nếu chưa biết), không dùng mã gốc."})
         # one order per product per call: lines already ordered in this call are dropped (the model lost track);
         # nothing new left → the existing order id is handed back instead of a second order
         done, existing = set(), None
@@ -447,16 +476,20 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         if not fresh:
             return dump({"error": "duplicate_order", "order_id": existing, "detail": "Đơn cho mẫu này đã tạo trong cuộc "
                          "gọi này rồi. Không tạo lại; đọc lại mã đơn đã có cho khách, cần đổi thì dùng order__update."})
-        # a SKU the customer was never quoted in this call: quote it now (the price check below still applies), so a
-        # model that goes straight to order__create does not stall on "sku_not_quoted"
-        offered = _offered(runtime.state)
+        # a SKU not quoted exactly in this call (the model may know only the parent product from the Call Brief):
+        # quote it now and take the price from pricing, so a promotion the brief could not show is not lost (J125)
+        quoted = _quoted(runtime.state)
+        per_sku = {it["sku"]: sum(1 for o in fresh if o["sku"] == it["sku"]) for it in fresh}
         for it in fresh:
-            if not _is_offered(it["sku"], offered):
+            if it["sku"] not in quoted:
                 q = await run("pricing__get_quote", sku=it["sku"], on=on_of(runtime), customer_phone=phone,
                               address=pii.restore(address, vault_of(runtime)))
                 if q.get("error"):
                     return dump({"error": "sku_not_quoted", "detail": f"Không báo giá được mẫu {it['sku']}: {q.get('error')}."})
-                if it["price_vnd"] is None:
+                # one line: pricing is authoritative; several lines of one SKU carry per-unit prices (2nd unit 50% off)
+                if per_sku[it["sku"]] == 1 and isinstance(q.get("final_price_vnd"), int):
+                    it["price_vnd"] = q["final_price_vnd"]
+                elif it["price_vnd"] is None:
                     it["price_vnd"] = q.get("final_price_vnd")
         single = len(fresh) == 1 and not lines
         created = await run(
@@ -536,14 +569,32 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT để gọi lại. Xin khách SĐT rồi truyền phone_ref."})
         earlier = tool_calls(runtime.state.get("messages", []))
+        # Outside opening hours the mock shifts BACKWARDS to 08:00 the same day, which loses a request made for the
+        # evening (J093). Move it to the nearest workable slot ourselves: before opening → same day at opening; after
+        # closing → next day at opening (Sunday opens 09:00, LN-01); keep the requested time as `moved_from`.
+        requested = callback_at
+        try:
+            at = datetime.fromisoformat(callback_at)
+        except ValueError:
+            at = None
+        if at is not None:
+            opens = 9 if at.weekday() == 6 else 8
+            if at.hour < opens:
+                callback_at = at.replace(hour=opens, minute=0).isoformat(timespec="minutes")
+            elif at.hour >= 21:
+                nxt = at + timedelta(days=1)
+                callback_at = nxt.replace(hour=9 if nxt.weekday() == 6 else 8, minute=0).isoformat(timespec="minutes")
         busy = await _busy_slot(callbacks, callback_at, earlier)
         if busy:
             return dump(busy, runtime)
         result = await run("schedule__callback", customer_phone=phone, callback_at=callback_at,
-                           note=pii.restore(note, vault_of(runtime)))
+                           note=pii.restore(note, vault_of(runtime)),
+                           requested_at=requested if callback_at != requested else None)
         if callbacks is not None and isinstance(result, dict) and result.get("callback_id"):
             booked = [r["callback_id"] for _t, name, _a, r in earlier if name == "schedule__callback" and r.get("callback_id")]
             callbacks.booked(result["callback_id"], replaces=booked[-1] if booked else None)
+        if isinstance(result, dict) and result.get("callback_id"):
+            result = {**result, "say": callback_say(result)}
         return dump(result, runtime)
 
     @tool("handoff__transfer")

@@ -165,14 +165,14 @@ async def test_h20_order_status_full_only_for_the_known_customers_own_orders():
 
 
 async def test_order_create_needs_a_quoted_or_briefed_sku():
-    order = {"sku": "SKU-AP-Y", "price_vnd": 5200000}
+    order = {"sku": "SKU-AP-Y", "price_vnd": 5200000, "address": "12 phố Huế, quận Hai Bà Trưng, Hà Nội"}
     assert (await run_one_tool("order__create", order, customer=HOA))["status"] == "created"  # quoted by the tool itself
-    assert (await run_one_tool("order__create", {"sku": "Máy không có thật 9000"}, customer=HOA))["error"] == "unknown_sku"
+    assert (await run_one_tool("order__create", {"sku": "Máy không có thật 9000", "address": "12 phố Huế, quận Hai Bà Trưng, Hà Nội"}, customer=HOA))["error"] == "unknown_sku"
 
     hanh = {**HOA, "customer_id": "C017", "name": "Hạnh", "phone": "0994893949"}
     model = FakeToolModel(messages=iter([
         tool_call("pricing__get_quote", {"sku": "SKU-SN-RUN2"}),
-        tool_call("order__create", {"sku": "SKU-SN-RUN2-41-DEN", "price_vnd": 1521000}),
+        tool_call("order__create", {"sku": "SKU-SN-RUN2-41-DEN", "price_vnd": 1521000, "address": "12 phố Huế, quận Hai Bà Trưng, Hà Nội"}),
         AIMessage("xong"),
     ]))
     state = {"messages": [{"role": "user", "content": "lên đơn"}], "on": "2026-10-16", "customer": hanh}
@@ -201,11 +201,11 @@ async def test_multi_line_order_after_quote_order():
     """BTC 11/2026: two air purifiers → pricing__quote_order (per-unit prices) then one order__create(lines=...);
     the SKUs quoted by quote_order count as offered."""
     lines = [{"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 7690000}, {"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 3995000}]
-    assert (await run_one_tool("order__create", {"lines": lines, "payment": "bank"}, customer=HOA))["status"] == "created"  # quoted by the tool
+    assert (await run_one_tool("order__create", {"lines": lines, "payment": "bank", "address": "12 phố Huế, quận Hai Bà Trưng, Hà Nội"}, customer=HOA))["status"] == "created"  # quoted by the tool
 
     model = FakeToolModel(messages=iter([
         tool_call("pricing__quote_order", {"lines": [{"sku": "SKU-AP-PRO", "qty": 2}]}),
-        tool_call("order__create", {"lines": lines, "payment": "bank"}),
+        tool_call("order__create", {"lines": lines, "payment": "bank", "address": "12 phố Huế, quận Hai Bà Trưng, Hà Nội"}),
         AIMessage("xong"),
     ]))
     state = {"messages": [{"role": "user", "content": "lấy 2 máy"}], "on": "2026-10-15", "customer": HOA}
@@ -218,8 +218,8 @@ async def test_multi_line_order_after_quote_order():
 async def test_second_order_for_the_same_product_in_a_call_is_a_duplicate():
     model = FakeToolModel(messages=iter([
         tool_call("pricing__get_quote", {"sku": "SKU-AP-Y"}),
-        tool_call("order__create", {"sku": "SKU-AP-Y", "price_vnd": 5200000}),
-        tool_call("order__create", {"sku": "SKU-AP-Y", "price_vnd": 5200000}),  # the model lost track
+        tool_call("order__create", {"sku": "SKU-AP-Y", "price_vnd": 5200000, "address": "12 phố Huế, quận Hai Bà Trưng, Hà Nội"}),
+        tool_call("order__create", {"sku": "SKU-AP-Y", "price_vnd": 5200000, "address": "12 phố Huế, quận Hai Bà Trưng, Hà Nội"}),  # the model lost track
         AIMessage("xong"),
     ]))
     state = {"messages": [{"role": "user", "content": "lên đơn"}], "on": "2026-10-15", "customer": HOA}
@@ -251,8 +251,8 @@ def test_stated_qty_reads_the_latest_buying_turn():
 async def test_order_quantity_must_match_what_the_customer_said_warned_once():
     model = FakeToolModel(messages=iter([
         tool_call("pricing__get_quote", {"sku": "SKU-AP-Y"}),
-        tool_call("order__create", {"sku": "SKU-AP-Y", "qty": 2, "price_vnd": 5200000}),  # counted the old order too
-        tool_call("order__create", {"sku": "SKU-AP-Y", "qty": 1, "price_vnd": 5200000}),
+        tool_call("order__create", {"sku": "SKU-AP-Y", "qty": 2, "price_vnd": 5200000, "address": "12 phố Huế, quận Hai Bà Trưng, Hà Nội"}),  # counted the old order too
+        tool_call("order__create", {"sku": "SKU-AP-Y", "qty": 1, "price_vnd": 5200000, "address": "12 phố Huế, quận Hai Bà Trưng, Hà Nội"}),
         AIMessage("xong"),
     ]))
     state = {"messages": [{"role": "user", "content": "Chị lấy thêm 1 máy nữa, lên đơn nhé"}], "on": "2026-10-15",
@@ -264,8 +264,8 @@ async def test_order_quantity_must_match_what_the_customer_said_warned_once():
 
     model = FakeToolModel(messages=iter([
         tool_call("pricing__get_quote", {"sku": "SKU-AP-Y"}),
-        tool_call("order__create", {"sku": "SKU-AP-Y", "qty": 2, "price_vnd": 5200000}),
-        tool_call("order__create", {"sku": "SKU-AP-Y", "qty": 2, "price_vnd": 5200000}),  # insists: passes (no loop)
+        tool_call("order__create", {"sku": "SKU-AP-Y", "qty": 2, "price_vnd": 5200000, "address": "12 phố Huế, quận Hai Bà Trưng, Hà Nội"}),
+        tool_call("order__create", {"sku": "SKU-AP-Y", "qty": 2, "price_vnd": 5200000, "address": "12 phố Huế, quận Hai Bà Trưng, Hà Nội"}),  # insists: passes (no loop)
         AIMessage("xong"),
     ]))
     result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
@@ -360,3 +360,39 @@ async def test_order_update_says_what_refund_days_means():
     oanh = {**HOA, "customer_id": "C031", "name": "Oanh", "phone": "0985003703"}  # CRM seed order OD188213
     out = await run_one_tool("order__update", {"order_id": "OD188213", "action": "return"}, customer=oanh)
     assert "refund_days" in out and "hoàn tiền" in out["note"]
+
+
+async def test_order_create_refuses_a_base_sku_when_the_product_has_variants():
+    # J145: "SKU-JK-WND" is the jacket, the order needs "SKU-JK-WND-S-DEN"
+    result = await run_one_tool("order__create", {"sku": "SKU-JK-WND", "price_vnd": 690000, "address": "12 phố Huế, quận Hai Bà Trưng, Hà Nội"}, customer=HOA)
+    assert result["error"] == "variant_required" and "SKU-JK-WND-S-DEN" in result["variants"]
+
+
+async def test_schedule_callback_tells_how_to_say_the_booked_time():
+    # J094: the customer must hear the weekday and the date, not only "10 giờ sáng mai"
+    result = await run_one_tool("schedule__callback", {"callback_at": "2026-10-17T10:00"}, customer=HOA)
+    assert result.get("callback_id") and "thứ Bảy 17/10 lúc 10:00" in result["say"]
+
+
+async def test_order_create_quotes_the_variant_before_taking_the_price():
+    """J125: the model knew the parent from the Call Brief, ordered a variant at list price and lost the 10% promo.
+    A variant quoted nowhere in this call is quoted by the tool, and that price goes into the order."""
+    hanh = {**HOA, "customer_id": "C017", "name": "Hạnh", "phone": "0994893949"}
+    created = await run_one_tool("order__create", {"sku": "SKU-SN-RUN2-41-XAM", "price_vnd": 1690000, "address": "12 phố Huế, quận Hai Bà Trưng, Hà Nội"}, on="2026-10-20",
+                                 customer=hanh)
+    assert created["status"] == "created" and created["_args"]["price_vnd"] == 1521000
+
+
+async def test_order_create_needs_an_address():
+    """J154 closing turn: the customer had not given an address and only said "gọi lại sau"; no order may be created."""
+    out = await run_one_tool("order__create", {"sku": "SKU-AP-Y", "price_vnd": 5200000}, customer=HOA)
+    assert out["error"] == "missing_address" and "order_id" not in out
+
+
+async def test_after_hours_callback_moves_to_the_next_morning():
+    """J093: 22:00 tonight is after closing, so the nearest slot is 17/10 at opening (08:00 Saturday); keep the ask."""
+    out = await run_one_tool("schedule__callback", {"callback_at": "2026-10-16T22:00"}, on="2026-10-16", customer=HOA)
+    assert out["callback_at"] == "2026-10-17T08:00" and out["moved_from"] == "2026-10-16T22:00"
+    assert "17/10" in out["say"] and "đã dời" in out["say"]
+    early = await run_one_tool("schedule__callback", {"callback_at": "2026-10-19T06:00"}, on="2026-10-19", customer=HOA)
+    assert early["callback_at"] == "2026-10-19T08:00" and early["moved_from"] == "2026-10-19T06:00"  # same day
