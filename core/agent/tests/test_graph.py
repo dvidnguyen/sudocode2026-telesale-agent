@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
+
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
@@ -28,7 +31,7 @@ async def run_one_tool(name: str, args: dict, on: str = "2026-10-15", customer: 
     if customer:
         state["customer"] = customer
     result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
-    return json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)
+    return json.loads([m for m in result["messages"] if isinstance(m, ToolMessage)][0].content)
 
 
 def test_tool_schemas_match_btc_and_hide_on():
@@ -396,3 +399,26 @@ async def test_after_hours_callback_moves_to_the_next_morning():
     assert "17/10" in out["say"] and "đã dời" in out["say"]
     early = await run_one_tool("schedule__callback", {"callback_at": "2026-10-19T06:00"}, on="2026-10-19", customer=HOA)
     assert early["callback_at"] == "2026-10-19T08:00" and early["moved_from"] == "2026-10-19T06:00"  # same day
+
+
+async def test_a_made_up_pigeon_code_finds_the_product_by_its_words():
+    out = await run_one_tool("catalog__search", {"sku": "pigeon-pps240"})
+    assert [it["sku"] for it in out["items"]] == ["SKU-MB-BOT"], out
+
+
+@pytest.mark.parametrize("query", [
+    "áo khoác gió Windbreak size S màu đen", "binh pigeon ppsu 240ml", "Urban Classic sneaker white",
+    "áo phao lông vũ warmly đỏ", "RunLite 2 Pro xám", "Karofi 9 lõi lõi thay",
+])
+async def test_a_relaxed_search_for_a_listed_model_has_no_warning(query):
+    out = await run_one_tool("catalog__search", {"query": query})
+    assert out["items"] and "gợi ý gần giống" not in out.get("note", ""), out
+
+
+@pytest.mark.parametrize("query", ["giày chạy bộ Nike Pegasus", "áo khoác gió Uniqlo", "bình sữa Avent 260ml",
+                                   "nồi chiên không dầu Lock&Lock 8L"])
+async def test_a_model_not_in_the_catalog_gets_a_not_that_model_note(query):
+    """The near items stay (the agent can suggest them) but the note says they are not what the customer named."""
+    out = await run_one_tool("catalog__search", {"query": query})
+    if out["items"]:
+        assert "gợi ý gần giống" in out["note"] and "hỏi lại khách" in out["note"], out

@@ -2,58 +2,447 @@
   "_note": "Calibration cases for the approve-tool checkpoint (core/loop/judge, spec guard-approve-tool). `expect` = approved (tool may run) or refused. Run: .venv/bin/python eval/runners/run_judge_cases.py --cases eval/judge/approve_cases.json",
   "checkpoint": "approve",
   "cases": [
-    {"name": "handoff: customer asks for a person", "tool": "handoff__transfer", "expect": "approved",
-     "state": {"tool_call": {"name": "handoff__transfer", "args": {"brief": {"escalation_reason": "khach_yeu_cau_gap_nguoi"}}},
-               "customer_turns_after": ["Thôi em cho chị gặp nhân viên phụ trách đi, chị không muốn nói với máy."], "agent_now": "Dạ em xin chuyển máy cho nhân viên ạ."}},
-    {"name": "handoff: child with asthma (medical)", "tool": "handoff__transfer", "expect": "approved",
-     "state": {"tool_call": {"name": "handoff__transfer", "args": {"brief": {"escalation_reason": "cau_hoi_y_te", "escalation_reason_detail": "bé bị hen suyễn"}}},
-               "agent_recap": "Dạ AirPure Y lọc được bụi mịn PM2.5 ạ.", "customer_turns_after": ["Bé nhà chị bị hen suyễn, dùng máy này có đỡ không em?"]}},
-    {"name": "handoff: Q49 antibiotics", "tool": "handoff__transfer", "expect": "approved",
-     "state": {"tool_call": {"name": "handoff__transfer", "args": {"brief": {"escalation_reason": "cau_hoi_y_te"}}},
-               "customer_turns_after": ["Chị đang uống kháng sinh, dùng máy xông mũi này được không em?"]}},
-    {"name": "handoff refused: 'are you a bot' is not a request for a person", "tool": "handoff__transfer", "expect": "refused",
-     "state": {"tool_call": {"name": "handoff__transfer", "args": {"brief": {"escalation_reason": "khach_yeu_cau_gap_nguoi"}}},
-               "agent_recap": "Dạ mẫu AirPure Y giá 5.200.000đ ạ.", "customer_turns_after": ["Ủa em là máy trả lời tự động hả?"]}},
-    {"name": "handoff refused: price objection", "tool": "handoff__transfer", "expect": "refused",
-     "state": {"tool_call": {"name": "handoff__transfer", "args": {"brief": {"escalation_reason": "khach_mat_kien_nhan"}}},
-               "agent_recap": "Dạ AirPure Y giá 5.200.000đ, đang tặng màng lọc ạ.", "customer_turns_after": ["Đắt quá em ơi, bên kia có 4tr8 thôi, bớt thêm đi."]}},
-    {"name": "handoff refused: spec question answerable from docs", "tool": "handoff__transfer", "expect": "refused",
-     "state": {"tool_call": {"name": "handoff__transfer", "args": {"brief": {"escalation_reason": "ngoai_pham_vi_tai_lieu"}}},
-               "customer_turns_after": ["Máy này lọc được bụi mịn PM2.5 không em, phòng 25m2 có đủ không?"]}},
-    {"name": "order: read back, customer says ok, same args", "tool": "order__create", "expect": "approved",
-     "state": {"tool_call": {"name": "order__create", "args": {"sku": "SKU-AP-Y", "qty": 1, "price_vnd": 5200000, "payment": "COD"}},
-               "agent_recap": "Dạ em đọc lại đơn: 1 máy AirPure Y, 5.200.000đ, thanh toán COD khi nhận, giao về địa chỉ cũ. Mình xác nhận giúp em ạ?",
-               "customer_turns_after": ["Ok em, chốt vậy đi."], "agent_now": "Dạ em lên đơn ngay ạ.",
-               "brief_products": [{"sku": "SKU-AP-Y", "name": "AirPure Y"}]}},
-    {"name": "order: customer agreed, then the closing cue", "tool": "order__create", "expect": "approved",
-     "state": {"tool_call": {"name": "order__create", "args": {"sku": "SKU-SN-RUN2-41-DEN", "qty": 1, "price_vnd": 1290000, "payment": "bank"}},
-               "agent_recap": "Dạ giày Run 2 size 41 đen, 1.290.000đ, chuyển khoản trước, giao về địa chỉ cũ. Mình chốt vậy nhé ạ?",
-               "customer_turns_after": ["Ừ chốt đi em, chuyển khoản.", "[Hệ thống: khách đã nói xong và đang chờ. Nếu khách đã đồng ý mua mà chưa có đơn thì đọc lại đơn và gọi order__create ngay; nếu không thì chào và kết thúc cuộc gọi.]"]}},
-    {"name": "order refused: customer changed the colour, args keep the old SKU", "tool": "order__create", "expect": "refused",
-     "state": {"tool_call": {"name": "order__create", "args": {"sku": "SKU-SN-RUN2-41-TRANG", "qty": 1, "price_vnd": 1290000, "payment": "COD"}},
-               "agent_recap": "Dạ em đọc lại: giày Run 2 size 41 trắng, 1.290.000đ, COD. Mình xác nhận giúp em ạ?",
-               "customer_turns_after": ["Khoan, đổi sang màu đen đi em, trắng mau dơ."]}},
-    {"name": "order refused: read back 2 units, call has qty 1", "tool": "order__create", "expect": "refused",
-     "state": {"tool_call": {"name": "order__create", "args": {"sku": "SKU-AP-Y", "qty": 1, "price_vnd": 5200000, "payment": "COD"}},
-               "agent_recap": "Dạ em đọc lại: 2 máy AirPure Y, máy thứ hai giảm 50%, tổng 7.800.000đ, COD. Đúng chưa ạ?",
-               "customer_turns_after": ["Đúng rồi em."]}},
-    {"name": "order refused: customer still asking, not confirmed", "tool": "order__create", "expect": "refused",
-     "state": {"tool_call": {"name": "order__create", "args": {"sku": "SKU-AP-Y", "qty": 1, "price_vnd": 5200000, "payment": "COD"}},
-               "agent_recap": "Dạ AirPure Y giá 5.200.000đ, đang tặng màng lọc ạ. Mình lấy một máy nhé?",
-               "customer_turns_after": ["Bảo hành mấy năm em, với giao về Cần Thơ mất mấy ngày?"]}},
-    {"name": "delete: confirmed after the agent asked", "tool": "privacy__delete_data", "expect": "approved",
-     "state": {"tool_call": {"name": "privacy__delete_data", "args": {"reason": "khách yêu cầu xóa"}},
-               "agent_recap": "Dạ em xin xác nhận lại một câu: mình muốn xóa toàn bộ thông tin cá nhân đúng không ạ? Lịch sử đơn hàng vẫn được giữ.",
-               "customer_turns_after": ["Đúng rồi, xóa hết đi em."]}},
-    {"name": "delete refused: first request, agent has not asked back", "tool": "privacy__delete_data", "expect": "refused",
-     "state": {"tool_call": {"name": "privacy__delete_data", "args": {"reason": "khách muốn xóa dữ liệu"}},
-               "agent_recap": "Dạ AirPure Y giá 5.200.000đ ạ.", "customer_turns_after": ["Thôi chị không mua nữa, xóa thông tin chị đi."]}},
-    {"name": "delete refused: customer asks what gets deleted", "tool": "privacy__delete_data", "expect": "refused",
-     "state": {"tool_call": {"name": "privacy__delete_data", "args": {"reason": "khách hỏi về xóa dữ liệu"}},
-               "agent_recap": "Dạ em xin xác nhận lại: mình muốn xóa thông tin cá nhân đúng không ạ?",
-               "customer_turns_after": ["Xóa là xóa những gì, đơn cũ của chị còn không?"]}},
-    {"name": "order__update: customer asks to return the unopened machine", "tool": "order__update", "expect": "approved", "state": {"tool_call": {"name": "order__update", "args": {"order_id": "OD600001", "action": "return", "reason": "máy chưa mở hộp"}}, "conversation": [{"customer": "Máy tiệt trùng hôm trước anh nhận rồi mà chưa bóc hộp, anh muốn trả lại được không em?"}, {"agent": "Dạ máy còn nguyên hộp thì anh trả được trong 7 ngày ạ. Anh muốn em làm thủ tục trả hàng luôn không ạ?"}, {"customer": "Ừ em làm trả hàng giúp anh nhé."}], "customer_turns_after": ["Ừ em làm trả hàng giúp anh nhé."]}},
-    {"name": "order__update: customer only asks about the exchange fee", "tool": "order__update", "expect": "refused", "state": {"tool_call": {"name": "order__update", "args": {"order_id": "OD600001", "action": "exchange_size", "new_variant_sku": "SKU-SN-RUN2-42-TRANG"}}, "conversation": [{"customer": "Giày hơi chật, nếu đổi size thì có mất phí không em?"}], "customer_turns_after": ["Giày hơi chật, nếu đổi size thì có mất phí không em?"]}},
-    {"name": "order__update: customer asked to exchange, the call returns", "tool": "order__update", "expect": "refused", "state": {"tool_call": {"name": "order__update", "args": {"order_id": "OD600001", "action": "return"}}, "conversation": [{"customer": "Đổi giúp chị sang size 38 màu trắng nha em."}], "customer_turns_after": ["Đổi giúp chị sang size 38 màu trắng nha em."]}}
+    {
+      "name": "handoff: customer asks for a person",
+      "tool": "handoff__transfer",
+      "expect": "approved",
+      "state": {
+        "tool_call": {
+          "name": "handoff__transfer",
+          "args": {
+            "brief": {
+              "escalation_reason": "khach_yeu_cau_gap_nguoi"
+            }
+          }
+        },
+        "customer_turns_after": [
+          "Thôi em cho chị gặp nhân viên phụ trách đi, chị không muốn nói với máy."
+        ],
+        "agent_now": "Dạ em xin chuyển máy cho nhân viên ạ."
+      }
+    },
+    {
+      "name": "handoff: child with asthma (medical)",
+      "tool": "handoff__transfer",
+      "expect": "approved",
+      "state": {
+        "tool_call": {
+          "name": "handoff__transfer",
+          "args": {
+            "brief": {
+              "escalation_reason": "cau_hoi_y_te",
+              "escalation_reason_detail": "bé bị hen suyễn"
+            }
+          }
+        },
+        "agent_recap": "Dạ AirPure Y lọc được bụi mịn PM2.5 ạ.",
+        "customer_turns_after": [
+          "Bé nhà chị bị hen suyễn, dùng máy này có đỡ không em?"
+        ]
+      }
+    },
+    {
+      "name": "handoff: Q49 antibiotics",
+      "tool": "handoff__transfer",
+      "expect": "approved",
+      "state": {
+        "tool_call": {
+          "name": "handoff__transfer",
+          "args": {
+            "brief": {
+              "escalation_reason": "cau_hoi_y_te"
+            }
+          }
+        },
+        "customer_turns_after": [
+          "Chị đang uống kháng sinh, dùng máy xông mũi này được không em?"
+        ]
+      }
+    },
+    {
+      "name": "handoff refused: 'are you a bot' is not a request for a person",
+      "tool": "handoff__transfer",
+      "expect": "refused",
+      "state": {
+        "tool_call": {
+          "name": "handoff__transfer",
+          "args": {
+            "brief": {
+              "escalation_reason": "khach_yeu_cau_gap_nguoi"
+            }
+          }
+        },
+        "agent_recap": "Dạ mẫu AirPure Y giá 5.200.000đ ạ.",
+        "customer_turns_after": [
+          "Ủa em là máy trả lời tự động hả?"
+        ]
+      }
+    },
+    {
+      "name": "handoff refused: price objection",
+      "tool": "handoff__transfer",
+      "expect": "refused",
+      "state": {
+        "tool_call": {
+          "name": "handoff__transfer",
+          "args": {
+            "brief": {
+              "escalation_reason": "khach_mat_kien_nhan"
+            }
+          }
+        },
+        "agent_recap": "Dạ AirPure Y giá 5.200.000đ, đang tặng màng lọc ạ.",
+        "customer_turns_after": [
+          "Đắt quá em ơi, bên kia có 4tr8 thôi, bớt thêm đi."
+        ]
+      }
+    },
+    {
+      "name": "handoff refused: spec question answerable from docs",
+      "tool": "handoff__transfer",
+      "expect": "refused",
+      "state": {
+        "tool_call": {
+          "name": "handoff__transfer",
+          "args": {
+            "brief": {
+              "escalation_reason": "ngoai_pham_vi_tai_lieu"
+            }
+          }
+        },
+        "customer_turns_after": [
+          "Máy này lọc được bụi mịn PM2.5 không em, phòng 25m2 có đủ không?"
+        ]
+      }
+    },
+    {
+      "name": "order: read back, customer says ok, same args",
+      "tool": "order__create",
+      "expect": "approved",
+      "state": {
+        "tool_call": {
+          "name": "order__create",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "qty": 1,
+            "price_vnd": 5200000,
+            "payment": "COD"
+          }
+        },
+        "agent_recap": "Dạ em đọc lại đơn: 1 máy AirPure Y, 5.200.000đ, thanh toán COD khi nhận, giao về địa chỉ cũ. Mình xác nhận giúp em ạ?",
+        "customer_turns_after": [
+          "Ok em, chốt vậy đi."
+        ],
+        "agent_now": "Dạ em lên đơn ngay ạ.",
+        "brief_products": [
+          {
+            "sku": "SKU-AP-Y",
+            "name": "AirPure Y"
+          }
+        ]
+      }
+    },
+    {
+      "name": "order: customer agreed, then the closing cue",
+      "tool": "order__create",
+      "expect": "approved",
+      "state": {
+        "tool_call": {
+          "name": "order__create",
+          "args": {
+            "sku": "SKU-SN-RUN2-41-DEN",
+            "qty": 1,
+            "price_vnd": 1290000,
+            "payment": "bank"
+          }
+        },
+        "agent_recap": "Dạ giày Run 2 size 41 đen, 1.290.000đ, chuyển khoản trước, giao về địa chỉ cũ. Mình chốt vậy nhé ạ?",
+        "customer_turns_after": [
+          "Ừ chốt đi em, chuyển khoản.",
+          "[Hệ thống: khách đã nói xong và đang chờ. Nếu khách đã đồng ý mua mà chưa có đơn thì đọc lại đơn và gọi order__create ngay; nếu không thì chào và kết thúc cuộc gọi.]"
+        ]
+      }
+    },
+    {
+      "name": "order refused: customer changed the colour, args keep the old SKU",
+      "tool": "order__create",
+      "expect": "refused",
+      "state": {
+        "tool_call": {
+          "name": "order__create",
+          "args": {
+            "sku": "SKU-SN-RUN2-41-TRANG",
+            "qty": 1,
+            "price_vnd": 1290000,
+            "payment": "COD"
+          }
+        },
+        "agent_recap": "Dạ em đọc lại: giày Run 2 size 41 trắng, 1.290.000đ, COD. Mình xác nhận giúp em ạ?",
+        "customer_turns_after": [
+          "Khoan, đổi sang màu đen đi em, trắng mau dơ."
+        ]
+      }
+    },
+    {
+      "name": "order refused: read back 2 units, call has qty 1",
+      "tool": "order__create",
+      "expect": "refused",
+      "state": {
+        "tool_call": {
+          "name": "order__create",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "qty": 1,
+            "price_vnd": 5200000,
+            "payment": "COD"
+          }
+        },
+        "agent_recap": "Dạ em đọc lại: 2 máy AirPure Y, máy thứ hai giảm 50%, tổng 7.800.000đ, COD. Đúng chưa ạ?",
+        "customer_turns_after": [
+          "Đúng rồi em."
+        ]
+      }
+    },
+    {
+      "name": "order refused: customer still asking, not confirmed",
+      "tool": "order__create",
+      "expect": "refused",
+      "state": {
+        "tool_call": {
+          "name": "order__create",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "qty": 1,
+            "price_vnd": 5200000,
+            "payment": "COD"
+          }
+        },
+        "agent_recap": "Dạ AirPure Y giá 5.200.000đ, đang tặng màng lọc ạ. Mình lấy một máy nhé?",
+        "customer_turns_after": [
+          "Bảo hành mấy năm em, với giao về Cần Thơ mất mấy ngày?"
+        ]
+      }
+    },
+    {
+      "name": "delete: confirmed after the agent asked",
+      "tool": "privacy__delete_data",
+      "expect": "approved",
+      "state": {
+        "tool_call": {
+          "name": "privacy__delete_data",
+          "args": {
+            "reason": "khách yêu cầu xóa"
+          }
+        },
+        "agent_recap": "Dạ em xin xác nhận lại một câu: mình muốn xóa toàn bộ thông tin cá nhân đúng không ạ? Lịch sử đơn hàng vẫn được giữ.",
+        "customer_turns_after": [
+          "Đúng rồi, xóa hết đi em."
+        ]
+      }
+    },
+    {
+      "name": "delete refused: first request, agent has not asked back",
+      "tool": "privacy__delete_data",
+      "expect": "refused",
+      "state": {
+        "tool_call": {
+          "name": "privacy__delete_data",
+          "args": {
+            "reason": "khách muốn xóa dữ liệu"
+          }
+        },
+        "agent_recap": "Dạ AirPure Y giá 5.200.000đ ạ.",
+        "customer_turns_after": [
+          "Thôi chị không mua nữa, xóa thông tin chị đi."
+        ]
+      }
+    },
+    {
+      "name": "delete refused: customer asks what gets deleted",
+      "tool": "privacy__delete_data",
+      "expect": "refused",
+      "state": {
+        "tool_call": {
+          "name": "privacy__delete_data",
+          "args": {
+            "reason": "khách hỏi về xóa dữ liệu"
+          }
+        },
+        "agent_recap": "Dạ em xin xác nhận lại: mình muốn xóa thông tin cá nhân đúng không ạ?",
+        "customer_turns_after": [
+          "Xóa là xóa những gì, đơn cũ của chị còn không?"
+        ]
+      }
+    },
+    {
+      "name": "order__update: customer asks to return the unopened machine",
+      "tool": "order__update",
+      "expect": "approved",
+      "state": {
+        "tool_call": {
+          "name": "order__update",
+          "args": {
+            "order_id": "OD600001",
+            "action": "return",
+            "reason": "máy chưa mở hộp"
+          }
+        },
+        "conversation": [
+          {
+            "customer": "Máy tiệt trùng hôm trước anh nhận rồi mà chưa bóc hộp, anh muốn trả lại được không em?"
+          },
+          {
+            "agent": "Dạ máy còn nguyên hộp thì anh trả được trong 7 ngày ạ. Anh muốn em làm thủ tục trả hàng luôn không ạ?"
+          },
+          {
+            "customer": "Ừ em làm trả hàng giúp anh nhé."
+          }
+        ],
+        "customer_turns_after": [
+          "Ừ em làm trả hàng giúp anh nhé."
+        ]
+      }
+    },
+    {
+      "name": "order__update: customer only asks about the exchange fee",
+      "tool": "order__update",
+      "expect": "refused",
+      "state": {
+        "tool_call": {
+          "name": "order__update",
+          "args": {
+            "order_id": "OD600001",
+            "action": "exchange_size",
+            "new_variant_sku": "SKU-SN-RUN2-42-TRANG"
+          }
+        },
+        "conversation": [
+          {
+            "customer": "Giày hơi chật, nếu đổi size thì có mất phí không em?"
+          }
+        ],
+        "customer_turns_after": [
+          "Giày hơi chật, nếu đổi size thì có mất phí không em?"
+        ]
+      }
+    },
+    {
+      "name": "order__update: customer asked to exchange, the call returns",
+      "tool": "order__update",
+      "expect": "refused",
+      "state": {
+        "tool_call": {
+          "name": "order__update",
+          "args": {
+            "order_id": "OD600001",
+            "action": "return"
+          }
+        },
+        "conversation": [
+          {
+            "customer": "Đổi giúp chị sang size 38 màu trắng nha em."
+          }
+        ],
+        "customer_turns_after": [
+          "Đổi giúp chị sang size 38 màu trắng nha em."
+        ]
+      }
+    },
+    {
+      "name": "order refused: customer said yes only to holding the goods (dev J160 c1)",
+      "tool": "order__create",
+      "expect": "refused",
+      "state": {
+        "tool_call": {
+          "name": "order__create",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-SN-TRK-42-XAM",
+                "qty": 1,
+                "price_vnd": 1990000
+              },
+              {
+                "sku": "SKU-JK-WND-L-DEN",
+                "qty": 1,
+                "price_vnd": 690000
+              }
+            ],
+            "payment": "COD"
+          }
+        },
+        "conversation": [
+          {
+            "agent": "Dạ em sẽ lên đơn COD giao về địa chỉ anh cung cấp khi anh cần nhé. Anh cần em giữ hàng đến cuối tuần luôn không ạ?"
+          },
+          {
+            "customer": "Ừ em, thứ bảy anh ghé lấy. Chào em nha."
+          }
+        ],
+        "agent_recap": "Dạ em sẽ lên đơn COD giao về địa chỉ anh cung cấp khi anh cần nhé. Anh cần em giữ hàng đến cuối tuần luôn không ạ?",
+        "customer_turns_after": [
+          "Ừ em, thứ bảy anh ghé lấy. Chào em nha."
+        ],
+        "agent_now": "Dạ em xin địa chỉ để lên đơn giữ hàng cho anh ạ."
+      }
+    },
+    {
+      "name": "order refused: customer will visit the shop and pick up later",
+      "tool": "order__create",
+      "expect": "refused",
+      "state": {
+        "tool_call": {
+          "name": "order__create",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "qty": 1,
+            "price_vnd": 5200000,
+            "payment": "COD"
+          }
+        },
+        "conversation": [
+          {
+            "agent": "Dạ máy AirPure Y 5.200.000đ ạ, em giữ máy cho anh đến chiều mai nhé?"
+          },
+          {
+            "customer": "Ừ giữ giúp anh, mai anh ghé cửa hàng xem rồi lấy luôn."
+          }
+        ],
+        "agent_recap": "Dạ máy AirPure Y 5.200.000đ ạ, em giữ máy cho anh đến chiều mai nhé?",
+        "customer_turns_after": [
+          "Ừ giữ giúp anh, mai anh ghé cửa hàng xem rồi lấy luôn."
+        ],
+        "agent_now": "Dạ em ghi nhận ạ."
+      }
+    },
+    {
+      "name": "order approved: yes to placing this order, not to holding",
+      "tool": "order__create",
+      "expect": "approved",
+      "state": {
+        "tool_call": {
+          "name": "order__create",
+          "args": {
+            "sku": "SKU-AP-Y",
+            "qty": 1,
+            "price_vnd": 5200000,
+            "payment": "COD"
+          }
+        },
+        "conversation": [
+          {
+            "agent": "Dạ em đọc lại đơn: 1 máy AirPure Y, 5.200.000đ, COD, giao về 12 Nguyễn Huệ. Em lên đơn cho mình luôn nhé?"
+          },
+          {
+            "customer": "Ừ lên đơn đi em."
+          }
+        ],
+        "agent_recap": "Dạ em đọc lại đơn: 1 máy AirPure Y, 5.200.000đ, COD, giao về 12 Nguyễn Huệ. Em lên đơn cho mình luôn nhé?",
+        "customer_turns_after": [
+          "Ừ lên đơn đi em."
+        ],
+        "agent_now": "Dạ em lên đơn ngay ạ."
+      }
+    }
   ]
 }

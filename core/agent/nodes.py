@@ -17,7 +17,7 @@ from core.identity.model import CrmLookup, Customer
 from core.knowledge.versions import version_note
 from core.agent.judge import Judge, approve_state, verify_state
 from core.agent.judge.questions import YES
-from core.agent.judge.decide import APPROVE_FALLBACK, APPROVE_NOTES, APPROVE_NOTES_CLOSING, STRICT_TOOLS
+from core.agent.judge.decide import APPROVE_FALLBACK, STRICT_TOOLS, approve_note
 from core.agent.judge.questions import APPROVE_QUESTIONS
 from core.knowledge.retriever import MAX_DOCS_KEPT, Doc, Retriever, docs_block, search_query
 from core.agent.observe import turn_messages
@@ -210,7 +210,7 @@ def make_guard(attempts: int = 1, judge: Judge | None = None):
     return check
 
 
-def make_approve(judge: Judge):
+def make_approve(judge: Judge | None):
     """Approve node (guard layer 2, checkpoint B): before `tools`, ask Jev whether a hard-to-undo tool call is
     backed by the conversation (spec guard-approve-tool). Results go to `judge_events` (trace). Shadow: the tool
     always runs. On: a refused call of a tool in `BLOCKING_TOOLS` is dropped and the agent regenerates with a note
@@ -220,6 +220,8 @@ def make_approve(judge: Judge):
     async def approve(state: CallState) -> dict:
         messages = state["messages"]
         reply = messages[-1]
+        if judge is None or not judge.approve_enabled:
+            return {}
         calls = [c for c in reply.tool_calls if c["name"] in APPROVE_QUESTIONS] if isinstance(reply, AIMessage) else []
         if not calls:
             return {}
@@ -249,8 +251,10 @@ def make_approve(judge: Judge):
         log.info("approve: blocked %s", blocked)
         humans = [m for m in messages if isinstance(m, HumanMessage)]
         closing = bool(humans) and humans[-1].text.startswith("[Hệ thống:")
-        notes = {**APPROVE_NOTES, **(APPROVE_NOTES_CLOSING if closing else {})}
-        note = "## Sửa câu trả lời\n" + "\n".join("- " + notes[t] for t in blocked)
+        said = [m.text for m in humans if not m.text.startswith("[Hệ thống:")]
+        orders = bool((state.get("brief") or {}).get("orders"))
+        note = "## Sửa câu trả lời\n" + "\n".join(
+            "- " + approve_note(t, closing, " ".join(said[-2:]), orders) for t in blocked)
         return {"messages": [RemoveMessage(id=reply.id)], "guard_note": note,
                 "guard_attempts": state.get("guard_attempts", 0) + 1, "judge_events": events}
 

@@ -45,6 +45,10 @@ Ngưỡng cao hơn (C) vì hành động khó hoàn tác, theo pattern intent-ro
 
 **`order__update` (2026-11-18).** Guard lớp 1 giờ được ép gọi `order__update` khi câu trả lời nói "em làm thủ tục trả / đổi" mà chưa gọi tool (`FORCEABLE_TOOLS`, dev J073: hai lần sinh lại vẫn hứa suông). Lời gọi bị ép đi qua checkpoint này như mọi lời gọi khác, nên đổi / trả mà khách không yêu cầu bị chặn ở đây. Hiệu chuẩn 3/3 ca mới. Jev không trả đủ câu hỏi → coi như duyệt.
 
+**Câu hỏi `confirmed` và ghi chú khi chặn `order__create` (2026-11-22, questions `2026-11-22.1`).**
+- `confirmed` hỏi khách đã **quyết mua và đặt đơn ngay** chưa. Nói "ừ" với việc **giữ hàng**, ghé cửa hàng lấy sau, nhắc lịch hay hứa hẹn thì tính là chưa đồng ý (dev J160 c1: "Ừ em, thứ bảy anh ghé lấy" đáp câu hỏi giữ hàng từng được 0,81, nay 0,06). Ba ca hiệu chuẩn mới trong `eval/judge/approve_cases.json` (giữ hàng, ghé lấy, đồng ý đặt đơn thật); bộ 20 ca đạt 19/20, ca còn lại ("đọc lại 2 máy, gọi qty 1") fail từ trước vì `same_order` không quyết định với `order__create`.
+- Ghi chú sửa lỗi chọn theo việc khách đang làm (`decide.approve_note`): khách nói về đơn đã có (đổi địa chỉ / size / mẫu, trả hàng, mã đơn) → dùng `order__status` rồi `order__update` đúng action (dev J156); khách còn đang hỏi → trả lời, không chào; khách chỉ muốn mua → đọc lại đơn và xin xác nhận một câu; lượt chốt thật sự → xác nhận điều đã hẹn rồi chào.
+
 ## Xoá dữ liệu: đề xuất thêm người duyệt
 
 QT-06 cho 72 giờ để xoá. Đề xuất: `privacy__delete_data` chỉ **tạo yêu cầu** (trạng thái pending, ghi vào bảng của memory), nhân viên duyệt trên trang Khách hàng của UI, job xoá chạy sau khi duyệt và trước 72 giờ. Jev chỉ kiểm consent, người quyết việc xoá. Cần chốt với team: BTC chấm `privacy__delete_data` được gọi là đủ, hay chấm dữ liệu thật sự biến mất.

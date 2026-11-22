@@ -233,8 +233,13 @@ class _Turn:
     def ambiguous(self) -> Customer:
         labels = labels_for(self.c)
         new: Customer = {**self.c, "hint": None}
+        # The speaker question is the reliable one (bench: 100% vs 79% for denied_*): when it names a candidate at
+        # CONFIRM, a denial of that same person contradicts it and is ignored (dev J117 c2: "Chị Dung đây em" came
+        # back speaker B 1.0 with denied_A and denied_B both yes, every candidate was ruled out and the Call Brief lost).
+        named = self.ans("speaker")
+        picked = named.answer if named.answer in labels and named.p >= CONFIRM else None
         for label, c in labels.items():
-            if self.ans(f"denied_{label}").p >= RULE_OUT:
+            if label != picked and self.ans(f"denied_{label}").p >= RULE_OUT:
                 new = self.log({**new, "ruled_out": _exclude(new.get("ruled_out", []), [c])},
                                f"denied_{label}", "ruled_out")
         out = {c["customer_id"] for c in new.get("ruled_out", [])}

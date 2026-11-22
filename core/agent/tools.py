@@ -23,6 +23,7 @@ from datetime import datetime, timedelta
 from typing import Annotated, Literal
 
 import re
+import unicodedata
 
 from langchain.tools import ToolRuntime
 from langchain_core.messages import HumanMessage
@@ -94,11 +95,51 @@ def _sku(value: str | None) -> str | None:
     return value.strip().upper() if isinstance(value, str) else value
 
 
+def _tokens(text: str) -> list[str]:
+    """Lower-case words without accents, split at letter / digit edges: 'PPSU 240ml' -> ppsu 240 ml."""
+    plain = unicodedata.normalize("NFKD", text.lower().replace("đ", "d")).encode("ascii", "ignore").decode()
+    return [w for w in re.findall(r"[a-z]+|\d+(?:\.\d+)?", plain) if len(w) >= 2 or w.isdigit()]
+
+
+def _overlap(query_words: list[str], item_words: list[str]) -> int:
+    """How many query words match an item word: equal, or one is a prefix of the other (3+ letters)."""
+    def match(a: str, b: str) -> bool:
+        return a == b or (min(len(a), len(b)) >= 3 and (a.startswith(b) or b.startswith(a)))
+    return sum(1 for q in set(query_words) if any(match(q, w) for w in item_words))
+
+
 NEAR_MAX = 5  # items a relaxed catalog search returns
 # Color words the model writes in made-up codes → the catalog's variant color.
 COLOR_WORDS = {"black": "den", "den": "den", "white": "trang", "trang": "trang", "gray": "xam", "grey": "xam",
                "xam": "xam", "beige": "be", "be": "be", "navy": "navy"}
 GENERIC_WORDS = {"may", "loc", "khong", "khi", "nuoc", "giay", "ao", "quat", "noi", "chien", "the", "thao", "chay", "bo"}
+
+
+# Words that say nothing about which model the customer means (variant and filler words).
+FILLER_WORDS = {"size", "mau", "cho", "cua", "loai", "mua", "can", "tim", "hoi", "con", "em", "anh", "chi", "thay", "do", "xanh",
+                "hong", "nau", "vang", "ghi", "kem", "cam", *COLOR_WORDS}
+
+
+def _missing_words(query: str, items: list[dict]) -> list[str]:
+    """Distinctive words of `query` (brand, model, capacity) that no single item has; [] = an item names the model."""
+    words = [w for w in dict.fromkeys(_tokens(query)) if w not in GENERIC_WORDS and w not in FILLER_WORDS]
+    best = list(words)
+    for it in items:
+        have = _tokens(f"{it.get('name', '')} {it.get('sku', '')}")
+        gap = [w for w in words if not _overlap([w], have)]
+        if len(gap) < len(best):
+            best = gap
+    return best if items else words
+
+
+def _near_note(query: str, items: list[dict], base: str) -> str:
+    """The note for relaxed results: plain when an item has every distinctive word, else a 'not that model' warning."""
+    gap = _missing_words(query, items)
+    if not gap:
+        return base
+    return (f"Không có mẫu khớp đủ ({', '.join(gap)} không thấy trong catalog). Các mẫu dưới là gợi ý gần giống: nếu một mẫu "
+            "đúng là mẫu khách hỏi (cùng hãng, thông số) thì dùng; nếu khác thì nói rõ mẫu khách nêu hiện không có, "
+            "mẫu này khác ở điểm nào, và hỏi lại khách trước khi báo giá hoặc chốt")
 
 
 def _words(text: str) -> set[str]:
@@ -315,13 +356,15 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
     async def catalog_search(
         query: Annotated[str | None, "Từ khóa có dấu, mọi từ phải có trong tên/hãng/danh mục/SKU"] = None,
         category: Annotated[str | None, "Tiền tố danh mục, vd 'gia-dung/may-loc-khong-khi'"] = None,
-        sku: Annotated[str | None, "SKU hoặc variant_sku"] = None,
+        sku: Annotated[str | None, "Mã đã thấy trong kết quả tool hoặc Call Brief. KHÔNG tự đặt mã từ tên sản phẩm; "
+                                   "tìm theo tên thì dùng `query`"] = None,
         max_price_vnd: Annotated[int | None, "Giá niêm yết tối đa"] = None,
         min_room_area_m2: Annotated[int | None, "Diện tích phòng tối thiểu (máy lọc)"] = None,
         include_discontinued: Annotated[bool, "Lấy cả SKU ngừng bán"] = False,
     ) -> str:
         """Tìm sản phẩm trong catalog. Giá ở đây là giá niêm yết, chưa có khuyến mãi.
-        max_price_vnd lọc cứng: rỗng nghĩa là không có mẫu trong tầm đó, không phải hết hàng. Tối đa 2 lần tìm:
+        Khách nêu tên mẫu (kể cả nhiều mẫu): tìm TỪNG mẫu bằng `query` = tên khách nói (vd 'AirPure Pro', 'Pigeon'), rồi
+        mới dùng mã trong kết quả cho tool khác; mỗi mẫu một lần tìm, không đoán mã. max_price_vnd lọc cứng: rỗng nghĩa là không có mẫu trong tầm đó, không phải hết hàng. Tối đa 2 lần tìm:
         không ra thì tìm lại cùng category bỏ max_price_vnd, giới thiệu mẫu gần nhất còn hàng kèm chênh giá; vẫn
         không có thì nói hiện bên em hết loại này. Không hỏi khách nâng ngân sách, không tìm lại cùng một kiểu."""
         args = dict(query=query, category=category, sku=_sku(sku), max_price_vnd=max_price_vnd,
@@ -335,10 +378,11 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
                 return dump({**await run("catalog__search", **{**args, "sku": resolved}), "note": f"mã {sku} → {resolved}"})
             # no single product: the words of the code as a relaxed search ("Philips-Airfryer-6.2L" → the Philips
             # 6.2L air fryer; dev J069 said "chưa có mẫu" and never quoted it, so call 2 forgot it)
-            near = await _near(re.sub(r"^SKU-", "", sku, flags=re.I).replace("-", " "), {**args, "sku": None})
+            words = re.sub(r"^SKU-", "", sku, flags=re.I).replace("-", " ")
+            near = await _near(words, {**args, "sku": None})
             if near:
-                return dump({"items": near, "total": len(near),
-                             "note": f"không có mã {sku}; đây là các mẫu gần nhất theo tên, chọn đúng mẫu khách hỏi"})
+                return dump({"items": near, "total": len(near), "note": _near_note(
+                    words, near, f"không có mã {sku}; đây là các mẫu gần nhất theo tên, chọn đúng mẫu khách hỏi")})
         if category and not (await run("catalog__search", category=category)).get("items"):
             # A category that does not exist ("giay-chay-bo") is a wrong guess, not "no product": search without it.
             fixed = await run("catalog__search", **{**args, "category": None})
@@ -348,25 +392,28 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         if query and max_price_vnd is None and min_room_area_m2 is None:
             near = await _near(query, args)  # every word must match in the mock: a long query finds nothing (J143)
             if near:
-                return dump({"items": near, "total": len(near),
-                             "note": "không mẫu nào có đủ mọi từ; đây là các mẫu khớp nhiều từ nhất, chọn đúng mẫu khách hỏi"})
+                return dump({"items": near, "total": len(near), "note": _near_note(
+                    query, near, "không mẫu nào có đủ mọi từ; đây là các mẫu khớp nhiều từ nhất, chọn đúng mẫu khách hỏi")})
         return dump(result)
 
     async def _near(query: str, args: dict) -> list[dict]:
-        """Items matching the most words of `query` (at least 2), best first, at most `NEAR_MAX`."""
-        words = list(dict.fromkeys(w for w in re.findall(r"\w+", query.lower()) if len(w) >= 2))
+        """Items matching the most words of `query` (at least 2), best first, at most `NEAR_MAX`. Words are compared
+        without accents and split at letter / digit edges, and a prefix matches ("pps" ~ "ppsu"): the model writes
+        "pigeon-pps240" for "Bình sữa Pigeon PPSU 240ml" (dev J078)."""
+        words = list(dict.fromkeys(_tokens(query)))
         if len(words) < 2:
             return []
         found: dict[str, dict] = {}
         for w in words:
             for it in (await run("catalog__search", **{**args, "query": w})).get("items") or []:
                 found.setdefault(it["sku"], it)
-        name_words = lambda it: set(re.findall(r"\w+", f"{it.get('name', '')} {it.get('sku', '')}".lower()))  # noqa: E731
-        scored = sorted(((len(set(words) & name_words(it)), it) for it in found.values()), key=lambda x: -x[0])
+        scored = sorted(((_overlap(words, _tokens(f"{it.get('name', '')} {it.get('sku', '')}")), it) for it in found.values()),
+                        key=lambda x: -x[0])
         return [it for score, it in scored if score >= 2][:NEAR_MAX]
 
     @tool("inventory__check")
-    async def inventory_check(sku: Annotated[str, "SKU hoặc variant_sku"], runtime: ToolRuntime[CallContext, CallState]) -> str:
+    async def inventory_check(sku: Annotated[str, "Mã lấy từ kết quả catalog__search hoặc Call Brief, không tự đặt"],
+                              runtime: ToolRuntime[CallContext, CallState]) -> str:
         """Kiểm tra tồn kho tại ngày cuộc gọi. Hết hàng có thể kèm `restock_expected`;
         SKU ngừng bán kèm `successor_sku`."""
         resolved = await _resolve_sku(sku)
@@ -376,7 +423,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
 
     @tool("pricing__get_quote")
     async def pricing_get_quote(
-        sku: Annotated[str, "SKU hoặc variant_sku"],
+        sku: Annotated[str, "Mã lấy từ kết quả catalog__search hoặc Call Brief, không tự đặt"],
         runtime: ToolRuntime[CallContext, CallState],
         qty: Annotated[int, "Số lượng"] = 1,
         phone_ref: Annotated[str | None, PHONE_REF] = None,
@@ -384,7 +431,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         basket_skus: Annotated[list[str] | None, "Các SKU KHÁC trong cùng đơn, không gồm `sku`"] = None,
     ) -> str:
         """Giá cuối 1 đơn vị sau khuyến mãi còn hiệu lực tại ngày cuộc gọi (chọn KM có lợi nhất).
-        Phải gọi tool này trước khi báo giá hoặc tạo đơn."""
+        Phải gọi tool này trước khi báo giá hoặc tạo đơn. `sku` lấy từ catalog__search theo tên khách nói."""
         resolved = await _resolve_sku(sku)
         if not resolved:
             return dump({"error": "unknown_sku", "detail": UNKNOWN_SKU})

@@ -112,13 +112,17 @@ def questions_for(customer: Customer, phones: int, check_asked: bool = False) ->
     questions: dict[str, Question] = {}
     if status == "ambiguous":
         options = {label: f"the speaker is [{label}]" for label in labels}
-        options["someone_else"] = "the speaker says they are none of the candidates (another person)"
-        options["unclear"] = "the message does not show who is speaking"
+        options["someone_else"] = ("the speaker EXPLICITLY says they are none of the candidates, or gives another "
+                                   "person's name as their own")
+        options["unclear"] = ("the message does not name or deny anyone: a message about products, prices, orders, "
+                              "a Zalo / Facebook chat or what they want to buy is unclear, not someone_else")
         questions["speaker"] = Question(
             "choice", "Several people share this phone. Who is speaking in the customer's message?", options
         )
         for label in labels:
-            questions[f"denied_{label}"] = Question("noul", f"Does the speaker say they are NOT [{label}]?")
+            questions[f"denied_{label}"] = Question(
+                "noul", f"Does the speaker deny being [{label}] (\"không phải [{label}]\")? "
+                        f"Saying they ARE [{label}] is NO, not a denial.")
     if check_asked and status == "ambiguous":
         questions["agent_asked_who"] = AGENT_ASKED_WHO
     for n in range(1, min(phones, MAX_PHONES) + 1):
@@ -142,6 +146,10 @@ LLM_SYSTEM = """You judge one turn of a Vietnamese sales call to track WHO is sp
 Names and phone numbers are masked: [A], [B], [OWNER]... are people; [PHONE_1] is a phone number.
 `ruled_out` lists people the speaker has already been found not to be.
 A placeholder may be a false substitution inside an ordinary word; judge by meaning.
+Answer `unclear` unless the message itself names a person, answers who is speaking, or denies being someone:
+asking about a product, a price, an order or saying "chị lấy hai cái" says nothing about who is speaking, and
+`denied_<X>` is yes only when the speaker says they are not X; "chị [X] đây" is no.
+`someone_else` needs the speaker to say so (dev J117: "Alo, chị có nhắn Zalo hỏi hai áo Windbreak, chị lấy nha" is `unclear`).
 Use the agent's last message as context: "ừ/ok/đúng rồi" confirms a yes/no question but does not pick
 an option in an A-or-B question.
 Return only JSON: {"<question_id>": {"answer": "<label or yes/no>", "confidence": <0..1>}, ...}"""
