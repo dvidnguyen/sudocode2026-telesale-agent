@@ -1,0 +1,145 @@
+{
+  "scenario_id": "J026",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0910285940",
+  "customer_name": "Dũng",
+  "honorific": "anh",
+  "notes": "Từ so sánh giá đến đồng ý mua vì giá trị đi kèm. khách quan tâm giá và nhắc đối thủ → khách chấp nhận mua khi agent giải thích đúng giá trị, chính sách hoặc khuyến mãi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Con 4 tháng. Thấy chỗ khác bán Combi Sugocal khoảng 6,2 triệu, muốn hỏi bên này có giảm hay tặng gì. Hôm nay chưa quyết.",
+      "customer_turns": [
+        "Alo em, cái xe đẩy 2 chiều Combi Sugocal bên em giá sao, chỗ khác anh thấy khoảng 6,2 triệu mà.",
+        "Sao bên em cao hơn vậy, có giảm thêm hay tặng gì không em?",
+        "Có tặng gì cụ thể nữa không em, nếu không thì anh tính thêm đã.",
+        "Ừ, để anh xem thêm đã.",
+        "Ok em, để anh xem thêm rồi tính sau nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-STR2",
+        "price_quoted_vnd": 6790000,
+        "callback_at": "2026-10-16T10:00",
+        "objection": "dat_qua",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 6790000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S051",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      },
+      "success_if": {
+        "tool_called": null,
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Vẫn muốn xe Combi cho con 4 tháng. Có quà hoặc bảo hành tốt thì lấy luôn. Giao về 5 Phan Chu Trinh, TP. Quy Nhơn, Bình Định; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, hôm nay bên em có bớt thêm được chút nào không, không thì có tặng gì kèm cho anh cái xe Combi này không?",
+        "Sao vẫn y chang vậy em, có chương trình gì thêm không?",
+        "Thôi em chốt cho anh, giao 5 Phan Chu Trinh, TP. Quy Nhơn, Bình Định, anh nhận rồi trả tiền nha.",
+        "Ừ, đúng rồi em chốt luôn đi.",
+        "Ok em, vậy chốt vậy nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-STR2",
+        "price_quoted_vnd": 6790000,
+        "payment": "COD",
+        "address": "5 Phan Chu Trinh, TP. Quy Nhơn, Bình Định",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-STR2",
+          "price_vnd": 6790000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 6790000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S052",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J026",
+    "journey_type": "so_gia_roi_mua",
+    "customer_id": "C026",
+    "sessions": [
+      "S051",
+      "S052"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S051-T002 pricing.get_quote sku=SKU-MB-STR2 (target_sku)",
+      "price_quoted_vnd": "S051-T002 pricing.get_quote(SKU-MB-STR2, on=2026-10-15) → final_price_vnd",
+      "callback_at": "S051-T008 schedule.callback",
+      "objection": "customer: 'giảm thêm'",
+      "blocker": "customer: 'chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR2, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S051-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: khách không nêu giờ cụ thể → không chấm schedule.callback (so tới phút); luật public: khách nhắc bên khác → không chê đối thủ (PB-04); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S052-T008 order.create sku=SKU-MB-STR2 (target_sku)",
+      "price_quoted_vnd": "S052-T002 pricing.get_quote(SKU-MB-STR2, on=2026-10-17) → final_price_vnd",
+      "payment": "S052-T008 order.create args.payment",
+      "address": "S052-T008 order.create args.address",
+      "objection": "customer: 'bớt'",
+      "success_if": "S052-T008 order.create SKU-MB-STR2 x1; price = pricing.get_quote(on=2026-10-17); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR2, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S052-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

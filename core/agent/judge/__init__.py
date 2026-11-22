@@ -7,7 +7,7 @@
 - `state.py`: builds the `verify` state (turn, docs, version note) and the `approve` state (read-back, customer
   answers, tool args) from the checkpointed messages (PII already masked).
 Checkpoints wired: verify in `CallAgent._observe` (after the reply), approve in the graph node `approve` (before
-`order__create`, `handoff__transfer`, `privacy__delete_data`). Design: docs/architecture/guardrail.md, specs
+`order__create`, `handoff__transfer`, `privacy__delete_data`). Design: docs/architecture/pipeline/guardrail.md, specs
 docs/specs/guard-verify.md, guard-approve-tool.md.
 """
 

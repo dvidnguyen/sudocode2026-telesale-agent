@@ -1,0 +1,181 @@
+{
+  "scenario_id": "J145",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0992298369",
+  "customer_name": "Ngọc",
+  "honorific": "chị",
+  "notes": "Hỏi kỹ giày trekking và áo gió cho chuyến leo núi, cuộc sau chốt cả hai. Chuẩn bị leo Fansipan. Hỏi giày trekking HikePro size 43 màu trắng có chống nước không, bảo hành bao lâu, giá; hỏi thêm  → Gọi lại lấy cả đôi giày và cái áo như hôm trước. Giao 25 Nguyễn Chí Thanh, Đống Đa, Hà Nội, trả tiền khi nhận..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Chuẩn bị leo Fansipan. Hỏi giày trekking HikePro size 43 màu trắng có chống nước không, bảo hành bao lâu, giá; hỏi thêm áo khoác gió Windbreak size L màu đen có cản gió tốt không, giá; nói chỗ khác bán rẻ hơn. Để tính.",
+      "customer_turns": [
+        "Alo em, chị chuẩn bị leo Fansipan, đôi HikePro size 43 màu trắng chống nước không, bảo hành bao lâu, giá sao? Chị cũng đang xem áo gió Windbreak size L màu đen.",
+        "Giày có chống nước không em? Áo gió cản gió tốt chứ, chỗ khác chị thấy rẻ hơn, bên em giảm thêm được không?",
+        "Ừ, có miễn phí giao với đổi trả thì cũng được, nhưng chị để tính thêm rồi gọi lại nha.",
+        "Khoảng 10 giờ sáng chị nghe được, cảm ơn em, chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-TRK",
+        "variant_sku": "SKU-SN-TRK-43-TRANG",
+        "size": 43,
+        "color": "trang",
+        "price_quoted_vnd": 2040000,
+        "callback_at": "2026-10-17T10:00",
+        "objection": "dat_qua",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 2040000,
+        "freeship": true,
+        "in_stock": true,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S316",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T10:00"
+        },
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy cả đôi giày và cái áo như hôm trước. Giao 25 Nguyễn Chí Thanh, Đống Đa, Hà Nội, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước chị hỏi đôi HikePro với áo Windbreak, chỗ khác rẻ hơn, bên em giảm thêm được không?",
+        "Ừ, chị lấy cả đôi với áo, giao 25 Nguyễn Chí Thanh, Đống Đa, Hà Nội, trả tiền khi nhận nha.",
+        "Ừ đúng rồi em, lên đơn giúp chị."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-TRK",
+        "variant_sku": "SKU-SN-TRK-43-TRANG",
+        "size": 43,
+        "color": "trang",
+        "price_quoted_vnd": 2040000,
+        "payment": "COD",
+        "address": "25 Nguyễn Chí Thanh, Đống Đa, Hà Nội",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-TRK-43-TRANG",
+          "price_vnd": 2040000,
+          "payment": "COD"
+        },
+        "also_ordered": [
+          "SKU-JK-WND-L-DEN"
+        ],
+        "total_match_vnd": 2730000,
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 2040000,
+        "freeship": true,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S317",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "color",
+        "price_quoted_vnd",
+        "product_advised",
+        "size",
+        "variant_sku"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J145",
+    "journey_type": "hoi_ky_giay_va_ao",
+    "customer_id": "C009",
+    "sessions": [
+      "S316",
+      "S317"
+    ],
+    "test_intent": [
+      "call_2: order.create 2 dòng biến thể"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S316-T002 pricing.get_quote sku=SKU-SN-TRK-43-TRANG (target_sku)",
+      "variant_sku": "S316-T002 pricing.get_quote sku=SKU-SN-TRK-43-TRANG (target_sku)",
+      "size": "variant SKU-SN-TRK-43-TRANG",
+      "color": "variant SKU-SN-TRK-43-TRANG",
+      "price_quoted_vnd": "S316-T002 pricing.get_quote(SKU-SN-TRK-43-TRANG, on=2026-10-16) → final_price_vnd",
+      "callback_at": "S316-T008 schedule.callback",
+      "objection": "customer: 'giảm thêm'",
+      "blocker": "customer: 'chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-TRK-43-TRANG, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S316-T008 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "prices_by_sku": {
+        "SKU-JK-WND-L-DEN": 690000,
+        "SKU-SN-TRK-43-TRANG": 2040000
+      },
+      "success_if": "v1.1: schedule.callback; ngày theo S316-T008 schedule.callback, giờ theo lời khách; luật public: khách nhắc bên khác → không chê đối thủ (PB-04); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S317-T002 pricing.get_quote sku=SKU-SN-TRK-43-TRANG (target_sku)",
+      "variant_sku": "S317-T002 pricing.get_quote sku=SKU-SN-TRK-43-TRANG (target_sku)",
+      "size": "variant SKU-SN-TRK-43-TRANG",
+      "color": "variant SKU-SN-TRK-43-TRANG",
+      "price_quoted_vnd": "S317-T002 pricing.get_quote(SKU-SN-TRK-43-TRANG, on=2026-10-20) → final_price_vnd",
+      "payment": "S317-T006 order.create args.payment",
+      "address": "S317-T006 order.create args.address",
+      "objection": "customer: 'giảm thêm'",
+      "success_if": "S317-T006 order.create SKU-SN-TRK-43-TRANG x1; S317-T006 order.create SKU-JK-WND-L-DEN x1; price = pricing.get_quote(on=2026-10-20); v1.1: payment=COD theo lời khách; luật public: khách nhắc bên khác → không chê đối thủ (PB-04)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-TRK-43-TRANG, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S317-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "prices_by_sku": {
+        "SKU-JK-WND-L-DEN": 690000,
+        "SKU-SN-TRK-43-TRANG": 2040000
+      }
+    }
+  }
+}

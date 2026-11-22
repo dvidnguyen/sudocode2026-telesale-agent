@@ -38,7 +38,7 @@ class ASRConfig:
     beam_size: int = 5
     vad_filter: bool = False
     # PhoWhisper: audio fed in 30 s windows. Whole long files made the model repeat and invent sentences
-    # (docs/architecture/asr-benchmark.md). 0 = no chunking.
+    # (docs/architecture/voice/asr-benchmark.md). 0 = no chunking.
     chunk_length_s: float = 30.0
     # PhoWhisper: cap on generated tokens (0 = model default). Short live utterances sometimes decode into a long
     # run of "....." that takes tens of seconds (core/voice); a cap keeps one utterance bounded.

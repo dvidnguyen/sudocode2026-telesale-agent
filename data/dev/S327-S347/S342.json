@@ -1,0 +1,456 @@
+{
+  "session_id": "S342",
+  "journey_id": "J156",
+  "session_no": 1,
+  "session_count": 3,
+  "customer_id": "C101",
+  "persona_id": "khach_da_mua_doi_size",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0330112648",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-JK-DWN",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 11,
+  "turns": [
+    {
+      "turn_id": "S342-T001",
+      "speaker": "C",
+      "text": "Alo em, chị muốn hỏi cái áo phao lông vũ Warmly, còn hàng không em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S342-T002",
+      "speaker": "A",
+      "text": "Áo phao lông vũ Warmly bên em còn hàng nhiều size và màu ạ. Anh/chị muốn xem size và màu nào để em báo giá cụ thể?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Warmly"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-JK-DWN",
+                "name": "Áo phao lông vũ Warmly",
+                "category": "thoi-trang/ao-khoac",
+                "list_price_vnd": 1490000,
+                "attributes": {
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-DEN",
+                    "size": "S",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-NAVY",
+                    "size": "S",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-BE",
+                    "size": "S",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-DEN",
+                    "size": "M",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-NAVY",
+                    "size": "M",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-BE",
+                    "size": "M",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-DEN",
+                    "size": "L",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-NAVY",
+                    "size": "L",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-BE",
+                    "size": "L",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-DEN",
+                    "size": "XL",
+                    "color": "den",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-NAVY",
+                    "size": "XL",
+                    "color": "navy",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-BE",
+                    "size": "XL",
+                    "color": "be",
+                    "price_delta_vnd": 40000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-S-DEN",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-S-DEN",
+            "in_stock": true,
+            "qty": 4
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-S-NAVY",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-S-NAVY",
+            "in_stock": true,
+            "qty": 4
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-S-BE",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-S-BE",
+            "in_stock": false,
+            "qty": 0
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-M-DEN",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-M-DEN",
+            "in_stock": false,
+            "qty": 0
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-M-NAVY",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-M-NAVY",
+            "in_stock": false,
+            "qty": 0
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-M-BE",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-M-BE",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-L-DEN",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-L-DEN",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-L-NAVY",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-L-NAVY",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-L-BE",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-L-BE",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-XL-DEN",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-XL-DEN",
+            "in_stock": true,
+            "qty": 4
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-XL-NAVY",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-XL-NAVY",
+            "in_stock": true,
+            "qty": 4
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-XL-BE",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-XL-BE",
+            "in_stock": false,
+            "qty": 0
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S342-T003",
+      "speaker": "C",
+      "text": "Chị lấy size M màu be, giá bao nhiêu em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S342-T004",
+      "speaker": "A",
+      "text": "Áo phao lông vũ Warmly size M màu be giá 1.490.000đ, hiện còn hàng ạ. Anh/chị muốn đặt luôn hay cần tư vấn thêm màu hoặc size khác?",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-JK-DWN-M-BE",
+            "qty": 1,
+            "customer_phone": "0330112648",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-M-BE",
+            "list_price_vnd": 1490000,
+            "final_price_vnd": 1490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S342-T005",
+      "speaker": "C",
+      "text": "Ừ chị lấy luôn. Giao về 22 ngõ 5 Xuân Thủy, Cầu Giấy, Hà Nội, chị trả tiền khi nhận nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S342-T006",
+      "speaker": "A",
+      "text": "Dạ để em kiểm tra tồn kho và báo giá cuối cho áo phao lông vũ Warmly size M màu be ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S342-T007",
+      "speaker": "C",
+      "text": "Ừ em kiểm tra rồi lên đơn luôn cho chị nhé, chị chờ máy.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S342-T008",
+      "speaker": "A",
+      "text": "Áo phao lông vũ Warmly size M màu be giá 1.490.000đ, giao về 22 ngõ 5 Xuân Thủy, Cầu Giấy, Hà Nội, thanh toán khi nhận hàng ạ. Anh/chị xác nhận lại giúp em đơn này để em đọc lại một lần nhé?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-M-BE",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-M-BE",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-JK-DWN-M-BE",
+            "qty": 1,
+            "customer_phone": "0330112648",
+            "address": "22 ngõ 5 Xuân Thủy, Cầu Giấy, Hà Nội",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-M-BE",
+            "list_price_vnd": 1490000,
+            "final_price_vnd": 1490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S342-T009",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn luôn cho chị nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S342-T010",
+      "speaker": "A",
+      "text": "Dạ cảm ơn chị, em đã đặt áo phao lông vũ Warmly size M màu be cho chị rồi ạ. Đơn hàng mã OD600010, dự kiến giao vào ngày 17/10. Chị yên tâm chờ nhận hàng và thanh toán khi nhận nhé.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0330112648",
+            "sku": "SKU-JK-DWN-M-BE",
+            "qty": 1,
+            "price_vnd": 1490000,
+            "payment": "COD",
+            "address": "22 ngõ 5 Xuân Thủy, Cầu Giấy, Hà Nội",
+            "on": "2026-10-15"
+          },
+          "result": {
+            "order_id": "OD600010",
+            "status": "created",
+            "total_vnd": 1490000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-17"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S342-T011",
+      "speaker": "C",
+      "text": "Ừ cảm ơn em nhé, chị chờ hàng.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked order.create: read_back_price, read_back_address"
+  ],
+  "simulator_log": {
+    "scenario_id": "J156",
+    "call": "call_1",
+    "persona_id": "khach_da_mua_doi_size",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chot_don",
+    "n_turns": 11,
+    "ended_by": "customer"
+  }
+}

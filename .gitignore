@@ -58,3 +58,6 @@ eval/runs/**/coverage_annotations.json
 .next/
 ui/out/
 next-env.d.ts
+
+# report_v1 sessions are generated after the drafts are approved; keep them out of git until the final run
+data/report_v1/

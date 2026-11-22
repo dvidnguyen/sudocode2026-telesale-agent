@@ -1,0 +1,108 @@
+{
+  "session_id": "S343",
+  "journey_id": "J156",
+  "session_no": 2,
+  "session_count": 3,
+  "customer_id": "C101",
+  "persona_id": "khach_da_mua_doi_size",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0330112648",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-JK-DWN",
+  "audio_required": true,
+  "planned_outcome": "doi_size",
+  "outcome": "doi_size",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 3,
+  "turns": [
+    {
+      "turn_id": "S343-T001",
+      "speaker": "C",
+      "text": "Alo em, đơn áo phao Warmly size M màu be chị đặt hôm trước, chị muốn đổi nơi nhận sang tầng 5, 79 Trần Duy Hưng, Cầu Giấy, Hà Nội, giờ hành chính nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S343-T002",
+      "speaker": "A",
+      "text": "Dạ đơn áo phao lông vũ Warmly size M màu be của chị hôm trước em vừa cập nhật địa chỉ nhận sang tầng 5, 79 Trần Duy Hưng, Cầu Giấy, Hà Nội, giao trong giờ hành chính ạ. Đơn vẫn thanh toán khi nhận và dự kiến giao ngày 17/10, chị nhé.",
+      "tool_calls": [
+        {
+          "name": "order.status",
+          "args": {
+            "order_id": "OD600010"
+          },
+          "result": {
+            "orders": [
+              {
+                "order_id": "OD600010",
+                "customer_phone": "0330112648",
+                "sku": "SKU-JK-DWN-M-BE",
+                "lines": [
+                  {
+                    "sku": "SKU-JK-DWN-M-BE",
+                    "price_vnd": 1490000
+                  }
+                ],
+                "qty": 1,
+                "price_vnd": 1490000,
+                "total_vnd": 1490000,
+                "promos": [
+                  "COD-0"
+                ],
+                "payment": "COD",
+                "address": "22 ngõ 5 Xuân Thủy, Cầu Giấy, Hà Nội",
+                "created_on": "2026-10-15",
+                "status": "created"
+              }
+            ]
+          }
+        },
+        {
+          "name": "order.update",
+          "args": {
+            "order_id": "OD600010",
+            "action": "update_address",
+            "reason": "Giao tầng 5, 79 Trần Duy Hưng, Cầu Giấy, Hà Nội, giờ hành chính",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "order_id": "OD600010",
+            "action": "update_address",
+            "status": "updated"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S343-T003",
+      "speaker": "C",
+      "text": "Ừ, cảm ơn em đã cập nhật giúp chị nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J156",
+    "call": "call_2",
+    "persona_id": "khach_da_mua_doi_size",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3
+    ],
+    "outcome": "doi_size",
+    "n_turns": 3,
+    "ended_by": "customer"
+  }
+}

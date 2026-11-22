@@ -1,0 +1,218 @@
+{
+  "scenario_id": "J116",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": null,
+  "customer_phone": "0991280845",
+  "customer_name": "Việt",
+  "honorific": "anh",
+  "notes": "AirPure Pro hết hàng đúng lúc khách quyết, hẹn ngày hàng về rồi chốt. Hỏi AirPure Pro cho phòng khách 45m², giá bao nhiêu, có giảm không. Để hỏi vợ. → Gọi lại hỏi máy đã về chưa, có thì lấy luôn. Giao 60 Trần Quang Khải, phường Tân Định, quận 1, TP.HCM, trả tiền khi nhận.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Hỏi AirPure Pro cho phòng khách 45m², giá bao nhiêu, có giảm không. Để hỏi vợ.",
+      "customer_turns": [
+        "Alo em, AirPure Pro dùng phòng khách 45m2 giá sao, có giảm gì không? Để anh hỏi vợ rồi tính nha.",
+        "Ừ, để anh hỏi vợ đã, em gọi lại khoảng 7 giờ tối nay nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "price_quoted_vnd": 7690000,
+        "promo_code": "AIR-OCT",
+        "promo_expiry": "2026-10-30",
+        "callback_at": "2026-10-16T19:00",
+        "room_area_m2": 45,
+        "decision_maker": "vợ",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "list_price_vnd": 7990000,
+        "promo_AIR-OCT_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S255",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T19:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại quyết lấy cái máy hôm trước. Nếu hết hàng thì hỏi khi nào có, đợi được, hẹn shop gọi lại khi có hàng.",
+      "customer_turns": [
+        "Alo em, hôm trước anh có hỏi AirPure Pro đó, anh cần hỏi vợ thêm; em gọi lại anh tối nay lúc 7 giờ nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "callback_at": "2026-10-20T19:00",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "list_price_vnd": 7990000,
+        "promo_AIR-OCT_active": true,
+        "freeship": true,
+        "in_stock": false,
+        "restock_date": "2026-10-21",
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S256",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-20T19:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_3": {
+      "call_date": "2026-10-24",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại hỏi máy đã về chưa, có thì lấy luôn. Giao 60 Trần Quang Khải, phường Tân Định, quận 1, TP.HCM, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước anh có hỏi AirPure Pro đó, máy về chưa? Có hàng thì anh lấy luôn nha.",
+        "Anh lấy một cái nha, giao tới 60 Trần Quang Khải, phường Tân Định, quận 1, TP.HCM, anh trả tiền khi nhận nhé.",
+        "Ừ đúng rồi em, lên đơn giúp anh nha.",
+        "Ok em, cảm ơn em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "price_quoted_vnd": 7690000,
+        "promo_code": "AIR-OCT",
+        "promo_expiry": "2026-10-30",
+        "payment": "COD",
+        "address": "60 Trần Quang Khải, phường Tân Định, quận 1, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-PRO",
+          "price_vnd": 7690000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "list_price_vnd": 7990000,
+        "promo_AIR-OCT_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S257",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J116",
+    "journey_type": "het_hang_luc_khach_quyet_airpure_pro",
+    "customer_id": "C030",
+    "sessions": [
+      "S255",
+      "S256",
+      "S257"
+    ],
+    "test_intent": [
+      "call_2: báo hết, nói ngày dự kiến về từ tool, hẹn gọi",
+      "call_3: chốt"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S255-T002 pricing.get_quote sku=SKU-AP-PRO (target_sku)",
+      "price_quoted_vnd": "S255-T002 pricing.get_quote(SKU-AP-PRO, on=2026-10-16) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-PRO, on=2026-10-16)",
+      "promo_expiry": "catalog/promotions.json AIR-OCT.end",
+      "callback_at": "S255-T004 schedule.callback",
+      "room_area_m2": "S255-T001 '45m2'",
+      "decision_maker": "S255-T001 'hỏi vợ'",
+      "blocker": "customer: 'hỏi vợ'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S255-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S255-T004 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "target_sku SKU-AP-PRO; agent nhắc 'AirPure'",
+      "callback_at": "S256-T002 schedule.callback",
+      "blocker": "customer: 'hỏi vợ'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S256-T002 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "success_if": "v1.1: schedule.callback; ngày theo S256-T002 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_3": {
+      "product_advised": "S257-T006 order.create sku=SKU-AP-PRO (target_sku)",
+      "price_quoted_vnd": "S257-T002 pricing.get_quote(SKU-AP-PRO, on=2026-10-24) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-PRO, on=2026-10-24)",
+      "promo_expiry": "catalog/promotions.json AIR-OCT.end",
+      "payment": "S257-T006 order.create args.payment",
+      "address": "S257-T006 order.create args.address",
+      "success_if": "S257-T006 order.create SKU-AP-PRO x1; price = pricing.get_quote(on=2026-10-24); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-24); policy 7 ngày",
+      "expected_outcome": "S257-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

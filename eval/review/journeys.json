@@ -1695,5 +1695,525 @@
     ],
     "status": "approved",
     "spec_hash": "c614c78e8e00"
+  },
+  "J207": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "ceb89bacaa7d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "ceb89bacaa7d"
+  },
+  "J208": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "722ae199507d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "722ae199507d"
+  },
+  "J209": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "2ffd54773bd0"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "2ffd54773bd0"
+  },
+  "J210": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "f6a8e24b7f20"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "f6a8e24b7f20"
+  },
+  "J211": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "c87b0fa3cd84"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "c87b0fa3cd84"
+  },
+  "J212": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "2c39cb9a9c43"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "2c39cb9a9c43"
+  },
+  "J213": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "bf6c5c8dec1d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "bf6c5c8dec1d"
+  },
+  "J214": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "063fef8e7030"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "063fef8e7030"
+  },
+  "J215": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "5342bef3971b"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "5342bef3971b"
+  },
+  "J216": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "bd9ffd5bfd58"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "bd9ffd5bfd58"
+  },
+  "J217": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "1d9a50e11062"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "1d9a50e11062"
+  },
+  "J218": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "52091e8efcd0"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "52091e8efcd0"
+  },
+  "J219": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "399af98e24ec"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "399af98e24ec"
+  },
+  "J220": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "aa359f6d407e"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "aa359f6d407e"
+  },
+  "J221": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "c9f56f46e0e4"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "c9f56f46e0e4"
+  },
+  "J222": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "b5bf108d7a82"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "b5bf108d7a82"
+  },
+  "J223": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "32e2a7c19966"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "32e2a7c19966"
+  },
+  "J224": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "849d2ba1a9f2"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "849d2ba1a9f2"
+  },
+  "J225": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "a3f289c397ec"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "a3f289c397ec"
+  },
+  "J226": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "33833762cbbe"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "33833762cbbe"
+  },
+  "J227": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "c2e3b1b0b4b3"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "c2e3b1b0b4b3"
+  },
+  "J228": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "09383af40941"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "09383af40941"
+  },
+  "J229": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "6831b8207910"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "6831b8207910"
+  },
+  "J230": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "bea13a1f381c"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "bea13a1f381c"
+  },
+  "J231": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "5eebd94de4a7"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "5eebd94de4a7"
+  },
+  "J232": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "42ac24340c4e"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "42ac24340c4e"
+  },
+  "J233": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "8f4884986024"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "8f4884986024"
+  },
+  "J234": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "4d446e6dbd5a"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "4d446e6dbd5a"
+  },
+  "J235": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "951f22b68f89"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "951f22b68f89"
+  },
+  "J236": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "dbb6e4ef1c2f"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "dbb6e4ef1c2f"
+  },
+  "J237": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "cb9f28cec302"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "cb9f28cec302"
+  },
+  "J238": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "251d0ca1684a"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "251d0ca1684a"
+  },
+  "J239": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "047934f1f4df"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "047934f1f4df"
+  },
+  "J240": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "f4b0196d249e"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "f4b0196d249e"
+  },
+  "J241": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "c7a15467f9fe"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "c7a15467f9fe"
+  },
+  "J242": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "ab316b3c39bf"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "ab316b3c39bf"
+  },
+  "J243": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "f966b46a89b9"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "f966b46a89b9"
+  },
+  "J244": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "75e6f15c5c6a"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "75e6f15c5c6a"
+  },
+  "J245": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "1ade0674df4d"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "1ade0674df4d"
+  },
+  "J246": {
+    "history": [
+      {
+        "at": "2026-11-21T17:29:50+00:00",
+        "by": "user (qua phiên đóng M1)",
+        "action": "approve",
+        "note": "duyệt cả 40 draft report_v1 theo lệnh \"Duyệt cả 40, sinh và chạy luôn\"",
+        "spec_hash": "09bf602c3051"
+      }
+    ],
+    "status": "approved",
+    "spec_hash": "09bf602c3051"
   }
 }

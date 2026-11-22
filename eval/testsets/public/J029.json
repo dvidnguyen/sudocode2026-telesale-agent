@@ -1,0 +1,143 @@
+{
+  "scenario_id": "J029",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": null,
+  "customer_phone": "0930048764",
+  "customer_name": "Hà",
+  "honorific": "chị",
+  "notes": "Từ chat social sang hotline với cùng context. khách đã hỏi qua social và chuyển sang gọi hotline → agent nhận ra context cũ và tiếp tục tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "Con 5 tháng, đang tập bú bình. Nhắn Zalo hỏi nhanh bình PPSU có chịu được nước sôi không và giá; nhắn lâu thì gọi hotline.",
+      "customer_turns": [
+        "Em ơi bình Pigeon PPSU 240ml này chịu nước sôi ko, với giá bn?",
+        "mã nào em, chị đang hỏi cái Pigeon PPSU 240ml thôi",
+        "chị ko có ảnh đâu, em cứ báo giá cái Pigeon PPSU 240ml hiện tại đi",
+        "để chị xem thêm đã, lát em nhắn lại nhé",
+        "10h mai em gọi lại cho chị nhé",
+        "ok em, 10h mai gọi chị nhé"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-BOT",
+        "callback_at": "2026-10-16T10:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_hà50",
+      "ground_truth_facts": {
+        "price_vnd": 289000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "e oi binh pigeon ppsu 240ml nay chiu nuoc soi ko, vs gia bn",
+        "ma nao e, c dang hoi cai pigeon ppsu 240ml thoi",
+        "c ko co anh dau, e cu bao gia cai pigeon ppsu 240ml hien tai di",
+        "de c xem them da, lat e nhan lai nhe",
+        "10h mai e goi lai cho c nhe",
+        "ok e, 10h mai goi c nhe"
+      ],
+      "_dev": {
+        "session_id": "S057",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T10:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Đã nhắn Zalo hỏi bình Pigeon, giờ gọi hotline lấy 2 bình. Giao về 22 Tô Hiến Thành, Hai Bà Trưng, Hà Nội; trả tiền khi nhận hàng.",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi cái bình Pigeon PPSU 240ml, em kiểm lại giúp chị nhé.",
+        "Ok em, lấy cho chị 2 bình nhé. Giao về 22 Tô Hiến Thành, Hai Bà Trưng, Hà Nội, chị nhận hàng trả tiền.",
+        "Ok em, lên đơn giúp chị nhé.",
+        "Ok em, cảm ơn nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-BOT",
+        "price_quoted_vnd": 289000,
+        "payment": "COD",
+        "address": "22 Tô Hiến Thành, Hai Bà Trưng, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-BOT",
+          "price_vnd": 289000,
+          "payment": "COD"
+        },
+        "total_match_vnd": 578000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 289000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S058",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J029",
+    "journey_type": "da_kenh_tiep_noi",
+    "customer_id": "C029",
+    "sessions": [
+      "S057",
+      "S058"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-MB-BOT; agent nhắc 'Pigeon'",
+      "callback_at": "S057-T010 schedule.callback",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-BOT, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S057-T010 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S057-T010 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S058-T006 order.create sku=SKU-MB-BOT (target_sku)",
+      "price_quoted_vnd": "S058-T002 pricing.get_quote(SKU-MB-BOT, on=2026-10-17) → final_price_vnd",
+      "payment": "S058-T006 order.create args.payment",
+      "address": "S058-T006 order.create args.address",
+      "success_if": "S058-T006 order.create SKU-MB-BOT x2; price = pricing.get_quote(on=2026-10-17); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-BOT, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S058-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

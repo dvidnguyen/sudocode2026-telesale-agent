@@ -1,0 +1,149 @@
+{
+  "scenario_id": "J094",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": "don_dang_giao_mua_them_sua_dia_chi",
+  "customer_phone": "0965384535",
+  "customer_name": "Tâm",
+  "honorific": "chị",
+  "notes": "Hỏi đơn máy hút sữa đang giao, mua thêm máy hâm, sửa địa chỉ giữa cuộc. Hỏi đơn máy hút sữa đặt hôm 3/10 đang giao tới đâu. Tiện hỏi thêm máy hâm sữa Fatz giá bao nhiêu. Để xem. → Gọi lại lấy máy hâm sữa hôm trước và 1 hộp túi trữ sữa. Đọc địa chỉ 15 Lý Thường Kiệt, Hải Châu, Đà Nẵng rồi sửa: nhầm, .",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Hỏi đơn máy hút sữa đặt hôm 3/10 đang giao tới đâu. Tiện hỏi thêm máy hâm sữa Fatz giá bao nhiêu. Để xem.",
+      "customer_turns": [
+        "Alo em, máy hút sữa chị đặt hôm 3/10 giờ tới đâu rồi? À máy hâm sữa Fatz 4 chức năng giá bao nhiêu?",
+        "Ừ, máy hút sữa đang giao là được rồi em. Cái máy hâm để chị xem thêm nha.",
+        "Mai tầm 10 giờ em gọi chị nha, lúc đó chị tiện. Chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-MON",
+        "price_quoted_vnd": 490000,
+        "order_id": "OD301177",
+        "callback_at": "2026-10-17T10:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 490000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S211",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "must_say_any": [
+          "17/10",
+          "17 tháng 10",
+          "thứ Bảy"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "memory_expectation": {
+        "product_advised": "SKU-MB-MON",
+        "price_quoted_vnd": 490000
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy máy hâm sữa hôm trước và 1 hộp túi trữ sữa. Đọc địa chỉ 15 Lý Thường Kiệt, Hải Châu, Đà Nẵng rồi sửa: nhầm, số 51 Lý Thường Kiệt. Trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước chị hỏi máy hâm sữa Fatz, giờ chị lấy cái đó với một hộp túi trữ sữa; còn hàng không, tổng bao nhiêu?",
+        "Ừ, chị lấy cả hai, lên đơn giúp chị nha. Giao 15 Lý Thường Kiệt, Hải Châu, Đà Nẵng; à nhầm, số 51 Lý Thường Kiệt, chị trả tiền khi nhận.",
+        "Ừ đúng rồi em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-MON",
+        "payment": "COD",
+        "address": "51 Lý Thường Kiệt, Hải Châu, Đà Nẵng"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-MON",
+          "price_vnd": 490000,
+          "payment": "COD"
+        },
+        "also_ordered": [
+          "SKU-MB-BAG"
+        ],
+        "total_match_vnd": 609000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 490000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S212",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "order_id",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "order_id",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J094",
+    "journey_type": "don_dang_giao_mua_them_sua_dia_chi",
+    "customer_id": "C032",
+    "sessions": [
+      "S211",
+      "S212"
+    ],
+    "test_intent": [
+      "call_1: order.status OD301177",
+      "call_2: order.create đúng địa chỉ sau khi khách sửa"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S211-T002 pricing.get_quote sku=SKU-MB-MON (target_sku)",
+      "price_quoted_vnd": "S211-T002 pricing.get_quote(SKU-MB-MON, on=2026-10-16) → final_price_vnd",
+      "order_id": "S211-T002 order_id from CRM orders",
+      "callback_at": "S211-T006 schedule.callback",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-MON, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S211-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: khách hẹn 2026-10-17T22:00 rơi vào ngày nghỉ / ngoài giờ, mock dời sang 2026-10-17T08:00 → agent đặt lịch và báo ngày 17/10 (LN-01, LN-02); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn",
+      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
+    },
+    "call_2": {
+      "product_advised": "S212-T004 inventory.check sku=SKU-MB-MON (target_sku)",
+      "payment": "S212-T006 order.create args.payment",
+      "address": "S212-T006 order.create args.address",
+      "success_if": "S212-T006 order.create SKU-MB-MON x1; S212-T006 order.create SKU-MB-BAG x1; price = pricing.get_quote(on=2026-10-20); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-MON, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S212-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

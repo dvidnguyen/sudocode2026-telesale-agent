@@ -214,3 +214,40 @@ def test_policy_number_finding_needs_a_claim_missing_from_the_evidence():
     assert said_wrong["findings"] == ["unverified_policy_number"] and said_wrong["action"] == "flag"
     assert verify_decision({"policy_number_claim": 0.9, "policy_number_in_evidence": 0.9}, "on")["findings"] == []
     assert verify_decision({"policy_number_claim": 0.1, "policy_number_in_evidence": 0.1}, "on")["findings"] == []
+
+
+# --- approve_note: the correction after a blocked order__create depends on what the customer is doing ---
+
+def test_note_for_a_change_to_an_old_order_points_to_order_update():
+    from core.agent.judge.decide import NOTE_UPDATE_ORDER, approve_note
+    text = "chị muốn đổi nơi nhận sang tầng 5, 79 Trần Duy Hưng. Ừ, cảm ơn em đã cập nhật giúp chị nhé."
+    assert approve_note("order__create", True, text) == NOTE_UPDATE_ORDER
+    assert approve_note("order__create", False, "mình đổi size đơn hôm trước được không") == NOTE_UPDATE_ORDER
+    assert "order__update" in NOTE_UPDATE_ORDER and "order__status" in NOTE_UPDATE_ORDER
+
+
+def test_note_while_the_customer_is_still_asking_is_answer_first_not_goodbye():
+    from core.agent.judge.decide import NOTE_ANSWER_FIRST, approve_note
+    assert approve_note("order__create", False, "Áo này còn hàng size L không em?") == NOTE_ANSWER_FIRST
+    assert approve_note("order__create", False, "giá bao nhiêu vậy em") == NOTE_ANSWER_FIRST
+
+
+def test_note_for_a_customer_who_wants_to_buy_asks_one_confirmation():
+    from core.agent.judge.decide import APPROVE_NOTES, approve_note
+    assert approve_note("order__create", False, "ok em lấy cái đó, giao anh nhé") == APPROVE_NOTES["order__create"]
+
+
+def test_note_on_the_real_closing_turn_says_goodbye():
+    from core.agent.judge.decide import APPROVE_NOTES_CLOSING, approve_note
+    assert approve_note("order__create", True, "Ừ em, anh nghĩ thêm rồi gọi lại nha") == APPROVE_NOTES_CLOSING["order__create"]
+
+
+def test_other_tools_keep_their_note():
+    from core.agent.judge.decide import APPROVE_NOTES, approve_note
+    assert approve_note("handoff__transfer", False, "đổi địa chỉ") == APPROVE_NOTES["handoff__transfer"]
+
+
+def test_confirmed_question_separates_buying_from_holding_the_goods():
+    from core.agent.judge.questions import APPROVE
+    q = APPROVE["confirmed"]
+    assert "holding the goods" in q.criteria["false"] and "decided to buy" in q.instructions

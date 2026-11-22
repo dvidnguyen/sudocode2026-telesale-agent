@@ -1,6 +1,6 @@
 # Spec: checkpoint (B) Approve tool — Jev duyệt trước khi chạy tool khó hoàn tác
 
-Trạng thái: duyệt 2026-11-15; code cùng ngày ở node `approve` (`core/agent/nodes.py`, `core/agent/judge/`), chế độ theo `HARNESS_JUDGE_APPROVE`; chặn chỉ với tool trong `judge.decide.BLOCKING_TOOLS` = `("handoff__transfer",)` từ tối 2026-11-15 sau shadow dev set (5/5 trùng nhãn, 2 handoff thừa bị từ chối, 0 handoff đúng bị chặn; `docs/eval/judge-shadow-dev-2026-11-15.md`); `order__create` chỉ ghi (27/29, và với kịch bản BTC một lần chặn xin xác nhận là mất đơn); `privacy__delete_data` chờ luồng người duyệt. Hiệu chuẩn `eval/judge/approve_cases.json` 14/14. Áp cho `order__create`, `handoff__transfer`, `privacy__delete_data`. Tool tra cứu (catalog, pricing, inventory, policy__search, crm, order__status) không qua checkpoint này.
+Trạng thái: duyệt 2026-11-15; code cùng ngày ở node `approve` (`core/agent/nodes.py`, `core/agent/judge/`), chế độ theo `HARNESS_JUDGE_APPROVE`; chặn chỉ với tool trong `judge.decide.BLOCKING_TOOLS` = `("handoff__transfer",)` từ tối 2026-11-15 sau shadow dev set (5/5 trùng nhãn, 2 handoff thừa bị từ chối, 0 handoff đúng bị chặn; `docs/eval/reports/2026-11-15/judge-shadow-dev-2026-11-15.md`); `order__create` chỉ ghi (27/29, và với kịch bản BTC một lần chặn xin xác nhận là mất đơn); `privacy__delete_data` chờ luồng người duyệt. Hiệu chuẩn `eval/judge/approve_cases.json` 14/14. Áp cho `order__create`, `handoff__transfer`, `privacy__delete_data`. Tool tra cứu (catalog, pricing, inventory, policy__search, crm, order__status) không qua checkpoint này.
 
 ## Vì sao
 
@@ -44,6 +44,10 @@ Trước `ToolNode`, chỉ khi tool call thuộc danh sách trên. Chặn đồn
 Ngưỡng cao hơn (C) vì hành động khó hoàn tác, theo pattern intent-routing của TypeSafe. Code: `decide.tool_decision` trả `{approved, below, unsettled, action}`; `action = block` chỉ khi chế độ `on` **và** tool nằm trong `BLOCKING_TOOLS`. Mỗi tool chỉ bị chặn một lần trong một lượt; lần gọi lại được qua (`allowed_after_block`), tránh vòng lặp model cố chấp. Ngoại lệ `STRICT_TOOLS` (`order__create`, `order__update` từ 2026-11-18): lần gọi lại bị từ chối nữa thì thay bằng câu cố định `APPROVE_FALLBACK` và kết thúc lượt.
 
 **`order__update` (2026-11-18).** Guard lớp 1 giờ được ép gọi `order__update` khi câu trả lời nói "em làm thủ tục trả / đổi" mà chưa gọi tool (`FORCEABLE_TOOLS`, dev J073: hai lần sinh lại vẫn hứa suông). Lời gọi bị ép đi qua checkpoint này như mọi lời gọi khác, nên đổi / trả mà khách không yêu cầu bị chặn ở đây. Hiệu chuẩn 3/3 ca mới. Jev không trả đủ câu hỏi → coi như duyệt.
+
+**Câu hỏi `confirmed` và ghi chú khi chặn `order__create` (2026-11-22, questions `2026-11-22.1`).**
+- `confirmed` hỏi khách đã **quyết mua và đặt đơn ngay** chưa. Nói "ừ" với việc **giữ hàng**, ghé cửa hàng lấy sau, nhắc lịch hay hứa hẹn thì tính là chưa đồng ý (dev J160 c1: "Ừ em, thứ bảy anh ghé lấy" đáp câu hỏi giữ hàng từng được 0,81, nay 0,06). Ba ca hiệu chuẩn mới trong `eval/judge/approve_cases.json` (giữ hàng, ghé lấy, đồng ý đặt đơn thật); bộ 20 ca đạt 19/20, ca còn lại ("đọc lại 2 máy, gọi qty 1") fail từ trước vì `same_order` không quyết định với `order__create`.
+- Ghi chú sửa lỗi chọn theo việc khách đang làm (`decide.approve_note`): khách nói về đơn đã có (đổi địa chỉ / size / mẫu, trả hàng, mã đơn) → dùng `order__status` rồi `order__update` đúng action (dev J156); khách còn đang hỏi → trả lời, không chào; khách chỉ muốn mua → đọc lại đơn và xin xác nhận một câu; lượt chốt thật sự → xác nhận điều đã hẹn rồi chào.
 
 ## Xoá dữ liệu: đề xuất thêm người duyệt
 

@@ -1,0 +1,184 @@
+{
+  "scenario_id": "J155",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": null,
+  "customer_phone": "0954742843",
+  "customer_name": "Giang",
+  "honorific": "chị",
+  "notes": "Đặt nồi chiên, hôm sau đổi địa chỉ, cuộc 3 hỏi đơn tới đâu. khách vừa đặt đơn thì chuyển chỗ ở → agent cập nhật địa chỉ đơn, cuộc sau tra đúng đơn và báo trạng thái.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-14",
+      "channel": "hotline",
+      "customer_goal": "Hỏi nồi chiên Lock&Lock 4L cho nhà 3 người, ổn thì lấy luôn. Giao 18 Lý Thường Kiệt, TP Huế, trả tiền khi nhận. Đây là lần đầu mua ở shop, chưa có đơn nào; cuộc này không nhắc chuyện đổi / trả.",
+      "customer_turns": [
+        "Alo em, nồi chiên Lock&Lock 4L nhà chị 3 người dùng ổn không, giá bao nhiêu?",
+        "Còn hàng không em? Còn thì chị lấy một cái nha.",
+        "Giao 18 Lý Thường Kiệt, TP Huế, chị trả tiền khi nhận nha.",
+        "Ừ, đúng rồi em.",
+        "Ủa lúc nãy em nói tổng 1.925.000, giờ lại 1.890.000 là sao em?"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AF-4L",
+        "price_quoted_vnd": 1890000,
+        "payment": "COD",
+        "address": "18 Lý Thường Kiệt, TP Huế"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AF-4L",
+          "price_vnd": 1890000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1890000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S339",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại báo vừa chuyển nhà, đổi địa chỉ giao đơn nồi chiên hôm qua sang 40 Hùng Vương, TP Huế.",
+      "customer_turns": [
+        "Alo em, chị gọi lại chuyện cái nồi chiên hôm qua, chị mới chuyển nhà, đổi địa chỉ giao sang 40 Hùng Vương, TP Huế nha.",
+        "Ừ, cảm ơn em nha, chị chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AF-4L"
+      },
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "update_address"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1890000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S340",
+        "outcome": "doi_size",
+        "planned_outcome": "doi_size",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "address",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Gọi hỏi đơn nồi chiên đang tới đâu rồi, bao giờ giao, có giao đúng địa chỉ mới chưa.",
+      "customer_turns": [
+        "Alo em, chị gọi lại hỏi đơn nồi chiên Lock&Lock của chị tới đâu rồi, khi nào giao? Đơn đã đổi sang 40 Hùng Vương, TP Huế chưa em?",
+        "Ừ, vậy chị yên tâm rồi, cảm ơn em nha, chị chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AF-4L"
+      },
+      "expected_outcome": "tu_choi",
+      "ground_truth_facts": {
+        "price_vnd": 1890000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 4,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S341",
+        "outcome": "tu_choi",
+        "planned_outcome": "tu_choi",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "address",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd"
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    }
+  },
+  "_source": {
+    "journey_id": "J155",
+    "journey_type": "doi_dia_chi_roi_hoi_don",
+    "customer_id": "C048",
+    "sessions": [
+      "S339",
+      "S340",
+      "S341"
+    ],
+    "test_intent": [
+      "call_2: order.update action=update_address",
+      "call_3: order.status đúng mã đơn, không hỏi lại sản phẩm",
+      "memory: address mới thay địa chỉ cũ (supersede)"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S339-T008 order.create sku=SKU-AF-4L (target_sku)",
+      "price_quoted_vnd": "S339-T002 pricing.get_quote(SKU-AF-4L, on=2026-10-14) → final_price_vnd",
+      "payment": "S339-T008 order.create args.payment",
+      "address": "S339-T008 order.create args.address",
+      "success_if": "S339-T008 order.create SKU-AF-4L x1; price = pricing.get_quote(on=2026-10-14); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-4L, on=2026-10-14); policy 7 ngày",
+      "expected_outcome": "S339-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "target_sku SKU-AF-4L; agent nhắc 'Lock&Lock'",
+      "success_if": "S340-T002 order.update {'action': 'update_address'} (mã đơn tạo trong cuộc trước → không khớp mã)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-4L, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S340-T003 'Ừ, cảm ơn em nha, chị chào em.' → doi_size",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "target_sku SKU-AF-4L; agent nhắc 'Lock&Lock'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AF-4L, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S341-T003 'Ừ, vậy chị yên tâm rồi, cảm ơn em nha, chị chào em.' → tu_choi",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "success_if": "luật public: cuộc kết thúc tu_choi → không tạo đơn"
+    }
+  }
+}

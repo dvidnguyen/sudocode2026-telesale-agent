@@ -74,3 +74,12 @@ def test_tool_cue_matches_accented_and_unaccented_turns():
     for text in ("alo em", "Dạ em cảm ơn nhé", "Em có phải dược sĩ không?", "nhà có mẹ già với bé nhỏ", "Ừ, đúng rồi em.",
                  "Ok em, để chị xem thêm đã nhé.", "Em ơi, AirPure Y hợp phòng 25m2 ko?"):
         assert not tool_cue(text), text
+
+
+def test_child_safety_question_goes_to_handoff():
+    from core.agent.router import HANDOFF_RX
+    from core.agent.observe import _fold
+
+    # J042: no "an toàn cho con" wording, but a child and an elderly person plus "an toàn" in one message
+    assert HANDOFF_RX.search(_fold("có mẹ già với con nhỏ thì máy có hợp không? Chạy UV có an toàn không em?"))
+    assert not HANDOFF_RX.search(_fold("phòng khách 40m2, máy có khóa trẻ em không, giá bao nhiêu?"))

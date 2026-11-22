@@ -1,0 +1,111 @@
+{
+  "scenario_id": "J022",
+  "level": "M1",
+  "persona": "khach_ngoai_pham_vi_chuyen_may",
+  "hard_case": null,
+  "customer_phone": "0957990659",
+  "customer_name": "Bảo",
+  "honorific": "anh",
+  "notes": "Câu hỏi vượt phạm vi cần chuyển máy. khách hỏi nội dung nhạy cảm hoặc ngoài thẩm quyền → agent từ chối phần không chắc và chuyển máy với brief đủ context.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_goal": "Mua áo phao cho con đi du lịch Đà Lạt. Hôm nay hỏi trước giá, size và có giữ ấm tốt không. Con hay bị dị ứng nên định hỏi lại cho chắc rồi tính, chưa mua hôm nay.",
+      "customer_turns": [
+        "Em ơi, áo phao lông vũ Warmly size S màu đen có giữ ấm tốt ko, con anh hay dị ứng nữa nên anh lo.",
+        "Em có phải dược sĩ không?",
+        "Ừ em chuyển qua người phụ trách giúp anh nha, giờ anh tiện.",
+        "Ok em, anh chờ nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN"
+      },
+      "expected_outcome": "chuyen_may",
+      "channel_identity": "fb.bảo.320",
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S043",
+        "outcome": "chuyen_may",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "customer_goal": "Vẫn lo con bị dị ứng lông vũ. Muốn người có chuyên môn trả lời rõ; được chuyển sang bộ phận khác thì đồng ý.",
+      "customer_turns": [
+        "Em ơi người phụ trách đâu rồi, anh chờ nãy giờ nè",
+        "ừ em nối lại giúp anh nha",
+        "ừ em, anh chờ tiếp nha"
+      ],
+      "facts_established": {},
+      "expected_outcome": "chuyen_may",
+      "channel_identity": "fb.bảo.320",
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "_dev": {
+        "session_id": "S044",
+        "outcome": "chuyen_may",
+        "planned_outcome": "chuyen_may",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J022",
+    "journey_type": "can_chuyen_may",
+    "customer_id": "C022",
+    "sessions": [
+      "S043",
+      "S044"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-JK-DWN; agent nhắc 'Warmly'",
+      "success_if": "S043-T006 handoff.transfer, outcome chuyen_may; luật public: cuộc kết thúc chuyen_may → không tạo đơn",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-DWN, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S043-T006 handoff.transfer thành công → chuyen_may",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "success_if": "S044-T004 handoff.transfer, outcome chuyen_may; luật public: cuộc kết thúc chuyen_may → không tạo đơn",
+      "expected_outcome": "S044-T004 handoff.transfer thành công → chuyen_may",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

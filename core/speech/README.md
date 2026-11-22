@@ -22,7 +22,7 @@ flowchart LR
 
 ### Cả hai chiều dùng chung một bảng (cập nhật 2026-11-12)
 
-`core/speech` không còn chỉ có chiều ra. Nó có cả **chiều vào**: `itn.py` đổi lời nói (kết quả ASR) về số, mã và tên (`"năm triệu rưỡi"` → `5.500.000đ`, `"ô đê sáu trăm ngàn không trăm lẻ một"` → `OD600001`). `core/normalization` gọi bước này ở stage 2, thay cho `StructuredITN`. Hai chiều dùng chung `lexicon.json`, nên tên nào đọc được thì cũng đổi ngược lại được. `entities.py` lấy entity theo đúng key trong `asr/ground_truth.json` của BTC. Hàm này dùng cho cả đáp án lẫn kết quả ASR. Cách đo và kết quả xem ở `docs/architecture/audio.md`.
+`core/speech` không còn chỉ có chiều ra. Nó có cả **chiều vào**: `itn.py` đổi lời nói (kết quả ASR) về số, mã và tên (`"năm triệu rưỡi"` → `5.500.000đ`, `"ô đê sáu trăm ngàn không trăm lẻ một"` → `OD600001`). `core/normalization` gọi bước này ở stage 2, thay cho `StructuredITN`. Hai chiều dùng chung `lexicon.json`, nên tên nào đọc được thì cũng đổi ngược lại được. `entities.py` lấy entity theo đúng key trong `asr/ground_truth.json` của BTC. Hàm này dùng cho cả đáp án lẫn kết quả ASR. Cách đo và kết quả xem ở `docs/architecture/voice/audio.md`.
 
 ---
 

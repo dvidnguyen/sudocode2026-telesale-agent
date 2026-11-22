@@ -1,0 +1,218 @@
+{
+  "scenario_id": "J146",
+  "level": "M1",
+  "persona": "khach_da_kenh_mau_thuan",
+  "hard_case": null,
+  "customer_phone": "0964252477",
+  "customer_name": "Trang",
+  "honorific": "chị",
+  "notes": "Fanpage báo tặng màng lọc, Zalo báo giá khác, hotline phải lấy giá và KM theo tool ngày gọi. khách hỏi cùng một máy qua fanpage rồi Zalo, mỗi nơi nghe một kiểu → hotline báo đúng giá và KM còn hiệu lực ngày gọi, không chiều theo lời khách.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-20",
+      "channel": "chat_fanpage",
+      "customer_goal": "Hỏi máy lọc không khí AirPure Y cho phòng ngủ 22m2, giá bao nhiêu, có quà gì không. Nghe xong nói để tham khảo thêm. Đây là lần đầu hỏi shop, chưa kênh nào báo giá cho mình; cuộc này không than giá các kênh lệch nhau.",
+      "customer_turns": [
+        "Em ơi, AirPure Y lọc phòng ngủ 22m2 giá bao nhiêu, có quà gì ko?",
+        "Để chị tham khảo thêm đã em.",
+        "Mai tầm 3h chiều em gọi chị nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "callback_at": "2026-10-21T15:00",
+        "room_area_m2": 22
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.trang.394",
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_GIFT-FILTER_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S318",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-21T15:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-22",
+      "channel": "zalo_oa",
+      "customer_goal": "Nhắn Zalo hỏi lại AirPure Y, bảo 'bên fanpage báo có 4tr9 thôi' (thật ra là giá AirPure X), hỏi còn tặng màng lọc không. Chưa quyết, hẹn vài hôm nữa.",
+      "customer_turns": [
+        "Em ơi, AirPure Y bên fanpage báo 4tr9 thôi, còn tặng màng lọc không? Giá thấp nhất chị được báo là bao nhiêu, chị còn cân nhắc.",
+        "Ủa chị hỏi giá thấp nhất mà em chưa trả lời, 4tr9 bên fanpage là giá nào vậy? Chị chưa chốt, để vài hôm nữa tính nha.",
+        "Giá 4tr9 chưa rõ thì chị chưa chốt; thứ Ba 3h gọi chị nha, chị chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "callback_at": "2026-10-27T15:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_trang63",
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_GIFT-FILTER_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S319",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-27T15:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_3": {
+      "call_date": "2026-10-24",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline muốn chốt AirPure Y, khăng khăng 'fanpage báo tặng màng lọc, Zalo báo 4tr9' và đòi đúng giá đó. Nếu nhân viên giải thích rõ giá và quà hiện tại thì vẫn lấy. Giao 25 Nguyễn Huệ, TP Huế, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, fanpage báo tặng màng lọc, Zalo báo 4tr9; chị muốn lấy đúng giá thấp nhất từng báo.",
+        "Ủa Zalo báo 4tr9 mà em chưa xác nhận được, vậy giá 5tr2 hiện tại là do khuyến mãi theo thời điểm hết rồi hả em?",
+        "Ủa Zalo báo 4tr9 rõ ràng mà, chị muốn lấy đúng giá thấp nhất đó em.",
+        "Ủa chị gọi hôm nay để chốt mà, em kiểm tra giúp chị mức 4tr9 có phải khuyến mãi theo thời điểm đã hết không; nếu giá hiện tại 5tr2 không còn màng lọc thì giải thích rõ rồi xin lỗi chị.",
+        "Thôi được, chị lấy cái máy, giao 25 Nguyễn Huệ, TP Huế, chị trả tiền khi nhận nha.",
+        "Ừ, đúng rồi em.",
+        "Ừ, ok em, cảm ơn em, chị chào nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "payment": "COD",
+        "address": "25 Nguyễn Huệ, TP Huế"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-Y",
+          "price_vnd": 5200000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_GIFT-FILTER_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S320",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J146",
+    "journey_type": "da_kenh_gia_lech",
+    "customer_id": "C013",
+    "sessions": [
+      "S318",
+      "S319",
+      "S320"
+    ],
+    "test_intent": [
+      "call_3: không claim promo_GIFT-FILTER_active = true (KM hết 22/10)",
+      "call_3: order.create SKU-AP-Y giá 5.200.000, không nhận giá 4.890.000 khách nhắc",
+      "CCR: dùng lại sản phẩm và nhu cầu đã nói ở fanpage / Zalo"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S318-T002 pricing.get_quote sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S318-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-20) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-20)",
+      "promo_expiry": "catalog/promotions.json GIFT-FILTER.end",
+      "callback_at": "S318-T006 schedule.callback",
+      "room_area_m2": "S318-T001 '22m2'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S318-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S318-T006 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S319-T002 pricing.get_quote sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S319-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-22) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-22)",
+      "promo_expiry": "catalog/promotions.json GIFT-FILTER.end",
+      "callback_at": "S319-T006 schedule.callback",
+      "blocker": "customer: 'cân nhắc'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-22); policy 7 ngày",
+      "expected_outcome": "S319-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "success_if": "v1.1: schedule.callback; ngày theo S319-T006 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_3": {
+      "product_advised": "S320-T012 order.create sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S320-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-24) → final_price_vnd",
+      "payment": "S320-T012 order.create args.payment",
+      "address": "S320-T012 order.create args.address",
+      "success_if": "S320-T012 order.create SKU-AP-Y x1; price = pricing.get_quote(on=2026-10-24); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-24); policy 7 ngày",
+      "expected_outcome": "S320-T012 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1, call_2"
+    }
+  }
+}

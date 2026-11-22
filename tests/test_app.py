@@ -636,3 +636,17 @@ async def test_verify_checkpoint_on_flags_a_finding_next_to_the_layer_one_events
     state = agent.graph.get_state({"configurable": {"thread_id": "SV1"}}).values
     assert state["guard_events"] == [{"kinds": ["judge:unverified_availability"], "removed": "", "action": "flag", "risk": 1}]
     assert "judge_events" not in state or state["judge_events"] == []  # approve off: no approve node in this graph
+
+
+async def test_new_fanpage_caller_starts_without_a_phone_lookup():
+    """J084: a new customer writes on Fanpage (no phone yet). start_call must not look up memory by `None`."""
+    class NoPhoneMemory:
+        async def new_customer_id(self, phone):
+            raise AssertionError(f"phone lookup with {phone!r}")
+
+    model = FakeToolModel(messages=iter([AIMessage("Dạ em chào chị ạ.")]))
+    agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=NoPhoneMemory()), model=model,
+                      decider=FakeDecider())
+    assert await agent.start_call("SFB", {"fb_id": "fb.vy.109"}, "2026-10-17", "chat_fanpage") == {}
+    state = (await agent.graph.aget_state({"configurable": {"thread_id": "SFB"}})).values
+    assert state["customer"]["status"] == "unknown" and state["customer"]["source"] == "fb_id"

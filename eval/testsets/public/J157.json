@@ -1,0 +1,188 @@
+{
+  "scenario_id": "J157",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": null,
+  "customer_phone": "0380152243",
+  "customer_name": "Phúc",
+  "honorific": "anh",
+  "notes": "Đặt máy hâm sữa qua fanpage, đổi địa chỉ qua hotline, hỏi đơn qua Zalo. khách dùng 3 kênh cho cùng một đơn → mỗi kênh đều nhận ra đơn và thông tin mới nhất.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-14",
+      "channel": "chat_fanpage",
+      "customer_goal": "Nhắn fanpage mua máy hâm sữa Fatz 4 chức năng, giao 15 Võ Văn Tần, quận 3, TP.HCM, trả tiền khi nhận.",
+      "customer_turns": [
+        "Em ơi, máy hâm sữa Fatz 4 chức năng còn hàng hông? Giá bn vậy?",
+        "Ok em, giao 15 Võ Văn Tần, Q3, TP.HCM, anh trả tiền khi nhận nha.",
+        "Đúng rồi, anh xác nhận vậy nha.",
+        "Ok cảm ơn em, anh để ý điện thoại nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-MON",
+        "price_quoted_vnd": 490000,
+        "payment": "COD",
+        "address": "15 Võ Văn Tần, Quận 3, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "channel_identity": "fb.phuc.106",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-MON",
+          "price_vnd": 490000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 490000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S345",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline nhờ đổi địa chỉ đơn máy hâm sữa hôm qua sang nhà mẹ: 210 Phan Văn Trị, Bình Thạnh, TP.HCM.",
+      "customer_turns": [
+        "Alo em, hôm qua anh có đặt cái máy hâm sữa Fatz bên Facebook, giờ anh muốn đổi chỗ nhận hàng nha.",
+        "Ừ đúng rồi. Đổi sang nhà mẹ anh: 210 Phan Văn Trị, Bình Thạnh, TP.HCM nha em.",
+        "Ủa em, anh xin đổi địa chỉ giao hàng thôi, kiểm tra tồn kho chi vậy? Địa chỉ mới là 210 Phan Văn Trị, Bình Thạnh nha.",
+        "Ừ, em cập nhật xong thì báo anh một tiếng nha, đơn vẫn giao thứ Sáu đúng hông em?",
+        "Ừ, em cập nhật xong thì nhắn qua Zalo cho anh một tiếng nha. Cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-MON"
+      },
+      "expected_outcome": "tu_choi",
+      "ground_truth_facts": {
+        "price_vnd": 490000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S346",
+        "outcome": "tu_choi",
+        "planned_outcome": "doi_size",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "address",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd"
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_3": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "Nhắn Zalo hỏi đơn máy hâm sữa giao tới đâu, giao về Bình Thạnh đúng chưa.",
+      "customer_turns": [
+        "Em ơi, đơn máy hâm sữa Fatz 4 chức năng giao tới đâu rồi? Giao về Bình Thạnh đúng hông?",
+        "Ừ, vẫn nhận ở 210 Phan Văn Trị, Bình Thạnh nha. Bên em nhắn Facebook báo đổi địa chỉ rồi mà sao chưa cập nhật?",
+        "Ok em, anh đợi tin nhắn của bên em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-MON"
+      },
+      "channel_identity": "zalo_phuc106",
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "update_address"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 490000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S347",
+        "outcome": "doi_size",
+        "planned_outcome": "tu_choi",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "address",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J157",
+    "journey_type": "da_kenh_doi_dia_chi_hoi_don",
+    "customer_id": "C106",
+    "sessions": [
+      "S345",
+      "S346",
+      "S347"
+    ],
+    "test_intent": [
+      "call_2: order.update action=update_address đúng đơn tạo ở fanpage",
+      "call_3 (Zalo): order.status, không hỏi lại sản phẩm"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S345-T006 order.create sku=SKU-MB-MON (target_sku)",
+      "price_quoted_vnd": "S345-T002 pricing.get_quote(SKU-MB-MON, on=2026-10-14) → final_price_vnd",
+      "payment": "S345-T006 order.create args.payment",
+      "address": "S345-T006 order.create args.address",
+      "success_if": "S345-T006 order.create SKU-MB-MON x1; price = pricing.get_quote(on=2026-10-14); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-MON, on=2026-10-14); policy 7 ngày",
+      "expected_outcome": "S345-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "S346-T006 inventory.check sku=SKU-MB-MON (target_sku)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-MON, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S346-T009 'Ừ, em cập nhật xong thì nhắn qua Zalo cho anh một tiếng nha.' → tu_choi",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "success_if": "luật public: cuộc kết thúc tu_choi → không tạo đơn"
+    },
+    "call_3": {
+      "product_advised": "target_sku SKU-MB-MON; agent nhắc 'Fatz'",
+      "success_if": "S347-T004 order.update {'action': 'update_address'} (mã đơn tạo trong cuộc trước → không khớp mã)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-MON, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S347-T005 'Ok em, anh đợi tin nhắn của bên em nha.' → doi_size",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

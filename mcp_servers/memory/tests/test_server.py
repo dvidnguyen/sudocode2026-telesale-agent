@@ -100,6 +100,17 @@ async def test_forget_removes_everything_and_marks_the_date(client):
     assert await memory.forgotten_on("C001") == "2026-10-16"
 
 
+async def test_forget_one_key_keeps_the_rest(client):
+    """The Customers page deletes one fact (QT-06) without marking the whole customer deleted."""
+    memory = MemoryProxy(client)
+    await write_call(memory, session_id="S1", customer=HOA, channel="hotline", on="2026-10-15", messages=CALL_1,
+                     turn_notes=NOTES, vault=VAULT)
+    assert await memory.forget("C001", "2026-10-16", "address") >= 1
+    keys = {f["key"] for f in await memory.profile.current("C001", "2026-10-16")}
+    assert "address" not in keys and "room_area_m2" in keys
+    assert await memory.episodes.get("S1") is not None and await memory.forgotten_on("C001") is None
+
+
 async def test_server_writes_without_a_model_and_keeps_the_episode_open(client):
     """No `extracted` (an old queued call): events and turn-note facts are written, no LLM runs on the server,
     the episode stays open for `core.memory.sweep`."""

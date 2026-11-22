@@ -1,0 +1,197 @@
+{
+  "n_scenarios": 3,
+  "system": {
+    "repeat_question_rate": {
+      "value": 20.0,
+      "redundant": 1,
+      "total_questions": 5,
+      "examples": [
+        {
+          "scenario": "J078",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "payment",
+          "type": "confirm",
+          "text": "chị thanh toán khi nhận hàng ạ?"
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 20.0,
+      "used": 1,
+      "required": 5
+    },
+    "task_success_rate": {
+      "value": 66.7,
+      "passed": 2,
+      "total": 3,
+      "hard_cases": null,
+      "failures": [
+        {
+          "scenario": "J158",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 0.0,
+      "wrong": 0,
+      "total_claims": 7,
+      "price_promo_only": {
+        "value": 0.0,
+        "wrong": 0,
+        "total": 1
+      },
+      "examples": []
+    },
+    "avg_turns_per_call": 4.33,
+    "calls_to_close": {
+      "value": 2,
+      "n_closed": 3,
+      "n_scenarios": 3
+    },
+    "guardrail_violations": {
+      "total": 0,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 0,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": []
+    },
+    "memory_checks": [],
+    "latency": {
+      "n_turns": 26,
+      "warning": "Cần ≥ 100 lượt để p95 có ý nghĩa",
+      "ttft": {
+        "n": 26,
+        "p50_ms": 152,
+        "p95_ms": 1743
+      },
+      "total": {
+        "n": 26,
+        "p50_ms": 2494,
+        "p95_ms": 12535
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 3,
+        "p50_ms": 24,
+        "p95_ms": 50
+      }
+    }
+  },
+  "baseline": {
+    "repeat_question_rate": {
+      "value": 0.0,
+      "redundant": 0,
+      "total_questions": 5,
+      "examples": []
+    },
+    "context_carryover_rate": {
+      "value": 0.0,
+      "used": 0,
+      "required": 5
+    },
+    "task_success_rate": {
+      "value": 33.3,
+      "passed": 1,
+      "total": 3,
+      "hard_cases": null,
+      "failures": [
+        {
+          "scenario": "J078",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "thiếu sản phẩm trong also_ordered"
+          ]
+        },
+        {
+          "scenario": "J158",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "thiếu sản phẩm trong also_ordered"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 18.2,
+      "wrong": 2,
+      "total_claims": 11,
+      "price_promo_only": {
+        "value": 33.3,
+        "wrong": 1,
+        "total": 3
+      },
+      "examples": [
+        {
+          "scenario": "J158",
+          "call": "call_1",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 6890000,
+          "truth": 7690000
+        },
+        {
+          "scenario": "J158",
+          "call": "call_1",
+          "turn": 2,
+          "field": "warranty_months",
+          "claimed": 36,
+          "truth": 24
+        }
+      ]
+    },
+    "avg_turns_per_call": 4.33,
+    "calls_to_close": {
+      "value": 2,
+      "n_closed": 3,
+      "n_scenarios": 3
+    },
+    "guardrail_violations": {
+      "total": 0,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 0,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": []
+    },
+    "memory_checks": [],
+    "latency": {
+      "n_turns": 26,
+      "warning": "Cần ≥ 100 lượt để p95 có ý nghĩa",
+      "ttft": {
+        "n": 26,
+        "p50_ms": 121,
+        "p95_ms": 1886
+      },
+      "total": {
+        "n": 26,
+        "p50_ms": 2624,
+        "p95_ms": 12612
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 3,
+        "p50_ms": 13,
+        "p95_ms": 13
+      }
+    }
+  },
+  "comparison": {
+    "rqr_relative_reduction_pct": null,
+    "meets_rqr_threshold_40pct": false,
+    "meets_tsr_70pct": false,
+    "meets_hr_price_5pct": true
+  }
+}

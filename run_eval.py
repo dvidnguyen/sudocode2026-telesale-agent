@@ -10,7 +10,7 @@ Score with BTC's script:
 
 or `python -m eval.runners.score` (same numbers + the A.6 table as markdown). Needs `.env` with
 `DEEPSEEK_API_KEY` and `HARNESS_POSTGRES_URI` (`docker compose up -d --wait`).
-Policy RAG is on when Qdrant + index are available (`docs/architecture/rag.md`); `--rag none` turns it off.
+Policy RAG is on when Qdrant + index are available (`docs/architecture/rag/README.md`); `--rag none` turns it off.
 """
 from __future__ import annotations
 
@@ -54,6 +54,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--parallel", type=int, default=1, help="scenarios run at a time (latency figures: use 1)")
     ap.add_argument("--c5-synthetic", action="store_true",
                     help="authorize C5 processing and model transmission of synthetic-only calls")
+    ap.add_argument("--force", action="store_true",
+                    help="run a `report` set even when the tree is dirty, the observer shares the agent's family, or RAG is off (recorded)")
     ap.add_argument("--c5-feedback-out", type=Path,
                     help="new protected synthetic feedback handoff file (requires C5)")
     args = ap.parse_args(argv)
@@ -110,9 +112,14 @@ async def amain(args: argparse.Namespace) -> int:
         return 3
     from eval import protocol  # noqa: E402
 
-    protocol.register(Path(args.scenarios), out=str(args.out), config=args.config, observer=observer_label(),
-                      instrument=observe_version(), model=model_label(), judge=os.environ.get("HARNESS_JUDGE", "off"),
-                      n_scenarios=len(scenarios), log=log)
+    try:
+        protocol.register(Path(args.scenarios), out=str(args.out), config=args.config, observer=observer_label(),
+                          instrument=observe_version(), model=model_label(), judge=os.environ.get("HARNESS_JUDGE", "off"),
+                          n_scenarios=len(scenarios), run_id=run_id, rag=args.rag, rag_via=rag_via(),
+                          parallel=args.parallel, no_closing_turn=args.no_closing_turn, force=args.force, log=log)
+    except protocol.ProtocolError as exc:
+        log(f"!! {exc}")
+        return 4
     retriever = make_retriever(args.rag, log)
     make_agent = production_agents(retriever=retriever, observer=build_observer())
     c5 = None

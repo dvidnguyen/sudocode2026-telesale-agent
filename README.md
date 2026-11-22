@@ -4,7 +4,7 @@ Agent telesale / call-center cho SUDO CODE 2026 vòng 1. Agent nhận diện kh�
 
 Một cuộc gọi đi qua `CallAgent` (`app.py`) theo 3 bước: `start_call` → `respond` (mỗi lượt) → `end_call`.
 
-Đọc tiếp: luồng xử lý đầy đủ `docs/architecture/pipeline.md` · MCP `docs/architecture/mcp.md` · audio từ kịch bản + bộ test ASR `docs/architecture/audio.md` · đầu vào audio + text `docs/architecture/input-pipeline.md` · so sánh ASR `docs/architecture/asr-benchmark.md` · cấu trúc repo `docs/REPO_GUIDE.md` · kế hoạch và tiến độ M1 `docs/plan-m1/` · **gọi thoại realtime (voice): [`docs/voicestream/README.md`](docs/voicestream/README.md)**.
+Đọc tiếp: luồng xử lý đầy đủ `docs/architecture/pipeline/pipeline.md` · MCP `docs/architecture/mcp/README.md` · audio từ kịch bản + bộ test ASR `docs/architecture/voice/audio.md` · đầu vào audio + text `docs/architecture/input/input-pipeline.md` · so sánh ASR `docs/architecture/voice/asr-benchmark.md` · cấu trúc repo `docs/REPO_GUIDE.md` · kế hoạch và tiến độ M1 `docs/plan-tracking/m1/` · **gọi thoại realtime (voice): [`docs/architecture/voice/voicestream/README.md`](docs/architecture/voice/voicestream/README.md)**.
 
 ## Cài đặt và chạy
 
@@ -41,7 +41,7 @@ Mọi lệnh trong README chạy từ thư mục gốc repo.
 
 `install.sh --no-db` chỉ cài Python, `--test` chạy pytest sau khi cài. Không có `uv` thì script dùng `python -m venv` + pip.
 
-Gọi thoại (voice, M2) cài riêng: chạy `bash scripts/setup_voice.sh`. Script quét máy (GPU NVIDIA / Mac / chỉ CPU), cho chọn model ASR, TTS và giọng từ danh sách (có Other để tự nhập), rồi chạy `bash scripts/run_voice.sh`. Từng bước và cách chỉnh theo máy: [docs/voicestream/README.md](docs/voicestream/README.md#1-chạy).
+Gọi thoại (voice, M2) cài riêng: chạy `bash scripts/setup_voice.sh`. Script quét máy (GPU NVIDIA / Mac / chỉ CPU), cho chọn model ASR, TTS và giọng từ danh sách (có Other để tự nhập), rồi chạy `bash scripts/run_voice.sh`. Từng bước và cách chỉnh theo máy: [docs/architecture/voice/voicestream/README.md](docs/architecture/voice/voicestream/README.md#1-chạy).
 
 ### 3. Biến môi trường
 
@@ -174,8 +174,8 @@ bash scripts/download_asr_audio.sh
 Script đặt file vào `data/asr_team/audio/`, cạnh `ground_truth.json` và các file
 `Sxxx.segments.json`, rồi kiểm đủ số file theo `manifest.jsonl`; chạy lại thì bỏ qua file đã có. Revision mặc định
 `dd82195` khớp với đáp án hiện tại (các bản cũ `0380ead`, `51d427f`, ZeroTTS `7d087c0` không còn khớp). Bộ thứ hai
-`data/asr_btc/` (D01–D04 của BTC, đáp án theo kịch bản thu âm) lấy audio từ thư mục `D01-04` cạnh repo. Cách tạo lại audio: `docs/architecture/audio.md` mục 8; chạy và chấm ASR:
-`docs/architecture/asr-benchmark.md`.
+`data/asr_btc/` (D01–D04 của BTC, đáp án theo kịch bản thu âm) lấy audio từ thư mục `D01-04` cạnh repo. Cách tạo lại audio: `docs/architecture/voice/audio.md` mục 8; chạy và chấm ASR:
+`docs/architecture/voice/asr-benchmark.md`.
 
 ## Các phần trong repo
 
@@ -254,7 +254,7 @@ Các tùy chọn khác:
 - `--session-id <id>`: dùng lại một id để tiếp tục cuộc gọi đó từ checkpoint.
 - Muốn thử khách quay lại: chạy cùng một SĐT hai lần, mỗi lần một session mới. Lần thứ hai agent nhận Call Brief từ lần thứ nhất.
 
-Simulator sinh dữ liệu: xem `docs/simulator/run_120_conversations.md` (`sim-sample`, `sim-preflight`, `sim-batch`).
+Simulator sinh dữ liệu: xem `docs/data-simulator/generation-plan.md` (`sim-sample`, `sim-preflight`, `sim-batch`).
 
 - Gate chất lượng `data/dev`, liệt kê journey cần sinh lại:
 
@@ -265,7 +265,7 @@ Simulator sinh dữ liệu: xem `docs/simulator/run_120_conversations.md` (`sim-
 - Mô tả dataset nộp kèm:
 
   ```bash
-  .venv/bin/python -m simulator.quality_report --md docs/data/dataset_report.md
+  .venv/bin/python -m simulator.quality_report --md docs/data-simulator/dataset-report.md
   ```
 
 - Sinh lại đúng các journey được chỉ định:
@@ -300,7 +300,7 @@ Bổ sung journey (ca khó) có người duyệt trước khi sinh:
    .venv/bin/sim-batch --journeys J051,J052 --redo
    ```
 
-Kế hoạch và tình trạng M1 theo từng mục đề: `docs/plan-m1/`.
+Kế hoạch và tình trạng M1 theo từng mục đề: `docs/plan-tracking/m1/`.
 
 ## Nhập feedback M1
 
@@ -394,7 +394,7 @@ Khi session tiếp tục, consolidate hợp lệ chỉ được dùng lại nế
 
 Đã quan sát **hai lần bỏ sót ở model thật** sau khi session giả lập tiếp tục. Lần đầu có kết quả `completed` nhưng không có candidate dù agent nói chưa có thông tin cho câu hỏi mới. Lần kiểm tra độc lập thứ hai, sau khi prompt dự phòng đã được làm rõ, CLI ghi revision 2 là `completed`, nguồn `independent`, 0 candidate cho câu hỏi giả lập `Virelium-73`; câu trả lời của agent vẫn nói chưa có thông tin. Không chạy lại hai ca này để tìm kết quả thuận lợi và không xử lý đặc biệt tên chất giả lập. Output thô của extractor không được lưu; chưa đo độ bao phủ câu trả lời, nên `completed` chỉ xác nhận xử lý thành công, **không bảo đảm phát hiện đủ câu chưa giải quyết**.
 
-**Kiểm chứng trước cutover PostgreSQL trên dữ liệu giả lập:** bộ test liên quan đạt **141 passed, 1 deselected, 0 skipped** trên Windows/Python 3.14; test pytest stdio có model thật được bỏ chọn và đường stdio MCP thật được chạy riêng. Smoke dùng `gpt-4.1-mini`, PostgreSQL tạm và MCP stdio, tắt RAG: runner C.4 `full` và `baseline_no_memory` đều `completed` với ledger riêng; CLI tiếp tục session đạt revision 2 `completed` và giữ tín hiệu không chắc. Năm candidate hiện tại trong ba cuộc đều `unknown`, không có knowledge gap được duyệt; việc nhóm câu theo chữ chuẩn hóa không chứng minh đó là năm câu hỏi khác nghĩa. Baseline có hành vi chờ/chuyển người lặp; smoke không đánh giá chất lượng tư vấn. Không đo số lượt gọi mạng thực tế; regression riêng xác nhận consolidate mới khi resume không gọi model bổ sung. Dữ liệu, database, trace và log của smoke đã được xóa sau khi dừng PostgreSQL tạm. Hai lần bỏ sót trước đó vẫn là bằng chứng lịch sử và không được chạy lại. Xem [checklist C.5](docs/plan-m1/c5-cai-tien.md) và [báo cáo đánh giá C.5 M1](docs/eval/c5-m1-eval-2026-11-16.md) để biết chi tiết và giới hạn; chưa đo độ bao phủ phát hiện.
+**Kiểm chứng trước cutover PostgreSQL trên dữ liệu giả lập:** bộ test liên quan đạt **141 passed, 1 deselected, 0 skipped** trên Windows/Python 3.14; test pytest stdio có model thật được bỏ chọn và đường stdio MCP thật được chạy riêng. Smoke dùng `gpt-4.1-mini`, PostgreSQL tạm và MCP stdio, tắt RAG: runner C.4 `full` và `baseline_no_memory` đều `completed` với ledger riêng; CLI tiếp tục session đạt revision 2 `completed` và giữ tín hiệu không chắc. Năm candidate hiện tại trong ba cuộc đều `unknown`, không có knowledge gap được duyệt; việc nhóm câu theo chữ chuẩn hóa không chứng minh đó là năm câu hỏi khác nghĩa. Baseline có hành vi chờ/chuyển người lặp; smoke không đánh giá chất lượng tư vấn. Không đo số lượt gọi mạng thực tế; regression riêng xác nhận consolidate mới khi resume không gọi model bổ sung. Dữ liệu, database, trace và log của smoke đã được xóa sau khi dừng PostgreSQL tạm. Hai lần bỏ sót trước đó vẫn là bằng chứng lịch sử và không được chạy lại. Xem [checklist C.5](docs/plan-tracking/m1/c5-cai-tien.md) và [báo cáo đánh giá C.5 M1](docs/eval/reports/2026-11-16/c5-m1-eval-2026-11-16.md) để biết chi tiết và giới hạn; chưa đo độ bao phủ phát hiện.
 
 Xem trạng thái và candidate revision hiện tại bằng `python -m core.backoffice.improve --synthetic-authorized calls` hoặc thay `calls` bằng `candidates`; mỗi candidate hiển thị occurrence, nguồn, lượt và bằng chứng khi có. Lệnh in dữ liệu giả lập ra terminal: tránh ghi log hay chia sẻ đầu ra. Dùng `id` candidate với `core.backoffice.improve.knowledge_gap --synthetic-authorized review ...`; chỉ revision hiện tại `completed` được review/publish, case trong lần phân tích lỗi vẫn xem được nhưng phải xử lý lỗi trước khi review. Ví dụ `propose` dưới đây chỉ dành cho đường nhập feedback thủ công.
 
@@ -488,7 +488,7 @@ Lệnh BTC chạy khi chấm (`BTC-Data-Vong1-TEAMS/README.md`, "Quy trình ch�
    python -m eval.runners.score --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --full runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json
    ```
 
-Bộ test riêng của team nằm ở `eval/testsets/test_v1/` (30 kịch bản, 74 cuộc, 381 lượt khách; 12 ca khó J051–J062). Thay `BTC-Data-Vong1-TEAMS/test_set/public_sample` bằng `eval/testsets/test_v1` trong các lệnh trên. Bộ này **đóng băng sau khi duyệt**: chỉ chạy để chấm vòng 0 / vòng 1, không đọc nhãn hay transcript khi chỉnh prompt / code; muốn thử nghiệm thì dùng `eval/testsets/dev/` (32 kịch bản còn lại) hoặc 7 mẫu BTC.
+Bộ test riêng của team nằm ở `eval/testsets/private_v1/` (30 kịch bản, 74 cuộc, 381 lượt khách; 12 ca khó J051–J062). Thay `BTC-Data-Vong1-TEAMS/test_set/public_sample` bằng `eval/testsets/test_v1` trong các lệnh trên. Bộ này **đóng băng sau khi duyệt**: chỉ chạy để chấm vòng 0 / vòng 1, không đọc nhãn hay transcript khi chỉnh prompt / code; muốn thử nghiệm thì dùng `eval/testsets/dev/` (32 kịch bản còn lại) hoặc 7 mẫu BTC.
 
 Theo gói cập nhật BTC 11/2026 (`mock_tools.py`, `reference_eval.py`, `tools.schema.json` chép đè vào `BTC-Data-Vong1-TEAMS/`): sau lượt khách cuối của mỗi cuộc, runner gửi thêm **một lượt agent với `customer_text` rỗng** để agent đọc lại đơn và gọi `order.create` (`--no-closing-turn` để tắt; harness thay chuỗi rỗng bằng `CLOSING_CUE` trong `core/agent/prompts.py`). Trace ghi `tool_calls[].result` nên script chấm nhận mã đơn tạo ở cuộc trước. Đơn từ 2 máy lọc không khí: agent báo giá bằng `pricing__quote_order` rồi tạo một đơn `order__create(lines=[...])`.
 

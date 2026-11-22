@@ -312,3 +312,74 @@ def test_filter_replacement_cycle_is_not_a_warranty_claim():
     note = observe._parse_note(json.dumps({"claims": [{"field": "warranty_months", "value": 24}]}),
                                observe.TurnNote(turn=1), [], agent_said=said)
     assert [c["value"] for c in note.claims if c["field"] == "warranty_months"] == [24]
+
+
+def _claims(reply: str) -> dict:
+    return {c["field"]: c["value"] for c in observe.claims_from_tools(reply, [])}
+
+
+def test_freeship_negation_does_not_cross_a_comma():
+    # J010: "không cần điện" belongs to the machine, the freeship promise is true.
+    assert _claims("Dạ máy UF Sunhouse giá 3.290.000 đồng, không cần điện, miễn phí giao hàng ạ.") == {"freeship": True}
+    assert _claims("Dạ đơn này không được miễn phí giao ạ.") == {"freeship": False}
+
+
+def test_freeship_of_one_item_is_not_the_orders_freeship():
+    # J078 / J092: "bình không được miễn phí giao riêng" says nothing about the order.
+    assert _claims("Dạ máy được miễn phí giao, còn bình không được miễn phí giao riêng ạ.") == {"freeship": True}
+    assert _claims("Dạ bình không được miễn phí giao riêng ạ.") == {}
+
+
+def test_no_freeship_claim_when_the_agent_has_no_information():
+    # J102
+    assert _claims("Dạ em chưa có thông tin mẫu đó, nên chưa có giá và không có khuyến mãi freeship ạ.") == {}
+
+
+def test_return_days_skips_defect_refund_and_working_days():
+    assert _claims("Dạ đổi trả trong 7 ngày kể từ khi nhận hàng ạ.") == {"return_days": 7}
+    assert "return_days" not in _claims("Dạ bảo hành 12 tháng, đổi trả trong 30 ngày nếu lỗi do nhà sản xuất ạ.")  # J084
+    assert "return_days" not in _claims("Dạ trả hàng em hoàn tiền trong 3-5 ngày nhé ạ.")  # J091, J073
+    assert "return_days" not in _claims("Dạ cần đổi trả anh cứ gọi, bên em hỗ trợ đổi trả trong 1-2 ngày làm việc ạ.")  # J105, J116
+
+
+def test_area_said_by_the_customer_is_not_a_size():
+    note = observe.TurnNote(turn=1)
+    observe._parse_note('{"facts": {"size": "40"}}', note, [], customer_said="phòng khách rộng 40m2 và phòng ngủ 20m2")
+    assert note.facts == {"room_area_m2": "40"}
+    note = observe.TurnNote(turn=1)
+    observe._parse_note('{"facts": {"size": "40"}}', note, [], customer_said="cho anh size 40 nhé")
+    assert note.facts == {"size": "40"}
+
+
+def test_focus_product_ignores_variants_of_the_same_product():
+    # J145: the shoe's variant has the parent's name, so its tokens must not count as "another product" for the parent.
+    def call(sku: str, args: dict, result: dict, i: int) -> list:
+        return [AIMessage("", tool_calls=[{"name": "pricing__get_quote", "args": args, "id": f"c{i}"}]),
+                ToolMessage(json.dumps(result), tool_call_id=f"c{i}")]
+
+    shoe = {"sku": "SKU-SN-TRK", "final_price_vnd": 1990000}
+    variant = {"sku": "SKU-SN-TRK-43-TRANG", "final_price_vnd": 1990000}
+    jacket = {"sku": "SKU-JK-WND", "final_price_vnd": 690000}
+    msgs = [HumanMessage("hôm trước chị hỏi đôi HikePro với áo Windbreak, giảm thêm được không?"),
+            *call("SKU-SN-TRK", {"sku": "SKU-SN-TRK"}, shoe, 1), *call("SKU-SN-TRK-43-TRANG", {}, variant, 2),
+            *call("SKU-JK-WND", {}, jacket, 3), AIMessage("Dạ áo Windbreak giá 690.000đ, giày HikePro 1.990.000đ ạ.")]
+    assert observe.focus_sku_of(msgs) == "SKU-SN-TRK"
+
+
+def test_consolidate_keeps_checked_variant_and_the_new_price_of_an_exchange():
+    from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+
+    from core.memory.consolidate import tool_events
+
+    def call(name: str, args: dict, result: dict, i: int) -> list:
+        return [AIMessage("", tool_calls=[{"name": name, "args": args, "id": f"c{i}"}]),
+                ToolMessage(json.dumps(result), tool_call_id=f"c{i}", name=name)]
+
+    msgs = [HumanMessage("đổi sang size 38"),
+            *call("inventory__check", {"sku": "SKU-JK-WND-L-DEN"}, {"sku": "SKU-JK-WND-L-DEN", "in_stock": True}, 1),
+            *call("order__status", {"by_phone": True}, {"orders": [{"order_id": "OD600001", "price_vnd": 1161000}]}, 2),
+            *call("order__update", {"order_id": "OD600001", "action": "exchange_size", "new_variant_sku": "SKU-SN-RUN1-38-TRANG"},
+                  {"status": "pickup_scheduled", "price_diff_vnd": 129000}, 3)]
+    events = {e.type: e.payload for e in tool_events(msgs, "2026-10-16")}
+    assert events["product_advised"]["sku"] == "SKU-JK-WND-L-DEN"  # J145
+    assert events["order_updated"]["price_quoted_vnd"] == 1290000  # J091

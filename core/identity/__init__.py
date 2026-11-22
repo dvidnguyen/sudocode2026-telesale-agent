@@ -1,4 +1,4 @@
-"""Customer identification (docs/architecture/identity.md).
+"""Customer identification (docs/architecture/identity/README.md).
 
 - `resolve.py`   call start: channel identity → `state.customer`
 - `evidence.py`  per turn: the only place that changes `state.customer`

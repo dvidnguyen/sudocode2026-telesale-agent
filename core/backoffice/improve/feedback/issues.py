@@ -1,5 +1,5 @@
 """C.5 issue queue: one JSON line per event a person should review (open → triaged → approved / rejected →
-applied → verified, docs/plan-m1/c5-cai-tien.md). Raised by `CallAgent` at the end of a turn.
+applied → verified, docs/plan-tracking/m1/c5-cai-tien.md). Raised by `CallAgent` at the end of a turn.
 
 Sources:
 - `approve:block_final`: the model called `order__create` twice in a turn and Jev refused both (the turn ended

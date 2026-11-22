@@ -5,7 +5,7 @@ statistics of the 7 samples. `error` = outside the format or BTC would score the
 convention, not confirmed with BTC.
 
     python -m eval.testsets.standard                      # BTC sample, test_v1, dev
-    python -m eval.testsets.standard eval/testsets/dev -v # one set, list every finding
+    python -m eval.testsets.standard eval/testsets/public -v # one set, list every finding
 """
 from __future__ import annotations
 

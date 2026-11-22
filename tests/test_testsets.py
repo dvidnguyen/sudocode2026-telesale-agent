@@ -152,14 +152,16 @@ def test_split_is_30_test_32_dev_minus_excluded_and_disjoint(built):
     assert b.excluded_ids(b.load_split()) == {"J004", "J012", "J013", "J019", "J023", "J032", "J036", "J048",
                                               "J063", "J072", "J075"}
     # test v2 (2026-11-16): + J104, J109, J111 (test-side customers) and harder variants J132–J141 (J138 not approved)
-    assert len(test) == 40 and len(dev) == 91 and not set(test) & set(dev)
+    assert len(test) == 40 and len(dev) == 114 and not set(test) & set(dev)
     assert all(s["hard_case"] for j, s in test.items() if "J051" <= j <= "J062")
     assert sum(1 for s in test.values() if s["hard_case"]) == 22
     probed = [j for j, s in dev.items() if any("memory_expectation" in c for c in s["calls"].values())]
-    assert len(probed) == 25  # memory probes on ~27 % of dev only; the test set keeps BTC's public format
+    assert len(probed) == 31  # memory probes on ~27 % of dev only; the test set keeps BTC's public format
     assert sum(1 for s in test.values() for c in s["calls"].values() if "memory_expectation" in c) == 4  # hand labels
     shared = {s["_source"]["customer_id"] for s in test.values()} & {s["_source"]["customer_id"] for s in dev.values()}
-    assert shared == {"C016", "C040"}  # split.json exceptions: dev hard cases J074 (C016), J067 (C040)
+    # split.json exceptions: dev hard cases J074 (C016), J067 (C040); public J138 (C039) was approved for the public
+    # set on 2026-11-21 while J039/J053 stay in the test set — a known cross-set customer reuse, see split.json.
+    assert shared == {"C016", "C039", "C040"}
 
 
 def test_test_v1_has_enough_turns_and_scored_calls(built):

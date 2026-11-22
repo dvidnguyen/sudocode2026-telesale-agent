@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 
 from eval import protocol
+import pytest
+
 from eval.runners import observer_worksheet
 
 
@@ -57,3 +59,26 @@ def test_scoring_against_human_labels(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "1/2 lượt" in out and "precision 0.50  recall 0.50" in out and "facts_used" in out
     assert "ngoài BTC): 1 ở 1 lượt" in out
+
+
+def test_a_report_run_is_refused_when_it_is_not_a_clean_measurement(tmp_path, monkeypatch):
+    monkeypatch.setattr(protocol, "ROOT", tmp_path)
+    monkeypatch.setattr(protocol, "PROTOCOL", tmp_path / "protocol.json")
+    monkeypatch.setattr(protocol, "LEDGER", tmp_path / "ledger.jsonl")
+    sets = tmp_path / "eval" / "testsets"
+    _set(sets / "r", "{}")
+    (tmp_path / "protocol.json").write_text(json.dumps({"sets": {"r": {"role": "report", "reason": "held out"}}}))
+    base = dict(out="o", config="full", instrument="v", n_scenarios=1, run_id="r1", judge="off", log=lambda *_: None)
+    with pytest.raises(protocol.ProtocolError):
+        protocol.register(sets / "r", observer="openai/o", model="openai/a", rag="sparse_colbert", **base)
+    with pytest.raises(protocol.ProtocolError):
+        protocol.register(sets / "r", observer="deepseek/o", model="openai/a", rag="none", **base)
+    # force records the violation; full + baseline of one batch count once
+    forced = protocol.register(sets / "r", observer="openai/o", model="openai/a", rag="sparse_colbert", force=True, **base)
+    assert forced["forced"] is True and forced["run_no"] == 1
+    same_batch = protocol.register(sets / "r", observer="deepseek/o", model="openai/a", rag="sparse_colbert",
+                                   **{**base, "config": "baseline_no_memory"})
+    assert same_batch["run_no"] == 1  # not "a second run of this set"
+    next_batch = protocol.register(sets / "r", observer="deepseek/o", model="openai/a", rag="sparse_colbert",
+                                   **{**base, "run_id": "r2"})
+    assert next_batch["run_no"] == 2

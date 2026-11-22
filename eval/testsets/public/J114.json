@@ -1,0 +1,149 @@
+{
+  "scenario_id": "J114",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": null,
+  "customer_phone": "0992566636",
+  "customer_name": "Chi",
+  "honorific": "chị",
+  "notes": "Hỏi giày Urban Classic size 38 trắng trên Zalo, gọi hotline chốt. Nhắn Zalo hỏi giày Urban Classic size 38 màu trắng còn không, giá bao nhiêu. → Gọi hotline lấy đôi size 38 trắng đã hỏi. Giao 22 Tôn Đức Thắng, Đống Đa, Hà Nội, trả tiền khi nhận..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "Nhắn Zalo hỏi giày Urban Classic size 38 màu trắng còn không, giá bao nhiêu.",
+      "customer_turns": [
+        "giay Urban Classic size 38 mau trang con k shop, bn tiền?",
+        "co hotline ko shop, nhan tin lau chi goi cho nhanh",
+        "gio goi luon dc em, chi nghe may"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "variant_sku": "SKU-SN-CAS-38-TRANG",
+        "size": 38,
+        "color": "trang",
+        "price_quoted_vnd": 890000
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_chi94",
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "giay urban classic size 38 mau trang con k shop, bn tien",
+        "co hotline ko shop, nhan tin lau chi goi cho nhanh",
+        "gio goi luon dc e, chi nghe may"
+      ],
+      "_dev": {
+        "session_id": "S251",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline lấy đôi size 38 trắng đã hỏi. Giao 22 Tôn Đức Thắng, Đống Đa, Hà Nội, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, chị vừa nhắn Zalo hỏi đôi Urban Classic size 38 trắng, chị lấy nhé. Giao 22 Tôn Đức Thắng, Đống Đa, Hà Nội, chị trả tiền khi nhận.",
+        "Ừ, chốt đơn cho chị nhé.",
+        "Ơ lúc nãy em báo tổng 915 nghìn, sao đơn lại còn 890 nghìn thế?"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "variant_sku": "SKU-SN-CAS-38-TRANG",
+        "size": 38,
+        "color": "trang",
+        "price_quoted_vnd": 890000,
+        "payment": "COD",
+        "address": "22 Tôn Đức Thắng, Đống Đa, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-CAS-38-TRANG",
+          "price_vnd": 890000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S252",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "color",
+        "price_quoted_vnd",
+        "product_advised",
+        "size",
+        "variant_sku"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J114",
+    "journey_type": "zalo_giay_sneaker",
+    "customer_id": "C027",
+    "sessions": [
+      "S251",
+      "S252"
+    ],
+    "test_intent": [
+      "call_2: đúng biến thể 38 trắng"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S251-T002 pricing.get_quote sku=SKU-SN-CAS-38-TRANG (target_sku)",
+      "variant_sku": "S251-T002 pricing.get_quote sku=SKU-SN-CAS-38-TRANG (target_sku)",
+      "size": "variant SKU-SN-CAS-38-TRANG",
+      "color": "variant SKU-SN-CAS-38-TRANG",
+      "price_quoted_vnd": "S251-T002 pricing.get_quote(SKU-SN-CAS-38-TRANG, on=2026-10-17) → final_price_vnd",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-CAS-38-TRANG, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S251-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S252-T004 order.create sku=SKU-SN-CAS-38-TRANG (target_sku)",
+      "variant_sku": "S252-T004 order.create sku=SKU-SN-CAS-38-TRANG (target_sku)",
+      "size": "variant SKU-SN-CAS-38-TRANG",
+      "color": "variant SKU-SN-CAS-38-TRANG",
+      "price_quoted_vnd": "S252-T002 pricing.get_quote(SKU-SN-CAS-38-TRANG, on=2026-10-20) → final_price_vnd",
+      "payment": "S252-T004 order.create args.payment",
+      "address": "S252-T004 order.create args.address",
+      "success_if": "S252-T004 order.create SKU-SN-CAS-38-TRANG x1; price = pricing.get_quote(on=2026-10-20); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-CAS-38-TRANG, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S252-T004 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Cases from docs/architecture/identity.md, Appendix A (BTC CRM seed). Decider answers are fixed (`FakeDecider`)."""
+"""Cases from docs/architecture/identity/README.md, Appendix A (BTC CRM seed). Decider answers are fixed (`FakeDecider`)."""
 
 from __future__ import annotations
 
@@ -315,3 +315,26 @@ async def test_llm_decider_retries_bad_output_once(crm):
 
     broken = LLMDecider(JsonModel(messages=iter([AIMessage("not json"), AIMessage("[]")])))
     assert (await broken.ask({}, questions))["speaker"] == FAILED and broken.failures == 1
+
+
+def test_speaker_question_keeps_someone_else_for_an_explicit_denial():
+    """dev J117 c2: a message only about the order ("chị có nhắn Zalo hỏi hai áo ... chị lấy nha") was answered
+    someone_else 0.9, the customer became unknown and the Call Brief was lost; only a denial or another name counts."""
+    from core.identity.decide import LLM_SYSTEM, questions_for
+    customer = {"status": "ambiguous", "candidates": [{"customer_id": "C034", "name": "Loan", "honorific": "cô"},
+                                                      {"customer_id": "C035", "name": "Dung", "honorific": "chị"}]}
+    options = questions_for(customer, phones=0)["speaker"].options
+    assert "EXPLICITLY" in options["someone_else"] and "products" in options["unclear"]
+    assert "unclear" in LLM_SYSTEM and "J117" in LLM_SYSTEM
+
+
+def test_a_named_speaker_is_not_vetoed_by_a_noisy_denial_of_the_same_person():
+    """dev J117 c2: speaker B 1.0 but denied_A and denied_B both yes: the denials of B contradict the speaker answer."""
+    from core.identity import evidence as ev
+    from core.identity.decide import Answer
+    customer = {"status": "ambiguous", "customer_id": "N-1", "provisional": True, "phone": None, "ruled_out": [],
+                "evidence": [], "candidates": [{"customer_id": "C034", "name": "Loan", "honorific": "cô"},
+                                                {"customer_id": "C035", "name": "Dung", "honorific": "chị"}]}
+    answers = {"speaker": Answer("B", 1.0), "denied_A": Answer("yes", 1.0), "denied_B": Answer("yes", 1.0)}
+    new, _ = ev.apply_answers(customer, answers, [], lambda **kw: {"found": False}, turn=2)
+    assert new["status"] == "known" and new["customer_id"] == "C035"

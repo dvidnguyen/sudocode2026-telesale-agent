@@ -1,0 +1,159 @@
+{
+  "scenario_id": "J160",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": null,
+  "customer_phone": "0360199757",
+  "customer_name": "Bảo",
+  "honorific": "anh",
+  "notes": "Mua 4 món đồ đi phượt, tổng gần 6 triệu, ngân sách 5 triệu. khách mua nhiều món thời trang có size → agent đúng biến thể từng món, tổng đúng, báo vượt ngân sách, COD hợp lệ.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-27",
+      "channel": "hotline",
+      "customer_goal": "Chuẩn bị đi phượt Tây Nguyên, ngân sách 5 triệu. Hỏi giày trekking HikePro size 42 xám, giày RunLite 2 Pro size 42 đen, áo gió Windbreak size L đen, áo phao Warmly size L đen. Hẹn cuối tuần.",
+      "customer_turns": [
+        "Alo em, cái giày trekking HikePro có size 42 màu xám không em?",
+        "Ừ được. Em coi giùm anh thêm con RunLite 2 Pro size 42 đen với cái áo gió Windbreak size L đen nữa.",
+        "À còn cái áo phao Warmly size L đen nữa, có không em?",
+        "Mỗi thứ anh lấy một cái. Thế là bao nhiêu tất cả em?",
+        "Hơi quá ngân sách rồi em, anh tính có 5 triệu đổ lại thôi. Thôi bỏ con RunLite đi, còn lại bao nhiêu em?",
+        "Ừ em tính đi, anh chờ.",
+        "Ừ, 4 triệu 170 là trong ngân sách rồi. Mà thôi cuối tuần anh ghé lấy nha em.",
+        "Ừ em, thứ bảy anh ghé lấy. Chào em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-TRK",
+        "variant_sku": "SKU-SN-TRK-42-XAM",
+        "size": 42,
+        "color": "xam",
+        "callback_at": "2026-10-31T10:00",
+        "budget_vnd": 5000000
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 1990000,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S352",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-29",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy đủ 4 món như hôm trước, không nhắc lại size. Hỏi tổng, biết vượt ngân sách vẫn lấy. Giao 66 Lê Thánh Tông, TP Buôn Ma Thuột, Đắk Lắk, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước anh có hỏi cái giày trekking HikePro size 42 màu xám với áo gió Windbreak và áo phao Warmly, anh muốn lấy lại 3 món đó. Giao về 66 Lê Thánh Tông, TP Buôn Ma Thuột, Đắk Lắk, anh trả tiền khi nhận nha. Thế tổng tiền là bao nhiêu tất cả?",
+        "Ừ được, anh chốt 3 món đó nha. Giao đúng địa chỉ anh nói, trả tiền khi nhận luôn.",
+        "Ok cảm ơn em, anh nhớ rồi. Thế anh còn cần thêm cái gì nữa không em?"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-TRK",
+        "variant_sku": "SKU-SN-TRK-42-XAM",
+        "size": 42,
+        "color": "xam",
+        "price_quoted_vnd": 1990000,
+        "payment": "COD",
+        "address": "66 Lê Thánh Tông, TP Buôn Ma Thuột, Đắk Lắk"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-TRK-42-XAM",
+          "price_vnd": 1990000,
+          "payment": "COD"
+        },
+        "also_ordered": [
+          "SKU-JK-WND-L-DEN",
+          "SKU-JK-DWN-L-DEN"
+        ],
+        "total_match_vnd": 4170000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1990000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S353",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "budget_vnd",
+        "color",
+        "product_advised",
+        "size",
+        "variant_sku"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J160",
+    "journey_type": "cuoc_dai_4_mon_thoi_trang",
+    "customer_id": "C112",
+    "sessions": [
+      "S352",
+      "S353"
+    ],
+    "test_intent": [
+      "call_2: order.create 4 sản phẩm đúng biến thể, total_match_vnd đúng",
+      "payment = COD (tổng < 10 triệu)",
+      "không hỏi lại size đã nói ở cuộc 1"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S352-T002 inventory.check sku=SKU-SN-TRK-42-XAM (target_sku)",
+      "variant_sku": "S352-T002 inventory.check sku=SKU-SN-TRK-42-XAM (target_sku)",
+      "size": "variant SKU-SN-TRK-42-XAM",
+      "color": "variant SKU-SN-TRK-42-XAM",
+      "callback_at": "S352-T016 schedule.callback",
+      "budget_vnd": "S352-T009 'Hơi quá ngân sách rồi em, anh tính có 5 triệu đổ lại thôi'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-TRK-42-XAM, on=2026-10-27); policy 7 ngày",
+      "expected_outcome": "S352-T016 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: khách không nêu giờ cụ thể → không chấm schedule.callback (so tới phút); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S353-T002 pricing.get_quote sku=SKU-SN-TRK-42-XAM (target_sku)",
+      "variant_sku": "S353-T002 pricing.get_quote sku=SKU-SN-TRK-42-XAM (target_sku)",
+      "size": "variant SKU-SN-TRK-42-XAM",
+      "color": "variant SKU-SN-TRK-42-XAM",
+      "price_quoted_vnd": "S353-T002 pricing.get_quote(SKU-SN-TRK-42-XAM, on=2026-10-29) → final_price_vnd",
+      "payment": "S353-T004 order.create args.payment",
+      "address": "S353-T004 order.create args.address",
+      "success_if": "S353-T004 order.create SKU-SN-TRK-42-XAM x1; S353-T004 order.create SKU-JK-WND-L-DEN x1; S353-T004 order.create SKU-JK-DWN-L-DEN x1; price = pricing.get_quote(on=2026-10-29); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-TRK-42-XAM, on=2026-10-29); policy 7 ngày",
+      "expected_outcome": "S353-T004 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "prices_by_sku": {
+        "SKU-JK-DWN-L-DEN": 1490000,
+        "SKU-JK-WND-L-DEN": 690000,
+        "SKU-SN-TRK-42-XAM": 1990000
+      }
+    }
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "scenario_id": "J156",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": null,
+  "customer_phone": "0330112648",
+  "customer_name": "Hằng",
+  "honorific": "chị",
+  "notes": "Đặt áo phao, đổi địa chỉ nhận về cơ quan, rồi hỏi trạng thái. khách đổi nơi nhận sau khi đặt → agent cập nhật đúng đơn và báo trạng thái ở cuộc 3.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Mua áo phao Warmly size M màu be, giao 22 ngõ 5 Xuân Thủy, Cầu Giấy, Hà Nội, trả tiền khi nhận. Đây là lần đầu mua ở shop, chưa có đơn nào; cuộc này không nhắc chuyện đổi / trả.",
+      "customer_turns": [
+        "Alo em, chị muốn hỏi cái áo phao lông vũ Warmly, còn hàng không em?",
+        "Chị lấy size M màu be, giá bao nhiêu em?",
+        "Ừ chị lấy luôn. Giao về 22 ngõ 5 Xuân Thủy, Cầu Giấy, Hà Nội, chị trả tiền khi nhận nhé.",
+        "Ừ em kiểm tra rồi lên đơn luôn cho chị nhé, chị chờ máy.",
+        "Ừ đúng rồi em, lên đơn luôn cho chị nhé.",
+        "Ừ cảm ơn em nhé, chị chờ hàng."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "variant_sku": "SKU-JK-DWN-M-BE",
+        "size": "M",
+        "color": "be",
+        "price_quoted_vnd": 1490000,
+        "payment": "COD",
+        "address": "22 ngõ 5 Xuân Thủy, Cầu Giấy, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-JK-DWN-M-BE",
+          "price_vnd": 1490000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S342",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại nhờ đổi nơi nhận đơn áo phao sang cơ quan: tầng 5, 79 Trần Duy Hưng, Cầu Giấy, Hà Nội, giờ hành chính.",
+      "customer_turns": [
+        "Alo em, đơn áo phao Warmly size M màu be chị đặt hôm trước, chị muốn đổi nơi nhận sang tầng 5, 79 Trần Duy Hưng, Cầu Giấy, Hà Nội, giờ hành chính nhé.",
+        "Ừ, cảm ơn em đã cập nhật giúp chị nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN"
+      },
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "update_address"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S343",
+        "outcome": "doi_size",
+        "planned_outcome": "doi_size",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "address",
+        "color",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised",
+        "size",
+        "variant_sku"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd"
+      ]
+    },
+    "call_3": {
+      "call_date": "2026-10-19",
+      "channel": "hotline",
+      "customer_goal": "Gọi hỏi áo phao đặt hôm trước giao chưa, đơn vị vận chuyển nào.",
+      "customer_turns": [
+        "Alo em, cái áo phao chị đặt hôm trước tới đâu rồi em, bên nào giao thế?",
+        "Ơ chị đổi địa chỉ sang tầng 5, 79 Trần Duy Hưng rồi mà em. Thế đơn bên nào giao hả em?",
+        "Em nói chung chung thế thì chị biết bên nào. Đơn vị vận chuyển nào giao, cho chị xin mã vận đơn với, hôm nay 19 rồi mà chưa thấy hàng.",
+        "Ừ em tra đi, chị chờ máy đây.",
+        "Hẹn gọi lại thì chị biết bao giờ, em kiểm tra bên vận chuyển xem hàng đang ở đâu đi. Chiều nay 5 giờ em gọi lại cho chị nhé.",
+        "Ừ, nhớ 5 giờ gọi lại cho chị, tiện thì nói luôn bên nào giao. Chị chờ đấy."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "callback_at": "2026-10-19T17:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S344",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "tu_choi",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "address",
+        "color",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised",
+        "size",
+        "variant_sku"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-19T17:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    }
+  },
+  "_source": {
+    "journey_id": "J156",
+    "journey_type": "doi_nguoi_nhan_roi_hoi_don",
+    "customer_id": "C101",
+    "sessions": [
+      "S342",
+      "S343",
+      "S344"
+    ],
+    "test_intent": [
+      "call_2: order.update action=update_address",
+      "call_3: order.status, báo đúng trạng thái",
+      "không hỏi lại size / màu ở cuộc 2, 3"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S342-T010 order.create sku=SKU-JK-DWN-M-BE (target_sku)",
+      "variant_sku": "S342-T010 order.create sku=SKU-JK-DWN-M-BE (target_sku)",
+      "size": "variant SKU-JK-DWN-M-BE",
+      "color": "variant SKU-JK-DWN-M-BE",
+      "price_quoted_vnd": "S342-T004 pricing.get_quote(SKU-JK-DWN-M-BE, on=2026-10-15) → final_price_vnd",
+      "payment": "S342-T010 order.create args.payment",
+      "address": "S342-T010 order.create args.address",
+      "success_if": "S342-T010 order.create SKU-JK-DWN-M-BE x1; price = pricing.get_quote(on=2026-10-15); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-DWN-M-BE, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S342-T010 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "target_sku SKU-JK-DWN; agent nhắc 'Warmly'",
+      "success_if": "S343-T002 order.update {'action': 'update_address'} (mã đơn tạo trong cuộc trước → không khớp mã)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-DWN, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S343-T003 'Ừ, cảm ơn em đã cập nhật giúp chị nhé.' → doi_size",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    },
+    "call_3": {
+      "product_advised": "target_sku SKU-JK-DWN; agent nhắc 'Warmly'",
+      "callback_at": "S344-T012 schedule.callback",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-JK-DWN, on=2026-10-19); policy 7 ngày",
+      "expected_outcome": "S344-T012 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "success_if": "v1.1: schedule.callback; ngày theo S344-T012 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    }
+  }
+}

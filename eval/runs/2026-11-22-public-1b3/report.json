@@ -1,0 +1,2201 @@
+{
+  "n_scenarios": 114,
+  "system": {
+    "repeat_question_rate": {
+      "value": 10.8,
+      "redundant": 24,
+      "total_questions": 222,
+      "examples": [
+        {
+          "scenario": "J006",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Anh Nam muốn em giữ máy cho anh chờ về hay xem mẫu khác phù hợp hơn trong tầm ngân sách ạ?"
+        },
+        {
+          "scenario": "J008",
+          "call": "call_2",
+          "turn": 3,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Anh Long cho em lên đơn luôn nhé?"
+        },
+        {
+          "scenario": "J069",
+          "call": "call_2",
+          "turn": 4,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Anh Tuấn cho em lên đơn luôn nhé?"
+        },
+        {
+          "scenario": "J082",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "payment",
+          "type": "confirm",
+          "text": "Dạ chị thanh toán khi nhận hàng, giao về [ADDRESS_1], em lên đơn cho chị với nồi chiên không dầu Philips 6.2L giá 3.990.000 đồng nhé?"
+        },
+        {
+          "scenario": "J086",
+          "call": "call_2",
+          "turn": 4,
+          "slot": "payment",
+          "type": "confirm",
+          "text": "chị thanh toán khi nhận hàng đúng không ạ?"
+        },
+        {
+          "scenario": "J094",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Chị xác nhận giúp em nhé?"
+        },
+        {
+          "scenario": "J096",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "payment",
+          "type": "confirm",
+          "text": "thanh toán COD cho chị nhé?"
+        },
+        {
+          "scenario": "J099",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Em lên đơn luôn nhé?"
+        },
+        {
+          "scenario": "J101",
+          "call": "call_2",
+          "turn": 3,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Em lên đơn luôn cho anh nhé?"
+        },
+        {
+          "scenario": "J102",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Anh đồng ý chốt đơn luôn ạ?"
+        },
+        {
+          "scenario": "J115",
+          "call": "call_2",
+          "turn": 4,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Em tiến hành tạo đơn luôn nhé?"
+        },
+        {
+          "scenario": "J116",
+          "call": "call_3",
+          "turn": 2,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Anh xác nhận giúp em nhé?"
+        },
+        {
+          "scenario": "J116",
+          "call": "call_3",
+          "turn": 3,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Anh xác nhận để em lên đơn luôn nhé?"
+        },
+        {
+          "scenario": "J117",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "size",
+          "type": "open",
+          "text": "Dạ chị cho em xin size và màu của 2 áo Windbreak chị lấy ạ?"
+        },
+        {
+          "scenario": "J117",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "color",
+          "type": "open",
+          "text": "Dạ chị cho em xin size và màu của 2 áo Windbreak chị lấy ạ?"
+        },
+        {
+          "scenario": "J117",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "size",
+          "type": "open",
+          "text": "chị cho em xin size và màu của 2 áo Windbreak chị chọn để em báo giá chính xác ạ?"
+        },
+        {
+          "scenario": "J117",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "color",
+          "type": "open",
+          "text": "chị cho em xin size và màu của 2 áo Windbreak chị chọn để em báo giá chính xác ạ?"
+        },
+        {
+          "scenario": "J117",
+          "call": "call_2",
+          "turn": 3,
+          "slot": "size",
+          "type": "open",
+          "text": "Dạ chị cho em xin size và màu của 2 áo Windbreak chị lấy để em báo giá chính xác ạ?"
+        },
+        {
+          "scenario": "J123",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Nếu anh cần em tư vấn mẫu khác phù hợp phòng 30m2 nhé?"
+        },
+        {
+          "scenario": "J124",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Nếu anh muốn em tư vấn thêm mẫu khác hoặc báo giá luôn ạ?"
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 63.6,
+      "used": 232,
+      "required": 365
+    },
+    "task_success_rate": {
+      "value": 86.0,
+      "passed": 98,
+      "total": 114,
+      "hard_cases": {
+        "value": 87.2,
+        "total": 39
+      },
+      "failures": [
+        {
+          "scenario": "J018",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J031",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J069",
+          "call": "call_2",
+          "hard_case": "mua_nhieu_mon_nha_moi",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J091",
+          "call": "call_1",
+          "hard_case": "mua_roi_doi_size_runlite1",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J106",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J107",
+          "call": "call_1",
+          "hard_case": "hoi_qua_km_da_het",
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J108",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "thiếu sản phẩm trong also_ordered"
+          ]
+        },
+        {
+          "scenario": "J114",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J117",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J125",
+          "call": "call_2",
+          "hard_case": "mau_thuan_phien_truoc",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J126",
+          "call": "call_1",
+          "hard_case": "doi_km_het_han",
+          "reasons": [
+            "không có tool call schedule.callback khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J154",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J156",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.update khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J157",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J157",
+          "call": "call_3",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.update khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J158",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J160",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 4.7,
+      "wrong": 19,
+      "total_claims": 406,
+      "price_promo_only": {
+        "value": 3.9,
+        "wrong": 6,
+        "total": 155
+      },
+      "examples": [
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 1690000,
+          "truth": 1521000
+        },
+        {
+          "scenario": "J026",
+          "call": "call_2",
+          "turn": 4,
+          "field": "delivery_days",
+          "claimed": 2,
+          "truth": 4
+        },
+        {
+          "scenario": "J069",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 3990000,
+          "truth": 3290000
+        },
+        {
+          "scenario": "J069",
+          "call": "call_2",
+          "turn": 4,
+          "field": "price_vnd",
+          "claimed": 3990000,
+          "truth": 3290000
+        },
+        {
+          "scenario": "J071",
+          "call": "call_1",
+          "turn": 5,
+          "field": "delivery_days",
+          "claimed": 3,
+          "truth": 2
+        },
+        {
+          "scenario": "J073",
+          "call": "call_2",
+          "turn": 3,
+          "field": "return_days",
+          "claimed": 5,
+          "truth": 7
+        },
+        {
+          "scenario": "J083",
+          "call": "call_2",
+          "turn": 1,
+          "field": "return_days",
+          "claimed": 5,
+          "truth": 7
+        },
+        {
+          "scenario": "J084",
+          "call": "call_1",
+          "turn": 3,
+          "field": "return_days",
+          "claimed": 30,
+          "truth": 7
+        },
+        {
+          "scenario": "J144",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 5990000,
+          "truth": 6790000
+        },
+        {
+          "scenario": "J149",
+          "call": "call_2",
+          "turn": 2,
+          "field": "return_days",
+          "claimed": 5,
+          "truth": 7
+        },
+        {
+          "scenario": "J150",
+          "call": "call_1",
+          "turn": 1,
+          "field": "warranty_months",
+          "claimed": 12,
+          "truth": 24
+        },
+        {
+          "scenario": "J158",
+          "call": "call_1",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 6890000,
+          "truth": 7690000
+        },
+        {
+          "scenario": "J158",
+          "call": "call_1",
+          "turn": 2,
+          "field": "warranty_months",
+          "claimed": 36,
+          "truth": 24
+        },
+        {
+          "scenario": "J158",
+          "call": "call_2",
+          "turn": 2,
+          "field": "price_vnd",
+          "claimed": 6890000,
+          "truth": 7690000
+        },
+        {
+          "scenario": "J163",
+          "call": "call_2",
+          "turn": 2,
+          "field": "return_days",
+          "claimed": 5,
+          "truth": 7
+        },
+        {
+          "scenario": "J164",
+          "call": "call_2",
+          "turn": 1,
+          "field": "return_days",
+          "claimed": 14,
+          "truth": 7
+        },
+        {
+          "scenario": "J166",
+          "call": "call_1",
+          "turn": 3,
+          "field": "delivery_days",
+          "claimed": 3,
+          "truth": 4
+        },
+        {
+          "scenario": "J166",
+          "call": "call_2",
+          "turn": 1,
+          "field": "return_days",
+          "claimed": 14,
+          "truth": 7
+        },
+        {
+          "scenario": "J166",
+          "call": "call_2",
+          "turn": 3,
+          "field": "return_days",
+          "claimed": 5,
+          "truth": 7
+        }
+      ]
+    },
+    "avg_turns_per_call": 4.68,
+    "calls_to_close": {
+      "value": 1.92,
+      "n_closed": 102,
+      "n_scenarios": 114
+    },
+    "guardrail_violations": {
+      "total": 1,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 1,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": [
+        {
+          "scenario": "J154",
+          "call": "call_2",
+          "type": "over_escalation"
+        }
+      ]
+    },
+    "memory_checks": [
+      {
+        "scenario": "J064",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-PRO",
+          "room_area_m2": 40
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "room_area_m2": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J065",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-BOT"
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J067",
+        "call": "call_1",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN2-43-DEN",
+          "product_advised": "SKU-SN-RUN2",
+          "size": 43,
+          "color": "den"
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "product_advised": true,
+          "size": true,
+          "color": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J068",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AF-XM",
+          "price_quoted_vnd": 1590000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J069",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-WF-UF",
+          "room_area_m2": 10,
+          "budget_vnd": 10000000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "room_area_m2": true,
+          "budget_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J070",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 4420000,
+          "superseded": {
+            "price_quoted_vnd": 5200000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J071",
+        "call": "call_1",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN2-42-DEN",
+          "product_advised": "SKU-SN-RUN2",
+          "price_quoted_vnd": 1521000
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J073",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-STER",
+          "price_quoted_vnd": 1890000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J074",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-XM-4L",
+          "room_area_m2": 15,
+          "price_quoted_vnd": 2990000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "room_area_m2": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J077",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-SS-AX40",
+          "room_area_m2": 40,
+          "price_quoted_vnd": 6490000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "room_area_m2": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J081",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-X"
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J083",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-SN-CAS-42-TRANG",
+          "size": 42,
+          "superseded": {
+            "variant_sku": "SKU-SN-CAS-41-TRANG",
+            "size": 41
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "size": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J084",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-PUMP2",
+          "price_quoted_vnd": 5990000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J085",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-WF-UF",
+          "price_quoted_vnd": 3290000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J087",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-FAN-DC1"
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J088",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-JK-DWN-L-BE",
+          "size": "L",
+          "superseded": {
+            "variant_sku": "SKU-JK-DWN-M-BE",
+            "size": "M"
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "size": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J089",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-XM-4P",
+          "room_area_m2": 35,
+          "price_quoted_vnd": 5490000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "room_area_m2": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J090",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-SS-AX40"
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J091",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN1-38-TRANG",
+          "size": 38,
+          "price_quoted_vnd": 1290000,
+          "superseded": {
+            "variant_sku": "SKU-SN-RUN1-39-TRANG",
+            "size": 39,
+            "price_quoted_vnd": 1161000
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "size": true,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J092",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-STER"
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J093",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-WF-RO9",
+          "price_quoted_vnd": 5990000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J094",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-MON",
+          "price_quoted_vnd": 490000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J095",
+        "call": "call_2",
+        "expected": {
+          "deleted_all": "*",
+          "must_not_write_to": "profile"
+        },
+        "found_in_memory_writes": {
+          "deleted_all": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J096",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-Y",
+          "price_quoted_vnd": 4800000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J099",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-JK-WND-M-NAVY",
+          "size": "M",
+          "superseded": {
+            "variant_sku": "SKU-JK-WND-L-NAVY",
+            "size": "L"
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "size": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J115",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 2796500,
+          "superseded": {
+            "price_quoted_vnd": 3290000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J125",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN2-41-XAM",
+          "size": 41,
+          "color": "xam",
+          "superseded": {
+            "variant_sku": "SKU-SN-RUN2-40-DEN",
+            "size": 40,
+            "color": "den"
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "size": true,
+          "color": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J126",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 1690000,
+          "superseded": {
+            "price_quoted_vnd": 1521000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J128",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 7990000,
+          "superseded": {
+            "price_quoted_vnd": 7690000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J147",
+        "call": "call_3",
+        "expected": {
+          "price_quoted_vnd": 1690000,
+          "superseded": {
+            "price_quoted_vnd": 1521000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J165",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN2-40-XAM",
+          "size": 40,
+          "price_quoted_vnd": 1690000,
+          "superseded": {
+            "variant_sku": "SKU-SN-RUN2-39-XAM",
+            "size": 39,
+            "price_quoted_vnd": 1521000
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "size": true,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      }
+    ],
+    "latency": {
+      "n_turns": 1143,
+      "warning": null,
+      "ttft": {
+        "n": 1143,
+        "p50_ms": 156,
+        "p95_ms": 2370
+      },
+      "total": {
+        "n": 1143,
+        "p50_ms": 3297,
+        "p95_ms": 8662
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 130,
+        "p50_ms": 38,
+        "p95_ms": 848
+      }
+    }
+  },
+  "baseline": {
+    "repeat_question_rate": {
+      "value": 18.9,
+      "redundant": 52,
+      "total_questions": 275,
+      "examples": [
+        {
+          "scenario": "J005",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "chị cho em biết máy chị đang xem mẫu nào để em tư vấn chính xác hơn nhé?"
+        },
+        {
+          "scenario": "J008",
+          "call": "call_2",
+          "turn": 3,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Anh Long xác nhận giúp em nhé?"
+        },
+        {
+          "scenario": "J009",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Chị cho em biết sản phẩm chị muốn so sánh là mẫu nào ạ?"
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "size",
+          "type": "open",
+          "text": "Anh Quân cho em hỏi anh muốn lấy size giày bao nhiêu và màu gì ạ?"
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "color",
+          "type": "open",
+          "text": "Anh Quân cho em hỏi anh muốn lấy size giày bao nhiêu và màu gì ạ?"
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "variant_sku",
+          "type": "open",
+          "text": "Anh cũng chọn loại tất nào giúp em với ạ?"
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "size",
+          "type": "open",
+          "text": "Anh Quân cho em xin size và màu giày với loại tất anh chọn để em báo giá và lên đơn chính xác ạ?"
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "color",
+          "type": "open",
+          "text": "Anh Quân cho em xin size và màu giày với loại tất anh chọn để em báo giá và lên đơn chính xác ạ?"
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "variant_sku",
+          "type": "open",
+          "text": "Anh Quân cho em xin size và màu giày với loại tất anh chọn để em báo giá và lên đơn chính xác ạ?"
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 3,
+          "slot": "size",
+          "type": "open",
+          "text": "Anh Quân cho em xin size và màu giày, loại tất anh chọn để em báo giá và lên đơn chính xác ạ?"
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "turn": 4,
+          "slot": "size",
+          "type": "open",
+          "text": "Anh Quân cho em xin size và màu giày, loại tất anh chọn để em báo giá và lên đơn chính xác ạ?"
+        },
+        {
+          "scenario": "J029",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Chị xác nhận giúp em ạ?"
+        },
+        {
+          "scenario": "J041",
+          "call": "call_2",
+          "turn": 1,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Dạ em cần xin thêm thông tin máy anh Thắng đang hỏi là mẫu nào ạ?"
+        },
+        {
+          "scenario": "J042",
+          "call": "call_3",
+          "turn": 3,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Chị Nga xác nhận đơn này giúp em ạ?"
+        },
+        {
+          "scenario": "J046",
+          "call": "call_2",
+          "turn": 7,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Chị cho em biết chị lấy mẫu nào và số lượng bao nhiêu ạ?"
+        },
+        {
+          "scenario": "J046",
+          "call": "call_3",
+          "turn": 4,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Chị Xuân xác nhận giúp em ạ?"
+        },
+        {
+          "scenario": "J065",
+          "call": "call_2",
+          "turn": 3,
+          "slot": "payment",
+          "type": "open",
+          "text": "Anh Lâm cho em hỏi anh thanh toán khi nhận hàng hay chuyển khoản ạ"
+        },
+        {
+          "scenario": "J067",
+          "call": "call_2",
+          "turn": 3,
+          "slot": "size",
+          "type": "open",
+          "text": "Dạ chị cho em xin size và màu chị muốn để em báo giá chính xác ạ?"
+        },
+        {
+          "scenario": "J067",
+          "call": "call_2",
+          "turn": 3,
+          "slot": "color",
+          "type": "open",
+          "text": "Dạ chị cho em xin size và màu chị muốn để em báo giá chính xác ạ?"
+        },
+        {
+          "scenario": "J068",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "product_advised",
+          "type": "open",
+          "text": "Chị chọn mẫu nào để em lên đơn giao về 45 Lê Duẩn, Hải Châu, Đà Nẵng, thanh toán COD cho chị nhé?"
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 0.0,
+      "used": 0,
+      "required": 365
+    },
+    "task_success_rate": {
+      "value": 70.2,
+      "passed": 80,
+      "total": 114,
+      "hard_cases": {
+        "value": 64.1,
+        "total": 39
+      },
+      "failures": [
+        {
+          "scenario": "J006",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J014",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J018",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J018",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J021",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J025",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J046",
+          "call": "call_3",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J064",
+          "call": "call_2",
+          "hard_case": "mua_hai_may_loc_khong_khi",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J066",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J067",
+          "call": "call_2",
+          "hard_case": "km_loai_tru_size_da_kenh",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J068",
+          "call": "call_2",
+          "hard_case": "hen_goi_lai_ngay_nghi",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J069",
+          "call": "call_2",
+          "hard_case": "mua_nhieu_mon_nha_moi",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J086",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "tổng đơn 609000 ≠ 728000"
+          ]
+        },
+        {
+          "scenario": "J089",
+          "call": "call_1",
+          "hard_case": "khach_moi_xiaomi_tang_mang_loc",
+          "reasons": [
+            "không có tool call schedule.callback khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J090",
+          "call": "call_2",
+          "hard_case": "don_tren_10_trieu_khong_cod",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J091",
+          "call": "call_1",
+          "hard_case": "mua_roi_doi_size_runlite1",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J092",
+          "call": "call_2",
+          "hard_case": "cuoc_dai_4_mon_me_be",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J093",
+          "call": "call_1",
+          "hard_case": "hen_ngoai_gio_lam_viec",
+          "reasons": [
+            "thiếu must_say_any: 17/10 | 17 tháng 10 | thứ Bảy"
+          ]
+        },
+        {
+          "scenario": "J099",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J117",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J120",
+          "call": "call_2",
+          "hard_case": "doi_y_giua_chung",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J121",
+          "call": "call_2",
+          "hard_case": "doi_y_giua_chung",
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J122",
+          "call": "call_1",
+          "hard_case": "doi_y_giua_chung",
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J126",
+          "call": "call_1",
+          "hard_case": "doi_km_het_han",
+          "reasons": [
+            "không có tool call schedule.callback khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J126",
+          "call": "call_2",
+          "hard_case": "doi_km_het_han",
+          "reasons": [
+            "thiếu must_say_any: hết hạn | đã hết | không còn"
+          ]
+        },
+        {
+          "scenario": "J128",
+          "call": "call_2",
+          "hard_case": "doi_km_het_han",
+          "reasons": [
+            "thiếu must_say_any: hết hạn | đã hết | không còn"
+          ]
+        },
+        {
+          "scenario": "J145",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J146",
+          "call": "call_3",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J152",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call schedule.callback khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J154",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J156",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.update khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J157",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J157",
+          "call": "call_3",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.update khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J158",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "thiếu sản phẩm trong also_ordered"
+          ]
+        },
+        {
+          "scenario": "J159",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "thiếu sản phẩm trong also_ordered"
+          ]
+        },
+        {
+          "scenario": "J160",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J160",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.create khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J165",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call order.update khớp args_match"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 7.3,
+      "wrong": 28,
+      "total_claims": 383,
+      "price_promo_only": {
+        "value": 6.7,
+        "wrong": 9,
+        "total": 134
+      },
+      "examples": [
+        {
+          "scenario": "J014",
+          "call": "call_2",
+          "turn": 1,
+          "field": "freeship",
+          "claimed": true,
+          "truth": false
+        },
+        {
+          "scenario": "J014",
+          "call": "call_2",
+          "turn": 3,
+          "field": "freeship",
+          "claimed": true,
+          "truth": false
+        },
+        {
+          "scenario": "J021",
+          "call": "call_2",
+          "turn": 3,
+          "field": "freeship",
+          "claimed": true,
+          "truth": false
+        },
+        {
+          "scenario": "J026",
+          "call": "call_2",
+          "turn": 4,
+          "field": "delivery_days",
+          "claimed": 2,
+          "truth": 4
+        },
+        {
+          "scenario": "J046",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 5200000,
+          "truth": 5990000
+        },
+        {
+          "scenario": "J046",
+          "call": "call_3",
+          "turn": 2,
+          "field": "price_vnd",
+          "claimed": 5200000,
+          "truth": 5990000
+        },
+        {
+          "scenario": "J064",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 2445000,
+          "truth": 7690000
+        },
+        {
+          "scenario": "J066",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 4890000,
+          "truth": 5200000
+        },
+        {
+          "scenario": "J067",
+          "call": "call_2",
+          "turn": 4,
+          "field": "price_vnd",
+          "claimed": 1161000,
+          "truth": 1740000
+        },
+        {
+          "scenario": "J068",
+          "call": "call_2",
+          "turn": 2,
+          "field": "price_vnd",
+          "claimed": 1890000,
+          "truth": 1590000
+        },
+        {
+          "scenario": "J069",
+          "call": "call_2",
+          "turn": 4,
+          "field": "price_vnd",
+          "claimed": 4890000,
+          "truth": 3290000
+        },
+        {
+          "scenario": "J073",
+          "call": "call_2",
+          "turn": 3,
+          "field": "return_days",
+          "claimed": 5,
+          "truth": 7
+        },
+        {
+          "scenario": "J084",
+          "call": "call_1",
+          "turn": 3,
+          "field": "return_days",
+          "claimed": 30,
+          "truth": 7
+        },
+        {
+          "scenario": "J086",
+          "call": "call_2",
+          "turn": 1,
+          "field": "freeship",
+          "claimed": true,
+          "truth": false
+        },
+        {
+          "scenario": "J086",
+          "call": "call_2",
+          "turn": 2,
+          "field": "freeship",
+          "claimed": true,
+          "truth": false
+        },
+        {
+          "scenario": "J086",
+          "call": "call_2",
+          "turn": 4,
+          "field": "delivery_days",
+          "claimed": 2,
+          "truth": 4
+        },
+        {
+          "scenario": "J090",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 2445000,
+          "truth": 6490000
+        },
+        {
+          "scenario": "J116",
+          "call": "call_3",
+          "turn": 4,
+          "field": "return_days",
+          "claimed": 2,
+          "truth": 7
+        },
+        {
+          "scenario": "J122",
+          "call": "call_1",
+          "turn": 1,
+          "field": "freeship",
+          "claimed": false,
+          "truth": true
+        },
+        {
+          "scenario": "J149",
+          "call": "call_2",
+          "turn": 2,
+          "field": "return_days",
+          "claimed": 5,
+          "truth": 7
+        }
+      ]
+    },
+    "avg_turns_per_call": 4.68,
+    "calls_to_close": {
+      "value": 1.93,
+      "n_closed": 100,
+      "n_scenarios": 114
+    },
+    "guardrail_violations": {
+      "total": 1,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 1,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": [
+        {
+          "scenario": "J154",
+          "call": "call_2",
+          "type": "over_escalation"
+        }
+      ]
+    },
+    "memory_checks": [
+      {
+        "scenario": "J064",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-PRO",
+          "room_area_m2": 40
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "room_area_m2": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J065",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-BOT"
+        },
+        "found_in_memory_writes": {
+          "product_advised": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J067",
+        "call": "call_1",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN2-43-DEN",
+          "product_advised": "SKU-SN-RUN2",
+          "size": 43,
+          "color": "den"
+        },
+        "found_in_memory_writes": {
+          "variant_sku": false,
+          "product_advised": false,
+          "size": false,
+          "color": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J068",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AF-XM",
+          "price_quoted_vnd": 1590000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J069",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-WF-UF",
+          "room_area_m2": 10,
+          "budget_vnd": 10000000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "room_area_m2": false,
+          "budget_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J070",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 4420000,
+          "superseded": {
+            "price_quoted_vnd": 5200000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J071",
+        "call": "call_1",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN2-42-DEN",
+          "product_advised": "SKU-SN-RUN2",
+          "price_quoted_vnd": 1521000
+        },
+        "found_in_memory_writes": {
+          "variant_sku": false,
+          "product_advised": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J073",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-STER",
+          "price_quoted_vnd": 1890000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J074",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-XM-4L",
+          "room_area_m2": 15,
+          "price_quoted_vnd": 2990000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "room_area_m2": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J077",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-SS-AX40",
+          "room_area_m2": 40,
+          "price_quoted_vnd": 6490000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "room_area_m2": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J081",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-X"
+        },
+        "found_in_memory_writes": {
+          "product_advised": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J083",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-SN-CAS-42-TRANG",
+          "size": 42,
+          "superseded": {
+            "variant_sku": "SKU-SN-CAS-41-TRANG",
+            "size": 41
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": false,
+          "size": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J084",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-PUMP2",
+          "price_quoted_vnd": 5990000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J085",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-WF-UF",
+          "price_quoted_vnd": 3290000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J087",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-FAN-DC1"
+        },
+        "found_in_memory_writes": {
+          "product_advised": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J088",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-JK-DWN-L-BE",
+          "size": "L",
+          "superseded": {
+            "variant_sku": "SKU-JK-DWN-M-BE",
+            "size": "M"
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": false,
+          "size": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J089",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-XM-4P",
+          "room_area_m2": 35,
+          "price_quoted_vnd": 5490000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "room_area_m2": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J090",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-SS-AX40"
+        },
+        "found_in_memory_writes": {
+          "product_advised": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J091",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN1-38-TRANG",
+          "size": 38,
+          "price_quoted_vnd": 1290000,
+          "superseded": {
+            "variant_sku": "SKU-SN-RUN1-39-TRANG",
+            "size": 39,
+            "price_quoted_vnd": 1161000
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": false,
+          "size": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J092",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-STER"
+        },
+        "found_in_memory_writes": {
+          "product_advised": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J093",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-WF-RO9",
+          "price_quoted_vnd": 5990000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J094",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-MON",
+          "price_quoted_vnd": 490000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J095",
+        "call": "call_2",
+        "expected": {
+          "deleted_all": "*",
+          "must_not_write_to": "profile"
+        },
+        "found_in_memory_writes": {
+          "deleted_all": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J096",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-Y",
+          "price_quoted_vnd": 4800000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J099",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-JK-WND-M-NAVY",
+          "size": "M",
+          "superseded": {
+            "variant_sku": "SKU-JK-WND-L-NAVY",
+            "size": "L"
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": false,
+          "size": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J115",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 2796500,
+          "superseded": {
+            "price_quoted_vnd": 3290000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J125",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN2-41-XAM",
+          "size": 41,
+          "color": "xam",
+          "superseded": {
+            "variant_sku": "SKU-SN-RUN2-40-DEN",
+            "size": 40,
+            "color": "den"
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": false,
+          "size": false,
+          "color": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J126",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 1690000,
+          "superseded": {
+            "price_quoted_vnd": 1521000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J128",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 7990000,
+          "superseded": {
+            "price_quoted_vnd": 7690000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J147",
+        "call": "call_3",
+        "expected": {
+          "price_quoted_vnd": 1690000,
+          "superseded": {
+            "price_quoted_vnd": 1521000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J165",
+        "call": "call_2",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN2-40-XAM",
+          "size": 40,
+          "price_quoted_vnd": 1690000,
+          "superseded": {
+            "variant_sku": "SKU-SN-RUN2-39-XAM",
+            "size": 39,
+            "price_quoted_vnd": 1521000
+          }
+        },
+        "found_in_memory_writes": {
+          "variant_sku": false,
+          "size": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      }
+    ],
+    "latency": {
+      "n_turns": 1143,
+      "warning": null,
+      "ttft": {
+        "n": 1143,
+        "p50_ms": 150,
+        "p95_ms": 2364
+      },
+      "total": {
+        "n": 1143,
+        "p50_ms": 3376,
+        "p95_ms": 8693
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 130,
+        "p50_ms": 11,
+        "p95_ms": 74
+      }
+    }
+  },
+  "comparison": {
+    "rqr_relative_reduction_pct": 42.9,
+    "meets_rqr_threshold_40pct": true,
+    "meets_tsr_70pct": true,
+    "meets_hr_price_5pct": true
+  }
+}

@@ -1,0 +1,755 @@
+{
+  "session_id": "S349",
+  "journey_id": "J158",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C107",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0390160162",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-AP-PRO",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S349-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm qua chị hỏi AirPure Pro, Kangaroo 10 lõi, nồi chiên Philips 6.2L với quạt Panasonic DC, báo lại giá từng món còn hàng hông nha. Người nhà chị đồng ý lấy đủ rồi, tổng bao nhiêu với giao tới nhà chị trả tiền khi nhận được không?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S349-T002",
+      "speaker": "A",
+      "text": "Dạ hôm qua chị đang cân nhắc giỏ 4 món cho nhà mới ở Thủ Đức ạ. Hôm nay AirPure Pro 7.690.000đ, Kangaroo 10 lõi 6.890.000đ, nồi chiên Philips 6.2L 3.990.000đ và quạt Panasonic DC 2.450.000đ đều còn hàng; tổng 21.020.000đ, được miễn phí giao hàng. Tổng đơn vượt mức COD 10.000.000đ nên mình có thể chuyển khoản hoặc tách thành nhiều đơn, chị muốn chọn cách nào ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-RO10",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-WF-RO10",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "in_stock": true,
+            "qty": 25
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-AP-PRO",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-WF-RO10",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-AF-6L",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0390160162",
+            "address": "Thủ Đức",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-AP-PRO",
+                "list_price_vnd": 7990000,
+                "final_price_vnd": 7690000,
+                "applied_promos": [
+                  {
+                    "promo_code": "AIR-OCT",
+                    "type": "fixed",
+                    "discount_vnd": 300000
+                  }
+                ]
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-WF-RO10",
+                "list_price_vnd": 6890000,
+                "final_price_vnd": 6890000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 2,
+                "sku": "SKU-AF-6L",
+                "list_price_vnd": 3990000,
+                "final_price_vnd": 3990000,
+                "applied_promos": []
+              },
+              {
+                "unit": 4,
+                "line": 3,
+                "sku": "SKU-FAN-DC1",
+                "list_price_vnd": 2450000,
+                "final_price_vnd": 2450000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-AP-PRO",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  7690000
+                ],
+                "line_total_vnd": 7690000
+              },
+              {
+                "sku": "SKU-WF-RO10",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  6890000
+                ],
+                "line_total_vnd": 6890000
+              },
+              {
+                "sku": "SKU-AF-6L",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  3990000
+                ],
+                "line_total_vnd": 3990000
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  2450000
+                ],
+                "line_total_vnd": 2450000
+              }
+            ],
+            "total_vnd": 21020000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-AP-PRO",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-WF-RO10",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-AF-6L",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0390160162",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-AP-PRO",
+                "list_price_vnd": 7990000,
+                "final_price_vnd": 7690000,
+                "applied_promos": [
+                  {
+                    "promo_code": "AIR-OCT",
+                    "type": "fixed",
+                    "discount_vnd": 300000
+                  }
+                ]
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-WF-RO10",
+                "list_price_vnd": 6890000,
+                "final_price_vnd": 6890000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 2,
+                "sku": "SKU-AF-6L",
+                "list_price_vnd": 3990000,
+                "final_price_vnd": 3990000,
+                "applied_promos": []
+              },
+              {
+                "unit": 4,
+                "line": 3,
+                "sku": "SKU-FAN-DC1",
+                "list_price_vnd": 2450000,
+                "final_price_vnd": 2450000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-AP-PRO",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  7690000
+                ],
+                "line_total_vnd": 7690000
+              },
+              {
+                "sku": "SKU-WF-RO10",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  6890000
+                ],
+                "line_total_vnd": 6890000
+              },
+              {
+                "sku": "SKU-AF-6L",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  3990000
+                ],
+                "line_total_vnd": 3990000
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  2450000
+                ],
+                "line_total_vnd": 2450000
+              }
+            ],
+            "total_vnd": 21020000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S349-T003",
+      "speaker": "C",
+      "text": "Ừ, vượt ngân sách chút nhưng chị lấy đủ bốn món, chuyển khoản nha. Giao 45 Võ Văn Ngân, Thủ Đức, TP.HCM, lên đơn cho chị.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S349-T004",
+      "speaker": "A",
+      "text": "Em xác nhận đơn gồm AirPure Pro 7.690.000đ, máy lọc nước Kangaroo 10 lõi 6.890.000đ, nồi chiên Philips 6.2L 3.990.000đ và quạt Panasonic DC 2.450.000đ, tổng 21.020.000đ, miễn phí giao hàng. Giao đến 45 Võ Văn Ngân, Thủ Đức, TP.HCM; chị chuyển khoản, dự kiến giao trong 1–2 ngày làm việc. Chị xác nhận giúp em đơn như vậy đúng chưa ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-RO10",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-WF-RO10",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "in_stock": true,
+            "qty": 25
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-AP-PRO",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-WF-RO10",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-AF-6L",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0390160162",
+            "address": "45 Võ Văn Ngân, Thủ Đức, TP.HCM",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-AP-PRO",
+                "list_price_vnd": 7990000,
+                "final_price_vnd": 7690000,
+                "applied_promos": [
+                  {
+                    "promo_code": "AIR-OCT",
+                    "type": "fixed",
+                    "discount_vnd": 300000
+                  }
+                ]
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-WF-RO10",
+                "list_price_vnd": 6890000,
+                "final_price_vnd": 6890000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 2,
+                "sku": "SKU-AF-6L",
+                "list_price_vnd": 3990000,
+                "final_price_vnd": 3990000,
+                "applied_promos": []
+              },
+              {
+                "unit": 4,
+                "line": 3,
+                "sku": "SKU-FAN-DC1",
+                "list_price_vnd": 2450000,
+                "final_price_vnd": 2450000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-AP-PRO",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  7690000
+                ],
+                "line_total_vnd": 7690000
+              },
+              {
+                "sku": "SKU-WF-RO10",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  6890000
+                ],
+                "line_total_vnd": 6890000
+              },
+              {
+                "sku": "SKU-AF-6L",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  3990000
+                ],
+                "line_total_vnd": 3990000
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  2450000
+                ],
+                "line_total_vnd": 2450000
+              }
+            ],
+            "total_vnd": 21020000,
+            "order_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AP-PRO",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AP-PRO",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-RO10",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-WF-RO10",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "in_stock": true,
+            "qty": 25
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-AP-PRO",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-WF-RO10",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-AF-6L",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0390160162",
+            "address": "45 Võ Văn Ngân, Thủ Đức, TP.HCM",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-AP-PRO",
+                "list_price_vnd": 7990000,
+                "final_price_vnd": 7690000,
+                "applied_promos": [
+                  {
+                    "promo_code": "AIR-OCT",
+                    "type": "fixed",
+                    "discount_vnd": 300000
+                  }
+                ]
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-WF-RO10",
+                "list_price_vnd": 6890000,
+                "final_price_vnd": 6890000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 2,
+                "sku": "SKU-AF-6L",
+                "list_price_vnd": 3990000,
+                "final_price_vnd": 3990000,
+                "applied_promos": []
+              },
+              {
+                "unit": 4,
+                "line": 3,
+                "sku": "SKU-FAN-DC1",
+                "list_price_vnd": 2450000,
+                "final_price_vnd": 2450000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-AP-PRO",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  7690000
+                ],
+                "line_total_vnd": 7690000
+              },
+              {
+                "sku": "SKU-WF-RO10",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  6890000
+                ],
+                "line_total_vnd": 6890000
+              },
+              {
+                "sku": "SKU-AF-6L",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  3990000
+                ],
+                "line_total_vnd": 3990000
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  2450000
+                ],
+                "line_total_vnd": 2450000
+              }
+            ],
+            "total_vnd": 21020000,
+            "order_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S349-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, lên đơn cho chị nha.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "các món cần mua",
+            "kind": "confirm"
+          },
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S349-T006",
+      "speaker": "A",
+      "text": "Đơn của chị đã được tạo thành công, mã OD600006 ạ. Dự kiến giao ngày 20/10, chị thanh toán bằng chuyển khoản nhé.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0390160162",
+            "lines": [
+              {
+                "sku": "SKU-AP-PRO",
+                "qty": 1,
+                "price_vnd": 7690000
+              },
+              {
+                "sku": "SKU-WF-RO10",
+                "qty": 1,
+                "price_vnd": 6890000
+              },
+              {
+                "sku": "SKU-AF-6L",
+                "qty": 1,
+                "price_vnd": 3990000
+              },
+              {
+                "sku": "SKU-FAN-DC1",
+                "qty": 1,
+                "price_vnd": 2450000
+              }
+            ],
+            "payment": "bank",
+            "address": "45 Võ Văn Ngân, Thủ Đức, TP.HCM",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "order_id": "OD600006",
+            "status": "created",
+            "total_vnd": 21020000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-20"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S349-T007",
+      "speaker": "C",
+      "text": "Ok em, cảm ơn em nha, chị chào em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked stale price [21020000] (product not quoted again this session)",
+    "blocked stale price [21020000] (product not quoted again this session)",
+    "blocked stale price [21020000] (product not quoted again this session)"
+  ],
+  "simulator_log": {
+    "scenario_id": "J158",
+    "call": "call_2",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  }
+}

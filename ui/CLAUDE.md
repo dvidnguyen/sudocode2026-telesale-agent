@@ -1,6 +1,6 @@
 # ui/CLAUDE.md — Web UI cho telesale (C.6)
 
-> Đọc `../CLAUDE.md` và `../docs/plan-m1/c6-san-pham-demo.md` trước. UI **không có logic AI**: mọi thứ đi qua gateway API bọc `CallAgent`.
+> Đọc `../CLAUDE.md` và `../docs/plan-tracking/m1/c6-san-pham-demo.md` trước. UI **không có logic AI**: mọi thứ đi qua gateway API bọc `CallAgent`.
 
 ## Mục tiêu (checklist C.6)
 
@@ -19,7 +19,7 @@ Demo 3 cuộc trong video (xem c6): lần đầu → quay lại có Brief → g�
 - `AGENTS.md` do `next dev` sinh: Next 16 khác bản cũ, đọc `node_modules/next/dist/docs/` trước khi viết code route / data fetching.
 - Backend: FastAPI trong `../gateway/api.py` (entry point `harness-api`), chạy cùng Postgres + Qdrant như CLI. Trình duyệt gọi gateway qua rewrite same-origin `/api/gw/*` → `API_URL` (biến server-side, không `NEXT_PUBLIC_`), cookie đi theo request nên gateway tự xác thực.
 - Auth: JWT do gateway phát (`core/backoffice/auth`), Next chỉ giữ token trong cookie httpOnly và kiểm chữ ký bằng `jose` (cùng `AUTH_JWT_SECRET`). Xem mục Auth bên dưới.
-- Stream trả lời qua SSE (`text/event-stream`), không WebSocket. Voice cũng vậy: mỗi câu khách là một POST WAV, tiếng agent về qua SSE (`docs/voicestream/`). Không dùng server actions của Next để gọi Python.
+- Stream trả lời qua SSE (`text/event-stream`), không WebSocket. Voice cũng vậy: mỗi câu khách là một POST WAV, tiếng agent về qua SSE (`docs/architecture/voice/voicestream/`). Không dùng server actions của Next để gọi Python.
 - Không thêm state manager, không thêm UI kit nặng. Fetch + React state đủ cho demo. Component tự viết, Tailwind thuần.
 
 ## Cấu trúc
@@ -30,7 +30,7 @@ ui/
 │   ├── layout.tsx                Root: font Geist (biến `--font-sans` / `--font-mono` theo preset shadcn, subset vietnamese), TooltipProvider
 │   ├── globals.css               Theme shadcn (base-nova). `--font-sans` phải do next/font đặt trên <html>, không tự khai lại
 │   ├── login/page.tsx            Đăng nhập (ngoài group (app), không sidebar). `?next=` chỉ nhận path cùng site; đọc searchParams trong <Suspense>
-│   ├── call/page.tsx             Trang khách "Gọi tổng đài" (ngoài group (app)): gọi voice (mic ↔ agent) hoặc nhắn tin = VoiceCallScreen (components/voice/), audio ở lib/voice/ (mic + VAD, player, API /voice/*). Thiết kế: ../docs/voicestream/README.md
+│   ├── call/page.tsx             Trang khách "Gọi tổng đài" (ngoài group (app)): gọi voice (mic ↔ agent) hoặc nhắn tin = VoiceCallScreen (components/voice/), audio ở lib/voice/ (mic + VAD, player, API /voice/*). Thiết kế: ../docs/architecture/voice/voicestream/README.md
 │   ├── api/auth/{login,logout,refresh}/route.ts  BFF: gọi gateway /auth/*, đặt / xoá cookie `access` + `refresh` (httpOnly, Lax). Browser không bao giờ thấy token
 │   └── (app)/                    Màn hình có sidebar. Trang khách (`/chat`, sau này) nằm ngoài group này
 │       ├── layout.tsx            SidebarProvider + AppSidebar + SidebarInset + AppHeader

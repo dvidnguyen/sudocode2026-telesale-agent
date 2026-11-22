@@ -74,9 +74,17 @@ def build_server(btc=None, store: BtcStore | None = None) -> FastMCP:
         return run(btc.pricing_quote_order, lines=lines, on=on, customer_phone=customer_phone, address=address)
 
     @mcp.tool(name="schedule__callback", annotations=WRITE)
-    def schedule_callback(customer_phone: str, callback_at: str, note: str | None = None) -> dict:
-        """Đặt lịch gọi lại (ISO 'YYYY-MM-DDTHH:MM'); rơi vào ngày nghỉ thì bị dời (`moved_from`)."""
-        return run(btc.schedule_callback, customer_phone=customer_phone, callback_at=callback_at, note=note)
+    def schedule_callback(customer_phone: str, callback_at: str, note: str | None = None,
+                          requested_at: str | None = None) -> dict:
+        """Đặt lịch gọi lại (ISO 'YYYY-MM-DDTHH:MM'); rơi vào ngày nghỉ / ngoài giờ thì bị dời (`moved_from`).
+        `requested_at`: giờ khách yêu cầu khi harness đã đổi sang khung làm việc; lưu làm `moved_from` để /callbacks
+        thấy lịch đã dời."""
+        def call() -> dict:
+            cb = btc.schedule_callback(customer_phone=customer_phone, callback_at=callback_at, note=note)
+            if requested_at and not cb.get("moved_from"):
+                cb["moved_from"] = requested_at  # mutated before BtcStore.around saves it
+            return cb
+        return run(call)
 
     @mcp.tool(name="handoff__transfer", annotations=WRITE)
     def handoff_transfer(brief: dict) -> dict:

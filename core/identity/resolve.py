@@ -1,6 +1,6 @@
 """Call-start identification: channel identity → initial `state.customer`. Deterministic, no LLM.
 
-Every identity the gateway passes is looked up, then the hits are compared (docs/architecture/identity.md §4):
+Every identity the gateway passes is looked up, then the hits are compared (docs/architecture/identity/README.md §4):
 hits that agree → known; hits that point at different people → ambiguous over all of them (`identity_conflict`).
 """
 

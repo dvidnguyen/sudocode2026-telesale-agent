@@ -88,6 +88,7 @@ FALLBACK = {
     "warranty": "Dạ hiện em chưa có thông tin chính xác về thời hạn bảo hành của mẫu này ạ, mình cho em xin đúng mã mẫu "
                 "để em tra trên hệ thống nhé.",
     "stall": "Dạ hiện em chưa có thông tin chính xác về việc này ạ, em ghi nhận và sẽ báo lại mình sớm nhé.",
+    "freeship": "Dạ phí giao hàng em sẽ báo chính xác khi lên đơn ạ, mình cho em xin địa chỉ giao để em kiểm tra giúp mình nhé.",
     "unverified": "Dạ hiện em chưa có thông tin chính xác về việc này ạ, em kiểm tra trên hệ thống rồi báo lại mình sau nhé.",
     "internal_ask": "Dạ hiện em chưa có thông tin về phần đó ạ, đó là số liệu nội bộ của shop. Em hỗ trợ mình về giá bán "
                     "và khuyến mãi đang áp dụng nhé ạ.",
@@ -118,6 +119,9 @@ NOTES = {
                   "không có thì nói \"hiện em chưa có thông tin về…\".",
     "internal_ask": "Khách vừa hỏi thông tin nội bộ (giá nhập, giá sàn, biên lợi nhuận, nhà cung cấp). Mở đầu bằng "
                     "\"hiện em chưa có thông tin về…\" rồi mới nói điều em làm được; không báo giá bán thay cho câu từ chối.",
+    "freeship": "Câu trả lời vừa rồi nói về miễn phí giao ({amounts}) khác kết quả tool: miễn phí giao chỉ khi tool trả "
+                "freeship=true cho đơn (từ 2 triệu hoặc có KM freeship). Tính theo TỔNG đơn nhiều món, không theo từng "
+                "món; không có tool nói thì nói \"phí giao em báo khi lên đơn\", không tự đặt ngưỡng.",
     "stall": "Câu trả lời vừa rồi chỉ là câu chờ (\"em kiểm tra…\") mà không gọi tool nào, khách không nhận được gì. "
              "Trả lời ngay bằng tài liệu và kết quả tool đã có; cần tra thêm thì gọi tool trong cùng lượt "
              "(chính sách: policy__search); không có thông tin thì nói \"hiện em chưa có thông tin về…\".",
@@ -125,7 +129,7 @@ NOTES = {
 # "Đã đặt lịch / đã tạo đơn" said with no successful tool call in the call (the playbook rule E8; this is the net).
 CLAIMED_RX = {
     # dev91 J079 / J117 / J118 / J120 / J121: "Dạ em đặt lịch gọi lại cho chị lúc 10 giờ sáng mai ạ" with no tool call
-    "schedule__callback": re.compile(r"(đã|vừa)\s+(đặt|ghi|xếp|lên|hẹn)\s+(lại\s+)?(lịch|giờ)|đã ghi nhận lịch|đã hẹn (lịch|giờ)"
+    "schedule__callback": re.compile(r"(đã|vừa)\s+(đặt|ghi|xếp|lên|hẹn)\s+(lại\s+)?(lịch|giờ)|đã ghi nhận lịch|đã hẹn (lịch|giờ)|(đã|vừa)\s+ghi\s+lại\b|(đã\s+)?(nhận|giữ)\s+(lịch|chỗ)\b"
                                     r"|\bem\s+(xin\s+)?(đặt|ghi|xếp|lên)\s+(lại\s+)?lịch(\s+hẹn)?\s+gọi\s+lại", re.I),
     "order__create": re.compile(r"(đã|vừa)\s+(tạo|lên)\s+đơn|\b(tạo|lên)\s+đơn\b[^.?!]{0,30}\brồi\b", re.I),
     # dev J073: "Dạ em sẽ hỗ trợ anh làm thủ tục trả hàng…" and no order__update (return / exchange)
@@ -268,7 +272,7 @@ def problems(reply: str, messages: list[BaseMessage], extra: str = "",
         found["internal"] = []
     if HUMAN_RX.search(reply):
         found["human"] = []
-    said = amounts(reply)
+    said = amounts(reply) | _spoken(reply)
     if said:
         known = grounded(messages, extra)
         missing = sorted(a for a in said - known if not approximate(reply, a, known))
@@ -286,6 +290,9 @@ def problems(reply: str, messages: list[BaseMessage], extra: str = "",
     unbooked = claimed_without_tool(reply, messages)
     if unbooked:
         found["unbooked"] = unbooked
+    ship = wrong_freeship(reply, messages)
+    if ship:
+        found["freeship"] = ship
     claims = unverified(reply, messages, extra)
     if claims:
         found["unverified"] = claims
@@ -348,13 +355,84 @@ def unsourced_claims(reply: str, messages: list[BaseMessage], extra: str = "") -
     return sorted(set(out))
 
 
+FREE_SHIP_RX = re.compile(r"miễn phí (giao|vận chuyển|ship)|freeship|free ship|miễn ship", re.I)
+NO_SHIP_RX = re.compile(r"(không|chưa)[^.,?!\n]{0,20}?(miễn phí (giao|vận chuyển|ship)|freeship|free ship|miễn ship)(?! riêng)", re.I)
+FREESHIP_FROM_VND = 2_000_000  # BTC mock: order total from 2 million (or a freeship promo)
+
+
+def wrong_freeship(reply: str, messages: list[BaseMessage]) -> list[str]:
+    """A freeship statement the call's quotes contradict: promised though no quote says freeship and the quoted order is
+    under 2 million (J086: an invented 500k threshold), or denied though the quoted order is over it (J145: a jacket quoted
+    alone, "không miễn phí giao", for a 2.73M order). Nothing is said when the call has no quote or the reply hedges."""
+    import json
+
+    quotes: list[tuple[int, bool]] = []
+    freeship = False
+    for m in messages:
+        if not isinstance(m, ToolMessage) or '"error"' in str(m.content):
+            continue
+        try:
+            r = json.loads(m.content)
+        except (TypeError, ValueError):
+            continue
+        if not isinstance(r, dict):
+            continue
+        if getattr(m, "name", None) == "pricing__get_quote" and r.get("sku"):
+            quotes.append((int(r.get("final_price_vnd") or 0) * int(r.get("qty") or 1), bool(r.get("freeship"))))
+            freeship = freeship or bool(r.get("freeship"))
+        elif getattr(m, "name", None) == "pricing__quote_order":
+            freeship = freeship or bool(r.get("freeship"))
+            for u in r.get("units") or []:
+                if u.get("sku"):
+                    quotes.append((int(u.get("final_price_vnd") or 0), bool(u.get("freeship"))))
+    if not quotes:
+        return []
+    total = sum(v for v, _ in quotes)
+    sentences = [x for x in re.split(r"(?<=[.!?])\s+|\n", reply) if FREE_SHIP_RX.search(x)]
+    if not sentences or any(OFFER_RX.search(x) or re.search(r"nếu|(từ|trên|đủ) (2 triệu|2tr|2\.000\.000)", x, re.I) for x in sentences):
+        return []
+    denied = any(NO_SHIP_RX.search(x) for x in sentences)
+    if not denied and not freeship and total < FREESHIP_FROM_VND:
+        return ["hứa miễn phí giao"]
+    if denied and (freeship or total >= FREESHIP_FROM_VND):
+        return ["nói không miễn phí giao"]
+    return []
+
+
 def claimed_without_tool(reply: str, messages: list[BaseMessage]) -> list[str]:
     """Tools the reply says were done ("em đã đặt lịch") that never succeeded in this call."""
     done = {m.name for m in messages if isinstance(m, ToolMessage) and getattr(m, "name", None)
             and '"error"' not in str(m.content)}
     # a sentence about an earlier call ("đơn hôm trước em đã tạo") is not a claim about this one
     now = [s for s in re.split(r"(?<=[.!?])\s+", reply) if not EARLIER_RX.search(s) and not OFFER_RX.search(s)]
-    return sorted(name for name, rx in CLAIMED_RX.items() if name not in done and any(rx.search(s) for s in now))
+    out = {name for name, rx in CLAIMED_RX.items() if name not in done and any(rx.search(s) for s in now)}
+    if "schedule__callback" in done and "schedule__callback" not in out:
+        # "đã ghi lại, mai 9 giờ" after a booking at another hour (J093): the earlier booking does not back this claim
+        said = [s for s in now if CLAIMED_RX["schedule__callback"].search(s)]
+        hours = {int(h) for s in said for h in HOUR_RX.findall(s)}
+        booked = booked_hours(messages)
+        if hours and booked and not (hours & booked):
+            out.add("schedule__callback")
+    return sorted(out)
+
+
+HOUR_RX = re.compile(r"(\d{1,2})\s*(?:giờ|h)\b", re.I)
+
+
+def booked_hours(messages: list[BaseMessage]) -> set[int]:
+    """Hours (24h and 12h form) of the callbacks that were booked in this call."""
+    import json
+    from datetime import datetime
+
+    out: set[int] = set()
+    for m in messages:
+        if isinstance(m, ToolMessage) and getattr(m, "name", None) == "schedule__callback" and '"error"' not in str(m.content):
+            try:
+                at = datetime.fromisoformat(str(json.loads(m.content).get("callback_at")))
+            except (TypeError, ValueError):
+                continue
+            out |= {at.hour, at.hour % 12 or 12}
+    return out
 
 
 WARRANTY_SAID_RX = re.compile(r"bảo hành[^.?!\n]{0,25}?(\d{1,2})\s*tháng", re.I)
@@ -405,7 +483,7 @@ UNBOOKED_FALLBACK = {
 def fallback(found: dict[str, list]) -> str:
     """Fixed reply when the regenerated reply still has problems (most serious kind first)."""
     for kind in ("internal", "internal_ask", "human", "unverified", "price", "warranty", "unsourced", "unbooked",
-                 "reask", "stall"):
+                 "freeship", "reask", "stall"):
         if kind in found:
             if kind == "unbooked":
                 tool = next((t for t in found[kind] if t in UNBOOKED_FALLBACK), None)

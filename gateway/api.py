@@ -36,6 +36,7 @@ from gateway.auth_routes import router as auth_router
 from gateway.c5_routes import close_c5_runtime, open_c5_runtime
 from gateway.c5_routes import router as c5_router
 from gateway.call_routes import router as call_router
+from gateway.customer_routes import router as customer_router
 from gateway.dashboard_routes import router as dashboard_router
 from gateway.integration_routes import close_integrations, open_integrations
 from gateway.integration_routes import router as integration_router
@@ -177,6 +178,7 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.state.c5 = None
     app.state.c5_root = None
     app.state.regression_turn = None
+    app.state.customer_store = app.state.callback_store = None  # CustomerStore / CallbackStore, built on first use
     app.state.ops = None  # OpsStore, opened by the lifespan (Dashboard tables)
     app.state.google = app.state.callbacks = app.state.callback_mirror = app.state.price_check = None
     app.state.role_prices = {}
@@ -190,6 +192,7 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.include_router(qa_router)
     app.include_router(voice_router)
     app.include_router(dashboard_router)
+    app.include_router(customer_router)
     app.include_router(integration_router)
 
     @app.exception_handler(AuthError)

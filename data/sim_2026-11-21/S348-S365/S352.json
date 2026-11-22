@@ -1,0 +1,888 @@
+{
+  "session_id": "S352",
+  "journey_id": "J160",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C112",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0360199757",
+  "call_date": "2026-10-27",
+  "target_sku": "SKU-SN-TRK",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 16,
+  "turns": [
+    {
+      "turn_id": "S352-T001",
+      "speaker": "C",
+      "text": "Alo em, cái giày trekking HikePro có size 42 màu xám không em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S352-T002",
+      "speaker": "A",
+      "text": "Dạ giày trekking HikePro size 42 màu xám bên em còn hàng ạ, giá 1.990.000đ. Anh/chị cần em giữ hàng hay tư vấn thêm gì không ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "HikePro giày trekking"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-SN-TRK",
+                "name": "Giày trekking HikePro",
+                "category": "thoi-trang/giay",
+                "list_price_vnd": 1990000,
+                "attributes": {
+                  "material": "vải lưới + đế EVA",
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-SN-TRK-38-DEN",
+                    "size": 38,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-38-TRANG",
+                    "size": 38,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-38-XAM",
+                    "size": 38,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-39-DEN",
+                    "size": 39,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-39-TRANG",
+                    "size": 39,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-39-XAM",
+                    "size": 39,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-40-DEN",
+                    "size": 40,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-40-TRANG",
+                    "size": 40,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-40-XAM",
+                    "size": 40,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-41-DEN",
+                    "size": 41,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-41-TRANG",
+                    "size": 41,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-41-XAM",
+                    "size": 41,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-42-DEN",
+                    "size": 42,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-42-TRANG",
+                    "size": 42,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-42-XAM",
+                    "size": 42,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-43-DEN",
+                    "size": 43,
+                    "color": "den",
+                    "price_delta_vnd": 50000
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-43-TRANG",
+                    "size": 43,
+                    "color": "trang",
+                    "price_delta_vnd": 50000
+                  },
+                  {
+                    "variant_sku": "SKU-SN-TRK-43-XAM",
+                    "size": 43,
+                    "color": "xam",
+                    "price_delta_vnd": 50000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-TRK-42-XAM",
+            "on": "2026-10-27"
+          },
+          "result": {
+            "sku": "SKU-SN-TRK-42-XAM",
+            "in_stock": true,
+            "qty": 5
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S352-T003",
+      "speaker": "C",
+      "text": "Ừ được. Em coi giùm anh thêm con RunLite 2 Pro size 42 đen với cái áo gió Windbreak size L đen nữa.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S352-T004",
+      "speaker": "A",
+      "text": "Dạ giày chạy bộ RunLite 2 Pro size 42 màu đen còn 2 đôi, giá 1.690.000đ. Áo khoác gió Windbreak size L màu đen cũng còn hàng, giá 690.000đ. Anh/chị lấy bao nhiêu đôi giày và mấy cái áo ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "RunLite 2 Pro"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-SN-RUN2",
+                "name": "Giày chạy bộ RunLite 2 Pro",
+                "category": "thoi-trang/giay",
+                "list_price_vnd": 1690000,
+                "attributes": {
+                  "material": "vải lưới + đế EVA",
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-SN-RUN2-38-DEN",
+                    "size": 38,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-38-TRANG",
+                    "size": 38,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-38-XAM",
+                    "size": 38,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-39-DEN",
+                    "size": 39,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-39-TRANG",
+                    "size": 39,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-39-XAM",
+                    "size": 39,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-40-DEN",
+                    "size": 40,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-40-TRANG",
+                    "size": 40,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-40-XAM",
+                    "size": 40,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-41-DEN",
+                    "size": 41,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-41-TRANG",
+                    "size": 41,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-41-XAM",
+                    "size": 41,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-42-DEN",
+                    "size": 42,
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-42-TRANG",
+                    "size": 42,
+                    "color": "trang",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-42-XAM",
+                    "size": 42,
+                    "color": "xam",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-43-DEN",
+                    "size": 43,
+                    "color": "den",
+                    "price_delta_vnd": 50000
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-43-TRANG",
+                    "size": 43,
+                    "color": "trang",
+                    "price_delta_vnd": 50000
+                  },
+                  {
+                    "variant_sku": "SKU-SN-RUN2-43-XAM",
+                    "size": 43,
+                    "color": "xam",
+                    "price_delta_vnd": 50000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Windbreak ao gio"
+          },
+          "result": {
+            "items": [],
+            "total": 0
+          }
+        },
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Windbreak"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-JK-WND",
+                "name": "Áo khoác gió Windbreak",
+                "category": "thoi-trang/ao-khoac",
+                "list_price_vnd": 690000,
+                "attributes": {
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-JK-WND-S-DEN",
+                    "size": "S",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-S-NAVY",
+                    "size": "S",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-S-BE",
+                    "size": "S",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-DEN",
+                    "size": "M",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-NAVY",
+                    "size": "M",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-M-BE",
+                    "size": "M",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-DEN",
+                    "size": "L",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-NAVY",
+                    "size": "L",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-L-BE",
+                    "size": "L",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-DEN",
+                    "size": "XL",
+                    "color": "den",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-NAVY",
+                    "size": "XL",
+                    "color": "navy",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-WND-XL-BE",
+                    "size": "XL",
+                    "color": "be",
+                    "price_delta_vnd": 40000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-RUN2-42-DEN",
+            "on": "2026-10-27"
+          },
+          "result": {
+            "sku": "SKU-SN-RUN2-42-DEN",
+            "in_stock": true,
+            "qty": 2
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-WND-L-DEN",
+            "on": "2026-10-27"
+          },
+          "result": {
+            "sku": "SKU-JK-WND-L-DEN",
+            "in_stock": true,
+            "qty": 12
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S352-T005",
+      "speaker": "C",
+      "text": "À còn cái áo phao Warmly size L đen nữa, có không em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S352-T006",
+      "speaker": "A",
+      "text": "Dạ áo phao lông vũ Warmly size L màu đen còn hàng ạ, giá 1.490.000đ. Anh/chị muốn lấy bao nhiêu cái ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Warmly"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-JK-DWN",
+                "name": "Áo phao lông vũ Warmly",
+                "category": "thoi-trang/ao-khoac",
+                "list_price_vnd": 1490000,
+                "attributes": {
+                  "return_days": 7
+                },
+                "variants": [
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-DEN",
+                    "size": "S",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-NAVY",
+                    "size": "S",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-S-BE",
+                    "size": "S",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-DEN",
+                    "size": "M",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-NAVY",
+                    "size": "M",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-M-BE",
+                    "size": "M",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-DEN",
+                    "size": "L",
+                    "color": "den",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-NAVY",
+                    "size": "L",
+                    "color": "navy",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-L-BE",
+                    "size": "L",
+                    "color": "be",
+                    "price_delta_vnd": 0
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-DEN",
+                    "size": "XL",
+                    "color": "den",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-NAVY",
+                    "size": "XL",
+                    "color": "navy",
+                    "price_delta_vnd": 40000
+                  },
+                  {
+                    "variant_sku": "SKU-JK-DWN-XL-BE",
+                    "size": "XL",
+                    "color": "be",
+                    "price_delta_vnd": 40000
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-L-DEN",
+            "on": "2026-10-27"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-L-DEN",
+            "in_stock": true,
+            "qty": 12
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S352-T007",
+      "speaker": "C",
+      "text": "Mỗi thứ anh lấy một cái. Thế là bao nhiêu tất cả em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S352-T008",
+      "speaker": "A",
+      "text": "Dạ tổng cộng 4 món là 5.860.000đ, miễn phí giao hàng và được miễn phí thu hộ ạ. Anh/chị cho em xin địa chỉ giao hàng với hình thức thanh toán được không ạ?",
+      "tool_calls": [
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-SN-TRK-42-XAM",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-SN-RUN2-42-DEN",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-JK-WND-L-DEN",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-JK-DWN-L-DEN",
+                "qty": 1
+              }
+            ],
+            "on": "2026-10-27"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-SN-TRK-42-XAM",
+                "list_price_vnd": 1990000,
+                "final_price_vnd": 1990000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-SN-RUN2-42-DEN",
+                "list_price_vnd": 1690000,
+                "final_price_vnd": 1690000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 2,
+                "sku": "SKU-JK-WND-L-DEN",
+                "list_price_vnd": 690000,
+                "final_price_vnd": 690000,
+                "applied_promos": []
+              },
+              {
+                "unit": 4,
+                "line": 3,
+                "sku": "SKU-JK-DWN-L-DEN",
+                "list_price_vnd": 1490000,
+                "final_price_vnd": 1490000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-SN-TRK-42-XAM",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1990000
+                ],
+                "line_total_vnd": 1990000
+              },
+              {
+                "sku": "SKU-SN-RUN2-42-DEN",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1690000
+                ],
+                "line_total_vnd": 1690000
+              },
+              {
+                "sku": "SKU-JK-WND-L-DEN",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  690000
+                ],
+                "line_total_vnd": 690000
+              },
+              {
+                "sku": "SKU-JK-DWN-L-DEN",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1490000
+                ],
+                "line_total_vnd": 1490000
+              }
+            ],
+            "total_vnd": 5860000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S352-T009",
+      "speaker": "C",
+      "text": "Hơi quá ngân sách rồi em, anh tính có 5 triệu đổ lại thôi. Thôi bỏ con RunLite đi, còn lại bao nhiêu em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S352-T010",
+      "speaker": "A",
+      "text": "Dạ để em tính lại cho anh ạ, anh đợi em một chút.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S352-T011",
+      "speaker": "C",
+      "text": "Ừ em tính đi, anh chờ.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S352-T012",
+      "speaker": "A",
+      "text": "Dạ tổng còn 3 món là 4.170.000đ, vẫn miễn phí giao hàng và miễn phí thu hộ ạ. Anh/chị cho em xin địa chỉ giao hàng và hình thức thanh toán được không ạ?",
+      "tool_calls": [
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-SN-TRK-42-XAM",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-JK-WND-L-DEN",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-JK-DWN-L-DEN",
+                "qty": 1
+              }
+            ],
+            "on": "2026-10-27"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-SN-TRK-42-XAM",
+                "list_price_vnd": 1990000,
+                "final_price_vnd": 1990000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-JK-WND-L-DEN",
+                "list_price_vnd": 690000,
+                "final_price_vnd": 690000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 2,
+                "sku": "SKU-JK-DWN-L-DEN",
+                "list_price_vnd": 1490000,
+                "final_price_vnd": 1490000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-SN-TRK-42-XAM",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1990000
+                ],
+                "line_total_vnd": 1990000
+              },
+              {
+                "sku": "SKU-JK-WND-L-DEN",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  690000
+                ],
+                "line_total_vnd": 690000
+              },
+              {
+                "sku": "SKU-JK-DWN-L-DEN",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1490000
+                ],
+                "line_total_vnd": 1490000
+              }
+            ],
+            "total_vnd": 4170000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S352-T013",
+      "speaker": "C",
+      "text": "Ừ, 4 triệu 170 là trong ngân sách rồi. Mà thôi cuối tuần anh ghé lấy nha em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S352-T014",
+      "speaker": "A",
+      "text": "Dạ anh cứ thoải mái ghé shop cuối tuần ạ. Nếu cần hỗ trợ gì thêm, anh cứ gọi cho em nhé.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S352-T015",
+      "speaker": "C",
+      "text": "Ừ em, thứ bảy anh ghé lấy. Chào em nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S352-T016",
+      "speaker": "A",
+      "text": "",
+      "tool_calls": [
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0360199757",
+            "callback_at": "2026-10-31T10:00"
+          },
+          "result": {
+            "callback_id": "CB0009",
+            "customer_phone": "0360199757",
+            "callback_at": "2026-10-31T10:00",
+            "moved_from": null,
+            "note": null
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "blocked agent reply repeating an earlier turn"
+  ],
+  "simulator_log": {
+    "scenario_id": "J160",
+    "call": "call_1",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 16,
+    "ended_by": "customer"
+  }
+}

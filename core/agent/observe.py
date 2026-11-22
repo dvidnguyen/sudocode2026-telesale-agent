@@ -34,7 +34,7 @@ log = logging.getLogger(__name__)
 def observe_version() -> str:
     """Short hash of this file (prompt, rules, validators): the measuring instrument. It goes into every eval trace
     (`_observer_version`); numbers from two versions are not comparable, and the instrument is not changed in the
-    same round as the agent (docs/eval/eval-protocol.md)."""
+    same round as the agent (docs/eval/protocol.md)."""
     import hashlib
     from pathlib import Path
 
@@ -50,7 +50,10 @@ PROMO_WORDS = ("khuyến mãi", "ưu đãi", "giảm", "km ")
 NO_PROMO_RX = re.compile(r"(không|chưa) (có )?(chương trình )?(khuyến mãi|giảm giá|giảm thêm|ưu đãi)")
 FREESHIP_WORDS = ("miễn phí giao", "miễn phí vận chuyển", "miễn phí ship", "freeship", "free ship", "miễn ship",
                   "không mất phí giao", "không tính phí giao", "không tính phí vận chuyển")
-NO_FREESHIP_RX = re.compile(r"(không|chưa)[^.?!\n]{0,20}?(miễn phí (giao|vận chuyển|ship)|freeship|free ship|miễn ship)")
+# "không cần điện, miễn phí giao" is two clauses: the negation does not reach across the comma. "không được miễn phí
+# giao riêng" is about one item of the order, not the order's freeship.
+NO_FREESHIP_RX = re.compile(r"(không|chưa)[^.,?!\n]{0,20}?(miễn phí (giao|vận chuyển|ship)|freeship|free ship|miễn ship)(?! riêng)")
+ITEM_NO_FREESHIP_RX = re.compile(r"(không|chưa)[^.,?!\n]{0,20}?(miễn phí (giao|vận chuyển|ship)|freeship|free ship|miễn ship) riêng")
 IN_STOCK_WORDS = ("còn hàng", "sẵn hàng", "có hàng", "còn sẵn", "có sẵn")
 OUT_OF_STOCK_WORDS = ("hết hàng", "tạm hết", "không còn hàng", "chưa có hàng", "đang hết hàng", "đã hết hàng",
                       "hết rồi", "chưa về hàng", "không có sẵn", "chưa có sẵn", "chưa về", "đang hết,", "đang hết.")
@@ -63,6 +66,9 @@ CONFIRM_WORDS = ("đúng không", "phải không", "đúng chưa", "vẫn lấy"
 DATE_RX = re.compile(r"(\d{1,2})/(\d{1,2})(?:/(\d{4}))?")
 RETURN_RX = re.compile(r"(?:đổi|trả)[^.?!\n]{0,40}?(\d{1,2})\s*ngày|(\d{1,2})\s*ngày[^.?!\n]{0,20}?(?:đổi|trả)", re.I)
 DEFECT_RX = re.compile(r"đổi mới|lỗi", re.I)
+MAKER_DEFECT_RX = re.compile(r"lỗi (do )?(nhà sản xuất|nsx)|đổi mới", re.I)  # not "lỗi kỹ thuật": "đổi trả trong 7 ngày nếu lỗi kỹ thuật" is the window
+REFUND_TIME_RX = re.compile(r"hoàn (tiền|lại)|tiền (về|hoàn)|nhận lại tiền", re.I)  # "hoàn tiền trong 3-5 ngày" is not the return window
+WORKING_DAYS_RX = re.compile(r"\s*ngày làm việc", re.I)  # "hỗ trợ đổi trả trong 1-2 ngày làm việc" is a response time
 WARRANTY_RX = re.compile(r"bảo hành[^.?!\n]{0,20}?(\d{1,2})\s*tháng", re.I)
 DELIVERY_RX = re.compile(r"giao[^.?!\n]{0,30}?(?:(\d)\s*[-–]\s*)?(\d)\s*ngày", re.I)
 FEE_RX = re.compile(r"phí[^.?!\n]{0,20}?đổi[^.?!\n]{0,20}?(\d{1,3}(?:[.,]\d{3})+|\d+\s*k)", re.I)
@@ -165,7 +171,8 @@ def focus_sku_of(messages: list[BaseMessage], brief: dict | None = None) -> str 
 
     named = []  # (accessory?, first mention, -tokens said, sku)
     for sku, toks in tokens.items():
-        others = set().union(*(v for k, v in tokens.items() if k != sku))
+        # A variant carries its parent's name (same tokens): that is the same product, not another one (J145).
+        others = set().union(*(v for k, v in tokens.items() if k != sku and v != toks))
         hits = {t: at(t) for t in toks if at(t) is not None}
         # every name token said, or a token only this product has ("HikePro" for "Giày trekking HikePro")
         own = [t for t in hits if t not in others and len(t) >= 3 and re.search(r"[a-z]", t)]
@@ -197,6 +204,19 @@ def _mentioned_products(reply: str, products: dict[str, str]) -> list[str]:
     low = _fold(reply)
     return [sku for sku, name in products.items() if _name_tokens(name)
             and all(re.search(rf"(?<![a-z0-9]){re.escape(t)}(?![a-z0-9])", low) for t in _name_tokens(name))]
+
+
+def _is_return_window(reply: str, m: re.Match) -> bool:
+    """The number of a RETURN_RX match is the return window (not a defect-replacement window, refund or processing time)."""
+    g = 1 if m.group(1) else 2
+    start, end = m.start(g), m.end(g)
+    if DEFECT_RX.search(reply[max(0, start - 25):start + 8]):
+        return False
+    if MAKER_DEFECT_RX.search(re.split(r"[.?!\n,]", reply[end:end + 40])[0]):  # "30 ngày nếu lỗi do nhà sản xuất"
+        return False
+    if REFUND_TIME_RX.search(reply[max(0, start - 30):start]):
+        return False
+    return not WORKING_DAYS_RX.match(reply[end:end + 30])
 
 
 def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]], focus_sku: str | None = None,
@@ -265,15 +285,16 @@ def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]], focus_s
                 add(tagged("in_stock"), True, sku=subject)
             if _mentions_date(reply, r.get("restock_expected")):
                 add(tagged("restock_date"), r["restock_expected"], sku=subject)
-    # "đổi mới trong 30 ngày" is the manufacturer-defect replacement window, not the return window.
-    if m := next((m for m in RETURN_RX.finditer(reply)
-                  if not DEFECT_RX.search(reply[max(0, m.start(1 if m.group(1) else 2) - 25):m.start(1 if m.group(1) else 2) + 8])), None):  # "đổi mới 1-1 trong 30 ngày" is not the return window
+    # Not the return window: "đổi mới trong 30 ngày" / "30 ngày nếu lỗi do NSX" (manufacturer defect), "hoàn tiền trong
+    # 3-5 ngày" (refund time), "đổi trả trong 1-2 ngày làm việc" (processing time).
+    if m := next((m for m in RETURN_RX.finditer(reply) if _is_return_window(reply, m)), None):
         add("return_days", int(m.group(1) or m.group(2)), m.group())
     if m := WARRANTY_RX.search(reply):
         add("warranty_months", int(m.group(1)), m.group())
     # the agent's freeship promise is a claim whatever the tool said (HR must catch a wrong promise)
-    ship_sentences = [x for x in re.split(r"(?<=[.!?])\s+", low) if any(w in x for w in FREESHIP_WORDS)]
-    if NO_FREESHIP_RX.search(low):
+    sentences = re.split(r"(?<=[.!?])\s+|\n", low)
+    ship_sentences = [x for x in (ITEM_NO_FREESHIP_RX.sub("", x) for x in sentences) if any(w in x for w in FREESHIP_WORDS)]
+    if any(NO_FREESHIP_RX.search(x) and not ABSTAIN_RX.search(x) for x in sentences):  # "chưa có thông tin ... không có freeship" is no claim
         add(tagged("freeship"), False, sku=subject)
     elif ship_sentences and not all(ABSTAIN_RX.search(x) or CONDITIONAL_RX.search(x) for x in ship_sentences):
         add(tagged("freeship"), True, sku=subject)
@@ -401,6 +422,7 @@ Rules:
 Keep Vietnamese text as is. No commentary."""
 
 
+AREA_RX = re.compile(r"(\d{1,3})\s*(?:m2|m²|mét vuông|mét)\b", re.I)
 CUSTOMER_AMOUNT_RX = re.compile(r"\d|triệu|tr\b|củ|nghìn|ngàn|\dk\b", re.I)
 
 
@@ -456,6 +478,9 @@ def _parse_note(text: str, note: TurnNote, known: list[str], customer_said: str 
         note.claims.append({"field": str(c["field"]), "value": value, "text": str(c.get("text") or "")})
         have.add(c["field"])
     for key, value in (data.get("facts") or {}).items():
+        if key == "size" and AREA_RX.search(customer_said) and re.fullmatch(r"\d{1,3}", str(value).strip()) \
+                and str(value).strip() in {m.group(1) for m in AREA_RX.finditer(customer_said)}:
+            key = "room_area_m2"  # "40m2" is a room area, not a clothing size
         if key in FACT_KEYS and value not in (None, "", []):
             if key == "budget_vnd" and not CUSTOMER_AMOUNT_RX.search(customer_said):
                 continue  # a budget must come from the customer's words, not from a price the agent quoted

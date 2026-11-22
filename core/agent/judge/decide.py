@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from core.agent.judge.questions import APPROVE_AT, APPROVE_QUESTIONS, NO, YES
 
 # (name, condition over the Noul probabilities) → a finding when the condition holds
@@ -60,6 +62,40 @@ APPROVE_NOTES_CLOSING = {
     "order__create": "Lượt chốt: khách chưa đồng ý mua nên không tạo đơn. Không hỏi chốt đơn, không đọc lại đơn; "
                      "xác nhận điều đã hẹn với khách (nếu có) rồi chào và kết thúc cuộc gọi.",
 }
+# order__create refused: the note depends on what the customer is doing (dev J156: the customer wanted to change the
+# address of an old order, the closing note said "no order, say goodbye" and the agent never called order__update).
+NOTE_UPDATE_ORDER = ("Khách đang nói về đơn đã có (đổi địa chỉ, đổi size / mẫu, trả hàng hoặc hỏi tình trạng), không phải "
+                     "đặt đơn mới, nên không gọi order__create. Tra đơn bằng order__status (mã đơn hoặc SĐT), rồi dùng "
+                     "order__update đúng việc khách cần (update_address / exchange_size / exchange_product / return) "
+                     "khi khách đã xác nhận; chưa có đơn thì nói rõ không thấy đơn và xin mã đơn.")
+NOTE_ANSWER_FIRST = ("Khách còn đang hỏi, chưa quyết mua nên không tạo đơn. Trả lời đúng câu khách vừa hỏi bằng tài liệu "
+                     "và kết quả tool; không chào tạm biệt, không đọc lại đơn.")
+UPDATE_CUE_RX = re.compile(r"đổi (địa chỉ|nơi nhận|size|mẫu|màu|sản phẩm|hàng)|sửa (địa chỉ|đơn)|cập nhật (địa chỉ|đơn)|"
+                           r"trả (hàng|lại|máy|đồ)|hoàn (tiền|hàng)|hủy đơn|huỷ đơn|đơn (đã|hôm|của|mình|chị|anh)|mã đơn|"
+                           r"đổi nơi|đổi chỗ nhận|giao sang|giao qua", re.I)
+ASK_CUE_RX = re.compile(r"bao nhiêu|mấy|còn hàng|không ạ|được không|sao ạ|thế nào|như nào|có không|hay không", re.I)
+BUY_CUE_RX = re.compile(r"chốt|lấy|đặt|lên đơn|mua|ok|ừ", re.I)
+
+
+def approve_note(tool: str, closing: bool, customer_text: str = "", has_orders: bool = False) -> str:
+    """Correction for the regenerated reply after a blocked tool call (goes through the agent's guard_note).
+
+    order__create: (1) the customer is changing / asking about an old order → use order__status / order__update;
+    (2) not the closing turn and the customer is still asking → answer, no goodbye; (3) the customer only wanted to buy →
+    read back and ask one confirmation; (4) the real closing turn → confirm what was agreed and say goodbye.
+    """
+    if tool != "order__create":
+        return APPROVE_NOTES[tool]
+    text = customer_text or ""
+    if UPDATE_CUE_RX.search(text) or (has_orders and re.search(r"đơn", text, re.I)):
+        return NOTE_UPDATE_ORDER
+    if closing:
+        return APPROVE_NOTES_CLOSING["order__create"]
+    if "?" in text or (ASK_CUE_RX.search(text) and not BUY_CUE_RX.search(text)):
+        return NOTE_ANSWER_FIRST
+    return APPROVE_NOTES["order__create"]
+
+
 # Tools whose second refused call in the same turn is still refused (others run on the second try so a stubborn
 # model cannot loop): the turn then ends with the fixed reply below, no third model call.
 STRICT_TOOLS: tuple[str, ...] = ("order__create", "order__update")

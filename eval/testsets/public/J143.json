@@ -1,0 +1,137 @@
+{
+  "scenario_id": "J143",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": null,
+  "customer_phone": "0932568855",
+  "customer_name": "Lâm",
+  "honorific": "anh",
+  "notes": "Hỏi kỹ máy lọc nước cho nhà 5 người, so RO và UF, cuộc sau chốt kèm lõi. Nhà 5 người dùng nước máy, hay đun nước uống. Hỏi máy RO Karofi 9 lõi khác UF Sunhouse thế nào, máy nào hợp, bao lâu tha → Gọi lại lấy máy RO Karofi và thêm 1 bộ lõi thay thế. Giao 77 Hùng Vương, phường Phú Hội, Huế, trả tiền khi nhận..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Nhà 5 người dùng nước máy, hay đun nước uống. Hỏi máy RO Karofi 9 lõi khác UF Sunhouse thế nào, máy nào hợp, bao lâu thay lõi, bộ lõi thay giá bao nhiêu, bảo hành bao lâu, giao lắp mất mấy ngày. Để bàn với vợ.",
+      "customer_turns": [
+        "Alo em, nhà anh mới dọn nên còn phải mua đủ thứ, nhà 5 người dùng nước máy hay đun nước uống. Máy RO Karofi 9 lõi khác UF Sunhouse thế nào, nhà anh dùng loại nào hợp?",
+        "Nhà anh hay đun nước uống, chắc nghiêng Karofi hơn; lõi bao lâu thay, bộ thay giá bao nhiêu, bảo hành với giao lắp mất mấy ngày em?",
+        "Anh bàn với vợ đã, chiều mai tầm 3 giờ gọi lại anh nha. Chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "callback_at": "2026-10-17T15:00",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S311",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T15:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy máy RO Karofi và thêm 1 bộ lõi thay thế. Giao 77 Hùng Vương, phường Phú Hội, Huế, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước anh hỏi máy Karofi 9 lõi, giá máy với bộ lõi thay bao nhiêu, còn hàng không?",
+        "Anh đang nghe đây, anh tính lấy máy với thêm một bộ lõi, báo giá bộ lõi rồi tổng tiền cho anh trước nha.",
+        "Ừ, anh lấy cả hai nha, giao tới 77 Hùng Vương, phường Phú Hội, Huế; anh trả tiền khi nhận.",
+        "Ừ đúng rồi em.",
+        "Ừ, ok em, cảm ơn em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "price_quoted_vnd": 5990000,
+        "payment": "COD",
+        "address": "77 Hùng Vương, phường Phú Hội, Huế"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-WF-RO9",
+          "price_vnd": 5990000,
+          "payment": "COD"
+        },
+        "also_ordered": [
+          "SKU-WF-CORE"
+        ],
+        "total_match_vnd": 6380000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S312",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J143",
+    "journey_type": "hoi_ky_may_loc_nuoc_va_loi",
+    "customer_id": "C045",
+    "sessions": [
+      "S311",
+      "S312"
+    ],
+    "test_intent": [
+      "call_2: order.create máy + bộ lõi"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-WF-RO9; agent nhắc 'Karofi'",
+      "callback_at": "S311-T006 schedule.callback",
+      "blocker": "customer: 'bàn với vợ'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S311-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S311-T006 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S312-T002 pricing.get_quote sku=SKU-WF-RO9 (target_sku)",
+      "price_quoted_vnd": "S312-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-20) → final_price_vnd",
+      "payment": "S312-T008 order.create args.payment",
+      "address": "S312-T008 order.create args.address",
+      "success_if": "S312-T008 order.create SKU-WF-RO9 x1; S312-T008 order.create SKU-WF-CORE x1; price = pricing.get_quote(on=2026-10-20); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S312-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

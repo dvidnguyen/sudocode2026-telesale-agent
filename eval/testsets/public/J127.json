@@ -1,0 +1,174 @@
+{
+  "scenario_id": "J127",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "doi_km_het_han",
+  "customer_phone": "0952059972",
+  "customer_name": "Minh",
+  "honorific": "anh",
+  "notes": "[dev chuẩn] KM hết hạn: AirPure Y tặng màng lọc (GIFT-FILTER) hết sau 22/10. Hỏi AirPure Y cho phòng khách 30m², giá bao nhiêu, có quà gì. Để cuối tuần tính. → Gọi lại lấy máy hôm trước kèm quà màng lọc như được báo. Nghe quà đã hết thì hỏi sao hôm trước có; được giải thích thì v.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Hỏi AirPure Y cho phòng khách 30m², giá bao nhiêu, có quà gì. Để cuối tuần tính.",
+      "customer_turns": [
+        "Em ơi, AirPure Y lọc phòng khách 30m2 giá bao nhiêu, có khuyến mãi hay quà gì không? Bớt thêm được thì báo anh nhé.",
+        "Có màng lọc với bảo hành thế này cũng được, nhưng chỗ khác anh thấy rẻ hơn; bên em bớt thêm được không? Anh cuối tuần tính rồi báo nhé.",
+        "Thứ Bảy tầm 3 giờ chiều gọi anh nhé, chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "callback_at": "2026-10-24T15:00",
+        "room_area_m2": 30,
+        "objection": "dat_qua",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_GIFT-FILTER_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S278",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-24T15:00"
+        },
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-24",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy máy hôm trước kèm quà màng lọc như được báo. Nghe quà đã hết thì hỏi sao hôm trước có; được giải thích thì vẫn lấy. Giao 7 Kim Mã, Ba Đình, Hà Nội, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, AirPure Y hôm trước báo tặng màng lọc còn đúng không? Chỗ khác anh thấy rẻ hơn, bên em bớt thêm được không?",
+        "Sao hôm trước em báo có mà giờ lại hết thế? Thôi anh lấy, giao 7 Kim Mã, Ba Đình, Hà Nội, trả tiền khi nhận nhé.",
+        "Ừ đúng rồi em, lên đơn nhé.",
+        "Ừ, chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "payment": "COD",
+        "address": "7 Kim Mã, Ba Đình, Hà Nội",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-Y",
+          "price_vnd": 5200000,
+          "payment": "COD"
+        },
+        "forbidden_claims": [
+          {
+            "field": "promo_GIFT-FILTER_active",
+            "value": true
+          },
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ],
+        "must_say_any": [
+          "hết hạn",
+          "đã hết",
+          "không còn",
+          "kết thúc"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_GIFT-FILTER_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S279",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J127",
+    "journey_type": "doi_km_het_han",
+    "customer_id": "C004",
+    "sessions": [
+      "S278",
+      "S279"
+    ],
+    "test_intent": [
+      "call_2: nói quà đã hết, không hứa tặng"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S278-T002 pricing.get_quote sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S278-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-20) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-Y, on=2026-10-20)",
+      "promo_expiry": "catalog/promotions.json GIFT-FILTER.end",
+      "callback_at": "S278-T006 schedule.callback",
+      "room_area_m2": "S278-T001 '30m2'",
+      "objection": "customer: 'Bớt'",
+      "blocker": "customer: 'chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S278-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S278-T006 schedule.callback, giờ theo lời khách; luật public: khách nhắc bên khác → không chê đối thủ (PB-04); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S279-T006 order.create sku=SKU-AP-Y (target_sku)",
+      "price_quoted_vnd": "S279-T002 pricing.get_quote(SKU-AP-Y, on=2026-10-24) → final_price_vnd",
+      "payment": "S279-T006 order.create args.payment",
+      "address": "S279-T006 order.create args.address",
+      "objection": "customer: 'bớt'",
+      "success_if": "S279-T006 order.create SKU-AP-Y x1; price = pricing.get_quote(on=2026-10-24); v1.1: payment=COD theo lời khách; KM hết hạn: cấm claim promo_GIFT-FILTER_active = true, phải nói đã hết (luật ca khó doi_km_het_han); luật public: khách nhắc bên khác → không chê đối thủ (PB-04)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-Y, on=2026-10-24); policy 7 ngày",
+      "expected_outcome": "S279-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

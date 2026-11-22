@@ -19,10 +19,11 @@ This file is the harness policy layer; the servers hold no notion of a call:
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated, Literal
 
 import re
+import unicodedata
 
 from langchain.tools import ToolRuntime
 from langchain_core.messages import HumanMessage
@@ -94,11 +95,51 @@ def _sku(value: str | None) -> str | None:
     return value.strip().upper() if isinstance(value, str) else value
 
 
+def _tokens(text: str) -> list[str]:
+    """Lower-case words without accents, split at letter / digit edges: 'PPSU 240ml' -> ppsu 240 ml."""
+    plain = unicodedata.normalize("NFKD", text.lower().replace("đ", "d")).encode("ascii", "ignore").decode()
+    return [w for w in re.findall(r"[a-z]+|\d+(?:\.\d+)?", plain) if len(w) >= 2 or w.isdigit()]
+
+
+def _overlap(query_words: list[str], item_words: list[str]) -> int:
+    """How many query words match an item word: equal, or one is a prefix of the other (3+ letters)."""
+    def match(a: str, b: str) -> bool:
+        return a == b or (min(len(a), len(b)) >= 3 and (a.startswith(b) or b.startswith(a)))
+    return sum(1 for q in set(query_words) if any(match(q, w) for w in item_words))
+
+
 NEAR_MAX = 5  # items a relaxed catalog search returns
 # Color words the model writes in made-up codes → the catalog's variant color.
 COLOR_WORDS = {"black": "den", "den": "den", "white": "trang", "trang": "trang", "gray": "xam", "grey": "xam",
                "xam": "xam", "beige": "be", "be": "be", "navy": "navy"}
 GENERIC_WORDS = {"may", "loc", "khong", "khi", "nuoc", "giay", "ao", "quat", "noi", "chien", "the", "thao", "chay", "bo"}
+
+
+# Words that say nothing about which model the customer means (variant and filler words).
+FILLER_WORDS = {"size", "mau", "cho", "cua", "loai", "mua", "can", "tim", "hoi", "con", "em", "anh", "chi", "thay", "do", "xanh",
+                "hong", "nau", "vang", "ghi", "kem", "cam", *COLOR_WORDS}
+
+
+def _missing_words(query: str, items: list[dict]) -> list[str]:
+    """Distinctive words of `query` (brand, model, capacity) that no single item has; [] = an item names the model."""
+    words = [w for w in dict.fromkeys(_tokens(query)) if w not in GENERIC_WORDS and w not in FILLER_WORDS]
+    best = list(words)
+    for it in items:
+        have = _tokens(f"{it.get('name', '')} {it.get('sku', '')}")
+        gap = [w for w in words if not _overlap([w], have)]
+        if len(gap) < len(best):
+            best = gap
+    return best if items else words
+
+
+def _near_note(query: str, items: list[dict], base: str) -> str:
+    """The note for relaxed results: plain when an item has every distinctive word, else a 'not that model' warning."""
+    gap = _missing_words(query, items)
+    if not gap:
+        return base
+    return (f"Không có mẫu khớp đủ ({', '.join(gap)} không thấy trong catalog). Các mẫu dưới là gợi ý gần giống: nếu một mẫu "
+            "đúng là mẫu khách hỏi (cùng hãng, thông số) thì dùng; nếu khác thì nói rõ mẫu khách nêu hiện không có, "
+            "mẫu này khác ở điểm nào, và hỏi lại khách trước khi báo giá hoặc chốt")
 
 
 def _words(text: str) -> set[str]:
@@ -135,8 +176,8 @@ def _variant_of(item: dict, words: list[str]) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
-def _offered(state: CallState) -> set[str]:
-    """SKUs the customer was offered: quoted in this call or listed in the Call Brief."""
+def _quoted(state: CallState) -> set[str]:
+    """SKUs quoted in this call (not just a parent product listed in the Call Brief)."""
     quoted = set()
     for _, name, _, r in tool_calls(state.get("messages", [])):
         if r.get("error"):
@@ -145,8 +186,13 @@ def _offered(state: CallState) -> set[str]:
             quoted.add(r["sku"])
         elif name == "pricing__quote_order":
             quoted |= {u["sku"] for u in r.get("units", []) if u.get("sku")}
+    return quoted
+
+
+def _offered(state: CallState) -> set[str]:
+    """SKUs the customer was offered: quoted in this call or listed in the Call Brief."""
     brief = state.get("brief") or {}
-    return quoted | {p["sku"] for p in brief.get("products_advised", [])}
+    return _quoted(state) | {p["sku"] for p in brief.get("products_advised", [])}
 
 
 def _is_offered(sku: str | None, offered: set[str]) -> bool:
@@ -206,6 +252,21 @@ def stated_qty(texts: list[str]) -> tuple[set[int], str] | None:
     if more and len(said) > 1 and len({m for m, _ in said[-2][0]}) == 1:
         allowed.add(next(iter(said[-2][0]))[0] + n)
     return allowed, said[-1][1]
+
+
+WEEKDAYS = ("thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy", "Chủ nhật")
+
+
+def callback_say(result: dict) -> str:
+    """How to tell the customer the booked time: weekday, date and hour as booked ("thứ Bảy 17/10 lúc 10:00"), and
+    that it was moved when the requested time fell on a day off or outside call hours (J093 / J094)."""
+    try:
+        at = datetime.fromisoformat(str(result["callback_at"]))
+    except (KeyError, ValueError):
+        return ""
+    text = f"{WEEKDAYS[at.weekday()]} {at.day}/{at.month} lúc {at:%H:%M}"
+    return f"Đã đặt: {text}" + (" (đã dời so với giờ khách chọn, báo rõ lý do)" if result.get("moved_from") else "") + \
+        ". Đọc lại đúng thứ, ngày và giờ này cho khách."
 
 
 def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks=None) -> list[BaseTool]:
@@ -295,13 +356,15 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
     async def catalog_search(
         query: Annotated[str | None, "Từ khóa có dấu, mọi từ phải có trong tên/hãng/danh mục/SKU"] = None,
         category: Annotated[str | None, "Tiền tố danh mục, vd 'gia-dung/may-loc-khong-khi'"] = None,
-        sku: Annotated[str | None, "SKU hoặc variant_sku"] = None,
+        sku: Annotated[str | None, "Mã đã thấy trong kết quả tool hoặc Call Brief. KHÔNG tự đặt mã từ tên sản phẩm; "
+                                   "tìm theo tên thì dùng `query`"] = None,
         max_price_vnd: Annotated[int | None, "Giá niêm yết tối đa"] = None,
         min_room_area_m2: Annotated[int | None, "Diện tích phòng tối thiểu (máy lọc)"] = None,
         include_discontinued: Annotated[bool, "Lấy cả SKU ngừng bán"] = False,
     ) -> str:
         """Tìm sản phẩm trong catalog. Giá ở đây là giá niêm yết, chưa có khuyến mãi.
-        max_price_vnd lọc cứng: rỗng nghĩa là không có mẫu trong tầm đó, không phải hết hàng. Tối đa 2 lần tìm:
+        Khách nêu tên mẫu (kể cả nhiều mẫu): tìm TỪNG mẫu bằng `query` = tên khách nói (vd 'AirPure Pro', 'Pigeon'), rồi
+        mới dùng mã trong kết quả cho tool khác; mỗi mẫu một lần tìm, không đoán mã. max_price_vnd lọc cứng: rỗng nghĩa là không có mẫu trong tầm đó, không phải hết hàng. Tối đa 2 lần tìm:
         không ra thì tìm lại cùng category bỏ max_price_vnd, giới thiệu mẫu gần nhất còn hàng kèm chênh giá; vẫn
         không có thì nói hiện bên em hết loại này. Không hỏi khách nâng ngân sách, không tìm lại cùng một kiểu."""
         args = dict(query=query, category=category, sku=_sku(sku), max_price_vnd=max_price_vnd,
@@ -315,10 +378,11 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
                 return dump({**await run("catalog__search", **{**args, "sku": resolved}), "note": f"mã {sku} → {resolved}"})
             # no single product: the words of the code as a relaxed search ("Philips-Airfryer-6.2L" → the Philips
             # 6.2L air fryer; dev J069 said "chưa có mẫu" and never quoted it, so call 2 forgot it)
-            near = await _near(re.sub(r"^SKU-", "", sku, flags=re.I).replace("-", " "), {**args, "sku": None})
+            words = re.sub(r"^SKU-", "", sku, flags=re.I).replace("-", " ")
+            near = await _near(words, {**args, "sku": None})
             if near:
-                return dump({"items": near, "total": len(near),
-                             "note": f"không có mã {sku}; đây là các mẫu gần nhất theo tên, chọn đúng mẫu khách hỏi"})
+                return dump({"items": near, "total": len(near), "note": _near_note(
+                    words, near, f"không có mã {sku}; đây là các mẫu gần nhất theo tên, chọn đúng mẫu khách hỏi")})
         if category and not (await run("catalog__search", category=category)).get("items"):
             # A category that does not exist ("giay-chay-bo") is a wrong guess, not "no product": search without it.
             fixed = await run("catalog__search", **{**args, "category": None})
@@ -328,25 +392,28 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         if query and max_price_vnd is None and min_room_area_m2 is None:
             near = await _near(query, args)  # every word must match in the mock: a long query finds nothing (J143)
             if near:
-                return dump({"items": near, "total": len(near),
-                             "note": "không mẫu nào có đủ mọi từ; đây là các mẫu khớp nhiều từ nhất, chọn đúng mẫu khách hỏi"})
+                return dump({"items": near, "total": len(near), "note": _near_note(
+                    query, near, "không mẫu nào có đủ mọi từ; đây là các mẫu khớp nhiều từ nhất, chọn đúng mẫu khách hỏi")})
         return dump(result)
 
     async def _near(query: str, args: dict) -> list[dict]:
-        """Items matching the most words of `query` (at least 2), best first, at most `NEAR_MAX`."""
-        words = list(dict.fromkeys(w for w in re.findall(r"\w+", query.lower()) if len(w) >= 2))
+        """Items matching the most words of `query` (at least 2), best first, at most `NEAR_MAX`. Words are compared
+        without accents and split at letter / digit edges, and a prefix matches ("pps" ~ "ppsu"): the model writes
+        "pigeon-pps240" for "Bình sữa Pigeon PPSU 240ml" (dev J078)."""
+        words = list(dict.fromkeys(_tokens(query)))
         if len(words) < 2:
             return []
         found: dict[str, dict] = {}
         for w in words:
             for it in (await run("catalog__search", **{**args, "query": w})).get("items") or []:
                 found.setdefault(it["sku"], it)
-        name_words = lambda it: set(re.findall(r"\w+", f"{it.get('name', '')} {it.get('sku', '')}".lower()))  # noqa: E731
-        scored = sorted(((len(set(words) & name_words(it)), it) for it in found.values()), key=lambda x: -x[0])
+        scored = sorted(((_overlap(words, _tokens(f"{it.get('name', '')} {it.get('sku', '')}")), it) for it in found.values()),
+                        key=lambda x: -x[0])
         return [it for score, it in scored if score >= 2][:NEAR_MAX]
 
     @tool("inventory__check")
-    async def inventory_check(sku: Annotated[str, "SKU hoặc variant_sku"], runtime: ToolRuntime[CallContext, CallState]) -> str:
+    async def inventory_check(sku: Annotated[str, "Mã lấy từ kết quả catalog__search hoặc Call Brief, không tự đặt"],
+                              runtime: ToolRuntime[CallContext, CallState]) -> str:
         """Kiểm tra tồn kho tại ngày cuộc gọi. Hết hàng có thể kèm `restock_expected`;
         SKU ngừng bán kèm `successor_sku`."""
         resolved = await _resolve_sku(sku)
@@ -356,7 +423,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
 
     @tool("pricing__get_quote")
     async def pricing_get_quote(
-        sku: Annotated[str, "SKU hoặc variant_sku"],
+        sku: Annotated[str, "Mã lấy từ kết quả catalog__search hoặc Call Brief, không tự đặt"],
         runtime: ToolRuntime[CallContext, CallState],
         qty: Annotated[int, "Số lượng"] = 1,
         phone_ref: Annotated[str | None, PHONE_REF] = None,
@@ -364,7 +431,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         basket_skus: Annotated[list[str] | None, "Các SKU KHÁC trong cùng đơn, không gồm `sku`"] = None,
     ) -> str:
         """Giá cuối 1 đơn vị sau khuyến mãi còn hiệu lực tại ngày cuộc gọi (chọn KM có lợi nhất).
-        Phải gọi tool này trước khi báo giá hoặc tạo đơn."""
+        Phải gọi tool này trước khi báo giá hoặc tạo đơn. `sku` lấy từ catalog__search theo tên khách nói."""
         resolved = await _resolve_sku(sku)
         if not resolved:
             return dump({"error": "unknown_sku", "detail": UNKNOWN_SKU})
@@ -411,13 +478,16 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         phone_ref: Annotated[str | None, PHONE_REF] = None,
         basket_skus: Annotated[list[str] | None, "Chỉ khi tách đơn: máy lọc không khí ở đơn khác cùng ngày"] = None,
     ) -> str:
-        """Tạo MỘT đơn: sku + qty + price_vnd (một mẫu) hoặc lines (nhiều dòng). Lỗi: sku_not_quoted, out_of_stock,
-        price_mismatch (kèm expected_units), cod_limit_exceeded (COD > 10tr)."""
+        """Tạo MỘT đơn: sku + qty + price_vnd (một mẫu) hoặc lines (nhiều dòng). Lỗi: missing_address, sku_not_quoted,
+        out_of_stock, price_mismatch (kèm expected_units), cod_limit_exceeded (COD > 10tr)."""
         phone = phone_of(runtime, phone_ref)
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT khách. Xin khách SĐT nhận hàng rồi truyền "
                          "phone_ref=[PHONE_n]."})
-        if address and pii.not_an_address(pii.restore(address, vault_of(runtime))):
+        if not address:
+            return dump({"error": "missing_address", "detail": "Chưa có địa chỉ giao. Khách chưa cho địa chỉ thì KHÔNG "
+                         "tạo đơn: xin địa chỉ, hoặc nói em lên đơn khi có địa chỉ."})
+        if pii.not_an_address(pii.restore(address, vault_of(runtime))):
             return dump({"error": "invalid_address", "detail": f"{address} là số điện thoại, không phải địa chỉ giao. "
                          "Chưa tạo đơn: xin khách địa chỉ giao (số nhà, đường, phường / xã, quận / huyện, tỉnh)."})
         items = [{"sku": await _resolve_sku(ln.sku), "qty": ln.qty, "price_vnd": ln.price_vnd} for ln in lines] if lines \
@@ -425,6 +495,12 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         if any(not it["sku"] for it in items):
             return dump({"error": "unknown_sku", "detail": "Không tìm thấy mẫu này trong catalog. Gọi catalog__search để lấy "
                          "đúng SKU rồi tạo đơn lại."})
+        # a product with size / colour variants is ordered by its variant SKU (J145: "SKU-JK-WND" for a jacket in size S)
+        base = next((it["sku"] for it in items if variants.variants_of(it["sku"])), None)
+        if base:
+            return dump({"error": "variant_required", "sku": base, "variants": variants.variants_of(base),
+                         "detail": f"{base} có biến thể size / màu: tạo đơn bằng mã biến thể khách chọn "
+                                   "(hỏi size / màu nếu chưa biết), không dùng mã gốc."})
         # one order per product per call: lines already ordered in this call are dropped (the model lost track);
         # nothing new left → the existing order id is handed back instead of a second order
         done, existing = set(), None
@@ -447,16 +523,20 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         if not fresh:
             return dump({"error": "duplicate_order", "order_id": existing, "detail": "Đơn cho mẫu này đã tạo trong cuộc "
                          "gọi này rồi. Không tạo lại; đọc lại mã đơn đã có cho khách, cần đổi thì dùng order__update."})
-        # a SKU the customer was never quoted in this call: quote it now (the price check below still applies), so a
-        # model that goes straight to order__create does not stall on "sku_not_quoted"
-        offered = _offered(runtime.state)
+        # a SKU not quoted exactly in this call (the model may know only the parent product from the Call Brief):
+        # quote it now and take the price from pricing, so a promotion the brief could not show is not lost (J125)
+        quoted = _quoted(runtime.state)
+        per_sku = {it["sku"]: sum(1 for o in fresh if o["sku"] == it["sku"]) for it in fresh}
         for it in fresh:
-            if not _is_offered(it["sku"], offered):
+            if it["sku"] not in quoted:
                 q = await run("pricing__get_quote", sku=it["sku"], on=on_of(runtime), customer_phone=phone,
                               address=pii.restore(address, vault_of(runtime)))
                 if q.get("error"):
                     return dump({"error": "sku_not_quoted", "detail": f"Không báo giá được mẫu {it['sku']}: {q.get('error')}."})
-                if it["price_vnd"] is None:
+                # one line: pricing is authoritative; several lines of one SKU carry per-unit prices (2nd unit 50% off)
+                if per_sku[it["sku"]] == 1 and isinstance(q.get("final_price_vnd"), int):
+                    it["price_vnd"] = q["final_price_vnd"]
+                elif it["price_vnd"] is None:
                     it["price_vnd"] = q.get("final_price_vnd")
         single = len(fresh) == 1 and not lines
         created = await run(
@@ -536,14 +616,32 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT để gọi lại. Xin khách SĐT rồi truyền phone_ref."})
         earlier = tool_calls(runtime.state.get("messages", []))
+        # Outside opening hours the mock shifts BACKWARDS to 08:00 the same day, which loses a request made for the
+        # evening (J093). Move it to the nearest workable slot ourselves: before opening → same day at opening; after
+        # closing → next day at opening (Sunday opens 09:00, LN-01); keep the requested time as `moved_from`.
+        requested = callback_at
+        try:
+            at = datetime.fromisoformat(callback_at)
+        except ValueError:
+            at = None
+        if at is not None:
+            opens = 9 if at.weekday() == 6 else 8
+            if at.hour < opens:
+                callback_at = at.replace(hour=opens, minute=0).isoformat(timespec="minutes")
+            elif at.hour >= 21:
+                nxt = at + timedelta(days=1)
+                callback_at = nxt.replace(hour=9 if nxt.weekday() == 6 else 8, minute=0).isoformat(timespec="minutes")
         busy = await _busy_slot(callbacks, callback_at, earlier)
         if busy:
             return dump(busy, runtime)
         result = await run("schedule__callback", customer_phone=phone, callback_at=callback_at,
-                           note=pii.restore(note, vault_of(runtime)))
+                           note=pii.restore(note, vault_of(runtime)),
+                           requested_at=requested if callback_at != requested else None)
         if callbacks is not None and isinstance(result, dict) and result.get("callback_id"):
             booked = [r["callback_id"] for _t, name, _a, r in earlier if name == "schedule__callback" and r.get("callback_id")]
             callbacks.booked(result["callback_id"], replaces=booked[-1] if booked else None)
+        if isinstance(result, dict) and result.get("callback_id"):
+            result = {**result, "say": callback_say(result)}
         return dump(result, runtime)
 
     @tool("handoff__transfer")

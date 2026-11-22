@@ -283,6 +283,8 @@ def test_open_question_on_a_known_slot_is_a_reask_and_a_short_confirmation_is_no
 def test_a_catalog_list_price_is_not_a_quote():
     catalog = ToolMessage(json.dumps({"items": [{"sku": "SKU-SN-RUN2", "list_price_vnd": 1690000}]}), tool_call_id="c", name="catalog__search")
     assert guard.problems("Dạ giày RunLite 2 Pro giá 1.690.000đ ạ.", [catalog]) == {"price": [1690000]}
+    # spoken amounts count too (J094: "490 nghìn" read from the catalog list price)
+    assert guard.problems("Dạ máy hâm sữa giá 490 nghìn ạ.", [catalog]) == {"price": [490000]}
     quote = ToolMessage(json.dumps({"sku": "SKU-SN-RUN2", "list_price_vnd": 1690000, "final_price_vnd": 1521000}), tool_call_id="q", name="pricing__get_quote")
     assert guard.problems("Dạ niêm yết 1.690.000đ, sau khuyến mãi còn 1.521.000đ ạ.", [catalog, quote]) == {}
 
@@ -478,3 +480,51 @@ def test_the_customer_hears_the_address_not_its_token():
     said = pii.speak("Dạ em giao về [ADDRESS_1], liên hệ [PHONE_1] ạ.", vault)
     assert said == "Dạ em giao về 52 Điện Biên Phủ, phường 15, Bình Thạnh, liên hệ [PHONE_1] ạ."
     assert pii.speak("Dạ em giao về [ADDRESS_2] ạ.", vault) == "Dạ em giao về [ADDRESS_2] ạ."  # unknown token kept
+
+
+def _callback_messages(callback_at: str) -> list:
+    import json
+
+    from langchain_core.messages import ToolMessage
+
+    return [ToolMessage(json.dumps({"callback_id": "CB0001", "callback_at": callback_at}), tool_call_id="c1",
+                        name="schedule__callback")]
+
+
+def test_callback_claim_must_match_the_booked_hour():
+    from core.agent import guard
+
+    booked = _callback_messages("2026-10-16T08:00")
+    # J093: booked 08:00 (moved), the agent says it noted another time
+    assert guard.claimed_without_tool("Dạ em đã ghi lại, mai 9 giờ em gọi chị ạ.", booked) == ["schedule__callback"]
+    assert guard.claimed_without_tool("Dạ em đã ghi lại lịch, mai 8 giờ em gọi chị ạ.", booked) == []
+    # 12h form of a 22:00 booking is fine
+    assert guard.claimed_without_tool("Dạ em đã đặt lịch, 10 giờ tối nay em gọi ạ.", _callback_messages("2026-10-15T22:00")) == []
+    # "đã ghi lại" with no booking at all is now caught
+    assert guard.claimed_without_tool("Dạ em đã ghi lại rồi ạ.", []) == ["schedule__callback"]
+
+
+def _quotes(*pairs: tuple[str, int, bool]) -> list:
+    import json
+
+    from langchain_core.messages import ToolMessage
+
+    return [ToolMessage(json.dumps({"sku": sku, "final_price_vnd": price, "freeship": ship}), tool_call_id=f"q{i}",
+                        name="pricing__get_quote") for i, (sku, price, ship) in enumerate(pairs)]
+
+
+def test_freeship_must_follow_the_quotes():
+    from core.agent import guard
+
+    cheap = _quotes(("SKU-MB-HEAT", 490000, False))
+    # J086: a 500k threshold nobody has
+    assert guard.wrong_freeship("Dạ đơn này trên 500.000đ nên được miễn phí giao toàn quốc ạ.", cheap) == ["hứa miễn phí giao"]
+    assert guard.wrong_freeship("Dạ đơn từ 2 triệu thì được miễn phí giao ạ.", cheap) == []  # the real threshold, said as a condition
+    assert guard.wrong_freeship("Dạ máy hâm sữa Fatz giá 490.000đ, miễn phí giao tận nhà ạ.", cheap) == ["hứa miễn phí giao"]
+    assert guard.wrong_freeship("Dạ phí giao em báo khi lên đơn ạ.", cheap) == []
+    # J145: 690k jacket + 1.99M shoes = over 2 million
+    big = _quotes(("SKU-JK-WND", 690000, False), ("SKU-SN-TRK", 1990000, False))
+    assert guard.wrong_freeship("Dạ áo giá 690.000đ, không miễn phí giao ạ.", big) == ["nói không miễn phí giao"]
+    assert guard.wrong_freeship("Dạ đơn này miễn phí giao ạ.", big) == []
+    # no quote in the call: nothing to compare with
+    assert guard.wrong_freeship("Dạ miễn phí giao ạ.", []) == []

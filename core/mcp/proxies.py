@@ -84,8 +84,9 @@ class MemoryProxy:
     async def forgotten_on(self, customer_id: str) -> str | None:
         return (await self._c.call(self._s, "memory__forgotten_on", {"customer_id": customer_id}))["date"]
 
-    async def forget(self, customer_id: str, on: str) -> None:
-        await self._c.call(self._s, "memory__forget", {"customer_id": customer_id, "on": on})
+    async def forget(self, customer_id: str, on: str, key: str | None = None) -> int:
+        args = {"customer_id": customer_id, "on": on, "key": key}
+        return (await self._c.call(self._s, "memory__forget", args))["deleted"]
 
     async def new_customer_id(self, phone: str) -> str | None:
         return (await self._c.call(self._s, "memory__new_customer", {"phone": phone}))["customer_id"]
