@@ -3,7 +3,7 @@
   "sets": {
     "public": {
       "role": "fix",
-      "reason": "91 journey công khai (public, trước là dev), tập để sửa."
+      "reason": "114 journey công khai (public, trước là dev), tập để sửa; thêm 23 journey J110/J138/J146–J166 ngày 2026-11-21 (J142 loại vì phiên 1 timeout khi sinh). Ngoại lệ đã biết: J138 dùng khách C039, trùng khách với J039/J053 ở private_v2; người phụ trách vẫn duyệt J138 vào public ngày 2026-11-21, ghi ở split.json."
     },
     "private_v1": {
       "role": "used",
@@ -11,7 +11,7 @@
     },
     "private_v2": {
       "role": "used",
-      "reason": "Bản đóng băng 16/11 của tập cũ test_v1_1 (đã gộp làm một, 2026-11-20). test_v1_1 chạy ở các vòng loopfix / newcode / jev (15–16/11) khi đang sửa, nên tập này đã dùng để sửa."
+      "reason": "Bản đóng băng 16/11 của tập cũ test_v1_1 (đã gộp làm một, 2026-11-20), 40 kịch bản. test_v1_1 chạy ở các vòng loopfix / newcode / jev (15–16/11) khi đang sửa, nên tập này đã dùng để sửa."
     }
   }
 }

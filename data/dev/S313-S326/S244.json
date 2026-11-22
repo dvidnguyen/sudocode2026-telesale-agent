@@ -1,0 +1,158 @@
+{
+  "session_id": "S244",
+  "journey_id": "J110",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C022",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "nam",
+  "channel": "hotline",
+  "channel_identity": "0957990659",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-FAN-TWR",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 7,
+  "turns": [
+    {
+      "turn_id": "S244-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh có hỏi cái quạt tháp Xiaomi Tower Fan bên Facebook, mà em báo hết hàng rồi. Giờ anh muốn lấy cái quạt Panasonic F-409 em tư vấn, còn hàng hông?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S244-T002",
+      "speaker": "A",
+      "text": "Dạ hôm trước anh hỏi quạt tháp Xiaomi Tower Fan bên em hết hàng, em có tư vấn mẫu Panasonic F-409 ạ. Mẫu này giờ vẫn còn hàng, giá 2.450.000đ và đang được miễn phí giao hàng. Anh lấy luôn mẫu này không ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "in_stock": true,
+            "qty": 30
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-DC1",
+            "customer_phone": "0957990659",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-FAN-DC1",
+            "list_price_vnd": 2450000,
+            "final_price_vnd": 2450000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S244-T003",
+      "speaker": "C",
+      "text": "Ok em, lấy cái Panasonic F-409 đó. Giao về 12 Hoàng Diệu, phường 12, quận 4, TP.HCM nha. Thanh toán khi nhận luôn.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S244-T004",
+      "speaker": "A",
+      "text": "Dạ em đọc lại đơn: 1 quạt đứng DC inverter Panasonic F-409, giá 2.450.000đ, giao về 12 Hoàng Diệu, phường 12, quận 4, TP.HCM, thanh toán khi nhận hàng, dự kiến 1–2 ngày làm việc là tới ạ. Anh xác nhận giúp em đúng hết chưa ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S244-T005",
+      "speaker": "C",
+      "text": "Đúng rồi em, lên đơn cho anh luôn nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S244-T006",
+      "speaker": "A",
+      "text": "Dạ anh, đơn đã lên xong ạ, mã đơn OD600001, tổng 2.450.000đ, dự kiến giao thứ Năm 22/10. Vì đơn trên 2.000.000đ nên shop sẽ gọi xác nhận trước khi giao, anh chú ý điện thoại giúp em nhé.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0957990659",
+            "sku": "SKU-FAN-DC1",
+            "qty": 1,
+            "price_vnd": 2450000,
+            "payment": "COD",
+            "address": "12 Hoàng Diệu, phường 12, quận 4, TP.HCM",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600001",
+            "status": "created",
+            "total_vnd": 2450000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S244-T007",
+      "speaker": "C",
+      "text": "Ok cảm ơn em, anh chờ nhận hàng nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J110",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 7,
+    "ended_by": "customer"
+  }
+}

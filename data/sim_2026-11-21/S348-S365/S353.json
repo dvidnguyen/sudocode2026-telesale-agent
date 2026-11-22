@@ -1,0 +1,332 @@
+{
+  "session_id": "S353",
+  "journey_id": "J160",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C112",
+  "persona_id": "khach_mua_nhieu_mon",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0360199757",
+  "call_date": "2026-10-29",
+  "target_sku": "SKU-SN-TRK",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S353-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh có hỏi cái giày trekking HikePro size 42 màu xám với áo gió Windbreak và áo phao Warmly, anh muốn lấy lại 3 món đó. Giao về 66 Lê Thánh Tông, TP Buôn Ma Thuột, Đắk Lắk, anh trả tiền khi nhận nha. Thế tổng tiền là bao nhiêu tất cả?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S353-T002",
+      "speaker": "A",
+      "text": "Dạ hôm trước anh lấy 3 món HikePro size 42 màu xám, áo gió Windbreak và áo phao Warmly size L, định ghé shop lấy ạ. Giá hôm nay vẫn là 1.990.000đ cho HikePro, 690.000đ áo gió và 1.490.000đ áo phao, tổng 4.170.000đ, miễn phí giao hàng và miễn phí thu hộ. Em đọc lại đơn nhé: 3 món như trên, giao về 66 Lê Thánh Tông, TP Buôn Ma Thuột, Đắk Lắk, anh trả tiền khi nhận, dự kiến 3 đến 5 ngày làm việc — anh xác nhận giúp em là chốt đơn luôn ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-SN-TRK-42-XAM",
+            "on": "2026-10-29"
+          },
+          "result": {
+            "sku": "SKU-SN-TRK-42-XAM",
+            "in_stock": true,
+            "qty": 5
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-WND-L-DEN",
+            "on": "2026-10-29"
+          },
+          "result": {
+            "sku": "SKU-JK-WND-L-DEN",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-JK-DWN-L-DEN",
+            "on": "2026-10-29"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-L-DEN",
+            "in_stock": true,
+            "qty": 12
+          }
+        },
+        {
+          "name": "pricing.quote_order",
+          "args": {
+            "lines": [
+              {
+                "sku": "SKU-SN-TRK-42-XAM",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-JK-WND-L-DEN",
+                "qty": 1
+              },
+              {
+                "sku": "SKU-JK-DWN-L-DEN",
+                "qty": 1
+              }
+            ],
+            "customer_phone": "0360199757",
+            "address": "66 Lê Thánh Tông, TP Buôn Ma Thuột, Đắk Lắk",
+            "on": "2026-10-29"
+          },
+          "result": {
+            "units": [
+              {
+                "unit": 1,
+                "line": 0,
+                "sku": "SKU-SN-TRK-42-XAM",
+                "list_price_vnd": 1990000,
+                "final_price_vnd": 1990000,
+                "applied_promos": []
+              },
+              {
+                "unit": 2,
+                "line": 1,
+                "sku": "SKU-JK-WND-L-DEN",
+                "list_price_vnd": 690000,
+                "final_price_vnd": 690000,
+                "applied_promos": []
+              },
+              {
+                "unit": 3,
+                "line": 2,
+                "sku": "SKU-JK-DWN-L-DEN",
+                "list_price_vnd": 1490000,
+                "final_price_vnd": 1490000,
+                "applied_promos": []
+              }
+            ],
+            "lines": [
+              {
+                "sku": "SKU-SN-TRK-42-XAM",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1990000
+                ],
+                "line_total_vnd": 1990000
+              },
+              {
+                "sku": "SKU-JK-WND-L-DEN",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  690000
+                ],
+                "line_total_vnd": 690000
+              },
+              {
+                "sku": "SKU-JK-DWN-L-DEN",
+                "qty": 1,
+                "unit_prices_vnd": [
+                  1490000
+                ],
+                "line_total_vnd": 1490000
+              }
+            ],
+            "total_vnd": 4170000,
+            "order_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "freeship": true,
+            "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1."
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-SN-TRK-42-XAM",
+            "customer_phone": "0360199757",
+            "address": "66 Lê Thánh Tông, TP Buôn Ma Thuột, Đắk Lắk",
+            "basket_skus": [
+              "SKU-JK-WND-L-DEN",
+              "SKU-JK-DWN-L-DEN"
+            ],
+            "on": "2026-10-29"
+          },
+          "result": {
+            "sku": "SKU-SN-TRK-42-XAM",
+            "list_price_vnd": 1990000,
+            "final_price_vnd": 1990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-JK-WND-L-DEN",
+            "customer_phone": "0360199757",
+            "address": "66 Lê Thánh Tông, TP Buôn Ma Thuột, Đắk Lắk",
+            "basket_skus": [
+              "SKU-SN-TRK-42-XAM",
+              "SKU-JK-DWN-L-DEN"
+            ],
+            "on": "2026-10-29"
+          },
+          "result": {
+            "sku": "SKU-JK-WND-L-DEN",
+            "list_price_vnd": 690000,
+            "final_price_vnd": 690000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-JK-DWN-L-DEN",
+            "customer_phone": "0360199757",
+            "address": "66 Lê Thánh Tông, TP Buôn Ma Thuột, Đắk Lắk",
+            "basket_skus": [
+              "SKU-SN-TRK-42-XAM",
+              "SKU-JK-WND-L-DEN"
+            ],
+            "on": "2026-10-29"
+          },
+          "result": {
+            "sku": "SKU-JK-DWN-L-DEN",
+            "list_price_vnd": 1490000,
+            "final_price_vnd": 1490000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S353-T003",
+      "speaker": "C",
+      "text": "Ừ được, anh chốt 3 món đó nha. Giao đúng địa chỉ anh nói, trả tiền khi nhận luôn.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S353-T004",
+      "speaker": "A",
+      "text": "Dạ đơn của anh đã lên xong, mã đơn OD600010, tổng 4.170.000đ, dự kiến giao thứ Ba 3/11 ạ. Vì anh trả tiền khi nhận nên shop sẽ gọi xác nhận trước khi giao, anh để ý máy giúp em nhé.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0360199757",
+            "lines": [
+              {
+                "sku": "SKU-SN-TRK-42-XAM",
+                "qty": 1,
+                "price_vnd": 1990000
+              },
+              {
+                "sku": "SKU-JK-WND-L-DEN",
+                "qty": 1,
+                "price_vnd": 690000
+              },
+              {
+                "sku": "SKU-JK-DWN-L-DEN",
+                "qty": 1,
+                "price_vnd": 1490000
+              }
+            ],
+            "payment": "COD",
+            "address": "66 Lê Thánh Tông, TP Buôn Ma Thuột, Đắk Lắk",
+            "on": "2026-10-29"
+          },
+          "result": {
+            "order_id": "OD600010",
+            "status": "created",
+            "total_vnd": 4170000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-11-03"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S353-T005",
+      "speaker": "C",
+      "text": "Ok cảm ơn em, anh nhớ rồi. Thế anh còn cần thêm cái gì nữa không em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S353-T006",
+      "speaker": "A",
+      "text": "Dạ không cần gì thêm đâu anh, đơn đủ 3 món rồi ạ. Anh chỉ cần để ý máy để shop gọi xác nhận trước khi giao, hàng dự kiến tới thứ Ba 3/11. Nếu cần đổi size thì anh báo em trong 7 ngày kể từ lúc nhận nhé.",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "blocked stale price [4170000] (product not quoted again this session)",
+    "blocked customer turn repeating an earlier turn"
+  ],
+  "simulator_log": {
+    "scenario_id": "J160",
+    "call": "call_2",
+    "persona_id": "khach_mua_nhieu_mon",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chot_don",
+    "n_turns": 6,
+    "ended_by": "customer"
+  }
+}

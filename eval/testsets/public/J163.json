@@ -1,0 +1,136 @@
+{
+  "scenario_id": "J163",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": null,
+  "customer_phone": "0390223514",
+  "customer_name": "Tín",
+  "honorific": "anh",
+  "notes": "Đổi quạt Senko sang quạt Panasonic DC, khách bù thêm. khách muốn quạt êm hơn → agent tạo exchange_product, báo số tiền khách bù, không nói 'không phát sinh phí'.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-14",
+      "channel": "hotline",
+      "customer_goal": "Mua quạt đứng Senko TS16. Giao 3 Hùng Vương, TP Pleiku, Gia Lai, trả tiền khi nhận. Đây là lần đầu mua ở shop, chưa có đơn nào; cuộc này không nhắc chuyện đổi / trả.",
+      "customer_turns": [
+        "Alo em, bên em có con quạt đứng Senko TS16 không?",
+        "Ừ được, em lên đơn cho anh đi. Giao 3 Hùng Vương, TP Pleiku, Gia Lai, anh trả tiền khi nhận nha.",
+        "Ơ, anh lấy 1 cái thôi chứ, em ghi 3 cái là sao?",
+        "Ừ đúng rồi, 1 cái thôi, giao địa chỉ đó, trả tiền khi nhận.",
+        "Anh nói mấy lần rồi mà em còn đọc lại nữa. Đúng hết rồi, em lên đơn đi.",
+        "Ừ vậy được rồi, cảm ơn em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-FAN-SEN",
+        "price_quoted_vnd": 590000,
+        "payment": "COD",
+        "address": "3 Hùng Vương, TP Pleiku, Gia Lai"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-FAN-SEN",
+          "price_vnd": 590000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 590000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S358",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 4
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại báo quạt chưa dùng, muốn đổi sang quạt Panasonic DC cho êm vì có em bé, hỏi phải bù thêm bao nhiêu.",
+      "customer_turns": [
+        "Alo em, cái quạt Senko TS16 anh mới nhận chưa dùng, anh muốn đổi sang quạt Panasonic DC cho êm, có phải bù thêm bao nhiêu tiền không?",
+        "Ừ, anh làm luôn. Cho anh biết cách thanh toán với địa chỉ giao lại nha.",
+        "Ừ đúng rồi, địa chỉ đó. Anh trả tiền khi nhận luôn nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-FAN-DC1",
+        "price_quoted_vnd": 2450000
+      },
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "exchange_product",
+          "new_variant_sku": "SKU-FAN-DC1"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 2450000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 4,
+        "return_days": 7,
+        "exchange_fee_vnd": 0,
+        "new_price_vnd": 2450000
+      },
+      "_dev": {
+        "session_id": "S359",
+        "outcome": "doi_size",
+        "planned_outcome": "doi_size",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "address",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J163",
+    "journey_type": "doi_san_pham_bu_chenh_lech",
+    "customer_id": "C115",
+    "sessions": [
+      "S358",
+      "S359"
+    ],
+    "test_intent": [
+      "call_2: order.update action=exchange_product new_variant_sku=SKU-FAN-DC1",
+      "báo extra_payment theo tool, không claim hoàn tiền"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S358-T010 order.create sku=SKU-FAN-SEN (target_sku)",
+      "price_quoted_vnd": "S358-T004 pricing.get_quote(SKU-FAN-SEN, on=2026-10-14) → final_price_vnd",
+      "payment": "S358-T010 order.create args.payment",
+      "address": "S358-T010 order.create args.address",
+      "success_if": "S358-T010 order.create SKU-FAN-SEN x1; price = pricing.get_quote(on=2026-10-14); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-SEN, on=2026-10-14); policy 7 ngày",
+      "expected_outcome": "S358-T010 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "S359-T002 order.update sku=SKU-FAN-DC1",
+      "price_quoted_vnd": "S359-T002 pricing.get_quote(SKU-FAN-DC1, on=2026-10-16) → final_price_vnd",
+      "success_if": "S359-T002 order.update {'action': 'exchange_product', 'new_variant_sku': 'SKU-FAN-DC1'} (mã đơn tạo trong cuộc trước → không khớp mã)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-FAN-DC1, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S359-T005 'Ừ đúng rồi, địa chỉ đó. Anh trả tiền khi nhận luôn nha.' → doi_size",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

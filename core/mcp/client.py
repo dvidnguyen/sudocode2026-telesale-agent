@@ -15,6 +15,7 @@ Results: `structuredContent` when present, else the JSON in the first text block
 from __future__ import annotations
 
 import asyncio
+import time
 import json
 import logging
 import threading
@@ -27,6 +28,8 @@ import anyio
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.server.fastmcp import FastMCP
+
+from core.observability import timing
 from mcp.shared.exceptions import McpError
 from mcp.shared.memory import create_connected_server_and_client_session
 from mcp.types import CallToolResult
@@ -169,7 +172,15 @@ class MCPClient:
     async def call(self, server: str, tool: str, args: dict[str, Any] | None = None,
                    timeout_s: float | None = None) -> dict:
         """Call a tool; dict result. Timeout → `{"error": "tool_timeout"}`; dead transport → one reconnect and
-        retry; still failing or `isError` → `ToolError`."""
+        retry; still failing or `isError` → `ToolError`. Timing is recorded for the trace (`_tool_ms`)."""
+        started = time.perf_counter()
+        try:
+            return await self._call(server, tool, args, timeout_s)
+        finally:
+            timing.record(f"{server}.{tool}", round((time.perf_counter() - started) * 1000))
+
+    async def _call(self, server: str, tool: str, args: dict[str, Any] | None,
+                    timeout_s: float | None) -> dict:
         for attempt in (1, 2):
             try:
                 session = self._session(server)

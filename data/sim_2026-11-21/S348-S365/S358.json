@@ -1,0 +1,265 @@
+{
+  "session_id": "S358",
+  "journey_id": "J163",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C115",
+  "persona_id": "khach_da_mua_doi_size",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0390223514",
+  "call_date": "2026-10-14",
+  "target_sku": "SKU-FAN-SEN",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 11,
+  "turns": [
+    {
+      "turn_id": "S358-T001",
+      "speaker": "C",
+      "text": "Alo em, bên em có con quạt đứng Senko TS16 không?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S358-T002",
+      "speaker": "A",
+      "text": "Dạ bên em còn quạt đứng Senko TS16, giá 590.000đ, bảo hành 12 tháng ạ.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Senko TS16"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-FAN-SEN",
+                "name": "Quạt đứng Senko TS16",
+                "category": "gia-dung/quat",
+                "list_price_vnd": 590000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "on": "2026-10-14"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "in_stock": true,
+            "qty": 30
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S358-T003",
+      "speaker": "C",
+      "text": "Ừ được, em lên đơn cho anh đi. Giao 3 Hùng Vương, TP Pleiku, Gia Lai, anh trả tiền khi nhận nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S358-T004",
+      "speaker": "A",
+      "text": "Dạ đơn 3 quạt Senko TS16, tổng 1.770.000đ, giao về 3 Hùng Vương, TP Pleiku, Gia Lai, anh trả tiền khi nhận hàng đúng không ạ?",
+      "tool_calls": [
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "qty": 3,
+            "customer_phone": "0390223514",
+            "address": "3 Hùng Vương, TP Pleiku, Gia Lai",
+            "on": "2026-10-14"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "list_price_vnd": 590000,
+            "final_price_vnd": 590000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": false
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S358-T005",
+      "speaker": "C",
+      "text": "Ơ, anh lấy 1 cái thôi chứ, em ghi 3 cái là sao?",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "hình thức thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S358-T006",
+      "speaker": "A",
+      "text": "Dạ em ghi lại là anh lấy 1 quạt Senko TS16, giao về 3 Hùng Vương, TP Pleiku, Gia Lai, anh trả tiền khi nhận hàng đúng không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S358-T007",
+      "speaker": "C",
+      "text": "Ừ đúng rồi, 1 cái thôi, giao địa chỉ đó, trả tiền khi nhận.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S358-T008",
+      "speaker": "A",
+      "text": "Dạ em đọc lại đơn 1 quạt Senko TS16, giá 590.000đ, giao về 3 Hùng Vương, TP Pleiku, Gia Lai, anh thanh toán khi nhận hàng đúng không ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-FAN-SEN",
+            "on": "2026-10-14"
+          },
+          "result": {
+            "sku": "SKU-FAN-SEN",
+            "in_stock": true,
+            "qty": 30
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S358-T009",
+      "speaker": "C",
+      "text": "Anh nói mấy lần rồi mà em còn đọc lại nữa. Đúng hết rồi, em lên đơn đi.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "hình thức thanh toán",
+            "kind": "confirm"
+          },
+          {
+            "slot": "số lượng quạt",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S358-T010",
+      "speaker": "A",
+      "text": "Dạ cảm ơn anh, đơn hàng đã được tạo với mã OD600012, dự kiến giao vào ngày 19/10 ạ.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0390223514",
+            "sku": "SKU-FAN-SEN",
+            "qty": 1,
+            "price_vnd": 590000,
+            "address": "3 Hùng Vương, TP Pleiku, Gia Lai",
+            "payment": "COD",
+            "on": "2026-10-14"
+          },
+          "result": {
+            "order_id": "OD600012",
+            "status": "created",
+            "total_vnd": 590000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-19"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S358-T011",
+      "speaker": "C",
+      "text": "Ừ vậy được rồi, cảm ơn em nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [
+    "blocked total 1770000 (no sum of this session's quotes)",
+    "blocked agent reply repeating an earlier turn",
+    "blocked agent reply repeating an earlier turn",
+    "S358-T004: amount 1.770.000 not found in facts/tool results"
+  ],
+  "simulator_log": {
+    "scenario_id": "J163",
+    "call": "call_1",
+    "persona_id": "khach_da_mua_doi_size",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      3,
+      1,
+      1
+    ],
+    "outcome": "chot_don",
+    "n_turns": 11,
+    "ended_by": "customer"
+  }
+}

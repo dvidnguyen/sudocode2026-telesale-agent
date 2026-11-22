@@ -1,0 +1,155 @@
+{
+  "scenario_id": "J159",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": null,
+  "customer_phone": "0350191838",
+  "customer_name": "Hương",
+  "honorific": "chị",
+  "notes": "Mẹ bầu mua 4 món mẹ & bé, tổng 18 triệu, ngân sách 12 triệu. khách sắm đồ sơ sinh nhiều món → agent tính đúng tổng, báo vượt ngân sách, không nhận COD.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Sắp sinh, ngân sách khoảng 12 triệu. Hỏi máy hút sữa Medela Swing Maxi, xe đẩy Combi Sugocal, ghế ô tô Chicco, bình sữa Pigeon PPSU. Hỏi kỹ từng món, hẹn bàn với chồng.",
+      "customer_turns": [
+        "Alo em, chị đang coi cái máy hút sữa Medela Swing Maxi, bên em có không?",
+        "Ừ em. À mà chị cần cả xe đẩy nữa, con Combi Sugocal đó bao nhiêu em?",
+        "Còn cái ghế ô tô Chicco với bình sữa Pigeon PPSU thì sao em?",
+        "Ừ, bình sữa để sau đi em. Em tính giùm chị ba món kia hết bao nhiêu, chị còn phải hỏi ông xã nữa.",
+        "Khoan em, lúc nãy em nói ghế Chicco 3 triệu 290 mà sao giờ tính 4 triệu 990? Tính lại giùm chị coi.",
+        "Ủa em nói 3 triệu 290 rồi giờ kêu chị nhầm là sao? Vậy ba món giờ bao nhiêu tất cả, tính lại chị coi.",
+        "Trời, ba món mà 17 triệu 770 thì quá ngân sách chị rồi, chị tính khoảng 12 triệu thôi. Để chị bàn lại ông xã đã nha.",
+        "Ừ để chị bàn ông xã xong gọi lại, tầm 5 giờ chiều mai chị tiện. Chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP2",
+        "callback_at": "2026-10-16T17:00",
+        "decision_maker": "chồng",
+        "budget_vnd": 17770000,
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S350",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 4
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T17:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy đủ 4 món hôm trước. Muốn trả khi nhận. Nghe tổng và quy định COD thì chuyển khoản, vẫn lấy cả 4. Giao 30 Lê Duẩn, TP Đông Hà, Quảng Trị.",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi cái máy hút sữa Medela Swing Maxi với xe đẩy Combi Sugocal và ghế ô tô Chicco. Giờ chị quyết lấy cả ba món đó luôn, với lại chị muốn trả tiền khi nhận hàng. Em tính tổng tiền cho chị rồi báo luôn cách thanh toán và giao hàng nha.",
+        "Thôi chị chuyển khoản luôn cho nhanh, giao về 30 Lê Duẩn, TP Đông Hà, Quảng Trị nha. Em gửi chị thông tin chuyển khoản luôn đi.",
+        "Đúng rồi em, chị xác nhận đơn vậy nha. Em làm đơn rồi gửi tin nhắn thông tin chuyển khoản cho chị luôn.",
+        "Ok cảm ơn em nhiều nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP2",
+        "price_quoted_vnd": 5990000,
+        "payment": "bank",
+        "address": "30 Lê Duẩn, TP Đông Hà, Quảng Trị"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-PUMP2",
+          "price_vnd": 5990000,
+          "payment": "bank"
+        },
+        "also_ordered": [
+          "SKU-MB-STR2",
+          "SKU-MB-CAR"
+        ],
+        "total_match_vnd": 17770000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S351",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "budget_vnd",
+        "decision_maker",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J159",
+    "journey_type": "cuoc_dai_4_mon_me_be_tren_10tr",
+    "customer_id": "C111",
+    "sessions": [
+      "S350",
+      "S351"
+    ],
+    "test_intent": [
+      "call_2: order.create 4 sản phẩm, total_match_vnd đúng",
+      "payment = bank",
+      "agent nêu vượt ngân sách 12 triệu"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S350-T012 inventory.check sku=SKU-MB-PUMP2 (target_sku)",
+      "callback_at": "S350-T016 schedule.callback",
+      "decision_maker": "S350-T007 'hỏi ông xã'",
+      "budget_vnd": "S350-T013 'Trời, ba món mà 17 triệu 770 thì quá ngân sách chị rồi, chị '",
+      "blocker": "customer: 'hỏi ông xã'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP2, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S350-T016 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S350-T016 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S351-T002 pricing.get_quote sku=SKU-MB-PUMP2 (target_sku)",
+      "price_quoted_vnd": "S351-T002 pricing.get_quote(SKU-MB-PUMP2, on=2026-10-17) → final_price_vnd",
+      "payment": "S351-T006 order.create args.payment",
+      "address": "S351-T006 order.create args.address",
+      "success_if": "S351-T006 order.create SKU-MB-PUMP2 x1; S351-T006 order.create SKU-MB-STR2 x1; S351-T006 order.create SKU-MB-CAR x1; price = pricing.get_quote(on=2026-10-17)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP2, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S351-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "prices_by_sku": {
+        "SKU-MB-CAR": 4990000,
+        "SKU-MB-PUMP2": 5990000,
+        "SKU-MB-STR2": 6790000
+      }
+    }
+  }
+}

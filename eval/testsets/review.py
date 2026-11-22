@@ -35,14 +35,17 @@ def save_state(state: dict) -> None:
     os.replace(tmp, STATE)
 
 
+SETS = {**OUT, "report_v1": HERE / "report_v1"}  # the held-out set, reviewed after it is built
+
+
 def scenarios(set_name: str) -> list[dict]:
-    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(OUT[set_name].glob("J*.json"))]
+    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(SETS[set_name].glob("J*.json"))]
 
 
 def view() -> dict:
     state = load_state()
     sets = {}
-    for name in OUT:
+    for name in SETS:
         cards = []
         for scn in scenarios(name):
             h = spec_hash(scn)

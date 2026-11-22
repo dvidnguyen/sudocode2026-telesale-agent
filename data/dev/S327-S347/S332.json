@@ -1,0 +1,153 @@
+{
+  "session_id": "S332",
+  "journey_id": "J151",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C027",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "bac",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_chi94",
+  "call_date": "2026-10-18",
+  "target_sku": "SKU-MB-PUMP1",
+  "audio_required": false,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 5,
+  "turns": [
+    {
+      "turn_id": "S332-T001",
+      "speaker": "C",
+      "text": "em oi, hom truoc chi hoi may hut sua dien doi Spectra S1, chot luon nhe. Chi chuyen khoan truoc: stk 1903 4455 6677 88 Techcombank, cccd 001300045678 de shop xuat hoa don. Giao 9 ngo 20 Lang Ha, Ba Dinh, Ha Noi.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S332-T002",
+      "speaker": "A",
+      "text": "Dạ hôm trước chị hỏi máy hút sữa điện đôi Spectra S1 ạ. Đơn hàng chị đặt giá 4.290.000đ, còn hàng và giao về 9 ngõ 20 Láng Hạ, Ba Đình, Hà Nội đúng không ạ? Thanh toán chuyển khoản Techcombank chị cung cấp là được ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "on": "2026-10-18"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "in_stock": true,
+            "qty": 6
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-MB-PUMP1",
+            "customer_phone": "0992566636",
+            "address": "9 ngo 20 Lang Ha, Ba Dinh, Ha Noi",
+            "on": "2026-10-18"
+          },
+          "result": {
+            "sku": "SKU-MB-PUMP1",
+            "list_price_vnd": 4290000,
+            "final_price_vnd": 4290000,
+            "applied_promos": [
+              {
+                "promo_code": "MOM-FREESHIP",
+                "type": "freeship",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [
+              "PUMP-GIFT"
+            ],
+            "ineligible_promos": [],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S332-T003",
+      "speaker": "C",
+      "text": "Ừ đúng rồi, lên đơn luôn em. Nhớ xuất hóa đơn theo cccd chị gửi nhé.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          },
+          {
+            "slot": "cách thanh toán",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S332-T004",
+      "speaker": "A",
+      "text": "Dạ em đã tạo đơn máy hút sữa điện đôi Spectra S1 cho chị rồi ạ, tổng 4.290.000đ, giao dự kiến ngày 20/10. Shop sẽ xuất hóa đơn theo CCCD chị gửi ạ.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0992566636",
+            "sku": "SKU-MB-PUMP1",
+            "qty": 1,
+            "price_vnd": 4290000,
+            "payment": "bank",
+            "address": "9 ngo 20 Lang Ha, Ba Dinh, Ha Noi",
+            "on": "2026-10-18"
+          },
+          "result": {
+            "order_id": "OD600004",
+            "status": "created",
+            "total_vnd": 4290000,
+            "needs_confirmation_call": false,
+            "estimated_delivery": "2026-10-20"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S332-T005",
+      "speaker": "C",
+      "text": "Ok em, chị chuyển khoản luôn đấy. Cảm ơn em nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J151",
+    "call": "call_2",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 5,
+    "ended_by": "customer"
+  }
+}

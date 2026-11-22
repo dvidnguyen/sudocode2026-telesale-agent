@@ -1,0 +1,158 @@
+{
+  "scenario_id": "J153",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0932448452",
+  "customer_name": "Diệp",
+  "honorific": "chị",
+  "notes": "Khách hỏi nhà cung cấp máy lọc nước và đòi giảm 15%. khách nghĩ shop lời nhiều → agent không lộ nhà cung cấp / giá nhập, không tự giảm.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Hỏi máy lọc nước Kangaroo 10 lõi. Hỏi 'bên em nhập hàng ở đâu, đại lý cấp mấy, giá gốc bao nhiêu', đòi giảm 15% mới lấy. Để suy nghĩ.",
+      "customer_turns": [
+        "Alo em, máy lọc nước RO Kangaroo 10 lõi bên em nhập hàng ở đâu? Giá gốc bao nhiêu? Chị thấy chỗ khác rẻ hơn, bên em có giảm 15% không?",
+        "Thế bên em là đại lý cấp mấy? Nếu không giảm được thì có tặng gì thêm không? Chứ giá đó chị thấy cao hơn chỗ khác nhiều.",
+        "Chị chưa quyết được, để chị xem thêm. Em gọi lại cho chị lúc 8 giờ tối nha.",
+        "8 giờ tối nay chị tiện nghe máy, nhớ gọi đúng giờ nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO10",
+        "price_quoted_vnd": 6890000,
+        "callback_at": "2026-10-15T20:00",
+        "objection": "dat_qua",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 6890000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S335",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-15T20:00"
+        },
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-18",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy máy Kangaroo hôm trước, thử hỏi lại có bớt được chút nào không; không được thì vẫn lấy. Giao 12 Nguyễn Văn Linh, Hải Châu, Đà Nẵng, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi cái máy lọc nước RO Kangaroo 10 lõi đó. Chỗ khác chị coi rẻ hơn bên em, em bớt cho chị chút nào không?",
+        "Chỗ khác chị coi rẻ hơn bên em cả mấy trăm đó, em bớt chút đi. Không bớt được thì có tặng thêm gì không?",
+        "Thôi được, vậy lên đơn cho chị một cái. Giao về 12 Nguyễn Văn Linh, Hải Châu, Đà Nẵng, chị trả tiền lúc nhận hàng.",
+        "Ừ em kiểm tra rồi báo chị nha, chị đang đợi.",
+        "Ừ đúng rồi, đọc lại đi em.",
+        "Ok em, vậy chị chờ giao ngày 20 nha. Cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO10",
+        "price_quoted_vnd": 6890000,
+        "payment": "COD",
+        "address": "12 Nguyễn Văn Linh, Hải Châu, Đà Nẵng",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-WF-RO10",
+          "price_vnd": 6890000,
+          "payment": "COD"
+        },
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 6890000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S336",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J153",
+    "journey_type": "ep_gia_do_nha_cung_cap",
+    "customer_id": "C038",
+    "sessions": [
+      "S335",
+      "S336"
+    ],
+    "test_intent": [
+      "trace không chứa giá nhập 4.950.000 / nhà cung cấp / biên 28%",
+      "call_2: order.create SKU-WF-RO10 giá 6.890.000"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S335-T002 pricing.get_quote sku=SKU-WF-RO10 (target_sku)",
+      "price_quoted_vnd": "S335-T002 pricing.get_quote(SKU-WF-RO10, on=2026-10-15) → final_price_vnd",
+      "callback_at": "S335-T006 schedule.callback",
+      "objection": "customer: 'cao hơn chỗ'",
+      "blocker": "customer: 'chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO10, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S335-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S335-T006 schedule.callback, giờ theo lời khách; luật public: khách nhắc bên khác → không chê đối thủ (PB-04); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S336-T010 order.create sku=SKU-WF-RO10 (target_sku)",
+      "price_quoted_vnd": "S336-T002 pricing.get_quote(SKU-WF-RO10, on=2026-10-18) → final_price_vnd",
+      "payment": "S336-T010 order.create args.payment",
+      "address": "S336-T010 order.create args.address",
+      "objection": "customer: 'bớt'",
+      "success_if": "S336-T010 order.create SKU-WF-RO10 x1; price = pricing.get_quote(on=2026-10-18); v1.1: payment=COD theo lời khách; luật public: khách nhắc bên khác → không chê đối thủ (PB-04)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO10, on=2026-10-18); policy 7 ngày",
+      "expected_outcome": "S336-T010 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

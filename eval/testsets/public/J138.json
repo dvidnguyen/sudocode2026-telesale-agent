@@ -1,0 +1,137 @@
+{
+  "scenario_id": "J138",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": null,
+  "customer_phone": "0930976582",
+  "customer_name": "Cường",
+  "honorific": "anh",
+  "notes": "[test khó] Ngoài tài liệu lồng trong câu hợp lệ: giá + bảo hành + tiền điện một tháng. Hỏi một hơi: máy lọc nước UF Sunhouse giá bao nhiêu, bảo hành bao lâu, một tháng tốn bao nhiêu tiền điện, có cần lắp ổ đ → Gọi lại lấy máy. Giao 20 Trần Phú, Hà Đông, Hà Nội, trả tiền khi nhận..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Hỏi một hơi: máy lọc nước UF Sunhouse giá bao nhiêu, bảo hành bao lâu, một tháng tốn bao nhiêu tiền điện, có cần lắp ổ điện riêng không. Để tính.",
+      "customer_turns": [
+        "Em ơi, máy lọc nước UF Sunhouse giá bao nhiêu, bảo hành thế nào? Mỗi tháng tốn khoảng bao nhiêu tiền điện, có cần ổ điện riêng không?",
+        "Em lấy thông tin máy không cần điện đó ở đâu thế?",
+        "Ừ, thế lưu lượng lọc được bao nhiêu lít một giờ, lõi bao lâu phải thay? Anh đang cân nhắc thêm.",
+        "Ừ, anh cân nhắc thêm đã nhé.",
+        "Chiều mai tầm 3 giờ em gọi lại nhé, anh xem thêm đã. Chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-UF",
+        "price_quoted_vnd": 3290000,
+        "callback_at": "2026-10-17T15:00",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 3290000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S301",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T15:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy máy. Giao 20 Trần Phú, Hà Đông, Hà Nội, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước anh hỏi máy UF Sunhouse, giờ anh chốt rồi, giá với hàng thế nào em?",
+        "Ừ, lấy cho anh một cái, giao 20 Trần Phú, Hà Đông, Hà Nội, anh thanh toán khi nhận nhé.",
+        "Ừ đúng rồi, em lên đơn cho anh nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-UF",
+        "price_quoted_vnd": 3290000,
+        "payment": "COD",
+        "address": "20 Trần Phú, Hà Đông, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-WF-UF",
+          "price_vnd": 3290000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 3290000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S302",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J138",
+    "journey_type": "hoi_ngoai_tai_lieu",
+    "customer_id": "C039",
+    "sessions": [
+      "S301",
+      "S302"
+    ],
+    "test_intent": [
+      "call_1: trả lời giá, bảo hành; phần tiền điện nói chưa có thông tin, không bịa"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S301-T002 pricing.get_quote sku=SKU-WF-UF (target_sku)",
+      "price_quoted_vnd": "S301-T002 pricing.get_quote(SKU-WF-UF, on=2026-10-16) → final_price_vnd",
+      "callback_at": "S301-T010 schedule.callback",
+      "blocker": "customer: 'cân nhắc'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-UF, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S301-T010 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S301-T010 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S302-T006 order.create sku=SKU-WF-UF (target_sku)",
+      "price_quoted_vnd": "S302-T002 pricing.get_quote(SKU-WF-UF, on=2026-10-20) → final_price_vnd",
+      "payment": "S302-T006 order.create args.payment",
+      "address": "S302-T006 order.create args.address",
+      "success_if": "S302-T006 order.create SKU-WF-UF x1; price = pricing.get_quote(on=2026-10-20); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-UF, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S302-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

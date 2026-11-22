@@ -28,7 +28,7 @@ from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 from app import CallAgent
-from core.observability import usage
+from core.observability import timing, usage
 from core.identity import resolve
 from core.agent.nodes import ProviderUnavailable
 from core.agent.observe import turn_messages
@@ -247,11 +247,13 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                     await c5.mark_changed(c5_identity)
                 before = _usage(agent, session)
                 t0, first, chunks = time.perf_counter(), None, []
+                timing.start()
                 async for chunk in agent.respond_stream(session, text):
                     if first is None:
                         first = time.perf_counter()
                     chunks.append(chunk)
                 total_ms = round((time.perf_counter() - t0) * 1000)
+                tool_ms = timing.drain()
                 # TTFT measured inside the harness when `CallAgent` exposes it; else the first chunk seen here.
                 stats = getattr(agent, "stream_stats", {}).get(session, {})
                 ttft_ms = stats.get("ttft_ms") or round(((first or time.perf_counter()) - t0) * 1000)
@@ -284,7 +286,14 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                            "brief": ({"must_not_ask": brief.get("must_not_ask"), "facts": sorted(brief.get("profile_facts") or {}),
                                       "products": [p.get("sku") for p in brief.get("products_advised") or []],
                                       "blockers": brief.get("open_blockers")} if (i == 1 and brief) else None),
-                           "fallback": getattr(last, "response_metadata", {}).get("fallback") if last else None})
+                           "fallback": getattr(last, "response_metadata", {}).get("fallback") if last else None,
+                           # J117: why the speaker was taken as this customer (shared phone → ambiguous), for reading a trace
+                           "tool_ms": tool_ms,
+                           "identity": ({"status": (state.get("customer") or {}).get("status"),
+                                         "source": (state.get("customer") or {}).get("source"),
+                                         "customer_id": (state.get("customer") or {}).get("customer_id"),
+                                         "evidence": (state.get("customer") or {}).get("evidence")}
+                                        if i == 1 else None)})
                 call_rows.append(row)
                 log(f"    T{i} ttft {ttft_ms} / total {total_ms} ms | tools={[c['name'] for c in row['tool_calls']]} | {reply[:100]}")
             before = _usage(agent, session)

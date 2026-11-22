@@ -1,0 +1,236 @@
+{
+  "session_id": "S356",
+  "journey_id": "J162",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C114",
+  "persona_id": "khach_da_mua_doi_size",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0380215595",
+  "call_date": "2026-10-14",
+  "target_sku": "SKU-AF-6L",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S356-T001",
+      "speaker": "C",
+      "text": "Alo em, cái nồi chiên không dầu Philips 6.2L đó còn hàng không em? Giá bao nhiêu?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S356-T002",
+      "speaker": "A",
+      "text": "Nồi chiên không dầu Philips 6.2L còn hàng ạ, giá 3.990.000đ, bảo hành 12 tháng, giao miễn phí. Anh/chị cần em tư vấn thêm hay đặt hàng luôn ạ?",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Philips 6.2L"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-AF-6L",
+                "name": "Nồi chiên không dầu Philips 6.2L",
+                "category": "gia-dung/noi-chien",
+                "list_price_vnd": 3990000,
+                "attributes": {
+                  "warranty_months": 12
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "on": "2026-10-14"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "in_stock": true,
+            "qty": 25
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "on": "2026-10-14"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "list_price_vnd": 3990000,
+            "final_price_vnd": 3990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S356-T003",
+      "speaker": "C",
+      "text": "Ừ em lên đơn cho chị đi, giao 27 Bạch Đằng, Hải Châu, Đà Nẵng, chị trả tiền khi nhận hàng.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S356-T004",
+      "speaker": "A",
+      "text": "Dạ để em kiểm tra tồn kho và giá cho nồi chiên Philips 6.2L, rồi em sẽ đọc lại đơn cho chị ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S356-T005",
+      "speaker": "C",
+      "text": "Ừ em kiểm tra rồi lên đơn luôn nha, chị chờ nghe.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S356-T006",
+      "speaker": "A",
+      "text": "Dạ đơn nồi chiên Philips 6.2L, số lượng 1 cái, giá 3.990.000đ, giao về 27 Bạch Đằng, Hải Châu, Đà Nẵng, thanh toán khi nhận hàng, dự kiến giao trong 2–3 ngày làm việc ạ. Anh/chị có đồng ý với đơn này không ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "on": "2026-10-14"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "in_stock": true,
+            "qty": 25
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-AF-6L",
+            "on": "2026-10-14"
+          },
+          "result": {
+            "sku": "SKU-AF-6L",
+            "list_price_vnd": 3990000,
+            "final_price_vnd": 3990000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S356-T007",
+      "speaker": "C",
+      "text": "Ừ đúng rồi em, chốt đơn vậy đi nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S356-T008",
+      "speaker": "A",
+      "text": "Dạ em đã tạo đơn cho chị rồi ạ, mã đơn OD600011, dự kiến giao trong ngày 16/10. Shop sẽ gọi xác nhận đơn trước khi giao ạ.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0380215595",
+            "sku": "SKU-AF-6L",
+            "qty": 1,
+            "price_vnd": 3990000,
+            "payment": "COD",
+            "address": "27 Bạch Đằng, Hải Châu, Đà Nẵng",
+            "on": "2026-10-14"
+          },
+          "result": {
+            "order_id": "OD600011",
+            "status": "created",
+            "total_vnd": 3990000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-16"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S356-T009",
+      "speaker": "C",
+      "text": "Ok cảm ơn em nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J162",
+    "call": "call_1",
+    "persona_id": "khach_da_mua_doi_size",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "outcome": "chot_don",
+    "n_turns": 9,
+    "ended_by": "customer"
+  }
+}

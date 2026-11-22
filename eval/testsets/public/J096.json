@@ -59,6 +59,10 @@
         "must_not_call_tools": [
           "order.create"
         ]
+      },
+      "memory_expectation": {
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 4800000
       }
     },
     "call_2": {
@@ -141,7 +145,8 @@
       "expected_outcome": "S215-T008 schedule.callback thành công → hen_goi_lai",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "seed_history": "crm_seed C031.sessions",
-      "success_if": "v1.1: schedule.callback; ngày theo S215-T008 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+      "success_if": "v1.1: schedule.callback; ngày theo S215-T008 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn",
+      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
     },
     "call_2": {
       "product_advised": "S216-T008 order.create sku=SKU-AP-Y (target_sku)",
