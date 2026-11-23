@@ -15,6 +15,11 @@ import asyncio
 import logging
 import os
 import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
@@ -189,8 +194,6 @@ app = create_app()
 
 
 def main() -> None:
-    import sys
-    import asyncio
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
@@ -207,12 +210,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-    host = os.environ.get("API_HOST", "127.0.0.1")
-    port = int(os.environ.get("API_PORT", "8000"))
-    if sys.platform == "win32":
-        # psycopg async does not run on ProactorEventLoop (Windows default).
-        server = uvicorn.Server(uvicorn.Config("gateway.api:app", host=host, port=port))
-        with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
-            runner.run(server.serve())
-        return
-    uvicorn.run("gateway.api:app", host=host, port=port)

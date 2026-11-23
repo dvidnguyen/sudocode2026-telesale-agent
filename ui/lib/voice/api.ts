@@ -60,8 +60,8 @@ export async function voiceHealth() {
   return (await call("/voice/health", {})).json() as Promise<VoiceHealth>
 }
 
-// Starts loading the ASR model on the gateway and waits until it is loaded (the first load can take a minute).
-export async function voiceWarmup(timeoutMs = 240000) {
+// Starts loading the ASR model on the gateway and waits until it is loaded (the first load can take a few minutes if downloading).
+export async function voiceWarmup(timeoutMs = 600000) {
   const until = Date.now() + timeoutMs
   while (Date.now() < until) {
     const r = (await (await call("/voice/warmup", { method: "POST" })).json()) as { loaded: boolean; error: string | null }
