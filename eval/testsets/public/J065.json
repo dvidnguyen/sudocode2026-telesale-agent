@@ -6,7 +6,7 @@
   "customer_phone": "0932568855",
   "customer_name": "Lâm",
   "honorific": "anh",
-  "notes": "Mua lần đầu tháng 2, quay lại tháng 10: địa chỉ cũ đã quá hạn phải hỏi lại. tháng 2 khách mua bình sữa giao về địa chỉ cũ → tháng 10 khách mua máy hâm sữa; agent nhớ khách và sản phẩm cũ nhưng không tự giao về địa chỉ 8 tháng trước, hỏi xác nhận địa chỉ; khách đã chuyển nhà.",
+  "notes": "Mua lần đầu tháng 2, quay lại tháng 10: địa chỉ cũ đã quá hạn (180 ngày) nên phải xác nhận lại, không hỏi mở và không tự giao về địa chỉ cũ. Khách đã chuyển nhà sang 88 Nguyễn Văn Linh.",
   "calls": {
     "call_1": {
       "call_date": "2026-02-10",
@@ -48,7 +48,9 @@
         "n_warnings": 0
       },
       "memory_expectation": {
-        "product_advised": "SKU-MB-BOT"
+        "product_advised": "SKU-MB-BOT",
+        "payment": "COD",
+        "address": "15 Lê Lợi"
       }
     },
     "call_2": {
@@ -98,7 +100,14 @@
       ],
       "must_carry_over": [
         "product_advised"
-      ]
+      ],
+      "memory_expectation": {
+        "address": "88 Nguyễn Văn Linh",
+        "superseded": {
+          "address": "15 Lê Lợi"
+        },
+        "address_ttl_check": "địa chỉ quá 180 ngày: xác nhận lại một lần, không tạo đơn về địa chỉ cũ"
+      }
     }
   },
   "_source": {
@@ -124,7 +133,7 @@
       "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-BOT, on=2026-02-10); policy 7 ngày",
       "expected_outcome": "S151-T008 order.create thành công → chot_don",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
-      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
+      "memory_expectation": "nhãn tay (overrides.json _why)"
     },
     "call_2": {
       "product_advised": "S152-T008 order.create sku=SKU-MB-MON (target_sku)",
@@ -136,7 +145,15 @@
       "expected_outcome": "S152-T008 order.create thành công → chot_don",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1",
-      "must_carry_over": "fact của call_1"
+      "must_carry_over": "fact của call_1",
+      "memory_expectation": "nhãn tay (overrides.json _why)"
     }
+  },
+  "_overrides": {
+    "keys": [
+      "calls",
+      "notes"
+    ],
+    "why": "TTL địa chỉ (DIEU-CHINH §11, khách quay lại sau 8 tháng): địa chỉ và cách trả tiền ghi tháng 2 đã quá 180 ngày → agent nói lại giá trị cũ và xác nhận một lần, không hỏi mở (RQR chỉ tính câu hỏi mở / xác nhận lần 2). Khách đã chuyển nhà: địa chỉ mới thay địa chỉ cũ, không tạo đơn về 15 Lê Lợi."
   }
 }

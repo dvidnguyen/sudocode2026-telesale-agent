@@ -156,7 +156,7 @@ def test_split_is_30_test_32_dev_minus_excluded_and_disjoint(built):
     assert all(s["hard_case"] for j, s in test.items() if "J051" <= j <= "J062")
     assert sum(1 for s in test.values() if s["hard_case"]) == 22
     probed = [j for j, s in dev.items() if any("memory_expectation" in c for c in s["calls"].values())]
-    assert len(probed) == 31  # memory probes on ~27 % of dev only; the test set keeps BTC's public format
+    assert len(probed) == 32  # memory probes on ~28 % of dev (+ J035 shared phone 2026-11-24); test set keeps BTC format
     assert sum(1 for s in test.values() for c in s["calls"].values() if "memory_expectation" in c) == 4  # hand labels
     shared = {s["_source"]["customer_id"] for s in test.values()} & {s["_source"]["customer_id"] for s in dev.values()}
     # split.json exceptions: dev hard cases J074 (C016), J067 (C040); public J138 (C039) was approved for the public

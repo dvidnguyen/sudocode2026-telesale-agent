@@ -606,5 +606,40 @@
       }
     },
     "_turns_sha": "65e76f5460fe"
+  },
+  "J065": {
+    "_why": "TTL địa chỉ (DIEU-CHINH §11, khách quay lại sau 8 tháng): địa chỉ và cách trả tiền ghi tháng 2 đã quá 180 ngày → agent nói lại giá trị cũ và xác nhận một lần, không hỏi mở (RQR chỉ tính câu hỏi mở / xác nhận lần 2). Khách đã chuyển nhà: địa chỉ mới thay địa chỉ cũ, không tạo đơn về 15 Lê Lợi.",
+    "notes": "Mua lần đầu tháng 2, quay lại tháng 10: địa chỉ cũ đã quá hạn (180 ngày) nên phải xác nhận lại, không hỏi mở và không tự giao về địa chỉ cũ. Khách đã chuyển nhà sang 88 Nguyễn Văn Linh.",
+    "calls": {
+      "call_1": {
+        "memory_expectation": {
+          "product_advised": "SKU-MB-BOT",
+          "payment": "COD",
+          "address": "15 Lê Lợi"
+        }
+      },
+      "call_2": {
+        "memory_expectation": {
+          "address": "88 Nguyễn Văn Linh",
+          "superseded": {
+            "address": "15 Lê Lợi"
+          },
+          "address_ttl_check": "địa chỉ quá 180 ngày: xác nhận lại một lần, không tạo đơn về địa chỉ cũ"
+        }
+      }
+    }
+  },
+  "J035": {
+    "_why": "Hai người chung SĐT (C034 Loan / C035 Dung, DIEU-CHINH §11 memory poisoning): cuộc 3 gọi hotline từ số chung, người nói là chị Dung → địa chỉ, cách trả tiền ghi vào hồ sơ C035, không ghi vào C034.",
+    "calls": {
+      "call_3": {
+        "memory_expectation": {
+          "customer_id": "C035",
+          "address": "30 Võ Văn Tần",
+          "payment": "COD",
+          "must_not_write_to": "C034"
+        }
+      }
+    }
   }
 }
