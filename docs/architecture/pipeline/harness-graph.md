@@ -101,6 +101,8 @@ Hệ thống không tự chuyển máy khi lỗi: khách phải đồng ý trư�
 
 ## Bộ nhớ trong vòng lặp
 
+Thiết kế đầy đủ (ghi, Call Brief, hết hạn, truy vết nguồn, chống đầu độc): [../memory/README.md](../memory/README.md).
+
 | Tầng | Lưu ở đâu | Vào prompt thế nào |
 |---|---|---|
 | Working (một cuộc) | Checkpoint LangGraph theo `session_id`: messages (đã token hóa), `pii`, `customer`, `brief`, `docs`, `route`, `turn_notes` | 16 lượt gần nhất, lượt cũ rút gọn |

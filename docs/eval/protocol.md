@@ -24,6 +24,8 @@ Tên theo vai trò (đổi 2026-11-20): `public` = tập công khai để sửa 
 
 ### 2.1 Tập báo cáo mới (việc cần làm)
 
+> **Quyết định 2026-11-24: không làm.** Lượt báo cáo chính thức chạy trên `private_v2`, khi trình bày ghi rõ tập đã chạy ở các vòng sửa 15–16/11. Lý do: BTC chấm trên bộ test ẩn của BTC (`BTC-tra-loi-thac-mac-11-2026.docx`), tập báo cáo riêng chỉ là quy tắc nội bộ. Phần dưới giữ lại để tham khảo.
+
 Sinh khoảng 40 journey mới bằng simulator (seed mới, khách mới trong `data/new_customers.json`, phủ đủ 4 loại ca khó), đóng băng, rồi thêm vào `protocol.json` với `"role": "report"`. Từ đó:
 - Chạy **một lần mỗi đợt** (sau khi đóng băng agent của đợt), chỉ đọc số tổng.
 - Thất bại trên tập này **không** dùng để sửa. Muốn sửa thì lấy ca tương tự ở tập `dev`.

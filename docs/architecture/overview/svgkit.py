@@ -29,7 +29,7 @@ class Svg:
         )
 
     def title(self, label):
-        w = 24 + len(label) * 11.5
+        w = 36 + len(label) * 12.5
         self.add(
             f'<rect x="40" y="24" width="{w:.0f}" height="54" rx="27" fill="url(#grad)" stroke="{INK}" stroke-width="2"/>'
         )

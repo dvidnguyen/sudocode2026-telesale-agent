@@ -1,6 +1,6 @@
 # C.5 Cơ chế cải tiến theo thời gian: M1 và M2
 
-Tiêu chí 5 (13%): thu feedback thật, cải tiến không fine-tune model, người phụ trách kiểm soát, đo chênh lệch giữa hai vòng trên cùng tập test đóng băng. M1 xong trên dữ liệu giả lập (Knowledge Gap Loop); **vòng 0 / vòng 1 chính thức hoãn tới khi có tập báo cáo mới** (`report_v1`, [cách chạy](../../eval/how-to-run.md)).
+Tiêu chí 5 (13%): thu feedback thật, cải tiến không fine-tune model, người phụ trách kiểm soát, đo chênh lệch giữa hai vòng trên cùng tập test đóng băng. M1 xong trên dữ liệu giả lập (Knowledge Gap Loop); **vòng 0 / vòng 1 chính thức chạy trên `private_v2`** (quyết định 2026-11-24, không sinh `report_v1`; [cách chạy](../../eval/how-to-run.md)).
 
 Tài liệu liên quan: báo cáo chạy sạch từ đầu [2026-11-17](../../eval/reports/2026-11-17/c5-m1-eval-2026-11-17.md) (trước đó [2026-11-16](../../eval/reports/2026-11-16/c5-m1-eval-2026-11-16.md)); [nghiệp vụ raise và phân loại](c5-nghiep-vu-raise-va-phan-loai.md); [luồng hoạt động và feedback 3 tầng](c5-luong-hoat-dong-va-feedback.md) ([PDF](c5-luong-hoat-dong-va-feedback.pdf)).
 
