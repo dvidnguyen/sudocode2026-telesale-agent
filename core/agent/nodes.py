@@ -298,6 +298,8 @@ def make_retrieve(retriever: Retriever):
         # the customer named an order date: the harness says which policy version applies (code, not the model)
         note = version_note(query, docs, state.get("on"))
         retrieval = {"query": query, "chunk_ids": [d["chunk_id"] for d in fresh], "ms": getattr(retriever, "last_ms", None)}
+        if getattr(retriever, "last_withheld", None):  # ids only: the agent and the prompt never see internal chunks
+            retrieval["withheld"] = list(retriever.last_withheld)
         if note:
             retrieval["version_note"] = note
         return {"docs": docs, "retrieval": retrieval, "version_note": note}

@@ -94,7 +94,8 @@ def build_server(retrievers: dict[str, object] | None = None, meta_of: Callable[
 
     @mcp.tool(name="knowledge__search", annotations=READ)
     async def knowledge_search(query: str, variant: str | None = None) -> dict:
-        """Tìm đoạn chính sách / FAQ cho câu khách hỏi. Trả `docs` (chunk_id, source_file, title, text, score)."""
+        """Tìm đoạn chính sách / FAQ cho câu khách hỏi. Trả `docs` (chunk_id, source_file, title, text, score) và
+        `withheld` (mã đoạn nội bộ khớp câu hỏi nhưng không trả nội dung)."""
         name = variant or DEFAULT
         if name not in RETRIEVERS and name not in loaded:
             return {"docs": [], "error": "unknown_variant", "variant": name}
@@ -103,7 +104,8 @@ def build_server(retrievers: dict[str, object] | None = None, meta_of: Callable[
             docs = await retriever.search(query)
         except Exception as exc:  # QdrantRetriever already swallows its own errors; a fake may not
             return {"docs": [], "error": type(exc).__name__, "variant": name}
-        return {"docs": [dict(d) for d in docs], "variant": name, "ms": getattr(retriever, "last_ms", None)}
+        return {"docs": [dict(d) for d in docs], "variant": name, "ms": getattr(retriever, "last_ms", None),
+                "withheld": getattr(retriever, "last_withheld", [])}
 
     @mcp.tool(name="knowledge__candidates", annotations=READ)
     async def knowledge_candidates(query: str, variant: str | None = None, k: int = 12) -> dict:

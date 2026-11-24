@@ -11,7 +11,7 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 
 | Mục | Yêu cầu M2 của đề | Hiện trạng | Việc còn lại | Ưu tiên |
 |---|---|---|---|---|
-| C.1 Dữ liệu | ≥ 250 cuộc; audio ≥ 100 cuộc / 3 giờ; ≥ 20% audio nhiễu; ≥ 60 khách đa phiên (có khách ≥ 3 phiên); ≥ 30 khách đa kênh; 3 ngành, 3 miền; ≥ 100 SKU | Đếm ngày 24/11 (bảng ở nhóm 8): 308 cuộc; 202 cuộc audio / 3,04 giờ, giọng khách Bắc 59, Trung 77, Nam 66; 65 khách đa phiên (50 khách ≥ 3 phiên); 36 khách đa kênh; audio nhiễu 0%; 40 sản phẩm / 130 SKU tính cả biến thể | Audio nhiễu; hỏi BTC cách đếm SKU | Trung bình |
+| C.1 Dữ liệu | ≥ 250 cuộc; audio ≥ 100 cuộc / 3 giờ; ≥ 20% audio nhiễu; ≥ 60 khách đa phiên (có khách ≥ 3 phiên); ≥ 30 khách đa kênh; 3 ngành, 3 miền; ≥ 100 SKU | Đếm ngày 24/11 (bảng ở nhóm 8): 308 cuộc; 202 cuộc audio / 3,04 giờ, giọng khách Bắc 59, Trung 77, Nam 66; 65 khách đa phiên (50 khách ≥ 3 phiên); 36 khách đa kênh; audio nhiễu 45/202 cuộc (22,3%); 40 sản phẩm / 130 SKU tính cả biến thể | Không còn (catalog giữ nguyên, không sinh thêm SKU) | Xong |
 | C.1 Voice / ASR | WER/CER ≥ 20 file, chuẩn hóa số; diarization; từ điển sửa tên sản phẩm; audio nhiễu; streaming | ASR mặc định là **Whisper large-v3-turbo** kèm prompt theo domain (PR 54, 24/11); PhoWhisper-small là tùy chọn cho máy nhẹ. `core/speech` (ITN, lexicon), `core/normalization`, `core/voice/` | Đo lại Turbo đúng cấu hình đang chạy; diarization; audio nhiễu; WER SĐT (bộ audio chỉ có 1 SĐT) | Thấp |
 | C.1 Memory | Hết hạn theo thời gian, truy vết nguồn mỗi mẩu ký ức, chống đầu độc khi khách khai sai | Xong phần chính 2026-11-24: TTL quá hạn → xác nhận lại; `profile_facts.source` / `source_turn`; giá chỉ ghi từ tool; ca J065, J035, J167 ([báo cáo](../../eval/reports/2026-11-24/c1-memory.md)) | Ca TTL mà khách không tự nói địa chỉ (nhánh "xác nhận địa chỉ cũ" chưa chạy tới) | Cao → còn thấp |
 | C.2 Harness | Session Continuity nâng cao: phát hiện KM hết hạn / hàng hết rồi xử lý khéo; voice gần real-time (Call Brief ≤ 3 s, TTFA p95 ≤ 2,5 s, ≥ 2 phiên đồng thời) | Call Brief p95 0,85–1,3 s trong lượt đo; `voicestream` có tài liệu | Đo TTFA và 2 phiên đồng thời; ca KM hết hạn | Trung bình |
@@ -46,15 +46,15 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 - [ ] Video demo 5–8 phút (có kịch bản 2 cuộc gọi mục C.6) + slide ≤ 15
 
 ### 3. C.4 số đo còn thiếu ([báo cáo 24/11](../../eval/reports/2026-11-24/c4-m2-metrics.md))
-- [x] Recall@k RAG: @3 86,4%, @5 88,1% trên code hiện tại (`eval/reports/rag_answers_2026-11-24/`)
+- [x] Recall@k RAG: @3 89,8%, @5 94,9% (25/11, `eval/reports/rag_answers_2026-11-25/`)
 - [x] Tool-Call Accuracy: `eval/runners/tool_accuracy.py`, có trong `score.py` và dashboard; public 22/11: 91,0% vs baseline 85,2%
 - [x] Calls-to-Close: `reference_eval.py` tính, `score.py` in (1,9 cuộc / đơn trên public 22/11)
 - [~] Đồng thuận LLM-judge ↔ người: runner + phiếu 30 cặp xong (`eval/labels/judge_sample.json`); còn **người chấm phiếu** và chạy lại judge có tài liệu shop
 - [x] Simulator kiên nhẫn giảm dần: 8 quy tắc spec BTC; baseline 24/11 có 6/11 cuộc bị trừ kiên nhẫn
 - [ ] Đưa 5 số trên vào báo cáo chính thức `private_v2` (RQR… + TCA + Recall@k + judge κ)
 - [ ] Lượt simulator theo spec BTC: 3 seed cho cả hai cấu hình (24/11 mới chạy baseline 1 seed, 5 kịch bản)
-- [ ] Lỗi thấy khi đo: agent tự hẹn `schedule.callback` khi khách chỉ nói "để xem thêm" (J009, J038); đọc lại đơn thiếu thời gian giao (J07); câu chờ xưng "mình" (J06)
-- [ ] Recall restricted 20%: ghi chunk nội bộ đã chặn vào `retrieved_chunk_ids` (BTC tính vào recall)
+- [~] Lỗi thấy khi đo: J06 câu chờ xưng "mình" đã sửa; agent tự hẹn lịch (J009, J038) không tái hiện, bản sửa thử làm tệ hơn nên đã gỡ ([báo cáo 25/11](../../eval/reports/2026-11-25/c4-m2.md)); J07 đọc lại đơn thiếu thời gian giao **chưa sửa**
+- [x] Recall restricted 20% → 80%: ghi mã chunk nội bộ đã chặn ([báo cáo 25/11](../../eval/reports/2026-11-25/c4-m2.md))
 
 ### 4. C.5 Cải tiến
 - [ ] Vòng 0 / 1 chính thức trên `private_v2`
@@ -78,7 +78,7 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 
 ### 7. C.3 MCP
 - [x] 4 server (catalog, order, memory, knowledge), phân quyền đọc / ghi
-- [ ] Sửa dòng C.3 trong bảng [../m1/README.md](../m1/README.md) ("M2 thêm `mcp-order`, `mcp-knowledge`") thành đã xong 18/11
+- [x] Sửa dòng C.3 trong bảng [../m1/README.md](../m1/README.md) ("M2 thêm `mcp-order`, `mcp-knowledge`") thành đã xong 18/11
 
 ### 8. C.1 Dữ liệu / Voice (tốn công, để cuối)
 
@@ -90,15 +90,14 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 | ≥ 30 khách đa kênh | 36 | Đạt |
 | 3 ngành | gia dụng, thời trang, mẹ & bé (theo catalog) | Đạt |
 | 3 miền | giọng khách Bắc 59, Trung 77, Nam 66 cuộc | Đạt |
-| ≥ 20% audio nhiễu | 0% | **Thiếu** |
-| ≥ 100 SKU | 40 sản phẩm, 130 SKU bán được tính cả biến thể | Tùy cách đếm, chưa hỏi BTC |
+| ≥ 20% audio nhiễu | 45/202 (22,3%), `data/asr_team/noise.jsonl` | Đạt |
+| ≥ 100 SKU | 40 sản phẩm, 130 SKU bán được tính cả biến thể | **Giữ nguyên, không sinh thêm** (chốt 25/11) |
 
 Nguồn: `data/dev/*.jsonl`, `data/asr_team/manifest.jsonl`, `BTC-Data-Vong1-TEAMS/catalog/products.json` (script rời, chưa thành lệnh trong repo).
 
 - [x] Đếm số cuộc audio và tổng giờ; giọng miền Trung
-- [ ] Audio nhiễu ≥ 20%
-- [ ] Hỏi BTC cách đếm 100 SKU (sản phẩm hay biến thể)
-- [ ] Trích xuất M2: có `objection`; chưa thấy `sentiment`, cách xử lý phản đối, cam kết đã hứa trong `core`
+- [x] Audio nhiễu ≥ 20% (25/11): `simulator/audio/noise.py` tạo từ file sạch, không dùng ghi âm thật. Đường phố 24 cuộc (SNR 5 / 10 / 15 dB), sóng yếu 21 cuộc (băng điện thoại, mất gói). Nhiễu tổng hợp, chưa nghe thử bằng tai. Dựng lại: `PYTHONPATH=. python -m simulator.audio.noise`
+- [x] Trích xuất M2 (25/11, `core/memory/consolidate.py`): phản đối kèm cách xử lý, cam kết đã hứa (phải trích đúng lời agent), cảm xúc; lưu thành sự kiện cuộc gọi, hiện ở Dòng thời gian, không đưa vào prompt
 - [ ] Diarization: có đáp án `segments.json`, chưa có model tách
 - [ ] Streaming ASR: đang nhận dạng cả câu sau khi khách dừng nói (B.4)
 - [~] Bộ D01–D04: đã chấm (`data/asr_btc/runs/*/score.json`; PhoWhisper-small WER 13,4%, entity theo BTC 27,6%), chưa đưa vào báo cáo, chưa chấm với Turbo mặc định hiện tại; audio là TTS sạch của team

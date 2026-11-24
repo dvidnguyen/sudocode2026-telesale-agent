@@ -67,7 +67,7 @@ SYSTEM_PROMPT = FRAME + "\n# Luật nghiệp vụ (playbook " + PLAYBOOK_VERSION
 # Harness-side "let me check" (TTFT): when the customer's turn is one the agent will answer with a tool (price,
 # stock, order, booking...), the harness says one of these at once and drops the model's own filler. The model's
 # first-token latency (1–2.5 s) is the whole TTFT otherwise; a fixed sentence is what a human agent says too.
-FILLERS = ("Dạ, em kiểm tra ngay ạ.", "Dạ, em xem trên hệ thống chút ạ.", "Dạ, để em tra ngay cho mình ạ.",
+FILLERS = ("Dạ, em kiểm tra ngay ạ.", "Dạ, em xem trên hệ thống chút ạ.", "Dạ, để em tra ngay ạ.",
            "Dạ, em kiểm tra liền ạ.", "Dạ, em xem ngay đây ạ.")
 # Customer turns that almost always need a tool (price, stock, order, callback time, address, a product to look up):
 # the harness says a filler at once instead of waiting for the model's first token. Matched on folded text

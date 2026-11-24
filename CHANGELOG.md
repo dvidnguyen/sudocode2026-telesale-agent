@@ -16,6 +16,9 @@
 
 ## [Unreleased]
 
+- RAG: ids of internal chunks the search matched but withheld go to `retrieval.withheld`; `run_rag_qa.py` counts them (Recall@5 88.1 → 94.9%, `restricted` 20 → 80%). A filler no longer says "mình".
+- ASR dataset: 45/202 sessions have a noisy version (`simulator/audio/noise.py`, `data/asr_team/noise.jsonl`). End-of-call extraction keeps objections with their handling, quoted commitments and sentiment as episode events.
+
 - Copilot (C.6 M2): per-call mode where the agent drafts and a staff member sends; write tools (order, callback, handoff, data deletion) wait for approval (`core/agent/copilot.py`, `gateway/copilot_routes.py`, `ui/components/copilot/`). Replies are checked before sending by the guard and by policy rules with citations (`core/assist/`). The automatic graph and `run_eval` are unchanged.
 
 - `seed_history` follows BTC's answer (11/2026): `facts` is a list of `{field, value, as_of}` (the runner crashed on it before; dict still accepted), sessions load in date order and the newest `as_of` wins, `interest_sku` becomes a `product_advised` event, empty `facts` → address and room area taken from `summary`. Tests in `core/memory/tests/test_seed_history.py`.

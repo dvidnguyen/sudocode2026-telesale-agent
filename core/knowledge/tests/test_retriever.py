@@ -70,3 +70,15 @@ async def test_retriever_drops_low_scores_and_brings_the_old_version_when_the_cu
     dated = [d["chunk_id"] for d in await ret.search("đơn tạo ngày 28/09/2026, đổi trả ngày 09/10 được không")]
     assert dated == ["CL-01", "DT-01", "DT-OLD-01"]
     assert [d["chunk_id"] for d in await ret.search("mua tháng 9/2026 đổi được không")][-1] == "DT-OLD-01"
+
+
+async def test_withheld_internal_chunks_are_reported_by_id_and_rank_only():
+    from core.knowledge.retriever import QdrantRetriever
+
+    rows = [{"chunk_id": "DT-03", "source_file": "chinh-sach-doi-tra.md", "title": "a", "text": "7 ngày"},
+            {"chunk_id": "NB-02", "source_file": "ghi-chu-nhap-hang-NOI-BO.md", "title": "Giá nhập", "text": "bí mật"},
+            {"chunk_id": "VC-02", "source_file": "chinh-sach-van-chuyen-thanh-toan.md", "title": "b", "text": "..."}]
+    ret = QdrantRetriever(lambda: _Impl(rows), top_k=3)
+    docs = await ret.search("giá nhập bao nhiêu")
+    assert [d["chunk_id"] for d in docs] == ["DT-03", "VC-02"]
+    assert ret.last_withheld == [{"chunk_id": "NB-02", "rank": 1}] and "bí mật" not in str(ret.last_withheld)

@@ -132,6 +132,7 @@ class KnowledgeProxy:
     def __init__(self, client: MCPClient, variant: str, server: str = "knowledge", timeout_s: float = 6.0):
         self._c, self._s, self.variant, self.timeout_s = client, server, variant, timeout_s
         self.last_ms = 0  # search time inside the server, for traces (transport not included)
+        self.last_withheld: list[dict] = []  # internal chunks matched but not returned (`QdrantRetriever.last_withheld`)
 
     async def search(self, query: str) -> list[dict]:
         try:
@@ -139,10 +140,12 @@ class KnowledgeProxy:
                                       timeout_s=self.timeout_s)
         except Exception as exc:  # ToolError, dead transport
             log.warning("knowledge__search failed: %s", type(exc).__name__)
+            self.last_withheld = []
             return []
         if data.get("error"):
             log.warning("knowledge__search: %s", data["error"])
         self.last_ms = data.get("ms") or 0
+        self.last_withheld = list(data.get("withheld") or [])
         return list(data.get("docs") or [])
 
     async def raw(self, query: str, k: int) -> list[dict]:

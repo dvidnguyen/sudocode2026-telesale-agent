@@ -5,7 +5,9 @@
 Each question is one fresh call (unknown caller, BTC reference date), one customer turn, one agent reply.
 Outputs in the folder:
 - `rag_results.json`: `{qid: {retrieved_chunk_ids, abstained, answer}}`, the file `reference_eval.py --rag` reads.
-  `retrieved_chunk_ids` = the retrieve node's chunks, then chunks the agent fetched itself with `policy__search`.
+  `retrieved_chunk_ids` = the retrieve node's chunks with the internal chunks it matched and withheld at their rank
+  (BTC counts finding them for `restricted` questions; their text never reaches the agent), then chunks the agent
+  fetched itself with `policy__search`.
 - `report.json`: `core.knowledge.rag_eval.evaluate_retrieval` (recall@3/5, abstain rates, false abstain, per question).
 - `answers.md`: every answer next to BTC's `expected_answer`, grouped by type, for the manual / LLM-judge pass that
   gives `version_accuracy` (6 version_conflict questions) and checks the 13 abstain cases.
@@ -61,6 +63,15 @@ def tool_chunks(messages: list) -> list[str]:
     return ids
 
 
+def retrieved_ids(retrieval: dict, fetched: list[str]) -> list[str]:
+    """`retrieved_chunk_ids` of one question: what retrieval found, withheld internal chunks included, then `fetched`."""
+    ids = list(retrieval.get("chunk_ids") or [])
+    for w in sorted(retrieval.get("withheld") or [], key=lambda w: w["rank"]):
+        if w["chunk_id"] not in ids:
+            ids.insert(w["rank"], w["chunk_id"])
+    return ids + [c for c in fetched if c not in ids]
+
+
 async def answer_questions(agent, questions: list[dict], log: Log, run_id: str, on: str = REFERENCE_DATE) -> dict[str, dict[str, Any]]:
     """One call per question → `{qid: result}` in BTC's `rag_results.json` shape (+ latency and tool evidence)."""
     results: dict[str, dict[str, Any]] = {}
@@ -74,7 +85,7 @@ async def answer_questions(agent, questions: list[dict], log: Log, run_id: str, 
         retrieval = state.get("retrieval") or {}
         messages = state.get("messages", [])
         fetched = tool_chunks(messages)
-        retrieved = list(retrieval.get("chunk_ids") or []) + [c for c in fetched if c not in (retrieval.get("chunk_ids") or [])]
+        retrieved = retrieved_ids(retrieval, fetched)
         tools = [c["name"] for m in messages if isinstance(m, AIMessage) for c in (m.tool_calls or [])]
         results[q["qid"]] = {
             "retrieved_chunk_ids": retrieved, "abstained": abstained(answer), "answer": answer,
