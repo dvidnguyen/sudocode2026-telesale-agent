@@ -91,6 +91,23 @@ _NUM_RX = re.compile(r"(?<![\w])((?:(?:" + "|".join(sorted(_WORDS, key=len, reve
 # words that make a lone "năm" / "tư" a time or ordinal, not a number
 _NOT_A_NUMBER_BEFORE = re.compile(r"(cuối|đầu|hàng|mỗi|sang|qua|nửa|thứ|buổi|lớp|tháng|ngày)\s*$", re.IGNORECASE)
 _NOT_A_NUMBER_AFTER = re.compile(r"^\s*(nay|sau|ngoái|rồi|trước|tới|kia|học|mới|nhất|tư)\b", re.IGNORECASE)
+# place names that start with a number word ("Ba Đình", "Hai Bà Trưng"), also when ASR writes them lowercase
+_PLACE_AFTER = {
+    "ba": re.compile(r"^\s+(đình|vì|tri|bể|chẽ|tơ|đồn|láng)(?![\w])", re.IGNORECASE),
+    "hai": re.compile(r"^\s+bà\s+trưng(?![\w])", re.IGNORECASE),
+    "bảy": re.compile(r"^\s+hiền(?![\w])", re.IGNORECASE),
+    "năm": re.compile(r"^\s+căn(?![\w])", re.IGNORECASE),
+}
+_SENTENCE_START = re.compile(r"(^|[.!?:\n]\s*)$")
+_CAPITALIZED_NEXT = re.compile(r"^\s+[A-ZÀ-ỸĐ]")
+
+
+def _proper_name(phrase: str, before: str, after: str) -> bool:
+    """One number word that is part of a name: a known place, or capitalized mid-sentence before a capitalized word."""
+    word = phrase.lower()
+    if word in _PLACE_AFTER and _PLACE_AFTER[word].match(after):
+        return True
+    return phrase[0].isupper() and not _SENTENCE_START.search(before) and bool(_CAPITALIZED_NEXT.match(after))
 
 
 def _group_value(words: list[str]) -> int | None:
@@ -155,6 +172,8 @@ def _numbers(text: str) -> str:
             return phrase  # "9 triệu", "triệu" / "mươi" alone: the unit belongs to the digits before it
         before = text[:m.start()]
         after = text[m.end():]
+        if len(words) == 1 and _proper_name(phrase, before, after):
+            return phrase
         if words[0] in ("năm", "tư") and (_NOT_A_NUMBER_BEFORE.search(before) or (len(words) == 1)):
             return phrase
         if words[-1] in ("năm", "tư") and _NOT_A_NUMBER_AFTER.match(after):

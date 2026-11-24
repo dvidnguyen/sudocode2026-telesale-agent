@@ -45,6 +45,14 @@ def test_time_words_are_not_numbers():
     assert n("thứ năm em gọi, hai mươi lăm tháng mười") == "thứ năm em gọi, 25/10"  # date written by core.speech
 
 
+def test_place_names_with_number_words_are_kept():
+    assert n("giao về 25 Trần Phú, Ba Đình, Hà Nội") == "giao về 25 Trần Phú, Ba Đình, Hà Nội"
+    assert n("giao số 5 hai bà trưng hà nội") == "giao số 5 hai bà trưng hà nội"  # ASR lowercase
+    assert n("phường Bảy Hiền, Tân Bình") == "phường Bảy Hiền, Tân Bình"
+    assert n("chị lấy hai cái, giao Hai Bà Trưng") == "chị lấy 2 cái, giao Hai Bà Trưng"
+    assert n("Ba cái nhé em") == "3 cái nhé em"  # sentence start: still a number
+
+
 def test_units_and_idempotence():
     assert n("20 mét vuông, 25 m2, 12m²") == "20m2, 25m2, 12m2"
     for s in ("phòng hai mươi mét vuông ko shop", "giá bn, đc ko", "4 triệu 890", "[Hệ thống: khách đã nói xong]"):
