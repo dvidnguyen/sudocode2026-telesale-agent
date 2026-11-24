@@ -25,8 +25,8 @@ cp ui/.env.example ui/.env.local
 | Biến | Ghi chú |
 |---|---|
 | `HARNESS_PROVIDER` | `openai`, `deepseek` hoặc `vllm`: model cho agent, observer, extractor |
-| `OPENAI_API_KEY` / `DEEPSEEK_API_KEY` | key của provider đang dùng; model đặt bằng `OPENAI_MODEL` / `DEEPSEEK_MODEL` |
-| `OPENAI_MAX_OUTPUT_TOKENS` | không đặt cao hơn giới hạn output của model (gpt-4o-mini tối đa 16384), nếu không agent chỉ xin lỗi |
+| `OPENAI_API_KEY` / `DEEPSEEK_API_KEY` | key của provider đang dùng; model đặt bằng `OPENAI_MODEL` (mẫu `gpt-4o-mini`) / `DEEPSEEK_MODEL` |
+| `OPENAI_MAX_OUTPUT_TOKENS` | mẫu `4000`; gpt-4o-mini tối đa 16384, đặt cao hơn thì agent chỉ xin lỗi |
 | `HARNESS_POSTGRES_URI` | giá trị mẫu khớp `compose.yaml` |
 | `AUTH_JWT_SECRET` | chỉ khi chạy web UI: `openssl rand -hex 32`, chép cùng giá trị sang `ui/.env.local` |
 | `TYPESAFE_API_KEY`, `HARNESS_JUDGE` | tuỳ chọn: guard lớp 2 (Jev); mặc định tắt |
@@ -70,7 +70,7 @@ bash scripts/setup_voice.sh --yes
 bash scripts/run_voice.sh
 ```
 
-Mở `http://localhost:3000/call` (dùng `localhost`, đeo tai nghe), nhập SĐT, bấm Gọi. Mặc định GPU NVIDIA / Mac dùng Whisper large-v3-turbo kèm prompt theo domain, máy CPU dùng PhoWhisper-small (cấu hình ở `.env.voice`). Test riêng ASR hoặc TTS, đo độ trễ, xử lý lỗi: [docs/architecture/voice/voicestream/README.md](docs/architecture/voice/voicestream/README.md).
+Mở `http://localhost:3000/call` (dùng `localhost`, đeo tai nghe), nhập SĐT, bấm Gọi. Mọi profile (GPU NVIDIA, Mac, CPU) mặc định dùng Whisper large-v3-turbo kèm prompt theo domain (cấu hình ở `.env.voice`; máy CPU chạy chậm hơn). Test riêng ASR hoặc TTS, đo độ trễ, xử lý lỗi: [docs/architecture/voice/voicestream/README.md](docs/architecture/voice/voicestream/README.md).
 
 **3.5 Test:**
 

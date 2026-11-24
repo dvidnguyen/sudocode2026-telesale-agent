@@ -6,7 +6,7 @@
 #        bash scripts/setup_voice.sh [flags]         no questions (CI, scripts, re-runs)
 #   --profile        auto (detect) · gpu (NVIDIA) · mac (Apple Silicon) · cpu (no GPU) · cpu-low (weak CPU)
 #   --asr            whisper-turbo · phowhisper-small · phowhisper-medium
-#                    (whisper-turbo = openai/whisper-large-v3-turbo, the default on GPU / Apple Silicon; phowhisper-small = light, for CPU)
+#                    (whisper-turbo = openai/whisper-large-v3-turbo, the default for every profile; phowhisper-small = optional lighter model)
 #   --asr-model      any other ASR model: a Hugging Face repo id or a local folder (with --asr-backend)
 #   --asr-backend    whisper_turbo (Whisper large-v3-turbo) · phowhisper (other transformers Whisper checkpoints)
 #   --device         auto (CUDA, then Apple GPU, else CPU) · cpu · cuda
@@ -107,16 +107,16 @@ if [ "$INTERACTIVE" = 1 ]; then
   choose --no-other "1. Cấu hình máy:" "$d" \
     "gpu       — card NVIDIA: Whisper large-v3-turbo trên CUDA, VieNeu trên GPU" \
     "mac       — Apple Silicon: Whisper large-v3-turbo trên GPU Mac, VieNeu CPU" \
-    "cpu       — không GPU: PhoWhisper-small trên CPU, VieNeu CPU ($INT8)" \
-    "cpu-low   — máy yếu: PhoWhisper-small trên CPU, VieNeu CPU ($INT8)" \
+    "cpu       — không GPU: Whisper large-v3-turbo trên CPU (chậm hơn GPU), VieNeu CPU ($INT8)" \
+    "cpu-low   — máy yếu: Whisper large-v3-turbo trên CPU (chậm, ~1,6 GB RAM), VieNeu CPU ($INT8)" \
     "custom    — tự chọn từng phần (ASR, thiết bị, TTS, giọng; mỗi phần có Other để tự nhập)"
   PROFILE="$PICK"
   if [ "$PROFILE" = custom ]; then
     PROFILE="$DETECTED"
     echo
     choose "2. Model ASR:" 1 \
-      "whisper-turbo      — Whisper large-v3-turbo, mặc định trên GPU / Mac (~1,6 GB)" \
-      "phowhisper-small   — nhẹ, chạy được trên CPU (~0,9 GB)" \
+      "whisper-turbo      — Whisper large-v3-turbo, mặc định mọi profile (~1,6 GB)" \
+      "phowhisper-small   — tuỳ chọn nhẹ hơn nếu máy không chạy nổi turbo (~0,9 GB)" \
       "phowhisper-medium  — chính xác hơn, nặng hơn, nên có GPU (~3 GB)"
     if [ "$PICK_OTHER" = 1 ]; then
       ASR_MODEL="$PICK"
@@ -153,8 +153,8 @@ fi
 case "$PROFILE" in
   gpu)     P_ASR=whisper-turbo;    P_DEVICE=cuda; P_TTS_BACKEND=pytorch; P_PRECISION=fp32 ;;
   mac)     P_ASR=whisper-turbo;    P_DEVICE=auto; P_TTS_BACKEND=onnx;    P_PRECISION=fp32 ;;
-  cpu)     P_ASR=phowhisper-small; P_DEVICE=cpu;  P_TTS_BACKEND=onnx;    P_PRECISION=$INT8 ;;
-  cpu-low) P_ASR=phowhisper-small; P_DEVICE=cpu;  P_TTS_BACKEND=onnx;    P_PRECISION=$INT8 ;;
+  cpu)     P_ASR=whisper-turbo;    P_DEVICE=cpu;  P_TTS_BACKEND=onnx;    P_PRECISION=$INT8 ;;
+  cpu-low) P_ASR=whisper-turbo;    P_DEVICE=cpu;  P_TTS_BACKEND=onnx;    P_PRECISION=$INT8 ;;
   *) echo "--profile không hợp lệ: $PROFILE" >&2; exit 2 ;;
 esac
 [ -z "$ASR_MODEL" ] && ASR="${ASR:-$P_ASR}"

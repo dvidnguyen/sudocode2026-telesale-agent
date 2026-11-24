@@ -17,9 +17,9 @@
 ## [Unreleased]
 
 ### Changed
-- Voice / ASR: Whisper large-v3-turbo (`ASR_BACKEND=whisper_turbo`) là mặc định cho GPU NVIDIA và Apple Silicon, kèm prompt theo domain (`ASR_PROMPT_ENABLED=true`); máy CPU dùng PhoWhisper-small. Chuẩn hóa riêng cho Turbo ở `core/normalization/whisper_normalizer.py`; khớp tên sản phẩm chỉ bằng luật và từ điển, bỏ tầng so âm (`core/normalization/entity_matching/`, `HARNESS_PHONETIC_ENTITY_MATCHING`). Bỏ faster-whisper khỏi pipeline ASR.
+- Voice / ASR: Whisper large-v3-turbo (`ASR_BACKEND=whisper_turbo`) là mặc định cho mọi profile của `setup_voice.sh` (GPU NVIDIA, Apple Silicon, CPU), kèm prompt theo domain (`ASR_PROMPT_ENABLED=true`); PhoWhisper-small chỉ còn là tuỳ chọn nhẹ (`--asr phowhisper-small`). Chuẩn hóa riêng cho Turbo ở `core/normalization/whisper_normalizer.py`; khớp tên sản phẩm chỉ bằng luật và từ điển, bỏ tầng so âm (`core/normalization/entity_matching/`, `HARNESS_PHONETIC_ENTITY_MATCHING`). Bỏ faster-whisper khỏi pipeline ASR.
 - `scripts/setup_voice.sh`: thêm lựa chọn `whisper-turbo`, bỏ `whisper-small` / `whisper-base`, ghi `ASR_PROMPT_ENABLED=true` vào `.env.voice`.
-- `.env.example`: khối voice mặc định Whisper large-v3-turbo + `ASR_PROMPT_ENABLED=true`; phần LLM giữ như main. Lưu ý `OPENAI_MAX_OUTPUT_TOKENS` phải ≤ giới hạn output của model (gpt-4o-mini tối đa 16384, đặt cao hơn thì OpenAI trả 400 và agent chỉ xin lỗi).
+- `.env.example`: mặc định `HARNESS_PROVIDER=openai`, `OPENAI_MODEL=gpt-4o-mini`, `OPENAI_MAX_OUTPUT_TOKENS=4000` (gpt-4o-mini nhận tối đa 16384 token output, đặt 20000 thì OpenAI trả 400 và agent chỉ xin lỗi); khối voice mặc định Whisper large-v3-turbo + `ASR_PROMPT_ENABLED=true`. `gpt-4o-mini` thêm vào danh sách model mẫu (`core/llm/store.py`); mỗi máy chọn nó cho từng vai ở trang Models (cấu hình nằm trong DB).
 - README rút gọn theo thứ tự yêu cầu → cài đặt và env → chạy từng phần → lệnh theo đề BTC → link docs. Phần lệnh dài (vLLM, harness-chat, simulator, feedback M1, Knowledge Gap Loop) chuyển sang `docs/commands.md`.
 
 ### Fixed

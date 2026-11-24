@@ -15,7 +15,7 @@ Khách gọi bằng giọng nói trên web (`/call`), agent trả lời bằng g
 bash scripts/setup_voice.sh --yes
 ```
 
-Mặc định: GPU NVIDIA và Mac dùng Whisper large-v3-turbo + prompt theo domain (`ASR_PROMPT_ENABLED=true`), máy CPU dùng PhoWhisper-small. Đổi model: chạy lại script có cờ, hoặc sửa `.env.voice`.
+Mặc định mọi profile (GPU NVIDIA, Mac, CPU) dùng Whisper large-v3-turbo + prompt theo domain (`ASR_PROMPT_ENABLED=true`); máy CPU chạy chậm hơn, nếu không chạy nổi thì thêm `--asr phowhisper-small`. Đổi model: chạy lại script có cờ, hoặc sửa `.env.voice`.
 
 **Chạy cả cuộc gọi** (TTS :8011 → gateway :8000 → nạp ASR → UI :3000; Ctrl-C tắt hết, log ở `logs/voice/`):
 
