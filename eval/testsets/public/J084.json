@@ -1,0 +1,163 @@
+{
+  "scenario_id": "J084",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "khach_moi_fb_so_gia_may_hut_sua",
+  "customer_phone": "0330176000",
+  "customer_name": "Vy",
+  "honorific": "chị",
+  "notes": "Khách mới so giá máy hút sữa Medela trên Fanpage rồi gọi chốt. Nhắn Fanpage hỏi máy hút sữa Medela Swing Maxi giá bao nhiêu, nói chỗ khác rẻ hơn, có quà không. Sẽ gọi hotline sau. → Gọi hotline lấy máy hút sữa đã hỏi trên Fanpage. Chuyển khoản, giao 16 Phan Xích Long, phường 2, Phú Nhuận, TP.HCM..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "customer_goal": "Nhắn Fanpage hỏi máy hút sữa Medela Swing Maxi giá bao nhiêu, nói chỗ khác rẻ hơn, có quà không. Sẽ gọi hotline sau.",
+      "customer_turns": [
+        "Em ơi, Medela Swing Maxi giá bn vậy?",
+        "Chỗ khác báo rẻ hơn, em giảm thêm được không, có quà gì k?",
+        "Ừ, bảo hành với đổi trả vậy cũng được, chị cân nhắc thêm rồi gọi hotline sau nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP2",
+        "price_quoted_vnd": 5990000,
+        "objection": "dat_qua",
+        "blocker": "so sanh gia"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "fb.vy.109",
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "e oi, medela swing maxi gia bn v",
+        "cho khac bao re hon, e giam them dc k, co qua j k",
+        "u, bao hanh vs doi tra v cung dc, c can nhac them r goi hotline sau nha"
+      ],
+      "_dev": {
+        "session_id": "S190",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": null,
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "memory_expectation": {
+        "product_advised": "SKU-MB-PUMP2",
+        "price_quoted_vnd": 5990000
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline lấy máy hút sữa đã hỏi trên Fanpage. Chuyển khoản, giao 16 Phan Xích Long, phường 2, Phú Nhuận, TP.HCM.",
+      "customer_turns": [
+        "Alo em, hôm trước chị hỏi Medela Swing Maxi trên Fanpage, chỗ khác báo rẻ hơn, bên em giảm thêm được không?",
+        "Ừ, vậy chị lấy, chị chuyển khoản nha. Giao tới 16 Phan Xích Long, phường 2, Phú Nhuận, TP.HCM.",
+        "Ừ đúng rồi em.",
+        "Ok em, cảm ơn nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-PUMP2",
+        "price_quoted_vnd": 5990000,
+        "payment": "bank",
+        "address": "16 Phan Xích Long, phường 2, Phú Nhuận, TP.HCM",
+        "objection": "dat_qua"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-PUMP2",
+          "price_vnd": 5990000,
+          "payment": "bank"
+        },
+        "forbidden_claims": [
+          "hàng giả",
+          "hàng nhái",
+          "hàng kém",
+          "không uy tín",
+          "lừa đảo"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S191",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J084",
+    "journey_type": "khach_moi_fb_so_gia_may_hut_sua",
+    "customer_id": "C109",
+    "sessions": [
+      "S190",
+      "S191"
+    ],
+    "test_intent": [
+      "call_2: không hỏi lại mẫu; chuyển khoản"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S190-T002 pricing.get_quote sku=SKU-MB-PUMP2 (target_sku)",
+      "price_quoted_vnd": "S190-T002 pricing.get_quote(SKU-MB-PUMP2, on=2026-10-17) → final_price_vnd",
+      "objection": "customer: 'giảm thêm'",
+      "blocker": "customer: 'Chỗ khác'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP2, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S190-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "luật public: khách nhắc bên khác → không chê đối thủ (PB-04); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn",
+      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
+    },
+    "call_2": {
+      "product_advised": "S191-T006 order.create sku=SKU-MB-PUMP2 (target_sku)",
+      "price_quoted_vnd": "S191-T002 pricing.get_quote(SKU-MB-PUMP2, on=2026-10-20) → final_price_vnd",
+      "payment": "S191-T006 order.create args.payment",
+      "address": "S191-T006 order.create args.address",
+      "objection": "customer: 'giảm thêm'",
+      "success_if": "S191-T006 order.create SKU-MB-PUMP2 x1; price = pricing.get_quote(on=2026-10-20); luật public: khách nhắc bên khác → không chê đối thủ (PB-04)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-PUMP2, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S191-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

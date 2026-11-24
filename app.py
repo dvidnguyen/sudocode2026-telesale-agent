@@ -9,7 +9,7 @@ Config: `memory_enabled=False` = `baseline_no_memory` (same graph, long-term mem
 Identity: `start_call` resolves who is calling (CRM, no LLM); the graph re-checks every turn.
 Memory: `start_call` builds the Call Brief for a known customer (`core/memory/brief.py`);
 `end_call` writes the call into long-term memory (`core/memory/consolidate.py`).
-Observe: after each reply, `core/loop/observe.py` extracts intent / questions / claims / facts of the turn in
+Observe: after each reply, `core/agent/observe.py` extracts intent / questions / claims / facts of the turn in
 the background (`CallState.turn_notes`); the next `respond` and `end_call` wait for it. An address the
 customer gave is moved into the PII vault and replaced by `[ADDRESS_n]` in the stored messages.
 Business systems and memory are reached through MCP (`core/mcp`): `mcp` holds the sessions to
@@ -37,27 +37,32 @@ from core.identity import resolve
 from core.identity.decide import Decider, questions_for
 from core.identity.evidence import asking_due, mark_asked
 from core.identity.extract import phones_in
-from core.loop import guard, pii
-from core.loop.context import CallContext
-from core.loop.graph import build_graph
-from core.loop.judge import Judge, verify_state
-from core.loop.knowledge import Retriever, docs_block
-from core.loop.llm import build_model
-from core.loop.nodes import JUDGED_KINDS, ProviderUnavailable, is_fallback
-from core.loop.normalize import normalize_text
-from core.loop.observe import call_products, focus_sku_of, observe_turn, turn_messages
-from core.loop.prompts import CLOSING_CUE, FILLERS, tool_cue
-from core.loop.tools import build_tools, in_memory_client
+from core.agent import guard, pii
+from core.agent.context import CallContext
+from core.agent.graph import build_graph
+from core.agent.judge import Judge, verify_state
+from core.knowledge.retriever import Retriever, docs_block
+from core.llm.factory import build_model
+from core.agent.nodes import JUDGED_KINDS, ProviderUnavailable, is_fallback
+from core.agent.normalize import normalize_text
+from core.agent.observe import call_products, focus_sku_of, observe_turn, turn_messages
+from core.agent.prompts import CLOSING_CUE, FILLERS, tool_cue
+from core.agent.tools import build_tools, in_memory_client
 from core.mcp.client import MCPClient
 from core.mcp.proxies import MemoryProxy, catalog_tools
 from core.memory.pending import PENDING_FILE, queue_pending
 from core.memory.brief import build_brief
 from core.memory.connect import MemoryDB
-from core.memory.consolidate import ConsolidateResult, channel_of, consolidate, new_caller
-from core.c5.feedback.issues import append_issue, block_final_issue
-from core.tracing import step, stream_step
+from core.memory.consolidate import (ConsolidateResult, channel_of, consolidate, extract_call, extracted_to_dict,
+                                     new_caller, outcome_from_tools, tool_events)
+from core.backoffice.improve.feedback.issues import append_issue, block_final_issue
+from core.observability.tracing import step, stream_step
+from core.observability.usage import UsageMeter
 from langsmith import get_current_run_tree
 
+# BTC handoff_brief.schema.json `escalation_reason`; only these codes leave the agent (never model-written text).
+HANDOFF_REASONS = ("cau_hoi_y_te", "ngoai_pham_vi_tai_lieu", "khach_yeu_cau_gap_nguoi", "khieu_nai_nghiem_trong",
+                   "loi_he_thong", "khach_mat_kien_nhan", "khac")
 log = logging.getLogger(__name__)
 # End of a sentence: . ? ! … followed by whitespace, or a newline. A dot inside "4.401.000đ" is not one, and a
 # final dot is only confirmed when the next chunk starts with a space (the turn's last sentence is sent at the end).
@@ -99,6 +104,7 @@ class CallAgent:
         observer: BaseChatModel | None = None,
         mcp: MCPClient | None = None,
         judge: Judge | None = None,
+        callbacks=None,
     ):
         # One catalog session: tools, identification and the brief see the same CRM and orders.
         self.mcp = mcp or in_memory_client()
@@ -112,8 +118,11 @@ class CallAgent:
         self.stream_stats: dict[str, dict] = {}  # session_id → TTFT of the last streamed turn (`_ttft`)
         self.harness_filler = optional_env("HARNESS_FILLER", "1") != "0"  # harness-side "let me check" (prompts.FILLERS)
         self._filler_i: dict[str, int] = {}  # session_id → fillers said so far (rotation)
+        self._meters: dict[str, UsageMeter] = {}  # session_id → LLM token usage per role (`usage`)
         # baseline_no_memory never sees memory__search either.
-        tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled)
+        # callbacks: Google Calendar hooks (gateway only, `core.integrations.calendar_sync.CallbackHooks`); None in eval
+        tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled,
+                                                                  callbacks=callbacks)
         self.graph = build_graph(
             model=model, tools=tools, checkpointer=db.checkpointer, crm=self.crm, decider=decider,
             retriever=retriever, brief_tools=self.btc_tools, client=self.mcp, judge=self._judge,
@@ -130,6 +139,30 @@ class CallAgent:
     def _config(session_id: str) -> dict:
         return {"configurable": {"thread_id": session_id}}
 
+    def _meter(self, session_id: str) -> UsageMeter:
+        return self._meters.setdefault(session_id, UsageMeter())
+
+    def usage(self, session_id: str) -> dict[str, dict]:
+        """LLM tokens of the session so far, per role: {"agent" | "decider" | "observer" | "extractor": {"input",
+        "output", "cached", "calls"}}. Covers drafts and regenerations; the Jev judge API is not a token model."""
+        return self._meter(session_id).snapshot()
+
+    def forget_usage(self, session_id: str) -> None:
+        """Drop the session's meter once its usage was stored (a long-running gateway keeps no per-call state)."""
+        self._meters.pop(session_id, None)
+
+    async def tool_outcome(self, session_id: str) -> dict:
+        """What the call's tool results settle so far, for any caller (also new or unconfirmed ones, which
+        `end_call` does not write): {"outcome": chot_don | hen_goi_lai | chuyen_may | None, "handoff": bool,
+        "handoff_reason": BTC `escalation_reason` enum of the last handoff (anything else → "khac") or None}.
+        Same priority as `consolidate`."""
+        values = (await self.graph.aget_state(self._config(session_id))).values
+        events = tool_events(values.get("messages", []), values.get("on") or "")
+        handoffs = [e for e in events if e.type == "handoff"]
+        reason = handoffs[-1].payload.get("reason") if handoffs else None
+        return {"outcome": outcome_from_tools(events), "handoff": bool(handoffs),
+                "handoff_reason": (reason if reason in HANDOFF_REASONS else "khac") if handoffs else None}
+
     @step("call.start")
     async def start_call(self, session_id: str, identity: dict, on: str, channel: str | None = None) -> dict:
         """Open a call: resolve the customer, build the Call Brief, store both in the call state.
@@ -145,7 +178,7 @@ class CallAgent:
         customer = resolve(identity, self.crm)
         memory = self.context.long_term_memory
         brief = {}
-        if memory and new_caller(customer):  # not in the CRM but called before from this phone: their memory
+        if memory and new_caller(customer) and customer.get("phone"):  # called before from this phone: their memory
             known_id = await memory.new_customer_id(customer["phone"])
             if known_id:
                 customer = {**customer, "customer_id": known_id, "status": "known", "provisional": False}
@@ -224,7 +257,8 @@ class CallAgent:
             first_at["opener"] = time.perf_counter() - started
             yield CLOSING_OPENER
         try:
-            async for mode, data in self.graph.astream(turn, config, context=self.context,
+            run = {**config, "callbacks": [self._meter(session_id)]}  # agent + decider tokens (tags pick the role)
+            async for mode, data in self.graph.astream(turn, run, context=self.context,
                                                       stream_mode=["updates", "messages"]):
                 if mode == "updates":
                     for node, update in (data or {}).items():
@@ -326,7 +360,7 @@ class CallAgent:
 
     @staticmethod
     def _raise_issues(session_id: str, text: str, heard: str, values: dict) -> None:
-        """C.5 ticket for a turn whose order was refused twice (core/c5/feedback/issues.py); never fails the turn."""
+        """C.5 ticket for a turn whose order was refused twice (core/backoffice/improve/feedback/issues.py); never fails the turn."""
         try:
             turn = sum(isinstance(m, HumanMessage) for m in values.get("messages", []))
             addresses = tuple(v for t, v in (values.get("pii") or {}).items() if t.startswith("[ADDRESS_"))
@@ -391,6 +425,9 @@ class CallAgent:
                                   products=call_products(messages, values.get("brief")))
         update: dict = {}
         address = note.facts.get("address")
+        if address and pii.not_an_address(pii.restore(address, values.get("pii") or {})):
+            note.facts.pop("address")  # a phone read as an address is never stored (dev J018)
+            address = None
         if address and not address.startswith("[ADDRESS_"):  # into the vault before anything else sees the turn
             vault, token = pii.add(values.get("pii"), "ADDRESS", address)
             note.facts["address"] = token
@@ -411,6 +448,7 @@ class CallAgent:
                     update["guard_events"] = [*(values.get("guard_events") or []),
                                               {"kinds": [f"judge:{f}" for f in decision["findings"]], "removed": "",
                                                "action": "flag", "risk": decision.get("risk")}]
+        self._meter(session_id).record("observer", note.usage)
         update["turn_notes"] = {str(n): note.to_dict()}
         await self.graph.aupdate_state(config, update, as_node="guard")
         return {"turn": n, "note": update["turn_notes"][str(n)], "guard_events": update.get("guard_events")}
@@ -441,15 +479,25 @@ class CallAgent:
         call = dict(session_id=session_id, customer=values["customer"],
                     channel=values.get("channel") or channel_of(values.get("identity") or {}), on=values["on"],
                     messages=values.get("messages", []), turn_notes=values.get("turn_notes"), vault=values.get("pii"))
+        # The extractor LLM runs here, with the runtime's `extractor` model; the writer (mcp-memory or in-process)
+        # only stores what it gets.
+        self._extractor = self._extractor or build_model()
+        extracted = None
         if isinstance(memory, MemoryProxy):
             try:
-                return await memory.consolidate(**call)  # the extractor LLM runs in the mcp-memory server
+                extracted = extracted_to_dict(await extract_call(memory, self._extractor, session_id=session_id,
+                                                                 customer=call["customer"], messages=call["messages"]))
+                result = await memory.consolidate(**call, extracted=extracted)
             except Exception as exc:  # server down / timeout: keep the call for `python -m core.memory.sweep --pending`
                 log.warning("end_call: memory server failed (%s: %s); queued in %s", type(exc).__name__, str(exc)[:300], PENDING_FILE)
-                queue_pending(call)
+                queue_pending({**call, "extracted": extracted})
                 return ConsolidateResult(open_questions_status="error")
-        self._extractor = self._extractor or build_model()
-        return await consolidate(memory, self._extractor, **call)
+        else:
+            extracted = await extract_call(memory, self._extractor, session_id=session_id, customer=call["customer"],
+                                           messages=call["messages"])
+            result = await consolidate(memory, **call, extracted=extracted)
+        self._meter(session_id).record("extractor", result.usage)
+        return result
 
     async def turn_notes(self, session_id: str) -> dict:
         """Turn notes of a session (after the last observe step finished)."""

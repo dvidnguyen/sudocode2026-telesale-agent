@@ -3,7 +3,7 @@
 - Profile (`profile/`): durable facts; a new value supersedes the old one; TTL per key.
 - Episodic (`episodic/`): one row per call plus dated events (what happened, when).
 
-Short-term (per-call state) is the LangGraph checkpointer (`CallState` in `core/loop`).
+Short-term (per-call state) is the LangGraph checkpointer (`CallState` in `core/agent`).
 `connect.py`: `open_db()` opens both layers on one Postgres pool.
 """
 
@@ -19,9 +19,11 @@ class LongTermMemory:
         self.profile = ProfileStore(pool)
         self.episodes = EpisodeStore(pool)
 
-    async def forget(self, customer_id: str, on: str) -> None:
-        """Data deletion request (QT-06): delete profile facts and episodes, remember the request date."""
-        await self.profile.forget(customer_id)
+    async def forget(self, customer_id: str, on: str, key: str | None = None) -> int:
+        """Data deletion request (QT-06): delete one profile fact (`key`) or everything, and remember the request
+        date for a full deletion. Returns the number of profile facts deleted."""
+        if key is not None:
+            return await self.profile.forget(customer_id, key)
         await self.episodes.forget(customer_id)
         async with self.pool.connection() as conn:
             await conn.execute(
@@ -29,6 +31,7 @@ class LongTermMemory:
                 " ON CONFLICT (customer_id) DO UPDATE SET requested_on = EXCLUDED.requested_on",
                 (customer_id, on),
             )
+        return await self.profile.forget(customer_id)
 
     async def forgotten_on(self, customer_id: str) -> str | None:
         """Date of the customer's data deletion request, or None."""

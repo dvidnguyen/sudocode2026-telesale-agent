@@ -1,0 +1,138 @@
+{
+  "scenario_id": "J086",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": null,
+  "customer_phone": "0350191838",
+  "customer_name": "Hương",
+  "honorific": "chị",
+  "notes": "Khách mới hỏi máy hâm sữa và túi trữ sữa, hỏi chồng rồi chốt. Khách mới sinh em bé, hỏi máy hâm sữa Fatz 4 chức năng giá bao nhiêu và túi trữ sữa Sunmum. Để hỏi chồng. → Gọi lại lấy máy hâm sữa hôm trước và 2 hộp túi trữ sữa. Hỏi có miễn phí giao không. Giao 42 Trần Phú, phường Lộc Thọ, Nh.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Khách mới sinh em bé, hỏi máy hâm sữa Fatz 4 chức năng giá bao nhiêu và túi trữ sữa Sunmum. Để hỏi chồng.",
+      "customer_turns": [
+        "Em ơi, chị mới sinh, máy hâm sữa Fatz 4 chức năng với túi trữ sữa Sunmum giá bao nhiêu, máy chạy ban đêm có ồn không? Chị hỏi ông xã đã rồi tính nha.",
+        "Tối nay tầm 8 giờ em gọi lại chị nhé, chị hỏi ông xã đã."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-MON",
+        "callback_at": "2026-10-16T20:00",
+        "decision_maker": "chồng",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 490000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S195",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T20:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy máy hâm sữa hôm trước và 2 hộp túi trữ sữa. Hỏi có miễn phí giao không. Giao 42 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước chị hỏi máy hâm sữa Fatz đó. Chị muốn lấy máy với 2 hộp túi trữ sữa, shop giao có miễn phí không em?",
+        "Chị giao ở 42 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa, trả tiền khi nhận em nhé. Em kiểm tra giúp chị phí giao tới đó với.",
+        "Ừ, phí giao chị biết rồi; hôm nay máy với 2 hộp túi còn hàng không, tổng giá bao nhiêu em?",
+        "Ừ, chị lấy nha em, lên đơn giúp chị nhé.",
+        "Đúng rồi em, chị xác nhận đơn nha.",
+        "Ừ, cảm ơn em nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-MON",
+        "payment": "COD",
+        "address": "42 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-MON",
+          "price_vnd": 490000,
+          "payment": "COD"
+        },
+        "also_ordered": [
+          "SKU-MB-BAG"
+        ],
+        "total_match_vnd": 728000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 490000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S196",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 3
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J086",
+    "journey_type": "khach_moi_me_be",
+    "customer_id": "C111",
+    "sessions": [
+      "S195",
+      "S196"
+    ],
+    "test_intent": [
+      "call_2: tổng ≥ 500k freeship mẹ bé"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-MB-MON; agent nhắc 'Fatz'",
+      "callback_at": "S195-T004 schedule.callback",
+      "decision_maker": "S195-T001 'hỏi ông xã'",
+      "blocker": "customer: 'hỏi ông xã'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-MON, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S195-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S195-T004 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S196-T008 inventory.check sku=SKU-MB-MON (target_sku)",
+      "payment": "S196-T010 order.create args.payment",
+      "address": "S196-T010 order.create args.address",
+      "success_if": "S196-T010 order.create SKU-MB-MON x1; S196-T010 order.create SKU-MB-BAG x2; price = pricing.get_quote(on=2026-10-20); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-MON, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S196-T010 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

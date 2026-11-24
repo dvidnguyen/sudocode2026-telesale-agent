@@ -3,6 +3,8 @@
 No AI logic here: every endpoint wraps one `CallAgent` method. The gateway keeps a small in-memory registry of the
 calls it opened (who, when, the turns' quick trace rows, the end-of-call result) so the inbox and the Trace page
 can list them; the call state itself lives in the agent's checkpoint. Phones are shown to staff, never logged.
+Measurements of every call (channel, outcome, handoff, latency, guard, token usage; no phone, no text) also go to
+`OpsStore` for the Dashboard; a failed write is logged and never breaks the call.
 """
 
 from __future__ import annotations
@@ -22,8 +24,9 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from pydantic import BaseModel, Field
 
 from app import CallAgent
-from core.loop.observe import turn_messages
+from core.agent.observe import turn_messages
 from core.memory.consolidate import channel_of
+from core.observability.usage import cost_usd
 from gateway.c5_routes import propose_ui_gap, retire_ui_gaps, ui_call_identity
 from gateway.deps import optional_user
 
@@ -99,16 +102,52 @@ def _customer_public(customer: dict | None) -> dict | None:
     return {k: customer.get(k) for k in ("status", "customer_id", "name", "honorific") if customer.get(k) is not None}
 
 
+async def _record(request: Request, what: str, write) -> None:
+    """Run one `OpsStore` write when the store is open; a failure is logged, never raised into the call."""
+    ops = getattr(request.app.state, "ops", None)
+    if ops is None:
+        return
+    try:
+        await write(ops)
+    except Exception as exc:
+        log.warning("ops %s failed: %s", what, type(exc).__name__)
+
+
+def _usage_cost(request: Request, agent: CallAgent, session_id: str, info: dict) -> dict:
+    """Call-level usage so far (every LLM role) and its USD from each role's runtime model price."""
+    usage = agent.usage(session_id)
+    info["usage"], info["cost_usd"] = usage, cost_usd(usage, getattr(request.app.state, "role_prices", None) or {})
+    return usage
+
+
+async def _record_turn(request: Request, agent: CallAgent, session_id: str, info: dict, row: dict, values: dict) -> None:
+    """Call-level usage / cost and the turn's measurements into `OpsStore`; never raises."""
+    try:
+        usage = _usage_cost(request, agent, session_id, info)
+        settled = await agent.tool_outcome(session_id)
+    except Exception as exc:
+        log.warning("turn measurements failed: %s", type(exc).__name__)
+        return
+    who = values.get("customer") or {}
+    await _record(request, "turn", lambda ops: ops.turn(
+        session_id, turn=row["turn"], ttft_ms=row["ttft_ms"], ttft_content_ms=row.get("ttft_content_ms"),
+        total_ms=row["total_ms"], route=row["route"], tools=[c["name"] for c in row["tool_calls"]],
+        fallback=row["fallback"], guard_events=row["guard"], customer_id=who.get("customer_id"),
+        customer_status=who.get("status"), has_brief=bool(info.get("brief")), outcome=settled["outcome"],
+        handoff=settled["handoff"], handoff_reason=settled["handoff_reason"], usage=usage, cost_usd=info["cost_usd"]))
+
+
 def _summary(info: dict) -> dict:
     last = info["turns"][-1] if info["turns"] else None
-    costs = [t["cost_usd"] for t in info["turns"] if t.get("cost_usd") is not None]
-    info["cost_usd"] = round(sum(costs), 6) if costs else None
+    if "usage" not in info:  # no call-level usage yet: the agent-only per-turn costs
+        costs = [t["cost_usd"] for t in info["turns"] if t.get("cost_usd") is not None]
+        info["cost_usd"] = round(sum(costs), 6) if costs else None
     return {k: info[k] for k in ("session_id", "identity", "on", "channel", "started_at", "customer", "ended")} | {
         "n_turns": len(info["turns"]), "outcome": (info.get("result") or {}).get("outcome"),
         "has_brief": bool(info.get("brief")), "assignee": info.get("assignee"),
         "updated_at": last["at"] if last else info["started_at"],
         "last_text": (last["agent_text"] or last["customer_text"])[:120] if last else None,
-        "model": info.get("model"), "cost_usd": info["cost_usd"],
+        "model": info.get("model"), "cost_usd": info["cost_usd"], "usage": info.get("usage"),
         "tokens": {"input": sum((t.get("tokens") or {}).get("input", 0) for t in info["turns"]),
                    "output": sum((t.get("tokens") or {}).get("output", 0) for t in info["turns"])},
     }
@@ -191,6 +230,10 @@ async def start_call(body: StartBody, request: Request) -> dict:
     })
     info["brief"] = brief or {}
     info["customer"] = _customer_public(values.get("customer"))
+    customer = values.get("customer") or {}
+    await _record(request, "start", lambda ops: ops.start(
+        session_id, channel=info["channel"], customer_id=customer.get("customer_id"),
+        customer_status=customer.get("status"), has_brief=bool(info["brief"]), model=info["model"]))
     await _save_call(request, info)
     c5 = getattr(request.app.state, "c5", None)
     if c5 is not None:
@@ -257,6 +300,9 @@ async def turn(session_id: str, body: TurnBody, request: Request) -> StreamingRe
             if customer != info.get("customer"):  # identified mid-call: the UI refreshes the brief panel
                 info["customer"], info["brief"] = customer, values.get("brief") or info.get("brief") or {}
                 row["customer"], row["brief"] = customer, info["brief"]
+            # Measurements before `done`: the reply is already streamed, and a client that stops reading at `done`
+            # cannot cancel the write. A few ms on `done` only.
+            await _record_turn(request, agent, session_id, info, row, values)
             await _save_call(request, info)
             qa_store = getattr(request.app.state, "qa_store", None)
             if qa_store is not None:
@@ -353,7 +399,15 @@ async def end_call(session_id: str, request: Request) -> dict:
     info = registry(request).get(session_id)
     if not info:
         raise HTTPException(404, {"code": "not_found", "message": "không có cuộc gọi này"})
+    first_end = not info["ended"]
     result = await agent.end_call(session_id)
+    if first_end:  # usage is stored and dropped at the first end; end_call joined observe and ran the extractor
+        usage = _usage_cost(request, agent, session_id, info)
+        settled = await agent.tool_outcome(session_id)
+        await _record(request, "end", lambda ops: ops.end(
+            session_id, outcome=result.outcome or settled["outcome"], handoff=settled["handoff"],
+            handoff_reason=settled["handoff_reason"], usage=usage, cost_usd=info["cost_usd"]))
+        agent.forget_usage(session_id)
     out: dict = {
         "written": result.written, "deleted": result.deleted, "outcome": result.outcome, "summary_ok": result.summary_ok,
         "writes": result.writes, "events": result.events,

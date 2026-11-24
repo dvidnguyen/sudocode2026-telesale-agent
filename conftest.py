@@ -24,3 +24,10 @@ def event_loop_policy():
     if sys.platform == "win32":
         return asyncio.WindowsSelectorEventLoopPolicy()
     return asyncio.DefaultEventLoopPolicy()
+
+
+@pytest.fixture(autouse=True)
+def _clean_asr_env(monkeypatch):
+    """Tests ignore the developer's ASR_* variables (an earlier test may have loaded .env in the same run)."""
+    for name in [n for n in os.environ if n.startswith("ASR_")]:
+        monkeypatch.delenv(name, raising=False)

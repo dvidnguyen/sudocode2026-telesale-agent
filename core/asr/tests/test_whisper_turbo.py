@@ -3,7 +3,6 @@ from __future__ import annotations
 import wave
 from pathlib import Path
 from unittest.mock import MagicMock
-import pytest
 
 from core.asr.config import ASRConfig
 from core.asr.preprocessor import PreparedAudio

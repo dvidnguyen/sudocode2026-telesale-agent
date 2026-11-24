@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import Depends, HTTPException, Request
 
 from config.env import optional_env
-from core.auth import AccessClaims, AuthError, AuthService
+from core.backoffice.auth import AccessClaims, AuthError, AuthService
 
 ACCESS_COOKIE = "access"
 

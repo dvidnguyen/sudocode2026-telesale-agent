@@ -90,10 +90,10 @@ class LiveASR:
             if hasattr(transcriber, "config") and getattr(transcriber.config, "backend", "") in ("phowhisper", "whisper_turbo"):
                 transcriber.config = replace(transcriber.config, max_new_tokens=token_cap(seconds))
             result = self.service.transcribe(data)
-        self.loaded = True
         ms = round((time.perf_counter() - started) * 1000)
         if result.status != "success":
             return Heard("", ms, seconds, result.error.code if result.error else "asr_failed")
+        self.loaded = True
         return Heard(clean(result.raw_text or ""), ms, seconds)
 
     async def transcribe(self, wav: bytes) -> Heard:

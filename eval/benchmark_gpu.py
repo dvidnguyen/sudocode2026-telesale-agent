@@ -39,10 +39,6 @@ from core.speech.itn import itn
 from core.voice.asr import clean
 from core.asr.evaluation_standards import (
     evaluate_entity_slot,
-    calculate_wer_details,
-    calculate_cer_details,
-    normalize_raw,
-    normalize_full,
 )
 from simulator.audio.ground_truth import DEV_DIR, sku_by_term
 
@@ -215,9 +211,9 @@ def run_model_benchmark(
     gt_map: dict[str, Any],
     skus: dict[str, str],
 ) -> dict[str, Any]:
-    print(f"\n=======================================================")
+    print("\n=======================================================")
     print(f" Starting Benchmark: {model_key} ({model_id})")
-    print(f"=======================================================")
+    print("=======================================================")
 
     # Free memory
     gc.collect()
@@ -347,7 +343,7 @@ def aggregate_model_metrics(run_data: dict[str, Any]) -> dict[str, Any]:
         tot_ent_matches = sum(s["entity_matches"] for s in s_list)
 
         latencies = [s["inference_sec"] for s in s_list]
-        rtfs = [s["rtf"] for s in s_list]
+        [s["rtf"] for s in s_list]
         vrams = [s["peak_allocated_mb"] for s in s_list]
 
         eng_hits = sum(len(s["english_hits"]) for s in s_list)

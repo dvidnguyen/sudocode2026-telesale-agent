@@ -5,7 +5,7 @@ import json
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from core.loop.observe import focus_sku_of
+from core.agent.observe import focus_sku_of
 from core.memory.brief import _focus
 from core.memory.variants import is_accessory, named_products
 
@@ -52,7 +52,7 @@ async def test_named_product_without_quote_reaches_the_next_brief(pool):
 
     from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 
-    from core.loop.tools import load_btc_tools
+    from core.agent.tools import load_btc_tools
     from core.memory import LongTermMemory
     from core.memory.brief import build_brief
     from core.memory.consolidate import consolidate

@@ -9,9 +9,9 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
-from core.c5.knowledge_gap import _text
-from core.c5.store import lock_gap_id, mutation_lock
-from core.loop.pii import hide
+from core.backoffice.improve.knowledge_gap import _text
+from core.backoffice.improve.store import lock_gap_id, mutation_lock
+from core.agent.pii import hide
 from gateway.c5_routes import propose_ui_gap
 from gateway.deps import optional_user, supervisor_or_open
 from gateway.qa_tickets import QaTicketStore, TICKET_ID_RX

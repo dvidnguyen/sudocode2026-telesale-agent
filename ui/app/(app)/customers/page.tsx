@@ -1,5 +1,11 @@
-import { SectionPlaceholder } from "@/components/section-placeholder"
+import { Suspense } from "react"
+
+import { CustomersScreen } from "@/components/customers/customers-screen"
 
 export default function Page() {
-  return <SectionPlaceholder title="Khách hàng" />
+  return (
+    <Suspense>
+      <CustomersScreen />
+    </Suspense>
+  )
 }

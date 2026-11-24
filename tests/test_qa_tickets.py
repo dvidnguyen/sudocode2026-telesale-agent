@@ -16,7 +16,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from app import CallAgent
 from config.env import load_env_file, optional_env
 from core.identity.decide import FakeDecider
-from core.loop.knowledge import FakeRetriever
+from core.knowledge.retriever import FakeRetriever
 from core.memory.connect import MemoryDB
 from core.memory.consolidate import ConsolidateResult
 from gateway.api import create_app
@@ -241,12 +241,12 @@ def test_qa_tickets_lifecycle_m1_push_and_qt06(qa_client, monkeypatch):
         json={
             "decision": "mark_verified",
             "rationale": "Đã chạy lại golden set dev không tái phạm.",
-            "verified_golden_set": "eval/testsets/dev",
+            "verified_golden_set": "eval/testsets/public",
             "rollback_ref": "dda518c",
             "verification_note": "J069 passed 4/4 SKUs",
         },
     ).json()
-    assert t4["status"] == "verified" and t4["verified_golden_set"] == "eval/testsets/dev"
+    assert t4["status"] == "verified" and t4["verified_golden_set"] == "eval/testsets/public"
 
     # UI call guard_fallback + QT-06 scrub deletes session tickets
     started = client.post("/calls", json={"identity": {"phone": "0984726714"}}).json()

@@ -1,5 +1,5 @@
-import { SectionPlaceholder } from "@/components/section-placeholder"
+import { CallbacksScreen } from "@/components/callbacks/callbacks-screen"
 
 export default function Page() {
-  return <SectionPlaceholder title="Lịch gọi lại" />
+  return <CallbacksScreen />
 }

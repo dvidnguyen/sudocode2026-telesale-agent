@@ -1,5 +1,5 @@
-"""`mcp-catalog`: the shop's business systems as one MCP server — catalog, stock, pricing, CRM, orders,
-callbacks, handoff. Wraps BTC's reference `mock_tools.py` without changing its logic.
+"""`mcp-catalog`: the shop's business systems except orders — catalog, stock, pricing, CRM, callbacks, handoff.
+Orders are `mcp-order` (`mcp_servers/order`). Wraps BTC's reference `mock_tools.py` without changing its logic.
 
 Tool names follow `schemas/tools.schema.json` with `__` for `.` (MCP tool names avoid dots; the trace
 writer maps them back). Parameters are BTC's, including `on` (call date) and `customer_phone`: this server
@@ -7,18 +7,21 @@ has no notion of a call, the harness fills those in. Internal `_...` fields neve
 Business failures (out of stock, COD limit, bad input) come back as `{"error": ...}` in the result, not as
 MCP errors, so the agent can read them. `reset_state` is an admin tool for eval runs, never bound to the LLM.
 
+State (orders, promo use, callbacks, tickets) is shared with `mcp-order` through Postgres (`core/btc/state.py`) when
+`HARNESS_POSTGRES_URI` is set; in-process builds share one BTC module instead (`btc_servers`).
+
 Run: `python -m mcp_servers.catalog.server` (stdio).
 """
 
 from __future__ import annotations
 
 import logging
-from typing import Literal
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-from core.btc_tools import load_btc_tools, reset_state, strip_internal
+from core.btc.state import BtcStore, runner
+from core.btc.mock_tools import load_btc_tools, reset_state
 
 logging.basicConfig(level=logging.WARNING)  # stdio: keep stderr quiet
 READ = ToolAnnotations(readOnlyHint=True, idempotentHint=True)
@@ -26,16 +29,12 @@ WRITE = ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHin
 ADMIN = ToolAnnotations(title="admin", readOnlyHint=False, destructiveHint=True)
 
 
-def build_server(btc=None) -> FastMCP:
-    """FastMCP app over one BTC mock module (tests pass their own module to share state with a direct call)."""
+def build_server(btc=None, store: BtcStore | None = None) -> FastMCP:
+    """FastMCP app over one BTC mock module (tests pass their own module to share state with a direct call or with an
+    in-process `mcp-order`); `store` = the shared Postgres state (`None`: the module alone)."""
     btc = btc or load_btc_tools()
-    mcp = FastMCP("mcp-catalog", instructions="Shop business systems: catalog, stock, pricing, CRM, orders.")
-
-    def run(fn, **kwargs) -> dict:
-        try:
-            return strip_internal(fn(**kwargs))
-        except Exception as exc:  # bad input inside a BTC function: a business error, not a protocol error
-            return {"error": "tool_failed", "detail": f"{type(exc).__name__}: {exc}"}
+    mcp = FastMCP("mcp-catalog", instructions="Shop business systems: catalog, stock, pricing, CRM, callbacks, handoff.")
+    run = runner(btc, store)
 
     @mcp.tool(name="crm__get_customer", annotations=READ)
     def crm_get_customer(phone: str | None = None, zalo_id: str | None = None, fb_id: str | None = None) -> dict:
@@ -74,37 +73,18 @@ def build_server(btc=None) -> FastMCP:
         (BTC 11/2026). Dùng cho đơn từ 2 máy lọc không khí trở lên."""
         return run(btc.pricing_quote_order, lines=lines, on=on, customer_phone=customer_phone, address=address)
 
-    @mcp.tool(name="order__create", annotations=WRITE)
-    def order_create(
-        customer_phone: str, on: str, sku: str | None = None, qty: int = 1, price_vnd: int | None = None,
-        promo_code: str | None = None, payment: Literal["COD", "bank", "momo", "zalopay"] = "COD",
-        address: str | None = None, basket_skus: list[str] | None = None, lines: list[dict] | None = None,
-    ) -> dict:
-        """Tạo MỘT đơn: `sku + qty + price_vnd` (một sản phẩm) hoặc `lines=[{sku, qty, price_vnd}]` (nhiều dòng,
-        giá một máy từ pricing__quote_order). Lỗi nghiệp vụ: out_of_stock, price_mismatch (kèm expected_units),
-        cod_limit_exceeded."""
-        return run(btc.order_create, customer_phone=customer_phone, sku=sku, qty=qty, price_vnd=price_vnd,
-                   promo_code=promo_code, payment=payment, address=address, on=on, basket_skus=basket_skus,
-                   lines=lines)
-
-    @mcp.tool(name="order__status", annotations=READ)
-    def order_status(order_id: str | None = None, customer_phone: str | None = None) -> dict:
-        """Tra đơn theo mã đơn hoặc SĐT (đơn cũ trong CRM và đơn vừa tạo)."""
-        return run(btc.order_status, order_id=order_id, customer_phone=customer_phone)
-
-    @mcp.tool(name="order__update", annotations=WRITE)
-    def order_update(
-        order_id: str, action: Literal["exchange_size", "exchange_product", "return", "update_address"], on: str,
-        new_variant_sku: str | None = None, reason: str | None = None,
-    ) -> dict:
-        """Đổi size / sản phẩm, trả hàng hoặc sửa địa chỉ theo chính sách đổi trả."""
-        return run(btc.order_update, order_id=order_id, action=action, new_variant_sku=new_variant_sku,
-                   reason=reason, on=on)
-
     @mcp.tool(name="schedule__callback", annotations=WRITE)
-    def schedule_callback(customer_phone: str, callback_at: str, note: str | None = None) -> dict:
-        """Đặt lịch gọi lại (ISO 'YYYY-MM-DDTHH:MM'); rơi vào ngày nghỉ thì bị dời (`moved_from`)."""
-        return run(btc.schedule_callback, customer_phone=customer_phone, callback_at=callback_at, note=note)
+    def schedule_callback(customer_phone: str, callback_at: str, note: str | None = None,
+                          requested_at: str | None = None) -> dict:
+        """Đặt lịch gọi lại (ISO 'YYYY-MM-DDTHH:MM'); rơi vào ngày nghỉ / ngoài giờ thì bị dời (`moved_from`).
+        `requested_at`: giờ khách yêu cầu khi harness đã đổi sang khung làm việc; lưu làm `moved_from` để /callbacks
+        thấy lịch đã dời."""
+        def call() -> dict:
+            cb = btc.schedule_callback(customer_phone=customer_phone, callback_at=callback_at, note=note)
+            if requested_at and not cb.get("moved_from"):
+                cb["moved_from"] = requested_at  # mutated before BtcStore.around saves it
+            return cb
+        return run(call)
 
     @mcp.tool(name="handoff__transfer", annotations=WRITE)
     def handoff_transfer(brief: dict) -> dict:
@@ -113,14 +93,25 @@ def build_server(btc=None) -> FastMCP:
 
     @mcp.tool(name="reset_state", annotations=ADMIN)
     def reset_state_tool() -> dict:
-        """Admin: xoá đơn, lịch, ticket và KM 1 lần/khách đã dùng (đầu mỗi lần chạy eval)."""
-        reset_state(btc)
+        """Admin: xoá đơn, lịch, ticket và KM 1 lần/khách đã dùng (đầu mỗi lần chạy eval; cả phía mcp-order)."""
+        if store is not None:
+            store.reset(btc)
+        else:
+            reset_state(btc)
         return {"ok": True}
 
     return mcp
 
 
-mcp = build_server()
+def btc_servers(btc=None, store: BtcStore | None = None) -> dict[str, FastMCP]:
+    """`{"catalog", "order"}` on one BTC module: the in-process pair (tests, `in_memory_client`)."""
+    from mcp_servers.order.server import build_server as order_server
+
+    btc = btc or load_btc_tools()
+    return {"catalog": build_server(btc, store), "order": order_server(btc, store)}
+
+
+mcp = build_server(store=BtcStore.from_env())
 
 if __name__ == "__main__":
     mcp.run("stdio")

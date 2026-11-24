@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import csv
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -27,15 +26,10 @@ if str(ROOT) not in sys.path:
 from core.asr.evaluation_standards import (
     calculate_cer_details,
     calculate_wer_details,
-    canon_dialect,
     evaluate_entity_slot,
-    normalize_entity_value,
     normalize_full,
-    normalize_money_amount,
-    normalize_phone_number,
     normalize_raw,
 )
-from core.speech import normalize
 from core.speech.entities import extract_entities
 from core.speech.itn import itn
 from simulator.audio.ground_truth import DEV_DIR, sku_by_term

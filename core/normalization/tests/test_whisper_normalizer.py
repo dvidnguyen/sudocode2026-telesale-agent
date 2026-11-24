@@ -1,8 +1,7 @@
 """Unit tests for Whisper Turbo Text Normalizer."""
 
-import pytest
 
-from core.loop.normalize import normalize_text, normalize_text_whisper_turbo
+from core.agent.normalize import normalize_text
 from core.normalization.whisper_normalizer import (
     WhisperTurboNormalizer,
     normalize_whisper_turbo_text,

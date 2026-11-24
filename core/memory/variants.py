@@ -13,7 +13,7 @@ import re
 import unicodedata
 from functools import lru_cache
 
-from core.btc_tools import btc_dir
+from core.btc.mock_tools import btc_dir
 
 
 def fold(text: str | int | None) -> str:
@@ -34,6 +34,11 @@ def _variants() -> dict[str, dict]:
 def variant_of(sku: str | None) -> dict | None:
     """{"parent", "size", "color"} of a variant SKU, or None (not a variant)."""
     return _variants().get(sku or "")
+
+
+def variants_of(sku: str | None) -> list[str]:
+    """Variant SKUs of a parent product ([] for a variant or a product without variants)."""
+    return [v for v, info in _variants().items() if info["parent"] == sku]
 
 
 def matches(sku: str, size: str | None, color: str | None) -> bool:

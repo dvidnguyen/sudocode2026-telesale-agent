@@ -1,11 +1,12 @@
 """End-of-call consolidation: one finished call → episode, events and profile facts (long-term memory).
 
 - Tool events (`source="tool"`): read from the tool calls and results in the call, no LLM.
-- Turn notes (`core/loop/observe.py`, written after each reply): profile facts per turn with their source turn.
+- Turn notes (`core/agent/observe.py`, written after each reply): profile facts per turn with their source turn.
   Two values of one slot in the same call → the later one supersedes the earlier (customer changed their mind).
 - LLM events (`source="llm"`): one model call over the masked transcript → products still being considered
   (ranked, with a reason), blockers, open questions, summary, outcome; profile facts only for slots the turn
-  notes did not cover.
+  notes did not cover. The call runs on the agent side (`extract_call`, the runtime's `extractor` role); the
+  result reaches `consolidate` as `extracted`, so the writer (in-process or the `mcp-memory` server) needs no model.
 - Outcome: tool results decide first (order → chot_don, handoff → chuyen_may, callback → hen_goi_lai), the
   model only when no tool settled it.
 Returns `ConsolidateResult`: every write as `{"key", "value", "op": set | supersede | delete, "source",
@@ -21,16 +22,17 @@ import json
 import re
 import unicodedata
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 
+from core.observability import usage
 from core.identity.extract import mask
 from core.memory import LongTermMemory
 from core.memory import variants
 from core.memory.config import CALL_FACTS, OUTCOMES, MemoryConfig
-from core.tracing import step
+from core.observability.tracing import step
 
 NAMED_PRODUCTS_MAX = 2  # products named by the customer kept when nothing was quoted
 
@@ -50,8 +52,8 @@ VALID: dict[str, Callable[[str], bool]] = {
     "competitor_price_vnd": lambda v: v.isdigit() and int(v) >= 1000,
     "objection": lambda v: v in ("dat_qua", "so_gia", "can_hoi_nguoi_nha", "chua_can", "khong_tin", "khac"),
     "variant_sku": lambda v: v.upper().startswith("SKU-"),
-    "address": lambda v: v.startswith("[ADDRESS_") or (
-        len(v) >= 10 and (any(c.isdigit() for c in v) or any(w in v.lower().split() for w in ADDRESS_WORDS))),
+    "address": lambda v: not v.startswith("[PHONE") and not re.fullmatch(r"[\d\s.+()-]+", v) and (v.startswith("[ADDRESS_") or (
+        len(v) >= 10 and (any(c.isdigit() for c in v) or any(w in v.lower().split() for w in ADDRESS_WORDS)))),
 }
 
 
@@ -76,6 +78,7 @@ class ConsolidateResult:
     open_questions_status: str = "skipped"  # valid, missing, invalid, error, or skipped
     uncertain_cases: list[dict] | None = None  # optional C5 signals; validated by the consumer
     message_fingerprint: str | None = None
+    usage: dict | None = None  # extractor tokens (`core.observability.usage`); None when no model call was made
 
     def __bool__(self) -> bool:
         return self.written or self.deleted
@@ -97,7 +100,7 @@ EVENT_SLOTS = {
     "product_advised": (("sku", "product_advised"),),
     "price_quoted": (("price_quoted_vnd", "price_quoted_vnd"), ("promo_codes", "promo_code")),
     "order_created": (("order_id", "order_id"), ("sku", "variant_sku"), ("payment", "payment")),
-    "order_updated": (("new_variant_sku", "variant_sku"),),
+    "order_updated": (("new_variant_sku", "variant_sku"), ("price_quoted_vnd", "price_quoted_vnd")),
     "callback_scheduled": (("callback_at", "callback_at"),),
 }
 
@@ -136,6 +139,7 @@ class Extracted:
     open_questions: list[str] | None = None
     open_questions_status: str = "error"
     uncertain_cases: list[dict] | None = None
+    usage: dict | None = None  # tokens of the model call (`core.observability.usage.of_message`)
 
 
 def tool_calls(messages: list[BaseMessage]) -> list[tuple[int, str, dict, dict]]:
@@ -159,9 +163,16 @@ def tool_calls(messages: list[BaseMessage]) -> list[tuple[int, str, dict, dict]]
 def tool_events(messages: list[BaseMessage], on: str) -> list[Event]:
     """Events from successful tool results: quotes, orders, order changes, callbacks, handoffs."""
     events, advised = [], set()
+    unit_price: dict[str, int] = {}  # order_id → unit price seen in order__status / order__create results
     for turn, name, args, result in tool_calls(messages):
         if result.get("error"):
             continue
+        for o in result.get("orders") or [] if name == "order__status" else []:
+            if o.get("order_id") and isinstance(o.get("price_vnd"), int):
+                unit_price[o["order_id"]] = o["price_vnd"]
+        if name == "inventory__check" and result.get("sku") and result["sku"] not in advised:
+            advised.add(result["sku"])  # J145: a variant checked for stock is what the customer is considering
+            events.append(Event("product_advised", {"sku": result["sku"]}, turn))
         if name == "pricing__get_quote" and result.get("sku"):
             sku = result["sku"]
             if sku not in advised:
@@ -182,6 +193,10 @@ def tool_events(messages: list[BaseMessage], on: str) -> list[Event]:
             events.append(Event("order_updated", {
                 "order_id": args.get("order_id"), "action": args.get("action"),
                 "new_variant_sku": args.get("new_variant_sku"), "status": result.get("status"),
+                # the price of the new variant: the order's unit price plus the difference the tool returned (J091)
+                "price_quoted_vnd": (unit_price[args["order_id"]] + result["price_diff_vnd"]
+                                     if args.get("order_id") in unit_price and isinstance(result.get("price_diff_vnd"), int)
+                                     and args.get("action") in ("exchange_size", "exchange_product") else None),
             }, turn))
         elif name == "schedule__callback" and result.get("callback_id"):
             events.append(Event("callback_scheduled", {
@@ -328,11 +343,45 @@ async def extract(model: BaseChatModel, messages: list[BaseMessage], open_items:
               "agent": mask(reply.text, {}, [])} for n, customer, reply in final_replies(messages)]
     user = json.dumps({"earlier_open_items": earlier, "quoted": products, "transcript": transcript(messages),
                        "final_replies": final}, ensure_ascii=False)
+    reply = None
     try:
         reply = await model.ainvoke([SystemMessage(system), HumanMessage(user)])
-        return _parse(reply.text, config, {e["id"] for e in open_items}, {p["sku"] for p in products})
+        out = _parse(reply.text, config, {e["id"] for e in open_items}, {p["sku"] for p in products})
     except Exception:  # model error or bad JSON
-        return Extracted()
+        out = Extracted()
+    out.usage = usage.of_message(reply)
+    return out
+
+
+def skip_reason(customer: dict, messages: list[BaseMessage]) -> str | None:
+    """Why `consolidate` writes nothing the model is needed for: unconfirmed speaker or a deletion request."""
+    if not new_caller(customer) and (customer.get("status") != "known" or customer.get("provisional")):
+        return "not_known"
+    if any(name == DELETE_TOOL for _, name, _, _ in tool_calls(messages)):
+        return "delete"
+    return None
+
+
+async def extract_call(memory, model: BaseChatModel, *, session_id: str, customer: dict,
+                       messages: list[BaseMessage]) -> Extracted | None:
+    """End-of-call extraction on the agent side; None when `consolidate` will not need it (skipped, deletion
+    request, session already written). `memory`: `LongTermMemory` or `MemoryProxy` (reads only)."""
+    if skip_reason(customer, messages) or await memory.episodes.get(session_id) is not None:
+        return None
+    customer_id = customer.get("customer_id")
+    if new_caller(customer) and customer.get("source") == "phone":  # registered at write time; earlier calls from this phone keep their open items
+        customer_id = await memory.new_customer_id(customer["phone"]) or customer_id
+    open_items = await memory.episodes.open_items(customer_id) if customer_id else []
+    config = getattr(memory.profile, "config", None) or MemoryConfig()
+    return await extract(model, messages, open_items, config)
+
+
+def extracted_to_dict(extracted: Extracted | None) -> dict | None:
+    return None if extracted is None else asdict(extracted)
+
+
+def extracted_from_dict(data: dict | None) -> Extracted | None:
+    return None if data is None else Extracted(**{k: v for k, v in data.items() if k in Extracted.__dataclass_fields__})
 
 
 def channel_of(identity: dict) -> str:
@@ -375,24 +424,35 @@ async def _reconcile_variant(memory: LongTermMemory, session_id: str, variant_at
 
 
 def new_caller(customer: dict) -> bool:
-    """A caller the CRM does not know, identified only by the phone they called from (caller ID, not typed)."""
-    return customer.get("status") == "unknown" and bool(customer.get("phone")) and customer.get("source") == "phone"
+    """A caller the CRM does not know, identifiable from the call itself: the phone they called from, or the
+    Fanpage / Zalo account they wrote from (J084: a new customer asks on Fanpage first, then calls)."""
+    if customer.get("status") != "unknown":
+        return False
+    if customer.get("source") == "phone":
+        return bool(customer.get("phone"))
+    return customer.get("source") in ("fb_id", "zalo_id")
 
 
 @step("memory.consolidate", drop=("memory", "model", "messages"))
 async def consolidate(
-    memory: LongTermMemory, model: BaseChatModel, *, session_id: str, customer: dict, channel: str, on: str,
-    messages: list[BaseMessage], turn_notes: dict | None = None, vault: dict | None = None,
+    memory: LongTermMemory, model: BaseChatModel | None = None, *, session_id: str, customer: dict, channel: str,
+    on: str, messages: list[BaseMessage], turn_notes: dict | None = None, vault: dict | None = None,
+    extracted: Extracted | None = None,
 ) -> ConsolidateResult:
     """Write one call into long-term memory, or delete the customer's memory after a confirmed request (QT-06).
+
+    `extracted`: the agent-side extraction (`extract_call`). Without it, `model` extracts here (tests, scripts);
+    with neither, events and turn-note facts are written and the episode stays open for `core.memory.sweep`.
 
     `turn_notes`: `CallState.turn_notes` (facts per turn). `vault`: PII vault, so an `[ADDRESS_n]` token is
     stored and reported (writes list = BTC `memory_writes`) as the real address; messages keep the token.
     Falsy result when skipped (not a known customer, or already written).
     """
     result = ConsolidateResult()
-    if new_caller(customer):  # not in the CRM, called from one phone: kept under the id registered for that phone
-        customer = {**customer, "customer_id": await memory.register_new_customer(customer["phone"], customer["customer_id"], on)}
+    if new_caller(customer):
+        if customer.get("source") == "phone":
+            # not in the CRM, called from one phone: kept under the id registered for that phone
+            customer = {**customer, "customer_id": await memory.register_new_customer(customer["phone"], customer["customer_id"], on)}
     elif customer.get("status") != "known" or customer.get("provisional"):
         return result  # shared phone / unconfirmed speaker: nothing is written (no memory poisoning)
     customer_id = customer["customer_id"]
@@ -407,11 +467,13 @@ async def consolidate(
                               "customer_id": customer_id})
         return result
     open_items = await memory.episodes.open_items(customer_id)
-    extracted = await extract(model, messages, open_items, memory.profile.config)
+    if extracted is None:
+        extracted = await extract(model, messages, open_items, memory.profile.config) if model is not None else Extracted()
     result.open_questions = extracted.open_questions
     result.open_questions_status = extracted.open_questions_status
     result.uncertain_cases = extracted.uncertain_cases
     result.message_fingerprint = message_fingerprint(messages)
+    result.usage = extracted.usage
     events = tool_events(messages, on)
     source = lambda turn: f"{session_id}#turn{turn}" if turn is not None else f"{session_id}#end"  # noqa: E731
 

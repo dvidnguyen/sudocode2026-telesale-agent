@@ -1,8 +1,8 @@
-"""The only place that changes `state.customer`: decider answers → new customer (docs/architecture/identity.md §6.4).
+"""The only place that changes `state.customer`: decider answers → new customer (docs/architecture/identity/README.md §6.4).
 
 Safety rules (§11):
 - a known customer is never switched to another person (not checked per turn: BTC cases only need
-  shared phones and channel ids, docs/architecture/identity.md);
+  shared phones and channel ids, docs/architecture/identity/README.md);
 - a candidate is confirmed only at high confidence and only if still in the candidate list;
 - an unclear answer changes nothing: candidates and the provisional id are kept;
 - a failed decider call on a known customer sets `hint` (maybe not the owner) for that turn only;
@@ -81,7 +81,7 @@ async def identify_turn(
 ) -> tuple[Customer, dict]:
     """Apply one customer turn. Returns (customer, slot updates).
 
-    `vault`: PII vault of the call (`core/loop/pii.py`); the text then carries `[PHONE_n]` tokens and the
+    `vault`: PII vault of the call (`core/agent/pii.py`); the text then carries `[PHONE_n]` tokens and the
     phones come from the vault. Without a vault the phones are read from the raw text.
     """
     check_asked = asking_due(customer, turn)
@@ -233,8 +233,13 @@ class _Turn:
     def ambiguous(self) -> Customer:
         labels = labels_for(self.c)
         new: Customer = {**self.c, "hint": None}
+        # The speaker question is the reliable one (bench: 100% vs 79% for denied_*): when it names a candidate at
+        # CONFIRM, a denial of that same person contradicts it and is ignored (dev J117 c2: "Chị Dung đây em" came
+        # back speaker B 1.0 with denied_A and denied_B both yes, every candidate was ruled out and the Call Brief lost).
+        named = self.ans("speaker")
+        picked = named.answer if named.answer in labels and named.p >= CONFIRM else None
         for label, c in labels.items():
-            if self.ans(f"denied_{label}").p >= RULE_OUT:
+            if label != picked and self.ans(f"denied_{label}").p >= RULE_OUT:
                 new = self.log({**new, "ruled_out": _exclude(new.get("ruled_out", []), [c])},
                                f"denied_{label}", "ruled_out")
         out = {c["customer_id"] for c in new.get("ruled_out", [])}

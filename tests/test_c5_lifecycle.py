@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
-from core.c5 import C5Pipeline, CallIdentity
+from core.backoffice.improve import C5Pipeline, CallIdentity
 from core.memory.consolidate import ConsolidateResult
 
 
@@ -117,8 +117,8 @@ async def test_restart_recovers_processing_and_retry_uses_same_revision():
 async def test_candidate_cli_exposes_review_gate_and_history(monkeypatch, capsys):
     import json
     import sys
-    from core.c5.__main__ import main
-    from core.c5.knowledge_gap import review
+    from core.backoffice.improve.__main__ import main
+    from core.backoffice.improve.knowledge_gap import review
 
     call = _identity()
     pipeline = await C5Pipeline.open(synthetic_authorized=True)
@@ -228,7 +228,7 @@ async def test_c4_failure_hands_off_checkpoint_before_teardown(failure):
 
 @pytest.mark.parametrize("failure", ["respond", "end"])
 async def test_gateway_failure_hands_off_checkpoint_before_teardown(tmp_path, monkeypatch, failure):
-    import core.c5
+    import core.backoffice.improve
     import gateway.cli as cli
 
     events = []
@@ -247,15 +247,15 @@ async def test_gateway_failure_hands_off_checkpoint_before_teardown(tmp_path, mo
             events.append("teardown")
 
     monkeypatch.setattr(cli, "load_env_file", lambda: None)
-    monkeypatch.setattr(cli, "local_servers", lambda: {})
+    monkeypatch.setattr(cli, "local_servers", lambda **_: {})
     monkeypatch.setattr(cli, "tool_timeout_s", lambda: 1)
     monkeypatch.setattr(cli, "MCPClient", mcp)
     monkeypatch.setattr(cli, "open_db", db)
     monkeypatch.setattr(cli, "CallAgent", lambda *args, **kwargs: agent)
-    monkeypatch.setattr(cli, "build_model", lambda: object())
+    monkeypatch.setattr(cli, "build_observer", lambda: object())
     async def open_c5(**kwargs):
         return c5
-    monkeypatch.setattr(core.c5, "C5Pipeline", SimpleNamespace(open=open_c5))
+    monkeypatch.setattr(core.backoffice.improve, "C5Pipeline", SimpleNamespace(open=open_c5))
     inputs = iter(["synthetic question", "/quit"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(inputs))
     args = Namespace(session_id="synthetic-session", rag="none", phone="", zalo_id="", fb_id="",

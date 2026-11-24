@@ -1,0 +1,200 @@
+{
+  "scenario_id": "J041",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": null,
+  "customer_phone": "0905154382",
+  "customer_name": "Thắng",
+  "honorific": "anh",
+  "notes": "Từ chat social sang hotline với cùng context. khách đã hỏi qua social và chuyển sang gọi hotline → agent nhận ra context cũ và tiếp tục tư vấn.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "customer_goal": "Phòng làm việc nhỏ 10m², hay đóng cửa bật máy lạnh. Nhắn Zalo hỏi nhanh máy để bàn có đủ không. Chưa quyết.",
+      "customer_turns": [
+        "Em ơi, cái AirPure Mini này phòng 10m2 có đủ xài hông?",
+        "ok em, phòng 10m2 là ổn ha",
+        "ok em, để anh xem thêm nha",
+        "ok em, 10h mai gọi anh nha"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-MINI",
+        "callback_at": "2026-10-16T10:00",
+        "room_area_m2": 10,
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_thắng86",
+      "ground_truth_facts": {
+        "price_vnd": 2190000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S091",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T10:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "customer_goal": "Hỏi thêm máy chạy có ồn không, cắm nguồn USB được không. Vẫn cân nhắc.",
+      "customer_turns": [
+        "Em ơi, máy này chạy có ồn ko, cắm USB đc hông",
+        "ủa bên em nhắn Facebook báo cắm USB ko có hả, còn ồn vậy là ok rồi",
+        "ok em, để anh xem thêm nha",
+        "ok em, để anh xem thêm rồi tính"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-MINI",
+        "blocker": "can xem them"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "channel_identity": "zalo_thắng86",
+      "ground_truth_facts": {
+        "price_vnd": 2190000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "e oi, may nay chay co on ko, cam usb dc hong",
+        "ua ben e nhan facebook bao cam usb ko co ha, con on v la ok r",
+        "ok e, de a xem them nha",
+        "ok e, de a xem them r tinh"
+      ],
+      "_dev": {
+        "session_id": "S092",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2",
+        "blocker"
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_3": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline lấy luôn 1 máy AirPure Mini cho phòng làm việc. Giao về 210 Điện Biên Phủ, phường 17, Bình Thạnh, TP.HCM; chuyển khoản trước.",
+      "customer_turns": [
+        "Alo em, hôm trước anh có hỏi cái AirPure Mini đó, phòng 10m2 là ổn đúng hông?",
+        "Ok em, vậy chốt cho anh 1 cái AirPure Mini nha. Giao về 210 Điện Biên Phủ, phường 17, Bình Thạnh, TP.HCM, anh chuyển khoản trước.",
+        "Ok em, lên đơn cho anh nha.",
+        "Ok em, cảm ơn nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-MINI",
+        "price_quoted_vnd": 2190000,
+        "payment": "bank",
+        "address": "210 Điện Biên Phủ, phường 17, Bình Thạnh, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-MINI",
+          "price_vnd": 2190000,
+          "payment": "bank"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 2190000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S093",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J041",
+    "journey_type": "da_kenh_tiep_noi",
+    "customer_id": "C041",
+    "sessions": [
+      "S091",
+      "S092",
+      "S093"
+    ],
+    "test_intent": []
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-AP-MINI; agent nhắc 'AirPure'",
+      "callback_at": "S091-T006 schedule.callback",
+      "room_area_m2": "S091-T001 '10m2'",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-MINI, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S091-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S091-T006 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S092-T002 catalog.search sku=SKU-AP-MINI (target_sku)",
+      "blocker": "customer: 'xem thêm'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-MINI, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S092-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_turns_asr": "v1.1: bản không dấu + viết tắt sinh bằng code từ lời khách gốc",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "success_if": "luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_3": {
+      "product_advised": "S093-T006 order.create sku=SKU-AP-MINI (target_sku)",
+      "price_quoted_vnd": "S093-T004 pricing.get_quote(SKU-AP-MINI, on=2026-10-22) → final_price_vnd",
+      "payment": "S093-T006 order.create args.payment",
+      "address": "S093-T006 order.create args.address",
+      "success_if": "S093-T006 order.create SKU-AP-MINI x1; price = pricing.get_quote(on=2026-10-22)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-MINI, on=2026-10-22); policy 7 ngày",
+      "expected_outcome": "S093-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

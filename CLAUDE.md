@@ -1,13 +1,15 @@
 # CLAUDE.md — callcenter-agent-data (SUDO CODE 2026)
 
-Agent telesale tiếng Việt có long-term memory. Đọc `docs/REPO_GUIDE.md` trước khi sửa gì: mỗi thư mục để làm gì, muốn sửa X thì mở file nào. Luồng một cuộc gọi: `docs/architecture/pipeline.md`. Kế hoạch và tiến độ M1: `docs/plan-m1/`.
+Agent telesale tiếng Việt có long-term memory. Đọc `docs/REPO_GUIDE.md` trước khi sửa gì: mỗi thư mục để làm gì, muốn sửa X thì mở file nào. Luồng một cuộc gọi: `docs/architecture/pipeline/pipeline.md`. Kế hoạch và tiến độ M1: `docs/plan-tracking/m1/`.
 
 ## Ba nhóm, không trộn
 
 - **Code agent:** `app.py` (`CallAgent`: `start_call` → `respond` / `respond_stream` → `end_call`), `gateway/`, `config/`, `core/`, `mcp_servers/`.
+  `core/` chia theo việc (lý do: `docs/REPO_GUIDE.md` mục "Vì sao sắp như vậy"): `agent/` graph một lượt, `llm/` model, `memory/`, `identity/`, `knowledge/` RAG,
+  `mcp/`, `integrations/`, `btc/`, `observability/`; `backoffice/` (auth, ops, improve = C.5) là backend UI, code chạy trong cuộc gọi không import nó.
 - **Data:** `BTC-Data-Vong1-TEAMS/` là gói BTC phát, **không sửa**. Data team tự tạo ở `data/`.
 - **Đo và thử:** `eval/`, `simulator/`, `experiments/` (agent không import từ `experiments/`).
-- **Web UI:** `ui/` (Next.js) + gateway API trong `gateway/` (`api.py`, `auth_routes.py`, `deps.py`) + auth nhân viên trong `core/auth/`. Xem `ui/CLAUDE.md`.
+- **Web UI:** `ui/` (Next.js) + gateway API trong `gateway/` (`api.py`, `auth_routes.py`, `deps.py`) + auth nhân viên trong `core/backoffice/auth/`. Xem `ui/CLAUDE.md`.
 
 ## Lệnh
 

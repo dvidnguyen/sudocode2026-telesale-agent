@@ -1,6 +1,7 @@
 import asyncio
 
-from core.voice.asr import Heard, clean
+from core.asr.schemas import ASRErrorInfo, ASRResult
+from core.voice.asr import Heard, LiveASR, clean
 from core.voice.config import VoiceConfig
 from core.voice.phrases import Phrases, address_of, topic_of
 from core.voice.runtime import VoiceRuntime
@@ -44,6 +45,23 @@ def test_interjection_reassures_or_acknowledges():
 def test_asr_hallucination_is_dropped():
     assert clean("  Cảm ơn các bạn đã theo dõi ") == ""
     assert clean("cho anh hỏi giá ") == "cho anh hỏi giá"
+
+
+def test_failed_asr_warmup_stays_unloaded_until_success(monkeypatch):
+    asr = LiveASR()
+    failure = ASRResult(
+        status="error", raw_text=None, language=None,
+        error=ASRErrorInfo("audio_dependency_missing", "PyAV is required."),
+    )
+    monkeypatch.setattr(asr.service, "transcribe", lambda _: failure)
+
+    assert asyncio.run(asr.warmup()).error == "audio_dependency_missing"
+    assert not asr.loaded
+
+    success = ASRResult(status="success", raw_text="", language="vi")
+    monkeypatch.setattr(asr.service, "transcribe", lambda _: success)
+    assert asyncio.run(asr.warmup()).error is None
+    assert asr.loaded
 
 
 # --- runtime with fakes -------------------------------------------------------------------------------------------

@@ -28,7 +28,7 @@ os.chdir(ROOT)
 
 from config.env import load_env_file  # noqa: E402
 
-RAG_COLLECTION = "telesale_policy_sparse_colbert"  # core/rag_sparse_colbert/config.py
+RAG_COLLECTION = "telesale_policy_sparse_colbert"  # core/knowledge/sparse_colbert/config.py
 RAG_LIBS = ("FlagEmbedding", "fastembed", "pyvi", "qdrant_client")
 
 failed = 0
@@ -169,8 +169,8 @@ def postgres() -> tuple[dict | None, dict | None]:
 def providers(saved_runtime: dict | None, root_env: dict[str, str], do_ping: bool) -> str:
     """Which providers the running system needs, and whether their keys are there. → RAG choice."""
     print("Model và key")
-    from core.llm_registry.providers import PROVIDERS, has_key, ping
-    from core.llm_registry.runtime import RuntimeConfig
+    from core.llm.providers import PROVIDERS, has_key, ping
+    from core.llm.runtime import RuntimeConfig
 
     cfg = RuntimeConfig.from_dict(saved_runtime) if saved_runtime else RuntimeConfig.from_env()
     src = "trang Models (Postgres, ưu tiên hơn .env)" if saved_runtime else ".env (chưa lưu Runtime trên trang Models)"
@@ -190,7 +190,9 @@ def providers(saved_runtime: dict | None, root_env: dict[str, str], do_ping: boo
         if p.key_env is None:
             continue
         roles = need.get(name)
-        if roles and not has_key(name):
+        if name == "vllm":
+            print(f"  · {p.label}: API key tùy chọn; kiểm tra kết nối bằng --ping")
+        elif roles and not has_key(name):
             bad(f"{p.label}: thiếu {p.key_env}, đang cần cho {', '.join(roles)}", f"điền {p.key_env} vào .env rồi restart harness-api")
         elif roles:
             ok(f"{p.label}: có {p.key_env} (dùng cho {', '.join(roles)})")
@@ -203,32 +205,13 @@ def providers(saved_runtime: dict | None, root_env: dict[str, str], do_ping: boo
             if res["ok"]:
                 ok(f"{p.label}: ping {res['ms']} ms, {len(res['models'])} model")
             elif roles:
-                bad(f"{p.label}: ping lỗi {res['error']}", "key sai / hết hạn / hết tiền: thay key trong .env")
+                bad(f"{p.label}: ping lỗi {res['error']}", "kiểm tra endpoint, kết nối và quyền truy cập")
             else:
                 warn(f"{p.label}: ping lỗi {res['error']}")
     if not judge_on:
         print("  · Jev (judge) đang tắt: không cần TYPESAFE_API_KEY")
-    consolidation(root_env)
+    print("  · ghi memory cuối cuộc: trích bằng vai extractor ở trên, server mcp-memory chỉ lưu (không gọi LLM)")
     return cfg.switches.rag
-
-
-def consolidation(root_env: dict[str, str]) -> None:
-    """end_call writes memory inside the mcp-memory subprocess with `build_model()`: `HARNESS_PROVIDER` of `.env`, not
-    the extractor role of the Models page. Its env is filtered (core/mcp/servers.py PASS_ENV: DEEPSEEK_* only), so
-    for these values the subprocess reads the `.env` file itself; a key exported only in the shell does not reach it."""
-    from core.llm_registry.providers import PROVIDERS
-
-    provider = root_env.get("HARNESS_PROVIDER", "deepseek").strip().lower() or "deepseek"
-    if provider not in PROVIDERS or PROVIDERS[provider].kind != "chat":
-        bad(f"HARNESS_PROVIDER={provider!r} trong .env không hợp lệ", "đặt openai hoặc deepseek")
-        return
-    key_env = PROVIDERS[provider].key_env or ""
-    has = bool(root_env.get(key_env, "").strip()) or (provider == "deepseek" and bool(os.environ.get(key_env, "").strip()))
-    if has:
-        ok(f"ghi memory cuối cuộc (mcp-memory): {provider}, có {key_env} trong .env")
-    else:
-        bad(f"ghi memory cuối cuộc (mcp-memory) dùng {provider} theo HARNESS_PROVIDER của .env nhưng .env thiếu {key_env}",
-            f"điền {key_env} vào .env (không chỉ export trong shell), hoặc đổi HARNESS_PROVIDER")
 
 
 def rag(choice: str) -> None:
@@ -274,6 +257,29 @@ def accounts(users: dict | None, gate: bool) -> None:
         ok(msg)
 
 
+def google() -> None:
+    """MCP ngoài (điểm thưởng): Google Calendar / Google Sheets. Optional; only says what is set, never the values."""
+    print("Google Calendar / Google Sheets (MCP ngoài, tuỳ chọn)")
+    groups = (("Google Calendar", "npx", ("GOOGLE_SERVICE_ACCOUNT_KEY", "GOOGLE_CALENDAR_ID")),
+              ("Google Sheets", "uvx", ("SERVICE_ACCOUNT_PATH", "GOOGLE_PRICE_SHEET_ID")))
+    for label, command, keys in groups:
+        missing = [k for k in keys if not os.environ.get(k)]
+        key_file = os.environ.get(keys[0])
+        if len(missing) == len(keys):
+            print(f"  · {label}: chưa cấu hình (bỏ qua được)")
+        elif missing:
+            warn(f"{label}: thiếu {', '.join(missing)}")
+        elif not Path(key_file).expanduser().is_file():
+            warn(f"{label}: {keys[0]} trỏ tới file không tồn tại")
+        elif not shutil.which(command):
+            warn(f"{label}: chưa có lệnh {command}")
+        else:
+            ok(f"{label}: đủ biến, file key có")
+    sync = os.environ.get("GOOGLE_CALENDAR_SYNC", "off")
+    print(f"    GOOGLE_CALENDAR_SYNC={sync} (on = lịch gọi lại lên lịch team) · "
+          f"CALLBACK_SLOT_CHECK={os.environ.get('CALLBACK_SLOT_CHECK', 'on')}")
+
+
 def ports() -> None:
     print("Cổng")
     api_port = int(os.environ.get("API_PORT", "8000"))
@@ -291,6 +297,7 @@ def main() -> None:
     choice = providers(saved, root, args.ping)
     rag(choice)
     accounts(users, ui.get("AUTH_REQUIRED", "false").lower() == "true")
+    google()
     ports()
     print()
     if failed:

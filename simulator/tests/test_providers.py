@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 
 from simulator.llm.providers.deepseek_provider import _to_chat_messages
-from config.llm_config import ProviderConfig
+from core.llm.settings import ProviderConfig
 from simulator.llm.providers.openai_provider import _max_tokens, _temperature, _to_openai_input
 from simulator.llm.types import GenerateTextRequest
 from simulator.llm.types import LLMMessage

@@ -34,7 +34,7 @@ let seq = 0
 const nextId = () => `m${++seq}`
 
 // Customer-facing call page: call the hotline by voice (mic ↔ agent audio) or text, on the same CallAgent.
-// Turn-taking v1 is half-duplex (docs/voicestream/README.md): the mic is closed while the agent speaks; speaking
+// Turn-taking v1 is half-duplex (docs/architecture/voice/voicestream/README.md): the mic is closed while the agent speaks; speaking
 // while the agent is still working is sent as an interjection and answered right after.
 export function VoiceCallScreen() {
   const [phase, setPhase] = React.useState<Phase>("setup")
@@ -188,7 +188,7 @@ export function VoiceCallScreen() {
       if (next === "voice") {
         setNote("Đang kiểm tra ASR / TTS…")
         const health = await voiceHealth()
-        if (!health.tts.ok) setNote("TTS chưa chạy: agent sẽ trả lời bằng chữ. Xem docs/voicestream/README.md mục Chạy thử.")
+        if (!health.tts.ok) setNote("TTS chưa chạy: agent sẽ trả lời bằng chữ. Xem docs/architecture/voice/voicestream/README.md mục Chạy thử.")
         if (!health.asr.loaded) {
           setNote(`Đang nạp ASR ${health.asr.model} (lần đầu có thể mất khoảng một phút)…`)
           const w = await voiceWarmup()

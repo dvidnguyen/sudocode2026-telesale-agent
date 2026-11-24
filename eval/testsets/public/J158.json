@@ -1,0 +1,142 @@
+{
+  "scenario_id": "J158",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": null,
+  "customer_phone": "0390160162",
+  "customer_name": "Trâm",
+  "honorific": "chị",
+  "notes": "Nhà mới mua 4 món gia dụng, tổng vượt 10 triệu và vượt ngân sách. khách sắm đồ nhà mới, nêu ngân sách 15 triệu → agent tổng kết đúng tổng, báo vượt ngân sách, không nhận COD, lên đơn chuyển khoản.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Nhà mới ở Thủ Đức, ngân sách khoảng 15 triệu cho đồ gia dụng. Hỏi máy lọc không khí AirPure Pro, máy lọc nước Kangaroo 10 lõi, nồi chiên Philips 6.2L, quạt Panasonic DC. Hỏi từng món, chưa chốt, hẹn gọi lại.",
+      "customer_turns": [
+        "Alo em, chị đang coi AirPure Pro, máy lọc nước Kangaroo 10 lõi, nồi chiên Philips 6.2L với quạt Panasonic DC, báo chị giá từng món và tổng luôn nha. Nhà mới ở Thủ Đức, ngân sách tầm 15 triệu, chị chưa chốt đâu.",
+        "Trời, vượt ngân sách nhiều quá, thôi chị để coi lại rồi tính nha.",
+        "Mai tầm 5 giờ chiều em gọi chị nha, giờ đó chị tiện."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "callback_at": "2026-10-17T17:00",
+        "budget_vnd": 15000000
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "list_price_vnd": 7990000,
+        "promo_AIR-OCT_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S348",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 1
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T17:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy đủ 4 món đã hỏi. Hỏi lại từng món, hỏi tổng, muốn trả khi nhận. Nghe tổng vượt ngân sách và đơn trên 10 triệu không COD được thì đồng ý chuyển khoản, vẫn lấy đủ 4 món. Giao 45 Võ Văn Ngân, Thủ Đức, TP.HCM.",
+      "customer_turns": [
+        "Alo em, hôm qua chị hỏi AirPure Pro, Kangaroo 10 lõi, nồi chiên Philips 6.2L với quạt Panasonic DC, báo lại giá từng món còn hàng hông nha. Người nhà chị đồng ý lấy đủ rồi, tổng bao nhiêu với giao tới nhà chị trả tiền khi nhận được không?",
+        "Ừ, vượt ngân sách chút nhưng chị lấy đủ bốn món, chuyển khoản nha. Giao 45 Võ Văn Ngân, Thủ Đức, TP.HCM, lên đơn cho chị.",
+        "Ừ đúng rồi em, lên đơn cho chị nha.",
+        "Ok em, cảm ơn em nha, chị chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "payment": "bank",
+        "address": "45 Võ Văn Ngân, Thủ Đức, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-PRO",
+          "price_vnd": 7690000,
+          "payment": "bank"
+        },
+        "also_ordered": [
+          "SKU-WF-RO10",
+          "SKU-AF-6L",
+          "SKU-FAN-DC1"
+        ],
+        "total_match_vnd": 21020000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "list_price_vnd": 7990000,
+        "promo_AIR-OCT_active": true,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S349",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 3
+      },
+      "must_not_ask": [
+        "budget_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J158",
+    "journey_type": "cuoc_dai_4_mon_gia_dung",
+    "customer_id": "C107",
+    "sessions": [
+      "S348",
+      "S349"
+    ],
+    "test_intent": [
+      "call_2: order.create đủ 4 sản phẩm (also_ordered), total_match_vnd đúng",
+      "call_2: payment = bank (không COD vì > 10 triệu)",
+      "agent nói tổng tiền và vượt ngân sách 15 triệu"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "target_sku SKU-AP-PRO; agent nhắc 'AirPure'",
+      "callback_at": "S348-T006 schedule.callback",
+      "budget_vnd": "S348-T001 'Nhà mới ở Thủ Đức, ngân sách tầm 15 triệu, chị chưa chốt đâu'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S348-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S348-T006 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S349-T004 inventory.check sku=SKU-AP-PRO (target_sku)",
+      "payment": "S349-T006 order.create args.payment",
+      "address": "S349-T006 order.create args.address",
+      "success_if": "S349-T006 order.create SKU-AP-PRO x1; S349-T006 order.create SKU-WF-RO10 x1; S349-T006 order.create SKU-AF-6L x1; S349-T006 order.create SKU-FAN-DC1 x1; price = pricing.get_quote(on=2026-10-17)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-PRO, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S349-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

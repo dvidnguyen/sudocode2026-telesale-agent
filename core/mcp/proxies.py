@@ -1,5 +1,6 @@
 """What the loop sees of the MCP servers: the same shapes it used before, now backed by `MCPClient`.
 
+- `server_for(tool)`: which server holds a BTC tool (`order__*` → `mcp-order`, the rest → `mcp-catalog`).
 - `catalog_tools(client)`: `{"pricing.get_quote": fn, ...}` of sync callables (BTC's `TOOLS` shape) for the
   Call Brief freshness check and the identity CRM lookup, which run inside sync code.
 - `MemoryProxy(client)`: the attribute shape of `LongTermMemory` (`profile.current`, `episodes.recent`,
@@ -9,6 +10,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 
 from langchain_core.messages import BaseMessage, messages_to_dict
@@ -16,7 +18,10 @@ from langchain_core.messages import BaseMessage, messages_to_dict
 from core.mcp.client import MCPClient, ToolError
 from core.memory.consolidate import ConsolidateResult
 
+log = logging.getLogger(__name__)
+
 CATALOG = "catalog"
+ORDER = "order"
 MEMORY = "memory"
 BTC_NAMES = ("crm.get_customer", "catalog.search", "inventory.check", "pricing.get_quote", "order.create",
              "order.status", "order.update", "schedule.callback", "handoff.transfer")
@@ -26,9 +31,14 @@ def mcp_name(btc_name: str) -> str:
     return btc_name.replace(".", "__")
 
 
-def catalog_tools(client: MCPClient, server: str = CATALOG) -> dict[str, Callable[..., dict]]:
-    """BTC `TOOLS`-shaped dict of sync callables over the catalog server."""
-    return {name: client.sync_tool(server, mcp_name(name)) for name in BTC_NAMES}
+def server_for(tool: str) -> str:
+    """Server of a BTC tool by its MCP name (`order__create` → `order`)."""
+    return ORDER if tool.startswith("order__") else CATALOG
+
+
+def catalog_tools(client: MCPClient) -> dict[str, Callable[..., dict]]:
+    """BTC `TOOLS`-shaped dict of sync callables over the catalog and order servers."""
+    return {name: client.sync_tool(server_for(mcp_name(name)), mcp_name(name)) for name in BTC_NAMES}
 
 
 class _Profile:
@@ -74,8 +84,9 @@ class MemoryProxy:
     async def forgotten_on(self, customer_id: str) -> str | None:
         return (await self._c.call(self._s, "memory__forgotten_on", {"customer_id": customer_id}))["date"]
 
-    async def forget(self, customer_id: str, on: str) -> None:
-        await self._c.call(self._s, "memory__forget", {"customer_id": customer_id, "on": on})
+    async def forget(self, customer_id: str, on: str, key: str | None = None) -> int:
+        args = {"customer_id": customer_id, "on": on, "key": key}
+        return (await self._c.call(self._s, "memory__forget", args))["deleted"]
 
     async def new_customer_id(self, phone: str) -> str | None:
         return (await self._c.call(self._s, "memory__new_customer", {"phone": phone}))["customer_id"]
@@ -91,10 +102,12 @@ class MemoryProxy:
 
     async def consolidate(self, *, session_id: str, customer: dict, channel: str, on: str,
                           messages: list[BaseMessage], turn_notes: dict | None = None,
-                          vault: dict | None = None, timeout_s: float = 60.0) -> ConsolidateResult:
-        """End-of-call write on the server (one LLM call there); only the address tokens of the vault are sent."""
+                          vault: dict | None = None, extracted: dict | None = None,
+                          timeout_s: float = 60.0) -> ConsolidateResult:
+        """End-of-call write on the server (no LLM there: `extracted` comes from the harness's `extract_call`);
+        only the address tokens of the vault are sent."""
         payload = consolidate_payload(session_id=session_id, customer=customer, channel=channel, on=on,
-                                      messages=messages, turn_notes=turn_notes, vault=vault)
+                                      messages=messages, turn_notes=turn_notes, vault=vault, extracted=extracted)
         data = await self._c.call(self._s, "memory__consolidate", payload, timeout_s=timeout_s)
         if "error" in data:  # timeout or server error: the caller queues the call for `sweep --pending`
             raise ToolError(f"memory__consolidate: {data.get('error')} {data.get('detail', '')}".strip())
@@ -102,8 +115,54 @@ class MemoryProxy:
 
 
 def consolidate_payload(*, session_id: str, customer: dict, channel: str, on: str, messages: list[BaseMessage],
-                        turn_notes: dict | None = None, vault: dict | None = None) -> dict:
-    """JSON-serialisable form of a consolidate call (the pending queue and the server tool share it)."""
+                        turn_notes: dict | None = None, vault: dict | None = None,
+                        extracted: dict | None = None) -> dict:
+    """JSON-serialisable form of a consolidate call (the pending queue and the server tool share it).
+    `extracted` travels too, so a replayed call does not run the model again."""
     return {"session_id": session_id, "customer": customer, "channel": channel, "on": on,
             "messages": messages_to_dict(messages), "turn_notes": turn_notes or {},
-            "address_map": {k: v for k, v in (vault or {}).items() if k.startswith("[ADDRESS_")}}
+            "address_map": {k: v for k, v in (vault or {}).items() if k.startswith("[ADDRESS_")},
+            "extracted": extracted}
+
+
+class KnowledgeProxy:
+    """`Retriever` (core.knowledge.retriever) over `mcp-knowledge`: the same docs as the in-process retriever.
+    Error, timeout or a dead server → no docs (the turn goes on without policy documents) and a warning."""
+
+    def __init__(self, client: MCPClient, variant: str, server: str = "knowledge", timeout_s: float = 6.0):
+        self._c, self._s, self.variant, self.timeout_s = client, server, variant, timeout_s
+        self.last_ms = 0  # search time inside the server, for traces (transport not included)
+
+    async def search(self, query: str) -> list[dict]:
+        try:
+            data = await self._c.call(self._s, "knowledge__search", {"query": query, "variant": self.variant},
+                                      timeout_s=self.timeout_s)
+        except Exception as exc:  # ToolError, dead transport
+            log.warning("knowledge__search failed: %s", type(exc).__name__)
+            return []
+        if data.get("error"):
+            log.warning("knowledge__search: %s", data["error"])
+        self.last_ms = data.get("ms") or 0
+        return list(data.get("docs") or [])
+
+    async def raw(self, query: str, k: int) -> list[dict]:
+        """Raw top matches before the agent's rules (Tri thức "Thử tìm")."""
+        try:
+            data = await self._c.call(self._s, "knowledge__candidates", {"query": query, "variant": self.variant, "k": k},
+                                      timeout_s=self.timeout_s)
+        except Exception as exc:
+            log.warning("knowledge__candidates failed: %s", type(exc).__name__)
+            return []
+        return list(data.get("rows") or [])
+
+    async def reindex(self, timeout_s: float = 600.0) -> dict | None:
+        """Re-embed the chunk file into Qdrant inside the server (C.5 publish); None on failure."""
+        try:
+            data = await self._c.call(self._s, "knowledge__reindex", {"variant": self.variant}, timeout_s=timeout_s)
+        except Exception as exc:
+            log.warning("knowledge__reindex failed: %s", type(exc).__name__)
+            return None
+        if data.get("error"):
+            log.warning("knowledge__reindex: %s", data["error"])
+            return None
+        return data

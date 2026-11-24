@@ -8,9 +8,9 @@ import sys
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
-from core.c5 import C5Pipeline, CallIdentity
-from core.c5.coverage import assess
-from core.c5.store import Store
+from core.backoffice.improve import C5Pipeline, CallIdentity
+from core.backoffice.improve.coverage import assess
+from core.backoffice.improve.store import Store
 from core.memory.consolidate import ConsolidateResult
 
 
@@ -88,7 +88,7 @@ async def test_assess_partitions_metrics_and_cli_are_read_only(examples, tmp_pat
     assert report["calls"][1]["unmatched_candidate_ids"] == labels["calls"][1]["candidate_ids"]
     annotations = tmp_path / "annotations.json"
     annotations.write_text(json.dumps(labels), encoding="utf-8")
-    run = subprocess.run([sys.executable, "-m", "core.c5.coverage",
+    run = subprocess.run([sys.executable, "-m", "core.backoffice.improve.coverage",
                           "--annotations", str(annotations), "--synthetic-authorized"],
                          capture_output=True, text=True, check=True)
     assert json.loads(run.stdout) == report
@@ -182,6 +182,6 @@ async def test_requires_authorization_and_missing_db_is_not_created(examples, tm
             await assess(missing, labels, synthetic_authorized=True)
     finally:
         await missing.close()
-    result = subprocess.run([sys.executable, "-m", "core.c5.coverage",
+    result = subprocess.run([sys.executable, "-m", "core.backoffice.improve.coverage",
                              "--annotations", "ignored"], capture_output=True, text=True)
     assert result.returncode != 0

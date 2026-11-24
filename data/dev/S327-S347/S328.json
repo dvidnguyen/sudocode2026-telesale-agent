@@ -1,0 +1,136 @@
+{
+  "session_id": "S328",
+  "journey_id": "J149",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C025",
+  "persona_id": "khach_da_mua_doi_size",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0990853801",
+  "call_date": "2026-10-16",
+  "target_sku": "SKU-FAN-DC1",
+  "audio_required": true,
+  "planned_outcome": "tu_choi",
+  "outcome": "tu_choi",
+  "outcome_source": "customer",
+  "ended_by": "customer",
+  "n_turns": 9,
+  "turns": [
+    {
+      "turn_id": "S328-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước chị có lấy con quạt Panasonic F-409, hôm qua mới nhận, chưa dùng gì cả. Nhà chị có quạt khác rồi nên giờ chị muốn trả lại lấy lại tiền.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S328-T002",
+      "speaker": "A",
+      "text": "Dạ chị Nhung, hôm trước chị lấy quạt đứng DC inverter Panasonic F-409 giao về 14 ngõ 102 Trường Chinh, Đống Đa, Hà Nội, thanh toán khi nhận hàng ạ. Chị cho em hỏi chị muốn trả hàng trong thời hạn 7 ngày kể từ ngày nhận đúng không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S328-T003",
+      "speaker": "C",
+      "text": "Ừ, quạt vẫn nguyên hộp chưa dùng. Em làm thủ tục trả lại cho chị đi.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "muốn trả hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S328-T004",
+      "speaker": "A",
+      "text": "Dạ chị Nhung, để em kiểm tra điều kiện trả hàng và hướng dẫn chị thủ tục ạ.",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S328-T005",
+      "speaker": "C",
+      "text": "Ừ em kiểm tra nhanh giúp chị đi, chị cần lấy lại tiền chuyển khoản.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S328-T006",
+      "speaker": "A",
+      "text": "Dạ chị Nhung, đơn quạt Panasonic F-409 của chị đủ điều kiện trả hàng trong 7 ngày, sản phẩm nguyên hộp chưa dùng. Em đã làm thủ tục trả hàng, bên shop sẽ thu hồi hàng trong 1-2 ngày tới và hoàn tiền chuyển khoản cho chị trong 3-5 ngày làm việc ạ.",
+      "tool_calls": [
+        {
+          "name": "order.update",
+          "args": {
+            "order_id": "OD600003",
+            "action": "return",
+            "reason": "Khách yêu cầu trả hàng trong 7 ngày, sản phẩm nguyên hộp chưa dùng",
+            "on": "2026-10-16"
+          },
+          "result": {
+            "order_id": "OD600003",
+            "action": "return",
+            "reason": "Khách yêu cầu trả hàng trong 7 ngày, sản phẩm nguyên hộp chưa dùng",
+            "refund_vnd": 2450000,
+            "refund_days": "3-5 ngày làm việc",
+            "status": "pickup_scheduled"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S328-T007",
+      "speaker": "C",
+      "text": "Thế thì chị nhận tiền chuyển khoản, số tài khoản 0451 0007 3829 Vietcombank, CCCD của chị 001196012345 để em đối chiếu.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S328-T008",
+      "speaker": "A",
+      "text": "Dạ chị Nhung, em đã ghi nhận thông tin số tài khoản và CCCD của chị để làm thủ tục hoàn tiền chuyển khoản ạ. Em sẽ báo shop xử lý và liên hệ lại khi có thông tin tiếp theo. Chị cần hỗ trợ gì thêm không ạ?",
+      "tool_calls": []
+    },
+    {
+      "turn_id": "S328-T009",
+      "speaker": "C",
+      "text": "Ừ em nhớ cho người qua lấy quạt sớm giúp chị nhé, chị cảm ơn em.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J149",
+    "call": "call_2",
+    "persona_id": "khach_da_mua_doi_size",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "tu_choi",
+    "n_turns": 9,
+    "ended_by": "customer"
+  }
+}

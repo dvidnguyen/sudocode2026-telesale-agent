@@ -9,7 +9,8 @@ stderr, plus `MCP_MEMORY_WRITE_LOG` file when set). The harness binds only `memo
 
 Messages for `consolidate` travel as LangChain message dicts (`messages_to_dict` on the harness side).
 `address_map` = `{"[ADDRESS_1]": "12 ngõ 38 ..."}` so the real address is stored while every text keeps
-the token. The extractor model (DeepSeek) runs in this process: pass `DEEPSEEK_API_KEY` in the subprocess env.
+the token. `extracted` = the end-of-call extraction the harness already ran with its `extractor` model
+(`core.memory.consolidate.extract_call`): this server calls no LLM and needs no model key.
 
 Run: `python -m mcp_servers.memory.server` (stdio; needs HARNESS_POSTGRES_URI).
 """
@@ -27,14 +28,13 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import datetime, timezone
 
-from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import messages_from_dict
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
 
 from core.memory import LongTermMemory
 from core.memory.brief import precomputed_brief, read_memory
-from core.memory.consolidate import consolidate
+from core.memory.consolidate import consolidate, extracted_from_dict
 from core.memory.db import init_schema, open_pool
 
 logging.basicConfig(level=logging.WARNING)
@@ -59,11 +59,10 @@ def _log_write(tool: str, **fields) -> None:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
-def build_server(memory: LongTermMemory | None = None, extractor: BaseChatModel | None = None,
-                 uri: str | None = None) -> FastMCP:
+def build_server(memory: LongTermMemory | None = None, uri: str | None = None) -> FastMCP:
     """FastMCP app. `memory` given → used as is (tests); else the lifespan opens a pool on `uri` /
-    `HARNESS_POSTGRES_URI`. `extractor` given → used for consolidate; else DeepSeek on first use."""
-    state: dict = {"memory": memory, "extractor": extractor}
+    `HARNESS_POSTGRES_URI`."""
+    state: dict = {"memory": memory}
 
     @asynccontextmanager
     async def lifespan(_server: FastMCP) -> AsyncIterator[dict]:
@@ -83,14 +82,6 @@ def build_server(memory: LongTermMemory | None = None, extractor: BaseChatModel 
 
     def mem(ctx: Context) -> LongTermMemory:
         return ctx.request_context.lifespan_context["memory"]
-
-    def model(ctx: Context) -> BaseChatModel:
-        st = ctx.request_context.lifespan_context
-        if st["extractor"] is None:
-            from core.loop.llm import build_model
-
-            st["extractor"] = build_model()
-        return st["extractor"]
 
     # --- read -----------------------------------------------------------------------------------
     @mcp.tool(name="memory__profile", annotations=READ)
@@ -172,23 +163,26 @@ def build_server(memory: LongTermMemory | None = None, extractor: BaseChatModel 
     @mcp.tool(name="memory__consolidate", annotations=WRITE)
     async def consolidate_tool(
         session_id: str, customer: dict, channel: str, on: str, messages: list[dict], ctx: Context,
-        turn_notes: dict | None = None, address_map: dict | None = None,
+        turn_notes: dict | None = None, address_map: dict | None = None, extracted: dict | None = None,
     ) -> dict:
-        """Ghi một cuộc gọi vào bộ nhớ (events, facts, summary) → ConsolidateResult; falsy khi bỏ qua."""
+        """Ghi một cuộc gọi vào bộ nhớ (events, facts, summary) → ConsolidateResult; falsy khi bỏ qua.
+        `extracted`: kết quả trích cuối cuộc harness đã chạy; thiếu thì episode để mở cho sweep."""
         result = await consolidate(
-            mem(ctx), model(ctx), session_id=session_id, customer=customer, channel=channel, on=on,
+            mem(ctx), session_id=session_id, customer=customer, channel=channel, on=on,
             messages=messages_from_dict(messages), turn_notes=turn_notes, vault=address_map,
+            extracted=extracted_from_dict(extracted),
         )
         _log_write("memory__consolidate", session_id=session_id, customer_id=customer.get("customer_id"),
                    written=result.written, deleted=result.deleted, writes=len(result.writes))
         return asdict(result)
 
     @mcp.tool(name="memory__forget", annotations=DELETE)
-    async def forget(customer_id: str, on: str, ctx: Context) -> dict:
-        """Xóa toàn bộ profile và lịch sử cuộc gọi của khách (QT-06), ghi ngày yêu cầu."""
-        await mem(ctx).forget(customer_id, on)
-        _log_write("memory__forget", customer_id=customer_id, on=on)
-        return {"ok": True}
+    async def forget(customer_id: str, on: str, ctx: Context, key: str | None = None) -> dict:
+        """Xóa một thông tin (`key`) hoặc toàn bộ profile và lịch sử cuộc gọi của khách (QT-06), ghi ngày yêu cầu
+        khi xóa toàn bộ."""
+        deleted = await mem(ctx).forget(customer_id, on, key)
+        _log_write("memory__forget", customer_id=customer_id, on=on, key=key, deleted=deleted)
+        return {"ok": True, "deleted": deleted}
 
     return mcp
 

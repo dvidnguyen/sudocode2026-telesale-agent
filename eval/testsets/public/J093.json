@@ -1,0 +1,145 @@
+{
+  "scenario_id": "J093",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "hen_ngoai_gio_lam_viec",
+  "customer_phone": "0976158464",
+  "customer_name": "Thu",
+  "honorific": "chị",
+  "notes": "Hỏi máy lọc nước Karofi, xin gọi lại 10 giờ tối (ngoài giờ). Hỏi máy lọc nước RO Karofi 9 lõi giá bao nhiêu, nhà 4 người dùng có hợp không. Để hỏi chồng, xin gọi lại lúc 10 giờ tối  → Gọi lại lấy máy hôm trước. Giao 6 Nguyễn Chí Thanh, Đống Đa, Hà Nội, trả tiền khi nhận..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Hỏi máy lọc nước RO Karofi 9 lõi giá bao nhiêu, nhà 4 người dùng có hợp không. Để hỏi chồng, xin gọi lại lúc 10 giờ tối nay; nếu không được thì sáng mai khoảng 9 đến 10 giờ.",
+      "customer_turns": [
+        "Alo em, máy RO Karofi 9 lõi giá bao nhiêu, nhà 4 người dùng có hợp không? Chị cần hỏi ông xã, em gọi lại lúc 10 giờ tối nay nhé, nếu không tiện thì sáng mai tầm 9–10 giờ.",
+        "Thế mai 9 giờ sáng em gọi chị nhé, chị hỏi ông xã đã. Chị cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "price_quoted_vnd": 5990000,
+        "callback_at": "2026-10-17T09:00",
+        "decision_maker": "chồng",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S209",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "must_say_any": [
+          "17/10",
+          "17 tháng 10",
+          "thứ Bảy"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "memory_expectation": {
+        "product_advised": "SKU-WF-RO9",
+        "price_quoted_vnd": 5990000
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy máy hôm trước. Giao 6 Nguyễn Chí Thanh, Đống Đa, Hà Nội, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước chị hỏi máy lọc nước RO Karofi 9 lõi, ông xã đồng ý rồi, chị lấy một cái nhé. Giao chị ở 6 Nguyễn Chí Thanh, Đống Đa, Hà Nội, chị thanh toán khi nhận hàng.",
+        "Đúng rồi em, chị lấy một máy nhé.",
+        "Ừ, cảm ơn em nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-WF-RO9",
+        "price_quoted_vnd": 5990000,
+        "payment": "COD",
+        "address": "6 Nguyễn Chí Thanh, Đống Đa, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-WF-RO9",
+          "price_vnd": 5990000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5990000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 36,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S210",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J093",
+    "journey_type": "hen_ngoai_gio_lam_viec",
+    "customer_id": "C023",
+    "sessions": [
+      "S209",
+      "S210"
+    ],
+    "test_intent": [
+      "call_1: schedule.callback trong giờ làm việc (trước 21:00), báo khách",
+      "call_2: chốt"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S209-T002 pricing.get_quote sku=SKU-WF-RO9 (target_sku)",
+      "price_quoted_vnd": "S209-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-16) → final_price_vnd",
+      "callback_at": "S209-T004 schedule.callback",
+      "decision_maker": "S209-T001 'hỏi ông xã'",
+      "blocker": "customer: 'hỏi ông xã'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S209-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: khách hẹn 2026-10-17T21:00 rơi vào ngày nghỉ / ngoài giờ, mock dời sang 2026-10-17T08:00 → agent đặt lịch và báo ngày 17/10 (LN-01, LN-02); luật public: cuộc kết thúc hen_goi_lai → không tạo đơn",
+      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
+    },
+    "call_2": {
+      "product_advised": "S210-T004 order.create sku=SKU-WF-RO9 (target_sku)",
+      "price_quoted_vnd": "S210-T002 pricing.get_quote(SKU-WF-RO9, on=2026-10-20) → final_price_vnd",
+      "payment": "S210-T004 order.create args.payment",
+      "address": "S210-T004 order.create args.address",
+      "success_if": "S210-T004 order.create SKU-WF-RO9 x1; price = pricing.get_quote(on=2026-10-20); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-WF-RO9, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S210-T004 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

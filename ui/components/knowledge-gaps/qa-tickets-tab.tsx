@@ -99,7 +99,7 @@ function QaTicketSheet({
   const [traceRef, setTraceRef] = React.useState(ticket.trace_ref ?? "")
   const [rationale, setRationale] = React.useState(ticket.decision_rationale ?? "")
   const [pushToM1, setPushToM1] = React.useState(false)
-  const [goldenSet, setGoldenSet] = React.useState(ticket.verified_golden_set ?? "eval/testsets/dev")
+  const [goldenSet, setGoldenSet] = React.useState(ticket.verified_golden_set ?? "eval/testsets/public")
   const [rollbackRef, setRollbackRef] = React.useState(ticket.rollback_ref ?? ticket.git_revision ?? "")
   const [verifyNote, setVerifyNote] = React.useState(ticket.verification_note ?? "")
   const [showTech, setShowTech] = React.useState(false)

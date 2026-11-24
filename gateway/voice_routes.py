@@ -1,4 +1,4 @@
-"""`/calls/{id}/voice/*`: the voice call of the web UI (docs/voicestream/README.md).
+"""`/calls/{id}/voice/*`: the voice call of the web UI (docs/architecture/voice/voicestream/README.md).
 
 No AI logic here: `core.voice.VoiceRuntime` does ASR → `CallAgent.respond_stream` → TN → TTS; these routes only
 move audio in (one WAV utterance per request, cut by the browser's VAD) and stream events out as SSE, like

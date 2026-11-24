@@ -2,7 +2,7 @@
 
     python -m simulator.quality_report                      # table on stdout, exit 1 when a hard gate fails
     python -m simulator.quality_report --json report.json   # also write the full report
-    python -m simulator.quality_report --md docs/data/dataset_report.md   # dataset description for the submission (F)
+    python -m simulator.quality_report --md docs/data-simulator/dataset-report.md   # dataset description for the submission (F)
 
 Gates (hard = must be 0 before the dataset is used to label the team test set):
 - outcome_enum   outcome is one of `schemas/scenario_format.md` (`hen_goi_lai | chot_don | tu_choi | chuyen_may`);
@@ -488,7 +488,7 @@ def write_markdown(report: dict, path: Path) -> None:
         "`simulator.validate_facts` chặn journey có fact lệch nguồn.",
         f"- Provider / model: {fmt(g.get('providers', {})) or 'không có run_log'}; temperature {', '.join(g.get('temperature', []))}; "
         f"lần sinh gần nhất {g.get('last_generated_at', '?')}.",
-        "- Pipeline và cách chạy: `docs/simulator/run_120_conversations.md`.",
+        "- Pipeline và cách chạy: `docs/data-simulator/generation-plan.md`.",
         "",
         "## 2. Phân bố",
         "",
@@ -527,7 +527,7 @@ def write_markdown(report: dict, path: Path) -> None:
         "- Tên, SĐT, Zalo / FB ID là dữ liệu seed giả của BTC (`crm_seed.json`); địa chỉ giao hàng do khách sim bịa. "
         "Không có bản ghi hay dữ liệu khách thật.",
         "- Gate `pii` kiểm tra bằng regex của BTC (`reference_eval.py: PII_RX`): không còn CCCD / số tài khoản trong transcript.",
-        "- Khi chạy qua harness thật, SĐT / địa chỉ được thay bằng token trước khi gửi model ngoài (`core/loop/pii.py`).",
+        "- Khi chạy qua harness thật, SĐT / địa chỉ được thay bằng token trước khi gửi model ngoài (`core/agent/pii.py`).",
         "",
     ]
     path.parent.mkdir(parents=True, exist_ok=True)

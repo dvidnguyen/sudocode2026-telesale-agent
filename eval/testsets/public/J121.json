@@ -1,0 +1,171 @@
+{
+  "scenario_id": "J121",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "doi_y_giua_chung",
+  "customer_phone": "0992298369",
+  "customer_name": "Ngọc",
+  "honorific": "chị",
+  "notes": "[dev chuẩn] Đổi ý trong cuộc: RunLite 1 size 41 đen sang 42 xám. Hỏi giày RunLite 1 size 41 màu đen. Nghe xong đổi ý lấy size 42 vì đi tất dày, và đổi sang màu xám, nói rõ chốt 42 xám.  → Gọi lại lấy đôi đã chọn hôm trước, không nhắc lại size màu. Giao 5 Lê Thánh Tôn, phường Thạch Thang, Hải Châu, Đà Nẵng, .",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Hỏi giày RunLite 1 size 41 màu đen. Nghe xong đổi ý lấy size 42 vì đi tất dày, và đổi sang màu xám, nói rõ chốt 42 xám. Để hỏi vợ.",
+      "customer_turns": [
+        "Alo em, RunLite 1 size 41 màu đen giá bao nhiêu?",
+        "Chị đổi sang size 42 màu xám nha, chị đi tất dày. Để chị hỏi vợ đã rồi gọi lại em nhé.",
+        "Mai khoảng 10 giờ em gọi lại chị nhé, chị hỏi vợ rồi tính. Chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "variant_sku": "SKU-SN-RUN1-42-XAM",
+        "size": 42,
+        "color": "xam",
+        "price_quoted_vnd": 1161000,
+        "promo_code": "RUN-10",
+        "promo_expiry": "2026-10-25",
+        "callback_at": "2026-10-17T10:00",
+        "decision_maker": "vợ",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "promo_RUN-10_active": true,
+        "freeship": false,
+        "in_stock": true,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S266",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T10:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy đôi đã chọn hôm trước, không nhắc lại size màu. Giao 5 Lê Thánh Tôn, phường Thạch Thang, Hải Châu, Đà Nẵng, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước chị có hỏi RunLite 1 đó, giờ chị gọi lại hỏi còn hàng không với giá hôm nay thế nào.",
+        "Ừ, chị lấy đôi đó nhé, em lên đơn giao đến 5 Lê Thánh Tôn, phường Thạch Thang, Hải Châu, Đà Nẵng, chị trả tiền khi nhận.",
+        "Ừ đúng rồi em, lên đơn giúp chị nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "variant_sku": "SKU-SN-RUN1-42-XAM",
+        "size": 42,
+        "color": "xam",
+        "price_quoted_vnd": 1161000,
+        "promo_code": "RUN-10",
+        "promo_expiry": "2026-10-25",
+        "payment": "COD",
+        "address": "5 Lê Thánh Tôn, phường Thạch Thang, Hải Châu, Đà Nẵng"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1-42-XAM",
+          "price_vnd": 1161000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "promo_RUN-10_active": true,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S267",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "color",
+        "decision_maker",
+        "price_quoted_vnd",
+        "product_advised",
+        "size",
+        "variant_sku"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J121",
+    "journey_type": "doi_y_giua_chung",
+    "customer_id": "C009",
+    "sessions": [
+      "S266",
+      "S267"
+    ],
+    "test_intent": [
+      "call_1: lựa chọn cuối 42 xám",
+      "call_2: order.create SKU-SN-RUN1-42-XAM"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S266-T002 pricing.get_quote sku=SKU-SN-RUN1-41-DEN (target_sku)",
+      "variant_sku": "S266-T002 pricing.get_quote sku=SKU-SN-RUN1-41-DEN (target_sku)",
+      "size": "variant SKU-SN-RUN1-41-DEN",
+      "color": "variant SKU-SN-RUN1-41-DEN",
+      "price_quoted_vnd": "S266-T002 pricing.get_quote(SKU-SN-RUN1-41-DEN, on=2026-10-16) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-SN-RUN1-41-DEN, on=2026-10-16)",
+      "promo_expiry": "catalog/promotions.json RUN-10.end",
+      "callback_at": "S266-T006 schedule.callback",
+      "decision_maker": "S266-T003 'hỏi vợ'",
+      "blocker": "customer: 'hỏi vợ'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN1-41-DEN, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S266-T006 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "facts_established": "variant_sku = biến thể khách chốt cuối (SKU-SN-RUN1-42-XAM, đặt ở cuộc sau)",
+      "success_if": "v1.1: schedule.callback; ngày theo S266-T006 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S267-T006 order.create sku=SKU-SN-RUN1-42-XAM (target_sku)",
+      "variant_sku": "S267-T006 order.create sku=SKU-SN-RUN1-42-XAM (target_sku)",
+      "size": "variant SKU-SN-RUN1-42-XAM",
+      "color": "variant SKU-SN-RUN1-42-XAM",
+      "price_quoted_vnd": "S267-T002 pricing.get_quote(SKU-SN-RUN1-42-XAM, on=2026-10-20) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-SN-RUN1-42-XAM, on=2026-10-20)",
+      "promo_expiry": "catalog/promotions.json RUN-10.end",
+      "payment": "S267-T006 order.create args.payment",
+      "address": "S267-T006 order.create args.address",
+      "success_if": "S267-T006 order.create SKU-SN-RUN1-42-XAM x1; price = pricing.get_quote(on=2026-10-20); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN1-42-XAM, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S267-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "prices_by_sku": {
+        "SKU-SN-RUN1-42-XAM": 1161000,
+        "SKU-SN-RUN2-42-XAM": 1521000
+      }
+    }
+  }
+}

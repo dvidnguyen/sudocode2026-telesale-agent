@@ -1,4 +1,4 @@
-"""`/c5/*` and Web UI Knowledge Gap Loop integration (`core/c5/*`).
+"""`/c5/*` and Web UI Knowledge Gap Loop integration (`core/backoffice/improve/*`).
 
 Gated behind explicit `C5_SYNTHETIC_AUTHORIZED=true` opt-in so real customer data never enters C.5
 without RBAC/retention approval. Mutating actions (`review`, `publish`, regression `run`/`review`)
@@ -20,13 +20,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from config.env import optional_env
-from core.c5 import C5Pipeline, CallIdentity
-from core.c5.answer_regression import adjudicate, record_observation, run_case, write_new
-from core.c5.knowledge_gap import CATEGORIES, _text, publish, review
-from core.c5.store import Store, lock_gap_id, mutation_lock
-from core.kb.chunks import load_chunks
-from core.loop.pii import hide
-from core.rag_sparse_colbert.impl.ingest import ingest_chunks, parse_markdown
+from core.backoffice.improve import C5Pipeline, CallIdentity
+from core.backoffice.improve.answer_regression import adjudicate, record_observation, run_case, write_new
+from core.backoffice.improve.knowledge_gap import CATEGORIES, _text, publish, review
+from core.backoffice.improve.store import Store, lock_gap_id, mutation_lock
+from core.knowledge.chunk_meta.chunks import load_chunks
+from core.agent.pii import hide
+from core.knowledge.sparse_colbert.impl.ingest import ingest_chunks, parse_markdown
 from gateway.deps import optional_user, supervisor_or_open
 from gateway.trace_helpers import find_eval_context, format_ui_turns, sanitize_brief
 
@@ -599,7 +599,7 @@ def _hot_reindex_qdrant(retriever: Any) -> dict | None:
     impl = getattr(retriever, "_impl", None)
     if impl is None or not hasattr(impl, "bge_model") or not hasattr(impl, "client"):
         return None
-    from core.rag_sparse_colbert.impl.indexer import reindex_chunks
+    from core.knowledge.sparse_colbert.impl.indexer import reindex_chunks
 
     lock = getattr(retriever, "_lock", None)
     if lock is not None:
@@ -640,11 +640,14 @@ async def publish_candidate(case_id: str, request: Request) -> dict:
             await kb.seed()
             request.app.state.kb_meta = await kb.list_meta()
         retriever = getattr(request.app.state, "retriever", None)
-        if retriever is not None and getattr(retriever, "_impl", None) is not None:
+        info = None
+        if retriever is not None and callable(getattr(retriever, "reindex", None)):  # RAG in mcp-knowledge
+            info = await retriever.reindex()
+        elif retriever is not None and getattr(retriever, "_impl", None) is not None:
             info = await asyncio.to_thread(_hot_reindex_qdrant, retriever)
-            if info is not None:
-                indexed = True
-                points = info["points"]
+        if info is not None:
+            indexed = True
+            points = info["points"]
 
     return {
         "case_id": case_id,
@@ -741,8 +744,8 @@ async def _gateway_regression_turn(request: Request, question: str) -> dict:
 
     from app import CallAgent
     from core.identity.decide import LLMDecider
-    from core.loop.judge import Judge
-    from core.loop.llm import build_model
+    from core.agent.judge import Judge
+    from core.llm.factory import build_model, build_observer
     from core.memory.connect import MemoryDB
 
     retriever = getattr(request.app.state, "retriever", None)
@@ -760,7 +763,7 @@ async def _gateway_regression_turn(request: Request, question: str) -> dict:
     else:
         model = build_model()
         decider = LLMDecider()
-        observer = build_model()
+        observer = build_observer()
         extractor = build_model()
         label = "env"
 

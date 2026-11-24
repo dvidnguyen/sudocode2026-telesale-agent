@@ -30,8 +30,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.25"]
-# Local ASR (core/asr): faster-whisper on CPU int8, PhoWhisper via transformers + torch.
-asr = ["faster-whisper>=1.1,<2", "av>=12", "transformers>=4.44", "torch>=2.4"]
+# Local ASR (core/asr): Whisper large-v3-turbo / PhoWhisper via transformers + torch; jiwer for WER / CER.
+asr = ["faster-whisper>=1.1,<2", "av>=12", "transformers>=4.44", "torch>=2.4", "jiwer>=3"]
 
 [project.scripts]
 sim-sample = "simulator.generation.sample_run:main"
@@ -39,7 +39,7 @@ sim-batch = "simulator.generation.batch_run:main"
 sim-preflight = "simulator.generation.preflight:main"
 harness-chat = "gateway.cli:main"
 harness-api = "gateway.api:main"
-harness-user = "core.auth.cli:main"
+harness-user = "core.backoffice.auth.cli:main"
 
 [tool.setuptools]
 include-package-data = false
@@ -47,14 +47,14 @@ py-modules = ["app"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["config", "config.*", "core", "core.*", "gateway", "gateway.*", "simulator", "simulator.*"]
+include = ["config", "config.*", "core", "core.*", "eval", "eval.runners", "gateway", "gateway.*", "simulator", "simulator.*"]
 exclude = ["core.*.tests*","simulator.tests*"]
 
 [tool.setuptools.package-data]
 "core.speech" = ["lexicon.json"]
 
 [tool.pytest.ini_options]
-testpaths = ["simulator/tests", "core/memory/tests", "core/auth/tests", "core/kb/tests", "core/llm_registry/tests", "core/loop/tests", "core/loop/judge/tests", "core/identity/tests", "core/speech/tests", "core/asr/tests", "core/voice/tests", "core/normalization/tests", "core/input_processing/tests", "mcp_servers", "tests", "experiments/normalization/tests"]
+testpaths = ["simulator/tests", "core/memory/tests", "core/backoffice/auth/tests", "core/knowledge/chunk_meta/tests", "core/llm/tests", "core/backoffice/ops/tests", "core/integrations/tests", "core/agent/tests", "core/knowledge/tests", "core/agent/judge/tests", "core/identity/tests", "core/speech/tests", "core/asr/tests", "core/voice/tests", "core/normalization/tests", "core/input_processing/tests", "mcp_servers", "tests", "experiments/normalization/tests"]
 asyncio_mode = "auto"
 pythonpath = ["."]
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from core.asr.config import ASRConfig, ASR_MODELS
+from core.asr.config import ASRConfig
 
 
 def test_config_defaults_to_local_vietnamese_whisper_turbo() -> None:

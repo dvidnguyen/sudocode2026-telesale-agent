@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f6f8">
+    <title>GPU Manager · vLLM</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="stylesheet" href="/assets/styles.css">
+    <script src="/assets/app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>GPU Manager</h1>
+          <p>SSH, GPU và vLLM</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="connection-state"><i id="connection-dot" class="state-dot"></i><span id="connection-label">Chưa kết nối</span></span>
+          <button id="refresh-button" class="button" type="button" disabled>Làm mới</button>
+          <button id="disconnect-button" class="button" type="button" disabled>Ngắt SSH</button>
+        </div>
+      </header>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <div class="tab-list" role="tablist" aria-label="Quản lý GPU">
+        <button id="tab-connection" class="tab-button" type="button" role="tab" aria-selected="true" aria-controls="panel-connection" data-tab-target="connection">Kết nối</button>
+        <button id="tab-gpu" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-gpu" data-tab-target="gpu">GPU & tiến trình</button>
+        <button id="tab-vllm" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-vllm" data-tab-target="vllm"><span>vLLM</span><span id="service-tab-state" class="tab-state">Chưa chạy</span></button>
+      </div>
+
+      <section id="panel-connection" class="tab-panel" role="tabpanel" aria-labelledby="tab-connection" data-tab-panel="connection">
+        <form id="connection-form" class="panel" autocomplete="off">
+          <div class="panel-title">
+            <h2>Kết nối SSH</h2>
+            <span class="connection-badge" id="connection-badge">OFFLINE</span>
+          </div>
+          <p class="helper">Credential mặc định đọc từ <code>BACKEND/.env</code>. Mật khẩu nhập tại đây không được lưu xuống ổ đĩa.</p>
+          <div class="connection-fields">
+            <label class="field"><span>Host / IP</span><input id="ssh-host" name="host" type="text" placeholder="gpu.school.edu hoặc IP" required maxlength="253" spellcheck="false"></label>
+            <label class="field"><span>Port</span><input id="ssh-port" name="port" type="number" value="22" min="1" max="65535" required></label>
+            <label class="field"><span>Username</span><input id="ssh-username" name="username" type="text" placeholder="Tài khoản SSH" required maxlength="64" autocomplete="username"></label>
+            <label class="field"><span>Password</span><input id="ssh-password" name="password" type="password" placeholder="Để trống để dùng mặc định" autocomplete="new-password"></label>
+          </div>
+          <details class="key-details">
+            <summary>Dùng private key thay password</summary>
+            <div class="key-fields">
+              <label class="field"><span>Private key</span><textarea id="ssh-private-key" name="private_key" rows="4" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----" spellcheck="false"></textarea></label>
+              <label class="field"><span>Passphrase (nếu có)</span><input id="ssh-key-passphrase" name="private_key_passphrase" type="password" autocomplete="new-password"></label>
+            </div>
+          </details>
+          <div class="form-actions">
+            <button id="connect-button" class="button button-primary" type="submit">Kết nối SSH</button>
+            <span id="connection-hint" class="helper-inline">Host key phải được xác nhận trong known_hosts.</span>
+          </div>
+        </form>
+      </section>
+
+      <section id="panel-gpu" class="tab-panel" role="tabpanel" aria-labelledby="tab-gpu" data-tab-panel="gpu" hidden>
+        <section id="devices" class="panel">
+          <div class="section-heading">
+            <div><h2>GPU</h2><p>GPU metrics và compute process trên máy SSH.</p></div>
+            <span id="last-updated" class="muted">Chưa cập nhật</span>
+          </div>
+          <div id="gpu-grid" class="gpu-grid">
+            <div class="empty-state">Kết nối SSH để xem GPU.</div>
+          </div>
+
+          <div id="processes" class="process-section">
+            <div class="section-heading process-heading">
+              <div><h3>Tiến trình</h3><p>GPU % là mẫu SM từ nvidia-smi pmon, không phải mức sử dụng VRAM. Command line có thể chứa thông tin nhạy cảm; chỉ dừng được process thuộc tài khoản SSH hiện tại.</p></div>
+              <div class="process-toolbar"><span id="process-owner" class="muted">SSH user: —</span><button id="process-refresh" class="button" type="button" disabled>Làm mới</button></div>
+            </div>
+            <div class="process-safety">Dừng gửi <code>SIGTERM</code>. Buộc dừng gửi <code>SIGKILL</code> và có thể làm mất dữ liệu chưa lưu.</div>
+            <div class="process-table-wrap">
+              <table class="process-table">
+                <thead><tr><th>GPU</th><th>PID</th><th>Owner</th><th>Process / chi tiết</th><th>GPU % (SM)</th><th>VRAM</th><th>Thời gian / state</th><th>Hành động</th></tr></thead>
+                <tbody id="process-body"><tr><td colspan="8" class="process-empty">Kết nối SSH để xem compute process.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="panel-vllm" class="tab-panel" role="tabpanel" aria-labelledby="tab-vllm" data-tab-panel="vllm" hidden>
+        <section id="serving" class="panel">
+          <div class="section-heading">
+            <div><h2>vLLM</h2><p>Chọn model, GPU và cấu hình để khởi chạy server.</p></div>
+            <div class="service-status"><strong id="metric-service">Chưa chạy</strong><span id="metric-service-note">Chưa có model đang chạy</span><small id="service-run-info">Chưa có PID</small></div>
+          </div>
+          <details class="logs-details" open><summary id="setup-status">Thiết lập vLLM: chờ kết nối SSH</summary><pre id="setup-log" class="log-output">Chưa có nhật ký thiết lập.</pre></details>
+          <form id="service-form">
+            <label class="field"><span>Model preset</span><select id="model-preset" name="model_preset">
+              <option value="Qwen/Qwen2.5-32B-Instruct-AWQ" selected>Qwen2.5 · 32B · AWQ · 2+ T4</option>
+              <option value="Qwen/Qwen2.5-14B-Instruct-AWQ">Qwen2.5 · 14B · AWQ · 1 T4, context vừa</option>
+              <option value="Qwen/Qwen2.5-7B-Instruct-AWQ">Qwen2.5 · 7B · AWQ · 1 T4</option>
+              <option value="Qwen/Qwen2.5-3B-Instruct-AWQ">Qwen2.5 · 3B · AWQ · 1 T4</option>
+              <option value="custom">Tự nhập model ID</option>
+            </select></label>
+            <label class="field"><span>Model ID</span><input id="model-id" name="model" type="text" value="Qwen/Qwen2.5-32B-Instruct-AWQ" required maxlength="200" spellcheck="false"></label>
+            <p class="helper model-help">Preset điền sẵn Hugging Face ID; có thể nhập model public khác được vLLM hỗ trợ.</p>
+            <label class="field"><span>Executable vLLM trên máy GPU</span><input id="vllm-executable" name="vllm_executable" type="text" value="vllm" placeholder="/home/user/venv/bin/vllm" required maxlength="300" spellcheck="false"></label>
+            <p class="helper model-help">App tự thiết lập vLLM sau khi kết nối SSH; hoặc nhập đường dẫn tuyệt đối tới executable đã cài.</p>
+            <div class="form-row">
+              <label class="field"><span>Context</span><select id="max-model-len" name="max_model_len"><option value="4096" selected>4,096 tokens</option><option value="8192">8,192 tokens</option><option value="16384">16,384 tokens</option></select></label>
+              <label class="field"><span>API port</span><input id="service-port" name="port" type="number" value="8000" min="1024" max="65535"></label>
+              <label class="field"><span>VRAM / GPU</span><select id="gpu-memory-utilization" name="gpu_memory_utilization"><option value="0.80">80%</option><option value="0.85">85%</option><option value="0.90" selected>90%</option><option value="0.95">95%</option></select></label>
+              <label class="field"><span>Tool parser</span><select id="tool-call-parser" name="tool_call_parser"><option value="hermes" selected>Hermes / Qwen 2.5</option><option value="qwen3_xml">Qwen 3 XML</option><option value="llama3_json">Llama 3 JSON</option><option value="mistral">Mistral</option></select></label>
+            </div>
+            <div class="gpu-picker-heading"><span>GPU được cấp</span><small id="selected-gpu-count">Chọn GPU sau khi kết nối</small></div>
+            <div id="gpu-picker" class="gpu-picker empty-picker">Danh sách GPU sẽ hiện sau khi kết nối SSH.</div>
+            <div class="form-actions">
+              <button id="start-button" class="button button-primary" type="submit" disabled>Khởi chạy</button>
+              <button id="stop-button" class="button button-danger" type="button" disabled>Dừng vLLM</button>
+            </div>
+            <div class="endpoint-info">
+              <div><span>Endpoint</span><code id="endpoint-value">Chưa có service</code></div>
+              <div><span>SSH tunnel</span><code id="tunnel-value">Khởi chạy vLLM để tạo lệnh tunnel</code></div>
+            </div>
+          </form>
+          <details id="logs" class="logs-details">
+            <summary>Nhật ký vLLM</summary>
+            <div class="log-tools"><span class="muted">Output gần nhất</span><button id="logs-button" class="button" type="button" disabled>Lấy log</button></div>
+            <pre id="log-output" class="log-output">Chưa có log vLLM.</pre>
+          </details>
+        </section>
+      </section>
+
+      <footer class="footer">SSH password mặc định được backend đọc từ file local; không gửi giá trị đó về trình duyệt.</footer>
+    </main>
+  </body>
+</html>

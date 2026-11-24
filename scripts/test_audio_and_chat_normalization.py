@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import sys
 import time
@@ -13,7 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 # Add root directory to sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from core.loop.normalize import normalize_text
+from core.agent.normalize import normalize_text
 from core.speech.entities import extract_entities
 from simulator.audio.ground_truth import sku_by_term
 

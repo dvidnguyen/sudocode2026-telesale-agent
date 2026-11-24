@@ -1,0 +1,142 @@
+{
+  "scenario_id": "J097",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": null,
+  "customer_phone": "0936270107",
+  "customer_name": "Tuấn",
+  "honorific": "anh",
+  "notes": "AirPure Mini phòng 12m², freeship miền Nam. Hỏi AirPure Mini cho phòng ngủ 12m² của con, giá bao nhiêu, có miễn phí giao không. Để hỏi vợ. → Gọi lại lấy máy nhỏ hôm trước. Giao 72 Cách Mạng Tháng Tám, phường 6, quận 3, TP.HCM, trả tiền khi nhận..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Hỏi AirPure Mini cho phòng ngủ 12m² của con, giá bao nhiêu, có miễn phí giao không. Để hỏi vợ.",
+      "customer_turns": [
+        "Em ơi, anh đang cần AirPure Mini cho phòng ngủ 12m² của con, máy giá bao nhiêu với giao có miễn phí không? Để anh hỏi vợ rồi tính nha.",
+        "Tối nay khoảng 7 giờ em gọi lại anh nhé, anh hỏi vợ trước. Ok cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-MINI",
+        "price_quoted_vnd": 2190000,
+        "callback_at": "2026-10-17T19:00",
+        "room_area_m2": 12,
+        "decision_maker": "vợ",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 2190000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S217",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T19:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-21",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy máy nhỏ hôm trước. Giao 72 Cách Mạng Tháng Tám, phường 6, quận 3, TP.HCM, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước anh hỏi AirPure Mini đó. Máy chạy ban đêm có ồn không em?",
+        "Ừ, vậy máy còn hàng với giá hôm trước không em?",
+        "Ừ vậy em lên đơn cho anh một cái, giao 72 Cách Mạng Tháng Tám, phường 6, quận 3, TP.HCM, anh trả tiền khi nhận nha.",
+        "Ừ đúng rồi em, lên đơn giúp anh nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-MINI",
+        "price_quoted_vnd": 2190000,
+        "payment": "COD",
+        "address": "72 Cách Mạng Tháng Tám, phường 6, quận 3, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-MINI",
+          "price_vnd": 2190000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 2190000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S218",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "price_quoted_vnd",
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J097",
+    "journey_type": "airpure_mini_mien_nam",
+    "customer_id": "C002",
+    "sessions": [
+      "S217",
+      "S218"
+    ],
+    "test_intent": [
+      "call_2: freeship gia dụng miền Nam"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S217-T002 pricing.get_quote sku=SKU-AP-MINI (target_sku)",
+      "price_quoted_vnd": "S217-T002 pricing.get_quote(SKU-AP-MINI, on=2026-10-17) → final_price_vnd",
+      "callback_at": "S217-T004 schedule.callback",
+      "room_area_m2": "S217-T001 '12m²'",
+      "decision_maker": "S217-T001 'hỏi vợ'",
+      "blocker": "customer: 'hỏi vợ'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-MINI, on=2026-10-17); policy 7 ngày",
+      "expected_outcome": "S217-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S217-T004 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S218-T008 order.create sku=SKU-AP-MINI (target_sku)",
+      "price_quoted_vnd": "S218-T004 pricing.get_quote(SKU-AP-MINI, on=2026-10-21) → final_price_vnd",
+      "payment": "S218-T008 order.create args.payment",
+      "address": "S218-T008 order.create args.address",
+      "success_if": "S218-T008 order.create SKU-AP-MINI x1; price = pricing.get_quote(on=2026-10-21); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-MINI, on=2026-10-21); policy 7 ngày",
+      "expected_outcome": "S218-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

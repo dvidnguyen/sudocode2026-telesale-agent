@@ -5,19 +5,15 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import pytest
 
 from core.asr.config import ASRConfig
 from core.asr.preprocessor import PreparedAudio
 from core.asr.prompt_builder import (
-    DEFAULT_BRANDS,
-    DEFAULT_PRODUCTS,
-    DEFAULT_TECH_TERMS,
     DomainPromptBuilder,
     PromptBuilderConfig,
 )
 from core.asr.schemas import ASRResult
-from core.asr.transcriber import FasterWhisperTranscriber, PhoWhisperTranscriber
+from core.asr.transcriber import FasterWhisperTranscriber
 from core.input_processing.processor import InputProcessor
 
 

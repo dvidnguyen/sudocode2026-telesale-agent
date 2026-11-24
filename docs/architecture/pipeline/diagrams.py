@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "overview"))
 from svgkit import BLUE, CYAN, GRAY, PEACH, RED, TEAL, Svg, legend  # noqa: E402
 
 OUT = Path(sys.argv[1])
@@ -55,7 +55,7 @@ s.frame(880, 740, 540, 240, "Bên ngoài")
 s.text(1150, 795, "LLM qua API (HARNESS_PROVIDER): agent · decider · observer · extractor", size=15)
 s.text(1150, 830, "Jev (TypeSafe, HARNESS_JUDGE): duyệt tool khó hoàn tác · chấm câu trả lời", size=15)
 s.text(1150, 865, "chỉ thấy token [PHONE_n] / [ADDRESS_n], CCCD/STK đã che ****1234", size=14, color="#374151")
-s.text(1150, 900, "Jev trả xác suất, code quyết (core/loop/judge/decide.py) · lỗi API = chỉ ghi", size=14, color="#374151")
+s.text(1150, 900, "Jev trả xác suất, code quyết (core/agent/judge/decide.py) · lỗi API = chỉ ghi", size=14, color="#374151")
 s.text(1150, 935, "LangSmith: tắt khi chấm điểm", size=14, color="#6B7280")
 s.edge([(805, 700), (880, 800)], dash=True)
 

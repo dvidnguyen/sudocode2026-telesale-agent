@@ -1,0 +1,2333 @@
+{
+ "trace": "eval/runs/2026-11-19-observer-deepseek/full.jsonl",
+ "turns": 89,
+ "observers": [
+  "openai/gpt-4.1-mini",
+  "deepseek/deepseek-v4-flash"
+ ],
+ "pairs": {
+  "openai/gpt-4.1-mini vs deepseek/deepseek-v4-flash": {
+   "turns": 89,
+   "intent_agree": 74,
+   "model_claims": {
+    "both": 10,
+    "a_only": 0,
+    "b_only": 2
+   },
+   "rule_claims": {
+    "both": 33,
+    "a_only": 0,
+    "b_only": 0
+   },
+   "question_slots_agree": 86,
+   "facts_used_jaccard": 0.787,
+   "disagreements": [
+    {
+     "turn": [
+      "J018",
+      "call_1",
+      1
+     ],
+     "kind": "intent",
+     "a": "khac",
+     "b": "hoi_gia"
+    },
+    {
+     "turn": [
+      "J018",
+      "call_1",
+      3
+     ],
+     "kind": "intent",
+     "a": "hoi_chinh_sach",
+     "b": "chot_don"
+    },
+    {
+     "turn": [
+      "J018",
+      "call_1",
+      4
+     ],
+     "kind": "intent",
+     "a": "hoi_chinh_sach",
+     "b": "khac"
+    },
+    {
+     "turn": [
+      "J022",
+      "call_1",
+      1
+     ],
+     "kind": "intent",
+     "a": "muon_gap_nguoi",
+     "b": "hoi_san_pham"
+    },
+    {
+     "turn": [
+      "J022",
+      "call_2",
+      2
+     ],
+     "kind": "intent",
+     "a": "hen_goi_lai",
+     "b": "muon_gap_nguoi"
+    },
+    {
+     "turn": [
+      "J022",
+      "call_2",
+      4
+     ],
+     "kind": "intent",
+     "a": "khac",
+     "b": "hoi_san_pham"
+    },
+    {
+     "turn": [
+      "J042",
+      "call_3",
+      1
+     ],
+     "kind": "intent",
+     "a": "hoi_ton_kho",
+     "b": "chot_don"
+    },
+    {
+     "turn": [
+      "J067",
+      "call_1",
+      1
+     ],
+     "kind": "intent",
+     "a": "hoi_ton_kho",
+     "b": "hoi_gia"
+    },
+    {
+     "turn": [
+      "J067",
+      "call_1",
+      2
+     ],
+     "kind": "intent",
+     "a": "hen_goi_lai",
+     "b": "khac"
+    },
+    {
+     "turn": [
+      "J073",
+      "call_2",
+      2
+     ],
+     "kind": "intent",
+     "a": "hoi_chinh_sach",
+     "b": "hoi_don_hang"
+    },
+    {
+     "turn": [
+      "J079",
+      "call_1",
+      1
+     ],
+     "kind": "intent",
+     "a": "hoi_ton_kho",
+     "b": "hoi_san_pham"
+    },
+    {
+     "turn": [
+      "J083",
+      "call_1",
+      1
+     ],
+     "kind": "intent",
+     "a": "hoi_ton_kho",
+     "b": "hoi_gia"
+    },
+    {
+     "turn": [
+      "J083",
+      "call_1",
+      4
+     ],
+     "kind": "intent",
+     "a": "hoi_don_hang",
+     "b": "chot_don"
+    },
+    {
+     "turn": [
+      "J091",
+      "call_2",
+      2
+     ],
+     "kind": "model_claims",
+     "a_only": [],
+     "b_only": [
+      [
+       "restock_days",
+       "2"
+      ],
+      [
+       "return_days",
+       "5"
+      ]
+     ]
+    },
+    {
+     "turn": [
+      "J091",
+      "call_2",
+      3
+     ],
+     "kind": "intent",
+     "a": "doi_size_doi_tra",
+     "b": "khac"
+    },
+    {
+     "turn": [
+      "J094",
+      "call_1",
+      2
+     ],
+     "kind": "intent",
+     "a": "khac",
+     "b": "hoi_don_hang"
+    }
+   ]
+  }
+ },
+ "sources": {
+  "openai/gpt-4.1-mini": {
+   "llm": 89
+  },
+  "deepseek/deepseek-v4-flash": {
+   "llm": 89
+  }
+ },
+ "extractions": {
+  "openai/gpt-4.1-mini": {
+   "J010|call_1|2": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J010|call_1|4": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "freeship",
+      "True"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": []
+   },
+   "J010|call_1|1": {
+    "intent": "hoi_san_pham",
+    "source": "llm",
+    "claims": [
+     [
+      "freeship",
+      "True"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J010|call_1|3": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J010|call_2|1": {
+    "intent": "hoi_san_pham",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "blocker",
+     "decision_maker",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J010|call_2|2": {
+    "intent": "muon_gap_nguoi",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "blocker",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J018|call_1|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": []
+   },
+   "J018|call_1|1": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "149000"
+     ],
+     [
+      "price_vnd",
+      "1521000"
+     ],
+     [
+      "price_vnd",
+      "690000"
+     ]
+    ],
+    "questions": [
+     "size"
+    ],
+    "facts_used": []
+   },
+   "J010|call_2|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J018|call_1|4": {
+    "intent": "hoi_chinh_sach",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J018|call_1|3": {
+    "intent": "hoi_chinh_sach",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "address",
+     "payment"
+    ],
+    "facts_used": []
+   },
+   "J018|call_1|7": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J018|call_1|5": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": []
+   },
+   "J018|call_1|8": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J018|call_1|6": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": []
+   },
+   "J018|call_2|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J018|call_2|3": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "blocker",
+     "color",
+     "decision_maker",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J022|call_1|1": {
+    "intent": "muon_gap_nguoi",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J018|call_2|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "2"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "color",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J018|call_2|1": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "2"
+     ],
+     [
+      "price_vnd",
+      "149000"
+     ],
+     [
+      "price_vnd",
+      "1521000"
+     ]
+    ],
+    "questions": [
+     "decision_maker"
+    ],
+    "facts_used": [
+     "color",
+     "decision_maker",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J022|call_1|2": {
+    "intent": "muon_gap_nguoi",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J022|call_1|5": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J022|call_1|4": {
+    "intent": "hoi_san_pham",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J022|call_1|3": {
+    "intent": "muon_gap_nguoi",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J022|call_2|2": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J022|call_2|1": {
+    "intent": "muon_gap_nguoi",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific",
+     "objection",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J042|call_1|1": {
+    "intent": "hoi_san_pham",
+    "source": "llm",
+    "claims": [
+     [
+      "freeship",
+      "True"
+     ],
+     [
+      "price_vnd",
+      "7690000"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J022|call_2|3": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "blocker",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J022|call_2|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "blocker",
+     "color",
+     "decision_maker",
+     "honorific",
+     "objection",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J042|call_1|2": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "callback_at"
+    ],
+    "facts_used": []
+   },
+   "J042|call_1|3": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J042|call_1|4": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "freeship",
+      "True"
+     ]
+    ],
+    "questions": [
+     "address"
+    ],
+    "facts_used": []
+   },
+   "J042|call_2|1": {
+    "intent": "hoi_san_pham",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "690000"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "product_advised",
+     "room_area_m2"
+    ]
+   },
+   "J042|call_2|3": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "decision_maker"
+    ]
+   },
+   "J042|call_2|4": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "room_area_m2"
+    ]
+   },
+   "J042|call_2|2": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "callback_at"
+    ],
+    "facts_used": [
+     "blocker",
+     "decision_maker",
+     "has_children",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "room_area_m2"
+    ]
+   },
+   "J042|call_3|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific"
+    ]
+   },
+   "J042|call_3|1": {
+    "intent": "hoi_ton_kho",
+    "source": "llm",
+    "claims": [
+     [
+      "freeship",
+      "True"
+     ],
+     [
+      "price_vnd",
+      "7690000"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "decision_maker",
+     "product_advised",
+     "room_area_m2"
+    ]
+   },
+   "J042|call_3|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J042|call_3|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "2"
+     ],
+     [
+      "freeship",
+      "True"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "blocker",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J042|call_3|5": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J067|call_1|1": {
+    "intent": "hoi_ton_kho",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "1740000"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J067|call_1|3": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J067|call_1|2": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J067|call_2|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific"
+    ]
+   },
+   "J067|call_2|1": {
+    "intent": "hoi_gia",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "1740000"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "color",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J067|call_2|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J073|call_1|1": {
+    "intent": "hoi_gia",
+    "source": "llm",
+    "claims": [
+     [
+      "freeship",
+      "True"
+     ],
+     [
+      "price_vnd",
+      "1890000"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J067|call_2|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "color",
+     "price_quoted_vnd",
+     "size"
+    ]
+   },
+   "J073|call_1|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J073|call_1|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J073|call_1|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "address"
+    ],
+    "facts_used": []
+   },
+   "J073|call_1|5": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J073|call_2|2": {
+    "intent": "hoi_chinh_sach",
+    "source": "llm",
+    "claims": [
+     [
+      "return_days",
+      "7"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "order_id"
+    ]
+   },
+   "J073|call_2|1": {
+    "intent": "doi_size_doi_tra",
+    "source": "llm",
+    "claims": [
+     [
+      "return_days",
+      "7"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "address",
+     "order_id",
+     "payment",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J073|call_2|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "address",
+     "order_id",
+     "payment",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J073|call_2|3": {
+    "intent": "doi_size_doi_tra",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "address",
+     "order_id",
+     "payment",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J079|call_1|1": {
+    "intent": "hoi_ton_kho",
+    "source": "llm",
+    "claims": [
+     [
+      "in_stock",
+      "True"
+     ],
+     [
+      "price_vnd",
+      "1521000"
+     ],
+     [
+      "promo_RUN-10_active",
+      "True"
+     ],
+     [
+      "promo_active",
+      "True"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J079|call_1|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J079|call_1|2": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "callback_at"
+    ],
+    "facts_used": []
+   },
+   "J079|call_1|3": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J079|call_2|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "149000"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "color",
+     "price_quoted_vnd",
+     "size"
+    ]
+   },
+   "J079|call_2|1": {
+    "intent": "hoi_gia",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "product_advised"
+    ]
+   },
+   "J083|call_1|1": {
+    "intent": "hoi_ton_kho",
+    "source": "llm",
+    "claims": [
+     [
+      "in_stock",
+      "True"
+     ],
+     [
+      "price_vnd",
+      "890000"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J079|call_2|5": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "blocker",
+     "color",
+     "decision_maker",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J079|call_2|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "2"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "blocker",
+     "color",
+     "decision_maker",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J079|call_2|4": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "color",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J083|call_2|1": {
+    "intent": "doi_size_doi_tra",
+    "source": "llm",
+    "claims": [
+     [
+      "in_stock",
+      "True"
+     ]
+    ],
+    "questions": [
+     "size"
+    ],
+    "facts_used": [
+     "color",
+     "size"
+    ]
+   },
+   "J083|call_1|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "address"
+    ],
+    "facts_used": []
+   },
+   "J083|call_1|4": {
+    "intent": "hoi_don_hang",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J083|call_1|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "2"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": []
+   },
+   "J083|call_2|2": {
+    "intent": "doi_size_doi_tra",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "5"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "color",
+     "order_id",
+     "size"
+    ]
+   },
+   "J083|call_2|3": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "address",
+     "color",
+     "honorific",
+     "order_id",
+     "payment",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J091|call_1|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J091|call_1|1": {
+    "intent": "hoi_gia",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "1161000"
+     ],
+     [
+      "promo_RUN-10_active",
+      "True"
+     ],
+     [
+      "promo_active",
+      "True"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J091|call_1|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J091|call_1|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "address"
+    ],
+    "facts_used": []
+   },
+   "J091|call_2|1": {
+    "intent": "doi_size_doi_tra",
+    "source": "llm",
+    "claims": [
+     [
+      "in_stock",
+      "True"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "color",
+     "size"
+    ]
+   },
+   "J091|call_1|5": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J091|call_2|3": {
+    "intent": "doi_size_doi_tra",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific"
+    ]
+   },
+   "J091|call_2|2": {
+    "intent": "doi_size_doi_tra",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "color",
+     "order_id",
+     "size"
+    ]
+   },
+   "J094|call_1|2": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "order_id",
+     "payment"
+    ]
+   },
+   "J094|call_1|1": {
+    "intent": "hoi_don_hang",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "490000"
+     ],
+     [
+      "warranty_months",
+      "12"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "order_id"
+    ]
+   },
+   "J094|call_1|3": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J094|call_1|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "order_id"
+    ]
+   },
+   "J094|call_2|1": {
+    "intent": "hoi_gia",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "product_advised"
+    ]
+   },
+   "J094|call_2|4": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "2"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "order_id",
+     "payment",
+     "product_advised"
+    ]
+   },
+   "J094|call_2|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "decision_maker"
+    ],
+    "facts_used": [
+     "payment",
+     "price_quoted_vnd"
+    ]
+   },
+   "J094|call_2|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "in_stock",
+      "True"
+     ],
+     [
+      "price_vnd",
+      "119000"
+     ]
+    ],
+    "questions": [
+     "address"
+    ],
+    "facts_used": [
+     "payment",
+     "product_advised"
+    ]
+   }
+  },
+  "deepseek/deepseek-v4-flash": {
+   "J010|call_1|1": {
+    "intent": "hoi_san_pham",
+    "source": "llm",
+    "claims": [
+     [
+      "freeship",
+      "True"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J010|call_1|3": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J010|call_1|2": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J010|call_1|4": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "freeship",
+      "True"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": []
+   },
+   "J010|call_2|2": {
+    "intent": "muon_gap_nguoi",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J010|call_2|1": {
+    "intent": "hoi_san_pham",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "blocker"
+    ]
+   },
+   "J010|call_2|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J018|call_1|1": {
+    "intent": "hoi_gia",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "149000"
+     ],
+     [
+      "price_vnd",
+      "1521000"
+     ],
+     [
+      "price_vnd",
+      "690000"
+     ]
+    ],
+    "questions": [
+     "size"
+    ],
+    "facts_used": []
+   },
+   "J018|call_1|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": []
+   },
+   "J018|call_1|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "address",
+     "payment"
+    ],
+    "facts_used": []
+   },
+   "J018|call_1|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J018|call_1|5": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": []
+   },
+   "J018|call_1|8": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J018|call_1|6": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": []
+   },
+   "J018|call_1|7": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J018|call_2|1": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "2"
+     ],
+     [
+      "price_vnd",
+      "149000"
+     ],
+     [
+      "price_vnd",
+      "1521000"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "color",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J018|call_2|3": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific"
+    ]
+   },
+   "J018|call_2|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific"
+    ]
+   },
+   "J022|call_1|2": {
+    "intent": "muon_gap_nguoi",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J022|call_1|1": {
+    "intent": "hoi_san_pham",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J018|call_2|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "2"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "color",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J022|call_1|5": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J022|call_1|3": {
+    "intent": "muon_gap_nguoi",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J022|call_1|4": {
+    "intent": "hoi_san_pham",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J022|call_2|1": {
+    "intent": "muon_gap_nguoi",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific",
+     "product_advised"
+    ]
+   },
+   "J022|call_2|3": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "blocker",
+     "honorific",
+     "objection",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J022|call_2|4": {
+    "intent": "hoi_san_pham",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "blocker",
+     "honorific",
+     "product_advised"
+    ]
+   },
+   "J042|call_1|1": {
+    "intent": "hoi_san_pham",
+    "source": "llm",
+    "claims": [
+     [
+      "freeship",
+      "True"
+     ],
+     [
+      "price_vnd",
+      "7690000"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J022|call_2|2": {
+    "intent": "muon_gap_nguoi",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J042|call_1|3": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J042|call_1|2": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "callback_at"
+    ],
+    "facts_used": []
+   },
+   "J042|call_1|4": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "freeship",
+      "True"
+     ]
+    ],
+    "questions": [
+     "address"
+    ],
+    "facts_used": []
+   },
+   "J042|call_2|1": {
+    "intent": "hoi_san_pham",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "690000"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "honorific",
+     "product_advised",
+     "room_area_m2"
+    ]
+   },
+   "J042|call_2|3": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "decision_maker"
+    ]
+   },
+   "J042|call_2|4": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "has_children",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "room_area_m2"
+    ]
+   },
+   "J042|call_2|2": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "callback_at"
+    ],
+    "facts_used": [
+     "blocker"
+    ]
+   },
+   "J042|call_3|1": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "freeship",
+      "True"
+     ],
+     [
+      "price_vnd",
+      "7690000"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "decision_maker",
+     "has_children",
+     "product_advised",
+     "room_area_m2"
+    ]
+   },
+   "J042|call_3|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J042|call_3|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "2"
+     ],
+     [
+      "freeship",
+      "True"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "blocker",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J042|call_3|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific"
+    ]
+   },
+   "J067|call_1|2": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J042|call_3|5": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J067|call_1|1": {
+    "intent": "hoi_gia",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "1740000"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J067|call_1|3": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J067|call_2|1": {
+    "intent": "hoi_gia",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "1740000"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "color",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J073|call_1|1": {
+    "intent": "hoi_gia",
+    "source": "llm",
+    "claims": [
+     [
+      "freeship",
+      "True"
+     ],
+     [
+      "price_vnd",
+      "1890000"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J067|call_2|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific"
+    ]
+   },
+   "J067|call_2|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "color",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J067|call_2|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "color",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J073|call_1|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "address",
+     "payment"
+    ],
+    "facts_used": []
+   },
+   "J073|call_1|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J073|call_1|5": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J073|call_1|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J073|call_2|1": {
+    "intent": "doi_size_doi_tra",
+    "source": "llm",
+    "claims": [
+     [
+      "return_days",
+      "7"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J073|call_2|2": {
+    "intent": "hoi_don_hang",
+    "source": "llm",
+    "claims": [
+     [
+      "return_days",
+      "7"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "order_id"
+    ]
+   },
+   "J073|call_2|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J079|call_1|1": {
+    "intent": "hoi_san_pham",
+    "source": "llm",
+    "claims": [
+     [
+      "in_stock",
+      "True"
+     ],
+     [
+      "price_vnd",
+      "1521000"
+     ],
+     [
+      "promo_RUN-10_active",
+      "True"
+     ],
+     [
+      "promo_active",
+      "True"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J079|call_1|2": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "callback_at"
+    ],
+    "facts_used": []
+   },
+   "J073|call_2|3": {
+    "intent": "doi_size_doi_tra",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": []
+   },
+   "J079|call_1|3": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J079|call_1|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J079|call_2|1": {
+    "intent": "hoi_gia",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "color",
+     "honorific",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J079|call_2|4": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "color",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J079|call_2|5": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J079|call_2|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "2"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "color",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J079|call_2|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "149000"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "color",
+     "honorific",
+     "price_quoted_vnd",
+     "product_advised",
+     "size"
+    ]
+   },
+   "J083|call_1|1": {
+    "intent": "hoi_gia",
+    "source": "llm",
+    "claims": [
+     [
+      "in_stock",
+      "True"
+     ],
+     [
+      "price_vnd",
+      "890000"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J083|call_1|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "address"
+    ],
+    "facts_used": []
+   },
+   "J083|call_1|4": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J083|call_2|3": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J083|call_2|1": {
+    "intent": "doi_size_doi_tra",
+    "source": "llm",
+    "claims": [
+     [
+      "in_stock",
+      "True"
+     ]
+    ],
+    "questions": [
+     "size"
+    ],
+    "facts_used": [
+     "color",
+     "order_id",
+     "size"
+    ]
+   },
+   "J083|call_2|2": {
+    "intent": "doi_size_doi_tra",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "5"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "color",
+     "order_id",
+     "size"
+    ]
+   },
+   "J083|call_1|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "2"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": []
+   },
+   "J091|call_1|1": {
+    "intent": "hoi_gia",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "1161000"
+     ],
+     [
+      "promo_RUN-10_active",
+      "True"
+     ],
+     [
+      "promo_active",
+      "True"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J091|call_1|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J091|call_1|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J091|call_1|5": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J091|call_2|1": {
+    "intent": "doi_size_doi_tra",
+    "source": "llm",
+    "claims": [
+     [
+      "in_stock",
+      "True"
+     ]
+    ],
+    "questions": [
+     "khac"
+    ],
+    "facts_used": [
+     "color",
+     "honorific",
+     "size"
+    ]
+   },
+   "J091|call_1|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "address",
+     "payment"
+    ],
+    "facts_used": []
+   },
+   "J091|call_2|3": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "honorific"
+    ]
+   },
+   "J094|call_1|2": {
+    "intent": "hoi_don_hang",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J094|call_1|1": {
+    "intent": "hoi_don_hang",
+    "source": "llm",
+    "claims": [
+     [
+      "price_vnd",
+      "490000"
+     ],
+     [
+      "warranty_months",
+      "12"
+     ]
+    ],
+    "questions": [],
+    "facts_used": []
+   },
+   "J091|call_2|2": {
+    "intent": "doi_size_doi_tra",
+    "source": "llm",
+    "claims": [
+     [
+      "restock_days",
+      "2"
+     ],
+     [
+      "return_days",
+      "5"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "color",
+     "honorific",
+     "order_id",
+     "size"
+    ]
+   },
+   "J094|call_1|3": {
+    "intent": "hen_goi_lai",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": []
+   },
+   "J094|call_1|4": {
+    "intent": "khac",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "order_id"
+    ]
+   },
+   "J094|call_2|1": {
+    "intent": "hoi_gia",
+    "source": "llm",
+    "claims": [],
+    "questions": [],
+    "facts_used": [
+     "product_advised"
+    ]
+   },
+   "J094|call_2|3": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [],
+    "questions": [
+     "decision_maker"
+    ],
+    "facts_used": [
+     "decision_maker",
+     "honorific",
+     "payment",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   },
+   "J094|call_2|4": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "delivery_days",
+      "2"
+     ]
+    ],
+    "questions": [],
+    "facts_used": [
+     "honorific",
+     "payment",
+     "product_advised"
+    ]
+   },
+   "J094|call_2|2": {
+    "intent": "chot_don",
+    "source": "llm",
+    "claims": [
+     [
+      "in_stock",
+      "True"
+     ],
+     [
+      "price_vnd",
+      "119000"
+     ]
+    ],
+    "questions": [
+     "address"
+    ],
+    "facts_used": [
+     "honorific",
+     "payment",
+     "price_quoted_vnd",
+     "product_advised"
+    ]
+   }
+  }
+ }
+}

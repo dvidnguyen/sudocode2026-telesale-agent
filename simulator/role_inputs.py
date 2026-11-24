@@ -2,7 +2,7 @@
 where it comes from, why, and what checks it; plus every note the conversation loop may send back to A (guards).
 
 The prompt builder and the conversation loop take their rule and note texts from here, and the doc
-`docs/architecture/simulator-inputs.md` is generated from it, so code and doc cannot drift:
+`docs/data-simulator/simulator-inputs.md` is generated from it, so code and doc cannot drift:
 
     PYTHONPATH=. python -m simulator.role_inputs --write   # regenerate the doc
     PYTHONPATH=. python -m simulator.role_inputs --check   # exit 1 if the doc is stale
@@ -62,6 +62,10 @@ AGENT_RULES: tuple[Rule, ...] = (
          "HD-07 sau bán, HD-08 tìm không thấy), rồi playbook và chính sách BTC.",
          ("HD-00", "HD-01", "HD-02", "HD-03", "HD-04", "HD-05", "HD-06", "HD-07", "HD-08")),
     Rule("- Nếu khách quay lại, dùng previous_sessions để tiếp nối; không hỏi lại thông tin đã có.", ("HD-05", "PB-01")),
+    Rule("- Khách quay lại (previous_sessions không rỗng): lượt nói đầu tiên của cuộc mở bằng một câu xác nhận 1–2 "
+         "thông tin của cuộc trước (sản phẩm, rào cản hoặc đơn đã đặt), ví dụ \"Dạ hôm trước chị hỏi AirPure Y cho "
+         "phòng 22m² ạ\", rồi mới trả lời câu khách hỏi; kể cả khi khách tự nhắc sản phẩm. Không đọc quá 2 thông tin "
+         "cũ.", ("PB-01",)),
     Rule("- Khách nói một điều khác với previous_sessions (diện tích, ngân sách, size, số người dùng): nói ra chỗ khác, "
          "hỏi xác nhận một câu rồi tư vấn theo điều khách xác nhận; không lặng lẽ dùng một trong hai.", ("HD-05",)),
     Rule("- Khi schedule.callback trả moved_from khác null, phải báo khách lịch đã bị dời.", ("LN-01", "LN-02")),
@@ -396,7 +400,7 @@ def cited_ids() -> set[str]:
 
 
 # ---------------------------------------------------------------- doc
-DOC = Path(__file__).resolve().parents[1] / "docs/architecture/simulator-inputs.md"
+DOC = Path(__file__).resolve().parents[1] / "docs/data-simulator/simulator-inputs.md"
 _INTRO = """# Simulator: A và C được đưa gì
 
 Tài liệu này sinh từ `BTC-Data-Vong1-TEAMS/simulator/role_inputs.py`, không sửa tay. Sửa bảng trong code rồi chạy

@@ -1,6 +1,6 @@
 # ui/CLAUDE.md — Web UI cho telesale (C.6)
 
-> Đọc `../CLAUDE.md` và `../docs/plan-m1/c6-san-pham-demo.md` trước. UI **không có logic AI**: mọi thứ đi qua gateway API bọc `CallAgent`.
+> Đọc `../CLAUDE.md` và `../docs/plan-tracking/m1/c6-san-pham-demo.md` trước. UI **không có logic AI**: mọi thứ đi qua gateway API bọc `CallAgent`.
 
 ## Mục tiêu (checklist C.6)
 
@@ -18,8 +18,8 @@ Demo 3 cuộc trong video (xem c6): lần đầu → quay lại có Brief → g�
 - shadcn/ui style `base-nova`, base **Base UI** (`@base-ui/react`, không phải Radix): trigger tuỳ biến dùng `render`, không `asChild`. Icon `lucide-react`. Đọc `.claude/skills/shadcn/rules/base-vs-radix.md` khi viết component.
 - `AGENTS.md` do `next dev` sinh: Next 16 khác bản cũ, đọc `node_modules/next/dist/docs/` trước khi viết code route / data fetching.
 - Backend: FastAPI trong `../gateway/api.py` (entry point `harness-api`), chạy cùng Postgres + Qdrant như CLI. Trình duyệt gọi gateway qua rewrite same-origin `/api/gw/*` → `API_URL` (biến server-side, không `NEXT_PUBLIC_`), cookie đi theo request nên gateway tự xác thực.
-- Auth: JWT do gateway phát (`core/auth`), Next chỉ giữ token trong cookie httpOnly và kiểm chữ ký bằng `jose` (cùng `AUTH_JWT_SECRET`). Xem mục Auth bên dưới.
-- Stream trả lời qua SSE (`text/event-stream`), không WebSocket. Voice cũng vậy: mỗi câu khách là một POST WAV, tiếng agent về qua SSE (`docs/voicestream/`). Không dùng server actions của Next để gọi Python.
+- Auth: JWT do gateway phát (`core/backoffice/auth`), Next chỉ giữ token trong cookie httpOnly và kiểm chữ ký bằng `jose` (cùng `AUTH_JWT_SECRET`). Xem mục Auth bên dưới.
+- Stream trả lời qua SSE (`text/event-stream`), không WebSocket. Voice cũng vậy: mỗi câu khách là một POST WAV, tiếng agent về qua SSE (`docs/architecture/voice/voicestream/`). Không dùng server actions của Next để gọi Python.
 - Không thêm state manager, không thêm UI kit nặng. Fetch + React state đủ cho demo. Component tự viết, Tailwind thuần.
 
 ## Cấu trúc
@@ -30,10 +30,11 @@ ui/
 │   ├── layout.tsx                Root: font Geist (biến `--font-sans` / `--font-mono` theo preset shadcn, subset vietnamese), TooltipProvider
 │   ├── globals.css               Theme shadcn (base-nova). `--font-sans` phải do next/font đặt trên <html>, không tự khai lại
 │   ├── login/page.tsx            Đăng nhập (ngoài group (app), không sidebar). `?next=` chỉ nhận path cùng site; đọc searchParams trong <Suspense>
-│   ├── call/page.tsx             Trang khách "Gọi tổng đài" (ngoài group (app)): gọi voice (mic ↔ agent) hoặc nhắn tin = VoiceCallScreen (components/voice/), audio ở lib/voice/ (mic + VAD, player, API /voice/*). Thiết kế: ../docs/voicestream/README.md
+│   ├── call/page.tsx             Trang khách "Gọi tổng đài" (ngoài group (app)): gọi voice (mic ↔ agent) hoặc nhắn tin = VoiceCallScreen (components/voice/), audio ở lib/voice/ (mic + VAD, player, API /voice/*). Thiết kế: ../docs/architecture/voice/voicestream/README.md
 │   ├── api/auth/{login,logout,refresh}/route.ts  BFF: gọi gateway /auth/*, đặt / xoá cookie `access` + `refresh` (httpOnly, Lax). Browser không bao giờ thấy token
 │   └── (app)/                    Màn hình có sidebar. Trang khách (`/chat`, sau này) nằm ngoài group này
 │       ├── layout.tsx            SidebarProvider + AppSidebar + SidebarInset + AppHeader
+│       ├── dashboard/            Dashboard = DashboardScreen: tab Vận hành (GET /dashboard/ops?days=7|30) · tab Chất lượng C.4 (GET /dashboard/eval/runs[/{name}]). Spec `docs/specs/dashboard-page.md`
 │       ├── conversations/        Hội thoại (inbox) = ConversationsScreen: list cuộc (GET /calls) · chat stream · Call Brief + timeline — màn hình demo chính (đã làm)
 │       ├── customers/            Khách hàng: CRM + bộ nhớ dài hạn (profile có TTL, episodes, open items, xoá dữ liệu)
 │       ├── callbacks/            Lịch gọi lại (event callback_scheduled, outcome hen_goi_lai)
@@ -67,6 +68,7 @@ ui/
 │   ├── trace/trace-screen.tsx    Bảng trace (shadcn table) từ GET /calls/{id}/trace, cột token · chi phí
 │   ├── models/                   ModelsScreen, CatalogTable (Switch bật tắt, giá nhập + Lưu, 409 model_in_use → báo đổi vai trước), ProvidersTab (ping, thêm model phát hiện),
 │   │                             RuntimeTab (Select theo vai chỉ liệt kê model đang bật đúng loại; remount theo applied_at)
+│   ├── dashboard/                DashboardScreen, OpsTab, EvalTab, charts.tsx (cột chồng + thanh ngang bằng HTML/CSS: tooltip, nút Xem bảng, màu `--viz-*` trong globals.css), Tile
 │   ├── settings/settings-screen.tsx  Ba Switch cho runtime.switches
 │   ├── knowledge/                KnowledgeScreen, DocsTab (lọc file / trạng thái / chữ, Sheet editor), SearchTab, PlaybookTab (Collapsible từng mục), CatalogTab
 │   └── ui/                       shadcn; các file đã sửa tay liệt kê ở Quy ước (đã add: sidebar, avatar, badge, card, tabs, dropdown-menu, select,
@@ -80,6 +82,7 @@ ui/
 │   ├── auth/session.ts           DAL `getCurrentUser()` (server-only, đọc cookies()) → user, hoặc null khi gate tắt, hoặc redirect /login khi gate bật
 │   ├── api.ts                    Client gọi gateway qua /api/gw/*: listCalls, getCall, startCall, streamTurn (SSE qua fetch + ReadableStream, yield từng `data:`),
 │   │                             endCall, getTrace, getTimeline; 401 token_expired → POST /api/auth/refresh rồi gọi lại một lần
+│   ├── dashboard.ts              Type + fetcher của /dashboard/* (tách khỏi types.ts), thứ tự / màu kênh
 │   ├── format.ts                 vnd(), ms(), nhãn outcome / channel, who(customer)
 │   └── types.ts                  Type theo gateway/call_routes.py và schema BTC (CallBrief, TurnRow, TraceRow, EndCallResult, Episode, EpisodeEvent)
 ├── proxy.ts                      Gate trang (Next 16 đổi tên middleware): access hợp lệ → đi; hết hạn + có refresh → gọi gateway đổi token, ghi cookie mới
@@ -91,10 +94,10 @@ ui/
 
 M1 làm trước: Hội thoại, Khách hàng, Trace. Sau: Lịch gọi lại. Để M2: Lỗ hổng kiến thức, Cài đặt.
 
-## Auth (đã làm, `../core/auth` + `../gateway/auth_routes.py`)
+## Auth (đã làm, `../core/backoffice/auth` + `../gateway/auth_routes.py`)
 
 - **Đang tắt gate** (`AUTH_REQUIRED=false` trong `ui/.env.local`, `lib/auth/config.ts`): proxy cho qua mọi trang, `getCurrentUser()` trả `null`, menu avatar hiện "Chưa đăng nhập" + nút Đăng nhập; đăng nhập vẫn chạy được. Bật lại khi làm phân quyền: `AUTH_REQUIRED=true`, restart dev server.
-- Users và sessions trong Postgres (bảng `users`, `sessions`, schema ở `core/auth/db.py`). Tạo tài khoản bằng CLI `harness-user add` (không có màn đăng ký). Role `staff | supervisor` mới chỉ lưu, chưa phân quyền.
+- Users và sessions trong Postgres (bảng `users`, `sessions`, schema ở `core/backoffice/auth/db.py`). Tạo tài khoản bằng CLI `harness-user add` (không có màn đăng ký). Role `staff | supervisor` mới chỉ lưu, chưa phân quyền.
 - Access JWT HS256 30 phút (claims `sub, sid, username, email, name, role`), refresh token random 7 ngày, chỉ lưu SHA-256; mỗi lần refresh xoay token, dùng lại token cũ = thu hồi cả session; logout = `revoked_at`.
 - Lỗi gateway: `{"detail": {"code", "message"}}`, code ổn định: `unauthenticated`, `invalid_token`, `token_expired`, `invalid_credentials`, `user_disabled`, `session_revoked`, `token_reused`. Client fetch `/api/gw/*` gặp 401 `token_expired` thì POST `/api/auth/refresh` rồi gọi lại (sẽ nằm trong `lib/api.ts`).
 - Thêm endpoint cần đăng nhập: `Depends(current_user)` từ `gateway/deps.py`.
@@ -115,13 +118,14 @@ M1 làm trước: Hội thoại, Khách hàng, Trace. Sau: Lịch gọi lại. �
 | GET | `/calls/{id}/trace` | → turns kèm `intent, questions, claims, facts, facts_used, judge` (đợi observe xong) | `turn_notes` |
 | POST | `/calls/{id}/end` | → `{written, deleted, outcome, summary_ok, writes: [...], events: [...]}`; cuộc đã kết thúc thì `/turns` trả 409 `call_ended` | `end_call` → `ConsolidateResult` |
 | GET | `/customers/{customer_id}/timeline` | → `{episodes: [...], events: [...]}` | `context.long_term_memory.episodes.recent / events` (MemoryProxy qua `mcp-memory`) |
-| GET / POST | `/models`, PATCH `/models/{id}` | danh mục model + `summary` (tổng, đang bật, provider có key / ping ok / lỗi, chi phí / cuộc) | `core/llm_registry.ModelStore` (Postgres `llm_models`) |
-| GET | `/providers`, POST `/providers/{name}/ping` | key có/không, base URL, ping + `discovered` | `core/llm_registry.providers` |
-| GET / PATCH | `/knowledge/docs`, `/knowledge/docs/{chunk_id}` | 99 chunk + metadata (`kb_chunk_meta`); sửa cần `supervisor` khi gate bật | `core/kb.KbStore` |
-| GET | `/knowledge/search?q=`, `/knowledge/playbook`, `/knowledge/changelog`, `/knowledge/catalog` | retriever thật kèm lý do loại; playbook theo mục; changelog đã parse; catalog | `core/kb.search.explain`, `core/loop/prompts`, `versions.py`, BTC `catalog/` |
+| GET / POST | `/models`, PATCH `/models/{id}` | danh mục model + `summary` (tổng, đang bật, provider có key / ping ok / lỗi, chi phí / cuộc) | `core/llm.ModelStore` (Postgres `llm_models`) |
+| GET | `/providers`, POST `/providers/{name}/ping` | key có/không, base URL, ping + `discovered` | `core/llm.providers` |
+| GET / PATCH | `/knowledge/docs`, `/knowledge/docs/{chunk_id}` | 99 chunk + metadata (`kb_chunk_meta`); sửa cần `supervisor` khi gate bật | `core/knowledge/chunk_meta.KbStore` |
+| GET | `/knowledge/search?q=`, `/knowledge/playbook`, `/knowledge/changelog`, `/knowledge/catalog` | retriever thật kèm lý do loại; playbook theo mục; changelog đã parse; catalog | `core/knowledge/chunk_meta.search.explain`, `core/agent/prompts`, `versions.py`, BTC `catalog/` |
+| GET | `/dashboard/ops?days=`, `/dashboard/eval/runs`, `/dashboard/eval/runs/{name}` | Số vận hành (bảng `ops_calls` / `ops_turns`, gateway ghi mỗi lượt và lúc end) · chỉ số C.4 của một eval run so với baseline | `core/backoffice/ops.OpsStore`, `eval/runs/*/report.json` (không qua CallAgent) |
 | GET / PUT | `/runtime` | `{roles: {agent, decider, observer, extractor, judge{model, verify, approve}}, switches: {memory_enabled, rag, filler}}` → lưu `app_config` và **dựng lại CallAgent cho cuộc mới** | `gateway/api.py: rebuild` |
 | POST | `/calls/{id}/turns/{turn}/feedback` | `{vote: "up"|"down", reason?, note?, create_gap?, question?}` → lưu `public.ui_turn_feedback` (che PII) & tùy chọn tạo candidate C.5 | `gateway/call_routes.py` + `UiStore` |
-| GET / POST | `/c5/summary`, `/c5/candidates`, `/c5/propose`, `/c5/candidates/{id}/{review,publish}`, `/c5/regressions*`, `/c5/rounds` | vòng Knowledge Gap Loop (opt-in `C5_SYNTHETIC_AUTHORIZED=true`; review/publish cần `supervisor` khi gate bật; publish reindex Qdrant nóng) | `gateway/c5_routes.py` + `core/c5/*` |
+| GET / POST | `/c5/summary`, `/c5/candidates`, `/c5/propose`, `/c5/candidates/{id}/{review,publish}`, `/c5/regressions*`, `/c5/rounds` | vòng Knowledge Gap Loop (opt-in `C5_SYNTHETIC_AUTHORIZED=true`; review/publish cần `supervisor` khi gate bật; publish reindex Qdrant nóng) | `gateway/c5_routes.py` + `core/backoffice/improve/*` |
 
 Ngày cuộc gọi mặc định là `reference_date` của BTC (`2026-10-15`), giống CLI `--on`. Text rỗng là lượt chào kết thúc (CLOSING_CUE), UI không tự gửi. `/calls/*` chỉ đòi đăng nhập khi `AUTH_REQUIRED=true` ở phía gateway (`gateway/deps.py: optional_user`); ghi trên trang Models cần `supervisor` khi gate bật (`supervisor_or_open`). Row trace có `tokens` và `cost_usd` (giá model agent trong danh mục × token), summary cuộc có `model`, `cost_usd`. Gateway dựng agent như CLI: MCP servers, Postgres, RAG theo `HARNESS_RAG` (mặc định sparse_colbert, `none` tắt), Jev theo `HARNESS_JUDGE*`. Test: `tests/test_gateway_calls.py` (agent giả, không cần key provider).
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Mapping
 
 _SUPPORTED_FORMATS = (
     ".3gp",
@@ -47,7 +47,8 @@ class ASRConfig:
     compute_type: str = "float16"
     beam_size: int = 1
     vad_filter: bool = False
-    # Chunking: audio fed in 30 s windows with stride for long recordings.
+    # Audio fed in 30 s windows with stride. Whole long files made PhoWhisper repeat and invent sentences
+    # (docs/architecture/voice/asr-benchmark.md). 0 = no chunking.
     chunk_length_s: float = 30.0
     stride_length_s: float = 4.0
     # Cap on generated tokens (0 = model default). Short live utterances cap keeps utterance bounded.

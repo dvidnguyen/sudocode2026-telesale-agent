@@ -8,8 +8,8 @@ import statistics
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from core.llm_registry import ConfigStore, ModelStore, RuntimeConfig
-from core.llm_registry import providers as prov
+from core.llm import ConfigStore, ModelStore, RuntimeConfig
+from core.llm import providers as prov
 from gateway.deps import optional_user, supervisor_or_open
 
 router = APIRouter(tags=["models"], dependencies=[Depends(optional_user)])
@@ -51,10 +51,19 @@ def price_of(models: list[dict], provider: str, model: str) -> tuple[float | Non
     return None, None
 
 
+def role_prices(models: list[dict], cfg: RuntimeConfig) -> dict[str, tuple[float | None, float | None]]:
+    """Role → (input, output) USD per 1M tokens of the model the runtime gives that role."""
+    return {role: price_of(models, r.provider, r.model) for role, r in cfg.roles.items()}
+
+
 async def refresh_prices(request: Request) -> None:
-    """Cache of the agent model's prices for the per-turn cost (gateway/call_routes.py)."""
-    cfg = runtime_of(request)
-    request.app.state.prices = price_of(await models_store(request).list(), cfg.roles["agent"].provider, cfg.roles["agent"].model)
+    """Cache of each role's prices for the call cost (gateway/call_routes.py); `prices` = the agent's, per turn."""
+    set_prices(request.app.state, await models_store(request).list(), runtime_of(request))
+
+
+def set_prices(state, models: list[dict], cfg: RuntimeConfig) -> None:
+    state.role_prices = role_prices(models, cfg)
+    state.prices = state.role_prices["agent"]
 
 
 def _runtime_view(request: Request) -> dict:
@@ -68,7 +77,12 @@ def _runtime_view(request: Request) -> dict:
 async def list_models(request: Request) -> dict:
     models = await models_store(request).list()
     pings = request.app.state.pings
-    calls = [c for c in request.app.state.calls.values() if c.get("ended") and c.get("cost_usd") is not None]
+    ops = getattr(request.app.state, "ops", None)
+    if ops is not None:  # ended calls stored by the gateway (survives restarts; same numbers as the Dashboard)
+        cost, priced = await ops.cost_per_call()
+    else:
+        calls = [c for c in request.app.state.calls.values() if c.get("ended") and c.get("cost_usd") is not None]
+        cost, priced = (round(statistics.mean(c["cost_usd"] for c in calls), 4) if calls else None), len(calls)
     return {
         "models": models,
         "summary": {
@@ -76,8 +90,8 @@ async def list_models(request: Request) -> dict:
             "providers_with_key": sum(1 for n in prov.PROVIDERS if prov.has_key(n)),
             "providers_ok": sum(1 for p in pings.values() if p.get("ok")),
             "providers_failed": sum(1 for p in pings.values() if not p.get("ok")),
-            "cost_per_call_usd": round(statistics.mean(c["cost_usd"] for c in calls), 4) if calls else None,
-            "calls_priced": len(calls),
+            "cost_per_call_usd": cost,
+            "calls_priced": priced,
         },
     }
 

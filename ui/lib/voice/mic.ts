@@ -1,6 +1,6 @@
 // Microphone + voice activity detection in the browser: cuts the customer's speech into utterances (16 kHz mono
 // WAV) and reports when each one ended. v1 VAD = energy over an adaptive noise floor; Silero VAD / a turn model are
-// on the checklist (docs/voicestream/README.md). `muted` drops input while the agent's audio plays (half-duplex).
+// on the checklist (docs/architecture/voice/voicestream/README.md). `muted` drops input while the agent's audio plays (half-duplex).
 
 export type Utterance = { wav: Blob; durationMs: number; endedAt: number }
 

@@ -1,0 +1,91 @@
+{
+  "session_id": "S329",
+  "journey_id": "J150",
+  "session_no": 1,
+  "session_count": 2,
+  "customer_id": "C026",
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "region": "trung",
+  "channel": "hotline",
+  "channel_identity": "0910285940",
+  "call_date": "2026-10-15",
+  "target_sku": "SKU-SS-AX40",
+  "audio_required": true,
+  "planned_outcome": "hen_goi_lai",
+  "outcome": "hen_goi_lai",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 2,
+  "turns": [
+    {
+      "turn_id": "S329-T001",
+      "speaker": "C",
+      "text": "Alo em, Samsung AX40 có hợp phòng khách 40m2 không, bảo hành bao lâu? Anh hỏi vợ đã, chiều mai 4 giờ anh gọi lại nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S329-T002",
+      "speaker": "A",
+      "text": "Dạ anh, Samsung AX40 phù hợp phòng khách 40m² và được bảo hành 24 tháng ạ. Em đã hẹn gọi lại anh lúc 4 giờ chiều mai nhé.",
+      "tool_calls": [
+        {
+          "name": "catalog.search",
+          "args": {
+            "query": "Samsung AX40"
+          },
+          "result": {
+            "items": [
+              {
+                "sku": "SKU-SS-AX40",
+                "name": "Máy lọc không khí Samsung AX40",
+                "category": "gia-dung/may-loc-khong-khi",
+                "list_price_vnd": 6490000,
+                "attributes": {
+                  "room_area_m2": 40,
+                  "features": "HEPA, lọc khử mùi, cảm biến bụi",
+                  "warranty_months": 24,
+                  "child_safe_lock": true
+                },
+                "variants": []
+              }
+            ],
+            "total": 1
+          }
+        },
+        {
+          "name": "schedule.callback",
+          "args": {
+            "customer_phone": "0910285940",
+            "callback_at": "2026-10-16T16:00",
+            "note": "Khách hỏi Samsung AX40 có phù hợp phòng khách 40m² không và thời hạn bảo hành."
+          },
+          "result": {
+            "callback_id": "CB0002",
+            "customer_phone": "0910285940",
+            "callback_at": "2026-10-16T16:00",
+            "moved_from": null,
+            "note": "Khách hỏi Samsung AX40 có phù hợp phòng khách 40m² không và thời hạn bảo hành."
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J150",
+    "call": "call_1",
+    "persona_id": "khach_do_du_hoi_nguoi_nha",
+    "seed": 0,
+    "patience_trace": [
+      4,
+      4
+    ],
+    "outcome": "hen_goi_lai",
+    "n_turns": 2,
+    "ended_by": "agent"
+  }
+}

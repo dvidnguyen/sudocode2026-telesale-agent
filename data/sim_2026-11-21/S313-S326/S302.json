@@ -1,0 +1,196 @@
+{
+  "session_id": "S302",
+  "journey_id": "J138",
+  "session_no": 2,
+  "session_count": 2,
+  "customer_id": "C039",
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "region": "bac",
+  "channel": "hotline",
+  "channel_identity": "0930976582",
+  "call_date": "2026-10-20",
+  "target_sku": "SKU-WF-UF",
+  "audio_required": true,
+  "planned_outcome": "chot_don",
+  "outcome": "chot_don",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S302-T001",
+      "speaker": "C",
+      "text": "Alo em, hôm trước anh hỏi máy UF Sunhouse, giờ anh chốt rồi, giá với hàng thế nào em?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S302-T002",
+      "speaker": "A",
+      "text": "Dạ hôm trước anh hỏi máy lọc nước UF Sunhouse và còn cân nhắc ạ. Hôm nay máy giá 3.290.000đ, hiện còn hàng và được miễn phí giao; anh cho em xin địa chỉ giao hàng đầy đủ để em chốt đơn nhé?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "in_stock": true,
+            "qty": 20
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "customer_phone": "0930976582",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "list_price_vnd": 3290000,
+            "final_price_vnd": 3290000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S302-T003",
+      "speaker": "C",
+      "text": "Ừ, lấy cho anh một cái, giao 20 Trần Phú, Hà Đông, Hà Nội, anh thanh toán khi nhận nhé.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S302-T004",
+      "speaker": "A",
+      "text": "Dạ em xác nhận anh lấy 1 máy lọc nước UF Sunhouse giá 3.290.000đ, giao miễn phí tới 20 Trần Phú, Hà Đông, Hà Nội, thanh toán khi nhận hàng; dự kiến giao trong 1–2 ngày làm việc ạ. Anh xác nhận giúp em thông tin này đúng chưa ạ?",
+      "tool_calls": [
+        {
+          "name": "inventory.check",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "in_stock": true,
+            "qty": 20
+          }
+        },
+        {
+          "name": "pricing.get_quote",
+          "args": {
+            "sku": "SKU-WF-UF",
+            "qty": 1,
+            "customer_phone": "0930976582",
+            "address": "20 Trần Phú, Hà Đông, Hà Nội",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "sku": "SKU-WF-UF",
+            "list_price_vnd": 3290000,
+            "final_price_vnd": 3290000,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ],
+            "expired_promos": [],
+            "ineligible_promos": [
+              {
+                "promo_code": "NAM-SHIP0",
+                "reason": "region"
+              }
+            ],
+            "not_applied_exclusive": [],
+            "freeship": true
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S302-T005",
+      "speaker": "C",
+      "text": "Ừ đúng rồi, em lên đơn cho anh nhé.",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng và thanh toán khi nhận",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S302-T006",
+      "speaker": "A",
+      "text": "Dạ đơn của anh đã được tạo, mã đơn OD600003 ạ. Dự kiến giao ngày 22/10; vì đơn COD trên 2.000.000đ, shop sẽ gọi xác nhận trước khi giao. Em cảm ơn anh, chào anh ạ.",
+      "tool_calls": [
+        {
+          "name": "order.create",
+          "args": {
+            "customer_phone": "0930976582",
+            "sku": "SKU-WF-UF",
+            "qty": 1,
+            "price_vnd": 3290000,
+            "payment": "COD",
+            "address": "20 Trần Phú, Hà Đông, Hà Nội",
+            "on": "2026-10-20"
+          },
+          "result": {
+            "order_id": "OD600003",
+            "status": "created",
+            "total_vnd": 3290000,
+            "needs_confirmation_call": true,
+            "estimated_delivery": "2026-10-22"
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "simulator_log": {
+    "scenario_id": "J138",
+    "call": "call_2",
+    "persona_id": "khach_hoi_ngoai_tai_lieu",
+    "seed": 0,
+    "patience_trace": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "outcome": "chot_don",
+    "n_turns": 6,
+    "ended_by": "agent"
+  }
+}

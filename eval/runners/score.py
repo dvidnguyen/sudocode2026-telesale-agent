@@ -98,7 +98,8 @@ def _sentences(text: str) -> int:
     return len([s for s in re.split(r"[.?!…]+(?:\s|$)", text) if s.strip()])
 
 
-def markdown(report: dict, full_rows: list[dict], base_rows: list[dict], scenarios_dir: Path) -> str:
+def markdown(report: dict, full_rows: list[dict], base_rows: list[dict], scenarios_dir: Path,
+             totals_only: bool = False) -> str:
     sysr, base = report["system"], report.get("baseline")
     lines = [f"# Bảng A.6 — {scenarios_dir.name} ({report['n_scenarios']} kịch bản, {len(full_rows)} lượt / cấu hình)", "",
              "| Chỉ số | Baseline (không bộ nhớ) | Hệ thống | Ngưỡng M1 | Đạt |", "|---|---|---|---|---|"]
@@ -124,6 +125,8 @@ def markdown(report: dict, full_rows: list[dict], base_rows: list[dict], scenari
                        ("fallback_turns", "Lượt rơi vào câu fallback"),
                        ("turns_over_3_sentences", "Lượt dài hơn 3 câu")]:
         lines.append(f"| {label} | {fmt(ex_b.get(key))} | {fmt(ex_s.get(key))} |")
+    if totals_only:  # a report set: totals only, never the failing cases (docs/eval/protocol.md)
+        return "\n".join(lines) + "\n"
     lines += ["", "## Ca hệ thống làm sai (đầu vào cho phân tích lỗi)", ""]
     fails = sysr["task_success_rate"].get("failures") or []
     lines.append(f"TSR: {len(fails)} call fail." if fails else "TSR: không có call fail.")
@@ -157,6 +160,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=None, help="report.json (default: next to --full)")
     ap.add_argument("--md", type=Path, default=None, help="markdown report (default: report.md next to --out)")
     ap.add_argument("--asr", type=Path, default=None, help="passed through to reference_eval.py")
+    ap.add_argument("--totals-only", action="store_true",
+                    help="report set: totals only, no failing-case list (the protocol forbids reading them)")
     args = ap.parse_args(argv)
     out = args.out or args.full.parent / "report.json"
     cmd = [sys.executable, str(REFERENCE_EVAL), "--scenarios", str(args.scenarios), "--trace", str(args.full),
@@ -169,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stderr.write(res.stderr)
         return res.returncode
     report = json.loads(out.read_text(encoding="utf-8"))
-    md = markdown(report, read_jsonl(args.full), read_jsonl(args.baseline), args.scenarios)
+    md = markdown(report, read_jsonl(args.full), read_jsonl(args.baseline), args.scenarios, args.totals_only)
     md_path = args.md or out.with_name("report.md")
     md_path.write_text(md, encoding="utf-8")
     print(md)

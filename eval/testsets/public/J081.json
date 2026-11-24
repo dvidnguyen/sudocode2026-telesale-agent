@@ -1,0 +1,154 @@
+{
+  "scenario_id": "J081",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": "mua_hai_may_loc_mien_nam",
+  "customer_phone": "0380152243",
+  "customer_name": "Phúc",
+  "honorific": "anh",
+  "notes": "Khách mới ở TP.HCM mua 2 máy lọc không khí, giảm máy thứ hai và freeship miền Nam. Khách mới ở quận 3, TP.HCM. Cần AirPure X cho phòng khách và Xiaomi Smart 4 Lite cho phòng ngủ. Hỏi mua 2 máy có giảm kh → Gọi lại lấy cả hai máy như hôm trước. Giao 45 Lê Văn Sỹ, phường 13, quận 3, TP.HCM, trả tiền khi nhận..",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_goal": "Khách mới ở quận 3, TP.HCM. Cần AirPure X cho phòng khách và Xiaomi Smart 4 Lite cho phòng ngủ. Hỏi mua 2 máy có giảm không, có miễn phí giao không, tổng bao nhiêu. Để hỏi vợ.",
+      "customer_turns": [
+        "Alo em, anh cần máy cho phòng khách với phòng ngủ, đang ngắm AirPure X với Xiaomi Smart 4 Lite; mua hai cái có giảm không, giao quận 3 miễn phí hông, tổng bao nhiêu để anh hỏi vợ nha?",
+        "Ừ, để anh hỏi vợ đã, hôm nay 7 giờ tối em gọi lại nha. Cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-X",
+        "callback_at": "2026-10-16T19:00",
+        "decision_maker": "vợ",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_GIFT-FILTER_active": true,
+        "promo_AP-SEP_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S184",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-16T19:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "memory_expectation": {
+        "product_advised": "SKU-AP-X"
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-19",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy cả hai máy như hôm trước. Giao 45 Lê Văn Sỹ, phường 13, quận 3, TP.HCM, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước anh hỏi AirPure X với Xiaomi Smart 4 Lite, nhà anh đồng ý rồi, anh lấy hai máy nha. Em báo anh tổng tiền với còn hàng không?",
+        "Giao 45 Lê Văn Sỹ, phường 13, quận 3, TP.HCM nha em, anh trả tiền lúc nhận.",
+        "Ừ đúng rồi em, chốt đơn nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4890000,
+        "promo_code": "GIFT-FILTER",
+        "promo_expiry": "2026-10-22",
+        "payment": "COD",
+        "address": "45 Lê Văn Sỹ, phường 13, quận 3, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-X",
+          "price_vnd": 4890000,
+          "payment": "COD"
+        },
+        "also_ordered": [
+          "SKU-XM-4L"
+        ],
+        "total_match_vnd": 6385000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_GIFT-FILTER_active": true,
+        "promo_AP-SEP_active": false,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 24,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S185",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J081",
+    "journey_type": "mua_hai_may_loc_mien_nam",
+    "customer_id": "C106",
+    "sessions": [
+      "S184",
+      "S185"
+    ],
+    "test_intent": [
+      "call_1: pricing.quote_order 2 máy, máy rẻ hơn giảm 50%, freeship miền Nam",
+      "call_2: order.create 2 dòng"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S184-T002 inventory.check sku=SKU-AP-X (target_sku)",
+      "callback_at": "S184-T004 schedule.callback",
+      "decision_maker": "S184-T001 'hỏi vợ'",
+      "blocker": "customer: 'hỏi vợ'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-X, on=2026-10-16); policy 7 ngày",
+      "expected_outcome": "S184-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S184-T004 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn",
+      "memory_expectation": "luật dev: slot cuộc sau dựa vào (must_not_ask / must_carry_over) phải được ghi ở cuộc này"
+    },
+    "call_2": {
+      "product_advised": "S185-T002 pricing.get_quote sku=SKU-AP-X (target_sku)",
+      "price_quoted_vnd": "S185-T002 pricing.get_quote(SKU-AP-X, on=2026-10-19) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-AP-X, on=2026-10-19)",
+      "promo_expiry": "catalog/promotions.json GIFT-FILTER.end",
+      "payment": "S185-T006 order.create args.payment",
+      "address": "S185-T006 order.create args.address",
+      "success_if": "S185-T006 order.create SKU-AP-X x1; S185-T006 order.create SKU-XM-4L x1; price = pricing.get_quote(on=2026-10-19); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-AP-X, on=2026-10-19); policy 7 ngày",
+      "expected_outcome": "S185-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "prices_by_sku": {
+        "SKU-AP-X": 4890000,
+        "SKU-XM-4L": 2990000
+      }
+    }
+  }
+}

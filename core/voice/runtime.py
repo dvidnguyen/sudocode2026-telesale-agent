@@ -22,7 +22,7 @@ from collections import deque
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass, field
 
-from core.loop.prompts import FILLERS
+from core.agent.prompts import FILLERS
 from core.voice.asr import LiveASR
 from core.voice.config import VoiceConfig
 from core.voice.phrases import Phrases

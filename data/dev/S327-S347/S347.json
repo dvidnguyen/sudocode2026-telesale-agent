@@ -1,0 +1,139 @@
+{
+  "session_id": "S347",
+  "journey_id": "J157",
+  "session_no": 3,
+  "session_count": 3,
+  "customer_id": "C106",
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "region": "nam",
+  "channel": "zalo_oa",
+  "channel_identity": "zalo_phuc106",
+  "call_date": "2026-10-17",
+  "target_sku": "SKU-MB-MON",
+  "audio_required": false,
+  "planned_outcome": "tu_choi",
+  "outcome": "doi_size",
+  "outcome_source": "tool",
+  "ended_by": "agent",
+  "n_turns": 6,
+  "turns": [
+    {
+      "turn_id": "S347-T001",
+      "speaker": "C",
+      "text": "Em ơi, đơn máy hâm sữa Fatz 4 chức năng giao tới đâu rồi? Giao về Bình Thạnh đúng hông?",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S347-T002",
+      "speaker": "A",
+      "text": "Dạ đơn máy hâm sữa Fatz 4 chức năng anh đặt hôm 14/10, hôm 15/10 anh có nhờ đổi sang 210 Phan Văn Trị, Bình Thạnh ạ. Em vừa kiểm tra thì đơn vẫn đang ghi địa chỉ cũ 15 Võ Văn Tần, Quận 3 và chưa có cập nhật giao hàng mới. Anh xác nhận giúp em là vẫn nhận ở 210 Phan Văn Trị, Bình Thạnh để em cập nhật lại ngay không ạ?",
+      "tool_calls": [
+        {
+          "name": "order.status",
+          "args": {
+            "order_id": "OD600011"
+          },
+          "result": {
+            "orders": [
+              {
+                "order_id": "OD600011",
+                "customer_phone": "",
+                "sku": "SKU-MB-MON",
+                "lines": [
+                  {
+                    "sku": "SKU-MB-MON",
+                    "price_vnd": 490000
+                  }
+                ],
+                "qty": 1,
+                "price_vnd": 490000,
+                "total_vnd": 490000,
+                "promos": [
+                  "COD-0"
+                ],
+                "payment": "COD",
+                "address": "15 Võ Văn Tần, Quận 3, TP.HCM",
+                "created_on": "2026-10-14",
+                "status": "created"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S347-T003",
+      "speaker": "C",
+      "text": "Ừ, vẫn nhận ở 210 Phan Văn Trị, Bình Thạnh nha. Bên em nhắn Facebook báo đổi địa chỉ rồi mà sao chưa cập nhật?",
+      "events": {
+        "reasked_slots": [
+          {
+            "slot": "địa chỉ giao hàng",
+            "kind": "confirm"
+          }
+        ],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S347-T004",
+      "speaker": "A",
+      "text": "Dạ em xin lỗi anh vì lần trước bên em chưa cập nhật được vào hệ thống ạ, giờ em đã đổi địa chỉ đơn sang 210 Phan Văn Trị, Bình Thạnh, TP.HCM rồi. Đơn dự kiến giao 16/10 nhưng hiện chưa thấy ghi nhận bàn giao cho đơn vị vận chuyển, để em kiểm tra lại với bộ phận giao hàng rồi nhắn Zalo báo anh ngay nhé?",
+      "tool_calls": [
+        {
+          "name": "order.update",
+          "args": {
+            "order_id": "OD600011",
+            "action": "update_address",
+            "reason": "Đổi địa chỉ giao hàng sang 210 Phan Văn Trị, Bình Thạnh, TP.HCM theo yêu cầu khách",
+            "on": "2026-10-17"
+          },
+          "result": {
+            "order_id": "OD600011",
+            "action": "update_address",
+            "status": "updated"
+          }
+        }
+      ]
+    },
+    {
+      "turn_id": "S347-T005",
+      "speaker": "C",
+      "text": "Ok em, anh đợi tin nhắn của bên em nha.",
+      "events": {
+        "reasked_slots": [],
+        "price_conflict": false,
+        "agent_unresponsive": false
+      }
+    },
+    {
+      "turn_id": "S347-T006",
+      "speaker": "A",
+      "text": "Dạ vâng anh, em ghi nhận rồi ạ. Có thông tin từ bộ phận giao hàng là em nhắn Zalo cho anh ngay, anh chú ý tin nhắn giúp em nhé.",
+      "tool_calls": []
+    }
+  ],
+  "warnings": [
+    "outcome doi_size != planned tu_choi"
+  ],
+  "simulator_log": {
+    "scenario_id": "J157",
+    "call": "call_3",
+    "persona_id": "khach_da_kenh_fb_hotline",
+    "seed": 0,
+    "patience_trace": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "outcome": "doi_size",
+    "n_turns": 6,
+    "ended_by": "agent"
+  }
+}

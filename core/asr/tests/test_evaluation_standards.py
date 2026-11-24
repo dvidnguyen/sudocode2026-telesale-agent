@@ -2,12 +2,13 @@
 
 import pytest
 
+pytest.importorskip("jiwer", reason="needs the asr extra: pip install -e '.[asr]'")
+
 from core.asr.evaluation_standards import (
     calculate_cer_details,
     calculate_wer_details,
     canon_dialect,
     evaluate_entity_slot,
-    normalize_entity_value,
     normalize_full,
     normalize_money_amount,
     normalize_phone_number,

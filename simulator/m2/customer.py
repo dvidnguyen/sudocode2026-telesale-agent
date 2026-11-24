@@ -3,7 +3,7 @@ BTC's `simulator/customer_simulator_spec.md` (8 reaction rules, patience per per
 
 The code decides every rule that can be checked (re-asks, price conflicts, silence, success, patience, turn cap);
 the LLM only says the customer's next line in the persona's voice, given notes from those rules. `RULES` lists
-where each spec rule is implemented and which test checks it (`docs/architecture/m2-customer-simulator.md` is
+where each spec rule is implemented and which test checks it (`docs/data-simulator/customer-simulator.md` is
 generated from it).
 
 The customer sees `customer_goal`, `facts_established` and `customer_turns` (as an outline) of its call, never
@@ -294,7 +294,7 @@ class SimCustomer:
 
 
 # ------------------------------------------------------------------ doc
-DOC = Path(__file__).resolve().parents[2] / "docs/architecture/m2-customer-simulator.md"
+DOC = Path(__file__).resolve().parents[2] / "docs/data-simulator/customer-simulator.md"
 
 
 def render_doc() -> str:

@@ -101,7 +101,7 @@ async def main() -> None:
         left = 2500 - ENDPOINT_MS - heard.asr_ms
         print(f"  {heard.audio_s:4.1f} s · {heard.asr_ms:5d} ms · RTF {heard.asr_ms / 1000 / max(heard.audio_s, 0.1):.2f} · "
               f"{left:5d} ms | {heard.text[:70]}")
-    print("\nGợi ý: 'còn lại' < 1000 ms → thử --profile cpu / cpu-low hoặc --device khác (docs/voicestream/kien-truc.md mục 4)")
+    print("\nGợi ý: 'còn lại' < 1000 ms → thử --profile cpu / cpu-low hoặc --device khác (docs/architecture/voice/voicestream/kien-truc.md mục 4)")
 
 
 if __name__ == "__main__":

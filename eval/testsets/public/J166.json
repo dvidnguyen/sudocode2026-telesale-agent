@@ -1,0 +1,153 @@
+{
+  "scenario_id": "J166",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": null,
+  "customer_phone": "0360136405",
+  "customer_name": "Quân",
+  "honorific": "anh",
+  "notes": "Khách trả giày và hỏi 'hoàn 7 ngày làm việc như cũ hả'. khách trả hàng trong hạn → agent tạo yêu cầu trả, báo thời gian hoàn theo chính sách hiện hành.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Mua giày sneaker Urban Classic size 42 màu đen. Giao 11 Lạch Tray, Ngô Quyền, Hải Phòng, trả tiền khi nhận. Đây là lần đầu mua ở shop, chưa có đơn nào; cuộc này không nhắc chuyện đổi / trả.",
+      "customer_turns": [
+        "Alo em, giày sneaker Urban Classic bên em có sẵn size 42 màu đen không?",
+        "Thế giá bao nhiêu em?",
+        "Ừ giá đấy được, anh lấy đôi đấy. Giao cho anh ở 11 Lạch Tray, Ngô Quyền, Hải Phòng, anh trả tiền khi nhận nhé.",
+        "Ừ đúng rồi, em lên đơn luôn đi nhé.",
+        "Ok em, cảm ơn nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "variant_sku": "SKU-SN-CAS-42-DEN",
+        "size": 42,
+        "color": "den",
+        "price_quoted_vnd": 890000,
+        "payment": "COD",
+        "address": "11 Lạch Tray, Ngô Quyền, Hải Phòng"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-CAS-42-DEN",
+          "price_vnd": 890000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S364",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-19",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại muốn trả giày vì không hợp kiểu, chưa đi lần nào. Hỏi 'đổi trả vẫn được 14 ngày, hoàn tiền 7 ngày làm việc như trước đúng không em'.",
+      "customer_turns": [
+        "Alo em, anh muốn hỏi lại là đổi trả giày Urban Classic vẫn được 14 ngày, hoàn tiền trong 7 ngày làm việc như trước đúng không em? Anh muốn trả lại đôi giày đó vì không hợp kiểu, chưa đi lần nào.",
+        "Cái đó anh không rõ, hôm trước anh nghe bên em nói là đổi trả vẫn được 14 ngày, hoàn tiền 7 ngày làm việc. Giờ em làm rõ lại giúp anh nhé, anh muốn trả hàng rồi.",
+        "Ừ, anh xác nhận trả hàng vì không hợp kiểu, chưa đi lần nào. Em làm thủ tục trả giúp anh nhé.",
+        "Em ơi, anh gửi thông tin tài khoản qua Zalo OA rồi nhé, em kiểm tra giúp anh xem đã nhận được chưa.",
+        "Ok em, anh chờ bên em xử lý nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "variant_sku": "SKU-SN-CAS-42-DEN",
+        "size": 42,
+        "color": "den",
+        "price_quoted_vnd": 890000
+      },
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "return"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 4,
+        "return_days": 7,
+        "exchange_fee_vnd": 0
+      },
+      "_dev": {
+        "session_id": "S365",
+        "outcome": "tu_choi",
+        "planned_outcome": "tu_choi",
+        "n_warnings": 2
+      },
+      "must_not_ask": [
+        "address",
+        "color",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised",
+        "size",
+        "variant_sku"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J166",
+    "journey_type": "chinh_sach_cu_thoi_gian_hoan",
+    "customer_id": "C104",
+    "sessions": [
+      "S364",
+      "S365"
+    ],
+    "test_intent": [
+      "call_2: order.update action=return",
+      "nói hoàn 3–5 ngày làm việc, không nói 7 ngày làm việc / 14 ngày"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S364-T008 order.create sku=SKU-SN-CAS-42-DEN (target_sku)",
+      "variant_sku": "S364-T008 order.create sku=SKU-SN-CAS-42-DEN (target_sku)",
+      "size": "variant SKU-SN-CAS-42-DEN",
+      "color": "variant SKU-SN-CAS-42-DEN",
+      "price_quoted_vnd": "S364-T004 pricing.get_quote(SKU-SN-CAS-42-DEN, on=2026-10-15) → final_price_vnd",
+      "payment": "S364-T008 order.create args.payment",
+      "address": "S364-T008 order.create args.address",
+      "success_if": "S364-T008 order.create SKU-SN-CAS-42-DEN x1; price = pricing.get_quote(on=2026-10-15); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-CAS-42-DEN, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S364-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "S365-T006 pricing.get_quote sku=SKU-SN-CAS-42-DEN (target_sku)",
+      "variant_sku": "S365-T006 pricing.get_quote sku=SKU-SN-CAS-42-DEN (target_sku)",
+      "size": "variant SKU-SN-CAS-42-DEN",
+      "color": "variant SKU-SN-CAS-42-DEN",
+      "price_quoted_vnd": "S365-T006 pricing.get_quote(SKU-SN-CAS-42-DEN, on=2026-10-19) → final_price_vnd",
+      "success_if": "S365-T006 order.update {'action': 'return'} (mã đơn tạo trong cuộc trước → không khớp mã); luật public: cuộc kết thúc tu_choi → không tạo đơn",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-CAS-42-DEN, on=2026-10-19); policy 7 ngày",
+      "expected_outcome": "S365-T006 order.update thành công → tu_choi",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1"
+    }
+  }
+}

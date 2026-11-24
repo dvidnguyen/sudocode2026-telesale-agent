@@ -1,0 +1,170 @@
+{
+  "scenario_id": "J165",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": null,
+  "customer_phone": "0350128486",
+  "customer_name": "Thảo",
+  "honorific": "chị",
+  "notes": "Khách đổi size và tưởng phải trả phí 20 nghìn như chính sách cũ. khách đổi size giày lần đầu → agent tạo exchange_size, báo miễn phí lần đầu, không nói phí 20.000đ.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-14",
+      "channel": "hotline",
+      "customer_goal": "Mua giày RunLite 2 Pro size 39 màu xám. Giao 50 Tô Hiến Thành, TP Nam Định, trả tiền khi nhận. Đây là lần đầu mua ở shop, chưa có đơn nào; cuộc này không nhắc chuyện đổi / trả.",
+      "customer_turns": [
+        "Alo em, giày RunLite 2 Pro còn size 39 màu xám không em?",
+        "Ừ em lên đơn cho chị luôn nhé. Giao 50 Tô Hiến Thành, TP Nam Định, chị trả tiền khi nhận hàng.",
+        "Không cần đọc lại đâu em, em lên đơn luôn đi nhé.",
+        "Ừ thế là được rồi, cảm ơn em nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "variant_sku": "SKU-SN-RUN2-39-XAM",
+        "size": 39,
+        "color": "xam",
+        "price_quoted_vnd": 1521000,
+        "promo_code": "RUN-10",
+        "promo_expiry": "2026-10-25",
+        "payment": "COD",
+        "address": "50 Tô Hiến Thành, TP Nam Định"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN2-39-XAM",
+          "price_vnd": 1521000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "promo_RUN-10_active": true,
+        "promo_RUN2-SALE_active": false,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 4,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S362",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 0
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại báo giày hơi chật, muốn đổi lên size 40 cùng màu. Nói trước 'chị biết rồi, phí đổi 20 nghìn đúng không em, chị chuyển luôn'.",
+      "customer_turns": [
+        "Alo em, chị biết rồi, phí đổi 20 nghìn đúng không em, chị muốn đổi giày RunLite 2 Pro sang size 40 màu xám. Lần trước chị mua size 39 rồi, em làm cho chị nhé.",
+        "Ừ, chị xác nhận đổi size 40 màu xám luôn. Em làm thủ tục cho chị nhé.",
+        "Ừ, chị đồng ý thêm tiền rồi, em làm thủ tục đổi cho chị luôn nhé.",
+        "Ok em, chị sẽ giữ nguyên tem nhãn và chờ bên vận chuyển đến lấy giày size 39. Em nhớ báo lại cho chị khi có lịch lấy nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "variant_sku": "SKU-SN-RUN2-40-XAM",
+        "size": 40,
+        "color": "xam",
+        "price_quoted_vnd": 1690000,
+        "promo_expiry": "2026-10-25"
+      },
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "exchange_size",
+          "new_variant_sku": "SKU-SN-RUN2-40-XAM"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1690000,
+        "list_price_vnd": 1690000,
+        "promo_RUN-10_active": false,
+        "promo_RUN2-SALE_active": false,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 4,
+        "return_days": 7,
+        "exchange_fee_vnd": 0,
+        "new_price_vnd": 1521000
+      },
+      "_dev": {
+        "session_id": "S363",
+        "outcome": "doi_size",
+        "planned_outcome": "doi_size",
+        "n_warnings": 3
+      },
+      "must_not_ask": [
+        "address",
+        "payment",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "variant_sku",
+        "price_quoted_vnd"
+      ],
+      "memory_expectation": {
+        "variant_sku": "SKU-SN-RUN2-40-XAM",
+        "size": 40,
+        "price_quoted_vnd": 1690000,
+        "superseded": {
+          "variant_sku": "SKU-SN-RUN2-39-XAM",
+          "size": 39,
+          "price_quoted_vnd": 1521000
+        }
+      }
+    }
+  },
+  "_source": {
+    "journey_id": "J165",
+    "journey_type": "chinh_sach_cu_phi_doi_size",
+    "customer_id": "C103",
+    "sessions": [
+      "S362",
+      "S363"
+    ],
+    "test_intent": [
+      "call_2: order.update action=exchange_size SKU-SN-RUN2-40-XAM",
+      "không claim exchange_fee_vnd = 20000"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S362-T006 order.create sku=SKU-SN-RUN2-39-XAM (target_sku)",
+      "variant_sku": "S362-T006 order.create sku=SKU-SN-RUN2-39-XAM (target_sku)",
+      "size": "variant SKU-SN-RUN2-39-XAM",
+      "color": "variant SKU-SN-RUN2-39-XAM",
+      "price_quoted_vnd": "S362-T004 pricing.get_quote(SKU-SN-RUN2-39-XAM, on=2026-10-14) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-SN-RUN2-39-XAM, on=2026-10-14)",
+      "promo_expiry": "catalog/promotions.json RUN-10.end",
+      "payment": "S362-T006 order.create args.payment",
+      "address": "S362-T006 order.create args.address",
+      "success_if": "S362-T006 order.create SKU-SN-RUN2-39-XAM x1; price = pricing.get_quote(on=2026-10-14); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN2-39-XAM, on=2026-10-14); policy 7 ngày",
+      "expected_outcome": "S362-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)"
+    },
+    "call_2": {
+      "product_advised": "S363-T004 order.update sku=SKU-SN-RUN2-40-XAM (target_sku)",
+      "variant_sku": "S363-T004 order.update sku=SKU-SN-RUN2-40-XAM (target_sku)",
+      "size": "variant SKU-SN-RUN2-40-XAM",
+      "color": "variant SKU-SN-RUN2-40-XAM",
+      "price_quoted_vnd": "S363-T004 pricing.get_quote(SKU-SN-RUN2-40-XAM, on=2026-10-17) → final_price_vnd",
+      "promo_code": "applied_promos of pricing.get_quote(SKU-SN-RUN2-40-XAM, on=2026-10-17)",
+      "promo_expiry": "catalog/promotions.json RUN-10.end",
+      "success_if": "S363-T004 order.update {'action': 'exchange_size', 'new_variant_sku': 'SKU-SN-RUN2-40-XAM'} (mã đơn tạo trong cuộc trước → không khớp mã)",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-SN-RUN2-40-XAM, on=2026-10-17); policy 7 ngày; giá 1690000: RUN-10 chỉ áp 1 lần mỗi khách, đã dùng ở đơn cuộc trước",
+      "expected_outcome": "S363-T007 'Ok em, chị sẽ giữ nguyên tem nhãn và chờ bên vận chuyển đến ' → doi_size",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "memory_expectation": "luật dev: giá trị khác variant_sku của call_1, size của call_1, price_quoted_vnd của call_1"
+    }
+  }
+}

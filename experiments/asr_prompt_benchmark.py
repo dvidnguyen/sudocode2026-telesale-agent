@@ -8,9 +8,6 @@ from __future__ import annotations
 
 import json
 import logging
-import re
-import unicodedata
-from dataclasses import asdict, dataclass
 from pathlib import Path
 from time import perf_counter
 

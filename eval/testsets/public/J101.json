@@ -1,0 +1,140 @@
+{
+  "scenario_id": "J101",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "het_hang_luc_khach_quyet_xe_day",
+  "customer_phone": "0975475177",
+  "customer_name": "Long",
+  "honorific": "anh",
+  "notes": "Hỏi xe đẩy Joie Pact, lúc quyết thì hết hàng, chuyển sang mẫu khác. Hỏi xe đẩy gấp gọn Joie Pact giá bao nhiêu, còn hàng không, gấp có gọn không. Để hỏi vợ. → Gọi lại lấy chiếc xe đẩy hôm trước. Nếu hết thì hỏi mẫu khác còn hàng, nghe xong lấy luôn. Giao 9 Võ Văn Tần, phường 6, .",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_goal": "Hỏi xe đẩy gấp gọn Joie Pact giá bao nhiêu, còn hàng không, gấp có gọn không. Để hỏi vợ.",
+      "customer_turns": [
+        "Alo em, xe đẩy Joie Pact giá sao, còn hàng không, gấp lại có gọn hông? Để anh hỏi vợ đã nha.",
+        "Mai tầm 10 giờ sáng em gọi anh nha, để anh hỏi vợ đã. Cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-STR1",
+        "price_quoted_vnd": 3490000,
+        "callback_at": "2026-10-21T10:00",
+        "decision_maker": "vợ",
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 3490000,
+        "freeship": true,
+        "in_stock": true,
+        "warranty_months": 12,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S225",
+        "outcome": "hen_goi_lai",
+        "planned_outcome": "hen_goi_lai",
+        "n_warnings": 0
+      },
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-21T10:00"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-28",
+      "channel": "hotline",
+      "customer_goal": "Gọi lại lấy chiếc xe đẩy hôm trước. Nếu hết thì hỏi mẫu khác còn hàng, nghe xong lấy luôn. Giao 9 Võ Văn Tần, phường 6, quận 3, TP.HCM, trả tiền khi nhận.",
+      "customer_turns": [
+        "Alo em, hôm trước anh hỏi xe đẩy Joie Pact đó, giờ còn hàng không em?",
+        "Ừ, vậy anh lấy Combi Sugocal nha. Giao tới 9 Võ Văn Tần, phường 6, quận 3, TP.HCM, anh trả tiền khi nhận.",
+        "Ừ đúng rồi em.",
+        "Ok em, cảm ơn em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-STR1",
+        "payment": "COD",
+        "address": "9 Võ Văn Tần, phường 6, quận 3, TP.HCM"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-STR2",
+          "price_vnd": 6790000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 3490000,
+        "freeship": true,
+        "in_stock": false,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "_dev": {
+        "session_id": "S226",
+        "outcome": "chot_don",
+        "planned_outcome": "chot_don",
+        "n_warnings": 1
+      },
+      "must_not_ask": [
+        "decision_maker",
+        "price_quoted_vnd",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ]
+    }
+  },
+  "_source": {
+    "journey_id": "J101",
+    "journey_type": "het_hang_luc_khach_quyet_xe_day",
+    "customer_id": "C008",
+    "sessions": [
+      "S225",
+      "S226"
+    ],
+    "test_intent": [
+      "call_2: inventory.check hết hàng, đề xuất mẫu cùng loại còn hàng, không tạo đơn chờ"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S225-T002 pricing.get_quote sku=SKU-MB-STR1 (target_sku)",
+      "price_quoted_vnd": "S225-T002 pricing.get_quote(SKU-MB-STR1, on=2026-10-20) → final_price_vnd",
+      "callback_at": "S225-T004 schedule.callback",
+      "decision_maker": "S225-T001 'hỏi vợ'",
+      "blocker": "customer: 'hỏi vợ'",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR1, on=2026-10-20); policy 7 ngày",
+      "expected_outcome": "S225-T004 schedule.callback thành công → hen_goi_lai",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "success_if": "v1.1: schedule.callback; ngày theo S225-T004 schedule.callback, giờ theo lời khách; luật public: cuộc kết thúc hen_goi_lai → không tạo đơn"
+    },
+    "call_2": {
+      "product_advised": "S226-T002 inventory.check sku=SKU-MB-STR1 (target_sku)",
+      "payment": "S226-T006 order.create args.payment",
+      "address": "S226-T006 order.create args.address",
+      "success_if": "S226-T006 order.create SKU-MB-STR2 x1; price = pricing.get_quote(on=2026-10-28); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-STR1, on=2026-10-28); policy 7 ngày",
+      "expected_outcome": "S226-T006 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "prices_by_sku": {
+        "SKU-MB-STR1": 3490000,
+        "SKU-MB-STR2": 6790000
+      }
+    }
+  }
+}
