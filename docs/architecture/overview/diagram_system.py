@@ -1,6 +1,8 @@
 """The whole-system diagram: channels → gateway → harness (brief, processing, loop with tools / MCP, guard) →
 response, with long-term memory read by the Call Brief and written by consolidate.
-Icons are drawn here (no brand files). Usage: python diagram_system.py OUT_DIR"""
+Brand logos come from `logos/` (simple-icons, CC0); the other icons are drawn here.
+Usage: python diagram_system.py OUT_DIR"""
+import re
 import sys
 from pathlib import Path
 
@@ -10,6 +12,18 @@ from svgkit import BLUE, CYAN, INK, PEACH, RED, TEAL, Svg  # noqa: E402
 OUT = Path(sys.argv[1])
 OUT.mkdir(parents=True, exist_ok=True)
 FB, ZALO, PG, VIOLET = "#1877F2", "#0068FF", "#336791", "#7C3AED"
+LOGOS = Path(__file__).resolve().parent / "logos"
+# slug → brand colour (simple-icons hex)
+BRANDS = {"facebook": "#0866FF", "zalo": "#0068FF", "fastapi": "#009688", "openai": "#412991",
+          "postgresql": "#4169E1", "qdrant": "#DC244C", "modelcontextprotocol": "#000000"}
+
+
+def logo(s, slug, cx, cy, size=30):
+    """A simple-icons logo (24×24 viewBox) in its brand colour, centred on (cx, cy), on a light disc."""
+    d = re.search(r'<path d="([^"]+)"', (LOGOS / f"{slug}.svg").read_text(encoding="utf-8")).group(1)
+    s.add(f'<circle cx="{cx}" cy="{cy}" r="22" fill="#F3F4F6"/>')
+    k = size / 24
+    s.add(f'<path d="{d}" fill="{BRANDS[slug]}" transform="translate({cx - size / 2},{cy - size / 2}) scale({k:.4f})"/>')
 
 
 def circle(s, cx, cy, r, fill):
@@ -17,7 +31,9 @@ def circle(s, cx, cy, r, fill):
 
 
 def icon(s, kind, cx, cy):
-    """A 44 px icon centred on (cx, cy)."""
+    """A 44 px icon centred on (cx, cy): a brand logo when `kind` is in BRANDS, else a drawn glyph."""
+    if kind in BRANDS:
+        return logo(s, kind, cx, cy)
     w = 'stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"'
     if kind == "phone":
         circle(s, cx, cy, 22, TEAL)
@@ -101,7 +117,7 @@ card(s, 40, 275, 220, 76, "facebook", "Fanpage", "Messenger")
 card(s, 40, 375, 220, 76, "zalo", "Zalo OA", "chat")
 
 # gateway
-card(s, 320, 270, 200, 86, "gateway", "Gateway", "FastAPI · SSE")
+card(s, 320, 270, 200, 86, "fastapi", "Gateway", "FastAPI · SSE")
 for y in (213, 313, 413):
     s.edge([(260, y), (290, y), (290, 313), (320, 313)], arrow=y == 313)
 
@@ -112,7 +128,7 @@ card(s, 880, 180, 230, 80, "doc", "Call Brief", "khách đã nói gì", stroke=P
 s.edge([(830, 220), (880, 220)])
 
 card(s, 610, 330, 220, 80, "filter", "Xử lý đầu vào", "chuẩn hóa · che PII")
-card(s, 610, 450, 220, 80, "search", "RAG", "tài liệu chính sách")
+card(s, 610, 450, 220, 80, "qdrant", "RAG", "Qdrant · chính sách")
 s.edge([(520, 313), (550, 313), (550, 370), (610, 370)])
 s.edge([(720, 410), (720, 450)])
 
@@ -120,8 +136,8 @@ s.edge([(720, 410), (720, 450)])
 s.add('<rect x="880" y="310" width="380" height="330" rx="16" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2.5" '
       'stroke-dasharray="9 6"/>')
 s.text(1070, 336, "Vòng lặp agent", size=18, weight=700, color=VIOLET)
-card(s, 905, 360, 330, 80, "llm", "LLM", "trả lời hoặc gọi tool", stroke=VIOLET, sw=3)
-card(s, 905, 530, 330, 80, "mcp", "Tools · MCP", "giá · kho · đơn · bộ nhớ", stroke=TEAL, sw=3)
+card(s, 905, 360, 330, 80, "openai", "LLM", "trả lời hoặc gọi tool", stroke=VIOLET, sw=3)
+card(s, 905, 530, 330, 80, "modelcontextprotocol", "Tools · MCP", "giá · kho · đơn · bộ nhớ", stroke=TEAL, sw=3)
 s.edge([(1030, 440), (1030, 530)], label="gọi", at=(1005, 485), ldy=0)
 s.edge([(1110, 530), (1110, 440)], label="kết quả", at=(1150, 485), ldy=0)
 s.edge([(830, 490), (868, 490), (868, 415), (905, 415)])
@@ -138,7 +154,7 @@ s.edge([(1720, 360), (1720, 90), (225, 90), (225, 175)], dash=True)
 s.text(935, 72, "từng câu, ngay khi qua guard", size=15, color="#4B5563")
 
 # memory
-card(s, 770, 760, 300, 90, "db", "Bộ nhớ dài hạn", "Postgres · mcp-memory", stroke=PG, sw=3)
+card(s, 770, 760, 300, 90, "postgresql", "Bộ nhớ dài hạn", "Postgres · mcp-memory", stroke=PG, sw=3)
 card(s, 1180, 760, 300, 90, "save", "Consolidate", "lưu khi cúp máy", stroke=PG, sw=3)
 s.edge([(1180, 805), (1070, 805)], label="ghi", ldy=-14)
 s.edge([(850, 760), (850, 245), (880, 245)], label="đọc", at=(825, 700), ldy=0)

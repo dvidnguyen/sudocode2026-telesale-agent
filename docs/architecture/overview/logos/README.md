@@ -1,0 +1,1 @@
+Logo từ [simple-icons](https://simpleicons.org) (CC0): `facebook`, `zalo`, `fastapi`, `openai`, `postgresql` bản 14.5.0; `qdrant`, `modelcontextprotocol` bản 16.30.0 (`https://cdn.jsdelivr.net/npm/simple-icons@<bản>/icons/<tên>.svg`). `diagram_system.py` đọc path trong các file này. Logo là thương hiệu của chủ sở hữu, chỉ dùng để chỉ thành phần trong sơ đồ.
