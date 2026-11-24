@@ -168,7 +168,7 @@ Test: `.venv/bin/python -m pytest -q core/voice` (agent / ASR / TTS giả, khôn
 
 Mỗi mục ghi: vì sao cần, gợi ý cách làm, sửa ở đâu.
 
-- [ ] **B.1 Barge-in (khách ngắt khi agent đang nói)**, M2 + điểm thưởng.
+- [~] **B.1 Barge-in (khách ngắt khi agent đang nói)**, M2 + điểm thưởng. Làm 2026-11-25: công tắc "Cho ngắt lời" ở `/call` (cần tai nghe), `POST /calls/{id}/voice/barge`, `VoiceRuntime.barge`, `CallAgent.cut_reply`. **Chưa thử mic thật.** Giá lấy từ tool trong lượt bị ngắt vẫn được memory ghi là đã báo.
   - Cần mic mở trong lúc phát tiếng, AEC đủ tốt hoặc bắt buộc tai nghe, và VAD đủ chắc để không ngắt vì tiếng của chính agent.
   - Khi ngắt: client dừng phát, báo server câu nào đọc tới đâu.
   - Server **sửa message đã lưu thành phần khách thực sự nghe**. Nếu không, guard / RQR / consolidate sẽ coi như khách đã nghe giá; ví dụ agent đang đọc giá thì bị ngắt, nhưng vẫn ghi `price_quoted`.
@@ -184,7 +184,7 @@ Mỗi mục ghi: vì sao cần, gợi ý cách làm, sửa ở đâu.
   - Chạy ASR từng phần ngay khi VAD thấy im (trước khi hết 700 ms), hết timer là có chữ.
   - Thử whisper.cpp Metal hoặc model stream tiếng Việt (Zipformer: cần kiểm có bản stream thật không).
   - Số tham chiếu offline: `asr-benchmark.md` mục 3.4.
-- [ ] **B.5 ≥ 2 phiên đồng thời.**
+- [ ] **B.5 ≥ 2 phiên đồng thời.** Đo bằng `run_voice --calls 2`.
   - ASR hiện khóa một câu một lúc; TTS CPU `max_streams 1` (int8 được 2).
   - Cần hàng đợi + đo TTFA khi 2 cuộc nói cùng lúc; cân nhắc `VIENEU_PRECISION=int8` (chưa thử) hoặc chạy 2 worker ASR.
 - [ ] **B.6 Sửa lỗi ASR bằng từ điển tên sản phẩm** (M2 C.1). Gặp thật: "AirPure X" → "ép bia ếch", agent không tìm ra sản phẩm và không lên được đơn. Thêm alias vào `core/speech/lexicon.json` + so khớp gần đúng trong ITN.
@@ -195,7 +195,7 @@ Mỗi mục ghi: vì sao cần, gợi ý cách làm, sửa ở đâu.
 - [ ] **B.8 Audio nhiễu.**
   - Dataset M2 cần ≥ 20 % audio có nhiễu.
   - Live: kiểm VAD + ASR với tiếng đường phố / sóng yếu, ngưỡng nền ồn của `mic.ts`.
-- [ ] **B.9 Runner đo TTFA p95.** Phát lại phần nói của khách trong bộ audio của team (cắt theo `segments.json`) qua `/voice/turn` theo đúng nhịp thời gian thật, ≥ 100 lượt, bỏ 3 lượt đầu, ghi `latency.ttfa_ms` vào trace, chấm bằng `reference_eval.py`. Đặt ở `eval/runners/run_voice.py`, số ghi vào `docs/eval/`.
+- [~] **B.9 Runner đo TTFA p95.** Đã viết `eval/runners/run_voice.py` (2026-11-25, có `--calls 2`), **chưa chạy** vì ASR đang chỉnh. Mô tả gốc: Phát lại phần nói của khách trong bộ audio của team (cắt theo `segments.json`) qua `/voice/turn` theo đúng nhịp thời gian thật, ≥ 100 lượt, bỏ 3 lượt đầu, ghi `latency.ttfa_ms` vào trace, chấm bằng `reference_eval.py`. Đặt ở `eval/runners/run_voice.py`, số ghi vào `docs/eval/`.
 - [ ] **B.10 Voiceprint** (điểm thưởng): nhận diện khách bằng giọng khi gọi từ số lạ, tách hai người dùng chung SĐT. Nối vào `core/identity` như một nguồn evidence.
 - [ ] **B.11 Đọc lời tốt hơn.**
   - Mã KM đang bị đánh vần từng chữ ("gờ i ép tê…"): thêm cách đọc vào lexicon hoặc đọc theo tên KM.

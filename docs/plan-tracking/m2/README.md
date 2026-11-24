@@ -63,11 +63,11 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 - [ ] Luật chặn học nhầm "hứa đại" + ngưỡng quay lui khi chỉ số tụt (hiện chỉ có ô `rollback_ref` để ghi tay trên ticket)
 
 ### 5. C.2 Harness
-- [ ] Runner đo TTFA p95 ≥ 100 lượt (`kien-truc.md` B.9; mỗi lượt đã có `ttfa_ms` nhưng chưa có số p95)
-- [ ] Thử 2 phiên đồng thời (B.5, chưa thử)
-- [ ] Khách ngắt lời (barge-in): mic đang đóng khi agent nói ([voice real-time](../bonus/01-voice-realtime.md))
+- [~] Runner đo TTFA p95 ≥ 100 lượt: có `eval/runners/run_voice.py` (25/11), **chưa chạy** vì ASR đang chỉnh
+- [~] Thử 2 phiên đồng thời (B.5): `run_voice --calls 2`, chưa chạy
+- [~] Khách ngắt lời (barge-in): xong code và test với ASR / TTS giả (25/11), chưa thử mic thật ([voice real-time](../bonus/01-voice-realtime.md))
 - [ ] Thử trang `/call` với mic thật (A.13, tài liệu ghi chưa chạy lần nào)
-- [~] Nén ngữ cảnh: quá 16 lượt khách thì lượt cũ thành text, bỏ kết quả tool (`core/agent/nodes.py: window`); chưa tóm tắt
+- [x] Nén ngữ cảnh: quá 16 lượt khách thì lượt cũ thành text, bỏ kết quả tool, và được nén về khoảng 3.000 ký tự (bỏ câu xã giao trước, giữ số và quyết định; không gọi model): `core/agent/nodes.py: compress` (25/11)
 - [~] KM hết hạn / hết hàng: có kịch bản (J053, J055, J136, J137; J060, J101, J110, J116), cần tách kết quả nhóm này trong lượt chính thức
 - [ ] Giảm số lần gọi tool / lượt (60/1143 lượt > 8 s, 41 lượt ≥ 3 tool call)
 

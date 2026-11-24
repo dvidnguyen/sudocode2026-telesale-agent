@@ -96,6 +96,18 @@ def after_opener(text: str) -> str:
     return first.lower() + rest[len(first):] if first.lower() in LOWER_AFTER_OPENER else rest
 
 
+INTERRUPTED = "(khách ngắt lời)"
+
+
+def heard_prefix(full: str, heard: str) -> str:
+    """The longest word prefix of `full` that also starts `heard`'s words (spacing and case do not matter)."""
+    words, said = full.split(), heard.split()
+    n = 0
+    while n < min(len(words), len(said)) and words[n].strip(".,!?…").lower() == said[n].strip(".,!?…").lower():
+        n += 1
+    return " ".join(words[:n])
+
+
 class CopilotError(RuntimeError):
     """A copilot step that does not fit the call's state. `code`: busy | draft_pending | no_open_turn | not_an_action |
     no_draft."""
@@ -478,6 +490,28 @@ class CallAgent:
         drop = [RemoveMessage(id=m.id) for m in messages[last_human + 1:]]
         await self.graph.aupdate_state(config, {"messages": [*drop, reply], "guard_note": ""}, as_node="guard")
         return reply.text
+
+    async def cut_reply(self, session_id: str, heard: str) -> str:
+        """The customer interrupted: keep only the part of the last reply they heard (voice barge-in). Nothing heard →
+        a short marker, so the history never claims they were told something. The observe step runs again on the cut
+        text, so questions, claims and facts used match what was heard. Returns the stored text."""
+        await self._join(session_id)
+        values = await self._values(session_id)
+        last = (values.get("messages") or [None])[-1]
+        if not isinstance(last, AIMessage) or last.tool_calls or copilot.is_draft(last):
+            return ""
+        full = pii.speak(last.text, values.get("pii"))
+        keep = heard_prefix(full, heard)
+        if keep == full.strip():
+            return last.text  # heard it all: nothing was interrupted
+        text, _ = pii.redact(keep, values.get("pii"))
+        stored = f"{text} {INTERRUPTED}" if text else INTERRUPTED
+        meta = {**last.response_metadata, "interrupted": True}
+        config = self._config(session_id)
+        await self.graph.aupdate_state(config, {"messages": [last.model_copy(update={"content": stored, "response_metadata": meta})]},
+                                       as_node="guard")
+        self._pending[session_id] = asyncio.create_task(self._observe(config, await self._values(session_id)))
+        return stored
 
     # --- copilot (C.6): the agent drafts, a staff member sends (core/agent/copilot.py) -------------------------------
 

@@ -1,7 +1,8 @@
 """One voice turn: utterance → ASR → `CallAgent.respond_stream` → spoken text → TTS audio, as a stream of events.
 
-Turn-taking v1 is half-duplex: the client's VAD ends the customer's turn and the client does not listen while the
-agent's audio plays. While the agent is still working (no reply audio yet), the customer may speak: that
+Turn-taking is half-duplex by default: the client's VAD ends the customer's turn and the client does not listen while
+the agent's audio plays. With barge-in on (headset), the client stops its audio when the customer speaks over the
+agent and calls `barge` with what was heard: nothing more is spoken and the stored reply is cut to that part. While the agent is still working (no reply audio yet), the customer may speak: that
 utterance is transcribed, answered with one short line fitted to it, and sent to the agent right after the
 current turn (`interject`). Events (dicts, `type`):
 
@@ -72,6 +73,7 @@ class _Active:
     pending: list[str] = field(default_factory=list)  # utterances heard during the turn, answered next
     content_started: bool = False  # the reply itself is being spoken: no more acknowledgements
     acked: bool = False
+    barged: str | None = None  # what the customer had heard when they interrupted; None = not interrupted
 
 
 @dataclass
@@ -155,13 +157,20 @@ class VoiceRuntime:
                     producer = asyncio.create_task(self._produce(session_id, text, active, call.phrases))
                     reply: list[str] = []
                     while (line := await active.queue.get()) is not None:
+                        if active.barged is not None:
+                            continue  # interrupted: the graph runs to its end, nothing more is spoken
                         if line.kind == "agent":
                             active.content_started = True
                         if line.kind in {"agent", "filler"}:
                             reply.append(line.text)
                         async for event in self._speak(line, marks, t0, tts_ok):
+                            if active.barged is not None:
+                                break
                             yield event
                     await producer  # re-raises a failure of the agent turn
+                    if active.barged is not None:
+                        stored = await self.agent.cut_reply(session_id, active.barged)
+                        reply = [stored] if stored else reply
                     if on_turn is not None:
                         row = await on_turn(text, "".join(reply).strip(), round((time.perf_counter() - turn_t0) * 1000))
                         if row is not None:
@@ -170,7 +179,7 @@ class VoiceRuntime:
                     texts, active.pending = active.pending, []
                     if texts:
                         yield {"type": "transcript", "text": " ".join(texts), "queued": True}
-                        active.queue, active.content_started, active.acked = _SpeakQueue(), False, False
+                        active.queue, active.content_started, active.acked, active.barged = _SpeakQueue(), False, False, None
             finally:
                 call.active = None
             yield {"type": "done", "latency": _latency(marks, speech_end_lag_ms)}
@@ -212,6 +221,16 @@ class VoiceRuntime:
             ack = call.phrases.interjection(heard.text)
             active.queue.put(_Line("ack", ack), front=True)
         return {"queued": True, "text": heard.text, "ack": ack}
+
+    async def barge(self, session_id: str, heard: str) -> dict:
+        """The customer spoke over the agent. `heard` = the agent text already played. While the turn still runs, it is
+        told to stop speaking and cuts the reply itself; afterwards the stored reply is cut here. Returns {"text"}:
+        the reply kept, None when the running turn will store it."""
+        call = self._calls.get(session_id)
+        if call and call.active is not None:
+            call.active.barged = heard
+            return {"text": None}
+        return {"text": await self.agent.cut_reply(session_id, heard)}
 
     async def health(self) -> dict:
         return {"asr": {"backend": self.asr.config.backend, "model": self.asr.config.model_name,

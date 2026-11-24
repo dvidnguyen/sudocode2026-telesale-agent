@@ -14,6 +14,7 @@ from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
 
 from core.voice import VoiceRuntime
 from gateway.call_routes import _customer_public, _prices, _turn_row, get_agent, registry
@@ -116,6 +117,20 @@ async def voice_turn(session_id: str, request: Request) -> StreamingResponse:
 
     return _sse(runtime.turn(session_id, wav, customer=info.get("customer"), on_turn=on_turn,
                              speech_end_lag_ms=max(0, min(lag, 10_000))))
+
+
+class BargeBody(BaseModel):
+    heard: str = Field("", max_length=4000, description="agent text the customer had heard when they interrupted")
+
+
+@router.post("/calls/{session_id}/voice/barge")
+async def barge(session_id: str, body: BargeBody, request: Request) -> dict:
+    """The customer interrupted the agent: stop speaking and keep only what was heard (core/voice/runtime.py)."""
+    info = _open_call(request, session_id)
+    out = await voice_runtime(request).barge(session_id, body.heard)
+    if out["text"] and info["turns"]:  # the turn was already stored: the row says what was heard
+        info["turns"][-1].update(agent_text=out["text"], interrupted=True)
+    return out
 
 
 @router.post("/calls/{session_id}/voice/interject")

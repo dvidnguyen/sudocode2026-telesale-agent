@@ -56,6 +56,11 @@ export class PcmPlayer {
     }, Math.max(0, this.endsAt - performance.now()) + 20)
   }
 
+  /** performance.now() when the last scheduled chunk ends. */
+  get until() {
+    return this.endsAt
+  }
+
   stop() {
     for (const s of this.sources) s.stop()
     this.sources.clear()

@@ -9,9 +9,10 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import { Switch } from "@/components/ui/switch"
 import { endCall, startCall, streamTurn } from "@/lib/api"
 import type { CustomerPublic, EndCallResult } from "@/lib/types"
-import { voiceHealth, voiceInterject, voicePickup, voiceTurn, voiceWarmup, type VoiceEvent } from "@/lib/voice/api"
+import { voiceBarge, voiceHealth, voiceInterject, voicePickup, voiceTurn, voiceWarmup, type VoiceEvent } from "@/lib/voice/api"
 import { MicVAD, type Utterance } from "@/lib/voice/mic"
 import { PcmPlayer } from "@/lib/voice/player"
 import { cn } from "@/lib/utils"
@@ -34,8 +35,9 @@ let seq = 0
 const nextId = () => `m${++seq}`
 
 // Customer-facing call page: call the hotline by voice (mic ↔ agent audio) or text, on the same CallAgent.
-// Turn-taking v1 is half-duplex (docs/architecture/voice/voicestream/README.md): the mic is closed while the agent speaks; speaking
-// while the agent is still working is sent as an interjection and answered right after.
+// Turn-taking is half-duplex by default (docs/architecture/voice/voicestream/README.md): the mic is closed while the agent speaks; speaking
+// while the agent is still working is sent as an interjection and answered right after. With "Cho ngắt lời" (headset)
+// the mic stays open: speaking over the agent stops its audio and the stored reply is cut to what was heard.
 export function VoiceCallScreen() {
   const [phase, setPhase] = React.useState<Phase>("setup")
   const [mode, setMode] = React.useState<Mode>("voice")
@@ -58,6 +60,13 @@ export function VoiceCallScreen() {
   const busyRef = React.useRef(false)
   const micOnRef = React.useRef(true)
   const turnNo = React.useRef(0)
+  const bargeRef = React.useRef(false)
+  const [bargeOn, setBargeOn] = React.useState(false)
+  // Agent lines of the turn being played, with when each is heard: what the customer heard when they interrupt.
+  const spoken = React.useRef<{ text: string; from: number; to: number }[]>([])
+  const streamNo = React.useRef(0) // SSE streams consumed so far; audio of a cut stream is dropped
+  const cutNo = React.useRef(0) // last stream the customer interrupted
+  const runNo = React.useRef(0)
 
   const add = React.useCallback((role: ChatMessage["role"], text: string, pending = false) => {
     const id = nextId()
@@ -79,6 +88,9 @@ export function VoiceCallScreen() {
     async (events: AsyncGenerator<VoiceEvent>, opts: { customerId?: string; endedAt?: number } = {}) => {
       let agentId: string | null = null
       let heardAt: number | undefined
+      spoken.current = []
+      const stream = ++streamNo.current
+      let line: { text: string; from: number; to: number } | null = null
       for await (const ev of events) {
         if (ev.type === "transcript") {
           if (ev.queued) {
@@ -88,6 +100,8 @@ export function VoiceCallScreen() {
             else update(opts.customerId, { text: "(không nghe rõ)", pending: false })
           }
         } else if (ev.type === "say") {
+          line = ev.kind === "agent" ? { text: ev.text, from: Infinity, to: Infinity } : null
+          if (line) spoken.current.push(line)
           if (ev.kind === "agent" || ev.kind === "filler") {
             if (agentId) {
               const id = agentId
@@ -99,7 +113,12 @@ export function VoiceCallScreen() {
             add("agent", ev.text) // hold / ack / pickup / unclear: a short line of its own
           }
         } else if (ev.type === "audio") {
+          if (stream <= cutNo.current) continue
           const at = player.current?.play(ev.pcm, ev.sr)
+          if (line && at !== undefined) {
+            line.from = Math.min(line.from, at)
+            line.to = player.current?.until ?? at
+          }
           if (heardAt === undefined && at !== undefined) heardAt = at
         } else if (ev.type === "tts_error") {
           setNote("TTS không phản hồi: agent chỉ trả lời bằng chữ (kiểm tra server VieNeu).")
@@ -122,6 +141,7 @@ export function VoiceCallScreen() {
     async (u: Utterance, customerId?: string) => {
       const sid = session.current
       if (!sid) return
+      const run = ++runNo.current
       setBusyBoth(true)
       setStatus("thinking")
       const id = customerId ?? add("customer", "…", true)
@@ -131,18 +151,40 @@ export function VoiceCallScreen() {
         setError(e instanceof Error ? e.message : String(e))
         update(id, { pending: false })
       } finally {
-        setBusyBoth(false)
-        if (!player.current?.playing) setStatus("listening")
+        if (run === runNo.current) {
+          setBusyBoth(false)
+          if (!player.current?.playing) setStatus("listening")
+        }
       }
     },
     [add, consume, update],
   )
 
+  // The customer started speaking over the agent: stop its audio and tell the gateway what was heard.
+  const onBarge = React.useCallback(() => {
+    const sid = session.current
+    if (!sid || !bargeRef.current || !player.current?.playing) return
+    const now = performance.now()
+    const heard = spoken.current
+      .filter((l) => l.from < now)
+      .map((l) => {
+        const words = l.text.trim().split(/\s+/)
+        const part = l.to > l.from ? Math.min(1, (now - l.from) / (l.to - l.from)) : 1
+        return words.slice(0, Math.floor(words.length * part)).join(" ")
+      })
+      .join(" ")
+    cutNo.current = streamNo.current
+    player.current.stop()
+    if (mic.current) mic.current.guarded = false
+    setStatus("customer")
+    void voiceBarge(sid, heard).catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+  }, [])
+
   const onUtterance = React.useCallback(
     async (u: Utterance) => {
       const sid = session.current
       if (!sid || !micOnRef.current) return
-      if (!busyRef.current) return runTurn(u)
+      if (!busyRef.current || cutNo.current === streamNo.current) return runTurn(u) // after a barge-in the gateway queues it behind the cut turn
       // The agent is still working (its audio is not playing, or the mic would be closed): an interjection.
       const id = add("customer", "…", true)
       try {
@@ -170,13 +212,17 @@ export function VoiceCallScreen() {
             window.setTimeout(() => {
               if (player.current?.playing) return
               if (mic.current) {
-                mic.current.reset()
+                if (!bargeRef.current) mic.current.reset() // with barge-in the customer may already be mid-sentence
                 mic.current.muted = !micOnRef.current
+                mic.current.guarded = false
               }
               setStatus(busyRef.current ? "thinking" : "listening")
             }, ECHO_TAIL_MS),
           () => {
-            if (mic.current) mic.current.muted = true // half-duplex: no listening while the agent speaks
+            if (mic.current) {
+              mic.current.guarded = bargeRef.current
+              mic.current.muted = !bargeRef.current || !micOnRef.current // half-duplex unless barge-in is on
+            }
             setStatus("agent")
           },
         )
@@ -195,7 +241,10 @@ export function VoiceCallScreen() {
           if (w.error) throw new Error(`ASR lỗi: ${w.error}`)
         }
         mic.current = new MicVAD({
-          onSpeechStart: () => !busyRef.current && setStatus("customer"),
+          onSpeechStart: () => {
+            onBarge()
+            if (!busyRef.current) setStatus("customer")
+          },
           onSpeechEnd: (u) => void onUtterance(u),
           onLevel: (lv) => setLevel(lv),
         })
@@ -326,6 +375,17 @@ export function VoiceCallScreen() {
             <div className="hidden h-2 w-20 overflow-hidden rounded-full bg-muted sm:block" aria-label="mức âm micro">
               <div className="h-full bg-primary transition-[width]" style={{ width: `${Math.round(level * 100)}%` }} />
             </div>
+            <label className="flex items-center gap-1.5 text-xs text-muted-foreground" title="Cần tai nghe: loa ngoài có thể làm agent tự ngắt lời mình">
+              <Switch
+                checked={bargeOn}
+                onCheckedChange={(v) => {
+                  bargeRef.current = v
+                  setBargeOn(v)
+                }}
+                aria-label="Cho ngắt lời"
+              />
+              Cho ngắt lời
+            </label>
             <Button size="icon" variant={micOn ? "outline" : "secondary"} onClick={toggleMic} aria-label={micOn ? "Tắt micro" : "Bật micro"}>
               {micOn ? <Mic /> : <MicOff />}
             </Button>

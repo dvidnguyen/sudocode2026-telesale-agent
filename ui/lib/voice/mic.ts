@@ -30,6 +30,7 @@ registerProcessor("mic-tap", Tap)
 
 export class MicVAD {
   muted = false
+  guarded = false // the agent is speaking and barge-in is on: only clear, sustained speech counts (echo must not)
   private ctx: AudioContext | null = null
   private stream: MediaStream | null = null
   private node: AudioWorkletNode | null = null
@@ -97,7 +98,7 @@ export class MicVAD {
       if (this.speaking || this.chunks.length) this.reset()
       return
     }
-    const threshold = Math.max(this.noise * 3.5, 0.012)
+    const threshold = this.guarded ? Math.max(this.noise * 6, 0.035) : Math.max(this.noise * 3.5, 0.012)
     const voiced = rms > threshold
     if (!this.speaking && !voiced) this.noise = this.noise * 0.97 + rms * 0.03 // follow the room's noise floor
     this.opts.onLevel?.(Math.min(1, rms / 0.15), this.speaking)
@@ -106,7 +107,7 @@ export class MicVAD {
       this.preroll.push(f)
       if (this.preroll.length > PREROLL_MS / FRAME_MS) this.preroll.shift()
       this.voicedRun = voiced ? this.voicedRun + 1 : 0
-      if (this.voicedRun >= 3) {
+      if (this.voicedRun >= (this.guarded ? 10 : 3)) {
         this.speaking = true
         this.chunks = [...this.preroll]
         this.preroll = []

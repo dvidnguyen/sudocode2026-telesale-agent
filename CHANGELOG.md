@@ -16,6 +16,8 @@
 
 ## [Unreleased]
 
+- Voice (C.2 M2): barge-in behind a switch on `/call` (the stored reply is cut to what the customer heard), latency runner `eval/runners/run_voice.py` (TTFA p95, calls at once). Long calls: older turns are compressed to about 3,000 characters without a model call.
+
 - RAG: ids of internal chunks the search matched but withheld go to `retrieval.withheld`; `run_rag_qa.py` counts them (Recall@5 88.1 → 94.9%, `restricted` 20 → 80%). A filler no longer says "mình".
 - ASR dataset: 45/202 sessions have a noisy version (`simulator/audio/noise.py`, `data/asr_team/noise.jsonl`). End-of-call extraction keeps objections with their handling, quoted commitments and sentiment as episode events.
 

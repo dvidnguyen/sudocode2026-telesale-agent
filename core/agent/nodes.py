@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, RemoveMessage, SystemMessage, ToolMessage
@@ -33,6 +34,9 @@ from core.memory.config import MemoryConfig
 
 log = logging.getLogger(__name__)
 HISTORY_TURNS = MemoryConfig().history_turns  # customer turns kept as messages in the prompt
+EARLIER_MAX_CHARS = 3_000  # older turns in the prompt are compressed to about this much (~900 tokens)
+# What a later turn may still need from an older line: numbers (price, size, phone token), a date, a decision word.
+KEEP_RX = re.compile(r"\d|\[(PHONE|ADDRESS)_|SKU-|\b(chốt|đặt|lấy|đổi|trả|hẹn|gọi lại|hủy|địa chỉ|thanh toán|chuyển khoản|COD|màu|size)\b", re.I)
 class ProviderUnavailable(RuntimeError):
     """The LLM provider refused the request for a reason a retry cannot fix (no balance, bad key). The eval runner
     stops the run on it instead of writing hundreds of apology turns."""
@@ -53,7 +57,31 @@ def window(messages: list[BaseMessage], turns: int = HISTORY_TURNS) -> tuple[lis
     cut = starts[-turns]
     lines = [f"{'KH' if isinstance(m, HumanMessage) else 'AG'}: {m.text}" for m in messages[:cut]
              if isinstance(m, (HumanMessage, AIMessage)) and m.text]
-    return lines, messages[cut:]
+    return compress(lines), messages[cut:]
+
+
+def compress(lines: list[str], budget: int = EARLIER_MAX_CHARS) -> list[str]:
+    """Older turns within `budget` characters, no model call: pleasantries go first, then long lines keep only their
+    sentences with numbers or decisions, then the oldest lines go. Unchanged when they already fit."""
+    if sum(map(len, lines)) <= budget:
+        return lines
+    short = [line for line in lines if KEEP_RX.search(line) or line.endswith("?")]
+    if sum(map(len, short)) > budget:
+        short = [_key_sentences(line) for line in short]
+    kept: list[str] = []
+    for line in reversed(short):
+        if sum(map(len, kept)) + len(line) > budget:
+            break
+        kept.append(line)
+    dropped = len(lines) - len(kept)
+    return ([f"(đã lược {dropped} câu cũ không còn cần)"] if dropped else []) + kept[::-1]
+
+
+def _key_sentences(line: str) -> str:
+    who, _, text = line.partition(": ")
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    key = [s for s in sentences if KEEP_RX.search(s)] or sentences[:1]
+    return f"{who}: {' '.join(key)}"
 
 
 def _prompt(

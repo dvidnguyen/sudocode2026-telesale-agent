@@ -85,6 +85,16 @@ export async function* voiceTurn(sessionId: string, wav: Blob, speechEndLagMs: n
   yield* sse(res)
 }
 
+// The customer spoke over the agent: `heard` is the agent text already played. The reply kept is stored as heard.
+export async function voiceBarge(sessionId: string, heard: string) {
+  const res = await call(`/calls/${sid(sessionId)}/voice/barge`, {
+    method: "POST",
+    body: JSON.stringify({ heard }),
+    headers: { "content-type": "application/json" },
+  })
+  return res.json() as Promise<{ text: string | null }>
+}
+
 export async function voiceInterject(sessionId: string, wav: Blob) {
   const res = await call(`/calls/${sid(sessionId)}/voice/interject`, {
     method: "POST",
