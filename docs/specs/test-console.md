@@ -1,0 +1,51 @@
+# Spec: Test Console (site `/test-console`)
+
+Trạng thái: bản v1, làm theo trao đổi 2026-11-24. Site **riêng cho tester**, tách khỏi site vận hành của sale / QA / quản lý (`/conversations`, `/trace`…). Không có sidebar, không có thao tác quản trị; chỉ dựng một cuộc gọi thử, chat và nhìn bên trong hệ thống.
+
+## Vì sao có
+
+Trang Hội thoại cho nhắn thử, nhưng đó là màn của người vận hành. Tester cần chọn đầu vào nhanh (kênh nào, SĐT nào, lấy CRM ra sao), đổi model để so sánh và thấy từng bước agent đi qua, thay vì nhập tay và chuyển qua 3 trang.
+
+## Bố cục (3 cột)
+
+| Cột | Nội dung |
+|---|---|
+| Trái, Thiết lập | **Kênh** (Hotline / Zalo OA / Fanpage, tự chọn loại ID `phone` / `zalo_id` / `fb_id`). **Khách là ai**: chọn khách trong CRM seed của BTC (lọc theo kênh), hoặc nhập tay / bấm "Mới" để sinh định danh chưa từng gọi. **Ngày gọi** (mặc định `2026-10-15`). **Model LLM** của agent + công tắc memory, RAG. **Model ASR** + thử nghe một file WAV. Nút **Bắt đầu chat** |
+| Giữa, Chat | Khung chat stream như trang Hội thoại. "Kết thúc & ghi memory" = `end_call` |
+| Phải | Tab **Các bước**, **Memory**, **Call Brief** |
+
+## Tab "Các bước"
+
+Mỗi lượt khách là một khối; mỗi node của graph là một dòng đến theo thời gian thực: `perceive → retrieve → route → turn → tools ⇄ agent → guard` (`approve` khi bật Jev). Mỗi dòng có thời gian từ bước trước và tóm tắt đã che PII: số token PII bị che, câu truy vấn RAG và các chunk lấy được, intent, tool + tham số + kết quả, guard sửa gì.
+
+## Tab "Memory"
+
+Bốn giai đoạn theo thứ tự thời gian, để tester thấy memory được lưu thế nào:
+
+1. **Hồ sơ trước cuộc gọi** (`GET /customers/{id}`), trống với khách mới.
+2. **Ghi nhận trong cuộc**: fact mà bước observe rút ra mỗi lượt (`GET /calls/{id}/trace`, lấy sau `done`, không chặn chat). Chưa vào memory dài hạn.
+3. **Khi kết thúc**: `ConsolidateResult` (outcome, số writes), dùng lại `EndCallSummary`.
+4. **Hồ sơ sau**, đánh dấu fact **mới** / **đổi** so với trước.
+
+## API thêm
+
+| Method | Path | Việc |
+|---|---|---|
+| GET | `/console/options` | kênh, 50 khách CRM seed (không có field nhạy cảm ngoài định danh của chính seed), ngày mặc định, trạng thái ASR |
+| POST | `/console/fresh-identity` `{kind}` | định danh không có trong CRM và chưa có trong `new_customers` của memory |
+| GET / PUT | `/console/asr` | xem / đổi model ASR (`phowhisper` \| `whisper_turbo`); 409 `voice_call_open` nếu còn cuộc voice mở; model nạp ở lần nghe đầu |
+| POST | `/console/asr/test` | một WAV → chữ nghe được, `asr_ms`, `audio_s` |
+| POST | `/calls/{id}/turns?steps=1` | như `/turns` nhưng thêm event `data: {"step": {node, ms, at_ms, …}}` |
+
+Phía `CallAgent` chỉ thêm một móc nhỏ: `step_sinks[session_id]` được gọi với `(node, update)` ở nhánh `updates` của `_stream`. Không đổi chỗ nào `yield`.
+
+## Lưu ý khi test
+
+- **Số đã gọi là khách cũ.** `start_call` map một SĐT từng gọi về `customer_id` cũ (`new_customers`). Ca "SĐT chưa có hồ sơ" phải dùng nút **Mới**, không dùng lại số.
+- **Đổi LLM áp cho mọi cuộc mới** của gateway (`PUT /runtime`), cuộc đang mở chạy nốt. Trang Models cũng thấy thay đổi này.
+- **Đổi ASR** nạp lại model (~40 giây lần đầu) và ảnh hưởng mọi cuộc voice.
+- Test voice đầy đủ vẫn ở `/call`; Test Console chỉ thử ASR trên file WAV.
+
+## Chưa làm
+
+Nối Google Sheet ca test (đọc ca, ghi Pass / Fail), preset nạp sẵn ngữ cảnh từng ca, ghi âm trực tiếp để thử ASR.
