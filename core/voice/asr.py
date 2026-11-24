@@ -17,10 +17,22 @@ from dataclasses import dataclass, replace
 from core.asr.config import ASRConfig
 from core.asr.service import ASRService
 
-# Lines Whisper-family models invent on silence / noise (subtitle credits seen in their training data).
+# Known subtitle-credit phrases that Whisper sometimes inserts at pauses. Keep the
+# match bounded to the credit itself so speech immediately after it survives.
 _HALLUCINATIONS = re.compile(
-    r"(cảm ơn các bạn đã (theo dõi|xem)|hãy (subscribe|đăng ký) kênh|ghiền mì gõ|like và subscribe|"
-    r"phụ đề (được thực hiện|bởi)|hẹn gặp lại các bạn)", re.IGNORECASE)
+    r"(?:hãy\s+subscribe\s+cho\s+kênh\s+[^.!?\n]{1,100}?"
+    r"để\s+không\s+bỏ\s+lỡ\s+những\s+video\s+hấp\s+dẫn|"
+    r"hãy\s+đăng\s*ký\s+cho\s+kênh\s+[^.!?\n]{1,100}?"
+    r"để\s+không\s+bỏ\s+lỡ\s+những\s+video\s+hấp\s+dẫn|"
+    r"(?:hãy\s+)?(?:like\s+và\s+)?subscribe\s+cho\s+kênh\s+ghiền\s+mì\s+gõ|"
+    r"(?:cho\s+kênh\s+|kênh\s+)?ghiền\s+mì\s+gõ|"
+    r"cảm\s+ơn\s+các\s+bạn\s+đã\s+(?:theo\s+dõi(?:\s+video\s+của\s+chúng\s+tôi)?|xem)|"
+    r"phụ\s+đề\s+(?:được\s+thực\s+hiện|bởi)|"
+    r"hẹn\s+gặp\s+lại\s+các\s+bạn|"
+    r"để\s+không\s+bỏ\s+lỡ\s+những\s+video\s+hấp\s+dẫn)"
+    r"(?:[.!?…]+)?",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -39,7 +51,7 @@ def wav_seconds(data: bytes) -> float:
         return 0.0
 
 
-LIVE_MAX_NEW_TOKENS = 160  # an utterance is at most 30 s (client cap)
+LIVE_MAX_NEW_TOKENS = 448  # an utterance is at most 30 s (client cap)
 
 
 def token_cap(seconds: float) -> int:
@@ -49,11 +61,16 @@ def token_cap(seconds: float) -> int:
 
 
 def clean(text: str) -> str:
-    """ASR text of one utterance, or "" when it is noise: invented credits, or runs of dots / punctuation."""
-    text = re.sub(r"([.,!?…])\1{2,}", r"\1", text or "")
-    text = re.sub(r"\s+", " ", text).strip(" .,…")
-    letters = sum(ch.isalpha() for ch in text)
-    return "" if letters < 2 or _HALLUCINATIONS.search(text) else text
+    """ASR text of one utterance, or "" when it is noise: strips invented subtitle credits
+    and removes runs of dots/punctuation while preserving valid speech sentences."""
+    if not text:
+        return ""
+    # Strip hallucinated subtitle credit phrases/sentences instead of dropping the entire text
+    cleaned = _HALLUCINATIONS.sub(" ", text)
+    cleaned = re.sub(r"([.,!?…])\1{2,}", r"\1", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" .,…")
+    letters = sum(ch.isalpha() for ch in cleaned)
+    return "" if letters < 2 else cleaned
 
 
 class LiveASR:
@@ -70,7 +87,7 @@ class LiveASR:
         seconds = wav_seconds(data)
         with self._lock:
             transcriber = self.service.transcriber
-            if hasattr(transcriber, "config") and getattr(transcriber.config, "backend", "") == "phowhisper":
+            if hasattr(transcriber, "config") and getattr(transcriber.config, "backend", "") in ("phowhisper", "whisper_turbo"):
                 transcriber.config = replace(transcriber.config, max_new_tokens=token_cap(seconds))
             result = self.service.transcribe(data)
         ms = round((time.perf_counter() - started) * 1000)

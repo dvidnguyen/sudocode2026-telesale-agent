@@ -56,7 +56,8 @@ def spell_code(code: str, dialect: Dialect) -> str:
     out: list[str] = []
     for part in code.split("-"):
         if part in terms:
-            out.append(normalize(terms[part], dialect).text)
+            val = terms[part]
+            out.append(normalize(val[0] if isinstance(val, list) else val, dialect).text)
             continue
         for chunk in re.findall(r"\d+|[A-Za-z]", part):
             if chunk.isdigit():
@@ -209,15 +210,20 @@ def _plain_number(m: re.Match, d: Dialect) -> Span:
 def _rules(d: Dialect) -> list[tuple[re.Pattern, object]]:
     """(pattern, handler) in priority order. A handler returns a Span, or None to leave the match alone."""
     terms = load_lexicon()["terms"]
+    def _term_text(term_name: str) -> str:
+        val = terms[term_name]
+        return val[0] if isinstance(val, list) else val
+
     return [
-        (_terms_re(), lambda m: Span("lexicon", m.group(0), normalize(terms[m.group(0)], d).text, m.group(0))),
-        (re.compile(r"(?<![\w])OD\s?(\d{1,3}(?:\.\d{3})+|\d+)(?![\w])"),  # also "OD 600.001" as ASR writes it
+        (_terms_re(), lambda m: Span("lexicon", m.group(0), normalize(_term_text(m.group(0)), d).text, m.group(0))),
+        (re.compile(r"(?<![\w])(?:OD|OD-|OD\.)\s?(\d{1,3}(?:\.\d{3})+|\d+)(?![\w])", re.I),  # also "OD 600.001", "OD-600001"
          lambda m: Span("order_id", m.group(0), f"ô đê {read_int(int(m.group(1).replace('.', '')), d)}",
                         "OD" + m.group(1).replace(".", ""))),
         (re.compile(r"(?<![\w])(?:[A-Z]+\d*|\d+[A-Z]+)(?:-[A-Z0-9]+)+(?![\w])|(?<![\w])[A-Z]{2,}\d{3,}(?![\w])"),
          lambda m: Span("code", m.group(0), spell_code(m.group(0), d), m.group(0))),
-        (re.compile(_NB + r"(\+84\d{9,10}|0\d{9,10})" + _NA),
-         lambda m: Span("phone", m.group(0), read_digits(m.group(0).replace("+84", "0")), m.group(0))),
+        (re.compile(_NB + r"(\+84[\s.-]?\d{2,3}[\s.-]?\d{3,4}[\s.-]?\d{3,4}|0\d{2,3}[\s.-]?\d{3,4}[\s.-]?\d{3,4})" + _NA),
+         lambda m: Span("phone", m.group(0), read_digits(re.sub(r"[\s.-]", "", m.group(0)).replace("+84", "0")),
+                        re.sub(r"[\s.-]", "", m.group(0)).replace("+84", "0"))),
         (re.compile(_NB + r"(?P<year>20\d\d)-(?P<month>\d{1,2})-(?P<day>\d{1,2})" + _NA), lambda m: _date(m, d)),  # ISO
         (re.compile(_NB + r"(\d{1,2})\s?(?:[–-]|đến|tới)\s?(\d{1,2})/(\d{1,2})" + _NA), lambda m: _date_range(m, d)),
         (re.compile(_NB + r"(?P<day>\d{1,2})/(?P<month>\d{1,2})(?:/(?P<year>\d{4}))?" + _NA), lambda m: _date(m, d)),

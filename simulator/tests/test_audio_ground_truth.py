@@ -6,20 +6,11 @@ from core.speech.entities import extract_entities
 from core.speech.itn import itn
 from simulator.audio.ground_truth import ASR_DIR, DEV_DIR, gt_text, sku_by_term, turn_entities
 
-# Turns whose entities ITN cannot get back from a perfect transcript.
-# S152-T004 "thanh toán cê ô đê không mất phí": spoken, "cê ô đê không" is also the promo code COD-0, which
-# ground truth does not count as a payment; the source text ("COD không mất phí") is not ambiguous.
-# M2 audio (2026-11-16):
-# - S230 "máy hâm phát": Fatz is read "phát", an ordinary word, so ITN cannot tell it is a product (as S146 before).
-# - S245 "cê ô đê không …": same COD vs COD-0 ambiguity as S152.
-# - S233/S234 "AirPure X/Y": ground truth takes the SKU from the written "X/Y" (X only); ITN hears X and Y
-#   (nothing lost, one extra value, so the lost list is empty).
-# - S250 "máy thứ hai hai triệu …": ITN joins the ordinal "hai" into the amount (22.445.000) — ITN bug, to fix in core.speech.
-# - S297 "khoảng ba tới năm giờ": ITN does not read an hour range — ITN gap, to fix in core.speech.
+# Turns whose entities ITN cannot get back from a perfect transcript (lexicon of the Whisper Turbo update:
+# the COD / Fatz / AirPure / amount / hour-range misses of the earlier lexicon are fixed).
+# S146-T010 "mo át bê bê mã ô đê …": the monitor is spoken like the brand name Moaz Bebe, so ITN reads the brand.
 KNOWN_ITN_MISSES: dict[str, dict] = {
-    "S152-T004": {"payment": "COD"}, "S245-T002": {"payment": "COD"},
-    "S230-T001": {"sku": "SKU-MB-MON"}, "S230-T002": {"sku": "SKU-MB-MON"}, "S230-T004": {"sku": "SKU-MB-MON"},
-    "S233-T002": {"sku": []}, "S234-T001": {"sku": []}, "S234-T002": {"sku": []}, "S234-T004": {"sku": []}, "S250-T004": {"price_vnd": 2445000}, "S297-T009": {"time": "05:00"},
+    "S146-T010": {"sku": "SKU-MB-MON"},  # "mo át bê bê" is read as the brand, not the monitor
 }
 
 

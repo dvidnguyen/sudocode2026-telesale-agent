@@ -86,6 +86,34 @@ class DomainLexicon:
             "dôi bắt": "Joie Pact",
             "spech cha": "Spectra",
             "bình pi dơn": "bình Pigeon",
+            "epx": "AirPure X",
+            "fpe": "AirPure Y",
+            "epe": "AirPure Y",
+            "fpmini": "AirPure Mini",
+            "fp mini": "AirPure Mini",
+            "senco": "Senko",
+            "senco ts16": "Senko TS16",
+            "senco ts 16": "Senko TS16",
+            "senco ts-16": "Senko TS16",
+            "senko ts-16": "Senko TS16",
+            "senko ts 16": "Senko TS16",
+            "zocarofi": "Karofi",
+            "roka rofi": "Karofi",
+            "rokarofi": "Karofi",
+            "rucarofi": "Karofi",
+            "procarofi": "Karofi",
+            "panasonic f409": "Panasonic F-409",
+            "f409": "Panasonic F-409",
+            "dc invector": "DC inverter",
+            "dc investor": "DC inverter",
+            "philips 6,2 lit": "nồi chiên Philips 6.2L",
+            "philips 6,2 lít": "nồi chiên Philips 6.2L",
+            "philips 6.2 lit": "nồi chiên Philips 6.2L",
+            "philips 6.2 lít": "nồi chiên Philips 6.2L",
+            "gia lô": "Zalo",
+            "gia lo": "Zalo",
+            "gia lô oa": "Zalo OA",
+            "giao lô oa": "Zalo OA",
             "cê ô đê": "COD",
             "xê ô đê": "COD",
             "seo đê": "COD",
@@ -142,27 +170,12 @@ class DomainCorrector:
         applied: list[tuple[str, str]] = []
         out = text
 
-        # 1. Sửa lỗi ASR tên thương hiệu và phonetic misspellings (dựa trên map âm thanh)
+        # 1. Sửa lỗi ASR tên thương hiệu (dựa trên rule-based dictionary)
         for sound_err, standard in self.lexicon.asr_correction_map.items():
             pattern = rf"(?i)\b{re.escape(sound_err)}\b"
             if re.search(pattern, out):
                 out = re.sub(pattern, standard, out)
                 applied.append((sound_err, standard))
-
-        # 1.5. Thử nghiệm Phân tích Âm vị (Phonetic Entity Matching)
-        # Chỉ kích hoạt khi flag HARNESS_PHONETIC_ENTITY_MATCHING=on
-        try:
-            from core.normalization.entity_matching import normalize_with_phonetic_matching, PhoneticMatchingConfig
-            cfg = PhoneticMatchingConfig.from_env()
-            if cfg.enabled:
-                out_phonetic, traces = normalize_with_phonetic_matching(out, config=cfg)
-                if out_phonetic != out:
-                    for tr in traces:
-                        if tr.decision.value == "AUTO_CORRECT" and tr.original != tr.replacement:
-                            applied.append((tr.original, tr.replacement))
-                    out = out_phonetic
-        except Exception as _exc:
-            _LOGGER.debug("Phonetic entity matching skipped or failed: %s", _exc)
 
         # 2. Xử lý ngữ cảnh SIZE: "size m" -> "size M", "size s" -> "size S"
         # Tránh biến 'm' thành 'mình', 's' thành 'sao', 'l' thành 'lớn'

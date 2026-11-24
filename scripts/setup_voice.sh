@@ -5,10 +5,10 @@
 # Usage: bash scripts/setup_voice.sh                 interactive: scans the machine, lists options (+ Other)
 #        bash scripts/setup_voice.sh [flags]         no questions (CI, scripts, re-runs)
 #   --profile        auto (detect) · gpu (NVIDIA) · mac (Apple Silicon) · cpu (no GPU) · cpu-low (weak CPU)
-#   --asr            phowhisper-small · phowhisper-medium · whisper-small · whisper-base
-#                    (phowhisper = best on product names / entities; whisper = faster-whisper int8, faster on CPU)
+#   --asr            whisper-turbo · phowhisper-small · phowhisper-medium
+#                    (whisper-turbo = openai/whisper-large-v3-turbo, the default for every profile; phowhisper-small = optional lighter model)
 #   --asr-model      any other ASR model: a Hugging Face repo id or a local folder (with --asr-backend)
-#   --asr-backend    phowhisper (transformers Whisper checkpoints) · faster_whisper (CTranslate2 checkpoints)
+#   --asr-backend    whisper_turbo (Whisper large-v3-turbo) · phowhisper (other transformers Whisper checkpoints)
 #   --device         auto (CUDA, then Apple GPU, else CPU) · cpu · cuda
 #   --tts            vieneu · none (agent answers in text only)
 #   --tts-backend    onnx (CPU) · pytorch (NVIDIA GPU)
@@ -105,24 +105,23 @@ choose() {
 if [ "$INTERACTIVE" = 1 ]; then
   case "$DETECTED" in gpu) d=1 ;; mac) d=2 ;; *) d=3 ;; esac
   choose --no-other "1. Cấu hình máy:" "$d" \
-    "gpu       — card NVIDIA: PhoWhisper-small trên CUDA, VieNeu trên GPU" \
-    "mac       — Apple Silicon: PhoWhisper-small trên GPU Mac, VieNeu CPU" \
-    "cpu       — không GPU: faster-whisper small int8, VieNeu CPU ($INT8)" \
-    "cpu-low   — máy yếu: faster-whisper base int8, VieNeu CPU ($INT8)" \
+    "gpu       — card NVIDIA: Whisper large-v3-turbo trên CUDA, VieNeu trên GPU" \
+    "mac       — Apple Silicon: Whisper large-v3-turbo trên GPU Mac, VieNeu CPU" \
+    "cpu       — không GPU: Whisper large-v3-turbo trên CPU (chậm hơn GPU), VieNeu CPU ($INT8)" \
+    "cpu-low   — máy yếu: Whisper large-v3-turbo trên CPU (chậm, ~1,6 GB RAM), VieNeu CPU ($INT8)" \
     "custom    — tự chọn từng phần (ASR, thiết bị, TTS, giọng; mỗi phần có Other để tự nhập)"
   PROFILE="$PICK"
   if [ "$PROFILE" = custom ]; then
     PROFILE="$DETECTED"
     echo
     choose "2. Model ASR:" 1 \
-      "phowhisper-small   — bắt tên sản phẩm / entity tốt nhất (~0,9 GB)" \
-      "phowhisper-medium  — chính xác hơn, nặng hơn, nên có GPU (~3 GB)" \
-      "whisper-small      — faster-whisper int8, nhanh trên CPU, kém tên sản phẩm" \
-      "whisper-base       — nhẹ nhất, nghe sai nhiều"
+      "whisper-turbo      — Whisper large-v3-turbo, mặc định mọi profile (~1,6 GB)" \
+      "phowhisper-small   — tuỳ chọn nhẹ hơn nếu máy không chạy nổi turbo (~0,9 GB)" \
+      "phowhisper-medium  — chính xác hơn, nặng hơn, nên có GPU (~3 GB)"
     if [ "$PICK_OTHER" = 1 ]; then
       ASR_MODEL="$PICK"
-      choose --no-other "   Loại model:" 1 "phowhisper      — checkpoint Whisper của transformers (vd vinai/PhoWhisper-large)" \
-                                 "faster_whisper  — checkpoint CTranslate2 (vd Systran/faster-whisper-medium)"
+      choose --no-other "   Loại model:" 1 "whisper_turbo   — Whisper large-v3-turbo (vd openai/whisper-large-v3-turbo)" \
+                                 "phowhisper      — checkpoint Whisper khác của transformers (vd vinai/PhoWhisper-large)"
       ASR_BACKEND_IN="$PICK"
     else ASR="$PICK"; fi
     echo
@@ -152,10 +151,10 @@ fi
 
 [ "$PROFILE" = auto ] && PROFILE="$DETECTED"
 case "$PROFILE" in
-  gpu)     P_ASR=phowhisper-small; P_DEVICE=cuda; P_TTS_BACKEND=pytorch; P_PRECISION=fp32 ;;
-  mac)     P_ASR=phowhisper-small; P_DEVICE=auto; P_TTS_BACKEND=onnx;    P_PRECISION=fp32 ;;
-  cpu)     P_ASR=whisper-small;    P_DEVICE=cpu;  P_TTS_BACKEND=onnx;    P_PRECISION=$INT8 ;;
-  cpu-low) P_ASR=whisper-base;     P_DEVICE=cpu;  P_TTS_BACKEND=onnx;    P_PRECISION=$INT8 ;;
+  gpu)     P_ASR=whisper-turbo;    P_DEVICE=cuda; P_TTS_BACKEND=pytorch; P_PRECISION=fp32 ;;
+  mac)     P_ASR=whisper-turbo;    P_DEVICE=auto; P_TTS_BACKEND=onnx;    P_PRECISION=fp32 ;;
+  cpu)     P_ASR=whisper-turbo;    P_DEVICE=cpu;  P_TTS_BACKEND=onnx;    P_PRECISION=$INT8 ;;
+  cpu-low) P_ASR=whisper-turbo;    P_DEVICE=cpu;  P_TTS_BACKEND=onnx;    P_PRECISION=$INT8 ;;
   *) echo "--profile không hợp lệ: $PROFILE" >&2; exit 2 ;;
 esac
 [ -z "$ASR_MODEL" ] && ASR="${ASR:-$P_ASR}"
@@ -165,8 +164,8 @@ TTS_BACKEND="${TTS_BACKEND:-$P_TTS_BACKEND}"; PRECISION="${PRECISION:-$P_PRECISI
 ASR_PATH=""
 if [ -n "$ASR_MODEL" ]; then
   case "${ASR_BACKEND_IN:-}" in
-    phowhisper|faster_whisper) BACKEND="$ASR_BACKEND_IN" ;;
-    "") case "$ASR_MODEL" in *faster*) BACKEND=faster_whisper ;; *) BACKEND=phowhisper ;; esac ;;
+    phowhisper|whisper_turbo) BACKEND="$ASR_BACKEND_IN" ;;
+    "") case "$ASR_MODEL" in *turbo*) BACKEND=whisper_turbo ;; *) BACKEND=phowhisper ;; esac ;;
     *) echo "--asr-backend không hợp lệ: $ASR_BACKEND_IN" >&2; exit 2 ;;
   esac
   if [ -d "$ASR_MODEL" ]; then REPO=""; ASR_PATH="$(cd "$ASR_MODEL" && pwd)"
@@ -174,10 +173,9 @@ if [ -n "$ASR_MODEL" ]; then
   ASR_LABEL="$ASR_MODEL"; ASR_FLAG="--asr-model $ASR_MODEL --asr-backend $BACKEND"
 else
   case "$ASR" in
+    whisper-turbo)     REPO=openai/whisper-large-v3-turbo;   BACKEND=whisper_turbo;  DIR=whisper-large-v3-turbo ;;
     phowhisper-small)  REPO=vinai/PhoWhisper-small;          BACKEND=phowhisper;     DIR=PhoWhisper-small ;;
     phowhisper-medium) REPO=vinai/PhoWhisper-medium;         BACKEND=phowhisper;     DIR=PhoWhisper-medium ;;
-    whisper-small)     REPO=Systran/faster-whisper-small;    BACKEND=faster_whisper; DIR=faster-whisper-small ;;
-    whisper-base)      REPO=Systran/faster-whisper-base;     BACKEND=faster_whisper; DIR=faster-whisper-base ;;
     *) echo "--asr không hợp lệ: $ASR (model khác: --asr-model)" >&2; exit 2 ;;
   esac
   ASR_LABEL="$ASR"; ASR_FLAG="--asr $ASR"
@@ -246,7 +244,6 @@ if [ "$WITH_UI" = 1 ]; then
   if command -v pnpm >/dev/null 2>&1; then pnpm --dir ui install; else echo "Chưa có pnpm: bỏ qua UI (README mục Cài đặt)"; fi
 fi
 
-if [ "$BACKEND" = faster_whisper ]; then EXTRA=$'ASR_COMPUTE_TYPE=int8\nASR_BEAM_SIZE=1'; else EXTRA=""; fi
 case "$ASR_PATH" in /*) ASR_ABS="$ASR_PATH" ;; *) ASR_ABS="$ROOT/$ASR_PATH" ;; esac
 cat > .env.voice <<EOF
 # Written by scripts/setup_voice.sh $(date +%Y-%m-%d). Same setup again: $CMD
@@ -254,7 +251,7 @@ cat > .env.voice <<EOF
 ASR_BACKEND=$BACKEND
 ASR_MODEL_NAME=$ASR_ABS
 ASR_DEVICE=$DEVICE
-$EXTRA
+ASR_PROMPT_ENABLED=true
 VOICE_TTS=$TTS
 VOICE_TTS_DIR=$ROOT/$VIENEU_DIR
 VOICE_TTS_URL=http://127.0.0.1:8011

@@ -47,17 +47,7 @@ Sau đó `pii.redact` che SĐT, địa chỉ, CCCD, STK. Hai tính chất đư�
 
 **Chuẩn hóa trước, che PII sau.** `pii.redact` chỉ bắt chuỗi chữ số; che trước thì SĐT đọc bằng chữ lọt lên LLM và vào bộ nhớ. Đã đổi thứ tự ở `CallAgent.respond_stream` và `perceive`. Test: `test_perceive_masks_a_phone_said_in_words`.
 
-**Hai tầng khớp tên sản phẩm (Hybrid).** Tầng 1 là luật chính xác, O(1) (ITN, COD, thuật ngữ catalog). Gặp biến thể ASR lạ thì tầng 2 khớp âm vị mờ: tách âm tiết (G2P), đo khoảng cách âm, căn chuỗi đa âm tiết, rồi xếp hạng theo ngữ cảnh (loại hàng 45%, ý định 25%, brand 30%). Quyết định theo mức quản trị alias:
-
-| Cụm ASR | Thực thể | Giống âm | Mức | Quyết định |
-|---|---|---|---|---|
-| `sao mi` / `sau mi` | Xiaomi | 1,00 / 0,95 | `VERIFIED` | Tự sửa thành `Xiaomi` |
-| `e pi ích` | AirPure X | 1,00 | `VERIFIED` | Tự sửa thành `AirPure X` |
-| `em bi ích` | AirPure X | 0,88 | `CANDIDATE` | `UNCERTAIN`: gắn cờ, agent hỏi lại |
-| `fps` | không xác định | thấp | `REJECTED` | Giữ nguyên |
-| `hàng thật`, `bảo hành` | từ thường | < 0,40 | không | Giữ nguyên |
-
-`HARNESS_PHONETIC_ENTITY_MATCHING=off` tắt hẳn tầng 2 (test `test_feature_flag_off_preserves_baseline`).
+**Khớp tên sản phẩm bằng luật (không so âm).** Tầng khớp âm vị mờ (G2P, xếp hạng theo ngữ cảnh, biến `HARNESS_PHONETIC_ENTITY_MATCHING`) đã bỏ khỏi nhánh này: code ở `core/normalization/entity_matching/` bị xóa. Tên hãng và sản phẩm được sửa bằng từ điển viết sẵn: `core/normalization/domain.py` (`asr_correction_map`), `core/normalization/whisper_normalizer.py` (riêng cho Whisper large-v3-turbo: SĐT, mã đơn, tiền, đơn vị, hãng) và `core/speech/lexicon.json`. Tên nào chưa có trong từ điển thì giữ nguyên chữ ASR nghe được; thêm mục vào từ điển để sửa.
 
 ## Những cải tiến chính (2026-11-18)
 
@@ -95,13 +85,12 @@ Chi tiết: `data/asr_team/runs/normalize_check.json`, [../voice/asr-benchmark.m
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
-| `ASR_BACKEND` | `faster_whisper` | `phowhisper` để dùng model đã chọn |
-| `ASR_MODEL_NAME` | `small` | `small` → `vinai/PhoWhisper-small`, hoặc đường dẫn local |
-| `ASR_DEVICE` | `cpu` | `auto` để dùng GPU khi có |
+| `ASR_BACKEND` | `whisper_turbo` | `phowhisper` cho máy CPU / nhẹ |
+| `ASR_MODEL_NAME` | `openai/whisper-large-v3-turbo` | đường dẫn local, hoặc `vinai/PhoWhisper-small` |
+| `ASR_DEVICE` | `cuda` nếu có, không thì `cpu` | `auto` dùng GPU Mac (mps) |
+| `ASR_PROMPT_ENABLED` | `false` | `true` bật prompt theo domain (`core/asr/prompt_builder.py`) |
 | `ASR_CHUNK_LENGTH_S` | `30` | 0 = không cắt đoạn |
-| `HARNESS_PHONETIC_ENTITY_MATCHING` | bật | `off` tắt tầng khớp âm vị |
 
-Mặc định của `ASR_BACKEND` và `ASR_DEVICE` vẫn là của Thy; muốn chạy theo khuyến nghị: `ASR_BACKEND=phowhisper ASR_DEVICE=auto`.
 
 ```bash
 # kiểm hai kênh qua normalize_text, so với bản trên main
@@ -131,7 +120,7 @@ Code gốc ở nhánh `feat/ASR-text-normalization`; ghi chú đầy đủ ở �
 - **Chạy cả agent end-to-end** (`run_eval`) trên bộ test với text ASR: mới đo tới mức chuẩn hóa và entity, chưa đo agent trả lời đúng hơn bao nhiêu. Bước tiếp theo là nối với mô phỏng hội thoại nhiều lượt và đo độ trễ toàn trình.
 - **Tên sản phẩm là điểm nghẽn** (ASR bắt được 47–48% trong đo 2026-11-12): tầng khớp âm vị đã nâng SKU lên 100% trên bộ 43 phiên, cần kiểm trên audio mới.
 - **Tốc độ ASR:** PhoWhisper qua `core.asr` chạy 28 s / phút audio, script chạy trực tiếp trên GPU chỉ 8 s. Có thể batch các đoạn hoặc bỏ timestamp. Chưa kiểm adapter có chạy trên MPS thật không.
-- **Mặc định `ASR_BACKEND` / `ASR_DEVICE`:** nên đổi sang `phowhisper` / `auto` sau khi Thy đồng ý.
+- **Mặc định `ASR_BACKEND` / `ASR_DEVICE`:** đã đổi sang `whisper_turbo` (GPU Mac / CUDA, `auto`); máy CPU dùng `phowhisper`.
 - **Audio BTC D01–D04** chưa có trong repo, nên chưa đo trên audio thật có nhiễu.
 
 Mã liên quan: `core/agent/normalize.py` (điểm vào), `core/speech/itn.py`, `core/speech/lexicon.json`, `core/normalization/domain.py`, `core/normalization/normalizer.py`. Sơ đồ: `python docs/architecture/input/diagrams.py docs/architecture/input`.

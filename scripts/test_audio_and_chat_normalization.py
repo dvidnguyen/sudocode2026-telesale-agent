@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import sys
 import time
@@ -23,9 +22,6 @@ GT_TEAM_FILE = ROOT / "data" / "asr_team" / "ground_truth.json"
 DEV_DIR = ROOT / "data" / "dev"
 REPORTS_DIR = ROOT / "reports"
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-
-# Turn on Phonetic Entity Matching for the experiment
-os.environ["HARNESS_PHONETIC_ENTITY_MATCHING"] = "on"
 
 
 # -----------------------------------------------------------------------------

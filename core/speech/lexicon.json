@@ -1,90 +1,335 @@
 {
   "_doc": "Spoken forms for names, codes and abbreviations. Keys are matched case-sensitively, longest first. Values may contain digits; the number pass reads them by dialect. Spelling follows BTC asr/ground_truth.json (e pia x, ka rô phi, run lai, cê ô đê). ITN reverses terms whose spoken form has 2+ words, except itn_skip (common phrases); itn_aliases adds other ways people or ASR say a name. Only add aliases seen in the đề, BTC samples or the model-selection subset (D.8), never from the held-out sessions.",
   "terms": {
-    "AirPure X": "e pia x",
-    "AirPure Y": "e pia y",
-    "AirPure Mini": "e pia mi ni",
-    "AirPure Pro": "e pia pro",
-    "AirPure": "e pia",
-    "Xiaomi Smart 4 Lite": "xao mi smart 4 lai",
-    "Xiaomi Smart 4 Pro": "xao mi smart 4 pro",
-    "Xiaomi Smart 4": "xao mi smart 4",
-    "Smart 4 Lite": "smart 4 lai",
-    "Smart 4 Pro": "smart 4 pro",
-    "Xiaomi Tower Fan": "xao mi tao ơ phan",
-    "Tower Fan": "tao ơ phan",
-    "Xiaomi": "xao mi",
-    "Samsung AX40": "sam sung a ích 40",
-    "Samsung": "sam sung",
-    "AX40": "a ích 40",
-    "Karofi": "ka rô phi",
-    "Kangaroo": "kang ga ru",
-    "Sunhouse": "săn hao",
-    "RO 1-2-3": "rô 1 2 3",
-    "RO": "rô",
-    "UF": "u ép",
-    "Panasonic F-409": "pa na sô níc ép 409",
-    "Panasonic": "pa na sô níc",
-    "F-409": "ép 409",
-    "DC inverter": "đê xê in vớc tơ",
-    "inverter": "in vớc tơ",
-    "Senko TS16": "sen cô tê ét 16",
-    "Senko": "sen cô",
-    "TS16": "tê ét 16",
-    "Lock&Lock": "lóc en lóc",
-    "Philips": "phi líp",
-    "RunLite 2 Pro": "run lai 2 pro",
-    "RunLite 1": "run lai 1",
-    "RunLite": "run lai",
-    "Urban Classic": "ơ bần cla xích",
-    "HikePro": "hai pro",
-    "Windbreak": "uynh brếch",
-    "Warmly": "uôm li",
-    "Spectra S1": "xpéc tra ét 1",
-    "Spectra": "xpéc tra",
-    "Medela Swing Maxi": "mê đê la xuynh mác xi",
-    "Medela": "mê đê la",
-    "Joie Pact": "giôi pắc",
-    "Joie": "giôi",
-    "Combi Sugocal": "com bi su gô can",
-    "Combi": "com bi",
-    "Fatz 4 chức năng": "phát 4 chức năng",
-    "Fatz": "phát",
-    "Moaz Bebe": "mo át bê bê",
-    "Pigeon": "pi giơn",
-    "PPSU": "pê pê ét u",
-    "Chicco": "chích cô",
-    "Sunmum": "săn mum",
-    "TP.HCM": "thành phố Hồ Chí Minh",
-    "TP. HCM": "thành phố Hồ Chí Minh",
-    "TP HCM": "thành phố Hồ Chí Minh",
-    "TPHCM": "thành phố Hồ Chí Minh",
-    "HCM": "Hồ Chí Minh",
-    "TP.": "thành phố",
-    "COD-0": "cê ô đê không",
-    "COD": "cê ô đê",
-    "Zalo OA": "da lô ô a",
-    "Zalo": "da lô",
-    "zalo": "da lô",
-    "Facebook": "phây búc",
-    "OA": "ô a",
-    "UV": "u vê",
-    "HEPA": "hê pa",
-    "PM2.5": "pê em 2 chấm 5",
-    "OLED": "ô lét",
-    "QCVN": "quy chuẩn Việt Nam",
-    "dB": "đề xi ben",
-    "CCCD": "căn cước",
-    "SĐT": "số điện thoại",
-    "sđt": "số điện thoại",
-    "GHN": "giao hàng nhanh",
-    "DC": "đê xê",
-    "USB": "u ét bê",
-    "11-11": "11 11",
-    "OK": "ok",
-    "Ok": "ok"
+    "AirPure X": [
+      "e pia x",
+      "e pi x",
+      "epx"
+    ],
+    "AirPure Y": [
+      "e pia y",
+      "e pi y",
+      "e pi e",
+      "ép bi e",
+      "ép pi e",
+      "ép bi y",
+      "fpe",
+      "epe",
+      "epi"
+    ],
+    "AirPure Mini": [
+      "e pia mi ni",
+      "e pi mi ni",
+      "ép bi ni",
+      "ép pi mi ni"
+    ],
+    "AirPure Pro": [
+      "e pia pro",
+      "e pi pro",
+      "e pi pờ rồ"
+    ],
+    "AirPure": [
+      "e pia"
+    ],
+    "Xiaomi Smart 4 Lite": [
+      "xao mi smart 4 lai"
+    ],
+    "Xiaomi Smart 4 Pro": [
+      "xao mi smart 4 pro",
+      "xiao mi bốn pờ rô",
+      "sao mi smart 4 pro",
+      "sao mi smartphone pro",
+      "sao mi sờ mát bốn pờ rồ"
+    ],
+    "Xiaomi Smart 4": [
+      "xao mi smart 4",
+      "sao mi smart 4"
+    ],
+    "Smart 4 Lite": [
+      "smart 4 lai"
+    ],
+    "Smart 4 Pro": [
+      "smart 4 pro"
+    ],
+    "Xiaomi Tower Fan": [
+      "xao mi tao ơ phan"
+    ],
+    "Tower Fan": [
+      "tao ơ phan"
+    ],
+    "Xiaomi": [
+      "xao mi",
+      "xiao mi",
+      "sao mi",
+      "sau mi",
+      "xào mi"
+    ],
+    "Samsung AX40": [
+      "sam sung a ích 40",
+      "samsung a x bốn mươi",
+      "samsung a ít bốn mươi",
+      "sam sung ax bốn mươi",
+      "sam sung a x bốn mươi",
+      "sam sung a ít bốn mươi",
+      "samsung a x 40",
+      "sam sung a x 40"
+    ],
+    "Samsung": [
+      "sam sung"
+    ],
+    "AX40": [
+      "a ích 40"
+    ],
+    "Karofi": [
+      "ka rô phi",
+      "ru ca rô phi",
+      "dô ca rô phi",
+      "rô ca rô phi",
+      "roca rô phi"
+    ],
+    "Kangaroo": [
+      "kang ga ru"
+    ],
+    "Sunhouse": [
+      "săn hao"
+    ],
+    "RO 1-2-3": [
+      "rô 1 2 3",
+      "rô một hai ba"
+    ],
+    "RO": [
+      "rô"
+    ],
+    "UF": [
+      "u ép"
+    ],
+    "Panasonic F-409": [
+      "pa na sô níc ép 409",
+      "panatso nức ép bốn trăm linh chín",
+      "panatso nức ép bốn trăm lẻ chín"
+    ],
+    "Panasonic": [
+      "pa na sô níc",
+      "panatso nức",
+      "pan na sô ních",
+      "pa na sô ních"
+    ],
+    "F-409": [
+      "ép 409"
+    ],
+    "DC inverter": [
+      "đê xê in vớc tơ"
+    ],
+    "inverter": [
+      "in vớc tơ"
+    ],
+    "Senko TS16": [
+      "sen cô tê ét 16",
+      "sen cô tê ét mười sáu",
+      "sen kô tê ét mười sáu"
+    ],
+    "Senko": [
+      "sen cô",
+      "senco",
+      "senkô",
+      "senkos"
+    ],
+    "TS16": [
+      "tê ét 16"
+    ],
+    "Lock&Lock": [
+      "lóc en lóc"
+    ],
+    "Philips": [
+      "phi líp"
+    ],
+    "RunLite 2 Pro": [
+      "run lai 2 pro",
+      "room light 2 pro",
+      "rung like 2 pro",
+      "run lai hai bờ rồ",
+      "giun lai hai pờ rồ",
+      "rum lai hai pờ rồ",
+      "run li hay rồi",
+      "rung lai hai bờ rồ",
+      "jun lai hai pro",
+      "run lai hai pro"
+    ],
+    "RunLite 1": [
+      "run lai 1"
+    ],
+    "RunLite": [
+      "run lai",
+      "junlight",
+      "giun lai",
+      "rum lai",
+      "rung lai",
+      "jun lai"
+    ],
+    "Urban Classic": [
+      "ơ bần cla xích"
+    ],
+    "HikePro": [
+      "hai pro",
+      "trắc kinh hai bờ rộ",
+      "trắc kinh hai pờ rồ"
+    ],
+    "Windbreak": [
+      "uynh brếch",
+      "quanh bờ rếch",
+      "ùin bếch",
+      "ùn bếch"
+    ],
+    "Warmly": [
+      "uôm li"
+    ],
+    "Spectra S1": [
+      "xpéc tra ét 1",
+      "spech cha ét một"
+    ],
+    "Spectra": [
+      "xpéc tra",
+      "spech cha"
+    ],
+    "Medela Swing Maxi": [
+      "mê đê la xuynh mác xi"
+    ],
+    "Medela": [
+      "mê đê la"
+    ],
+    "Joie Pact": [
+      "giôi pắc",
+      "dôi bắt"
+    ],
+    "Joie": [
+      "giôi"
+    ],
+    "Combi Sugocal": [
+      "com bi su gô can"
+    ],
+    "Combi": [
+      "com bi"
+    ],
+    "Fatz 4 chức năng": [
+      "phát 4 chức năng"
+    ],
+    "Fatz": [
+      "phát"
+    ],
+    "Moaz Bebe": [
+      "mo át bê bê"
+    ],
+    "Pigeon": [
+      "pi giơn"
+    ],
+    "PPSU": [
+      "pê pê ét u"
+    ],
+    "Chicco": [
+      "chích cô"
+    ],
+    "Sunmum": [
+      "săn mum"
+    ],
+    "TP.HCM": [
+      "thành phố Hồ Chí Minh"
+    ],
+    "TP. HCM": [
+      "thành phố Hồ Chí Minh"
+    ],
+    "TP HCM": [
+      "thành phố Hồ Chí Minh"
+    ],
+    "TPHCM": [
+      "thành phố Hồ Chí Minh"
+    ],
+    "HCM": [
+      "Hồ Chí Minh"
+    ],
+    "TP.": [
+      "thành phố"
+    ],
+    "COD-0": [
+      "cê ô đê không"
+    ],
+    "COD": [
+      "cê ô đê"
+    ],
+    "Zalo OA": [
+      "da lô ô a",
+      "gia lô OA",
+      "gia lô ô a"
+    ],
+    "Zalo": [
+      "da lô"
+    ],
+    "zalo": [
+      "da lô"
+    ],
+    "Facebook": [
+      "phây búc"
+    ],
+    "OA": [
+      "ô a"
+    ],
+    "UV": [
+      "u vê"
+    ],
+    "HEPA": [
+      "hê pa"
+    ],
+    "PM2.5": [
+      "pê em 2 chấm 5"
+    ],
+    "OLED": [
+      "ô lét"
+    ],
+    "QCVN": [
+      "quy chuẩn Việt Nam"
+    ],
+    "dB": [
+      "đề xi ben"
+    ],
+    "CCCD": [
+      "căn cước"
+    ],
+    "SĐT": [
+      "số điện thoại"
+    ],
+    "sđt": [
+      "số điện thoại"
+    ],
+    "GHN": [
+      "giao hàng nhanh"
+    ],
+    "DC": [
+      "đê xê"
+    ],
+    "USB": [
+      "u ét bê"
+    ],
+    "11-11": [
+      "11 11"
+    ],
+    "OK": [
+      "ok"
+    ],
+    "Ok": [
+      "ok"
+    ]
   },
-  "itn_skip": ["11-11", "TP.", "SĐT", "sđt", "GHN", "CCCD", "QCVN", "OK", "Ok", "COD-0"],
+  "itn_skip": [
+    "11-11",
+    "TP.",
+    "SĐT",
+    "sđt",
+    "GHN",
+    "CCCD",
+    "QCVN",
+    "OK",
+    "Ok",
+    "COD-0"
+  ],
   "itn_aliases": {
     "xiao mi bốn pờ rô": "Xiaomi Smart 4 Pro",
     "xiao mi": "Xiaomi",
@@ -123,6 +368,7 @@
     "e pia y": "AirPure Y",
     "fpe": "AirPure Y",
     "epe": "AirPure Y",
+    "epi": "AirPure Y",
     "e pi mi ni": "AirPure Mini",
     "ép bi ni": "AirPure Mini",
     "ép pi mi ni": "AirPure Mini",
@@ -143,6 +389,8 @@
     "rung lai hai bờ rồ": "RunLite 2 Pro",
     "jun lai hai pro": "RunLite 2 Pro",
     "run lai hai pro": "RunLite 2 Pro",
+    "room light 2 pro": "RunLite 2 Pro",
+    "rung like 2 pro": "RunLite 2 Pro",
     "giày giun lai hai pờ rồ": "giày RunLite 2 Pro",
     "giun lai": "RunLite",
     "rum lai": "RunLite",
@@ -203,17 +451,121 @@
     "trả tiền khi nhận hàng": "thanh toán COD",
     "thanh toán khi nhận": "thanh toán COD",
     "trả tiền lúc nhận": "thanh toán COD",
-    "nhận hàng trả tiền": "thanh toán COD"
+    "nhận hàng trả tiền": "thanh toán COD",
+    "epx": "AirPure X",
+    "fpe": "AirPure Y",
+    "epe": "AirPure Y",
+    "fpmini": "AirPure Mini",
+    "fp mini": "AirPure Mini",
+    "fpe mini": "AirPure Mini",
+    "airpure x": "AirPure X",
+    "airpure y": "AirPure Y",
+    "airpure mini": "AirPure Mini",
+    "airpure pro": "AirPure Pro",
+    "senco": "Senko",
+    "senco ts16": "Senko TS16",
+    "senco ts 16": "Senko TS16",
+    "senco ts-16": "Senko TS16",
+    "senko ts-16": "Senko TS16",
+    "senko ts 16": "Senko TS16",
+    "quạt senco ts16": "Senko TS16",
+    "quạt senco ts 16": "Senko TS16",
+    "quạt senco ts-16": "Senko TS16",
+    "quạt senko ts 16": "Senko TS16",
+    "quạt senko ts-16": "Senko TS16",
+    "quạt senco": "Senko",
+    "zocarofi 9 lõi": "Karofi",
+    "zocarofi": "Karofi",
+    "máy lọc nước zocarofi 9 lõi": "Karofi",
+    "roka rofi 9 lõi": "Karofi",
+    "roka rofi": "Karofi",
+    "máy lọc nước roka rofi 9 lõi": "Karofi",
+    "máy lọc nước rokarofi 9 lõi": "Karofi",
+    "máy lọc rokarofi 9 lõi": "Karofi",
+    "rokarofi 9 lõi": "Karofi",
+    "rokarofi": "Karofi",
+    "rucarofi": "Karofi",
+    "máy rucarofi": "Karofi",
+    "procarofi 9 lõi": "Karofi",
+    "procarofi": "Karofi",
+    "máy lọc procarofi 9 lõi": "Karofi",
+    "panasonic f409": "Panasonic F-409",
+    "quạt panasonic f409": "quạt Panasonic F-409",
+    "quạt f409": "quạt Panasonic F-409",
+    "đơn quạt f409": "quạt Panasonic F-409",
+    "dc invector": "DC inverter",
+    "dc investor": "DC inverter",
+    "quạt đứng dc invector": "quạt đứng DC inverter",
+    "quạt đứng dc investor": "quạt đứng DC inverter",
+    "philips 6,2 lit": "nồi chiên Philips 6.2L",
+    "philips 6,2 lít": "nồi chiên Philips 6.2L",
+    "philips 6.2 lit": "nồi chiên Philips 6.2L",
+    "philips 6.2 lít": "nồi chiên Philips 6.2L",
+    "nồi philips 6,2 lit": "nồi chiên Philips 6.2L",
+    "nồi philips 6,2 lít": "nồi chiên Philips 6.2L",
+    "nồi chiên không dầu philips 6,2 lit": "nồi chiên Philips 6.2L",
+    "nồi chiên không dầu philips 6,2 lít": "nồi chiên Philips 6.2L",
+    "gia lô oa": "Zalo OA",
+    "gia lô OA": "Zalo OA",
+    "gia lô ô a": "Zalo OA",
+    "gia lô a": "Zalo OA",
+    "giao lô oa": "Zalo OA",
+    "gia lô": "Zalo",
+    "gia lo": "Zalo",
+    "qua gia lô": "qua Zalo",
+    "qua gia lo": "qua Zalo"
   },
-  "itn_aliases_source": "đề C.1 (Xiao Mi, sai z eo), SAMPLE-06 (xiao mi bốn pờ rô), and ASR errors seen on the D.8 model-selection subset S002 S003 S004 S011 S012 S015 S023 S036 S040 S090 (e pi, senco, junlight, bờ rồ). Never add aliases from held-out sessions.",
+  "itn_aliases_source": "đề C.1 (Xiao Mi, sai z eo), SAMPLE-06 (xiao mi bốn pờ rô), and ASR errors seen on the D.8 model-selection subset, including Whisper Turbo outputs in S002 S003 S004 S011 S012 S015 S023 S036 S040 S090 (FPE/EPI, room light/rung like, gia lô OA). Never add aliases from held-out sessions.",
   "letters": {
-    "A": "a", "B": "bê", "C": "xê", "D": "đê", "E": "e", "F": "ép", "G": "gờ", "H": "hát",
-    "I": "i", "J": "gi", "K": "ca", "L": "eo", "M": "em", "N": "en", "O": "ô", "P": "pê",
-    "Q": "quy", "R": "e rờ", "S": "ét", "T": "tê", "U": "u", "V": "vê", "W": "vê kép",
-    "X": "ích", "Y": "i", "Z": "dét"
+    "A": "a",
+    "B": "bê",
+    "C": "xê",
+    "D": "đê",
+    "E": "e",
+    "F": "ép",
+    "G": "gờ",
+    "H": "hát",
+    "I": "i",
+    "J": "gi",
+    "K": "ca",
+    "L": "eo",
+    "M": "em",
+    "N": "en",
+    "O": "ô",
+    "P": "pê",
+    "Q": "quy",
+    "R": "e rờ",
+    "S": "ét",
+    "T": "tê",
+    "U": "u",
+    "V": "vê",
+    "W": "vê kép",
+    "X": "ích",
+    "Y": "i",
+    "Z": "dét"
   },
   "loanwords": [
-    "ok", "size", "ship", "shipper", "shop", "hotline", "sale", "online", "freeship", "voucher",
-    "inbox", "order", "combo", "mini", "pro", "smart", "app", "link", "x", "y", "trekking", "sneaker"
+    "ok",
+    "size",
+    "ship",
+    "shipper",
+    "shop",
+    "hotline",
+    "sale",
+    "online",
+    "freeship",
+    "voucher",
+    "inbox",
+    "order",
+    "combo",
+    "mini",
+    "pro",
+    "smart",
+    "app",
+    "link",
+    "x",
+    "y",
+    "trekking",
+    "sneaker"
   ]
 }

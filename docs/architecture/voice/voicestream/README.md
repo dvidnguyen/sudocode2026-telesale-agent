@@ -5,66 +5,36 @@ Khách gọi bằng giọng nói trên web (`/call`), agent trả lời bằng g
 - Kiến trúc, từng module dùng model / lib gì, checklist ca khó: [`kien-truc.md`](kien-truc.md)
 - Chọn và tinh chỉnh model theo máy (profile, flag, `.env.voice`): [`kien-truc.md` mục 4](kien-truc.md#4-chọn-và-tinh-chỉnh-theo-máy)
 
-## 1. Chạy
+## 1. Chạy (tối giản)
 
-Làm phần cài đặt của README gốc trước (`bash scripts/install.sh`, gói RAG, `.env`, Docker). Sau đó chạy lần lượt từng lệnh dưới đây từ thư mục gốc repo. Mỗi khối là một lệnh, dán vào terminal là chạy được.
+Điều kiện: đã cài theo README gốc (`.venv`, `.env`, `docker compose up -d --wait`). Chạy từ thư mục gốc repo.
 
-**Bước 1. Cài voice** (lần đầu, hoặc khi muốn đổi model):
-
-```bash
-bash scripts/setup_voice.sh
-```
-
-Script làm các việc sau:
-- Quét máy và in ra: hệ điều hành, CPU (có VNNI không), RAM, card NVIDIA, Apple Silicon. Từ đó đề xuất một profile.
-- Hỏi lần lượt, mỗi câu là một danh sách đánh số; Enter là lấy mặc định (mục ghi `[mặc định]`):
-  1. **Cấu hình máy:** `gpu` / `mac` / `cpu` / `cpu-low` / `custom`.
-  2. Nếu chọn `custom`: **model ASR** (4 model có sẵn hoặc **Other**), **thiết bị** (`auto` / `cpu` / `cuda`), **TTS** (`onnx-fp32` / `onnx-int8` / `pytorch-fp32` / `none`).
-  3. **Giọng agent:** 6 giọng có sẵn hoặc **Other**.
-- **Other** cho phép tự nhập:
-  - ở model ASR: một repo Hugging Face (ví dụ `vinai/PhoWhisper-large`, `Systran/faster-whisper-medium`) hoặc đường dẫn tới thư mục model đã có trên máy, rồi chọn loại model (`phowhisper` = checkpoint transformers, `faster_whisper` = checkpoint CTranslate2);
-  - ở giọng: tên bất kỳ trong `GET :8011/v1/voices`.
-- In ra cấu hình sẽ cài, kèm **lệnh tương đương** để chạy lại không cần hỏi, rồi hỏi `Tiếp tục? [Y/n]`.
-- Cài thư viện ASR (`.[asr]`) vào `.venv`.
-- Tải model ASR vào `models/voice/asr/`.
-- Clone + cài VieNeu-TTS vào `models/voice/VieNeu-TTS` và tải trước model TTS.
-- Chạy `pnpm install` cho UI.
-- Ghi lựa chọn vào **`.env.voice`**.
-
-`models/` và `.env.voice` nằm trong `.gitignore`: mỗi máy một bản, không commit. Chạy lại an toàn, cái gì đã có thì bỏ qua.
-
-Chạy không hỏi (CI, script, hoặc chép "lệnh tương đương" từ máy khác): thêm flag. Có flag là script không hỏi; ép hỏi thì thêm `--interactive`. Ví dụ:
+**Cài một lần** (tự quét máy, chọn model, tải về `models/voice/`, ghi `.env.voice`; `--help` xem các cờ `--profile`, `--asr`, `--device`, `--tts`):
 
 ```bash
-bash scripts/setup_voice.sh --yes --profile cpu
+bash scripts/setup_voice.sh --yes
 ```
 
-**Bước 2. Bật cả hệ thống** (mỗi lần làm việc):
+Mặc định mọi profile (GPU NVIDIA, Mac, CPU) dùng Whisper large-v3-turbo + prompt theo domain (`ASR_PROMPT_ENABLED=true`); máy CPU chạy chậm hơn, nếu không chạy nổi thì thêm `--asr phowhisper-small`. Đổi model: chạy lại script có cờ, hoặc sửa `.env.voice`.
+
+**Chạy cả cuộc gọi** (TTS :8011 → gateway :8000 → nạp ASR → UI :3000; Ctrl-C tắt hết, log ở `logs/voice/`):
 
 ```bash
 bash scripts/run_voice.sh
 ```
 
-Script đọc `.env.voice` rồi bật lần lượt: TTS (:8011) → gateway (:8000) → nạp model ASR → UI (:3000).
-- Log ở `logs/voice/`. Ctrl-C tắt cả ba.
-- Cờ: `--no-ui`, `--no-tts`, `--port 8000`.
-- Postgres + Qdrant phải đang chạy (`docker compose up -d --wait`).
+Mở `http://localhost:3000/call` (dùng `localhost`, đeo tai nghe), nhập SĐT `0984726714`, bấm **Gọi**, cho phép micro.
 
-**Bước 3. Gọi thử:** mở `http://localhost:3000/call`, nhập SĐT (ví dụ `0984726714` = chị Hoa, C001), bấm **Gọi**, cho phép micro. Nên đeo tai nghe.
-- Phải dùng `localhost`, không dùng `127.0.0.1`: Next dev chặn HMR từ origin lạ nên trang không chạy JS.
-- Trình duyệt chỉ cho dùng mic ở `localhost` hoặc HTTPS.
-
-**Bước 4. Đo máy mình** (khi bước 2 đang chạy, mở terminal khác):
+**Test riêng ASR** (không cần Docker, TTS, UI; lần đầu nạp model ~15 s):
 
 ```bash
-.venv/bin/python scripts/bench_voice.py
+set -a; . ./.env.voice; set +a
+.venv/bin/python -c "from core.asr.service import ASRService; r = ASRService().transcribe(open('data/asr_team/audio/S209.wav','rb').read()); print(r.status, r.raw_text)"
 ```
 
-Lệnh này đo trên chính máy:
-- TTS: thời gian ra chunk audio đầu, RTF.
-- ASR: thời gian mỗi câu, và phần còn lại trong ngân sách TTFA 2,5 s để chia cho LLM + TTS.
+**Test riêng TTS**: `bash scripts/run_voice.sh --no-ui`, rồi `curl -s http://127.0.0.1:8011/health`.
 
-Còn lại dưới 1000 ms thì chạy lại bước 1 với profile nhẹ hơn.
+**Đo độ trễ máy mình** (khi đang chạy): `.venv/bin/python scripts/bench_voice.py` (TTS: chunk đầu, RTF; ASR: thời gian mỗi câu, phần còn lại trong ngân sách TTFA 2,5 s).
 
 ### 1.1 Chẩn đoán ASR / TTS
 

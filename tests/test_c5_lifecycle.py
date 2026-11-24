@@ -252,7 +252,7 @@ async def test_gateway_failure_hands_off_checkpoint_before_teardown(tmp_path, mo
     monkeypatch.setattr(cli, "MCPClient", mcp)
     monkeypatch.setattr(cli, "open_db", db)
     monkeypatch.setattr(cli, "CallAgent", lambda *args, **kwargs: agent)
-    monkeypatch.setattr(cli, "build_model", lambda: object())
+    monkeypatch.setattr(cli, "build_observer", lambda: object())
     async def open_c5(**kwargs):
         return c5
     monkeypatch.setattr(core.backoffice.improve, "C5Pipeline", SimpleNamespace(open=open_c5))

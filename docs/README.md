@@ -7,6 +7,7 @@ Bắt đầu từ [REPO_GUIDE.md](REPO_GUIDE.md) (CLAUDE.md trỏ vào đó): m�
 | File | Trả lời câu hỏi |
 |---|---|
 | [REPO_GUIDE.md](REPO_GUIDE.md) | Thư mục nào để làm gì, sửa X thì mở file nào, vì sao sắp như vậy |
+| [commands.md](commands.md) | Lệnh chi tiết ngoài README: vLLM, `harness-chat`, simulator, feedback M1, Knowledge Gap Loop |
 | [architecture/pipeline/pipeline.md](architecture/pipeline/pipeline.md) | Một cuộc gọi chạy qua những bước nào |
 | [plan-tracking/m1/README.md](plan-tracking/m1/README.md) | M1 đạt tới đâu, còn thiếu gì |
 

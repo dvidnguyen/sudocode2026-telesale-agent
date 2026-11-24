@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Sequence
+
 from core.asr.preprocessor import AudioInput
 from core.asr.service import ASRService
 from core.input_processing.schemas import InputErrorInfo, InputProcessingResult
@@ -40,8 +42,21 @@ class InputProcessor:
             error=error,
         )
 
-    def process_audio(self, audio_input: AudioInput) -> InputProcessingResult:
-        transcription = self.asr_service.transcribe(audio_input)
+    def process_audio(
+        self,
+        audio_input: AudioInput,
+        context_terms: Sequence[str] | None = None,
+    ) -> InputProcessingResult:
+        if context_terms is not None:
+            try:
+                transcription = self.asr_service.transcribe(audio_input, context_terms=context_terms)
+            except TypeError:
+                transcription = self.asr_service.transcribe(audio_input)
+        else:
+            try:
+                transcription = self.asr_service.transcribe(audio_input)
+            except TypeError:
+                transcription = self.asr_service.transcribe(audio_input, context_terms=None)
         if transcription.status == "error" or transcription.raw_text is None:
             return InputProcessingResult(
                 input_type="audio",

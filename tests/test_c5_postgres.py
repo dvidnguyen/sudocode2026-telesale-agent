@@ -244,15 +244,15 @@ async def test_store_rejects_shared_schema_and_foreign_relations():
 async def test_postgres_readonly_role_cannot_mutate():
     store = Store(synthetic_authorized=True)
     await store.open(initialize=True)
-    role = "c5ro_" + uuid.uuid4().hex
+    role, password = "c5ro_" + uuid.uuid4().hex, uuid.uuid4().hex
     admin = await psycopg.AsyncConnection.connect(os.environ["C5_TEST_POSTGRES_URI"],autocommit=True)
     created = False
     try:
-        await admin.execute(sql.SQL("CREATE ROLE {} LOGIN").format(sql.Identifier(role)))
+        await admin.execute(sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(sql.Identifier(role), sql.Literal(password)))
         created = True
         await admin.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(sql.Identifier(store.schema),sql.Identifier(role)))
         await admin.execute(sql.SQL("GRANT SELECT ON {}.c5_calls TO {}").format(sql.Identifier(store.schema),sql.Identifier(role)))
-        conn = await psycopg.AsyncConnection.connect(make_conninfo(os.environ["C5_TEST_POSTGRES_URI"],user=role),autocommit=True)
+        conn = await psycopg.AsyncConnection.connect(make_conninfo(os.environ["C5_TEST_POSTGRES_URI"],user=role,password=password),autocommit=True)
         try:
             await conn.execute(sql.SQL("SELECT * FROM {}.c5_calls").format(sql.Identifier(store.schema)))
             with pytest.raises(psycopg.errors.InsufficientPrivilege):

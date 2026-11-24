@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Sequence
+
 from core.asr.config import ASRConfig
 from core.asr.exceptions import AudioProcessingError
 from core.asr.preprocessor import AudioInput, AudioPreprocessor
@@ -18,9 +20,18 @@ class ASRService:
         self.preprocessor = preprocessor or AudioPreprocessor(selected_config)
         self.transcriber = transcriber or get_transcriber(selected_config)
 
-    def transcribe(self, audio: AudioInput) -> ASRResult:
+    def transcribe(
+        self,
+        audio: AudioInput,
+        context_terms: Sequence[str] | None = None,
+    ) -> ASRResult:
         try:
             with self.preprocessor.preprocess(audio) as prepared:
+                if context_terms is not None:
+                    try:
+                        return self.transcriber.transcribe(prepared, context_terms=context_terms)
+                    except TypeError:
+                        pass
                 return self.transcriber.transcribe(prepared)
         except AudioProcessingError as exc:
             return ASRResult(

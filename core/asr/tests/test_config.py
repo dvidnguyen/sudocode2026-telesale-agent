@@ -5,13 +5,14 @@ import pytest
 from core.asr.config import ASRConfig
 
 
-def test_config_defaults_to_local_vietnamese_whisper() -> None:
+def test_config_defaults_to_local_vietnamese_whisper_turbo() -> None:
     config = ASRConfig()
 
-    assert config.model_name == "small"
+    assert config.backend == "whisper_turbo"
+    assert config.model_name == "openai/whisper-large-v3-turbo"
     assert config.language == "vi"
-    assert config.device == "cpu"
-    assert config.compute_type == "int8"
+    assert config.device == "cuda"
+    assert config.compute_type == "float16"
     assert config.sample_rate == 16_000
 
 
@@ -36,6 +37,21 @@ def test_config_reads_environment() -> None:
     assert config.vad_filter is True
     assert config.max_duration_seconds == 120
     assert config.max_file_size_bytes == 5000
+
+
+def test_config_model_selection() -> None:
+    cfg_pho = ASRConfig.from_env({"ASR_MODEL": "phowhisper"})
+    assert cfg_pho.backend == "phowhisper"
+    assert cfg_pho.model_name == "vinai/PhoWhisper-small"
+
+    cfg_turbo = ASRConfig.from_env({"ASR_MODEL": "whisper_turbo"})
+    assert cfg_turbo.backend == "whisper_turbo"
+    assert cfg_turbo.model_name == "openai/whisper-large-v3-turbo"
+
+
+def test_faster_whisper_is_rejected_from_pipeline() -> None:
+    with pytest.raises(ValueError, match="Faster-Whisper has been removed"):
+        ASRConfig.from_env({"ASR_BACKEND": "faster_whisper"})
 
 
 @pytest.mark.parametrize(
