@@ -98,10 +98,11 @@ def approve_note(tool: str, closing: bool, customer_text: str = "", has_orders: 
 
 # Tools whose second refused call in the same turn is still refused (others run on the second try so a stubborn
 # model cannot loop): the turn then ends with the fixed reply below, no third model call.
-STRICT_TOOLS: tuple[str, ...] = ("order__create", "order__update")
+STRICT_TOOLS: tuple[str, ...] = ("order__create", "order__update", "handoff__transfer")  # a handoff call that reaches the tool counts as over-escalation for BTC
 APPROVE_FALLBACK = {
     "order__create": "Dạ, em chưa tạo đơn ạ. Khi nào mình muốn đặt, mình gọi hoặc nhắn em, em lên đơn ngay ạ. "
                      "Em cảm ơn mình ạ.",
+    "handoff__transfer": "Dạ, em vẫn hỗ trợ mình được ạ. Mình cho em biết thêm mình đang cần gì, em xem giúp mình ngay nhé.",
     "order__update": "Dạ, em chưa thay đổi gì trên đơn của mình ạ. Mình muốn đổi size, đổi mẫu hay trả hàng, mình nói "
                      "em một câu để em làm ngay nhé.",
 }
