@@ -227,7 +227,7 @@ def claims_from_tools(reply: str, results: list[tuple[str, dict, dict]], focus_s
     the tool said no freeship. Price / stock / freeship claims are attributed to a product: the focus product
     (`focus_sku`) keeps the plain field name, another product gets `<field>:<sku>`."""
     low = reply.lower()
-    amounts = guard.amounts(reply)
+    amounts = guard.said_amounts(reply)
     claims: dict[str, dict] = {}
 
     def add(field: str, value, text: str = "", **extra) -> None:
@@ -356,7 +356,7 @@ def facts_used_by_rule(reply: str, results: list[tuple[str, dict, dict]], brief:
         return []
     used = set()
     low = reply.lower()
-    amounts = guard.amounts(reply)
+    amounts = guard.said_amounts(reply)
     args = json.dumps([a for _, a, _ in results], ensure_ascii=False).upper()
     folded = _fold(reply)
     for p in brief.get("products_advised") or []:
@@ -416,7 +416,9 @@ Rules:
   ("25", "true", "trắng", "L", "COD", "chồng"; address = the full address string).
   competitor_price_vnd = a price the customer saw elsewhere ("bên kia bán 4590k" → "4590000");
   objection = the customer's main objection, one of dat_qua | so_gia | can_hoi_nguoi_nha | chua_can |
-  khong_tin | khac; variant_sku = the exact variant the customer chose (e.g. "SKU-SN-CAS-39-DEN").
+  khong_tin | khac; variant_sku = the exact variant the customer chose (e.g. "SKU-SN-CAS-39-DEN");
+  decision_maker = ANOTHER person who must agree before buying ("chồng", "mẹ", "sếp"), never the customer
+  themself or their name; leave it out when the customer decides alone.
 - facts_used: slots from the agent's prior knowledge (Call Brief: KNOWN) that the agent used in this reply
   or tool call. Only slots in KNOWN.
 Keep Vietnamese text as is. No commentary."""

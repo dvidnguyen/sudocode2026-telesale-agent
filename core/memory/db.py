@@ -31,8 +31,12 @@ CREATE TABLE IF NOT EXISTS profile_facts (
     value TEXT NOT NULL,           -- PII masked
     observed_at DATE NOT NULL,
     source_session_id TEXT,
+    source TEXT,                   -- 'turn' | 'llm' | 'seed': who wrote the fact
+    source_turn INTEGER,           -- turn the customer said it (NULL: end-of-call extraction / seed)
     superseded_by TEXT REFERENCES profile_facts (id) ON DELETE SET NULL
 );
+ALTER TABLE profile_facts ADD COLUMN IF NOT EXISTS source TEXT;
+ALTER TABLE profile_facts ADD COLUMN IF NOT EXISTS source_turn INTEGER;
 CREATE INDEX IF NOT EXISTS idx_facts_customer ON profile_facts (customer_id, key);
 
 -- Episodic: one row per call, written at call end by consolidate.

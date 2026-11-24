@@ -40,6 +40,9 @@ DELETE_TOOL = "privacy__delete_data"  # customer confirmed a data deletion reque
 NO_OFFER = ("freecod", "freeship")  # promos applied to every order; not remembered as the quoted offer
 ADDRESS_WORDS = ("số", "đường", "ngõ", "hẻm", "phường", "quận", "huyện", "xã", "tỉnh", "tp", "thành phố")
 # Shape checks per profile key; a value that fails is not written (no junk in long-term memory).
+# decision_maker must name a relation (another person), not "true" or the caller's own "chị Dung".
+DECIDER_RX = re.compile(r"(?<!\w)(chồng|vợ|ông xã|bà xã|mẹ|má|bố|ba|cha|bố mẹ|ba mẹ|con|ông bà|anh trai|chị gái|"
+                        r"em trai|em gái|người nhà|gia đình|sếp|bạn)(?!\w)", re.IGNORECASE)
 VALID: dict[str, Callable[[str], bool]] = {
     "room_area_m2": lambda v: v.isdigit(),
     "size": lambda v: len(v) <= 10,
@@ -48,7 +51,7 @@ VALID: dict[str, Callable[[str], bool]] = {
     "payment": lambda v: v.upper() in ("COD", "BANK", "MOMO", "ZALOPAY"),
     "honorific": lambda v: v.lower() in ("anh", "chị", "cô", "chú", "bác", "em", "ông", "bà"),
     "color": lambda v: len(v) <= 20,
-    "decision_maker": lambda v: len(v) <= 30,
+    "decision_maker": lambda v: len(v) <= 30 and bool(DECIDER_RX.search(v)),
     "competitor_price_vnd": lambda v: v.isdigit() and int(v) >= 1000,
     "objection": lambda v: v in ("dat_qua", "so_gia", "can_hoi_nguoi_nha", "chua_can", "khong_tin", "khac"),
     "variant_sku": lambda v: v.upper().startswith("SKU-"),
@@ -278,6 +281,8 @@ Return only JSON:
  "summary": "...", "outcome": "<outcome>"}
 - facts: only what the customer clearly stated about themselves, only these keys: KEYS.
   address only when the customer gave a delivery address (street / ward / district); never a name.
+  decision_maker only when ANOTHER person must agree before buying ("chồng", "mẹ", "sếp"); never the customer
+  themself, their name, or true/false; leave it out when the customer decides alone.
   Numbers as plain integers (room_area_m2: 25), booleans as true/false. budget_vnd: integer, or a string
   starting with "~" when the customer gave it loosely ("tầm", "khoảng", "cỡ"): "~5000000".
 - considering: products from `quoted` the customer is still choosing between, most likely first, with a short
@@ -536,7 +541,10 @@ async def consolidate(
         stored = value
         if key == "address" and vault and value in vault:
             stored = vault[value]  # real address in the internal store (and in the writes list, see `write`)
-        _id, op, previous = await memory.profile.write(customer_id, key, stored, on, session_id)
+        turn = last_turn.get(key)
+        turn = None if turn == END else turn
+        _id, op, previous = await memory.profile.write(customer_id, key, stored, on, session_id,
+                                                       "llm" if turn is None else "turn", turn)
         if op == "supersede" and previous != stored:
             last = next(w for w in reversed(result.writes) if w["key"] == key and w["op"] in ("set", "supersede"))
             last["op"] = "supersede"

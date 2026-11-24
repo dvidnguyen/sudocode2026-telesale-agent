@@ -18,7 +18,7 @@ from core.agent.tools import load_btc_tools
 from core.memory import LongTermMemory
 from core.memory.brief import build_brief
 from core.memory.config import MemoryConfig
-from core.memory.consolidate import _parse, consolidate, tool_events
+from core.memory.consolidate import VALID, _parse, consolidate, tool_events
 from tests.fakes import StreamToolCalls
 
 HOA = {"status": "known", "customer_id": "C001", "provisional": False, "name": "Hoa", "honorific": "chị",
@@ -395,3 +395,8 @@ async def test_a_new_fanpage_customer_is_remembered_under_the_channel_identity(p
     assert [f for f in await memory.profile.current("N-fb", "2026-10-17") if f["key"] == "room_area_m2"]
     # the phone never typed: nothing to map a later call from, and no row keyed by None
     assert not [w for w in result.writes if w["key"] == "*"]
+
+
+def test_decision_maker_must_be_another_person():
+    assert all(VALID["decision_maker"](v) for v in ("chồng", "mẹ em", "cần hỏi ý chồng", "sếp"))
+    assert not any(VALID["decision_maker"](v) for v in ("true", "false", "chị Dung", "anh"))

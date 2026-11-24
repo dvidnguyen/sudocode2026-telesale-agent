@@ -15,14 +15,17 @@ class ProfileStore:
         self.pool = pool
         self.config = config or MemoryConfig()
 
-    async def set(self, customer_id: str, key: str, value: str, on: str, session_id: str | None = None) -> str:
-        """Write a fact. Same value = no-op; new value = new row, old row superseded. Returns current id."""
-        fact_id, _op, _previous = await self.write(customer_id, key, value, on, session_id)
+    async def set(self, customer_id: str, key: str, value: str, on: str, session_id: str | None = None,
+                  source: str | None = None, turn: int | None = None) -> str:
+        """Write a fact. Same value = re-confirmed (date and source refreshed); new value = new row, old row
+        superseded. Returns current id."""
+        fact_id, _op, _previous = await self.write(customer_id, key, value, on, session_id, source, turn)
         return fact_id
 
-    async def write(self, customer_id: str, key: str, value: str, on: str, session_id: str | None = None
-                    ) -> tuple[str, str, str | None]:
-        """Like `set`, also telling what happened: (id, op, previous value); op = set | supersede | noop."""
+    async def write(self, customer_id: str, key: str, value: str, on: str, session_id: str | None = None,
+                    source: str | None = None, turn: int | None = None) -> tuple[str, str, str | None]:
+        """Like `set`, also telling what happened: (id, op, previous value); op = set | supersede | noop.
+        `source` / `turn`: provenance ('turn' | 'llm' | 'seed', the turn the customer said it)."""
         if not self.config.is_allowed_key(key):
             raise ValueError(f"profile key not allowed: {key}")
         date.fromisoformat(on)
@@ -39,13 +42,19 @@ class ProfileStore:
             )
             old = await cur.fetchone()
             if old is not None and old["value"] == value:
+                # Said again: the TTL restarts from today, provenance points at the latest call.
+                await conn.execute(
+                    "UPDATE profile_facts SET observed_at=GREATEST(observed_at, %s), source_session_id=%s, source=%s,"
+                    " source_turn=%s WHERE id=%s AND observed_at<=%s",
+                    (on, session_id, source, turn, old["id"], on),
+                )
                 return old["id"], "noop", value
 
             fact_id = new_id()
             await conn.execute(
-                "INSERT INTO profile_facts (id, customer_id, key, value, observed_at, source_session_id)"
-                " VALUES (%s, %s, %s, %s, %s, %s)",
-                (fact_id, customer_id, key, value, on, session_id),
+                "INSERT INTO profile_facts (id, customer_id, key, value, observed_at, source_session_id, source,"
+                " source_turn) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                (fact_id, customer_id, key, value, on, session_id, source, turn),
             )
             if old is not None:
                 await conn.execute("UPDATE profile_facts SET superseded_by=%s WHERE id=%s", (fact_id, old["id"]))

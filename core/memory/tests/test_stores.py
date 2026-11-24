@@ -24,6 +24,19 @@ async def test_profile_same_value_is_noop(pool):
     assert len(await store.history("C001", "honorific")) == 1
 
 
+async def test_profile_same_value_again_restarts_ttl_and_keeps_provenance(pool):
+    store = ProfileStore(pool)
+    await store.set("C001", "address", "Q.7", "2026-01-10", session_id="S001", source="turn", turn=3)
+    assert (await store.current("C001", "2026-10-15"))[0]["stale"]
+    await store.set("C001", "address", "Q.7", "2026-10-15", session_id="S009", source="llm")
+    fact = (await store.current("C001", "2026-10-15"))[0]
+    assert not fact["stale"]
+    assert (fact["observed_at"], fact["source_session_id"], fact["source"], fact["source_turn"]) == \
+        ("2026-10-15", "S009", "llm", None)
+    await store.set("C001", "address", "Q.7", "2026-03-01", session_id="S002")  # older call replayed: no change
+    assert (await store.current("C001", "2026-10-15"))[0]["source_session_id"] == "S009"
+
+
 async def test_profile_new_value_supersedes_old(pool):
     store = ProfileStore(pool)
     old = await store.set("C001", "address", "Q.7", "2026-01-10", session_id="S001")

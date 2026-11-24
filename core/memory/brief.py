@@ -62,8 +62,8 @@ def _history_warnings(last: dict | None, orders: list[dict], tools: Tools, on: s
     if last:
         age = (date.fromisoformat(on) - date.fromisoformat(last["date"])).days
         if age > OLD_SESSION_DAYS:
-            warnings.append(f"Cuộc gần nhất cách đây {age} ngày ({last['date']}): địa chỉ, diện tích, nhu cầu trong "
-                            "tóm tắt có thể đã cũ, hỏi xác nhận lại trước khi dùng.")
+            warnings.append(f"Cuộc gần nhất cách đây {age} ngày ({last['date']}): địa chỉ, diện tích, nhu cầu và mẫu "
+                            "đang cân nhắc trong tóm tắt có thể đã cũ; nhắc lại và xác nhận ngắn, không hỏi lại từ đầu.")
     for o in orders:
         stock = tools["inventory.check"](sku=o["variant_sku"], on=on) if o.get("variant_sku") else {}
         if stock.get("discontinued"):
@@ -215,7 +215,8 @@ async def read_memory(memory: LongTermMemory, customer_id: str, on: str) -> dict
 
 
 def _stale_fact_warnings(facts: list[dict]) -> list[str]:
-    return [f"Thông tin {f['key']} ghi ngày {f['observed_at']} đã quá hạn, cần hỏi lại khách." for f in facts if f["stale"]]
+    return [f"Thông tin {f['key']} ghi ngày {f['observed_at']} đã lâu: xác nhận lại một lần (\"vẫn … đúng không ạ?\"), "
+            "không hỏi mở." for f in facts if f["stale"]]
 
 
 def _must_not_ask(facts: list[dict], products: list[dict], orders: list[dict], call_facts: dict | None = None) -> list[str]:

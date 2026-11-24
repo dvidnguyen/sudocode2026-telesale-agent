@@ -196,6 +196,11 @@ def _spoken(text: str) -> set[int]:
     return out
 
 
+def said_amounts(text: str) -> set[int]:
+    """VND amounts in a reply, written ("4.890.000đ") or read out ("4 triệu 890 nghìn đồng")."""
+    return amounts(text) | {a for a in _spoken(text) if a >= MIN_AMOUNT}
+
+
 def _numbers(text: str) -> set[int]:
     """Every integer in a text, with and without thousand separators."""
     out = {int(n) for n in NUMBER_RX.findall(text)}
