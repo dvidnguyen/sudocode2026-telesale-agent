@@ -3,6 +3,8 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { CHANNEL_LABEL, OUTCOME_LABEL } from "@/lib/format"
 import type { Timeline } from "@/lib/types"
 
+const EVENT_LABEL: Record<string, string> = { objection: "Phản đối", commitment_made: "Đã hứa", sentiment: "Cảm xúc" }
+
 function payloadText(payload: Record<string, unknown>): string {
   return Object.entries(payload)
     .filter(([, v]) => v !== null && v !== undefined && v !== "")
@@ -44,7 +46,7 @@ export function MemoryTimeline({ timeline }: { timeline: Timeline }) {
               {bySession.get(ep.session_id)!.map((ev) => (
                 <li key={ev.id} className="flex items-start gap-2">
                   <Badge variant="secondary" className="shrink-0 font-mono text-[11px]">
-                    {ev.type}
+                    {EVENT_LABEL[ev.type] ?? ev.type}
                   </Badge>
                   <span className="text-xs text-muted-foreground">{payloadText(ev.payload)}</span>
                 </li>
