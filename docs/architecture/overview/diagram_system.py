@@ -1,7 +1,8 @@
 """The whole-system diagram: channels → gateway → harness (brief, processing, loop with tools / MCP, guard) →
 response, with long-term memory read by the Call Brief and written by consolidate.
-Brand logos come from `logos/` (simple-icons, CC0); the other icons are drawn here.
+Brand logos come from `logos/` (simple-icons CC0, TypeSafe PNG for Jev); the other icons are drawn here.
 Usage: python diagram_system.py OUT_DIR"""
+import base64
 import re
 import sys
 from pathlib import Path
@@ -15,7 +16,8 @@ FB, ZALO, PG, VIOLET = "#1877F2", "#0068FF", "#336791", "#7C3AED"
 LOGOS = Path(__file__).resolve().parent / "logos"
 # slug → brand colour (simple-icons hex)
 BRANDS = {"facebook": "#0866FF", "zalo": "#0068FF", "fastapi": "#009688", "openai": "#412991",
-          "postgresql": "#4169E1", "qdrant": "#DC244C", "modelcontextprotocol": "#000000"}
+          "postgresql": "#4169E1", "qdrant": "#DC244C", "modelcontextprotocol": "#000000",
+          "deepseek": "#4D6BFE", "qwen": "#615CED", "googlegemini": "#8E75B2"}
 
 
 def logo(s, slug, cx, cy, size=30):
@@ -34,6 +36,12 @@ def icon(s, kind, cx, cy):
     """A 44 px icon centred on (cx, cy): a brand logo when `kind` is in BRANDS, else a drawn glyph."""
     if kind in BRANDS:
         return logo(s, kind, cx, cy)
+    if kind == "typesafe":  # Jev
+        data = base64.b64encode((LOGOS / "typesafe.png").read_bytes()).decode()
+        s.add(f'<clipPath id="ts"><circle cx="{cx}" cy="{cy}" r="22"/></clipPath>')
+        s.add(f'<image x="{cx - 22}" y="{cy - 22}" width="44" height="44" clip-path="url(#ts)" '
+              f'href="data:image/png;base64,{data}"/>')
+        return None
     w = 'stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"'
     if kind == "phone":
         circle(s, cx, cy, 22, TEAL)
@@ -97,10 +105,11 @@ def icon(s, kind, cx, cy):
 
 
 def card(s, x, y, w, h, kind, title, sub=None, stroke=INK, sw=2.5):
-    """Box with an icon on the left, a bold title and an optional short subtitle."""
+    """Box with an icon on the left (none when `kind` is None), a bold title and an optional short subtitle."""
     s.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="#fff" stroke="{stroke}" stroke-width="{sw}"/>')
-    icon(s, kind, x + 38, y + h / 2)
-    tx = x + 72
+    if kind:
+        icon(s, kind, x + 38, y + h / 2)
+    tx = x + 72 if kind else x + 24
     if sub:
         s.text(tx, y + h / 2 - 11, title, size=19, weight=700, anchor="start")
         s.text(tx, y + h / 2 + 13, sub, size=14, color="#4B5563", anchor="start")
@@ -108,57 +117,59 @@ def card(s, x, y, w, h, kind, title, sub=None, stroke=INK, sw=2.5):
         s.text(tx, y + h / 2, title, size=19, weight=700, anchor="start")
 
 
-s = Svg(1880, 900, "Agent telesale: một cuộc gọi đi qua đâu")
+s = Svg(1880, 900, "System Architecture")
 
-# channels
-s.text(100, 150, "Khách liên hệ", size=17, weight=700, color="#4B5563")
-card(s, 40, 175, 220, 76, "phone", "Hotline", "giọng nói → ASR")
-card(s, 40, 275, 220, 76, "facebook", "Fanpage", "Messenger")
-card(s, 40, 375, 220, 76, "zalo", "Zalo OA", "chat")
-
-# gateway
-card(s, 320, 270, 200, 86, "fastapi", "Gateway", "FastAPI · SSE")
-for y in (213, 313, 413):
-    s.edge([(260, y), (290, y), (290, 313), (320, 313)], arrow=y == 313)
+# gateway: the channels and the API in one group
+s.frame(40, 170, 440, 300, "Gateway", size=22)
+for x, kind, label in [(110, "phone", "Hotline"), (220, "facebook", "Fanpage"), (330, "zalo", "Zalo OA")]:
+    icon(s, kind, x, 255)
+    s.text(x, 298, label, size=15, color="#4B5563")
+s.add('<line x1="70" y1="335" x2="450" y2="335" stroke="#D1D5DB" stroke-width="1.5"/>')
+icon(s, "fastapi", 110, 400)
+s.text(150, 388, "FastAPI · SSE", size=19, weight=700, anchor="start")
+s.text(150, 414, "web UI · API · voice ↔ ASR / TTS", size=14, color="#4B5563", anchor="start")
 
 # harness
 s.frame(580, 120, 960, 560, "Harness", size=24)
-card(s, 610, 180, 220, 80, "user", "Nhận diện", "SĐT · Zalo · FB ID")
-card(s, 880, 180, 230, 80, "doc", "Call Brief", "khách đã nói gì", stroke=PEACH, sw=3)
+card(s, 610, 180, 220, 80, "user", "Identify", "phone · Zalo · FB ID")
+card(s, 880, 180, 230, 80, "doc", "Call Brief", "what the customer said", stroke=PEACH, sw=3)
 s.edge([(830, 220), (880, 220)])
 
-card(s, 610, 330, 220, 80, "filter", "Xử lý đầu vào", "chuẩn hóa · che PII")
-card(s, 610, 450, 220, 80, "qdrant", "RAG", "Qdrant · chính sách")
-s.edge([(520, 313), (550, 313), (550, 370), (610, 370)])
+card(s, 610, 330, 220, 80, "filter", "Preprocessing", "normalize · mask PII")
+card(s, 610, 450, 220, 80, "qdrant", "RAG", "Qdrant · policies")
+s.edge([(480, 313), (550, 313), (550, 370), (610, 370)])
 s.edge([(720, 410), (720, 450)])
 
 # agent loop
 s.add('<rect x="880" y="310" width="380" height="330" rx="16" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2.5" '
       'stroke-dasharray="9 6"/>')
-s.text(1070, 336, "Vòng lặp agent", size=18, weight=700, color=VIOLET)
-card(s, 905, 360, 330, 80, "openai", "LLM", "trả lời hoặc gọi tool", stroke=VIOLET, sw=3)
-card(s, 905, 530, 330, 80, "modelcontextprotocol", "Tools · MCP", "giá · kho · đơn · bộ nhớ", stroke=TEAL, sw=3)
-s.edge([(1030, 440), (1030, 530)], label="gọi", at=(1005, 485), ldy=0)
-s.edge([(1110, 530), (1110, 440)], label="kết quả", at=(1150, 485), ldy=0)
+s.text(1070, 336, "Agent loop", size=18, weight=700, color=VIOLET)
+card(s, 905, 360, 330, 80, None, "LLM Agent", "reason", stroke=VIOLET, sw=3)
+for x, slug in [(1110, "openai"), (1143, "deepseek"), (1176, "qwen"), (1209, "googlegemini")]:
+    d = re.search(r'<path d="([^"]+)"', (LOGOS / f"{slug}.svg").read_text(encoding="utf-8")).group(1)
+    s.add(f'<path d="{d}" fill="{BRANDS[slug]}" transform="translate({x - 12},{388}) scale(1)"/>')
+card(s, 905, 530, 330, 80, "modelcontextprotocol", "Tools · MCP", "price · stock · orders · memory", stroke=TEAL, sw=3)
+s.edge([(1030, 440), (1030, 530)], label="call", at=(1005, 485), ldy=0)
+s.edge([(1110, 530), (1110, 440)], label="result", at=(1150, 485), ldy=0)
 s.edge([(830, 490), (868, 490), (868, 415), (905, 415)])
 s.edge([(940, 260), (940, 360)])
 
-card(s, 1300, 360, 210, 80, "shield", "Guard", "Jev · luật", stroke=RED, sw=3)
+card(s, 1300, 360, 210, 80, "typesafe", "Guard", "Jev · rules", stroke=RED, sw=3)
 s.edge([(1235, 400), (1300, 400)])
-s.edge([(1405, 360), (1405, 300), (1180, 300), (1180, 360)], label="sai → viết lại", at=(1292, 282), ldy=0)
+s.edge([(1405, 360), (1405, 300), (1180, 300), (1180, 360)], label="fails → rewrite", at=(1292, 282), ldy=0)
 
 # response
-card(s, 1600, 360, 240, 80, "reply", "Trả lời khách", "chữ · TTS")
+card(s, 1600, 360, 240, 80, "reply", "Reply", "text · TTS")
 s.edge([(1510, 400), (1600, 400)])
-s.edge([(1720, 360), (1720, 90), (225, 90), (225, 175)], dash=True)
-s.text(935, 72, "từng câu, ngay khi qua guard", size=15, color="#4B5563")
+s.edge([(1720, 360), (1720, 90), (260, 90), (260, 170)], dash=True)
+s.text(935, 72, "sentence by sentence, as soon as it passes the guard", size=15, color="#4B5563")
 
 # memory
-card(s, 770, 760, 300, 90, "postgresql", "Bộ nhớ dài hạn", "Postgres · mcp-memory", stroke=PG, sw=3)
-card(s, 1180, 760, 300, 90, "save", "Consolidate", "lưu khi cúp máy", stroke=PG, sw=3)
-s.edge([(1180, 805), (1070, 805)], label="ghi", ldy=-14)
-s.edge([(850, 760), (850, 245), (880, 245)], label="đọc", at=(825, 700), ldy=0)
-s.edge([(1405, 440), (1405, 720), (1330, 720), (1330, 760)], label="kết thúc cuộc gọi", at=(1500, 700), ldy=0)
+card(s, 770, 760, 300, 90, "postgresql", "Long-term memory", "Postgres · mcp-memory", stroke=PG, sw=3)
+card(s, 1180, 760, 300, 90, "save", "Consolidate", "saved at hang-up", stroke=PG, sw=3)
+s.edge([(1180, 805), (1070, 805)], label="write", ldy=-14)
+s.edge([(850, 760), (850, 245), (880, 245)], label="read", at=(825, 700), ldy=0)
+s.edge([(1405, 440), (1405, 720), (1330, 720), (1330, 760)], label="call ends", at=(1460, 700), ldy=0)
 
-s.save(OUT / "overview-system.svg")
-print(f"wrote {OUT / 'overview-system.svg'}")
+s.save(OUT / "system-architecture.svg")
+print(f"wrote {OUT / 'system-architecture.svg'}")
