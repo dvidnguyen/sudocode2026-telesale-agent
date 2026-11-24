@@ -83,7 +83,7 @@ Cách đọc cột **Kết luận**:
 
 | # | Yêu cầu của đề | Chỉ tiêu | Hiện tại | Kết luận | Code ở đâu · việc tiếp |
 |---|---|---|---|---|---|
-| 12 | ASR local + WER/CER (C.1) | Chạy local, báo WER/CER trên ≥ 20 file | PhoWhisper-small local, 43 file, WER 7,6 % (`asr-benchmark.md`) | Đạt | `core/asr/` |
+| 12 | ASR local + WER/CER (C.1) | Chạy local, báo WER/CER trên ≥ 20 file | Whisper Turbo local (mặc định từ 24/11). WER 7,6 % là số của PhoWhisper-small (43 file, `asr-benchmark.md`); Turbo đúng cấu hình đang chạy **chưa đo** | Đạt với PhoWhisper, Turbo chờ đo | `core/asr/` |
 | 13 | ASR trả ra rác thì hệ thống nói gì (C.2 xử lý lỗi) | Có câu đáp hợp lý | ASR rỗng / câu ảo / chuỗi "......" → "Dạ, em chưa nghe rõ, … nói lại giúp em được không ạ?", không gọi agent. Có test đơn vị; chưa đo tỉ lệ trên audio thật | Đạt (chưa đo tỉ lệ) | `core/voice/asr.py: clean`, `phrases.py` |
 
 ### 2.3 Điểm thưởng (tối đa +5 %, chỉ tính khi M1 hoàn chỉnh)

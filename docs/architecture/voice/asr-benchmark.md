@@ -7,9 +7,11 @@
 
 Số liệu dưới đây là của nhóm held-out / ca khó, tức các phiên không dùng để tinh chỉnh. Cả hai model chạy qua `core.asr`; PhoWhisper dùng adapter đã sửa (cắt đoạn 30 s, `device=auto`).
 
+> **Lưu ý 2026-11-24:** mặc định hiện tại là Whisper Turbo + prompt theo domain (PR 54). Mục 1c là số ngày 21/11, không ghi có dùng prompt; bản chạy 22/11 (`reports/asr/comparison_results.json`) cho Turbo WER 13,35%, entity 91,49%. Cần đo lại đúng cấu hình đang chạy rồi mới kết luận ([checklist M2](../../plan-tracking/m2/README.md), nhóm 8).
+
 ## 1c. Đánh Giá Toàn Diện: `vinai/PhoWhisper-small` vs `openai/whisper-large-v3-turbo` (Cập nhật 2026-11-21)
 
-Đánh giá thực nghiệm chuyên sâu trên toàn bộ **43 cuộc gọi hotline Telesale thực tế** (3.737,8 giây / 62,3 phút) giữa Baseline **`PhoWhisper-small`** và Candidate **`Whisper Large-v3-Turbo`**:
+Đánh giá thực nghiệm chuyên sâu trên toàn bộ **43 cuộc audio TTS của team** (không phải cuộc gọi khách thật) (3.737,8 giây / 62,3 phút) giữa Baseline **`PhoWhisper-small`** và Candidate **`Whisper Large-v3-Turbo`**:
 
 ### Bảng Tổng Hợp Chỉ Số Cốt Lõi:
 | Nhóm Chỉ Số | Metric Đánh Giá | Baseline: PhoWhisper-small | Candidate: Whisper Large-v3-Turbo | So Sánh (Delta / Speedup) | Đánh Giá Kỹ Thuật |

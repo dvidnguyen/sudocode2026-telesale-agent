@@ -11,7 +11,7 @@ Sơ đồ sinh bằng `python docs/architecture/voice/voicestream/diagrams.py do
 ```
  Trình duyệt (ui/app/call)                Gateway (harness-api :8000)          core/voice (VoiceRuntime)                       Dịch vụ local
  ─────────────────────────                ───────────────────────────          ─────────────────────────                       ─────────────
- mic ─► AudioWorklet 20 ms ─► VAD ──WAV──► POST /calls/{id}/voice/turn ───────► 1 ASR một câu (PhoWhisper-small) ──┐
+ mic ─► AudioWorklet 20 ms ─► VAD ──WAV──► POST /calls/{id}/voice/turn ───────► 1 ASR một câu (Whisper Turbo) ─────┐
         (im 700 ms = hết lượt)                                                  2 CallAgent.respond_stream ◄───────┘ ◄──► LLM API · Postgres · Qdrant · MCP
                                                                                   │ từng câu (đã qua guard)
                                                                                 3 câu harness (chờ lâu / khách chen)
@@ -31,7 +31,7 @@ Sơ đồ sinh bằng `python docs/architecture/voice/voicestream/diagrams.py do
 | Trang gọi | `ui/app/call/page.tsx`, `ui/components/voice/voice-call-screen.tsx` | Trang phía khách: nhập SĐT + ngày gọi → **Gọi** (voice) hoặc **Nhắn tin**; bong bóng chat, trạng thái (Đang nghe / Khách nói / Agent xử lý / Agent nói), bảng ASR / TTFA mỗi lượt, gõ chữ trong lúc gọi | Next.js 16 · React 19 · Tailwind v4 · shadcn (Base UI) · `lucide-react` |
 | API voice | `gateway/voice_routes.py` | `POST /calls/{id}/voice/turn` (WAV → SSE), `/voice/interject` (JSON), `/voice/pickup` (SSE), `GET /voice/health`, `POST /voice/warmup`; ghi lượt vào registry như `/turns`; không có logic AI | FastAPI `StreamingResponse` (SSE), cùng auth `optional_user` |
 | Điều phối | `core/voice/runtime.py` | Một lượt: ASR → producer (`respond_stream`) ∥ consumer (TTS) qua `_SpeakQueue`; câu chờ khi > 2 s chưa có câu; câu khách chen → `pending` → lượt kế trong cùng stream; đo `asr_ms`, `ttfa_ms`, `ttfa_content_ms` | asyncio |
-| ASR một câu | `core/voice/asr.py` (bọc `core/asr`) | Nạp model một lần, chạy trong thread, một câu một lúc; giới hạn token theo độ dài câu; bỏ câu ảo ("cảm ơn các bạn đã theo dõi"), bỏ chuỗi "......" | **PhoWhisper-small** (vinai, local `../asr-models/PhoWhisper-small`) · `transformers` pipeline + `torch` · `ASR_DEVICE=auto` (GPU Mac MPS) hoặc `cpu` · PyAV giải mã |
+| ASR một câu | `core/voice/asr.py` (bọc `core/asr`) | Nạp model một lần, chạy trong thread, một câu một lúc; giới hạn token theo độ dài câu; bỏ câu ảo ("cảm ơn các bạn đã theo dõi"), bỏ chuỗi "......" | **Whisper large-v3-turbo** (mặc định; `models/voice/asr/whisper-large-v3-turbo`), PhoWhisper-small là tùy chọn nhẹ · `transformers` pipeline + `torch` · `ASR_DEVICE=auto` (GPU Mac MPS) hoặc `cpu` · PyAV giải mã |
 | Agent | `app.py: CallAgent.respond_stream` | **Giữ nguyên**: ITN → che PII → graph LangGraph → guard từng câu → câu chờ khi lượt cần tool → observe nền | LangGraph · LLM qua API (`HARNESS_PROVIDER`) · MCP · Postgres · Qdrant |
 | Câu của harness | `core/voice/phrases.py` | Bắt máy; chờ lâu (theo chủ đề: giá / hàng / đơn / chính sách); khách chen ("alo, lâu vậy" → trấn an, thêm ý → ghi nhận); nghe không rõ. Xưng hô theo `customer.honorific` (chưa biết thì "mình"), ≤ 1 câu / lượt, không lặp liền | luật + `core.agent.normalize.fold` |
 | Đọc thành lời | `core/voice/spoken.py` | `[ADDRESS_n]` / `[PHONE_n]` → lời; `****6628` → "đuôi sáu sáu hai tám"; bỏ markdown / gạch đầu dòng; "KM" → "khuyến mãi"; số, mã, tên đọc bằng TN giọng Bắc | `core.speech.tn` + `lexicon.json` (cùng bộ dùng để làm dataset audio) |
@@ -40,7 +40,7 @@ Sơ đồ sinh bằng `python docs/architecture/voice/voicestream/diagrams.py do
 Vì sao từng lựa chọn:
 
 - **Không dùng LiveKit / Pipecat ở v1.** Môi trường là mô phỏng, không có tổng đài (`GIAI-DAP-MENTOR.md` câu 3). Turn detector của LiveKit (`MultilingualModel`) không thấy có tiếng Việt: danh sách 14 ngôn ngữ lấy từ trang package, **chưa đối chiếu với bảng trong docs chính thức**. Còn nếu bỏ `respond_stream` để dùng LLM node của framework thì mất guard / PII / câu chờ, và phá luật "gateway chỉ gọi `CallAgent`". HTTP + SSE thì dùng lại được auth, proxy `/api/gw/`* và cách stream của UI hiện có (`ui/CLAUDE.md`: SSE, không WebSocket).
-- **PhoWhisper-small.** Team đã chọn qua benchmark: WER 7,6 %, entity 85,5 % (`docs/architecture/voice/asr-benchmark.md`). Model không stream, nên v1 cắt theo câu.
+- **Whisper large-v3-turbo**, kèm prompt theo domain (mặc định từ PR 54, 24/11). Trước đó team dùng PhoWhisper-small (WER 7,6 %, entity 85,5 %, `docs/architecture/voice/asr-benchmark.md`). Turbo đúng cấu hình này chưa đo lại. Cả hai không stream, nên v1 cắt theo câu.
 - **VieNeu-TTS.** Có server stream sẵn, chạy local trên CPU, và cùng giọng với dataset audio. Đặt process riêng để venv của agent không phải cài thêm thư viện của nó.
 
 ## 3. Một lượt thoại
@@ -84,10 +84,10 @@ Cách chạy: `README.md` mục 1. Phần này giải thích các lựa chọn c
 
 | Profile | Dò tự động khi | ASR | TTS | Hợp với |
 |---|---|---|---|---|
-| `gpu` | có `nvidia-smi` | PhoWhisper-small trên CUDA | VieNeu PyTorch / CUDA (`uv sync --extra cuda`) | máy có card NVIDIA |
-| `mac` | macOS Apple Silicon | PhoWhisper-small trên GPU Mac (`ASR_DEVICE=auto` → MPS) | VieNeu ONNX CPU fp32 | MacBook M-series |
-| `cpu` | các máy còn lại | faster-whisper small, int8, beam 1 | VieNeu ONNX, **int8 nếu CPU có VNNI**, không thì fp32 | laptop / desktop không card rời |
-| `cpu-low` | (chọn tay) | faster-whisper base, int8, beam 1 | như `cpu` | máy yếu, ít RAM |
+| `gpu` | có `nvidia-smi` | Whisper Turbo trên CUDA | VieNeu PyTorch / CUDA (`uv sync --extra cuda`) | máy có card NVIDIA |
+| `mac` | macOS Apple Silicon | Whisper Turbo trên GPU Mac (`ASR_DEVICE=auto` → MPS) | VieNeu ONNX CPU fp32 | MacBook M-series |
+| `cpu` | các máy còn lại | Whisper Turbo trên CPU | VieNeu ONNX, **int8 nếu CPU có VNNI**, không thì fp32 | laptop / desktop không card rời |
+| `cpu-low` | (chọn tay) | Whisper Turbo trên CPU (nhẹ hơn: `--asr phowhisper-small`) | như `cpu` | máy yếu, ít RAM |
 
 Không truyền `--profile` thì script tự dò rồi in ra profile đã chọn.
 
@@ -232,4 +232,4 @@ Mỗi mục ghi: vì sao cần, gợi ý cách làm, sửa ở đâu.
 - LiveKit turn detector: <https://docs.livekit.io/agents/logic/turns/turn-detector.md>; danh sách ngôn ngữ của package `livekit-plugins-turn-detector` 1.3.3: <https://socket.dev/pypi/package/livekit-plugins-turn-detector/overview/1.3.3> (chưa đối chiếu với bảng trong docs chính thức).
 - Smart Turn v3 (Pipecat / Daily): <https://www.daily.co/blog/announcing-smart-turn-v3-with-cpu-inference-in-just-12ms/>, <https://github.com/pipecat-ai/smart-turn> (tiếng Việt nằm trong danh sách ngôn ngữ của v3; độ chính xác tiếng Việt chưa kiểm).
 - VieNeu-TTS: <https://github.com/pnnbao97/VieNeu-TTS>, `docs/streaming.md` trong repo đó (số TTFA CPU / GPU do tác giả công bố). Số của team đo lại ở mục 5.
-- ASR: `docs/architecture/voice/asr-benchmark.md` (PhoWhisper-small là lựa chọn của team).
+- ASR: `docs/architecture/voice/asr-benchmark.md` (Whisper Turbo là mặc định từ 24/11; số trong file này phần lớn là PhoWhisper-small).

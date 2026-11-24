@@ -17,11 +17,11 @@ Số đo (cập nhật 2026-11-18, 43 hội thoại audio PhoWhisper-small và 5
 
 ## Hai kênh
 
-**Gọi điện:** `audio → AudioPreprocessor (16 kHz mono) → PhoWhisper-small → text thô`.
-- Model chọn bằng số đo thật ([../voice/asr-benchmark.md](../voice/asr-benchmark.md)): trên nhóm held-out PhoWhisper-small có WER 7,6%, entity 85,5%; faster-whisper small WER 8,8%, entity 67,5%. faster-whisper giữ làm dự phòng khi máy chỉ có CPU (nhanh hơn ~2,5 lần).
+**Gọi điện:** `audio → AudioPreprocessor (16 kHz mono) → Whisper large-v3-turbo → text thô`.
+- Mặc định Whisper Turbo + prompt theo domain (PR 54, 24/11); PhoWhisper-small là tùy chọn nhẹ, faster-whisper đã bỏ. Số cũ ([../voice/asr-benchmark.md](../voice/asr-benchmark.md)) là của PhoWhisper-small: held-out WER 7,6%, entity 85,5%. Turbo đúng cấu hình đang chạy chưa đo lại.
 - Cắt đoạn 30 s (`ASR_CHUNK_LENGTH_S=30`): Whisper học trên đoạn tối đa 30 s, đưa cả cuộc dài vào một lần thì model lặp câu và bịa thêm ở cuối file.
 - `ASR_DEVICE=auto` chọn CUDA, rồi GPU Mac (MPS), rồi CPU.
-- PhoWhisper viết số bằng chữ và tên theo kiểu tiếng Việt ("e pi y năm triệu hai"), đúng dạng ITN đổi ngược được. faster-whisper viết kiểu tiếng Anh ("FPE", "Hypro-Sci"), khó đổi lại.
+- PhoWhisper viết số bằng chữ và tên theo kiểu tiếng Việt ("e pi y năm triệu hai"), đúng dạng ITN đổi ngược được. Turbo viết số dạng chữ số ("4 triệu 890 ngàn") và tên theo kiểu tiếng Anh, nên có bộ chuẩn hóa riêng (`core/normalization/whisper_normalizer.py`).
 
 **Chat** (Zalo OA, Fanpage): vào thẳng `normalize_text`, không qua ASR. Lỗi kiểu khác: teencode ("ko", "bn", "đc"), không dấu, tiền viết tắt ("5tr2", "500k"). Không cần nhánh riêng: bước teencode lo viết tắt, ITN không đụng chữ số có sẵn. Cờ `input_mode` (`asr_transcript` / `chat_teencode` / `clean`) chỉ để ghi trace và đo riêng từng kênh, không rẽ nhánh xử lý.
 
