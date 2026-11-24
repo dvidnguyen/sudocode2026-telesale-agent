@@ -16,7 +16,11 @@
 
 ## [Unreleased]
 
+### Added
+- Test Console (`/test-console`, site riêng cho tester): chọn kênh / khách từ CRM hoặc số mới, đổi model LLM và ASR, xem từng bước graph theo thời gian thực và memory trước / trong / sau cuộc gọi. API `/console/*` và `POST /calls/{id}/turns?steps=1`. Spec `docs/specs/test-console.md`.
+
 ### Changed
+- Agent: `with_retry` của lời gọi model chỉ thử lại lỗi tạm thời (empty reply, 429, 5xx, mạng); lỗi 400 báo ngay thay vì tốn ~6 giây rồi mới xin lỗi. OpenAI `gpt-4o*` giới hạn `max_tokens` ở 16384 khi `OPENAI_MAX_OUTPUT_TOKENS` đặt cao hơn.
 - Voice / ASR: Whisper large-v3-turbo (`ASR_BACKEND=whisper_turbo`) là mặc định cho mọi profile của `setup_voice.sh` (GPU NVIDIA, Apple Silicon, CPU), kèm prompt theo domain (`ASR_PROMPT_ENABLED=true`); PhoWhisper-small chỉ còn là tuỳ chọn nhẹ (`--asr phowhisper-small`). Chuẩn hóa riêng cho Turbo ở `core/normalization/whisper_normalizer.py`; khớp tên sản phẩm chỉ bằng luật và từ điển, bỏ tầng so âm (`core/normalization/entity_matching/`, `HARNESS_PHONETIC_ENTITY_MATCHING`). Bỏ faster-whisper khỏi pipeline ASR.
 - `scripts/setup_voice.sh`: thêm lựa chọn `whisper-turbo`, bỏ `whisper-small` / `whisper-base`, ghi `ASR_PROMPT_ENABLED=true` vào `.env.voice`.
 - `.env.example`: mặc định `HARNESS_PROVIDER=openai`, `OPENAI_MODEL=gpt-4o-mini`, `OPENAI_MAX_OUTPUT_TOKENS=4000` (gpt-4o-mini nhận tối đa 16384 token output, đặt 20000 thì OpenAI trả 400 và agent chỉ xin lỗi); khối voice mặc định Whisper large-v3-turbo + `ASR_PROMPT_ENABLED=true`. `gpt-4o-mini` thêm vào danh sách model mẫu (`core/llm/store.py`); mỗi máy chọn nó cho từng vai ở trang Models (cấu hình nằm trong DB).
