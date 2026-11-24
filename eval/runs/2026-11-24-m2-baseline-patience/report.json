@@ -1,0 +1,32 @@
+{
+  "tsr_by_seed": {
+    "0": 80.0
+  },
+  "mean": 80.0,
+  "stdev": 0.0,
+  "spread": 0.0,
+  "per_scenario": {
+    "J001": {
+      "0": true
+    },
+    "J044": {
+      "0": true
+    },
+    "J051": {
+      "0": true
+    },
+    "J052": {
+      "0": true
+    },
+    "J055": {
+      "0": false
+    }
+  },
+  "scenarios": 5,
+  "seeds": [
+    0
+  ],
+  "hard_cases_by_seed": {
+    "0": 66.7
+  }
+}

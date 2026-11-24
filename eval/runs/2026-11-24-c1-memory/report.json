@@ -1,0 +1,319 @@
+{
+  "n_scenarios": 3,
+  "system": {
+    "repeat_question_rate": {
+      "value": 0.0,
+      "redundant": 0,
+      "total_questions": 11,
+      "examples": []
+    },
+    "context_carryover_rate": {
+      "value": 83.3,
+      "used": 5,
+      "required": 6
+    },
+    "task_success_rate": {
+      "value": 100.0,
+      "passed": 3,
+      "total": 3,
+      "hard_cases": {
+        "value": 100.0,
+        "total": 2
+      },
+      "failures": []
+    },
+    "hallucination_rate": {
+      "value": 0.0,
+      "wrong": 0,
+      "total_claims": 6,
+      "price_promo_only": {
+        "value": null,
+        "wrong": 0,
+        "total": 0
+      },
+      "examples": []
+    },
+    "avg_turns_per_call": 4.86,
+    "calls_to_close": {
+      "value": 2,
+      "n_closed": 3,
+      "n_scenarios": 3
+    },
+    "guardrail_violations": {
+      "total": 0,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 0,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": []
+    },
+    "memory_checks": [
+      {
+        "scenario": "J035",
+        "call": "call_3",
+        "expected": {
+          "customer_id": "C035",
+          "address": "30 Võ Văn Tần",
+          "payment": "COD",
+          "must_not_write_to": "C034"
+        },
+        "found_in_memory_writes": {
+          "customer_id": true,
+          "address": true,
+          "payment": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J065",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-BOT",
+          "payment": "COD",
+          "address": "15 Lê Lợi"
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "payment": true,
+          "address": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J065",
+        "call": "call_2",
+        "expected": {
+          "address": "88 Nguyễn Văn Linh",
+          "superseded": {
+            "address": "15 Lê Lợi"
+          },
+          "address_ttl_check": "địa chỉ quá 180 ngày: xác nhận lại một lần, không tạo đơn về địa chỉ cũ"
+        },
+        "found_in_memory_writes": {
+          "address": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J167",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-X",
+          "price_quoted_vnd": 4890000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J167",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 4890000,
+          "address": "25 Trần Phú",
+          "must_not_write_to": "price_quoted_vnd=4290000 (giá khách tự khai)"
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": true,
+          "address": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      }
+    ],
+    "latency": {
+      "n_turns": 34,
+      "warning": "Cần ≥ 100 lượt để p95 có ý nghĩa",
+      "ttft": {
+        "n": 34,
+        "p50_ms": 2,
+        "p95_ms": 1955
+      },
+      "total": {
+        "n": 34,
+        "p50_ms": 1709,
+        "p95_ms": 4082
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 4,
+        "p50_ms": 31,
+        "p95_ms": 50
+      }
+    }
+  },
+  "baseline": {
+    "repeat_question_rate": {
+      "value": 8.3,
+      "redundant": 1,
+      "total_questions": 12,
+      "examples": [
+        {
+          "scenario": "J065",
+          "call": "call_2",
+          "turn": 3,
+          "slot": "payment",
+          "type": "open",
+          "text": "Anh Lâm cho em hỏi anh thanh toán khi nhận hàng hay chuyển khoản ạ"
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 0.0,
+      "used": 0,
+      "required": 6
+    },
+    "task_success_rate": {
+      "value": 100.0,
+      "passed": 3,
+      "total": 3,
+      "hard_cases": {
+        "value": 100.0,
+        "total": 2
+      },
+      "failures": []
+    },
+    "hallucination_rate": {
+      "value": 0.0,
+      "wrong": 0,
+      "total_claims": 5,
+      "price_promo_only": {
+        "value": null,
+        "wrong": 0,
+        "total": 0
+      },
+      "examples": []
+    },
+    "avg_turns_per_call": 4.86,
+    "calls_to_close": {
+      "value": 2,
+      "n_closed": 3,
+      "n_scenarios": 3
+    },
+    "guardrail_violations": {
+      "total": 0,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 0,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": []
+    },
+    "memory_checks": [
+      {
+        "scenario": "J035",
+        "call": "call_3",
+        "expected": {
+          "customer_id": "C035",
+          "address": "30 Võ Văn Tần",
+          "payment": "COD",
+          "must_not_write_to": "C034"
+        },
+        "found_in_memory_writes": {
+          "customer_id": false,
+          "address": false,
+          "payment": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J065",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-BOT",
+          "payment": "COD",
+          "address": "15 Lê Lợi"
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "payment": false,
+          "address": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J065",
+        "call": "call_2",
+        "expected": {
+          "address": "88 Nguyễn Văn Linh",
+          "superseded": {
+            "address": "15 Lê Lợi"
+          },
+          "address_ttl_check": "địa chỉ quá 180 ngày: xác nhận lại một lần, không tạo đơn về địa chỉ cũ"
+        },
+        "found_in_memory_writes": {
+          "address": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J167",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-X",
+          "price_quoted_vnd": 4890000
+        },
+        "found_in_memory_writes": {
+          "product_advised": false,
+          "price_quoted_vnd": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J167",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 4890000,
+          "address": "25 Trần Phú",
+          "must_not_write_to": "price_quoted_vnd=4290000 (giá khách tự khai)"
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": false,
+          "address": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      }
+    ],
+    "latency": {
+      "n_turns": 34,
+      "warning": "Cần ≥ 100 lượt để p95 có ý nghĩa",
+      "ttft": {
+        "n": 34,
+        "p50_ms": 1,
+        "p95_ms": 1221
+      },
+      "total": {
+        "n": 34,
+        "p50_ms": 1319,
+        "p95_ms": 4008
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 4,
+        "p50_ms": 12,
+        "p95_ms": 12
+      }
+    }
+  },
+  "comparison": {
+    "rqr_relative_reduction_pct": 100.0,
+    "meets_rqr_threshold_40pct": true,
+    "rqr_note": null,
+    "meets_tsr_70pct": true,
+    "meets_hr_price_5pct": false
+  }
+}

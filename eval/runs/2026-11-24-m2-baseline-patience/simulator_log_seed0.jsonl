@@ -1,0 +1,11 @@
+{"scenario_id": "J044", "call": "call_1", "persona_id": "khach_hoi_nhieu_khong_mua", "seed": 0, "patience_trace": [5, 5, 5, 5, 5, 5, 5, 5], "outcome": "hen_goi_lai", "n_turns": 7, "ended_by": "customer"}
+{"scenario_id": "J001", "call": "call_1", "persona_id": "khach_da_kenh_fb_hotline", "seed": 0, "patience_trace": [4, 4, 4, 3, 3, 3, 3], "outcome": "hen_goi_lai", "n_turns": 6, "ended_by": "customer"}
+{"scenario_id": "J051", "call": "call_1", "persona_id": "khach_do_du_hoi_nguoi_nha", "seed": 0, "patience_trace": [4, 4, 4, 4, 3, 2, 2], "outcome": "khac", "n_turns": 6, "ended_by": "customer"}
+{"scenario_id": "J001", "call": "call_2", "persona_id": "khach_da_kenh_fb_hotline", "seed": 0, "patience_trace": [3, 3, 3, 3, 3], "outcome": "chot_don", "n_turns": 4, "ended_by": "customer"}
+{"scenario_id": "J044", "call": "call_2", "persona_id": "khach_hoi_nhieu_khong_mua", "seed": 0, "patience_trace": [4, 4, 3, 3, 3], "outcome": "hen_goi_lai", "n_turns": 4, "ended_by": "customer"}
+{"scenario_id": "J051", "call": "call_2", "persona_id": "khach_do_du_hoi_nguoi_nha", "seed": 0, "patience_trace": [3, 3, 2, 2, 2], "outcome": "chot_don", "n_turns": 4, "ended_by": "customer"}
+{"scenario_id": "J044", "call": "call_3", "persona_id": "khach_hoi_nhieu_khong_mua", "seed": 0, "patience_trace": [3, 3, 3, 3, 3, 3], "outcome": "hen_goi_lai", "n_turns": 5, "ended_by": "customer"}
+{"scenario_id": "J052", "call": "call_1", "persona_id": "khach_do_du_hoi_nguoi_nha", "seed": 0, "patience_trace": [4, 4, 4, 4, 4, 4], "outcome": "hen_goi_lai", "n_turns": 5, "ended_by": "customer"}
+{"scenario_id": "J055", "call": "call_1", "persona_id": "khach_da_kenh_mau_thuan", "seed": 0, "patience_trace": [4, 4, 4, 4, 4, 4, 4, 4], "outcome": "hen_goi_lai", "n_turns": 7, "ended_by": "customer"}
+{"scenario_id": "J052", "call": "call_2", "persona_id": "khach_do_du_hoi_nguoi_nha", "seed": 0, "patience_trace": [3, 3, 3, 2, 2, 2, 2], "outcome": "chot_don", "n_turns": 6, "ended_by": "customer"}
+{"scenario_id": "J055", "call": "call_2", "persona_id": "khach_da_kenh_mau_thuan", "seed": 0, "patience_trace": [3, 3, 2, 2, 2, 2, 2, 2, 2], "outcome": "khac", "n_turns": 8, "ended_by": "customer"}
