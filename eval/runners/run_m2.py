@@ -127,13 +127,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--provider", default="openai", help="LLM provider of the customer and of its classifier")
     ap.add_argument("--parallel", type=int, default=1)
+    ap.add_argument("--config", choices=("full", "baseline_no_memory"), default="full",
+                    help="baseline_no_memory: the agent re-asks, so patience drops (spec R1)")
     a = ap.parse_args(argv)
     only = {x.strip() for x in a.only.split(",") if x.strip()} or None
     scenarios = load_scenarios(a.scenarios, only)
     a.out.mkdir(parents=True, exist_ok=True)
     log = file_logger(a.out / "run.log")
     llm = judge = create_llm_client(a.provider)
-    report = asyncio.run(run(scenarios, a.seeds, a.out, production_agents(), llm, judge, log, parallel=a.parallel))
+    report = asyncio.run(run(scenarios, a.seeds, a.out, production_agents(), llm, judge, log, config=a.config,
+                             parallel=a.parallel))
     print(json.dumps({k: report[k] for k in ("tsr_by_seed", "mean", "stdev", "spread")}, ensure_ascii=False))
     return 0
 

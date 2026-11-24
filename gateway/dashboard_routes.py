@@ -146,5 +146,5 @@ async def eval_run(name: str, request: Request) -> dict:
         "latency_warning": dig(system, ("latency", "warning")),
         "cost": {"system": _trace_cost(run, "full", models), "baseline": _trace_cost(run, "baseline", models)},
         "rag": _rag(rag if rag and rag != "none" else DEFAULT_RAG),
-        "tool_call_accuracy": None,  # no script yet (docs/specs/dashboard-page.md)
+        "tool_call_accuracy": dig(report, ("team_metrics", "system", "value")),  # score.py → eval/runners/tool_accuracy.py
     }

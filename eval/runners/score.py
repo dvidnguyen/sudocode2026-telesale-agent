@@ -17,6 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from eval.runners import tool_accuracy
 from eval.runners.trace import read_jsonl
 
 REPO = Path(__file__).resolve().parents[2]
@@ -127,6 +128,16 @@ def markdown(report: dict, full_rows: list[dict], base_rows: list[dict], scenari
                        ("fallback_turns", "Lượt rơi vào câu fallback"),
                        ("turns_over_3_sentences", "Lượt dài hơn 3 câu")]:
         lines.append(f"| {label} | {fmt(ex_b.get(key))} | {fmt(ex_s.get(key))} |")
+    tca_s, tca_b = (report.get("team_metrics") or {}).get("system"), (report.get("team_metrics") or {}).get("baseline")
+    if tca_s:
+        lines += ["", "## Tool-Call Accuracy (C.4 M2, định nghĩa của đội: `eval/runners/tool_accuracy.py`)", "",
+                  "| | Baseline | Hệ thống |", "|---|---|---|"]
+        for path, label in [(("value",), "Tool-Call Accuracy (%)"),
+                            (("expected_tool", "args_match"), "Gọi đúng tool + đúng args (%)"),
+                            (("expected_tool", "name_match"), "Gọi đúng tên tool (%)"),
+                            (("no_tool_expected", "spurious_write_rate"), "Gọi tool ghi thừa khi không cần (%)"),
+                            (("must_not_call", "violation_rate"), "Gọi tool cấm (%)")]:
+            lines.append(f"| {label} | {fmt(dig(tca_b, path))} | {fmt(dig(tca_s, path))} |")
     if totals_only:  # a report set: totals only, never the failing cases (docs/eval/protocol.md)
         return "\n".join(lines) + "\n"
     lines += ["", "## Ca hệ thống làm sai (đầu vào cho phân tích lỗi)", ""]
@@ -176,6 +187,12 @@ def main(argv: list[str] | None = None) -> int:
         sys.stderr.write(res.stderr)
         return res.returncode
     report = json.loads(out.read_text(encoding="utf-8"))
+    report["team_metrics"] = {"system": tool_accuracy.from_files(args.scenarios, args.full),
+                              "baseline": tool_accuracy.from_files(args.scenarios, args.baseline)}
+    if args.totals_only:
+        for side in report["team_metrics"].values():
+            side.pop("errors", None)
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     md = markdown(report, read_jsonl(args.full), read_jsonl(args.baseline), args.scenarios, args.totals_only)
     md_path = args.md or out.with_name("report.md")
     md_path.write_text(md, encoding="utf-8")
