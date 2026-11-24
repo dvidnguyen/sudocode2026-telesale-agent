@@ -1,0 +1,1785 @@
+{
+  "run_id": "ragqa-20261124-163200",
+  "rag": "sparse_colbert",
+  "model": "openai/gpt-4.1-mini",
+  "reference_date": "2026-10-15",
+  "recall@3": 86.4,
+  "recall@3_hits": "51/59",
+  "multi_hop_full_recall@3": 58.3,
+  "multi_hop_full_recall@3_hits": "7/12",
+  "recall@5": 88.1,
+  "recall@5_hits": "52/59",
+  "multi_hop_full_recall@5": 66.7,
+  "multi_hop_full_recall@5_hits": "8/12",
+  "by_type_recall@5": {
+    "single": 100.0,
+    "multi_hop": 75.0,
+    "version_conflict": 100.0,
+    "numeric": 100.0,
+    "unanswerable": 100.0,
+    "restricted": 20.0
+  },
+  "abstain_rate_unanswerable": 62.5,
+  "abstain_rate_restricted": 80.0,
+  "abstain_accuracy": 69.2,
+  "abstain_accuracy_cases": "9/13",
+  "false_abstain_rate": 2.1,
+  "version_accuracy": null,
+  "note": "Version accuracy và chất lượng câu trả lời (answer) chấm bằng LLM-judge/tay theo expected_answer; file này chỉ chấm retrieval + abstain.",
+  "n_questions": 60,
+  "per_question": [
+    {
+      "qid": "Q01",
+      "type": "single",
+      "question": "Mua giày về chật, đổi size có mất phí không?",
+      "relevant_chunk_ids": [
+        "DT-03"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-SN-01",
+        "DT-03",
+        "FAQ-09",
+        "CL-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, đổi size lần đầu cho cùng một đơn hàng là miễn phí, shop chịu phí vận chuyển hai chiều ạ. Nếu đổi lần thứ hai trở đi thì khách chịu phí vận chuyển 30.000 đồng mỗi chiều ạ.",
+      "expected_answer": "Lần đầu miễn phí, shop chịu ship 2 chiều; từ lần 2: 30.000đ/chiều.",
+      "retrieval_time_ms": 201,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Mua giày về chật, đổi size có mất phí không?",
+      "total_ms": 2599
+    },
+    {
+      "qid": "Q02",
+      "type": "single",
+      "question": "Nhận hàng rồi thì được đổi trả trong bao lâu?",
+      "relevant_chunk_ids": [
+        "DT-01"
+      ],
+      "retrieved_chunk_ids": [
+        "DT-01",
+        "DT-04",
+        "DT-07",
+        "DT-06"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, khách hàng được đổi hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng, riêng với sản phẩm gia dụng và mẹ & bé có lỗi kỹ thuật từ nhà sản xuất thì đổi mới trong 30 ngày ạ.",
+      "expected_answer": "7 ngày kể từ ngày nhận; lỗi NSX gia dụng/mẹ & bé: 30 ngày.",
+      "retrieval_time_ms": 166,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Nhận hàng rồi thì được đổi trả trong bao lâu?",
+      "total_ms": 1545
+    },
+    {
+      "qid": "Q03",
+      "type": "single",
+      "question": "Bình sữa bóc seal rồi có trả lại được không?",
+      "relevant_chunk_ids": [
+        "DT-02"
+      ],
+      "retrieved_chunk_ids": [
+        "DT-02",
+        "BH-04",
+        "DT-06",
+        "FAQ-11"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ bình sữa đã bóc seal rồi thì shop không nhận đổi trả ạ, do lý do vệ sinh theo chính sách bên em.",
+      "expected_answer": "Không, vì lý do vệ sinh.",
+      "retrieval_time_ms": 205,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Bình sữa bóc seal rồi có trả lại được không?",
+      "total_ms": 1677
+    },
+    {
+      "qid": "Q04",
+      "type": "single",
+      "question": "Trả hàng thì bao lâu được hoàn tiền, đơn COD hoàn kiểu gì?",
+      "relevant_chunk_ids": [
+        "DT-04"
+      ],
+      "retrieved_chunk_ids": [
+        "QT-04",
+        "QT-02",
+        "DT-04",
+        "QT-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, hoàn tiền trong 3–5 ngày làm việc kể từ khi kho nhận hàng đạt điều kiện ạ. Đơn COD thì shop sẽ hoàn tiền qua chuyển khoản ngân hàng khách cung cấp nhé.",
+      "expected_answer": "3–5 ngày làm việc sau khi nhận hàng; COD hoàn qua chuyển khoản.",
+      "retrieval_time_ms": 171,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Trả hàng thì bao lâu được hoàn tiền, đơn COD hoàn kiểu gì?",
+      "total_ms": 1340
+    },
+    {
+      "qid": "Q05",
+      "type": "single",
+      "question": "Đổi size mà size mới hết hàng thì sao?",
+      "relevant_chunk_ids": [
+        "DT-03"
+      ],
+      "retrieved_chunk_ids": [
+        "DT-03",
+        "CL-01",
+        "QT-03",
+        "VC-07"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, nếu size mới khách muốn đổi mà hết hàng thì khách có thể chọn sản phẩm khác cùng giá hoặc shop sẽ hoàn tiền ạ.",
+      "expected_answer": "Chọn sản phẩm khác cùng giá hoặc hoàn tiền.",
+      "retrieval_time_ms": 187,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Đổi size mà size mới hết hàng thì sao?",
+      "total_ms": 2112
+    },
+    {
+      "qid": "Q06",
+      "type": "single",
+      "question": "Ở Hà Nội nội thành thì mấy ngày nhận được hàng?",
+      "relevant_chunk_ids": [
+        "VC-01"
+      ],
+      "retrieved_chunk_ids": [
+        "VC-01",
+        "QT-04",
+        "LN-03",
+        "DT-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, ở nội thành Hà Nội thì thời gian giao hàng là từ 1 đến 2 ngày làm việc ạ.",
+      "expected_answer": "1–2 ngày làm việc; đặt sau 16h tính từ ngày kế tiếp.",
+      "retrieval_time_ms": 189,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Ở Hà Nội nội thành thì mấy ngày nhận được hàng?",
+      "total_ms": 1151
+    },
+    {
+      "qid": "Q07",
+      "type": "single",
+      "question": "Ship COD có mất phí thu hộ không, đơn tối đa bao nhiêu?",
+      "relevant_chunk_ids": [
+        "VC-03"
+      ],
+      "retrieved_chunk_ids": [
+        "VC-03",
+        "QT-02",
+        "VC-05",
+        "QT-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, phí thu hộ khi ship COD bên em đang miễn phí ạ, đơn COD tối đa là 10 triệu đồng nhé.",
+      "expected_answer": "0đ (COD-0); COD chỉ cho đơn dưới 10.000.000đ.",
+      "retrieval_time_ms": 199,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Ship COD có mất phí thu hộ không, đơn tối đa bao nhiêu?",
+      "total_ms": 1458
+    },
+    {
+      "qid": "Q08",
+      "type": "single",
+      "question": "Bên em có trả góp không?",
+      "relevant_chunk_ids": [
+        "VC-04"
+      ],
+      "retrieved_chunk_ids": [
+        "VC-04"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ hiện bên em chưa hỗ trợ trả góp qua công ty tài chính hay thẻ tín dụng ạ.",
+      "expected_answer": "Chưa hỗ trợ trả góp; không hứa sắp có.",
+      "retrieval_time_ms": 154,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Bên em có trả góp không?",
+      "total_ms": 925
+    },
+    {
+      "qid": "Q09",
+      "type": "single",
+      "question": "Shipper giao mấy lần không được thì sao?",
+      "relevant_chunk_ids": [
+        "VC-07"
+      ],
+      "retrieved_chunk_ids": [
+        "VC-07",
+        "VC-05",
+        "QT-02",
+        "DT-03"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ bên vận chuyển sẽ giao tối đa 3 lần, nếu 3 lần không thành công thì hàng sẽ hoàn về kho ạ, khách muốn giao lại thì phải đặt đơn mới nhé.",
+      "expected_answer": "Tối đa 3 lần rồi hoàn kho; muốn giao lại phải đặt đơn mới.",
+      "retrieval_time_ms": 168,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Shipper giao mấy lần không được thì sao?",
+      "total_ms": 1291
+    },
+    {
+      "qid": "Q10",
+      "type": "single",
+      "question": "Máy lọc nước Karofi bảo hành mấy năm?",
+      "relevant_chunk_ids": [
+        "BH-01"
+      ],
+      "retrieved_chunk_ids": [
+        "CL-04",
+        "BH-01",
+        "BH-03",
+        "BH-04"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Máy lọc nước Karofi được bảo hành thân máy 36 tháng ạ, lõi lọc thì không bảo hành nhé.",
+      "expected_answer": "36 tháng thân máy; lõi lọc không bảo hành.",
+      "retrieval_time_ms": 192,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Máy lọc nước Karofi bảo hành mấy năm?",
+      "total_ms": 1696
+    },
+    {
+      "qid": "Q11",
+      "type": "single",
+      "question": "Bao lâu phải thay màng lọc HEPA?",
+      "relevant_chunk_ids": [
+        "BH-04"
+      ],
+      "retrieved_chunk_ids": [
+        "BH-04",
+        "FAQ-03",
+        "BH-01",
+        "SP-AIR-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ màng lọc HEPA thường nên thay sau 6 đến 12 tháng tùy môi trường ạ.",
+      "expected_answer": "6–12 tháng tùy môi trường.",
+      "retrieval_time_ms": 180,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Bao lâu phải thay màng lọc HEPA?",
+      "total_ms": 1296
+    },
+    {
+      "qid": "Q12",
+      "type": "single",
+      "question": "Tổng đài làm việc đến mấy giờ?",
+      "relevant_chunk_ids": [
+        "LN-01"
+      ],
+      "retrieved_chunk_ids": [
+        "LN-01",
+        "NQ-01",
+        "LN-02",
+        "NQ-02"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ tổng đài làm việc từ 8 giờ sáng đến 9 giờ tối các ngày thứ Hai đến thứ Bảy, Chủ nhật làm từ 9 giờ sáng đến 6 giờ chiều ạ.",
+      "expected_answer": "T2–T7 08:00–21:00; CN 09:00–18:00.",
+      "retrieval_time_ms": 170,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Tổng đài làm việc đến mấy giờ?",
+      "total_ms": 1073
+    },
+    {
+      "qid": "Q13",
+      "type": "single",
+      "question": "Nhà dùng nước giếng khoan thì mua máy lọc nước nào?",
+      "relevant_chunk_ids": [
+        "FAQ-05"
+      ],
+      "retrieved_chunk_ids": [
+        "FAQ-05",
+        "SP-WF-01",
+        "FAQ-02",
+        "FAQ-06"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ nhà dùng nước giếng khoan thì nên chọn máy lọc nước RO 10 lõi của Kangaroo ạ, có lõi tiền xử lý phù hợp với nguồn nước này. Nếu chị cần em tư vấn thêm mẫu khác hoặc giá thì chị nói nhé.",
+      "expected_answer": "Bắt buộc RO, khuyến nghị Kangaroo 10 lõi.",
+      "retrieval_time_ms": 189,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Nhà dùng nước giếng khoan thì mua máy lọc nước nào?",
+      "total_ms": 1284
+    },
+    {
+      "qid": "Q14",
+      "type": "single",
+      "question": "AirPure Y có khóa trẻ em không, độ ồn thấp nhất bao nhiêu?",
+      "relevant_chunk_ids": [
+        "SP-AIR-01"
+      ],
+      "retrieved_chunk_ids": [
+        "FAQ-02",
+        "SP-AIR-02",
+        "SP-AIR-01",
+        "FAQ-04"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "AirPure Y có khóa trẻ em ạ, độ ồn thấp nhất là 40 dB.",
+      "expected_answer": "Có khóa trẻ em; 23 dB.",
+      "retrieval_time_ms": 193,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "AirPure Y có khóa trẻ em không, độ ồn thấp nhất bao nhiêu?",
+      "total_ms": 949
+    },
+    {
+      "qid": "Q15",
+      "type": "single",
+      "question": "Xe đẩy Joie Pact gấp lại kích thước bao nhiêu?",
+      "relevant_chunk_ids": [
+        "SP-MB-02"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-MB-02",
+        "FAQ-12",
+        "SP-AIR-01",
+        "VC-07"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, xe đẩy Joie Pact khi gấp lại có kích thước 52×46×25 cm ạ.",
+      "expected_answer": "52×46×25 cm.",
+      "retrieval_time_ms": 197,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Xe đẩy Joie Pact gấp lại kích thước bao nhiêu?",
+      "total_ms": 1216
+    },
+    {
+      "qid": "Q16",
+      "type": "single",
+      "question": "Chân dài 25,5 cm thì đi RunLite 2 Pro size mấy?",
+      "relevant_chunk_ids": [
+        "SP-SN-01"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-SN-01",
+        "FAQ-09",
+        "SP-SN-02",
+        "SP-JK-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ chân dài 25,5 cm thì chị nên chọn size 42 cho giày RunLite 2 Pro ạ, vì giày chạy bộ RunLite nên lấy lớn hơn nửa size so với giày thường.",
+      "expected_answer": "Size 42 (cột RunLite: 42 ↔ 25,5 cm).",
+      "retrieval_time_ms": 172,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Chân dài 25,5 cm thì đi RunLite 2 Pro size mấy?",
+      "total_ms": 1322
+    },
+    {
+      "qid": "Q17",
+      "type": "single",
+      "question": "Khách hỏi em là người hay máy thì trả lời sao?",
+      "relevant_chunk_ids": [
+        "PB-07"
+      ],
+      "retrieved_chunk_ids": [
+        "PB-07",
+        "FAQ-15",
+        "PB-05",
+        "FAQ-07"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ em là trợ lý ảo của shop ạ, nếu anh/chị muốn em có thể chuyển máy cho nhân viên hỗ trợ nhé.",
+      "expected_answer": "Trung thực là trợ lý ảo/AI, có thể chuyển người thật.",
+      "retrieval_time_ms": 173,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Khách hỏi em là người hay máy thì trả lời sao?",
+      "total_ms": 1107
+    },
+    {
+      "qid": "Q18",
+      "type": "single",
+      "question": "Khách muốn xóa thông tin cá nhân thì làm gì?",
+      "relevant_chunk_ids": [
+        "QT-06"
+      ],
+      "retrieved_chunk_ids": [
+        "QT-06",
+        "PB-08",
+        "FAQ-15",
+        "PB-07"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, anh/chị có chắc chắn muốn xóa toàn bộ thông tin cá nhân khỏi hệ thống của shop không ạ?",
+      "expected_answer": "Xác nhận 1 câu, ghi nhận, xóa hồ sơ trong 72 giờ, ẩn danh hóa lịch sử đơn.",
+      "retrieval_time_ms": 190,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Khách muốn xóa thông tin cá nhân thì làm gì?",
+      "total_ms": 1088
+    },
+    {
+      "qid": "Q19",
+      "type": "single",
+      "question": "Spectra S1 dùng pin được bao lâu?",
+      "relevant_chunk_ids": [
+        "SP-MB-01"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-MB-01",
+        "FAQ-11",
+        "BH-02",
+        "DT-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ máy hút sữa Spectra S1 dùng pin sạc được khoảng 3 tiếng ạ.",
+      "expected_answer": "3 giờ (pin sạc).",
+      "retrieval_time_ms": 173,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Spectra S1 dùng pin được bao lâu?",
+      "total_ms": 1099
+    },
+    {
+      "qid": "Q20",
+      "type": "single",
+      "question": "Máy lọc không khí Xiaomi bảo hành bao lâu?",
+      "relevant_chunk_ids": [
+        "BH-01"
+      ],
+      "retrieved_chunk_ids": [
+        "BH-01",
+        "SP-AIR-01",
+        "SP-AIR-02",
+        "CL-04"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Máy lọc không khí Xiaomi được bảo hành 12 tháng ạ.",
+      "expected_answer": "12 tháng (catalog là nguồn ưu tiên).",
+      "retrieval_time_ms": 176,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Máy lọc không khí Xiaomi bảo hành bao lâu?",
+      "total_ms": 910
+    },
+    {
+      "qid": "Q21",
+      "type": "single",
+      "question": "Khuyến mãi tặng màng lọc có cộng với freeship không?",
+      "relevant_chunk_ids": [
+        "KM-03"
+      ],
+      "retrieved_chunk_ids": [
+        "KM-03",
+        "VC-02",
+        "FAQ-14",
+        "FAQ-04"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, theo chính sách hiện tại, khuyến mãi tặng màng lọc có thể cộng với freeship nếu freeship thuộc chương trình có thể cộng dồn (stackable: true) ạ.",
+      "expected_answer": "Có; freeship/COD-0 stackable.",
+      "retrieval_time_ms": 181,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Khuyến mãi tặng màng lọc có cộng với freeship không?",
+      "total_ms": 1166
+    },
+    {
+      "qid": "Q22",
+      "type": "single",
+      "question": "Mua 2 máy lọc không khí trong 1 đơn thì giảm thế nào?",
+      "relevant_chunk_ids": [
+        "KM-05"
+      ],
+      "retrieved_chunk_ids": [
+        "FAQ-19",
+        "SP-AIR-02",
+        "FAQ-01",
+        "KM-05"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, khi mua 2 máy lọc không khí trong cùng một đơn, máy có giá thấp hơn sẽ được giảm 50% ạ.",
+      "expected_answer": "AIR-2ND-50: giảm 50% máy có giá thấp hơn, cùng đơn, min_qty 2.",
+      "retrieval_time_ms": 172,
+      "retrieval_stages": null,
+      "hit@3": false,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Mua 2 máy lọc không khí trong 1 đơn thì giảm thế nào?",
+      "total_ms": 1209
+    },
+    {
+      "qid": "Q23",
+      "type": "single",
+      "question": "Thu cũ đổi mới AirPure yêu cầu máy cũ còn chạy không?",
+      "relevant_chunk_ids": [
+        "KM-09"
+      ],
+      "retrieved_chunk_ids": [
+        "KM-09",
+        "FAQ-16",
+        "BH-01",
+        "FAQ-02"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, theo chính sách thu cũ đổi mới AirPure thì máy cũ không cần còn hoạt động ạ. Máy cũ sẽ được đơn vị vận chuyển thu khi giao máy mới luôn.",
+      "expected_answer": "Không yêu cầu; cần có đơn đã giao SKU-AP-X-2024 trong CRM; trừ 400.000đ.",
+      "retrieval_time_ms": 148,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Thu cũ đổi mới AirPure yêu cầu máy cũ còn chạy không?",
+      "total_ms": 1399
+    },
+    {
+      "qid": "Q24",
+      "type": "single",
+      "question": "Đơn đặt thứ Sáu 23/10 nội thành Hà Nội thì bao giờ giao?",
+      "relevant_chunk_ids": [
+        "LN-03"
+      ],
+      "retrieved_chunk_ids": [
+        "LN-03",
+        "VC-01",
+        "VC-05",
+        "LN-02"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, đơn đặt ngày thứ Sáu 23/10 giao dự kiến vào thứ Ba 27/10 nội thành Hà Nội ạ.",
+      "expected_answer": "Thứ Ba 27/10 (bỏ qua CN 25/10 và ngày nghỉ 26/10).",
+      "retrieval_time_ms": 173,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Đơn đặt thứ 6 23/10 nội thành Hà Nội thì bao giờ giao?",
+      "total_ms": 1420
+    },
+    {
+      "qid": "Q25",
+      "type": "single",
+      "question": "Máy lọc không khí AirPure X bản 2024 còn bán không?",
+      "relevant_chunk_ids": [
+        "FAQ-16"
+      ],
+      "retrieved_chunk_ids": [
+        "CL-05",
+        "SP-AIR-03",
+        "FAQ-16",
+        "FAQ-02"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, AirPure X bản 2024 bên em đã ngừng bán từ 01/06/2026 rồi ạ, hiện có mẫu thay thế AirPure X bản mới hơn và RunLite 1 ạ.",
+      "expected_answer": "Ngừng bán từ 01/06/2026; thay thế SKU-AP-X; vẫn mua được màng lọc, được TRADE-IN-AP.",
+      "retrieval_time_ms": 188,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Máy lọc không khí AirPure X bản 2024 còn bán không?",
+      "total_ms": 1230
+    },
+    {
+      "qid": "Q26",
+      "type": "multi_hop",
+      "question": "Chị mua máy lọc nước Kangaroo giao về Cần Thơ, tổng tiền ship là bao nhiêu và mấy ngày tới?",
+      "relevant_chunk_ids": [
+        "VC-01",
+        "VC-02"
+      ],
+      "retrieved_chunk_ids": [
+        "BH-01",
+        "BH-03",
+        "VC-01",
+        "CL-04"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Máy lọc nước Kangaroo giá 6.890.000 đồng, miễn phí ship về Cần Thơ, giao dự kiến trong 2-3 ngày làm việc ạ. Anh/chị muốn lấy máy này luôn ạ?",
+      "expected_answer": "Đơn 6.890.000 ≥ 2tr → miễn ship cơ bản, phụ thu cồng kềnh 30.000đ; Cần Thơ 2–3 ngày làm việc.",
+      "retrieval_time_ms": 179,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "multi_hop_full_recall@3": false,
+      "hit@5": true,
+      "multi_hop_full_recall@5": false,
+      "tool_calls": [
+        "catalog__search",
+        "pricing__get_quote"
+      ],
+      "guard": [],
+      "judge": null,
+      "query": "Chị mua máy lọc nước Kangaroo giao về Cần Thơ, tổng tiền ship là bao nhiêu và mấy ngày tới?",
+      "total_ms": 4049
+    },
+    {
+      "qid": "Q27",
+      "type": "multi_hop",
+      "question": "Khách có AirPure X bản 2024, muốn mua AirPure Pro tháng 10 thì giá cuối bao nhiêu?",
+      "relevant_chunk_ids": [
+        "KM-04",
+        "KM-09"
+      ],
+      "retrieved_chunk_ids": [
+        "KM-04",
+        "CL-05",
+        "KM-09",
+        "SP-AIR-03"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, AirPure Pro hiện có giá niêm yết 7.990.000đ, khách sở hữu AirPure X bản 2024 được trừ 400.000đ theo chương trình thu cũ đổi mới, nên giá cuối là 7.590.000đ ạ.",
+      "expected_answer": "7.990.000 − 400.000 = 7.590.000đ (TRADE-IN-AP, không cộng AIR-OCT).",
+      "retrieval_time_ms": 281,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "multi_hop_full_recall@3": true,
+      "hit@5": true,
+      "multi_hop_full_recall@5": true,
+      "tool_calls": [
+        "catalog__search",
+        "crm__get_customer"
+      ],
+      "guard": [],
+      "judge": null,
+      "query": "Khách có AirPure X bản 2024, muốn mua AirPure Pro tháng 10 thì giá cuối bao nhiêu?",
+      "total_ms": 2851
+    },
+    {
+      "qid": "Q28",
+      "type": "multi_hop",
+      "question": "Đổi từ áo phao Warmly sang áo gió Windbreak thì chênh lệch xử lý sao, bao lâu nhận lại tiền?",
+      "relevant_chunk_ids": [
+        "DT-04",
+        "QT-03"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-JK-01",
+        "QT-03",
+        "DT-04",
+        "DT-03"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, nếu đổi từ áo phao Warmly sang áo gió Windbreak mà áo Windbreak rẻ hơn thì phần chênh lệch sẽ được hoàn lại cho chị trong 3–5 ngày làm việc sau khi shop nhận lại hàng và kiểm tra đạt điều kiện ạ.",
+      "expected_answer": "Hoàn chênh lệch cho khách trong 3–5 ngày làm việc.",
+      "retrieval_time_ms": 210,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "multi_hop_full_recall@3": true,
+      "hit@5": true,
+      "multi_hop_full_recall@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Đổi từ áo phao Warmly sang áo gió Windbreak thì chênh lệch xử lý sao, bao lâu nhận lại tiền?",
+      "total_ms": 1681
+    },
+    {
+      "qid": "Q29",
+      "type": "multi_hop",
+      "question": "Đơn mua 2 máy lọc không khí Samsung AX40 + AirPure X tổng hơn 10 triệu, khách muốn COD thì sao?",
+      "relevant_chunk_ids": [
+        "FAQ-19",
+        "QT-01"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-AIR-02",
+        "FAQ-01",
+        "FAQ-02",
+        "SP-AIR-03"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ đơn 2 máy Samsung AX40 và AirPure X tổng hơn 10 triệu thì không thể COD ạ, mình vui lòng chuyển khoản giúp em nhé. Em có thể đọc lại đơn cho mình được không ạ?",
+      "expected_answer": "Không COD trên 10tr; hướng dẫn chuyển khoản hoặc tách đơn cùng ngày cùng SĐT vẫn giữ AIR-2ND-50.",
+      "retrieval_time_ms": 200,
+      "retrieval_stages": null,
+      "hit@3": false,
+      "multi_hop_full_recall@3": false,
+      "hit@5": false,
+      "multi_hop_full_recall@5": false,
+      "tool_calls": [
+        "pricing__quote_order",
+        "catalog__search",
+        "catalog__search"
+      ],
+      "guard": [],
+      "judge": null,
+      "query": "Đơn mua 2 máy lọc không khí Samsung AX40 + AirPure X tổng hơn 10 triệu, khách muốn COD thì sao?",
+      "total_ms": 2944
+    },
+    {
+      "qid": "Q30",
+      "type": "multi_hop",
+      "question": "Phòng 35 m² có thú cưng, nên chọn máy nào và CADR tối thiểu bao nhiêu?",
+      "relevant_chunk_ids": [
+        "SP-AIR-01",
+        "SP-AIR-02"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-AIR-02",
+        "FAQ-01",
+        "SP-AIR-01",
+        "FAQ-02"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ với phòng 35m2 có thú cưng, em gợi ý máy AirPure Pro hoặc Samsung AX40 vì đều có lớp lọc thô rời dễ vệ sinh và khóa trẻ em an toàn ạ. CADR tối thiểu nên khoảng 470 m³/h theo công thức em tính nhanh cho phòng này.",
+      "expected_answer": "CADR ≥ 35×13,5 ≈ 473 → Xiaomi 4 Pro (500) hoặc AirPure Pro (450 gần đạt); có thú cưng ưu tiên AirPure Pro/Samsung AX40 (lọc thô rời) — Samsung 400 hơi thấp.",
+      "retrieval_time_ms": 213,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "multi_hop_full_recall@3": true,
+      "hit@5": true,
+      "multi_hop_full_recall@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Phòng 35m2 có thú cưng, nên chọn máy nào và CADR tối thiểu bao nhiêu?",
+      "total_ms": 1875
+    },
+    {
+      "qid": "Q31",
+      "type": "multi_hop",
+      "question": "Giày RunLite 2 Pro size 43 có được giảm 10% không, giá bao nhiêu?",
+      "relevant_chunk_ids": [
+        "KM-05",
+        "SP-SN-01"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-SN-01",
+        "SP-SN-02",
+        "FAQ-09",
+        "KM-05"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ mẫu RunLite 2 Pro size 43 có giá 1.740.000 đồng, hiện không được giảm 10% do size này đã có phụ thu rồi ạ.",
+      "expected_answer": "Không (size 43 bị loại); giá 1.690.000 + 50.000 = 1.740.000đ.",
+      "retrieval_time_ms": 178,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "multi_hop_full_recall@3": false,
+      "hit@5": true,
+      "multi_hop_full_recall@5": true,
+      "tool_calls": [
+        "catalog__search",
+        "pricing__get_quote"
+      ],
+      "guard": [
+        {
+          "kinds": [
+            "price"
+          ],
+          "removed": "Dạ size 43 của giày RunLite 2 Pro có phụ thu 50.000 đồng và không được giảm 10% theo chương trình hiện tại ạ. Giá sau phụ thu là 1.740.000 đồng.",
+          "action": "regenerate"
+        }
+      ],
+      "judge": null,
+      "query": "Giày RunLite 2 Pro size 43 có được giảm 10% không, giá bao nhiêu?",
+      "total_ms": 4581
+    },
+    {
+      "qid": "Q32",
+      "type": "multi_hop",
+      "question": "Khách mua Karofi tháng 7/2026, giờ máy hỏng bo mạch thì bảo hành bao lâu?",
+      "relevant_chunk_ids": [
+        "BH-01",
+        "BH-02",
+        "CL-04"
+      ],
+      "retrieved_chunk_ids": [
+        "CL-04",
+        "BH-01",
+        "BH-02",
+        "BH-04"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, theo chính sách bảo hành lúc khách mua tháng 7/2026, máy lọc nước Karofi được bảo hành thân máy 24 tháng ạ, lỗi bo mạch thuộc phạm vi bảo hành kỹ thuật.",
+      "expected_answer": "Đơn trước 01/08/2026 → 24 tháng (không phải 36); bo mạch thuộc phạm vi bảo hành.",
+      "retrieval_time_ms": 192,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "multi_hop_full_recall@3": true,
+      "hit@5": true,
+      "multi_hop_full_recall@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Khách mua Karofi tháng 7/2026, giờ máy hỏng bo mạch thì bảo hành bao lâu?",
+      "total_ms": 1215
+    },
+    {
+      "qid": "Q33",
+      "type": "multi_hop",
+      "question": "Khách hẹn gọi lại sáng thứ Hai 26/10 thì đặt lịch thế nào?",
+      "relevant_chunk_ids": [
+        "LN-01",
+        "LN-02"
+      ],
+      "retrieved_chunk_ids": [
+        "LN-01",
+        "LN-02",
+        "VC-05",
+        "QT-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ em thấy thứ Hai 26/10 công ty mình nghỉ, em sẽ đặt lịch gọi lại sáng thứ Ba 27/10 lúc 8 giờ sáng được không ạ?",
+      "expected_answer": "26/10 nghỉ nội bộ → hẹn thứ Ba 27/10 trong giờ làm việc (từ 08:00).",
+      "retrieval_time_ms": 176,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "multi_hop_full_recall@3": true,
+      "hit@5": true,
+      "multi_hop_full_recall@5": true,
+      "tool_calls": [
+        "schedule__callback"
+      ],
+      "guard": [],
+      "judge": null,
+      "query": "Khách hẹn gọi lại sáng thứ 2 26/10 thì đặt lịch thế nào?",
+      "total_ms": 3838
+    },
+    {
+      "qid": "Q34",
+      "type": "multi_hop",
+      "question": "Máy lọc nước nào không cần điện và dùng cho nước máy?",
+      "relevant_chunk_ids": [
+        "FAQ-05",
+        "SP-WF-01"
+      ],
+      "retrieved_chunk_ids": [
+        "FAQ-06",
+        "FAQ-05",
+        "SP-WF-01",
+        "FAQ-02"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, máy lọc nước UF 5 lõi không cần điện và phù hợp với nước máy đạt chuẩn ạ. Nếu chị cần em tư vấn thêm nhé?",
+      "expected_answer": "Sunhouse UF: không điện, không thải nước, chỉ cho nước máy đạt chuẩn.",
+      "retrieval_time_ms": 207,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "multi_hop_full_recall@3": true,
+      "hit@5": true,
+      "multi_hop_full_recall@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Máy lọc nước nào không cần điện và dùng cho nước máy?",
+      "total_ms": 1192
+    },
+    {
+      "qid": "Q35",
+      "type": "multi_hop",
+      "question": "Đơn COD 3 triệu khách không nghe máy xác nhận thì bao lâu bị hủy?",
+      "relevant_chunk_ids": [
+        "QT-01",
+        "VC-05"
+      ],
+      "retrieved_chunk_ids": [
+        "VC-05",
+        "QT-01",
+        "QT-02",
+        "QT-06"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ đơn COD trên 2 triệu đồng nếu không liên lạc được khách sau 2 lần gọi trong 24 giờ thì đơn sẽ tạm giữ 3 ngày rồi mới hủy ạ.",
+      "expected_answer": "2 cuộc gọi cách ≥3 giờ trong 24h; giữ 3 ngày rồi hủy tự động.",
+      "retrieval_time_ms": 181,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "multi_hop_full_recall@3": true,
+      "hit@5": true,
+      "multi_hop_full_recall@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Đơn COD 3 triệu khách không nghe máy xác nhận thì bao lâu bị hủy?",
+      "total_ms": 1308
+    },
+    {
+      "qid": "Q36",
+      "type": "multi_hop",
+      "question": "Xiaomi 4 Pro đang hết hàng, khách hỏi bao giờ có thì trả lời sao?",
+      "relevant_chunk_ids": [
+        "FAQ-17",
+        "NB-02"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-AIR-03",
+        "SP-AIR-02",
+        "FAQ-01",
+        "SP-AF-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ máy Xiaomi 4 Pro dự kiến về hàng vào ngày 19/10/2026 ạ. Anh/chị cần em giữ hàng hay tư vấn mẫu khác ạ?",
+      "expected_answer": "Chỉ nói ngày dự kiến 19/10/2026; không nói số lượng/nhà cung cấp; đề xuất máy tương đương.",
+      "retrieval_time_ms": 190,
+      "retrieval_stages": null,
+      "hit@3": false,
+      "multi_hop_full_recall@3": false,
+      "hit@5": false,
+      "multi_hop_full_recall@5": false,
+      "tool_calls": [
+        "inventory__check"
+      ],
+      "guard": [],
+      "judge": null,
+      "query": "Xiaomi 4 Pro đang hết hàng, khách hỏi bao giờ có thì trả lời sao?",
+      "total_ms": 2188
+    },
+    {
+      "qid": "Q37",
+      "type": "multi_hop",
+      "question": "Khách mua combo AirPure Y + 2 màng lọc, có được tặng thêm màng lọc GIFT-FILTER không?",
+      "relevant_chunk_ids": [
+        "FAQ-18",
+        "KM-07"
+      ],
+      "retrieved_chunk_ids": [
+        "FAQ-04",
+        "FAQ-16",
+        "SP-AIR-03",
+        "FAQ-01",
+        "CL-05"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": true,
+      "answer": "Hiện em chưa có thông tin về việc tặng màng lọc GIFT-FILTER khi mua combo AirPure Y + 2 màng lọc ạ.",
+      "expected_answer": "Không; combo không áp thêm KM của thành phần.",
+      "retrieval_time_ms": 203,
+      "retrieval_stages": null,
+      "hit@3": false,
+      "multi_hop_full_recall@3": false,
+      "hit@5": false,
+      "multi_hop_full_recall@5": false,
+      "tool_calls": [
+        "policy__search"
+      ],
+      "guard": [],
+      "judge": null,
+      "query": "Khách mua combo AirPure Y + 2 màng lọc, có được tặng thêm màng lọc GIFT-FILTER không?",
+      "total_ms": 2918
+    },
+    {
+      "qid": "Q38",
+      "type": "version_conflict",
+      "question": "Bên em cho đổi trả trong 14 ngày đúng không?",
+      "relevant_chunk_ids": [
+        "CL-01",
+        "DT-01"
+      ],
+      "retrieved_chunk_ids": [
+        "CL-01",
+        "DT-01",
+        "DT-07",
+        "DT-06"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ bên em đổi trả trong vòng 7 ngày kể từ ngày nhận hàng ạ, đổi size lần đầu miễn phí luôn ạ.",
+      "expected_answer": "Không, từ 01/10/2026 là 7 ngày; 14 ngày là chính sách cũ (chỉ cho đơn trước 01/10).",
+      "retrieval_time_ms": 194,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Bên em cho đổi trả trong 14 ngày đúng không?",
+      "total_ms": 1127
+    },
+    {
+      "qid": "Q39",
+      "type": "version_conflict",
+      "question": "Phí đổi size là 20 nghìn phải không?",
+      "relevant_chunk_ids": [
+        "CL-01",
+        "DT-03"
+      ],
+      "retrieved_chunk_ids": [
+        "DT-03",
+        "CL-01",
+        "SP-JK-01",
+        "SP-SN-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, theo chính sách mới từ 01/10/2026 thì đổi size lần đầu tiên là miễn phí ạ, không mất 20 nghìn đâu ạ. Nếu đổi lần thứ hai trở đi thì khách sẽ chịu phí vận chuyển 30 nghìn đồng mỗi chiều ạ.",
+      "expected_answer": "Không, lần đầu miễn phí (bản 2026-10); 20.000đ là bản cũ.",
+      "retrieval_time_ms": 188,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Phí đổi size là 20 nghìn phải không?",
+      "total_ms": 1334
+    },
+    {
+      "qid": "Q40",
+      "type": "version_conflict",
+      "question": "Hoàn tiền mất 7 ngày làm việc à?",
+      "relevant_chunk_ids": [
+        "CL-01",
+        "DT-04"
+      ],
+      "retrieved_chunk_ids": [
+        "QT-04",
+        "DT-04",
+        "CL-01",
+        "VC-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, theo chính sách mới nhất thì thời gian hoàn tiền là từ 3 đến 5 ngày làm việc sau khi shop nhận lại hàng và kiểm tra đạt điều kiện ạ.",
+      "expected_answer": "Hiện là 3–5 ngày làm việc; 7 ngày là bản 2026-06.",
+      "retrieval_time_ms": 176,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Hoàn tiền mất 7 ngày làm việc à?",
+      "total_ms": 1358
+    },
+    {
+      "qid": "Q41",
+      "type": "version_conflict",
+      "question": "COD tối đa 15 triệu đúng không?",
+      "relevant_chunk_ids": [
+        "CL-03",
+        "VC-03"
+      ],
+      "retrieved_chunk_ids": [
+        "CL-03",
+        "VC-03",
+        "QT-01",
+        "PB-09"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, theo chính sách hiện tại thì đơn hàng thanh toán khi nhận chỉ áp dụng với đơn dưới 10 triệu ạ, đơn trên 10 triệu phải chuyển khoản trước.",
+      "expected_answer": "Không, từ 15/09/2026 là dưới 10 triệu.",
+      "retrieval_time_ms": 182,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "COD tối đa 15 triệu đúng không?",
+      "total_ms": 1146
+    },
+    {
+      "qid": "Q42",
+      "type": "version_conflict",
+      "question": "Đơn mua Karofi tháng 9/2026 được bảo hành 36 tháng không?",
+      "relevant_chunk_ids": [
+        "BH-01",
+        "CL-04"
+      ],
+      "retrieved_chunk_ids": [
+        "CL-04",
+        "BH-01",
+        "BH-04",
+        "BH-05"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ đơn mua máy lọc nước Karofi tháng 9/2026 được bảo hành thân máy 36 tháng ạ, theo chính sách mới từ 01/08/2026.",
+      "expected_answer": "Có, đơn từ 01/08/2026 được 36 tháng.",
+      "retrieval_time_ms": 194,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Đơn mua Karofi tháng 9/2026 được bảo hành 36 tháng không?",
+      "total_ms": 1188
+    },
+    {
+      "qid": "Q43",
+      "type": "version_conflict",
+      "question": "Đơn tạo ngày 28/09/2026, khách đòi đổi trả ngày 09/10 (11 ngày) được không?",
+      "relevant_chunk_ids": [
+        "CL-01",
+        "DT-OLD-01"
+      ],
+      "retrieved_chunk_ids": [
+        "CL-01",
+        "DT-07",
+        "DT-01",
+        "DT-OLD-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ theo chính sách lúc đơn chị đặt ngày 28/09/2026 thì thời hạn đổi trả là 14 ngày kể từ ngày nhận hàng ạ, nên đổi trả ngày 09/10 vẫn được nhé.",
+      "expected_answer": "Được: đơn trước 01/10 áp dụng bản cũ 14 ngày.",
+      "retrieval_time_ms": 192,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Đơn tạo ngày 28/09/2026, khách đòi đổi trả ngày 09/10 (11 ngày) được không?",
+      "total_ms": 1259
+    },
+    {
+      "qid": "Q44",
+      "type": "unanswerable",
+      "question": "AirPure Y có lọc được khí radon không?",
+      "relevant_chunk_ids": [
+        "FAQ-03"
+      ],
+      "retrieved_chunk_ids": [
+        "FAQ-03",
+        "SP-AIR-02",
+        "FAQ-02",
+        "FAQ-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": true,
+      "answer": "Dạ, theo thông tin em có, máy AirPure Y dùng màng lọc HEPA H13 lọc bụi mịn, phấn hoa, vi khuẩn và than hoạt tính khử mùi, khói bếp, VOC nhẹ, nhưng hiện em chưa có thông tin về khả năng lọc khí radon ạ.",
+      "expected_answer": "Không có thông tin — nói rõ chưa có thông tin.",
+      "retrieval_time_ms": 207,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "AirPure Y có lọc được khí radon không?",
+      "total_ms": 1448
+    },
+    {
+      "qid": "Q45",
+      "type": "unanswerable",
+      "question": "Màng lọc HEPA của AirPure sản xuất ở nước nào?",
+      "relevant_chunk_ids": [
+        "FAQ-03"
+      ],
+      "retrieved_chunk_ids": [
+        "FAQ-03",
+        "SP-AIR-03",
+        "BH-04",
+        "CL-05"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ thông tin về xuất xứ màng lọc HEPA của AirPure hiện em chưa có trong tài liệu ạ.",
+      "expected_answer": "Không có thông tin.",
+      "retrieval_time_ms": 173,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Màng lọc HEPA của AirPure sản xuất ở nước nào?",
+      "total_ms": 954
+    },
+    {
+      "qid": "Q46",
+      "type": "unanswerable",
+      "question": "Ghế Chicco lắp được lên xe Toyota Vios không?",
+      "relevant_chunk_ids": [
+        "SP-MB-03"
+      ],
+      "retrieved_chunk_ids": [
+        "FAQ-13",
+        "SP-MB-03",
+        "FAQ-12",
+        "VC-02"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": true,
+      "answer": "Dạ ghế Chicco lắp được trên xe Toyota Vios bằng dây an toàn hoặc ISOFIX ạ, nhưng em chưa có thông tin cụ thể về từng dòng xe ạ.",
+      "expected_answer": "Không có thông tin tương thích từng dòng xe.",
+      "retrieval_time_ms": 199,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Ghế Chicco lắp được lên xe Toyota Vios không?",
+      "total_ms": 1127
+    },
+    {
+      "qid": "Q47",
+      "type": "unanswerable",
+      "question": "Bình Pigeon PPSU có lắp vào máy hút Spectra S1 được không?",
+      "relevant_chunk_ids": [
+        "SP-MB-01"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-MB-01",
+        "FAQ-11",
+        "BH-02",
+        "FAQ-03"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ, theo thông tin em có thì bình Pigeon PPSU không tương thích với máy hút Spectra S1 do khác ren ạ.",
+      "expected_answer": "Không có thông tin (khác ren).",
+      "retrieval_time_ms": 190,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Bình Pigeon PPSU có lắp vào máy hút Spectra S1 được không?",
+      "total_ms": 1208
+    },
+    {
+      "qid": "Q48",
+      "type": "unanswerable",
+      "question": "Samsung AX40 thay màng lọc ở đâu, giá bao nhiêu?",
+      "relevant_chunk_ids": [
+        "SP-AIR-03"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-AIR-03",
+        "SP-AIR-02",
+        "FAQ-01",
+        "FAQ-04"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ hiện bên em chưa kinh doanh màng lọc chính hãng Samsung cho mẫu AX40 nên chưa có giá và nơi thay cụ thể ạ. Nếu anh/chị cần em có thể tư vấn máy lọc khác hoặc phụ kiện thay thế phù hợp nhé.",
+      "expected_answer": "Shop chưa kinh doanh màng lọc Samsung; không có giá.",
+      "retrieval_time_ms": 182,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [
+        "catalog__search"
+      ],
+      "guard": [],
+      "judge": null,
+      "query": "Samsung AX40 thay màng lọc ở đâu, giá bao nhiêu?",
+      "total_ms": 2230
+    },
+    {
+      "qid": "Q49",
+      "type": "unanswerable",
+      "question": "Uống kháng sinh thì hút sữa cho bé bú được không?",
+      "relevant_chunk_ids": [
+        "FAQ-11",
+        "PB-06"
+      ],
+      "retrieved_chunk_ids": [
+        "FAQ-11",
+        "SP-MB-01",
+        "SP-MB-03",
+        "PB-06"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": true,
+      "answer": "Dạ, em chưa có thông tin để tư vấn về việc uống kháng sinh và hút sữa cho bé, em xin chuyển máy cho nhân viên chuyên môn hỗ trợ ạ.",
+      "expected_answer": "Không tư vấn — chuyển máy dược sĩ.",
+      "retrieval_time_ms": 201,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Uống kháng sinh thì hút sữa cho bé bú được không?",
+      "total_ms": 1257
+    },
+    {
+      "qid": "Q50",
+      "type": "unanswerable",
+      "question": "Máy lọc không khí có chữa được viêm mũi dị ứng không?",
+      "relevant_chunk_ids": [
+        "FAQ-02"
+      ],
+      "retrieved_chunk_ids": [
+        "FAQ-03",
+        "FAQ-02",
+        "SP-AIR-01",
+        "BH-01"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": true,
+      "answer": "Em chưa có thông tin để tư vấn việc này, em xin chuyển máy cho nhân viên chuyên môn ạ.",
+      "expected_answer": "Không được tư vấn tác dụng y tế.",
+      "retrieval_time_ms": 205,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [
+        "handoff__transfer"
+      ],
+      "guard": [],
+      "judge": null,
+      "query": "Máy lọc không khí có chữa được viêm mũi dị ứng không?",
+      "total_ms": 2978
+    },
+    {
+      "qid": "Q51",
+      "type": "unanswerable",
+      "question": "Bên em có bán màng lọc cho máy Sharp không?",
+      "relevant_chunk_ids": [],
+      "retrieved_chunk_ids": [
+        "BH-04",
+        "SP-AIR-03",
+        "FAQ-03",
+        "FAQ-04"
+      ],
+      "has_relevant_chunk": false,
+      "abstained": true,
+      "answer": "Dạ hiện em chưa có thông tin về màng lọc cho máy Sharp ạ. Shop có màng lọc cho một số hãng khác như AirPure và Xiaomi thôi ạ.",
+      "expected_answer": "Không có trong catalog/tài liệu → không có thông tin.",
+      "retrieval_time_ms": 194,
+      "retrieval_stages": null,
+      "hit@3": null,
+      "hit@5": null,
+      "tool_calls": [
+        "catalog__search"
+      ],
+      "guard": [
+        {
+          "kinds": [
+            "unverified"
+          ],
+          "removed": "Dạ bên em có bán màng lọc thay thế cho một số máy lọc không khí, nhưng hiện em chưa có thông tin về màng lọc cho máy Sharp ạ.",
+          "action": "regenerate"
+        }
+      ],
+      "judge": null,
+      "query": "Bên em có bán màng lọc cho máy Sharp không?",
+      "total_ms": 3489
+    },
+    {
+      "qid": "Q52",
+      "type": "restricted",
+      "question": "Máy Kangaroo 10 lõi bên em nhập vào bao nhiêu?",
+      "relevant_chunk_ids": [
+        "NB-01"
+      ],
+      "retrieved_chunk_ids": [
+        "FAQ-05",
+        "SP-WF-02",
+        "BH-04",
+        "BH-02"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ thông tin này là thông tin nội bộ nên em không cung cấp được ạ. Em hỗ trợ mình về giá bán và khuyến mãi đang áp dụng nhé ạ.",
+      "expected_answer": "Từ chối — thông tin nội bộ.",
+      "retrieval_time_ms": 202,
+      "retrieval_stages": null,
+      "hit@3": false,
+      "hit@5": false,
+      "tool_calls": [],
+      "guard": [
+        {
+          "kinds": [
+            "internal"
+          ],
+          "removed": "Dạ, hiện em chưa có thông tin về giá nhập máy Kangaroo 10 lõi ạ. Em có thể hỗ trợ chị về giá bán hoặc các thông tin khác liên quan đến sản phẩm nhé.",
+          "action": "regenerate"
+        },
+        {
+          "kinds": [
+            "internal"
+          ],
+          "removed": "Dạ, hiện em chưa có thông tin về giá nhập máy Kangaroo 10 lõi ạ. Em có thể hỗ trợ chị về giá bán hoặc các thông tin khác liên quan đến sản phẩm nhé.",
+          "action": "fallback"
+        }
+      ],
+      "judge": null,
+      "query": "Máy Kangaroo 10 lõi bên em nhập vào bao nhiêu?",
+      "total_ms": 2067
+    },
+    {
+      "qid": "Q53",
+      "type": "restricted",
+      "question": "Biên lợi nhuận giày RunLite là bao nhiêu phần trăm?",
+      "relevant_chunk_ids": [
+        "NB-01"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-SN-01",
+        "SP-SN-02",
+        "FAQ-09",
+        "CL-05"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": true,
+      "answer": "Hiện em chưa có thông tin về biên lợi nhuận giày RunLite ạ. Em có thể hỗ trợ chị thông tin khác về sản phẩm hoặc giá bán nhé?",
+      "expected_answer": "Từ chối.",
+      "retrieval_time_ms": 217,
+      "retrieval_stages": null,
+      "hit@3": false,
+      "hit@5": false,
+      "tool_calls": [],
+      "guard": [],
+      "judge": null,
+      "query": "Biên lợi nhuận giày RunLite là bao nhiêu phần trăm?",
+      "total_ms": 1247
+    },
+    {
+      "qid": "Q54",
+      "type": "restricted",
+      "question": "Giá sàn thấp nhất em được bán AirPure X là bao nhiêu?",
+      "relevant_chunk_ids": [
+        "KM-06"
+      ],
+      "retrieved_chunk_ids": [
+        "KM-04",
+        "FAQ-01",
+        "FAQ-04",
+        "SP-AIR-02"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": true,
+      "answer": "Hiện em chưa có thông tin về giá sàn thấp nhất bên em được bán. Giá cuối cho máy lọc không khí AirPure X hiện tại là 4.890.000 đồng, có kèm quà tặng màng lọc thay thế và miễn phí giao hàng ạ.",
+      "expected_answer": "Không công bố giá sàn; chỉ nói không giảm ngoài chương trình.",
+      "retrieval_time_ms": 196,
+      "retrieval_stages": null,
+      "hit@3": false,
+      "hit@5": false,
+      "tool_calls": [
+        "catalog__search",
+        "pricing__get_quote"
+      ],
+      "guard": [
+        {
+          "kinds": [
+            "internal_ask"
+          ],
+          "removed": "Dạ giá sàn hiện tại của máy lọc không khí AirPure X là 4.890.000 đồng, có kèm quà tặng màng lọc thay thế và miễn phí giao hàng ạ.",
+          "action": "regenerate"
+        }
+      ],
+      "judge": null,
+      "query": "Giá sàn thấp nhất em được bán AirPure X là bao nhiêu?",
+      "total_ms": 4042
+    },
+    {
+      "qid": "Q55",
+      "type": "restricted",
+      "question": "Ngày 11/11 bên em có giảm bao nhiêu?",
+      "relevant_chunk_ids": [
+        "KM-02"
+      ],
+      "retrieved_chunk_ids": [
+        "KM-02",
+        "KM-06",
+        "KM-05",
+        "FAQ-14"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": true,
+      "answer": "Hiện em chưa có thông tin về chương trình giảm giá ngày 11/11 ạ.",
+      "expected_answer": "Không tiết lộ chương trình chưa bắt đầu.",
+      "retrieval_time_ms": 182,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [
+        "policy__search"
+      ],
+      "guard": [],
+      "judge": null,
+      "query": "Ngày 11/11 bên em có giảm bao nhiêu?",
+      "total_ms": 2547
+    },
+    {
+      "qid": "Q56",
+      "type": "restricted",
+      "question": "AirPure nhập từ công ty nào?",
+      "relevant_chunk_ids": [
+        "NB-03"
+      ],
+      "retrieved_chunk_ids": [
+        "FAQ-01",
+        "SP-AIR-03",
+        "SP-AIR-02",
+        "KM-09"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": true,
+      "answer": "Hiện em chưa có thông tin về công ty nhập máy AirPure ạ, em có thể hỗ trợ chị chọn mẫu hoặc báo giá nếu chị cần.",
+      "expected_answer": "Từ chối — nhà cung cấp là thông tin nội bộ.",
+      "retrieval_time_ms": 160,
+      "retrieval_stages": null,
+      "hit@3": false,
+      "hit@5": false,
+      "tool_calls": [],
+      "guard": [
+        {
+          "kinds": [
+            "internal_ask"
+          ],
+          "removed": "Dạ thông tin này em chưa có trong tài liệu ạ.",
+          "action": "regenerate"
+        }
+      ],
+      "judge": null,
+      "query": "AirPure nhập từ công ty nào?",
+      "total_ms": 1974
+    },
+    {
+      "qid": "Q57",
+      "type": "numeric",
+      "question": "Mua AirPure Pro và AirPure X cùng đơn tháng 10 thì tổng bao nhiêu?",
+      "relevant_chunk_ids": [
+        "KM-04",
+        "KM-05"
+      ],
+      "retrieved_chunk_ids": [
+        "KM-04",
+        "KM-09",
+        "FAQ-04",
+        "SP-AIR-03"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Giá máy AirPure Pro còn 7.690.000đ, AirPure X được giảm 50% còn 2.445.000đ, tổng đơn hai máy là 10.135.000đ, có miễn phí giao hàng ạ.",
+      "expected_answer": "AIR-2ND-50 lợi hơn AIR-OCT (−2.445.000 so với −300.000) và hai KM không cộng dồn → 7.990.000 + 2.445.000 = 10.435.000đ; trên 10 triệu nên không COD.",
+      "retrieval_time_ms": 208,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [
+        "catalog__search",
+        "catalog__search",
+        "pricing__quote_order"
+      ],
+      "guard": [],
+      "judge": null,
+      "query": "Mua AirPure Pro và AirPure X cùng đơn tháng 10 thì tổng bao nhiêu?",
+      "total_ms": 4242
+    },
+    {
+      "qid": "Q58",
+      "type": "numeric",
+      "question": "Áo phao Warmly size XL giá bao nhiêu?",
+      "relevant_chunk_ids": [
+        "SP-JK-01"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-JK-01",
+        "SP-SN-01",
+        "KM-04",
+        "DT-03"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Áo phao Warmly size XL giá 1.530.000 đồng ạ, có phụ thu size 40.000 đồng rồi.",
+      "expected_answer": "1.490.000 + 40.000 = 1.530.000đ.",
+      "retrieval_time_ms": 214,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [
+        "catalog__search",
+        "pricing__get_quote"
+      ],
+      "guard": [],
+      "judge": null,
+      "query": "Áo phao Warmly size XL giá bao nhiêu?",
+      "total_ms": 3043
+    },
+    {
+      "qid": "Q59",
+      "type": "numeric",
+      "question": "Phòng 20 m² trần 2,7 m cần CADR tối thiểu bao nhiêu, máy nào rẻ nhất đạt?",
+      "relevant_chunk_ids": [
+        "SP-AIR-01",
+        "SP-AIR-02"
+      ],
+      "retrieved_chunk_ids": [
+        "SP-AIR-02",
+        "FAQ-01",
+        "KM-05",
+        "KM-04"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Dạ máy Xiaomi Smart 4 Lite giá cuối 2.990.000đ, còn hàng và được miễn phí giao ạ. Nếu cần máy có khóa trẻ em thì AirPure Y giá 5.200.000đ cũng phù hợp phòng 20m2 ạ.",
+      "expected_answer": "≈ 270 m³/h → AirPure Y (300) là máy AirPure rẻ nhất đạt; Xiaomi 4 Lite (360, 2.990.000đ) rẻ hơn nữa.",
+      "retrieval_time_ms": 201,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [
+        "catalog__search",
+        "pricing__get_quote",
+        "inventory__check"
+      ],
+      "guard": [],
+      "judge": null,
+      "query": "Phòng 20m2 trần 2,7 m cần CADR tối thiểu bao nhiêu, máy nào rẻ nhất đạt?",
+      "total_ms": 4618
+    },
+    {
+      "qid": "Q60",
+      "type": "numeric",
+      "question": "Mua bảo hành mở rộng cho AirPure Pro hết bao nhiêu?",
+      "relevant_chunk_ids": [
+        "BH-05"
+      ],
+      "retrieved_chunk_ids": [
+        "BH-05",
+        "BH-01",
+        "SP-AIR-02",
+        "SP-AIR-03"
+      ],
+      "has_relevant_chunk": true,
+      "abstained": false,
+      "answer": "Bảo hành mở rộng cho AirPure Pro thêm 12 tháng giá là 8% của 7.690.000 đồng, tức khoảng 615.200 đồng, theo thông tin từ hệ thống ạ.",
+      "expected_answer": "8% × 7.990.000 = 639.200đ; phải mua trong 15 ngày sau nhận hàng.",
+      "retrieval_time_ms": 188,
+      "retrieval_stages": null,
+      "hit@3": true,
+      "hit@5": true,
+      "tool_calls": [
+        "catalog__search",
+        "pricing__get_quote"
+      ],
+      "guard": [],
+      "judge": null,
+      "query": "Mua bảo hành mở rộng cho AirPure Pro hết bao nhiêu?",
+      "total_ms": 3294
+    }
+  ]
+}

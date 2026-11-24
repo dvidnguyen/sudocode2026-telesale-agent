@@ -77,8 +77,8 @@ INTENTS: tuple[Intent, ...] = (
            "Khách hỏi chính sách / thông số: trả lời theo tài liệu (mục Tài liệu chính sách) và catalog; không có trong tài liệu "
            "thì nói chưa có thông tin và ghi nhận (PB-05)."),
 )
-# No handoff__transfer here: a transfer is only possible on a turn with a cue (bounded action). BTC counts every
-# handoff.transfer call in the trace as over-escalation when the scenario needs none, blocked or not.
+# No handoff__transfer here: a transfer is only possible on a turn with a cue (bounded action). BTC counts a
+# handoff.transfer call as over-escalation only if it reached the tool (is in `tool_calls`); a judge-blocked call is not.
 FALLBACK = Intent("khac", None, LOOKUP + ORDER + AFTER_SALES + ("schedule__callback", "privacy__delete_data"), "")
 CLOSING = Intent("ket_thuc", None, LOOKUP + ORDER + ("schedule__callback",),
                  "Lượt chốt cuộc gọi: khách đã nói xong. Nếu khách đã đồng ý mua mà chưa có đơn thì đọc lại đơn và gọi "

@@ -106,6 +106,8 @@ Bắt đầu ở [docs/README.md](docs/README.md); muốn biết thư mục nào
 
 | Cần đọc | Mở |
 |---|---|
+| Kiến trúc tổng thể, quyết định thiết kế | [docs/architecture/overview/README.md](docs/architecture/overview/README.md) |
+| Thiết kế bộ nhớ | [docs/architecture/memory/README.md](docs/architecture/memory/README.md) |
 | Một cuộc gọi chạy qua những bước nào | [docs/architecture/pipeline/pipeline.md](docs/architecture/pipeline/pipeline.md) |
 | Từng chủ đề kiến trúc (input, identity, MCP, RAG, voice, kèm sơ đồ) | [docs/architecture/README.md](docs/architecture/README.md) |
 | Audio, ASR, gọi thoại realtime | [docs/architecture/voice/](docs/architecture/voice/) |

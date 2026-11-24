@@ -222,6 +222,11 @@ def brief_block(brief: dict | None, customer: Customer | None) -> str:
     known = [_fact(k, v["value"]) for k, v in facts.items() if not v.get("stale")]
     if known:
         lines.append("- Khách đã cho biết: " + "; ".join(known) + ".")
+    stale = [f"{_fact(k, v['value'])} (ghi ngày {v.get('observed_at')})" for k, v in facts.items() if v.get("stale")]
+    if stale:
+        lines.append("- Ghi đã lâu, cần xác nhận lại một lần trước khi dùng: " + "; ".join(stale) + ". Nói lại giá trị cũ "
+                     "và hỏi khách còn đúng không (ví dụ \"em vẫn giao về địa chỉ cũ … đúng không ạ?\"), không hỏi mở. "
+                     "Khách báo đã đổi thì mới xin thông tin mới.")
     products = brief.get("products_advised") or []
     if any(p.get("reason") for p in products):
         lines.append("- Sản phẩm khách đang cân nhắc (xếp theo khả năng chọn, mẫu đầu là mẫu khách nghiêng về nhất):")

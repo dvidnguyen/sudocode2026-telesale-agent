@@ -43,6 +43,12 @@ def test_claims_from_tools_price_promo_stock_and_policy():
                       "warranty_months": 24, "delivery_days": 2}
 
 
+def test_price_read_out_in_words_is_a_claim():
+    reply = "Dạ AirPure Y giá 5 triệu 200 nghìn đồng, niêm yết 5 triệu 500 nghìn ạ."
+    claims = {c["field"]: c["value"] for c in observe.claims_from_tools(reply, [("pricing__get_quote", {}, QUOTE)])}
+    assert claims["price_vnd"] == 5200000 and claims["list_price_vnd"] == 5500000
+
+
 def test_promo_active_means_a_price_cut():
     cut = {**QUOTE, "final_price_vnd": 4390000, "applied_promos": [{"promo_code": "AP-SEP", "type": "fixed", "discount_vnd": 500000}]}
     claims = {c["field"]: c["value"] for c in observe.claims_from_tools(

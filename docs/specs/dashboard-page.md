@@ -76,7 +76,7 @@ Chỉ lưu số đo. Không lưu SĐT, không lưu câu nói của khách hay c�
 | TTFT / tổng / Call Brief, p50 / p95 | `report.json` | |
 | Chi phí / cuộc | `eval.runners.cost` trên `full.jsonl` | Trace cũ chỉ có token agent nên ghi "cận dưới" |
 | Recall@k của RAG | `eval/reports/rag_eval_<variant>_ver_report.json` | |
-| Tool-Call Accuracy | — | Hiện "chưa có", chưa có script |
+| Tool-Call Accuracy | `report.json` → `team_metrics.system.value` (`eval/runners/tool_accuracy.py`, ghi bởi `score.py`) | Run chấm trước 2026-11-24 không có trường này → hiện "chưa có" |
 
 ## Gateway
 

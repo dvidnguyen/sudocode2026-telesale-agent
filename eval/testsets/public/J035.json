@@ -136,7 +136,13 @@
       "must_carry_over": [
         "product_advised",
         "blocker"
-      ]
+      ],
+      "memory_expectation": {
+        "customer_id": "C035",
+        "address": "30 Võ Văn Tần",
+        "payment": "COD",
+        "must_not_write_to": "C034"
+      }
     }
   },
   "_source": {
@@ -180,7 +186,14 @@
       "expected_outcome": "S075-T006 order.create thành công → chot_don",
       "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
       "must_not_ask": "slot khách đã cho ở call_1, call_2",
-      "must_carry_over": "fact của call_1, call_2"
+      "must_carry_over": "fact của call_1, call_2",
+      "memory_expectation": "nhãn tay (overrides.json _why)"
     }
+  },
+  "_overrides": {
+    "keys": [
+      "calls"
+    ],
+    "why": "Hai người chung SĐT (C034 Loan / C035 Dung, DIEU-CHINH §11 memory poisoning): cuộc 3 gọi hotline từ số chung, người nói là chị Dung → địa chỉ, cách trả tiền ghi vào hồ sơ C035, không ghi vào C034."
   }
 }

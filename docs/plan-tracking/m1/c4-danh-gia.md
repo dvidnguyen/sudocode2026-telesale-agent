@@ -2,7 +2,7 @@
 
 Tiêu chí 4 (15%): script chạy được và tái lập được, bộ test đa phiên có ca khó, đủ 5 chỉ số M1, baseline không bộ nhớ, phân tích lỗi nghiêm túc. Đề: không có baseline thì mất phần lớn hạng mục 4; số liệu không tái lập bằng code coi như không có.
 
-**Trạng thái (2026-11-22):** đủ khung M1; **chưa có lượt đo báo cáo chính thức**. Vòng 1 trên public (115 journey) đã chạy hai lượt nhưng chưa đóng băng (J093 / J094 còn dao động, Total p95 8,12 s); lượt báo cáo chờ tập `report_v1` ([cách chạy đánh giá](../../eval/how-to-run.md)). Chi tiết vòng 1: [../../eval/reports/2026-11-22/round1-public-2026-11-22.md](../../eval/reports/2026-11-22/round1-public-2026-11-22.md).
+**Trạng thái (2026-11-22):** đủ khung M1; **chưa có lượt đo báo cáo chính thức**. Vòng 1 trên public (115 journey) đã chạy hai lượt nhưng chưa đóng băng (J093 / J094 còn dao động, Total p95 8,12 s); lượt báo cáo chạy trên `private_v2` (40 kịch bản; đã chạy ở các vòng sửa 15–16/11 nên ghi rõ là tập đã dùng, không phải số độc lập) ([cách chạy đánh giá](../../eval/how-to-run.md)). Chi tiết vòng 1: [../../eval/reports/2026-11-22/round1-public-2026-11-22.md](../../eval/reports/2026-11-22/round1-public-2026-11-22.md).
 
 BTC chỉ cần từ team: `python run_eval.py --scenarios <dir> --config full|baseline_no_memory --out trace.jsonl` và file trace đúng `trace_log.schema.json`; mọi con số do `eval/reference_eval.py` của BTC tính.
 
@@ -65,7 +65,7 @@ Nhãn đã sửa sau vòng 0 (`overrides.json`, mục `_why`): J057 c2 bỏ bắ
 4. [x] Chạy hai cấu hình và chấm: `eval/runners/score.py` gọi `reference_eval.py`, in `report.md`.
 5. [x] Phân tích lỗi: 12 ca trên, E1–E17 trong [c2-harness.md](c2-harness.md).
 6. [~] Metric riêng: chi phí xong; chuyển máy thừa do `reference_eval.py` đếm; số lần gọi LLM mỗi lượt chưa có.
-7. [~] Lượt đo sạch: chờ `report_v1` ([cách chạy đánh giá](../../eval/how-to-run.md)).
+7. [ ] Lượt đo báo cáo: chạy trên `private_v2`, `--parallel 1`, ghi chú tập đã dùng ([cách chạy đánh giá](../../eval/how-to-run.md)).
 8. [x] Bộ test thứ hai (`public`, `private_*`): đã có.
 
 ## Quy ước dev / test (chốt 2026-11-09, tên tập đã đổi 2026-11-21)

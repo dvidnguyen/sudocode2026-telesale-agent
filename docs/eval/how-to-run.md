@@ -10,8 +10,8 @@ Vai trò ghi ở `eval/testsets/protocol.json`, khớp theo mã băm nội dung.
 |---|---|---|---|
 | `public` | 114 journey (đã gộp thêm 23 journey 2026-11-21) | sửa | Đọc từng ca, sửa agent theo đó |
 | `private_v1` | 30 | đã dùng | Mốc so sánh cũ (trước là `test_v1`); chạy hơn 9 vòng nên không phải số độc lập |
-| `private_v2` | 40 | đã dùng | Như trên (trước là `test_v1_1`) |
-| `report_v1` | ~40 journey khách mới | báo cáo (chưa sinh) | Một lượt đo chính thức, chỉ đọc số tổng. Draft J207–J246 đã duyệt, chưa sinh phiên |
+| `private_v2` | 40 | đã dùng | **Tập chạy lượt báo cáo chính thức** (quyết định 2026-11-24). Trước là `test_v1_1`, đã chạy ở các vòng sửa 15–16/11: khi trình bày ghi rõ "tập đã dùng" |
+| `report_v1` | ~40 journey khách mới | không làm | Bỏ (2026-11-24): BTC chấm trên bộ test ẩn của BTC, tập báo cáo riêng chỉ là quy tắc nội bộ. Draft J207–J246 giữ lại, không sinh phiên |
 
 Kịch bản dựng từ hội thoại sinh bằng `python -m eval.testsets.build_from_dev`; kiểm chuẩn BTC bằng `python -m eval.testsets.standard -v` (phải 0 error) và độ phủ loại ca bằng `python -m eval.testsets.coverage`. Chi tiết sinh dữ liệu: [../data-simulator/generation-plan.md](../data-simulator/generation-plan.md).
 

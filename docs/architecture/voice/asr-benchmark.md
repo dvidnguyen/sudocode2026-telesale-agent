@@ -7,9 +7,11 @@
 
 Số liệu dưới đây là của nhóm held-out / ca khó, tức các phiên không dùng để tinh chỉnh. Cả hai model chạy qua `core.asr`; PhoWhisper dùng adapter đã sửa (cắt đoạn 30 s, `device=auto`).
 
+> **Lưu ý 2026-11-24:** mặc định hiện tại là Whisper Turbo + prompt theo domain (PR 54). Mục 1c là số ngày 21/11, không ghi có dùng prompt; bản chạy 22/11 (`reports/asr/comparison_results.json`) cho Turbo WER 13,35%, entity 91,49%. Cần đo lại đúng cấu hình đang chạy rồi mới kết luận ([checklist M2](../../plan-tracking/m2/README.md), nhóm 8).
+
 ## 1c. Đánh Giá Toàn Diện: `vinai/PhoWhisper-small` vs `openai/whisper-large-v3-turbo` (Cập nhật 2026-11-21)
 
-Đánh giá thực nghiệm chuyên sâu trên toàn bộ **43 cuộc gọi hotline Telesale thực tế** (3.737,8 giây / 62,3 phút) giữa Baseline **`PhoWhisper-small`** và Candidate **`Whisper Large-v3-Turbo`**:
+Đánh giá thực nghiệm chuyên sâu trên toàn bộ **43 cuộc audio TTS của team** (không phải cuộc gọi khách thật) (3.737,8 giây / 62,3 phút) giữa Baseline **`PhoWhisper-small`** và Candidate **`Whisper Large-v3-Turbo`**:
 
 ### Bảng Tổng Hợp Chỉ Số Cốt Lõi:
 | Nhóm Chỉ Số | Metric Đánh Giá | Baseline: PhoWhisper-small | Candidate: Whisper Large-v3-Turbo | So Sánh (Delta / Speedup) | Đánh Giá Kỹ Thuật |
@@ -229,7 +231,7 @@ Cấp hội thoại: mỗi key, model chỉ cần đoán trúng một giá trị
 
 ## 4. Những điều số liệu chưa nói được
 
-- **Audio là TTS sạch.** Cuộc gọi thật có nhiễu và băng thông điện thoại, nên WER sẽ cao hơn. Audio D01–D04 có ở `data/asr_btc/audio/` (WAV không vào git; bản gốc ở thư mục `D01-04` cạnh repo) nhưng cũng là TTS sạch của team theo đáp án BTC, không phải bản có nhiễu; BTC chỉ đánh dấu D02 là có nhiễu trong `BTC-Data-Vong1-TEAMS/asr/ground_truth.json`. Chưa có audio nhiễu nào.
+- **Audio là TTS sạch.** Cuộc gọi thật có nhiễu và băng thông điện thoại, nên WER sẽ cao hơn. Audio D01–D04 có ở `data/asr_btc/audio/` (WAV không vào git; bản gốc ở thư mục `D01-04` cạnh repo) nhưng cũng là TTS sạch của team theo đáp án BTC, không phải bản có nhiễu; WER / CER / entity xếp hạng chỉ tính trên audio private của BTC ngày chấm, số ở đây chỉ để dựng quy trình và phân tích lỗi. BTC chỉ đánh dấu D02 là có nhiễu trong `BTC-Data-Vong1-TEAMS/asr/ground_truth.json`. Chưa có audio nhiễu nào.
 - **Tên sản phẩm được đọc theo kiểu Việt hóa** ("e pia y"), giống quy ước đáp án của BTC. Model nào viết theo kiểu tiếng Việt thì có lợi ở cột SKU.
 - **Chỉ có 1 SĐT** trong cả bộ, nên cột SĐT không có ý nghĩa thống kê.
 - **Thời gian của các dòng tham khảo bị nhiễu:** lúc chạy, máy dùng chung với session khác. Số đo lúc máy rảnh, trên nhóm chọn model, là: whisper.cpp turbo 3,6 s / phút, PhoWhisper-small (GPU) 2,8 s / phút, PhoWhisper-medium (GPU) 6,7 s / phút.

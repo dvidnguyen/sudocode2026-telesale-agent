@@ -4,9 +4,8 @@
 
 Audio: the team's VieNeu-TTS reading of BTC's recording script ("KỊCH BẢN THU ÂM — ĐỢT 1", D0x.wav + D0x.json with
 per-turn start/end). Reference text = what is spoken (the recording script). It equals BTC asr/ground_truth.json for
-D01, D03, D04; D02 differs (the recording script makes D02 the same woman as D01, ground_truth.json a man with
-another address), so D02 keeps the spoken text and BTC's per-turn entities, whose values (price, order id,
-payment, product, area) are the same in both. BTC marks D02 noisy; this reading is clean, so noisy = false.
+every dialogue since BTC's v2 package (11/2026; D02 is now the same northern woman as D01 there). Turns that
+still differ from ground_truth.json keep the spoken text and BTC's per-turn entities. BTC marks D02 noisy; this reading is clean, so noisy = false.
 """
 
 from __future__ import annotations

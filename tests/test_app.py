@@ -575,15 +575,15 @@ async def test_approve_checkpoint_on_blocks_a_refused_handoff_once_and_the_agent
     state = agent.graph.get_state({"configurable": {"thread_id": "SA3"}}).values
     assert not any(isinstance(m, ToolMessage) for m in state["messages"])  # handoff never ran
     assert state["judge_events"][0]["decision"]["action"] == "block" and state["guard_note"] == ""
-    # a model that insists gets through on the second attempt (no loop)
+    # a model that insists is refused again (BTC counts a handoff that reached the tool as over-escalation): fixed reply
     model2 = RecordingModel(messages=iter([AIMessage("", tool_calls=[HANDOFF]), AIMessage("", tool_calls=[{**HANDOFF, "id": "h2"}]),
-                                           AIMessage("Dạ em đã chuyển máy ạ.")]))
+                                           AIMessage("không được gọi tới")]))
     agent = judged_agent(model2, fake, approve_mode="on")
     await agent.start_call("SA4", {"phone": "0984726714"}, "2026-10-15")
-    assert await agent.respond("SA4", "máy này lọc được bụi mịn không em") == "Dạ em đã chuyển máy ạ."
+    assert (await agent.respond("SA4", "máy này lọc được bụi mịn không em")).startswith("Dạ, em vẫn hỗ trợ mình được ạ")
     state = agent.graph.get_state({"configurable": {"thread_id": "SA4"}}).values
-    assert [e["decision"]["action"] for e in state["judge_events"]] == ["block", "allowed_after_block"]
-    assert any(m.name == "handoff__transfer" for m in state["messages"] if isinstance(m, ToolMessage))
+    assert [e["decision"]["action"] for e in state["judge_events"]] == ["block", "block_final"]
+    assert not any(isinstance(m, ToolMessage) for m in state["messages"])  # never reached the tool → not in tool_calls
 
 
 async def test_a_refused_order_on_the_closing_turn_says_goodbye_and_a_second_try_is_still_refused(monkeypatch, tmp_path):

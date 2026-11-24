@@ -2,6 +2,8 @@
  "description": "BTC D01–D04 cho test ASR: audio đọc bằng VieNeu-TTS v3 Turbo theo kịch bản thu âm BTC đợt 1, đáp án theo đúng lời được đọc (simulator/audio/btc_set.py).",
  "hypotheses_format": "asr/hypotheses.json = {\"D01\": {\"text\": \"<transcript toàn hội thoại>\", \"entities\": {\"price_vnd\": 4890000, ...}, \"turns\": [{\"speaker\": \"A|C\", \"start\": 0.0, \"end\": 3.2, \"text\": \"...\"}]}}. turns là tùy chọn (M2 diarization).",
  "normalization_rule": "Trước khi tính WER/CER: lowercase, NFC, bỏ dấu câu, gộp khoảng trắng. Ground truth viết số bằng chữ như lời nói; nếu ASR trả về chữ số thì nhóm phải chuẩn hóa về cùng một dạng (nêu rõ chọn dạng nào) trước khi tính WER. Entity so exact-match sau ITN.",
+ "entities_rule": "entities cấp hội thoại = HỢP của mọi thực thể được nhắc. Nếu một trường được nhắc nhiều lần với giá trị KHÁC nhau (ví dụ agent báo giá 2 model trong cùng cuộc) thì giá trị là MỘT LIST theo thứ tự được nhắc, tên trường đó liệt kê trong entities_multi. Entity Accuracy: khớp bất kỳ giá trị nào trong list là đúng; nếu hypotheses có turns[] thì BTC chấm thêm bản chặt theo từng lượt (turns[].entities). KHÔNG suy ra 'khách đã chốt sản phẩm nào' từ entities.",
+ "scenario_ref_rule": "scenario_ref chỉ cho biết hội thoại mượn tình huống của kịch bản nào để nghe cho tự nhiên. Số liệu trong hội thoại ASR là ground truth ĐỘC LẬP dùng cho WER/CER/Entity, KHÔNG đối chiếu với test_set/*.json (ngân sách, giá, SĐT có thể khác). D01 và D02 là cùng một khách (nữ, miền Bắc) gọi hai lần — dùng để kiểm tra ASR/diarization có giữ nhất quán giọng qua hai file.",
  "reference_date": "2026-10-15",
  "dialogues": [
   {
@@ -114,11 +116,21 @@
     "room_area_m2": 25,
     "has_children": true,
     "budget_vnd": 5000000,
-    "sku": "SKU-AP-X",
-    "price_vnd": 4890000,
+    "sku": [
+     "SKU-AP-Y",
+     "SKU-AP-X"
+    ],
+    "price_vnd": [
+     5200000,
+     4890000
+    ],
     "promo_expiry": "2026-10-22",
     "blocker": "can hoi chong"
    },
+   "entities_multi": [
+    "price_vnd",
+    "sku"
+   ],
    "n_turns": 10,
    "audio": "audio/D01.wav",
    "duration_sec": 52.2
@@ -131,7 +143,7 @@
    "agent_region": "nam",
    "scenario_ref": "SC-01 call_2",
    "noisy": false,
-   "note": "Khách gọi lại sau hai ngày — chốt đơn, xác nhận tiếp nối · lời theo kịch bản thu âm BTC đợt 1 (6/8 lượt khác asr/ground_truth.json), entity giữ của BTC",
+   "note": "Khách gọi lại sau hai ngày — CÙNG khách với D01, chốt đơn, xác nhận tiếp nối",
    "turns": [
     {
      "idx": 1,
@@ -221,6 +233,7 @@
     "payment": "COD",
     "order_id": "OD312456"
    },
+   "entities_multi": [],
    "n_turns": 8,
    "audio": "audio/D02.wav",
    "duration_sec": 49.8
@@ -336,6 +349,7 @@
     "blocker": "so sanh gia",
     "phone": "0917223456"
    },
+   "entities_multi": [],
    "n_turns": 9,
    "audio": "audio/D03.wav",
    "duration_sec": 44.32
@@ -430,6 +444,7 @@
     "exchange_fee_vnd": 0,
     "in_stock": true
    },
+   "entities_multi": [],
    "n_turns": 7,
    "audio": "audio/D04.wav",
    "duration_sec": 39.78

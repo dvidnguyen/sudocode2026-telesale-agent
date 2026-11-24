@@ -18,6 +18,7 @@ import contextlib
 import json
 import logging
 import os
+import re
 import time
 import uuid
 from datetime import date, timedelta
@@ -126,22 +127,48 @@ def seed_of(scn: dict) -> list[dict]:
     return (scn["calls"].get("call_1") or {}).get("seed_history") or scn.get("seed_history") or []
 
 
+ADDRESS_RX = re.compile(r"địa chỉ(?: giao)?(?: hàng)?\s*(?:là|:)\s*([^.;]+?)(?=$|[.;]|, (?:khách|giá|hẹn|phòng))", re.I)
+AREA_RX = re.compile(r"(\d{1,3})\s*(?:m²|m2)", re.I)
+
+
+def seed_facts(session: dict) -> list[dict]:
+    """[{field, value, as_of}] of one seed session. BTC `facts` is a list of {field, value, as_of} (also accepted: a
+    {field: value} dict); empty or missing → extracted from `summary` (address, room area). `as_of` defaults to the
+    session date."""
+    on = session.get("date") or session.get("call_date") or REF_DATE
+    raw = session.get("facts") or []
+    if isinstance(raw, dict):
+        raw = [{"field": k, "value": v} for k, v in raw.items()]
+    out = [{"field": f.get("field"), "value": f.get("value"), "as_of": f.get("as_of") or on} for f in raw]
+    if not out:
+        text = session.get("summary") or ""
+        if m := ADDRESS_RX.search(text):
+            out.append({"field": "address", "value": m.group(1).strip(), "as_of": on})
+        if m := AREA_RX.search(text):
+            out.append({"field": "room_area_m2", "value": m.group(1), "as_of": on})
+    return out
+
+
 async def seed_history(memory: LongTermMemory, customer_id: str, sessions: list[dict], log: Log) -> int:
     """Load a scenario's `seed_history` into long-term memory as closed episodes (before call_1).
 
-    BTC does not fix the shape beyond "old sessions from the CRM"; we take the CRM `sessions` shape
-    (`session_id`, `date`, `channel`, `summary`, `outcome`) plus optional `facts` (profile keys → value),
-    `products` ([{sku, price_vnd, promo_code}] → product_advised / price_quoted events) and `blocker`.
-    Returns the number of episodes written.
+    BTC shape (answers 11/2026): old sessions in time order with the CRM fields (`session_id`, `date`, `channel`,
+    `summary`, `outcome`) plus `facts` [{field, value, as_of}] (may be empty: then taken from `summary`). Two facts of
+    one field that disagree → the newest `as_of` wins (no `as_of` → the session date), so facts are applied in `as_of`
+    order whatever the order of the sessions. `interest_sku` becomes a `product_advised` event; the other fields are
+    profile keys. Also accepted: `products` ([{sku, price_vnd, promo_code}] → product_advised / price_quoted) and
+    `blocker`. Returns the number of episodes written.
     """
     n = 0
-    for i, s in enumerate(sessions, 1):
+    pending: list[tuple[str, str, str, str]] = []  # (as_of, key, value, session id)
+    for i, s in enumerate(sorted(sessions, key=lambda x: x.get("date") or x.get("call_date") or REF_DATE), 1):
         sid = s.get("session_id") or f"seed-{customer_id}-{i}"
         on = s.get("date") or s.get("call_date") or REF_DATE
         channel = s.get("channel") if s.get("channel") in CHANNELS else "other"
         outcome = s.get("outcome") if s.get("outcome") in OUTCOMES else "khac"
         await memory.episodes.open(sid, customer_id, channel, on)
-        for p in s.get("products") or []:
+        products = list(s.get("products") or [])
+        for p in products:
             if not p.get("sku"):
                 continue
             await memory.episodes.add_event(sid, "product_advised", {"sku": p["sku"]}, source="tool")
@@ -150,13 +177,19 @@ async def seed_history(memory: LongTermMemory, customer_id: str, sessions: list[
                 "promo_codes": [p["promo_code"]] if p.get("promo_code") else [], "quoted_on": on}, source="tool")
         if s.get("blocker"):
             await memory.episodes.add_event(sid, "blocker_raised", {"text": s["blocker"]}, source="llm")
-        for key, value in (s.get("facts") or {}).items():
-            if key in FACT_TTL_DAYS and value not in (None, ""):
-                await memory.profile.set(customer_id, key, str(value), on, sid)
+        for f in seed_facts(s):
+            key, value = f["field"], f["value"]
+            if key == "interest_sku" and value:
+                if not any(p.get("sku") == value for p in products):
+                    await memory.episodes.add_event(sid, "product_advised", {"sku": str(value)}, source="tool")
+            elif key in FACT_TTL_DAYS and value not in (None, ""):
+                pending.append((f["as_of"], key, str(value), sid))
             else:
                 log(f"    seed_history: fact {key!r} is not a profile key, skipped")
         await memory.episodes.close(sid, s.get("summary") or "", outcome)
         n += 1
+    for as_of, key, value, sid in sorted(pending, key=lambda x: x[0]):  # the newest as_of is written last
+        await memory.profile.set(customer_id, key, value, as_of, sid, "seed")
     return n
 
 
