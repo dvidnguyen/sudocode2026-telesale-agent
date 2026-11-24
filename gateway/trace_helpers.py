@@ -258,3 +258,42 @@ def catalog_version_short(root_str: str) -> str | None:
         digest.update(p.name.encode())
         digest.update(p.read_bytes())
     return ("cat-" + digest.hexdigest()[:8]) if found else None
+
+
+def step_view(node: str, update: dict) -> dict:
+    """Short, PII-masked summary of one graph step's state update, for the test console's live step list."""
+    out: dict[str, Any] = {}
+    if node == "perceive":
+        out["pii_masked"] = len(update.get("pii") or {})
+    elif node == "retrieve":
+        r = update.get("retrieval") or {}
+        out = {"query": r.get("query"), "chunks": r.get("chunk_ids") or [], "ms": r.get("ms"),
+               "version_note": update.get("version_note") or None}
+    elif node == "route":
+        r = update.get("route") or {}
+        out = {"intent": r.get("intent"), "tools": r.get("tools"), "hint": r.get("hint")}
+    elif node in ("turn", "agent"):
+        msgs = update.get("messages") or []
+        last = msgs[-1] if msgs else None
+        calls = getattr(last, "tool_calls", None) or []
+        out = {"tool_calls": [{"name": c["name"], "args": mask_value(c.get("args"))} for c in calls],
+               "text": hide(getattr(last, "text", "") or "")[:300]}
+        if update.get("customer"):
+            out["customer"] = {k: update["customer"].get(k) for k in ("status", "customer_id", "name")}
+    elif node == "tools":
+        out = {"results": [{"name": getattr(m, "name", None), **summarize_tool_result(_loads(getattr(m, "content", "")))}
+                           for m in update.get("messages") or []]}
+    elif node == "guard":
+        out = {"events": update.get("guard_events") or [], "note": update.get("guard_note") or None}
+    elif node == "approve":
+        out = {"events": [{"tool": e.get("tool"), "decision": e.get("decision")} for e in update.get("judge_events") or []]}
+    return {k: v for k, v in out.items() if v not in (None, [], {})}
+
+
+def _loads(content: Any) -> Any:
+    if isinstance(content, str):
+        try:
+            return json.loads(content)
+        except ValueError:
+            return content
+    return content

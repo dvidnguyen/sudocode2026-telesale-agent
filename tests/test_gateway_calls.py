@@ -106,3 +106,22 @@ def test_calls_need_a_login_when_the_gate_is_on(client, monkeypatch):
     monkeypatch.setenv("AUTH_REQUIRED", "true")
     r = client.post("/calls", json={"identity": {"phone": "0984726714"}})
     assert r.status_code == 401 and r.json()["detail"]["code"] == "unauthenticated"
+
+
+def test_turn_steps_and_console_helpers(client):
+    sid = client.post("/calls", json={"identity": {"phone": "0984726714"}, "channel": "hotline"}).json()["session_id"]
+    with client.stream("POST", f"/calls/{sid}/turns?steps=1", json={"text": "mẫu SKU-AP-Y còn hàng không"}) as r:
+        events = [json.loads(line[6:]) for line in r.iter_lines() if line.startswith("data: ")]
+    nodes = [e["step"]["node"] for e in events if "step" in e]
+    assert nodes[0] == "perceive" and "turn" in nodes and "guard" in nodes
+    assert events[-1].get("done") is True
+    assert not any("step" in e for e in sse(client, sid, "cảm ơn")), "steps only with ?steps=1"
+
+    opts = client.get("/console/options").json()
+    assert {c["id"] for c in opts["channels"]} == {"hotline", "zalo_oa", "chat_fanpage"}
+    assert len(opts["crm"]) == 50 and "phone" in opts["crm"][0]
+    crm_phones = {c["phone"] for c in opts["crm"]}
+    fresh = client.post("/console/fresh-identity", json={"kind": "phone"}).json()
+    assert fresh["value"].startswith("09") and len(fresh["value"]) == 10 and fresh["value"] not in crm_phones
+    assert client.post("/console/fresh-identity", json={"kind": "bogus"}).status_code == 400
+    assert client.put("/console/asr", json={"model": "nope"}).status_code == 400

@@ -85,7 +85,9 @@ def build_model(provider: str | None = None, model: str | None = None) -> BaseCh
         reasoning = not model.startswith(("gpt-4", "gpt-3"))
         kwargs = ({"reasoning_effort": optional_env("OPENAI_REASONING_EFFORT", "none")} if reasoning
                   else {"temperature": float(optional_env("HARNESS_AGENT_TEMPERATURE", "0"))})
-        return ChatOpenAI(model=model, api_key=required_env(cfg.api_key_env), max_tokens=cfg.max_output_tokens,
+        # gpt-4o* refuses a larger max_tokens (400), so a high shared OPENAI_MAX_OUTPUT_TOKENS is clamped for it
+        limit = min(cfg.max_output_tokens, 16_384) if model.startswith("gpt-4o") else cfg.max_output_tokens
+        return ChatOpenAI(model=model, api_key=required_env(cfg.api_key_env), max_tokens=limit,
                           base_url=optional_env("OPENAI_BASE_URL", None) or None, **kwargs)
     return ChatOpenAI(
         model=model,
