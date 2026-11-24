@@ -5,6 +5,9 @@
                                                                     guard ─(regenerate)→ agent
                                                     approve ─(blocked)→ agent
 
+The copilot graph (`copilot=True`, core/agent/copilot.py) has one more node, `confirm`, right before `tools`: a write
+tool waits for a staff member there. The default graph does not have it.
+
 `perceive` masks PII in the customer turn; `retrieve` (only when a `retriever` is given) puts policy docs
 for the turn in `docs`; `turn` identifies the speaker while drafting the first reply of the turn;
 `agent` answers after tool results or a guard note; `guard` checks the final reply (core/agent/guard.py);
@@ -37,6 +40,7 @@ from langgraph.types import Checkpointer
 from core.identity.decide import Decider, LLMDecider
 from core.identity.model import CrmLookup
 from core.agent.context import CallContext
+from core.agent.copilot import after_confirm, make_confirm
 from core.knowledge.retriever import Retriever, policy_search_tool
 from core.llm.factory import build_model
 from core.agent.router import tool_sets
@@ -107,6 +111,7 @@ def build_graph(
     brief_tools: Tools | None = None,
     client: MCPClient | None = None,
     judge: Judge | None = None,
+    copilot: bool = False,
 ):
     client = client or (in_memory_client() if tools is None or crm is None or brief_tools is None else None)
     catalog = catalog_tools(client) if client else {}
@@ -152,11 +157,15 @@ def build_graph(
     else:
         builder.add_edge("perceive", "route")
     builder.add_edge("route", "turn")
-    routes = ROUTES
+    run_tools = "confirm" if copilot else "tools"
+    routes = {**ROUTES, "tools": run_tools}
+    if copilot:
+        builder.add_node("confirm", make_confirm())
+        builder.add_conditional_edges("confirm", after_confirm, {"tools": "tools", "agent": "agent"})
     if judge and judge.approve_enabled:  # guard layer 2 checkpoint B sits between the model and the tools
         builder.add_node("approve", make_approve(judge))
-        builder.add_conditional_edges("approve", after_approve, {"tools": "tools", "agent": "agent", END: END})
-        routes = {**ROUTES, "tools": "approve"}
+        builder.add_conditional_edges("approve", after_approve, {"tools": run_tools, "agent": "agent", END: END})
+        routes = {**routes, "tools": "approve"}
     builder.add_conditional_edges("turn", tools_condition, routes)
     builder.add_conditional_edges("agent", tools_condition, routes)
     builder.add_edge("tools", "agent")

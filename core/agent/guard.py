@@ -215,6 +215,8 @@ def grounded(messages: list[BaseMessage], extra: str = "") -> set[int]:
     for m in messages:
         if isinstance(m, ToolMessage) and getattr(m, "name", None) == "catalog__search":
             continue  # list prices from the catalog are not a quote (HD-01: a price said to the customer comes from pricing__get_quote)
+        if isinstance(m, AIMessage) and m.response_metadata.get("author") == "staff":
+            continue  # what a staff member typed is not a source: a wrong amount sent once would back later ones
         if isinstance(m, (ToolMessage, HumanMessage)) or (isinstance(m, AIMessage) and m.text):
             texts.append(m.text if not isinstance(m, ToolMessage) else str(m.content))
     base = {n for t in texts for n in _numbers(t) if n >= 1000}

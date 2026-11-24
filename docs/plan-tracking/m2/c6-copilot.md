@@ -1,6 +1,6 @@
-# C.6 Copilot: gợi ý câu trả lời cho nhân viên (thiết kế)
+# C.6 Copilot: gợi ý câu trả lời cho nhân viên
 
-> Đề C.6 M2: "gợi ý câu trả lời cho nhân viên (chế độ copilot) · cảnh báo khi agent sắp cam kết sai". Trạng thái 2026-11-24: **bản thiết kế, chưa có code**.
+> Đề C.6 M2: "gợi ý câu trả lời cho nhân viên (chế độ copilot) · cảnh báo khi agent sắp cam kết sai". Trạng thái 2026-11-25: **đã làm bản đầu** (chat), thử trên trình duyệt với `gpt-4.1-mini`.
 
 ## Làm gì
 
@@ -28,13 +28,14 @@ Luồng một lượt ở chế độ copilot:
 - **Đang chờ gửi thì chưa nhận lượt khách mới** (409). Kết thúc cuộc thì bỏ câu đang chờ.
 - **Chỉ áp dụng cho chat ở bản đầu.** Voice vẫn tự động.
 
-## Code dự kiến
+## Code
 
 | File | Việc |
 |---|---|
 | `core/agent/copilot.py` (mới) | Node `confirm`, danh sách tool ghi, dạng hiển thị của đề xuất thao tác, nhãn cảnh báo tiếng Việt |
 | `core/agent/graph.py` | `build_graph(copilot=True)` chèn `confirm` trước `tools` |
 | `core/agent/guard.py` | `grounded` bỏ câu của nhân viên |
+| `core/assist/` | Dữ kiện chính sách BTC + luật cam kết (chuyển từ `feat/bonus-assist`) |
 | `app.py` | `CallAgent.suggest` (soạn), `rewrite` (soạn lại), `decide` (duyệt / không duyệt), `check_reply`, `send_reply`, `pending` |
 | `gateway/copilot_routes.py` (mới) | Bọc các hàm trên, không có logic AI |
 | `gateway/ui_store.py` | Lưu chế độ của cuộc (`ui_calls.mode`) |
@@ -54,7 +55,7 @@ Khi ở chế độ copilot, `/turns` và `/voice/turn` trả 409 để hai ch�
 
 ## Cảnh báo trước khi gửi
 
-Bản đầu dùng lại `guard.problems` (giá không có căn cứ, lộ nội bộ, nhận là người, nói đã đặt lịch khi chưa đặt, sai bảo hành, sai freeship, hỏi lại điều đã biết…). Luật chính sách đầy đủ (đổi trả, COD, giảm giá ngoài chương trình…) nằm ở [cảnh báo cam kết sai](../diem-cong/06-canh-bao-cam-ket.md) và cắm vào cùng chỗ `check`.
+`check_reply` gộp hai lớp: `guard.problems` (giá không có căn cứ, lộ nội bộ, nói đã đặt lịch khi chưa đặt, sai bảo hành, sai freeship, hỏi lại điều đã biết…) và luật chính sách `core/assist/commitments.py` (giảm giá ngoài chương trình, COD, đổi trả, hoàn tiền, giờ hẹn…) kèm mã mục và trích đoạn. Không gọi model.
 
 ## Feedback
 
@@ -62,12 +63,13 @@ Mỗi lượt ghi `copilot: {suggested, edited, author}`: gợi ý được dùn
 
 ## Việc và tiêu chí xong
 
-- [ ] Node `confirm` + `build_graph(copilot=True)`
-- [ ] Hàm trong `CallAgent` và route gateway
-- [ ] UI: công tắc, thẻ gợi ý, duyệt thao tác, cảnh báo
-- [ ] Test bằng model giả: gợi ý không gửi gì cho khách; `order__create` dừng chờ và **chưa có đơn** cho tới khi duyệt; không duyệt thì không có đơn; sửa rồi gửi thì lịch sử giữ câu đã sửa và kết quả tool; câu sai giá bị 422; quay về tự động vẫn chạy
-- [ ] Test cũ của luồng tự động không đổi; `ruff`, `pnpm lint`, `pnpm build` sạch
-- [ ] Thử trên trình duyệt với model thật: khách hỏi giá → sửa câu → gửi; khách chốt đơn → duyệt
+- [x] Node `confirm` + `build_graph(copilot=True)`
+- [x] Hàm trong `CallAgent` và route gateway
+- [x] UI: công tắc, thẻ gợi ý, duyệt thao tác, cảnh báo
+- [x] Test (`tests/test_copilot.py`, `tests/test_gateway_copilot.py`) bằng model giả: gợi ý không gửi gì cho khách; `order__create` dừng chờ và **chưa có đơn** cho tới khi duyệt; không duyệt thì không có đơn; sửa rồi gửi thì lịch sử giữ câu đã sửa và kết quả tool; câu sai giá bị 422; quay về tự động vẫn chạy
+- [x] Test cũ của luồng tự động không đổi; `ruff`, `pnpm lint`, `pnpm build` sạch
+- [x] Thử trên trình duyệt với model thật: hỏi giá → sửa câu sai chính sách (3 cảnh báo, chặn Gửi) → soạn lại → gửi; hẹn gọi lại → duyệt → gửi
+- [ ] Thử thêm luồng chốt đơn bằng model thật
 
 ## Chưa làm ở bản đầu
 

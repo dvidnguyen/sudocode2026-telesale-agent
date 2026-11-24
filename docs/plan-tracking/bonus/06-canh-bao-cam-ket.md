@@ -1,6 +1,6 @@
 # 6. Cảnh báo cam kết sai chính sách
 
-> Đề: "Phát hiện realtime khi nhân viên cam kết sai chính sách và cảnh báo ngay trong cuộc gọi." Trạng thái: **ở nhánh** `feat/bonus-assist`. Gần với C.6 M2 "cảnh báo khi agent sắp cam kết sai".
+> Đề: "Phát hiện realtime khi nhân viên cam kết sai chính sách và cảnh báo ngay trong cuộc gọi." Trạng thái: **xong trong copilot** (25/11, chuyển từ `feat/bonus-assist`). Gần với C.6 M2 "cảnh báo khi agent sắp cam kết sai".
 
 ## Đã có ở nhánh
 
@@ -17,10 +17,10 @@ Copilot ([thiết kế](../m2/c6-copilot.md)) có sẵn bước kiểm trước 
 
 ## Việc
 
-- [ ] Làm copilot trước (phần khung gửi / cảnh báo / xác nhận)
-- [ ] Chuyển `policy.py`, `commitments.py` và test; đổi import
-- [ ] Gộp kết quả với `guard.problems` trong `check_reply`; bỏ luật trùng
-- [ ] Hiển thị mục chính sách kèm trích đoạn
+- [x] Làm copilot trước (phần khung gửi / cảnh báo / xác nhận)
+- [x] Chuyển `policy.py`, `commitments.py` và test; đổi import
+- [x] Gộp kết quả với `guard.problems` trong `check_reply`; bỏ luật trùng
+- [x] Hiển thị mục chính sách kèm trích đoạn
 - [ ] Đo số câu bắt đúng / báo nhầm trên một bộ câu có nhãn (chưa có; test hiện có hơn 30 câu)
 - [ ] Đếm số lần "Vẫn gửi" theo nhân viên để QA xem
 

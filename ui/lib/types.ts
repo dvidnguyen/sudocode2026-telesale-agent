@@ -89,6 +89,29 @@ export type TurnRow = {
   customer?: CustomerPublic | null
   brief?: CallBrief
   feedback?: TurnFeedback | null
+  copilot?: { suggested: string; edited: boolean; author: string | null; acknowledged: string[] }
+}
+
+// Copilot mode (gateway/copilot_routes.py)
+export type CallMode = "auto" | "copilot"
+
+export type CopilotPending = {
+  kind: "reply" | "action" | "empty"
+  text: string
+  actions: { id: string; tool: string; label: string; fields: { key: string; label: string; value: string }[] }[]
+  fallback: string | null
+  customer_text: string
+  guard: GuardEvent[]
+  docs: string[]
+  error?: string | null
+}
+
+export type CopilotFinding = {
+  kind: string
+  severity: "error" | "warn" | "info"
+  message: string
+  suggestion: string
+  source: { chunk_id: string; title: string; file: string; excerpt: string } | null
 }
 
 export type TraceRow = TurnRow & {
@@ -113,6 +136,7 @@ export type CallSummary = {
   outcome: string | null
   has_brief: boolean
   assignee: string | null
+  mode: CallMode
   updated_at: string
   last_text: string | null
   model: string | null

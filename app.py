@@ -15,6 +15,8 @@ customer gave is moved into the PII vault and replaced by `[ADDRESS_n]` in the s
 Business systems and memory are reached through MCP (`core/mcp`): `mcp` holds the sessions to
 `mcp-catalog` (tools, CRM lookup, brief freshness) and, when present, `mcp-memory` (`MemoryProxy`; otherwise
 long-term memory is `db.long_term_memory` directly). Without `mcp`, an in-process catalog server is used.
+Copilot (C.6, core/agent/copilot.py): `suggest` / `rewrite` / `decide` draft a reply without sending it, `send_reply`
+stores what the staff member sent; write tools wait for approval. A second graph over the same checkpointer.
 Injectable: `model`, `tools`, `decider`, `retriever`, `extractor`, `observer`, `mcp` (tests use fake models,
 `FakeDecider` and the in-process server; no RAG and rules-only observe by default).
 """
@@ -26,18 +28,20 @@ import logging
 import re
 import time
 from collections.abc import Sequence
+from contextlib import asynccontextmanager
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, RemoveMessage
 from langchain_core.tools import BaseTool
 from langgraph.graph import START
+from langgraph.types import Command
 
 from config.env import optional_env
 from core.identity import resolve
 from core.identity.decide import Decider, questions_for
 from core.identity.evidence import asking_due, mark_asked
 from core.identity.extract import phones_in
-from core.agent import guard, pii
+from core.agent import copilot, guard, pii
 from core.agent.context import CallContext
 from core.agent.graph import build_graph
 from core.agent.judge import Judge, verify_state
@@ -64,6 +68,7 @@ from langsmith import get_current_run_tree
 HANDOFF_REASONS = ("cau_hoi_y_te", "ngoai_pham_vi_tai_lieu", "khach_yeu_cau_gap_nguoi", "khieu_nai_nghiem_trong",
                    "loi_he_thong", "khach_mat_kien_nhan", "khac")
 log = logging.getLogger(__name__)
+COPILOT_HINT = "## Sửa câu trả lời\n- Nhân viên muốn viết lại câu vừa soạn: {hint}. Giữ đúng số liệu và chính sách đã tra."
 # End of a sentence: . ? ! … followed by whitespace, or a newline. A dot inside "4.401.000đ" is not one, and a
 # final dot is only confirmed when the next chunk starts with a space (the turn's last sentence is sent at the end).
 SENTENCE_END_RX = re.compile(r"[.?!…](?=\s)|\n")
@@ -89,6 +94,15 @@ def after_opener(text: str) -> str:
     rest = OPENER_RX.sub("", text, count=1)
     first = rest.split(" ", 1)[0]
     return first.lower() + rest[len(first):] if first.lower() in LOWER_AFTER_OPENER else rest
+
+
+class CopilotError(RuntimeError):
+    """A copilot step that does not fit the call's state. `code`: busy | draft_pending | no_open_turn | not_an_action |
+    no_draft."""
+
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
 
 
 class CallAgent:
@@ -123,10 +137,11 @@ class CallAgent:
         # callbacks: Google Calendar hooks (gateway only, `core.integrations.calendar_sync.CallbackHooks`); None in eval
         tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled,
                                                                   callbacks=callbacks)
-        self.graph = build_graph(
-            model=model, tools=tools, checkpointer=db.checkpointer, crm=self.crm, decider=decider,
-            retriever=retriever, brief_tools=self.btc_tools, client=self.mcp, judge=self._judge,
-        )
+        parts = dict(model=model, tools=tools, checkpointer=db.checkpointer, crm=self.crm, decider=decider,
+                     retriever=retriever, brief_tools=self.btc_tools, client=self.mcp, judge=self._judge)
+        self.graph = build_graph(**parts)
+        self._copilot_parts, self._copilot_graph = parts, None  # built on the first copilot turn
+        self._copilot_busy: set[str] = set()  # sessions with a copilot step running
         # baseline_no_memory: no long-term memory in the context; graph and state are unchanged.
         memory = MemoryProxy(self.mcp) if with_memory_server else db.long_term_memory
         self.context = CallContext(long_term_memory=memory if memory_enabled else None)
@@ -464,6 +479,130 @@ class CallAgent:
         await self.graph.aupdate_state(config, {"messages": [*drop, reply], "guard_note": ""}, as_node="guard")
         return reply.text
 
+    # --- copilot (C.6): the agent drafts, a staff member sends (core/agent/copilot.py) -------------------------------
+
+    @property
+    def copilot_graph(self):
+        """The call graph with the `confirm` node; same checkpointer and threads as `graph`."""
+        if self._copilot_graph is None:
+            self._copilot_graph = build_graph(**self._copilot_parts, copilot=True)
+        return self._copilot_graph
+
+    async def _values(self, session_id: str) -> dict:
+        return (await self.graph.aget_state(self._config(session_id))).values
+
+    @asynccontextmanager
+    async def _copilot_step(self, session_id: str):
+        if session_id in self._copilot_busy:
+            raise CopilotError("busy")
+        self._copilot_busy.add(session_id)
+        try:
+            yield
+        finally:
+            self._copilot_busy.discard(session_id)
+
+    async def pending(self, session_id: str) -> dict | None:
+        """The open copilot turn: a draft reply, a write tool to approve, or nothing drafted (`copilot.pending_of`)."""
+        return copilot.pending_of(await self._values(session_id))
+
+    async def suggest(self, session_id: str, text: str) -> dict:
+        """Run one customer turn up to a draft reply or a write tool to approve; nothing reaches the customer."""
+        async with self._copilot_step(session_id):
+            await self._join(session_id)
+            state = await self._values(session_id)
+            if copilot.pending_of(state):
+                raise CopilotError("draft_pending")
+            masked, vault = pii.redact(normalize_text(text), state.get("pii"))
+            return await self._draft(session_id, {"messages": [HumanMessage(masked)], "pii": vault})
+
+    async def decide(self, session_id: str, approve: bool, reason: str = "") -> dict:
+        """Approve or refuse the paused write tool; the turn goes on to the next draft (or the next paused tool)."""
+        async with self._copilot_step(session_id):
+            if ((await self.pending(session_id)) or {}).get("kind") != "action":
+                raise CopilotError("not_an_action")
+            return await self._draft(session_id, Command(resume={"approve": approve, "reason": reason}))
+
+    async def rewrite(self, session_id: str, hint: str) -> dict:
+        """Another draft for the same turn, written with the staff member's hint (or again after a failed draft)."""
+        async with self._copilot_step(session_id):
+            state = await self._values(session_id)
+            kind = (copilot.pending_of(state) or {}).get("kind")
+            if kind not in ("reply", "empty"):
+                raise CopilotError("no_draft" if kind else "no_open_turn")
+            drop = [RemoveMessage(id=state["messages"][-1].id)] if kind == "reply" else []
+            # as the guard node with a note: the graph goes on at `agent`, like a guard regeneration
+            await self.copilot_graph.aupdate_state(self._config(session_id), {
+                "messages": drop, "guard_note": COPILOT_HINT.format(hint=hint.strip() or "viết lại cho tự nhiên hơn"),
+            }, as_node="guard")
+            return await self._draft(session_id, None)
+
+    async def _draft(self, session_id: str, entry) -> dict:
+        """Run the copilot graph from `entry` and mark the reply it ends on as pending. A failed run leaves the open
+        turn without a draft: the staff member writes it."""
+        config = self._config(session_id)
+        error = None
+        try:
+            await self.copilot_graph.ainvoke(entry, {**config, "callbacks": [self._meter(session_id)]}, context=self.context)
+        except Exception as exc:
+            log.warning("copilot draft failed: %s", type(exc).__name__)
+            error = type(exc).__name__
+        messages = (await self._values(session_id)).get("messages", [])
+        last = messages[-1] if messages else None
+        if error and isinstance(last, AIMessage):  # a half-done step: no draft, the turn stays open
+            await self.copilot_graph.aupdate_state(config, {"messages": [RemoveMessage(id=last.id)], "guard_note": ""}, as_node="guard")
+        elif isinstance(last, AIMessage) and not last.tool_calls:
+            meta = {**last.response_metadata, **copilot.PENDING}
+            await self.copilot_graph.aupdate_state(config, {"messages": [last.model_copy(update={"response_metadata": meta})]},
+                                                   as_node="guard")
+        return {**((await self.pending(session_id)) or {}), "error": error}
+
+    async def check_reply(self, session_id: str, text: str) -> list[dict]:
+        """Guard and policy findings of `text` as the reply of the open turn (`copilot.findings_of`); no model call."""
+        return self._check_reply(text, await self._values(session_id))
+
+    @staticmethod
+    def _check_reply(text: str, values: dict) -> list[dict]:
+        docs = docs_block(values.get("docs") or []) + "\n" + (values.get("version_note") or "")
+        return copilot.findings_of(text, copilot.before_reply(values.get("messages", [])), values.get("brief") or {}, docs,
+                                   values.get("on"))
+
+    async def send_reply(self, session_id: str, text: str, author: str | None = None) -> dict:
+        """Close the open turn with what the staff member sends: the draft as it is, edited, or their own words.
+        Returns {"text" (what the customer gets), "suggested", "edited"}. The observe step runs on the sent text."""
+        async with self._copilot_step(session_id):
+            config = self._config(session_id)
+            values = await self._values(session_id)
+            view = copilot.pending_of(values)
+            if view is None:
+                raise CopilotError("no_open_turn")
+            messages = values["messages"]
+            said = guard.mask_output(text.strip())
+            edited = said != guard.mask_output(view["text"]).strip()
+            stored, vault = pii.redact(said, values.get("pii"))
+            meta = {"copilot": "sent", **({"author": copilot.STAFF, "staff": author} if edited else {})}
+            last = messages[-1]
+            changes: list = list(copilot.quiet_tool_messages(turn_messages(copilot.before_reply(messages))[1]))
+            if view["kind"] == "reply":
+                changes.append(AIMessage(stored, id=last.id, response_metadata=meta,
+                                         usage_metadata=last.usage_metadata))
+            else:
+                if view["kind"] == "action":  # their own words instead of the proposed action
+                    changes.append(RemoveMessage(id=last.id))
+                changes.append(AIMessage(stored, response_metadata=meta))
+            await self.copilot_graph.aupdate_state(config, {"messages": changes, "pii": vault, "guard_note": ""}, as_node="guard")
+            values = await self._values(session_id)
+            self.stream_stats.pop(session_id, None)  # no TTFT: nothing was streamed to the customer
+            self._raise_issues(session_id, view["customer_text"], said, values)
+            self._pending[session_id] = asyncio.create_task(self._observe(config, values))
+            return {"text": said, "suggested": view["text"], "edited": edited}
+
+    async def _drop_draft(self, session_id: str) -> None:
+        """Remove an unsent draft (or an unapproved tool call) before the call ends; run tools keep their results."""
+        messages = (await self._values(session_id)).get("messages") or []
+        if messages and copilot.is_draft(messages[-1]):
+            await self.copilot_graph.aupdate_state(self._config(session_id), {
+                "messages": [RemoveMessage(id=messages[-1].id)], "guard_note": ""}, as_node="guard")
+
     async def end_call(self, session_id: str) -> ConsolidateResult:
         """Close a call: write it into long-term memory. The call state is kept in the checkpoint.
 
@@ -472,6 +611,7 @@ class CallAgent:
         `result.writes` is the BTC `memory_writes` list of the call.
         """
         await self._join(session_id)
+        await self._drop_draft(session_id)
         memory = self.context.long_term_memory
         values = (await self.graph.aget_state(self._config(session_id))).values
         if not memory or not values.get("customer"):

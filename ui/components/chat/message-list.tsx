@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Bot, Check, ThumbsDown, ThumbsUp, User } from "lucide-react"
+import { Bot, Check, Headset, ThumbsDown, ThumbsUp, User } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -17,6 +17,7 @@ export type ChatMessage = {
   at?: string
   pending?: boolean
   turn?: number
+  note?: string // copilot: how the suggestion was used
   feedback?: TurnFeedback | null
 }
 
@@ -54,6 +55,7 @@ export function MessageList({
               <div className={cn("flex items-center gap-1.5 px-9 text-xs text-muted-foreground", ours && "flex-row-reverse")}>
                 <span className="font-medium text-foreground/80">{sender}</span>
                 {m.pending ? <span>· đang trả lời</span> : m.at ? <span>· {timeOfDay(m.at)}</span> : null}
+                {m.note ? <span>· {m.note}</span> : null}
                 {ours && !m.pending ? <Check className="size-3" aria-label="đã gửi" /> : null}
               </div>
               <div className={cn("flex items-end gap-2", ours ? "flex-row-reverse" : "flex-row")}>
@@ -64,7 +66,7 @@ export function MessageList({
                   )}
                   aria-hidden
                 >
-                  {m.role === "customer" ? <User className="size-4" /> : <Bot className="size-4" />}
+                  {m.role === "customer" ? <User className="size-4" /> : m.role === "staff" ? <Headset className="size-4" /> : <Bot className="size-4" />}
                 </div>
                 <div
                   className={cn(
@@ -76,7 +78,7 @@ export function MessageList({
                   {m.pending ? <span className="ml-0.5 inline-block w-2 animate-pulse" aria-label="đang trả lời">▍</span> : null}
                 </div>
               </div>
-              {m.role === "agent" && !m.pending && m.turn && onFeedback ? (
+              {ours && !m.pending && m.turn && onFeedback ? (
                 <div className="flex items-center gap-1 px-9 pt-0.5">
                   <button
                     type="button"

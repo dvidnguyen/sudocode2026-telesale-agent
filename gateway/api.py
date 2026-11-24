@@ -41,6 +41,7 @@ from gateway.auth_routes import router as auth_router
 from gateway.c5_routes import close_c5_runtime, open_c5_runtime
 from gateway.c5_routes import router as c5_router
 from gateway.call_routes import router as call_router
+from gateway.copilot_routes import router as copilot_router
 from gateway.customer_routes import router as customer_router
 from gateway.dashboard_routes import router as dashboard_router
 from gateway.integration_routes import close_integrations, open_integrations
@@ -197,6 +198,7 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.include_router(qa_router)
     app.include_router(voice_router)
     app.include_router(dashboard_router)
+    app.include_router(copilot_router)
     app.include_router(customer_router)
     app.include_router(integration_router)
 

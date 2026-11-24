@@ -17,7 +17,7 @@ Trạng thái: **Xong** = có trên `main`; **Ở nhánh** = có code trên `fea
 | [4a](04-toi-uu-prompt-ablation.md) | Tối ưu prompt / kịch bản tự động | Chưa làm | Không có DSPy, TextGrad, GEPA hay vòng lặp tự viết. Vòng 1A / 1B là sửa tay | Vòng lặp nhỏ: sinh biến thể, chấm trên `public`, giữ bản tốt hơn, người duyệt. Không tối ưu trên `private_v2` | Trung bình | |
 | [4b](04-toi-uu-prompt-ablation.md) | Ablation: cơ chế cải tiến nào tạo khác biệt | Chưa làm | Chỉ có số rời: Jev tắt / bật trên 10 journey (18/11, có kèm sửa khác), 4 cách RAG | Bật / tắt từng thành phần (memory, RAG, Jev, Playbook) trên cùng bộ test, cùng model. Baseline không bộ nhớ là bắt buộc của M1, chỉ là một dòng trong bảng | **Cao** | |
 | [5](05-playbook.md) | Bộ nhớ Playbook: đúc kết cách xử lý phản đối theo persona | Ở nhánh | Gom ca, đúc kết, người duyệt, công tắc mặc định tắt | Chuyển sang `main`; đo bật / tắt; `config/playbook.md` trên `main` là luật viết tay, không phải phần này | **Cao** | |
-| [6](06-canh-bao-cam-ket.md) | Phát hiện realtime nhân viên cam kết sai chính sách, cảnh báo trong cuộc gọi | Ở nhánh | Kiểm bản nháp nhân viên khi gõ; cảnh báo sau câu của agent | Chuyển sang `main`; luật regex nên độ phủ có hạn; phân quyền và lưu câu nhân viên | **Cao** | |
+| [6](06-canh-bao-cam-ket.md) | Phát hiện realtime nhân viên cam kết sai chính sách, cảnh báo trong cuộc gọi | Xong (nhánh M2) | Trong copilot: kiểm khi gõ và lúc gửi, trích mã mục chính sách | Đo số bắt đúng / báo nhầm trên bộ câu có nhãn | **Cao** | |
 | [7a](07-du-bao-goi-lai.md) | Dự đoán xác suất chốt đơn | Ở nhánh | Logistic regression, AUC 0,932 trên hội thoại mô phỏng | Chuyển sang `main`; fit lại, ghi rõ AUC đo trên dữ liệu mô phỏng | Trung bình | |
 | [7b](07-du-bao-goi-lai.md) | Đề xuất thời điểm gọi lại | Ở nhánh | Theo giờ khách hẹn, loại phản đối, hạn KM, giờ làm việc | Chuyển sang `main`; chưa có số chứng minh "tối ưu" nên gọi là "đề xuất" | Trung bình | |
 | [8](08-drift.md) | Phát hiện drift phân phối câu hỏi | Ở nhánh | PSI trên loại câu hỏi, trang Giám sát drift | Chuyển sang `main`; mốc lấy từ dữ liệu mô phỏng; chưa có cảnh báo chủ động | Trung bình | |
@@ -39,7 +39,7 @@ Phần lõi là thư mục mới, dễ chuyển nhất: `core/assist/`, `core/pl
 ## Thứ tự đề xuất
 
 - [ ] 0. Đóng M1 (điều kiện của đề).
-- [ ] 1. Copilot của M2 ([thiết kế](../m2/c6-copilot.md)), rồi cảnh báo cam kết sai (mục 6) cắm vào bước kiểm trước khi gửi của copilot. Phục vụ luôn C.6 M2.
+- [x] 1. Copilot của M2 ([c6-copilot.md](../m2/c6-copilot.md)) và cảnh báo cam kết sai (mục 6) cắm vào bước kiểm trước khi gửi của copilot. Phục vụ luôn C.6 M2.
 - [ ] 2. Playbook (mục 5): chuyển, rồi đo bật / tắt. Có thể dùng làm cơ chế thứ hai của C.5 M2 nếu có bước đo.
 - [ ] 3. Ablation (4b): một bảng bật / tắt, dùng runner sẵn có; gồm cả kết quả bước 2.
 - [ ] 4. Dự báo chốt đơn, đề xuất gọi lại, drift (mục 7, 8): chuyển cùng lúc vì dùng chung bảng `turn_stats` và `core/assist/signals.py`.

@@ -13,9 +13,12 @@ import type {
   C5Summary,
   CallBrief,
   CallDetail,
+  CallMode,
   CallSummary,
   Catalog,
   ChangelogEntry,
+  CopilotFinding,
+  CopilotPending,
   CustomerPublic,
   EndCallResult,
   Identity,
@@ -35,6 +38,7 @@ import type {
   Timeline,
   TraceRow,
   TurnFeedback,
+  TurnRow,
 } from "@/lib/types"
 
 export class ApiError extends Error {
@@ -86,6 +90,31 @@ export function patchCall(sessionId: string, body: { assignee: string | null }) 
 
 export function endCall(sessionId: string) {
   return json<EndCallResult>(`/calls/${encodeURIComponent(sessionId)}/end`, { method: "POST" })
+}
+
+// Copilot mode
+function copilotPath(sessionId: string, step = "") {
+  return `/calls/${encodeURIComponent(sessionId)}/copilot${step}`
+}
+
+export function setCallMode(sessionId: string, mode: CallMode) {
+  return json<{ mode: CallMode }>(`/calls/${encodeURIComponent(sessionId)}/mode`, { method: "PUT", body: JSON.stringify({ mode }) })
+}
+
+export function getCopilot(sessionId: string) {
+  return json<{ mode: CallMode; pending: CopilotPending | null }>(copilotPath(sessionId))
+}
+
+export function copilotStep(sessionId: string, step: "suggest" | "rewrite" | "decide", body: Record<string, unknown>) {
+  return json<{ pending: CopilotPending }>(copilotPath(sessionId, `/${step}`), { method: "POST", body: JSON.stringify(body) }).then((r) => r.pending)
+}
+
+export function checkReply(sessionId: string, text: string) {
+  return json<{ findings: CopilotFinding[] }>(copilotPath(sessionId, "/check"), { method: "POST", body: JSON.stringify({ text }) })
+}
+
+export function sendReply(sessionId: string, text: string, acknowledged: boolean) {
+  return json<{ turn: TurnRow }>(copilotPath(sessionId, "/send"), { method: "POST", body: JSON.stringify({ text, acknowledged }) }).then((r) => r.turn)
 }
 
 export function getTrace(sessionId: string) {

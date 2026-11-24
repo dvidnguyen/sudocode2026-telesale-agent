@@ -8,6 +8,7 @@ import { Composer } from "@/components/chat/composer"
 import { MessageList, type ChatMessage } from "@/components/chat/message-list"
 import { CallList } from "@/components/conversations/call-list"
 import { CallPanel } from "@/components/conversations/call-panel"
+import { CopilotCard } from "@/components/copilot/copilot-card"
 import { EndCallSummary } from "@/components/conversations/end-call-summary"
 import { NewCallDialog } from "@/components/conversations/new-call-dialog"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -22,9 +23,23 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { initials } from "@/components/user-menu"
-import { ApiError, endCall, getCall, getTimeline, listCalls, patchCall, startCall, streamTurn, submitTurnFeedback } from "@/lib/api"
+import {
+  ApiError,
+  copilotStep,
+  endCall,
+  getCall,
+  getCopilot,
+  getTimeline,
+  listCalls,
+  patchCall,
+  sendReply,
+  setCallMode,
+  startCall,
+  streamTurn,
+  submitTurnFeedback,
+} from "@/lib/api"
 import { FEEDBACK_REASON_LABEL, STATUS_LABEL, who } from "@/lib/format"
-import type { CallBrief, CallSummary, CustomerPublic, EndCallResult, Identity, Timeline, TurnFeedback, TurnRow } from "@/lib/types"
+import type { CallBrief, CallMode, CallSummary, CopilotPending, CustomerPublic, EndCallResult, Identity, Timeline, TurnFeedback, TurnRow } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export type StaffUser = { name: string }
@@ -42,6 +57,8 @@ type Active = {
   messages: ChatMessage[]
   turns: TurnRow[]
   result: EndCallResult | null
+  mode: CallMode
+  draft: CopilotPending | null // copilot: what waits for the staff member
 }
 
 function errorText(e: unknown): string {
@@ -52,8 +69,32 @@ function errorText(e: unknown): string {
 function messagesOf(turns: TurnRow[]): ChatMessage[] {
   return turns.flatMap((t) => [
     ...(t.customer_text ? [{ id: `${t.turn}-c`, role: "customer" as const, text: t.customer_text, at: t.at, turn: t.turn }] : []),
-    { id: `${t.turn}-a`, role: "agent" as const, text: t.agent_text, at: t.at, turn: t.turn, feedback: t.feedback ?? null },
+    { id: `${t.turn}-a`, ...replyOf(t) },
   ])
+}
+
+// Who the customer heard on a turn: the agent, or a staff member who used, edited or replaced its suggestion.
+function replyOf(t: TurnRow): Omit<ChatMessage, "id"> {
+  const c = t.copilot
+  return {
+    role: c ? "staff" : "agent",
+    text: t.agent_text,
+    at: t.at,
+    turn: t.turn,
+    feedback: t.feedback ?? null,
+    note: c ? (!c.edited ? "dùng gợi ý" : c.suggested ? "sửa gợi ý" : "tự viết") : undefined,
+  }
+}
+
+async function loadActive(sessionId: string): Promise<Active> {
+  const d = await getCall(sessionId)
+  const draft = d.mode === "copilot" && !d.ended ? (await getCopilot(sessionId)).pending : null
+  const messages = messagesOf(d.turns)
+  if (draft) messages.push({ id: `${d.turns.length + 1}-c`, role: "customer", text: draft.customer_text, turn: d.turns.length + 1 })
+  return {
+    sessionId: d.session_id, model: d.model, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
+    customer: d.customer, brief: d.brief, messages, turns: d.turns, result: d.result, mode: d.mode, draft,
+  }
 }
 
 type DownDraft = {
@@ -112,13 +153,9 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
   React.useEffect(() => {
     if (!wantedSession) return
     let cancelled = false
-    getCall(wantedSession)
-      .then((d) => {
-        if (cancelled) return
-        setActive({
-          sessionId: d.session_id, model: d.model, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
-          customer: d.customer, brief: d.brief, messages: messagesOf(d.turns), turns: d.turns, result: d.result,
-        })
+    loadActive(wantedSession)
+      .then((a) => {
+        if (!cancelled) setActive(a)
       })
       .catch((e: unknown) => {
         if (!cancelled) setError(errorText(e))
@@ -147,11 +184,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
 
   async function open(sessionId: string) {
     try {
-      const d = await getCall(sessionId)
-      setActive({
-        sessionId, model: d.model, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
-        customer: d.customer, brief: d.brief, messages: messagesOf(d.turns), turns: d.turns, result: d.result,
-      })
+      setActive(await loadActive(sessionId))
       setError(null)
     } catch (e) {
       setError(errorText(e))
@@ -168,7 +201,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
       const summary = list.find((c) => c.session_id === started.session_id)
       setActive({
         sessionId: started.session_id, model: summary?.model ?? null, identity, on, channel: summary?.channel ?? "hotline", startedAt: summary?.started_at ?? new Date().toISOString(),
-        assignee: null, customer: started.customer, brief: started.brief, messages: [], turns: [], result: null,
+        assignee: null, customer: started.customer, brief: started.brief, messages: [], turns: [], result: null, mode: "auto", draft: null,
       })
       return true
     } catch (e) {
@@ -216,12 +249,67 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
     }
   }
 
+  async function onMode(mode: CallMode) {
+    if (!active || busy) return
+    try {
+      await setCallMode(active.sessionId, mode)
+      setActive((a) => a && { ...a, mode })
+      setError(null)
+    } catch (e) {
+      setError(errorText(e))
+    }
+  }
+
+  // Runs one copilot step of the open call; `apply` puts its result on screen (skipped when another call was opened).
+  async function copilot<T>(step: (sessionId: string) => Promise<T>, apply: (a: Active, value: T) => Active, undo?: (a: Active) => Active) {
+    if (!active || busy) return
+    const sessionId = active.sessionId
+    const onSame = (fn: (a: Active) => Active) => setActive((a) => (a && a.sessionId === sessionId ? fn(a) : a))
+    setBusy(true)
+    try {
+      const value = await step(sessionId)
+      onSame((a) => apply(a, value))
+      setError(null)
+    } catch (e) {
+      setError(errorText(e))
+      if (undo) onSame(undo)
+    } finally {
+      setBusy(false)
+      void refreshCalls()
+    }
+  }
+
+  function onSuggest(text: string) {
+    if (!active || busy) return
+    const n = active.turns.length + 1
+    setActive((a) => a && { ...a, messages: [...a.messages, { id: `${n}-c`, role: "customer", text, at: new Date().toISOString(), turn: n }] })
+    void copilot(
+      (id) => copilotStep(id, "suggest", { text }),
+      (a, draft) => ({ ...a, draft }),
+      (a) => ({ ...a, messages: a.messages.filter((m) => m.id !== `${n}-c`) }),
+    )
+  }
+
+  function onSendReply(text: string, acknowledged: boolean) {
+    void copilot(
+      (id) => sendReply(id, text, acknowledged),
+      (a, row) => ({
+        ...a,
+        draft: null,
+        turns: [...a.turns, row],
+        customer: row.customer ?? a.customer,
+        brief: row.brief ?? a.brief,
+        messages: [...a.messages, { id: `${row.turn}-a`, ...replyOf(row) }],
+      }),
+    )
+  }
+
   async function onEnd() {
     if (!active || busy) return
     setBusy(true)
     try {
       const result = await endCall(active.sessionId)
-      setActive((a) => a && { ...a, result })
+      setActive((a) => a && { ...a, result, draft: null })
       await refreshCalls()
     } catch (e) {
       setError(errorText(e))
@@ -247,7 +335,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
         a && {
           ...a,
           turns: a.turns.map((t) => (t.turn === turn ? { ...t, feedback } : t)),
-          messages: a.messages.map((m) => (m.role === "agent" && m.turn === turn ? { ...m, feedback } : m)),
+          messages: a.messages.map((m) => (m.role !== "customer" && m.turn === turn ? { ...m, feedback } : m)),
         },
     )
   }
@@ -317,7 +405,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
         {active ? (
           <>
             <div className="flex min-h-14 items-center justify-between gap-2 border-b px-4 py-2">
-              <div className="flex min-w-0 items-center gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
                 <Avatar className="size-9">
                   <AvatarFallback>{active.customer?.name ? initials(active.customer.name) : "?"}</AvatarFallback>
                 </Avatar>
@@ -326,11 +414,22 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Badge variant={active.result ? "secondary" : "default"}>{active.result ? STATUS_LABEL.ended : STATUS_LABEL.open}</Badge>
                     <span className="truncate">{active.assignee ?? "Chưa phân công"}</span>
-                    {active.model ? <Badge variant="outline" className="font-mono">{active.model}</Badge> : null}
+                    {active.model ? <Badge variant="outline" className="hidden font-mono 2xl:inline-flex">{active.model}</Badge> : null}
                   </div>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
+                {!active.result ? (
+                  <label className="mr-1 flex items-center gap-1.5 text-xs text-muted-foreground" title={active.draft ? "Trả lời khách lượt này trước khi đổi chế độ" : undefined}>
+                    <Switch
+                      checked={active.mode === "copilot"}
+                      onCheckedChange={(on) => void onMode(on ? "copilot" : "auto")}
+                      disabled={busy || Boolean(active.draft)}
+                      aria-label="Chế độ copilot"
+                    />
+                    Copilot
+                  </label>
+                ) : null}
                 {!active.result ? (
                   <Tooltip>
                     <TooltipTrigger
@@ -360,7 +459,21 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
               onFeedback={onFeedback}
               feedbackDisabled={savingFeedback || Boolean(active.result?.deleted)}
             />
-            {active.result ? <EndCallSummary result={active.result} /> : <Composer onSend={onSend} busy={busy} disabled={false} />}
+            {active.result ? (
+              <EndCallSummary result={active.result} />
+            ) : active.draft ? (
+              <CopilotCard
+                key={`${active.sessionId}-${active.turns.length}-${active.draft.kind}-${active.draft.text}-${active.draft.actions.map((x) => x.id).join()}`}
+                sessionId={active.sessionId}
+                pending={active.draft}
+                busy={busy}
+                onSend={onSendReply}
+                onRewrite={(hint) => void copilot((id) => copilotStep(id, "rewrite", { hint }), (a, draft) => ({ ...a, draft }))}
+                onDecide={(approve, reason) => void copilot((id) => copilotStep(id, "decide", { approve, reason }), (a, draft) => ({ ...a, draft }))}
+              />
+            ) : (
+              <Composer onSend={active.mode === "copilot" ? onSuggest : onSend} busy={busy} disabled={false} copilot={active.mode === "copilot"} />
+            )}
           </>
         ) : (
           <Empty className="flex-1">

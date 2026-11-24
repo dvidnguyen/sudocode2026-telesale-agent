@@ -16,6 +16,8 @@
 
 ## [Unreleased]
 
+- Copilot (C.6 M2): per-call mode where the agent drafts and a staff member sends; write tools (order, callback, handoff, data deletion) wait for approval (`core/agent/copilot.py`, `gateway/copilot_routes.py`, `ui/components/copilot/`). Replies are checked before sending by the guard and by policy rules with citations (`core/assist/`). The automatic graph and `run_eval` are unchanged.
+
 - `seed_history` follows BTC's answer (11/2026): `facts` is a list of `{field, value, as_of}` (the runner crashed on it before; dict still accepted), sessions load in date order and the newest `as_of` wins, `interest_sku` becomes a `product_advised` event, empty `facts` → address and room area taken from `summary`. Tests in `core/memory/tests/test_seed_history.py`.
 
 - BTC package v2 (11/2026) applied to `BTC-Data-Vong1-TEAMS/`: `reference_eval.py` (RQR `null` when the baseline is 0, `by_type_recall@5` for `unanswerable` / `restricted`), `asr/ground_truth.json` (D01 multi-value `sku` / `price_vnd`, D02 = same woman as D01), README, `asr/make_audio.py`, the D01–D04 script and the Q&A docx. `core/knowledge/rag_eval.py` reports the two new types; `eval/runners/score.py` prints BTC's RQR note; `data/asr_btc/ground_truth.json` rebuilt (0 turns differ from BTC now).

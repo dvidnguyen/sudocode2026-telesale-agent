@@ -39,6 +39,8 @@ def _open_call(request: Request, session_id: str) -> dict:
         raise HTTPException(404, {"code": "not_found", "message": "không có cuộc gọi này"})
     if info["ended"]:
         raise HTTPException(409, {"code": "call_ended", "message": "cuộc gọi đã kết thúc"})
+    if info.get("mode") == "copilot":  # v1: copilot is chat only
+        raise HTTPException(409, {"code": "copilot_mode", "message": "cuộc đang ở chế độ copilot"})
     return info
 
 

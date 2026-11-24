@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS ui_calls (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+ALTER TABLE ui_calls ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'auto';
+
 CREATE TABLE IF NOT EXISTS ui_turn_feedback (
     session_id TEXT NOT NULL,
     turn INTEGER NOT NULL,
@@ -110,7 +112,7 @@ class UiStore:
         async with self.pool.connection() as conn:
             cur = await conn.execute(
                 "SELECT session_id, identity, call_on, channel, started_at, customer, brief, turns, "
-                "ended, result, assignee, model, cost_usd, c5_summary "
+                "ended, result, assignee, model, cost_usd, c5_summary, mode "
                 "FROM ui_calls ORDER BY updated_at DESC LIMIT %s",
                 (limit,),
             )
@@ -132,6 +134,7 @@ class UiStore:
                 "model": r["model"],
                 "cost_usd": r["cost_usd"],
                 "c5_summary": r["c5_summary"],
+                "mode": r["mode"],
             }
         return out
 
@@ -139,13 +142,13 @@ class UiStore:
         async with self.pool.connection() as conn:
             await conn.execute(
                 "INSERT INTO ui_calls (session_id, identity, call_on, channel, started_at, customer, brief, "
-                "turns, ended, result, assignee, model, cost_usd, c5_summary, updated_at) "
-                "VALUES (%s, %s::jsonb, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s, %s::jsonb, %s, %s, %s, %s::jsonb, now()) "
+                "turns, ended, result, assignee, model, cost_usd, c5_summary, mode, updated_at) "
+                "VALUES (%s, %s::jsonb, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s, %s::jsonb, %s, %s, %s, %s::jsonb, %s, now()) "
                 "ON CONFLICT (session_id) DO UPDATE SET "
                 "identity=EXCLUDED.identity, call_on=EXCLUDED.call_on, channel=EXCLUDED.channel, "
                 "customer=EXCLUDED.customer, brief=EXCLUDED.brief, turns=EXCLUDED.turns, ended=EXCLUDED.ended, "
                 "result=EXCLUDED.result, assignee=EXCLUDED.assignee, model=EXCLUDED.model, "
-                "cost_usd=EXCLUDED.cost_usd, c5_summary=EXCLUDED.c5_summary, updated_at=now()",
+                "cost_usd=EXCLUDED.cost_usd, c5_summary=EXCLUDED.c5_summary, mode=EXCLUDED.mode, updated_at=now()",
                 (
                     info["session_id"],
                     _dump(info.get("identity") or {}),
@@ -161,6 +164,7 @@ class UiStore:
                     info.get("model"),
                     info.get("cost_usd"),
                     _dump(info["c5_summary"]) if info.get("c5_summary") is not None else None,
+                    info.get("mode") or "auto",
                 ),
             )
 

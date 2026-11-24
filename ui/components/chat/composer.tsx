@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 
 // The customer's line (M1: the operator types what the customer says; the agent answers by itself).
 // Enter sends, Shift+Enter breaks the line. Disabled while a turn streams or after the call is closed.
-export function Composer({ onSend, disabled, busy }: { onSend: (text: string) => void; disabled?: boolean; busy?: boolean }) {
+export function Composer({ onSend, disabled, busy, copilot }: { onSend: (text: string) => void; disabled?: boolean; busy?: boolean; copilot?: boolean }) {
   const [text, setText] = React.useState("")
 
   function submit() {
@@ -49,7 +49,7 @@ export function Composer({ onSend, disabled, busy }: { onSend: (text: string) =>
         </Button>
       </div>
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Kbd>Enter</Kbd> gửi · <Kbd>Shift</Kbd> + <Kbd>Enter</Kbd> xuống dòng · agent tự trả lời, nhân sự chưa chen được (M2)
+        <Kbd>Enter</Kbd> gửi · <Kbd>Shift</Kbd> + <Kbd>Enter</Kbd> xuống dòng · {copilot ? "agent soạn gợi ý, bạn duyệt rồi mới gửi" : "agent tự trả lời"}
       </p>
     </form>
   )

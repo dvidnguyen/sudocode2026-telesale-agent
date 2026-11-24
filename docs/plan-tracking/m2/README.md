@@ -1,6 +1,6 @@
 # M2: kế hoạch và tình trạng theo đề
 
-Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối chiếu với repo ngày 2026-11-22, rà lại 2026-11-24. Điểm cộng để riêng ở [../diem-cong/README.md](../diem-cong/README.md). Đề ghi M2 là **khuyến khích, làm khi M1 đã chạy ổn định**. Cột "Hiện trạng" là những gì thấy được trong repo / báo cáo; mục ghi *chưa kiểm* nghĩa là chưa mở code hay số liệu để xác nhận. Cấu trúc giống `../m1/`: khi một mục có việc đáng kể thì tách thành `cN-*.md`.
+Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối chiếu với repo ngày 2026-11-22, rà lại 2026-11-24. Điểm cộng để riêng ở [../bonus/README.md](../bonus/README.md). Đề ghi M2 là **khuyến khích, làm khi M1 đã chạy ổn định**. Cột "Hiện trạng" là những gì thấy được trong repo / báo cáo; mục ghi *chưa kiểm* nghĩa là chưa mở code hay số liệu để xác nhận. Cấu trúc giống `../m1/`: khi một mục có việc đáng kể thì tách thành `cN-*.md`.
 
 ## Việc chuyển từ M1 sang
 
@@ -18,8 +18,8 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 | C.3 MCP | Thêm `mcp-order`, `mcp-knowledge`, phân quyền theo tool | Xong (4 server từ 2026-11-18); LLM chỉ thấy tool đọc của memory, tool ghi có log. `m1/c3-mcp.md` đã ghi đúng | Sửa dòng C.3 trong bảng `m1/README.md` | Thấp |
 | C.3 A2A | Policy & Compliance Agent, QA/Evaluator Agent | Chủ ý không làm; `guard` + Jev đảm nhận vai policy | Chỉ ghi lý do khi bảo vệ | Bỏ |
 | C.4 Đánh giá | ≥ 40 kịch bản + customer simulator có mức kiên nhẫn giảm dần; thêm Calls-to-Close, Tool-Call Accuracy, Recall@k RAG, p50/p95, chi phí; LLM-judge có rubric, người chấm ≥ 20 mẫu | Có đủ số đo trên `public` ([báo cáo 24/11](../../eval/reports/2026-11-24/c4-m2-metrics.md)): Calls-to-Close 1,9, Tool-Call Accuracy 91,0%, Recall@5 88,1%, kiên nhẫn giảm dần chạy thật, chi phí ≈ 0,012–0,013 USD/cuộc | Người chấm phiếu judge; 3 seed simulator; đưa vào lượt `private_v2` | Cao |
-| C.5 Cải tiến | Ít nhất 2 cơ chế (thêm Reflection hoặc A/B test); ≥ 3 vòng + phân tích cải tiến gây hại; chống học nhầm "hứa đại", quay lui khi chỉ số tụt | Có 1 cơ chế: Knowledge Gap Loop trên giả lập (M1). Chưa thấy code Reflection, A/B. Vòng 0/1 chính thức chạy trên `private_v2` | Vòng 0/1 rồi thêm vòng 2; cơ chế thứ hai (gợi ý: [Playbook](../diem-cong/05-playbook.md)); luật chặn học "hứa đại"; ngưỡng quay lui | Cao |
-| C.6 Sản phẩm | Copilot gợi ý câu trả lời cho nhân viên; cảnh báo khi agent sắp cam kết sai; dashboard chỉ số C.4 | Dashboard có các số C.4 trừ judge κ. Copilot chưa có ở nhánh nào | Copilot + cảnh báo trước khi gửi: thiết kế ở [c6-copilot.md](c6-copilot.md), **làm tiếp theo** | **Cao** |
+| C.5 Cải tiến | Ít nhất 2 cơ chế (thêm Reflection hoặc A/B test); ≥ 3 vòng + phân tích cải tiến gây hại; chống học nhầm "hứa đại", quay lui khi chỉ số tụt | Có 1 cơ chế: Knowledge Gap Loop trên giả lập (M1). Chưa thấy code Reflection, A/B. Vòng 0/1 chính thức chạy trên `private_v2` | Vòng 0/1 rồi thêm vòng 2; cơ chế thứ hai (gợi ý: [Playbook](../bonus/05-playbook.md)); luật chặn học "hứa đại"; ngưỡng quay lui | Cao |
+| C.6 Sản phẩm | Copilot gợi ý câu trả lời cho nhân viên; cảnh báo khi agent sắp cam kết sai; dashboard chỉ số C.4 | Copilot + cảnh báo trước khi gửi xong 25/11 ([c6-copilot.md](c6-copilot.md)); dashboard có các số C.4 trừ judge κ | Judge κ lên dashboard (chờ người chấm phiếu) | Thấp |
 
 ## Checklist
 
@@ -65,15 +65,15 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 ### 5. C.2 Harness
 - [ ] Runner đo TTFA p95 ≥ 100 lượt (`kien-truc.md` B.9; mỗi lượt đã có `ttfa_ms` nhưng chưa có số p95)
 - [ ] Thử 2 phiên đồng thời (B.5, chưa thử)
-- [ ] Khách ngắt lời (barge-in): mic đang đóng khi agent nói ([voice real-time](../diem-cong/01-voice-realtime.md))
+- [ ] Khách ngắt lời (barge-in): mic đang đóng khi agent nói ([voice real-time](../bonus/01-voice-realtime.md))
 - [ ] Thử trang `/call` với mic thật (A.13, tài liệu ghi chưa chạy lần nào)
 - [~] Nén ngữ cảnh: quá 16 lượt khách thì lượt cũ thành text, bỏ kết quả tool (`core/agent/nodes.py: window`); chưa tóm tắt
 - [~] KM hết hạn / hết hàng: có kịch bản (J053, J055, J136, J137; J060, J101, J110, J116), cần tách kết quả nhóm này trong lượt chính thức
 - [ ] Giảm số lần gọi tool / lượt (60/1143 lượt > 8 s, 41 lượt ≥ 3 tool call)
 
 ### 6. C.6 Sản phẩm
-- [ ] Copilot gợi ý câu trả lời cho nhân viên ([c6-copilot.md](c6-copilot.md))
-- [ ] Cảnh báo trước khi gửi: phần cơ bản nằm trong copilot, luật chính sách đầy đủ ở [cảnh báo cam kết sai](../diem-cong/06-canh-bao-cam-ket.md)
+- [x] Copilot gợi ý câu trả lời cho nhân viên ([c6-copilot.md](c6-copilot.md), 25/11)
+- [x] Cảnh báo trước khi gửi, kèm luật chính sách chuyển từ [cảnh báo cam kết sai](../bonus/06-canh-bao-cam-ket.md)
 - [~] Số C.4 lên dashboard: có Calls-to-Close, Recall@k, chi phí, Tool-Call Accuracy (24/11); chưa có judge κ
 
 ### 7. C.3 MCP

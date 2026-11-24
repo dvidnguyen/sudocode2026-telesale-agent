@@ -10,6 +10,8 @@
 4. [x] Kết thúc cuộc gọi: hiện kết quả ghi memory (`outcome`, số `writes`, `summary_ok`) — `components/conversations/end-call-summary.tsx`.
 5. [x] Trace từng lượt (tool, guard lớp 1, Jev, TTFT / tổng) — `components/trace/trace-screen.tsx`.
 
+6. [x] Copilot: agent soạn gợi ý, nhân viên duyệt thao tác và gửi; cảnh báo chính sách trước khi gửi — `components/copilot/copilot-card.tsx` (2026-11-25).
+
 Demo 3 cuộc trong video (xem c6): lần đầu → quay lại có Brief → gọi lại đổi size / hỏi vận đơn.
 
 ## Stack
@@ -115,6 +117,8 @@ M1 làm trước: Hội thoại, Khách hàng, Trace. Sau: Lịch gọi lại. �
 | GET | `/calls/{id}` | → summary + `brief`, `turns` (quick row từng lượt), `result` | registry |
 | PATCH | `/calls/{id}` | `{assignee: string \| null}` → summary (summary có thêm `assignee`, `updated_at`, `last_text`) | registry (phân công nhân sự, chỉ trong RAM) |
 | POST | `/calls/{id}/turns` | `{text}` → SSE: `data: {"chunk": "..."}` …, cuối `data: {"done": true, "turn": row}` (row: tool_calls, ttft_ms, ttft_content_ms, total_ms, route, retrieval, guard, judge_tool; kèm `customer` / `brief` nếu vừa nhận diện giữa cuộc); lỗi → `data: {"error"}` | `respond_stream` + `stream_stats`, state checkpoint |
+| PUT | `/calls/{id}/mode` | `{mode: auto \| copilot}`; còn lượt chưa trả lời mà về auto → 409 `draft_pending`. Chế độ copilot thì `/turns`, `/voice/*` trả 409 `copilot_mode` | registry |
+| GET / POST | `/calls/{id}/copilot`, `…/copilot/{suggest,rewrite,decide,check,send}` | gợi ý `pending` {kind: reply \| action \| empty, text, actions, docs}; `send` có lỗi mà thiếu `acknowledged` → 422 `policy_warning`; row có `copilot: {suggested, edited, author, acknowledged}` | `CallAgent.suggest / rewrite / decide / check_reply / send_reply` |
 | GET | `/calls/{id}/trace` | → turns kèm `intent, questions, claims, facts, facts_used, judge` (đợi observe xong) | `turn_notes` |
 | POST | `/calls/{id}/end` | → `{written, deleted, outcome, summary_ok, writes: [...], events: [...]}`; cuộc đã kết thúc thì `/turns` trả 409 `call_ended` | `end_call` → `ConsolidateResult` |
 | GET | `/customers/{customer_id}/timeline` | → `{episodes: [...], events: [...]}` | `context.long_term_memory.episodes.recent / events` (MemoryProxy qua `mcp-memory`) |
