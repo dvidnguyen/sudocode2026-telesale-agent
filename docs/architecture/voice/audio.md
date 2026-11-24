@@ -258,6 +258,6 @@ Hai điểm yếu cần biết khi đọc kết quả ASR sau này:
 | Khoảng lặng giữa các lượt | `synth.py` (`TURN_GAP_SEC`, `CHUNK_GAP_SEC`) |
 | Thêm key entity | `turn_entities` trong `ground_truth.py`; test `simulator/tests/test_audio_ground_truth.py` |
 
-Test ASR chính dùng D01–D04 của BTC: `data/asr_btc/` (`simulator/audio/btc_set.py`), chạy `run_asr --set btc` rồi `score_asr --set btc`. Bộ audio của đội ở trên là dataset (Hugging Face).
+Từ gói BTC v2 (11/2026), BTC không phát audio D01–D04 mà để đội tự tạo; audio chấm là bộ private của BTC. Test ASR chính dùng D01–D04 do đội tự sinh theo đáp án BTC: `data/asr_btc/` (`simulator/audio/btc_set.py`), chạy `run_asr --set btc` rồi `score_asr --set btc`. Bộ audio của đội ở trên là dataset (Hugging Face).
 
 **Còn mở:** xem kế hoạch ở `docs/plan-tracking/m1/c1-du-lieu-tieng-viet.md`, mục D.

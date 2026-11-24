@@ -82,7 +82,7 @@ def evaluate_retrieval(
 
     by_type_recall_at_5: dict[str, float | None] = {}
     # This is the exact subset reported by BTC's reference evaluator.
-    for question_type in ("single", "multi_hop", "version_conflict", "numeric"):
+    for question_type in ("single", "multi_hop", "version_conflict", "numeric", "unanswerable", "restricted"):
         eligible = [
             q for q in questions
             if q.get("type") == question_type

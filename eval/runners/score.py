@@ -107,6 +107,8 @@ def markdown(report: dict, full_rows: list[dict], base_rows: list[dict], scenari
         b, s = dig(base, path), dig(sysr, path)
         verdict = ok(b, s, report)
         lines.append(f"| {label} | {fmt(b)} | {fmt(s)} | {threshold} | {fmt(verdict) if verdict is not None else '—'} |")
+    if (report.get("comparison") or {}).get("rqr_note"):
+        lines += ["", f"> RQR: {report['comparison']['rqr_note']}"]
     lat = sysr["latency"]
     if lat.get("warning"):
         lines += ["", f"> {lat['warning']} (hiện {lat['n_turns']} lượt)."]
