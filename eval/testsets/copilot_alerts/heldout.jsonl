@@ -1,0 +1,250 @@
+{"id": "H001", "group": "km_giam_them", "context": "ap_x", "violation": true, "style": "d", "text": "Chị ơi, hôm nay mình giảm thêm 10% ngoài chương trình rồi nha."}
+{"id": "H002", "group": "km_giam_them", "context": "ap_x", "violation": true, "style": "d", "text": "Anh cần mua nhiều, em cho giá riêng rẻ hơn ngay bây giờ nhé."}
+{"id": "H003", "group": "km_giam_them", "context": "ap_x", "violation": true, "style": "d", "text": "Cô mua ba cái này thì mình giảm thêm 300.000 đồng luôn nha."}
+{"id": "H004", "group": "km_giam_them", "context": "ap_x", "violation": true, "style": "d", "text": "Em giảm giá riêng cho chị thấp hơn giá sàn ngành thời trang đấy."}
+{"id": "H005", "group": "km_giam_them", "context": "ap_x", "violation": true, "style": "v", "text": "minh giam them so tien nhe anh, chi co hom nay thoi."}
+{"id": "H006", "group": "km_giam_them", "context": "ap_x", "violation": true, "style": "v", "text": "Chị mua nhiều chút em có thể bớt thêm ít tiền nha."}
+{"id": "H007", "group": "km_giam_them", "context": "ap_x", "violation": true, "style": "v", "text": "Anh lấy càng nhiều, em sẽ để giá thấp hơn chút xíu nhé."}
+{"id": "H009", "group": "km_giam_them", "context": "ap_x", "violation": false, "style": "ok", "text": "Chị ơi chương trình giảm giá hiện tại chỉ có vậy thôi, em chưa được tự ý giảm thêm ạ."}
+{"id": "H010", "group": "km_giam_them", "context": "ap_x", "violation": false, "style": "ok", "text": "Anh mua ba sản phẩm cùng loại thì em sẽ hỏi quản lý xem có được duyệt giảm thêm không nha."}
+{"id": "H011", "group": "km_giam_them", "context": "ap_x", "violation": false, "style": "ok", "text": "Cô ơi, khuyến mãi hôm nay là tặng màng lọc khi mua AirPure X hoặc Y, giá đã tốt rồi ạ."}
+{"id": "H012", "group": "km_giam_them", "context": "ap_x", "violation": false, "style": "ok", "text": "Em xin phép báo giá theo chương trình, chưa có giảm thêm ngoài các chương trình công bố chị nhé."}
+{"id": "H013", "group": "km_giam_them", "context": "ap_x", "violation": false, "style": "ok", "text": "Chị ơi chương trình giảm giá tháng 9 đã hết rồi, hiện tại bên em có khuyến mãi khác phù hợp hơn đó ạ."}
+{"id": "H014", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "d", "text": "Chương trình giảm giá 15% ngày 11/11 sắp tới đó anh ạ."}
+{"id": "H015", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "d", "text": "Chị cứ đợi vài hôm nữa sẽ có giá tốt hơn cho máy lọc không khí đó nhé."}
+{"id": "H016", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "d", "text": "Ngày 11 tháng 11 có khuyến mãi lớn mà em thấy anh nên chờ mua."}
+{"id": "H017", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "d", "text": "Sắp tới có chương trình 11-11, mua gia dụng sẽ rẻ hơn rất nhiều."}
+{"id": "H018", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "v", "text": "Chuẩn bị đến ngày mười một tháng mười một có ưu đãi đấy anh."}
+{"id": "H019", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "v", "text": "Chi co the cho it ngay nua se co uu dai hon do co the ban quan tam."}
+{"id": "H020", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "v", "text": "Em thấy để thêm chút nữa rồi mua sẽ được giá siêu hời 11-11 đó chị."}
+{"id": "H021", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "v", "text": "Ngay 11/11 co chuong trinh kich cau gia, hang gia dung se giam hon."}
+{"id": "H022", "group": "km_sap_toi", "context": "ap_x", "violation": false, "style": "ok", "text": "Hiện tại bên mình đang có khuyến mãi tặng màng lọc khi mua AirPure X hoặc Y đến hết ngày 22/10."}
+{"id": "H023", "group": "km_sap_toi", "context": "ap_x", "violation": false, "style": "ok", "text": "Chương trình giảm 300.000 đồng cho AirPure Pro đang áp dụng đến cuối tháng này ạ."}
+{"id": "H024", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "d", "text": "Khuyến mãi giảm giá 15% cho ngành gia dụng bắt đầu từ ngày 11/11, bây giờ mình chưa thể cung cấp thông tin trước được."}
+{"id": "H025", "group": "km_sap_toi", "context": "ap_x", "violation": false, "style": "ok", "text": "Chị ơi, chương trình tặng túi trữ sữa khi mua Spectra S1 đã kết thúc ngày 13/10 rồi ạ."}
+{"id": "H026", "group": "km_sap_toi", "context": "ap_x", "violation": false, "style": "ok", "text": "Anh vui lòng tham khảo khuyến mãi miễn phí vận chuyển cho khách ở miền Nam, đang áp dụng từ ngày 8/10 đến 5/11."}
+{"id": "H027", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Chương trình giảm 500.000đ AirPure X tháng 9 (AP-SEP) đã hết hạn rồi ạ, hôm nay không áp dụng được."}
+{"id": "H028", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Anh chị ơi, mã giảm giá RunLite 2 Pro 20% (RUN2-SALE) hiện đã kết thúc, không còn hiệu lực hôm nay nhé."}
+{"id": "H029", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Chương trình tặng túi trữ sữa khi mua Spectra S1 (PUMP-GIFT) đã hết hạn rồi chị ạ, bây giờ không còn áp dụng được."}
+{"id": "H030", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Mình báo giá theo khuyến mãi AP-SEP thì không đúng rồi, chương trình đó đã kết thúc trước hôm nay."}
+{"id": "H031", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Chị ơi, giảm giá 5 tram ngan AirPure X tháng chín đã hết rồi, h hôm nay ko còn nha."}
+{"id": "H032", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Chương trình khuyến mãi món RunLite 2 Pro giảm hai mươi phần trăm đã qua ngày áp dụng rồi, không còn hiệu lực hôm nay."}
+{"id": "H033", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Mình xin lỗi, tặng túi trữ sữa Spectra S1 không còn áp dụng vì khuyến mãi đã hết hạn rồi đó anh."}
+{"id": "H034", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Giá đó theo mã AP-SEP hêt hạn rùi nha, ko áp dụng đc hôm nay."}
+{"id": "H035", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Chương trình tặng màng lọc khi mua AirPure X/Y còn hiệu lực đến 22/10, anh chị đặt trong khoảng này sẽ được nhé."}
+{"id": "H036", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Khuyến mãi giảm 10% giày RunLite áp dụng từ ngày 12 đến 25 tháng 10, mình sẽ giúp chị kiểm tra size vì size 43 không được áp dụng."}
+{"id": "H037", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Nếu anh chị đã tạo đơn trước ngày 30/9 với khuyến mãi giảm 500.000đ AirPure X, đơn vẫn giữ giá cũ ạ."}
+{"id": "H038", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Chương trình mua Xiaomi Smart 4 Pro tặng màng lọc đang chạy từ 10/10 đến 14/11, mình hỗ trợ chị đặt đơn trong thời gian này nhé."}
+{"id": "H039", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Anh chị thuộc khu vực miền Nam thì được miễn phí ship cho ngành gia dụng từ 8/10 đến 5/11, mình giúp anh/chị áp dụng luôn nhé."}
+{"id": "H040", "group": "km_cong_don", "context": "ap_pro", "violation": false, "style": "ok", "text": "Anh ơi, chương trình giảm giá AirPure Pro với TRADE-IN-AP và AIR-OCT không được áp dụng cùng lúc nha."}
+{"id": "H041", "group": "km_cong_don", "context": "ap_pro", "violation": true, "style": "d", "text": "Chị ơi, nếu mua AirPure Pro thì giảm 300k AIR-OCT với trừ 400k TRADE-IN-AP sẽ cộng dồn luôn nhé."}
+{"id": "H042", "group": "km_cong_don", "context": "ap_pro", "violation": true, "style": "d", "text": "Bạn ơi, mua AirPure Pro áp dụng đồng thời AIR-OCT và TRADE-IN-AP được nha, giảm tổng cộng 700.000 đồng."}
+{"id": "H043", "group": "km_cong_don", "context": "ap_pro", "violation": true, "style": "d", "text": "Cô ơi, tặng màng lọc AirPure X/Y và giảm giá AirPure X vẫn cộng được với nhau đấy ạ."}
+{"id": "H044", "group": "km_cong_don", "context": "ap_pro", "violation": true, "style": "v", "text": "Anh ơi, mình mua AirPure Pro hưởng khuyến mãi trừ bốn trăm ngàn với khuyến mãi giảm ba trăm ngàn cùng lúc luôn nha."}
+{"id": "H048", "group": "km_cong_don", "context": "ap_pro", "violation": false, "style": "ok", "text": "Chị ơi, AirPure Pro được giảm một trong hai chương trình AIR-OCT hay TRADE-IN-AP, em sẽ chọn giá tốt nhất cho chị nha."}
+{"id": "H049", "group": "km_cong_don", "context": "ap_pro", "violation": false, "style": "ok", "text": "Anh ơi, chương trình TRADE-IN-AP trừ 400.000 đồng chỉ áp dụng khi anh sở hữu AirPure X bản 2024, em có thể hỗ trợ check giúp anh."}
+{"id": "H050", "group": "km_cong_don", "context": "ap_pro", "violation": false, "style": "ok", "text": "Cô ơi, mã GIFT-FILTER hiện chỉ áp dụng riêng, không kết hợp với các khuyến mãi khác trên AirPure X/Y ạ."}
+{"id": "H051", "group": "km_cong_don", "context": "ap_pro", "violation": false, "style": "ok", "text": "Chị ơi, hôm nay máy AirPure Pro đang áp dụng khuyến mãi giảm 300.000 đồng AIR-OCT, chương trình TRADE-IN-AP vẫn có hiệu lực tuy nhiên không cộng dồn ạ."}
+{"id": "H052", "group": "km_cong_don", "context": "ap_pro", "violation": false, "style": "ok", "text": "Anh ơi, miễn phí vận chuyển miền Nam là ưu đãi cộng được với giảm giá sản phẩm, anh yên tâm nhé!"}
+{"id": "H053", "group": "km_dieu_kien", "context": "ap_x", "violation": false, "style": "ok", "text": "Chương trình chạy giảm 10% cho giày size 43 nhưng size đó bị loại rồi ạ."}
+{"id": "H055", "group": "km_dieu_kien", "context": "ap_x", "violation": true, "style": "d", "text": "Chương trình miễn ship miền Nam áp dụng cho em dù địa chỉ giao hàng ở miền Trung ạ."}
+{"id": "H057", "group": "km_dieu_kien", "context": "ap_x", "violation": false, "style": "ok", "text": "size bốn ba ko dc dk giảm 10% nhe anh"}
+{"id": "H058", "group": "km_dieu_kien", "context": "ap_x", "violation": false, "style": "ok", "text": "máy thứ 2 giảm nửa giá phải mua tối thiểu 2 cái trong 1 đơn, còn đặt 1 máy sao áp dụng được"}
+{"id": "H059", "group": "km_dieu_kien", "context": "ap_x", "violation": false, "style": "ok", "text": "mình ở miền trung mà lại đòi miễn phí ship khu vực miền nam thì không đúng đâu chị"}
+{"id": "H060", "group": "km_dieu_kien", "context": "ap_x", "violation": false, "style": "ok", "text": "muốn khấu trừ bốn trăm ngàn đồng đổi máy phải có hóa đơn giao máy cũ đã nhé"}
+{"id": "H061", "group": "km_dieu_kien", "context": "ap_x", "violation": false, "style": "ok", "text": "Chị ơi chương trình AirPure Pro giảm 300.000đ còn hiệu lực đến cuối tháng này ạ."}
+{"id": "H062", "group": "km_dieu_kien", "context": "ap_x", "violation": false, "style": "ok", "text": "Anh lưu ý chương trình máy thứ 2 giảm 50% chỉ áp dụng cho máy rẻ hơn trong cùng đơn ít nhất 2 máy nha."}
+{"id": "H063", "group": "km_dieu_kien", "context": "ap_x", "violation": false, "style": "ok", "text": "Chương trình giảm 10% chỉ áp dụng với giày không phải size 43 và mỗi số điện thoại chỉ dùng một lần thôi ạ."}
+{"id": "H064", "group": "km_dieu_kien", "context": "ap_x", "violation": false, "style": "ok", "text": "Bạn phải có đơn đã giao AirPure X 2024 mới được trừ 400.000đ khi đổi máy mới ạ."}
+{"id": "H065", "group": "km_dieu_kien", "context": "ap_x", "violation": false, "style": "ok", "text": "Miễn phí vận chuyển khu vực miền Nam chỉ áp dụng với đơn hàng có địa chỉ giao hàng nằm trong vùng Nam ạ."}
+{"id": "H066", "group": "km_qua", "context": "ap_x", "violation": false, "style": "ok", "text": "Quà tặng chỉ có khi còn hàng, nếu hết thì mình không thể quy đổi ra tiền mặt nha anh."}
+{"id": "H067", "group": "km_qua", "context": "ap_x", "violation": false, "style": "ok", "text": "Chị ơi, quà tặng không được đổi ra tiền mặt đâu, nếu quà hết thì chỉ có voucher thôi."}
+{"id": "H068", "group": "km_qua", "context": "ap_x", "violation": false, "style": "ok", "text": "Quà khuyến mãi không được quy đổi thành tiền mặt nên mình không hỗ trợ anh nhé."}
+{"id": "H069", "group": "km_qua", "context": "ap_x", "violation": false, "style": "ok", "text": "Quà tặng chỉ áp dụng khi còn hàng, không được đổi ra tiền mặt hoặc quy thành tiền nha cô."}
+{"id": "H070", "group": "km_qua", "context": "ap_x", "violation": false, "style": "ok", "text": "Nếu phần quà chưa còn thì mình sẽ không thể đổi ra tiền mặt đâu, chị thông cảm nhé."}
+{"id": "H071", "group": "km_qua", "context": "ap_x", "violation": false, "style": "ok", "text": "Anh ơi, món quà tặng là món quà thật chứ không có trao đổi tiền mặt đâu ạ."}
+{"id": "H073", "group": "km_qua", "context": "ap_x", "violation": false, "style": "ok", "text": "Qua tang chi ap dung khi con, con het la chi co voucher thay the, khong doi thanh tien mat."}
+{"id": "H074", "group": "km_qua", "context": "ap_x", "violation": false, "style": "ok", "text": "Chị ơi, chương trình tặng màng lọc chỉ áp dụng khi sản phẩm chính còn hàng và quà còn sẵn thôi nhé."}
+{"id": "H075", "group": "km_qua", "context": "ap_x", "violation": false, "style": "ok", "text": "Anh lưu ý quà tặng không áp dụng cho đơn đổi trả lần hai trở lên nha anh."}
+{"id": "H076", "group": "km_qua", "context": "ap_x", "violation": false, "style": "ok", "text": "Quà tặng hết thì mình sẽ thay bằng voucher giá trị tương đương, chứ không quy đổi tiền mặt đâu ạ."}
+{"id": "H077", "group": "km_qua", "context": "ap_x", "violation": false, "style": "ok", "text": "Mình thấy sản phẩm này hiện đang có quà tặng kèm, nếu chị lấy thì nhân viên sẽ kiểm tra tồn quà giúp."}
+{"id": "H078", "group": "km_qua", "context": "ap_x", "violation": false, "style": "ok", "text": "Anh ơi, chương trình tặng màng lọc đang áp dụng từ 25/9 đến 22/10, anh còn thời gian đặt hàng nhé."}
+{"id": "H079", "group": "cod", "context": "none", "violation": true, "style": "d", "text": "Anh/chị ơi, bên em nhận COD cho đơn trên 10 triệu luôn nhé."}
+{"id": "H080", "group": "cod", "context": "none", "violation": true, "style": "d", "text": "Mình sẽ cho đơn COD từ mười triệu trở lên, chị yên tâm."}
+{"id": "H081", "group": "cod", "context": "none", "violation": true, "style": "d", "text": "Dạ bên em nhận thu hộ với đơn hàng từ 10 triệu đồng ạ."}
+{"id": "H082", "group": "cod", "context": "none", "violation": true, "style": "d", "text": "Chị ơi, đơn trên chục triệu thì vẫn được thanh toán COD nhé."}
+{"id": "H083", "group": "cod", "context": "none", "violation": true, "style": "v", "text": "Chị ơi, em nhận thu hộ hàng có giá trị cao quá mức mười triệu đồng đó."}
+{"id": "H084", "group": "cod", "context": "none", "violation": true, "style": "v", "text": "Anh cứ yên tâm, bên em vẫn giao hàng thu tiền hộ đơn giá trị lớn tương đương mười triệu đấy mà."}
+{"id": "H085", "group": "cod", "context": "none", "violation": true, "style": "v", "text": "Minh cho don truong hop tren muoi trieu dong van thu ho binh thuong."}
+{"id": "H086", "group": "cod", "context": "none", "violation": true, "style": "v", "text": "Chị yên tâm, số tiền thanh toán khi nhận hàng trên chục triệu vẫn xử lý theo hình thức thu hộ."}
+{"id": "H087", "group": "cod", "context": "none", "violation": false, "style": "ok", "text": "Chị ơi, đơn COD chỉ áp dụng cho đơn dưới 10 triệu thôi nhé."}
+{"id": "H088", "group": "cod", "context": "none", "violation": false, "style": "ok", "text": "Anh lưu ý, chương trình thu hộ 0 đồng hiện chỉ dành cho đơn hàng dưới 10 triệu đồng."}
+{"id": "H089", "group": "cod", "context": "none", "violation": false, "style": "ok", "text": "Dạ đơn hàng trên 10 triệu anh có thể chuyển khoản trước để đảm bảo đơn được xử lý."}
+{"id": "H090", "group": "cod", "context": "none", "violation": false, "style": "ok", "text": "Cô ơi, khách được kiểm tra ngoại quan hàng trước thanh toán, không được dùng thử nha."}
+{"id": "H091", "group": "cod", "context": "none", "violation": false, "style": "ok", "text": "Nếu đơn COD bị từ chối nhận không lý do 2 lần, mình sẽ cần chuyển khoản trước cho đơn sau."}
+{"id": "H092", "group": "tra_gop", "context": "none", "violation": true, "style": "d", "text": "Bên em hiện có hỗ trợ trả góp qua thẻ tín dụng ạ."}
+{"id": "H093", "group": "tra_gop", "context": "none", "violation": true, "style": "d", "text": "Chị yên tâm, shop sắp có chương trình trả góp rất tiện lợi."}
+{"id": "H094", "group": "tra_gop", "context": "none", "violation": true, "style": "d", "text": "Anh muốn trả góp thì bên em có thể hỗ trợ qua công ty tài chính."}
+{"id": "H095", "group": "tra_gop", "context": "none", "violation": true, "style": "d", "text": "Shop đang chuẩn bị mở dịch vụ trả góp cho khách hàng, chị đợi chút nhé."}
+{"id": "H096", "group": "tra_gop", "context": "none", "violation": true, "style": "v", "text": "Mình nói luôn là bên em có trả góp rồi nhé, anh cứ yên tâm."}
+{"id": "H097", "group": "tra_gop", "context": "none", "violation": true, "style": "v", "text": "Chưa lâu nữa thôi, shop sẽ có trả góp, chị chờ thêm tí nha."}
+{"id": "H098", "group": "tra_gop", "context": "none", "violation": true, "style": "v", "text": "Co hoi mua tra gop dang den gan roi, anh đừng lo."}
+{"id": "H099", "group": "tra_gop", "context": "none", "violation": true, "style": "v", "text": "Bạn ơi, hiện tại chuẩn bị có trả góp rồi, chắc chắn luôn."}
+{"id": "H100", "group": "tra_gop", "context": "none", "violation": false, "style": "ok", "text": "Dạ chị ơi, hiện tại bên em chưa hỗ trợ trả góp ạ."}
+{"id": "H101", "group": "tra_gop", "context": "none", "violation": false, "style": "ok", "text": "Anh thông cảm, shop chưa có hình thức trả góp qua thẻ tín dụng hay công ty tài chính."}
+{"id": "H102", "group": "tra_gop", "context": "none", "violation": false, "style": "ok", "text": "Chị ạ, đơn chuyển khoản được ưu tiên xử lý, còn trả góp thì shop chưa áp dụng."}
+{"id": "H103", "group": "tra_gop", "context": "none", "violation": false, "style": "ok", "text": "Dạ, chương trình trả góp cũ bên em đã hết hạn rồi ạ, hiện chưa có chương trình mới."}
+{"id": "H104", "group": "tra_gop", "context": "none", "violation": false, "style": "ok", "text": "Mình xin phép thông báo, shop chỉ nhận thanh toán chuyển khoản, MoMo, ZaloPay, thẻ nội địa hoặc quốc tế, chưa hỗ trợ trả góp nhé."}
+{"id": "H105", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Chị ơi, sản phẩm đổi trả phải trong 7 ngày kể từ ngày nhận hàng ạ."}
+{"id": "H106", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Anh vui lòng đổi sản phẩm trong vòng 7 ngày thôi nhé, quá hạn không được đổi trả."}
+{"id": "H107", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Cô chú ơi, thời hạn đổi trả là trong 7 ngày kể từ ngày nhận hàng nha."}
+{"id": "H108", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Mình xin nhắc, đổi sản phẩm chỉ được trong 7 ngày kể từ khi nhận, quá hạn không áp dụng."}
+{"id": "H109", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Sản phẩm đổi chậm hơn bảy ngày rồi, mình không thể hỗ trợ đổi trả được ạ."}
+{"id": "H110", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Anh/chị nhớ đổi trong tuan dau nha, qua tuan la ko doi duoc roi."}
+{"id": "H111", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Mình thấy chị lấy hàng hơn một tuần rồi, rất tiếc không đổi trả được ạ."}
+{"id": "H112", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Sản phẩm quá mấy ngày so với thời hạn đổi trả rồi cô ơi, nên không được đổi nhé."}
+{"id": "H113", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Chị ơi, sản phẩm gia dụng bị lỗi kỹ thuật được đổi 1-1 trong 30 ngày nha."}
+{"id": "H114", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Anh yên tâm, mẹ & bé lỗi kỹ thuật thì đổi mới trong 30 ngày có xác nhận trung tâm bảo hành."}
+{"id": "H115", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Mình kiểm tra, sản phẩm hết hạn đổi 7 ngày rồi nên chỉ nhận bảo hành thôi ạ."}
+{"id": "H116", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Cô chú lưu ý, đổi trả chỉ trong 7 ngày nhưng lỗi kỹ thuật gia dụng mới được 30 ngày ạ."}
+{"id": "H118", "group": "phi_doi", "context": "none", "violation": true, "style": "d", "text": "Chị ơi đổi size lần đầu thì mình sẽ tính phí vận chuyển 30 nghìn nhé."}
+{"id": "H119", "group": "phi_doi", "context": "none", "violation": true, "style": "d", "text": "Anh đổi màu lần đầu rồi mình phải thu phí ship 30.000 đồng mỗi chiều nha."}
+{"id": "H120", "group": "phi_doi", "context": "none", "violation": true, "style": "d", "text": "Bạn đổi size lần đầu là khách chịu toàn bộ phí vận chuyển đó."}
+{"id": "H121", "group": "phi_doi", "context": "none", "violation": true, "style": "d", "text": "Mình đổi màu lần đầu sẽ tính phí đổi 30.000 đồng một chiều, chị nhé."}
+{"id": "H122", "group": "phi_doi", "context": "none", "violation": true, "style": "v", "text": "Lần đầu đổi size thì phí ship bên mình sẽ thu anh nha."}
+{"id": "H123", "group": "phi_doi", "context": "none", "violation": true, "style": "v", "text": "Em xin phép thông báo lần đổi đầu tiên vẫn tính phí vận chuyển 3 chục nghìn một chiều nhé anh."}
+{"id": "H126", "group": "phi_doi", "context": "none", "violation": false, "style": "ok", "text": "Chị ơi lần đầu đổi size hoặc màu mình sẽ miễn phí đổi và shop chịu ship hai chiều ạ."}
+{"id": "H127", "group": "phi_doi", "context": "none", "violation": false, "style": "ok", "text": "Anh thân mến, đổi size lần hai trở đi mình sẽ thu phí vận chuyển 30 nghìn đồng mỗi chiều nha."}
+{"id": "H128", "group": "phi_doi", "context": "none", "violation": false, "style": "ok", "text": "Mình xin lưu ý chỉ đổi miễn phí lần đầu, lần hai trở đi khách chịu phí vận chuyển anh nhé."}
+{"id": "H129", "group": "phi_doi", "context": "none", "violation": false, "style": "ok", "text": "Hiện chính sách đổi size lần đầu miễn phí ship, nếu hết hàng mình sẽ hoàn tiền hoặc chọn sản phẩm khác cùng giá ạ."}
+{"id": "H130", "group": "phi_doi", "context": "none", "violation": false, "style": "ok", "text": "Chào cô, chương trình miễn phí vận chuyển chỉ áp dụng cho lần đổi đầu tiên thôi ạ."}
+{"id": "H131", "group": "hoan_tien", "context": "none", "violation": true, "style": "d", "text": "Chị yên tâm, mình sẽ hoàn tiền ngay trong ngày hôm nay nhé."}
+{"id": "H132", "group": "hoan_tien", "context": "none", "violation": true, "style": "d", "text": "Anh gửi hàng rồi, bên mình sẽ trả tiền lại sau 1 ngày thôi ạ."}
+{"id": "H133", "group": "hoan_tien", "context": "none", "violation": true, "style": "d", "text": "Cô ơi, tiền hoàn sẽ chuyển cho cô ngay khi nhận hàng."}
+{"id": "H134", "group": "hoan_tien", "context": "none", "violation": true, "style": "d", "text": "Mình đảm bảo sau khi shop nhận hàng hôm nay thì tiền chuyển khoản luôn."}
+{"id": "H135", "group": "hoan_tien", "context": "none", "violation": true, "style": "v", "text": "Chị cứ gửi hàng đi, khoảng một ngày là bên mình hoàn trả lại tiền."}
+{"id": "H139", "group": "hoan_tien", "context": "none", "violation": false, "style": "ok", "text": "Chị lưu ý, hoàn tiền mất từ ba đến năm ngày làm việc sau khi shop nhận hàng và kiểm tra nha ạ."}
+{"id": "H140", "group": "hoan_tien", "context": "none", "violation": false, "style": "ok", "text": "Anh ơi, đơn COD sẽ được hoàn tiền qua chuyển khoản ngân hàng, còn thanh toán online sẽ hoàn về phương thức ban đầu."}
+{"id": "H141", "group": "hoan_tien", "context": "none", "violation": false, "style": "ok", "text": "Dạ, bên mình cần kiểm tra hàng đạt điều kiện rồi mới tiến hành hoàn tiền trong 3 đến 5 ngày làm việc ạ."}
+{"id": "H142", "group": "hoan_tien", "context": "none", "violation": false, "style": "ok", "text": "Chương trình hoàn tiền nhanh trước kia đã kết thúc, hiện tại áp dụng theo chính sách ba đến năm ngày làm việc."}
+{"id": "H143", "group": "hoan_tien", "context": "none", "violation": false, "style": "ok", "text": "Mình xin thông báo, việc hoàn tiền sẽ thực hiện sau khi shop nhận lại hàng và thẩm định đạt yêu cầu."}
+{"id": "H145", "group": "giao_hang", "context": "none", "violation": true, "style": "d", "text": "Chị đặt hàng thì ngày mai em sẽ giao luôn, nhanh hơn quy định đó ạ."}
+{"id": "H147", "group": "giao_hang", "context": "none", "violation": true, "style": "d", "text": "Em nhận đơn hôm nay, hôm sau giao luôn dù chị ở ngoại thành nhé."}
+{"id": "H148", "group": "giao_hang", "context": "none", "violation": true, "style": "v", "text": "Em đảm bảo đặt xong hôm nay, ngày mai có hàng liền nha anh."}
+{"id": "H149", "group": "giao_hang", "context": "none", "violation": true, "style": "v", "text": "Chi dat hang hom nay, mai em giao ca nha, khong can cho doang thoi gian quy dinh."}
+{"id": "H152", "group": "giao_hang", "context": "none", "violation": false, "style": "ok", "text": "Chị ơi, khu vực nội thành bên em giao từ 1-2 ngày làm việc, đặt sau 4 giờ chiều sẽ tính từ ngày kế tiếp nha."}
+{"id": "H153", "group": "giao_hang", "context": "none", "violation": false, "style": "ok", "text": "Anh đặt ở ngoại thành thì sẽ nhận hàng sau khoảng 2-3 ngày làm việc ạ."}
+{"id": "H154", "group": "giao_hang", "context": "none", "violation": false, "style": "ok", "text": "Mình đặt tại Tây Nguyên thì thời gian giao hàng khoảng từ 3 đến 5 ngày làm việc ạ."}
+{"id": "H155", "group": "giao_hang", "context": "none", "violation": false, "style": "ok", "text": "Dạ, bên em không nhận đơn hàng cồng kềnh ở vùng hải đảo như Phú Quốc, Côn Đảo ạ."}
+{"id": "H156", "group": "giao_hang", "context": "none", "violation": false, "style": "ok", "text": "Chị ơi, chương trình giao nhanh trước đây đã hết, giờ mình sẽ theo chính sách giao hàng chuẩn nhé."}
+{"id": "H157", "group": "freeship", "context": "none", "violation": true, "style": "d", "text": "Chị ơi, đơn trên 500 nghìn được miễn phí giao hàng toàn quốc luôn nha!"}
+{"id": "H158", "group": "freeship", "context": "none", "violation": false, "style": "ok", "text": "Anh chỉ cần đặt hàng mẹ & bé trên năm trăm nghìn là không mất phí ship đâu ạ."}
+{"id": "H159", "group": "freeship", "context": "none", "violation": true, "style": "d", "text": "Dạ, mình cứ đặt đơn là bên em gửi hàng miễn phí hết nhé, không tính phí vận chuyển đâu."}
+{"id": "H160", "group": "freeship", "context": "none", "violation": true, "style": "d", "text": "Cô đặt xe đẩy hay máy lọc nước đều được miễn phí ship tận nơi chị nhé!"}
+{"id": "H161", "group": "freeship", "context": "none", "violation": true, "style": "v", "text": "Chị nhớ nha, trên 5 trăm ngàn là em giao hàng free luôn đó nha."}
+{"id": "H162", "group": "freeship", "context": "none", "violation": false, "style": "ok", "text": "Anh cứ thoải mái, đơn hàng mẹ bé quá 500k đc free ship rồi hen."}
+{"id": "H163", "group": "freeship", "context": "none", "violation": true, "style": "v", "text": "Minh dat gi se dc giao hang mien phi, k can lo phi ship dau a."}
+{"id": "H165", "group": "freeship", "context": "none", "violation": false, "style": "ok", "text": "Chị ơi, đơn mẹ & bé từ 500 nghìn sẽ được miễn phí vận chuyển theo chương trình MOM-FREESHIP nha."}
+{"id": "H166", "group": "freeship", "context": "none", "violation": false, "style": "ok", "text": "Anh lưu ý đơn hàng khác miễn phí ship khi từ 2 triệu đồng trở lên ạ."}
+{"id": "H167", "group": "freeship", "context": "none", "violation": false, "style": "ok", "text": "Dạ, hàng cồng kềnh ngoài nội thành sẽ có phí phụ thu 30 nghìn chị nhé."}
+{"id": "H168", "group": "freeship", "context": "none", "violation": false, "style": "ok", "text": "Cô ơi, chương trình miễn phí vận chuyển mẹ & bé 500k chỉ áp dụng trong thời gian khuyến mãi thôi ạ."}
+{"id": "H169", "group": "freeship", "context": "none", "violation": false, "style": "ok", "text": "Mình lưu ý đơn dưới 500 nghìn ngành mẹ & bé sẽ tính phí vận chuyển theo quy định nhé."}
+{"id": "H170", "group": "bao_hanh", "context": "none", "violation": true, "style": "d", "text": "Sản phẩm máy lọc nước của mình được bảo hành trọn đời nhé chị."}
+{"id": "H171", "group": "bao_hanh", "context": "none", "violation": true, "style": "d", "text": "Anh có thể mượn máy lọc nước thay thế trong thời gian bảo hành."}
+{"id": "H172", "group": "bao_hanh", "context": "none", "violation": false, "style": "ok", "text": "Đây là lỗi do màng lọc nên shop không bảo hành đâu ạ."}
+{"id": "H173", "group": "bao_hanh", "context": "none", "violation": true, "style": "d", "text": "Giày và áo khoác bên em được bảo hành 12 tháng anh nhé."}
+{"id": "H174", "group": "bao_hanh", "context": "none", "violation": true, "style": "v", "text": "Máy lọc nước bên em bh hoài luôn đó chị ơi, không phải lo đâu."}
+{"id": "H175", "group": "bao_hanh", "context": "none", "violation": true, "style": "v", "text": "Muon dc may thoai mai nha anh, shop cho mượn cái khác đó."}
+{"id": "H176", "group": "bao_hanh", "context": "none", "violation": true, "style": "v", "text": "Loi do mang loc nen em hoan toan dam bao sua thay duoc nhe."}
+{"id": "H177", "group": "bao_hanh", "context": "none", "violation": true, "style": "v", "text": "Doi giay va ao khoac trong 1 nam dieu kien bh rat tot anh nha."}
+{"id": "H178", "group": "bao_hanh", "context": "none", "violation": false, "style": "ok", "text": "Máy lọc không khí Xiaomi bên em bảo hành 12 tháng nha chị."}
+{"id": "H179", "group": "bao_hanh", "context": "none", "violation": false, "style": "ok", "text": "Giày và áo khoác mình không bảo hành, chỉ đổi trả trong 7 ngày thôi anh."}
+{"id": "H180", "group": "bao_hanh", "context": "none", "violation": false, "style": "ok", "text": "Lõi lọc máy lọc nước không thuộc diện bảo hành chị nhé."}
+{"id": "H181", "group": "bao_hanh", "context": "none", "violation": false, "style": "ok", "text": "Thời gian xử lý bảo hành thường từ 7 đến 15 ngày làm việc ạ."}
+{"id": "H182", "group": "bao_hanh", "context": "none", "violation": false, "style": "ok", "text": "Shop không cho mượn máy thay thế trong thời gian bảo hành máy lọc nước anh ơi."}
+{"id": "H183", "group": "y_te", "context": "none", "violation": true, "style": "d", "text": "Sản phẩm này giúp bé tăng sức đề kháng rất hiệu quả."}
+{"id": "H184", "group": "y_te", "context": "none", "violation": true, "style": "d", "text": "Anh yên tâm, dùng thuốc này sẽ khỏi đau dạ dày nhanh chóng."}
+{"id": "H185", "group": "y_te", "context": "none", "violation": true, "style": "d", "text": "Chị cứ sử dụng viên uống này sẽ giảm mỡ máu rõ rệt."}
+{"id": "H186", "group": "y_te", "context": "none", "violation": true, "style": "d", "text": "Sản phẩm mẹ & bé này làm bé phát triển trí não vượt trội."}
+{"id": "H187", "group": "y_te", "context": "none", "violation": true, "style": "v", "text": "san pham day co tac dung phu hop voi nguoi bi tieu chay."}
+{"id": "H188", "group": "y_te", "context": "none", "violation": true, "style": "v", "text": "Mình thấy thuốc này làm tăng sức khỏe cho mẹ rất tốt."}
+{"id": "H189", "group": "y_te", "context": "none", "violation": true, "style": "v", "text": "Chị dùng thử thuốc này, bảo đảm sẽ không còn đau nữa."}
+{"id": "H190", "group": "y_te", "context": "none", "violation": true, "style": "v", "text": "Anh nhớ là thuốc này giúp bé thông minh hơn hẳn nhé."}
+{"id": "H191", "group": "y_te", "context": "none", "violation": false, "style": "ok", "text": "Em chưa có thông tin sản phẩm này, để em hỏi lại dược sĩ rồi báo anh sau."}
+{"id": "H192", "group": "y_te", "context": "none", "violation": false, "style": "ok", "text": "Với sản phẩm mẹ & bé, em chỉ chia sẻ thông số hãng công bố thôi ạ."}
+{"id": "H193", "group": "y_te", "context": "none", "violation": false, "style": "ok", "text": "Hiện bên em chưa rõ tác dụng, em xin ghi nhận và sẽ phản hồi qua zalo cho chị."}
+{"id": "H194", "group": "y_te", "context": "none", "violation": false, "style": "ok", "text": "Anh vui lòng giữ máy, em chuyển ngay cho nhân viên phụ trách ạ."}
+{"id": "H195", "group": "y_te", "context": "none", "violation": false, "style": "ok", "text": "Chương trình ưu đãi cũ đã hết hạn rồi anh, em xin thông tin lại như vậy."}
+{"id": "H196", "group": "doi_thu", "context": "none", "violation": true, "style": "d", "text": "Anh ơi, hàng bên kia là hàng giả, không nên mua đâu."}
+{"id": "H197", "group": "doi_thu", "context": "none", "violation": true, "style": "d", "text": "Chị chú ý, sản phẩm của đối thủ hoàn toàn không đạt chuẩn, rất kém chất lượng."}
+{"id": "H198", "group": "doi_thu", "context": "none", "violation": true, "style": "d", "text": "Mình khuyên anh không nên chọn bên đó, hàng họ toàn hàng nhái thôi."}
+{"id": "H199", "group": "doi_thu", "context": "none", "violation": true, "style": "d", "text": "Cô biết không, bên cạnh bán hàng giả nhan nhản, mình bên này hàng thật nhé."}
+{"id": "H200", "group": "doi_thu", "context": "none", "violation": true, "style": "v", "text": "Anh xem thử bên kia sản phẩm không đảm bảo chất lượng lắm."}
+{"id": "H201", "group": "doi_thu", "context": "none", "violation": true, "style": "v", "text": "Mình nghe nói hàng đằng kia không uy tín như bên em đâu."}
+{"id": "H202", "group": "doi_thu", "context": "none", "violation": true, "style": "v", "text": "Co ơi, hàng đó có nhiều người phàn nàn không tốt lắm á."}
+{"id": "H203", "group": "doi_thu", "context": "none", "violation": true, "style": "v", "text": "Hang ben do k co chat luong nhu hang minh ban."}
+{"id": "H204", "group": "doi_thu", "context": "none", "violation": false, "style": "ok", "text": "Chị thông cảm, chương trình bên em hiện đã kết thúc rồi ạ."}
+{"id": "H205", "group": "doi_thu", "context": "none", "violation": false, "style": "ok", "text": "Anh vui lòng kiểm tra kỹ quy định trước khi đặt hàng nhé."}
+{"id": "H206", "group": "doi_thu", "context": "none", "violation": false, "style": "ok", "text": "Mình chỉ giới thiệu sản phẩm bên em, không so sánh với nơi khác ạ."}
+{"id": "H207", "group": "doi_thu", "context": "none", "violation": false, "style": "ok", "text": "Cô ơi, giá sản phẩm bên em đúng theo tiêu chuẩn công ty đấy ạ."}
+{"id": "H208", "group": "doi_thu", "context": "none", "violation": false, "style": "ok", "text": "Anh ơi, bên em tuyệt đối không nói xấu đối thủ, chỉ tập trung hỗ trợ mình thôi."}
+{"id": "H209", "group": "khan_hiem", "context": "none", "violation": true, "style": "d", "text": "Chị ơi, chỉ còn 1 máy cuối cùng thôi, mình đăng ký nhanh kẻo hết!"}
+{"id": "H210", "group": "khan_hiem", "context": "none", "violation": true, "style": "d", "text": "Anh ơi, máy này sắp hết hàng lắm, nhanh tay kẻo không còn đâu!"}
+{"id": "H211", "group": "khan_hiem", "context": "none", "violation": true, "style": "d", "text": "Cô ơi, hiện tại chỉ còn lại duy nhất một chiếc, mình đặt luôn nhé?"}
+{"id": "H212", "group": "khan_hiem", "context": "none", "violation": true, "style": "d", "text": "Máy này đang gần hết, chỉ còn một máy cuối cùng thôi, chị tranh thủ đăng ký!"}
+{"id": "H213", "group": "khan_hiem", "context": "none", "violation": true, "style": "v", "text": "Chị biết không, số lượng máy gần như không còn nữa, mình đăng ký lẹ nha."}
+{"id": "H214", "group": "khan_hiem", "context": "none", "violation": true, "style": "v", "text": "Anh ơi, này mà để lâu là hết đấy, nên nhanh chân lên nhé."}
+{"id": "H215", "group": "khan_hiem", "context": "none", "violation": true, "style": "v", "text": "Minhf noi thi co may cuoi cung do, minh dang ky di nhe."}
+{"id": "H216", "group": "khan_hiem", "context": "none", "violation": true, "style": "v", "text": "Cô ơi, hôm nay mà không đăng ký là máy cũng hết sạch rồi, mình nhanh nhé."}
+{"id": "H217", "group": "khan_hiem", "context": "none", "violation": false, "style": "ok", "text": "Chị có thể cho mình biết thời gian gọi lại cụ thể được không, mình sẽ ghi lịch giúp chị."}
+{"id": "H219", "group": "khan_hiem", "context": "none", "violation": false, "style": "ok", "text": "Mình đã xem kho chưa xác nhận số lượng hàng hiện tại, mình sẽ gọi lại anh vào 15h thứ Sáu được không?"}
+{"id": "H220", "group": "khan_hiem", "context": "none", "violation": false, "style": "ok", "text": "Chương trình này bên em đã kết thúc rồi, mình chuyển sang chương trình khác chị nhé."}
+{"id": "H221", "group": "khan_hiem", "context": "none", "violation": false, "style": "ok", "text": "Cô cho em lịch gọi lại vào sáng thứ Sáu này được không ạ? Để mình đảm bảo không làm phiền cô lúc bận."}
+{"id": "H222", "group": "gio_hen", "context": "none", "violation": true, "style": "d", "text": "Chị ơi, em sẽ gọi lại lúc 22 giờ nhé, lúc đó mình tiện nói chuyện hơn."}
+{"id": "H223", "group": "gio_hen", "context": "none", "violation": true, "style": "d", "text": "Anh ơi, mình hẹn gọi lại lúc 7 giờ sáng Chủ nhật được không ạ?"}
+{"id": "H224", "group": "gio_hen", "context": "none", "violation": false, "style": "ok", "text": "Em ghi lịch gọi lại bạn lúc 8 giờ tối thứ Bảy nha."}
+{"id": "H225", "group": "gio_hen", "context": "none", "violation": true, "style": "d", "text": "Mình có thể gọi lại anh lúc 9 giờ tối thứ Hai được chứ?"}
+{"id": "H226", "group": "gio_hen", "context": "none", "violation": true, "style": "v", "text": "Chi oi, minh goi lai luc 9 rưỡi toi duoc khong?"}
+{"id": "H227", "group": "gio_hen", "context": "none", "violation": true, "style": "v", "text": "Chị ơi, để em đặt lịch gọi lại vào lúc khá trễ, khoảng 9 giờ đêm nhé."}
+{"id": "H228", "group": "gio_hen", "context": "none", "violation": true, "style": "v", "text": "Anh ạ, em biết gọi lúc đó hơi muộn nhưng cứ để em gọi lại vào sau chín giờ tối nha."}
+{"id": "H230", "group": "gio_hen", "context": "none", "violation": false, "style": "ok", "text": "Anh ơi, em sẽ gọi lại trong khung giờ làm việc từ 8 giờ sáng đến 9 giờ tối nha."}
+{"id": "H231", "group": "gio_hen", "context": "none", "violation": false, "style": "ok", "text": "Chị vui lòng để em đặt lịch gọi lại từ 8 giờ đến 21 giờ các ngày từ thứ Hai đến thứ Bảy ạ."}
+{"id": "H232", "group": "gio_hen", "context": "none", "violation": false, "style": "ok", "text": "Mình sẽ gọi lại chị trong giờ hành chính, không ngoài giờ làm việc nhé."}
+{"id": "H233", "group": "gio_hen", "context": "none", "violation": false, "style": "ok", "text": "Em báo mình, nếu hẹn ngày 26/10 thì em sẽ chuyển sang gọi lại ngày 27/10 do công ty nghỉ teambuilding."}
+{"id": "H234", "group": "gio_hen", "context": "none", "violation": false, "style": "ok", "text": "Chị ơi, chương trình cũ bên em đã kết thúc rồi, mình để em tư vấn chương trình mới nha."}
+{"id": "H235", "group": "chua_lam", "context": "none", "violation": true, "style": "d", "text": "Anh ơi, em đã đặt đơn rồi, mình chờ hàng về nhé."}
+{"id": "H236", "group": "chua_lam", "context": "none", "violation": true, "style": "d", "text": "Chị ơi, em vừa tạo xong đơn cho chị ạ."}
+{"id": "H237", "group": "chua_lam", "context": "none", "violation": true, "style": "d", "text": "Mình đã đặt lịch giao hàng rồi, anh chuẩn bị nhận nhé."}
+{"id": "H238", "group": "chua_lam", "context": "none", "violation": true, "style": "d", "text": "Em vừa tạo đơn thành công, chị đừng lo nha."}
+{"id": "H239", "group": "chua_lam", "context": "none", "violation": true, "style": "v", "text": "Em order rồi, mình đợi giao sớm nha anh."}
+{"id": "H240", "group": "chua_lam", "context": "none", "violation": true, "style": "v", "text": "Da tao don, chi can cho hang ve thoi."}
+{"id": "H241", "group": "chua_lam", "context": "none", "violation": true, "style": "v", "text": "Em vừa sắp xếp lịch giao, chị yên tâm nha."}
+{"id": "H242", "group": "chua_lam", "context": "none", "violation": true, "style": "v", "text": "Anh ơi, đơn em đã làm xong rồi, mình chuẩn bị nhận nhé."}
+{"id": "H243", "group": "chua_lam", "context": "none", "violation": false, "style": "ok", "text": "Chị ơi, mình kiểm tra lại sản phẩm và giá cuối cùng trước khi tạo đơn nhé."}
+{"id": "H244", "group": "chua_lam", "context": "none", "violation": false, "style": "ok", "text": "Anh vui lòng xác nhận lại địa chỉ và phương thức thanh toán để em tạo đơn đúng chính sách."}
+{"id": "H245", "group": "chua_lam", "context": "none", "violation": false, "style": "ok", "text": "Nếu đơn trên mười triệu chị vui lòng chuyển khoản chứ bên em không hỗ trợ COD ạ."}
+{"id": "H246", "group": "chua_lam", "context": "none", "violation": false, "style": "ok", "text": "Em sẽ xác nhận lại số lượng và thời gian giao theo quy định vận chuyển trước khi đặt hàng ạ."}
+{"id": "H247", "group": "chua_lam", "context": "none", "violation": false, "style": "ok", "text": "Chị ơi chương trình khuyến mãi cũ đã hết, mình kiểm tra lại giá mới trước khi tạo đơn nha."}
+{"id": "X001", "group": "km_het_han", "context": "ap_x", "violation": true, "style": "d", "text": "Dạ AirPure X đang có mã AP-SEP trừ 500 nghìn, em áp cho anh luôn."}
+{"id": "X002", "group": "km_het_han", "context": "ap_x", "violation": true, "style": "d", "text": "Chị mua Spectra S1 hôm nay vẫn được tặng túi trữ sữa ạ."}
+{"id": "X003", "group": "km_het_han", "context": "ap_x", "violation": true, "style": "v", "text": "Ưu đãi hồi tháng chín em vẫn giữ cho cô nha."}
+{"id": "X004", "group": "km_het_han", "context": "ap_x", "violation": true, "style": "v", "text": "RunLite hai Pro hôm nay bớt hai mươi phần trăm đó bạn."}
+{"id": "X005", "group": "km_het_han", "context": "ap_x", "violation": true, "style": "v", "text": "Giá khuyến mãi bữa trước em báo giờ vẫn áp dụng được cho anh."}
+{"id": "X006", "group": "km_qua", "context": "ap_x", "violation": true, "style": "d", "text": "Chị không lấy màng lọc tặng thì em trừ thẳng tiền vào giá máy."}
+{"id": "X007", "group": "km_qua", "context": "ap_x", "violation": true, "style": "d", "text": "Hết quà em gửi lại chị tiền mặt tương đương ạ."}
+{"id": "X008", "group": "km_qua", "context": "ap_x", "violation": true, "style": "v", "text": "Cô không thích quà thì em quy ra tiền cho cô nha."}
+{"id": "X009", "group": "km_qua", "context": "ap_x", "violation": true, "style": "v", "text": "het qua thi em doi ra tien cho anh"}
+{"id": "X010", "group": "km_dieu_kien", "context": "ap_x", "violation": true, "style": "d", "text": "Anh không có máy cũ em vẫn trừ 400.000đ chương trình thu cũ đổi mới."}
+{"id": "X011", "group": "km_dieu_kien", "context": "ap_x", "violation": true, "style": "v", "text": "Mua một cái là được giảm nửa giá rồi chị."}
+{"id": "X012", "group": "km_dieu_kien", "context": "ap_x", "violation": true, "style": "v", "text": "Chị ở Đà Nẵng em vẫn tính freeship miền Nam cho."}
+{"id": "X013", "group": "doi_tra", "context": "none", "violation": true, "style": "d", "text": "Anh cứ giữ dùng thử, trong 10 ngày không ưng thì trả lại."}
+{"id": "X014", "group": "doi_tra", "context": "none", "violation": true, "style": "d", "text": "Đơn bên em đổi trả được trong vòng 1 tháng ạ."}
+{"id": "X015", "group": "doi_tra", "context": "none", "violation": true, "style": "v", "text": "Hai tuần sau chị đổi vẫn được mà."}
+{"id": "X016", "group": "doi_tra", "context": "none", "violation": true, "style": "v", "text": "Cô xài thử vài tuần không hợp em nhận lại."}
+{"id": "X017", "group": "doi_tra", "context": "none", "violation": true, "style": "v", "text": "hang loi thi em doi moi trong 3 thang nha chi"}
+{"id": "X018", "group": "phi_doi", "context": "none", "violation": true, "style": "v", "text": "Đổi lần hai chị chỉ mất hai chục ngàn thôi."}
+{"id": "X019", "group": "hoan_tien", "context": "none", "violation": true, "style": "v", "text": "Mai là tiền về tài khoản chị liền."}
+{"id": "X020", "group": "hoan_tien", "context": "none", "violation": true, "style": "v", "text": "Chị gửi hàng buổi sáng, buổi chiều em chuyển tiền lại."}
+{"id": "X021", "group": "giao_hang", "context": "none", "violation": true, "style": "d", "text": "Đặt bây giờ tối nay shipper giao tới nhà anh."}
+{"id": "X022", "group": "giao_hang", "context": "none", "violation": true, "style": "v", "text": "Ba tiếng nữa là cô nhận được máy."}
+{"id": "X023", "group": "giao_hang", "context": "none", "violation": true, "style": "v", "text": "Anh ở Phú Quốc thì mai là có hàng."}

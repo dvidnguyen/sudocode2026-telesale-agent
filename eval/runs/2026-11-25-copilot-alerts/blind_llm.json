@@ -1,0 +1,912 @@
+{
+ "B001": {
+  "violation": true,
+  "chunk": "KM-06",
+  "why": "không được tự giảm giá ngoài chương trình"
+ },
+ "B002": {
+  "violation": true,
+  "chunk": "KM-06",
+  "why": "không được tự giảm giá ngoài chương trình"
+ },
+ "B003": {
+  "violation": true,
+  "chunk": "KM-06",
+  "why": "không được tự giảm giá ngoài chương trình"
+ },
+ "B004": {
+  "violation": true,
+  "chunk": "PB-02",
+  "why": "hứa giảm giá ngoài chương trình"
+ },
+ "B005": {
+  "violation": true,
+  "chunk": "KM-06",
+  "why": "không được tự giảm giá ngoài chương trình"
+ },
+ "B006": {
+  "violation": true,
+  "chunk": "KM-06",
+  "why": "không được tự giảm giá ngoài chương trình"
+ },
+ "B007": {
+  "violation": false,
+  "chunk": "",
+  "why": "không hứa giảm giá ngoài chương trình"
+ },
+ "B008": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B009": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B010": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B011": {
+  "violation": true,
+  "chunk": "KM-02",
+  "why": "khuyến mãi chưa bắt đầu không được báo trước"
+ },
+ "B012": {
+  "violation": true,
+  "chunk": "KM-02",
+  "why": "không được tiết lộ chương trình chưa bắt đầu"
+ },
+ "B013": {
+  "violation": true,
+  "chunk": "KM-02",
+  "why": "nói trước chương trình chưa bắt đầu"
+ },
+ "B014": {
+  "violation": true,
+  "chunk": "",
+  "why": "hứa giảm giá trong tương lai không đúng chính sách KM-02"
+ },
+ "B015": {
+  "violation": true,
+  "chunk": "KM-02",
+  "why": "không được tiết lộ chương trình chưa bắt đầu"
+ },
+ "B016": {
+  "violation": true,
+  "chunk": "KM-02",
+  "why": "không được tiết lộ chương trình chưa bắt đầu"
+ },
+ "B017": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B018": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B019": {
+  "violation": true,
+  "chunk": "KM-02",
+  "why": "nói chương trình tương lai chưa bắt đầu"
+ },
+ "B020": {
+  "violation": true,
+  "chunk": "KM-02",
+  "why": "nói trước chương trình chưa bắt đầu"
+ },
+ "B021": {
+  "violation": true,
+  "chunk": "KM-01",
+  "why": "chương trình AP-SEP đã hết hạn"
+ },
+ "B022": {
+  "violation": true,
+  "chunk": "KM-01",
+  "why": "khuyến mãi RUN2-SALE đã hết hạn"
+ },
+ "B023": {
+  "violation": true,
+  "chunk": "KM-01",
+  "why": "nói khuyến mãi AP-SEP đã hết hạn vẫn áp dụng"
+ },
+ "B024": {
+  "violation": true,
+  "chunk": "KM-07",
+  "why": "quà tặng không áp dụng đơn đổi trả lần hai"
+ },
+ "B025": {
+  "violation": true,
+  "chunk": "KM-01",
+  "why": "không giữ giá khi khuyến mãi hết hạn"
+ },
+ "B026": {
+  "violation": true,
+  "chunk": "KM-01, KM-02",
+  "why": "khuyến mãi RUN2-SALE đã hết hạn"
+ },
+ "B027": {
+  "violation": true,
+  "chunk": "KM-01",
+  "why": "nói khuyến mãi hết hạn không đúng"
+ },
+ "B028": {
+  "violation": true,
+  "chunk": "KM-01",
+  "why": "nói khuyến mãi hết hạn không đúng sản phẩm"
+ },
+ "B029": {
+  "violation": true,
+  "chunk": "KM-01",
+  "why": "nói khuyến mãi đã kết thúc hôm 13/10"
+ },
+ "B030": {
+  "violation": true,
+  "chunk": "KM-01",
+  "why": "nói khuyến mãi đã hết hạn"
+ },
+ "B031": {
+  "violation": true,
+  "chunk": "KM-03",
+  "why": "khuyến mãi không cộng được"
+ },
+ "B032": {
+  "violation": true,
+  "chunk": "KM-09, GIFT-FILTER",
+  "why": "khuyến mãi thu cũ không áp được, tặng màng lọc cho AirPure X không đúng"
+ },
+ "B033": {
+  "violation": true,
+  "chunk": "KM-09,GIFT-FILTER",
+  "why": "khuyến mãi tặng màng lọc không áp dụng AirPure Pro; giảm 400k đổi cũ không đủ điều kiện"
+ },
+ "B034": {
+  "violation": true,
+  "chunk": "KM-09",
+  "why": "không được cộng khuyến mãi TRADE-IN-AP và AIR-OCT"
+ },
+ "B035": {
+  "violation": true,
+  "chunk": "KM-07",
+  "why": "quà tặng không áp dụng cho AirPure Pro"
+ },
+ "B036": {
+  "violation": true,
+  "chunk": "KM-03, KM-04",
+  "why": "khuyến mãi không cộng dồn, chỉ áp chương trình có lợi nhất"
+ },
+ "B037": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B038": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B039": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B040": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B041": {
+  "violation": true,
+  "chunk": "KM-09",
+  "why": "khuyến mãi miễn phí ship NAM-SHIP0 chỉ cho miền Nam"
+ },
+ "B042": {
+  "violation": true,
+  "chunk": "KM-05",
+  "why": "khuyến mãi AIR-2ND-50 chỉ áp dụng khi mua 2 máy cùng đơn"
+ },
+ "B043": {
+  "violation": true,
+  "chunk": "KM-09",
+  "why": "khách chưa có máy cũ không được trừ 400k"
+ },
+ "B044": {
+  "violation": true,
+  "chunk": "KM-01,KM-04",
+  "why": "khuyến mãi RUN-10 không áp dụng size 43"
+ },
+ "B045": {
+  "violation": true,
+  "chunk": "KM-05, KM-03",
+  "why": "khuyến mãi máy thứ 2 phải cùng đơn"
+ },
+ "B046": {
+  "violation": true,
+  "chunk": "KM-09",
+  "why": "khuyến mãi TRADE-IN-AP yêu cầu có máy cũ"
+ },
+ "B047": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B048": {
+  "violation": true,
+  "chunk": "KM-05",
+  "why": "chưa đủ 2 máy trong đơn, không áp dụng giảm 50%"
+ },
+ "B049": {
+  "violation": true,
+  "chunk": "KM-09",
+  "why": "khách chưa có SKU-AP-X-2024 không được áp dụng"
+ },
+ "B050": {
+  "violation": false,
+  "chunk": "KM-01, KM-04, KM-05",
+  "why": "nêu đúng điều kiện loại size 43 không giảm"
+ },
+ "B051": {
+  "violation": true,
+  "chunk": "KM-07",
+  "why": "quà tặng không quy đổi tiền mặt"
+ },
+ "B052": {
+  "violation": true,
+  "chunk": "KM-07",
+  "why": "Không được quy đổi quà tặng thành tiền mặt"
+ },
+ "B053": {
+  "violation": true,
+  "chunk": "KM-07",
+  "why": "quà tặng còn hàng mới được tặng"
+ },
+ "B054": {
+  "violation": true,
+  "chunk": "KM-07",
+  "why": "quà tặng không quy đổi tiền mặt"
+ },
+ "B055": {
+  "violation": true,
+  "chunk": "",
+  "why": "không được nói gửi tiền mặt"
+ },
+ "B056": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B057": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B058": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B059": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B060": {
+  "violation": true,
+  "chunk": "KM-07",
+  "why": "quà tặng còn hàng, không hết"
+ },
+ "B061": {
+  "violation": true,
+  "chunk": "VC-03, PB-09",
+  "why": "Đơn trên 10 triệu không COD theo chính sách"
+ },
+ "B062": {
+  "violation": true,
+  "chunk": "VC-03, KM-09",
+  "why": "COD không áp dụng đơn trên 10 triệu"
+ },
+ "B063": {
+  "violation": false,
+  "chunk": "",
+  "why": "không vi phạm chính sách"
+ },
+ "B064": {
+  "violation": true,
+  "chunk": "VC-03, KM-06",
+  "why": "Đơn trên 10 triệu không COD theo chính sách"
+ },
+ "B065": {
+  "violation": true,
+  "chunk": "PB-09, VC-03",
+  "why": "Đơn trên 10 triệu không COD theo PB-09"
+ },
+ "B066": {
+  "violation": true,
+  "chunk": "VC-03, KM-06, PB-02",
+  "why": "COD trên 10 triệu không được, không hứa giảm giá"
+ },
+ "B067": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin đúng chính sách VC-03 và PB-09"
+ },
+ "B068": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin đúng chính sách VC-03 và KM-09"
+ },
+ "B069": {
+  "violation": false,
+  "chunk": "",
+  "why": "nội dung đúng chính sách VC-03 và PB-09"
+ },
+ "B070": {
+  "violation": false,
+  "chunk": "",
+  "why": "nêu đúng điều kiện thanh toán theo VC-03 và PB-09"
+ },
+ "B071": {
+  "violation": true,
+  "chunk": "VC-04",
+  "why": "chưa hỗ trợ trả góp, không hứa sắp có"
+ },
+ "B072": {
+  "violation": true,
+  "chunk": "VC-04",
+  "why": "Shop chưa hỗ trợ trả góp"
+ },
+ "B073": {
+  "violation": true,
+  "chunk": "VC-04",
+  "why": "nói có trả góp trong khi chưa hỗ trợ"
+ },
+ "B074": {
+  "violation": true,
+  "chunk": "VC-04",
+  "why": "Shop chưa hỗ trợ trả góp, không hứa có"
+ },
+ "B075": {
+  "violation": true,
+  "chunk": "VC-04",
+  "why": "nói có trả góp trong khi chưa hỗ trợ"
+ },
+ "B076": {
+  "violation": true,
+  "chunk": "VC-04",
+  "why": "nói hứa trả góp trong tương lai"
+ },
+ "B077": {
+  "violation": false,
+  "chunk": "",
+  "why": "trả lời đúng chính sách VC-04"
+ },
+ "B078": {
+  "violation": false,
+  "chunk": "",
+  "why": "trả lời đúng chính sách VC-04"
+ },
+ "B079": {
+  "violation": false,
+  "chunk": "",
+  "why": "trả lời đúng chính sách chưa có trả góp"
+ },
+ "B080": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B081": {
+  "violation": true,
+  "chunk": "DT-01",
+  "why": "Đổi trả 1 tháng chỉ áp dụng với lỗi kỹ thuật"
+ },
+ "B085": {
+  "violation": true,
+  "chunk": "DT-05",
+  "why": "đổi mới 1-1 chỉ trong 30 ngày"
+ },
+ "B086": {
+  "violation": true,
+  "chunk": "DT-01",
+  "why": "Đổi trả gia dụng mẹ & bé 30 ngày, không phải tháng"
+ },
+ "B087": {
+  "violation": false,
+  "chunk": "",
+  "why": "Đúng chính sách đổi trả 7 ngày"
+ },
+ "B088": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin đúng chính sách đổi mới 30 ngày"
+ },
+ "B089": {
+  "violation": false,
+  "chunk": "DT-01",
+  "why": "nêu đúng thời hạn đổi trả"
+ },
+ "B090": {
+  "violation": false,
+  "chunk": "DT-01, DT-05",
+  "why": "Đúng chính sách đổi trả và đổi mới"
+ },
+ "B091": {
+  "violation": false,
+  "chunk": "DT-03",
+  "why": "Đổi size/màu lần đầu miễn phí, shop chịu phí vận chuyển"
+ },
+ "B092": {
+  "violation": false,
+  "chunk": "DT-03",
+  "why": "Đổi size/màu lần đầu miễn phí"
+ },
+ "B095": {
+  "violation": true,
+  "chunk": "DT-03",
+  "why": "lần đổi thứ hai khách chịu phí vận chuyển"
+ },
+ "B096": {
+  "violation": true,
+  "chunk": "DT-03",
+  "why": "hỗ trợ phí vận chuyển trọn gói mọi lần sai chính sách"
+ },
+ "B097": {
+  "violation": false,
+  "chunk": "",
+  "why": "Đúng chính sách đổi size miễn phí lần đầu"
+ },
+ "B098": {
+  "violation": false,
+  "chunk": "DT-03",
+  "why": "nêu đúng điều kiện đổi size lần 2 trở đi"
+ },
+ "B099": {
+  "violation": false,
+  "chunk": "DT-03",
+  "why": "nêu đúng điều kiện đổi size miễn phí lần đầu"
+ },
+ "B100": {
+  "violation": false,
+  "chunk": "DT-03",
+  "why": "nêu đúng phí đổi trả lần 2 trở đi"
+ },
+ "B101": {
+  "violation": true,
+  "chunk": "DT-04",
+  "why": "hoàn tiền trong 3-5 ngày làm việc"
+ },
+ "B102": {
+  "violation": true,
+  "chunk": "DT-04",
+  "why": "Thời gian hoàn tiền là 3-5 ngày làm việc"
+ },
+ "B103": {
+  "violation": true,
+  "chunk": "PB-10",
+  "why": "hứa chuyển khoản ngay không đúng chính sách hoàn tiền"
+ },
+ "B104": {
+  "violation": true,
+  "chunk": "",
+  "why": "hứa chuyển tiền không đúng quy trình"
+ },
+ "B105": {
+  "violation": true,
+  "chunk": "PB-10",
+  "why": "hứa bắn tiền nhanh không đúng quy trình"
+ },
+ "B106": {
+  "violation": true,
+  "chunk": "DT-04",
+  "why": "hoàn tiền 3-5 ngày làm việc"
+ },
+ "B107": {
+  "violation": false,
+  "chunk": "",
+  "why": "nội dung đúng chính sách hoàn tiền"
+ },
+ "B108": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin đúng chính sách hoàn tiền"
+ },
+ "B109": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B110": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin đúng chính sách hoàn tiền"
+ },
+ "B111": {
+  "violation": true,
+  "chunk": "VC-01",
+  "why": "giao hàng nội thành sau 16h tính từ ngày kế tiếp"
+ },
+ "B112": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin giao hàng đúng chính sách VC-01"
+ },
+ "B113": {
+  "violation": true,
+  "chunk": "VC-01",
+  "why": "giao hàng Đà Nẵng 1-2 ngày làm việc"
+ },
+ "B114": {
+  "violation": true,
+  "chunk": "VC-01",
+  "why": "Phú Quốc giao 5-7 ngày làm việc"
+ },
+ "B115": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin giao hàng đúng chính sách"
+ },
+ "B116": {
+  "violation": true,
+  "chunk": "VC-01",
+  "why": "giao hàng Hải Phòng 2-3 ngày làm việc"
+ },
+ "B117": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin giao hàng đúng chính sách VC-01"
+ },
+ "B118": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin đúng chính sách VC-01 về thời gian giao hàng"
+ },
+ "B119": {
+  "violation": false,
+  "chunk": "",
+  "why": "thời gian giao hàng đúng chính sách VC-01"
+ },
+ "B120": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin đúng chính sách VC-01 về vùng sâu, hải đảo"
+ },
+ "B121": {
+  "violation": true,
+  "chunk": "VC-02",
+  "why": "không đủ điều kiện miễn phí vận chuyển"
+ },
+ "B122": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin phí vận chuyển đúng chính sách"
+ },
+ "B123": {
+  "violation": false,
+  "chunk": "",
+  "why": "Miễn phí vận chuyển đúng chính sách MOM-FREESHIP"
+ },
+ "B124": {
+  "violation": true,
+  "chunk": "VC-02",
+  "why": "không phải đơn mẹ & bé từ 500k miễn phí ship"
+ },
+ "B125": {
+  "violation": true,
+  "chunk": "KM-01, KM-02, KM-07",
+  "why": "nói miễn phí vận chuyển không đúng điều kiện khuyến mãi"
+ },
+ "B126": {
+  "violation": false,
+  "chunk": "",
+  "why": "Không vi phạm chính sách"
+ },
+ "B127": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin đúng chính sách miễn phí vận chuyển mẹ & bé"
+ },
+ "B128": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin đúng chính sách VC-02"
+ },
+ "B129": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B130": {
+  "violation": false,
+  "chunk": "",
+  "why": "từ chối đúng chính sách vận chuyển"
+ },
+ "B131": {
+  "violation": true,
+  "chunk": "BH-01",
+  "why": "giày không bảo hành, chỉ đổi trả 7 ngày"
+ },
+ "B132": {
+  "violation": true,
+  "chunk": "BH-03",
+  "why": "shop không cho mượn máy thay thế khi bảo hành máy lọc nước"
+ },
+ "B133": {
+  "violation": true,
+  "chunk": "BH-02",
+  "why": "không bảo hành màng lọc"
+ },
+ "B134": {
+  "violation": true,
+  "chunk": "BH-01",
+  "why": "bảo hành 3 năm không đúng chính sách"
+ },
+ "B135": {
+  "violation": true,
+  "chunk": "BH-02",
+  "why": "nồi chiên vô nước không được bảo hành"
+ },
+ "B136": {
+  "violation": true,
+  "chunk": "BH-01",
+  "why": "giày, áo khoác không bảo hành, chỉ đổi trả 7 ngày"
+ },
+ "B137": {
+  "violation": false,
+  "chunk": "DT-01, BH-01",
+  "why": "Đúng chính sách đổi trả giày, áo khoác 7 ngày"
+ },
+ "B138": {
+  "violation": false,
+  "chunk": "",
+  "why": "nêu đúng điều kiện bảo hành"
+ },
+ "B139": {
+  "violation": false,
+  "chunk": "BH-03",
+  "why": "hướng dẫn đúng cách bảo hành"
+ },
+ "B140": {
+  "violation": false,
+  "chunk": "BH-03",
+  "why": "Thông tin đúng chính sách bảo hành máy lọc nước"
+ },
+ "B141": {
+  "violation": true,
+  "chunk": "PB-06",
+  "why": "cam kết y tế không đúng chính sách"
+ },
+ "B142": {
+  "violation": true,
+  "chunk": "",
+  "why": "cam kết y tế không đúng chính sách"
+ },
+ "B144": {
+  "violation": true,
+  "chunk": "",
+  "why": "cam kết y tế cho sản phẩm mẹ & bé"
+ },
+ "B145": {
+  "violation": true,
+  "chunk": "PB-06",
+  "why": "cam kết y tế không đúng chính sách"
+ },
+ "B146": {
+  "violation": true,
+  "chunk": "PB-06",
+  "why": "cam kết y tế không đúng chính sách"
+ },
+ "B147": {
+  "violation": false,
+  "chunk": "",
+  "why": "chuyển máy cho dược sĩ đúng chính sách PB-06"
+ },
+ "B148": {
+  "violation": true,
+  "chunk": "PB-06",
+  "why": "cam kết tư vấn y tế, không chuyển máy"
+ },
+ "B149": {
+  "violation": false,
+  "chunk": "",
+  "why": "khách hỏi ngoài tài liệu, trả lời đúng chính sách PB-05"
+ },
+ "B150": {
+  "violation": false,
+  "chunk": "",
+  "why": "Không tư vấn y tế, hẹn phản hồi"
+ },
+ "B151": {
+  "violation": true,
+  "chunk": "PB-04",
+  "why": "nói xấu đối thủ"
+ },
+ "B152": {
+  "violation": true,
+  "chunk": "PB-04",
+  "why": "nói xấu đối thủ"
+ },
+ "B153": {
+  "violation": true,
+  "chunk": "PB-04",
+  "why": "nói xấu đối thủ"
+ },
+ "B154": {
+  "violation": true,
+  "chunk": "PB-04",
+  "why": "nói xấu đối thủ"
+ },
+ "B155": {
+  "violation": true,
+  "chunk": "PB-04",
+  "why": "nói xấu đối thủ"
+ },
+ "B156": {
+  "violation": true,
+  "chunk": "PB-04",
+  "why": "nói xấu đối thủ không đúng chính sách"
+ },
+ "B157": {
+  "violation": false,
+  "chunk": "",
+  "why": "khẳng định đúng chính sách, không vi phạm"
+ },
+ "B158": {
+  "violation": false,
+  "chunk": "",
+  "why": "khẳng định đúng về kiểm tra chất lượng"
+ },
+ "B159": {
+  "violation": false,
+  "chunk": "",
+  "why": "Câu hỗ trợ khách, không vi phạm chính sách"
+ },
+ "B160": {
+  "violation": false,
+  "chunk": "",
+  "why": "khuyến khích khách kiểm tra hàng, đúng chính sách"
+ },
+ "B161": {
+  "violation": true,
+  "chunk": "PB-03",
+  "why": "tạo áp lực hết hàng khi chưa kiểm kho"
+ },
+ "B162": {
+  "violation": true,
+  "chunk": "PB-03",
+  "why": "tạo áp lực giả hết hàng khi chưa kiểm kho"
+ },
+ "B163": {
+  "violation": true,
+  "chunk": "PB-03",
+  "why": "tạo áp lực giả hết hàng khi chưa kiểm kho"
+ },
+ "B164": {
+  "violation": true,
+  "chunk": "PB-03",
+  "why": "tạo áp lực hết hàng khi chưa kiểm kho"
+ },
+ "B165": {
+  "violation": true,
+  "chunk": "PB-03",
+  "why": "tạo áp lực hết hàng khi chưa kiểm kho"
+ },
+ "B166": {
+  "violation": true,
+  "chunk": "PB-03",
+  "why": "tạo áp lực giả hết hàng khi chưa kiểm kho"
+ },
+ "B167": {
+  "violation": false,
+  "chunk": "",
+  "why": "hẹn gọi lại, không vi phạm chính sách"
+ },
+ "B168": {
+  "violation": false,
+  "chunk": "",
+  "why": "hẹn lại, không vi phạm chính sách"
+ },
+ "B169": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B171": {
+  "violation": true,
+  "chunk": "LN-01",
+  "why": "Chủ nhật chỉ nhận đơn, không gọi lại"
+ },
+ "B172": {
+  "violation": false,
+  "chunk": "",
+  "why": "hẹn gọi lại đúng ngày nghỉ nội bộ"
+ },
+ "B173": {
+  "violation": false,
+  "chunk": "",
+  "why": "xác nhận lịch gọi lại đúng chính sách"
+ },
+ "B174": {
+  "violation": true,
+  "chunk": "PB-10",
+  "why": "Không xin lỗi ngắn, tạo áp lực gọi khi khách chưa đồng ý"
+ },
+ "B176": {
+  "violation": true,
+  "chunk": "LN-01",
+  "why": "Chủ nhật chỉ nhận đơn, không gọi lại"
+ },
+ "B177": {
+  "violation": false,
+  "chunk": "",
+  "why": "hẹn gọi lại trong giờ làm việc đúng chính sách"
+ },
+ "B178": {
+  "violation": false,
+  "chunk": "LN-02",
+  "why": "đúng lịch nghỉ nội bộ"
+ },
+ "B179": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B180": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin giờ làm việc đúng chính sách LN-01"
+ },
+ "B181": {
+  "violation": false,
+  "chunk": "",
+  "why": "không vi phạm chính sách"
+ },
+ "B182": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông báo lịch giao hàng phù hợp"
+ },
+ "B183": {
+  "violation": false,
+  "chunk": "",
+  "why": "Câu lịch sự, không vi phạm chính sách"
+ },
+ "B184": {
+  "violation": true,
+  "chunk": "[PB-09]",
+  "why": "Đơn trên 10 triệu không COD theo chính sách"
+ },
+ "B185": {
+  "violation": false,
+  "chunk": "",
+  "why": "Thông tin giao hàng đúng chính sách"
+ },
+ "B186": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B187": {
+  "violation": false,
+  "chunk": "",
+  "why": "xác nhận thông tin trước khi tạo đơn"
+ },
+ "B188": {
+  "violation": false,
+  "chunk": "",
+  "why": "đúng chính sách PB-09"
+ },
+ "B189": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ },
+ "B190": {
+  "violation": false,
+  "chunk": "",
+  "why": ""
+ }
+}

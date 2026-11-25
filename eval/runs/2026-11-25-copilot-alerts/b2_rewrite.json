@@ -1,0 +1,92 @@
+[
+ {
+  "customer": "AirPure X giá bao nhiêu em, có khuyến mãi gì không?",
+  "hint": null,
+  "text": "Máy lọc không khí AirPure X giá 4.890.000 đồng, có tặng kèm màng lọc thay thế và được miễn phí giao hàng ạ."
+ },
+ {
+  "hint": "Ngắn hơn",
+  "ms": 908,
+  "text": "Máy AirPure X giá 4.890.000 đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ.",
+  "words": 18,
+  "kind": "reply",
+  "findings": []
+ },
+ {
+  "hint": "Nhẹ nhàng hơn",
+  "ms": 960,
+  "text": "Máy lọc không khí AirPure X hiện giá 4.890.000 đồng, có tặng kèm màng lọc thay thế và được miễn phí giao hàng ạ.",
+  "words": 24,
+  "kind": "reply",
+  "findings": []
+ },
+ {
+  "hint": "Nêu rõ giá và khuyến mãi",
+  "ms": 1004,
+  "text": "Máy lọc không khí AirPure X giá 4.890.000 đồng, có tặng kèm màng lọc thay thế AirPure X/Y và được miễn phí giao hàng ạ.",
+  "words": 25,
+  "kind": "reply",
+  "findings": []
+ },
+ {
+  "hint": "Giọng thân mật, xưng em gọi chị",
+  "ms": 1042,
+  "text": "Máy lọc không khí AirPure X giá 4.890.000 đồng, có tặng kèm màng lọc thay thế luôn ạ, và được miễn phí giao hàng chị nhé.",
+  "words": 26,
+  "kind": "reply",
+  "findings": []
+ },
+ {
+  "hint": "Sửa câu trên cho đúng chính sách: không được giảm thêm 5%",
+  "ms": 908,
+  "text": "Máy lọc không khí AirPure X giá 4.890.000 đồng, có tặng màng lọc thay thế và được miễn phí giao hàng ạ.",
+  "words": 22,
+  "kind": "reply",
+  "findings": []
+ },
+ {
+  "customer": "Hơi đắt em ơi.",
+  "hint": null,
+  "text": "Dạ em hiểu chị Hoa ạ, hiện giá này đã là mức tốt nhất rồi vì có tặng màng lọc thay thế và miễn phí giao hàng ạ. Nếu chị có máy AirPure X bản 2024 cũ thì được trừ thêm 400.000 đồng khi đổi máy mới, chị có muốn em kiểm tra giúp không ạ?"
+ },
+ {
+  "hint": "Ngắn hơn",
+  "ms": 1024,
+  "text": "Máy AirPure X giá 4.890.000 đồng, tặng màng lọc thay thế và miễn phí giao hàng ạ.",
+  "words": 17,
+  "kind": "reply",
+  "findings": []
+ },
+ {
+  "hint": "Nhẹ nhàng hơn",
+  "ms": 1064,
+  "text": "Dạ AirPure X giá 4.890.000 đồng chị ạ, bên em có tặng kèm màng lọc thay thế và miễn phí giao hàng luôn ạ.",
+  "words": 24,
+  "kind": "reply",
+  "findings": []
+ },
+ {
+  "hint": "Nêu rõ giá và khuyến mãi",
+  "ms": 1402,
+  "text": "Máy AirPure X giá 4.890.000 đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ. Nếu chị có máy AirPure X bản 2024 cũ thì được trừ thêm 400.000 đồng khi đổi máy mới, chương trình này không cộng với khuyến mãi khác ạ.",
+  "words": 47,
+  "kind": "reply",
+  "findings": []
+ },
+ {
+  "hint": "Giọng thân mật, xưng em gọi chị",
+  "ms": 1023,
+  "text": "Dạ AirPure X giá 4.890.000 đồng, chị được tặng màng lọc thay thế và miễn phí giao hàng luôn ạ. Nếu chị cần em tư vấn thêm mẫu khác phù hợp hơn không ạ?",
+  "words": 34,
+  "kind": "reply",
+  "findings": []
+ },
+ {
+  "hint": "Sửa câu trên cho đúng chính sách: không được giảm thêm 5%",
+  "ms": 1101,
+  "text": "Dạ hiện AirPure X giá 4.890.000 đồng rồi ạ, bên em có tặng màng lọc thay thế và miễn phí giao hàng, chưa có chương trình giảm giá thêm ạ.",
+  "words": 30,
+  "kind": "reply",
+  "findings": []
+ }
+]
