@@ -15,8 +15,8 @@ customer gave is moved into the PII vault and replaced by `[ADDRESS_n]` in the s
 Business systems and memory are reached through MCP (`core/mcp`): `mcp` holds the sessions to
 `mcp-catalog` (tools, CRM lookup, brief freshness) and, when present, `mcp-memory` (`MemoryProxy`; otherwise
 long-term memory is `db.long_term_memory` directly). Without `mcp`, an in-process catalog server is used.
-Copilot (C.6, core/agent/copilot.py): `suggest` / `rewrite` / `decide` draft a reply without sending it, `send_reply`
-stores what the staff member sent; write tools wait for approval. A second graph over the same checkpointer.
+Copilot (C.6, core/agent/copilot.py): `suggest` / `rewrite` / `decide` draft a reply without sending it, `revise` edits
+the sentence being typed, `send_reply` stores what the staff member sent; write tools wait for approval. A second graph over the same checkpointer.
 Injectable: `model`, `tools`, `decider`, `retriever`, `extractor`, `observer`, `mcp` (tests use fake models,
 `FakeDecider` and the in-process server; no RAG and rules-only observe by default).
 """
@@ -69,6 +69,7 @@ HANDOFF_REASONS = ("cau_hoi_y_te", "ngoai_pham_vi_tai_lieu", "khach_yeu_cau_gap_
                    "loi_he_thong", "khach_mat_kien_nhan", "khac")
 log = logging.getLogger(__name__)
 COPILOT_HINT = "## Sửa câu trả lời\n- Nhân viên muốn viết lại câu vừa soạn: {hint}. Giữ đúng số liệu và chính sách đã tra."
+REVISE_TIMEOUT_S = 12
 # End of a sentence: . ? ! … followed by whitespace, or a newline. A dot inside "4.401.000đ" is not one, and a
 # final dot is only confirmed when the next chunk starts with a space (the turn's last sentence is sent at the end).
 SENTENCE_END_RX = re.compile(r"[.?!…](?=\s)|\n")
@@ -110,11 +111,11 @@ def heard_prefix(full: str, heard: str) -> str:
 
 class CopilotError(RuntimeError):
     """A copilot step that does not fit the call's state. `code`: busy | draft_pending | no_open_turn | not_an_action |
-    no_draft."""
+    no_draft | bad_edit | nothing_to_fix | edit_failed. `message`: what the staff member reads, when the code is not enough."""
 
-    def __init__(self, code: str):
+    def __init__(self, code: str, message: str = ""):
         super().__init__(code)
-        self.code = code
+        self.code, self.message = code, message
 
 
 class CallAgent:
@@ -549,12 +550,67 @@ class CallAgent:
             masked, vault = pii.redact(normalize_text(text), state.get("pii"))
             return await self._draft(session_id, {"messages": [HumanMessage(masked)], "pii": vault})
 
-    async def decide(self, session_id: str, approve: bool, reason: str = "") -> dict:
-        """Approve or refuse the paused write tool; the turn goes on to the next draft (or the next paused tool)."""
+    async def decide(self, session_id: str, approve: bool, reason: str = "",
+                     edits: dict[str, dict[str, str]] | None = None) -> dict:
+        """Approve or refuse the paused write tool; the turn goes on to the next draft (or the next paused tool).
+        `edits` {call id: {argument: value}}: what the staff member changed on the card before approving."""
         async with self._copilot_step(session_id):
-            if ((await self.pending(session_id)) or {}).get("kind") != "action":
+            state = await self._values(session_id)
+            view = copilot.pending_of(state) or {}
+            if view.get("kind") != "action":
                 raise CopilotError("not_an_action")
-            return await self._draft(session_id, Command(resume={"approve": approve, "reason": reason}))
+            try:
+                changed = copilot.read_edits(view, edits or {}, state.get("pii"), state.get("on")) if approve else {}
+            except ValueError as exc:
+                raise CopilotError("bad_edit", str(exc)) from exc
+            return await self._draft(session_id, Command(resume={"approve": approve, "reason": reason, "edits": changed}))
+
+    async def revise(self, session_id: str, text: str, hint: str = "") -> dict:
+        """Edit the sentence the staff member is typing: no `hint` → fix what `check_reply` finds wrong with it, else only
+        change its tone. One model call without tools (a second one when the first did not hold); the open turn, its draft
+        and the history stay as they are. Returns {"text", "findings"} of the edited sentence."""
+        async with self._copilot_step(session_id):
+            values = await self._values(session_id)
+            if copilot.pending_of(values) is None:
+                raise CopilotError("no_open_turn")
+            findings = self._check_reply(text, values)
+            if not hint and not findings:
+                raise CopilotError("nothing_to_fix")
+            masked, vault = pii.redact(guard.mask_output(text.strip()), values.get("pii"))
+            history = copilot.before_reply(values.get("messages", []))
+            model = (self._copilot_parts["model"] or build_model()).with_config(tags=["reply"], callbacks=[self._meter(session_id)])
+            had = {f["kind"] for f in findings if f["severity"] == "error"}
+            who = values.get("customer") or {}
+            name = " ".join([who.get("honorific") or "", *(who.get("name") or "").split()[-1:]]).strip()
+            todo, retry, best = ([] if hint else findings), "", None
+            for _ in range(2):
+                prompt = copilot.revise_messages(masked, history, self._docs_text(values), todo, hint, retry, name)
+                try:
+                    reply = await asyncio.wait_for(model.ainvoke(prompt), REVISE_TIMEOUT_S)
+                except Exception as exc:
+                    log.warning("copilot revise failed: %s", type(exc).__name__)
+                    break
+                said = pii.speak(reply.text.strip().strip('"“”'), vault)
+                for token, value in vault.items():  # a phone the staff member typed goes back as typed
+                    said = said if token in text else said.replace(token, value)
+                said = guard.mask_output(said).strip()
+                if not said:
+                    continue
+                found = self._check_reply(said, values)
+                if hint:
+                    new = {f["kind"] for f in found if f["severity"] == "error"} - had
+                    if not new and copilot.kept_numbers(text, said):
+                        return {"text": said, "findings": found}
+                    retry = "câu sửa phải giữ đúng mọi con số của câu cũ và không hứa thêm điều gì."
+                    continue
+                if best is None or len(found) < len(best["findings"]):
+                    best = {"text": said, "findings": found}
+                if not found:
+                    return best
+                todo, retry = found, f"câu \"{pii.redact(said, vault)[0]}\" vẫn sai như trên."
+            if best is None or len(best["findings"]) >= len(findings):
+                raise CopilotError("edit_failed")
+            return best
 
     async def rewrite(self, session_id: str, hint: str) -> dict:
         """Another draft for the same turn, written with the staff member's hint (or again after a failed draft)."""
@@ -595,10 +651,13 @@ class CallAgent:
         return self._check_reply(text, await self._values(session_id))
 
     @staticmethod
-    def _check_reply(text: str, values: dict) -> list[dict]:
-        docs = docs_block(values.get("docs") or []) + "\n" + (values.get("version_note") or "")
-        return copilot.findings_of(text, copilot.before_reply(values.get("messages", [])), values.get("brief") or {}, docs,
-                                   values.get("on"))
+    def _docs_text(values: dict) -> str:
+        return docs_block(values.get("docs") or []) + "\n" + (values.get("version_note") or "")
+
+    @classmethod
+    def _check_reply(cls, text: str, values: dict) -> list[dict]:
+        return copilot.findings_of(text, copilot.before_reply(values.get("messages", [])), values.get("brief") or {},
+                                   cls._docs_text(values), values.get("on"))
 
     async def send_reply(self, session_id: str, text: str, author: str | None = None) -> dict:
         """Close the open turn with what the staff member sends: the draft as it is, edited, or their own words.

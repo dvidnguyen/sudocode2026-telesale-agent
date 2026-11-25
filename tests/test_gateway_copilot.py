@@ -24,6 +24,7 @@ def agent(monkeypatch):
             AIMessage("", tool_calls=[{"name": "schedule__callback", "args": BOOK, "id": "c1"}]),
             AIMessage("Dạ em đã đặt lịch 10 giờ sáng mai ạ."),
             AIMessage("Dạ em chào chị ạ."),
+            AIMessage("Dạ em chào chị nha."),
         ]))
         return CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model, decider=FakeDecider())
 
@@ -74,3 +75,42 @@ def test_copilot_unknown_and_ended_calls(client):  # noqa: F811
     sid = client.post("/calls", json={"identity": {"phone": "0984726714"}}).json()["session_id"]
     client.post(f"/calls/{sid}/end")
     assert client.put(f"/calls/{sid}/mode", json={"mode": "copilot"}).status_code == 409
+
+
+def test_copilot_edits_assists_and_usage(client):  # noqa: F811
+    sid = client.post("/calls", json={"identity": {"phone": "0984726714"}}).json()["session_id"]
+    base = f"/calls/{sid}/copilot"
+    client.put(f"/calls/{sid}/mode", json={"mode": "copilot"})
+    assert client.post(f"{base}/revise", json={"text": "Dạ", "hint": "Ngắn hơn"}).json()["detail"]["code"] == "no_open_turn"
+    client.post(f"{base}/suggest", json={"text": "alo em"})
+    client.post(f"{base}/send", json={"text": "Dạ chị cần em tư vấn mẫu nào ạ?"})
+
+    draft = client.post(f"{base}/suggest", json={"text": "10h mai gọi lại chị"}).json()["pending"]
+    cid = draft["actions"][0]["id"]
+    bad = client.post(f"{base}/decide", json={"approve": True, "edits": {cid: {"callback_at": "x"}}})
+    assert bad.status_code == 409 and bad.json()["detail"]["code"] == "bad_edit" and "ngày và giờ" in bad.json()["detail"]["message"]
+    draft = client.post(f"{base}/decide", json={"approve": True, "edits": {cid: {"callback_at": "2026-10-16T15:00"}}}).json()["pending"]
+    assert draft["text"] == "Dạ em chào chị ạ."  # the guard dropped "10 giờ sáng mai": another time is booked
+    out = client.post(f"{base}/revise", json={"text": "Em chào chị.", "hint": "Nhẹ nhàng hơn"})
+    assert out.status_code == 200 and out.json() == {"text": "Dạ em chào chị nha.", "findings": []}
+    row = client.post(f"{base}/send", json={"text": "Dạ em chào chị nha.", "acknowledged": True}).json()["turn"]
+    assert row["copilot"]["assists"] == ["tone"]
+    assert row["copilot"]["actions"] == [{"tool": "schedule__callback", "approved": True, "edited": ["callback_at"]}]
+    assert "2026-10-16T15:00" in str(row["tool_calls"][0]["result"])
+
+    used = client.get("/dashboard/ops").json()["copilot"]
+    assert used["total"]["turns"] == 2 and used["total"]["as_is"] == 1 and used["total"]["edited"] == 1
+    assert used["total"]["tones"] == 1 and used["total"]["approved_edited"] == 1
+    assert [s["author"] for s in used["staff"]] == [None]
+
+
+def test_copilot_turn_names_the_logged_in_staff_member_with_the_gate_off(client):  # noqa: F811
+    auth = client.app.state.auth
+    client.portal.call(auth.create_user, "an", "an@example.com", "matkhau123", "Nguyễn Văn An")
+    token = client.post("/auth/login", json={"login": "an", "password": "matkhau123"}).json()["access_token"]
+    sid = client.post("/calls", json={"identity": {"phone": "0984726714"}}).json()["session_id"]
+    client.put(f"/calls/{sid}/mode", json={"mode": "copilot"})
+    client.post(f"/calls/{sid}/copilot/suggest", json={"text": "alo em"})
+    row = client.post(f"/calls/{sid}/copilot/send", json={"text": "Dạ em nghe ạ."}, headers={"Authorization": f"Bearer {token}"}).json()["turn"]
+    assert row["copilot"]["author"] == "Nguyễn Văn An"
+    assert client.get("/dashboard/ops").json()["copilot"]["staff"][0]["author"] == "Nguyễn Văn An"

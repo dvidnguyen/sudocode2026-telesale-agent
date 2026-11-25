@@ -180,6 +180,10 @@ def check_text(text: str, *, messages: list[BaseMessage] | None = None, brief: d
     """Findings for one message about to be sent (staff) or just sent (agent), most serious first."""
     if not text or not text.strip():
         return []
+    if actor == "staff":
+        from core.assist.staff import check_staff
+
+        return check_staff(text, messages=messages, brief=brief, docs_text=docs_text, on=on)
     p = policy()
     folded = fold(text)
     call_day = date.fromisoformat(on) if on else date.today()

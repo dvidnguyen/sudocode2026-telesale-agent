@@ -155,3 +155,84 @@ async def test_failed_model_leaves_the_turn_open_for_the_staff():
     assert draft["kind"] == "reply" and draft["fallback"] == "llm_error"  # the fixed apology, shown as a failed draft
     sent = await agent.send_reply("S1", "Dạ em chào chị ạ.")
     assert sent["text"] == "Dạ em chào chị ạ." and await agent.pending("S1") is None
+
+
+ORDER = dict(sku="SKU-AP-X", qty=1, price_vnd=4_890_000, address="12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội")
+
+
+async def test_staff_edits_the_address_before_approving():
+    new = "25 Lê Văn Lương, Thanh Xuân, Hà Nội"
+    agent, model = await start(call("pricing__get_quote", **QUOTE), AIMessage("Dạ giá 4.890.000đ ạ."),
+                               call("order__create", "c2", **ORDER), AIMessage("Dạ em đã lên đơn giao về [ADDRESS_1] ạ."))
+    await agent.suggest("S1", "AirPure X giá bao nhiêu em")
+    await agent.send_reply("S1", "Dạ giá 4.890.000đ ạ.")
+    draft = await agent.suggest("S1", f"Giao về {new} nhé, lên đơn luôn cho chị")
+    fields = {f["key"]: (f["value"], f["edit"]) for f in draft["actions"][0]["fields"]}
+    assert fields["address"] == (ORDER["address"], "address") and fields["price_vnd"][1] is None
+    assert "Khách vừa nhắc chỗ giao" in next(f["note"] for f in draft["actions"][0]["fields"] if f["key"] == "address")
+    assert fields["payment"] == ("COD", "payment")  # the tool's default, shown and editable
+
+    draft = await agent.decide("S1", approve=True, edits={"c2": {"address": new, "qty": "1", "payment": "COD"}})
+    assert draft["kind"] == "reply" and new in draft["text"]  # token read back as the address
+    msgs = await messages(agent)
+    sent = next(m for m in msgs if isinstance(m, AIMessage) and any(c["id"] == "c2" for c in m.tool_calls))
+    assert sent.tool_calls[0]["args"]["address"] == "[ADDRESS_1]" and sent.tool_calls[0]["args"]["qty"] == 1
+    assert "Nhân viên đã sửa thao tác" in str(model.seen[-1]) and "địa chỉ giao: [ADDRESS_1]" in str(model.seen[-1])
+    result = next(m for m in msgs if isinstance(m, ToolMessage) and m.tool_call_id == "c2")
+    assert "order_id" in result.text and ORDER["address"] not in result.text
+    stored = agent.mcp and next(iter((agent.btc_tools["order.status"](customer_phone="0984726714"))["orders"][-1:]))
+    assert stored.get("address", new) == new
+
+
+async def test_edits_are_checked_before_anything_runs():
+    agent, _ = await start(call("schedule__callback", **BOOK), AIMessage("Dạ em đã đặt lịch 3 giờ chiều mai ạ."))
+    await agent.suggest("S1", "10h sáng mai gọi lại chị nha")
+    for edits in ({"c1": {"phone_ref": "0900000000"}}, {"c1": {"callback_at": "chiều mai"}},
+                  {"c1": {"callback_at": "2026-10-01T10:00"}}, {"cX": {"note": "x"}}):
+        with pytest.raises(CopilotError, match="bad_edit") as err:
+            await agent.decide("S1", approve=True, edits=edits)
+        assert err.value.message
+    assert ran(await messages(agent)) == [] and (await agent.pending("S1"))["kind"] == "action"
+    draft = await agent.decide("S1", approve=True, edits={"c1": {"callback_at": "2026-10-16T15:00"}})
+    assert draft["text"] == "Dạ em đã đặt lịch 3 giờ chiều mai ạ." and not draft["fallback"]
+    result = next(m for m in await messages(agent) if isinstance(m, ToolMessage))
+    assert "2026-10-16T15:00" in result.text
+
+
+async def test_revise_fixes_the_typed_sentence_and_leaves_the_draft():
+    agent, model = await start(AIMessage("Dạ chị cần mẫu nào ạ?"), AIMessage("\"Dạ em giảm thêm 5% nha chị, số của chị là [PHONE_1].\""),
+                               AIMessage("Dạ em chưa giảm thêm được, số của chị là [PHONE_1] ạ."))
+    await agent.suggest("S1", "alo em")
+    out = await agent.revise("S1", "Em giảm thêm 5% nha chị, số của chị là 0984726714")
+    assert out == {"text": "Dạ em chưa giảm thêm được, số của chị là 0984726714 ạ.", "findings": []}  # second try
+    asked = str(model.seen[1:])
+    assert "KM-06" in asked and "0984726714" not in asked and "alo em" in asked
+    pending = await agent.pending("S1")
+    assert pending["kind"] == "reply" and pending["text"] == "Dạ chị cần mẫu nào ạ?"
+    with pytest.raises(CopilotError, match="nothing_to_fix"):
+        await agent.revise("S1", "Dạ chị cần em hỗ trợ gì ạ?")
+
+
+async def test_revise_tone_keeps_every_number():
+    agent, _ = await start(AIMessage("Dạ chị cần mẫu nào ạ?"), AIMessage("Dạ mẫu này 3 triệu nha chị."), AIMessage("Dạ mẫu này 4.890.000đ nha chị."),
+                           AIMessage("Dạ em xin phép báo ạ."), AIMessage("Dạ dạ."))
+    await agent.suggest("S1", "alo em")
+    assert (await agent.revise("S1", "Mẫu này 4.890.000đ.", "Nhẹ nhàng hơn"))["text"] == "Dạ mẫu này 4.890.000đ nha chị."
+    with pytest.raises(CopilotError, match="edit_failed"):  # both tries dropped the price
+        await agent.revise("S1", "Mẫu này 4.890.000đ.", "Ngắn hơn")
+
+
+async def test_revise_needs_an_open_turn():
+    agent, _ = await start()
+    with pytest.raises(CopilotError, match="no_open_turn"):
+        await agent.revise("S1", "Dạ em chào chị ạ.", "Ngắn hơn")
+
+
+async def test_card_never_shows_an_address_token_without_an_address():
+    agent, _ = await start(call("order__create", "c1", **{**ORDER, "address": "[ADDRESS_7]"}))
+    await agent.suggest("S1", "lên đơn cho chị")
+    field = next(f for f in (await agent.pending("S1"))["actions"][0]["fields"] if f["key"] == "address")
+    assert field["value"] == "" and "chưa đọc ra địa chỉ" in field["note"]
+    with pytest.raises(CopilotError, match="bad_edit"):
+        await agent.decide("S1", approve=True)
+    assert ran(await messages(agent)) == []

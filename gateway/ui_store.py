@@ -168,6 +168,14 @@ class UiStore:
                 ),
             )
 
+    async def copilot_blocks(self, since: str) -> list[dict]:
+        """`copilot` block of every sent copilot turn from `since` (local ISO date, like the turn's `at`)."""
+        async with self.pool.connection() as conn:
+            cur = await conn.execute(
+                "SELECT t->'copilot' AS block FROM ui_calls, jsonb_array_elements(turns) AS t "
+                "WHERE jsonb_typeof(t->'copilot') = 'object' AND t->>'at' >= %s", (since,))
+            return [r["block"] for r in await cur.fetchall()]
+
     async def scrub_call(self, session_id: str) -> None:
         """Remove personal content on QT-06 data deletion while keeping lifecycle tombstone."""
         summary = {"status": "restricted", "reason": "privacy_request", "candidates": 0, "candidate_ids": []}

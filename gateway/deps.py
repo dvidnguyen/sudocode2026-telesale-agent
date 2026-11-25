@@ -36,6 +36,16 @@ def optional_user(request: Request, auth: AuthService = Depends(get_auth)) -> Ac
     return current_user(request, auth) if auth_required() else None
 
 
+def known_user(request: Request, auth: AuthService = Depends(get_auth)) -> AccessClaims | None:
+    """Who to write next to an action: `current_user` when the gate is on; when it is off, the logged-in user if any."""
+    if auth_required():
+        return current_user(request, auth)
+    try:
+        return current_user(request, auth)
+    except HTTPException:
+        return None
+
+
 def supervisor_or_open(request: Request, auth: AuthService = Depends(get_auth)) -> AccessClaims | None:
     """Writes on the Models page: a supervisor when the gate is on; anyone when it is off."""
     if not auth_required():
