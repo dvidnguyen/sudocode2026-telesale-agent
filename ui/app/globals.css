@@ -452,6 +452,8 @@
     outline: 1.5px solid var(--ring);
     outline-offset: 1px;
   }
+  & [data-slot="input"]:focus-visible,
+  & [data-slot="textarea"]:focus-visible,
   & [data-slot="composer-input"]:focus-visible,
   & [data-slot="command-input"]:focus-visible,
   & [data-slot="input-group-control"]:focus-visible {

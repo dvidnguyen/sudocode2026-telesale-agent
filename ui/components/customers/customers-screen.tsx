@@ -200,7 +200,9 @@ export function CustomersScreen() {
   const [q, setQ] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
   const [picked, setPicked] = React.useState<string | null>(null)
-  // `/customers?customer=C001` (the callbacks page links here) opens that profile; closing sets "" to override it.
+  const [closed, setClosed] = React.useState(false)
+  // `/customers?customer=C001` (the callbacks page links here) opens that profile. Closing keeps the id, so the profile
+  // stays on screen while the sheet slides away.
   const fromUrl = useSearchParams().get("customer")
   const open = picked ?? fromUrl
 
@@ -260,7 +262,11 @@ export function CustomersScreen() {
             </TableHeader>
             <TableBody>
               {rows.map((c) => (
-                <TableRow key={c.customer_id} className="cursor-pointer" onClick={() => setPicked(c.customer_id)}>
+                <TableRow key={c.customer_id} className="cursor-pointer" onClick={() => {
+                    setPicked(c.customer_id)
+                    setClosed(false)
+                  }}
+                >
                   <TableCell className="max-w-0 truncate">
                     {who(c)} <span className="text-xs text-muted-foreground">{c.customer_id}</span>
                     {c.source === "new" ? <Badge variant="outline" className="ml-2">Khách mới</Badge> : null}
@@ -280,7 +286,7 @@ export function CustomersScreen() {
           </Table>
         ) : null}
       </div>
-      <Sheet open={open !== null} onOpenChange={(v) => !v && setPicked("")}>
+      <Sheet open={Boolean(open) && !closed} onOpenChange={(v) => !v && setClosed(true)}>
         <SheetContent className="flex w-full flex-col gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
           <SheetHeader>
             <SheetTitle>{open && rows ? who(rows.find((c) => c.customer_id === open) ?? { name: null, honorific: null, customer_id: open }) : ""}</SheetTitle>

@@ -493,7 +493,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
                 busy={locked}
                 onSend={onSendReply}
                 onRewrite={(hint) => void copilot((id) => copilotStep(id, "rewrite", { hint }), (a, draft) => ({ ...a, draft }))}
-                onDecide={(approve, reason) => void copilot((id) => copilotStep(id, "decide", { approve, reason }), (a, draft) => ({ ...a, draft }))}
+                onDecide={(approve, reason, edits) => void copilot((id) => copilotStep(id, "decide", { approve, reason, edits }), (a, draft) => ({ ...a, draft }))}
               />
             ) : (
               <Composer
