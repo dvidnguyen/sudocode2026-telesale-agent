@@ -1,0 +1,3117 @@
+{
+ "S028": {
+  "text": "Alo em, giờ bên em còn dự dạ đó không? Nếu vần vầy thì anh lấy luôn, có gì hỗ trợ thêm cho anh nha? Dạ anh Huy, giá hôm nay vẫn là 1 triệu 890 nghìn, còn hàng 2 cái ạ. Mẫu này đang có miễn phí thu hộ COD không đồng. Bảo hành 12 tháng, nếu anh chốt em lên đơn luôn cho anh nhé. Ừm, lính đớn cho anh luôn, giao 21 hùng vướng, phương phủ nhuận, thành phố Huế. Anh trả tiền khi nhận hàng nhé. Dạ anh Huy, em đọc lại đơn để anh xác nhận nhé. Một nồi trên không dầu Lock&Lock 4L, giá 1 triệu 890 nghìn, giao 21 Hùng Vương, Phường Phú Nhuận, Thành phố Huế, Thanh Toán COD ạ. Anh xác nhận giúp em đúng thông tin này nhé. Ừm, đúng rồi em. Dạ anh Huy, em đã lên đơn OD 600.037 cho anh rồi ạ. Tổng 1 triệu 890 nghìn, dự kiến giao 22 tháng 10. Anh nhớ để máy nghe giúp em khi bên giao hàng liên hệ nhé. Ok em, về thôi nha.",
+  "asr_sec": 13.75,
+  "audio_sec": 56.45,
+  "wav_sha1": "fc07d4da53c0",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, giờ bên em còn dự dạ đó không? Nếu vần vầy thì anh lấy luôn, có gì hỗ trợ thêm cho anh nha? Dạ anh Huy, giá hôm nay vẫn là 1 triệu 890 nghìn, còn hàng 2 cái ạ. Mẫu này đang có miễn phí thu hộ COD không đồng. Bảo hành 12 tháng, nếu anh chốt em lên đơn luôn cho anh nhé.",
+    "asr_sec": 4.11
+   },
+   {
+    "idx": 2,
+    "text": "Ừm, lính đớn cho anh luôn, giao 21 hùng vướng, phương phủ nhuận, thành phố Huế. Anh trả tiền khi nhận hàng nhé.",
+    "asr_sec": 2.29
+   },
+   {
+    "idx": 3,
+    "text": "Dạ anh Huy, em đọc lại đơn để anh xác nhận nhé. Một nồi trên không dầu Lock&Lock 4L, giá 1 triệu 890 nghìn, giao 21 Hùng Vương, Phường Phú Nhuận, Thành phố Huế, Thanh Toán COD ạ. Anh xác nhận giúp em đúng thông tin này nhé. Ừm, đúng rồi em. Dạ anh Huy, em đã lên đơn OD 600.037 cho anh rồi ạ. Tổng 1 triệu 890 nghìn, dự kiến giao 22 tháng 10. Anh nhớ để máy nghe giúp em khi bên giao hàng liên hệ nhé.",
+    "asr_sec": 6.04
+   },
+   {
+    "idx": 4,
+    "text": "Ok em, về thôi nha.",
+    "asr_sec": 1.31
+   }
+  ]
+ },
+ "S028__n": {
+  "text": "Hello em Giờ bên em con dường dạ đâu khóc Nếu vẫn quay thì anh lấy nuốt rồi, còn ghi hộ trợ thêm cho anh nha. Dạ anh Huy, dạ hôm nay vẫn là 1 triệu 890 nghìn, còn hàng ngày kìa. Bẫu này đang có miệng phí thu hộ COD không đồng. Vào hẳn 12 tháng, nếu anh chốt em lên đơn vừa cho anh nhé. Anh lên đơn cho anh luôn, giao 21 khung vướng, phương phụ luôn, thân ở thuế. Anh trả tiền khi nhịp hang nhé. Dạ anh nghi, em đọc lại đơn để anh xác nhận nhé. Một nồi chiếc không dầu Lock&Lock 4 lít. Giá 1 triệu 890 nghìn, giao 21 đồng vương, vùng Phú Nhật, Đại Vũ Huế, thêm cả xe ôi đây ạ. Mình xác nhận giúp em đúng thông tin này nhé. Uhm, đúng rồi em. Dạ anh Huy, em đã lên đơn OD610-037 cho anh dùng cả. Tổng 1 triệu 890 nghìn, dự kế giao 22 tháng 10. Anh nói nên phải nghe giúp em khi được giao hàng liên hệ nhé. Ok em, thì thôi nha.",
+  "asr_sec": 14.06,
+  "audio_sec": 56.45,
+  "wav_sha1": "3aadcdb3c67a",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Hello em Giờ bên em con dường dạ đâu khóc",
+    "asr_sec": 1.49
+   },
+   {
+    "idx": 2,
+    "text": "Nếu vẫn quay thì anh lấy nuốt rồi, còn ghi hộ trợ thêm cho anh nha. Dạ anh Huy, dạ hôm nay vẫn là 1 triệu 890 nghìn, còn hàng ngày kìa. Bẫu này đang có miệng phí thu hộ COD không đồng.",
+    "asr_sec": 3.16
+   },
+   {
+    "idx": 3,
+    "text": "Vào hẳn 12 tháng, nếu anh chốt em lên đơn vừa cho anh nhé. Anh lên đơn cho anh luôn, giao 21 khung vướng, phương phụ luôn, thân ở thuế. Anh trả tiền khi nhịp hang nhé. Dạ anh nghi, em đọc lại đơn để anh xác nhận nhé. Một nồi chiếc không dầu Lock&Lock 4 lít.",
+    "asr_sec": 4.06
+   },
+   {
+    "idx": 4,
+    "text": "Giá 1 triệu 890 nghìn, giao 21 đồng vương, vùng Phú Nhật, Đại Vũ Huế, thêm cả xe ôi đây ạ. Mình xác nhận giúp em đúng thông tin này nhé. Uhm, đúng rồi em. Dạ anh Huy, em đã lên đơn OD610-037 cho anh dùng cả. Tổng 1 triệu 890 nghìn, dự kế giao 22 tháng 10. Anh nói nên phải nghe giúp em khi được giao hàng liên hệ nhé. Ok em, thì thôi nha.",
+    "asr_sec": 5.35
+   }
+  ]
+ },
+ "S030": {
+  "text": "Alo em, cái Philips 6,2 lít này có lòng nồi thay thế không vậy? Với so với loại 4 lít thì nó tốn điện hơn bao nhiêu nè? Dạ chị Vy, em chưa có thông tin về lòng nồi thay thế riêng của mẫu này ạ. Còn công suất thì Philips 6,2 lít là 2000W, loại 4 lít là 1400W nên mẫu này cao hơn 600W. Chị cũng muốn em báo luôn giá hôm nay của mẫu này không ạ? Ok em, để chị xem thêm nha.",
+  "asr_sec": 6.14,
+  "audio_sec": 28.02,
+  "wav_sha1": "b2c88635d570",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, cái Philips 6,2 lít này có lòng nồi thay thế không vậy? Với so với loại 4 lít thì nó tốn điện hơn bao nhiêu nè? Dạ chị Vy, em chưa có thông tin về lòng nồi thay thế riêng của mẫu này ạ. Còn công suất thì Philips 6,2 lít là 2000W, loại 4 lít là 1400W nên mẫu này cao hơn 600W. Chị cũng muốn em báo luôn giá hôm nay của mẫu này không ạ?",
+    "asr_sec": 4.79
+   },
+   {
+    "idx": 2,
+    "text": "Ok em, để chị xem thêm nha.",
+    "asr_sec": 1.35
+   }
+  ]
+ },
+ "S030__n": {
+  "text": "Alo em, cái Philips 6.2L này có lòng nồi thay thế không vậy? Với so với loại 4L thì nó tốn điện hơn bao nhiêu nè? Dạ chị Vy, em chưa có thông tin về lòng nồi thay thế riêng của mẫu này ạ. Còn công suất thì Philips 6.2L là 2000W, loại 4L là 1400W, nhưng mẫu này cao hơn 600W. Chỉ có muốn em báo luôn giả hơn like của mẫu này không ạ? Ok em, để chị xem thêm nha.",
+  "asr_sec": 6.14,
+  "audio_sec": 28.02,
+  "wav_sha1": "4c82073d455a",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, cái Philips 6.2L này có lòng nồi thay thế không vậy? Với so với loại 4L thì nó tốn điện hơn bao nhiêu nè? Dạ chị Vy, em chưa có thông tin về lòng nồi thay thế riêng của mẫu này ạ. Còn công suất thì Philips 6.2L là 2000W, loại 4L là 1400W, nhưng mẫu này cao hơn 600W. Chỉ có muốn em báo luôn giả hơn like của mẫu này không ạ?",
+    "asr_sec": 4.79
+   },
+   {
+    "idx": 2,
+    "text": "Ok em, để chị xem thêm nha.",
+    "asr_sec": 1.35
+   }
+  ]
+ },
+ "S051": {
+  "text": "À ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô Dạ anh, mẫu này đang có quà tặng và được FreeShip, COD không đồng. Bảo hành 12 tháng ạ, nếu anh muốn em chốt luôn thì em đọc lại đơn cho mình nhé. Có tăng gì có thể nữa không em? Nếu không thì anh tỉnh thêm đã. Dạ anh. Quá tặng cụ thể em chưa thấy hiển thị trong kết quả hôm nay ạ. Nếu anh muốn, em ghi nhận để em báo lại hoặc mình chốt luôn mẫu này với FreeShip. COD không đồng và bảo hành 12 tháng nhá. Ừ. Để anh xem thêm đã. Dạ em đã hẹn gọi lại anh lúc 10 giờ sáng ngày 16 tháng 10 ạ. Nếu anh đổi giờ tiện hơn thì nhắn em. Em sắp lại cho mình nhá. Ok em. Để anh xem thêm rồi tỉnh sống nhá.",
+  "asr_sec": 16.86,
+  "audio_sec": 63.87,
+  "wav_sha1": "ec8abb31d6da",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "À ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô",
+    "asr_sec": 7.09
+   },
+   {
+    "idx": 2,
+    "text": "Dạ anh, mẫu này đang có quà tặng và được FreeShip, COD không đồng. Bảo hành 12 tháng ạ, nếu anh muốn em chốt luôn thì em đọc lại đơn cho mình nhé.",
+    "asr_sec": 2.63
+   },
+   {
+    "idx": 3,
+    "text": "Có tăng gì có thể nữa không em? Nếu không thì anh tỉnh thêm đã.",
+    "asr_sec": 1.69
+   },
+   {
+    "idx": 4,
+    "text": "Dạ anh. Quá tặng cụ thể em chưa thấy hiển thị trong kết quả hôm nay ạ. Nếu anh muốn, em ghi nhận để em báo lại hoặc mình chốt luôn mẫu này với FreeShip. COD không đồng và bảo hành 12 tháng nhá. Ừ. Để anh xem thêm đã. Dạ em đã hẹn gọi lại anh lúc 10 giờ sáng ngày 16 tháng 10 ạ. Nếu anh đổi giờ tiện hơn thì nhắn em. Em sắp lại cho mình nhá. Ok em. Để anh xem thêm rồi tỉnh sống nhá.",
+    "asr_sec": 5.44
+   }
+  ]
+ },
+ "S051__n": {
+  "text": "Ả ư em! Thì xe đây 2 triệu cỏ Mỹ Xu Gố, Kang Binh, em giả sao? Chúa khác đánh thầy khoảng 6,2 triệu mà. Dạ anh Dũng, xe đẩy 2 triệu Combi Sugokan hôm nay bên em, là 6 triệu 790 nghìn, đang còn 6 kia. Mẫu này được miễn phí giao, COD không đồng luôn. Bảo hành về 2 tháng. Anh chốt giá hôm nay em giữ đơn cho mình nhá. Sao bên em cao hơn vậy? Có giảm thế hay tăng gì không em? Dạ anh, mẫu này vẫn có quà tặng và được free ship COD không đồng. Bảo hành 12 tháng ạ, nếu anh muốn em chốt luôn thì em đọc lại đơn cho mình nhá. Có tăng gì có thể nữa không em? Nếu không thì anh tỉnh thêm đã. Dạ anh. Quá tặng cụ thể em chưa thấy hiển thị trong kết quả hôm nay ạ. Nếu anh muốn, em ghi nhận để em báo lại hoặc mình chốt luôn mẫu này với FreeShip. COD không đồng và bảo hành 12 tháng nhé. Ừ, để anh xem thêm rồi. Giờ em đã hẹn gọi lại anh lúc 10h sáng ngày 16 tháng 10 ạ. Nếu anh đổi giờ tiện hơn thì nhắn em. Em sắp lại cho mình nhá. Ok em, để anh xem thêm rồi tình xấu nhá.",
+  "asr_sec": 21.24,
+  "audio_sec": 63.87,
+  "wav_sha1": "ed3e9f361a90",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Ả ư em! Thì xe đây 2 triệu cỏ Mỹ Xu Gố, Kang Binh, em giả sao? Chúa khác đánh thầy khoảng 6,2 triệu mà.",
+    "asr_sec": 2.36
+   },
+   {
+    "idx": 2,
+    "text": "Dạ anh Dũng, xe đẩy 2 triệu Combi Sugokan hôm nay bên em, là 6 triệu 790 nghìn, đang còn 6 kia. Mẫu này được miễn phí giao, COD không đồng luôn. Bảo hành về 2 tháng. Anh chốt giá hôm nay em giữ đơn cho mình nhá.",
+    "asr_sec": 3.9
+   },
+   {
+    "idx": 3,
+    "text": "Sao bên em cao hơn vậy? Có giảm thế hay tăng gì không em?",
+    "asr_sec": 1.85
+   },
+   {
+    "idx": 4,
+    "text": "Dạ anh, mẫu này vẫn có quà tặng và được free ship COD không đồng. Bảo hành 12 tháng ạ, nếu anh muốn em chốt luôn thì em đọc lại đơn cho mình nhá.",
+    "asr_sec": 2.81
+   },
+   {
+    "idx": 5,
+    "text": "Có tăng gì có thể nữa không em? Nếu không thì anh tỉnh thêm đã.",
+    "asr_sec": 1.76
+   },
+   {
+    "idx": 6,
+    "text": "Dạ anh. Quá tặng cụ thể em chưa thấy hiển thị trong kết quả hôm nay ạ. Nếu anh muốn, em ghi nhận để em báo lại hoặc mình chốt luôn mẫu này với FreeShip. COD không đồng và bảo hành 12 tháng nhé.",
+    "asr_sec": 3.21
+   },
+   {
+    "idx": 7,
+    "text": "Ừ, để anh xem thêm rồi.",
+    "asr_sec": 1.38
+   },
+   {
+    "idx": 8,
+    "text": "Giờ em đã hẹn gọi lại anh lúc 10h sáng ngày 16 tháng 10 ạ. Nếu anh đổi giờ tiện hơn thì nhắn em. Em sắp lại cho mình nhá.",
+    "asr_sec": 2.35
+   },
+   {
+    "idx": 9,
+    "text": "Ok em, để anh xem thêm rồi tình xấu nhá.",
+    "asr_sec": 1.62
+   }
+  ]
+ },
+ "S059": {
+  "text": "Alo em, anh đang coi cái ghế ngồi ô tô cho bé trích cô với thêm xe đẩy gấp gọn nữa. Nhà mới nên cần mua nhiều thứ lắm. Em tính giúp anh tổng tiền trước coi có vừa tầm 8 triệu hông nha. Dạ anh. Ghế chích có 4 triệu 990 nghìn. Xe để rồi bắt 3 triệu 490 nghìn. Tổng hôm nay là 8 triệu 480 nghìn. Đơn này đang có FreeShip và COD không đồng. Vẫn vừa tầm 8 triệu, nhưng nhỉnh hơn 480 nghìn ạ. Thế là bao nhiêu tất cả về em, có món nào rẻ hơn chút không? Dạ anh. Tổng hôm nay là 8 triệu 480 nghìn cho ghế chích cô và xe đẩy JoPak ạ. Hai món đều còn hàng. Đơn này đang có FreeShip và COD không đồng. Nếu anh muốn, em có thể xem giúp một mẫu xe đẩy rẻ hơn để kéo tổng xuống. À mà xe đẩy thì để anh xem mẫu rẻ hơn trước nha, ghế trích cô thì giữ đó, tổng vậy anh coi lại thêm chút rồi tính. Dạ anh, em ghi nhận mình để xem thêm xe đầy rẻ hơn trước. Còn ghế Chicco thì giữ nguyên ạ. Khi anh tiện, em gọi lại để chốt tiếp cho mình nhá. Ok em, để anh xem thêm mẫu xe đầy rẻ hơn rồi tính nha. Dạ anh, em đã hẹn gọi lại lúc 10 giờ sáng ngày 16 tháng 10 để mình xem tiếp mộ xe đẩy rẻ hơn ạ. Ừ, để anh xem thêm rồi tính nha em.",
+  "asr_sec": 21.58,
+  "audio_sec": 73.53,
+  "wav_sha1": "ce0a6397419f",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, anh đang coi cái ghế ngồi ô tô cho bé trích cô với thêm xe đẩy gấp gọn nữa. Nhà mới nên cần mua nhiều thứ lắm. Em tính giúp anh tổng tiền trước coi có vừa tầm 8 triệu hông nha.",
+    "asr_sec": 2.94
+   },
+   {
+    "idx": 2,
+    "text": "Dạ anh. Ghế chích có 4 triệu 990 nghìn. Xe để rồi bắt 3 triệu 490 nghìn. Tổng hôm nay là 8 triệu 480 nghìn. Đơn này đang có FreeShip và COD không đồng. Vẫn vừa tầm 8 triệu, nhưng nhỉnh hơn 480 nghìn ạ.",
+    "asr_sec": 3.48
+   },
+   {
+    "idx": 3,
+    "text": "Thế là bao nhiêu tất cả về em, có món nào rẻ hơn chút không?",
+    "asr_sec": 1.67
+   },
+   {
+    "idx": 4,
+    "text": "Dạ anh. Tổng hôm nay là 8 triệu 480 nghìn cho ghế chích cô và xe đẩy JoPak ạ. Hai món đều còn hàng. Đơn này đang có FreeShip và COD không đồng. Nếu anh muốn, em có thể xem giúp một mẫu xe đẩy rẻ hơn để kéo tổng xuống.",
+    "asr_sec": 3.47
+   },
+   {
+    "idx": 5,
+    "text": "À mà xe đẩy thì để anh xem mẫu rẻ hơn trước nha, ghế trích cô thì giữ đó, tổng vậy anh coi lại thêm chút rồi tính.",
+    "asr_sec": 2.31
+   },
+   {
+    "idx": 6,
+    "text": "Dạ anh, em ghi nhận mình để xem thêm xe đầy rẻ hơn trước. Còn ghế Chicco thì giữ nguyên ạ. Khi anh tiện, em gọi lại để chốt tiếp cho mình nhá.",
+    "asr_sec": 2.55
+   },
+   {
+    "idx": 7,
+    "text": "Ok em, để anh xem thêm mẫu xe đầy rẻ hơn rồi tính nha.",
+    "asr_sec": 1.66
+   },
+   {
+    "idx": 8,
+    "text": "Dạ anh, em đã hẹn gọi lại lúc 10 giờ sáng ngày 16 tháng 10 để mình xem tiếp mộ xe đẩy rẻ hơn ạ.",
+    "asr_sec": 2.09
+   },
+   {
+    "idx": 9,
+    "text": "Ừ, để anh xem thêm rồi tính nha em.",
+    "asr_sec": 1.4
+   }
+  ]
+ },
+ "S059__n": {
+  "text": "Alo em, anh đang coi cái ghế ngồi ô tô cho bé trích cô với thêm xe đẩy gấp gọn nữa. Nhà mới nên cần mua nhiều thứ lắm. Em tính giúp anh tổng tiền trước coi có vừa tầm 8 triệu hông nha. Dạ anh. Ghế chích có 4 triệu 990 nghìn, xe để dối bắt 3 triệu 490 nghìn, tổng hôm nay là 8 triệu 480 nghìn. Đơn này đang có FreeShip và COD không đồng, vẫn vượt tầm 8 triệu, nhưng nhỉnh hơn 480 nghìn ạ. Thế là bao nhiêu tất cả về em, có món nào rẻ hơn chút không? Dạ anh. Tổng hôm nay là 8 triệu 480 nghìn cho ghế Chico và xe đẩy Zopac ạ. Hai món đều còn hàng. Đơn này đang có FreeShip và COD không đồng. Nếu anh muốn, em có thể xem giúp một mẫu xe đẩy rẻ hơn để kéo tổng xuống. À mà xe đẩy thì để anh xem mẫu rẻ hơn trước nha. Ghế trích cô thì giữ đó. Tổng vậy anh coi lại thêm chút rồi tính. Dạ anh, em ghi nhận mình để xem thêm xe đầy rẻ hơn trước. Còn ghế Chicco thì giữ nguyên ạ. Khi anh tiện, em gọi lại để trốt tiếp cho mình nhá. Ok em, để anh xem thêm mẫu xe đầy rẻ hơn rồi tính nha. Dạ anh, em đã hẹn gọi lại lúc 10h sáng ngày 16 tháng 10 để mình xem kiếp mộ xe đẩy rẻ hơn ạ. Ừ, để anh xem thêm rồi tính nha em.",
+  "asr_sec": 21.17,
+  "audio_sec": 73.53,
+  "wav_sha1": "0013eeb1acaf",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, anh đang coi cái ghế ngồi ô tô cho bé trích cô với thêm xe đẩy gấp gọn nữa. Nhà mới nên cần mua nhiều thứ lắm. Em tính giúp anh tổng tiền trước coi có vừa tầm 8 triệu hông nha.",
+    "asr_sec": 2.91
+   },
+   {
+    "idx": 2,
+    "text": "Dạ anh. Ghế chích có 4 triệu 990 nghìn, xe để dối bắt 3 triệu 490 nghìn, tổng hôm nay là 8 triệu 480 nghìn. Đơn này đang có FreeShip và COD không đồng, vẫn vượt tầm 8 triệu, nhưng nhỉnh hơn 480 nghìn ạ.",
+    "asr_sec": 3.2
+   },
+   {
+    "idx": 3,
+    "text": "Thế là bao nhiêu tất cả về em, có món nào rẻ hơn chút không?",
+    "asr_sec": 1.53
+   },
+   {
+    "idx": 4,
+    "text": "Dạ anh. Tổng hôm nay là 8 triệu 480 nghìn cho ghế Chico và xe đẩy Zopac ạ. Hai món đều còn hàng. Đơn này đang có FreeShip và COD không đồng. Nếu anh muốn, em có thể xem giúp một mẫu xe đẩy rẻ hơn để kéo tổng xuống.",
+    "asr_sec": 3.25
+   },
+   {
+    "idx": 5,
+    "text": "À mà xe đẩy thì để anh xem mẫu rẻ hơn trước nha. Ghế trích cô thì giữ đó. Tổng vậy anh coi lại thêm chút rồi tính.",
+    "asr_sec": 2.23
+   },
+   {
+    "idx": 6,
+    "text": "Dạ anh, em ghi nhận mình để xem thêm xe đầy rẻ hơn trước. Còn ghế Chicco thì giữ nguyên ạ. Khi anh tiện, em gọi lại để trốt tiếp cho mình nhá.",
+    "asr_sec": 2.67
+   },
+   {
+    "idx": 7,
+    "text": "Ok em, để anh xem thêm mẫu xe đầy rẻ hơn rồi tính nha.",
+    "asr_sec": 1.67
+   },
+   {
+    "idx": 8,
+    "text": "Dạ anh, em đã hẹn gọi lại lúc 10h sáng ngày 16 tháng 10 để mình xem kiếp mộ xe đẩy rẻ hơn ạ.",
+    "asr_sec": 2.27
+   },
+   {
+    "idx": 9,
+    "text": "Ừ, để anh xem thêm rồi tính nha em.",
+    "asr_sec": 1.44
+   }
+  ]
+ },
+ "S069": {
+  "text": "Alo em, chụp cho chi một cái Xiaomi 4,5 lít nha, giáo về 27 Lý Thường Kiệt, phường Hưng Bình, thành phố Vinh, Nghệ An, chi nhận hàng trả tiền. Dạ chị Loan, em đọc loại đơn nhé, một nồi chiên Xiaomi 4,5 lít, giá 1 triệu 590 nghìn, giáo về 27 Lý Thường Kiệt, phường Hưng Bình, thành phố Vinh, Nghệ An, thành toàn COD ạ. Chị nghe đúng rồi thì nhắn em lên đơn luôn nhé. Ừm, tụng rồi em, lên đơn cho chị nhé. Dạ em lên đơn xong rồi chị nhé. Mã đơn OD 600.054, dự kiến ra ngày 28 tháng 10 ạ. Ok em, cảm ơn nhé.",
+  "asr_sec": 8.38,
+  "audio_sec": 36.98,
+  "wav_sha1": "9a37778ed75d",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, chụp cho chi một cái Xiaomi 4,5 lít nha, giáo về 27 Lý Thường Kiệt, phường Hưng Bình, thành phố Vinh, Nghệ An, chi nhận hàng trả tiền. Dạ chị Loan, em đọc loại đơn nhé, một nồi chiên Xiaomi 4,5 lít, giá 1 triệu 590 nghìn, giáo về 27 Lý Thường Kiệt, phường Hưng Bình, thành phố Vinh, Nghệ An, thành toàn COD ạ. Chị nghe đúng rồi thì nhắn em lên đơn luôn nhé.",
+    "asr_sec": 5.57
+   },
+   {
+    "idx": 2,
+    "text": "Ừm, tụng rồi em, lên đơn cho chị nhé. Dạ em lên đơn xong rồi chị nhé. Mã đơn OD 600.054, dự kiến ra ngày 28 tháng 10 ạ. Ok em, cảm ơn nhé.",
+    "asr_sec": 2.81
+   }
+  ]
+ },
+ "S069__n": {
+  "text": "Alo em, chụp cho chi một cái Xiaomi 4,5 lít nha, giáo về 27 Lý Thương Kiệt, Phương Hưng Binh, Thanh Phổ Vinh, Nghệ Áng, chi nhận hàng trả tiền. Dạ chị Loan, em đọc loại đơn nha, một nồi Xiaomi 4,5 lít, giá 1 triệu 590 nghìn. Giao về 27 Lý Thường Kiệt, Phường Hưng Bình, Thành phố Vinh, Nghệ An, Thanh Toán CODM. Chị nghe đúng rồi thì nhắn em lên đường luôn nhé. Nhưng tụng gọi án, lên đường cho chi nhé. Dạ em nên đơn xong rồi chị nhé. Mã đơn OD 600.054, dự kiến ra ngày 28 tháng 10 ạ. Ok em, cảm ơn nhé.",
+  "asr_sec": 9.0,
+  "audio_sec": 36.98,
+  "wav_sha1": "4b3d97d37bb3",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, chụp cho chi một cái Xiaomi 4,5 lít nha, giáo về 27 Lý Thương Kiệt, Phương Hưng Binh, Thanh Phổ Vinh, Nghệ Áng, chi nhận hàng trả tiền. Dạ chị Loan, em đọc loại đơn nha, một nồi Xiaomi 4,5 lít, giá 1 triệu 590 nghìn.",
+    "asr_sec": 3.73
+   },
+   {
+    "idx": 2,
+    "text": "Giao về 27 Lý Thường Kiệt, Phường Hưng Bình, Thành phố Vinh, Nghệ An, Thanh Toán CODM. Chị nghe đúng rồi thì nhắn em lên đường luôn nhé. Nhưng tụng gọi án, lên đường cho chi nhé.",
+    "asr_sec": 2.99
+   },
+   {
+    "idx": 3,
+    "text": "Dạ em nên đơn xong rồi chị nhé. Mã đơn OD 600.054, dự kiến ra ngày 28 tháng 10 ạ. Ok em, cảm ơn nhé.",
+    "asr_sec": 2.28
+   }
+  ]
+ },
+ "S075": {
+  "text": "Alo em, xe đẩy vôi bắt còn hàng hông, báo trị giá luôn đi. Dạ cô Loan, xe đẩy rồi bắt hôm nay còn 2 cái ạ. Giá 3 triệu 490 nghìn. Đang có free ship và thu hộ không đồng. Cô lấy em chốt luôn cho mình nhá. Ok em, chị lấy 1 cái nha. Giao về 30 vỏ văn tầng, phường 6, quận 3, thành phố Hồ Chí Minh. Chị trả tiền khi nhận hàng. Dạ cô Loan, em đọc lại đơn mình một cái xe đẩy dôi bắc, giá 3 triệu 490 nghìn, giao về 30 Võ Văn Tần, phường 6, quận 3, TP.HCM, thành toàn xe OD ạ. Dự kiến giao 1 đến 2 ngày làm việc. Cô xác nhận giúp em đúng thông tin này nhá. Không phải cô Loan, chị Dung đây. Ừ đúng rồi em, chốt giúp chị nha. Dạ chị Dung. Em đã lên đơn OD 600.004 trong một xe đẩy dôi bắc. Tổng 3 triệu 490 nghìn ạ. Dự kiến giao ngày 24 tháng 10. Đơn xe OD này bên em sẽ gọi xác nhận trước khi giao. Em cảm ơn chị ạ. Ok em, cảm ơn nha.",
+  "asr_sec": 15.43,
+  "audio_sec": 62.18,
+  "wav_sha1": "d5bf29cfd393",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, xe đẩy vôi bắt còn hàng hông, báo trị giá luôn đi.",
+    "asr_sec": 1.77
+   },
+   {
+    "idx": 2,
+    "text": "Dạ cô Loan, xe đẩy rồi bắt hôm nay còn 2 cái ạ. Giá 3 triệu 490 nghìn. Đang có free ship và thu hộ không đồng. Cô lấy em chốt luôn cho mình nhá. Ok em, chị lấy 1 cái nha. Giao về 30 vỏ văn tầng, phường 6, quận 3, thành phố Hồ Chí Minh. Chị trả tiền khi nhận hàng.",
+    "asr_sec": 4.08
+   },
+   {
+    "idx": 3,
+    "text": "Dạ cô Loan, em đọc lại đơn mình một cái xe đẩy dôi bắc, giá 3 triệu 490 nghìn, giao về 30 Võ Văn Tần, phường 6, quận 3, TP.HCM, thành toàn xe OD ạ. Dự kiến giao 1 đến 2 ngày làm việc. Cô xác nhận giúp em đúng thông tin này nhá.",
+    "asr_sec": 3.59
+   },
+   {
+    "idx": 4,
+    "text": "Không phải cô Loan, chị Dung đây. Ừ đúng rồi em, chốt giúp chị nha.",
+    "asr_sec": 1.66
+   },
+   {
+    "idx": 5,
+    "text": "Dạ chị Dung. Em đã lên đơn OD 600.004 trong một xe đẩy dôi bắc. Tổng 3 triệu 490 nghìn ạ. Dự kiến giao ngày 24 tháng 10. Đơn xe OD này bên em sẽ gọi xác nhận trước khi giao. Em cảm ơn chị ạ.",
+    "asr_sec": 3.06
+   },
+   {
+    "idx": 6,
+    "text": "Ok em, cảm ơn nha.",
+    "asr_sec": 1.28
+   }
+  ]
+ },
+ "S075__n": {
+  "text": "Alo em, xe đẩy vui tắc còn hàng hông, báo trị giá luôn đi. Dạ cô Loan, xe đẩy dối bắc hôm nay còn 2 cái ạ. Giá 3 triệu 490 nghìn. Đang có free ship và thu hộ không đồng. Cô lấy em chốt luôn cho mình nhá. Ok em, chị lấy 1 cái nha. Giao về 30 võ văn tầng, phường 6, quận 3, thành phố Hồ Chí Minh. Chị trả tiền khi nhận hàng. Dạ cô Loan, em đọc lại đơn mình 1 cái xe đẩy dối bắc. giá 3 triệu 490 nghìn, giao về 30 võ văn tần, phường 6, quận 3, thành phố Hồ Chí Minh, thành tòa Saudia, dự kiến ra 1 đến 2 ngày làm việc. Cô xác nhận giúp em đúng thông tin này nhé. Không phải cô Loan, chị Dung đây. Ừ đúng rồi em, chốt giúp chị nha. Dạ chị Dung, em đã lên đơn OD 600.004 trong một xe đẩy dôi tóc, tổng 3 triệu 490 nghìn nhận. Dự kiến giao ngày 24 tháng 10, đơn xe OD này bên em sẽ gọi xác nhận trước khi giao. Em cảm ơn chị à. Ok em, cảm ơn nha.",
+  "asr_sec": 14.4,
+  "audio_sec": 62.18,
+  "wav_sha1": "3ea7b146ca3d",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, xe đẩy vui tắc còn hàng hông, báo trị giá luôn đi.",
+    "asr_sec": 1.64
+   },
+   {
+    "idx": 2,
+    "text": "Dạ cô Loan, xe đẩy dối bắc hôm nay còn 2 cái ạ. Giá 3 triệu 490 nghìn. Đang có free ship và thu hộ không đồng. Cô lấy em chốt luôn cho mình nhá. Ok em, chị lấy 1 cái nha. Giao về 30 võ văn tầng, phường 6, quận 3, thành phố Hồ Chí Minh. Chị trả tiền khi nhận hàng. Dạ cô Loan, em đọc lại đơn mình 1 cái xe đẩy dối bắc.",
+    "asr_sec": 4.58
+   },
+   {
+    "idx": 3,
+    "text": "giá 3 triệu 490 nghìn, giao về 30 võ văn tần, phường 6, quận 3, thành phố Hồ Chí Minh, thành tòa Saudia, dự kiến ra 1 đến 2 ngày làm việc.",
+    "asr_sec": 2.46
+   },
+   {
+    "idx": 4,
+    "text": "Cô xác nhận giúp em đúng thông tin này nhé. Không phải cô Loan, chị Dung đây. Ừ đúng rồi em, chốt giúp chị nha. Dạ chị Dung, em đã lên đơn OD 600.004 trong một xe đẩy dôi tóc, tổng 3 triệu 490 nghìn nhận. Dự kiến giao ngày 24 tháng 10, đơn xe OD này bên em sẽ gọi xác nhận trước khi giao.",
+    "asr_sec": 4.21
+   },
+   {
+    "idx": 5,
+    "text": "Em cảm ơn chị à. Ok em, cảm ơn nha.",
+    "asr_sec": 1.51
+   }
+  ]
+ },
+ "S082": {
+  "text": "Alo em, tuổi trừ xưa sáng mộn 50 tuổi bên em giả bao nhiêu? Chỗ khác thì có 99 ngàn thôi, có giảm gì không? Dạ chị Diệp. Tú chữ sữa săn mũm 50 tuổi bên em hôm nay là 119 nghìn ạ. Em chưa có chương trình giảng thêm cho mẫu này. Niềm đơ mẹ bé từng 500 nghìn được free ship toàn quốc. Chị lấy thêm món nữa em tính luôn cho mình nhá. Sao biết em đặc hưởng gì? Cậu tặng di kem không em? Lại chị Diệp, mẫu này hôm nay 119 nghìn ạ. Hiện em chưa có quà tặng kèm cho mẫu này, nhưng đơn của mình vẫn được miễn phí thu hộ sau đây ạ. Chị lấy thêm món nữa để em tính free ship cho mình nhá. Thôi để chị xem thêm đà, khi nào cần chị gọi lại.",
+  "asr_sec": 11.73,
+  "audio_sec": 41.49,
+  "wav_sha1": "58e9f358010c",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, tuổi trừ xưa sáng mộn 50 tuổi bên em giả bao nhiêu? Chỗ khác thì có 99 ngàn thôi, có giảm gì không?",
+    "asr_sec": 2.39
+   },
+   {
+    "idx": 2,
+    "text": "Dạ chị Diệp. Tú chữ sữa săn mũm 50 tuổi bên em hôm nay là 119 nghìn ạ. Em chưa có chương trình giảng thêm cho mẫu này. Niềm đơ mẹ bé từng 500 nghìn được free ship toàn quốc. Chị lấy thêm món nữa em tính luôn cho mình nhá.",
+    "asr_sec": 3.7
+   },
+   {
+    "idx": 3,
+    "text": "Sao biết em đặc hưởng gì? Cậu tặng di kem không em?",
+    "asr_sec": 1.8
+   },
+   {
+    "idx": 4,
+    "text": "Lại chị Diệp, mẫu này hôm nay 119 nghìn ạ. Hiện em chưa có quà tặng kèm cho mẫu này, nhưng đơn của mình vẫn được miễn phí thu hộ sau đây ạ. Chị lấy thêm món nữa để em tính free ship cho mình nhá. Thôi để chị xem thêm đà, khi nào cần chị gọi lại.",
+    "asr_sec": 3.85
+   }
+  ]
+ },
+ "S082__n": {
+  "text": "Alo em, tuổi từ xưa sáng muộn 50 tuổi bên em giả bao nhiêu? Chỗ khác thì có 99 ngàn thôi, có giả gì không? Dạ chị Diệp. Tú chữ sữa săn mũm 50 túi bên em hôm nay là 119 nghìn ạ. Em chưa có chương trình giảng thêm cho mẫu này. Niềm đơ mẹ bé từng 500 nghìn được free ship toàn quốc. Chị lấy thêm món nữa em tính luôn cho mình nhá. Sao biết em đặt hưởng gì, còn tặng di kem không em? Lại chị Diệp, mẫu này hôm nay 119 nghìn ạ. Hiện em chưa có quà tặng kèm cho mẫu này, nhưng đơn của mình vẫn được miễn phí thu hộ sau đây ạ. Chị lấy thêm món nữa để em tính free ship cho mình nhá. Thôi để chỉ xem thêm đa, khi nào cần chỉ gọi lại.",
+  "asr_sec": 13.82,
+  "audio_sec": 41.49,
+  "wav_sha1": "d59739099f63",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, tuổi từ xưa sáng muộn 50 tuổi bên em giả bao nhiêu? Chỗ khác thì có 99 ngàn thôi, có giả gì không?",
+    "asr_sec": 2.28
+   },
+   {
+    "idx": 2,
+    "text": "Dạ chị Diệp. Tú chữ sữa săn mũm 50 túi bên em hôm nay là 119 nghìn ạ. Em chưa có chương trình giảng thêm cho mẫu này. Niềm đơ mẹ bé từng 500 nghìn được free ship toàn quốc. Chị lấy thêm món nữa em tính luôn cho mình nhá.",
+    "asr_sec": 4.07
+   },
+   {
+    "idx": 3,
+    "text": "Sao biết em đặt hưởng gì, còn tặng di kem không em?",
+    "asr_sec": 1.88
+   },
+   {
+    "idx": 4,
+    "text": "Lại chị Diệp, mẫu này hôm nay 119 nghìn ạ. Hiện em chưa có quà tặng kèm cho mẫu này, nhưng đơn của mình vẫn được miễn phí thu hộ sau đây ạ. Chị lấy thêm món nữa để em tính free ship cho mình nhá.",
+    "asr_sec": 3.62
+   },
+   {
+    "idx": 5,
+    "text": "Thôi để chỉ xem thêm đa, khi nào cần chỉ gọi lại.",
+    "asr_sec": 1.97
+   }
+  ]
+ },
+ "S096": {
+  "text": "Alo em, hôm trước chị có hỏi AirPure Pro, chị gọi lại hỏi tiếp đây. Ông xà chị đồng ý lấy một mảy rồi. Biến em con hàng không em? Máy con hàng chị Nga ạ. Giá hôm nay là 7 triệu 690 nghìn và được miễn phí giao hàng. Chị cho em xin địa chỉ giao đầy đủ để em chuẩn bị đơn nghe. Ừm, chỉ lệ một mảy nghe. Giao về 66 Trân Phủ, Phương Phượng Nín, Hải Châu, Đa Nặng, chỉ thanh toán khí nhân hàng. Em xác nhận lại. Một máy lọc không khí AirPure Pro giá 7 triệu 690 nghìn. Giao miễn phí V66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng. Chị thanh toán khi nhận hàng. Dự kiến giao trong 1 đến 2 ngày làm việc. Chị xác nhận giúp em đơn này nhé. Ừm, đúng rồi em. Lên đường giúp chị nhé. Đơn của chị đã được tạo, mạng OD 6000006, dự kiến giao ngày 24 tháng 10. Vì chị chọn thanh toán khi nhận hàng, bên em sẽ gọi xác nhận trước khi giao nhé. Uhm, chia biệt rồi. Cảm ơn em nhé.",
+  "asr_sec": 14.73,
+  "audio_sec": 61.72,
+  "wav_sha1": "767639fad5ba",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước chị có hỏi AirPure Pro, chị gọi lại hỏi tiếp đây. Ông xà chị đồng ý lấy một mảy rồi. Biến em con hàng không em? Máy con hàng chị Nga ạ. Giá hôm nay là 7 triệu 690 nghìn và được miễn phí giao hàng. Chị cho em xin địa chỉ giao đầy đủ để em chuẩn bị đơn nghe.",
+    "asr_sec": 4.56
+   },
+   {
+    "idx": 2,
+    "text": "Ừm, chỉ lệ một mảy nghe. Giao về 66 Trân Phủ, Phương Phượng Nín, Hải Châu, Đa Nặng, chỉ thanh toán khí nhân hàng.",
+    "asr_sec": 2.36
+   },
+   {
+    "idx": 3,
+    "text": "Em xác nhận lại. Một máy lọc không khí AirPure Pro giá 7 triệu 690 nghìn. Giao miễn phí V66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng. Chị thanh toán khi nhận hàng. Dự kiến giao trong 1 đến 2 ngày làm việc. Chị xác nhận giúp em đơn này nhé.",
+    "asr_sec": 3.5
+   },
+   {
+    "idx": 4,
+    "text": "Ừm, đúng rồi em. Lên đường giúp chị nhé. Đơn của chị đã được tạo, mạng OD 6000006, dự kiến giao ngày 24 tháng 10. Vì chị chọn thanh toán khi nhận hàng, bên em sẽ gọi xác nhận trước khi giao nhé.",
+    "asr_sec": 2.94
+   },
+   {
+    "idx": 5,
+    "text": "Uhm, chia biệt rồi. Cảm ơn em nhé.",
+    "asr_sec": 1.37
+   }
+  ]
+ },
+ "S096__n": {
+  "text": "Alo em, hôm trước chị có hỏi AirPure Pro, chị gọi lại hỏi tiếp đây. Ông xà chi đông ý lệ một mảy rồi. Đến em con hàng không em? Máy con hàng chị Nga, giá hôm nay là 7 triệu 690 nghìn và được miễn phí giao hàng. Chị cho em xin địa chỉ giao đầy đủ để em chuẩn bị đơn, nghe. Chị lệ một mảy nghe. Giao về 66 Trân Phủ, Phương Phượng Ninh, Hải Châu, Đà Nẵng. Chị thanh toán khi nhận hàng. Em xác nhận lại. Một máy lọc không khí AirPure Pro giá 7 triệu 690 nghìn. Giao miễn phí V66 Trần Phú, phường Phước Minh, Hải Châu. Đà Nẵng chỉ thanh toán khi nhận hàng, dự kiến giao trong 1-2 ngày làm việc. Chị xác nhận giúp em đơn này nhé. Đụng rồi em, lên đường giúp chị nha. Lơn của chị đã được tạo, mã OD6000006 ạ. Dự kiến giao ngày 24 tháng 10. Vì chị chọn thanh toán khi nhận hàng, bên em sẽ gọi xác nhận trước khi giao nhé. Uhm, thì biết rồi. Cảm ơn em nhé.",
+  "asr_sec": 18.56,
+  "audio_sec": 61.72,
+  "wav_sha1": "282c3e2d3efa",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước chị có hỏi AirPure Pro, chị gọi lại hỏi tiếp đây.",
+    "asr_sec": 1.85
+   },
+   {
+    "idx": 2,
+    "text": "Ông xà chi đông ý lệ một mảy rồi. Đến em con hàng không em? Máy con hàng chị Nga, giá hôm nay là 7 triệu 690 nghìn và được miễn phí giao hàng.",
+    "asr_sec": 2.9
+   },
+   {
+    "idx": 3,
+    "text": "Chị cho em xin địa chỉ giao đầy đủ để em chuẩn bị đơn, nghe. Chị lệ một mảy nghe. Giao về 66 Trân Phủ, Phương Phượng Ninh, Hải Châu, Đà Nẵng. Chị thanh toán khi nhận hàng. Em xác nhận lại. Một máy lọc không khí AirPure Pro giá 7 triệu 690 nghìn.",
+    "asr_sec": 4.49
+   },
+   {
+    "idx": 4,
+    "text": "Giao miễn phí V66 Trần Phú, phường Phước Minh, Hải Châu. Đà Nẵng chỉ thanh toán khi nhận hàng, dự kiến giao trong 1-2 ngày làm việc.",
+    "asr_sec": 2.51
+   },
+   {
+    "idx": 5,
+    "text": "Chị xác nhận giúp em đơn này nhé.",
+    "asr_sec": 1.33
+   },
+   {
+    "idx": 6,
+    "text": "Đụng rồi em, lên đường giúp chị nha.",
+    "asr_sec": 1.42
+   },
+   {
+    "idx": 7,
+    "text": "Lơn của chị đã được tạo, mã OD6000006 ạ.",
+    "asr_sec": 1.44
+   },
+   {
+    "idx": 8,
+    "text": "Dự kiến giao ngày 24 tháng 10. Vì chị chọn thanh toán khi nhận hàng, bên em sẽ gọi xác nhận trước khi giao nhé. Uhm, thì biết rồi. Cảm ơn em nhé.",
+    "asr_sec": 2.61
+   }
+  ]
+ },
+ "S100": {
+  "text": "Alo em, kẻ sao Mi Smartphone Pro này lọc được phòng 55m4 không em? Vâng chị Hiền. Mẫu Xiaomi Smart 4 Pro này phù hợp phòng tới 60m2. Nên phòng 55m2 dùng được ạ. Nếu chị muốn, em báo luôn giáo hôm nay cho chị nhá. Dạ, em nói giúp chi mang ô lạc nò hiền những kỷ sổ gì về cỏ hàng dơ không em? Vâng chị, hiện em chưa có thông tin chi tiết về các chỉ số hiển thị trên màn OLED của mẫu này. Còn hẹn giờ thì em xin phép kiểm tra lại cho chị ngay ạ. Dạ anh chắc không. Với hàng giờ thì có hay không em nói rõ giúp chị để chị xem thêm. Vâng chị, mẫu này có màn OLED và có điều khiển qua App New Home ạ. Còn riêng hẹn giờ thì hiện em chưa có thông tin để xác nhận chính xác cho chị. Nếu chị muốn em có thể ghi nhận và báo lại sau ạ. Ừ, để đi xem thêm. Còn chị Hiền, em đã hẹn gọi lại chị lúc 10h sáng ngày 16 tháng 10 à? Khi đó em sẽ nhắc lại đúng mẫu Xiaomi Smart 4 Pro cho chị nhá.",
+  "asr_sec": 13.21,
+  "audio_sec": 57.38,
+  "wav_sha1": "2f1add6f7384",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, kẻ sao Mi Smartphone Pro này lọc được phòng 55m4 không em?",
+    "asr_sec": 1.53
+   },
+   {
+    "idx": 2,
+    "text": "Vâng chị Hiền. Mẫu Xiaomi Smart 4 Pro này phù hợp phòng tới 60m2. Nên phòng 55m2 dùng được ạ. Nếu chị muốn, em báo luôn giáo hôm nay cho chị nhá. Dạ, em nói giúp chi mang ô lạc nò hiền những kỷ sổ gì về cỏ hàng dơ không em?",
+    "asr_sec": 3.33
+   },
+   {
+    "idx": 3,
+    "text": "Vâng chị, hiện em chưa có thông tin chi tiết về các chỉ số hiển thị trên màn OLED của mẫu này. Còn hẹn giờ thì em xin phép kiểm tra lại cho chị ngay ạ. Dạ anh chắc không. Với hàng giờ thì có hay không em nói rõ giúp chị để chị xem thêm.",
+    "asr_sec": 3.06
+   },
+   {
+    "idx": 4,
+    "text": "Vâng chị, mẫu này có màn OLED và có điều khiển qua App New Home ạ. Còn riêng hẹn giờ thì hiện em chưa có thông tin để xác nhận chính xác cho chị. Nếu chị muốn em có thể ghi nhận và báo lại sau ạ.",
+    "asr_sec": 2.8
+   },
+   {
+    "idx": 5,
+    "text": "Ừ, để đi xem thêm. Còn chị Hiền, em đã hẹn gọi lại chị lúc 10h sáng ngày 16 tháng 10 à? Khi đó em sẽ nhắc lại đúng mẫu Xiaomi Smart 4 Pro cho chị nhá.",
+    "asr_sec": 2.48
+   }
+  ]
+ },
+ "S100__n": {
+  "text": "Alo em, kẻ sao MiSmart 4 Pro này lọc được phòng 55 m3 không em? Vâng chị Hiền, mẫu Xiaomi Smart 4 Pro này phù hợp phòng tới 60m2, nên phòng 55m2 dùng được ạ. Nếu chị muốn, em báo luôn giáo hôm nay cho chị nhé. Dạ, em nói giúp đi mang u lạc nọ hiền những kỳ sổ gì về cỏ hàng dơ không em? Vâng chị, hiện em chưa có thông tin chi tiết về các chỉ số hiển thị trên mặt OLED của mẫu này. Còn hẹn giờ thì em xin phép kiểm tra lại cho chị ngay ạ. Dạ anh chắc không. Với hàng giờ thì cọ hay không nói rò giúp chi để chi xem thêm. Vâng chị, mẫu này có màn OLED và có điều khiển qua App New Home ạ. Còn riêng hẹn giờ thì hiện em chưa có thông tin để xác nhận chính xác cho chị. Nếu chị muốn em có thể ghi nhận và báo lại sau ạ. Để đi xem thêm. Con chị Hiền, em đã hẹn gọi lại chị lúc 10h sáng ngày 16 tháng 10 à? Khi đó em sẽ nhắc lại đúng mẫu Xiaomi Smart 4 Pro cho chị nhá.",
+  "asr_sec": 16.29,
+  "audio_sec": 57.38,
+  "wav_sha1": "8907689b8b29",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, kẻ sao MiSmart 4 Pro này lọc được phòng 55 m3 không em?",
+    "asr_sec": 1.67
+   },
+   {
+    "idx": 2,
+    "text": "Vâng chị Hiền, mẫu Xiaomi Smart 4 Pro này phù hợp phòng tới 60m2, nên phòng 55m2 dùng được ạ. Nếu chị muốn, em báo luôn giáo hôm nay cho chị nhé.",
+    "asr_sec": 2.42
+   },
+   {
+    "idx": 3,
+    "text": "Dạ, em nói giúp đi mang u lạc nọ hiền những kỳ sổ gì về cỏ hàng dơ không em?",
+    "asr_sec": 1.79
+   },
+   {
+    "idx": 4,
+    "text": "Vâng chị, hiện em chưa có thông tin chi tiết về các chỉ số hiển thị trên mặt OLED của mẫu này. Còn hẹn giờ thì em xin phép kiểm tra lại cho chị ngay ạ.",
+    "asr_sec": 2.4
+   },
+   {
+    "idx": 5,
+    "text": "Dạ anh chắc không. Với hàng giờ thì cọ hay không nói rò giúp chi để chi xem thêm.",
+    "asr_sec": 1.67
+   },
+   {
+    "idx": 6,
+    "text": "Vâng chị, mẫu này có màn OLED và có điều khiển qua App New Home ạ. Còn riêng hẹn giờ thì hiện em chưa có thông tin để xác nhận chính xác cho chị. Nếu chị muốn em có thể ghi nhận và báo lại sau ạ.",
+    "asr_sec": 2.79
+   },
+   {
+    "idx": 7,
+    "text": "Để đi xem thêm.",
+    "asr_sec": 1.22
+   },
+   {
+    "idx": 8,
+    "text": "Con chị Hiền, em đã hẹn gọi lại chị lúc 10h sáng ngày 16 tháng 10 à? Khi đó em sẽ nhắc lại đúng mẫu Xiaomi Smart 4 Pro cho chị nhá.",
+    "asr_sec": 2.32
+   }
+  ]
+ },
+ "S120": {
+  "text": "Alo em, chỉ lấy 3 cái quạt Senko TS-16 thôi, nồi chiên để sau. Thế là bao nhiêu tất cả? Dạ chị Thùy, 3 cái quạt đứng Senko TS-16 hôm nay là 1 triệu 770 nghìn, phí COD không đồng ạ. Món này còn hàng, em chưa tính nồi chiên vì chị để sau giờ ạ. Em chụp 3 cái quạt đó cho chị, giao về 101 Bạch Đăng, Phương Hải Châu 1, Đà Nẵng, chị trả tiền khi nhận hàng nhé. Dạ chị Thủy, em đọc lời đơn nhé. 3 cái quạt đứng sen của TS16, giá 1 triệu 770 nghìn, giao về 101 Bạch Đăng, Phương Hải Châu 1, Đà Nẵng, chị thanh toán COD khi nhận hàng. Chị nghe đúng rồi, thì nhắn em chốt đơn luôn nhá. Ừ, chốt luôn đi. Dạ chị Thủy, em đã lên đơn OD 600.028 cho 3 cái quạt đứng sen của TS16, tổng 1 triệu 770 nghìn ạ. Dự kiến giao ngày 24 tháng 10. Chị thanh toán COD khi nhận hàng nhá. Ok em, vậy chốt về nhá.",
+  "asr_sec": 13.47,
+  "audio_sec": 60.19,
+  "wav_sha1": "f25e37ef0beb",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, chỉ lấy 3 cái quạt Senko TS-16 thôi, nồi chiên để sau. Thế là bao nhiêu tất cả? Dạ chị Thùy, 3 cái quạt đứng Senko TS-16 hôm nay là 1 triệu 770 nghìn, phí COD không đồng ạ. Món này còn hàng, em chưa tính nồi chiên vì chị để sau giờ ạ.",
+    "asr_sec": 4.03
+   },
+   {
+    "idx": 2,
+    "text": "Em chụp 3 cái quạt đó cho chị, giao về 101 Bạch Đăng, Phương Hải Châu 1, Đà Nẵng, chị trả tiền khi nhận hàng nhé. Dạ chị Thủy, em đọc lời đơn nhé. 3 cái quạt đứng sen của TS16, giá 1 triệu 770 nghìn, giao về 101 Bạch Đăng, Phương Hải Châu 1, Đà Nẵng, chị thanh toán COD khi nhận hàng.",
+    "asr_sec": 5.26
+   },
+   {
+    "idx": 3,
+    "text": "Chị nghe đúng rồi, thì nhắn em chốt đơn luôn nhá. Ừ, chốt luôn đi. Dạ chị Thủy, em đã lên đơn OD 600.028 cho 3 cái quạt đứng sen của TS16, tổng 1 triệu 770 nghìn ạ. Dự kiến giao ngày 24 tháng 10. Chị thanh toán COD khi nhận hàng nhá. Ok em, vậy chốt về nhá.",
+    "asr_sec": 4.17
+   }
+  ]
+ },
+ "S120__n": {
+  "text": "Alo em, chỉ lấy 3 cái quạt Senko TF-16 thôi, nồi chiêm để sau. Thế làm bao nhiêu tất cả? Dạ chị Thùy, 3 cái quạt đứng Sen của TF-16 hôm nay là 1 triệu 770 nghìn, phí COD không đồng rồi. Món này còn hàng, em chưa tính nồi chiên vị trí để sao rồi ạ? Đưa em, chụp 3 cái quạt đợi cho kia, giao V1001 Bạch Đăng, Phương Hải Châu 1, đa nặng, thì trả tiền khi nhận hăng nhé. Dạ chị Thuy, em đọc lời đơn nhé, 3 cái quạt đứng sen của TF16. Giá 1 triệu 770 nghìn, giao về 101 vạch đẳng, phường Hải Châu 1, Đà Nẵng để bị chị thanh toán COD khi nhận hàng. Chị nghe đúng rồi, thì nhắn em chốt đơn luôn nhé. Ừm, hiểu luôn đi. Dạ chị Thủy, em đã lên đơn OD 600.028 cho 3 cái quạt đống Sen của TS16, tổng 1 triệu 770 nghìn này. Dự kiến giao ngày 24 tháng 10. Chị thanh toán COD khi nhận hàng nhé. Ok em, quay chỗ chơi nhé.",
+  "asr_sec": 12.34,
+  "audio_sec": 60.19,
+  "wav_sha1": "fc0e1d7546b1",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, chỉ lấy 3 cái quạt Senko TF-16 thôi, nồi chiêm để sau. Thế làm bao nhiêu tất cả? Dạ chị Thùy, 3 cái quạt đứng Sen của TF-16 hôm nay là 1 triệu 770 nghìn, phí COD không đồng rồi.",
+    "asr_sec": 2.85
+   },
+   {
+    "idx": 2,
+    "text": "Món này còn hàng, em chưa tính nồi chiên vị trí để sao rồi ạ? Đưa em, chụp 3 cái quạt đợi cho kia, giao V1001 Bạch Đăng, Phương Hải Châu 1, đa nặng, thì trả tiền khi nhận hăng nhé. Dạ chị Thuy, em đọc lời đơn nhé, 3 cái quạt đứng sen của TF16.",
+    "asr_sec": 4.08
+   },
+   {
+    "idx": 3,
+    "text": "Giá 1 triệu 770 nghìn, giao về 101 vạch đẳng, phường Hải Châu 1, Đà Nẵng để bị chị thanh toán COD khi nhận hàng. Chị nghe đúng rồi, thì nhắn em chốt đơn luôn nhé. Ừm, hiểu luôn đi. Dạ chị Thủy, em đã lên đơn OD 600.028 cho 3 cái quạt đống Sen của TS16, tổng 1 triệu 770 nghìn này. Dự kiến giao ngày 24 tháng 10. Chị thanh toán COD khi nhận hàng nhé. Ok em, quay chỗ chơi nhé.",
+    "asr_sec": 5.41
+   }
+  ]
+ },
+ "S124": {
+  "text": "Alo em, hôm trước anh có hỏi cái AirPure X đó, giờ phòng ngủ anh 25m2 thì con này có hợp không em? Dạ anh Sơn, phòng 25m2 thì APX vẫn vừa ạ. Máy này phù hợp tới 25m2, hôm nay giả 4.890.000. Đang có quà tặng màng lọc kèm theo, còn còn hàng 40 máy. Ừ, thế chốt cho anh một cái APX nhá. Giao về 23 Hoàng Hoa Thám, Ba Đình, Hà Nội. Anh trả tiền khi nhận hàng. Dạ anh Sơn, em đọc lại đơn nhé. Một máy AirPix, giá 4 triệu 890 nghìn, giao 23 Hoàng Hoa Thám, Ba Đình, Hà Nội. Thanh toàn COD. Anh xác nhận giúp em đúng thông tin này để em lên đơn ạ. Đúng rồi em. Lên đơn giúp anh nhé. Lê Sơn, em đã lên đơn OD 600.003 rồi ạ. Tổng 4 triệu 890 nghìn. Dự kiến giao 20 tháng 10. Đơn COD này Shop sẽ gọi xác nhận trước khi giao giúp anh. Mình nhớ nghe máy hỗ trợ em lúc Shop gọi nhé. Ừ em, thế để anh chờ hàng nhé.",
+  "asr_sec": 14.63,
+  "audio_sec": 56.69,
+  "wav_sha1": "937f5e4e2f95",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh có hỏi cái AirPure X đó, giờ phòng ngủ anh 25m2 thì con này có hợp không em?",
+    "asr_sec": 2.05
+   },
+   {
+    "idx": 2,
+    "text": "Dạ anh Sơn, phòng 25m2 thì APX vẫn vừa ạ. Máy này phù hợp tới 25m2, hôm nay giả 4.890.000. Đang có quà tặng màng lọc kèm theo, còn còn hàng 40 máy. Ừ, thế chốt cho anh một cái APX nhá. Giao về 23 Hoàng Hoa Thám, Ba Đình, Hà Nội. Anh trả tiền khi nhận hàng.",
+    "asr_sec": 4.31
+   },
+   {
+    "idx": 3,
+    "text": "Dạ anh Sơn, em đọc lại đơn nhé. Một máy AirPix, giá 4 triệu 890 nghìn, giao 23 Hoàng Hoa Thám, Ba Đình, Hà Nội. Thanh toàn COD. Anh xác nhận giúp em đúng thông tin này để em lên đơn ạ.",
+    "asr_sec": 3.19
+   },
+   {
+    "idx": 4,
+    "text": "Đúng rồi em. Lên đơn giúp anh nhé. Lê Sơn, em đã lên đơn OD 600.003 rồi ạ. Tổng 4 triệu 890 nghìn. Dự kiến giao 20 tháng 10. Đơn COD này Shop sẽ gọi xác nhận trước khi giao giúp anh. Mình nhớ nghe máy hỗ trợ em lúc Shop gọi nhé.",
+    "asr_sec": 3.71
+   },
+   {
+    "idx": 5,
+    "text": "Ừ em, thế để anh chờ hàng nhé.",
+    "asr_sec": 1.37
+   }
+  ]
+ },
+ "S124__n": {
+  "text": "Alo em, hôm trước anh có hỏi cái AirPure X đó. Giờ phòng ngủ anh 25m2 thì con này có hợp không em? Dạ anh Sơn, khoảng 25m2 thì AirPure X vẫn vừa. Máy này phù hợp tới 25m2, hôm nay giảm 4.890.000 đồng. Đang có khoảng tặng nào vượt kẹp theo của con hàng 43. Ừ, tôi chút cho anh một cái AirPure X nhá. Giao về 23 Hoàng Hoa Thám, Ba Bình, Hà Nội. Anh trả diện khi nhận hàng. Dạ anh Sơn, em đọc loại đơn nhé, 1 máy AirPier X, giá 4 triệu 890 nghìn, giao 23 Hoàng Hoa Thá, Ba Đỉnh, Hà Nội. Thanh toán COD. Anh xác nhận giúp em đúng thông tin này để em lên đơn ạ. Ừ đúng rồi em, lên đơn giúp anh nhá. Vậy Sơn, em đã lên đơn ô về 600 nghìn, 003 rồi. Tối 4 triệu 890 nghìn, dự kiến giao 20 tháng 10. Đơn COD này shop sẽ gọi xác nhận trước khi giao giúp anh. Mình nhớ nghe máy hỗ trợ em lúc shop gọi nha. Ừ em, hãy để anh chờ hàng nha.",
+  "asr_sec": 13.28,
+  "audio_sec": 56.69,
+  "wav_sha1": "d65b8985ce6d",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh có hỏi cái AirPure X đó. Giờ phòng ngủ anh 25m2 thì con này có hợp không em?",
+    "asr_sec": 1.94
+   },
+   {
+    "idx": 2,
+    "text": "Dạ anh Sơn, khoảng 25m2 thì AirPure X vẫn vừa. Máy này phù hợp tới 25m2, hôm nay giảm 4.890.000 đồng. Đang có khoảng tặng nào vượt kẹp theo của con hàng 43. Ừ, tôi chút cho anh một cái AirPure X nhá. Giao về 23 Hoàng Hoa Thám, Ba Bình, Hà Nội. Anh trả diện khi nhận hàng.",
+    "asr_sec": 4.09
+   },
+   {
+    "idx": 3,
+    "text": "Dạ anh Sơn, em đọc loại đơn nhé, 1 máy AirPier X, giá 4 triệu 890 nghìn, giao 23 Hoàng Hoa Thá, Ba Đỉnh, Hà Nội. Thanh toán COD. Anh xác nhận giúp em đúng thông tin này để em lên đơn ạ. Ừ đúng rồi em, lên đơn giúp anh nhá. Vậy Sơn, em đã lên đơn ô về 600 nghìn, 003 rồi. Tối 4 triệu 890 nghìn, dự kiến giao 20 tháng 10.",
+    "asr_sec": 4.84
+   },
+   {
+    "idx": 4,
+    "text": "Đơn COD này shop sẽ gọi xác nhận trước khi giao giúp anh. Mình nhớ nghe máy hỗ trợ em lúc shop gọi nha. Ừ em, hãy để anh chờ hàng nha.",
+    "asr_sec": 2.42
+   }
+  ]
+ },
+ "S128": {
+  "text": "Alo em, hôm trước anh có hỏi cái máy RocaRofi chính lõi đâu. Bên em đã có giấy kiểm nghiệm được đâu ra chưa? Vâng anh Kiên. Câu đó hiện em vẫn chưa có thông tin kiểm nghiệm đầu ra theo quy chuẩn Việt Nam 6-1 trong mẫu này. Em ghi nhận và em hẹn kiểm tra lại rồi báo anh vào 10h sáng. Ngày làm việc tiếp theo được không ạ? Ok em, chưa có thì thôi. Anh lấy con này luôn. Giá về 14 lê lợi, phường phủ hội, thanh phủ hội. Anh trả tiền khi nhân hàng nhá. Dạ anh Kiên, máy này còn hàng ạ. Giá hôm nay là 5.990.000. Có miễn phí thu hộ, giao về 14 lê lợi, phường phủ hội, thành phố Huế. Anh chốt giúp em để em lên đơn nhá. Ok em, lên đường cho anh nha. Dạ anh Kiên, em đã lên đơn OD 600.000.005 cho máy Zocarofi 9 lõi, tổng 5.990.000, giao về 14 Lê Lợi, phường Phú Hội, thành phố Huế. Đơn xe OD này bên em sẽ gọi xác nhận trước khi giao. Dự kiến giao ngày 22 tháng 10 ạ. Úc kếm, vậy chỗ phí nhá.",
+  "asr_sec": 14.3,
+  "audio_sec": 63.42,
+  "wav_sha1": "9e4012f74dcf",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh có hỏi cái máy RocaRofi chính lõi đâu. Bên em đã có giấy kiểm nghiệm được đâu ra chưa? Vâng anh Kiên. Câu đó hiện em vẫn chưa có thông tin kiểm nghiệm đầu ra theo quy chuẩn Việt Nam 6-1 trong mẫu này. Em ghi nhận và em hẹn kiểm tra lại rồi báo anh vào 10h sáng. Ngày làm việc tiếp theo được không ạ?",
+    "asr_sec": 3.93
+   },
+   {
+    "idx": 2,
+    "text": "Ok em, chưa có thì thôi. Anh lấy con này luôn. Giá về 14 lê lợi, phường phủ hội, thanh phủ hội. Anh trả tiền khi nhân hàng nhá. Dạ anh Kiên, máy này còn hàng ạ. Giá hôm nay là 5.990.000. Có miễn phí thu hộ, giao về 14 lê lợi, phường phủ hội, thành phố Huế. Anh chốt giúp em để em lên đơn nhá.",
+    "asr_sec": 4.5
+   },
+   {
+    "idx": 3,
+    "text": "Ok em, lên đường cho anh nha.",
+    "asr_sec": 2.06
+   },
+   {
+    "idx": 4,
+    "text": "Dạ anh Kiên, em đã lên đơn OD 600.000.005 cho máy Zocarofi 9 lõi, tổng 5.990.000, giao về 14 Lê Lợi, phường Phú Hội, thành phố Huế. Đơn xe OD này bên em sẽ gọi xác nhận trước khi giao. Dự kiến giao ngày 22 tháng 10 ạ. Úc kếm, vậy chỗ phí nhá.",
+    "asr_sec": 3.81
+   }
+  ]
+ },
+ "S128__n": {
+  "text": "Hà rô, em. Hôm trước anh có hỏi cái máy Roca Rophi chỉnh lòi đâu. Bên em đã có giấy kiểm nghiệm được đâu ra chưa? Các anh Kiên, câu đó hiện em vẫn chưa có thông tin kiểm nghiệm đầu ra theo quy chuẩn Việt Nam 6-1 trong mẫu này. Em ghi nhận và em hẹn kiểm tra lại rồi báo anh vào 10h sáng. Ngày làm việc tiếp theo được không ạ? Ok em, chưa có thì thôi. Anh lấy con này luôn. Giáo về mươi bổng lấy lời, phương phủ hội, thanh phủ hội. Anh trả tiền khi nhân hàng nhá. Dạ anh Kiên, máy này còn hàng ạ. Giá hôm nay là 5.990.000. Có miễn phí thu hộ, giao về 14 Lê Lợn, phường Phú Hội, thành phố Huế. Anh chốt giúp em để em lên đơn nhá. Ok em, lên đường cho anh nha. Dạ anh Kiên, em đã lên đơn OD 600.000.005 cho máy Zocaro V9 lõi, tổng 5.990.000, giao về 14 lê lợi, phường Phú Hội, thành phố Huế. Đơn xe OD này, bên em sẽ gọi xác nhận trước khi giao. Dự kiến giao ngày 22 tháng 10 ạ. Ok em, về chỗ với nhá.",
+  "asr_sec": 17.98,
+  "audio_sec": 63.42,
+  "wav_sha1": "63429a6a32d1",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Hà rô, em.",
+    "asr_sec": 1.28
+   },
+   {
+    "idx": 2,
+    "text": "Hôm trước anh có hỏi cái máy Roca Rophi chỉnh lòi đâu. Bên em đã có giấy kiểm nghiệm được đâu ra chưa?",
+    "asr_sec": 2.12
+   },
+   {
+    "idx": 3,
+    "text": "Các anh Kiên, câu đó hiện em vẫn chưa có thông tin kiểm nghiệm đầu ra theo quy chuẩn Việt Nam 6-1 trong mẫu này. Em ghi nhận và em hẹn kiểm tra lại rồi báo anh vào 10h sáng. Ngày làm việc tiếp theo được không ạ?",
+    "asr_sec": 3.02
+   },
+   {
+    "idx": 4,
+    "text": "Ok em, chưa có thì thôi. Anh lấy con này luôn. Giáo về mươi bổng lấy lời, phương phủ hội, thanh phủ hội. Anh trả tiền khi nhân hàng nhá.",
+    "asr_sec": 2.56
+   },
+   {
+    "idx": 5,
+    "text": "Dạ anh Kiên, máy này còn hàng ạ. Giá hôm nay là 5.990.000. Có miễn phí thu hộ, giao về 14 Lê Lợn, phường Phú Hội, thành phố Huế. Anh chốt giúp em để em lên đơn nhá.",
+    "asr_sec": 3.22
+   },
+   {
+    "idx": 6,
+    "text": "Ok em, lên đường cho anh nha.",
+    "asr_sec": 1.4
+   },
+   {
+    "idx": 7,
+    "text": "Dạ anh Kiên, em đã lên đơn OD 600.000.005 cho máy Zocaro V9 lõi, tổng 5.990.000, giao về 14 lê lợi, phường Phú Hội, thành phố Huế. Đơn xe OD này, bên em sẽ gọi xác nhận trước khi giao. Dự kiến giao ngày 22 tháng 10 ạ. Ok em, về chỗ với nhá.",
+    "asr_sec": 4.38
+   }
+  ]
+ },
+ "S130": {
+  "text": "ALOEM size 43 đen còn đúng không giá chốt sao rồi? Xa xoay 43 màu đen vẫn còn 2 đôi anh à. Giá hôm nay là 1 triệu 740 nghìn mỗi đôi. Chương trình giảm cụ đã hết rồi ạ. Ủa sao khác giá hôm trước vậy em? Trên Facebook báo giảm 20% mà. Em giải thích rõ giúp anh coi. Dạo giá hôm nay của đô này là 1 triệu 740 nghìn mỗi đô anh nhé. Chương trình giảm 20% hôm trước đã hết rồi ạ. Hiện em chỉ còn áp được COD không, còn khuyến mã EZO UN2S IOE đã hết hạn nên không giữ lại được. Anh muốn em đọc lại đúng mẫu size 43 màu đen để mình chốt luôn không ạ? Ok em, chốt cho anh độ size 43 đen đó nha, giao 210 Nguyễn Trãi, quận 5, TP.HCM, anh trả tiền khi nhận hàng. Dạ em đọc lại đơn anh nhé. Một đôi giày chạy bộ JunLite 2 Pro size 43 màu đen, giá 1 triệu 740 nghìn, giao 210 Nguyễn Trãi, còn 5, thành phố Hồ Chí Minh, thanh toán khi nhận hàng. Anh xác nhận giúp em đúng đơn này để em lên đơn ạ? Đúng rồi em, lên đường đi. Dạ em đã lên đơn OD600006 cho anh rồi ạ. Tổng 1 triệu 740 nghìn. Dự kiến ra ngày 19 tháng 10. Anh nhận hàng rồi thanh toán giúp em nhá. Ok, em vậy trút vậy nha.",
+  "asr_sec": 21.82,
+  "audio_sec": 73.69,
+  "wav_sha1": "5e07f44b04ed",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "ALOEM size 43 đen còn đúng không giá chốt sao rồi?",
+    "asr_sec": 1.71
+   },
+   {
+    "idx": 2,
+    "text": "Xa xoay 43 màu đen vẫn còn 2 đôi anh à. Giá hôm nay là 1 triệu 740 nghìn mỗi đôi. Chương trình giảm cụ đã hết rồi ạ. Ủa sao khác giá hôm trước vậy em? Trên Facebook báo giảm 20% mà. Em giải thích rõ giúp anh coi.",
+    "asr_sec": 3.75
+   },
+   {
+    "idx": 3,
+    "text": "Dạo giá hôm nay của đô này là 1 triệu 740 nghìn mỗi đô anh nhé. Chương trình giảm 20% hôm trước đã hết rồi ạ. Hiện em chỉ còn áp được COD không, còn khuyến mã EZO UN2S IOE đã hết hạn nên không giữ lại được. Anh muốn em đọc lại đúng mẫu size 43 màu đen để mình chốt luôn không ạ?",
+    "asr_sec": 4.15
+   },
+   {
+    "idx": 4,
+    "text": "Ok em, chốt cho anh độ size 43 đen đó nha, giao 210 Nguyễn Trãi, quận 5, TP.HCM, anh trả tiền khi nhận hàng.",
+    "asr_sec": 2.54
+   },
+   {
+    "idx": 5,
+    "text": "Dạ em đọc lại đơn anh nhé. Một đôi giày chạy bộ JunLite 2 Pro size 43 màu đen, giá 1 triệu 740 nghìn, giao 210 Nguyễn Trãi, còn 5, thành phố Hồ Chí Minh, thanh toán khi nhận hàng. Anh xác nhận giúp em đúng đơn này để em lên đơn ạ?",
+    "asr_sec": 3.97
+   },
+   {
+    "idx": 6,
+    "text": "Đúng rồi em, lên đường đi.",
+    "asr_sec": 1.39
+   },
+   {
+    "idx": 7,
+    "text": "Dạ em đã lên đơn OD600006 cho anh rồi ạ. Tổng 1 triệu 740 nghìn. Dự kiến ra ngày 19 tháng 10. Anh nhận hàng rồi thanh toán giúp em nhá.",
+    "asr_sec": 2.82
+   },
+   {
+    "idx": 8,
+    "text": "Ok, em vậy trút vậy nha.",
+    "asr_sec": 1.49
+   }
+  ]
+ },
+ "S130__n": {
+  "text": "Aloem size 43 đen còn đúng không giá chốt sau rồi. Giá xoài 43 màu đen vẫn còn 2 đôi anh à? Giá hôm nay là 1 triệu 740 nghìn mỗi đôi. Chương trình giảm cụ đã hết rồi ạ. Ủa sao khác giá hôm trước vậy em? Trên Facebook báo giảm 20% mà. Em giải thích rõ giúp anh coi. Dạ dạ hôm nay của đô này là 1 triệu 740 nghìn mỗi đô anh nhá. Chương trình giảm 20% hôm trước đã hết rồi ạ. Hiện em chỉ còn áp được COD không? Còn khuyến mãi Azure UN2S IOE đã hết hạn nên không giữ lại được. Anh muốn em đọc lại đúng mẫu size 43 màu đen để mình chốt luôn không ạ? Ok em, chụp cho anh đồ xài 43 đen đó nha, giao 210 Nguyễn Trãi, quận 5, TP.HCM. Anh trả tiền khi nhận hàng. Dạ em đọc lại đơn anh nhé. Một đô giày chạy bộ JunLite 2 Pro size 43 màu đen, giá 1 triệu 740 nghìn, giao 210 Nguyễn Trãi, còn 5, thành phố Hồ Chí Minh, thanh toán khi nhận hàng. Anh xác nhận giúp em đúng đơn này để em lên đơn ạ? Đúng rồi em, lên đợn đi. Dạ em đã lên đơn OD 600.006 cho anh rồi ạ. Tổng 1 triệu 740.000. Dự kiến giao ngày 19 tháng 10. Anh nhận hàng rồi thanh toán giúp em nhá. Ô kìa, vậy chút vậy nha.",
+  "asr_sec": 22.38,
+  "audio_sec": 73.69,
+  "wav_sha1": "707a4f50f429",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Aloem size 43 đen còn đúng không giá chốt sau rồi.",
+    "asr_sec": 1.75
+   },
+   {
+    "idx": 2,
+    "text": "Giá xoài 43 màu đen vẫn còn 2 đôi anh à? Giá hôm nay là 1 triệu 740 nghìn mỗi đôi. Chương trình giảm cụ đã hết rồi ạ.",
+    "asr_sec": 2.62
+   },
+   {
+    "idx": 3,
+    "text": "Ủa sao khác giá hôm trước vậy em? Trên Facebook báo giảm 20% mà. Em giải thích rõ giúp anh coi.",
+    "asr_sec": 2.27
+   },
+   {
+    "idx": 4,
+    "text": "Dạ dạ hôm nay của đô này là 1 triệu 740 nghìn mỗi đô anh nhá. Chương trình giảm 20% hôm trước đã hết rồi ạ. Hiện em chỉ còn áp được COD không? Còn khuyến mãi Azure UN2S IOE đã hết hạn nên không giữ lại được. Anh muốn em đọc lại đúng mẫu size 43 màu đen để mình chốt luôn không ạ?",
+    "asr_sec": 4.04
+   },
+   {
+    "idx": 5,
+    "text": "Ok em, chụp cho anh đồ xài 43 đen đó nha, giao 210 Nguyễn Trãi, quận 5, TP.HCM. Anh trả tiền khi nhận hàng.",
+    "asr_sec": 2.35
+   },
+   {
+    "idx": 6,
+    "text": "Dạ em đọc lại đơn anh nhé. Một đô giày chạy bộ JunLite 2 Pro size 43 màu đen, giá 1 triệu 740 nghìn, giao 210 Nguyễn Trãi, còn 5, thành phố Hồ Chí Minh, thanh toán khi nhận hàng. Anh xác nhận giúp em đúng đơn này để em lên đơn ạ?",
+    "asr_sec": 3.95
+   },
+   {
+    "idx": 7,
+    "text": "Đúng rồi em, lên đợn đi.",
+    "asr_sec": 1.54
+   },
+   {
+    "idx": 8,
+    "text": "Dạ em đã lên đơn OD 600.006 cho anh rồi ạ. Tổng 1 triệu 740.000. Dự kiến giao ngày 19 tháng 10. Anh nhận hàng rồi thanh toán giúp em nhá.",
+    "asr_sec": 2.49
+   },
+   {
+    "idx": 9,
+    "text": "Ô kìa, vậy chút vậy nha.",
+    "asr_sec": 1.37
+   }
+  ]
+ },
+ "S159": {
+  "text": "Alo em, anh mới dọn nhà ở Bình Thạnh, đang ngó máy lọc nước, UF Sunhouse, quạt đứng Panasonic CDC, nồi chiên Philips 6,2 lít với máy lọc không khí Epi Mini cho phòng 10m2. Cộng 4 món hết khoảng bao nhiêu? Có vượt ngân sách 10 triệu không? Giàu có miễn phí không em? Máy lọc nước UF Sunhouse 3.290.000, quạt Panasonic CDC 2.450.000, nồi trên Philips 6.2L 3.990.000 và AirPure Mini 2.190.000, tổng là 11.920.000, vượt ngân sách 10 triệu, giao về Bình Thạnh được miễn phí. Anh muốn cân nhắc bỏ món nào để đưa tổng xuống trong ngân sách không ạ? Ừm, nhà mới anh cũng cần cả 4 món để anh tính lại ngân sách đã nha. Dạ anh cứ cân nhắc thêm nhé. Ngày nào vào khung giờ nào tiện để em gọi lại trao đổi với anh ạ. Mai tầm ba giờ chịu gọi anh nha. Dạ anh đang bận. Cảm ơn em.",
+  "asr_sec": 12.49,
+  "audio_sec": 51.53,
+  "wav_sha1": "61a7a2ef49da",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, anh mới dọn nhà ở Bình Thạnh, đang ngó máy lọc nước, UF Sunhouse, quạt đứng Panasonic CDC, nồi chiên Philips 6,2 lít với máy lọc không khí Epi Mini cho phòng 10m2. Cộng 4 món hết khoảng bao nhiêu? Có vượt ngân sách 10 triệu không? Giàu có miễn phí không em?",
+    "asr_sec": 3.82
+   },
+   {
+    "idx": 2,
+    "text": "Máy lọc nước UF Sunhouse 3.290.000, quạt Panasonic CDC 2.450.000, nồi trên Philips 6.2L 3.990.000 và AirPure Mini 2.190.000, tổng là 11.920.000, vượt ngân sách 10 triệu, giao về Bình Thạnh được miễn phí. Anh muốn cân nhắc bỏ món nào để đưa tổng xuống trong ngân sách không ạ?",
+    "asr_sec": 4.22
+   },
+   {
+    "idx": 3,
+    "text": "Ừm, nhà mới anh cũng cần cả 4 món để anh tính lại ngân sách đã nha.",
+    "asr_sec": 1.68
+   },
+   {
+    "idx": 4,
+    "text": "Dạ anh cứ cân nhắc thêm nhé. Ngày nào vào khung giờ nào tiện để em gọi lại trao đổi với anh ạ. Mai tầm ba giờ chịu gọi anh nha. Dạ anh đang bận. Cảm ơn em.",
+    "asr_sec": 2.78
+   }
+  ]
+ },
+ "S159__n": {
+  "text": "Ở lâu em, anh mới dọn nhà ở Bình Thạnh, đang ngó máy lọc nước, UF Sunhouse hoặc đứng Panasonic CDC, nồi chiên Philips 6,2 lít với máy lọc không khí Epi Mini cho phòng 10m2. Cộng 4 mong hết khoảng bao nhiêu, có vượt ngân sách 10 triệu không, giàu có miễn phí không em? Máy lọc nước UF Sunhouse 3 triệu 290 nghìn. quạt bản A Sony CDC 2 triệu 450 nghìn nối trên Philips 6,2 lít 3 triệu 990 nghìn và AirPure Mini 2 triệu 190 nghìn. Ông là 11 triệu 920 nghìn. Vượt ngân sách 10 triệu. Giao về Bình Thạnh được miễn phí. Anh muốn cân nhắc bỏ món nào để đưa tổng xuống trong ngân sách không ạ? Nhà mới anh cũng cần có 4 món để anh tính lại ngân sách tại nhà. Dạ anh cứ connect thêm nhé. Ngày nào vào khung giờ nó tiện ếm gọi lại trao đổi với anh ạ. Mai tầm ba và chịu gọi anh nha và anh đang bận. Cảm ơn em.",
+  "asr_sec": 16.85,
+  "audio_sec": 51.53,
+  "wav_sha1": "6230a30cc17f",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Ở lâu em, anh mới dọn nhà ở Bình Thạnh, đang ngó máy lọc nước, UF Sunhouse hoặc đứng Panasonic CDC, nồi chiên Philips 6,2 lít với máy lọc không khí Epi Mini cho phòng 10m2. Cộng 4 mong hết khoảng bao nhiêu, có vượt ngân sách 10 triệu không, giàu có miễn phí không em? Máy lọc nước UF Sunhouse 3 triệu 290 nghìn.",
+    "asr_sec": 4.63
+   },
+   {
+    "idx": 2,
+    "text": "quạt bản A Sony CDC 2 triệu 450 nghìn",
+    "asr_sec": 1.39
+   },
+   {
+    "idx": 3,
+    "text": "nối trên Philips 6,2 lít 3 triệu 990 nghìn và AirPure Mini 2 triệu 190 nghìn. Ông là 11 triệu 920 nghìn. Vượt ngân sách 10 triệu.",
+    "asr_sec": 2.39
+   },
+   {
+    "idx": 4,
+    "text": "Giao về Bình Thạnh được miễn phí. Anh muốn cân nhắc bỏ món nào để đưa tổng xuống trong ngân sách không ạ?",
+    "asr_sec": 2.08
+   },
+   {
+    "idx": 5,
+    "text": "Nhà mới anh cũng cần có 4 món để anh tính lại ngân sách tại nhà.",
+    "asr_sec": 1.65
+   },
+   {
+    "idx": 6,
+    "text": "Dạ anh cứ connect thêm nhé.",
+    "asr_sec": 1.35
+   },
+   {
+    "idx": 7,
+    "text": "Ngày nào vào khung giờ nó tiện ếm gọi lại trao đổi với anh ạ.",
+    "asr_sec": 1.66
+   },
+   {
+    "idx": 8,
+    "text": "Mai tầm ba và chịu gọi anh nha và anh đang bận. Cảm ơn em.",
+    "asr_sec": 1.69
+   }
+  ]
+ },
+ "S161": {
+  "text": "Alo em, AirPure ở giá bao nhiêu? 11 tháng 11 giảm cỡ nào? Anh có nên đợi không? AirPure hôm nay giả 5 triệu 200 nghìn, miễn phí giao hàng anh nhá. U đãi ngày 11 tháng 11 em chưa thể bảo trước, giả sẽ theo chương trình có hiệu lực lúc tạo đơn. Nếu chưa cần gấp, anh có thể kiểm tra lại giá vào ngày đó ạ. Anh thấy chỗ khác rẻ hơn bên em giảm thêm được không? Em chưa có chương trình giảm thêm trong máy này. Giá hôm nay là 5 triệu 200 nghìn. Đã gồm ra miễn phí và bảo hành 24 tháng. Anh lấy với giá hôm nay nhé. Vậy anh để tới 11 tháng 11 gọi lại xem giá nha. Dạ được anh. Ngày 11 tháng 11 anh tiện nghe máy vào khung giờ nào ạ? Tầm 10 giờ sáng anh tiện. Em đã hẹn gọi anh lúc 10h sáng ngày 11 tháng 11 để cập nhật giá APE và chương trình đang áp dụng. Cảm ơn anh. Em chào anh ạ. Ừ, cảm ơn em. Chào em.",
+  "asr_sec": 15.52,
+  "audio_sec": 51.76,
+  "wav_sha1": "776f81f49d13",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, AirPure ở giá bao nhiêu? 11 tháng 11 giảm cỡ nào? Anh có nên đợi không?",
+    "asr_sec": 1.85
+   },
+   {
+    "idx": 2,
+    "text": "AirPure hôm nay giả 5 triệu 200 nghìn, miễn phí giao hàng anh nhá. U đãi ngày 11 tháng 11 em chưa thể bảo trước, giả sẽ theo chương trình có hiệu lực lúc tạo đơn. Nếu chưa cần gấp, anh có thể kiểm tra lại giá vào ngày đó ạ.",
+    "asr_sec": 3.22
+   },
+   {
+    "idx": 3,
+    "text": "Anh thấy chỗ khác rẻ hơn bên em giảm thêm được không?",
+    "asr_sec": 1.5
+   },
+   {
+    "idx": 4,
+    "text": "Em chưa có chương trình giảm thêm trong máy này. Giá hôm nay là 5 triệu 200 nghìn. Đã gồm ra miễn phí và bảo hành 24 tháng. Anh lấy với giá hôm nay nhé. Vậy anh để tới 11 tháng 11 gọi lại xem giá nha.",
+    "asr_sec": 3.17
+   },
+   {
+    "idx": 5,
+    "text": "Dạ được anh. Ngày 11 tháng 11 anh tiện nghe máy vào khung giờ nào ạ? Tầm 10 giờ sáng anh tiện.",
+    "asr_sec": 2.02
+   },
+   {
+    "idx": 6,
+    "text": "Em đã hẹn gọi anh lúc 10h sáng ngày 11 tháng 11 để cập nhật giá APE và chương trình đang áp dụng. Cảm ơn anh. Em chào anh ạ.",
+    "asr_sec": 2.42
+   },
+   {
+    "idx": 7,
+    "text": "Ừ, cảm ơn em. Chào em.",
+    "asr_sec": 1.34
+   }
+  ]
+ },
+ "S161__n": {
+  "text": "Alo em, AirPure ở giá bao nhiêu? 11 tháng 11 chẳng cỡ nào, anh có nên đợi không? AirPure hôm nay giả 5 triệu 200 nghìn, miễn phí giao hàng anh nhá. U đãi ngày 11 tháng 11 em chưa thể bảo trước, giả sẽ theo chương trình có hiệu lực lúc tạo lương. Nếu chưa cần gấp, anh có thể kiểm tra lại giá vào ngày đó ạ. Anh thấy chỗ khác rẻ hơn bên em giảm thêm được không? Em chưa có chương trình giảm thêm trong ngày nay. Giá hôm nay là 5 triệu 200 nghìn. Đã gồm ra miễn phí và bảo hành 24 tháng. Anh lấy với giá hôm nay nhé. Vậy anh để tới 11 tháng 11 gọi lại xem giá nha. Dạ được anh. Ngày 11 tháng 11 anh tiện nghe máy vào khung giờ nào ạ? Tầm 10 giờ sáng anh tiện. Em đã hẹn gọi anh lúc 10h sáng ngày 11 tháng 11 để cập nhật xài APE và chương trình đang áp dụng. Cảm ơn anh. Em chào anh ạ. Ừ, cảm ơn em. Chào em.",
+  "asr_sec": 17.01,
+  "audio_sec": 51.76,
+  "wav_sha1": "a5585bc79f09",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, AirPure ở giá bao nhiêu? 11 tháng 11 chẳng cỡ nào, anh có nên đợi không?",
+    "asr_sec": 1.9
+   },
+   {
+    "idx": 2,
+    "text": "AirPure hôm nay giả 5 triệu 200 nghìn, miễn phí giao hàng anh nhá. U đãi ngày 11 tháng 11 em chưa thể bảo trước, giả sẽ theo chương trình có hiệu lực lúc tạo lương. Nếu chưa cần gấp, anh có thể kiểm tra lại giá vào ngày đó ạ.",
+    "asr_sec": 3.31
+   },
+   {
+    "idx": 3,
+    "text": "Anh thấy chỗ khác rẻ hơn bên em giảm thêm được không?",
+    "asr_sec": 1.53
+   },
+   {
+    "idx": 4,
+    "text": "Em chưa có chương trình giảm thêm trong ngày nay. Giá hôm nay là 5 triệu 200 nghìn. Đã gồm ra miễn phí và bảo hành 24 tháng. Anh lấy với giá hôm nay nhé.",
+    "asr_sec": 2.7
+   },
+   {
+    "idx": 5,
+    "text": "Vậy anh để tới 11 tháng 11 gọi lại xem giá nha.",
+    "asr_sec": 1.6
+   },
+   {
+    "idx": 6,
+    "text": "Dạ được anh. Ngày 11 tháng 11 anh tiện nghe máy vào khung giờ nào ạ? Tầm 10 giờ sáng anh tiện.",
+    "asr_sec": 2.11
+   },
+   {
+    "idx": 7,
+    "text": "Em đã hẹn gọi anh lúc 10h sáng ngày 11 tháng 11 để cập nhật xài APE và chương trình đang áp dụng. Cảm ơn anh. Em chào anh ạ.",
+    "asr_sec": 2.49
+   },
+   {
+    "idx": 8,
+    "text": "Ừ, cảm ơn em. Chào em.",
+    "asr_sec": 1.38
+   }
+  ]
+ },
+ "S169": {
+  "text": "Alo em, anh nhận máy rồi. Còn nguyên hộp mà người nhà vừa tặng cái giống vậy nên anh muốn trả lấy lại tiền. Bình sữa mua chỗ khác bóc siêu rồi thì shop có nhận đổi trả không em? Máy tiết chung được trả trong 7 ngày kể từ ngày anh ký nhận. Nếu còn nguyên tem, hộp với chưa qua sử dụng. Đơn COD hoàn tiền qua truyền khoản sau khi shop nhận và kiểm tra hàng. Mình sợ mua ở nơi khắp shop em không nhận đổi trả nếu đã bóc siêu. Anh nhận máy ngày nào và máy đã qua sử dụng chưa ạ? Máy anh chưa mở hộp, ngày nhận thì anh không nhớ chính xác. Em kiểm tra đơn giúp anh nha. Em kiểm tra đơn rồi. Shop đã lên lịch lấy máy về. Đơn COD sẽ được khoản 1 triệu 890 nghìn qua truyền khoản trong 3 đến 5 ngày làm việc. Sau khi Shop nhận và kiểm tra hàng đạt điều kiện ạ, Ừ, vậy em kiểm tra giúp anh nha. Bình sữa bóc xeo thì anh biết rồi. Cảm ơn em.",
+  "asr_sec": 13.8,
+  "audio_sec": 47.9,
+  "wav_sha1": "29f273e9f3ac",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, anh nhận máy rồi. Còn nguyên hộp mà người nhà vừa tặng cái giống vậy nên anh muốn trả lấy lại tiền. Bình sữa mua chỗ khác bóc siêu rồi thì shop có nhận đổi trả không em?",
+    "asr_sec": 2.94
+   },
+   {
+    "idx": 2,
+    "text": "Máy tiết chung được trả trong 7 ngày kể từ ngày anh ký nhận. Nếu còn nguyên tem, hộp với chưa qua sử dụng. Đơn COD hoàn tiền qua truyền khoản sau khi shop nhận và kiểm tra hàng. Mình sợ mua ở nơi khắp shop em không nhận đổi trả nếu đã bóc siêu. Anh nhận máy ngày nào và máy đã qua sử dụng chưa ạ?",
+    "asr_sec": 4.2
+   },
+   {
+    "idx": 3,
+    "text": "Máy anh chưa mở hộp, ngày nhận thì anh không nhớ chính xác. Em kiểm tra đơn giúp anh nha.",
+    "asr_sec": 1.96
+   },
+   {
+    "idx": 4,
+    "text": "Em kiểm tra đơn rồi. Shop đã lên lịch lấy máy về. Đơn COD sẽ được khoản 1 triệu 890 nghìn qua truyền khoản trong 3 đến 5 ngày làm việc. Sau khi Shop nhận và kiểm tra hàng đạt điều kiện ạ,",
+    "asr_sec": 2.75
+   },
+   {
+    "idx": 5,
+    "text": "Ừ, vậy em kiểm tra giúp anh nha. Bình sữa bóc xeo thì anh biết rồi. Cảm ơn em.",
+    "asr_sec": 1.94
+   }
+  ]
+ },
+ "S169__n": {
+  "text": "Alo em, anh nhận máy rồi. Còn nguyên hộp mà người nhà vừa tặng cái giống vậy nên anh muốn trả lấy lại tiền. Bình sửa mua chỗ khác box seal rồi thì shop có nhận đổi trả không em? Máy thịt chung được trả trong bảy hải kể từ ngày anh ký nhận. Nếu còn nguyên tem, hộp phải chưa qua sử dụng. Đơn COD hoàn thiện qua truyền khoản sau khi shop nhận và kiểm tra hàng. Bình sửa mua ở nơi khác shop em không nhận đổi trả, chỉ để đợi box seal. Anh nhận máy này nào, anh đã qua sử dụng chưa? Máy anh chưa mở hộp, ngày nhận thì anh không dỡ chính xác. Em kiểm tra đơn giúp anh nha. Em kiểm tra đơn rồi. Shop đã lên lịch lấy máy về. Đơn COD sẽ được khoảng 1.890.000 kho truyền khoản trong 305 ngày làm việc rồi. Sau khi Shop nhận và kiểm tra hàng đạt điều kiện ạ, em có thể bảo. Ừ, vậy em kiểm tra giúp anh nha. Tình sự bóc sale thì anh biết rồi. Cảm ơn em.",
+  "asr_sec": 11.17,
+  "audio_sec": 47.9,
+  "wav_sha1": "624c1d153297",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, anh nhận máy rồi. Còn nguyên hộp mà người nhà vừa tặng cái giống vậy nên anh muốn trả lấy lại tiền. Bình sửa mua chỗ khác box seal rồi thì shop có nhận đổi trả không em? Máy thịt chung được trả trong bảy hải kể từ ngày anh ký nhận. Nếu còn nguyên tem, hộp phải chưa qua sử dụng. Đơn COD hoàn thiện qua truyền khoản sau khi shop nhận và kiểm tra hàng. Bình sửa mua ở nơi khác shop em không nhận đổi trả, chỉ để đợi box seal. Anh nhận máy này nào, anh đã qua sử dụng chưa?",
+    "asr_sec": 6.22
+   },
+   {
+    "idx": 2,
+    "text": "Máy anh chưa mở hộp, ngày nhận thì anh không dỡ chính xác. Em kiểm tra đơn giúp anh nha. Em kiểm tra đơn rồi. Shop đã lên lịch lấy máy về. Đơn COD sẽ được khoảng 1.890.000 kho truyền khoản trong 305 ngày làm việc rồi. Sau khi Shop nhận và kiểm tra hàng đạt điều kiện ạ, em có thể bảo. Ừ, vậy em kiểm tra giúp anh nha. Tình sự bóc sale thì anh biết rồi. Cảm ơn em.",
+    "asr_sec": 4.95
+   }
+  ]
+ },
+ "S171": {
+  "text": "Alo em, hôm trước anh hỏi sao MiSmart 4Li cho phòng 15m2 ấy? Hôm nay còn hàng không? Giá thế nào? Chào anh Phúc. Xiaomi Smart 4Lite hôm nay còn hàng ạ. Giá 2.990.000. Miễn phí giao hàng và bảo hành 24 tháng. Anh lấy mẫu này hôm nay không ạ? Ờ, thế anh lấy một cái nha. Giao về Hải Mung, kìm mã. Ba Đình, Hà Nội anh trả tiền khi nhận hàng. Anh Phúc, em xác nhận đơn Xiaomi Smart 4Line, một cái giá 2 triệu 990 nghìn, giao về 21 Kim Mã, Ba Đình, Hà Nội, thanh toán khi nhận hàng, dự kiến giao trong 1 đến 2 ngày làm việc. Đơn được miễn phí giao hàng. Bảo hành 24 tháng ở bên em sẽ gọi xác nhận trước khi giao. Anh xác nhận giúp em thông tin đơn như vậy đúng chưa ạ? Đúng rồi em, chốt đơn giúp anh nhé. Đơn của anh đã được tạo, mã OD600007, dự kiến giao ngày 21 tháng 10. Đơn COD này bên em sẽ gọi xác nhận trước khi giao, anh nhé. Ừ, OK em. Cảm ơn em nhé, anh chào em.",
+  "asr_sec": 14.29,
+  "audio_sec": 56.49,
+  "wav_sha1": "8470bc8100c3",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh hỏi sao MiSmart 4Li cho phòng 15m2 ấy? Hôm nay còn hàng không? Giá thế nào?",
+    "asr_sec": 1.93
+   },
+   {
+    "idx": 2,
+    "text": "Chào anh Phúc. Xiaomi Smart 4Lite hôm nay còn hàng ạ. Giá 2.990.000. Miễn phí giao hàng và bảo hành 24 tháng. Anh lấy mẫu này hôm nay không ạ? Ờ, thế anh lấy một cái nha. Giao về Hải Mung, kìm mã. Ba Đình, Hà Nội anh trả tiền khi nhận hàng.",
+    "asr_sec": 3.72
+   },
+   {
+    "idx": 3,
+    "text": "Anh Phúc, em xác nhận đơn Xiaomi Smart 4Line, một cái giá 2 triệu 990 nghìn, giao về 21 Kim Mã, Ba Đình, Hà Nội, thanh toán khi nhận hàng, dự kiến giao trong 1 đến 2 ngày làm việc. Đơn được miễn phí giao hàng. Bảo hành 24 tháng ở bên em sẽ gọi xác nhận trước khi giao. Anh xác nhận giúp em thông tin đơn như vậy đúng chưa ạ?",
+    "asr_sec": 4.39
+   },
+   {
+    "idx": 4,
+    "text": "Đúng rồi em, chốt đơn giúp anh nhé. Đơn của anh đã được tạo, mã OD600007, dự kiến giao ngày 21 tháng 10. Đơn COD này bên em sẽ gọi xác nhận trước khi giao, anh nhé.",
+    "asr_sec": 2.73
+   },
+   {
+    "idx": 5,
+    "text": "Ừ, OK em. Cảm ơn em nhé, anh chào em.",
+    "asr_sec": 1.51
+   }
+  ]
+ },
+ "S171__n": {
+  "text": "Alo em, hôm trước anh hỏi sao MiSmart 4 line cho phòng 15m2 ấy? Hôm nay còn hàng không? Giá thế nào? Chào anh Phúc, Xiaomi Smart 4 Line hôm nay còn hàng ạ, giá 2 triệu 990 nghìn, miễn phí giao hàng và bảo hành 24 tháng. Anh lấy mẫu này hôm nay không ạ? Ừ, thế anh lấy một cái nhá. Giao về 2 mông, kìm mã, 3 định, Hà Nội anh trả tiền khi nhận hàng. Anh Phúc, em xác nhận đơn Xiaomi Smart 4Line, một cái giá 2 triệu 990 nghìn, giao về 21 Kim Mã, Ba Đình, Hà Nội, thanh toán khi nhận hàng, dự kiến giao trong 1 đến 2 ngày làm việc, đơn được miệng phí giao hàng. Bảo hành 24 tháng ở bên em sẽ gọi xác nhận trước khi giao. Anh xác nhận giúp em thông tin đơn như vậy đúng chưa ạ? Đúng rồi em, chốt đơn giúp anh nhé. Đơn của anh đã được tạo, mã OD600007, dự kiến giao ngày 21 tháng 10. Đơn COD này bên em sẽ gọi xác nhận trước khi giao, anh nhé. Ừ, OK em. Cảm ơn em nhé, anh chào em.",
+  "asr_sec": 14.75,
+  "audio_sec": 56.49,
+  "wav_sha1": "30eb132e9495",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh hỏi sao MiSmart 4 line cho phòng 15m2 ấy? Hôm nay còn hàng không? Giá thế nào?",
+    "asr_sec": 1.96
+   },
+   {
+    "idx": 2,
+    "text": "Chào anh Phúc, Xiaomi Smart 4 Line hôm nay còn hàng ạ, giá 2 triệu 990 nghìn, miễn phí giao hàng và bảo hành 24 tháng. Anh lấy mẫu này hôm nay không ạ? Ừ, thế anh lấy một cái nhá. Giao về 2 mông, kìm mã, 3 định, Hà Nội anh trả tiền khi nhận hàng.",
+    "asr_sec": 3.82
+   },
+   {
+    "idx": 3,
+    "text": "Anh Phúc, em xác nhận đơn Xiaomi Smart 4Line, một cái giá 2 triệu 990 nghìn, giao về 21 Kim Mã, Ba Đình, Hà Nội, thanh toán khi nhận hàng, dự kiến giao trong 1 đến 2 ngày làm việc, đơn được miệng phí giao hàng. Bảo hành 24 tháng ở bên em sẽ gọi xác nhận trước khi giao. Anh xác nhận giúp em thông tin đơn như vậy đúng chưa ạ?",
+    "asr_sec": 4.57
+   },
+   {
+    "idx": 4,
+    "text": "Đúng rồi em, chốt đơn giúp anh nhé. Đơn của anh đã được tạo, mã OD600007, dự kiến giao ngày 21 tháng 10. Đơn COD này bên em sẽ gọi xác nhận trước khi giao, anh nhé.",
+    "asr_sec": 2.83
+   },
+   {
+    "idx": 5,
+    "text": "Ừ, OK em. Cảm ơn em nhé, anh chào em.",
+    "asr_sec": 1.58
+   }
+  ]
+ },
+ "S175": {
+  "text": "Alo em, hôm trước chị hỏi EPX. Ông xã đồng ý rồi, chị lấy một cái nhé. Giao về 18 ngõ 66 Yên Lãng, Đống Đa, Hà Nội. Chị thanh toán khi nhận hàng. EPX mua chiếc giá 4 triệu 890 nghìn. Tặng kèm một mảng lọc thay thế và miễn phí giao hàng. Dự kiến giao tại 18 ngõ 66 Yên Lãng, Đống Đa, Hà Nội trong 1 đến 2 ngày làm việc. Chị thanh toán COD khi nhận. Đơn COD trên 2 triệu sẽ được Shopper xác nhận trước khi giao. Chị xác nhận giúp em thông tin này đúng chưa ạ? Ừ, đúng rồi em. Lên đơn giúp chị nhé. Đơn của chị đã được tạo. Mã OD6000001, dự kiến giao ngày 22 tháng 10. Vì chị chọn COD và đơn trên 2 triệu, shop sẽ gọi xác nhận trước khi giao ạ.",
+  "asr_sec": 11.35,
+  "audio_sec": 45.59,
+  "wav_sha1": "ff7e26ff8b14",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước chị hỏi EPX. Ông xã đồng ý rồi, chị lấy một cái nhé. Giao về 18 ngõ 66 Yên Lãng, Đống Đa, Hà Nội. Chị thanh toán khi nhận hàng. EPX mua chiếc giá 4 triệu 890 nghìn. Tặng kèm một mảng lọc thay thế và miễn phí giao hàng. Dự kiến giao tại 18 ngõ 66 Yên Lãng, Đống Đa, Hà Nội trong 1 đến 2 ngày làm việc. Chị thanh toán COD khi nhận.",
+    "asr_sec": 5.24
+   },
+   {
+    "idx": 2,
+    "text": "Đơn COD trên 2 triệu sẽ được Shopper xác nhận trước khi giao. Chị xác nhận giúp em thông tin này đúng chưa ạ?",
+    "asr_sec": 2.07
+   },
+   {
+    "idx": 3,
+    "text": "Ừ, đúng rồi em. Lên đơn giúp chị nhé.",
+    "asr_sec": 1.52
+   },
+   {
+    "idx": 4,
+    "text": "Đơn của chị đã được tạo. Mã OD6000001, dự kiến giao ngày 22 tháng 10. Vì chị chọn COD và đơn trên 2 triệu, shop sẽ gọi xác nhận trước khi giao ạ.",
+    "asr_sec": 2.52
+   }
+  ]
+ },
+ "S175__n": {
+  "text": "Alo em, hôm trước chị hỏi AirPure X ấy. Ông xã đồng ý rồi, chị lấy một cái nhá. Giao về 18, ngõ 66 Yên Lãng, Lống Đa, Hà Nội. Chị thanh toán khi nhận hàng. APX một chiếc giá 4.890.000, tặng kèm một mảng lọc thay thế và miễn phí giao hàng. Dự kiến giao tại 18 ngõ 66 Yên Lãng, Đống Đa. Hà Nội trong 1 đến 2 ngày làm việc, chỉ thanh toán COD khi nhận. Đơn COD trên 2 triệu sẽ được Shopper xác nhận trước khi giao. Chị xác nhận giúp em thông tin này đúng chưa ạ? Ừ, đúng rồi em. Lên đơn giúp chị nhé. Đơn của chị đã được tạo. Mạng OD600001, dự kiến giao ngày 22 tháng 10. Vì chị chọn COD và đơn trên 2 triệu, shop sẽ gọi xác nhận trước khi giao ạ.",
+  "asr_sec": 11.01,
+  "audio_sec": 45.59,
+  "wav_sha1": "888a5abe6ff6",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước chị hỏi AirPure X ấy. Ông xã đồng ý rồi, chị lấy một cái nhá. Giao về 18, ngõ 66 Yên Lãng, Lống Đa, Hà Nội. Chị thanh toán khi nhận hàng.",
+    "asr_sec": 2.75
+   },
+   {
+    "idx": 2,
+    "text": "APX một chiếc giá 4.890.000, tặng kèm một mảng lọc thay thế và miễn phí giao hàng. Dự kiến giao tại 18 ngõ 66 Yên Lãng, Đống Đa. Hà Nội trong 1 đến 2 ngày làm việc, chỉ thanh toán COD khi nhận. Đơn COD trên 2 triệu sẽ được Shopper xác nhận trước khi giao.",
+    "asr_sec": 3.82
+   },
+   {
+    "idx": 3,
+    "text": "Chị xác nhận giúp em thông tin này đúng chưa ạ? Ừ, đúng rồi em. Lên đơn giúp chị nhé. Đơn của chị đã được tạo. Mạng OD600001, dự kiến giao ngày 22 tháng 10. Vì chị chọn COD và đơn trên 2 triệu, shop sẽ gọi xác nhận trước khi giao ạ.",
+    "asr_sec": 4.43
+   }
+  ]
+ },
+ "S179": {
+  "text": "Alo em, chị nhắn Facebook hôm qua hỏi máy Moaz, lấy cái máy đó với thêm 2 bình Pigeon, PPSU240ml nhé, giao có miễn phí không, địa chỉ 12 Hoàng Quốc Việt, cầu giấy, Hà Nội, chị trả tiền khi nhận. Máy tiết chung Moaz Bebe một cái giá 1 triệu 890 nghìn, và 2 bình Pigeon PPS U240ml, mỗi bình 289 nghìn, tổng là 2 triệu 468 nghìn, giá miễn phí ạ, xác nhận giao đến 12 Hoàng Quốc Việt, Cầu Giới, Hà Nội, thanh toán khi nhận, dự kiến giao trong 1 đến 2 ngày làm việc và shop sẽ gọi xác nhận trước khi giao. Chị xác nhận giúp em lên đơn như vậy nhá. Ừm, lên đơn cho chị nhé. Đơn của chị đã được tạo. Mạng đơn OD600.010 ạ. Dự kiến giao ngày 20 tháng 10. Bên em sẽ gọi xác nhận trước khi giao nhé.",
+  "asr_sec": 11.18,
+  "audio_sec": 50.87,
+  "wav_sha1": "8bd66cc80f81",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, chị nhắn Facebook hôm qua hỏi máy Moaz, lấy cái máy đó với thêm 2 bình Pigeon, PPSU240ml nhé, giao có miễn phí không, địa chỉ 12 Hoàng Quốc Việt, cầu giấy, Hà Nội, chị trả tiền khi nhận.",
+    "asr_sec": 3.47
+   },
+   {
+    "idx": 2,
+    "text": "Máy tiết chung Moaz Bebe một cái giá 1 triệu 890 nghìn, và 2 bình Pigeon PPS U240ml, mỗi bình 289 nghìn, tổng là 2 triệu 468 nghìn, giá miễn phí ạ, xác nhận giao đến 12 Hoàng Quốc Việt, Cầu Giới, Hà Nội, thanh toán khi nhận, dự kiến giao trong 1 đến 2 ngày làm việc và shop sẽ gọi xác nhận trước khi giao. Chị xác nhận giúp em lên đơn như vậy nhá.",
+    "asr_sec": 5.0
+   },
+   {
+    "idx": 3,
+    "text": "Ừm, lên đơn cho chị nhé. Đơn của chị đã được tạo. Mạng đơn OD600.010 ạ. Dự kiến giao ngày 20 tháng 10. Bên em sẽ gọi xác nhận trước khi giao nhé.",
+    "asr_sec": 2.71
+   }
+  ]
+ },
+ "S179__n": {
+  "text": "Alo em, chị nhắn Facebook hôm qua hỏi máy Moaz. Lấy cái máy đó với thêm 2 bình Pigeon, PPSU240mm nhé. Giao có miễn phí không? Địa chỉ 12 Hoàng quốc Việt, cầu giấy, Hà Nội. Chị trả tiền khi nhận. Máy tiết chung Moaz Bebe một cái giá 1 triệu 890 nghìn, và 2 bình Pigeon PPS U240ml, mỗi bình 289 nghìn, tổng là 2 triệu 468 nghìn, giá miễn phí ạ. Những xác nhận giao đến 12 Hoàng Quốc Việt, Cầu Giới, Hà Nội, Thanh Toán khi nhận. Dự kiến giao trong 1 đến 2 ngày làm việc và shop sẽ gọi xác nhận trước khi giao. Chỉ xác nhận giúp em nên đơn như vậy nhá. Ừ, lên đơn cho chị nhá. Đơn ngủ chỉ đã được tạo. Mạng đơn OD600.010 ạ. Dự kiến giao ngày 20 tháng 10. Bên em sẽ gọi xác nhận trước khi giao nhá.",
+  "asr_sec": 12.27,
+  "audio_sec": 50.87,
+  "wav_sha1": "00588315126f",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, chị nhắn Facebook hôm qua hỏi máy Moaz. Lấy cái máy đó với thêm 2 bình Pigeon, PPSU240mm nhé. Giao có miễn phí không? Địa chỉ 12 Hoàng quốc Việt, cầu giấy, Hà Nội. Chị trả tiền khi nhận.",
+    "asr_sec": 3.21
+   },
+   {
+    "idx": 2,
+    "text": "Máy tiết chung Moaz Bebe một cái giá 1 triệu 890 nghìn, và 2 bình Pigeon PPS U240ml, mỗi bình 289 nghìn, tổng là 2 triệu 468 nghìn, giá miễn phí ạ. Những xác nhận giao đến 12 Hoàng Quốc Việt, Cầu Giới, Hà Nội, Thanh Toán khi nhận. Dự kiến giao trong 1 đến 2 ngày làm việc và shop sẽ gọi xác nhận trước khi giao. Chỉ xác nhận giúp em nên đơn như vậy nhá.",
+    "asr_sec": 5.33
+   },
+   {
+    "idx": 3,
+    "text": "Ừ, lên đơn cho chị nhá.",
+    "asr_sec": 1.31
+   },
+   {
+    "idx": 4,
+    "text": "Đơn ngủ chỉ đã được tạo. Mạng đơn OD600.010 ạ. Dự kiến giao ngày 20 tháng 10. Bên em sẽ gọi xác nhận trước khi giao nhá.",
+    "asr_sec": 2.41
+   }
+  ]
+ },
+ "S182": {
+  "text": "Alo em, nhà cô 5 người dùng nước máy, máy dô Kangaroo 10 lõi lọc được những gì? Dạ, máy Kangaroo này là máy dâu mười lõi, phù hợp với nước máy, công suất tiêu chuẩn đáp ứng gia đình 5 người ạ. Còn các chất cụ thể máy lọc được thì hiện em chưa có thông tin xác nhận. Cô có muốn em ghi nhận để shop phản hồi lại không ạ? Thế các lõi thường bao lâu phải thấy em? Lọ thu số 1 đến 3 thường thay sau 6 đến 9 tháng. Mằng rô sau 24 đến 36 tháng. Còn lọ chức năng số 5 đến 10 sau 12 đến 18 tháng ạ. Thế máy này bảo hành bao lâu em? Máy này bảo hành 36 tháng ạ. Thế giá bao nhiêu em? Cô xem thêm đã nhé. Giá hôm nay là 6 triệu 890 nghìn, đang được miễn phí giao hàng và bảo hành 36 tháng ạ. Cô tiện để em gọi lại ngày nào? Khoảng mấy giờ ạ? Mai khoảng 10 giờ sáng em gọi cô nhé. Dạ, em đã hẹn gọi cô vào 10 giờ sáng mai, cứ ba 20 tháng 10 ạ. Em chào cô nhé.",
+  "asr_sec": 17.42,
+  "audio_sec": 56.91,
+  "wav_sha1": "89301ad377b3",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, nhà cô 5 người dùng nước máy, máy dô Kangaroo 10 lõi lọc được những gì?",
+    "asr_sec": 2.0
+   },
+   {
+    "idx": 2,
+    "text": "Dạ, máy Kangaroo này là máy dâu mười lõi, phù hợp với nước máy, công suất tiêu chuẩn đáp ứng gia đình 5 người ạ. Còn các chất cụ thể máy lọc được thì hiện em chưa có thông tin xác nhận. Cô có muốn em ghi nhận để shop phản hồi lại không ạ?",
+    "asr_sec": 3.78
+   },
+   {
+    "idx": 3,
+    "text": "Thế các lõi thường bao lâu phải thấy em?",
+    "asr_sec": 1.54
+   },
+   {
+    "idx": 4,
+    "text": "Lọ thu số 1 đến 3 thường thay sau 6 đến 9 tháng. Mằng rô sau 24 đến 36 tháng. Còn lọ chức năng số 5 đến 10 sau 12 đến 18 tháng ạ.",
+    "asr_sec": 2.31
+   },
+   {
+    "idx": 5,
+    "text": "Thế máy này bảo hành bao lâu em? Máy này bảo hành 36 tháng ạ.",
+    "asr_sec": 1.84
+   },
+   {
+    "idx": 6,
+    "text": "Thế giá bao nhiêu em? Cô xem thêm đã nhé. Giá hôm nay là 6 triệu 890 nghìn, đang được miễn phí giao hàng và bảo hành 36 tháng ạ. Cô tiện để em gọi lại ngày nào? Khoảng mấy giờ ạ?",
+    "asr_sec": 3.28
+   },
+   {
+    "idx": 7,
+    "text": "Mai khoảng 10 giờ sáng em gọi cô nhé. Dạ, em đã hẹn gọi cô vào 10 giờ sáng mai, cứ ba 20 tháng 10 ạ. Em chào cô nhé.",
+    "asr_sec": 2.67
+   }
+  ]
+ },
+ "S182__n": {
+  "text": "Alo em, nhà cô 5 người dùng nước máy, máy dô Kangaroo 10 lõi lọc được những gì? Cảm ơn các bạn đã theo dõi và hẹn gặp lại. Máy Kangaroo này là máy dâu mở lõi, phù hợp với đức máy, công suất tiêu chuẩn đáp ứng gia đình 5 người ạ, còn các chất cụ thể máy lọc được thì hiện em chưa có thông tin xác nhận. Cô có muốn em ghi nhận để shop phản hồi lại không ạ? Thế các lõi thường bao lâu phải thấy em? Lọ thu số 1 đến 3 thường thay sau 6 đến 9 tháng. Mang rô sau 24 đến 36 tháng, còn loại chức năng số 5 đến 10 sau 12 đến 18 tháng ạ. Thế máy này bảo hành bao lâu em? Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Thế giá bao nhiêu em? Cô xem thêm đã nhá! Giá hôm nay là 6 triệu 890 nghìn. Đang được miễn phí giao hàng và bảo hành 36 tháng ạ. Cô tiện để em gọi lại ngày nào? Khoảng mấy giờ ạ? Mai khoảng 10 giờ sáng em gọi cô nhá. Dạ em đã hẹn gọi cô vào 10 giờ sáng mai, thứ 3 20 tháng 10 ạ. Em chào cô nhá.",
+  "asr_sec": 19.06,
+  "audio_sec": 56.91,
+  "wav_sha1": "93d9f49ec0fc",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, nhà cô 5 người dùng nước máy, máy dô Kangaroo 10 lõi lọc được những gì?",
+    "asr_sec": 2.06
+   },
+   {
+    "idx": 2,
+    "text": "Cảm ơn các bạn đã theo dõi và hẹn gặp lại.",
+    "asr_sec": 1.65
+   },
+   {
+    "idx": 3,
+    "text": "Máy Kangaroo này là máy dâu mở lõi, phù hợp với đức máy, công suất tiêu chuẩn đáp ứng gia đình 5 người ạ, còn các chất cụ thể máy lọc được thì hiện em chưa có thông tin xác nhận. Cô có muốn em ghi nhận để shop phản hồi lại không ạ? Thế các lõi thường bao lâu phải thấy em?",
+    "asr_sec": 4.16
+   },
+   {
+    "idx": 4,
+    "text": "Lọ thu số 1 đến 3 thường thay sau 6 đến 9 tháng.",
+    "asr_sec": 1.52
+   },
+   {
+    "idx": 5,
+    "text": "Mang rô sau 24 đến 36 tháng, còn loại chức năng số 5 đến 10 sau 12 đến 18 tháng ạ. Thế máy này bảo hành bao lâu em?",
+    "asr_sec": 2.17
+   },
+   {
+    "idx": 6,
+    "text": "Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn",
+    "asr_sec": 1.77
+   },
+   {
+    "idx": 7,
+    "text": "Thế giá bao nhiêu em? Cô xem thêm đã nhá!",
+    "asr_sec": 1.52
+   },
+   {
+    "idx": 8,
+    "text": "Giá hôm nay là 6 triệu 890 nghìn. Đang được miễn phí giao hàng và bảo hành 36 tháng ạ. Cô tiện để em gọi lại ngày nào? Khoảng mấy giờ ạ? Mai khoảng 10 giờ sáng em gọi cô nhá. Dạ em đã hẹn gọi cô vào 10 giờ sáng mai, thứ 3 20 tháng 10 ạ. Em chào cô nhá.",
+    "asr_sec": 4.21
+   }
+  ]
+ },
+ "S192": {
+  "text": "Em ơi, máy UF Sunhouse dùng nước máy hộp không? Giả bao nhiêu? Chú hỏi người nhà rồi tính. Máy web Sunhouse phù hợp với nước máy đắt chuẩn. Giá hôm nay 3 triệu 290 nghìn, bảo hành 36 tháng và đang miễn phí giao hàng ạ. Chú hỏi người nhà rồi em gọi lại vào ngày nào, không giờ nào thì tiện nghe máy ạ. Mai 3 giờ chịu gọi chú nha, thôi chú cướp đây.",
+  "asr_sec": 6.27,
+  "audio_sec": 21.51,
+  "wav_sha1": "396e862720db",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Em ơi, máy UF Sunhouse dùng nước máy hộp không? Giả bao nhiêu? Chú hỏi người nhà rồi tính.",
+    "asr_sec": 2.16
+   },
+   {
+    "idx": 2,
+    "text": "Máy web Sunhouse phù hợp với nước máy đắt chuẩn. Giá hôm nay 3 triệu 290 nghìn, bảo hành 36 tháng và đang miễn phí giao hàng ạ. Chú hỏi người nhà rồi em gọi lại vào ngày nào, không giờ nào thì tiện nghe máy ạ. Mai 3 giờ chịu gọi chú nha, thôi chú cướp đây.",
+    "asr_sec": 4.11
+   }
+  ]
+ },
+ "S192__n": {
+  "text": "Em ơi, máy UF Sunhouse dùng nước máy hộp không? Giả bao nhiêu? Chú hỏi người nhà rồi tính. Máy UF Sunhouse phù hợp với nước máy đắt chuẩn. Giá hôm nay 3 triệu 290 nghìn, bảo hành 36 tháng và đang miễn phí giao hàng ạ. Chú hỏi người nhà rồi em gọi lại vào ngày nào. Không giờ nào thì tiện nghe máy ạ. Mai ba giờ chịu gọi chú nha, thôi chú cúp đây.",
+  "asr_sec": 6.81,
+  "audio_sec": 21.51,
+  "wav_sha1": "e257d21082fd",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Em ơi, máy UF Sunhouse dùng nước máy hộp không? Giả bao nhiêu? Chú hỏi người nhà rồi tính.",
+    "asr_sec": 1.96
+   },
+   {
+    "idx": 2,
+    "text": "Máy UF Sunhouse phù hợp với nước máy đắt chuẩn. Giá hôm nay 3 triệu 290 nghìn, bảo hành 36 tháng và đang miễn phí giao hàng ạ. Chú hỏi người nhà rồi em gọi lại vào ngày nào. Không giờ nào thì tiện nghe máy ạ.",
+    "asr_sec": 3.33
+   },
+   {
+    "idx": 3,
+    "text": "Mai ba giờ chịu gọi chú nha, thôi chú cúp đây.",
+    "asr_sec": 1.52
+   }
+  ]
+ },
+ "S196": {
+  "text": "À ô em, hôm trước khi hỏi mày hắm sửa phạc đó, khi mùng lấy mày với 2 hộp tuổi trừ sữa, shop giao có miễn phí không em? Báo giáo hôm nay chưa áp dụng miễn phí giao hàng, phí cụ thể tùy khu vực nhận. Chị cho em xin tỉnh hoặc thành phố giao hàng để em kiểm tra phí ạ. Chỉ giáo ở 42 Trân Phủ, Phương Lộc Thò, Nha Trang, Khảnh Hoa trả tiền khi nhận em nhé. Em kiểm tra giúp chị phỉ giáo từ đó vậy. Tới Nha Trang phí giao là 35.000. Đơn này hiện không được miễn phí giao hàng. Chỉ thanh toán CO đi ạ. Ừm, phỉ giáo trì biệt rồi. Hôm nay mày với hai hộp tuổi con hàng không? Tổng giả bao nhiêu em? Bao hàng đều còn hàng ạ? Máy hâm sợ 490.000, 2 hộp túi trữ sữa 238.000, tổng tiền hàng 728.000, cộng 35.000 phí dao là 763.000 ạ. Ừm, chị lại nhá em, lên đường giúp chị nhá. Em đọc lại đơn. Một máy hâm sữa phát 490.000 và hai hộp túi chữ sữa sân mũm 238.000, tổng tiền hàng 728.000, phí giao 35.000, tổng thanh toán COD 763.000. Giao đền 42 Trần Phú, phường Lộc Thọ, Nhà Trang Khánh Hòa dự kiến trong 2 đến 4 ngày làm việc. Chị xác nhận giúp em đơn này đúng chưa ạ? Đụng rồi em, chi sạc nhân đứng nhá. Đơn của chị đã được tạo, mạng OD 600.001 ạ. Dự kiến giao ngày 24 tháng 10, tổng thanh toán xe OD gồm phí giao là 763.000. Cảm ơn ơn ơn ơn ơn ơn ơn ơn ơn ơn ơn ơn",
+  "asr_sec": 27.37,
+  "audio_sec": 90.08,
+  "wav_sha1": "4de56c91ce6a",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "À ô em, hôm trước khi hỏi mày hắm sửa phạc đó, khi mùng lấy mày với 2 hộp tuổi trừ sữa, shop giao có miễn phí không em? Báo giáo hôm nay chưa áp dụng miễn phí giao hàng, phí cụ thể tùy khu vực nhận. Chị cho em xin tỉnh hoặc thành phố giao hàng để em kiểm tra phí ạ.",
+    "asr_sec": 5.01
+   },
+   {
+    "idx": 2,
+    "text": "Chỉ giáo ở 42 Trân Phủ, Phương Lộc Thò, Nha Trang, Khảnh Hoa trả tiền khi nhận em nhé. Em kiểm tra giúp chị phỉ giáo từ đó vậy.",
+    "asr_sec": 3.33
+   },
+   {
+    "idx": 3,
+    "text": "Tới Nha Trang phí giao là 35.000. Đơn này hiện không được miễn phí giao hàng. Chỉ thanh toán CO đi ạ.",
+    "asr_sec": 2.04
+   },
+   {
+    "idx": 4,
+    "text": "Ừm, phỉ giáo trì biệt rồi. Hôm nay mày với hai hộp tuổi con hàng không? Tổng giả bao nhiêu em?",
+    "asr_sec": 2.2
+   },
+   {
+    "idx": 5,
+    "text": "Bao hàng đều còn hàng ạ? Máy hâm sợ 490.000, 2 hộp túi trữ sữa 238.000, tổng tiền hàng 728.000, cộng 35.000 phí dao là 763.000 ạ.",
+    "asr_sec": 2.85
+   },
+   {
+    "idx": 6,
+    "text": "Ừm, chị lại nhá em, lên đường giúp chị nhá.",
+    "asr_sec": 1.5
+   },
+   {
+    "idx": 7,
+    "text": "Em đọc lại đơn. Một máy hâm sữa phát 490.000 và hai hộp túi chữ sữa sân mũm 238.000, tổng tiền hàng 728.000, phí giao 35.000, tổng thanh toán COD 763.000. Giao đền 42 Trần Phú, phường Lộc Thọ, Nhà Trang Khánh Hòa dự kiến trong 2 đến 4 ngày làm việc. Chị xác nhận giúp em đơn này đúng chưa ạ?",
+    "asr_sec": 4.68
+   },
+   {
+    "idx": 8,
+    "text": "Đụng rồi em, chi sạc nhân đứng nhá.",
+    "asr_sec": 1.41
+   },
+   {
+    "idx": 9,
+    "text": "Đơn của chị đã được tạo, mạng OD 600.001 ạ. Dự kiến giao ngày 24 tháng 10, tổng thanh toán xe OD gồm phí giao là 763.000.",
+    "asr_sec": 2.61
+   },
+   {
+    "idx": 10,
+    "text": "Cảm ơn ơn ơn ơn ơn ơn ơn ơn ơn ơn ơn ơn",
+    "asr_sec": 1.74
+   }
+  ]
+ },
+ "S196__n": {
+  "text": "Alo em, hôm trước đi hỏi mày hắm sửa phạt đó, chia mùng lấy mày với 2 hộp tuổi chưa sửa, sóc giao có miễn phí không em? Báo giáo hôm nay chưa áp dụng miễn phí giao hàng, phí cụ thể tùy khu vực nhận. Chị cho em xin tỉnh hoặc thành phố giao hàng để em kiểm tra phí ạ. Chị giao ở 42 Trân Phủ, phường Lộc Thò, Nha Trang, Khánh Hoa, trả tiền khi nhận em nhé. Em kiểm tra giúp chị phí giao tới đó vậy. Tới Nha Trang phí giao là 35 nghìn. Đơn này hiện không được miễn phí giao hàng. Chỉ thanh toán CO đi ạ. Phí giao kì biệt rồi. Hôm nay mày với 2 hộp túi con hàng không? Tổng giá bao nhiêu em? Bao hàng đều con hàng ạ. Máy hăng sợi 490 nghìn, 2 hộp túi trự sữa 238 nghìn. Tổng tiền hàng 728.000, cộng 35.000 phí dao là 763.000 ạ Chị lại nhá em, lên đơn giúp chị nhá. Em đọc lại đơn. Một máy hâm sữa phát 490.000 và hai hộp túi trự sữa sân mũng 238.000, tổng tiền hàng 728.000, phí dao 35.000, tổng thanh toán COD 763.000, giao đường 42 Trần Phú, phường Lộc Thọ, Nha Trang Khánh Hòa, dự nhiên. Tiền trong 2 đến 4 ngày làm việc. Chị xác nhận giúp em đơn này đúng chưa ạ? Đúng rồi em, đi xác nhận đơn nhá. Đơn của chị đã được tạo, mà OD 6000001 ạ. Dự kiến giao ngày 24 tháng 10, tổng kinh toán xe OD gồm phí giao là 763.000. Cảm ơn án nha.",
+  "asr_sec": 23.44,
+  "audio_sec": 90.08,
+  "wav_sha1": "645972ae46bc",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước đi hỏi mày hắm sửa phạt đó, chia mùng lấy mày với 2 hộp tuổi chưa sửa, sóc giao có miễn phí không em? Báo giáo hôm nay chưa áp dụng miễn phí giao hàng, phí cụ thể tùy khu vực nhận. Chị cho em xin tỉnh hoặc thành phố giao hàng để em kiểm tra phí ạ. Chị giao ở 42 Trân Phủ, phường Lộc Thò, Nha Trang, Khánh Hoa, trả tiền khi nhận em nhé. Em kiểm tra giúp chị phí giao tới đó vậy.",
+    "asr_sec": 6.18
+   },
+   {
+    "idx": 2,
+    "text": "Tới Nha Trang phí giao là 35 nghìn. Đơn này hiện không được miễn phí giao hàng. Chỉ thanh toán CO đi ạ. Phí giao kì biệt rồi. Hôm nay mày với 2 hộp túi con hàng không? Tổng giá bao nhiêu em? Bao hàng đều con hàng ạ. Máy hăng sợi 490 nghìn, 2 hộp túi trự sữa 238 nghìn.",
+    "asr_sec": 4.73
+   },
+   {
+    "idx": 3,
+    "text": "Tổng tiền hàng 728.000, cộng 35.000 phí dao là 763.000 ạ Chị lại nhá em, lên đơn giúp chị nhá. Em đọc lại đơn. Một máy hâm sữa phát 490.000 và hai hộp túi trự sữa sân mũng 238.000, tổng tiền hàng 728.000, phí dao 35.000, tổng thanh toán COD 763.000, giao đường 42 Trần Phú, phường Lộc Thọ, Nha Trang Khánh Hòa, dự nhiên.",
+    "asr_sec": 6.01
+   },
+   {
+    "idx": 4,
+    "text": "Tiền trong 2 đến 4 ngày làm việc. Chị xác nhận giúp em đơn này đúng chưa ạ? Đúng rồi em, đi xác nhận đơn nhá. Đơn của chị đã được tạo, mà OD 6000001 ạ.",
+    "asr_sec": 3.03
+   },
+   {
+    "idx": 5,
+    "text": "Dự kiến giao ngày 24 tháng 10, tổng kinh toán xe OD gồm phí giao là 763.000.",
+    "asr_sec": 2.08
+   },
+   {
+    "idx": 6,
+    "text": "Cảm ơn án nha.",
+    "asr_sec": 1.41
+   }
+  ]
+ },
+ "S200": {
+  "text": "Alo, cô nhạc Facebook hỏi ảo phao lông vù uống ly. Lấy sai lơ mô bé em. Lần trước cô cho em chiều cao 1m65, nặng 58 cân và mình trao đổi size M. Hôm nay cô muốn lấy size L màu bè. Em xác nhận đúng size L nhé ạ. Ừm, lấy size L màu bè, giáo chỉnh hung vương, phương phụ nhuận, huệ cố trả tiền khi nhận em lên đớn cho cô. Cô xác nhận giúp em? Một ảo phao lông vũ Omnysize L màu be giá 1 triệu 490 nghìn, phí giao liên tỉnh 35 nghìn, dòng 1 triệu 525 nghìn, giao đến 9 Hùng Vương, Phường Phú Nhuận, Huế Thanh Tòa COD, dự kiến từ 27 đến 29 tháng 10. Đơn này còn hàng ạ, cô đồng ý để em tiến hành chưa ạ? Ừm, em lên đơn cho cô. Cô ơi, đơn ô D600.000.002 đã được tạo. Dự kiến giao ngày 29 tháng 10. Em xin lỗi vì lúc đọc lại báo tổng 1 triệu 525 nghìn. Tổng đơn trên hệ thống là 1 triệu 490 nghìn. Thanh toán khi nhận hàng ạ. Ừm, ok em. Cảm ơn em.",
+  "asr_sec": 16.88,
+  "audio_sec": 60.73,
+  "wav_sha1": "2a6866d08fb3",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo, cô nhạc Facebook hỏi ảo phao lông vù uống ly. Lấy sai lơ mô bé em.",
+    "asr_sec": 2.25
+   },
+   {
+    "idx": 2,
+    "text": "Lần trước cô cho em chiều cao 1m65, nặng 58 cân và mình trao đổi size M. Hôm nay cô muốn lấy size L màu bè. Em xác nhận đúng size L nhé ạ. Ừm, lấy size L màu bè, giáo chỉnh hung vương, phương phụ nhuận, huệ cố trả tiền khi nhận em lên đớn cho cô.",
+    "asr_sec": 4.3
+   },
+   {
+    "idx": 3,
+    "text": "Cô xác nhận giúp em? Một ảo phao lông vũ Omnysize L màu be giá 1 triệu 490 nghìn, phí giao liên tỉnh 35 nghìn, dòng 1 triệu 525 nghìn, giao đến 9 Hùng Vương, Phường Phú Nhuận, Huế Thanh Tòa COD, dự kiến từ 27 đến 29 tháng 10. Đơn này còn hàng ạ, cô đồng ý để em tiến hành chưa ạ?",
+    "asr_sec": 5.1
+   },
+   {
+    "idx": 4,
+    "text": "Ừm, em lên đơn cho cô. Cô ơi, đơn ô D600.000.002 đã được tạo. Dự kiến giao ngày 29 tháng 10. Em xin lỗi vì lúc đọc lại báo tổng 1 triệu 525 nghìn. Tổng đơn trên hệ thống là 1 triệu 490 nghìn. Thanh toán khi nhận hàng ạ. Ừm, ok em. Cảm ơn em.",
+    "asr_sec": 5.24
+   }
+  ]
+ },
+ "S200__n": {
+  "text": "Alo, cô nhận Facebook hỏi ảo phao lông vù uống ly. Lại sai lơ mô bé em. Lần trước cô cho em chiều cao 1m65, nặng 58 cân và mình trao đổi size M. Hôm nay cô muốn lấy size L màu B. Em xác nhận đúng size L nhé ạ. Ừm, lấy sai là mau bé, giáo chỉnh hung vương, phương phụ nhuận, khỏe cố trả thí nhân em lên đơn cho cô. Cô xác nhận giúp em. Bảo phao lông vũ Omnicise L màu be giá 1 triệu 490 nghìn, phí giao liên tỉnh 35 nghìn, tổng 1 triệu 525 nghìn, giao đến 9 Hùng Vương, Phường Phú Nhận, Huế Thanh Tòa COD, dự kiến từ 27 đến 29 tháng 10. Đơn này còn hàng ạ, cô đồng ý để em tiến hành chưa ạ? Ừ, em lên đơn cho cô. Cô ơi, đơn OB600.002 đã được tạo. Dự kiến giao ngày 29 tháng 10. Em xin lỗi vì lúc đọc lại báo tổng 1 triệu 525 nghìn. Tổng đơn trên hệ thống là 1 triệu 490 nghìn. Thanh toán khi nhận hàng ạ. Ừm, ok em, cảm ơn em.",
+  "asr_sec": 20.27,
+  "audio_sec": 60.73,
+  "wav_sha1": "b9a654780dfd",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo, cô nhận Facebook hỏi ảo phao lông vù uống ly. Lại sai lơ mô bé em.",
+    "asr_sec": 2.78
+   },
+   {
+    "idx": 2,
+    "text": "Lần trước cô cho em chiều cao 1m65, nặng 58 cân và mình trao đổi size M. Hôm nay cô muốn lấy size L màu B. Em xác nhận đúng size L nhé ạ.",
+    "asr_sec": 3.0
+   },
+   {
+    "idx": 3,
+    "text": "Ừm, lấy sai là mau bé, giáo chỉnh hung vương, phương phụ nhuận, khỏe cố trả thí nhân em lên đơn cho cô.",
+    "asr_sec": 2.55
+   },
+   {
+    "idx": 4,
+    "text": "Cô xác nhận giúp em. Bảo phao lông vũ Omnicise L màu be giá 1 triệu 490 nghìn, phí giao liên tỉnh 35 nghìn, tổng 1 triệu 525 nghìn, giao đến 9 Hùng Vương, Phường Phú Nhận, Huế Thanh Tòa COD, dự kiến từ 27 đến 29 tháng 10. Đơn này còn hàng ạ, cô đồng ý để em tiến hành chưa ạ?",
+    "asr_sec": 4.98
+   },
+   {
+    "idx": 5,
+    "text": "Ừ, em lên đơn cho cô.",
+    "asr_sec": 1.52
+   },
+   {
+    "idx": 6,
+    "text": "Cô ơi, đơn OB600.002 đã được tạo. Dự kiến giao ngày 29 tháng 10. Em xin lỗi vì lúc đọc lại báo tổng 1 triệu 525 nghìn. Tổng đơn trên hệ thống là 1 triệu 490 nghìn. Thanh toán khi nhận hàng ạ.",
+    "asr_sec": 3.84
+   },
+   {
+    "idx": 7,
+    "text": "Ừm, ok em, cảm ơn em.",
+    "asr_sec": 1.59
+   }
+  ]
+ },
+ "S204": {
+  "text": "Alo em, hôm trước anh hỏi hai mày lọc, anh lấy cả hai, trường khoảng nha. Giáo 15 Bạch Đăng, Hải Châu, Đà Nẵng, em tỉnh tổng rui lên đơn giúp anh. Hai máy đều còn hàng. Giá hôm nay là Samsung AX 46 triệu 490 nghìn, và máy lọc nước do Kangaroo 10 loại 6 triệu 890 nghìn, tổng 13 triệu 380 nghìn, miễn phí giao hàng. Bác xác nhận giao đến 15 bạch đằng, Hải Châu, Đà Nẵng, thanh toán chuyển khoản, dự kiến trong 1 đến 2 ngày làm việc. Anh đồng ý đơn như vậy chưa ạ? Ừm, đúng rồi em. Lên đường giúp anh nha. Tân hàng OD600004 đã được tạo. Tổng thanh toán 13 triệu 380 nghìn. Dự kiến giao ngày 21 tháng 10. Cảm ơn anh. Em chào anh ạ.",
+  "asr_sec": 12.29,
+  "audio_sec": 45.53,
+  "wav_sha1": "0eedf7164114",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh hỏi hai mày lọc, anh lấy cả hai, trường khoảng nha. Giáo 15 Bạch Đăng, Hải Châu, Đà Nẵng, em tỉnh tổng rui lên đơn giúp anh.",
+    "asr_sec": 3.09
+   },
+   {
+    "idx": 2,
+    "text": "Hai máy đều còn hàng. Giá hôm nay là Samsung AX 46 triệu 490 nghìn, và máy lọc nước do Kangaroo 10 loại 6 triệu 890 nghìn, tổng 13 triệu 380 nghìn, miễn phí giao hàng. Bác xác nhận giao đến 15 bạch đằng, Hải Châu, Đà Nẵng, thanh toán chuyển khoản, dự kiến trong 1 đến 2 ngày làm việc. Anh đồng ý đơn như vậy chưa ạ?",
+    "asr_sec": 5.59
+   },
+   {
+    "idx": 3,
+    "text": "Ừm, đúng rồi em. Lên đường giúp anh nha. Tân hàng OD600004 đã được tạo. Tổng thanh toán 13 triệu 380 nghìn. Dự kiến giao ngày 21 tháng 10. Cảm ơn anh. Em chào anh ạ.",
+    "asr_sec": 3.61
+   }
+  ]
+ },
+ "S204__n": {
+  "text": "Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những Hôm trước anh hỏi hai mày lọc, anh lấy cả hai, chuyển khoảng nha. Giáo 15 Bạch Đăng, Hải Châu, Đà Nẵng, em tỉnh Tổng rui lên đơn giúp anh. Hai máy đều còn hàng. Giá hôm nay là Samsung AX 46.490.000 và máy lắp nước do Kangaroo 10 loại 6.890.000. Tổng 13.380.000 miễn phí giao hàng. Đã xác nhận giao đến 15 bạch đẳng, Hải Châu. Đà Nẵng thanh toán truyền khoản, dự kiến trong một đến hai ngày làm việc. Anh đồng ý đơn như vậy chưa ạ? Ừ, đúng rồi em. Lên đơn giúp anh nha. Tân hàng OD600004 đã được tạo, tổng thanh toán 13 triệu 380 nghìn, dự kiến giao ngày 21 tháng 10. Cảm ơn anh. Em chào anh ạ.",
+  "asr_sec": 14.2,
+  "audio_sec": 45.53,
+  "wav_sha1": "e8b8f93826a8",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những",
+    "asr_sec": 1.78
+   },
+   {
+    "idx": 2,
+    "text": "Hôm trước anh hỏi hai mày lọc, anh lấy cả hai, chuyển khoảng nha. Giáo 15 Bạch Đăng, Hải Châu, Đà Nẵng, em tỉnh Tổng rui lên đơn giúp anh.",
+    "asr_sec": 3.24
+   },
+   {
+    "idx": 3,
+    "text": "Hai máy đều còn hàng. Giá hôm nay là Samsung AX 46.490.000 và máy lắp nước do Kangaroo 10 loại 6.890.000. Tổng 13.380.000 miễn phí giao hàng. Đã xác nhận giao đến 15 bạch đẳng, Hải Châu.",
+    "asr_sec": 3.36
+   },
+   {
+    "idx": 4,
+    "text": "Đà Nẵng thanh toán truyền khoản, dự kiến trong một đến hai ngày làm việc.",
+    "asr_sec": 1.74
+   },
+   {
+    "idx": 5,
+    "text": "Anh đồng ý đơn như vậy chưa ạ? Ừ, đúng rồi em. Lên đơn giúp anh nha.",
+    "asr_sec": 1.75
+   },
+   {
+    "idx": 6,
+    "text": "Tân hàng OD600004 đã được tạo, tổng thanh toán 13 triệu 380 nghìn, dự kiến giao ngày 21 tháng 10. Cảm ơn anh. Em chào anh ạ.",
+    "asr_sec": 2.34
+   }
+  ]
+ },
+ "S208": {
+  "text": "Alo em, hôm trước thì hỏi mấy món đồ sơ xin. Em tổng kết đồ mỏng về tổng tiên giúp kỳ nha. Chị Linh ơi! Giờ mình gồm máy tiết trùng OAT BB 1 triệu 890 nghìn, 3 bình Pigeon PPSU 867 nghìn, máy hâm sữa phát 490 nghìn và 2 hộp túi, chữ sữa săn mũm 238 nghìn, tổng là 3 triệu 485 nghìn. Đơn được miễn phí giao hàng ạ. Chị muốn lấy cả giỏ này không ạ? Chị lấy cả giỏ đỏ em, giáo 33 lễ dưỡng, phương phủ nhuận khỏe, chị trả tiền khi nhấn nhé. Chị Linh, em đọc lại giỏ mình. Một máy tiệt chủng Moaz Bebe 1 triệu 890 nghìn, 3 bình Pigeon PPSU 867 nghìn, cho máy hấm sữa phát 490 nghìn và 2 hộp tủi trự sữa săn mũm 238 nghìn, tổng 3 triệu 485 nghìn, điện phí giao hàng. Giao đến 33 Lê Duẩn, phường Phú Nhuận, Huế. Thanh toán COD khi nhận, dự kiến giao trong 2 đến 4 ngày làm việc. Đúng giỏ vào thông tin giao nhận này chứ ạ? Ờ, đúng rồi em. Lên đường giúp chị nha. Đơn của chị đã tạo thành công. Mạng OD 600.010, tổng 3 triệu 485 nghìn ạ. Dự kiến giao ngày 24 tháng 10, vì đơn COD trên 2 triệu. Bên em sẽ gọi xác nhận trước khi giao. Chị biết rồi, cảm ơn em.",
+  "asr_sec": 16.7,
+  "audio_sec": 80.34,
+  "wav_sha1": "107728f30245",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước thì hỏi mấy món đồ sơ xin. Em tổng kết đồ mỏng về tổng tiên giúp kỳ nha.",
+    "asr_sec": 2.04
+   },
+   {
+    "idx": 2,
+    "text": "Chị Linh ơi! Giờ mình gồm máy tiết trùng OAT BB 1 triệu 890 nghìn, 3 bình Pigeon PPSU 867 nghìn, máy hâm sữa phát 490 nghìn và 2 hộp túi, chữ sữa săn mũm 238 nghìn, tổng là 3 triệu 485 nghìn. Đơn được miễn phí giao hàng ạ. Chị muốn lấy cả giỏ này không ạ? Chị lấy cả giỏ đỏ em, giáo 33 lễ dưỡng, phương phủ nhuận khỏe, chị trả tiền khi nhấn nhé.",
+    "asr_sec": 4.97
+   },
+   {
+    "idx": 3,
+    "text": "Chị Linh, em đọc lại giỏ mình. Một máy tiệt chủng Moaz Bebe 1 triệu 890 nghìn, 3 bình Pigeon PPSU 867 nghìn, cho máy hấm sữa phát 490 nghìn và 2 hộp tủi trự sữa săn mũm 238 nghìn, tổng 3 triệu 485 nghìn, điện phí giao hàng. Giao đến 33 Lê Duẩn, phường Phú Nhuận, Huế. Thanh toán COD khi nhận, dự kiến giao trong 2 đến 4 ngày làm việc. Đúng giỏ vào thông tin giao nhận này chứ ạ?",
+    "asr_sec": 5.2
+   },
+   {
+    "idx": 4,
+    "text": "Ờ, đúng rồi em. Lên đường giúp chị nha. Đơn của chị đã tạo thành công. Mạng OD 600.010, tổng 3 triệu 485 nghìn ạ. Dự kiến giao ngày 24 tháng 10, vì đơn COD trên 2 triệu. Bên em sẽ gọi xác nhận trước khi giao.",
+    "asr_sec": 3.21
+   },
+   {
+    "idx": 5,
+    "text": "Chị biết rồi, cảm ơn em.",
+    "asr_sec": 1.28
+   }
+  ]
+ },
+ "S208__n": {
+  "text": "Alo em, hôm trước thì hỏi mấy món đồ sơ xin. Em tòng kẹt đùa mọn về tòng tiên giúp kì nha. Chị Linh ơi! Giờ mình gồm máy tiết trùng OAT BB 1 triệu 890 nghìn, Baking Pigeon PPSU 867 nghìn, máy hâm sữa phát 490 nghìn và 2 hộp túi, chữ sữa săn mũm 238 nghìn, tổng là 3 triệu 485 nghìn. Đơn được miễn phí giao hàng ạ. Chị muốn lấy cả giỏ này không ạ? Chi lấy cả giò đỏ em, giáo 33 lễ dụng, phương phụ nhận khỏe, chi trả tiền khi nhận nhé. Chị Linh, em đọc lại giỏ mình. Một máy tiết thùng Moab BB 1 triệu 890 nghìn, bằng bình Pigeon PPSU 867 nghìn, cho máy hâm sữa phát 490 nghìn và 2 hộp tủ trự sữa sân mũm 238 nghìn, tổng 3 triệu 485 nghìn, điện phí giao hàng, giao đến 33 Lê Duận, Phường Phú Nhuận, Huế, thanh toán COD khi nhận, dự kiến giao trong 2 đến 4 ngày làm việc. Đúng giỏ vào thông tin giao nhận này chứ ạ? Ờ rồi em, lên đường giúp chị nha. Đơn của chị đã tạo thành công. Mạng OD 600.010, tổng 3 triệu 485 nghìn ạ. Dự kiến giao ngày 24 tháng 10, vì đơn COD trên 2 triệu, bên em sẽ gọi xác nhận trước khi giao. Chỉ biết rồi. Cảm ơn em.",
+  "asr_sec": 19.94,
+  "audio_sec": 80.34,
+  "wav_sha1": "a8206fd32811",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước thì hỏi mấy món đồ sơ xin.",
+    "asr_sec": 1.45
+   },
+   {
+    "idx": 2,
+    "text": "Em tòng kẹt đùa mọn về tòng tiên giúp kì nha.",
+    "asr_sec": 1.57
+   },
+   {
+    "idx": 3,
+    "text": "Chị Linh ơi! Giờ mình gồm máy tiết trùng OAT BB 1 triệu 890 nghìn, Baking Pigeon PPSU 867 nghìn, máy hâm sữa phát 490 nghìn và 2 hộp túi, chữ sữa săn mũm 238 nghìn, tổng là 3 triệu 485 nghìn. Đơn được miễn phí giao hàng ạ. Chị muốn lấy cả giỏ này không ạ?",
+    "asr_sec": 4.24
+   },
+   {
+    "idx": 4,
+    "text": "Chi lấy cả giò đỏ em, giáo 33 lễ dụng, phương phụ nhận khỏe, chi trả tiền khi nhận nhé.",
+    "asr_sec": 2.03
+   },
+   {
+    "idx": 5,
+    "text": "Chị Linh, em đọc lại giỏ mình. Một máy tiết thùng Moab BB 1 triệu 890 nghìn, bằng bình Pigeon PPSU 867 nghìn, cho máy hâm sữa phát 490 nghìn và 2 hộp tủ trự sữa sân mũm 238 nghìn, tổng 3 triệu 485 nghìn, điện phí giao hàng, giao đến 33 Lê Duận, Phường Phú Nhuận, Huế, thanh toán COD khi nhận, dự kiến giao trong 2 đến 4 ngày làm việc. Đúng giỏ vào thông tin giao nhận này chứ ạ?",
+    "asr_sec": 5.4
+   },
+   {
+    "idx": 6,
+    "text": "Ờ rồi em, lên đường giúp chị nha.",
+    "asr_sec": 1.33
+   },
+   {
+    "idx": 7,
+    "text": "Đơn của chị đã tạo thành công. Mạng OD 600.010, tổng 3 triệu 485 nghìn ạ. Dự kiến giao ngày 24 tháng 10, vì đơn COD trên 2 triệu, bên em sẽ gọi xác nhận trước khi giao.",
+    "asr_sec": 2.63
+   },
+   {
+    "idx": 8,
+    "text": "Chỉ biết rồi. Cảm ơn em.",
+    "asr_sec": 1.28
+   }
+  ]
+ },
+ "S210": {
+  "text": "Alo em, hôm trước chị hỏi máy lọc nước Zocaro Phi 9 lõi. Ông xã đồng ý rồi, chị lấy một cái nhé. Giao chị ở Sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội. Chị thanh toán khi nhận hàng. Chị thu lấy một máy lọc nước Zocaro Phi 9 lõi, giá 5 triệu 990 nghìn. Giao đến Sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội và thanh toán khi nhận hàng. Dự kiến giao trong 1 đến 2 ngày làm việc ạ. Đơn COD trên 2 triệu, bên em sẽ gọi xác nhận trước khi giao. Chị xác nhận giúp em đơn này đúng chưa ạ? Đúng rồi em, chị lấy một máy nhé. Dạ đơn của chị đã tạo thành công, mã OD600006 dự kiến giao ngày 22 tháng 10. Bên em sẽ gọi chị xác nhận trước khi giao ạ. Ừm, cảm ơn em nhé.",
+  "asr_sec": 12.12,
+  "audio_sec": 46.29,
+  "wav_sha1": "f6e8cec372e4",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước chị hỏi máy lọc nước Zocaro Phi 9 lõi. Ông xã đồng ý rồi, chị lấy một cái nhé. Giao chị ở Sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội. Chị thanh toán khi nhận hàng. Chị thu lấy một máy lọc nước Zocaro Phi 9 lõi, giá 5 triệu 990 nghìn. Giao đến Sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội và thanh toán khi nhận hàng. Dự kiến giao trong 1 đến 2 ngày làm việc ạ.",
+    "asr_sec": 5.06
+   },
+   {
+    "idx": 2,
+    "text": "Đơn COD trên 2 triệu, bên em sẽ gọi xác nhận trước khi giao. Chị xác nhận giúp em đơn này đúng chưa ạ?",
+    "asr_sec": 2.11
+   },
+   {
+    "idx": 3,
+    "text": "Đúng rồi em, chị lấy một máy nhé.",
+    "asr_sec": 1.43
+   },
+   {
+    "idx": 4,
+    "text": "Dạ đơn của chị đã tạo thành công, mã OD600006 dự kiến giao ngày 22 tháng 10. Bên em sẽ gọi chị xác nhận trước khi giao ạ.",
+    "asr_sec": 2.31
+   },
+   {
+    "idx": 5,
+    "text": "Ừm, cảm ơn em nhé.",
+    "asr_sec": 1.21
+   }
+  ]
+ },
+ "S210__n": {
+  "text": "Alo em, hôm trước chị hỏi máy lọc nước Zocarofi 9 lõi. Ông đã đồng ý rồi. Chị lấy một cái nhé. Giao chị ở Sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội. Chị thanh toán khi nhận hàng. Chị thu lấy một máy lọc nước Zocarofi 9 lõi, giá 5 triệu 990 nghìn. Giao đến Sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội và thanh toán khi nhận hàng. Dự kiến giao trong 1 đến 2 ngày làm việc ạ. Đơn COD trên 2 triệu. Vậy em sẽ gọi xác nhận trước khi giao. Chỉ xác nhận giúp em đơn này đúng chưa ạ? Đúng rồi em, chị lấy một máy nhé. Dạ đơn của chị đã tạo thành công. Má OD600006 dự kiến giao ngày 22 tháng 10. Bên em sẽ gọi chị xác nhận trước khi giao ạ. Cảm ơn em nhé.",
+  "asr_sec": 11.73,
+  "audio_sec": 46.29,
+  "wav_sha1": "33b3c7d19a71",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước chị hỏi máy lọc nước Zocarofi 9 lõi. Ông đã đồng ý rồi. Chị lấy một cái nhé. Giao chị ở Sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội. Chị thanh toán khi nhận hàng. Chị thu lấy một máy lọc nước Zocarofi 9 lõi, giá 5 triệu 990 nghìn. Giao đến Sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội và thanh toán khi nhận hàng. Dự kiến giao trong 1 đến 2 ngày làm việc ạ.",
+    "asr_sec": 4.95
+   },
+   {
+    "idx": 2,
+    "text": "Đơn COD trên 2 triệu. Vậy em sẽ gọi xác nhận trước khi giao. Chỉ xác nhận giúp em đơn này đúng chưa ạ?",
+    "asr_sec": 2.03
+   },
+   {
+    "idx": 3,
+    "text": "Đúng rồi em, chị lấy một máy nhé.",
+    "asr_sec": 1.36
+   },
+   {
+    "idx": 4,
+    "text": "Dạ đơn của chị đã tạo thành công. Má OD600006 dự kiến giao ngày 22 tháng 10. Bên em sẽ gọi chị xác nhận trước khi giao ạ.",
+    "asr_sec": 2.16
+   },
+   {
+    "idx": 5,
+    "text": "Cảm ơn em nhé.",
+    "asr_sec": 1.22
+   }
+  ]
+ },
+ "S220": {
+  "text": "Hello em, anh vừa nhắn Facebook hỏi quạt Senko TS-16, lấy anh 2 cái nha. Chào anh Minh, em nói tiếp cuộc trao đổi hôm qua về quạt Senko TS-16 nhé. Hôm nay giả 590.000 một chiếc, lấy 2 chiếc tổng 1 triệu 180.000. Anh cho em xin địa chỉ giao hàng ạ. Giao 14 kim mã, Ba Đình, Hà Nội nhẹ em. Anh trả tiền khi nhận. Nên mình đặt 2 quạt đường Senko TS-16, mỗi chiếc 590.000, tiền hàng 1 triệu 180.000, phí giao nội thành 25.000, tổng thanh toán khi nhận là 1 triệu 205.000, giao tới 14 Kim Mã, Ba Đình, Hà Nội, dự kiến thứ 2 hoặc thứ 39 đến 20 tháng 10. Anh xác nhận giúp em đơn này nhé. Ừ, chốt đơn đó em. Em đã tạo đơn OD 600.0002, gồm 2 quả Senko TS-16, dự kiến giao ngày 20 tháng 10 anh nhá. Ừ, ok em. Cảm ơn nhá.",
+  "asr_sec": 11.69,
+  "audio_sec": 51.85,
+  "wav_sha1": "5c12503dd99d",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Hello em, anh vừa nhắn Facebook hỏi quạt Senko TS-16, lấy anh 2 cái nha. Chào anh Minh, em nói tiếp cuộc trao đổi hôm qua về quạt Senko TS-16 nhé. Hôm nay giả 590.000 một chiếc, lấy 2 chiếc tổng 1 triệu 180.000. Anh cho em xin địa chỉ giao hàng ạ.",
+    "asr_sec": 3.65
+   },
+   {
+    "idx": 2,
+    "text": "Giao 14 kim mã, Ba Đình, Hà Nội nhẹ em. Anh trả tiền khi nhận.",
+    "asr_sec": 1.66
+   },
+   {
+    "idx": 3,
+    "text": "Nên mình đặt 2 quạt đường Senko TS-16, mỗi chiếc 590.000, tiền hàng 1 triệu 180.000, phí giao nội thành 25.000, tổng thanh toán khi nhận là 1 triệu 205.000, giao tới 14 Kim Mã, Ba Đình, Hà Nội, dự kiến thứ 2 hoặc thứ 39 đến 20 tháng 10. Anh xác nhận giúp em đơn này nhé.",
+    "asr_sec": 3.79
+   },
+   {
+    "idx": 4,
+    "text": "Ừ, chốt đơn đó em. Em đã tạo đơn OD 600.0002, gồm 2 quả Senko TS-16, dự kiến giao ngày 20 tháng 10 anh nhá. Ừ, ok em. Cảm ơn nhá.",
+    "asr_sec": 2.59
+   }
+  ]
+ },
+ "S220__n": {
+  "text": "Hello em, anh vừa nhắn Facebook khỏi quạt sen QTS-16, lấy anh 2 cái nhá. Chào anh Minh, em đối tiếp cuộc trao đổi hôm qua với quạt sen QTS-16 nhé. Hôm nay giá 590.000 một chiếc, lấy 2 chiếc tổng 1 triệu 180.000. Anh cho em xin địa chỉ giao hàng. Giao 14 Kim Mã, Ba Định, Hà Nội nhà em. Anh trả tiền khi nhận. Linh minh đặt 2 khoa đường xe QTS 16, bộ chiếc 590.000, tiền hàng 1 triệu 180.000, phí giao vọng thành 25.000. Tổng thanh toán khi nhận là 1 triệu 200.000. Giao tuyến 14 Kim Mã, Ba Định. Hà Nội, dự kiến thứ 2 ở thứ 39 đến 20 tháng 10. Anh xác nhận giúp em đơn này nhá. Ừ, số đơn đó em. Em đã tặng đơn ô B600.0002, cùng 2 quả Senko TS-16, dự kiến giao ngày 20 tháng 10 nhá. Ừ, ok em. Cảm ơn nhá.",
+  "asr_sec": 11.29,
+  "audio_sec": 51.85,
+  "wav_sha1": "92036af08f81",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Hello em, anh vừa nhắn Facebook khỏi quạt sen QTS-16, lấy anh 2 cái nhá. Chào anh Minh, em đối tiếp cuộc trao đổi hôm qua với quạt sen QTS-16 nhé.",
+    "asr_sec": 2.39
+   },
+   {
+    "idx": 2,
+    "text": "Hôm nay giá 590.000 một chiếc, lấy 2 chiếc tổng 1 triệu 180.000. Anh cho em xin địa chỉ giao hàng. Giao 14 Kim Mã, Ba Định, Hà Nội nhà em. Anh trả tiền khi nhận. Linh minh đặt 2 khoa đường xe QTS 16, bộ chiếc 590.000, tiền hàng 1 triệu 180.000, phí giao vọng thành 25.000. Tổng thanh toán khi nhận là 1 triệu 200.000. Giao tuyến 14 Kim Mã, Ba Định.",
+    "asr_sec": 5.21
+   },
+   {
+    "idx": 3,
+    "text": "Hà Nội, dự kiến thứ 2 ở thứ 39 đến 20 tháng 10. Anh xác nhận giúp em đơn này nhá. Ừ, số đơn đó em. Em đã tặng đơn ô B600.0002, cùng 2 quả Senko TS-16, dự kiến giao ngày 20 tháng 10 nhá. Ừ, ok em. Cảm ơn nhá.",
+    "asr_sec": 3.69
+   }
+  ]
+ },
+ "S224": {
+  "text": "Alo em, hôm trước anh hỏi đôi 2 ProSite 41 màu đen, chỗ khác báo rẻ hơn, bên em giảm thêm được không? Dạ anh Nam, em kiểm tra giá hôm nay vẫn là 1 triệu 990 nghìn, hiện chưa có chương trình giảm thêm, anh vẫn được đổi size hoặc màu miễn phí lần đầu trong 7 ngày, nếu giày có nguyên tem, hộp và chưa qua sử dụng, anh lấy đôi 2 ProSite 41 màu đen với giá hôm nay nhá. Ừ, đổi xài miễn phí thế cũng được. Lên đơn giao 50 láng hạ. Đông đa, anh trả tiền khi nhận nha. Anh Nam, em xác nhận đôi giày Trekking High Pro màu đen xài 41 giá 1 triệu 990 nghìn, phí giao nội thành 25 nghìn, tổng 2 triệu 015 nghìn. Em giao đến 50 láng hạ. Đông đa, anh thanh toán khi nhận hàng, dự kiến 1 đến 2 ngày làm việc. Anh xác nhận giúp em đơn này đúng chưa ạ? Ừ, đúng rồi em. Đơn của anh đã tạo thành công. Mạng OD 600.004, tổng thanh toán 1.990.000 khi nhận hàng. Dự kiến ra ngày 27 tháng 10 ạ.",
+  "asr_sec": 12.65,
+  "audio_sec": 56.55,
+  "wav_sha1": "464e2c402e43",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh hỏi đôi 2 ProSite 41 màu đen, chỗ khác báo rẻ hơn, bên em giảm thêm được không? Dạ anh Nam, em kiểm tra giá hôm nay vẫn là 1 triệu 990 nghìn, hiện chưa có chương trình giảm thêm, anh vẫn được đổi size hoặc màu miễn phí lần đầu trong 7 ngày, nếu giày có nguyên tem, hộp và chưa qua sử dụng, anh lấy đôi 2 ProSite 41 màu đen với giá hôm nay nhá.",
+    "asr_sec": 4.89
+   },
+   {
+    "idx": 2,
+    "text": "Ừ, đổi xài miễn phí thế cũng được. Lên đơn giao 50 láng hạ. Đông đa, anh trả tiền khi nhận nha. Anh Nam, em xác nhận đôi giày Trekking High Pro màu đen xài 41 giá 1 triệu 990 nghìn, phí giao nội thành 25 nghìn, tổng 2 triệu 015 nghìn. Em giao đến 50 láng hạ. Đông đa, anh thanh toán khi nhận hàng, dự kiến 1 đến 2 ngày làm việc. Anh xác nhận giúp em đơn này đúng chưa ạ? Ừ, đúng rồi em.",
+    "asr_sec": 5.45
+   },
+   {
+    "idx": 3,
+    "text": "Đơn của anh đã tạo thành công. Mạng OD 600.004, tổng thanh toán 1.990.000 khi nhận hàng. Dự kiến ra ngày 27 tháng 10 ạ.",
+    "asr_sec": 2.31
+   }
+  ]
+ },
+ "S224__n": {
+  "text": "Alo em, hôm trước anh hỏi đuôi 2 ProSite 41 màu đen, chỗ khác báo rẻ hơn, bên em giảm thêm được không? Dạ anh Nam, em kiểm tra giá hôm nay vẫn là 1 triệu 990 nghìn, hiện chưa có chương trình giảm thêm, anh vẫn được đổi size của màu miễn phí lần đầu trong 7 ngày, nếu giày có nguyên tem, hộp phải chưa qua sử dụng, anh lấy đôi 2 ProSite 41 màu đen được giá hôm nay nhé. Ừ, đổi xài miễn phí thế cũng được. Lên đơn giao 50 lãng thả. Đông đa anh trả tiền khi nhận nha. Anh Nam Em xác nhận đôi giày Trekking 2 Pro màu đen size 41 giá 1 triệu 990 nghìn, phí giao nội thành 25 nghìn, tổng 2 triệu 015 nghìn, em giao đến 50 láng hạ. Đống đa, anh thanh toán khi nhận hàng, dự kiến 1 đến 2 ngày làm việc. Anh xác nhận giúp em đơn này đúng chưa ạ? Ừ, đúng rồi em. Đơn của anh đã tạo thành công. Mạng OD 600.004, tổng thanh toán 1.990.000 khi nhận hàng. Dự kiến ra ngoài 27 tháng 10 ạ.",
+  "asr_sec": 15.26,
+  "audio_sec": 56.55,
+  "wav_sha1": "5359e20bb98a",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh hỏi đuôi 2 ProSite 41 màu đen, chỗ khác báo rẻ hơn, bên em giảm thêm được không?",
+    "asr_sec": 2.08
+   },
+   {
+    "idx": 2,
+    "text": "Dạ anh Nam, em kiểm tra giá hôm nay vẫn là 1 triệu 990 nghìn, hiện chưa có chương trình giảm thêm, anh vẫn được đổi size của màu miễn phí lần đầu trong 7 ngày, nếu giày có nguyên tem, hộp phải chưa qua sử dụng, anh lấy đôi 2 ProSite 41 màu đen được giá hôm nay nhé.",
+    "asr_sec": 3.67
+   },
+   {
+    "idx": 3,
+    "text": "Ừ, đổi xài miễn phí thế cũng được. Lên đơn giao 50 lãng thả. Đông đa anh trả tiền khi nhận nha.",
+    "asr_sec": 2.16
+   },
+   {
+    "idx": 4,
+    "text": "Anh Nam",
+    "asr_sec": 1.02
+   },
+   {
+    "idx": 5,
+    "text": "Em xác nhận đôi giày Trekking 2 Pro màu đen size 41 giá 1 triệu 990 nghìn, phí giao nội thành 25 nghìn, tổng 2 triệu 015 nghìn, em giao đến 50 láng hạ. Đống đa, anh thanh toán khi nhận hàng, dự kiến 1 đến 2 ngày làm việc. Anh xác nhận giúp em đơn này đúng chưa ạ? Ừ, đúng rồi em.",
+    "asr_sec": 4.07
+   },
+   {
+    "idx": 6,
+    "text": "Đơn của anh đã tạo thành công. Mạng OD 600.004, tổng thanh toán 1.990.000 khi nhận hàng. Dự kiến ra ngoài 27 tháng 10 ạ.",
+    "asr_sec": 2.25
+   }
+  ]
+ },
+ "S228": {
+  "text": "Alo em, anh nhắn Facebook hỏi ghê trích cô cho bé 2 tuổi. Giờ anh lấy cái đó nha. Còn hàng không em? Anh Đức, mẫu ghế này còn hàng. Giá hôm nay là 4 triệu 990 nghìn và được nguyện phí giao hàng. Anh cho em xin địa chỉ giao đầy đủ nhé. Dạo tới 101 Nguyễn Văn Trỗi, phường 12 Phú Nhận, TP.HCM nhà em, anh chuyển khoản, lên đường cho anh. Anh Đức, em xác nhận được một ghế ngồi ô tô chích cô giá 4 triệu 990 nghìn, giá miễn phí về 100 linh của Nguyễn Văn Trỗi, phường 12 Phú Nhuận, TP.HCM. Anh thanh toán chuyển khoản, dự kiến giao cho 1 đến 2 ngày làm việc. Anh xác nhận giúp em nhé. Ờ, đúng rồi em. Dạ anh Đức, đơn của anh đã được tạo với mã OD600.00012, dự kiến ra ngoài 22 tháng 10 ạ. Ok em, cảm ơn em nha.",
+  "asr_sec": 12.22,
+  "audio_sec": 49.46,
+  "wav_sha1": "748c9944f832",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, anh nhắn Facebook hỏi ghê trích cô cho bé 2 tuổi. Giờ anh lấy cái đó nha. Còn hàng không em? Anh Đức, mẫu ghế này còn hàng. Giá hôm nay là 4 triệu 990 nghìn và được nguyện phí giao hàng. Anh cho em xin địa chỉ giao đầy đủ nhé.",
+    "asr_sec": 3.34
+   },
+   {
+    "idx": 2,
+    "text": "Dạo tới 101 Nguyễn Văn Trỗi, phường 12 Phú Nhận, TP.HCM nhà em, anh chuyển khoản, lên đường cho anh.",
+    "asr_sec": 2.14
+   },
+   {
+    "idx": 3,
+    "text": "Anh Đức, em xác nhận được một ghế ngồi ô tô chích cô giá 4 triệu 990 nghìn, giá miễn phí về 100 linh của Nguyễn Văn Trỗi, phường 12 Phú Nhuận, TP.HCM. Anh thanh toán chuyển khoản, dự kiến giao cho 1 đến 2 ngày làm việc. Anh xác nhận giúp em nhé.",
+    "asr_sec": 3.47
+   },
+   {
+    "idx": 4,
+    "text": "Ờ, đúng rồi em.",
+    "asr_sec": 1.17
+   },
+   {
+    "idx": 5,
+    "text": "Dạ anh Đức, đơn của anh đã được tạo với mã OD600.00012, dự kiến ra ngoài 22 tháng 10 ạ. Ok em, cảm ơn em nha.",
+    "asr_sec": 2.11
+   }
+  ]
+ },
+ "S228__n": {
+  "text": "Alo em, anh nhắn Facebook hỏi ghê trích cô cho bé 2 tuổi, giờ anh lấy cái đó nha, có hàng không em? Anh Đức! Mẫu ghế này còn hàng, giá hôm nay là 4 triệu 990 nghìn và được miệng phí giao hàng. Anh cho em xin địa chỉ giao đầy đủ nhé. Dạo tết 101 miễn văn trỗi, phường 12 Phú Nhận, TP.HCM nhà em, anh chuyển khoản, lên đường cho anh. Anh Đức. Em xác nhận được một ghế ngồi ô tô Chicco giá 4 triệu 990 nghìn, giá miễn phí về 100 linh của Nguyễn Văn Trỗi, phường 12 Phú Nhuận, TP.HCM. Anh thanh toán chuyển khoản, dự kiến giao cho 1-2 ngày làm việc. Anh xác nhận giúp em nhé. Ờ, đúng rồi em ạ. Giờ anh Đức, đơn của anh đã được tạo với mã OD 600.012. Dự kiến ra ngoài 22 tháng 10 ạ. Ok em, cảm ơn em nha.",
+  "asr_sec": 14.43,
+  "audio_sec": 49.46,
+  "wav_sha1": "e92a3846a0c8",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, anh nhắn Facebook hỏi ghê trích cô cho bé 2 tuổi, giờ anh lấy cái đó nha, có hàng không em? Anh Đức!",
+    "asr_sec": 2.12
+   },
+   {
+    "idx": 2,
+    "text": "Mẫu ghế này còn hàng, giá hôm nay là 4 triệu 990 nghìn và được miệng phí giao hàng. Anh cho em xin địa chỉ giao đầy đủ nhé. Dạo tết 101 miễn văn trỗi, phường 12 Phú Nhận, TP.HCM nhà em, anh chuyển khoản, lên đường cho anh.",
+    "asr_sec": 3.98
+   },
+   {
+    "idx": 3,
+    "text": "Anh Đức.",
+    "asr_sec": 1.09
+   },
+   {
+    "idx": 4,
+    "text": "Em xác nhận được một ghế ngồi ô tô Chicco giá 4 triệu 990 nghìn, giá miễn phí về 100 linh của Nguyễn Văn Trỗi, phường 12 Phú Nhuận, TP.HCM.",
+    "asr_sec": 2.71
+   },
+   {
+    "idx": 5,
+    "text": "Anh thanh toán chuyển khoản, dự kiến giao cho 1-2 ngày làm việc. Anh xác nhận giúp em nhé. Ờ, đúng rồi em ạ. Giờ anh Đức, đơn của anh đã được tạo với mã OD 600.012.",
+    "asr_sec": 2.77
+   },
+   {
+    "idx": 6,
+    "text": "Dự kiến ra ngoài 22 tháng 10 ạ. Ok em, cảm ơn em nha.",
+    "asr_sec": 1.76
+   }
+  ]
+ },
+ "S230": {
+  "text": "Alo em, chị nhắn gia lưu hôm trước hỏi combo xp cha S1 với máy hâm phát và 50 túi trữ sữa. Giờ chị gọi chốt nè. Dạ chị Mai, Combo X-Pack trái S1, máy hâm phát và 50 túi giả 4 triệu 790 nghìn, miễn phí giao hàng chị nhé. Chị cho em xin địa chỉ giao hàng đầy đủ ạ. Giao trị 25 Nguyễn Thị Minh Khai, phường Bến Nghé, quận 1, thành phố Hồ Chí Minh nha. Chị trả tiền khi nhận. Dạ chị Mai, em xác nhận combo x-pack chai S1, máy hâm phát và 50 túi chữ sữa, một combo giá 4 triệu 790 nghìn, giao miễn phí về 25 Nguyễn Thị Minh Khai, phường Bến Nghé, quận 1, TP.HCM. Chị thanh toán COD, khu vực nội thành TP.HCM dự kiến giao trong 1-2 ngày làm việc, và đơn COD này shop sẽ gọi xác nhận trước khi giao. Chị đồng ý đúng không ạ? Ừ, đúng rồi em. Dạ đơn của chị đọc OD600007, dự kiến giao ngày 21 tháng 10. Shop sẽ gọi xác nhận đơn COD trước khi giao ạ. Cảm ơn chị Mai. Em chào chị nhé.",
+  "asr_sec": 15.82,
+  "audio_sec": 65.95,
+  "wav_sha1": "4d68a931e224",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, chị nhắn gia lưu hôm trước hỏi combo xp cha S1 với máy hâm phát và 50 túi trữ sữa. Giờ chị gọi chốt nè.",
+    "asr_sec": 2.22
+   },
+   {
+    "idx": 2,
+    "text": "Dạ chị Mai, Combo X-Pack trái S1, máy hâm phát và 50 túi giả 4 triệu 790 nghìn, miễn phí giao hàng chị nhé. Chị cho em xin địa chỉ giao hàng đầy đủ ạ. Giao trị 25 Nguyễn Thị Minh Khai, phường Bến Nghé, quận 1, thành phố Hồ Chí Minh nha. Chị trả tiền khi nhận.",
+    "asr_sec": 4.48
+   },
+   {
+    "idx": 3,
+    "text": "Dạ chị Mai, em xác nhận combo x-pack chai S1, máy hâm phát và 50 túi chữ sữa, một combo giá 4 triệu 790 nghìn, giao miễn phí về 25 Nguyễn Thị Minh Khai, phường Bến Nghé, quận 1, TP.HCM. Chị thanh toán COD, khu vực nội thành TP.HCM dự kiến giao trong 1-2 ngày làm việc, và đơn COD này shop sẽ gọi xác nhận trước khi giao. Chị đồng ý đúng không ạ?",
+    "asr_sec": 5.15
+   },
+   {
+    "idx": 4,
+    "text": "Ừ, đúng rồi em.",
+    "asr_sec": 1.34
+   },
+   {
+    "idx": 5,
+    "text": "Dạ đơn của chị đọc OD600007, dự kiến giao ngày 21 tháng 10. Shop sẽ gọi xác nhận đơn COD trước khi giao ạ. Cảm ơn chị Mai. Em chào chị nhé.",
+    "asr_sec": 2.63
+   }
+  ]
+ },
+ "S230__n": {
+  "text": "Alo em, chị nhắn gia lưu hôm trước hỏi combo XS Cha S1 với máy hâm phát và 50 túi trữ sữa. Giờ chị gọi chốt nè. Dạ chị Mai, Combo Ipec trái F1, máy hâm phát và 50 túi ạ giả 4 triệu 790 nghìn, miễn phí giao hàng chị nhá. Chị cho em xin địa chỉ giao hàng đầy đủ ạ. Giao trị 25 Nguyễn Thị Minh Khai, phường Bến Nghé, quận 1, TP.HCM nha. Chị trả tiền khi nhận. Dạ chị Mai, em xác nhận combo x-pack chai S1, máy hấp phát và 50 túi chữ sữa, một combo giá 4 triệu 790 nghìn, giao miễn phí về 25 Nguyễn Thị Minh Khai, Phường Bến Nghé, quận 1, TP.HCM. Chị thân quán COD, khu vực nội thành TP.HCM dự kiến giao trong 1 đến 2 ngày làm việc, và đơn COD này shop sẽ gọi xác nhận trước khi giao. Chị đồng ý đúng không ạ? Ừ, đúng rồi em. Dạ đơn của chị đọc OD600007 dự kiến giao ngày 21 tháng 10. Sọc sẽ gọi xác nhận đơn COD trước khi giao ạ. Cảm ơn chị Mai. Em chào chị nhé.",
+  "asr_sec": 16.62,
+  "audio_sec": 65.95,
+  "wav_sha1": "e65d2a7a2747",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, chị nhắn gia lưu hôm trước hỏi combo XS Cha S1 với máy hâm phát và 50 túi trữ sữa. Giờ chị gọi chốt nè.",
+    "asr_sec": 2.49
+   },
+   {
+    "idx": 2,
+    "text": "Dạ chị Mai, Combo Ipec trái F1, máy hâm phát và 50 túi ạ giả 4 triệu 790 nghìn, miễn phí giao hàng chị nhá. Chị cho em xin địa chỉ giao hàng đầy đủ ạ.",
+    "asr_sec": 3.01
+   },
+   {
+    "idx": 3,
+    "text": "Giao trị 25 Nguyễn Thị Minh Khai, phường Bến Nghé, quận 1, TP.HCM nha. Chị trả tiền khi nhận.",
+    "asr_sec": 2.35
+   },
+   {
+    "idx": 4,
+    "text": "Dạ chị Mai, em xác nhận combo x-pack chai S1, máy hấp phát và 50 túi chữ sữa, một combo giá 4 triệu 790 nghìn, giao miễn phí về 25 Nguyễn Thị Minh Khai, Phường Bến Nghé, quận 1, TP.HCM. Chị thân quán COD, khu vực nội thành TP.HCM dự kiến giao trong 1 đến 2 ngày làm việc, và đơn COD này shop sẽ gọi xác nhận trước khi giao. Chị đồng ý đúng không ạ?",
+    "asr_sec": 4.88
+   },
+   {
+    "idx": 5,
+    "text": "Ừ, đúng rồi em.",
+    "asr_sec": 1.16
+   },
+   {
+    "idx": 6,
+    "text": "Dạ đơn của chị đọc OD600007 dự kiến giao ngày 21 tháng 10. Sọc sẽ gọi xác nhận đơn COD trước khi giao ạ. Cảm ơn chị Mai. Em chào chị nhé.",
+    "asr_sec": 2.73
+   }
+  ]
+ },
+ "S234": {
+  "text": "Alo em, hôm trước anh hỏi mang lọc AirPure X hoặc AirPure Y đó. Giờ anh muốn lấy hai cậy. Còn hàng không em? Dạ còn hàng anh nhé. Màng lọc APX hoặc APY giá hôm nay 690.000 mỗi cái, 2 cái tổng 1 triệu 380.000. Anh lấy 2 cái chưa? Ừm, lệ hái cải. Giáo tạm trấn hướng đạo, phương phụ hội. Khuệ ánh trà tiêm khi nhầm nhé. Em xác nhận đơn gồm 2 mảng lọc APAX hoặc APAE, 690.000 mỗi cái, tiền hàng 1 triệu 380.000 và phí giao liên tỉnh 35.000, tổng thanh toán 1 triệu 415.000 khi nhận. Giao đền 8 Trân Hưng Đạo, Phường Phú Hội, Huế dự kiến trong 2 đến 4 ngày làm việc. Anh xác nhận giúp em nhé. Đúng rồi em, lên đường giúp anh nhé. Đơn của anh đã tạo thành công. Mã đơn OD 600.013, dự kiến ra ngày 24 tháng 10 ạ. Cảm ơn em nhé.",
+  "asr_sec": 13.62,
+  "audio_sec": 55.93,
+  "wav_sha1": "9e1516b50ac9",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh hỏi mang lọc AirPure X hoặc AirPure Y đó. Giờ anh muốn lấy hai cậy. Còn hàng không em?",
+    "asr_sec": 2.07
+   },
+   {
+    "idx": 2,
+    "text": "Dạ còn hàng anh nhé. Màng lọc APX hoặc APY giá hôm nay 690.000 mỗi cái, 2 cái tổng 1 triệu 380.000. Anh lấy 2 cái chưa?",
+    "asr_sec": 2.35
+   },
+   {
+    "idx": 3,
+    "text": "Ừm, lệ hái cải. Giáo tạm trấn hướng đạo, phương phụ hội. Khuệ ánh trà tiêm khi nhầm nhé.",
+    "asr_sec": 2.46
+   },
+   {
+    "idx": 4,
+    "text": "Em xác nhận đơn gồm 2 mảng lọc APAX hoặc APAE, 690.000 mỗi cái, tiền hàng 1 triệu 380.000 và phí giao liên tỉnh 35.000, tổng thanh toán 1 triệu 415.000 khi nhận. Giao đền 8 Trân Hưng Đạo, Phường Phú Hội, Huế dự kiến trong 2 đến 4 ngày làm việc. Anh xác nhận giúp em nhé. Đúng rồi em, lên đường giúp anh nhé.",
+    "asr_sec": 4.59
+   },
+   {
+    "idx": 5,
+    "text": "Đơn của anh đã tạo thành công. Mã đơn OD 600.013, dự kiến ra ngày 24 tháng 10 ạ. Cảm ơn em nhé.",
+    "asr_sec": 2.16
+   }
+  ]
+ },
+ "S234__n": {
+  "text": "Hello em, hôn trưởng anh hỏi mang lọc AirPure X hoặc AirPure Y đỏ. Giờ anh muộn là 2 cái, còn hàm không em? Dạ còn hàm anh nha. Bằng lọc AirPure X hoặc AirPure Y giá hôm nay 690 nghìn mỗi cái, 2 cái tổng 1 triệu 380 nghìn. Anh lấy 2 cái chưa? Về 2 cái, giáo tạm chân hướng đạo, phương phụ hội. Hãy hãnh trả tiền khi nhầm nhé. Anh xác nhận đơn gồm 2 mạng đọc APA hoặc APAE, 690.000 một cái, tiền hàng 1.380.000 và phí giao lên tỉnh 35.000, tổng thanh toán 1.415.000 khi nhận, giao đỉnh 8 chân hướng đạo, phùng phú hội với dự kiến trong 2 đường đối mai làm việc. Anh xác nhận giúp em nhé. Đúng rồi em, lên đơn giúp anh nhé. Đơn của anh đã tạo thành công. Má đơn O'Day 600.013, dự kiến ra ngoài 24 tháng 10. Cảm ơn em nhé.",
+  "asr_sec": 12.14,
+  "audio_sec": 55.93,
+  "wav_sha1": "0cb4c036f94d",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Hello em, hôn trưởng anh hỏi mang lọc AirPure X hoặc AirPure Y đỏ. Giờ anh muộn là 2 cái, còn hàm không em? Dạ còn hàm anh nha. Bằng lọc AirPure X hoặc AirPure Y giá hôm nay 690 nghìn mỗi cái, 2 cái tổng 1 triệu 380 nghìn. Anh lấy 2 cái chưa? Về 2 cái, giáo tạm chân hướng đạo, phương phụ hội.",
+    "asr_sec": 4.56
+   },
+   {
+    "idx": 2,
+    "text": "Hãy hãnh trả tiền khi nhầm nhé. Anh xác nhận đơn gồm 2 mạng đọc APA hoặc APAE, 690.000 một cái, tiền hàng 1.380.000 và phí giao lên tỉnh 35.000, tổng thanh toán 1.415.000 khi nhận, giao đỉnh 8 chân hướng đạo, phùng phú hội với dự kiến trong 2 đường đối mai làm việc. Anh xác nhận giúp em nhé. Đúng rồi em, lên đơn giúp anh nhé. Đơn của anh đã tạo thành công.",
+    "asr_sec": 5.64
+   },
+   {
+    "idx": 3,
+    "text": "Má đơn O'Day 600.013, dự kiến ra ngoài 24 tháng 10. Cảm ơn em nhé.",
+    "asr_sec": 1.94
+   }
+  ]
+ },
+ "S238": {
+  "text": "Alo, chị nhắn gia lô hỏi x-test cha S một hôm trước. Giờ chị gọi lấy máy nè. Dạ chị Hạnh. Máy này hôm nay còn hàng. Giá 4 triệu 290 nghìn và được miễn phí giao hàng. Quả túi chữ sữa của chương trình trước không còn áp dụng ạ. Chị cho em xin địa chỉ giao hàng đầy đủ nhá. Giao 30 Phan Đăng Lưu, phường 3, Bình Thạnh, thành phố Hồ Chí Minh, chỉ thanh toán khi nhận nha em. Nghe em đọc loại đơn. Một máy hút sữa điện đôi X-Pec Tra S một giá 4 triệu 290 nghìn. Giao miễn phí đến 30 Phan Đăng Lưu, phường 3, Bình Thạnh, thành phố Hồ Chí Minh, chỉ thanh toán khi nhận hàng. Dự kiến giao trong 1 đến 2 ngày làm việc. Đơn COD trên 2 triệu, shop sẽ gọi xác nhận trước khi giao. Thông tin vậy đúng chưa ạ? Ừ đúng rồi em. Đơn của chị đã được tạo, mã OD 600.011, dự kiến giao ngày 21 tháng 10. Vì chị chọn COD và đơn trên 2 triệu, shop sẽ gọi xác nhận trước khi giao ạ. Ok em, cảm ơn em nha. Chị chào em.",
+  "asr_sec": 14.99,
+  "audio_sec": 61.87,
+  "wav_sha1": "fd0fa6bb9a7c",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo, chị nhắn gia lô hỏi x-test cha S một hôm trước. Giờ chị gọi lấy máy nè. Dạ chị Hạnh. Máy này hôm nay còn hàng. Giá 4 triệu 290 nghìn và được miễn phí giao hàng. Quả túi chữ sữa của chương trình trước không còn áp dụng ạ. Chị cho em xin địa chỉ giao hàng đầy đủ nhá.",
+    "asr_sec": 4.14
+   },
+   {
+    "idx": 2,
+    "text": "Giao 30 Phan Đăng Lưu, phường 3, Bình Thạnh, thành phố Hồ Chí Minh, chỉ thanh toán khi nhận nha em. Nghe em đọc loại đơn. Một máy hút sữa điện đôi X-Pec Tra S một giá 4 triệu 290 nghìn. Giao miễn phí đến 30 Phan Đăng Lưu, phường 3, Bình Thạnh, thành phố Hồ Chí Minh, chỉ thanh toán khi nhận hàng. Dự kiến giao trong 1 đến 2 ngày làm việc. Đơn COD trên 2 triệu, shop sẽ gọi xác nhận trước khi giao. Thông tin vậy đúng chưa ạ?",
+    "asr_sec": 6.05
+   },
+   {
+    "idx": 3,
+    "text": "Ừ đúng rồi em.",
+    "asr_sec": 1.33
+   },
+   {
+    "idx": 4,
+    "text": "Đơn của chị đã được tạo, mã OD 600.011, dự kiến giao ngày 21 tháng 10. Vì chị chọn COD và đơn trên 2 triệu, shop sẽ gọi xác nhận trước khi giao ạ. Ok em, cảm ơn em nha. Chị chào em.",
+    "asr_sec": 3.47
+   }
+  ]
+ },
+ "S238__n": {
+  "text": "Alo, chị nhắn gia lô hỏi x-test cha Ad một hôm trước. Giờ chị gọi lấy máy nè. Dạ chị Hạnh, máy này hôm nay còn hàng. Giá 4 triệu 290 nghìn và được miễn phí giao hàng, quả túi chữ sữa của chương trình trước không còn áp dụng ạ. Chị cho em xin địa chỉ giao hàng đầy đủ nhá. Giao 30 Phan Đăng Lưu, Phường 3, Bình Thạnh, TP.HCM chỉ thanh toán khi nhận nhà em. Em đọc loại đơn. Một máy hút sữa điện đôi x-pack trai S1 giá 4.290.000, ra miễn phí đến 30 fan đăng lưu, phường 3, Bình Thạnh, TP.HCM. chỉ thanh toán khi nhận hàng. Dự kiến giao trong 1 đến 2 ngày làm việc. Đứng COD trên 2 triệu, Shop sẽ gọi xác nhận trước khi giao. Thông tin vậy đúng chưa ạ? Ừ đúng rồi em. Lơn của chị đã được tạo và OD 60000011. Dự kiến sau ngày 21 tháng 10, Vì chị chọn COD và đơn trên 2 triệu. Shop sẽ gọi xác nhận trước khi giao ạ. Ok em. Cảm ơn em nha. Chị chào em.",
+  "asr_sec": 21.68,
+  "audio_sec": 61.87,
+  "wav_sha1": "f826cd98a15c",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo, chị nhắn gia lô hỏi x-test cha Ad một hôm trước. Giờ chị gọi lấy máy nè. Dạ chị Hạnh, máy này hôm nay còn hàng. Giá 4 triệu 290 nghìn và được miễn phí giao hàng, quả túi chữ sữa của chương trình trước không còn áp dụng ạ.",
+    "asr_sec": 4.19
+   },
+   {
+    "idx": 2,
+    "text": "Chị cho em xin địa chỉ giao hàng đầy đủ nhá.",
+    "asr_sec": 1.71
+   },
+   {
+    "idx": 3,
+    "text": "Giao 30 Phan Đăng Lưu, Phường 3, Bình Thạnh, TP.HCM chỉ thanh toán khi nhận nhà em.",
+    "asr_sec": 2.0
+   },
+   {
+    "idx": 4,
+    "text": "Em đọc loại đơn.",
+    "asr_sec": 1.32
+   },
+   {
+    "idx": 5,
+    "text": "Một máy hút sữa điện đôi x-pack trai S1 giá 4.290.000, ra miễn phí đến 30 fan đăng lưu, phường 3, Bình Thạnh, TP.HCM.",
+    "asr_sec": 2.49
+   },
+   {
+    "idx": 6,
+    "text": "chỉ thanh toán khi nhận hàng.",
+    "asr_sec": 1.22
+   },
+   {
+    "idx": 7,
+    "text": "Dự kiến giao trong 1 đến 2 ngày làm việc.",
+    "asr_sec": 1.35
+   },
+   {
+    "idx": 8,
+    "text": "Đứng COD trên 2 triệu, Shop sẽ gọi xác nhận trước khi giao. Thông tin vậy đúng chưa ạ? Ừ đúng rồi em.",
+    "asr_sec": 2.22
+   },
+   {
+    "idx": 9,
+    "text": "Lơn của chị đã được tạo và OD 60000011.",
+    "asr_sec": 1.33
+   },
+   {
+    "idx": 10,
+    "text": "Dự kiến sau ngày 21 tháng 10,",
+    "asr_sec": 1.31
+   },
+   {
+    "idx": 11,
+    "text": "Vì chị chọn COD và đơn trên 2 triệu. Shop sẽ gọi xác nhận trước khi giao ạ. Ok em. Cảm ơn em nha. Chị chào em.",
+    "asr_sec": 2.54
+   }
+  ]
+ },
+ "S241": {
+  "text": "Alo em, Sunlight 2 Pro size 43 màu xám, chân anh hơi tỏ, nghe nói đang giảm 10% thì còn bao nhiêu? Anh Sơn, giá hôm nay của ZoomLite 2 Pro Size 43 màu sám là 1 triệu 740 nghìn, ưu đãi 10% không áp dụng cho size 43, còn chương trình giảm riêng của mẫu này đã hết hạng rồi ạ. Chỗ khác anh thấy rẻ hơn, bên em giảm thêm được không? Không giảm thì có quà gì kèm không? Sai 43 hiện không áp dụng ưu đãi giảm 10%, và giá hôm nay là 1 triệu 740 nghìn. Hiện không có quà tặng kèm, nhưng giày được đổi trả trong 7 ngày nếu đáp ứng điều kiện của shop. Anh lấy đô này với giá hôm nay không à? Đổi trả bảy ngày cũng được, nhưng bên kia vẫn rẻ hơn, anh xem thêm đã nhé. Dạ anh cứ xem thêm ạ, anh tiện để em gọi lại ngày nào, không giờ nào. Ngoài tầm 3 giờ chiều gọi anh nhé. Chào em.",
+  "asr_sec": 16.47,
+  "audio_sec": 50.16,
+  "wav_sha1": "fc6e2ff4d0f8",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, Sunlight 2 Pro size 43 màu xám, chân anh hơi tỏ, nghe nói đang giảm 10% thì còn bao nhiêu?",
+    "asr_sec": 2.14
+   },
+   {
+    "idx": 2,
+    "text": "Anh Sơn, giá hôm nay của ZoomLite 2 Pro Size 43 màu sám là 1 triệu 740 nghìn, ưu đãi 10% không áp dụng cho size 43, còn chương trình giảm riêng của mẫu này đã hết hạng rồi ạ.",
+    "asr_sec": 3.48
+   },
+   {
+    "idx": 3,
+    "text": "Chỗ khác anh thấy rẻ hơn, bên em giảm thêm được không? Không giảm thì có quà gì kèm không?",
+    "asr_sec": 2.21
+   },
+   {
+    "idx": 4,
+    "text": "Sai 43 hiện không áp dụng ưu đãi giảm 10%, và giá hôm nay là 1 triệu 740 nghìn. Hiện không có quà tặng kèm, nhưng giày được đổi trả trong 7 ngày nếu đáp ứng điều kiện của shop. Anh lấy đô này với giá hôm nay không à?",
+    "asr_sec": 3.85
+   },
+   {
+    "idx": 5,
+    "text": "Đổi trả bảy ngày cũng được, nhưng bên kia vẫn rẻ hơn, anh xem thêm đã nhé. Dạ anh cứ xem thêm ạ, anh tiện để em gọi lại ngày nào, không giờ nào.",
+    "asr_sec": 3.09
+   },
+   {
+    "idx": 6,
+    "text": "Ngoài tầm 3 giờ chiều gọi anh nhé. Chào em.",
+    "asr_sec": 1.69
+   }
+  ]
+ },
+ "S241__n": {
+  "text": "Alo em, Sunlight 2 Pro size 43 màu xám, chân anh hơi tỏ, nghe nói đang giảm 10% thì còn bao nhiêu? Anh Sơn, giá hôm nay của Sunlight 2 Pro size 43 màu xám là 1 triệu 740 nghìn. Yêu đãi 10% không áp dụng cho size 43. Còn chương trình giảm riêng của mẫu này đã hết hạng rồi ạ. Đâu khác anh thấy rẻ hơn. Bên em giảm thêm được không? Không giảm thì có quà gì kèm không? Size 43 hiện không áp dụng yêu đãi giảm 10%. Và giá hôm nay là 1 triệu 740 nghìn. Hiện không có quà tặng kèm. Nhưng giày được đổi trả trong 7 ngày, nhiều đáp ứng điều kiện của shop. Anh lấy đô này với giá hôm nay không à? Đổi trả 7 ngày cũng được. Nhưng bên kia vẫn rẻ hơn. Anh xem thêm đã nhé. Dạ anh cứ xem thêm hạn, anh tiện để em gọi lại ngày nào, không giờ nào. Mai tầm 3 giờ chiều gọi anh nhé. Chào em.",
+  "asr_sec": 12.17,
+  "audio_sec": 50.16,
+  "wav_sha1": "8981eae2756f",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, Sunlight 2 Pro size 43 màu xám, chân anh hơi tỏ, nghe nói đang giảm 10% thì còn bao nhiêu? Anh Sơn, giá hôm nay của Sunlight 2 Pro size 43 màu xám là 1 triệu 740 nghìn.",
+    "asr_sec": 2.65
+   },
+   {
+    "idx": 2,
+    "text": "Yêu đãi 10% không áp dụng cho size 43. Còn chương trình giảm riêng của mẫu này đã hết hạng rồi ạ. Đâu khác anh thấy rẻ hơn. Bên em giảm thêm được không? Không giảm thì có quà gì kèm không? Size 43 hiện không áp dụng yêu đãi giảm 10%. Và giá hôm nay là 1 triệu 740 nghìn. Hiện không có quà tặng kèm.",
+    "asr_sec": 4.46
+   },
+   {
+    "idx": 3,
+    "text": "Nhưng giày được đổi trả trong 7 ngày, nhiều đáp ứng điều kiện của shop. Anh lấy đô này với giá hôm nay không à?",
+    "asr_sec": 2.08
+   },
+   {
+    "idx": 4,
+    "text": "Đổi trả 7 ngày cũng được. Nhưng bên kia vẫn rẻ hơn. Anh xem thêm đã nhé. Dạ anh cứ xem thêm hạn, anh tiện để em gọi lại ngày nào, không giờ nào. Mai tầm 3 giờ chiều gọi anh nhé. Chào em.",
+    "asr_sec": 2.98
+   }
+  ]
+ },
+ "S261": {
+  "text": "À lâu em, hôm trước thì hỏi mấy tiệc trung mô ác bé bế đó, chỉ ban với ông xà rồi. Mấy con hàng không em? Dạ chị Diệp, máy tiết chủ Moaz Bebe hiện còn hàng ạ. Chị muốn em kiểm tra giá hôm nay cho mình không ạ? Ừm, em kiểm tra giả hôm nay giúp gì nhé? Dạ chị Diệp, giá hôm nay là 1 triệu 890 nghìn, máy đang được miễn phí giao hàng và bảo hành 12 tháng ạ. Chị lấy máy này luôn không ạ? Ừm, chỉ lấy một cái, giáo tả một ít khiêm, thanh khê đa nặng, chỉ trả tiền khi nhận nha. Em xác nhận đơn gồm một máy tiệt chủng xe khô Moaz Be, giá 1 triệu 890 nghìn, giao miễn phí đến 8 ông ít khiêng, Thanh Khê, Đà Nẵng, thanh toán khi nhận hàng, dự kiến giao trong 1 đến 2 ngày làm việc ạ. Chị xác nhận giúp em để em tạo đơn nhé. Ừm, em tạo đơn giúp gì nhé? Đơn của chị đã tạo thành công, mã đơn là OD60000013, dự kiến giao ngày 24 tháng 10 ạ. Ừm, chị biết rồi. Cảm ơn em nhé, chị trao em.",
+  "asr_sec": 16.03,
+  "audio_sec": 60.08,
+  "wav_sha1": "8b61ce046918",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "À lâu em, hôm trước thì hỏi mấy tiệc trung mô ác bé bế đó, chỉ ban với ông xà rồi. Mấy con hàng không em?",
+    "asr_sec": 2.28
+   },
+   {
+    "idx": 2,
+    "text": "Dạ chị Diệp, máy tiết chủ Moaz Bebe hiện còn hàng ạ. Chị muốn em kiểm tra giá hôm nay cho mình không ạ?",
+    "asr_sec": 2.13
+   },
+   {
+    "idx": 3,
+    "text": "Ừm, em kiểm tra giả hôm nay giúp gì nhé? Dạ chị Diệp, giá hôm nay là 1 triệu 890 nghìn, máy đang được miễn phí giao hàng và bảo hành 12 tháng ạ. Chị lấy máy này luôn không ạ?",
+    "asr_sec": 3.24
+   },
+   {
+    "idx": 4,
+    "text": "Ừm, chỉ lấy một cái, giáo tả một ít khiêm, thanh khê đa nặng, chỉ trả tiền khi nhận nha.",
+    "asr_sec": 2.14
+   },
+   {
+    "idx": 5,
+    "text": "Em xác nhận đơn gồm một máy tiệt chủng xe khô Moaz Be, giá 1 triệu 890 nghìn, giao miễn phí đến 8 ông ít khiêng, Thanh Khê, Đà Nẵng, thanh toán khi nhận hàng, dự kiến giao trong 1 đến 2 ngày làm việc ạ. Chị xác nhận giúp em để em tạo đơn nhé. Ừm, em tạo đơn giúp gì nhé? Đơn của chị đã tạo thành công, mã đơn là OD60000013, dự kiến giao ngày 24 tháng 10 ạ. Ừm, chị biết rồi. Cảm ơn em nhé, chị trao em.",
+    "asr_sec": 6.25
+   }
+  ]
+ },
+ "S261__n": {
+  "text": "À lâu em, hôm trước thì hỏi mấy tiệc trung mô ạc bé bế đó, chỉ ban với ống xà rồi. Mấy con hàng không em? Dạ chị Diệp, máy tiết chủ Moaz Bebe hiện còn hàng ạ. Chị muốn em kiểm tra giá hôm nay cho mình không ạ? Ừ, em kiểm tra giả hôm nay giúp chị nhé. Dạ chị Diệp, giá hôm nay là 1 triệu 890 nghìn, máy đang được miễn phí giao hàng và bảo hành 12 tháng ạ. Chị lấy máy này luôn không ạ? Ừm, chỉ lấy một cái, giáo tả một ít khiêm, thanh khê, đa nặng, chỉ trả tiền thì nhận nha. Em xác nhận đơn gồm một máy tiệt chủng xe khô Moaz Be, giá 1 triệu 890 nghìn, giao miễn phí đến 8 ông Hích Khiêm, Thanh Khê, Đà Nẵng, thanh toán khi nhận hàng, dự kiến giao trong 1 đến 2 ngày làm việc ạ. Chị xác nhận giúp em để em tạo đơn nhé. Ừm, em tào đỡ một chút gì nha. Đơn của chị đã tạo thành công, mã đơn là OD60000013, dự kiến sau ngày 24 tháng 10 ạ. Uhm, chị biết rồi. Cảm ơn em nhé, chị chào em.",
+  "asr_sec": 19.8,
+  "audio_sec": 60.08,
+  "wav_sha1": "2b3cc41b9b38",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "À lâu em, hôm trước thì hỏi mấy tiệc trung mô ạc bé bế đó, chỉ ban với ống xà rồi. Mấy con hàng không em?",
+    "asr_sec": 2.16
+   },
+   {
+    "idx": 2,
+    "text": "Dạ chị Diệp, máy tiết chủ Moaz Bebe hiện còn hàng ạ. Chị muốn em kiểm tra giá hôm nay cho mình không ạ?",
+    "asr_sec": 2.22
+   },
+   {
+    "idx": 3,
+    "text": "Ừ, em kiểm tra giả hôm nay giúp chị nhé.",
+    "asr_sec": 1.54
+   },
+   {
+    "idx": 4,
+    "text": "Dạ chị Diệp, giá hôm nay là 1 triệu 890 nghìn, máy đang được miễn phí giao hàng và bảo hành 12 tháng ạ. Chị lấy máy này luôn không ạ?",
+    "asr_sec": 2.45
+   },
+   {
+    "idx": 5,
+    "text": "Ừm, chỉ lấy một cái, giáo tả một ít khiêm, thanh khê, đa nặng, chỉ trả tiền thì nhận nha.",
+    "asr_sec": 2.18
+   },
+   {
+    "idx": 6,
+    "text": "Em xác nhận đơn gồm một máy tiệt chủng xe khô Moaz Be, giá 1 triệu 890 nghìn, giao miễn phí đến 8 ông Hích Khiêm, Thanh Khê, Đà Nẵng, thanh toán khi nhận hàng, dự kiến giao trong 1 đến 2 ngày làm việc ạ. Chị xác nhận giúp em để em tạo đơn nhé.",
+    "asr_sec": 4.11
+   },
+   {
+    "idx": 7,
+    "text": "Ừm, em tào đỡ một chút gì nha.",
+    "asr_sec": 1.48
+   },
+   {
+    "idx": 8,
+    "text": "Đơn của chị đã tạo thành công, mã đơn là OD60000013, dự kiến sau ngày 24 tháng 10 ạ.",
+    "asr_sec": 1.97
+   },
+   {
+    "idx": 9,
+    "text": "Uhm, chị biết rồi. Cảm ơn em nhé, chị chào em.",
+    "asr_sec": 1.7
+   }
+  ]
+ },
+ "S265": {
+  "text": "Alo em, hôm trước chị có hỏi áo phao lông vũ um ly đó. Ông xã đồng ý rồi nên chị gọi lại nè. Chị Thảo gọi lại đúng hẹn rồi ạ. Mình tiếp tục áo um ly size màu đen nhé. Chị cho em xin địa chỉ giao hàng ạ. Ừ, hôm trước chị nói rồi mà. Chị lấy nha, giao 41 Nguyễn Trãi, phường 7, quận 5, thành phố Hồ Chí Minh. Chị trả tiền khi nhận. Chị Thảo, em xác nhận áo phao lông vu only size màu đen, một chiếc, giá 1 triệu 490 nghìn, phí giao nội thành 25 nghìn, tổng thanh toán 1 triệu 515 nghìn. Giao đến 41 Nguyễn Trãi, phường 7, quận 5, TP.HCM. Chị thanh toán khi nhận, dự kiến thứ 3 27 tháng 10 giao tới. Chị xác nhận giúp em nhé. Ừ, chị xác nhận nha. Đơn áo Umly của chị đã tạo thành công, mạng OD600001 ạ. Em xin lỗi, hệ thống xác nhận tổng đơn là 1 triệu 490 nghìn, dự kiến giao thứ 3 27 tháng 10. Cô kể em, cảm ơn em nha.",
+  "asr_sec": 14.96,
+  "audio_sec": 61.45,
+  "wav_sha1": "4a61e90484cc",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước chị có hỏi áo phao lông vũ um ly đó. Ông xã đồng ý rồi nên chị gọi lại nè. Chị Thảo gọi lại đúng hẹn rồi ạ. Mình tiếp tục áo um ly size màu đen nhé. Chị cho em xin địa chỉ giao hàng ạ.",
+    "asr_sec": 3.82
+   },
+   {
+    "idx": 2,
+    "text": "Ừ, hôm trước chị nói rồi mà. Chị lấy nha, giao 41 Nguyễn Trãi, phường 7, quận 5, thành phố Hồ Chí Minh. Chị trả tiền khi nhận.",
+    "asr_sec": 2.68
+   },
+   {
+    "idx": 3,
+    "text": "Chị Thảo, em xác nhận áo phao lông vu only size màu đen, một chiếc, giá 1 triệu 490 nghìn, phí giao nội thành 25 nghìn, tổng thanh toán 1 triệu 515 nghìn. Giao đến 41 Nguyễn Trãi, phường 7, quận 5, TP.HCM. Chị thanh toán khi nhận, dự kiến thứ 3 27 tháng 10 giao tới. Chị xác nhận giúp em nhé.",
+    "asr_sec": 4.71
+   },
+   {
+    "idx": 4,
+    "text": "Ừ, chị xác nhận nha. Đơn áo Umly của chị đã tạo thành công, mạng OD600001 ạ. Em xin lỗi, hệ thống xác nhận tổng đơn là 1 triệu 490 nghìn, dự kiến giao thứ 3 27 tháng 10. Cô kể em, cảm ơn em nha.",
+    "asr_sec": 3.74
+   }
+  ]
+ },
+ "S265__n": {
+  "text": "Alo em, hôm trước chị có hỏi áo phao lông vũ um ly đó. Ông xã đồng ý rồi nên chị gọi lại nè. Chị Thảo gọi lại đúng hết rồi ạ. Mình tiếp tục áo um ly size màu đen nhé. Chị cho em xin địa chỉ giao hàng ạ. Ừ, hôm trước chị nói rồi mà. Chị lấy nha, giao 41 Nguyễn Trãi, phường 7, quận 5, thành phố Hồ Chí Minh. Chị trả tiền khi nhận. Chị Thảo, em xác nhận áo phao lông vũ only size màu đen, một chiếc, giá 1 triệu 490 nghìn, phí giao nội thành 25 nghìn, tổng thành toán 1 triệu 515 nghìn. Giao đến 41 Nguyễn Trãi, phường 7, quận 5, TP.HCM. Chị thanh toán khi nhận, dự kiến thứ 3 27 tháng 10 giao tới. Chị xác nhận giúp em nhé. Ừ, chị xác nhận nha. Đơn áo Umly của chị đã tạo thành công, mạng OD600001 ạ. Em xin lỗi, hệ thống xác nhận tổng đơn là 1 triệu 490.000, dự kiến giao thứ 3 27 tháng 10. Cô kìa em, cảm ơn em nha.",
+  "asr_sec": 15.33,
+  "audio_sec": 61.45,
+  "wav_sha1": "6151f4747145",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước chị có hỏi áo phao lông vũ um ly đó. Ông xã đồng ý rồi nên chị gọi lại nè. Chị Thảo gọi lại đúng hết rồi ạ. Mình tiếp tục áo um ly size màu đen nhé. Chị cho em xin địa chỉ giao hàng ạ.",
+    "asr_sec": 3.51
+   },
+   {
+    "idx": 2,
+    "text": "Ừ, hôm trước chị nói rồi mà. Chị lấy nha, giao 41 Nguyễn Trãi, phường 7, quận 5, thành phố Hồ Chí Minh. Chị trả tiền khi nhận.",
+    "asr_sec": 2.5
+   },
+   {
+    "idx": 3,
+    "text": "Chị Thảo, em xác nhận áo phao lông vũ only size màu đen, một chiếc, giá 1 triệu 490 nghìn, phí giao nội thành 25 nghìn, tổng thành toán 1 triệu 515 nghìn. Giao đến 41 Nguyễn Trãi, phường 7, quận 5, TP.HCM. Chị thanh toán khi nhận, dự kiến thứ 3 27 tháng 10 giao tới. Chị xác nhận giúp em nhé.",
+    "asr_sec": 4.48
+   },
+   {
+    "idx": 4,
+    "text": "Ừ, chị xác nhận nha. Đơn áo Umly của chị đã tạo thành công, mạng OD600001 ạ. Em xin lỗi, hệ thống xác nhận tổng đơn là 1 triệu 490.000, dự kiến giao thứ 3 27 tháng 10.",
+    "asr_sec": 3.25
+   },
+   {
+    "idx": 5,
+    "text": "Cô kìa em, cảm ơn em nha.",
+    "asr_sec": 1.58
+   }
+  ]
+ },
+ "S269": {
+  "text": "Alo em, hôm trước chị hỏi nôi Philips 6,2 lít đỏ. Ông xà đồng ý rồi. Hôm nay còn hàng không em? Dạ chị Yến. Nôi Philips 6,2 lít hôm nay còn hàng ạ. Chị muốn em kiểm tra giá hôm nay và hỗ trợ lên đơn luôn không ạ? Ừ, em kiểm tra giá hôm nay giúp chị nhé. Nồi Philips 6,2 lít hôm nay vẫn 3 triệu 990 nghìn, miễn phí giao hàng và bảo hành 12 tháng ạ. Chị chốt nồi này luôn nhá. Anh xác nhận đơn nổi trên Philips 6,2 lit. Một cái, giá 3 triệu 990 nghìn. Giao miễn phí đến 18 Hùng Vương, Phường Phú Nhuận, Huế, chị thành toán COD khi nhận hàng. Việc tiến giao trong 2 đến 4 ngày làm việc. Chị xác nhận giúp em nhé. Ờ, đúng rồi em. Dạ chị Yến, đơn nồi Philips 6,2L của chị đã được tạo. Mã đơn OD 600.000.003. Dự kiến giao ngày 24 tháng 10. Shop sẽ gọi xác nhận trước khi giao vì chị chọn xe OD.",
+  "asr_sec": 13.15,
+  "audio_sec": 62.24,
+  "wav_sha1": "f02b64ec10e6",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước chị hỏi nôi Philips 6,2 lít đỏ. Ông xà đồng ý rồi. Hôm nay còn hàng không em? Dạ chị Yến. Nôi Philips 6,2 lít hôm nay còn hàng ạ. Chị muốn em kiểm tra giá hôm nay và hỗ trợ lên đơn luôn không ạ? Ừ, em kiểm tra giá hôm nay giúp chị nhé.",
+    "asr_sec": 4.07
+   },
+   {
+    "idx": 2,
+    "text": "Nồi Philips 6,2 lít hôm nay vẫn 3 triệu 990 nghìn, miễn phí giao hàng và bảo hành 12 tháng ạ. Chị chốt nồi này luôn nhá.",
+    "asr_sec": 2.28
+   },
+   {
+    "idx": 3,
+    "text": "Anh xác nhận đơn nổi trên Philips 6,2 lit. Một cái, giá 3 triệu 990 nghìn. Giao miễn phí đến 18 Hùng Vương, Phường Phú Nhuận, Huế, chị thành toán COD khi nhận hàng. Việc tiến giao trong 2 đến 4 ngày làm việc. Chị xác nhận giúp em nhé.",
+    "asr_sec": 3.52
+   },
+   {
+    "idx": 4,
+    "text": "Ờ, đúng rồi em. Dạ chị Yến, đơn nồi Philips 6,2L của chị đã được tạo. Mã đơn OD 600.000.003. Dự kiến giao ngày 24 tháng 10. Shop sẽ gọi xác nhận trước khi giao vì chị chọn xe OD.",
+    "asr_sec": 3.27
+   }
+  ]
+ },
+ "S269__n": {
+  "text": "Alo em, hôm trước chỉ hỏi nuôi Philips 6,2 liệt đỏ. Ông xà đông ý rồi. Hôm nay con hàng không em? Dạ chị Yến, nồi Philips 6,2 lít hôm nay còn hàng ạ. Chị muốn em kiểm tra giá hôm nay và hỗ trợ lên đơn luôn không ạ? Ừ, em kiểm tra giảng hôm nay giúp chị nha. Nồi Philips 6,2 lít hôm nay vẫn 3 triệu 990 nghìn. Điện phí giao hàng và bảo hành 12 tháng ạ. Chị chốt nồi lại luôn nhé. Uhm, thì lại một cái. Giao tợi 18 Hùng Vương, Phương Phụ Nhuận, Huệ chỉ trả tiền khi nhận em nhé. Anh xác nhận đơn nổi trên Philips 6,2 lit. Một cái giá 3 triệu 990 nghìn. Giao miệng phí đến 18 Hùng Vương, Phường Phú Nhuận, Huế chỉ thành toán COD khi nhận hàng. Việc chiến giao trong 2 đến 4 ngày làm việc. Chị xác nhận giúp em nhé. Ha, đúng lắm em. Già chị Yến, đơn hồi Philips 6,2 lit của chị đã được tạo, mã đơn OD 600.000.03, Dự kiến giao ngày 24 tháng 10, Shop sẽ gọi xác nhận trước khi giao vị trị chọn COD.",
+  "asr_sec": 16.27,
+  "audio_sec": 62.24,
+  "wav_sha1": "45e3067c20b5",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước chỉ hỏi nuôi Philips 6,2 liệt đỏ. Ông xà đông ý rồi. Hôm nay con hàng không em?",
+    "asr_sec": 2.35
+   },
+   {
+    "idx": 2,
+    "text": "Dạ chị Yến, nồi Philips 6,2 lít hôm nay còn hàng ạ. Chị muốn em kiểm tra giá hôm nay và hỗ trợ lên đơn luôn không ạ?",
+    "asr_sec": 2.57
+   },
+   {
+    "idx": 3,
+    "text": "Ừ, em kiểm tra giảng hôm nay giúp chị nha. Nồi Philips 6,2 lít hôm nay vẫn 3 triệu 990 nghìn.",
+    "asr_sec": 2.27
+   },
+   {
+    "idx": 4,
+    "text": "Điện phí giao hàng và bảo hành 12 tháng ạ. Chị chốt nồi lại luôn nhé. Uhm, thì lại một cái. Giao tợi 18 Hùng Vương, Phương Phụ Nhuận, Huệ chỉ trả tiền khi nhận em nhé. Anh xác nhận đơn nổi trên Philips 6,2 lit. Một cái giá 3 triệu 990 nghìn. Giao miệng phí đến 18 Hùng Vương, Phường Phú Nhuận, Huế chỉ thành toán COD khi nhận hàng. Việc chiến giao trong 2 đến 4 ngày làm việc. Chị xác nhận giúp em nhé.",
+    "asr_sec": 5.18
+   },
+   {
+    "idx": 5,
+    "text": "Ha, đúng lắm em. Già chị Yến, đơn hồi Philips 6,2 lit của chị đã được tạo, mã đơn OD 600.000.03,",
+    "asr_sec": 2.14
+   },
+   {
+    "idx": 6,
+    "text": "Dự kiến giao ngày 24 tháng 10, Shop sẽ gọi xác nhận trước khi giao vị trị chọn COD.",
+    "asr_sec": 1.76
+   }
+  ]
+ },
+ "S271": {
+  "text": "Alo em, hôm trước anh có hỏi AirPure X đó phòng anh 30m2, con này dùng hợp không em? Thắng, lần trước anh nói phòng ngủ khoảng 15m2, còn hôm nay là 30m2 đúng không ạ? Anh vừa nói rồi mà, phòng anh 30m2 đó em, AirPage dùng hợp không? AirPage phù hợp tổ đa 25m2, nên không đủ cho phòng 30m2. AirPage vừa đủ diện tích này, anh nhé. Vậy, API giá bao nhiêu, còn hàng không em? AirPure Y hiện còn hàng anh nhá, giá hôm nay là 5 triệu 200 nghìn, máy được bảo hành 24 tháng, tặng kèm hàng lọc và miệng phí giao hàng ạ. Ừ em, vậy lấy APE nha. Giao 22 lê lợi, phường Bến Thành, quận 1, TP.HCM. Anh trả tiền khi nhận em lên đường giúp anh. Anh Thắng, em xác nhận đơn gồm một máy lọc không khí EPE giá 5 triệu 200 nghìn, tặng kèm măng lọc và miễn phí giao hàng. Giao đến 22 Lê Lợi, phường Bến Thành, quận 1, TP.HCM, thanh tòa COD. Dự kiếm 1 đến 2 ngày làm việc. Anh xác nhận đúng giúp em nhá. Ừ, đúng rồi em. Lên đơn giúp anh nha. Đơn APAE của anh đã được tạo, mã đơn OD600004, dự kiến giao ngày 22 tháng 10, vì anh chọn xe gột xác nhận trước khi giao nhé. Ok em, cảm ơn em nha.",
+  "asr_sec": 21.66,
+  "audio_sec": 75.45,
+  "wav_sha1": "28c0a27851d0",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh có hỏi AirPure X đó phòng anh 30m2, con này dùng hợp không em?",
+    "asr_sec": 1.81
+   },
+   {
+    "idx": 2,
+    "text": "Thắng, lần trước anh nói phòng ngủ khoảng 15m2, còn hôm nay là 30m2 đúng không ạ? Anh vừa nói rồi mà, phòng anh 30m2 đó em, AirPage dùng hợp không?",
+    "asr_sec": 2.52
+   },
+   {
+    "idx": 3,
+    "text": "AirPage phù hợp tổ đa 25m2, nên không đủ cho phòng 30m2. AirPage vừa đủ diện tích này, anh nhé.",
+    "asr_sec": 2.34
+   },
+   {
+    "idx": 4,
+    "text": "Vậy, API giá bao nhiêu, còn hàng không em?",
+    "asr_sec": 1.35
+   },
+   {
+    "idx": 5,
+    "text": "AirPure Y hiện còn hàng anh nhá, giá hôm nay là 5 triệu 200 nghìn, máy được bảo hành 24 tháng, tặng kèm hàng lọc và miệng phí giao hàng ạ.",
+    "asr_sec": 2.49
+   },
+   {
+    "idx": 6,
+    "text": "Ừ em, vậy lấy APE nha. Giao 22 lê lợi, phường Bến Thành, quận 1, TP.HCM. Anh trả tiền khi nhận em lên đường giúp anh.",
+    "asr_sec": 2.6
+   },
+   {
+    "idx": 7,
+    "text": "Anh Thắng, em xác nhận đơn gồm một máy lọc không khí EPE giá 5 triệu 200 nghìn, tặng kèm măng lọc và miễn phí giao hàng. Giao đến 22 Lê Lợi, phường Bến Thành, quận 1, TP.HCM, thanh tòa COD. Dự kiếm 1 đến 2 ngày làm việc. Anh xác nhận đúng giúp em nhá. Ừ, đúng rồi em. Lên đơn giúp anh nha.",
+    "asr_sec": 4.95
+   },
+   {
+    "idx": 8,
+    "text": "Đơn APAE của anh đã được tạo, mã đơn OD600004, dự kiến giao ngày 22 tháng 10, vì anh chọn xe gột xác nhận trước khi giao nhé.",
+    "asr_sec": 2.33
+   },
+   {
+    "idx": 9,
+    "text": "Ok em, cảm ơn em nha.",
+    "asr_sec": 1.28
+   }
+  ]
+ },
+ "S271__n": {
+  "text": "Alo em, hôm trước anh có hỏi APX đó phòng anh 30m2, con này dùng hợp không em? Thảo, phòng trước anh nói phòng anh 30m2, còn hôm nay là 30m2 đúng không ạ? Anh vừa nói rồi mà, phòng anh 30m2 lo em, APX dùng hợp không? APX phù hợp tổ đa 25m2, nên không được cho phòng 30m2, APY vừa được diễn tích này, thảo anh nhé. Vậy APY giá bao nhiêu, còn hàng không em? AirPure Y hiện còn hàng này nhá, tiền giá hôm nay là 5 triệu 200 nghìn. Máy được bảo hành 24 tháng, tặng kèm bằng lọc và miệng phí giao hàng. Mời em phải lấy AirPure Y nha, giao 22 lê lợi, phường Bến Thành, quận 1, thành phố Hồ Chí Minh, trả tiền khi nhận được em lên đường giúp anh. Năm anh thắng, em xác nhận đơn của một máy lọc không khí AirPure giá 5 triệu 200 nghìn, tặng kèm bằng lọc và miệng phí giao hàng. Giao đến 22 lê lợi, phường Bến Thành, quận 1. Thành phố Hồ Chí Minh, Thành tòa COD. Dự kiến 1-2 ngày làm việc, anh xác nhận đúng giúp em nhé. Ờ đúng rồi em, nên đơn giúp anh nha. Dự kiến 1-2 ngày làm việc, anh xác nhận đúng giúp em nhé. Ờ đúng rồi em, nên đơn giúp anh nha. Dự kiến 1-2 ngày làm việc, anh xác nhận đúng giúp em nhé. Ờ đúng rồi em, nên đơn giúp anh nha. The AirPure Y của anh đã được tải, mã download B600004, dự kiến giao ngày 22 tháng 10. Vì anh chọn xế bộ xác nhận trước khi giao nhé. Ok em, cảm ơn em nha.",
+  "asr_sec": 20.99,
+  "audio_sec": 75.45,
+  "wav_sha1": "57378bc9377a",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh có hỏi APX đó phòng anh 30m2, con này dùng hợp không em? Thảo, phòng trước anh nói phòng anh 30m2, còn hôm nay là 30m2 đúng không ạ? Anh vừa nói rồi mà, phòng anh 30m2 lo em, APX dùng hợp không? APX phù hợp tổ đa 25m2, nên không được cho phòng 30m2, APY vừa được diễn tích này, thảo anh nhé. Vậy APY giá bao nhiêu, còn hàng không em?",
+    "asr_sec": 4.93
+   },
+   {
+    "idx": 2,
+    "text": "AirPure Y hiện còn hàng này nhá, tiền giá hôm nay là 5 triệu 200 nghìn. Máy được bảo hành 24 tháng, tặng kèm bằng lọc và miệng phí giao hàng. Mời em phải lấy AirPure Y nha, giao 22 lê lợi, phường Bến Thành, quận 1, thành phố Hồ Chí Minh, trả tiền khi nhận được em lên đường giúp anh. Năm anh thắng, em xác nhận đơn của một máy lọc không khí AirPure giá 5 triệu 200 nghìn, tặng kèm bằng lọc và miệng phí giao hàng. Giao đến 22 lê lợi, phường Bến Thành, quận 1.",
+    "asr_sec": 6.51
+   },
+   {
+    "idx": 3,
+    "text": "Thành phố Hồ Chí Minh, Thành tòa COD.",
+    "asr_sec": 1.57
+   },
+   {
+    "idx": 4,
+    "text": "Dự kiến 1-2 ngày làm việc, anh xác nhận đúng giúp em nhé. Ờ đúng rồi em, nên đơn giúp anh nha. Dự kiến 1-2 ngày làm việc, anh xác nhận đúng giúp em nhé. Ờ đúng rồi em, nên đơn giúp anh nha. Dự kiến 1-2 ngày làm việc, anh xác nhận đúng giúp em nhé. Ờ đúng rồi em, nên đơn giúp anh nha. The AirPure Y của anh đã được tải, mã download B600004, dự kiến giao ngày 22 tháng 10. Vì anh chọn xế bộ xác nhận trước khi giao nhé. Ok em, cảm ơn em nha.",
+    "asr_sec": 7.98
+   }
+  ]
+ },
+ "S275": {
+  "text": "À lùi em, hôm trước chị có hỏi RunLite 2 Pro trên Fanpage, size 41 màu đen còn không, giá bao nhiêu em? Chị Xuân, lần trước mình hỏi RunLite 2 Pro size 40 màu đen, còn hôm nay chị hỏi size 41 màu đen, chị xác nhận mình muốn kiểm tra size 41 đúng không à? Ừ. Chị muốn sai 41 màu đen. Nếu hết màu đen thì lấy màu xám nha em. Sai 41 màu đen hiện hết hàng. Dự kiến có lệnh ngày 24 tháng 10. Màu xám đang còn và giá hôm nay là 1 triệu 521 nghìn. Chị lấy màu xám luôn hai chờ màu đen ạ. Vậy chị lấy màu xám, xay 41 nha em, giao 12 Trần Phú, Hà Đông, Hà Nội, chị trả tiền khi nhận. Em lên đơn giúp chị nhé. Chị xác nhận giúp em, một đồ Zooli 2 Pro màu xám xay 41, giá 1 triệu 521 nghìn, giao đến 12 Trần Phú, Hà Đông, Hà Nội, thanh toán khi nhận hàng, dự kiến giao trong 2 đến 3 ngày làm việc. Đúng vậy chị nhé. Ừ đúng rồi em. Lên đơn giúp chị nha. Chị Xuân ơi, đơn JunLite 2 promo Samsung 41 đã tạo về mạng OD600006, tổng 1 triệu 521 nghìn và thanh toán khi nhận hàng. Dự kiến giao ngày 22 tháng 10 ạ. Ok em. Cảm ơn em nha.",
+  "asr_sec": 16.73,
+  "audio_sec": 77.75,
+  "wav_sha1": "31fb0846240e",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "À lùi em, hôm trước chị có hỏi RunLite 2 Pro trên Fanpage, size 41 màu đen còn không, giá bao nhiêu em? Chị Xuân, lần trước mình hỏi RunLite 2 Pro size 40 màu đen, còn hôm nay chị hỏi size 41 màu đen, chị xác nhận mình muốn kiểm tra size 41 đúng không à?",
+    "asr_sec": 3.55
+   },
+   {
+    "idx": 2,
+    "text": "Ừ. Chị muốn sai 41 màu đen. Nếu hết màu đen thì lấy màu xám nha em. Sai 41 màu đen hiện hết hàng. Dự kiến có lệnh ngày 24 tháng 10. Màu xám đang còn và giá hôm nay là 1 triệu 521 nghìn. Chị lấy màu xám luôn hai chờ màu đen ạ.",
+    "asr_sec": 3.63
+   },
+   {
+    "idx": 3,
+    "text": "Vậy chị lấy màu xám, xay 41 nha em, giao 12 Trần Phú, Hà Đông, Hà Nội, chị trả tiền khi nhận. Em lên đơn giúp chị nhé. Chị xác nhận giúp em, một đồ Zooli 2 Pro màu xám xay 41, giá 1 triệu 521 nghìn, giao đến 12 Trần Phú, Hà Đông, Hà Nội, thanh toán khi nhận hàng, dự kiến giao trong 2 đến 3 ngày làm việc. Đúng vậy chị nhé.",
+    "asr_sec": 5.05
+   },
+   {
+    "idx": 4,
+    "text": "Ừ đúng rồi em. Lên đơn giúp chị nha. Chị Xuân ơi, đơn JunLite 2 promo Samsung 41 đã tạo về mạng OD600006, tổng 1 triệu 521 nghìn và thanh toán khi nhận hàng. Dự kiến giao ngày 22 tháng 10 ạ.",
+    "asr_sec": 3.21
+   },
+   {
+    "idx": 5,
+    "text": "Ok em. Cảm ơn em nha.",
+    "asr_sec": 1.28
+   }
+  ]
+ },
+ "S275__n": {
+  "text": "Alo em, hôm trước chị có hỏi RunLite 2 Pro trên fanpage, size 41 màu đen còn không, giá bao nhiêu em? Chị Xuân, lần trước mình hỏi July 2 Pro sai 40 màu đen. Còn hôm nay chị hỏi sai 41 màu đen. Chị xác nhận mình muốn kiểm tra sai 41 đúng không ạ? Ừ, chị muốn sai 41 màu đen. Nếu hết màu đen thì lấy màu xám nha em. Xiaomi 41 màu đen hiện hết hàng. Dự kiến có lệnh ngày 24 tháng 10. Màu xám đang còn và giá hôm nay là 1 triệu 521 nghìn. Chị lấy màu xám luôn hai chờ màu đen ạ. Vậy chị lấy màu xám xay 41 nha em, giao 12 Trần Phú, Hà Đông, Hà Nội, chị trả tiền khi nhận. Em lên đơn giúp chị nhé. Ký xác nhận giúp em. Một đồ Sunlight 2 Pro 1 xám sai 41, giá 1 triệu 521 nghìn. Giao đến 12 Trần Phú, Hà Đông, Hà Nội thanh toán khi nhận hàng. Dự kiến giao trong 2 đến 3 ngày làm việc. Đúng vậy chị nhé. Ừ đúng rồi em. Lên đơn giúp chị nha. Chị Xuân ơi, đơn JunLite 2 Pro 1 sáng sai 41 đã tạo về mạng OD600006, tổng 1 triệu 521 nghìn và thanh toán khi nhận hàng. Dự kiến ra ngày 22 tháng 10 ạ. Ok em, cảm ơn em nha.",
+  "asr_sec": 18.57,
+  "audio_sec": 77.75,
+  "wav_sha1": "f887bc204aa0",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước chị có hỏi RunLite 2 Pro trên fanpage, size 41 màu đen còn không, giá bao nhiêu em?",
+    "asr_sec": 1.9
+   },
+   {
+    "idx": 2,
+    "text": "Chị Xuân, lần trước mình hỏi July 2 Pro sai 40 màu đen. Còn hôm nay chị hỏi sai 41 màu đen. Chị xác nhận mình muốn kiểm tra sai 41 đúng không ạ? Ừ, chị muốn sai 41 màu đen. Nếu hết màu đen thì lấy màu xám nha em.",
+    "asr_sec": 3.28
+   },
+   {
+    "idx": 3,
+    "text": "Xiaomi 41 màu đen hiện hết hàng. Dự kiến có lệnh ngày 24 tháng 10. Màu xám đang còn và giá hôm nay là 1 triệu 521 nghìn. Chị lấy màu xám luôn hai chờ màu đen ạ.",
+    "asr_sec": 2.88
+   },
+   {
+    "idx": 4,
+    "text": "Vậy chị lấy màu xám xay 41 nha em, giao 12 Trần Phú, Hà Đông, Hà Nội, chị trả tiền khi nhận. Em lên đơn giúp chị nhé.",
+    "asr_sec": 2.49
+   },
+   {
+    "idx": 5,
+    "text": "Ký xác nhận giúp em. Một đồ Sunlight 2 Pro 1 xám sai 41, giá 1 triệu 521 nghìn. Giao đến 12 Trần Phú, Hà Đông, Hà Nội thanh toán khi nhận hàng. Dự kiến giao trong 2 đến 3 ngày làm việc. Đúng vậy chị nhé.",
+    "asr_sec": 3.54
+   },
+   {
+    "idx": 6,
+    "text": "Ừ đúng rồi em. Lên đơn giúp chị nha. Chị Xuân ơi, đơn JunLite 2 Pro 1 sáng sai 41 đã tạo về mạng OD600006, tổng 1 triệu 521 nghìn và thanh toán khi nhận hàng. Dự kiến ra ngày 22 tháng 10 ạ.",
+    "asr_sec": 3.17
+   },
+   {
+    "idx": 7,
+    "text": "Ok em, cảm ơn em nha.",
+    "asr_sec": 1.3
+   }
+  ]
+ },
+ "S279": {
+  "text": "Alo em, AirPure Y hôm trước báo tặng mằng lọc còn đúng không? Chỗ khác anh thấy rẻ hơn, bên em bớt thêm được không? Anh Minh, giá FPRE hôm nay vẫn là 5 triệu 200 nghìn. Quà tặng màng lọc đã hết chương trình. Em xin lỗi vì lần trước đã bảo anh. Máy vẫn được bảo hành 24 tháng. Đổi trả trong 7 ngày, nếu đủ điều kiện và miễn phí giao hàng. Anh lấy với giá hôm nay không ạ? Sau hôm trước em báo có mà giờ lại hết thế. Thôi anh lấy, giao 7 kim mã Ba Đỉnh, Hà Nội, trả tiền khi nhận nhé. Xin lỗi anh lần nữa vì khuyến mã quà tặng đã hết. Em xác nhận được một máy lọc không khí FBE giá 5 triệu 200 nghìn, giao đến 7 kim mã Ba Đỉnh, Hà Nội, thanh toán khi nhận hàng. Dự kiến giao thứ 3 27 tháng 10 đến thứ 4 28 tháng 10. Nghe xác nhận giúp em đơn này đúng chưa ạ? Ừ đúng rồi em. Lên đơn nhá. Đơn AP của anh đã được tạo. Mã đơn OD600002 dự kiến do ngày 28 tháng 10. Vì đơn COD trên 2 triệu, bên em sẽ gọi xác nhận trước khi giao ạ. Ừ, chào em!",
+  "asr_sec": 15.5,
+  "audio_sec": 60.06,
+  "wav_sha1": "baf5af9882f1",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, AirPure Y hôm trước báo tặng mằng lọc còn đúng không? Chỗ khác anh thấy rẻ hơn, bên em bớt thêm được không?",
+    "asr_sec": 2.13
+   },
+   {
+    "idx": 2,
+    "text": "Anh Minh, giá FPRE hôm nay vẫn là 5 triệu 200 nghìn. Quà tặng màng lọc đã hết chương trình. Em xin lỗi vì lần trước đã bảo anh. Máy vẫn được bảo hành 24 tháng. Đổi trả trong 7 ngày, nếu đủ điều kiện và miễn phí giao hàng. Anh lấy với giá hôm nay không ạ?",
+    "asr_sec": 3.61
+   },
+   {
+    "idx": 3,
+    "text": "Sau hôm trước em báo có mà giờ lại hết thế. Thôi anh lấy, giao 7 kim mã Ba Đỉnh, Hà Nội, trả tiền khi nhận nhé. Xin lỗi anh lần nữa vì khuyến mã quà tặng đã hết. Em xác nhận được một máy lọc không khí FBE giá 5 triệu 200 nghìn, giao đến 7 kim mã Ba Đỉnh, Hà Nội, thanh toán khi nhận hàng. Dự kiến giao thứ 3 27 tháng 10 đến thứ 4 28 tháng 10. Nghe xác nhận giúp em đơn này đúng chưa ạ? Ừ đúng rồi em. Lên đơn nhá.",
+    "asr_sec": 5.98
+   },
+   {
+    "idx": 4,
+    "text": "Đơn AP của anh đã được tạo. Mã đơn OD600002 dự kiến do ngày 28 tháng 10. Vì đơn COD trên 2 triệu, bên em sẽ gọi xác nhận trước khi giao ạ.",
+    "asr_sec": 2.47
+   },
+   {
+    "idx": 5,
+    "text": "Ừ, chào em!",
+    "asr_sec": 1.32
+   }
+  ]
+ },
+ "S279__n": {
+  "text": "Alo em, AirPure Y hôm trước báo tặng mặn lắm còn đúng không? Chỗ khác anh thấy rẻ hơn, bên em bớt thêm được không? Anh Minh, giá FTAE hôm nay vẫn là 5 triệu 200 nghìn. Quà tặng màng lọc đã hết chương trình. Em xin lỗi vì lần trước đã bảo anh. Máy vẫn được bảo hành 24 tháng. Đổi trả trong 7 ngày, nếu đủ điều kiện và miễn phí giao hàng. Anh lời với giáo hôm nay không ạ? Hôm trước em báo có mà giờ lại hết thế. Thôi anh lấy, giao 7 kim mã Bà Đình, Hà Nội, trả tiền khi nhận nhé. Xin lỗi anh lần nữa vì khuyến mã quà tặng đã hết. Em xác nhận được 1 máy lọc không khí FBE giá 5 triệu 200 nghìn, giao đến 7 kim mã Bà Đình, Hà Nội, thanh toán khi nhận hàng. Dự kiến giao thứ 3 27 tháng 10 đến thứ 4 28 tháng 10. Nghe xác nhận giúp em đơn này đúng chưa ạ? Ừ đúng rồi em, lên đi nhớ. Đơn AirPure của anh đã được tạo, mạng đơn OD600002, dự kiến do ngày 28 tháng 10, vì đơn COD trên 2 triệu, bên em sẽ gọi xác nhận trước khi giao ạ. Ừ, chào em.",
+  "asr_sec": 18.04,
+  "audio_sec": 60.06,
+  "wav_sha1": "0642faced8c9",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, AirPure Y hôm trước báo tặng mặn lắm còn đúng không? Chỗ khác anh thấy rẻ hơn, bên em bớt thêm được không?",
+    "asr_sec": 2.2
+   },
+   {
+    "idx": 2,
+    "text": "Anh Minh, giá FTAE hôm nay vẫn là 5 triệu 200 nghìn. Quà tặng màng lọc đã hết chương trình. Em xin lỗi vì lần trước đã bảo anh. Máy vẫn được bảo hành 24 tháng. Đổi trả trong 7 ngày, nếu đủ điều kiện và miễn phí giao hàng. Anh lời với giáo hôm nay không ạ?",
+    "asr_sec": 3.88
+   },
+   {
+    "idx": 3,
+    "text": "Hôm trước em báo có mà giờ lại hết thế.",
+    "asr_sec": 1.44
+   },
+   {
+    "idx": 4,
+    "text": "Thôi anh lấy, giao 7 kim mã Bà Đình, Hà Nội, trả tiền khi nhận nhé. Xin lỗi anh lần nữa vì khuyến mã quà tặng đã hết. Em xác nhận được 1 máy lọc không khí FBE giá 5 triệu 200 nghìn, giao đến 7 kim mã Bà Đình, Hà Nội, thanh toán khi nhận hàng. Dự kiến giao thứ 3 27 tháng 10 đến thứ 4 28 tháng 10. Nghe xác nhận giúp em đơn này đúng chưa ạ?",
+    "asr_sec": 5.07
+   },
+   {
+    "idx": 5,
+    "text": "Ừ đúng rồi em, lên đi nhớ.",
+    "asr_sec": 1.34
+   },
+   {
+    "idx": 6,
+    "text": "Đơn AirPure của anh đã được tạo, mạng đơn OD600002, dự kiến do ngày 28 tháng 10, vì đơn COD trên 2 triệu, bên em sẽ gọi xác nhận trước khi giao ạ.",
+    "asr_sec": 2.79
+   },
+   {
+    "idx": 7,
+    "text": "Ừ, chào em.",
+    "asr_sec": 1.31
+   }
+  ]
+ },
+ "S282": {
+  "text": "Alo em, Samsung AX, 45 phong tội đa, bao nhiêu mệt vuông? Anh cũng muốn biết mày có phạt ozone không? Với có chứng nhân an toàn nào không? Samsung AX40 phù hợp phòng tổ đa 40m2. Thông tin máy có phát ozone và chứng nhận an toàn thì hiện em chưa có. Anh tiện nghe máy lúc nào để em gọi phản hồi ạ. Ok, chiều nãy tầm 3 giờ em gọi lại anh nha. Anh xem thêm đã. Chào em.",
+  "asr_sec": 6.51,
+  "audio_sec": 25.29,
+  "wav_sha1": "532bf32e0861",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, Samsung AX, 45 phong tội đa, bao nhiêu mệt vuông? Anh cũng muốn biết mày có phạt ozone không? Với có chứng nhân an toàn nào không?",
+    "asr_sec": 2.54
+   },
+   {
+    "idx": 2,
+    "text": "Samsung AX40 phù hợp phòng tổ đa 40m2. Thông tin máy có phát ozone và chứng nhận an toàn thì hiện em chưa có. Anh tiện nghe máy lúc nào để em gọi phản hồi ạ. Ok, chiều nãy tầm 3 giờ em gọi lại anh nha. Anh xem thêm đã. Chào em.",
+    "asr_sec": 3.97
+   }
+  ]
+ },
+ "S282__n": {
+  "text": "Alo em, Samsung AX, 45 phong tội đa, bao nhiêu mệt vuông? Anh cũng muốn biết mày có phạt ozone không? Với có chứng nhân an toàn nào không? Samsung AX40 phù hợp phòng tổ đa 40m2. Thông tin máy có phát ozone và chứng nhận an toàn thì hiện em chưa có. Anh tiện nghe máy lúc nào để em gọi phản hồi ạ. Ok, chiều nãy tầm ba giờ em gọi lại anh nha. Anh xem thêm đã. Chào em.",
+  "asr_sec": 7.11,
+  "audio_sec": 25.29,
+  "wav_sha1": "dea52f7a790d",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, Samsung AX, 45 phong tội đa, bao nhiêu mệt vuông? Anh cũng muốn biết mày có phạt ozone không? Với có chứng nhân an toàn nào không?",
+    "asr_sec": 2.42
+   },
+   {
+    "idx": 2,
+    "text": "Samsung AX40 phù hợp phòng tổ đa 40m2. Thông tin máy có phát ozone và chứng nhận an toàn thì hiện em chưa có. Anh tiện nghe máy lúc nào để em gọi phản hồi ạ.",
+    "asr_sec": 2.79
+   },
+   {
+    "idx": 3,
+    "text": "Ok, chiều nãy tầm ba giờ em gọi lại anh nha. Anh xem thêm đã. Chào em.",
+    "asr_sec": 1.9
+   }
+  ]
+ },
+ "S286": {
+  "text": "Em ơi, Medela xin Maxi lực hút tối đa bao nhiêu, máy cắm sạc dự phòng dùng được không em? Lực hút tối đa của máy là 250mm thủy ngân anh nhé. Máy dùng pin A-A hoặc adapter. Còn việc cắm xác dự phòng có dùng được không thì hiện em chưa có thông tin xác nhận ạ. Ừ, vụ sạc dự phòng anh đang lo nhất mà chưa rõ để hôm khác anh tính nha. Dạ, phần dùng sạc dự phòng em sẽ ghi nhận để kiểm tra thêm. Anh tiện nghe máy ngày nào? Khoảng mấy giờ để em gọi lại ạ? Mai khoảng 10 giờ sáng anh tiện nghe, em gọi lại nha. Anh chào em.",
+  "asr_sec": 10.5,
+  "audio_sec": 32.74,
+  "wav_sha1": "1ebe379ee061",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Em ơi, Medela xin Maxi lực hút tối đa bao nhiêu, máy cắm sạc dự phòng dùng được không em?",
+    "asr_sec": 2.16
+   },
+   {
+    "idx": 2,
+    "text": "Lực hút tối đa của máy là 250mm thủy ngân anh nhé. Máy dùng pin A-A hoặc adapter. Còn việc cắm xác dự phòng có dùng được không thì hiện em chưa có thông tin xác nhận ạ.",
+    "asr_sec": 3.2
+   },
+   {
+    "idx": 3,
+    "text": "Ừ, vụ sạc dự phòng anh đang lo nhất mà chưa rõ để hôm khác anh tính nha.",
+    "asr_sec": 1.92
+   },
+   {
+    "idx": 4,
+    "text": "Dạ, phần dùng sạc dự phòng em sẽ ghi nhận để kiểm tra thêm. Anh tiện nghe máy ngày nào? Khoảng mấy giờ để em gọi lại ạ? Mai khoảng 10 giờ sáng anh tiện nghe, em gọi lại nha. Anh chào em.",
+    "asr_sec": 3.22
+   }
+  ]
+ },
+ "S286__n": {
+  "text": "Em ơi, Medela xin maxi lật khúc tối đa bao nhiêu, máy cắm sạc dự phòng dụng được không em? Lực hút tối đa của máy là 250mm thủy ngân anh nhé. Máy dùng pin A, A hoặc adapter. Còn việc cầm sạc dự phòng có dùng được không thì hiện em chưa có thông tin xác nhận ạ. Ừ, cụ sạc dự phòng anh đang lo nhất mà chưa rõ để hôm khác anh tính nha. Dạ, phần dùng sạc dự phòng em sẽ ghi nhận để kiểm tra thêm. Anh kịp nghe máy ngày nào, khoảng mấy giờ để em gọi lại ạ. Mai khoảng 10 giờ sáng anh tiễn nghe, em gọi lại nha. Anh chào em.",
+  "asr_sec": 10.13,
+  "audio_sec": 32.74,
+  "wav_sha1": "03b2d47a0709",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Em ơi, Medela xin maxi lật khúc tối đa bao nhiêu, máy cắm sạc dự phòng dụng được không em?",
+    "asr_sec": 2.29
+   },
+   {
+    "idx": 2,
+    "text": "Lực hút tối đa của máy là 250mm thủy ngân anh nhé.",
+    "asr_sec": 1.81
+   },
+   {
+    "idx": 3,
+    "text": "Máy dùng pin A, A hoặc adapter. Còn việc cầm sạc dự phòng có dùng được không thì hiện em chưa có thông tin xác nhận ạ. Ừ, cụ sạc dự phòng anh đang lo nhất mà chưa rõ để hôm khác anh tính nha. Dạ, phần dùng sạc dự phòng em sẽ ghi nhận để kiểm tra thêm. Anh kịp nghe máy ngày nào, khoảng mấy giờ để em gọi lại ạ. Mai khoảng 10 giờ sáng anh tiễn nghe, em gọi lại nha. Anh chào em.",
+    "asr_sec": 6.04
+   }
+  ]
+ },
+ "S292": {
+  "text": "Alo em, anh đang xem AirPure X cho phòng con khoảng 12m2, giá bao nhiêu? Anh hỏi vợ đã nhá. Máy này giá hôm nay 4 triệu 890 nghìn. Đăng tặng kèm một màng lọc thay thế, bảo hành 24 tháng và miễn phí giao hàng ạ. Anh bàn với chị nhà nhá, mai khoảng mấy giờ em gọi lại tiện cho anh. Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn",
+  "asr_sec": 7.22,
+  "audio_sec": 22.07,
+  "wav_sha1": "1248c71d9c1b",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, anh đang xem AirPure X cho phòng con khoảng 12m2, giá bao nhiêu? Anh hỏi vợ đã nhá.",
+    "asr_sec": 2.21
+   },
+   {
+    "idx": 2,
+    "text": "Máy này giá hôm nay 4 triệu 890 nghìn. Đăng tặng kèm một màng lọc thay thế, bảo hành 24 tháng và miễn phí giao hàng ạ. Anh bàn với chị nhà nhá, mai khoảng mấy giờ em gọi lại tiện cho anh.",
+    "asr_sec": 3.16
+   },
+   {
+    "idx": 3,
+    "text": "Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn",
+    "asr_sec": 1.84
+   }
+  ]
+ },
+ "S292__n": {
+  "text": "Alo em, anh đang xem AirPier X cho phòng con khoảng với 2m2, giá bao nhiêu? Anh hỏi bởi đã nhá. Máy máy giá hôm nay 4 triệu 890 nghìn. Đang tặng kèm một mảng lọc thay thế, bảo hành 24 tháng và miễn phí giao hàng ạ. Anh bàn với chị nhà nhé, mai khoảng mấy giờ em gọi lại tiện cho anh. Hãy 3 giờ chiều bỏ anh nhé. Để anh hỏi vợ đã.",
+  "asr_sec": 6.98,
+  "audio_sec": 22.07,
+  "wav_sha1": "a63b5e930be7",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, anh đang xem AirPier X cho phòng con khoảng với 2m2, giá bao nhiêu? Anh hỏi bởi đã nhá. Máy máy giá hôm nay 4 triệu 890 nghìn.",
+    "asr_sec": 2.63
+   },
+   {
+    "idx": 2,
+    "text": "Đang tặng kèm một mảng lọc thay thế, bảo hành 24 tháng và miễn phí giao hàng ạ. Anh bàn với chị nhà nhé, mai khoảng mấy giờ em gọi lại tiện cho anh.",
+    "asr_sec": 2.74
+   },
+   {
+    "idx": 3,
+    "text": "Hãy 3 giờ chiều bỏ anh nhé. Để anh hỏi vợ đã.",
+    "asr_sec": 1.61
+   }
+  ]
+ },
+ "S296": {
+  "text": "Alo em, hôm trước anh hỏi sao Mi Smart 4 Pro ấy? Giá thấp nhất em từng báo anh là bao nhiêu? Mỗi kênh báo một kiểu, sao kỳ vậy? Em xin lỗi anh vì các kênh bào chơi nhất quá nạ. Mức thấp nhất em tra được trong những lần trước là 5 triệu 490 nghìn. Và giá hôm nay vẫn là 5 triệu 490 nghìn. Hiện máy có tặng kèm bằng lọc và miễn phí vận chuyển. Ừ, thôi tầm 5 triệu rưỡi thì được. Nhưng mỗi kênh báo lệch là do khuyến mãi theo thời điểm à em? Khuyến mãi có thể thay đổi theo thời điểm. Nhưng riêng Xiaomi Smart 4 Pro, các lần em tra ngày 16, 19 và hôm nay đều là 5 triệu 490 nghìn, kèm màng lọc và miễn phí vận chuyển. Nên em chưa xác định được vì sao các kênh báo lệch. Em xin lỗi anh ạ. Ừ, nhưng em vẫn chưa rõ vì sao các kênh báo lịch mà. Em xác nhận giúp anh mức này là giá đang áp dụng theo khuyến mãi hiện tại nhá. Dạ, em xác nhận 5 triệu 490 nghìn là giá đang áp dụng hôm nay. Có tạm kèm bằng lọc và miễn phí vận chuyển. Em ghi nhận về các kênh báo lệch để shop giả soát lại ạ. Ừ, thế anh lấy con Xiaomi này, giao 2 láng hạ, bà đình Hà Nội, anh trả tiền lúc nhận nhá. Em đọc lại đơn Xiaomi Smart 4 Pro, một máy giá 5 triệu 490 nghìn, tặng kèm mảng lọc và miễn phí vận chuyển, giao đến 2 láng hạ, Ba Đình, Hà Nội, thanh toàn COD, dự kiến 23 đến 24 tháng 10. Anh xác nhận đúng chưa ạ? Ừ đúng rồi em. Lên đơn giúp anh nhá. Đơn của anh đã được tạo. Mã đơn OD 600.0007. Dự kiến do ngày 24 tháng 10. Vì đơn xe OD trên 2 triệu, bên em sẽ gọi xác nhận trước khi giao ạ. Ừ ok em. Cảm ơn nha. Anh chào em.",
+  "asr_sec": 26.49,
+  "audio_sec": 95.51,
+  "wav_sha1": "5a6f71bb8d88",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh hỏi sao Mi Smart 4 Pro ấy? Giá thấp nhất em từng báo anh là bao nhiêu? Mỗi kênh báo một kiểu, sao kỳ vậy?",
+    "asr_sec": 2.41
+   },
+   {
+    "idx": 2,
+    "text": "Em xin lỗi anh vì các kênh bào chơi nhất quá nạ. Mức thấp nhất em tra được trong những lần trước là 5 triệu 490 nghìn. Và giá hôm nay vẫn là 5 triệu 490 nghìn. Hiện máy có tặng kèm bằng lọc và miễn phí vận chuyển.",
+    "asr_sec": 3.46
+   },
+   {
+    "idx": 3,
+    "text": "Ừ, thôi tầm 5 triệu rưỡi thì được. Nhưng mỗi kênh báo lệch là do khuyến mãi theo thời điểm à em? Khuyến mãi có thể thay đổi theo thời điểm. Nhưng riêng Xiaomi Smart 4 Pro, các lần em tra ngày 16, 19 và hôm nay đều là 5 triệu 490 nghìn, kèm màng lọc và miễn phí vận chuyển. Nên em chưa xác định được vì sao các kênh báo lệch. Em xin lỗi anh ạ.",
+    "asr_sec": 5.37
+   },
+   {
+    "idx": 4,
+    "text": "Ừ, nhưng em vẫn chưa rõ vì sao các kênh báo lịch mà. Em xác nhận giúp anh mức này là giá đang áp dụng theo khuyến mãi hiện tại nhá.",
+    "asr_sec": 2.58
+   },
+   {
+    "idx": 5,
+    "text": "Dạ, em xác nhận 5 triệu 490 nghìn là giá đang áp dụng hôm nay. Có tạm kèm bằng lọc và miễn phí vận chuyển. Em ghi nhận về các kênh báo lệch để shop giả soát lại ạ.",
+    "asr_sec": 3.1
+   },
+   {
+    "idx": 6,
+    "text": "Ừ, thế anh lấy con Xiaomi này, giao 2 láng hạ, bà đình Hà Nội, anh trả tiền lúc nhận nhá.",
+    "asr_sec": 2.13
+   },
+   {
+    "idx": 7,
+    "text": "Em đọc lại đơn Xiaomi Smart 4 Pro, một máy giá 5 triệu 490 nghìn, tặng kèm mảng lọc và miễn phí vận chuyển, giao đến 2 láng hạ, Ba Đình, Hà Nội, thanh toàn COD, dự kiến 23 đến 24 tháng 10. Anh xác nhận đúng chưa ạ?",
+    "asr_sec": 3.63
+   },
+   {
+    "idx": 8,
+    "text": "Ừ đúng rồi em. Lên đơn giúp anh nhá. Đơn của anh đã được tạo. Mã đơn OD 600.0007. Dự kiến do ngày 24 tháng 10. Vì đơn xe OD trên 2 triệu, bên em sẽ gọi xác nhận trước khi giao ạ. Ừ ok em. Cảm ơn nha. Anh chào em.",
+    "asr_sec": 3.82
+   }
+  ]
+ },
+ "S296__n": {
+  "text": "Alo em, hôm trước anh hỏi sao Mi Smart 4 Pro ấy? Giá thấp nhất em từng báo anh là bao nhiêu? Mỗi kênh báo một kiểu, sao kỳ vậy? Em xin lỗi anh vì các kênh bảo trên nhất quán ạ. Mức thấp nhất em tra được trong những lần trước là 5 triệu 490 nghìn, và giá hôm nay vẫn là 5 triệu 490 nghìn. Hiện phải có tặng kèm bằng lọc và miễn phí vận chuyển. Ừ, thôi tầm 5 triệu rưỡi thì được, nhưng mỗi kênh báo lệch là do khuyến mãi theo thời điểm à em. quyền mãi có thể thay đổi theo thời điểm. Nhưng riêng Xiaomi Smart 4 Pro, các lần em trai 16, 19 và hôm nay đều là 5 triệu 490 nghìn, kem màng lọc và miễn phí vận chuyển. Nên em chưa xác định được vì sao các kênh báo lệch. Em xin lỗi anh ạ. Ừ, nhưng em vẫn chưa rõ vì sao các kênh báo lịch mà. Em xác nhận giúp anh bức này là giá đáng áp dụng theo khuyến máy hiện tại nhá. Dạ, em xác nhận 5 triệu 490 nghìn là giá đang áp dụng hôm nay, có tặng kèm bằng lọc và miễn phí vận chuyển. Em ghi nhận về các kênh báo lệch để shop giả soát lại ạ. Ừ, thế anh lấy Xiaomi này, sao hai lãng hạ, bà đình Hà Nội, anh trả tiền lúc nhận nhá. Em đọc lại đơn Xiaomi Smart 4 Pro, một máy giá 5 triệu 490 nghìn, tặng kèm mạng và miễn phí vận chuyển, giao đến 2 láng hạ, Ba Đình, Hà Nội, thanh toán COD, dự kiến 23 đến 24 tháng 10. Anh xác nhận đúng chưa ạ? Ừ đúng rồi em, lên đơn giúp anh ha. Đơn của anh đã được tạo. Mã đơn OD 600.0007. Dự kiến ra ngày 24 tháng 10. Vì đơn xe OD trên 2 triệu, bên em sẽ gọi xác nhận trước khi giao ạ. Ừ ok em. Cảm ơn nha. Anh chào em.",
+  "asr_sec": 28.88,
+  "audio_sec": 95.51,
+  "wav_sha1": "00b109691eb8",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh hỏi sao Mi Smart 4 Pro ấy? Giá thấp nhất em từng báo anh là bao nhiêu? Mỗi kênh báo một kiểu, sao kỳ vậy?",
+    "asr_sec": 2.46
+   },
+   {
+    "idx": 2,
+    "text": "Em xin lỗi anh vì các kênh bảo trên nhất quán ạ. Mức thấp nhất em tra được trong những lần trước là 5 triệu 490 nghìn, và giá hôm nay vẫn là 5 triệu 490 nghìn. Hiện phải có tặng kèm bằng lọc và miễn phí vận chuyển.",
+    "asr_sec": 3.42
+   },
+   {
+    "idx": 3,
+    "text": "Ừ, thôi tầm 5 triệu rưỡi thì được, nhưng mỗi kênh báo lệch là do khuyến mãi theo thời điểm à em.",
+    "asr_sec": 2.22
+   },
+   {
+    "idx": 4,
+    "text": "quyền mãi có thể thay đổi theo thời điểm. Nhưng riêng Xiaomi Smart 4 Pro, các lần em trai 16, 19 và hôm nay đều là 5 triệu 490 nghìn, kem màng lọc và miễn phí vận chuyển. Nên em chưa xác định được vì sao các kênh báo lệch. Em xin lỗi anh ạ.",
+    "asr_sec": 3.85
+   },
+   {
+    "idx": 5,
+    "text": "Ừ, nhưng em vẫn chưa rõ vì sao các kênh báo lịch mà. Em xác nhận giúp anh bức này là giá đáng áp dụng theo khuyến máy hiện tại nhá.",
+    "asr_sec": 2.5
+   },
+   {
+    "idx": 6,
+    "text": "Dạ, em xác nhận 5 triệu 490 nghìn là giá đang áp dụng hôm nay, có tặng kèm bằng lọc và miễn phí vận chuyển. Em ghi nhận về các kênh báo lệch để shop giả soát lại ạ.",
+    "asr_sec": 3.21
+   },
+   {
+    "idx": 7,
+    "text": "Ừ, thế anh lấy Xiaomi này, sao hai lãng hạ, bà đình Hà Nội, anh trả tiền lúc nhận nhá.",
+    "asr_sec": 2.31
+   },
+   {
+    "idx": 8,
+    "text": "Em đọc lại đơn Xiaomi Smart 4 Pro, một máy giá 5 triệu 490 nghìn, tặng kèm mạng và miễn phí vận chuyển, giao đến 2 láng hạ, Ba Đình, Hà Nội, thanh toán COD, dự kiến 23 đến 24 tháng 10. Anh xác nhận đúng chưa ạ?",
+    "asr_sec": 3.92
+   },
+   {
+    "idx": 9,
+    "text": "Ừ đúng rồi em, lên đơn giúp anh ha.",
+    "asr_sec": 1.63
+   },
+   {
+    "idx": 10,
+    "text": "Đơn của anh đã được tạo. Mã đơn OD 600.0007. Dự kiến ra ngày 24 tháng 10. Vì đơn xe OD trên 2 triệu, bên em sẽ gọi xác nhận trước khi giao ạ. Ừ ok em. Cảm ơn nha. Anh chào em.",
+    "asr_sec": 3.36
+   }
+  ]
+ },
+ "S304": {
+  "text": "Alo em, hôm trước sót bào kiểm tra vô FBI dịch virus cũng có thông tin chứ? Mang lọc con này thường bao lâu phải thấy? Anh Tiến. Màng lọc FPAE, thường thay sau 8 đến 12 tháng tùy môi trường, khả năng diệt virus cúm thì shop hiện chưa xác nhận được nên em chưa thể cam kết. Anh Tiến nghe em gọi cập nhật lại ngày nào, không giờ nào ạ. Vụ virus chứa sạch nhân thì thôi. Em bảo ánh giả về EPA con hàng không? AirPure hôm nay giá 5 triệu 200 nghìn, và hiện còn hàng anh nhá. Ừ, vậy anh lấy một cậy, lên đơn giao sổ lê hong phóng, phương phượt ním, hại chấu, đa nặng. Anh trả tiền khi nhận. Anh Tiến, em xác nhận đơn một máy lọc không khí APE giá 5 triệu 200 nghìn, tặng kèm một bằng lọc và miễn phí giao hàng. Giao đến 6 Lê Hồng Phong, Phường Phước Ninh, Hải Châu, Đà Nẵng, anh Thanh Toán COD, dự kiến nhận trong 1 đến 2 ngày làm việc. Anh xác nhận giúp em đơn này đúng chưa ạ? Đúng rồi em. Đơn của anh đã được tạo. Mã đơn OD 600.000.005. Dự kiến giao ngày 22 tháng 10. Vì anh thanh toán COD, shop sẽ gọi xác nhận trước khi giao nhé.",
+  "asr_sec": 20.53,
+  "audio_sec": 69.51,
+  "wav_sha1": "78d45a1d03b2",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước sót bào kiểm tra vô FBI dịch virus cũng có thông tin chứ? Mang lọc con này thường bao lâu phải thấy?",
+    "asr_sec": 2.65
+   },
+   {
+    "idx": 2,
+    "text": "Anh Tiến. Màng lọc FPAE, thường thay sau 8 đến 12 tháng tùy môi trường, khả năng diệt virus cúm thì shop hiện chưa xác nhận được nên em chưa thể cam kết. Anh Tiến nghe em gọi cập nhật lại ngày nào, không giờ nào ạ.",
+    "asr_sec": 3.26
+   },
+   {
+    "idx": 3,
+    "text": "Vụ virus chứa sạch nhân thì thôi. Em bảo ánh giả về EPA con hàng không?",
+    "asr_sec": 1.77
+   },
+   {
+    "idx": 4,
+    "text": "AirPure hôm nay giá 5 triệu 200 nghìn, và hiện còn hàng anh nhá.",
+    "asr_sec": 1.65
+   },
+   {
+    "idx": 5,
+    "text": "Ừ, vậy anh lấy một cậy, lên đơn giao sổ lê hong phóng, phương phượt ním, hại chấu, đa nặng. Anh trả tiền khi nhận.",
+    "asr_sec": 2.59
+   },
+   {
+    "idx": 6,
+    "text": "Anh Tiến, em xác nhận đơn một máy lọc không khí APE giá 5 triệu 200 nghìn, tặng kèm một bằng lọc và miễn phí giao hàng. Giao đến 6 Lê Hồng Phong, Phường Phước Ninh, Hải Châu, Đà Nẵng, anh Thanh Toán COD, dự kiến nhận trong 1 đến 2 ngày làm việc. Anh xác nhận giúp em đơn này đúng chưa ạ?",
+    "asr_sec": 4.44
+   },
+   {
+    "idx": 7,
+    "text": "Đúng rồi em.",
+    "asr_sec": 1.46
+   },
+   {
+    "idx": 8,
+    "text": "Đơn của anh đã được tạo. Mã đơn OD 600.000.005. Dự kiến giao ngày 22 tháng 10. Vì anh thanh toán COD, shop sẽ gọi xác nhận trước khi giao nhé.",
+    "asr_sec": 2.71
+   }
+  ]
+ },
+ "S304__n": {
+  "text": "Ả lô em, hỗn trưởng sót bào kiểm tra vô FBI dịch virus cũng có thông tin chứ? Mang lọc con này thường bao lâu phải thấy? Anh Tiến, màng lọc FPAE thưởng thay sau 8 đến 12 tháng tùy môi trường Khả năng diệt virus cúm thì shop hiện chưa xác nhận được nên em chưa thể cam kết. Anh Thiện nghe em gọi cập nhật lại ngày nào, không giờ nào ạ. Vụ virus chứa sạc nhân thì thôi. Em bảo ánh giả về APA con hang khúc. APA hôm nay giả 5 triệu 200 nghìn. Phải hiện còn hàng anh nhé. Ừ, vậy anh lấy một cái, lên đơn giao sổ lê hong phóng, phương phượng nín, hải chấu, đà nặng. Anh trả tiền khi nhận. Anh Tiến, em xác nhận được một máy lọc không khí AirPure giá 5 triệu 200 nghìn. Tặng kè một mảng lọc và miễn phí giao hàng. Giao đơn 6 Lê Hồng Phong, Phường Phước Minh, Hải Châu, Đà Nẵng, anh thanh toán COD, dự kiến nhận trong 1 đến 2 ngày làm việc. Anh xác nhận giúp em đơn này đúng chưa ạ? Đúng rồi em. Đơn của anh đã được tạo. Mã đơn OD 600.005. Dự kiến giao ngày 22 tháng 10. Vì anh thanh toán COD, Shop sẽ gọi xác nhận trước khi giao nhé.",
+  "asr_sec": 18.9,
+  "audio_sec": 69.51,
+  "wav_sha1": "dfe518712852",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Ả lô em, hỗn trưởng sót bào kiểm tra vô FBI dịch virus cũng có thông tin chứ? Mang lọc con này thường bao lâu phải thấy?",
+    "asr_sec": 2.42
+   },
+   {
+    "idx": 2,
+    "text": "Anh Tiến, màng lọc FPAE thưởng thay sau 8 đến 12 tháng tùy môi trường",
+    "asr_sec": 1.96
+   },
+   {
+    "idx": 3,
+    "text": "Khả năng diệt virus cúm thì shop hiện chưa xác nhận được nên em chưa thể cam kết. Anh Thiện nghe em gọi cập nhật lại ngày nào, không giờ nào ạ.",
+    "asr_sec": 2.5
+   },
+   {
+    "idx": 4,
+    "text": "Vụ virus chứa sạc nhân thì thôi. Em bảo ánh giả về APA con hang khúc. APA hôm nay giả 5 triệu 200 nghìn.",
+    "asr_sec": 2.2
+   },
+   {
+    "idx": 5,
+    "text": "Phải hiện còn hàng anh nhé. Ừ, vậy anh lấy một cái, lên đơn giao sổ lê hong phóng, phương phượng nín, hải chấu, đà nặng. Anh trả tiền khi nhận. Anh Tiến, em xác nhận được một máy lọc không khí AirPure giá 5 triệu 200 nghìn.",
+    "asr_sec": 3.74
+   },
+   {
+    "idx": 6,
+    "text": "Tặng kè một mảng lọc và miễn phí giao hàng. Giao đơn 6 Lê Hồng Phong, Phường Phước Minh, Hải Châu, Đà Nẵng, anh thanh toán COD, dự kiến nhận trong 1 đến 2 ngày làm việc. Anh xác nhận giúp em đơn này đúng chưa ạ? Đúng rồi em. Đơn của anh đã được tạo. Mã đơn OD 600.005.",
+    "asr_sec": 4.12
+   },
+   {
+    "idx": 7,
+    "text": "Dự kiến giao ngày 22 tháng 10. Vì anh thanh toán COD, Shop sẽ gọi xác nhận trước khi giao nhé.",
+    "asr_sec": 1.96
+   }
+  ]
+ },
+ "S308": {
+  "text": "Alo em, hôm trước anh hỏi máy phát bố chức năng ấy. Em kiểm tra được vụ hẹn giờ với độ ồn chưa? Em chưa nhận được xác nhận về hẹn giờ tự tắt và độ ồn của máy này. Em sẽ ghi nhận để kiểm tra tiếp. Hôm nay anh tiện nghe máy lúc mấy giờ để em gọi lại báo anh ạ. Ông cần gọi lại đâu em? Vợ anh đồng ý rồi, hôm nay máy giá bao nhiêu còn hàng không? Máy hóng sữa phát bốn chức năng hôm nay giả 490.000, hiện còn hàng anh nhé. Anh muốn lấy một máy không ạ? Ừ, anh lấy một máy nhé, giao đến ba phố Huế, hai bà Trưng, Hà Nội. Anh trả tiền khi nhận. Máy hông sửa pháp 4 chức năng, 1 máy giá 490.000, phí giao nộ thành 25.000, tổng cộng 515.000, giao đến 3 Phố Huế, Hai Bà Trưng, Hà Nội, đền toàn COD, dự kiến trong 1 đến 2 ngày làm việc. Hãy xác nhận giúp em đơn này nhé. Ừ đúng rồi em, chốt giúp anh nhé. Đơn của anh đã được tạo thành công. Mã đơn OD600006, dự kiến ra ngày 22 tháng 10. Tổng tiền theo hệ thống là 490.000. Ủa em? Lúc này em báo tổng 515.000 mà giờ hệ thống lại 490.000. Tiền ship tính thế nào? Phí giao nội thành kéo chính sách là 25.000, nên lúc nãy em báo tổng 515.000, tuy nhiên đơn trên hệ thống hiện ghi 490.000. Em xin lỗi vì thông tin chưa khớp, mà em cần kiểm tra lại khoản thu thực tế. Anh tiện nghe em gọi lại lúc nào ạ? Tối nay, 8h em gọi lại báo anh khoản thu thực tế nhá. Em đã hẹn gọi anh lúc 8 giờ tối nay để làm rõ khoản thu thực tế và phí giao của đơn OD 600006. Em xin lỗi anh vì thông tin tổng tiến lúc trước chưa khớp. Em chào anh ạ.",
+  "asr_sec": 24.28,
+  "audio_sec": 95.48,
+  "wav_sha1": "4003fc70951f",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh hỏi máy phát bố chức năng ấy. Em kiểm tra được vụ hẹn giờ với độ ồn chưa? Em chưa nhận được xác nhận về hẹn giờ tự tắt và độ ồn của máy này. Em sẽ ghi nhận để kiểm tra tiếp. Hôm nay anh tiện nghe máy lúc mấy giờ để em gọi lại báo anh ạ. Ông cần gọi lại đâu em? Vợ anh đồng ý rồi, hôm nay máy giá bao nhiêu còn hàng không?",
+    "asr_sec": 4.79
+   },
+   {
+    "idx": 2,
+    "text": "Máy hóng sữa phát bốn chức năng hôm nay giả 490.000, hiện còn hàng anh nhé. Anh muốn lấy một máy không ạ?",
+    "asr_sec": 2.05
+   },
+   {
+    "idx": 3,
+    "text": "Ừ, anh lấy một máy nhé, giao đến ba phố Huế, hai bà Trưng, Hà Nội. Anh trả tiền khi nhận.",
+    "asr_sec": 2.01
+   },
+   {
+    "idx": 4,
+    "text": "Máy hông sửa pháp 4 chức năng, 1 máy giá 490.000, phí giao nộ thành 25.000, tổng cộng 515.000, giao đến 3 Phố Huế, Hai Bà Trưng, Hà Nội, đền toàn COD, dự kiến trong 1 đến 2 ngày làm việc. Hãy xác nhận giúp em đơn này nhé. Ừ đúng rồi em, chốt giúp anh nhé.",
+    "asr_sec": 4.23
+   },
+   {
+    "idx": 5,
+    "text": "Đơn của anh đã được tạo thành công. Mã đơn OD600006, dự kiến ra ngày 22 tháng 10. Tổng tiền theo hệ thống là 490.000.",
+    "asr_sec": 2.27
+   },
+   {
+    "idx": 6,
+    "text": "Ủa em? Lúc này em báo tổng 515.000 mà giờ hệ thống lại 490.000. Tiền ship tính thế nào?",
+    "asr_sec": 2.01
+   },
+   {
+    "idx": 7,
+    "text": "Phí giao nội thành kéo chính sách là 25.000, nên lúc nãy em báo tổng 515.000, tuy nhiên đơn trên hệ thống hiện ghi 490.000. Em xin lỗi vì thông tin chưa khớp, mà em cần kiểm tra lại khoản thu thực tế. Anh tiện nghe em gọi lại lúc nào ạ? Tối nay, 8h em gọi lại báo anh khoản thu thực tế nhá.",
+    "asr_sec": 4.17
+   },
+   {
+    "idx": 8,
+    "text": "Em đã hẹn gọi anh lúc 8 giờ tối nay để làm rõ khoản thu thực tế và phí giao của đơn OD 600006. Em xin lỗi anh vì thông tin tổng tiến lúc trước chưa khớp. Em chào anh ạ.",
+    "asr_sec": 2.76
+   }
+  ]
+ },
+ "S308__n": {
+  "text": "Alo em, hôm trước anh hỏi máy phát bố chức năng ấy. Em kiểm tra được vụ hẹn giờ với độ ồn chưa? Em chưa nhận được xác nhận về hẹn giờ tự tắt và độ ồn của máy này. Em sẽ ghi nhận để kiểm tra tiếp. Hôm nay anh tiện nghe máy lúc mấy giờ để em gọi lại báo anh ạ. Không cần gọi lại đâu em. Mỡ anh đồng ý rồi, hôm nay máy giá bao nhiêu còn hàng không? Mày hôm giữa phát bố chức năng hôm nay giả 490.000, kia còn hàng anh nhá. Anh muốn lấy một máy không ạ? Ừ, anh lấy một máy nhá, giao đến đây. Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Giao đến Ba Phú Huế, Hai Bà Trưng, Hà Nội để chọn COD. Dự kiến trong 1-2 ngày làm việc, hãy xác nhận giúp em đơn này nhé. Ừ đúng rồi em, chốt dù bành nhé. Đơn của anh đã được tạo thành công. Bạn đơn OD 600.006, dự kiến giao ngày 22 tháng 10, tổng tiền theo hệ thống là 490.000. Ủa em, lúc nãy em báo tổng 515.000 mà giờ hệ thống lại 490.000, tiền ship tính thế nào? Phí giao nộ thành theo chính xác là 25.000, đến lúc nãy em báo tổng 515.000, tuy nhiên đơn chiến hệ thống hết đi 490.000, em xin lỗi vì thông tin chưa khớp. Em cần kiểm tra đại khoản thư thực tế. Anh thịnh nghe em gọi lại lúc nào ạ? Tối nay, 8 giờ em gọi lại báo anh khoản thư thực tế nhá. Ok em. Em đã hẹn gọi anh lúc 8 giờ tối nay để làm dọn khoản thú thực tế vào phía giao của đơn OD 600.0006. Em xin lỗi anh vì thông tin tổng tiến lúc trước chưa khớp. Em chào anh ạ.",
+  "asr_sec": 27.53,
+  "audio_sec": 95.48,
+  "wav_sha1": "9937197bfc80",
+  "turns": [
+   {
+    "idx": 1,
+    "text": "Alo em, hôm trước anh hỏi máy phát bố chức năng ấy. Em kiểm tra được vụ hẹn giờ với độ ồn chưa? Em chưa nhận được xác nhận về hẹn giờ tự tắt và độ ồn của máy này. Em sẽ ghi nhận để kiểm tra tiếp. Hôm nay anh tiện nghe máy lúc mấy giờ để em gọi lại báo anh ạ. Không cần gọi lại đâu em. Mỡ anh đồng ý rồi, hôm nay máy giá bao nhiêu còn hàng không? Mày hôm giữa phát bố chức năng hôm nay giả 490.000, kia còn hàng anh nhá. Anh muốn lấy một máy không ạ? Ừ, anh lấy một máy nhá, giao đến đây.",
+    "asr_sec": 6.81
+   },
+   {
+    "idx": 2,
+    "text": "Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Giao đến Ba Phú Huế, Hai Bà Trưng, Hà Nội để chọn COD. Dự kiến trong 1-2 ngày làm việc, hãy xác nhận giúp em đơn này nhé. Ừ đúng rồi em, chốt dù bành nhé. Đơn của anh đã được tạo thành công.",
+    "asr_sec": 9.96
+   },
+   {
+    "idx": 3,
+    "text": "Bạn đơn OD 600.006, dự kiến giao ngày 22 tháng 10, tổng tiền theo hệ thống là 490.000. Ủa em, lúc nãy em báo tổng 515.000 mà giờ hệ thống lại 490.000, tiền ship tính thế nào? Phí giao nộ thành theo chính xác là 25.000, đến lúc nãy em báo tổng 515.000, tuy nhiên đơn chiến hệ thống hết đi 490.000, em xin lỗi vì thông tin chưa khớp.",
+    "asr_sec": 5.2
+   },
+   {
+    "idx": 4,
+    "text": "Em cần kiểm tra đại khoản thư thực tế. Anh thịnh nghe em gọi lại lúc nào ạ? Tối nay, 8 giờ em gọi lại báo anh khoản thư thực tế nhá. Ok em.",
+    "asr_sec": 2.63
+   },
+   {
+    "idx": 5,
+    "text": "Em đã hẹn gọi anh lúc 8 giờ tối nay để làm dọn khoản thú thực tế vào phía giao của đơn OD 600.0006. Em xin lỗi anh vì thông tin tổng tiến lúc trước chưa khớp. Em chào anh ạ.",
+    "asr_sec": 2.95
+   }
+  ]
+ }
+}

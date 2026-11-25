@@ -1,0 +1,819 @@
+{
+ "S028": {
+  "text": "Alo em, giờ bên em còn dự dạ đó không? Nếu vần vầy thì anh lấy luôn, có gì hỗ trợ thêm cho anh nha? Dạ anh Huy, giá hôm nay vẫn là một triệu tám trăm chín mươi nghìn, còn hàng hai cái ạ. Mẫu này đang có miễn phí thu hộ cê ô đê không đồng. Bảo hành mười hai tháng, nếu anh chốt em lên đơn luôn cho anh nhé. Ừm, lính đớn cho anh luôn, giao hai mươi mốt hùng vướng, phương phủ nhuận, thành phố Huế. Anh trả tiền khi nhận hàng nhé. Dạ anh Huy, em đọc lại đơn để anh xác nhận nhé. Một nồi trên không dầu lóc en lóc bốn lít, giá một triệu tám trăm chín mươi nghìn, giao hai mươi mốt Hùng Vương, Phường Phú Nhuận, Thành phố Huế, Thanh Toán cê ô đê ạ. Anh xác nhận giúp em đúng thông tin này nhé. Ừm, đúng rồi em. Dạ anh Huy, em đã lên đơn ô đê sáu trăm nghìn không trăm ba mươi bảy cho anh rồi ạ. Tổng một triệu tám trăm chín mươi nghìn, dự kiến giao hai mươi hai tháng mười. Anh nhớ để máy nghe giúp em khi bên giao hàng liên hệ nhé. ok em, về thôi nha.",
+  "entities": {
+   "price_vnd": 1890000,
+   "payment": "COD",
+   "sku": "SKU-AF-4L",
+   "order_id": "OD600037",
+   "date": "2026-10-22"
+  }
+ },
+ "S028__n": {
+  "text": "Hello em Giờ bên em con dường dạ đâu khóc Nếu vẫn quay thì anh lấy nuốt rồi, còn ghi hộ trợ thêm cho anh nha. Dạ anh Huy, dạ hôm nay vẫn là một triệu tám trăm chín mươi nghìn, còn hàng ngày kìa. Bẫu này đang có miệng phí thu hộ cê ô đê không đồng. Vào hẳn mười hai tháng, nếu anh chốt em lên đơn vừa cho anh nhé. Anh lên đơn cho anh luôn, giao hai mươi mốt khung vướng, phương phụ luôn, thân ở thuế. Anh trả tiền khi nhịp hang nhé. Dạ anh nghi, em đọc lại đơn để anh xác nhận nhé. Một nồi chiếc không dầu lóc en lóc bốn lít. Giá một triệu tám trăm chín mươi nghìn, giao hai mươi mốt vương, vùng Phú Nhật, Đại Vũ Huế, thêm cả xe ôi đây ạ. Mình xác nhận giúp em đúng thông tin này nhé. Uhm, đúng rồi em. Dạ anh Huy, em đã lên đơn ô đê sáu trăm mười-không ba bảy cho anh dùng cả. Tổng một triệu tám trăm chín mươi nghìn, dự kế giao hai mươi hai tháng mười. Anh nói nên phải nghe giúp em khi được giao hàng liên hệ nhé. ok em, thì thôi nha.",
+  "entities": {
+   "price_vnd": 1890000,
+   "payment": "COD",
+   "sku": "SKU-AF-4L",
+   "order_id": "OD610",
+   "date": "2026-10-22"
+  }
+ },
+ "S030": {
+  "text": "Alo em, cái phi líp sáu phẩy hai lít này có lòng nồi thay thế không vậy? Với so với loại bốn lít thì nó tốn điện hơn bao nhiêu nè? Dạ chị Vy, em chưa có thông tin về lòng nồi thay thế riêng của mẫu này ạ. Còn công suất thì phi líp sáu phẩy hai lít là hai nghìn oát, loại bốn lít là một nghìn bốn trăm oát nên mẫu này cao hơn sáu trăm oát. Chị cũng muốn em báo luôn giá hôm nay của mẫu này không ạ? ok em, để chị xem thêm nha.",
+  "entities": {
+   "sku": "SKU-AF-6L"
+  }
+ },
+ "S030__n": {
+  "text": "Alo em, cái phi líp sáu phẩy hai lít này có lòng nồi thay thế không vậy? Với so với loại bốn lít thì nó tốn điện hơn bao nhiêu nè? Dạ chị Vy, em chưa có thông tin về lòng nồi thay thế riêng của mẫu này ạ. Còn công suất thì phi líp sáu phẩy hai lít là hai nghìn oát, loại bốn lít là một nghìn bốn trăm oát, nhưng mẫu này cao hơn sáu trăm oát. Chỉ có muốn em báo luôn giả hơn like của mẫu này không ạ? ok em, để chị xem thêm nha.",
+  "entities": {
+   "sku": "SKU-AF-6L"
+  }
+ },
+ "S051": {
+  "text": "À ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô ô Dạ anh, mẫu này đang có quà tặng và được FreeShip, cê ô đê không đồng. Bảo hành mười hai tháng ạ, nếu anh muốn em chốt luôn thì em đọc lại đơn cho mình nhé. Có tăng gì có thể nữa không em? Nếu không thì anh tỉnh thêm đã. Dạ anh. Quá tặng cụ thể em chưa thấy hiển thị trong kết quả hôm nay ạ. Nếu anh muốn, em ghi nhận để em báo lại hoặc mình chốt luôn mẫu này với FreeShip. cê ô đê không đồng và bảo hành mười hai tháng nhá. Ừ. Để anh xem thêm đã. Dạ em đã hẹn gọi lại anh lúc mười giờ sáng ngày mười sáu tháng mười ạ. Nếu anh đổi giờ tiện hơn thì nhắn em. Em sắp lại cho mình nhá. ok em. Để anh xem thêm rồi tỉnh sống nhá.",
+  "entities": {
+   "payment": "COD",
+   "price_vnd": 0,
+   "time": "10:00",
+   "date": "2026-10-16"
+  }
+ },
+ "S051__n": {
+  "text": "Ả ư em! Thì xe đây hai triệu cỏ Mỹ Xu Gố, Kang Binh, em giả sao? Chúa khác đánh thầy khoảng sáu phẩy hai triệu mà. Dạ anh Dũng, xe đẩy hai triệu com bi Sugokan hôm nay bên em, là sáu triệu bảy trăm chín mươi nghìn, đang còn sáu kia. Mẫu này được miễn phí giao, cê ô đê không đồng luôn. Bảo hành về hai tháng. Anh chốt giá hôm nay em giữ đơn cho mình nhá. Sao bên em cao hơn vậy? Có giảm thế hay tăng gì không em? Dạ anh, mẫu này vẫn có quà tặng và được free ship cê ô đê không đồng. Bảo hành mười hai tháng ạ, nếu anh muốn em chốt luôn thì em đọc lại đơn cho mình nhá. Có tăng gì có thể nữa không em? Nếu không thì anh tỉnh thêm đã. Dạ anh. Quá tặng cụ thể em chưa thấy hiển thị trong kết quả hôm nay ạ. Nếu anh muốn, em ghi nhận để em báo lại hoặc mình chốt luôn mẫu này với FreeShip. cê ô đê không đồng và bảo hành mười hai tháng nhé. Ừ, để anh xem thêm rồi. Giờ em đã hẹn gọi lại anh lúc mười giờ sáng ngày mười sáu tháng mười ạ. Nếu anh đổi giờ tiện hơn thì nhắn em. Em sắp lại cho mình nhá. ok em, để anh xem thêm rồi tình xấu nhá.",
+  "entities": {
+   "price_vnd": 2000000,
+   "sku": "SKU-MB-STR2",
+   "payment": "COD",
+   "time": "10:00",
+   "date": "2026-10-16"
+  }
+ },
+ "S059": {
+  "text": "Alo em, anh đang coi cái ghế ngồi ô tô cho bé trích cô với thêm xe đẩy gấp gọn nữa. Nhà mới nên cần mua nhiều thứ lắm. Em tính giúp anh tổng tiền trước coi có vừa tầm tám triệu hông nha. Dạ anh. Ghế chích có bốn triệu chín trăm chín mươi nghìn. Xe để rồi bắt ba triệu bốn trăm chín mươi nghìn. Tổng hôm nay là tám triệu bốn trăm tám mươi nghìn. Đơn này đang có FreeShip và cê ô đê không đồng. Vẫn vừa tầm tám triệu, nhưng nhỉnh hơn bốn trăm tám mươi nghìn ạ. Thế là bao nhiêu tất cả về em, có món nào rẻ hơn chút không? Dạ anh. Tổng hôm nay là tám triệu bốn trăm tám mươi nghìn cho ghế chích cô và xe đẩy JoPak ạ. Hai món đều còn hàng. Đơn này đang có FreeShip và cê ô đê không đồng. Nếu anh muốn, em có thể xem giúp một mẫu xe đẩy rẻ hơn để kéo tổng xuống. À mà xe đẩy thì để anh xem mẫu rẻ hơn trước nha, ghế trích cô thì giữ đó, tổng vậy anh coi lại thêm chút rồi tính. Dạ anh, em ghi nhận mình để xem thêm xe đầy rẻ hơn trước. Còn ghế chích cô thì giữ nguyên ạ. Khi anh tiện, em gọi lại để chốt tiếp cho mình nhá. ok em, để anh xem thêm mẫu xe đầy rẻ hơn rồi tính nha. Dạ anh, em đã hẹn gọi lại lúc mười giờ sáng ngày mười sáu tháng mười để mình xem tiếp mộ xe đẩy rẻ hơn ạ. Ừ, để anh xem thêm rồi tính nha em.",
+  "entities": {
+   "price_vnd": 8000000,
+   "payment": "COD",
+   "sku": "SKU-MB-CAR",
+   "time": "10:00",
+   "date": "2026-10-16"
+  }
+ },
+ "S059__n": {
+  "text": "Alo em, anh đang coi cái ghế ngồi ô tô cho bé trích cô với thêm xe đẩy gấp gọn nữa. Nhà mới nên cần mua nhiều thứ lắm. Em tính giúp anh tổng tiền trước coi có vừa tầm tám triệu hông nha. Dạ anh. Ghế chích có bốn triệu chín trăm chín mươi nghìn, xe để dối bắt ba triệu bốn trăm chín mươi nghìn, tổng hôm nay là tám triệu bốn trăm tám mươi nghìn. Đơn này đang có FreeShip và cê ô đê không đồng, vẫn vượt tầm tám triệu, nhưng nhỉnh hơn bốn trăm tám mươi nghìn ạ. Thế là bao nhiêu tất cả về em, có món nào rẻ hơn chút không? Dạ anh. Tổng hôm nay là tám triệu bốn trăm tám mươi nghìn cho ghế Chico và xe đẩy Zopac ạ. Hai món đều còn hàng. Đơn này đang có FreeShip và cê ô đê không đồng. Nếu anh muốn, em có thể xem giúp một mẫu xe đẩy rẻ hơn để kéo tổng xuống. À mà xe đẩy thì để anh xem mẫu rẻ hơn trước nha. Ghế trích cô thì giữ đó. Tổng vậy anh coi lại thêm chút rồi tính. Dạ anh, em ghi nhận mình để xem thêm xe đầy rẻ hơn trước. Còn ghế chích cô thì giữ nguyên ạ. Khi anh tiện, em gọi lại để trốt tiếp cho mình nhá. ok em, để anh xem thêm mẫu xe đầy rẻ hơn rồi tính nha. Dạ anh, em đã hẹn gọi lại lúc mười giờ sáng ngày mười sáu tháng mười để mình xem kiếp mộ xe đẩy rẻ hơn ạ. Ừ, để anh xem thêm rồi tính nha em.",
+  "entities": {
+   "price_vnd": 8000000,
+   "payment": "COD",
+   "sku": "SKU-MB-CAR",
+   "time": "10:00",
+   "date": "2026-10-16"
+  }
+ },
+ "S069": {
+  "text": "Alo em, chụp cho chi một cái xao mi bốn phẩy năm lít nha, giáo về hai mươi bảy Lý Thường Kiệt, phường Hưng Bình, thành phố Vinh, Nghệ An, chi nhận hàng trả tiền. Dạ chị Loan, em đọc loại đơn nhé, một nồi chiên xao mi bốn phẩy năm lít, giá một triệu năm trăm chín mươi nghìn, giáo về hai mươi bảy Lý Thường Kiệt, phường Hưng Bình, thành phố Vinh, Nghệ An, thành toàn cê ô đê ạ. Chị nghe đúng rồi thì nhắn em lên đơn luôn nhé. Ừm, tụng rồi em, lên đơn cho chị nhé. Dạ em lên đơn xong rồi chị nhé. Mã đơn ô đê sáu trăm nghìn không trăm năm mươi tư, dự kiến ra ngày hai mươi tám tháng mười ạ. ok em, cảm ơn nhé.",
+  "entities": {
+   "payment": "COD",
+   "price_vnd": 1590000,
+   "order_id": "OD600054",
+   "date": "2026-10-28"
+  }
+ },
+ "S069__n": {
+  "text": "Alo em, chụp cho chi một cái xao mi bốn phẩy năm lít nha, giáo về hai mươi bảy Lý Thương Kiệt, Phương Hưng Binh, Thanh Phổ Vinh, Nghệ Áng, chi nhận hàng trả tiền. Dạ chị Loan, em đọc loại đơn nha, một nồi xao mi bốn phẩy năm lít, giá một triệu năm trăm chín mươi nghìn. Giao về hai mươi bảy Lý Thường Kiệt, Phường Hưng Bình, Thành phố Vinh, Nghệ An, Thanh Toán CODM. Chị nghe đúng rồi thì nhắn em lên đường luôn nhé. Nhưng tụng gọi án, lên đường cho chi nhé. Dạ em nên đơn xong rồi chị nhé. Mã đơn ô đê sáu trăm nghìn không trăm năm mươi tư, dự kiến ra ngày hai mươi tám tháng mười ạ. ok em, cảm ơn nhé.",
+  "entities": {
+   "payment": "COD",
+   "price_vnd": 1590000,
+   "order_id": "OD600054",
+   "date": "2026-10-28"
+  }
+ },
+ "S075": {
+  "text": "Alo em, xe đẩy vôi bắt còn hàng hông, báo trị giá luôn đi. Dạ cô Loan, xe đẩy rồi bắt hôm nay còn hai cái ạ. Giá ba triệu bốn trăm chín mươi nghìn. Đang có free ship và thu hộ không đồng. Cô lấy em chốt luôn cho mình nhá. ok em, chị lấy một cái nha. Giao về ba mươi vỏ văn tầng, phường sáu, quận ba, thành phố Hồ Chí Minh. Chị trả tiền khi nhận hàng. Dạ cô Loan, em đọc lại đơn mình một cái xe đẩy dôi bắc, giá ba triệu bốn trăm chín mươi nghìn, giao về ba mươi Võ Văn Tần, phường sáu, quận ba, thành phố Hồ Chí Minh, thành toàn xe OD ạ. Dự kiến giao một đến hai ngày làm việc. Cô xác nhận giúp em đúng thông tin này nhá. Không phải cô Loan, chị Dung đây. Ừ đúng rồi em, chốt giúp chị nha. Dạ chị Dung. Em đã lên đơn ô đê sáu trăm nghìn không trăm linh bốn trong một xe đẩy dôi bắc. Tổng ba triệu bốn trăm chín mươi nghìn ạ. Dự kiến giao ngày hai mươi tư tháng mười. Đơn xe OD này bên em sẽ gọi xác nhận trước khi giao. Em cảm ơn chị ạ. ok em, cảm ơn nha.",
+  "entities": {
+   "price_vnd": 3490000,
+   "payment": "COD",
+   "order_id": "OD600004",
+   "date": "2026-10-24"
+  }
+ },
+ "S075__n": {
+  "text": "Alo em, xe đẩy vui tắc còn hàng hông, báo trị giá luôn đi. Dạ cô Loan, xe đẩy dối bắc hôm nay còn hai cái ạ. Giá ba triệu bốn trăm chín mươi nghìn. Đang có free ship và thu hộ không đồng. Cô lấy em chốt luôn cho mình nhá. ok em, chị lấy một cái nha. Giao về ba mươi võ văn tầng, phường sáu, quận ba, thành phố Hồ Chí Minh. Chị trả tiền khi nhận hàng. Dạ cô Loan, em đọc lại đơn mình một cái xe đẩy dối bắc. giá ba triệu bốn trăm chín mươi nghìn, giao về ba mươi võ văn tần, phường sáu, quận ba, thành phố Hồ Chí Minh, thành tòa Saudia, dự kiến ra một đến hai ngày làm việc. Cô xác nhận giúp em đúng thông tin này nhé. Không phải cô Loan, chị Dung đây. Ừ đúng rồi em, chốt giúp chị nha. Dạ chị Dung, em đã lên đơn ô đê sáu trăm nghìn không trăm linh bốn trong một xe đẩy dôi tóc, tổng ba triệu bốn trăm chín mươi nghìn nhận. Dự kiến giao ngày hai mươi tư tháng mười, đơn xe OD này bên em sẽ gọi xác nhận trước khi giao. Em cảm ơn chị à. ok em, cảm ơn nha.",
+  "entities": {
+   "price_vnd": 3490000,
+   "payment": "COD",
+   "order_id": "OD600004",
+   "date": "2026-10-24"
+  }
+ },
+ "S082": {
+  "text": "Alo em, tuổi trừ xưa sáng mộn năm mươi tuổi bên em giả bao nhiêu? Chỗ khác thì có chín mươi chín nghìn thôi, có giảm gì không? Dạ chị Diệp. Tú chữ sữa săn mũm năm mươi tuổi bên em hôm nay là một trăm mười chín nghìn ạ. Em chưa có chương trình giảng thêm cho mẫu này. Niềm đơ mẹ bé từng năm trăm nghìn được free ship toàn quốc. Chị lấy thêm món nữa em tính luôn cho mình nhá. Sao biết em đặc hưởng gì? Cậu tặng di kem không em? Lại chị Diệp, mẫu này hôm nay một trăm mười chín nghìn ạ. Hiện em chưa có quà tặng kèm cho mẫu này, nhưng đơn của mình vẫn được miễn phí thu hộ sau đây ạ. Chị lấy thêm món nữa để em tính free ship cho mình nhá. Thôi để chị xem thêm đà, khi nào cần chị gọi lại.",
+  "entities": {
+   "price_vnd": 99000
+  }
+ },
+ "S082__n": {
+  "text": "Alo em, tuổi từ xưa sáng muộn năm mươi tuổi bên em giả bao nhiêu? Chỗ khác thì có chín mươi chín nghìn thôi, có giả gì không? Dạ chị Diệp. Tú chữ sữa săn mũm năm mươi túi bên em hôm nay là một trăm mười chín nghìn ạ. Em chưa có chương trình giảng thêm cho mẫu này. Niềm đơ mẹ bé từng năm trăm nghìn được free ship toàn quốc. Chị lấy thêm món nữa em tính luôn cho mình nhá. Sao biết em đặt hưởng gì, còn tặng di kem không em? Lại chị Diệp, mẫu này hôm nay một trăm mười chín nghìn ạ. Hiện em chưa có quà tặng kèm cho mẫu này, nhưng đơn của mình vẫn được miễn phí thu hộ sau đây ạ. Chị lấy thêm món nữa để em tính free ship cho mình nhá. Thôi để chỉ xem thêm đa, khi nào cần chỉ gọi lại.",
+  "entities": {
+   "price_vnd": 99000
+  }
+ },
+ "S096": {
+  "text": "Alo em, hôm trước chị có hỏi e pia pro, chị gọi lại hỏi tiếp đây. Ông xà chị đồng ý lấy một mảy rồi. Biến em con hàng không em? Máy con hàng chị Nga ạ. Giá hôm nay là bảy triệu sáu trăm chín mươi nghìn và được miễn phí giao hàng. Chị cho em xin địa chỉ giao đầy đủ để em chuẩn bị đơn nghe. Ừm, chỉ lệ một mảy nghe. Giao về sáu mươi sáu Trân Phủ, Phương Phượng Nín, Hải Châu, Đa Nặng, chỉ thanh toán khí nhân hàng. Em xác nhận lại. Một máy lọc không khí e pia pro giá bảy triệu sáu trăm chín mươi nghìn. Giao miễn phí V66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng. Chị thanh toán khi nhận hàng. Dự kiến giao trong một đến hai ngày làm việc. Chị xác nhận giúp em đơn này nhé. Ừm, đúng rồi em. Lên đường giúp chị nhé. Đơn của chị đã được tạo, mạng ô đê sáu triệu không trăm linh sáu, dự kiến giao ngày hai mươi tư tháng mười. Vì chị chọn thanh toán khi nhận hàng, bên em sẽ gọi xác nhận trước khi giao nhé. Uhm, chia biệt rồi. Cảm ơn em nhé.",
+  "entities": {
+   "sku": "SKU-AP-PRO",
+   "price_vnd": 7690000,
+   "payment": "COD",
+   "order_id": "OD6000006",
+   "date": "2026-10-24"
+  }
+ },
+ "S096__n": {
+  "text": "Alo em, hôm trước chị có hỏi e pia pro, chị gọi lại hỏi tiếp đây. Ông xà chi đông ý lệ một mảy rồi. Đến em con hàng không em? Máy con hàng chị Nga, giá hôm nay là bảy triệu sáu trăm chín mươi nghìn và được miễn phí giao hàng. Chị cho em xin địa chỉ giao đầy đủ để em chuẩn bị đơn, nghe. Chị lệ một mảy nghe. Giao về sáu mươi sáu Trân Phủ, Phương Phượng Ninh, Hải Châu, Đà Nẵng. Chị thanh toán khi nhận hàng. Em xác nhận lại. Một máy lọc không khí e pia pro giá bảy triệu sáu trăm chín mươi nghìn. Giao miễn phí V66 Trần Phú, phường Phước Minh, Hải Châu. Đà Nẵng chỉ thanh toán khi nhận hàng, dự kiến giao trong một đến hai ngày làm việc. Chị xác nhận giúp em đơn này nhé. Đụng rồi em, lên đường giúp chị nha. Lơn của chị đã được tạo, mã ô đê sáu triệu không trăm linh sáu ạ. Dự kiến giao ngày hai mươi tư tháng mười. Vì chị chọn thanh toán khi nhận hàng, bên em sẽ gọi xác nhận trước khi giao nhé. Uhm, thì biết rồi. Cảm ơn em nhé.",
+  "entities": {
+   "sku": "SKU-AP-PRO",
+   "price_vnd": 7690000,
+   "payment": "COD",
+   "order_id": "OD6000006",
+   "date": "2026-10-24"
+  }
+ },
+ "S100": {
+  "text": "Alo em, kẻ sao Mi Smartphone Pro này lọc được phòng 55m4 không em? Vâng chị Hiền. Mẫu xao mi smart bốn pro này phù hợp phòng tới sáu mươi mét vuông. Nên phòng năm mươi lăm mét vuông dùng được ạ. Nếu chị muốn, em báo luôn giáo hôm nay cho chị nhá. Dạ, em nói giúp chi mang ô lạc nò hiền những kỷ sổ gì về cỏ hàng dơ không em? Vâng chị, hiện em chưa có thông tin chi tiết về các chỉ số hiển thị trên màn ô lét của mẫu này. Còn hẹn giờ thì em xin phép kiểm tra lại cho chị ngay ạ. Dạ anh chắc không. Với hàng giờ thì có hay không em nói rõ giúp chị để chị xem thêm. Vâng chị, mẫu này có màn ô lét và có điều khiển qua App New Home ạ. Còn riêng hẹn giờ thì hiện em chưa có thông tin để xác nhận chính xác cho chị. Nếu chị muốn em có thể ghi nhận và báo lại sau ạ. Ừ, để đi xem thêm. Còn chị Hiền, em đã hẹn gọi lại chị lúc mười giờ sáng ngày mười sáu tháng mười à? Khi đó em sẽ nhắc lại đúng mẫu xao mi smart bốn pro cho chị nhá.",
+  "entities": {
+   "sku": "SKU-XM-4P",
+   "room_area_m2": 60,
+   "time": "10:00",
+   "date": "2026-10-16"
+  }
+ },
+ "S100__n": {
+  "text": "Alo em, kẻ sao MiSmart bốn Pro này lọc được phòng năm mươi lăm m3 không em? Vâng chị Hiền, mẫu xao mi smart bốn pro này phù hợp phòng tới sáu mươi mét vuông, nên phòng năm mươi lăm mét vuông dùng được ạ. Nếu chị muốn, em báo luôn giáo hôm nay cho chị nhé. Dạ, em nói giúp đi mang u lạc nọ hiền những kỳ sổ gì về cỏ hàng dơ không em? Vâng chị, hiện em chưa có thông tin chi tiết về các chỉ số hiển thị trên mặt ô lét của mẫu này. Còn hẹn giờ thì em xin phép kiểm tra lại cho chị ngay ạ. Dạ anh chắc không. Với hàng giờ thì cọ hay không nói rò giúp chi để chi xem thêm. Vâng chị, mẫu này có màn ô lét và có điều khiển qua App New Home ạ. Còn riêng hẹn giờ thì hiện em chưa có thông tin để xác nhận chính xác cho chị. Nếu chị muốn em có thể ghi nhận và báo lại sau ạ. Để đi xem thêm. Con chị Hiền, em đã hẹn gọi lại chị lúc mười giờ sáng ngày mười sáu tháng mười à? Khi đó em sẽ nhắc lại đúng mẫu xao mi smart bốn pro cho chị nhá.",
+  "entities": {
+   "sku": "SKU-XM-4P",
+   "room_area_m2": 60,
+   "time": "10:00",
+   "date": "2026-10-16"
+  }
+ },
+ "S120": {
+  "text": "Alo em, chỉ lấy ba cái quạt sen cô tê ét mười sáu thôi, nồi chiên để sau. Thế là bao nhiêu tất cả? Dạ chị Thùy, ba cái quạt đứng sen cô tê ét mười sáu hôm nay là một triệu bảy trăm bảy mươi nghìn, phí cê ô đê không đồng ạ. Món này còn hàng, em chưa tính nồi chiên vì chị để sau giờ ạ. Em chụp ba cái quạt đó cho chị, giao về một trăm linh một Bạch Đăng, Phương Hải Châu một, Đà Nẵng, chị trả tiền khi nhận hàng nhé. Dạ chị Thủy, em đọc lời đơn nhé. ba cái quạt đứng sen của tê ét mười sáu, giá một triệu bảy trăm bảy mươi nghìn, giao về một trăm linh một Bạch Đăng, Phương Hải Châu một, Đà Nẵng, chị thanh toán cê ô đê khi nhận hàng. Chị nghe đúng rồi, thì nhắn em chốt đơn luôn nhá. Ừ, chốt luôn đi. Dạ chị Thủy, em đã lên đơn ô đê sáu trăm nghìn không trăm hai mươi tám cho ba cái quạt đứng sen của tê ét mười sáu, tổng một triệu bảy trăm bảy mươi nghìn ạ. Dự kiến giao ngày hai mươi tư tháng mười. Chị thanh toán cê ô đê khi nhận hàng nhá. ok em, vậy chốt về nhá.",
+  "entities": {
+   "sku": "SKU-FAN-SEN",
+   "price_vnd": 1770000,
+   "payment": "COD",
+   "order_id": "OD600028",
+   "date": "2026-10-24"
+  }
+ },
+ "S120__n": {
+  "text": "Alo em, chỉ lấy ba cái quạt sen cô tê ép mười sáu thôi, nồi chiêm để sau. Thế làm bao nhiêu tất cả? Dạ chị Thùy, ba cái quạt đứng Sen của tê ép mười sáu hôm nay là một triệu bảy trăm bảy mươi nghìn, phí cê ô đê không đồng rồi. Món này còn hàng, em chưa tính nồi chiên vị trí để sao rồi ạ? Đưa em, chụp ba cái quạt đợi cho kia, giao V1001 Bạch Đăng, Phương Hải Châu một, đa nặng, thì trả tiền khi nhận hăng nhé. Dạ chị Thuy, em đọc lời đơn nhé, ba cái quạt đứng sen của TF16. Giá một triệu bảy trăm bảy mươi nghìn, giao về một trăm linh một vạch đẳng, phường Hải Châu một, Đà Nẵng để bị chị thanh toán cê ô đê khi nhận hàng. Chị nghe đúng rồi, thì nhắn em chốt đơn luôn nhé. Ừm, hiểu luôn đi. Dạ chị Thủy, em đã lên đơn ô đê sáu trăm nghìn không trăm hai mươi tám cho ba cái quạt đống Sen của tê ét mười sáu, tổng một triệu bảy trăm bảy mươi nghìn này. Dự kiến giao ngày hai mươi tư tháng mười. Chị thanh toán cê ô đê khi nhận hàng nhé. ok em, quay chỗ chơi nhé.",
+  "entities": {
+   "sku": "SKU-FAN-SEN",
+   "price_vnd": 1770000,
+   "payment": "COD",
+   "order_id": "OD600028",
+   "date": "2026-10-24"
+  }
+ },
+ "S124": {
+  "text": "Alo em, hôm trước anh có hỏi cái e pia x đó, giờ phòng ngủ anh hai mươi lăm mét vuông thì con này có hợp không em? Dạ anh Sơn, phòng hai mươi lăm mét vuông thì APX vẫn vừa ạ. Máy này phù hợp tới hai mươi lăm mét vuông, hôm nay giả bốn triệu tám trăm chín mươi nghìn. Đang có quà tặng màng lọc kèm theo, còn còn hàng bốn mươi máy. Ừ, thế chốt cho anh một cái APX nhá. Giao về hai mươi ba Hoàng Hoa Thám, Ba Đình, Hà Nội. Anh trả tiền khi nhận hàng. Dạ anh Sơn, em đọc lại đơn nhé. Một máy AirPix, giá bốn triệu tám trăm chín mươi nghìn, giao hai mươi ba Hoàng Hoa Thám, Ba Đình, Hà Nội. Thanh toàn cê ô đê. Anh xác nhận giúp em đúng thông tin này để em lên đơn ạ. Đúng rồi em. Lên đơn giúp anh nhé. Lê Sơn, em đã lên đơn ô đê sáu trăm nghìn không trăm linh ba rồi ạ. Tổng bốn triệu tám trăm chín mươi nghìn. Dự kiến giao hai mươi tháng mười. Đơn cê ô đê này Shop sẽ gọi xác nhận trước khi giao giúp anh. Mình nhớ nghe máy hỗ trợ em lúc Shop gọi nhé. Ừ em, thế để anh chờ hàng nhé.",
+  "entities": {
+   "sku": "SKU-AP-X",
+   "room_area_m2": 25,
+   "price_vnd": 4890000,
+   "payment": "COD",
+   "order_id": "OD600003",
+   "date": "2026-10-20"
+  }
+ },
+ "S124__n": {
+  "text": "Alo em, hôm trước anh có hỏi cái e pia x đó. Giờ phòng ngủ anh hai mươi lăm mét vuông thì con này có hợp không em? Dạ anh Sơn, khoảng hai mươi lăm mét vuông thì e pia x vẫn vừa. Máy này phù hợp tới hai mươi lăm mét vuông, hôm nay giảm bốn triệu tám trăm chín mươi nghìn. Đang có khoảng tặng nào vượt kẹp theo của con hàng bốn mươi ba. Ừ, tôi chút cho anh một cái e pia x nhá. Giao về hai mươi ba Hoàng Hoa Thám, Ba Bình, Hà Nội. Anh trả diện khi nhận hàng. Dạ anh Sơn, em đọc loại đơn nhé, một máy AirPier X, giá bốn triệu tám trăm chín mươi nghìn, giao hai mươi ba Hoàng Hoa Thá, Ba Đỉnh, Hà Nội. Thanh toán cê ô đê. Anh xác nhận giúp em đúng thông tin này để em lên đơn ạ. Ừ đúng rồi em, lên đơn giúp anh nhá. Vậy Sơn, em đã lên đơn ô về sáu trăm nghìn, không không ba rồi. Tối bốn triệu tám trăm chín mươi nghìn, dự kiến giao hai mươi tháng mười. Đơn cê ô đê này shop sẽ gọi xác nhận trước khi giao giúp anh. Mình nhớ nghe máy hỗ trợ em lúc shop gọi nha. Ừ em, hãy để anh chờ hàng nha.",
+  "entities": {
+   "sku": "SKU-AP-X",
+   "room_area_m2": 25,
+   "price_vnd": 4890000,
+   "payment": "COD",
+   "date": "2026-10-20"
+  }
+ },
+ "S128": {
+  "text": "Alo em, hôm trước anh có hỏi cái máy RocaRofi chính lõi đâu. Bên em đã có giấy kiểm nghiệm được đâu ra chưa? Vâng anh Kiên. Câu đó hiện em vẫn chưa có thông tin kiểm nghiệm đầu ra theo quy chuẩn Việt Nam sáu đến một trong mẫu này. Em ghi nhận và em hẹn kiểm tra lại rồi báo anh vào mười giờ sáng. Ngày làm việc tiếp theo được không ạ? ok em, chưa có thì thôi. Anh lấy con này luôn. Giá về mười bốn lê lợi, phường phủ hội, thanh phủ hội. Anh trả tiền khi nhân hàng nhá. Dạ anh Kiên, máy này còn hàng ạ. Giá hôm nay là năm triệu chín trăm chín mươi nghìn. Có miễn phí thu hộ, giao về mười bốn lê lợi, phường phủ hội, thành phố Huế. Anh chốt giúp em để em lên đơn nhá. ok em, lên đường cho anh nha. Dạ anh Kiên, em đã lên đơn ô đê sáu trăm triệu không trăm linh năm cho máy Zocarofi chín lõi, tổng năm triệu chín trăm chín mươi nghìn, giao về mười bốn Lê Lợi, phường Phú Hội, thành phố Huế. Đơn xe OD này bên em sẽ gọi xác nhận trước khi giao. Dự kiến giao ngày hai mươi hai tháng mười ạ. Úc kếm, vậy chỗ phí nhá.",
+  "entities": {
+   "time": "10:00",
+   "price_vnd": 5990000,
+   "order_id": "OD600000005",
+   "sku": "SKU-WF-RO9",
+   "date": "2026-10-22"
+  }
+ },
+ "S128__n": {
+  "text": "Hà rô, em. Hôm trước anh có hỏi cái máy Roca Rophi chỉnh lòi đâu. Bên em đã có giấy kiểm nghiệm được đâu ra chưa? Các anh Kiên, câu đó hiện em vẫn chưa có thông tin kiểm nghiệm đầu ra theo quy chuẩn Việt Nam sáu đến một trong mẫu này. Em ghi nhận và em hẹn kiểm tra lại rồi báo anh vào mười giờ sáng. Ngày làm việc tiếp theo được không ạ? ok em, chưa có thì thôi. Anh lấy con này luôn. Giáo về mươi bổng lấy lời, phương phủ hội, thanh phủ hội. Anh trả tiền khi nhân hàng nhá. Dạ anh Kiên, máy này còn hàng ạ. Giá hôm nay là năm triệu chín trăm chín mươi nghìn. Có miễn phí thu hộ, giao về mười bốn Lê Lợn, phường Phú Hội, thành phố Huế. Anh chốt giúp em để em lên đơn nhá. ok em, lên đường cho anh nha. Dạ anh Kiên, em đã lên đơn ô đê sáu trăm triệu không trăm linh năm cho máy Zocaro V9 lõi, tổng năm triệu chín trăm chín mươi nghìn, giao về mười bốn lê lợi, phường Phú Hội, thành phố Huế. Đơn xe OD này, bên em sẽ gọi xác nhận trước khi giao. Dự kiến giao ngày hai mươi hai tháng mười ạ. ok em, về chỗ với nhá.",
+  "entities": {
+   "time": "10:00",
+   "price_vnd": 5990000,
+   "order_id": "OD600000005",
+   "date": "2026-10-22"
+  }
+ },
+ "S130": {
+  "text": "ALOEM size bốn mươi ba đen còn đúng không giá chốt sao rồi? Xa xoay bốn mươi ba màu đen vẫn còn hai đôi anh à. Giá hôm nay là một triệu bảy trăm bốn mươi nghìn mỗi đôi. Chương trình giảm cụ đã hết rồi ạ. Ủa sao khác giá hôm trước vậy em? Trên phây búc báo giảm hai mươi phần trăm mà. Em giải thích rõ giúp anh coi. Dạo giá hôm nay của đô này là một triệu bảy trăm bốn mươi nghìn mỗi đô anh nhé. Chương trình giảm hai mươi phần trăm hôm trước đã hết rồi ạ. Hiện em chỉ còn áp được cê ô đê không, còn khuyến mã EZO UN2S IOE đã hết hạn nên không giữ lại được. Anh muốn em đọc lại đúng mẫu size bốn mươi ba màu đen để mình chốt luôn không ạ? ok em, chốt cho anh độ size bốn mươi ba đen đó nha, giao hai trăm mười Nguyễn Trãi, quận năm, thành phố Hồ Chí Minh, anh trả tiền khi nhận hàng. Dạ em đọc lại đơn anh nhé. Một đôi giày chạy bộ JunLite hai Pro size bốn mươi ba màu đen, giá một triệu bảy trăm bốn mươi nghìn, giao hai trăm mười Nguyễn Trãi, còn năm, thành phố Hồ Chí Minh, thanh toán khi nhận hàng. Anh xác nhận giúp em đúng đơn này để em lên đơn ạ? Đúng rồi em, lên đường đi. Dạ em đã lên đơn ô đê sáu trăm nghìn không trăm linh sáu cho anh rồi ạ. Tổng một triệu bảy trăm bốn mươi nghìn. Dự kiến ra ngày mười chín tháng mười. Anh nhận hàng rồi thanh toán giúp em nhá. ok, em vậy trút vậy nha.",
+  "entities": {
+   "price_vnd": 1740000,
+   "payment": "COD",
+   "order_id": "OD600006",
+   "date": "2026-10-19"
+  }
+ },
+ "S130__n": {
+  "text": "Aloem size bốn mươi ba đen còn đúng không giá chốt sau rồi. Giá xoài bốn mươi ba màu đen vẫn còn hai đôi anh à? Giá hôm nay là một triệu bảy trăm bốn mươi nghìn mỗi đôi. Chương trình giảm cụ đã hết rồi ạ. Ủa sao khác giá hôm trước vậy em? Trên phây búc báo giảm hai mươi phần trăm mà. Em giải thích rõ giúp anh coi. Dạ dạ hôm nay của đô này là một triệu bảy trăm bốn mươi nghìn mỗi đô anh nhá. Chương trình giảm hai mươi phần trăm hôm trước đã hết rồi ạ. Hiện em chỉ còn áp được cê ô đê không? Còn khuyến mãi Azure UN2S IOE đã hết hạn nên không giữ lại được. Anh muốn em đọc lại đúng mẫu size bốn mươi ba màu đen để mình chốt luôn không ạ? ok em, chụp cho anh đồ xài bốn mươi ba đen đó nha, giao hai trăm mười Nguyễn Trãi, quận năm, thành phố Hồ Chí Minh. Anh trả tiền khi nhận hàng. Dạ em đọc lại đơn anh nhé. Một đô giày chạy bộ JunLite hai Pro size bốn mươi ba màu đen, giá một triệu bảy trăm bốn mươi nghìn, giao hai trăm mười Nguyễn Trãi, còn năm, thành phố Hồ Chí Minh, thanh toán khi nhận hàng. Anh xác nhận giúp em đúng đơn này để em lên đơn ạ? Đúng rồi em, lên đợn đi. Dạ em đã lên đơn ô đê sáu trăm nghìn không trăm linh sáu cho anh rồi ạ. Tổng một triệu bảy trăm bốn mươi nghìn. Dự kiến giao ngày mười chín tháng mười. Anh nhận hàng rồi thanh toán giúp em nhá. Ô kìa, vậy chút vậy nha.",
+  "entities": {
+   "price_vnd": 1740000,
+   "payment": "COD",
+   "order_id": "OD600006",
+   "date": "2026-10-19"
+  }
+ },
+ "S159": {
+  "text": "Alo em, anh mới dọn nhà ở Bình Thạnh, đang ngó máy lọc nước, u ép săn hao, quạt đứng pa na sô níc CDC, nồi chiên phi líp sáu phẩy hai lít với máy lọc không khí Epi Mini cho phòng mười mét vuông. Cộng bốn món hết khoảng bao nhiêu? Có vượt ngân sách mười triệu không? Giàu có miễn phí không em? Máy lọc nước u ép săn hao ba triệu hai trăm chín mươi nghìn, quạt pa na sô níc CDC hai triệu bốn trăm năm mươi nghìn, nồi trên phi líp sáu phẩy hai lít ba triệu chín trăm chín mươi nghìn và e pia mi ni hai triệu một trăm chín mươi nghìn, tổng là mười một triệu chín trăm hai mươi nghìn, vượt ngân sách mười triệu, giao về Bình Thạnh được miễn phí. Anh muốn cân nhắc bỏ món nào để đưa tổng xuống trong ngân sách không ạ? Ừm, nhà mới anh cũng cần cả bốn món để anh tính lại ngân sách đã nha. Dạ anh cứ cân nhắc thêm nhé. Ngày nào vào khung giờ nào tiện để em gọi lại trao đổi với anh ạ. Mai tầm ba giờ chịu gọi anh nha. Dạ anh đang bận. Cảm ơn em.",
+  "entities": {
+   "sku": "SKU-WF-UF",
+   "room_area_m2": 10,
+   "price_vnd": 10000000,
+   "time": "03:00"
+  }
+ },
+ "S159__n": {
+  "text": "Ở lâu em, anh mới dọn nhà ở Bình Thạnh, đang ngó máy lọc nước, u ép săn hao hoặc đứng pa na sô níc CDC, nồi chiên phi líp sáu phẩy hai lít với máy lọc không khí Epi Mini cho phòng mười mét vuông. Cộng bốn mong hết khoảng bao nhiêu, có vượt ngân sách mười triệu không, giàu có miễn phí không em? Máy lọc nước u ép săn hao ba triệu hai trăm chín mươi nghìn. quạt bản A Sony CDC hai triệu bốn trăm năm mươi nghìn nối trên phi líp sáu phẩy hai lít ba triệu chín trăm chín mươi nghìn và e pia mi ni hai triệu một trăm chín mươi nghìn. Ông là mười một triệu chín trăm hai mươi nghìn. Vượt ngân sách mười triệu. Giao về Bình Thạnh được miễn phí. Anh muốn cân nhắc bỏ món nào để đưa tổng xuống trong ngân sách không ạ? Nhà mới anh cũng cần có bốn món để anh tính lại ngân sách tại nhà. Dạ anh cứ connect thêm nhé. Ngày nào vào khung giờ nó tiện ếm gọi lại trao đổi với anh ạ. Mai tầm ba và chịu gọi anh nha và anh đang bận. Cảm ơn em.",
+  "entities": {
+   "sku": "SKU-WF-UF",
+   "room_area_m2": 10,
+   "price_vnd": 10000000
+  }
+ },
+ "S161": {
+  "text": "Alo em, e pia ở giá bao nhiêu? mười một tháng mười một giảm cỡ nào? Anh có nên đợi không? e pia hôm nay giả năm triệu hai trăm nghìn, miễn phí giao hàng anh nhá. U đãi ngày mười một tháng mười một em chưa thể bảo trước, giả sẽ theo chương trình có hiệu lực lúc tạo đơn. Nếu chưa cần gấp, anh có thể kiểm tra lại giá vào ngày đó ạ. Anh thấy chỗ khác rẻ hơn bên em giảm thêm được không? Em chưa có chương trình giảm thêm trong máy này. Giá hôm nay là năm triệu hai trăm nghìn. Đã gồm ra miễn phí và bảo hành hai mươi tư tháng. Anh lấy với giá hôm nay nhé. Vậy anh để tới mười một tháng mười một gọi lại xem giá nha. Dạ được anh. Ngày mười một tháng mười một anh tiện nghe máy vào khung giờ nào ạ? Tầm mười giờ sáng anh tiện. Em đã hẹn gọi anh lúc mười giờ sáng ngày mười một tháng mười một để cập nhật giá APE và chương trình đang áp dụng. Cảm ơn anh. Em chào anh ạ. Ừ, cảm ơn em. Chào em.",
+  "entities": {
+   "date": "2026-11-11",
+   "price_vnd": 5200000,
+   "time": "10:00"
+  }
+ },
+ "S161__n": {
+  "text": "Alo em, e pia ở giá bao nhiêu? mười một tháng mười một chẳng cỡ nào, anh có nên đợi không? e pia hôm nay giả năm triệu hai trăm nghìn, miễn phí giao hàng anh nhá. U đãi ngày mười một tháng mười một em chưa thể bảo trước, giả sẽ theo chương trình có hiệu lực lúc tạo lương. Nếu chưa cần gấp, anh có thể kiểm tra lại giá vào ngày đó ạ. Anh thấy chỗ khác rẻ hơn bên em giảm thêm được không? Em chưa có chương trình giảm thêm trong ngày nay. Giá hôm nay là năm triệu hai trăm nghìn. Đã gồm ra miễn phí và bảo hành hai mươi tư tháng. Anh lấy với giá hôm nay nhé. Vậy anh để tới mười một tháng mười một gọi lại xem giá nha. Dạ được anh. Ngày mười một tháng mười một anh tiện nghe máy vào khung giờ nào ạ? Tầm mười giờ sáng anh tiện. Em đã hẹn gọi anh lúc mười giờ sáng ngày mười một tháng mười một để cập nhật xài APE và chương trình đang áp dụng. Cảm ơn anh. Em chào anh ạ. Ừ, cảm ơn em. Chào em.",
+  "entities": {
+   "date": "2026-11-11",
+   "price_vnd": 5200000,
+   "time": "10:00"
+  }
+ },
+ "S169": {
+  "text": "Alo em, anh nhận máy rồi. Còn nguyên hộp mà người nhà vừa tặng cái giống vậy nên anh muốn trả lấy lại tiền. Bình sữa mua chỗ khác bóc siêu rồi thì shop có nhận đổi trả không em? Máy tiết chung được trả trong bảy ngày kể từ ngày anh ký nhận. Nếu còn nguyên tem, hộp với chưa qua sử dụng. Đơn cê ô đê hoàn tiền qua truyền khoản sau khi shop nhận và kiểm tra hàng. Mình sợ mua ở nơi khắp shop em không nhận đổi trả nếu đã bóc siêu. Anh nhận máy ngày nào và máy đã qua sử dụng chưa ạ? Máy anh chưa mở hộp, ngày nhận thì anh không nhớ chính xác. Em kiểm tra đơn giúp anh nha. Em kiểm tra đơn rồi. Shop đã lên lịch lấy máy về. Đơn cê ô đê sẽ được khoản một triệu tám trăm chín mươi nghìn qua truyền khoản trong ba đến năm ngày làm việc. Sau khi Shop nhận và kiểm tra hàng đạt điều kiện ạ, Ừ, vậy em kiểm tra giúp anh nha. Bình sữa bóc xeo thì anh biết rồi. Cảm ơn em.",
+  "entities": {
+   "payment": "COD",
+   "price_vnd": 1890000
+  }
+ },
+ "S169__n": {
+  "text": "Alo em, anh nhận máy rồi. Còn nguyên hộp mà người nhà vừa tặng cái giống vậy nên anh muốn trả lấy lại tiền. Bình sửa mua chỗ khác box seal rồi thì shop có nhận đổi trả không em? Máy thịt chung được trả trong bảy hải kể từ ngày anh ký nhận. Nếu còn nguyên tem, hộp phải chưa qua sử dụng. Đơn cê ô đê hoàn thiện qua truyền khoản sau khi shop nhận và kiểm tra hàng. Bình sửa mua ở nơi khác shop em không nhận đổi trả, chỉ để đợi box seal. Anh nhận máy này nào, anh đã qua sử dụng chưa? Máy anh chưa mở hộp, ngày nhận thì anh không dỡ chính xác. Em kiểm tra đơn giúp anh nha. Em kiểm tra đơn rồi. Shop đã lên lịch lấy máy về. Đơn cê ô đê sẽ được khoảng một triệu tám trăm chín mươi nghìn kho truyền khoản trong ba trăm linh năm ngày làm việc rồi. Sau khi Shop nhận và kiểm tra hàng đạt điều kiện ạ, em có thể bảo. Ừ, vậy em kiểm tra giúp anh nha. Tình sự bóc sale thì anh biết rồi. Cảm ơn em.",
+  "entities": {
+   "payment": "COD",
+   "price_vnd": 1890000
+  }
+ },
+ "S171": {
+  "text": "Alo em, hôm trước anh hỏi sao MiSmart 4Li cho phòng mười lăm mét vuông ấy? Hôm nay còn hàng không? Giá thế nào? Chào anh Phúc. xao mi Smart 4Lite hôm nay còn hàng ạ. Giá hai triệu chín trăm chín mươi nghìn. Miễn phí giao hàng và bảo hành hai mươi tư tháng. Anh lấy mẫu này hôm nay không ạ? Ờ, thế anh lấy một cái nha. Giao về Hải Mung, kìm mã. Ba Đình, Hà Nội anh trả tiền khi nhận hàng. Anh Phúc, em xác nhận đơn xao mi Smart 4Line, một cái giá hai triệu chín trăm chín mươi nghìn, giao về hai mươi mốt Kim Mã, Ba Đình, Hà Nội, thanh toán khi nhận hàng, dự kiến giao trong một đến hai ngày làm việc. Đơn được miễn phí giao hàng. Bảo hành hai mươi tư tháng ở bên em sẽ gọi xác nhận trước khi giao. Anh xác nhận giúp em thông tin đơn như vậy đúng chưa ạ? Đúng rồi em, chốt đơn giúp anh nhé. Đơn của anh đã được tạo, mã ô đê sáu trăm nghìn không trăm linh bảy, dự kiến giao ngày hai mươi mốt tháng mười. Đơn cê ô đê này bên em sẽ gọi xác nhận trước khi giao, anh nhé. Ừ, ok em. Cảm ơn em nhé, anh chào em.",
+  "entities": {
+   "room_area_m2": 15,
+   "price_vnd": 2990000,
+   "payment": "COD",
+   "order_id": "OD600007",
+   "date": "2026-10-21"
+  }
+ },
+ "S171__n": {
+  "text": "Alo em, hôm trước anh hỏi sao MiSmart bốn line cho phòng mười lăm mét vuông ấy? Hôm nay còn hàng không? Giá thế nào? Chào anh Phúc, xao mi smart bốn Line hôm nay còn hàng ạ, giá hai triệu chín trăm chín mươi nghìn, miễn phí giao hàng và bảo hành hai mươi tư tháng. Anh lấy mẫu này hôm nay không ạ? Ừ, thế anh lấy một cái nhá. Giao về hai mông, kìm mã, ba định, Hà Nội anh trả tiền khi nhận hàng. Anh Phúc, em xác nhận đơn xao mi Smart 4Line, một cái giá hai triệu chín trăm chín mươi nghìn, giao về hai mươi mốt Kim Mã, Ba Đình, Hà Nội, thanh toán khi nhận hàng, dự kiến giao trong một đến hai ngày làm việc, đơn được miệng phí giao hàng. Bảo hành hai mươi tư tháng ở bên em sẽ gọi xác nhận trước khi giao. Anh xác nhận giúp em thông tin đơn như vậy đúng chưa ạ? Đúng rồi em, chốt đơn giúp anh nhé. Đơn của anh đã được tạo, mã ô đê sáu trăm nghìn không trăm linh bảy, dự kiến giao ngày hai mươi mốt tháng mười. Đơn cê ô đê này bên em sẽ gọi xác nhận trước khi giao, anh nhé. Ừ, ok em. Cảm ơn em nhé, anh chào em.",
+  "entities": {
+   "room_area_m2": 15,
+   "price_vnd": 2990000,
+   "payment": "COD",
+   "order_id": "OD600007",
+   "date": "2026-10-21"
+  }
+ },
+ "S175": {
+  "text": "Alo em, hôm trước chị hỏi EPX. Ông xã đồng ý rồi, chị lấy một cái nhé. Giao về mười tám ngõ sáu mươi sáu Yên Lãng, Đống Đa, Hà Nội. Chị thanh toán khi nhận hàng. EPX mua chiếc giá bốn triệu tám trăm chín mươi nghìn. Tặng kèm một mảng lọc thay thế và miễn phí giao hàng. Dự kiến giao tại mười tám ngõ sáu mươi sáu Yên Lãng, Đống Đa, Hà Nội trong một đến hai ngày làm việc. Chị thanh toán cê ô đê khi nhận. Đơn cê ô đê trên hai triệu sẽ được Shopper xác nhận trước khi giao. Chị xác nhận giúp em thông tin này đúng chưa ạ? Ừ, đúng rồi em. Lên đơn giúp chị nhé. Đơn của chị đã được tạo. Mã ô đê sáu triệu không trăm linh một, dự kiến giao ngày hai mươi hai tháng mười. Vì chị chọn cê ô đê và đơn trên hai triệu, shop sẽ gọi xác nhận trước khi giao ạ.",
+  "entities": {
+   "sku": "SKU-AP-X",
+   "payment": "COD",
+   "price_vnd": 4890000,
+   "order_id": "OD6000001",
+   "date": "2026-10-22"
+  }
+ },
+ "S175__n": {
+  "text": "Alo em, hôm trước chị hỏi e pia x ấy. Ông xã đồng ý rồi, chị lấy một cái nhá. Giao về mười tám, ngõ sáu mươi sáu Yên Lãng, Lống Đa, Hà Nội. Chị thanh toán khi nhận hàng. APX một chiếc giá bốn triệu tám trăm chín mươi nghìn, tặng kèm một mảng lọc thay thế và miễn phí giao hàng. Dự kiến giao tại mười tám ngõ sáu mươi sáu Yên Lãng, Đống Đa. Hà Nội trong một đến hai ngày làm việc, chỉ thanh toán cê ô đê khi nhận. Đơn cê ô đê trên hai triệu sẽ được Shopper xác nhận trước khi giao. Chị xác nhận giúp em thông tin này đúng chưa ạ? Ừ, đúng rồi em. Lên đơn giúp chị nhé. Đơn của chị đã được tạo. Mạng ô đê sáu trăm nghìn không trăm linh một, dự kiến giao ngày hai mươi hai tháng mười. Vì chị chọn cê ô đê và đơn trên hai triệu, shop sẽ gọi xác nhận trước khi giao ạ.",
+  "entities": {
+   "sku": "SKU-AP-X",
+   "payment": "COD",
+   "price_vnd": 4890000,
+   "order_id": "OD600001",
+   "date": "2026-10-22"
+  }
+ },
+ "S179": {
+  "text": "Alo em, chị nhắn phây búc hôm qua hỏi máy Moaz, lấy cái máy đó với thêm hai bình pi giơn, PPSU240ml nhé, giao có miễn phí không, địa chỉ mười hai Hoàng Quốc Việt, cầu giấy, Hà Nội, chị trả tiền khi nhận. Máy tiết chung mo át bê bê một cái giá một triệu tám trăm chín mươi nghìn, và hai bình pi giơn PPS U240ml, mỗi bình hai trăm tám mươi chín nghìn, tổng là hai triệu bốn trăm sáu mươi tám nghìn, giá miễn phí ạ, xác nhận giao đến mười hai Hoàng Quốc Việt, Cầu Giới, Hà Nội, thanh toán khi nhận, dự kiến giao trong một đến hai ngày làm việc và shop sẽ gọi xác nhận trước khi giao. Chị xác nhận giúp em lên đơn như vậy nhá. Ừm, lên đơn cho chị nhé. Đơn của chị đã được tạo. Mạng đơn ô đê sáu trăm nghìn không trăm mười ạ. Dự kiến giao ngày hai mươi tháng mười. Bên em sẽ gọi xác nhận trước khi giao nhé.",
+  "entities": {
+   "sku": "SKU-MB-BOT",
+   "price_vnd": 1890000,
+   "payment": "COD",
+   "order_id": "OD600010",
+   "date": "2026-10-20"
+  }
+ },
+ "S179__n": {
+  "text": "Alo em, chị nhắn phây búc hôm qua hỏi máy Moaz. Lấy cái máy đó với thêm hai bình pi giơn, PPSU240mm nhé. Giao có miễn phí không? Địa chỉ mười hai Hoàng quốc Việt, cầu giấy, Hà Nội. Chị trả tiền khi nhận. Máy tiết chung mo át bê bê một cái giá một triệu tám trăm chín mươi nghìn, và hai bình pi giơn PPS U240ml, mỗi bình hai trăm tám mươi chín nghìn, tổng là hai triệu bốn trăm sáu mươi tám nghìn, giá miễn phí ạ. Những xác nhận giao đến mười hai Hoàng Quốc Việt, Cầu Giới, Hà Nội, Thanh Toán khi nhận. Dự kiến giao trong một đến hai ngày làm việc và shop sẽ gọi xác nhận trước khi giao. Chỉ xác nhận giúp em nên đơn như vậy nhá. Ừ, lên đơn cho chị nhá. Đơn ngủ chỉ đã được tạo. Mạng đơn ô đê sáu trăm nghìn không trăm mười ạ. Dự kiến giao ngày hai mươi tháng mười. Bên em sẽ gọi xác nhận trước khi giao nhá.",
+  "entities": {
+   "sku": "SKU-MB-BOT",
+   "price_vnd": 1890000,
+   "payment": "COD",
+   "order_id": "OD600010",
+   "date": "2026-10-20"
+  }
+ },
+ "S182": {
+  "text": "Alo em, nhà cô năm người dùng nước máy, máy dô kang ga ru mười lõi lọc được những gì? Dạ, máy kang ga ru này là máy dâu mười lõi, phù hợp với nước máy, công suất tiêu chuẩn đáp ứng gia đình năm người ạ. Còn các chất cụ thể máy lọc được thì hiện em chưa có thông tin xác nhận. Cô có muốn em ghi nhận để shop phản hồi lại không ạ? Thế các lõi thường bao lâu phải thấy em? Lọ thu số một đến ba thường thay sau sáu đến chín tháng. Mằng rô sau hai mươi tư đến ba mươi sáu tháng. Còn lọ chức năng số năm đến mười sau mười hai đến mười tám tháng ạ. Thế máy này bảo hành bao lâu em? Máy này bảo hành ba mươi sáu tháng ạ. Thế giá bao nhiêu em? Cô xem thêm đã nhé. Giá hôm nay là sáu triệu tám trăm chín mươi nghìn, đang được miễn phí giao hàng và bảo hành ba mươi sáu tháng ạ. Cô tiện để em gọi lại ngày nào? Khoảng mấy giờ ạ? Mai khoảng mười giờ sáng em gọi cô nhé. Dạ, em đã hẹn gọi cô vào mười giờ sáng mai, cứ ba hai mươi tháng mười ạ. Em chào cô nhé.",
+  "entities": {
+   "sku": "SKU-WF-RO10",
+   "price_vnd": 6890000,
+   "time": "10:00",
+   "date": "2026-10-20"
+  }
+ },
+ "S182__n": {
+  "text": "Alo em, nhà cô năm người dùng nước máy, máy dô kang ga ru mười lõi lọc được những gì? Cảm ơn các bạn đã theo dõi và hẹn gặp lại. Máy kang ga ru này là máy dâu mở lõi, phù hợp với đức máy, công suất tiêu chuẩn đáp ứng gia đình năm người ạ, còn các chất cụ thể máy lọc được thì hiện em chưa có thông tin xác nhận. Cô có muốn em ghi nhận để shop phản hồi lại không ạ? Thế các lõi thường bao lâu phải thấy em? Lọ thu số một đến ba thường thay sau sáu đến chín tháng. Mang rô sau hai mươi tư đến ba mươi sáu tháng, còn loại chức năng số năm đến mười sau mười hai đến mười tám tháng ạ. Thế máy này bảo hành bao lâu em? Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Thế giá bao nhiêu em? Cô xem thêm đã nhá! Giá hôm nay là sáu triệu tám trăm chín mươi nghìn. Đang được miễn phí giao hàng và bảo hành ba mươi sáu tháng ạ. Cô tiện để em gọi lại ngày nào? Khoảng mấy giờ ạ? Mai khoảng mười giờ sáng em gọi cô nhá. Dạ em đã hẹn gọi cô vào mười giờ sáng mai, thứ ba hai mươi tháng mười ạ. Em chào cô nhá.",
+  "entities": {
+   "sku": "SKU-WF-RO10",
+   "price_vnd": 6890000,
+   "time": "10:00",
+   "date": "2026-10-20"
+  }
+ },
+ "S192": {
+  "text": "Em ơi, máy u ép săn hao dùng nước máy hộp không? Giả bao nhiêu? Chú hỏi người nhà rồi tính. Máy web săn hao phù hợp với nước máy đắt chuẩn. Giá hôm nay ba triệu hai trăm chín mươi nghìn, bảo hành ba mươi sáu tháng và đang miễn phí giao hàng ạ. Chú hỏi người nhà rồi em gọi lại vào ngày nào, không giờ nào thì tiện nghe máy ạ. Mai ba giờ chịu gọi chú nha, thôi chú cướp đây.",
+  "entities": {
+   "sku": "SKU-WF-UF",
+   "price_vnd": 3290000,
+   "time": "00:00"
+  }
+ },
+ "S192__n": {
+  "text": "Em ơi, máy u ép săn hao dùng nước máy hộp không? Giả bao nhiêu? Chú hỏi người nhà rồi tính. Máy u ép săn hao phù hợp với nước máy đắt chuẩn. Giá hôm nay ba triệu hai trăm chín mươi nghìn, bảo hành ba mươi sáu tháng và đang miễn phí giao hàng ạ. Chú hỏi người nhà rồi em gọi lại vào ngày nào. Không giờ nào thì tiện nghe máy ạ. Mai ba giờ chịu gọi chú nha, thôi chú cúp đây.",
+  "entities": {
+   "sku": "SKU-WF-UF",
+   "price_vnd": 3290000,
+   "time": "00:00"
+  }
+ },
+ "S196": {
+  "text": "À ô em, hôm trước khi hỏi mày hắm sửa phạc đó, khi mùng lấy mày với hai hộp tuổi trừ sữa, shop giao có miễn phí không em? Báo giáo hôm nay chưa áp dụng miễn phí giao hàng, phí cụ thể tùy khu vực nhận. Chị cho em xin tỉnh hoặc thành phố giao hàng để em kiểm tra phí ạ. Chỉ giáo ở bốn mươi hai Trân Phủ, Phương Lộc Thò, Nha Trang, Khảnh Hoa trả tiền khi nhận em nhé. Em kiểm tra giúp chị phỉ giáo từ đó vậy. Tới Nha Trang phí giao là ba mươi lăm nghìn. Đơn này hiện không được miễn phí giao hàng. Chỉ thanh toán CO đi ạ. Ừm, phỉ giáo trì biệt rồi. Hôm nay mày với hai hộp tuổi con hàng không? Tổng giả bao nhiêu em? Bao hàng đều còn hàng ạ? Máy hâm sợ bốn trăm chín mươi nghìn, hai hộp túi trữ sữa hai trăm ba mươi tám nghìn, tổng tiền hàng bảy trăm hai mươi tám nghìn, cộng ba mươi lăm nghìn phí dao là bảy trăm sáu mươi ba nghìn ạ. Ừm, chị lại nhá em, lên đường giúp chị nhá. Em đọc lại đơn. Một máy hâm sữa phát bốn trăm chín mươi nghìn và hai hộp túi chữ sữa sân mũm hai trăm ba mươi tám nghìn, tổng tiền hàng bảy trăm hai mươi tám nghìn, phí giao ba mươi lăm nghìn, tổng thanh toán cê ô đê bảy trăm sáu mươi ba nghìn. Giao đền bốn mươi hai Trần Phú, phường Lộc Thọ, Nhà Trang Khánh Hòa dự kiến trong hai đến bốn ngày làm việc. Chị xác nhận giúp em đơn này đúng chưa ạ? Đụng rồi em, chi sạc nhân đứng nhá. Đơn của chị đã được tạo, mạng ô đê sáu trăm nghìn không trăm linh một ạ. Dự kiến giao ngày hai mươi tư tháng mười, tổng thanh toán xe OD gồm phí giao là bảy trăm sáu mươi ba nghìn. Cảm ơn ơn ơn ơn ơn ơn ơn ơn ơn ơn ơn ơn",
+  "entities": {
+   "price_vnd": 35000,
+   "payment": "COD",
+   "sku": "SKU-MB-MON",
+   "order_id": "OD600001",
+   "date": "2026-10-24"
+  }
+ },
+ "S196__n": {
+  "text": "Alo em, hôm trước đi hỏi mày hắm sửa phạt đó, chia mùng lấy mày với hai hộp tuổi chưa sửa, sóc giao có miễn phí không em? Báo giáo hôm nay chưa áp dụng miễn phí giao hàng, phí cụ thể tùy khu vực nhận. Chị cho em xin tỉnh hoặc thành phố giao hàng để em kiểm tra phí ạ. Chị giao ở bốn mươi hai Trân Phủ, phường Lộc Thò, Nha Trang, Khánh Hoa, trả tiền khi nhận em nhé. Em kiểm tra giúp chị phí giao tới đó vậy. Tới Nha Trang phí giao là ba mươi lăm nghìn. Đơn này hiện không được miễn phí giao hàng. Chỉ thanh toán CO đi ạ. Phí giao kì biệt rồi. Hôm nay mày với hai hộp túi con hàng không? Tổng giá bao nhiêu em? Bao hàng đều con hàng ạ. Máy hăng sợi bốn trăm chín mươi nghìn, hai hộp túi trự sữa hai trăm ba mươi tám nghìn. Tổng tiền hàng bảy trăm hai mươi tám nghìn, cộng ba mươi lăm nghìn phí dao là bảy trăm sáu mươi ba nghìn ạ Chị lại nhá em, lên đơn giúp chị nhá. Em đọc lại đơn. Một máy hâm sữa phát bốn trăm chín mươi nghìn và hai hộp túi trự sữa sân mũng hai trăm ba mươi tám nghìn, tổng tiền hàng bảy trăm hai mươi tám nghìn, phí dao ba mươi lăm nghìn, tổng thanh toán cê ô đê bảy trăm sáu mươi ba nghìn, giao đường bốn mươi hai Trần Phú, phường Lộc Thọ, Nha Trang Khánh Hòa, dự nhiên. Tiền trong hai đến bốn ngày làm việc. Chị xác nhận giúp em đơn này đúng chưa ạ? Đúng rồi em, đi xác nhận đơn nhá. Đơn của chị đã được tạo, mà ô đê sáu triệu không trăm linh một ạ. Dự kiến giao ngày hai mươi tư tháng mười, tổng kinh toán xe OD gồm phí giao là bảy trăm sáu mươi ba nghìn. Cảm ơn án nha.",
+  "entities": {
+   "price_vnd": 35000,
+   "payment": "COD",
+   "sku": "SKU-MB-MON",
+   "order_id": "OD6000001",
+   "date": "2026-10-24"
+  }
+ },
+ "S200": {
+  "text": "Alo, cô nhạc phây búc hỏi ảo phao lông vù uống ly. Lấy sai lơ mô bé em. Lần trước cô cho em chiều cao 1m65, nặng năm mươi tám cân và mình trao đổi size M. Hôm nay cô muốn lấy size L màu bè. Em xác nhận đúng size L nhé ạ. Ừm, lấy size L màu bè, giáo chỉnh hung vương, phương phụ nhuận, huệ cố trả tiền khi nhận em lên đớn cho cô. Cô xác nhận giúp em? Một ảo phao lông vũ Omnysize L màu be giá một triệu bốn trăm chín mươi nghìn, phí giao liên tỉnh ba mươi lăm nghìn, dòng một triệu năm trăm hai mươi lăm nghìn, giao đến chín Hùng Vương, Phường Phú Nhuận, Huế Thanh Tòa cê ô đê, dự kiến từ hai mươi bảy đến hai mươi chín tháng mười. Đơn này còn hàng ạ, cô đồng ý để em tiến hành chưa ạ? Ừm, em lên đơn cho cô. Cô ơi, đơn ô D600.000.002 đã được tạo. Dự kiến giao ngày hai mươi chín tháng mười. Em xin lỗi vì lúc đọc lại báo tổng một triệu năm trăm hai mươi lăm nghìn. Tổng đơn trên hệ thống là một triệu bốn trăm chín mươi nghìn. Thanh toán khi nhận hàng ạ. Ừm, ok em. Cảm ơn em.",
+  "entities": {
+   "price_vnd": 1490000,
+   "payment": "COD",
+   "date": "2026-10-29"
+  }
+ },
+ "S200__n": {
+  "text": "Alo, cô nhận phây búc hỏi ảo phao lông vù uống ly. Lại sai lơ mô bé em. Lần trước cô cho em chiều cao 1m65, nặng năm mươi tám cân và mình trao đổi size M. Hôm nay cô muốn lấy size L màu B. Em xác nhận đúng size L nhé ạ. Ừm, lấy sai là mau bé, giáo chỉnh hung vương, phương phụ nhuận, khỏe cố trả thí nhân em lên đơn cho cô. Cô xác nhận giúp em. Bảo phao lông vũ Omnicise L màu be giá một triệu bốn trăm chín mươi nghìn, phí giao liên tỉnh ba mươi lăm nghìn, tổng một triệu năm trăm hai mươi lăm nghìn, giao đến chín Hùng Vương, Phường Phú Nhận, Huế Thanh Tòa cê ô đê, dự kiến từ hai mươi bảy đến hai mươi chín tháng mười. Đơn này còn hàng ạ, cô đồng ý để em tiến hành chưa ạ? Ừ, em lên đơn cho cô. Cô ơi, đơn ô bê sáu trăm.002 đã được tạo. Dự kiến giao ngày hai mươi chín tháng mười. Em xin lỗi vì lúc đọc lại báo tổng một triệu năm trăm hai mươi lăm nghìn. Tổng đơn trên hệ thống là một triệu bốn trăm chín mươi nghìn. Thanh toán khi nhận hàng ạ. Ừm, ok em, cảm ơn em.",
+  "entities": {
+   "price_vnd": 1490000,
+   "payment": "COD",
+   "date": "2026-10-29"
+  }
+ },
+ "S204": {
+  "text": "Alo em, hôm trước anh hỏi hai mày lọc, anh lấy cả hai, trường khoảng nha. Giáo mười lăm Bạch Đăng, Hải Châu, Đà Nẵng, em tỉnh tổng rui lên đơn giúp anh. Hai máy đều còn hàng. Giá hôm nay là sam sung AX bốn mươi sáu triệu bốn trăm chín mươi nghìn, và máy lọc nước do kang ga ru mười loại sáu triệu tám trăm chín mươi nghìn, tổng mười ba triệu ba trăm tám mươi nghìn, miễn phí giao hàng. Bác xác nhận giao đến mười lăm bạch đằng, Hải Châu, Đà Nẵng, thanh toán chuyển khoản, dự kiến trong một đến hai ngày làm việc. Anh đồng ý đơn như vậy chưa ạ? Ừm, đúng rồi em. Lên đường giúp anh nha. Tân hàng ô đê sáu trăm nghìn không trăm linh bốn đã được tạo. Tổng thanh toán mười ba triệu ba trăm tám mươi nghìn. Dự kiến giao ngày hai mươi mốt tháng mười. Cảm ơn anh. Em chào anh ạ.",
+  "entities": {
+   "sku": "SKU-SS-AX40",
+   "price_vnd": 46490000,
+   "order_id": "OD600004",
+   "date": "2026-10-21"
+  }
+ },
+ "S204__n": {
+  "text": "Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những Hôm trước anh hỏi hai mày lọc, anh lấy cả hai, chuyển khoảng nha. Giáo mười lăm Bạch Đăng, Hải Châu, Đà Nẵng, em tỉnh Tổng rui lên đơn giúp anh. Hai máy đều còn hàng. Giá hôm nay là sam sung AX bốn mươi sáu triệu bốn trăm chín mươi nghìn và máy lắp nước do kang ga ru mười loại sáu triệu tám trăm chín mươi nghìn. Tổng mười ba triệu ba trăm tám mươi nghìn miễn phí giao hàng. Đã xác nhận giao đến mười lăm bạch đẳng, Hải Châu. Đà Nẵng thanh toán truyền khoản, dự kiến trong một đến hai ngày làm việc. Anh đồng ý đơn như vậy chưa ạ? Ừ, đúng rồi em. Lên đơn giúp anh nha. Tân hàng ô đê sáu trăm nghìn không trăm linh bốn đã được tạo, tổng thanh toán mười ba triệu ba trăm tám mươi nghìn, dự kiến giao ngày hai mươi mốt tháng mười. Cảm ơn anh. Em chào anh ạ.",
+  "entities": {
+   "sku": "SKU-SS-AX40",
+   "price_vnd": 46490000,
+   "order_id": "OD600004",
+   "date": "2026-10-21"
+  }
+ },
+ "S208": {
+  "text": "Alo em, hôm trước thì hỏi mấy món đồ sơ xin. Em tổng kết đồ mỏng về tổng tiên giúp kỳ nha. Chị Linh ơi! Giờ mình gồm máy tiết trùng OAT BB một triệu tám trăm chín mươi nghìn, ba bình pi giơn pê pê ét u tám trăm sáu mươi bảy nghìn, máy hâm sữa phát bốn trăm chín mươi nghìn và hai hộp túi, chữ sữa săn mũm hai trăm ba mươi tám nghìn, tổng là ba triệu bốn trăm tám mươi lăm nghìn. Đơn được miễn phí giao hàng ạ. Chị muốn lấy cả giỏ này không ạ? Chị lấy cả giỏ đỏ em, giáo ba mươi ba lễ dưỡng, phương phủ nhuận khỏe, chị trả tiền khi nhấn nhé. Chị Linh, em đọc lại giỏ mình. Một máy tiệt chủng mo át bê bê một triệu tám trăm chín mươi nghìn, ba bình pi giơn pê pê ét u tám trăm sáu mươi bảy nghìn, cho máy hấm sữa phát bốn trăm chín mươi nghìn và hai hộp tủi trự sữa săn mũm hai trăm ba mươi tám nghìn, tổng ba triệu bốn trăm tám mươi lăm nghìn, điện phí giao hàng. Giao đến ba mươi ba Lê Duẩn, phường Phú Nhuận, Huế. Thanh toán cê ô đê khi nhận, dự kiến giao trong hai đến bốn ngày làm việc. Đúng giỏ vào thông tin giao nhận này chứ ạ? Ờ, đúng rồi em. Lên đường giúp chị nha. Đơn của chị đã tạo thành công. Mạng ô đê sáu trăm nghìn không trăm mười, tổng ba triệu bốn trăm tám mươi lăm nghìn ạ. Dự kiến giao ngày hai mươi tư tháng mười, vì đơn cê ô đê trên hai triệu. Bên em sẽ gọi xác nhận trước khi giao. Chị biết rồi, cảm ơn em.",
+  "entities": {
+   "price_vnd": 1890000,
+   "sku": "SKU-MB-BOT",
+   "payment": "COD",
+   "order_id": "OD600010",
+   "date": "2026-10-24"
+  }
+ },
+ "S208__n": {
+  "text": "Alo em, hôm trước thì hỏi mấy món đồ sơ xin. Em tòng kẹt đùa mọn về tòng tiên giúp kì nha. Chị Linh ơi! Giờ mình gồm máy tiết trùng OAT BB một triệu tám trăm chín mươi nghìn, Baking pi giơn pê pê ét u tám trăm sáu mươi bảy nghìn, máy hâm sữa phát bốn trăm chín mươi nghìn và hai hộp túi, chữ sữa săn mũm hai trăm ba mươi tám nghìn, tổng là ba triệu bốn trăm tám mươi lăm nghìn. Đơn được miễn phí giao hàng ạ. Chị muốn lấy cả giỏ này không ạ? Chi lấy cả giò đỏ em, giáo ba mươi ba lễ dụng, phương phụ nhận khỏe, chi trả tiền khi nhận nhé. Chị Linh, em đọc lại giỏ mình. Một máy tiết thùng Moab BB một triệu tám trăm chín mươi nghìn, bằng bình pi giơn pê pê ét u tám trăm sáu mươi bảy nghìn, cho máy hâm sữa phát bốn trăm chín mươi nghìn và hai hộp tủ trự sữa sân mũm hai trăm ba mươi tám nghìn, tổng ba triệu bốn trăm tám mươi lăm nghìn, điện phí giao hàng, giao đến ba mươi ba Lê Duận, Phường Phú Nhuận, Huế, thanh toán cê ô đê khi nhận, dự kiến giao trong hai đến bốn ngày làm việc. Đúng giỏ vào thông tin giao nhận này chứ ạ? Ờ rồi em, lên đường giúp chị nha. Đơn của chị đã tạo thành công. Mạng ô đê sáu trăm nghìn không trăm mười, tổng ba triệu bốn trăm tám mươi lăm nghìn ạ. Dự kiến giao ngày hai mươi tư tháng mười, vì đơn cê ô đê trên hai triệu, bên em sẽ gọi xác nhận trước khi giao. Chỉ biết rồi. Cảm ơn em.",
+  "entities": {
+   "price_vnd": 1890000,
+   "sku": "SKU-MB-BOT",
+   "payment": "COD",
+   "order_id": "OD600010",
+   "date": "2026-10-24"
+  }
+ },
+ "S210": {
+  "text": "Alo em, hôm trước chị hỏi máy lọc nước Zocaro Phi chín lõi. Ông xã đồng ý rồi, chị lấy một cái nhé. Giao chị ở Sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội. Chị thanh toán khi nhận hàng. Chị thu lấy một máy lọc nước Zocaro Phi chín lõi, giá năm triệu chín trăm chín mươi nghìn. Giao đến Sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội và thanh toán khi nhận hàng. Dự kiến giao trong một đến hai ngày làm việc ạ. Đơn cê ô đê trên hai triệu, bên em sẽ gọi xác nhận trước khi giao. Chị xác nhận giúp em đơn này đúng chưa ạ? Đúng rồi em, chị lấy một máy nhé. Dạ đơn của chị đã tạo thành công, mã ô đê sáu trăm nghìn không trăm linh sáu dự kiến giao ngày hai mươi hai tháng mười. Bên em sẽ gọi chị xác nhận trước khi giao ạ. Ừm, cảm ơn em nhé.",
+  "entities": {
+   "payment": "COD",
+   "price_vnd": 5990000,
+   "order_id": "OD600006",
+   "date": "2026-10-22"
+  }
+ },
+ "S210__n": {
+  "text": "Alo em, hôm trước chị hỏi máy lọc nước Zocarofi chín lõi. Ông đã đồng ý rồi. Chị lấy một cái nhé. Giao chị ở Sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội. Chị thanh toán khi nhận hàng. Chị thu lấy một máy lọc nước Zocarofi chín lõi, giá năm triệu chín trăm chín mươi nghìn. Giao đến Sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội và thanh toán khi nhận hàng. Dự kiến giao trong một đến hai ngày làm việc ạ. Đơn cê ô đê trên hai triệu. Vậy em sẽ gọi xác nhận trước khi giao. Chỉ xác nhận giúp em đơn này đúng chưa ạ? Đúng rồi em, chị lấy một máy nhé. Dạ đơn của chị đã tạo thành công. Má ô đê sáu trăm nghìn không trăm linh sáu dự kiến giao ngày hai mươi hai tháng mười. Bên em sẽ gọi chị xác nhận trước khi giao ạ. Cảm ơn em nhé.",
+  "entities": {
+   "sku": "SKU-WF-RO9",
+   "payment": "COD",
+   "price_vnd": 5990000,
+   "order_id": "OD600006",
+   "date": "2026-10-22"
+  }
+ },
+ "S220": {
+  "text": "Hello em, anh vừa nhắn phây búc hỏi quạt sen cô tê ét mười sáu, lấy anh hai cái nha. Chào anh Minh, em nói tiếp cuộc trao đổi hôm qua về quạt sen cô tê ét mười sáu nhé. Hôm nay giả năm trăm chín mươi nghìn một chiếc, lấy hai chiếc tổng một triệu một trăm tám mươi nghìn. Anh cho em xin địa chỉ giao hàng ạ. Giao mười bốn kim mã, Ba Đình, Hà Nội nhẹ em. Anh trả tiền khi nhận. Nên mình đặt hai quạt đường sen cô tê ét mười sáu, mỗi chiếc năm trăm chín mươi nghìn, tiền hàng một triệu một trăm tám mươi nghìn, phí giao nội thành hai mươi lăm nghìn, tổng thanh toán khi nhận là một triệu hai trăm linh năm nghìn, giao tới mười bốn Kim Mã, Ba Đình, Hà Nội, dự kiến thứ hai hoặc thứ ba mươi chín đến hai mươi tháng mười. Anh xác nhận giúp em đơn này nhé. Ừ, chốt đơn đó em. Em đã tạo đơn ô đê sáu trăm.0002, gồm hai quả sen cô tê ét mười sáu, dự kiến giao ngày hai mươi tháng mười anh nhá. Ừ, ok em. Cảm ơn nhá.",
+  "entities": {
+   "sku": "SKU-FAN-SEN",
+   "price_vnd": 590000,
+   "payment": "COD",
+   "date": "2026-10-20",
+   "order_id": "OD600"
+  }
+ },
+ "S220__n": {
+  "text": "Hello em, anh vừa nhắn phây búc khỏi quạt sen quy tê ét mười sáu, lấy anh hai cái nhá. Chào anh Minh, em đối tiếp cuộc trao đổi hôm qua với quạt sen quy tê ét mười sáu nhé. Hôm nay giá năm trăm chín mươi nghìn một chiếc, lấy hai chiếc tổng một triệu một trăm tám mươi nghìn. Anh cho em xin địa chỉ giao hàng. Giao mười bốn Kim Mã, Ba Định, Hà Nội nhà em. Anh trả tiền khi nhận. Linh minh đặt hai khoa đường xe QTS mười sáu, bộ chiếc năm trăm chín mươi nghìn, tiền hàng một triệu một trăm tám mươi nghìn, phí giao vọng thành hai mươi lăm nghìn. Tổng thanh toán khi nhận là một triệu hai trăm nghìn. Giao tuyến mười bốn Kim Mã, Ba Định. Hà Nội, dự kiến thứ hai ở thứ ba mươi chín đến hai mươi tháng mười. Anh xác nhận giúp em đơn này nhá. Ừ, số đơn đó em. Em đã tặng đơn ô B600.0002, cùng hai quả sen cô tê ét mười sáu, dự kiến giao ngày hai mươi tháng mười nhá. Ừ, ok em. Cảm ơn nhá.",
+  "entities": {
+   "price_vnd": 590000,
+   "payment": "COD",
+   "date": "2026-10-20",
+   "sku": "SKU-FAN-SEN"
+  }
+ },
+ "S224": {
+  "text": "Alo em, hôm trước anh hỏi đôi hai ProSite bốn mươi mốt màu đen, chỗ khác báo rẻ hơn, bên em giảm thêm được không? Dạ anh Nam, em kiểm tra giá hôm nay vẫn là một triệu chín trăm chín mươi nghìn, hiện chưa có chương trình giảm thêm, anh vẫn được đổi size hoặc màu miễn phí lần đầu trong bảy ngày, nếu giày có nguyên tem, hộp và chưa qua sử dụng, anh lấy đôi hai ProSite bốn mươi mốt màu đen với giá hôm nay nhá. Ừ, đổi xài miễn phí thế cũng được. Lên đơn giao năm mươi láng hạ. Đông đa, anh trả tiền khi nhận nha. Anh Nam, em xác nhận đôi giày Trekking High Pro màu đen xài bốn mươi mốt giá một triệu chín trăm chín mươi nghìn, phí giao nội thành hai mươi lăm nghìn, tổng hai triệu mười lăm nghìn. Em giao đến năm mươi láng hạ. Đông đa, anh thanh toán khi nhận hàng, dự kiến một đến hai ngày làm việc. Anh xác nhận giúp em đơn này đúng chưa ạ? Ừ, đúng rồi em. Đơn của anh đã tạo thành công. Mạng ô đê sáu trăm nghìn không trăm linh bốn, tổng thanh toán một triệu chín trăm chín mươi nghìn khi nhận hàng. Dự kiến ra ngày hai mươi bảy tháng mười ạ.",
+  "entities": {
+   "price_vnd": 1990000,
+   "payment": "COD",
+   "order_id": "OD600004",
+   "date": "2026-10-27"
+  }
+ },
+ "S224__n": {
+  "text": "Alo em, hôm trước anh hỏi đuôi hai ProSite bốn mươi mốt màu đen, chỗ khác báo rẻ hơn, bên em giảm thêm được không? Dạ anh Nam, em kiểm tra giá hôm nay vẫn là một triệu chín trăm chín mươi nghìn, hiện chưa có chương trình giảm thêm, anh vẫn được đổi size của màu miễn phí lần đầu trong bảy ngày, nếu giày có nguyên tem, hộp phải chưa qua sử dụng, anh lấy đôi hai ProSite bốn mươi mốt màu đen được giá hôm nay nhé. Ừ, đổi xài miễn phí thế cũng được. Lên đơn giao năm mươi lãng thả. Đông đa anh trả tiền khi nhận nha. Anh Nam Em xác nhận đôi giày Trekking hai Pro màu đen size bốn mươi mốt giá một triệu chín trăm chín mươi nghìn, phí giao nội thành hai mươi lăm nghìn, tổng hai triệu mười lăm nghìn, em giao đến năm mươi láng hạ. Đống đa, anh thanh toán khi nhận hàng, dự kiến một đến hai ngày làm việc. Anh xác nhận giúp em đơn này đúng chưa ạ? Ừ, đúng rồi em. Đơn của anh đã tạo thành công. Mạng ô đê sáu trăm nghìn không trăm linh bốn, tổng thanh toán một triệu chín trăm chín mươi nghìn khi nhận hàng. Dự kiến ra ngoài hai mươi bảy tháng mười ạ.",
+  "entities": {
+   "price_vnd": 1990000,
+   "payment": "COD",
+   "order_id": "OD600004",
+   "date": "2026-10-27"
+  }
+ },
+ "S228": {
+  "text": "Alo em, anh nhắn phây búc hỏi ghê trích cô cho bé hai tuổi. Giờ anh lấy cái đó nha. Còn hàng không em? Anh Đức, mẫu ghế này còn hàng. Giá hôm nay là bốn triệu chín trăm chín mươi nghìn và được nguyện phí giao hàng. Anh cho em xin địa chỉ giao đầy đủ nhé. Dạo tới một trăm linh một Nguyễn Văn Trỗi, phường mười hai Phú Nhận, thành phố Hồ Chí Minh nhà em, anh chuyển khoản, lên đường cho anh. Anh Đức, em xác nhận được một ghế ngồi ô tô chích cô giá bốn triệu chín trăm chín mươi nghìn, giá miễn phí về một trăm linh của Nguyễn Văn Trỗi, phường mười hai Phú Nhuận, thành phố Hồ Chí Minh. Anh thanh toán chuyển khoản, dự kiến giao cho một đến hai ngày làm việc. Anh xác nhận giúp em nhé. Ờ, đúng rồi em. Dạ anh Đức, đơn của anh đã được tạo với mã ô đê sáu trăm.00012, dự kiến ra ngoài hai mươi hai tháng mười ạ. ok em, cảm ơn em nha.",
+  "entities": {
+   "price_vnd": 4990000,
+   "sku": "SKU-MB-CAR",
+   "order_id": "OD600",
+   "date": "2026-10-22"
+  }
+ },
+ "S228__n": {
+  "text": "Alo em, anh nhắn phây búc hỏi ghê trích cô cho bé hai tuổi, giờ anh lấy cái đó nha, có hàng không em? Anh Đức! Mẫu ghế này còn hàng, giá hôm nay là bốn triệu chín trăm chín mươi nghìn và được miệng phí giao hàng. Anh cho em xin địa chỉ giao đầy đủ nhé. Dạo tết một trăm linh một miễn văn trỗi, phường mười hai Phú Nhận, thành phố Hồ Chí Minh nhà em, anh chuyển khoản, lên đường cho anh. Anh Đức. Em xác nhận được một ghế ngồi ô tô chích cô giá bốn triệu chín trăm chín mươi nghìn, giá miễn phí về một trăm linh của Nguyễn Văn Trỗi, phường mười hai Phú Nhuận, thành phố Hồ Chí Minh. Anh thanh toán chuyển khoản, dự kiến giao cho một đến hai ngày làm việc. Anh xác nhận giúp em nhé. Ờ, đúng rồi em ạ. Giờ anh Đức, đơn của anh đã được tạo với mã ô đê sáu trăm nghìn không trăm mười hai. Dự kiến ra ngoài hai mươi hai tháng mười ạ. ok em, cảm ơn em nha.",
+  "entities": {
+   "price_vnd": 4990000,
+   "sku": "SKU-MB-CAR",
+   "order_id": "OD600012",
+   "date": "2026-10-22"
+  }
+ },
+ "S230": {
+  "text": "Alo em, chị nhắn gia lưu hôm trước hỏi combo xp cha S1 với máy hâm phát và năm mươi túi trữ sữa. Giờ chị gọi chốt nè. Dạ chị Mai, Combo X-Pack trái S1, máy hâm phát và năm mươi túi giả bốn triệu bảy trăm chín mươi nghìn, miễn phí giao hàng chị nhé. Chị cho em xin địa chỉ giao hàng đầy đủ ạ. Giao trị hai mươi lăm Nguyễn Thị Minh Khai, phường Bến Nghé, quận một, thành phố Hồ Chí Minh nha. Chị trả tiền khi nhận. Dạ chị Mai, em xác nhận combo x-pack chai S1, máy hâm phát và năm mươi túi chữ sữa, một combo giá bốn triệu bảy trăm chín mươi nghìn, giao miễn phí về hai mươi lăm Nguyễn Thị Minh Khai, phường Bến Nghé, quận một, thành phố Hồ Chí Minh. Chị thanh toán cê ô đê, khu vực nội thành thành phố Hồ Chí Minh dự kiến giao trong một đến hai ngày làm việc, và đơn cê ô đê này shop sẽ gọi xác nhận trước khi giao. Chị đồng ý đúng không ạ? Ừ, đúng rồi em. Dạ đơn của chị đọc ô đê sáu trăm nghìn không trăm linh bảy, dự kiến giao ngày hai mươi mốt tháng mười. Shop sẽ gọi xác nhận đơn cê ô đê trước khi giao ạ. Cảm ơn chị Mai. Em chào chị nhé.",
+  "entities": {
+   "price_vnd": 4790000,
+   "payment": "COD",
+   "order_id": "OD600007",
+   "date": "2026-10-21"
+  }
+ },
+ "S230__n": {
+  "text": "Alo em, chị nhắn gia lưu hôm trước hỏi combo XS Cha S1 với máy hâm phát và năm mươi túi trữ sữa. Giờ chị gọi chốt nè. Dạ chị Mai, Combo Ipec trái F1, máy hâm phát và năm mươi túi ạ giả bốn triệu bảy trăm chín mươi nghìn, miễn phí giao hàng chị nhá. Chị cho em xin địa chỉ giao hàng đầy đủ ạ. Giao trị hai mươi lăm Nguyễn Thị Minh Khai, phường Bến Nghé, quận một, thành phố Hồ Chí Minh nha. Chị trả tiền khi nhận. Dạ chị Mai, em xác nhận combo x-pack chai S1, máy hấp phát và năm mươi túi chữ sữa, một combo giá bốn triệu bảy trăm chín mươi nghìn, giao miễn phí về hai mươi lăm Nguyễn Thị Minh Khai, Phường Bến Nghé, quận một, thành phố Hồ Chí Minh. Chị thân quán cê ô đê, khu vực nội thành thành phố Hồ Chí Minh dự kiến giao trong một đến hai ngày làm việc, và đơn cê ô đê này shop sẽ gọi xác nhận trước khi giao. Chị đồng ý đúng không ạ? Ừ, đúng rồi em. Dạ đơn của chị đọc ô đê sáu trăm nghìn không trăm linh bảy dự kiến giao ngày hai mươi mốt tháng mười. Sọc sẽ gọi xác nhận đơn cê ô đê trước khi giao ạ. Cảm ơn chị Mai. Em chào chị nhé.",
+  "entities": {
+   "price_vnd": 4790000,
+   "payment": "COD",
+   "order_id": "OD600007",
+   "date": "2026-10-21"
+  }
+ },
+ "S234": {
+  "text": "Alo em, hôm trước anh hỏi mang lọc e pia x hoặc e pia y đó. Giờ anh muốn lấy hai cậy. Còn hàng không em? Dạ còn hàng anh nhé. Màng lọc APX hoặc APY giá hôm nay sáu trăm chín mươi nghìn mỗi cái, hai cái tổng một triệu ba trăm tám mươi nghìn. Anh lấy hai cái chưa? Ừm, lệ hái cải. Giáo tạm trấn hướng đạo, phương phụ hội. Khuệ ánh trà tiêm khi nhầm nhé. Em xác nhận đơn gồm hai mảng lọc APAX hoặc APAE, sáu trăm chín mươi nghìn mỗi cái, tiền hàng một triệu ba trăm tám mươi nghìn và phí giao liên tỉnh ba mươi lăm nghìn, tổng thanh toán một triệu bốn trăm mười lăm nghìn khi nhận. Giao đền tám Trân Hưng Đạo, Phường Phú Hội, Huế dự kiến trong hai đến bốn ngày làm việc. Anh xác nhận giúp em nhé. Đúng rồi em, lên đường giúp anh nhé. Đơn của anh đã tạo thành công. Mã đơn ô đê sáu trăm nghìn không trăm mười ba, dự kiến ra ngày hai mươi tư tháng mười ạ. Cảm ơn em nhé.",
+  "entities": {
+   "sku": "SKU-AP-X",
+   "price_vnd": 690000,
+   "order_id": "OD600013",
+   "date": "2026-10-24"
+  }
+ },
+ "S234__n": {
+  "text": "Hello em, hôn trưởng anh hỏi mang lọc e pia x hoặc e pia y đỏ. Giờ anh muộn là hai cái, còn hàm không em? Dạ còn hàm anh nha. Bằng lọc e pia x hoặc e pia y giá hôm nay sáu trăm chín mươi nghìn mỗi cái, hai cái tổng một triệu ba trăm tám mươi nghìn. Anh lấy hai cái chưa? Về hai cái, giáo tạm chân hướng đạo, phương phụ hội. Hãy hãnh trả tiền khi nhầm nhé. Anh xác nhận đơn gồm hai mạng đọc APA hoặc APAE, sáu trăm chín mươi nghìn một cái, tiền hàng một triệu ba trăm tám mươi nghìn và phí giao lên tỉnh ba mươi lăm nghìn, tổng thanh toán một triệu bốn trăm mười lăm nghìn khi nhận, giao đỉnh tám chân hướng đạo, phùng phú hội với dự kiến trong hai đường đối mai làm việc. Anh xác nhận giúp em nhé. Đúng rồi em, lên đơn giúp anh nhé. Đơn của anh đã tạo thành công. Má đơn O'Day sáu trăm nghìn không trăm mười ba, dự kiến ra ngoài hai mươi tư tháng mười. Cảm ơn em nhé.",
+  "entities": {
+   "sku": "SKU-AP-X",
+   "price_vnd": 690000,
+   "date": "2026-10-24"
+  }
+ },
+ "S238": {
+  "text": "Alo, chị nhắn gia lô hỏi x-test cha S một hôm trước. Giờ chị gọi lấy máy nè. Dạ chị Hạnh. Máy này hôm nay còn hàng. Giá bốn triệu hai trăm chín mươi nghìn và được miễn phí giao hàng. Quả túi chữ sữa của chương trình trước không còn áp dụng ạ. Chị cho em xin địa chỉ giao hàng đầy đủ nhá. Giao ba mươi Phan Đăng Lưu, phường ba, Bình Thạnh, thành phố Hồ Chí Minh, chỉ thanh toán khi nhận nha em. Nghe em đọc loại đơn. Một máy hút sữa điện đôi X-Pec Tra S một giá bốn triệu hai trăm chín mươi nghìn. Giao miễn phí đến ba mươi Phan Đăng Lưu, phường ba, Bình Thạnh, thành phố Hồ Chí Minh, chỉ thanh toán khi nhận hàng. Dự kiến giao trong một đến hai ngày làm việc. Đơn cê ô đê trên hai triệu, shop sẽ gọi xác nhận trước khi giao. Thông tin vậy đúng chưa ạ? Ừ đúng rồi em. Đơn của chị đã được tạo, mã ô đê sáu trăm nghìn không trăm mười một, dự kiến giao ngày hai mươi mốt tháng mười. Vì chị chọn cê ô đê và đơn trên hai triệu, shop sẽ gọi xác nhận trước khi giao ạ. ok em, cảm ơn em nha. Chị chào em.",
+  "entities": {
+   "price_vnd": 4290000,
+   "payment": "COD",
+   "order_id": "OD600011",
+   "date": "2026-10-21"
+  }
+ },
+ "S238__n": {
+  "text": "Alo, chị nhắn gia lô hỏi x-test cha Ad một hôm trước. Giờ chị gọi lấy máy nè. Dạ chị Hạnh, máy này hôm nay còn hàng. Giá bốn triệu hai trăm chín mươi nghìn và được miễn phí giao hàng, quả túi chữ sữa của chương trình trước không còn áp dụng ạ. Chị cho em xin địa chỉ giao hàng đầy đủ nhá. Giao ba mươi Phan Đăng Lưu, Phường ba, Bình Thạnh, thành phố Hồ Chí Minh chỉ thanh toán khi nhận nhà em. Em đọc loại đơn. Một máy hút sữa điện đôi x-pack trai S1 giá bốn triệu hai trăm chín mươi nghìn, ra miễn phí đến ba mươi fan đăng lưu, phường ba, Bình Thạnh, thành phố Hồ Chí Minh. chỉ thanh toán khi nhận hàng. Dự kiến giao trong một đến hai ngày làm việc. Đứng cê ô đê trên hai triệu, Shop sẽ gọi xác nhận trước khi giao. Thông tin vậy đúng chưa ạ? Ừ đúng rồi em. Lơn của chị đã được tạo và ô đê sáu mươi triệu không trăm mười một. Dự kiến sau ngày hai mươi mốt tháng mười, Vì chị chọn cê ô đê và đơn trên hai triệu. Shop sẽ gọi xác nhận trước khi giao ạ. ok em. Cảm ơn em nha. Chị chào em.",
+  "entities": {
+   "price_vnd": 4290000,
+   "payment": "COD",
+   "order_id": "OD60000011",
+   "date": "2026-10-21"
+  }
+ },
+ "S241": {
+  "text": "Alo em, Sunlight hai Pro size bốn mươi ba màu xám, chân anh hơi tỏ, nghe nói đang giảm mười phần trăm thì còn bao nhiêu? Anh Sơn, giá hôm nay của ZoomLite hai Pro Size bốn mươi ba màu sám là một triệu bảy trăm bốn mươi nghìn, ưu đãi mười phần trăm không áp dụng cho size bốn mươi ba, còn chương trình giảm riêng của mẫu này đã hết hạng rồi ạ. Chỗ khác anh thấy rẻ hơn, bên em giảm thêm được không? Không giảm thì có quà gì kèm không? Sai bốn mươi ba hiện không áp dụng ưu đãi giảm mười phần trăm, và giá hôm nay là một triệu bảy trăm bốn mươi nghìn. Hiện không có quà tặng kèm, nhưng giày được đổi trả trong bảy ngày nếu đáp ứng điều kiện của shop. Anh lấy đô này với giá hôm nay không à? Đổi trả bảy ngày cũng được, nhưng bên kia vẫn rẻ hơn, anh xem thêm đã nhé. Dạ anh cứ xem thêm ạ, anh tiện để em gọi lại ngày nào, không giờ nào. Ngoài tầm ba giờ chiều gọi anh nhé. Chào em.",
+  "entities": {
+   "price_vnd": 1740000,
+   "time": "00:00"
+  }
+ },
+ "S241__n": {
+  "text": "Alo em, Sunlight hai Pro size bốn mươi ba màu xám, chân anh hơi tỏ, nghe nói đang giảm mười phần trăm thì còn bao nhiêu? Anh Sơn, giá hôm nay của Sunlight hai Pro size bốn mươi ba màu xám là một triệu bảy trăm bốn mươi nghìn. Yêu đãi mười phần trăm không áp dụng cho size bốn mươi ba. Còn chương trình giảm riêng của mẫu này đã hết hạng rồi ạ. Đâu khác anh thấy rẻ hơn. Bên em giảm thêm được không? Không giảm thì có quà gì kèm không? Size bốn mươi ba hiện không áp dụng yêu đãi giảm mười phần trăm. Và giá hôm nay là một triệu bảy trăm bốn mươi nghìn. Hiện không có quà tặng kèm. Nhưng giày được đổi trả trong bảy ngày, nhiều đáp ứng điều kiện của shop. Anh lấy đô này với giá hôm nay không à? Đổi trả bảy ngày cũng được. Nhưng bên kia vẫn rẻ hơn. Anh xem thêm đã nhé. Dạ anh cứ xem thêm hạn, anh tiện để em gọi lại ngày nào, không giờ nào. Mai tầm ba giờ chiều gọi anh nhé. Chào em.",
+  "entities": {
+   "price_vnd": 1740000,
+   "time": "00:00"
+  }
+ },
+ "S261": {
+  "text": "À lâu em, hôm trước thì hỏi mấy tiệc trung mô ác bé bế đó, chỉ ban với ông xà rồi. Mấy con hàng không em? Dạ chị Diệp, máy tiết chủ mo át bê bê hiện còn hàng ạ. Chị muốn em kiểm tra giá hôm nay cho mình không ạ? Ừm, em kiểm tra giả hôm nay giúp gì nhé? Dạ chị Diệp, giá hôm nay là một triệu tám trăm chín mươi nghìn, máy đang được miễn phí giao hàng và bảo hành mười hai tháng ạ. Chị lấy máy này luôn không ạ? Ừm, chỉ lấy một cái, giáo tả một ít khiêm, thanh khê đa nặng, chỉ trả tiền khi nhận nha. Em xác nhận đơn gồm một máy tiệt chủng xe khô Moaz Be, giá một triệu tám trăm chín mươi nghìn, giao miễn phí đến tám ông ít khiêng, Thanh Khê, Đà Nẵng, thanh toán khi nhận hàng, dự kiến giao trong một đến hai ngày làm việc ạ. Chị xác nhận giúp em để em tạo đơn nhé. Ừm, em tạo đơn giúp gì nhé? Đơn của chị đã tạo thành công, mã đơn là ô đê sáu mươi triệu không trăm mười ba, dự kiến giao ngày hai mươi tư tháng mười ạ. Ừm, chị biết rồi. Cảm ơn em nhé, chị trao em.",
+  "entities": {
+   "sku": "SKU-MB-STER",
+   "price_vnd": 1890000,
+   "payment": "COD",
+   "order_id": "OD60000013",
+   "date": "2026-10-24"
+  }
+ },
+ "S261__n": {
+  "text": "À lâu em, hôm trước thì hỏi mấy tiệc trung mô ạc bé bế đó, chỉ ban với ống xà rồi. Mấy con hàng không em? Dạ chị Diệp, máy tiết chủ mo át bê bê hiện còn hàng ạ. Chị muốn em kiểm tra giá hôm nay cho mình không ạ? Ừ, em kiểm tra giả hôm nay giúp chị nhé. Dạ chị Diệp, giá hôm nay là một triệu tám trăm chín mươi nghìn, máy đang được miễn phí giao hàng và bảo hành mười hai tháng ạ. Chị lấy máy này luôn không ạ? Ừm, chỉ lấy một cái, giáo tả một ít khiêm, thanh khê, đa nặng, chỉ trả tiền thì nhận nha. Em xác nhận đơn gồm một máy tiệt chủng xe khô Moaz Be, giá một triệu tám trăm chín mươi nghìn, giao miễn phí đến tám ông Hích Khiêm, Thanh Khê, Đà Nẵng, thanh toán khi nhận hàng, dự kiến giao trong một đến hai ngày làm việc ạ. Chị xác nhận giúp em để em tạo đơn nhé. Ừm, em tào đỡ một chút gì nha. Đơn của chị đã tạo thành công, mã đơn là ô đê sáu mươi triệu không trăm mười ba, dự kiến sau ngày hai mươi tư tháng mười ạ. Uhm, chị biết rồi. Cảm ơn em nhé, chị chào em.",
+  "entities": {
+   "sku": "SKU-MB-STER",
+   "price_vnd": 1890000,
+   "payment": "COD",
+   "order_id": "OD60000013",
+   "date": "2026-10-24"
+  }
+ },
+ "S265": {
+  "text": "Alo em, hôm trước chị có hỏi áo phao lông vũ um ly đó. Ông xã đồng ý rồi nên chị gọi lại nè. Chị Thảo gọi lại đúng hẹn rồi ạ. Mình tiếp tục áo um ly size màu đen nhé. Chị cho em xin địa chỉ giao hàng ạ. Ừ, hôm trước chị nói rồi mà. Chị lấy nha, giao bốn mươi mốt Nguyễn Trãi, phường bảy, quận năm, thành phố Hồ Chí Minh. Chị trả tiền khi nhận. Chị Thảo, em xác nhận áo phao lông vu only size màu đen, một chiếc, giá một triệu bốn trăm chín mươi nghìn, phí giao nội thành hai mươi lăm nghìn, tổng thanh toán một triệu năm trăm mười lăm nghìn. Giao đến bốn mươi mốt Nguyễn Trãi, phường bảy, quận năm, thành phố Hồ Chí Minh. Chị thanh toán khi nhận, dự kiến thứ ba hai mươi bảy tháng mười giao tới. Chị xác nhận giúp em nhé. Ừ, chị xác nhận nha. Đơn áo Umly của chị đã tạo thành công, mạng ô đê sáu trăm nghìn không trăm linh một ạ. Em xin lỗi, hệ thống xác nhận tổng đơn là một triệu bốn trăm chín mươi nghìn, dự kiến giao thứ ba hai mươi bảy tháng mười. Cô kể em, cảm ơn em nha.",
+  "entities": {
+   "price_vnd": 1490000,
+   "payment": "COD",
+   "date": "2026-10-27",
+   "order_id": "OD600001"
+  }
+ },
+ "S265__n": {
+  "text": "Alo em, hôm trước chị có hỏi áo phao lông vũ um ly đó. Ông xã đồng ý rồi nên chị gọi lại nè. Chị Thảo gọi lại đúng hết rồi ạ. Mình tiếp tục áo um ly size màu đen nhé. Chị cho em xin địa chỉ giao hàng ạ. Ừ, hôm trước chị nói rồi mà. Chị lấy nha, giao bốn mươi mốt Nguyễn Trãi, phường bảy, quận năm, thành phố Hồ Chí Minh. Chị trả tiền khi nhận. Chị Thảo, em xác nhận áo phao lông vũ only size màu đen, một chiếc, giá một triệu bốn trăm chín mươi nghìn, phí giao nội thành hai mươi lăm nghìn, tổng thành toán một triệu năm trăm mười lăm nghìn. Giao đến bốn mươi mốt Nguyễn Trãi, phường bảy, quận năm, thành phố Hồ Chí Minh. Chị thanh toán khi nhận, dự kiến thứ ba hai mươi bảy tháng mười giao tới. Chị xác nhận giúp em nhé. Ừ, chị xác nhận nha. Đơn áo Umly của chị đã tạo thành công, mạng ô đê sáu trăm nghìn không trăm linh một ạ. Em xin lỗi, hệ thống xác nhận tổng đơn là một triệu bốn trăm chín mươi nghìn, dự kiến giao thứ ba hai mươi bảy tháng mười. Cô kìa em, cảm ơn em nha.",
+  "entities": {
+   "price_vnd": 1490000,
+   "payment": "COD",
+   "date": "2026-10-27",
+   "order_id": "OD600001"
+  }
+ },
+ "S269": {
+  "text": "Alo em, hôm trước chị hỏi nôi phi líp sáu phẩy hai lít đỏ. Ông xà đồng ý rồi. Hôm nay còn hàng không em? Dạ chị Yến. Nôi phi líp sáu phẩy hai lít hôm nay còn hàng ạ. Chị muốn em kiểm tra giá hôm nay và hỗ trợ lên đơn luôn không ạ? Ừ, em kiểm tra giá hôm nay giúp chị nhé. Nồi phi líp sáu phẩy hai lít hôm nay vẫn ba triệu chín trăm chín mươi nghìn, miễn phí giao hàng và bảo hành mười hai tháng ạ. Chị chốt nồi này luôn nhá. Anh xác nhận đơn nổi trên phi líp sáu phẩy hai lit. Một cái, giá ba triệu chín trăm chín mươi nghìn. Giao miễn phí đến mười tám Hùng Vương, Phường Phú Nhuận, Huế, chị thành toán cê ô đê khi nhận hàng. Việc tiến giao trong hai đến bốn ngày làm việc. Chị xác nhận giúp em nhé. Ờ, đúng rồi em. Dạ chị Yến, đơn nồi phi líp sáu phẩy hai lít của chị đã được tạo. Mã đơn ô đê sáu trăm triệu không trăm linh ba. Dự kiến giao ngày hai mươi tư tháng mười. Shop sẽ gọi xác nhận trước khi giao vì chị chọn xe OD.",
+  "entities": {
+   "sku": "SKU-AF-6L",
+   "price_vnd": 3990000,
+   "payment": "COD",
+   "order_id": "OD600000003",
+   "date": "2026-10-24"
+  }
+ },
+ "S269__n": {
+  "text": "Alo em, hôm trước chỉ hỏi nuôi phi líp sáu phẩy hai liệt đỏ. Ông xà đông ý rồi. Hôm nay con hàng không em? Dạ chị Yến, nồi phi líp sáu phẩy hai lít hôm nay còn hàng ạ. Chị muốn em kiểm tra giá hôm nay và hỗ trợ lên đơn luôn không ạ? Ừ, em kiểm tra giảng hôm nay giúp chị nha. Nồi phi líp sáu phẩy hai lít hôm nay vẫn ba triệu chín trăm chín mươi nghìn. Điện phí giao hàng và bảo hành mười hai tháng ạ. Chị chốt nồi lại luôn nhé. Uhm, thì lại một cái. Giao tợi mười tám Hùng Vương, Phương Phụ Nhuận, Huệ chỉ trả tiền khi nhận em nhé. Anh xác nhận đơn nổi trên phi líp sáu phẩy hai lit. Một cái giá ba triệu chín trăm chín mươi nghìn. Giao miệng phí đến mười tám Hùng Vương, Phường Phú Nhuận, Huế chỉ thành toán cê ô đê khi nhận hàng. Việc chiến giao trong hai đến bốn ngày làm việc. Chị xác nhận giúp em nhé. Ha, đúng lắm em. Già chị Yến, đơn hồi phi líp sáu phẩy hai lit của chị đã được tạo, mã đơn ô đê sáu trăm nghìn.03, Dự kiến giao ngày hai mươi tư tháng mười, Shop sẽ gọi xác nhận trước khi giao vị trị chọn cê ô đê.",
+  "entities": {
+   "sku": "SKU-AF-6L",
+   "price_vnd": 3990000,
+   "payment": "COD",
+   "order_id": "OD600000",
+   "date": "2026-10-24"
+  }
+ },
+ "S271": {
+  "text": "Alo em, hôm trước anh có hỏi e pia x đó phòng anh ba mươi mét vuông, con này dùng hợp không em? Thắng, lần trước anh nói phòng ngủ khoảng mười lăm mét vuông, còn hôm nay là ba mươi mét vuông đúng không ạ? Anh vừa nói rồi mà, phòng anh ba mươi mét vuông đó em, AirPage dùng hợp không? AirPage phù hợp tổ đa hai mươi lăm mét vuông, nên không đủ cho phòng ba mươi mét vuông. AirPage vừa đủ diện tích này, anh nhé. Vậy, API giá bao nhiêu, còn hàng không em? e pia y hiện còn hàng anh nhá, giá hôm nay là năm triệu hai trăm nghìn, máy được bảo hành hai mươi tư tháng, tặng kèm hàng lọc và miệng phí giao hàng ạ. Ừ em, vậy lấy APE nha. Giao hai mươi hai lê lợi, phường Bến Thành, quận một, thành phố Hồ Chí Minh. Anh trả tiền khi nhận em lên đường giúp anh. Anh Thắng, em xác nhận đơn gồm một máy lọc không khí EPE giá năm triệu hai trăm nghìn, tặng kèm măng lọc và miễn phí giao hàng. Giao đến hai mươi hai Lê Lợi, phường Bến Thành, quận một, thành phố Hồ Chí Minh, thanh tòa cê ô đê. Dự kiếm một đến hai ngày làm việc. Anh xác nhận đúng giúp em nhá. Ừ, đúng rồi em. Lên đơn giúp anh nha. Đơn APAE của anh đã được tạo, mã đơn ô đê sáu trăm nghìn không trăm linh bốn, dự kiến giao ngày hai mươi hai tháng mười, vì anh chọn xe gột xác nhận trước khi giao nhé. ok em, cảm ơn em nha.",
+  "entities": {
+   "sku": "SKU-AP-X",
+   "room_area_m2": 30,
+   "price_vnd": 5200000,
+   "payment": "COD",
+   "order_id": "OD600004",
+   "date": "2026-10-22"
+  }
+ },
+ "S271__n": {
+  "text": "Alo em, hôm trước anh có hỏi APX đó phòng anh ba mươi mét vuông, con này dùng hợp không em? Thảo, phòng trước anh nói phòng anh ba mươi mét vuông, còn hôm nay là ba mươi mét vuông đúng không ạ? Anh vừa nói rồi mà, phòng anh ba mươi mét vuông lo em, APX dùng hợp không? APX phù hợp tổ đa hai mươi lăm mét vuông, nên không được cho phòng ba mươi mét vuông, APY vừa được diễn tích này, thảo anh nhé. Vậy APY giá bao nhiêu, còn hàng không em? e pia y hiện còn hàng này nhá, tiền giá hôm nay là năm triệu hai trăm nghìn. Máy được bảo hành hai mươi tư tháng, tặng kèm bằng lọc và miệng phí giao hàng. Mời em phải lấy e pia y nha, giao hai mươi hai lê lợi, phường Bến Thành, quận một, thành phố Hồ Chí Minh, trả tiền khi nhận được em lên đường giúp anh. Năm anh thắng, em xác nhận đơn của một máy lọc không khí e pia giá năm triệu hai trăm nghìn, tặng kèm bằng lọc và miệng phí giao hàng. Giao đến hai mươi hai lê lợi, phường Bến Thành, quận một. Thành phố Hồ Chí Minh, Thành tòa cê ô đê. Dự kiến một đến hai ngày làm việc, anh xác nhận đúng giúp em nhé. Ờ đúng rồi em, nên đơn giúp anh nha. Dự kiến một đến hai ngày làm việc, anh xác nhận đúng giúp em nhé. Ờ đúng rồi em, nên đơn giúp anh nha. Dự kiến một đến hai ngày làm việc, anh xác nhận đúng giúp em nhé. Ờ đúng rồi em, nên đơn giúp anh nha. The e pia y của anh đã được tải, mã download B600004, dự kiến giao ngày hai mươi hai tháng mười. Vì anh chọn xế bộ xác nhận trước khi giao nhé. ok em, cảm ơn em nha.",
+  "entities": {
+   "room_area_m2": 30,
+   "sku": "SKU-AP-Y",
+   "price_vnd": 5200000,
+   "payment": "COD",
+   "date": "2026-10-22"
+  }
+ },
+ "S275": {
+  "text": "À lùi em, hôm trước chị có hỏi run lai hai pro trên Fanpage, size bốn mươi mốt màu đen còn không, giá bao nhiêu em? Chị Xuân, lần trước mình hỏi run lai hai pro size bốn mươi màu đen, còn hôm nay chị hỏi size bốn mươi mốt màu đen, chị xác nhận mình muốn kiểm tra size bốn mươi mốt đúng không à? Ừ. Chị muốn sai bốn mươi mốt màu đen. Nếu hết màu đen thì lấy màu xám nha em. Sai bốn mươi mốt màu đen hiện hết hàng. Dự kiến có lệnh ngày hai mươi tư tháng mười. Màu xám đang còn và giá hôm nay là một triệu năm trăm hai mươi mốt nghìn. Chị lấy màu xám luôn hai chờ màu đen ạ. Vậy chị lấy màu xám, xay bốn mươi mốt nha em, giao mười hai Trần Phú, Hà Đông, Hà Nội, chị trả tiền khi nhận. Em lên đơn giúp chị nhé. Chị xác nhận giúp em, một đồ Zooli hai Pro màu xám xay bốn mươi mốt, giá một triệu năm trăm hai mươi mốt nghìn, giao đến mười hai Trần Phú, Hà Đông, Hà Nội, thanh toán khi nhận hàng, dự kiến giao trong hai đến ba ngày làm việc. Đúng vậy chị nhé. Ừ đúng rồi em. Lên đơn giúp chị nha. Chị Xuân ơi, đơn JunLite hai promo sam sung bốn mươi mốt đã tạo về mạng ô đê sáu trăm nghìn không trăm linh sáu, tổng một triệu năm trăm hai mươi mốt nghìn và thanh toán khi nhận hàng. Dự kiến giao ngày hai mươi hai tháng mười ạ. ok em. Cảm ơn em nha.",
+  "entities": {
+   "sku": "SKU-SN-RUN2",
+   "date": "2026-10-24",
+   "price_vnd": 1521000,
+   "payment": "COD",
+   "order_id": "OD600006"
+  }
+ },
+ "S275__n": {
+  "text": "Alo em, hôm trước chị có hỏi run lai hai pro trên fanpage, size bốn mươi mốt màu đen còn không, giá bao nhiêu em? Chị Xuân, lần trước mình hỏi July hai Pro sai bốn mươi màu đen. Còn hôm nay chị hỏi sai bốn mươi mốt màu đen. Chị xác nhận mình muốn kiểm tra sai bốn mươi mốt đúng không ạ? Ừ, chị muốn sai bốn mươi mốt màu đen. Nếu hết màu đen thì lấy màu xám nha em. xao mi bốn mươi mốt màu đen hiện hết hàng. Dự kiến có lệnh ngày hai mươi tư tháng mười. Màu xám đang còn và giá hôm nay là một triệu năm trăm hai mươi mốt nghìn. Chị lấy màu xám luôn hai chờ màu đen ạ. Vậy chị lấy màu xám xay bốn mươi mốt nha em, giao mười hai Trần Phú, Hà Đông, Hà Nội, chị trả tiền khi nhận. Em lên đơn giúp chị nhé. Ký xác nhận giúp em. Một đồ Sunlight hai Pro một xám sai bốn mươi mốt, giá một triệu năm trăm hai mươi mốt nghìn. Giao đến mười hai Trần Phú, Hà Đông, Hà Nội thanh toán khi nhận hàng. Dự kiến giao trong hai đến ba ngày làm việc. Đúng vậy chị nhé. Ừ đúng rồi em. Lên đơn giúp chị nha. Chị Xuân ơi, đơn JunLite hai Pro một sáng sai bốn mươi mốt đã tạo về mạng ô đê sáu trăm nghìn không trăm linh sáu, tổng một triệu năm trăm hai mươi mốt nghìn và thanh toán khi nhận hàng. Dự kiến ra ngày hai mươi hai tháng mười ạ. ok em, cảm ơn em nha.",
+  "entities": {
+   "sku": "SKU-SN-RUN2",
+   "date": "2026-10-24",
+   "price_vnd": 1521000,
+   "payment": "COD",
+   "order_id": "OD600006"
+  }
+ },
+ "S279": {
+  "text": "Alo em, e pia y hôm trước báo tặng mằng lọc còn đúng không? Chỗ khác anh thấy rẻ hơn, bên em bớt thêm được không? Anh Minh, giá FPRE hôm nay vẫn là năm triệu hai trăm nghìn. Quà tặng màng lọc đã hết chương trình. Em xin lỗi vì lần trước đã bảo anh. Máy vẫn được bảo hành hai mươi tư tháng. Đổi trả trong bảy ngày, nếu đủ điều kiện và miễn phí giao hàng. Anh lấy với giá hôm nay không ạ? Sau hôm trước em báo có mà giờ lại hết thế. Thôi anh lấy, giao bảy kim mã Ba Đỉnh, Hà Nội, trả tiền khi nhận nhé. Xin lỗi anh lần nữa vì khuyến mã quà tặng đã hết. Em xác nhận được một máy lọc không khí FBE giá năm triệu hai trăm nghìn, giao đến bảy kim mã Ba Đỉnh, Hà Nội, thanh toán khi nhận hàng. Dự kiến giao thứ ba hai mươi bảy tháng mười đến thứ bốn hai mươi tám tháng mười. Nghe xác nhận giúp em đơn này đúng chưa ạ? Ừ đúng rồi em. Lên đơn nhá. Đơn AP của anh đã được tạo. Mã đơn ô đê sáu trăm nghìn không trăm linh hai dự kiến do ngày hai mươi tám tháng mười. Vì đơn cê ô đê trên hai triệu, bên em sẽ gọi xác nhận trước khi giao ạ. Ừ, chào em!",
+  "entities": {
+   "sku": "SKU-AP-Y",
+   "price_vnd": 5200000,
+   "payment": "COD",
+   "date": "2026-10-27",
+   "order_id": "OD600002"
+  }
+ },
+ "S279__n": {
+  "text": "Alo em, e pia y hôm trước báo tặng mặn lắm còn đúng không? Chỗ khác anh thấy rẻ hơn, bên em bớt thêm được không? Anh Minh, giá FTAE hôm nay vẫn là năm triệu hai trăm nghìn. Quà tặng màng lọc đã hết chương trình. Em xin lỗi vì lần trước đã bảo anh. Máy vẫn được bảo hành hai mươi tư tháng. Đổi trả trong bảy ngày, nếu đủ điều kiện và miễn phí giao hàng. Anh lời với giáo hôm nay không ạ? Hôm trước em báo có mà giờ lại hết thế. Thôi anh lấy, giao bảy kim mã Bà Đình, Hà Nội, trả tiền khi nhận nhé. Xin lỗi anh lần nữa vì khuyến mã quà tặng đã hết. Em xác nhận được một máy lọc không khí FBE giá năm triệu hai trăm nghìn, giao đến bảy kim mã Bà Đình, Hà Nội, thanh toán khi nhận hàng. Dự kiến giao thứ ba hai mươi bảy tháng mười đến thứ bốn hai mươi tám tháng mười. Nghe xác nhận giúp em đơn này đúng chưa ạ? Ừ đúng rồi em, lên đi nhớ. Đơn e pia của anh đã được tạo, mạng đơn ô đê sáu trăm nghìn không trăm linh hai, dự kiến do ngày hai mươi tám tháng mười, vì đơn cê ô đê trên hai triệu, bên em sẽ gọi xác nhận trước khi giao ạ. Ừ, chào em.",
+  "entities": {
+   "sku": "SKU-AP-Y",
+   "price_vnd": 5200000,
+   "payment": "COD",
+   "date": "2026-10-27",
+   "order_id": "OD600002"
+  }
+ },
+ "S282": {
+  "text": "Alo em, sam sung AX, bốn mươi lăm phong tội đa, bao nhiêu mệt vuông? Anh cũng muốn biết mày có phạt ozone không? Với có chứng nhân an toàn nào không? sam sung a ích bốn mươi phù hợp phòng tổ đa bốn mươi mét vuông. Thông tin máy có phát ozone và chứng nhận an toàn thì hiện em chưa có. Anh tiện nghe máy lúc nào để em gọi phản hồi ạ. ok, chiều nãy tầm ba giờ em gọi lại anh nha. Anh xem thêm đã. Chào em.",
+  "entities": {
+   "sku": "SKU-SS-AX40",
+   "room_area_m2": 40,
+   "time": "03:00"
+  }
+ },
+ "S282__n": {
+  "text": "Alo em, sam sung AX, bốn mươi lăm phong tội đa, bao nhiêu mệt vuông? Anh cũng muốn biết mày có phạt ozone không? Với có chứng nhân an toàn nào không? sam sung a ích bốn mươi phù hợp phòng tổ đa bốn mươi mét vuông. Thông tin máy có phát ozone và chứng nhận an toàn thì hiện em chưa có. Anh tiện nghe máy lúc nào để em gọi phản hồi ạ. ok, chiều nãy tầm ba giờ em gọi lại anh nha. Anh xem thêm đã. Chào em.",
+  "entities": {
+   "sku": "SKU-SS-AX40",
+   "room_area_m2": 40,
+   "time": "03:00"
+  }
+ },
+ "S286": {
+  "text": "Em ơi, mê đê la xin Maxi lực hút tối đa bao nhiêu, máy cắm sạc dự phòng dùng được không em? Lực hút tối đa của máy là hai trăm năm mươi mi li mét thủy ngân anh nhé. Máy dùng pin a a hoặc adapter. Còn việc cắm xác dự phòng có dùng được không thì hiện em chưa có thông tin xác nhận ạ. Ừ, vụ sạc dự phòng anh đang lo nhất mà chưa rõ để hôm khác anh tính nha. Dạ, phần dùng sạc dự phòng em sẽ ghi nhận để kiểm tra thêm. Anh tiện nghe máy ngày nào? Khoảng mấy giờ để em gọi lại ạ? Mai khoảng mười giờ sáng anh tiện nghe, em gọi lại nha. Anh chào em.",
+  "entities": {
+   "sku": "SKU-MB-PUMP2",
+   "time": "10:00"
+  }
+ },
+ "S286__n": {
+  "text": "Em ơi, mê đê la xin maxi lật khúc tối đa bao nhiêu, máy cắm sạc dự phòng dụng được không em? Lực hút tối đa của máy là hai trăm năm mươi mi li mét thủy ngân anh nhé. Máy dùng pin A, A hoặc adapter. Còn việc cầm sạc dự phòng có dùng được không thì hiện em chưa có thông tin xác nhận ạ. Ừ, cụ sạc dự phòng anh đang lo nhất mà chưa rõ để hôm khác anh tính nha. Dạ, phần dùng sạc dự phòng em sẽ ghi nhận để kiểm tra thêm. Anh kịp nghe máy ngày nào, khoảng mấy giờ để em gọi lại ạ. Mai khoảng mười giờ sáng anh tiễn nghe, em gọi lại nha. Anh chào em.",
+  "entities": {
+   "sku": "SKU-MB-PUMP2",
+   "time": "10:00"
+  }
+ },
+ "S292": {
+  "text": "Alo em, anh đang xem e pia x cho phòng con khoảng mười hai mét vuông, giá bao nhiêu? Anh hỏi vợ đã nhá. Máy này giá hôm nay bốn triệu tám trăm chín mươi nghìn. Đăng tặng kèm một màng lọc thay thế, bảo hành hai mươi tư tháng và miễn phí giao hàng ạ. Anh bàn với chị nhà nhá, mai khoảng mấy giờ em gọi lại tiện cho anh. Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn",
+  "entities": {
+   "sku": "SKU-AP-X",
+   "room_area_m2": 12,
+   "price_vnd": 4890000
+  }
+ },
+ "S292__n": {
+  "text": "Alo em, anh đang xem AirPier X cho phòng con khoảng với hai mét vuông, giá bao nhiêu? Anh hỏi bởi đã nhá. Máy máy giá hôm nay bốn triệu tám trăm chín mươi nghìn. Đang tặng kèm một mảng lọc thay thế, bảo hành hai mươi tư tháng và miễn phí giao hàng ạ. Anh bàn với chị nhà nhé, mai khoảng mấy giờ em gọi lại tiện cho anh. Hãy ba giờ chiều bỏ anh nhé. Để anh hỏi vợ đã.",
+  "entities": {
+   "room_area_m2": 2,
+   "price_vnd": 4890000,
+   "time": "15:00"
+  }
+ },
+ "S296": {
+  "text": "Alo em, hôm trước anh hỏi sao Mi smart bốn pro ấy? Giá thấp nhất em từng báo anh là bao nhiêu? Mỗi kênh báo một kiểu, sao kỳ vậy? Em xin lỗi anh vì các kênh bào chơi nhất quá nạ. Mức thấp nhất em tra được trong những lần trước là năm triệu bốn trăm chín mươi nghìn. Và giá hôm nay vẫn là năm triệu bốn trăm chín mươi nghìn. Hiện máy có tặng kèm bằng lọc và miễn phí vận chuyển. Ừ, thôi tầm năm triệu rưỡi thì được. Nhưng mỗi kênh báo lệch là do khuyến mãi theo thời điểm à em? Khuyến mãi có thể thay đổi theo thời điểm. Nhưng riêng xao mi smart bốn pro, các lần em tra ngày mười sáu, mười chín và hôm nay đều là năm triệu bốn trăm chín mươi nghìn, kèm màng lọc và miễn phí vận chuyển. Nên em chưa xác định được vì sao các kênh báo lệch. Em xin lỗi anh ạ. Ừ, nhưng em vẫn chưa rõ vì sao các kênh báo lịch mà. Em xác nhận giúp anh mức này là giá đang áp dụng theo khuyến mãi hiện tại nhá. Dạ, em xác nhận năm triệu bốn trăm chín mươi nghìn là giá đang áp dụng hôm nay. Có tạm kèm bằng lọc và miễn phí vận chuyển. Em ghi nhận về các kênh báo lệch để shop giả soát lại ạ. Ừ, thế anh lấy con xao mi này, giao hai láng hạ, bà đình Hà Nội, anh trả tiền lúc nhận nhá. Em đọc lại đơn xao mi smart bốn pro, một máy giá năm triệu bốn trăm chín mươi nghìn, tặng kèm mảng lọc và miễn phí vận chuyển, giao đến hai láng hạ, Ba Đình, Hà Nội, thanh toàn cê ô đê, dự kiến hai mươi ba đến hai mươi tư tháng mười. Anh xác nhận đúng chưa ạ? Ừ đúng rồi em. Lên đơn giúp anh nhá. Đơn của anh đã được tạo. Mã đơn ô đê sáu trăm.0007. Dự kiến do ngày hai mươi tư tháng mười. Vì đơn xe OD trên hai triệu, bên em sẽ gọi xác nhận trước khi giao ạ. Ừ ok em. Cảm ơn nha. Anh chào em.",
+  "entities": {
+   "sku": "SKU-XM-4P",
+   "price_vnd": 5490000,
+   "payment": "COD",
+   "date": "2026-10-24",
+   "order_id": "OD600"
+  }
+ },
+ "S296__n": {
+  "text": "Alo em, hôm trước anh hỏi sao Mi smart bốn pro ấy? Giá thấp nhất em từng báo anh là bao nhiêu? Mỗi kênh báo một kiểu, sao kỳ vậy? Em xin lỗi anh vì các kênh bảo trên nhất quán ạ. Mức thấp nhất em tra được trong những lần trước là năm triệu bốn trăm chín mươi nghìn, và giá hôm nay vẫn là năm triệu bốn trăm chín mươi nghìn. Hiện phải có tặng kèm bằng lọc và miễn phí vận chuyển. Ừ, thôi tầm năm triệu rưỡi thì được, nhưng mỗi kênh báo lệch là do khuyến mãi theo thời điểm à em. quyền mãi có thể thay đổi theo thời điểm. Nhưng riêng xao mi smart bốn pro, các lần em trai mười sáu, mười chín và hôm nay đều là năm triệu bốn trăm chín mươi nghìn, kem màng lọc và miễn phí vận chuyển. Nên em chưa xác định được vì sao các kênh báo lệch. Em xin lỗi anh ạ. Ừ, nhưng em vẫn chưa rõ vì sao các kênh báo lịch mà. Em xác nhận giúp anh bức này là giá đáng áp dụng theo khuyến máy hiện tại nhá. Dạ, em xác nhận năm triệu bốn trăm chín mươi nghìn là giá đang áp dụng hôm nay, có tặng kèm bằng lọc và miễn phí vận chuyển. Em ghi nhận về các kênh báo lệch để shop giả soát lại ạ. Ừ, thế anh lấy xao mi này, sao hai lãng hạ, bà đình Hà Nội, anh trả tiền lúc nhận nhá. Em đọc lại đơn xao mi smart bốn pro, một máy giá năm triệu bốn trăm chín mươi nghìn, tặng kèm mạng và miễn phí vận chuyển, giao đến hai láng hạ, Ba Đình, Hà Nội, thanh toán cê ô đê, dự kiến hai mươi ba đến hai mươi tư tháng mười. Anh xác nhận đúng chưa ạ? Ừ đúng rồi em, lên đơn giúp anh ha. Đơn của anh đã được tạo. Mã đơn ô đê sáu trăm.0007. Dự kiến ra ngày hai mươi tư tháng mười. Vì đơn xe OD trên hai triệu, bên em sẽ gọi xác nhận trước khi giao ạ. Ừ ok em. Cảm ơn nha. Anh chào em.",
+  "entities": {
+   "sku": "SKU-XM-4P",
+   "price_vnd": 5490000,
+   "payment": "COD",
+   "date": "2026-10-24",
+   "order_id": "OD600"
+  }
+ },
+ "S304": {
+  "text": "Alo em, hôm trước sót bào kiểm tra vô FBI dịch virus cũng có thông tin chứ? Mang lọc con này thường bao lâu phải thấy? Anh Tiến. Màng lọc FPAE, thường thay sau tám đến mười hai tháng tùy môi trường, khả năng diệt virus cúm thì shop hiện chưa xác nhận được nên em chưa thể cam kết. Anh Tiến nghe em gọi cập nhật lại ngày nào, không giờ nào ạ. Vụ virus chứa sạch nhân thì thôi. Em bảo ánh giả về EPA con hàng không? e pia hôm nay giá năm triệu hai trăm nghìn, và hiện còn hàng anh nhá. Ừ, vậy anh lấy một cậy, lên đơn giao sổ lê hong phóng, phương phượt ním, hại chấu, đa nặng. Anh trả tiền khi nhận. Anh Tiến, em xác nhận đơn một máy lọc không khí APE giá năm triệu hai trăm nghìn, tặng kèm một bằng lọc và miễn phí giao hàng. Giao đến sáu Lê Hồng Phong, Phường Phước Ninh, Hải Châu, Đà Nẵng, anh Thanh Toán cê ô đê, dự kiến nhận trong một đến hai ngày làm việc. Anh xác nhận giúp em đơn này đúng chưa ạ? Đúng rồi em. Đơn của anh đã được tạo. Mã đơn ô đê sáu trăm triệu không trăm linh năm. Dự kiến giao ngày hai mươi hai tháng mười. Vì anh thanh toán cê ô đê, shop sẽ gọi xác nhận trước khi giao nhé.",
+  "entities": {
+   "time": "00:00",
+   "price_vnd": 5200000,
+   "payment": "COD",
+   "order_id": "OD600000005",
+   "date": "2026-10-22"
+  }
+ },
+ "S304__n": {
+  "text": "Ả lô em, hỗn trưởng sót bào kiểm tra vô FBI dịch virus cũng có thông tin chứ? Mang lọc con này thường bao lâu phải thấy? Anh Tiến, màng lọc FPAE thưởng thay sau tám đến mười hai tháng tùy môi trường Khả năng diệt virus cúm thì shop hiện chưa xác nhận được nên em chưa thể cam kết. Anh Thiện nghe em gọi cập nhật lại ngày nào, không giờ nào ạ. Vụ virus chứa sạc nhân thì thôi. Em bảo ánh giả về APA con hang khúc. APA hôm nay giả năm triệu hai trăm nghìn. Phải hiện còn hàng anh nhé. Ừ, vậy anh lấy một cái, lên đơn giao sổ lê hong phóng, phương phượng nín, hải chấu, đà nặng. Anh trả tiền khi nhận. Anh Tiến, em xác nhận được một máy lọc không khí e pia giá năm triệu hai trăm nghìn. Tặng kè một mảng lọc và miễn phí giao hàng. Giao đơn sáu Lê Hồng Phong, Phường Phước Minh, Hải Châu, Đà Nẵng, anh thanh toán cê ô đê, dự kiến nhận trong một đến hai ngày làm việc. Anh xác nhận giúp em đơn này đúng chưa ạ? Đúng rồi em. Đơn của anh đã được tạo. Mã đơn ô đê sáu trăm nghìn không trăm linh năm. Dự kiến giao ngày hai mươi hai tháng mười. Vì anh thanh toán cê ô đê, Shop sẽ gọi xác nhận trước khi giao nhé.",
+  "entities": {
+   "time": "00:00",
+   "price_vnd": 5200000,
+   "payment": "COD",
+   "order_id": "OD600005",
+   "date": "2026-10-22"
+  }
+ },
+ "S308": {
+  "text": "Alo em, hôm trước anh hỏi máy phát bố chức năng ấy. Em kiểm tra được vụ hẹn giờ với độ ồn chưa? Em chưa nhận được xác nhận về hẹn giờ tự tắt và độ ồn của máy này. Em sẽ ghi nhận để kiểm tra tiếp. Hôm nay anh tiện nghe máy lúc mấy giờ để em gọi lại báo anh ạ. Ông cần gọi lại đâu em? Vợ anh đồng ý rồi, hôm nay máy giá bao nhiêu còn hàng không? Máy hóng sữa phát bốn chức năng hôm nay giả bốn trăm chín mươi nghìn, hiện còn hàng anh nhé. Anh muốn lấy một máy không ạ? Ừ, anh lấy một máy nhé, giao đến ba phố Huế, hai bà Trưng, Hà Nội. Anh trả tiền khi nhận. Máy hông sửa pháp bốn chức năng, một máy giá bốn trăm chín mươi nghìn, phí giao nộ thành hai mươi lăm nghìn, tổng cộng năm trăm mười lăm nghìn, giao đến ba Phố Huế, Hai Bà Trưng, Hà Nội, đền toàn cê ô đê, dự kiến trong một đến hai ngày làm việc. Hãy xác nhận giúp em đơn này nhé. Ừ đúng rồi em, chốt giúp anh nhé. Đơn của anh đã được tạo thành công. Mã đơn ô đê sáu trăm nghìn không trăm linh sáu, dự kiến ra ngày hai mươi hai tháng mười. Tổng tiền theo hệ thống là bốn trăm chín mươi nghìn. Ủa em? Lúc này em báo tổng năm trăm mười lăm nghìn mà giờ hệ thống lại bốn trăm chín mươi nghìn. Tiền ship tính thế nào? Phí giao nội thành kéo chính sách là hai mươi lăm nghìn, nên lúc nãy em báo tổng năm trăm mười lăm nghìn, tuy nhiên đơn trên hệ thống hiện ghi bốn trăm chín mươi nghìn. Em xin lỗi vì thông tin chưa khớp, mà em cần kiểm tra lại khoản thu thực tế. Anh tiện nghe em gọi lại lúc nào ạ? Tối nay, tám giờ em gọi lại báo anh khoản thu thực tế nhá. Em đã hẹn gọi anh lúc tám giờ tối nay để làm rõ khoản thu thực tế và phí giao của đơn ô đê sáu trăm nghìn không trăm linh sáu. Em xin lỗi anh vì thông tin tổng tiến lúc trước chưa khớp. Em chào anh ạ.",
+  "entities": {
+   "sku": "SKU-MB-MON",
+   "price_vnd": 490000,
+   "payment": "COD",
+   "order_id": "OD600006",
+   "date": "2026-10-22",
+   "time": "08:00"
+  }
+ },
+ "S308__n": {
+  "text": "Alo em, hôm trước anh hỏi máy phát bố chức năng ấy. Em kiểm tra được vụ hẹn giờ với độ ồn chưa? Em chưa nhận được xác nhận về hẹn giờ tự tắt và độ ồn của máy này. Em sẽ ghi nhận để kiểm tra tiếp. Hôm nay anh tiện nghe máy lúc mấy giờ để em gọi lại báo anh ạ. Không cần gọi lại đâu em. Mỡ anh đồng ý rồi, hôm nay máy giá bao nhiêu còn hàng không? Mày hôm giữa phát bố chức năng hôm nay giả bốn trăm chín mươi nghìn, kia còn hàng anh nhá. Anh muốn lấy một máy không ạ? Ừ, anh lấy một máy nhá, giao đến đây. Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Giao đến Ba Phú Huế, Hai Bà Trưng, Hà Nội để chọn cê ô đê. Dự kiến trong một đến hai ngày làm việc, hãy xác nhận giúp em đơn này nhé. Ừ đúng rồi em, chốt dù bành nhé. Đơn của anh đã được tạo thành công. Bạn đơn ô đê sáu trăm nghìn không trăm linh sáu, dự kiến giao ngày hai mươi hai tháng mười, tổng tiền theo hệ thống là bốn trăm chín mươi nghìn. Ủa em, lúc nãy em báo tổng năm trăm mười lăm nghìn mà giờ hệ thống lại bốn trăm chín mươi nghìn, tiền ship tính thế nào? Phí giao nộ thành theo chính xác là hai mươi lăm nghìn, đến lúc nãy em báo tổng năm trăm mười lăm nghìn, tuy nhiên đơn chiến hệ thống hết đi bốn trăm chín mươi nghìn, em xin lỗi vì thông tin chưa khớp. Em cần kiểm tra đại khoản thư thực tế. Anh thịnh nghe em gọi lại lúc nào ạ? Tối nay, tám giờ em gọi lại báo anh khoản thư thực tế nhá. ok em. Em đã hẹn gọi anh lúc tám giờ tối nay để làm dọn khoản thú thực tế vào phía giao của đơn ô đê sáu trăm.0006. Em xin lỗi anh vì thông tin tổng tiến lúc trước chưa khớp. Em chào anh ạ.",
+  "entities": {
+   "price_vnd": 490000,
+   "payment": "COD",
+   "order_id": "OD600006",
+   "date": "2026-10-22",
+   "time": "08:00"
+  }
+ }
+}

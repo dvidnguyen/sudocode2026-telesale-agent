@@ -1,0 +1,30 @@
+{
+ "config": {
+  "backend": "whisper_turbo",
+  "model_name": "whisper-large-v3-turbo",
+  "language": "vi",
+  "device": "auto",
+  "compute_type": "float16",
+  "beam_size": 1,
+  "vad_filter": false,
+  "chunk_length_s": 30.0,
+  "stride_length_s": 4.0,
+  "max_new_tokens": 0,
+  "sample_rate": 16000,
+  "max_duration_seconds": 3600.0,
+  "max_file_size_bytes": 104857600,
+  "prompt_enabled": true,
+  "prompt_strategy": "domain_aware",
+  "custom_prompt": "",
+  "max_prompt_terms": 30,
+  "max_prompt_tokens": 100,
+  "include_brands": true,
+  "include_products": true,
+  "include_technical_terms": true,
+  "condition_on_previous_text": true
+ },
+ "prompt": "Cuộc hội thoại tư vấn bán hàng telesale tiếng Việt. Thuật ngữ và thương hiệu: Xiaomi, Panasonic, AirPure, Samsung, Karofi, Kangaroo, Sunhouse, Senko, Lock&Lock, Philips, RunLite, Urban Classic, HikePro, Windbreak, Warmly, Spectra, Medela, Joie, Combi, Fatz, Moaz Bebe, Pigeon, Chicco, Sunmum, Urban, Moaz, AirPure X, AirPure Y, AirPure Mini, AirPure Pro.",
+ "device": "mps",
+ "core_asr_commit": "b4e9a88",
+ "segmentation": "ground-truth turns"
+}

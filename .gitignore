@@ -32,6 +32,7 @@ data/asr_team/audio/*.wav
 data/asr_team/audio16k/
 data/asr_team/audio_noisy/
 data/asr_btc/audio/*.wav
+data/asr_btc/audio_clean/
 data/asr_btc/audio16k/
 data/asr_btc/runs/
 
