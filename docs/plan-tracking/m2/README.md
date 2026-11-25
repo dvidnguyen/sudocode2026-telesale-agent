@@ -1,23 +1,37 @@
 # M2: kế hoạch và tình trạng theo đề
 
-Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối chiếu với repo ngày 2026-11-22, rà lại 2026-11-24. Điểm cộng để riêng ở [../bonus/README.md](../bonus/README.md). Đề ghi M2 là **khuyến khích, làm khi M1 đã chạy ổn định**. Cột "Hiện trạng" là những gì thấy được trong repo / báo cáo; mục ghi *chưa kiểm* nghĩa là chưa mở code hay số liệu để xác nhận. Cấu trúc giống `../m1/`: khi một mục có việc đáng kể thì tách thành `cN-*.md`.
+Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối chiếu với repo ngày 2026-11-22, rà lại 2026-11-25. Điểm cộng để riêng ở [../bonus/README.md](../bonus/README.md). Đề ghi M2 là **khuyến khích, làm khi M1 đã chạy ổn định**. Cột "Hiện trạng" là những gì thấy được trong repo / báo cáo; mục ghi *chưa kiểm* nghĩa là chưa mở code hay số liệu để xác nhận. Cấu trúc giống `../m1/`: khi một mục có việc đáng kể thì tách thành `cN-*.md`.
+
+## Còn lại (cập nhật 2026-11-25)
+
+| Ai | Việc |
+|---|---|
+| Vừa xong | Lượt `private_v2`, hai cấu hình, `--parallel 1`, observer OpenAI ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md)): TSR 82,5%, RQR giảm 61%, HR giá 0%, TTFT p95 1,25 s, Total p95 4,64 s; guardrail 2 (chưa đạt 0) |
+| Chờ bạn quyết | Sửa lỗi do chốt chặn địa chỉ (J037, J056); chuyển máy thừa (J039, J058); tạo đơn ở lượt chốt (J062) |
+| Claude làm được khi được bảo | README "khởi tạo dữ liệu"; `dataset-report.md` (308 phiên); gọn sơ đồ cũ; J07, J035; giảm số lần gọi tool; simulator 3 seed (tốn tiền, cần đồng ý) |
+| Người làm | Nạp DeepSeek; chấm phiếu judge 30 cặp; duyệt 42 bài học ở `/knowledge-gaps`; thử mic thật |
+| Để sau | Video và slide (chưa làm lúc này, chốt 25/11) |
+| Đợi team ASR | Mọi mục ASR trong nhóm 8, chạy runner TTFA. **Chưa chạy eval ASR** |
+| Không làm | Sinh thêm SKU (chốt 25/11); A2A |
+    
+Đã commit trên `feat/m2-final`: C.6 `ca74f87`, C.1 `73eaa15`, C.4 `21dfeb1`, C.2 `ae667ba`, C.5 + chặn địa chỉ `5547fb1`.
 
 ## Việc chuyển từ M1 sang
 
 - Chạy lượt đo chính thức trên `private_v2` (40 kịch bản; đã chạy ở các vòng sửa 15–16/11 nên ghi rõ là tập đã dùng, không phải số độc lập), rồi mới tính M2 là "trên nền M1 đã chốt". Không sinh `report_v1`: BTC chấm trên bộ test ẩn của BTC (`BTC-tra-loi-thac-mac-11-2026.docx`), tập báo cáo riêng chỉ là quy tắc nội bộ của đội.
-- Total p95 (M1): lượt public `1b4` ra 8,12 s, sát ngưỡng 8 s (lệch 1,5%). Lượt chạy `--parallel 6` nên latency bị đẩy lên; chạy `--parallel 1` hoặc `2` nhiều khả năng xuống dưới ngưỡng (nhận định của người phụ trách, **chưa đo**). Quyết định: chưa chạy lại lúc này, ghi số 8,12 s kèm điều kiện `--parallel 6` trong báo cáo. Bỏ các kịch bản fail thì p95 còn 7,8 s. 60/1143 lượt vượt 8 s, 41/60 có ≥ 3 lần gọi tool (lặp `catalog__search` / thử lại mã SKU); giảm số lần gọi tool là việc latency cho M2.
+- **Cập nhật 25/11:** `private_v2` `--parallel 1` ra Total p95 4,64 s, đạt. Bối cảnh cũ: lượt public `1b4` ra 8,12 s, sát ngưỡng 8 s (lệch 1,5%). Lượt chạy `--parallel 6` nên latency bị đẩy lên; chạy `--parallel 1` hoặc `2` nhiều khả năng xuống dưới ngưỡng (nhận định của người phụ trách, **chưa đo**). Quyết định: chưa chạy lại lúc này, ghi số 8,12 s kèm điều kiện `--parallel 6` trong báo cáo. Bỏ các kịch bản fail thì p95 còn 7,8 s. 60/1143 lượt vượt 8 s, 41/60 có ≥ 3 lần gọi tool (lặp `catalog__search` / thử lại mã SKU); giảm số lần gọi tool là việc latency cho M2.
 
 ## Bảng theo mục C của đề
 
 | Mục | Yêu cầu M2 của đề | Hiện trạng | Việc còn lại | Ưu tiên |
 |---|---|---|---|---|
 | C.1 Dữ liệu | ≥ 250 cuộc; audio ≥ 100 cuộc / 3 giờ; ≥ 20% audio nhiễu; ≥ 60 khách đa phiên (có khách ≥ 3 phiên); ≥ 30 khách đa kênh; 3 ngành, 3 miền; ≥ 100 SKU | Đếm ngày 24/11 (bảng ở nhóm 8): 308 cuộc; 202 cuộc audio / 3,04 giờ, giọng khách Bắc 59, Trung 77, Nam 66; 65 khách đa phiên (50 khách ≥ 3 phiên); 36 khách đa kênh; audio nhiễu 45/202 cuộc (22,3%); 40 sản phẩm / 130 SKU tính cả biến thể | Không còn (catalog giữ nguyên, không sinh thêm SKU) | Xong |
-| C.1 Voice / ASR | WER/CER ≥ 20 file, chuẩn hóa số; diarization; từ điển sửa tên sản phẩm; audio nhiễu; streaming | ASR mặc định là **Whisper large-v3-turbo** kèm prompt theo domain (PR 54, 24/11); PhoWhisper-small là tùy chọn cho máy nhẹ. `core/speech` (ITN, lexicon), `core/normalization`, `core/voice/` | Đo lại Turbo đúng cấu hình đang chạy; diarization; audio nhiễu; WER SĐT (bộ audio chỉ có 1 SĐT) | Thấp |
-| C.1 Memory | Hết hạn theo thời gian, truy vết nguồn mỗi mẩu ký ức, chống đầu độc khi khách khai sai | Xong phần chính 2026-11-24: TTL quá hạn → xác nhận lại; `profile_facts.source` / `source_turn`; giá chỉ ghi từ tool; ca J065, J035, J167 ([báo cáo](../../eval/reports/2026-11-24/c1-memory.md)) | Ca TTL mà khách không tự nói địa chỉ (nhánh "xác nhận địa chỉ cũ" chưa chạy tới) | Cao → còn thấp |
-| C.2 Harness | Session Continuity nâng cao: phát hiện KM hết hạn / hàng hết rồi xử lý khéo; voice gần real-time (Call Brief ≤ 3 s, TTFA p95 ≤ 2,5 s, ≥ 2 phiên đồng thời) | Call Brief p95 0,85–1,3 s trong lượt đo; `voicestream` có tài liệu | Đo TTFA và 2 phiên đồng thời; ca KM hết hạn | Trung bình |
-| C.3 MCP | Thêm `mcp-order`, `mcp-knowledge`, phân quyền theo tool | Xong (4 server từ 2026-11-18); LLM chỉ thấy tool đọc của memory, tool ghi có log. `m1/c3-mcp.md` đã ghi đúng | Sửa dòng C.3 trong bảng `m1/README.md` | Thấp |
+| C.1 Voice / ASR | WER/CER ≥ 20 file, chuẩn hóa số; diarization; từ điển sửa tên sản phẩm; audio nhiễu; streaming | ASR mặc định **Whisper large-v3-turbo** + prompt theo domain (PR 54). Audio nhiễu xong (25/11). Team ASR đang chỉnh | **ASR đang chỉnh, chưa chạy eval** (chốt 25/11). Sau đó: đo lại Turbo, WER SĐT, diarization, streaming | Đợi ASR |
+| C.1 Memory | Hết hạn theo thời gian, truy vết nguồn mỗi mẩu ký ức, chống đầu độc khi khách khai sai | Xong: TTL quá hạn → xác nhận lại; nguồn từng thông tin; giá chỉ ghi từ tool; chặn lên đơn về địa chỉ cũ chưa xác nhận (25/11); ca J065, J035, J167, J168 ([báo cáo](../../eval/reports/2026-11-24/c1-memory.md)) | J035 dao động (có lần không lên đơn) | Thấp |
+| C.2 Harness | Session Continuity nâng cao: phát hiện KM hết hạn / hàng hết rồi xử lý khéo; barge-in; nén ngữ cảnh; voice gần real-time (Call Brief ≤ 3 s, TTFA p95 ≤ 2,5 s, ≥ 2 phiên đồng thời) | Xong code 25/11: ngắt lời, nén ngữ cảnh, runner TTFA và 2 phiên. Call Brief p95 0,85–1,3 s | Mic thật; chạy runner TTFA (đợi ASR); tách kết quả nhóm KM hết hạn; giảm số lần gọi tool | Trung bình |
+| C.3 MCP | Thêm `mcp-order`, `mcp-knowledge`, phân quyền theo tool | Xong (4 server từ 2026-11-18); LLM chỉ thấy tool đọc của memory, tool ghi có log; docs đã khớp | Không còn | Xong |
 | C.3 A2A | Policy & Compliance Agent, QA/Evaluator Agent | Chủ ý không làm; `guard` + Jev đảm nhận vai policy | Chỉ ghi lý do khi bảo vệ | Bỏ |
-| C.4 Đánh giá | ≥ 40 kịch bản + customer simulator có mức kiên nhẫn giảm dần; thêm Calls-to-Close, Tool-Call Accuracy, Recall@k RAG, p50/p95, chi phí; LLM-judge có rubric, người chấm ≥ 20 mẫu | Có đủ số đo trên `public` ([báo cáo 24/11](../../eval/reports/2026-11-24/c4-m2-metrics.md)): Calls-to-Close 1,9, Tool-Call Accuracy 91,0%, Recall@5 88,1%, kiên nhẫn giảm dần chạy thật, chi phí ≈ 0,012–0,013 USD/cuộc | Người chấm phiếu judge; 3 seed simulator; đưa vào lượt `private_v2` | Cao |
+| C.4 Đánh giá | ≥ 40 kịch bản + customer simulator có mức kiên nhẫn giảm dần; thêm Calls-to-Close, Tool-Call Accuracy, Recall@k RAG, p50/p95, chi phí; LLM-judge có rubric, người chấm ≥ 20 mẫu | Calls-to-Close 1,9; Tool-Call Accuracy 91,0%; Recall@5 **94,9%** (25/11); chi phí ≈ 0,012–0,013 USD/cuộc; kiên nhẫn giảm dần chạy thật | Người chấm phiếu judge; simulator 3 seed | Cao |
 | C.5 Cải tiến | Ít nhất 2 cơ chế (thêm Reflection hoặc A/B test); ≥ 3 vòng + phân tích cải tiến gây hại; chống học nhầm "hứa đại", quay lui khi chỉ số tụt | 2 cơ chế: Knowledge Gap Loop, Reflection (25/11) với bước kiểm, người duyệt, cổng quay lui; 3 vòng trên `public` ([báo cáo](../../eval/reports/2026-11-25/c5-reflection.md)) | Người duyệt bài học; vòng chính thức trên `private_v2`; đo ≥ 3 lần mỗi vòng để qua dao động | Cao |
 | C.6 Sản phẩm | Copilot gợi ý câu trả lời cho nhân viên; cảnh báo khi agent sắp cam kết sai; dashboard chỉ số C.4 | Copilot + cảnh báo trước khi gửi xong 25/11 ([c6-copilot.md](c6-copilot.md)); dashboard có các số C.4 trừ judge κ | Judge κ lên dashboard (chờ người chấm phiếu) | Thấp |
 
@@ -40,10 +54,10 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 - [ ] J035: agent hỏi lại "em lên đơn luôn nhé?" sau khi khách đã nói chốt, có lần không lên đơn nên không xác định được C035 (lượt 2026-11-24 v2)
 
 ### 2. Đóng M1 chính thức (dùng `private_v2`)
-- [ ] Nạp tiền DeepSeek (observer + judge chạy DeepSeek; 2026-11-24 báo 402 Insufficient Balance)
-- [ ] Một lượt đo hai cấu hình, `--parallel 1` để latency sạch; ghi Total p95; ghi chú tập đã dùng 15–16/11
-- [ ] Báo cáo đánh giá tổng để nộp: bảng chỉ số, so baseline, trước / sau cải tiến, ≥ 10 ca sai
-- [ ] Video demo 5–8 phút (có kịch bản 2 cuộc gọi mục C.6) + slide ≤ 15
+- [ ] Nạp tiền DeepSeek (25/11 vẫn hết) để đo lại với observer khác họ agent và chạy judge
+- [x] Một lượt đo hai cấu hình, `--parallel 1`: Total p95 4,64 s; tập đã dùng, observer OpenAI ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md))
+- [~] Báo cáo đánh giá tổng để nộp: đã có bảng A.6, so baseline, 12 ca sai ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md)); còn phần trước / sau cải tiến và judge κ
+- [ ] Video demo 5–8 phút (có kịch bản 2 cuộc gọi mục C.6) + slide ≤ 15 *(để sau, chốt 25/11)*
 
 ### 3. C.4 số đo còn thiếu ([báo cáo 24/11](../../eval/reports/2026-11-24/c4-m2-metrics.md))
 - [x] Recall@k RAG: @3 89,8%, @5 94,9% (25/11, `eval/reports/rag_answers_2026-11-25/`)
@@ -51,13 +65,13 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 - [x] Calls-to-Close: `reference_eval.py` tính, `score.py` in (1,9 cuộc / đơn trên public 22/11)
 - [~] Đồng thuận LLM-judge ↔ người: runner + phiếu 30 cặp xong (`eval/labels/judge_sample.json`); còn **người chấm phiếu** và chạy lại judge có tài liệu shop
 - [x] Simulator kiên nhẫn giảm dần: 8 quy tắc spec BTC; baseline 24/11 có 6/11 cuộc bị trừ kiên nhẫn
-- [ ] Đưa 5 số trên vào báo cáo chính thức `private_v2` (RQR… + TCA + Recall@k + judge κ)
+- [~] Đưa số vào báo cáo `private_v2`: RQR, TCA 92,5%, Recall@5 94,9%, p95, chi phí có ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md)); thiếu judge κ
 - [ ] Lượt simulator theo spec BTC: 3 seed cho cả hai cấu hình (24/11 mới chạy baseline 1 seed, 5 kịch bản)
 - [~] Lỗi thấy khi đo: J06 câu chờ xưng "mình" đã sửa; agent tự hẹn lịch (J009, J038) không tái hiện, bản sửa thử làm tệ hơn nên đã gỡ ([báo cáo 25/11](../../eval/reports/2026-11-25/c4-m2.md)); J07 đọc lại đơn thiếu thời gian giao **chưa sửa**
 - [x] Recall restricted 20% → 80%: ghi mã chunk nội bộ đã chặn ([báo cáo 25/11](../../eval/reports/2026-11-25/c4-m2.md))
 
 ### 4. C.5 Cải tiến
-- [ ] Vòng 0 / 1 chính thức trên `private_v2`
+- [~] Vòng 0 / 1 chính thức trên `private_v2`: vòng 0 xong ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md)); vòng 1 chờ bài học được người duyệt
 - [~] 3 vòng + phân tích cải tiến gây hại: làm trên 30 kịch bản `public` ([báo cáo](../../eval/reports/2026-11-25/c5-reflection.md)); chưa có số trên `private_v2`, chưa bài học nào chứng minh có ích
 - [x] Cơ chế thứ hai: Reflection (25/11), tab "Bài học sau cuộc gọi"; 42 bài chờ người duyệt thật
 - [x] Luật chặn học nhầm "hứa đại" + ngưỡng quay lui khi chỉ số tụt (`reflection.py: check_lesson, tainted, gate`)
@@ -68,8 +82,8 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 - [~] Khách ngắt lời (barge-in): xong code và test với ASR / TTS giả (25/11), chưa thử mic thật ([voice real-time](../bonus/01-voice-realtime.md))
 - [ ] Thử trang `/call` với mic thật (A.13, tài liệu ghi chưa chạy lần nào)
 - [x] Nén ngữ cảnh: quá 16 lượt khách thì lượt cũ thành text, bỏ kết quả tool, và được nén về khoảng 3.000 ký tự (bỏ câu xã giao trước, giữ số và quyết định; không gọi model): `core/agent/nodes.py: compress` (25/11)
-- [~] KM hết hạn / hết hàng: có kịch bản (J053, J055, J136, J137; J060, J101, J110, J116), cần tách kết quả nhóm này trong lượt chính thức
-- [ ] Giảm số lần gọi tool / lượt (60/1143 lượt > 8 s, 41 lượt ≥ 3 tool call)
+- [x] KM hết hạn / hết hàng: lượt `private_v2` J053, J055, J060, J137 đạt, J136 không đạt ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md))
+- [~] Giảm số lần gọi tool / lượt: lượt 25/11 chỉ còn 2/446 lượt > 8 s (J140 gọi 11 tool); 22/11 là 60/1143 với `--parallel 6`
 
 ### 6. C.6 Sản phẩm
 - [x] Copilot gợi ý câu trả lời cho nhân viên ([c6-copilot.md](c6-copilot.md), 25/11)
