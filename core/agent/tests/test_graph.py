@@ -451,3 +451,54 @@ async def test_an_old_address_is_not_shipped_to_before_the_customer_confirms_it(
 async def test_an_address_token_with_no_address_behind_it_creates_no_order():
     state = {"messages": [HumanMessage("chốt đi em")], "on": "2026-10-15", "customer": HOA}
     assert (await order_with(state, "[ADDRESS_1]"))["error"] == "invalid_address"
+
+
+# R2 (2026-11-25): the address the customer says in the closing turn has no [ADDRESS_n] token yet.
+VAULT = {"[ADDRESS_1]": "45 Nguyễn Trãi, phường 2, quận 5"}
+
+
+def closing_state(text: str, vault: dict | None = None) -> dict:
+    return {"messages": [HumanMessage("giao [ADDRESS_1] nhé"), AIMessage("Dạ em đọc lại đơn: giao [ADDRESS_1] ạ."), HumanMessage(text)],
+            "on": "2026-10-15", "customer": HOA, "pii": dict(vault or {})}
+
+
+async def test_an_old_address_is_questioned_once_when_the_customer_just_named_another():
+    moved = "Chốt đi em, mà ship qua 88 Nguyễn Thị Minh Khai, quận 3 nha"
+    out = await order_with(closing_state(moved, VAULT), "[ADDRESS_1]")
+    assert out["error"] == "address_changed" and "88 Nguyễn Thị Minh Khai" in out["detail"]
+    assert (await order_with(closing_state(moved, VAULT), "88 Nguyễn Thị Minh Khai, quận 3"))["status"] == "created"
+    order = {"sku": "SKU-AP-Y", "price_vnd": 5200000, "address": "[ADDRESS_1]"}
+    model = FakeToolModel(messages=iter([tool_call("order__create", order), tool_call("order__create", order), AIMessage("xong")]))
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(closing_state(moved, VAULT))
+    results = [json.loads(m.content) for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert results[0]["error"] == "address_changed" and results[1]["status"] == "created"  # the model may insist
+
+
+async def test_a_place_named_in_passing_is_not_a_new_address():
+    for text in ("Đúng rồi em, lên đơn đi", "Chốt đi, anh ở quận 11 dễ tìm lắm", "Ừ giao 2 ngày nữa nhé", "Ok 5 sao luôn, 10h sáng mai gọi"):
+        assert (await order_with(closing_state(text, VAULT), "[ADDRESS_1]"))["status"] == "created", text
+
+
+async def test_an_invented_token_gets_the_customers_words_back():
+    out = await order_with(closing_state("Giao 102 Hai Bà Trưng, phường Đa Kao, quận 1. Chốt luôn", {}), "[ADDRESS_1]")
+    assert out["error"] == "invalid_address" and "102 Hai Bà Trưng, phường Đa Kao, quận 1" in out["detail"]
+    out = await order_with(closing_state("Giao địa chỉ cũ nhé", VAULT), "địa chỉ cũ")
+    assert out["error"] == "invalid_address" and "[ADDRESS_1]" in out["detail"]
+
+
+def test_pointers_and_landmarks_are_not_addresses():
+    from core.agent import pii
+
+    for text in ("địa chỉ cũ", "chỗ cũ", "giao địa chỉ lần trước", "gần hồ Đống Đa, quận Đống Đa", "nhà chị gần chợ"):
+        assert pii.not_an_address(text), text
+    for text in ("12 ngõ 38 Hoàng Cầu", "ấp 3, xã Phước Kiển", "chung cư An Phú, Tây Hồ", "Nhà chị 5 ngách 12"):
+        assert not pii.not_an_address(text), text
+
+
+async def test_a_street_name_said_to_confirm_becomes_the_full_address():
+    vault = {"[ADDRESS_1]": "273/15 Nguyễn Văn Đậu, Phú Nhuận, TP.HCM"}
+    order = {"sku": "SKU-AP-Y", "price_vnd": 5200000, "address": "Nguyễn Văn Đậu"}
+    model = FakeToolModel(messages=iter([tool_call("order__create", order), AIMessage("xong")]))
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(closing_state("Xác nhận nhận tại Nguyễn Văn Đậu nhé", vault))
+    out = next(json.loads(m.content) for m in result["messages"] if isinstance(m, ToolMessage))
+    assert out["status"] == "created" and out["_args"]["address"] == "[ADDRESS_1]"  # the vault hides it again in the result
