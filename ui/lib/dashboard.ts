@@ -5,6 +5,19 @@ import { gwGet } from "@/lib/api"
 export type RoleUsage = { input: number; output: number; cached: number; calls: number }
 export type Percentiles = { n: number; p50_ms: number | null; p95_ms: number | null }
 
+export type CopilotCounts = {
+  turns: number
+  as_is: number
+  edited: number
+  own_words: number
+  sent_with_alerts: number
+  fixes: number
+  tones: number
+  approved: number
+  approved_edited: number
+  refused: number
+}
+
 export type OpsSummary = {
   window: { days: number; from: string; to: string }
   totals: {
@@ -40,6 +53,7 @@ export type OpsSummary = {
     c5: { total: number; by_status: Record<string, number>; by_source: Record<string, number>; error?: string }
     knowledge_gaps: { total: number; approved: number; pending: number; by_category: Record<string, number>; error?: string }
   }
+  copilot?: { total: CopilotCounts; staff: (CopilotCounts & { author: string | null })[] }
   integrations?: {
     google_calendar: {
       configured: boolean; server: string; sync: boolean; slot_check: boolean

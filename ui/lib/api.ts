@@ -124,6 +124,11 @@ export function checkReply(sessionId: string, text: string) {
   return json<{ findings: CopilotFinding[] }>(copilotPath(sessionId, "/check"), { method: "POST", body: JSON.stringify({ text }) })
 }
 
+// Edits the sentence being typed: no hint = fix what the check found, else only change its tone. Stores nothing.
+export function reviseReply(sessionId: string, text: string, hint: string) {
+  return json<{ text: string; findings: CopilotFinding[] }>(copilotPath(sessionId, "/revise"), { method: "POST", body: JSON.stringify({ text, hint }) })
+}
+
 export function sendReply(sessionId: string, text: string, acknowledged: boolean) {
   return json<{ turn: TurnRow }>(copilotPath(sessionId, "/send"), { method: "POST", body: JSON.stringify({ text, acknowledged }) }).then((r) => r.turn)
 }

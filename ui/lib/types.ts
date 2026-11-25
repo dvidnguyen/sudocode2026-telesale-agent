@@ -89,7 +89,7 @@ export type TurnRow = {
   customer?: CustomerPublic | null
   brief?: CallBrief
   feedback?: TurnFeedback | null
-  copilot?: { suggested: string; edited: boolean; author: string | null; acknowledged: string[] }
+  copilot?: { suggested: string; edited: boolean; author: string | null; acknowledged: string[]; kind?: string; assists?: ("fix" | "tone")[]; actions?: { tool: string; approved: boolean; edited: string[] }[] }
 }
 
 // Reflection lessons (gateway/lesson_routes.py)
@@ -120,10 +120,15 @@ export type LessonsView = { lessons: Lesson[]; rounds: LessonRound[]; in_prompt:
 // Copilot mode (gateway/copilot_routes.py)
 export type CallMode = "auto" | "copilot"
 
+// `edit`: how the staff member may change the field on the card; null = read only.
+export type CopilotField = { key: string; label: string; value: string; edit: "int" | "payment" | "address" | "datetime" | "text" | null; note?: string }
+export type CopilotAction = { id: string; tool: string; label: string; fields: CopilotField[] }
+export type CopilotEdits = Record<string, Record<string, string>> // action id → field key → new value
+
 export type CopilotPending = {
   kind: "reply" | "action" | "empty"
   text: string
-  actions: { id: string; tool: string; label: string; fields: { key: string; label: string; value: string }[] }[]
+  actions: CopilotAction[]
   fallback: string | null
   customer_text: string
   guard: GuardEvent[]

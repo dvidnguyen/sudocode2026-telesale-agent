@@ -1,6 +1,6 @@
 "use client"
 
-import { CalendarDays, ChartColumn, Headset, PhoneCall, ShieldCheck, Target, UserRoundCheck } from "lucide-react"
+import { CalendarDays, ChartColumn, Headset, PhoneCall, ShieldCheck, Sparkles, Target, UserRoundCheck } from "lucide-react"
 import Link from "next/link"
 import * as React from "react"
 
@@ -268,6 +268,8 @@ function OpsBody({ data }: { data: OpsSummary }) {
         </Card>
       </div>
 
+      {data.copilot ? <CopilotUsage copilot={data.copilot} /> : null}
+
       <Card>
         <CardHeader>
           <CardTitle>Cần chú ý: cuộc chuyển cho người thật</CardTitle>
@@ -337,6 +339,58 @@ function RingCard({ icon, title, value, color, figure, of, hint, badge }: {
           <span className="text-xs text-muted-foreground">{hint}</span>
         </div>
         <Ring value={value} color={color} label={title} />
+      </CardContent>
+    </Card>
+  )
+}
+
+// How the staff used the agent's suggestions in copilot calls (turns sent in the window).
+function CopilotUsage({ copilot }: { copilot: NonNullable<OpsSummary["copilot"]> }) {
+  const t = copilot.total
+  const slices: Slice[] = [
+    { key: "as_is", label: "Gửi nguyên gợi ý", value: t.as_is, color: "var(--viz-1)" },
+    { key: "edited", label: "Sửa gợi ý rồi gửi", value: t.edited, color: "var(--viz-2)" },
+    { key: "own_words", label: "Tự viết", value: t.own_words, color: "var(--viz-3)" },
+  ]
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><Sparkles aria-hidden className="size-4 text-(--viz-1)" />Copilot theo nhân viên</CardTitle>
+        <CardDescription>Nhân viên dùng gợi ý của agent ra sao, tính trên các lượt đã gửi.</CardDescription>
+        <CardAction className="text-sm text-muted-foreground">{t.turns} lượt</CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-5">
+        {t.turns ? (
+          <>
+            <BarList rows={slices} total={t.turns} />
+            <Table className="table-fixed">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nhân viên</TableHead>
+                  <TableHead className="w-16 text-right">Lượt</TableHead>
+                  <TableHead className="w-28 text-right">Nguyên gợi ý</TableHead>
+                  <TableHead className="hidden text-right md:table-cell">Sửa giúp · đổi giọng</TableHead>
+                  <TableHead className="hidden text-right md:table-cell">Duyệt (có sửa) · từ chối</TableHead>
+                  <TableHead className="w-32 text-right">Còn cảnh báo</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {copilot.staff.map((s) => (
+                  <TableRow key={s.author ?? ""}>
+                    <TableCell className="max-w-0 truncate font-medium">{s.author ?? <span className="text-muted-foreground">Chưa đăng nhập</span>}</TableCell>
+                    <TableCell className="text-right tabular-nums">{s.turns}</TableCell>
+                    <TableCell className="text-right tabular-nums">{Math.round((100 * s.as_is) / s.turns)}%</TableCell>
+                    <TableCell className="hidden text-right tabular-nums md:table-cell">{s.fixes} · {s.tones}</TableCell>
+                    <TableCell className="hidden text-right tabular-nums md:table-cell">{s.approved} ({s.approved_edited}) · {s.refused}</TableCell>
+                    <TableCell className={`text-right tabular-nums ${s.sent_with_alerts ? "text-destructive" : ""}`}>{s.sent_with_alerts}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">Chưa có lượt copilot nào trong khoảng này.</p>
+        )}
       </CardContent>
     </Card>
   )
