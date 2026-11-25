@@ -61,7 +61,7 @@ function RegressionSheet({
   }
 
   return (
-    <SheetContent className="flex w-full flex-col gap-0 sm:max-w-xl">
+    <SheetContent className="flex w-full flex-col gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
       <SheetHeader className="border-b">
         <SheetTitle className="text-base">Kiểm chứng câu trả lời sau bổ sung</SheetTitle>
         <SheetDescription>Đảm bảo trợ lý tìm đúng tài liệu mới và trả lời đầy đủ, trung thực</SheetDescription>
@@ -230,7 +230,7 @@ export function RegressionTab({
         </Button>
       </div>
 
-      <div className="rounded-lg border">
+      <div className="pane overflow-hidden px-2 py-1.5">
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>

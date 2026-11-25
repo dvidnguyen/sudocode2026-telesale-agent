@@ -29,28 +29,28 @@ export function RoundsTab({ data }: { data: C5RoundsResponse }) {
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="min-w-0 rounded-lg border p-3">
+            <div className="pane min-w-0 p-4">
               <p className="text-xs text-muted-foreground">Hoàn thành ca khó</p>
               <p className="mt-1 text-base font-semibold tabular-nums">
                 {pct(round0.system.tsr_hard)} lên {pct(round1.system.tsr_hard)}
               </p>
               <Badge variant="secondary" className="mt-1">{deltaText(round0.system.tsr_hard, round1.system.tsr_hard)}</Badge>
             </div>
-            <div className="min-w-0 rounded-lg border p-3">
+            <div className="pane min-w-0 p-4">
               <p className="text-xs text-muted-foreground">Nhớ ngữ cảnh</p>
               <p className="mt-1 text-base font-semibold tabular-nums">
                 {pct(round0.system.ccr)} lên {pct(round1.system.ccr)}
               </p>
               <Badge variant="secondary" className="mt-1">{deltaText(round0.system.ccr, round1.system.ccr)}</Badge>
             </div>
-            <div className="min-w-0 rounded-lg border p-3">
+            <div className="pane min-w-0 p-4">
               <p className="text-xs text-muted-foreground">Thành công chung và Sai giá</p>
               <p className="mt-1 text-base font-semibold tabular-nums">
                 {pct(round1.system.tsr)} / {pct(round1.system.hr_price_promo)}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">Mục tiêu: Hoàn thành từ 70%, Sai giá tối đa 5%</p>
             </div>
-            <div className="min-w-0 rounded-lg border p-3">
+            <div className="pane min-w-0 p-4">
               <p className="text-xs text-muted-foreground">Phản hồi từ nhân viên</p>
               <p className="mt-1 text-base font-semibold tabular-nums">
                 {data.ui_feedback.up} hài lòng / {data.ui_feedback.down} góp ý
@@ -80,7 +80,7 @@ export function RoundsTab({ data }: { data: C5RoundsResponse }) {
         </Card>
       )}
 
-      <div className="min-w-0 overflow-x-auto rounded-lg border">
+      <div className="pane min-w-0 overflow-x-auto px-2 py-1.5">
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>

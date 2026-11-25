@@ -12,14 +12,14 @@ export function CatalogTab({ catalog }: { catalog: Catalog }) {
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
         <h3 className="text-sm font-semibold">Khuyến mãi · {catalog.promotions.length} · so với ngày tham chiếu {ref}</h3>
-        <div className="rounded-lg border">
+        <div className="pane overflow-hidden px-2 py-1.5">
           <Table className="table-fixed">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-36">Mã</TableHead>
-                <TableHead className="w-[32%]">Tên</TableHead>
-                <TableHead className="hidden w-24 md:table-cell">Loại</TableHead>
-                <TableHead className="hidden w-[26%] lg:table-cell">Áp cho</TableHead>
+                <TableHead>Tên</TableHead>
+                <TableHead className="hidden w-44 md:table-cell">Loại</TableHead>
+                <TableHead className="hidden w-[24%] lg:table-cell">Áp cho</TableHead>
                 <TableHead className="w-44">Hiệu lực</TableHead>
                 <TableHead className="w-24">Trạng thái</TableHead>
               </TableRow>
@@ -50,7 +50,7 @@ export function CatalogTab({ catalog }: { catalog: Catalog }) {
       </section>
       <section className="flex flex-col gap-2">
         <h3 className="text-sm font-semibold">Sản phẩm · {catalog.products.length}</h3>
-        <div className="rounded-lg border">
+        <div className="pane overflow-hidden px-2 py-1.5">
           <Table className="table-fixed">
             <TableHeader>
               <TableRow>

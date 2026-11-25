@@ -51,7 +51,7 @@ function Editor({ doc, onSaved, onClose, onError }: { doc: KbDoc; onSaved: (d: K
   }
 
   return (
-    <SheetContent className="flex w-full flex-col gap-0 sm:max-w-xl">
+    <SheetContent className="flex w-full flex-col gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
       <SheetHeader>
         <SheetTitle>
           <span className="font-mono">{doc.chunk_id}</span> · {doc.title}
@@ -162,7 +162,7 @@ export function DocsTab({ docs, onChange, onError }: { docs: KbDoc[]; onChange: 
           </SelectContent>
         </Select>
       </div>
-      <div className="rounded-lg border">
+      <div className="pane overflow-hidden px-2 py-1.5">
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>

@@ -188,7 +188,7 @@ function QaTicketSheet({
             className={
               ticket.customer_heard_wrong
                 ? "rounded-lg border border-destructive/40 bg-destructive/5 p-3.5 text-xs"
-                : "rounded-lg border border-amber-500/40 bg-amber-500/5 p-3.5 text-xs"
+                : "rounded-lg border border-warning/40 bg-warning/5 p-3.5 text-xs"
             }
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -212,8 +212,8 @@ function QaTicketSheet({
               <span className="whitespace-pre-wrap">{ticket.customer_text || "(kết thúc cuộc gọi)"}</span>
             </div>
             {ticket.draft_agent_text ? (
-              <div className="rounded-md border border-amber-500/50 bg-amber-500/5 p-3 text-xs">
-                <p className="mb-1 font-semibold text-amber-700 dark:text-amber-300">Câu trợ lý định nói (đã bị bộ lọc giữ lại):</p>
+              <div className="rounded-md border border-warning/50 bg-warning/5 p-3 text-xs">
+                <p className="mb-1 font-semibold text-warning">Câu trợ lý định nói (đã bị bộ lọc giữ lại):</p>
                 <p className="whitespace-pre-wrap">{ticket.draft_agent_text}</p>
               </div>
             ) : null}
@@ -248,7 +248,7 @@ function QaTicketSheet({
                       key={t.turn}
                       className={
                         isHit
-                          ? "rounded-md border-2 border-amber-500/60 bg-amber-500/5 p-2.5 text-xs"
+                          ? "rounded-md border-2 border-warning/60 bg-warning/5 p-2.5 text-xs"
                           : "rounded-md border p-2.5 text-xs"
                       }
                     >
@@ -316,7 +316,7 @@ function QaTicketSheet({
               </div>
 
               {ticket.tool_calls.length > 0 || ticket.guard_notes.length > 0 || ticket.retrieved_docs.length > 0 ? (
-                <div className="flex flex-col gap-2 rounded-md border bg-background p-2.5">
+                <div className="flex flex-col gap-2 rounded-md border bg-card p-2.5">
                   <p className="font-medium text-muted-foreground">Công cụ đã chạy, tài liệu &amp; cảnh báo</p>
                   {ticket.tool_calls.map((tc, i) => (
                     <div key={i} className="flex flex-col gap-0.5 border-l-2 border-muted pl-2 text-[11px]">
@@ -326,7 +326,7 @@ function QaTicketSheet({
                           tc.status === "error"
                             ? "h-auto w-fit max-w-full whitespace-normal break-all border-destructive/50 py-0.5 font-mono text-destructive"
                             : tc.status === "empty"
-                              ? "h-auto w-fit max-w-full whitespace-normal break-all border-amber-500/50 py-0.5 font-mono text-amber-700 dark:text-amber-300"
+                              ? "h-auto w-fit max-w-full whitespace-normal break-all border-warning/50 py-0.5 font-mono text-warning"
                               : "h-auto w-fit max-w-full whitespace-normal break-all py-0.5 font-mono"
                         }
                       >
@@ -606,7 +606,7 @@ export function QaTicketsTab({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card px-3 py-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-4">
           <span>
             Chờ xem xét: <strong className="tabular-nums">{summary.open + summary.triaged}</strong>
@@ -614,7 +614,7 @@ export function QaTicketsTab({
           <span className="text-destructive">
             Khách đã nghe chưa chuẩn: <strong className="tabular-nums">{summary.heard_wrong}</strong>
           </span>
-          <span className="text-amber-700 dark:text-amber-300">
+          <span className="text-warning">
             Chặn kịp từ nháp: <strong className="tabular-nums">{summary.blocked_draft}</strong>
           </span>
           <span>
@@ -698,7 +698,7 @@ export function QaTicketsTab({
         </Select>
       </div>
 
-      <div className="rounded-lg border">
+      <div className="pane overflow-hidden px-2 py-1.5">
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>

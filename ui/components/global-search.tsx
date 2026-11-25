@@ -25,8 +25,9 @@ export function GlobalSearch() {
     <>
       <button
         type="button"
+        data-slot="global-search"
         onClick={() => setOpen(true)}
-        className="flex h-8 w-full max-w-md items-center gap-2 rounded-lg border border-input bg-background px-2.5 text-sm text-muted-foreground transition-colors outline-none hover:border-foreground/40 focus-visible:border-foreground/80"
+        className="flex h-8 w-full min-w-0 max-w-md items-center gap-2 rounded-lg border border-input bg-background px-2.5 text-sm text-muted-foreground transition-colors outline-none hover:border-foreground/40 focus-visible:border-foreground/80"
         aria-label="Tìm kiếm (⌘K)"
       >
         <Search className="size-4 shrink-0" />

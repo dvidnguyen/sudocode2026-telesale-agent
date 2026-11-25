@@ -142,8 +142,8 @@ export function TraceScreen() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex h-12 items-center gap-2 border-b px-4">
-        <span className="text-sm font-semibold">Trace</span>
+      <div className="flex flex-wrap items-center gap-2 px-4 pt-1 pb-3">
+        <h1 className="mr-2 font-semibold">Trace</h1>
         <Select
           items={Object.fromEntries((calls ?? []).map((c) => [c.session_id, `${who(c.customer)} · ${identityLabel(c.identity)} · ${c.started_at.slice(11, 16)}`]))}
           value={sessionId}
@@ -185,17 +185,17 @@ export function TraceScreen() {
           <Skeleton className="h-8 w-full" />
         </div>
       ) : (
-        <ScrollArea className="min-h-0 flex-1">
+        <ScrollArea className="min-h-0 flex-1 px-4 pb-3">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead className="w-10">#</TableHead>
                 <TableHead className="w-24">Route</TableHead>
-                <TableHead>Khách</TableHead>
-                <TableHead>Agent</TableHead>
+                <TableHead className="min-w-36">Khách</TableHead>
+                <TableHead className="min-w-64">Agent</TableHead>
                 <TableHead className="w-40">Tool</TableHead>
-                <TableHead className="w-44">Guard</TableHead>
-                <TableHead className="w-44">Jev</TableHead>
+                <TableHead className="w-32">Guard</TableHead>
+                <TableHead className="w-32">Jev</TableHead>
                 <TableHead className="w-20 text-right">TTFT</TableHead>
                 <TableHead className="w-20 text-right">Tổng</TableHead>
                 <TableHead className="w-24 text-right">Token · $</TableHead>
@@ -204,13 +204,13 @@ export function TraceScreen() {
             </TableHeader>
             <TableBody>
               {rows.map((r) => (
-                <TableRow key={r.turn} className="align-top">
+                <TableRow key={r.turn} className="[&>td]:py-3 [&>td]:align-top">
                   <TableCell className="tabular-nums">{r.turn}</TableCell>
                   <TableCell>
                     <span className="font-mono text-xs">{r.route ?? r.intent ?? "–"}</span>
                   </TableCell>
-                  <TableCell className="max-w-56 whitespace-pre-wrap">{r.customer_text || <span className="text-muted-foreground italic">lượt kết thúc</span>}</TableCell>
-                  <TableCell className="max-w-96 whitespace-pre-wrap">
+                  <TableCell className="min-w-36 max-w-56 whitespace-pre-wrap">{r.customer_text || <span className="text-muted-foreground italic">lượt kết thúc</span>}</TableCell>
+                  <TableCell className="min-w-64 max-w-96 whitespace-pre-wrap">
                     {r.agent_text}
                     {r.fallback ? <Badge variant="destructive" className="ml-1">fallback:{r.fallback}</Badge> : null}
                   </TableCell>
@@ -225,7 +225,7 @@ export function TraceScreen() {
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {ms(r.ttft_ms)}
-                    {r.ttft_content_ms && r.ttft_content_ms !== r.ttft_ms ? <span className="block text-xs text-muted-foreground">nội dung {ms(r.ttft_content_ms)}</span> : null}
+                    {r.ttft_content_ms && r.ttft_content_ms !== r.ttft_ms ? <span className="block text-xs whitespace-normal text-muted-foreground">nội dung {ms(r.ttft_content_ms)}</span> : null}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{ms(r.total_ms)}</TableCell>
                   <TableCell className="text-right text-xs tabular-nums">

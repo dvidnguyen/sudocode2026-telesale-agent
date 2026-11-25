@@ -51,16 +51,16 @@ export function SettingsScreen() {
 
   const dirty = view && draft && JSON.stringify(draft) !== JSON.stringify(view.runtime.switches)
   return (
-    <div className="flex max-w-xl flex-col gap-4 p-4">
+    <div className="flex max-w-xl flex-col gap-4 p-4 pt-1">
       <div>
-        <h1 className="text-xl font-semibold">Cài đặt</h1>
+        <h1 className="font-semibold">Cài đặt</h1>
         <p className="text-sm text-muted-foreground">Công tắc của harness. Áp cho cuộc mới; model của từng vai chỉnh ở mục Models.</p>
       </div>
       {error ? <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p> : null}
       {!draft ? (
         <Skeleton className="h-40" />
       ) : (
-        <FieldGroup>
+        <FieldGroup className="pane p-5">
           <Field orientation="horizontal">
             <div className="flex flex-col gap-0.5">
               <FieldLabel htmlFor="memory">Bộ nhớ dài hạn</FieldLabel>

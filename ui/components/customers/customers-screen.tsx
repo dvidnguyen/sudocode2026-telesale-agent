@@ -103,7 +103,7 @@ function Detail({ id }: { id: string }) {
                 <TableRow>
                   <TableHead className="w-1/3">Thông tin</TableHead>
                   <TableHead>Giá trị</TableHead>
-                  <TableHead className="w-28">Tuổi / hạn</TableHead>
+                  <TableHead className="w-48">Tuổi / hạn</TableHead>
                   <TableHead className="w-16" />
                 </TableRow>
               </TableHeader>
@@ -226,10 +226,16 @@ export function CustomersScreen() {
 
   return (
     <ScrollArea className="min-h-0 min-w-0 flex-1">
-      <div className="flex flex-col gap-4 p-4">
-        <div className="relative max-w-sm">
+      <div className="flex flex-col gap-4 p-4 pt-1">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-semibold">Khách hàng</h1>
+          <p className="text-sm text-muted-foreground">Ai hệ thống đã biết, đang nhớ gì, thông tin nào quá hạn cần hỏi lại.</p>
+        </div>
+        <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
           <Input className="pl-8" placeholder="Tìm theo tên, mã khách hoặc SĐT" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
         </div>
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
         {!rows && !error ? <Skeleton className="h-64" /> : null}
@@ -248,8 +254,8 @@ export function CustomersScreen() {
                 <TableHead>Khách</TableHead>
                 <TableHead className="hidden w-32 md:table-cell">SĐT</TableHead>
                 <TableHead className="w-20">Số cuộc</TableHead>
-                <TableHead className="hidden w-40 md:table-cell">Cuộc gần nhất</TableHead>
-                <TableHead className="w-32">Hồ sơ</TableHead>
+                <TableHead className="hidden w-52 md:table-cell">Cuộc gần nhất</TableHead>
+                <TableHead className="w-48">Hồ sơ</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -275,7 +281,7 @@ export function CustomersScreen() {
         ) : null}
       </div>
       <Sheet open={open !== null} onOpenChange={(v) => !v && setPicked("")}>
-        <SheetContent className="flex w-full flex-col gap-0 sm:max-w-xl">
+        <SheetContent className="flex w-full flex-col gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
           <SheetHeader>
             <SheetTitle>{open && rows ? who(rows.find((c) => c.customer_id === open) ?? { name: null, honorific: null, customer_id: open }) : ""}</SheetTitle>
             <SheetDescription>

@@ -80,9 +80,9 @@ export function CopilotCard({
   const wrong = findings.some((f) => f.severity === "error")
 
   return (
-    <div className="flex flex-col gap-3 border-t bg-background p-3">
+    <div className="flex flex-col gap-3 p-3">
       {pending.kind === "action" ? (
-        <div className="flex flex-col gap-2 rounded-lg border p-3">
+        <div className="flex flex-col gap-2 rounded-xl bg-card p-3">
           <p className="flex items-center gap-1.5 text-sm font-medium">
             <Sparkles className="size-4" aria-hidden /> Agent đề xuất thao tác, chưa thực hiện
           </p>

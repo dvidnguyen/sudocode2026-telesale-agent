@@ -5,10 +5,15 @@ import * as React from "react"
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
-// Interactive charts of the Dashboard, plain SVG / CSS (no chart library). Dataviz spec: 2px lines with a ~15% area
-// wash, ≥ 8px markers with a 2px surface ring, hairline grid, one y-axis, legend for ≥ 2 series, a crosshair tooltip
-// that lists every series (pointer and arrow keys), and a table view so no value depends on hover or color.
-// Animations are CSS transitions under `motion-safe:` (off with prefers-reduced-motion).
+// Interactive charts of the Dashboard, plain SVG / CSS (no chart library). Dataviz spec: thin bars with a 4px rounded
+// data end, 2px surface gaps, hairline grid, one y-axis, legend for ≥ 2 series, a tooltip that lists every series
+// (pointer and arrow keys), and a table view so no value depends on hover or color.
+// Marks grow from zero on mount, one after another; `motion-safe:` keeps them still with prefers-reduced-motion.
+
+const GROW = "motion-safe:transition-[width,height,stroke-dasharray,opacity,transform] motion-safe:duration-[900ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
+
+// The card around a chart slides in first (.stagger in globals.css).
+const CARD_WAIT_MS = 380
 
 export type Series = { key: string; label: string; color: string }
 
@@ -45,30 +50,27 @@ function niceMax(v: number): number {
   return 10 * step
 }
 
-// Monotone cubic (as d3.curveMonotoneX): smooth, never overshoots below zero between points.
-function monotonePath(pts: [number, number][]): string {
-  const n = pts.length
-  if (n === 0) return ""
-  if (n === 1) return `M${pts[0][0]},${pts[0][1]}`
-  const h: number[] = [], s: number[] = []
-  for (let i = 0; i < n - 1; i++) {
-    h.push(pts[i + 1][0] - pts[i][0])
-    s.push((pts[i + 1][1] - pts[i][1]) / (h[i] || 1))
-  }
-  const t: number[] = new Array(n).fill(0)
-  for (let i = 1; i < n - 1; i++) {
-    if (s[i - 1] * s[i] <= 0) continue
-    const p = (s[i - 1] * h[i] + s[i] * h[i - 1]) / (h[i - 1] + h[i])
-    t[i] = (Math.sign(s[i - 1]) + Math.sign(s[i])) * Math.min(Math.abs(s[i - 1]), Math.abs(s[i]), 0.5 * Math.abs(p))
-  }
-  t[0] = n > 2 ? (3 * s[0] - t[1]) / 2 : s[0]
-  t[n - 1] = n > 2 ? (3 * s[n - 2] - t[n - 2]) / 2 : s[n - 2]
-  let d = `M${pts[0][0]},${pts[0][1]}`
-  for (let i = 0; i < n - 1; i++) {
-    const dx = h[i] / 3
-    d += `C${pts[i][0] + dx},${pts[i][1] + t[i] * dx} ${pts[i + 1][0] - dx},${pts[i + 1][1] - t[i + 1] * dx} ${pts[i + 1][0]},${pts[i + 1][1]}`
-  }
-  return d
+// A number that counts up from zero once; screen readers get the final text.
+export function CountUp({ value, format = (v) => String(Math.round(v)) }: { value: number; format?: (v: number) => string }) {
+  const [shown, setShown] = React.useState(0)
+  React.useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let frame = 0
+    const start = performance.now()
+    const tick = (now: number) => {
+      const t = still ? 1 : Math.min(1, Math.max(0, now - start) / 1100)
+      setShown(value * (1 - (1 - t) ** 4))
+      if (t < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [value])
+  return (
+    <>
+      <span aria-hidden>{format(shown)}</span>
+      <span className="sr-only">{format(value)}</span>
+    </>
+  )
 }
 
 export function Legend({ series, extra }: { series: Series[]; extra?: React.ReactNode }) {
@@ -90,7 +92,7 @@ function Tooltip({ x, width, children }: { x: number; width: number; children: R
   return (
     <div
       role="tooltip"
-      className="pointer-events-none absolute top-1 z-10 min-w-40 rounded-lg border bg-popover/95 px-3 py-2 text-xs text-popover-foreground shadow-lg backdrop-blur-sm"
+      className="pointer-events-none absolute top-1 z-10 pane min-w-40 px-3 py-2 text-xs text-popover-foreground backdrop-blur-xl transition-[left,right] duration-200"
       style={flip ? { right: width - x + 12 } : { left: x + 12 }}
     >
       {children}
@@ -110,7 +112,7 @@ function TooltipRow({ color, label, value, strong }: { color?: string; label: st
   )
 }
 
-type AreaProps = {
+type DayBarsProps = {
   labels: string[] // short x labels ("18/11")
   titles: string[] // tooltip / table titles ("18/11/2026")
   series: (Series & { values: number[] })[]
@@ -118,26 +120,25 @@ type AreaProps = {
   unit?: string
 }
 
-// Smooth lines with an area wash per series, crosshair + tooltip listing every series and the total.
-export function AreaChart({ labels, titles, series, height = 240, unit = "cuộc" }: AreaProps) {
+// Stacked columns per day, growing from the baseline one after another; hover or arrow keys read one day.
+export function DayBars({ labels, titles, series, height = 240, unit = "cuộc" }: DayBarsProps) {
   const [ref, width] = useWidth<HTMLDivElement>()
+  const mounted = useMounted()
   const [idx, setIdx] = React.useState<number | null>(null)
   const [asTable, setAsTable] = React.useState(false)
-  const gid = React.useId().replace(/:/g, "")
   const n = labels.length
   const totals = labels.map((_, i) => series.reduce((sum, s) => sum + (s.values[i] ?? 0), 0))
-  const max = niceMax(Math.max(0, ...series.flatMap((s) => s.values)))
-  const padL = 28, padR = 8, padT = 10, padB = 24
-  const plotW = Math.max(0, width - padL - padR), plotH = height - padT - padB
-  const x = (i: number) => padL + (n > 1 ? (i / (n - 1)) * plotW : plotW / 2)
-  const y = (v: number) => padT + plotH - (v / max) * plotH
-  const ticks = [0, max / 2, max]
-  const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(plotW / 64))))
+  const max = niceMax(Math.max(0, ...totals))
+  const padL = 28, padB = 24, padT = 10
+  const plotW = Math.max(0, width - padL), plotH = height - padT - padB
+  const band = n ? plotW / n : 0
+  const barW = Math.max(3, Math.min(24, band * 0.62))
+  const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(plotW / 52))))
+  const step = Math.min(40, 500 / Math.max(1, n)) // stagger: the whole row starts within half a second
 
-  function onMove(e: React.PointerEvent<SVGSVGElement>) {
-    const r = e.currentTarget.getBoundingClientRect()
-    const i = n > 1 ? Math.round(((e.clientX - r.left - padL) / plotW) * (n - 1)) : 0
-    setIdx(Math.min(n - 1, Math.max(0, i)))
+  function onMove(e: React.PointerEvent<HTMLDivElement>) {
+    const x = e.clientX - e.currentTarget.getBoundingClientRect().left - padL
+    setIdx(x < 0 || !band ? null : Math.min(n - 1, Math.floor(x / band)))
   }
   function onKey(e: React.KeyboardEvent) {
     if (e.key === "ArrowRight") setIdx((i) => Math.min(n - 1, (i ?? -1) + 1))
@@ -175,61 +176,61 @@ export function AreaChart({ labels, titles, series, height = 240, unit = "cuộc
           </TableBody>
         </Table>
       ) : (
-        <div ref={ref} className="relative">
+        <div
+          ref={ref}
+          role="img"
+          tabIndex={0}
+          aria-label={`Biểu đồ ${unit} theo ngày; dùng phím mũi tên trái phải để xem từng ngày`}
+          className="relative touch-pan-y rounded-md outline-none"
+          style={{ height }}
+          onPointerMove={onMove}
+          onPointerLeave={() => setIdx(null)}
+          onKeyDown={onKey}
+          onBlur={() => setIdx(null)}
+        >
           {width > 0 ? (
-            <svg
-              width={width}
-              height={height}
-              role="img"
-              aria-label={`Biểu đồ ${unit} theo ngày; dùng phím mũi tên trái phải để xem từng ngày`}
-              tabIndex={0}
-              className="block touch-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-              onPointerMove={onMove}
-              onPointerLeave={() => setIdx(null)}
-              onKeyDown={onKey}
-              onBlur={() => setIdx(null)}
-            >
-              <defs>
-                {series.map((s) => (
-                  <linearGradient key={s.key} id={`${gid}-${s.key}`} x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor={s.color} stopOpacity={0.22} />
-                    <stop offset="100%" stopColor={s.color} stopOpacity={0} />
-                  </linearGradient>
-                ))}
-              </defs>
-              {ticks.map((t) => (
-                <g key={t}>
-                  <line x1={padL} x2={width - padR} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--viz-axis)" : "var(--viz-grid)"} strokeWidth={1} />
-                  <text x={padL - 6} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted-foreground text-[10px] tabular-nums">{t}</text>
-                </g>
+            <>
+              {[0, max / 2, max].map((t) => (
+                <div key={t} className="absolute right-0 flex items-center" style={{ left: 0, top: padT + plotH - (t / max) * plotH }}>
+                  <span className="absolute -translate-y-1/2 text-right text-[10px] tabular-nums text-muted-foreground" style={{ width: padL - 8 }}>{t}</span>
+                  <span className="h-px flex-1" style={{ marginLeft: padL, background: t === 0 ? "var(--viz-axis)" : "var(--viz-grid)" }} />
+                </div>
               ))}
-              {labels.map((l, i) => (i % every === 0 || i === n - 1) && (n - 1 - i >= every || i === n - 1) ? (
-                <text key={l + i} x={x(i)} y={height - 6} textAnchor={i === 0 ? "start" : i === n - 1 ? "end" : "middle"} className="fill-muted-foreground text-[10px]">{l}</text>
-              ) : null)}
-              {series.map((s) => {
-                const pts = s.values.map((v, i) => [x(i), y(v)] as [number, number])
-                const line = monotonePath(pts)
+              {labels.map((l, i) => {
+                const stack = series.filter((s) => (s.values[i] ?? 0) > 0)
                 return (
-                  <g key={s.key}>
-                    <path d={`${line}L${x(n - 1)},${y(0)}L${x(0)},${y(0)}Z`} fill={`url(#${gid}-${s.key})`} />
-                    <path d={line} fill="none" stroke={s.color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-                  </g>
+                  <React.Fragment key={titles[i]}>
+                    <span
+                      aria-hidden
+                      className="absolute rounded-lg bg-foreground/5 transition-opacity duration-200"
+                      style={{ left: padL + band * i + 1, width: band - 2, top: padT - 4, height: plotH + 4, opacity: idx === i ? 1 : 0 }}
+                    />
+                    <div
+                      aria-hidden
+                      className={`absolute flex origin-bottom flex-col-reverse gap-0.5 ${GROW}`}
+                      style={{
+                        left: padL + band * i + (band - barW) / 2,
+                        width: barW,
+                        bottom: padB,
+                        height: mounted ? (totals[i] / max) * plotH : 0,
+                        opacity: idx === null || idx === i ? 1 : 0.45,
+                        transitionDelay: idx === null ? `${CARD_WAIT_MS + i * step}ms` : "0ms",
+                      }}
+                    >
+                      {stack.map((s, k) => (
+                        <span key={s.key} className="min-h-0.5" style={{ flex: s.values[i], background: s.color, borderRadius: k === stack.length - 1 ? "4px 4px 0 0" : 0 }} />
+                      ))}
+                    </div>
+                    {(i % every === 0 && n - 1 - i >= every) || i === n - 1 ? (
+                      <span className="absolute -translate-x-1/2 text-[10px] text-muted-foreground" style={{ left: padL + band * (i + 0.5), bottom: 2 }}>{l}</span>
+                    ) : null}
+                  </React.Fragment>
                 )
               })}
-              {idx !== null ? (
-                <g>
-                  <line x1={x(idx)} x2={x(idx)} y1={padT} y2={padT + plotH} stroke="var(--viz-axis)" strokeWidth={1} />
-                  {series.map((s) => (
-                    <circle key={s.key} cx={x(idx)} cy={y(s.values[idx] ?? 0)} r={4.5} fill={s.color} stroke="var(--card)" strokeWidth={2} />
-                  ))}
-                </g>
-              ) : null}
-            </svg>
-          ) : (
-            <div style={{ height }} />
-          )}
+            </>
+          ) : null}
           {idx !== null && width > 0 ? (
-            <Tooltip x={x(idx)} width={width}>
+            <Tooltip x={padL + band * (idx + 0.5)} width={width}>
               <div className="mb-1 font-medium">{titles[idx]}</div>
               {series.map((s) => <TooltipRow key={s.key} color={s.color} label={s.label} value={s.values[idx] ?? 0} />)}
               {series.length > 1 ? (
@@ -239,6 +240,131 @@ export function AreaChart({ labels, titles, series, height = 240, unit = "cuộc
           ) : null}
         </div>
       )}
+    </div>
+  )
+}
+
+// One whole split into parts: the bar sweeps open part by part, each part named with its number under it.
+export function SegmentedBar({ slices, active, onActive, format = (v) => String(v) }: {
+  slices: Slice[]
+  active: string | null
+  onActive: (key: string | null) => void
+  format?: (v: number) => string
+}) {
+  const mounted = useMounted()
+  const parts = slices.filter((s) => s.value > 0)
+  const sum = parts.reduce((n, s) => n + s.value, 0)
+  if (!sum) return <p className="text-sm text-muted-foreground">Chưa có dữ liệu.</p>
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex h-7 gap-0.5" aria-hidden>
+        {parts.map((s, i) => (
+          <span
+            key={s.key}
+            className="min-w-1.5 overflow-hidden rounded-md"
+            style={{ flex: s.value }}
+            onPointerEnter={() => onActive(s.key)}
+            onPointerLeave={() => onActive(null)}
+          >
+            <span
+              className={`block h-full origin-left ${GROW}`}
+              style={{ background: s.color, transform: `scaleX(${mounted ? 1 : 0})`, opacity: active && active !== s.key ? 0.35 : 1, transitionDelay: active ? "0ms" : `${i * 140}ms` }}
+            />
+          </span>
+        ))}
+      </div>
+      <ul className="flex flex-wrap gap-x-7 gap-y-3">
+        {parts.map((s) => (
+          <li
+            key={s.key}
+            className="flex flex-col gap-0.5 transition-opacity"
+            style={{ opacity: active && active !== s.key ? 0.45 : 1 }}
+            onPointerEnter={() => onActive(s.key)}
+            onPointerLeave={() => onActive(null)}
+          >
+            <span className="text-lg font-semibold">
+              {format(s.value)} <span className="text-xs font-normal text-muted-foreground">{Math.round((100 * s.value) / sum)}%</span>
+            </span>
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span aria-hidden className="size-2 rounded-full" style={{ background: s.color }} />
+              {s.label}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// Share of one whole as a ring that sweeps to its value; the number in the middle counts along.
+export function Ring({ value, color, size = 84, label }: { value: number | null; color: string; size?: number; label: string }) {
+  const mounted = useMounted()
+  const stroke = 10, radius = (size - stroke) / 2, c = 2 * Math.PI * radius
+  const share = Math.min(100, Math.max(0, value ?? 0)) / 100
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`${label}: ${value === null ? "chưa có số" : `${Math.round(value)}%`}`}>
+      <svg width={size} height={size} className="-rotate-90" aria-hidden>
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={`color-mix(in srgb, ${color} 16%, transparent)`} strokeWidth={stroke} />
+        {share > 0 ? (
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke={color}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeDasharray={`${mounted ? share * c : 0} ${c}`}
+            className="motion-safe:transition-[stroke-dasharray] motion-safe:delay-200 motion-safe:duration-[1200ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
+          />
+        ) : null}
+      </svg>
+      <span aria-hidden className="absolute inset-0 flex items-center justify-center text-sm font-semibold">
+        {value === null ? "–" : <CountUp value={value} format={(v) => `${Math.round(v)}%`} />}
+      </span>
+    </div>
+  )
+}
+
+// Calendar of the window: one cell per day, darker = more calls (one hue). Cells pop in day by day.
+export function HeatCalendar({ days, unit = "cuộc" }: { days: { date: string; value: number }[]; unit?: string }) {
+  const mounted = useMounted()
+  const [active, setActive] = React.useState<number | null>(null)
+  if (!days.length) return null
+  const max = Math.max(1, ...days.map((d) => d.value))
+  const lead = (new Date(`${days[0].date}T00:00:00`).getDay() + 6) % 7 // Monday first
+  const shown = active === null ? null : days[active]
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="grid grid-cols-7 gap-1.5" onPointerLeave={() => setActive(null)}>
+        {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((d) => (
+          <span key={d} aria-hidden className="text-center text-[10px] text-muted-foreground">{d}</span>
+        ))}
+        {Array.from({ length: lead }, (_, i) => <span key={`x${i}`} aria-hidden />)}
+        {days.map((d, i) => {
+          const level = d.value ? Math.max(1, Math.ceil((4 * d.value) / max)) : 0
+          return (
+            <button
+              key={d.date}
+              type="button"
+              aria-label={`${d.date.split("-").reverse().join("/")}: ${d.value} ${unit}`}
+              onPointerEnter={() => setActive(i)}
+              onFocus={() => setActive(i)}
+              onBlur={() => setActive(null)}
+              className={`aspect-[1.35] rounded-md ${GROW} hover:scale-110`}
+              style={{
+                background: level ? `color-mix(in srgb, var(--viz-1) ${[0, 30, 52, 76, 100][level]}%, transparent)` : "color-mix(in srgb, var(--foreground) 6%, transparent)",
+                opacity: mounted ? 1 : 0,
+                transform: mounted ? undefined : "scale(0.4)",
+                transitionDelay: active === null ? `${CARD_WAIT_MS + i * 18}ms` : "0ms",
+              }}
+            />
+          )
+        })}
+      </div>
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        {shown ? `${shown.date.split("-").reverse().join("/")} · ${shown.value} ${unit}` : `Ngày nhiều nhất: ${max} ${unit}`}
+      </p>
     </div>
   )
 }
@@ -279,7 +405,7 @@ export function Donut({ slices, total, label, active, onActive, size = 132 }: {
               strokeLinecap="butt"
               strokeDasharray={`${mounted ? dash : 0} ${c}`}
               strokeDashoffset={-offset}
-              className="cursor-pointer motion-safe:transition-[stroke-dasharray,stroke-width,opacity] motion-safe:duration-700 motion-safe:ease-out"
+              className="cursor-pointer motion-safe:transition-[stroke-dasharray,stroke-width,opacity] motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{ opacity: active && active !== s.key ? 0.3 : 1 }}
               onPointerEnter={() => onActive(s.key)}
               onPointerLeave={() => onActive(null)}
@@ -311,7 +437,7 @@ export function BarList({ rows, total, active, onActive, format = (v) => String(
   if (!rows.length) return <p className="text-sm text-muted-foreground">Chưa có dữ liệu.</p>
   return (
     <ul className="flex min-w-0 flex-1 flex-col gap-3">
-      {rows.map((r) => {
+      {rows.map((r, i) => {
         const share = sum ? (100 * r.value) / sum : 0
         return (
           <li
@@ -335,10 +461,10 @@ export function BarList({ rows, total, active, onActive, format = (v) => String(
                 {showShare ? <span className="ml-1.5 text-xs text-muted-foreground">{Math.round(share)}%</span> : null}
               </span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+            <div className="h-1.5 overflow-hidden rounded-full bg-foreground/6">
               <div
-                className="h-full rounded-full motion-safe:transition-[width] motion-safe:duration-700 motion-safe:ease-out"
-                style={{ width: mounted ? `${Math.max(share, r.value ? 1.5 : 0)}%` : 0, background: r.color }}
+                className={`h-full rounded-full ${GROW}`}
+                style={{ width: mounted ? `${Math.max(share, r.value ? 1.5 : 0)}%` : 0, background: r.color, transitionDelay: `${i * 80}ms` }}
               />
             </div>
           </li>
@@ -371,9 +497,9 @@ export function Meter({ label, value, scale, threshold, format }: {
           {over ? <span className="ml-1.5 text-xs font-normal text-destructive">vượt ngưỡng</span> : null}
         </span>
       </div>
-      <div className="relative h-1.5 rounded-full bg-muted">
+      <div className="relative h-1.5 rounded-full bg-foreground/6">
         <div
-          className="h-full rounded-full motion-safe:transition-[width] motion-safe:duration-700 motion-safe:ease-out"
+          className={`h-full rounded-full ${GROW}`}
           style={{ width: mounted ? `${w}%` : 0, background: over ? "var(--viz-critical)" : "var(--viz-bar)" }}
         />
         {threshold !== undefined && scale ? (
@@ -391,16 +517,16 @@ export function Meter({ label, value, scale, threshold, format }: {
 
 // Change against the previous window; `goodWhen` says which direction is good (the badge carries an arrow too).
 export function Delta({ now, before, goodWhen = "up", points = false }: { now: number | null; before: number | null; goodWhen?: "up" | "down"; points?: boolean }) {
-  if (now === null || before === null) return <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">–</span>
+  if (now === null || before === null) return <span className="w-fit rounded-full bg-foreground/5 px-2 py-0.5 text-xs text-muted-foreground">–</span>
   const diff = points ? now - before : before === 0 ? null : (100 * (now - before)) / before
-  if (diff === null || Math.abs(diff) < 0.05) return <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground" title="so với kỳ trước">–</span>
+  if (diff === null || Math.abs(diff) < 0.05) return <span className="w-fit rounded-full bg-foreground/5 px-2 py-0.5 text-xs text-muted-foreground" title="so với kỳ trước">–</span>
   const up = diff > 0
   const good = up === (goodWhen === "up")
   const Icon = up ? ArrowUp : ArrowDown
   return (
     <span
       title="so với kỳ trước"
-      className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums ${good ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive"}`}
+      className={`inline-flex w-fit items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums ${good ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive"}`}
     >
       <Icon aria-hidden className="size-3" />
       {Math.abs(diff).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}{points ? " điểm" : "%"}
@@ -451,7 +577,7 @@ export function PairedBars({ rows, labels = { baseline: "Baseline (không bộ n
               {[{ v: r.baseline, color: "var(--viz-other)" }, { v: r.system, color: "var(--viz-1)" }].map((b, i) => (
                 <div key={i} className="h-2 overflow-hidden rounded-r-full">
                   <div
-                    className="h-full rounded-r-full motion-safe:transition-[width] motion-safe:duration-700 motion-safe:ease-out"
+                    className={`h-full rounded-r-full ${GROW}`}
                     style={{ width: mounted && b.v !== null ? `${Math.max((100 * b.v) / scale, b.v ? 1 : 0)}%` : 0, background: b.color }}
                   />
                 </div>

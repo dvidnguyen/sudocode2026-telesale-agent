@@ -5,7 +5,7 @@ import * as React from "react"
 import { CatalogTable } from "@/components/models/catalog-table"
 import { ProvidersTab } from "@/components/models/providers-tab"
 import { RuntimeTab } from "@/components/models/runtime-tab"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Tile } from "@/components/dashboard/tile"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -14,18 +14,6 @@ import { usd } from "@/lib/format"
 import type { LlmModel, ModelsSummary, ProviderStatus, RuntimeView } from "@/lib/types"
 
 type Data = { models: LlmModel[]; summary: ModelsSummary; providers: ProviderStatus[]; runtime: RuntimeView }
-
-function Tile({ label, value, hint }: { label: string; value: React.ReactNode; hint?: React.ReactNode }) {
-  return (
-    <Card size="sm">
-      <CardHeader>
-        <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-2xl tabular-nums">{value}</CardTitle>
-      </CardHeader>
-      {hint ? <CardContent className="text-xs text-muted-foreground">{hint}</CardContent> : null}
-    </Card>
-  )
-}
 
 // "Mô hình & khoá": the catalog, provider health and which model each role runs on.
 export function ModelsScreen() {
@@ -54,9 +42,9 @@ export function ModelsScreen() {
 
   return (
     <ScrollArea className="min-h-0 min-w-0 flex-1">
-      <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-4 p-4 pt-1">
         <div>
-          <h1 className="text-xl font-semibold">Mô hình & khoá</h1>
+          <h1 className="font-semibold">Mô hình & khoá</h1>
           <p className="text-sm text-muted-foreground">Danh mục model, tình trạng provider và vai nào đang dùng model nào. Key chỉ nằm trong .env của máy chạy gateway.</p>
         </div>
         {error ? <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p> : null}
@@ -68,7 +56,7 @@ export function ModelsScreen() {
           </div>
         ) : (
           <>
-            <div className="grid gap-3 md:grid-cols-4">
+            <div className="stagger grid gap-4 md:grid-cols-4">
               <Tile label="Tổng model" value={data.summary.total} />
               <Tile label="Model đang bật" value={data.summary.enabled} />
               <Tile
@@ -90,7 +78,7 @@ export function ModelsScreen() {
                 <TabsTrigger value="providers">Provider</TabsTrigger>
                 <TabsTrigger value="runtime">Runtime</TabsTrigger>
               </TabsList>
-              <TabsContent value="catalog" className="rounded-lg border">
+              <TabsContent value="catalog">
                 <CatalogTable models={data.models} onChange={replaceModel} onError={setError} />
               </TabsContent>
               <TabsContent value="providers">

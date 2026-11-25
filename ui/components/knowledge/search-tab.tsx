@@ -60,7 +60,7 @@ export function SearchTab({ onError }: { onError: (m: string) => void }) {
             {result.old_wanted ? <Badge variant="outline">câu có cue bản cũ / ngày đơn</Badge> : null}
             <span className="text-muted-foreground">· {ms(result.ms)}</span>
           </div>
-          <div className="rounded-lg border">
+          <div className="pane overflow-hidden px-2 py-1.5">
             <Table className="table-fixed">
               <TableHeader>
                 <TableRow>

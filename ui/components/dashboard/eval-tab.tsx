@@ -138,7 +138,7 @@ function RunBody({ run }: { run: EvalRun }) {
   return (
     <>
       {run.note ? <p className="text-sm text-muted-foreground">{run.note}</p> : null}
-      <div className="grid gap-3 md:grid-cols-4">
+      <div className="stagger grid gap-4 md:grid-cols-4">
         <Tile
           label="Repeat-Question Rate giảm"
           value={typeof rqr === "number" ? pct(rqr) : "–"}
@@ -199,7 +199,7 @@ function RunBody({ run }: { run: EvalRun }) {
         </CardContent>
       </Card>
 
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Chi phí mỗi cuộc</CardTitle>

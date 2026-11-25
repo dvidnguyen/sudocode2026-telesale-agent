@@ -315,7 +315,7 @@ export function VoiceCallScreen() {
   if (phase === "setup" || phase === "connecting") {
     return (
       <main className="flex min-h-svh items-center justify-center bg-sidebar p-4">
-        <div className="flex w-full max-w-sm flex-col gap-6 rounded-xl border bg-background p-6 shadow-sm">
+        <div className="flex w-full max-w-sm flex-col gap-6 pane p-6">
           <div className="flex items-center gap-2 font-semibold">
             <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Headset className="size-4" />
@@ -357,8 +357,8 @@ export function VoiceCallScreen() {
   }
 
   return (
-    <main className="flex h-svh flex-col bg-sidebar">
-      <header className="flex items-center gap-3 border-b bg-background px-4 py-3">
+    <main className="flex h-svh flex-col gap-3 p-3">
+      <header className="pane flex items-center gap-3 px-4 py-3">
         <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <Headset className="size-4" />
         </span>
@@ -399,18 +399,20 @@ export function VoiceCallScreen() {
         ) : null}
       </header>
       {note || error ? (
-        <div className="border-b bg-background px-4 py-2 text-sm">
+        <div className="pane px-4 py-2 text-sm">
           {note ? <span className="text-muted-foreground">{note} </span> : null}
           {error ? <span className="text-destructive">{error}</span> : null}
         </div>
       ) : null}
-      <div className="flex min-h-0 flex-1">
-        <div className="flex min-w-0 flex-1 flex-col bg-background">
-          <MessageList messages={messages} customerName={who} />
+      <div className="flex min-h-0 flex-1 gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <MessageList messages={messages} customerName={who} inset={{ top: 0, bottom: 0 }} />
           {phase === "live" ? (
-            <Composer onSend={(t) => void sendText(t)} busy={busy} />
+            <div className="pane">
+              <Composer onSend={(t) => void sendText(t)} busy={busy} />
+            </div>
           ) : (
-            <div className="border-t p-4 text-sm">
+            <div className="pane p-4 text-sm">
               {result ? (
                 <span>
                   Đã kết thúc cuộc gọi · kết quả <b>{result.outcome ?? "—"}</b> · ghi {result.writes.length} mục vào bộ nhớ
@@ -424,7 +426,7 @@ export function VoiceCallScreen() {
           )}
         </div>
         {mode === "voice" ? (
-          <aside className="hidden w-64 shrink-0 flex-col gap-2 border-l bg-background p-3 text-xs md:flex">
+          <aside className="hidden w-64 shrink-0 pane flex-col gap-2 p-4 text-xs md:flex">
             <span className="font-medium">Số đo mỗi lượt (ms)</span>
             <table className="w-full tabular-nums">
               <thead className="text-muted-foreground">

@@ -38,10 +38,10 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   }
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange} title="Tìm kiếm" description="Trang, hành động, hội thoại gần đây" className="sm:max-w-xl">
+    <CommandDialog open={open} onOpenChange={onOpenChange} title="Tìm kiếm" description="Trang, hành động, hội thoại gần đây" className="top-[12svh] sm:max-w-xl">
       <Command>
         <CommandInput placeholder="Tìm trang, lệnh hay hành động…" />
-        <CommandList className="max-h-[60vh]">
+        <CommandList className="max-h-[min(26rem,calc(76svh-6rem))]">
           <CommandEmpty>Không có kết quả.</CommandEmpty>
           <CommandGroup heading="Hành động">
             <CommandItem value="cuộc gọi mới khách gọi nhắn" onSelect={() => go("/conversations?new=1")}>

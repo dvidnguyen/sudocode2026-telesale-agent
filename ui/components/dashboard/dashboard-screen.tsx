@@ -9,9 +9,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 export function DashboardScreen() {
   return (
     <ScrollArea className="min-h-0 min-w-0 flex-1">
-      <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-4 p-4 pt-1">
         <div>
-          <h1 className="text-xl font-semibold">Dashboard</h1>
+          <h1 className="font-semibold">Dashboard</h1>
           <p className="text-sm text-muted-foreground">Vận hành các cuộc gọi qua web UI, và chỉ số chất lượng C.4 so với baseline không bộ nhớ.</p>
         </div>
         <Tabs defaultValue="ops">

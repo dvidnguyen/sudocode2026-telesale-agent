@@ -29,8 +29,8 @@ Demo 3 cuộc trong video (xem c6): lần đầu → quay lại có Brief → g�
 ```text
 ui/
 ├── app/
-│   ├── layout.tsx                Root: font Geist (biến `--font-sans` / `--font-mono` theo preset shadcn, subset vietnamese), TooltipProvider
-│   ├── globals.css               Theme shadcn (base-nova). `--font-sans` phải do next/font đặt trên <html>, không tự khai lại
+│   ├── layout.tsx                Root: nền pastel `data-glass`, script đặt sáng / tối trước khi vẽ (`lib/theme.ts`), Geist (`--font-geist`, dự phòng ngoài macOS) + Geist Mono, TooltipProvider
+│   ├── globals.css               Token shadcn + khối "Apple theme" (liquid glass, sáng và tối) ở cuối file. `--font-sans` khai ở đây: SF Pro của hệ thống rồi tới Geist
 │   ├── login/page.tsx            Đăng nhập (ngoài group (app), không sidebar). `?next=` chỉ nhận path cùng site; đọc searchParams trong <Suspense>
 │   ├── call/page.tsx             Trang khách "Gọi tổng đài" (ngoài group (app)): gọi voice (mic ↔ agent) hoặc nhắn tin = VoiceCallScreen (components/voice/), audio ở lib/voice/ (mic + VAD, player, API /voice/*). Thiết kế: ../docs/architecture/voice/voicestream/README.md
 │   ├── api/auth/{login,logout,refresh}/route.ts  BFF: gọi gateway /auth/*, đặt / xoá cookie `access` + `refresh` (httpOnly, Lax). Browser không bao giờ thấy token
@@ -50,7 +50,9 @@ ui/
 ├── components/
 │   ├── nav.ts                    NAV_GROUPS: 3 nhóm (Vận hành · Agent · Hệ thống) → item {title, href, icon}. Thêm mục = thêm ở đây + 1 folder route
 │   ├── app-sidebar.tsx           Sidebar collapsible="icon": nhóm là Collapsible (ở chế độ icon mọi nhóm bị ép mở), nút thu / mở ở góc phải header, ⌘B
-│   ├── app-header.tsx            Thanh trên vùng content: GlobalSearch ở giữa · phải: Tin nhắn (chấm đỏ nếu có), Thông báo, Trợ giúp, Cài đặt | Avatar.
+│   ├── glass/                    LiquidGlass (kính của thanh nổi: bẻ cong ở mép bằng SVG filter, chỉ Chromium; nơi khác là blur), GlidePane (lớp kính trượt theo mục đang chọn, lò xo hai mép `LEAD` / `TRAIL`)
+│   ├── theme-toggle.tsx          Nút sáng / tối trên header: class `dark` trên <html>, nhớ ở localStorage
+│   ├── app-header.tsx            Thanh trên vùng content: GlobalSearch ở giữa · phải: Tin nhắn (chấm đỏ nếu có), Thông báo, Sáng / tối, Trợ giúp, Cài đặt | Avatar.
 │   │                             Chấm đỏ là placeholder tới khi gateway có API. Mobile ẩn Cài đặt + Trợ giúp
 │   ├── global-search.tsx         Nút trông như ô tìm kiếm; bấm hoặc ⌘K / Ctrl+K mở CommandPalette
 │   ├── command-palette.tsx       CommandDialog (shadcn command, cmdk): nhóm Hành động (Cuộc gọi mới → /conversations?new=1), Điều hướng (NAV_GROUPS), Hội thoại gần đây (GET /calls → /conversations?session=…); chân có phím tắt. Nền mờ = overlay mặc định của Dialog (bg-black/10 + blur-xs)
@@ -70,7 +72,7 @@ ui/
 │   ├── trace/trace-screen.tsx    Bảng trace (shadcn table) từ GET /calls/{id}/trace, cột token · chi phí
 │   ├── models/                   ModelsScreen, CatalogTable (Switch bật tắt, giá nhập + Lưu, 409 model_in_use → báo đổi vai trước), ProvidersTab (ping, thêm model phát hiện),
 │   │                             RuntimeTab (Select theo vai chỉ liệt kê model đang bật đúng loại; remount theo applied_at)
-│   ├── dashboard/                DashboardScreen, OpsTab, EvalTab, charts.tsx (cột chồng + thanh ngang bằng HTML/CSS: tooltip, nút Xem bảng, màu `--viz-*` trong globals.css), Tile
+│   ├── dashboard/                DashboardScreen, OpsTab, EvalTab, charts.tsx (HTML/CSS/SVG, không thư viện: DayBars, SegmentedBar, Ring, HeatCalendar, Donut, BarList, Meter, CountUp; mọc từ 0 có so le, tôn trọng reduced motion; DayBars có nút Xem bảng; màu `--viz-*` trong globals.css đã qua validate_palette), Tile (dùng chung với Models, Lỗ hổng)
 │   ├── settings/settings-screen.tsx  Ba Switch cho runtime.switches
 │   ├── knowledge/                KnowledgeScreen, DocsTab (lọc file / trạng thái / chữ, Sheet editor), SearchTab, PlaybookTab (Collapsible từng mục), CatalogTab
 │   └── ui/                       shadcn; các file đã sửa tay liệt kê ở Quy ước (đã add: sidebar, avatar, badge, card, tabs, dropdown-menu, select,
@@ -177,7 +179,9 @@ Cập nhật: `npx skills update -p`. Pack `clouds-f` đầy đủ ở `~/Downlo
 - Code: TypeScript strict, không `any`, component function. Comment tiếng Anh ngắn. Docs tiếng Việt.
 - Commit `feat(ui): …`, `feat(gateway): …`. Thêm dòng vào `../CHANGELOG.md` khi xong một màn hình.
 - Bảng dữ liệu: `Table className="table-fixed"`, cột chữ dài `max-w-0` + `truncate` / `line-clamp-2`, cột phụ `hidden md:table-cell`; vùng nội dung trong `(app)/layout.tsx` có `min-w-0` để bảng rộng cuộn trong khung thay vì kéo cả trang (đo bằng `document.documentElement.scrollWidth` ở 900 / 1100 px trước khi báo xong).
-- Màu: token `--success` (xanh lá) chỉ cho chấm trạng thái (ping ok); lỗi dùng `--destructive`, chưa kiểm `muted-foreground/40`. Sidebar `--sidebar` 0.975 tách khỏi content trắng, hover `--sidebar-accent` 0.94; header ngăn với content bằng `border-b`. `SidebarGroupContent` có `ml-2.5` (đường kẻ nhóm) nên phải kèm `w-auto`, không thì `w-full` mặc định tràn 10px và góc phải item bị cắt. Đổi brand thì sửa token trong `globals.css`, không hardcode màu trong component.
-- Focus của ô nhập (input, textarea, select, input-group) và tab: viền `foreground/80` (xám than), không ring 3 px nhạt; chỉ hiện khi dùng bàn phím với tab (`focus-visible`); sửa tay trong các component shadcn đó.
-- Component shadcn đã sửa tay, không `shadcn add --overwrite` đè lên: `ui/input.tsx`, `ui/textarea.tsx`, `ui/input-group.tsx` (focus viền đậm), `ui/select.tsx` (focus viền đậm; `alignItemWithTrigger` mặc định false để popup rơi xuống dưới trigger có fade + scale 0.9 trong 220 ms như spec animate-ui; mặc định true của shadcn tắt animation), `ui/collapsible.tsx` (animate chiều cao panel bằng `--collapsible-panel-height` + `data-starting-style` / `data-ending-style` của Base UI), `ui/sidebar.tsx` (item active: `bg-sidebar-primary/10` + `text-sidebar-primary` + semibold, tách khỏi hover), `ui/tabs.tsx` (`TabsList` tự render `TabsIndicator` làm nền trượt, trigger không tự tô nền / shadow khi active; viền focus xám than; `TabsContent` có animation vào theo hướng). Khi cần update từ upstream dùng `--diff` rồi merge tay.
+- Theme: tinh thần Apple + liquid glass. Nền pastel xanh lá / xanh dương; kính trong, viền trắng, bóng xám, không tự nhuộm màu (`--glass-fill`, `--glass-edge`, `--glass-drop`). Khối nội dung dùng `Card`, bảng (tự có kính) hoặc class `pane`; không thêm đường kẻ chia cột, gradient hay viền sáng riêng. Xanh dương chỉ cho nút chính, tin của agent và mục đang chọn (`--link`). Hàng thẻ vào so le: class `stagger`.
+- Trong một khối kính (`isolate`), không để phần tử con có `mix-blend-mode`: backdrop-filter mất blur (Avatar đã tắt).
+- Màu: `--success` (xanh lá) cho trạng thái tốt / đang mở; lỗi dùng `--destructive`, cảnh báo `--warning`, chưa kiểm `muted-foreground/40`. Không dùng màu Tailwind cứng (`amber-500`…). `SidebarGroupContent` có `ml-2.5` (đường kẻ nhóm) nên phải kèm `w-auto`, không thì `w-full` mặc định tràn 10px và góc phải item bị cắt. Đổi brand thì sửa token trong `globals.css`, không hardcode màu trong component.
+- Focus của ô nhập (input, textarea, select, input-group) và tab: viền xám than (`--ring`), không ring 3 px nhạt; chỉ hiện khi dùng bàn phím với tab (`focus-visible`); sửa tay trong các component shadcn đó.
+- Component shadcn đã sửa tay, không `shadcn add --overwrite` đè lên: `ui/command.tsx` (thanh cuộn hiện), `ui/command.tsx` + `ui/dropdown-menu.tsx` + `ui/select.tsx` (thêm `GlidePane` vẽ mục đang chọn), `ui/input.tsx`, `ui/textarea.tsx`, `ui/input-group.tsx` (focus viền đậm), `ui/select.tsx` (focus viền đậm; `alignItemWithTrigger` mặc định false để popup rơi xuống dưới trigger có fade + scale 0.9 trong 220 ms như spec animate-ui; mặc định true của shadcn tắt animation), `ui/collapsible.tsx` (animate chiều cao panel bằng `--collapsible-panel-height` + `data-starting-style` / `data-ending-style` của Base UI), `ui/sidebar.tsx` (item active: `bg-sidebar-primary/10` + `text-sidebar-primary` + semibold, tách khỏi hover), `ui/tabs.tsx` (`TabsList` tự render `TabsIndicator` làm nền trượt, trigger không tự tô nền / shadow khi active; viền focus xám than; `TabsContent` có animation vào theo hướng). Khi cần update từ upstream dùng `--diff` rồi merge tay.
 - `ui/node_modules`, `ui/.next`, `ui/.env*` đã ignore ở `.gitignore` root; không commit.
