@@ -7,8 +7,8 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 | Ai | Việc |
 |---|---|
 | Vừa xong | Lượt `private_v2`, hai cấu hình, `--parallel 1`, observer OpenAI ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md)): TSR 82,5%, RQR giảm 61%, HR giá 0%, TTFT p95 1,25 s, Total p95 4,64 s; guardrail 2 (chưa đạt 0) |
-| Chờ bạn quyết | Sửa lỗi do chốt chặn địa chỉ (J037, J056); chuyển máy thừa (J039, J058); tạo đơn ở lượt chốt (J062) |
-| Claude làm được khi được bảo | README "khởi tạo dữ liệu"; `dataset-report.md` (308 phiên); gọn sơ đồ cũ; J07, J035; giảm số lần gọi tool; simulator 3 seed (tốn tiền, cần đồng ý) |
+| Đóng băng (chốt 25/11) | Không sửa thêm hành vi agent và cơ chế C.5; các lỗi đã biết ghi ở mục 7 của báo cáo |
+| Claude làm được khi được bảo | README "khởi tạo dữ liệu"; `dataset-report.md` (308 phiên); gọn sơ đồ cũ; simulator 3 seed (tốn tiền, cần đồng ý) |
 | Người làm | Nạp DeepSeek; chấm phiếu judge 30 cặp; duyệt 42 bài học ở `/knowledge-gaps`; thử mic thật |
 | Để sau | Video và slide (chưa làm lúc này, chốt 25/11) |
 | Đợi team ASR | Mọi mục ASR trong nhóm 8, chạy runner TTFA. **Chưa chạy eval ASR** |
