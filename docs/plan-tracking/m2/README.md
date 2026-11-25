@@ -11,7 +11,10 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 | Claude làm được khi được bảo | README "khởi tạo dữ liệu"; `dataset-report.md` (308 phiên); gọn sơ đồ cũ; simulator 3 seed (tốn tiền, cần đồng ý) |
 | Người làm | Nạp DeepSeek; chấm phiếu judge 30 cặp; duyệt 42 bài học ở `/knowledge-gaps`; thử mic thật |
 | Để sau | Video và slide (chưa làm lúc này, chốt 25/11) |
-| Đợi team ASR | Mọi mục ASR trong nhóm 8, chạy runner TTFA. **Chưa chạy eval ASR** |
+| Vừa xong (25/11) | Đo ASR sạch / nhiễu và D01–D04 ([asr-noise.md](../../eval/reports/2026-11-25/asr-noise.md)); đo và sửa luật cảnh báo copilot ([copilot-alerts.md](../../eval/reports/2026-11-25/copilot-alerts.md)) |
+| Xem xét sau: copilot | R2–R6 xong 25/11; còn R1, R7–R9 và mục "Còn thiếu và thiếu sót" trong [c6-copilot.md](c6-copilot.md). Chốt 25/11: **giữ luật hiện tại, chưa gắn lớp model**. Việc gần nhất: chạy lại toàn bộ test và đo lại `public` / `dev`, vì R2 đã đổi agent so với bản đo `private_v2` |
+| Xem xét sau: ASR | Giả lập cuộc gọi thật (chỉ lời khách, cắt bằng VAD của `mic.ts`); nghe lại câu giọng Trung (WER 38%); PhoWhisper trên cùng bộ; thu người thật; thêm 15 loại khóa entity BTC chấm (trần hiện 37,9%) |
+| Đợi team ASR | Sửa câu quảng cáo Turbo tự chèn khi đưa cả cuộc; các mục ASR còn lại trong nhóm 8; chạy runner TTFA |
 | Không làm | Sinh thêm SKU (chốt 25/11); A2A |
     
 Đã commit trên `feat/m2-final`: C.6 `ca74f87`, C.1 `73eaa15`, C.4 `21dfeb1`, C.2 `ae667ba`, C.5 + chặn địa chỉ `5547fb1`.
@@ -87,6 +90,10 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 
 ### 6. C.6 Sản phẩm
 - [x] Copilot gợi ý câu trả lời cho nhân viên ([c6-copilot.md](c6-copilot.md), 25/11)
+- [x] Luật cảnh báo cam kết sai, bản 2 (25/11): bộ mù bắt 25 → 59/107 câu sai, báo nhầm 12 → 6/75
+- [x] Copilot UI: sửa câu theo cảnh báo, đổi giọng, sửa tham số trên thẻ, thống kê theo nhân viên (R3–R6, 25/11)
+- [x] R2: đơn đi đúng địa chỉ khách chốt sau cùng (25/11, chưa đo lại TSR / CCR)
+- [ ] Copilot còn lại: R1, R7–R9 và T1–T6, L1–L9 trong [c6-copilot.md](c6-copilot.md), để xem xét
 - [x] Cảnh báo trước khi gửi, kèm luật chính sách chuyển từ [cảnh báo cam kết sai](../bonus/06-canh-bao-cam-ket.md)
 - [~] Số C.4 lên dashboard: có Calls-to-Close, Recall@k, chi phí, Tool-Call Accuracy (24/11); chưa có judge κ
 
@@ -114,12 +121,15 @@ Nguồn: `data/dev/*.jsonl`, `data/asr_team/manifest.jsonl`, `BTC-Data-Vong1-TEA
 - [x] Trích xuất M2 (25/11, `core/memory/consolidate.py`): phản đối kèm cách xử lý, cam kết đã hứa (phải trích đúng lời agent), cảm xúc; lưu thành sự kiện cuộc gọi, hiện ở Dòng thời gian, không đưa vào prompt
 - [ ] Diarization: có đáp án `segments.json`, chưa có model tách
 - [ ] Streaming ASR: đang nhận dạng cả câu sau khi khách dừng nói (B.4)
-- [~] Bộ D01–D04: đã chấm (`data/asr_btc/runs/*/score.json`; PhoWhisper-small WER 13,4%, entity theo BTC 27,6%), chưa đưa vào báo cáo, chưa chấm với Turbo mặc định hiện tại; audio là TTS sạch của team
+- [x] Bộ D01–D04 chấm với Turbo mặc định theo đáp án gốc BTC (25/11, [asr-noise.md](../../eval/reports/2026-11-25/asr-noise.md)): WER cả cuộc 34,2% (D01 có câu bịa), cắt theo câu 9,3%; entity 34,5 / 31,0%, trần 37,9%. Audio TTS khớp BTC 4/4, D02 nay có nhiễu theo `make_audio.py`
+- [x] Đo ASR sạch / nhiễu 45 cặp (25/11, cùng báo cáo): theo câu WER 11,1 → 15,4%, riêng lời khách 19,1 → 24,1%, khách giọng Trung 38,2% (sạch). Chưa đo với người thật, chưa có VAD thật
+- [x] Lệnh thư mục audio → `hypotheses.json` cho BTC (25/11, `eval/runners/asr_hypotheses.py`): cắt theo khoảng lặng, D01–D04 WER 9,9%
+- [ ] Bộ rút entity không có 15 loại khóa BTC chấm ở D01–D04 (trần 37,9%) nên entity chưa đo được hết
 - [ ] WER cho SĐT: cả bộ audio chỉ có 1 SĐT
 
 **ASR mặc định (Whisper Turbo, PR 54).** Số máy đo ngày 22/11 (`reports/asr/comparison_results.json`, 43 file; `benchmark_config.json` không ghi prompt nào): WER chuẩn hóa Turbo 13,35% và PhoWhisper-small 8,71%; entity 91,49% và 94,15%; tên thương hiệu tiếng Anh 100% và 71,4%; Turbo nhanh hơn 1,67 lần. Ở file dưới 60 giây (gần với câu nói khi gọi thật) Turbo tốt hơn về WER (5,23% so với 7,65%) nhưng thấp hơn về entity (85,2% so với 96,3%). Chưa chắc đây là cấu hình đang chạy (mặc định có prompt theo domain), nên chưa kết luận được model nào hơn.
 
-- [ ] Đo lại Turbo **đúng cấu hình mặc định** (`ASR_PROMPT_ENABLED=true`, `core/normalization/whisper_normalizer.py`), trên cả 43 file và D01–D04
+- [x] Đo lại Turbo **đúng cấu hình mặc định** (25/11): 45 cặp VieNeu + D01–D04. 43 file ZeroTTS cũ không chấm được với audio hiện tại (độ dài lệch 42/43)
 - [ ] Sửa bộ đếm ảo giác: `comparison_results.json` ghi 0%, nhưng transcript Turbo của S002 và S003 có câu quảng cáo YouTube do model tự chèn (cắt cụt nội dung ở S002). Đang tính thiếu
 - [ ] `docs/architecture/voice/asr-benchmark.md` mục 1c còn số cũ ngày 21/11 (WER 21,24%) và câu "duy trì PhoWhisper-small" (đã thêm lưu ý ở đầu mục); `reports/asr/ASR_BENCHMARK_REPORT.md` có số lẫn nhau (bảng ghi 13,35% nhưng phần chữ ghi 2,44 lần). Sửa theo lượt đo mới
 - [x] Docs ghi PhoWhisper là mặc định: đã sửa `voicestream/README.md`, `kien-truc.md`, `input-pipeline.md`, `REPO_GUIDE.md` (24/11)

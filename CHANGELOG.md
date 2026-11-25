@@ -16,6 +16,13 @@
 
 ## [Unreleased]
 
+- Web UI: new look on every page, Apple style with liquid glass (pastel page, clear glass, light and dark). A glass pane glides to the picked item in menus, sidebar and lists. Inbox decluttered: three-line rows, floating chat bars, the Copilot switch in the composer, the picked row changes at the click. Dashboard rebuilt with animated charts (count-up, segmented outcomes, rings, calendar, day bars). The ⌘K palette has a capped height and scrolls.
+
+- Copilot: "Sửa giúp" fixes the sentence being typed from its alerts and four tone buttons rewrite that same sentence (`CallAgent.revise`, `POST /calls/{id}/copilot/revise`); quantity, payment, address, callback time and notes can be changed on the action card before approving; the card warns about an address that does not match what the customer just said; Dashboard shows how each staff member uses suggestions.
+
+- `order__create` ships to the address the customer last gave: an invented `[ADDRESS_n]`, a pointer ("địa chỉ cũ") or an older address in the turn where another was named is sent back with the customer's words; a street name said to confirm becomes the full address. Measured with `eval/runners/address_cases.py`.
+- Customers page: the profile panel closes again (X, Esc, backdrop).
+
 - Reflection (C.5 M2): lessons after calls, checked (evidence, no numbers, no promises, no copying from a call that broke a policy), approved by a person on `/knowledge-gaps`, rolled back when a round gets worse (`core/backoffice/improve/reflection.py`, `HARNESS_LESSONS`, off by default).
 - `order__create` no longer ships to a remembered address past its TTL that the customer has not confirmed in the call (`address_unconfirmed`), nor to an unresolved `[ADDRESS_n]` token. New case J168.
 
