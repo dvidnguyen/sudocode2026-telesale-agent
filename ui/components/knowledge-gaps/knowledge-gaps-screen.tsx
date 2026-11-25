@@ -4,6 +4,7 @@ import * as React from "react"
 import { RefreshCw } from "lucide-react"
 
 import { CandidatesTab } from "@/components/knowledge-gaps/candidates-tab"
+import { LessonsTab } from "@/components/knowledge-gaps/lessons-tab"
 import { QaTicketsTab } from "@/components/knowledge-gaps/qa-tickets-tab"
 import { RegressionTab } from "@/components/knowledge-gaps/regression-tab"
 import { RoundsTab } from "@/components/knowledge-gaps/rounds-tab"
@@ -149,6 +150,7 @@ export function KnowledgeGapsScreen() {
                 <TabsTrigger value="qa">Phiếu kiểm tra chất lượng ({data.qa.summary.total})</TabsTrigger>
                 <TabsTrigger value="regression">Kiểm chứng câu trả lời ({data.regressions.length})</TabsTrigger>
                 <TabsTrigger value="rounds">Kết quả đối chứng ({data.rounds.rounds.length})</TabsTrigger>
+                <TabsTrigger value="lessons">Bài học sau cuộc gọi</TabsTrigger>
               </TabsList>
               <TabsContent value="candidates" className="min-w-0">
                 <CandidatesTab
@@ -176,6 +178,9 @@ export function KnowledgeGapsScreen() {
               </TabsContent>
               <TabsContent value="rounds" className="min-w-0">
                 <RoundsTab data={data.rounds} />
+              </TabsContent>
+              <TabsContent value="lessons">
+                <LessonsTab />
               </TabsContent>
             </Tabs>
           </>

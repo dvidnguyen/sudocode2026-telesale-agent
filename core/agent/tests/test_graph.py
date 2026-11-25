@@ -6,7 +6,7 @@ import pytest
 
 
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
-from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 from core.identity.decide import FakeDecider
@@ -422,3 +422,32 @@ async def test_a_model_not_in_the_catalog_gets_a_not_that_model_note(query):
     out = await run_one_tool("catalog__search", {"query": query})
     if out["items"]:
         assert "gợi ý gần giống" in out["note"] and "hỏi lại khách" in out["note"], out
+
+
+def stale_address_state(*turns) -> dict:
+    """J168: a customer back after 8 months; the remembered address is past its TTL."""
+    brief = {"profile_facts": {"address": {"value": "15 Lê Lợi, Hải Châu, Đà Nẵng", "observed_at": "2026-02-10", "stale": True}}}
+    return {"messages": [*turns], "on": "2026-10-15", "customer": HOA, "brief": brief}
+
+
+async def order_with(state: dict, address: str) -> dict:
+    order = {"sku": "SKU-AP-Y", "price_vnd": 5200000, "address": address}
+    model = FakeToolModel(messages=iter([tool_call("order__create", order), AIMessage("xong")]))
+    result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
+    return next(json.loads(m.content) for m in result["messages"] if isinstance(m, ToolMessage))
+
+
+async def test_an_old_address_is_not_shipped_to_before_the_customer_confirms_it():
+    ask = [HumanMessage("Lấy anh một cái, trả tiền khi nhận như lần trước")]
+    for address in ("15 Lê Lợi, Hải Châu, Đà Nẵng", "[ADDRESS_1]"):  # the token stands for nothing in this call
+        out = await order_with(stale_address_state(*ask), address)
+        assert out["error"] == "address_unconfirmed" and "2026-02-10" in out["detail"]
+    read_back = [*ask, AIMessage("Dạ em vẫn giao về 15 Lê Lợi đúng không ạ?"), HumanMessage("Ừ đúng rồi em")]
+    assert (await order_with(stale_address_state(*read_back), "15 Lê Lợi, Hải Châu, Đà Nẵng"))["status"] == "created"
+    moved = [*ask, HumanMessage("Anh chuyển nhà rồi, giao 88 Nguyễn Văn Linh, Hải Châu")]
+    assert (await order_with(stale_address_state(*moved), "88 Nguyễn Văn Linh, Hải Châu"))["status"] == "created"
+
+
+async def test_an_address_token_with_no_address_behind_it_creates_no_order():
+    state = {"messages": [HumanMessage("chốt đi em")], "on": "2026-10-15", "customer": HOA}
+    assert (await order_with(state, "[ADDRESS_1]"))["error"] == "invalid_address"

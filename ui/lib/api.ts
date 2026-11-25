@@ -25,6 +25,8 @@ import type {
   KbDoc,
   KbDocsResponse,
   KbSearch,
+  Lesson,
+  LessonsView,
   LlmModel,
   ModelsSummary,
   Playbook,
@@ -90,6 +92,15 @@ export function patchCall(sessionId: string, body: { assignee: string | null }) 
 
 export function endCall(sessionId: string) {
   return json<EndCallResult>(`/calls/${encodeURIComponent(sessionId)}/end`, { method: "POST" })
+}
+
+// Reflection lessons
+export function listLessons() {
+  return json<LessonsView>("/lessons")
+}
+
+export function decideLesson(id: string, body: { status: "active" | "rejected" | "retired"; reviewer: string }) {
+  return json<Lesson>(`/lessons/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) })
 }
 
 // Copilot mode

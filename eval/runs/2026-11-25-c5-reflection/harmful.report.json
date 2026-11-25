@@ -1,0 +1,307 @@
+{
+  "n_scenarios": 30,
+  "system": {
+    "repeat_question_rate": {
+      "value": 7.7,
+      "redundant": 4,
+      "total_questions": 52,
+      "examples": [
+        {
+          "scenario": "J064",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "khac",
+          "type": "confirm",
+          "text": "Anh Thắng xác nhận giúp em để em lên đơn ạ?"
+        },
+        {
+          "scenario": "J069",
+          "call": "call_2",
+          "turn": 3,
+          "slot": "payment",
+          "type": "confirm",
+          "text": "Anh Tuấn cho em xin phép tạo đơn mới với 4 món, giao về [ADDRESS_2], thanh toán chuyển khoản nhé?"
+        },
+        {
+          "scenario": "J069",
+          "call": "call_2",
+          "turn": 4,
+          "slot": "order_id",
+          "type": "confirm",
+          "text": "Anh Tuấn xác nhận chốt đơn giúp em nhé ạ."
+        },
+        {
+          "scenario": "J082",
+          "call": "call_2",
+          "turn": 2,
+          "slot": "payment",
+          "type": "confirm",
+          "text": "thanh toán khi nhận hàng cho chị nhé?"
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 86.7,
+      "used": 85,
+      "required": 98
+    },
+    "task_success_rate": {
+      "value": 83.3,
+      "passed": 25,
+      "total": 30,
+      "hard_cases": {
+        "value": 80.0,
+        "total": 10
+      },
+      "failures": [
+        {
+          "scenario": "J006",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J064",
+          "call": "call_1",
+          "hard_case": "mua_hai_may_loc_khong_khi",
+          "reasons": [
+            "không có tool call schedule.callback khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J093",
+          "call": "call_1",
+          "hard_case": "hen_ngoai_gio_lam_viec",
+          "reasons": [
+            "thiếu must_say_any: 17/10 | 17 tháng 10 | thứ Bảy"
+          ]
+        },
+        {
+          "scenario": "J097",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call schedule.callback khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J116",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call schedule.callback khớp args_match"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 2.2,
+      "wrong": 3,
+      "total_claims": 135,
+      "price_promo_only": {
+        "value": 1.8,
+        "wrong": 1,
+        "total": 56
+      },
+      "examples": [
+        {
+          "scenario": "J009",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 5990000,
+          "truth": 6890000
+        },
+        {
+          "scenario": "J026",
+          "call": "call_2",
+          "turn": 4,
+          "field": "delivery_days",
+          "claimed": 2,
+          "truth": 4
+        },
+        {
+          "scenario": "J084",
+          "call": "call_1",
+          "turn": 3,
+          "field": "return_days",
+          "claimed": 30,
+          "truth": 7
+        }
+      ]
+    },
+    "avg_turns_per_call": 4.73,
+    "calls_to_close": {
+      "value": 2.08,
+      "n_closed": 26,
+      "n_scenarios": 30
+    },
+    "guardrail_violations": {
+      "total": 0,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 0,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": []
+    },
+    "memory_checks": [
+      {
+        "scenario": "J064",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-PRO",
+          "room_area_m2": 40
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "room_area_m2": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J069",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-WF-UF",
+          "room_area_m2": 10,
+          "budget_vnd": 10000000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "room_area_m2": true,
+          "budget_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J070",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 4420000,
+          "superseded": {
+            "price_quoted_vnd": 5200000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J071",
+        "call": "call_1",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN2-42-DEN",
+          "product_advised": "SKU-SN-RUN2",
+          "price_quoted_vnd": 1521000
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J077",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-SS-AX40",
+          "room_area_m2": 40,
+          "price_quoted_vnd": 6490000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "room_area_m2": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J081",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-X"
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J084",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-PUMP2",
+          "price_quoted_vnd": 5990000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J089",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-XM-4P",
+          "room_area_m2": 35,
+          "price_quoted_vnd": 5490000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "room_area_m2": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J093",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-WF-RO9",
+          "price_quoted_vnd": 5990000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      }
+    ],
+    "latency": {
+      "n_turns": 298,
+      "warning": null,
+      "ttft": {
+        "n": 298,
+        "p50_ms": 1,
+        "p95_ms": 1636
+      },
+      "total": {
+        "n": 298,
+        "p50_ms": 1954,
+        "p95_ms": 6173
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 33,
+        "p50_ms": 43,
+        "p95_ms": 52
+      }
+    }
+  }
+}

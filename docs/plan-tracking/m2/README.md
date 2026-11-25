@@ -18,7 +18,7 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 | C.3 MCP | Thêm `mcp-order`, `mcp-knowledge`, phân quyền theo tool | Xong (4 server từ 2026-11-18); LLM chỉ thấy tool đọc của memory, tool ghi có log. `m1/c3-mcp.md` đã ghi đúng | Sửa dòng C.3 trong bảng `m1/README.md` | Thấp |
 | C.3 A2A | Policy & Compliance Agent, QA/Evaluator Agent | Chủ ý không làm; `guard` + Jev đảm nhận vai policy | Chỉ ghi lý do khi bảo vệ | Bỏ |
 | C.4 Đánh giá | ≥ 40 kịch bản + customer simulator có mức kiên nhẫn giảm dần; thêm Calls-to-Close, Tool-Call Accuracy, Recall@k RAG, p50/p95, chi phí; LLM-judge có rubric, người chấm ≥ 20 mẫu | Có đủ số đo trên `public` ([báo cáo 24/11](../../eval/reports/2026-11-24/c4-m2-metrics.md)): Calls-to-Close 1,9, Tool-Call Accuracy 91,0%, Recall@5 88,1%, kiên nhẫn giảm dần chạy thật, chi phí ≈ 0,012–0,013 USD/cuộc | Người chấm phiếu judge; 3 seed simulator; đưa vào lượt `private_v2` | Cao |
-| C.5 Cải tiến | Ít nhất 2 cơ chế (thêm Reflection hoặc A/B test); ≥ 3 vòng + phân tích cải tiến gây hại; chống học nhầm "hứa đại", quay lui khi chỉ số tụt | Có 1 cơ chế: Knowledge Gap Loop trên giả lập (M1). Chưa thấy code Reflection, A/B. Vòng 0/1 chính thức chạy trên `private_v2` | Vòng 0/1 rồi thêm vòng 2; cơ chế thứ hai (gợi ý: [Playbook](../bonus/05-playbook.md)); luật chặn học "hứa đại"; ngưỡng quay lui | Cao |
+| C.5 Cải tiến | Ít nhất 2 cơ chế (thêm Reflection hoặc A/B test); ≥ 3 vòng + phân tích cải tiến gây hại; chống học nhầm "hứa đại", quay lui khi chỉ số tụt | 2 cơ chế: Knowledge Gap Loop, Reflection (25/11) với bước kiểm, người duyệt, cổng quay lui; 3 vòng trên `public` ([báo cáo](../../eval/reports/2026-11-25/c5-reflection.md)) | Người duyệt bài học; vòng chính thức trên `private_v2`; đo ≥ 3 lần mỗi vòng để qua dao động | Cao |
 | C.6 Sản phẩm | Copilot gợi ý câu trả lời cho nhân viên; cảnh báo khi agent sắp cam kết sai; dashboard chỉ số C.4 | Copilot + cảnh báo trước khi gửi xong 25/11 ([c6-copilot.md](c6-copilot.md)); dashboard có các số C.4 trừ judge κ | Judge κ lên dashboard (chờ người chấm phiếu) | Thấp |
 
 ## Checklist
@@ -36,7 +36,7 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 - [x] J065 (TTL địa chỉ 8 tháng): sửa mâu thuẫn nhãn, thêm `memory_expectation` + `address_ttl_check`
 - [x] Xóa dữ liệu (QT-06): J095, J058
 - [x] Lỗi thấy khi chạy: "Ba Đình" → "3 Đình" (chuẩn hóa số), `decision_maker` rác, HR giá không đo được khi agent đọc giá bằng chữ
-- [ ] Ca TTL mà khách **không** tự nói địa chỉ, để kiểm nhánh "agent nói lại địa chỉ cũ và xác nhận"
+- [x] Ca TTL mà khách **không** tự nói địa chỉ: J168 (`eval/testsets/add_2026-11-25/`). Lộ lỗi lên đơn về địa chỉ cũ mà không hỏi (2/2); đã chặn ở `order__create` (`address_unconfirmed`), chạy lại 4/4 lần hỏi trước khi tạo (25/11)
 - [ ] J035: agent hỏi lại "em lên đơn luôn nhé?" sau khi khách đã nói chốt, có lần không lên đơn nên không xác định được C035 (lượt 2026-11-24 v2)
 
 ### 2. Đóng M1 chính thức (dùng `private_v2`)
@@ -58,9 +58,9 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 
 ### 4. C.5 Cải tiến
 - [ ] Vòng 0 / 1 chính thức trên `private_v2`
-- [ ] Vòng 2–3, phân tích cải tiến gây hại
-- [ ] Cơ chế thứ hai: Reflection hoặc A/B (đề cần ≥ 2; bộ nhớ Playbook đã có bước người duyệt, dùng làm nền cho Reflection được nếu có bước đo)
-- [ ] Luật chặn học nhầm "hứa đại" + ngưỡng quay lui khi chỉ số tụt (hiện chỉ có ô `rollback_ref` để ghi tay trên ticket)
+- [~] 3 vòng + phân tích cải tiến gây hại: làm trên 30 kịch bản `public` ([báo cáo](../../eval/reports/2026-11-25/c5-reflection.md)); chưa có số trên `private_v2`, chưa bài học nào chứng minh có ích
+- [x] Cơ chế thứ hai: Reflection (25/11), tab "Bài học sau cuộc gọi"; 42 bài chờ người duyệt thật
+- [x] Luật chặn học nhầm "hứa đại" + ngưỡng quay lui khi chỉ số tụt (`reflection.py: check_lesson, tainted, gate`)
 
 ### 5. C.2 Harness
 - [~] Runner đo TTFA p95 ≥ 100 lượt: có `eval/runners/run_voice.py` (25/11), **chưa chạy** vì ASR đang chỉnh

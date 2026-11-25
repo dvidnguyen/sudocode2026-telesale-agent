@@ -48,6 +48,7 @@ from gateway.integration_routes import close_integrations, open_integrations
 from gateway.integration_routes import router as integration_router
 from gateway.knowledge_routes import router as knowledge_router
 from gateway.voice_routes import router as voice_router
+from gateway.lesson_routes import router as lesson_router
 from gateway.models_routes import set_prices
 from gateway.models_routes import router as models_router
 from gateway.qa_routes import router as qa_router
@@ -199,6 +200,7 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.include_router(voice_router)
     app.include_router(dashboard_router)
     app.include_router(copilot_router)
+    app.include_router(lesson_router)
     app.include_router(customer_router)
     app.include_router(integration_router)
 

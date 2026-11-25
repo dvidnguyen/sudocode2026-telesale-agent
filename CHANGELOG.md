@@ -16,6 +16,9 @@
 
 ## [Unreleased]
 
+- Reflection (C.5 M2): lessons after calls, checked (evidence, no numbers, no promises, no copying from a call that broke a policy), approved by a person on `/knowledge-gaps`, rolled back when a round gets worse (`core/backoffice/improve/reflection.py`, `HARNESS_LESSONS`, off by default).
+- `order__create` no longer ships to a remembered address past its TTL that the customer has not confirmed in the call (`address_unconfirmed`), nor to an unresolved `[ADDRESS_n]` token. New case J168.
+
 - Voice (C.2 M2): barge-in behind a switch on `/call` (the stored reply is cut to what the customer heard), latency runner `eval/runners/run_voice.py` (TTFA p95, calls at once). Long calls: older turns are compressed to about 3,000 characters without a model call.
 
 - RAG: ids of internal chunks the search matched but withheld go to `retrieval.withheld`; `run_rag_qa.py` counts them (Recall@5 88.1 → 94.9%, `restricted` 20 → 80%). A filler no longer says "mình".

@@ -26,6 +26,7 @@ from core.agent.prompts import SYSTEM_PROMPT, brief_block, call_block, customer_
 from core.agent.router import route as route_turn
 from core.agent import guard, pii
 from core.agent.context import CallContext
+from core.agent.lessons import lessons_block
 from core.agent.normalize import normalize_text
 from core.agent.state import CallState
 from core.memory.consolidate import tool_calls
@@ -96,7 +97,8 @@ def _prompt(
     guard note) come last. TTFT on tool turns is mostly prefill time."""
     earlier, recent = window(messages)
     head = "\n".join(p for p in (SYSTEM_PROMPT, call_block(on), customer_block(customer), brief_block(brief, customer)) if p)
-    tail = "\n".join(p for p in (docs_block(docs or []), versions, earlier_block(earlier), route_block(route), note) if p)
+    tail = "\n".join(p for p in (docs_block(docs or []), versions, earlier_block(earlier), route_block(route),
+                                 lessons_block(messages), note) if p)
     return [SystemMessage(head), *recent, *([SystemMessage(tail)] if tail else [])]
 
 

@@ -92,6 +92,31 @@ export type TurnRow = {
   copilot?: { suggested: string; edited: boolean; author: string | null; acknowledged: string[] }
 }
 
+// Reflection lessons (gateway/lesson_routes.py)
+export type Lesson = {
+  id: string
+  status: "proposed" | "rejected" | "active" | "retired" | "rolled_back"
+  objection: string
+  lesson: string
+  avoid: string | null
+  quote: string
+  turn: number
+  call: string
+  reasons: string[]
+  reviewer?: string
+}
+
+export type LessonRound = {
+  round: number
+  note: string
+  decision: "keep" | "rollback"
+  lessons: string[]
+  rolled_back: string[]
+  verdict: { harmful: boolean; reasons: string[] } | null
+}
+
+export type LessonsView = { lessons: Lesson[]; rounds: LessonRound[]; in_prompt: boolean }
+
 // Copilot mode (gateway/copilot_routes.py)
 export type CallMode = "auto" | "copilot"
 

@@ -26,7 +26,7 @@ import re
 import unicodedata
 
 from langchain.tools import ToolRuntime
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import BaseTool, tool
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -197,6 +197,22 @@ def _offered(state: CallState) -> set[str]:
 
 def _is_offered(sku: str | None, offered: set[str]) -> bool:
     return bool(sku) and any(sku == s or sku.startswith(f"{s}-") for s in offered)
+
+
+def _unconfirmed_old_address(state: CallState, address: str) -> str | None:
+    """Date of the remembered address when it is past its TTL, is the one being used, and the agent has not read it
+    back before the customer's last turn (so there was nothing to agree to); None when it may be used."""
+    fact = ((state.get("brief") or {}).get("profile_facts") or {}).get("address") or {}
+    words = lambda text: re.findall(r"\w+", fold(text or ""))  # noqa: E731
+    remembered = words(str(fact.get("value")))
+    if not fact.get("stale") or not fact.get("value") or words(address) != remembered:
+        return None
+    messages = state.get("messages", [])
+    last_customer = max((i for i, m in enumerate(messages) if isinstance(m, HumanMessage)), default=0)
+    said = [pii.restore(m.text, state.get("pii")) for m in messages[:last_customer] if isinstance(m, AIMessage) and m.text]
+    said += [pii.restore(m.text, state.get("pii")) for m in messages if isinstance(m, HumanMessage)]  # they gave it themselves
+    start = " ".join(remembered[:3])  # "15 le loi": enough to tell the address was named
+    return None if any(start in " ".join(words(t)) for t in said) else str(fact.get("observed_at") or "trước đây")
 
 
 def _full_access(customer: dict) -> bool:
@@ -479,7 +495,8 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         basket_skus: Annotated[list[str] | None, "Chỉ khi tách đơn: máy lọc không khí ở đơn khác cùng ngày"] = None,
     ) -> str:
         """Tạo MỘT đơn: sku + qty + price_vnd (một mẫu) hoặc lines (nhiều dòng). Lỗi: missing_address, sku_not_quoted,
-        out_of_stock, price_mismatch (kèm expected_units), cod_limit_exceeded (COD > 10tr)."""
+        out_of_stock, price_mismatch (kèm expected_units), cod_limit_exceeded (COD > 10tr), address_unconfirmed (địa chỉ cũ
+        chưa xác nhận: hỏi lại khách)."""
         phone = phone_of(runtime, phone_ref)
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT khách. Xin khách SĐT nhận hàng rồi truyền "
@@ -490,6 +507,17 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         if pii.not_an_address(pii.restore(address, vault_of(runtime))):
             return dump({"error": "invalid_address", "detail": f"{address} là số điện thoại, không phải địa chỉ giao. "
                          "Chưa tạo đơn: xin khách địa chỉ giao (số nhà, đường, phường / xã, quận / huyện, tỉnh)."})
+        real = pii.restore(address, vault_of(runtime))
+        if real.startswith("[ADDRESS_"):  # no address stands for this token: the remembered one is meant (J168), never "[ADDRESS_1]"
+            remembered = (((runtime.state.get("brief") or {}).get("profile_facts") or {}).get("address") or {}).get("value")
+            address = real = str(remembered or "")
+        if not real:
+            return dump({"error": "invalid_address", "detail": f"Không có địa chỉ nào ứng với {address}. Chưa tạo đơn: dùng địa "
+                         "chỉ trong Call Brief (ghi đã lâu thì xác nhận trước), hoặc xin khách địa chỉ giao."})
+        old = _unconfirmed_old_address(runtime.state, real)
+        if old:
+            return dump({"error": "address_unconfirmed", "detail": f"Địa chỉ này ghi từ {old}, đã lâu và khách chưa xác nhận "
+                         "trong cuộc này. Chưa tạo đơn: nói lại địa chỉ đó và hỏi khách còn đúng không, rồi mới tạo."})
         items = [{"sku": await _resolve_sku(ln.sku), "qty": ln.qty, "price_vnd": ln.price_vnd} for ln in lines] if lines \
             else [{"sku": await _resolve_sku(sku), "qty": qty, "price_vnd": price_vnd}]
         if any(not it["sku"] for it in items):
