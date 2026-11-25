@@ -9,6 +9,7 @@ Measurements of every call (channel, outcome, handoff, latency, guard, token usa
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import time
@@ -29,6 +30,7 @@ from core.memory.consolidate import channel_of
 from core.observability.usage import cost_usd
 from gateway.c5_routes import propose_ui_gap, retire_ui_gaps, ui_call_identity
 from gateway.deps import optional_user
+from gateway.trace_helpers import step_view
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["calls"], dependencies=[Depends(optional_user)])
@@ -228,6 +230,47 @@ async def _turn_row(agent: CallAgent, session_id: str, n: int, text: str, reply:
     }
 
 
+async def _pieces(agent: CallAgent, session_id: str, text: str, steps: bool) -> AsyncIterator[tuple[str, object]]:
+    """The turn's reply as ("chunk", text); with `steps` also each graph step as ("step", view), merged in arrival order."""
+    if not steps:
+        async for chunk in agent.respond_stream(session_id, text):
+            yield "chunk", chunk
+        return
+    queue: asyncio.Queue = asyncio.Queue()
+    started = last = time.perf_counter()
+
+    def sink(node: str, update: dict) -> None:
+        nonlocal last
+        now = time.perf_counter()
+        queue.put_nowait(("step", {"node": node, "ms": round((now - last) * 1000), "at_ms": round((now - started) * 1000),
+                                   **step_view(node, update)}))
+        last = now
+
+    async def produce() -> None:
+        try:
+            async for chunk in agent.respond_stream(session_id, text):
+                queue.put_nowait(("chunk", chunk))
+        except BaseException as exc:
+            queue.put_nowait(("error", exc))
+        else:
+            queue.put_nowait(("end", None))
+
+    agent.step_sinks[session_id] = sink
+    task = asyncio.create_task(produce())
+    try:
+        while True:
+            kind, item = await queue.get()
+            if kind == "end":
+                return
+            if kind == "error":
+                raise item
+            yield kind, item
+    finally:
+        agent.step_sinks.pop(session_id, None)
+        if not task.done():
+            task.cancel()
+
+
 @router.get("/calls")
 async def list_calls(request: Request) -> dict:
     calls = sorted(registry(request).values(), key=lambda c: c["started_at"], reverse=True)
@@ -291,8 +334,9 @@ async def patch_call(session_id: str, body: PatchBody, request: Request) -> dict
 
 
 @router.post("/calls/{session_id}/turns")
-async def turn(session_id: str, body: TurnBody, request: Request) -> StreamingResponse:
-    """One customer turn → SSE: `data: {"chunk": ...}` per sentence, then `data: {"done": true, "turn": row}`."""
+async def turn(session_id: str, body: TurnBody, request: Request, steps: bool = False) -> StreamingResponse:
+    """One customer turn → SSE: `data: {"chunk": ...}` per sentence, then `data: {"done": true, "turn": row}`.
+    With `?steps=1` (test console) each graph step also arrives as `data: {"step": {node, ms, at_ms, ...}}`."""
     agent = get_agent(request)
     info = registry(request).get(session_id)
     if not info:
@@ -312,9 +356,12 @@ async def turn(session_id: str, body: TurnBody, request: Request) -> StreamingRe
         started = time.perf_counter()
         chunks: list[str] = []
         try:
-            async for chunk in agent.respond_stream(session_id, body.text):
-                chunks.append(chunk)
-                yield f"data: {json.dumps({'chunk': chunk}, ensure_ascii=False)}\n\n"
+            async for kind, item in _pieces(agent, session_id, body.text, steps):
+                if kind == "step":
+                    yield f"data: {json.dumps({'step': item}, ensure_ascii=False, default=str)}\n\n"
+                    continue
+                chunks.append(item)
+                yield f"data: {json.dumps({'chunk': item}, ensure_ascii=False)}\n\n"
             total_ms = round((time.perf_counter() - started) * 1000)
             row = await _turn_row(agent, session_id, len(info["turns"]) + 1, body.text, "".join(chunks).strip(), total_ms, _prices(request))
             info["turns"].append(row)

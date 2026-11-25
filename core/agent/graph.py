@@ -29,6 +29,8 @@ from __future__ import annotations
 import json
 from collections.abc import Sequence
 
+import httpx
+import openai
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableLambda
@@ -94,10 +96,19 @@ async def astop_repeated(request, execute):
     return _repeated(request) or await execute(request)
 
 
+class EmptyReply(ValueError):
+    """The model answered with no text and no tool call."""
+
+
+# What a retry can fix: an empty reply and transient provider / network errors. A 4xx (bad parameter, bad key) fails
+# at once: retrying it only adds seconds to the turn before the fixed apology (`nodes._invoke`).
+RETRYABLE = (EmptyReply, openai.RateLimitError, openai.APIConnectionError, openai.InternalServerError, httpx.TransportError)
+
+
 def _require_reply(message: AIMessage) -> AIMessage:
     """Raise on an empty reply (no text, no tool call) so it is retried like a provider error."""
     if not message.text and not message.tool_calls:
-        raise ValueError("empty model reply")
+        raise EmptyReply("empty model reply")
     return message
 
 
@@ -129,7 +140,7 @@ def build_graph(
     def named(model):  # LangSmith shows "reply_model" (retries) → "reply_try" (model + empty check), not RunnableSequence
         attempt = model | RunnableLambda(_require_reply)
         attempt.name = "reply_try"  # with_config(run_name=…) is lost inside with_retry
-        return attempt.with_retry(stop_after_attempt=AGENT_ATTEMPTS).with_config(run_name="reply_model")
+        return attempt.with_retry(stop_after_attempt=AGENT_ATTEMPTS, retry_if_exception_type=RETRYABLE).with_config(run_name="reply_model")
 
     def bound(names: tuple[str, ...]):
         subset = [by_name[n] for n in names if n in by_name] or tools

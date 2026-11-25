@@ -56,7 +56,7 @@ async function readError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, "error", typeof detail === "string" ? detail : res.statusText)
 }
 
-async function request(path: string, init: RequestInit = {}, retried = false): Promise<Response> {
+export async function request(path: string, init: RequestInit = {}, retried = false): Promise<Response> {
   const res = await fetch(`/api/gw${path}`, { ...init, headers: { "content-type": "application/json", ...(init.headers ?? {}) } })
   if (res.ok) return res
   const err = await readError(res)
@@ -344,6 +344,10 @@ export function decideQaTicket(
 // GET / DELETE helpers for feature modules that keep their own types (lib/dashboard.ts, lib/customers.ts).
 export function gwGet<T>(path: string) {
   return json<T>(path)
+}
+
+export function gwSend<T>(path: string, method: string, body?: unknown) {
+  return json<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) })
 }
 
 export function gwDelete<T>(path: string) {

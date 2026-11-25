@@ -27,7 +27,7 @@ import asyncio
 import logging
 import re
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from contextlib import asynccontextmanager
 
 from langchain_core.language_models import BaseChatModel
@@ -146,6 +146,7 @@ class CallAgent:
         self.harness_filler = optional_env("HARNESS_FILLER", "1") != "0"  # harness-side "let me check" (prompts.FILLERS)
         self._filler_i: dict[str, int] = {}  # session_id → fillers said so far (rotation)
         self._meters: dict[str, UsageMeter] = {}  # session_id → LLM token usage per role (`usage`)
+        self.step_sinks: dict[str, Callable[[str, dict], None]] = {}  # session_id → fn(node, update) per graph step (test console)
         # baseline_no_memory never sees memory__search either.
         # callbacks: Google Calendar hooks (gateway only, `core.integrations.calendar_sync.CallbackHooks`); None in eval
         tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled,
@@ -291,6 +292,9 @@ class CallAgent:
                 if mode == "updates":
                     for node, update in (data or {}).items():
                         update = update or {}
+                        sink = self.step_sinks.get(session_id)
+                        if sink is not None:
+                            sink(node, update)
                         if node == "tools":
                             history += update.get("messages", [])
                         if update.get("docs") is not None:

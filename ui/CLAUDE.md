@@ -33,6 +33,7 @@ ui/
 │   ├── globals.css               Token shadcn + khối "Apple theme" (liquid glass, sáng và tối) ở cuối file. `--font-sans` khai ở đây: SF Pro của hệ thống rồi tới Geist
 │   ├── login/page.tsx            Đăng nhập (ngoài group (app), không sidebar). `?next=` chỉ nhận path cùng site; đọc searchParams trong <Suspense>
 │   ├── call/page.tsx             Trang khách "Gọi tổng đài" (ngoài group (app)): gọi voice (mic ↔ agent) hoặc nhắn tin = VoiceCallScreen (components/voice/), audio ở lib/voice/ (mic + VAD, player, API /voice/*). Thiết kế: ../docs/architecture/voice/voicestream/README.md
+│   ├── test-console/page.tsx     Site riêng cho tester (ngoài group (app)): ConsoleScreen = Thiết lập (kênh, khách CRM / số mới, LLM, ASR) · chat · Các bước / Memory / Call Brief. Spec `../docs/specs/test-console.md`, client `lib/console.ts`, API `gateway/console_routes.py`
 │   ├── api/auth/{login,logout,refresh}/route.ts  BFF: gọi gateway /auth/*, đặt / xoá cookie `access` + `refresh` (httpOnly, Lax). Browser không bao giờ thấy token
 │   └── (app)/                    Màn hình có sidebar. Trang khách (`/chat`, sau này) nằm ngoài group này
 │       ├── layout.tsx            SidebarProvider + AppSidebar + SidebarInset + AppHeader
