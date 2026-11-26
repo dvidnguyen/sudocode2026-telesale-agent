@@ -34,6 +34,16 @@ _HALLUCINATIONS = re.compile(
     re.IGNORECASE,
 )
 
+# Whisper may stop decoding in the middle of the familiar subtitle credit. The
+# complete-phrase filter above intentionally leaves this out, so recognize only
+# this specific credit as a trailing partial rather than dropping arbitrary
+# incomplete customer speech.
+_PARTIAL_HALLUCINATION = re.compile(
+    r"(?:(?:hãy\s+subscribe\s+cho\s+kênh|hãy\s+đăng\s*ký\s+cho\s+kênh)\s+[^.!?\n]{1,100}?\s+)?"
+    r"để\s+không\s+bỏ\s+lỡ\s+những\s+video\s+hấp(?:\s+d(?:ẫ(?:n)?)?)?\s*$",
+    re.IGNORECASE,
+)
+
 
 @dataclass(frozen=True)
 class Heard:
@@ -67,6 +77,7 @@ def clean(text: str) -> str:
         return ""
     # Strip hallucinated subtitle credit phrases/sentences instead of dropping the entire text
     cleaned = _HALLUCINATIONS.sub(" ", text)
+    cleaned = _PARTIAL_HALLUCINATION.sub(" ", cleaned)
     cleaned = re.sub(r"([.,!?…])\1{2,}", r"\1", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip(" .,…")
     letters = sum(ch.isalpha() for ch in cleaned)
