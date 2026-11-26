@@ -5,6 +5,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+export PYTHONUTF8=1  # Windows: Vietnamese output in pipes and log files
 
 WITH_UI=1
 WITH_TTS=1
@@ -48,8 +49,10 @@ wait_http() {  # url, seconds, name, pid
 if [ "$WITH_TTS" = 1 ]; then
   tts_port="${VOICE_TTS_URL##*:}"
   echo "== TTS VieNeu ($VOICE_TTS_VOICE, ${VIENEU_BACKEND:-onnx} $VIENEU_PRECISION) :$tts_port"
-  (cd "$VOICE_TTS_DIR" && PORT="$tts_port" HOST=127.0.0.1 VIENEU_BACKEND="${VIENEU_BACKEND:-onnx}" VIENEU_PRECISION="$VIENEU_PRECISION" \
-    exec .venv/bin/python -m apps.openai_speech) >logs/voice/tts.log 2>&1 &
+  # VieNeu venv python: .venv/Scripts on Windows (Git Bash), .venv/bin on macOS/Linux.
+  (cd "$VOICE_TTS_DIR" && tts_py=.venv/bin/python && { [ -x "$tts_py" ] || tts_py=.venv/Scripts/python.exe; } &&
+    PORT="$tts_port" HOST=127.0.0.1 VIENEU_BACKEND="${VIENEU_BACKEND:-onnx}" VIENEU_PRECISION="$VIENEU_PRECISION" \
+    exec "$tts_py" -m apps.openai_speech) >logs/voice/tts.log 2>&1 &
   last=$!; PIDS="$PIDS $last"
   wait_http "$VOICE_TTS_URL/health" 300 "TTS" "$last"
 else

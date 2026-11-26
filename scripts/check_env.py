@@ -1,6 +1,6 @@
 """Pre-flight check before running the project (README, "Cài đặt và chạy").
 
-Checks tools, `.env` / `ui/.env.local`, provider keys for the models the system will actually use, Postgres,
+Checks tools, `.env`, provider keys for the models the system will actually use, Postgres,
 Qdrant + the RAG index, and accounts when the login gate is on. Never prints a secret value.
 
     .venv/bin/python scripts/check_env.py           # presence only, no network call to providers
@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import hmac
 import importlib.util
 import os
 import shutil
@@ -95,46 +94,36 @@ def tools() -> None:
         bad("ui/node_modules chưa có", "cd ui && pnpm install")
 
 
-def env_files() -> tuple[dict[str, str], dict[str, str]]:
+def env_files() -> dict[str, str]:
     print("File cấu hình")
-    env_path, ui_path = ROOT / ".env", ROOT / "ui/.env.local"
+    env_path = ROOT / ".env"
     if not env_path.exists():
         bad(".env chưa có", "cp .env.example .env rồi điền key")
         root = {}
     else:
         ok(".env")
         root = read_env_file(env_path)
-    if not ui_path.exists():
-        bad("ui/.env.local chưa có", "cp ui/.env.example ui/.env.local")
-        ui = {}
-    else:
-        ok("ui/.env.local")
-        ui = read_env_file(ui_path)
+    for name in ("ui/.env.local", "ui/.env"):
+        if (ROOT / name).exists():
+            warn(f"{name} không còn cần và sẽ ghi đè .env của UI; chuyển giá trị vào .env rồi xoá file này")
     load_env_file(env_path)  # same as the gateway: values already exported in the shell win
 
-    secret = os.environ.get("AUTH_JWT_SECRET", "")
-    if len(secret) < 32:
-        bad("AUTH_JWT_SECRET trong .env thiếu hoặc ngắn hơn 32 ký tự", "openssl rand -hex 32, dán vào cả .env và ui/.env.local")
-    elif not hmac.compare_digest(secret, ui.get("AUTH_JWT_SECRET", "")):
-        bad("AUTH_JWT_SECRET của ui/.env.local khác .env", "chép đúng giá trị của .env sang ui/.env.local")
+    if len(os.environ.get("AUTH_JWT_SECRET", "")) < 32:
+        bad("AUTH_JWT_SECRET trong .env thiếu hoặc ngắn hơn 32 ký tự",
+            'python -c "import secrets; print(secrets.token_hex(32))", dán vào .env')
     else:
-        ok("AUTH_JWT_SECRET có, giống nhau ở .env và ui/.env.local")
+        ok("AUTH_JWT_SECRET có")
 
     api = f"http://{os.environ.get('API_HOST', '127.0.0.1')}:{os.environ.get('API_PORT', '8000')}"
-    ui_api = ui.get("API_URL", "http://localhost:8000").replace("localhost", "127.0.0.1")
+    ui_api = os.environ.get("API_URL", "http://localhost:8000").replace("localhost", "127.0.0.1")
     if ui_api.rstrip("/") != api:
-        warn(f"ui API_URL ({ui_api}) khác địa chỉ gateway ({api}); UI sẽ không gọi được gateway")
+        warn(f"API_URL ({ui_api}) khác địa chỉ gateway ({api}); UI sẽ không gọi được gateway")
     else:
         ok(f"UI gọi gateway ở {api}")
-    gate_api = os.environ.get("AUTH_REQUIRED", "false").lower() == "true"
-    gate_ui = ui.get("AUTH_REQUIRED", "false").lower() == "true"
-    if gate_api != gate_ui:
-        warn(f"AUTH_REQUIRED lệch: gateway={gate_api}, UI={gate_ui}; nên đặt giống nhau ở .env và ui/.env.local")
-    else:
-        ok(f"cổng đăng nhập AUTH_REQUIRED={'true' if gate_ui else 'false'} ở cả hai bên")
+    ok(f"cổng đăng nhập AUTH_REQUIRED={os.environ.get('AUTH_REQUIRED', 'false').lower()}")
     if not os.environ.get("HARNESS_POSTGRES_URI"):
         bad("HARNESS_POSTGRES_URI trống", "lấy dòng mẫu trong .env.example")
-    return root, ui
+    return root
 
 
 def postgres() -> tuple[dict | None, dict | None]:
@@ -292,11 +281,11 @@ def main() -> None:
     parser.add_argument("--ping", action="store_true", help="call each provider with a key once (models listing)")
     args = parser.parse_args()
     tools()
-    root, ui = env_files()
+    root = env_files()
     saved, users = postgres()
     choice = providers(saved, root, args.ping)
     rag(choice)
-    accounts(users, ui.get("AUTH_REQUIRED", "false").lower() == "true")
+    accounts(users, os.environ.get("AUTH_REQUIRED", "false").lower() == "true")
     google()
     ports()
     print()

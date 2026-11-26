@@ -93,7 +93,6 @@ ui/
 ├── proxy.ts                      Gate trang (Next 16 đổi tên middleware): access hợp lệ → đi; hết hạn + có refresh → gọi gateway đổi token, ghi cookie mới
 │                                 và sửa header Cookie của request cho server component; còn lại → /login?next=…, xoá cookie. Không chạy cho /api, _next, file tĩnh
 ├── next.config.ts                cacheComponents on; redirect `/` → `/conversations`; rewrite `/api/gw/:path*` → `API_URL/:path*`
-├── .env.example                  API_URL, AUTH_JWT_SECRET (copy sang `.env.local`, cùng secret với `../.env`), AUTH_REQUIRED
 └── package.json
 ```
 
@@ -101,7 +100,7 @@ M1 làm trước: Hội thoại, Khách hàng, Trace. Sau: Lịch gọi lại. �
 
 ## Auth (đã làm, `../core/backoffice/auth` + `../gateway/auth_routes.py`)
 
-- **Đang tắt gate** (`AUTH_REQUIRED=false` trong `ui/.env.local`, `lib/auth/config.ts`): proxy cho qua mọi trang, `getCurrentUser()` trả `null`, menu avatar hiện "Chưa đăng nhập" + nút Đăng nhập; đăng nhập vẫn chạy được. Bật lại khi làm phân quyền: `AUTH_REQUIRED=true`, restart dev server.
+- **Đang tắt gate** (`AUTH_REQUIRED=false` trong `../.env`, `lib/auth/config.ts`): proxy cho qua mọi trang, `getCurrentUser()` trả `null`, menu avatar hiện "Chưa đăng nhập" + nút Đăng nhập; đăng nhập vẫn chạy được. Bật lại khi làm phân quyền: `AUTH_REQUIRED=true`, restart dev server.
 - Users và sessions trong Postgres (bảng `users`, `sessions`, schema ở `core/backoffice/auth/db.py`). Tạo tài khoản bằng CLI `harness-user add` (không có màn đăng ký). Role `staff | supervisor` mới chỉ lưu, chưa phân quyền.
 - Access JWT HS256 30 phút (claims `sub, sid, username, email, name, role`), refresh token random 7 ngày, chỉ lưu SHA-256; mỗi lần refresh xoay token, dùng lại token cũ = thu hồi cả session; logout = `revoked_at`.
 - Lỗi gateway: `{"detail": {"code", "message"}}`, code ổn định: `unauthenticated`, `invalid_token`, `token_expired`, `invalid_credentials`, `user_disabled`, `session_revoked`, `token_reused`. Client fetch `/api/gw/*` gặp 401 `token_expired` thì POST `/api/auth/refresh` rồi gọi lại (sẽ nằm trong `lib/api.ts`).
@@ -145,7 +144,7 @@ pnpm dev                                   # http://localhost:3000
 pnpm lint && pnpm build                    # chạy trước khi báo xong
 # Đã `pnpm build` mà dev server đang chạy (hoặc ngược lại) → trang reload liên tục: dừng dev, `rm -rf .next`, chạy lại
 # Chụp màn hình kiểm tra: dev server + playwright-core với Chrome có sẵn trên máy (không có chromium-cli); macOS không có `timeout`, poll bằng vòng lặp
-# backend, từ root repo (cần AUTH_JWT_SECRET trong .env, cùng giá trị với ui/.env.local):
+# backend, từ root repo (cần AUTH_JWT_SECRET trong .env, UI đọc cùng file đó qua next.config.ts):
 docker compose up -d --wait && .venv/bin/harness-api   # http://localhost:8000 (API_HOST / API_PORT)
 .venv/bin/harness-user add --username an --email an@example.com --name "Nguyễn Văn An"   # hỏi mật khẩu; list | disable | enable
 ```
@@ -185,4 +184,4 @@ Cập nhật: `npx skills update -p`. Pack `clouds-f` đầy đủ ở `~/Downlo
 - Màu: `--success` (xanh lá) cho trạng thái tốt / đang mở; lỗi dùng `--destructive`, cảnh báo `--warning`, chưa kiểm `muted-foreground/40`. Không dùng màu Tailwind cứng (`amber-500`…). `SidebarGroupContent` có `ml-2.5` (đường kẻ nhóm) nên phải kèm `w-auto`, không thì `w-full` mặc định tràn 10px và góc phải item bị cắt. Đổi brand thì sửa token trong `globals.css`, không hardcode màu trong component.
 - Focus của ô nhập (input, textarea, select, input-group) và tab: viền xám than (`--ring`), không ring 3 px nhạt; chỉ hiện khi dùng bàn phím với tab (`focus-visible`); sửa tay trong các component shadcn đó.
 - Component shadcn đã sửa tay, không `shadcn add --overwrite` đè lên: `ui/command.tsx` (thanh cuộn hiện), `ui/command.tsx` + `ui/dropdown-menu.tsx` + `ui/select.tsx` (thêm `GlidePane` vẽ mục đang chọn), `ui/input.tsx`, `ui/textarea.tsx`, `ui/input-group.tsx` (focus viền đậm), `ui/select.tsx` (focus viền đậm; `alignItemWithTrigger` mặc định false để popup rơi xuống dưới trigger có fade + scale 0.9 trong 220 ms như spec animate-ui; mặc định true của shadcn tắt animation), `ui/collapsible.tsx` (animate chiều cao panel bằng `--collapsible-panel-height` + `data-starting-style` / `data-ending-style` của Base UI), `ui/sidebar.tsx` (item active: `bg-sidebar-primary/10` + `text-sidebar-primary` + semibold, tách khỏi hover), `ui/tabs.tsx` (`TabsList` tự render `TabsIndicator` làm nền trượt, trigger không tự tô nền / shadow khi active; viền focus xám than; `TabsContent` có animation vào theo hướng). Khi cần update từ upstream dùng `--diff` rồi merge tay.
-- `ui/node_modules`, `ui/.next`, `ui/.env*` đã ignore ở `.gitignore` root; không commit.
+- `ui/node_modules`, `ui/.next` đã ignore ở `.gitignore` root; không commit.
