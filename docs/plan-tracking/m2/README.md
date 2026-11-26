@@ -35,7 +35,7 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 | C.3 MCP | Thêm `mcp-order`, `mcp-knowledge`, phân quyền theo tool | Xong (4 server từ 2026-11-18); LLM chỉ thấy tool đọc của memory, tool ghi có log; docs đã khớp | Không còn | Xong |
 | C.3 A2A | Policy & Compliance Agent, QA/Evaluator Agent | Chủ ý không làm; `guard` + Jev đảm nhận vai policy | Chỉ ghi lý do khi bảo vệ | Bỏ |
 | C.4 Đánh giá | ≥ 40 kịch bản + customer simulator có mức kiên nhẫn giảm dần; thêm Calls-to-Close, Tool-Call Accuracy, Recall@k RAG, p50/p95, chi phí; LLM-judge có rubric, người chấm ≥ 20 mẫu | Calls-to-Close 1,9; Tool-Call Accuracy 91,0%; Recall@5 **94,9%** (25/11); chi phí ≈ 0,012–0,013 USD/cuộc; kiên nhẫn giảm dần chạy thật | Người chấm phiếu judge; simulator 3 seed | Cao |
-| C.5 Cải tiến | Ít nhất 2 cơ chế (thêm Reflection hoặc A/B test); ≥ 3 vòng + phân tích cải tiến gây hại; chống học nhầm "hứa đại", quay lui khi chỉ số tụt | 2 cơ chế: Knowledge Gap Loop, Reflection (25/11) với bước kiểm, người duyệt, cổng quay lui; 3 vòng trên `public` ([báo cáo](../../eval/reports/2026-11-25/c5-reflection.md)) | Người duyệt bài học; vòng chính thức trên `private_v2`; đo ≥ 3 lần mỗi vòng để qua dao động | Cao |
+| C.5 Cải tiến | Ít nhất 2 cơ chế (thêm Reflection hoặc A/B test); ≥ 3 vòng + phân tích cải tiến gây hại; chống học nhầm "hứa đại", quay lui khi chỉ số tụt | 2 cơ chế: Knowledge Gap Loop, Reflection (25/11) với bước kiểm, người duyệt, cổng quay lui; 3 vòng trên `public` + vòng 0 / 1 trên `private_v2` (26/11: 3 bài học làm TSR 85 → 80, cổng quay lui) ([báo cáo](../../eval/reports/2026-11-25/c5-reflection.md)) | Người duyệt bài học; chưa có bài học nào giúp agent tốt hơn; đo ≥ 3 lần mỗi vòng để qua dao động | Cao |
 | C.6 Sản phẩm | Copilot gợi ý câu trả lời cho nhân viên; cảnh báo khi agent sắp cam kết sai; dashboard chỉ số C.4 | Copilot + cảnh báo trước khi gửi xong 25/11 ([c6-copilot.md](c6-copilot.md)); dashboard có các số C.4 trừ judge κ | Judge κ lên dashboard (chờ người chấm phiếu) | Thấp |
 
 ## Checklist
@@ -74,8 +74,8 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 - [x] Recall restricted 20% → 80%: ghi mã chunk nội bộ đã chặn ([báo cáo 25/11](../../eval/reports/2026-11-25/c4-m2.md))
 
 ### 4. C.5 Cải tiến
-- [~] Vòng 0 / 1 chính thức trên `private_v2`: vòng 0 xong ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md)); vòng 1 chờ bài học được người duyệt
-- [~] 3 vòng + phân tích cải tiến gây hại: làm trên 30 kịch bản `public` ([báo cáo](../../eval/reports/2026-11-25/c5-reflection.md)); chưa có số trên `private_v2`, chưa bài học nào chứng minh có ích
+- [x] Vòng 0 / 1 trên `private_v2` (26/11, Jev bật, [báo cáo](../../eval/reports/2026-11-25/c5-reflection.md)): `lessons-set1` (3 bài, chưa người duyệt) làm TSR 85 → 80 (J047 không hẹn gọi lại, J062 không đọc tổng tiền), cổng quay lui
+- [~] 3 vòng + phân tích cải tiến gây hại: làm trên 30 kịch bản `public` ([báo cáo](../../eval/reports/2026-11-25/c5-reflection.md)); cộng một vòng trên `private_v2`; chưa bài học nào chứng minh có ích
 - [x] Cơ chế thứ hai: Reflection (25/11), tab "Bài học sau cuộc gọi"; 42 bài chờ người duyệt thật
 - [x] Luật chặn học nhầm "hứa đại" + ngưỡng quay lui khi chỉ số tụt (`reflection.py: check_lesson, tainted, gate`)
 

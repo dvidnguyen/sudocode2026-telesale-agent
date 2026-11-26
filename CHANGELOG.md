@@ -16,6 +16,12 @@
 
 ## [Unreleased]
 
+- Voice input on the server (`core/voice/frontend.py`, for calls from channels without a browser VAD): streaming DeepFilterNet3 + Silero VAD with a level gate, the browser's turn rules, raw and denoised audio per turn (ASR gets raw by default). Not wired into the gateway yet. Bench of denoisers × VADs on the team's audio mixed with DEMAND noise: `experiments/audio_frontend/`, report `docs/eval/reports/2026-11-26/audio-frontend-2026-11-26.md` (turns right in noise: 56% today → 75.5%).
+
+- Test Console: a voice call mode next to chat, on the CRM picker (no typing a phone number): an agent orb that moves with the voices, both sides' words below it, mic and barge-in controls. The call logic is shared with `/call`.
+
+- Test Console: a mic button in the chat box. Speech shows in the box while speaking (a phrase closes at each pause, the open one in grey), with a voice waveform under it; stop, check, then send.
+
 - Web UI: new look on every page, Apple style with liquid glass (pastel page, clear glass, light and dark). A glass pane glides to the picked item in menus, sidebar and lists. Inbox decluttered: three-line rows, floating chat bars, the Copilot switch in the composer, the picked row changes at the click. Dashboard rebuilt with animated charts (count-up, segmented outcomes, rings, calendar, day bars). The ⌘K palette has a capped height and scrolls.
 
 - Copilot: "Sửa giúp" fixes the sentence being typed from its alerts and four tone buttons rewrite that same sentence (`CallAgent.revise`, `POST /calls/{id}/copilot/revise`); quantity, payment, address, callback time and notes can be changed on the action card before approving; the card warns about an address that does not match what the customer just said; Dashboard shows how each staff member uses suggestions.

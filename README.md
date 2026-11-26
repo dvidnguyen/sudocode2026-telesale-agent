@@ -62,7 +62,7 @@ pnpm --dir ui dev
 
 Thử nhanh một cuộc qua UI → gateway → agent: `.venv/bin/python scripts/smoke_e2e.py`.
 
-**3.4 Server ** port 8000
+**3.4 Server**  port 8000
 
 ```bash
 .venv/bin/harness-api

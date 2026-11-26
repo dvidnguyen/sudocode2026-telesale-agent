@@ -32,6 +32,8 @@ dependencies = [
 dev = ["pytest>=8", "pytest-asyncio>=0.25"]
 # Local ASR (core/asr): Whisper large-v3-turbo / PhoWhisper via transformers + torch; jiwer for WER / CER.
 asr = ["faster-whisper>=1.1,<2", "av>=12", "transformers>=4.44", "torch>=2.4", "jiwer>=3"]
+# Server-side audio input (core/voice/frontend.py): DeepFilterNet3 + Silero VAD as ONNX, streaming resampling.
+voice-frontend = ["numpy>=1.26", "scipy>=1.11", "onnxruntime>=1.18"]
 
 [project.scripts]
 sim-sample = "simulator.generation.sample_run:main"

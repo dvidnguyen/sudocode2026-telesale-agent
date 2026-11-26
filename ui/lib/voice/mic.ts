@@ -44,13 +44,17 @@ export class MicVAD {
   private lastVoicedAt = 0
   private preroll: Float32Array[] = []
   private chunks: Float32Array[] = []
+  private closed = false
 
   constructor(private opts: MicOptions) {}
 
   async start() {
-    this.stream = await navigator.mediaDevices.getUserMedia({
+    this.closed = false
+    const stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
     })
+    if (this.closed) return stream.getTracks().forEach((t) => t.stop()) // stopped while the permission prompt was open
+    this.stream = stream
     this.ctx = new AudioContext()
     if (this.ctx.state === "suspended") await this.ctx.resume()
     this.frameLen = Math.round((this.ctx.sampleRate * FRAME_MS) / 1000)
@@ -67,7 +71,19 @@ export class MicVAD {
     this.node.connect(mute).connect(this.ctx.destination)
   }
 
+  /** The utterance still being spoken, as WAV (for a live transcript); null in a pause. */
+  peek(): Blob | null {
+    if (!this.speaking || this.silentMs >= 200 || !this.ctx) return null
+    return toWav(downsample(concat(this.chunks), this.ctx.sampleRate, TARGET_SR), TARGET_SR)
+  }
+
+  /** End the current utterance now, without waiting for the silence (call before `stop()`). */
+  flush() {
+    if (this.speaking) this.finish()
+  }
+
   stop() {
+    this.closed = true
     this.node?.disconnect()
     this.stream?.getTracks().forEach((t) => t.stop())
     void this.ctx?.close()

@@ -33,7 +33,7 @@ ui/
 │   ├── globals.css               Token shadcn + khối "Apple theme" (liquid glass, sáng và tối) ở cuối file. `--font-sans` khai ở đây: SF Pro của hệ thống rồi tới Geist
 │   ├── login/page.tsx            Đăng nhập (ngoài group (app), không sidebar). `?next=` chỉ nhận path cùng site; đọc searchParams trong <Suspense>
 │   ├── call/page.tsx             Trang khách "Gọi tổng đài" (ngoài group (app)): gọi voice (mic ↔ agent) hoặc nhắn tin = VoiceCallScreen (components/voice/), audio ở lib/voice/ (mic + VAD, player, API /voice/*). Thiết kế: ../docs/architecture/voice/voicestream/README.md
-│   ├── test-console/page.tsx     Site riêng cho tester (ngoài group (app)): ConsoleScreen = Thiết lập (kênh, khách CRM / số mới, LLM, ASR) · chat · Các bước / Memory / Call Brief. Spec `../docs/specs/test-console.md`, client `lib/console.ts`, API `gateway/console_routes.py`
+│   ├── test-console/page.tsx     Site riêng cho tester (ngoài group (app)): ConsoleScreen = Thiết lập (Chat | Gọi thoại, kênh, khách CRM / số mới, LLM, ASR) · chat hoặc VoiceStage (vòng tròn `components/voice/voice-orb.tsx`; xử lý cuộc gọi dùng chung `use-voice-call.ts` với /call) · Các bước / Memory / Call Brief. Spec `../docs/specs/test-console.md`, client `lib/console.ts`, API `gateway/console_routes.py`
 │   ├── api/auth/{login,logout,refresh}/route.ts  BFF: gọi gateway /auth/*, đặt / xoá cookie `access` + `refresh` (httpOnly, Lax). Browser không bao giờ thấy token
 │   └── (app)/                    Màn hình có sidebar. Trang khách (`/chat`, sau này) nằm ngoài group này
 │       ├── layout.tsx            SidebarProvider + AppSidebar + SidebarInset + AppHeader
@@ -67,7 +67,7 @@ ui/
 │   │                             NewCallDialog (SĐT / Zalo / FB + ngày gọi), EndCallSummary (ConsolidateResult: outcome, writes, summary_ok).
 │   │                             Header chat: trạng thái Đang mở / Xử lý xong, phụ trách, nút Nhận xử lý (PATCH /calls/{id}, cần đăng nhập), Xử lý xong (= end_call), ẩn / hiện panel phải.
 │   │                             Bố cục theo inbox AcoLeads (tham chiếu 2026-11-15): khách bên trái, bên mình bên phải, tên người gửi nhỏ trên bubble
-│   ├── chat/                     MessageList (bubble + dòng tên người gửi: Khách / Agent AI / Nhân sự · giờ · dấu đã gửi; con trỏ khi đang stream), Composer (Enter gửi, Shift+Enter xuống dòng, dòng gợi ý phím)
+│   ├── chat/                     MessageList (bubble + dòng tên người gửi: Khách / Agent AI / Nhân sự · giờ · dấu đã gửi; con trỏ khi đang stream), Composer (Enter gửi, Shift+Enter xuống dòng, dòng gợi ý phím; prop `voice` = nút mic, `voice-input.tsx`: nghỉ 0,5 s thì chốt một câu → ASR → chữ hiện ngay trong ô (đang nói thì chữ xám tạm), sóng giọng dưới ô, bấm mic lần nữa để dừng rồi gửi; đang bật ở Test Console)
 │   ├── brief/call-brief-panel.tsx  Map từng field của call_brief.schema.json theo thứ tự sale cần: cảnh báo cũ → câu mở đầu → việc nên làm → sản phẩm → facts → rào cản / câu hỏi → đơn → lần trước → không hỏi lại; field thiếu thì ẩn; profile_facts {value, observed_at, stale}
 │   ├── timeline/memory-timeline.tsx  episodes (mới nhất trước) + episode_events gộp theo session
 │   ├── trace/trace-screen.tsx    Bảng trace (shadcn table) từ GET /calls/{id}/trace, cột token · chi phí
