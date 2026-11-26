@@ -6,21 +6,66 @@ Mọi lệnh chạy từ thư mục gốc repo.
 
 ## 1. Yêu cầu
 
+Hệ điều hành đang hỗ trợ:
+
+- macOS chip Apple Silicon (M1 trở lên)
+- Linux x86_64
+- Windows x86_64
+
+Công cụ:
+
 - Python ≥ 3.11 và [uv](https://docs.astral.sh/uv/)
 - Docker (đang chạy), để bật Postgres (memory) và Qdrant (RAG)
-- Node ≥ 20 và pnpm (chỉ cho web UI)
+- Node ≥ 20.12 và pnpm (chỉ cho web UI)
 - Khoảng 5 GB ổ đĩa (venv + model BGE-M3 ~2,3 GB tự tải lần đầu). Voice thêm ~2 GB (ASR + TTS)
+
+<details>
+<summary>Windows</summary>
+
+Cài [Git for Windows](https://git-scm.com/download/win) và Docker Desktop. Chạy **mọi lệnh trong README bằng Git Bash** (không dùng PowerShell / CMD).
+
+</details>
+
+Mọi lệnh dùng cú pháp bash, giống nhau trên ba hệ điều hành; chỗ nào khác thì có menu xổ xuống ngay dưới lệnh.
 
 ## 2. Cài đặt và biến môi trường
 
 ```bash
 bash scripts/install.sh      # .venv, thư viện Python, .env từ .env.example, Docker, bảng memory
-uv pip install --python .venv/bin/python "FlagEmbedding>=1.3.5,<2" "qdrant-client>=1.15,<2" fastembed pyvi   # RAG
-pnpm --dir ui install        # web UI
-cp ui/.env.example ui/.env.local
 ```
 
-Điền `.env` (không commit, không dán key vào chat / PR):
+Bật venv (làm lại ở mỗi terminal mới):
+
+```bash
+source .venv/bin/activate
+```
+
+<details>
+<summary>Windows</summary>
+
+```bash
+source .venv/Scripts/activate
+```
+
+</details>
+
+Cài thư viện RAG và web UI:
+
+```bash
+uv pip install "FlagEmbedding>=1.3.5,<2" "qdrant-client>=1.15,<2" fastembed pyvi   # RAG
+pnpm --dir ui install        # web UI
+```
+
+Cấu hình nằm ở hai file ở thư mục gốc, không file nào được commit:
+
+| File | Chứa gì | Ai ghi |
+|---|---|---|
+| `.env` | Key và cài đặt của gateway, agent và web UI, giống nhau trên mọi hệ điều hành (mẫu `.env.example`) | Bạn |
+| `.env.voice` | Cài đặt voice theo máy: ASR, thiết bị, TTS, giọng | `scripts/setup_voice.sh` |
+
+Trùng biến thì thứ tự ưu tiên khi chạy gateway: biến đã export trong shell, rồi `.env.voice`, rồi `.env`.
+
+Điền `.env` (không dán key vào chat / PR):
 
 | Biến | Ghi chú |
 |---|---|
@@ -28,13 +73,17 @@ cp ui/.env.example ui/.env.local
 | `OPENAI_API_KEY` / `DEEPSEEK_API_KEY` | key của provider đang dùng; model đặt bằng `OPENAI_MODEL` (mẫu `gpt-4o-mini`) / `DEEPSEEK_MODEL` |
 | `OPENAI_MAX_OUTPUT_TOKENS` | mẫu `4000`; gpt-4o-mini tối đa 16384, đặt cao hơn thì agent chỉ xin lỗi |
 | `HARNESS_POSTGRES_URI` | giá trị mẫu khớp `compose.yaml` |
-| `AUTH_JWT_SECRET` | chỉ khi chạy web UI: `openssl rand -hex 32`, chép cùng giá trị sang `ui/.env.local` |
-| `TYPESAFE_API_KEY`, `HARNESS_JUDGE` | tuỳ chọn: guard lớp 2 (Jev); mặc định tắt |
-
-Mỗi biến một dòng, không viết comment cùng dòng với giá trị. Voice có file riêng `.env.voice` (mục 3.4). Kiểm tra đủ key và dịch vụ (không in key):
+| `AUTH_JWT_SECRET` | chỉ khi chạy web UI: tạo bằng lệnh dưới |
+| `TYPESAFE_API_KEY`, `HARNESS_JUDGE` | tuỳ chọn: guard lớp 2 (Jev). Mẫu đặt `on`; không có key thì đặt `off` |
 
 ```bash
-.venv/bin/python scripts/check_env.py --ping
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Mỗi biến một dòng, không viết comment cùng dòng với giá trị. Kiểm tra đủ key và dịch vụ (không in key):
+
+```bash
+python scripts/check_env.py --ping
 ```
 
 vLLM qua SSH tunnel, GPU Manager và các biến khác: [docs/commands.md](docs/commands.md).
@@ -45,13 +94,13 @@ vLLM qua SSH tunnel, GPU Manager và các biến khác: [docs/commands.md](docs/
 
 ```bash
 docker compose up -d --wait
-.venv/bin/python -m core.knowledge.sparse_colbert.impl.indexer
+python -m core.knowledge.sparse_colbert.impl.indexer
 ```
 
-**3.2 Call trên  terminal** (khách C001; gõ câu của khách, `/quit` để kết thúc và ghi memory): optional
+**3.2 Call trên terminal** (tuỳ chọn; khách C001; gõ câu của khách, `/quit` để kết thúc và ghi memory):
 
 ```bash
-.venv/bin/harness-chat --phone 0984726714
+harness-chat --phone 0984726714
 ```
 
 **3.3 Web UI** (UI ở :3000, mỗi cái một terminal; sửa `.env` thì restart gateway):
@@ -60,49 +109,70 @@ docker compose up -d --wait
 pnpm --dir ui dev
 ```
 
-Thử nhanh một cuộc qua UI → gateway → agent: `.venv/bin/python scripts/smoke_e2e.py`.
+Thử nhanh một cuộc qua UI → gateway → agent: `python scripts/smoke_e2e.py`.
 
-**3.4 Server**  port 8000
+**3.4 Server** port 8000:
 
 ```bash
-.venv/bin/harness-api
+harness-api
 ```
 
-**3.4 Gọi thoại (voice)**: cài một lần, rồi bật cả TTS, gateway, ASR và UI:
+**3.5 Gọi thoại (voice)**: cài một lần, rồi bật cả TTS, gateway, ASR và UI:
 
 ```bash
 bash scripts/setup_voice.sh --yes
 bash scripts/run_voice.sh
 ```
 
-Mở `http://localhost:3000/call` , nhập SĐT, bấm Gọi. Mọi profile (GPU NVIDIA, Mac, CPU) mặc định dùng Whisper large-v3-turbo kèm prompt theo domain (cấu hình ở `.env.voice`; máy CPU chạy chậm hơn). Test riêng ASR hoặc TTS, đo độ trễ, xử lý lỗi: [docs/architecture/voice/voicestream/README.md](docs/architecture/voice/voicestream/README.md).
+`setup_voice.sh` tự nhận máy và chọn cấu hình. Muốn chọn tay thì thêm `--profile`:
 
-**3.5 Test:**
+| Máy | `--profile` | ASR | TTS |
+|---|---|---|---|
+| macOS Apple Silicon | `mac` | GPU của Mac | CPU |
+| Linux / Windows có card NVIDIA | `gpu` | CUDA | CUDA |
+| Linux / Windows không có GPU | `cpu` (máy yếu: `cpu-low`) | CPU, chậm hơn | CPU |
+
+<details>
+<summary>Linux server có card NVIDIA, cài từ đầu</summary>
+
+Một script lo cả công cụ hệ thống, venv, torch CUDA, Docker và voice (thay cho `install.sh` + `setup_voice.sh`):
 
 ```bash
-.venv/bin/python -m pytest -q
-.venv/bin/ruff check .
+bash scripts/setup_gpu.sh
+```
+
+</details>
+
+`run_voice.sh` đã bật cả UI (:3000) và gateway (:8000): **bỏ qua mục 3.3 và 3.4**, nếu đang chạy thì tắt trước để không trùng cổng (script có thể báo sẵn sàng trong khi bạn đang dùng tiến trình cũ). Vẫn cần `docker compose up -d --wait` (mục 3.1).
+
+Mở `http://localhost:3000/call` , nhập SĐT, bấm Gọi. Mọi profile (GPU NVIDIA, Mac, CPU) mặc định dùng Whisper large-v3-turbo kèm prompt theo domain (cấu hình ở `.env.voice`; máy CPU chạy chậm hơn). Test riêng ASR hoặc TTS, đo độ trễ, xử lý lỗi: [docs/architecture/voice/voicestream/README.md](docs/architecture/voice/voicestream/README.md).
+
+**3.6 Test:**
+
+```bash
+python -m pytest -q
+ruff check .
 ```
 
 ## 4. Chạy theo yêu cầu của BTC
 
-Cần `.env` có provider + key, Postgres đang chạy; RAG tự bật khi có Qdrant + index (`--rag none` để tắt). Mỗi kịch bản chạy trên một schema Postgres riêng rồi xoá.
+Đã bật venv (mục 2). Cần `.env` có provider + key, Postgres đang chạy; RAG tự bật khi có Qdrant + index (`--rag none` để tắt). Mỗi kịch bản chạy trên một schema Postgres riêng rồi xoá.
 
 ```bash
 # 1. Chạy kịch bản ở hai cấu hình (có và không bộ nhớ), ra trace JSONL
-.venv/bin/python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config full --out runs/full.jsonl
-.venv/bin/python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config baseline_no_memory --out runs/baseline.jsonl
+python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config full --out runs/full.jsonl
+python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config baseline_no_memory --out runs/baseline.jsonl
 
 # 2. Chấm bằng script BTC (số chính thức)
-.venv/bin/python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --trace runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json
+python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --trace runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json
 
 # Hoặc chấm và in bảng A.6 kèm ngưỡng M1, số đo thêm, danh sách ca sai
-.venv/bin/python -m eval.runners.score --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --full runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json
+python -m eval.runners.score --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --full runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json
 ```
 
 - **Chạy một vài kịch bản**: thêm `--only J093,J094`. Muốn chạy tập khác thì đổi `--scenarios` (ví dụ `eval/testsets/public`, tập team sửa lỗi; các tập và vai trò của chúng ở [docs/eval/how-to-run.md](docs/eval/how-to-run.md)).
 - **Latency hợp lệ** cần `--parallel 1`; lượt chốt cuộc BTC thêm từ 11/2026 tắt bằng `--no-closing-turn`.
-- **Audio private / D01–D04**: `PYTHONPATH=. .venv/bin/python -m eval.runners.asr_hypotheses --asr-dir <thư mục có audio/ và ground_truth.json>` ghi `hypotheses.json`, rồi thêm `--asr <thư mục>` vào lệnh `reference_eval.py` ở trên (cần `bash scripts/setup_voice.sh --yes` để có ASR).
+- **Audio private / D01–D04**: `PYTHONPATH=. python -m eval.runners.asr_hypotheses --asr-dir <thư mục có audio/ và ground_truth.json>` ghi `hypotheses.json`, rồi thêm `--asr <thư mục>` vào lệnh `reference_eval.py` ở trên (cần `bash scripts/setup_voice.sh --yes` để có ASR).
 - **Bộ test ASR** (202 WAV, ~1 GB, không nằm trong git): `bash scripts/download_asr_audio.sh`; chạy và chấm ASR: `python -m eval.runners.run_asr`, `score_asr` (xem [docs/architecture/voice/asr-benchmark.md](docs/architecture/voice/asr-benchmark.md)).
 - Giao thức đo (tập nào dùng để làm gì, quy tắc báo số): [docs/eval/protocol.md](docs/eval/protocol.md). Kết quả từng lượt: [docs/eval/reports/](docs/eval/reports/).
 

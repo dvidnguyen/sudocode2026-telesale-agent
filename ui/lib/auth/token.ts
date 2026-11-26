@@ -17,7 +17,7 @@ export type VerifyResult =
 
 function secret() {
   const value = process.env.AUTH_JWT_SECRET
-  if (!value || value.length < 32) throw new Error("AUTH_JWT_SECRET missing in ui/.env.local (32+ chars)")
+  if (!value || value.length < 32) throw new Error("AUTH_JWT_SECRET missing in the root .env (32+ chars)")
   return new TextEncoder().encode(value)
 }
 

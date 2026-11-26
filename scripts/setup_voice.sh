@@ -20,7 +20,8 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-ROOT="$(pwd)"
+export PYTHONUTF8=1  # Windows: Vietnamese output in pipes and log files
+ROOT="$(pwd -W 2>/dev/null || pwd)"  # Git Bash: C:/... form, readable by Windows Python
 
 PROFILE=auto
 ASR=""; ASR_MODEL=""; ASR_BACKEND_IN=""; DEVICE=""; TTS=""; TTS_BACKEND=""; PRECISION=""
@@ -168,7 +169,7 @@ if [ -n "$ASR_MODEL" ]; then
     "") case "$ASR_MODEL" in *turbo*) BACKEND=whisper_turbo ;; *) BACKEND=phowhisper ;; esac ;;
     *) echo "--asr-backend không hợp lệ: $ASR_BACKEND_IN" >&2; exit 2 ;;
   esac
-  if [ -d "$ASR_MODEL" ]; then REPO=""; ASR_PATH="$(cd "$ASR_MODEL" && pwd)"
+  if [ -d "$ASR_MODEL" ]; then REPO=""; ASR_PATH="$(cd "$ASR_MODEL" && { pwd -W 2>/dev/null || pwd; })"
   else REPO="$ASR_MODEL"; DIR="$(basename "$ASR_MODEL")"; fi
   ASR_LABEL="$ASR_MODEL"; ASR_FLAG="--asr-model $ASR_MODEL --asr-backend $BACKEND"
 else
@@ -206,6 +207,14 @@ mkdir -p "$VOICE_DIR/asr"
 echo "== 1/5 Thư viện ASR vào .venv (torch, transformers, faster-whisper, av)"
 if command -v uv >/dev/null 2>&1; then uv pip install --python "$PY" -e '.[asr]'; else "$PY" -m pip install -e '.[asr]'; fi
 
+# PyPI torch on Windows is CPU only: take the CUDA build for the gpu profile.
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*)
+  if [ "$PROFILE" = gpu ] && [ "$DEVICE" != cpu ] && ! "$PY" -c 'import sys, torch; sys.exit(not torch.cuda.is_available())'; then
+    command -v uv >/dev/null 2>&1 || { echo "Cần uv để cài torch CUDA trên Windows" >&2; exit 1; }
+    uv pip install --python "$PY" --reinstall-package torch torch --index-url https://download.pytorch.org/whl/cu128
+  fi ;;
+esac
+
 echo "== 2/5 Model ASR ${REPO:-thư mục local} → $ASR_PATH"
 if [ -z "$REPO" ] || [ -e "$ASR_PATH/config.json" ]; then
   echo "đã có, bỏ qua"
@@ -222,8 +231,11 @@ if [ "$TTS" = vieneu ]; then
   if [ "$TTS_BACKEND" = pytorch ]; then (cd "$VIENEU_DIR" && uv sync --extra cuda); else (cd "$VIENEU_DIR" && uv sync); fi
 
   echo "== 4/5 Tải trước model TTS (khởi động server một lần rồi tắt)"
+  # VieNeu venv python: .venv/Scripts on Windows (Git Bash), .venv/bin on macOS/Linux.
+  VIENEU_PY="$VIENEU_DIR/.venv/bin/python"
+  [ -x "$VIENEU_PY" ] || VIENEU_PY="$VIENEU_DIR/.venv/Scripts/python.exe"
   PORT=8019 HOST=127.0.0.1 VIENEU_BACKEND="$TTS_BACKEND" VIENEU_PRECISION="$PRECISION" \
-    "$VIENEU_DIR/.venv/bin/python" -m apps.openai_speech >"$VOICE_DIR/tts-setup.log" 2>&1 &
+    "$VIENEU_PY" -m apps.openai_speech >"$VOICE_DIR/tts-setup.log" 2>&1 &
   TTS_PID=$!
   ok=0
   for _ in $(seq 1 300); do
@@ -244,7 +256,7 @@ if [ "$WITH_UI" = 1 ]; then
   if command -v pnpm >/dev/null 2>&1; then pnpm --dir ui install; else echo "Chưa có pnpm: bỏ qua UI (README mục Cài đặt)"; fi
 fi
 
-case "$ASR_PATH" in /*) ASR_ABS="$ASR_PATH" ;; *) ASR_ABS="$ROOT/$ASR_PATH" ;; esac
+case "$ASR_PATH" in /*|[A-Za-z]:/*) ASR_ABS="$ASR_PATH" ;; *) ASR_ABS="$ROOT/$ASR_PATH" ;; esac
 cat > .env.voice <<EOF
 # Written by scripts/setup_voice.sh $(date +%Y-%m-%d). Same setup again: $CMD
 # Read by scripts/run_voice.sh on top of .env. Machine-specific, not committed.

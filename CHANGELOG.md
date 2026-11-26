@@ -16,6 +16,8 @@
 
 ## [Unreleased]
 
+- Setup on macOS Apple Silicon, Linux and Windows (Git Bash): voice scripts find `.venv/bin` or `.venv/Scripts`, set UTF-8, write Windows-readable paths and install CUDA torch on Windows with the `gpu` profile; `.gitattributes` keeps `*.sh` in LF. `.env.example` is regrouped (dead variables removed, machine voice settings only in `.env.voice`), and `harness-api` now reads `.env.voice` before `.env`. The web UI reads `API_URL` / `AUTH_JWT_SECRET` / `AUTH_REQUIRED` from the root `.env` (`ui/.env.local` and `ui/.env.example` removed). README lists the supported OS and uses one command set with per-OS dropdowns.
+
 - Voice input on the server (`core/voice/frontend.py`, for calls from channels without a browser VAD): streaming DeepFilterNet3 + Silero VAD with a level gate, the browser's turn rules, raw and denoised audio per turn (ASR gets raw by default). Not wired into the gateway yet. Bench of denoisers × VADs on the team's audio mixed with DEMAND noise: `experiments/audio_frontend/`, report `docs/eval/reports/2026-11-26/audio-frontend-2026-11-26.md` (turns right in noise: 56% today → 75.5%).
 
 - Test Console: a voice call mode next to chat, on the CRM picker (no typing a phone number): an agent orb that moves with the voices, both sides' words below it, mic and barge-in controls. The call logic is shared with `/call`.

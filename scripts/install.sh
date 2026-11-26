@@ -7,6 +7,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+export PYTHONUTF8=1  # Windows: Vietnamese output in pipes and log files
 
 WITH_DB=1
 WITH_TEST=0

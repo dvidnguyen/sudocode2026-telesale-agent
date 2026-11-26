@@ -226,6 +226,7 @@ def main() -> None:
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
     import uvicorn
+    load_env_file(".env.voice")  # machine voice settings win over .env; shell variables win over both
     load_env_file()
     loop_factory = asyncio.SelectorEventLoop if sys.platform == "win32" else "auto"
     uvicorn.run(
