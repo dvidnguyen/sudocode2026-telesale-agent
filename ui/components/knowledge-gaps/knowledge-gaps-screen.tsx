@@ -4,11 +4,12 @@ import * as React from "react"
 import { RefreshCw } from "lucide-react"
 
 import { CandidatesTab } from "@/components/knowledge-gaps/candidates-tab"
+import { LessonsTab } from "@/components/knowledge-gaps/lessons-tab"
 import { QaTicketsTab } from "@/components/knowledge-gaps/qa-tickets-tab"
 import { RegressionTab } from "@/components/knowledge-gaps/regression-tab"
 import { RoundsTab } from "@/components/knowledge-gaps/rounds-tab"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Tile } from "@/components/dashboard/tile"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -27,18 +28,6 @@ type Data = {
   regressions: C5RegressionCase[]
   rounds: C5RoundsResponse
   qa: { tickets: QaTicket[]; summary: QaTicketSummary }
-}
-
-function Tile({ label, value, hint }: { label: string; value: React.ReactNode; hint?: React.ReactNode }) {
-  return (
-    <Card size="sm">
-      <CardHeader>
-        <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-2xl tabular-nums">{value}</CardTitle>
-      </CardHeader>
-      {hint ? <CardContent className="text-xs text-muted-foreground">{hint}</CardContent> : null}
-    </Card>
-  )
 }
 
 export function KnowledgeGapsScreen() {
@@ -78,10 +67,10 @@ export function KnowledgeGapsScreen() {
 
   return (
     <ScrollArea className="min-h-0 min-w-0 flex-1">
-      <div className="mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-4 p-4">
+      <div className="flex w-full min-w-0 flex-col gap-4 p-4 pt-1">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h1 className="text-xl font-semibold tracking-tight">Quản lý Kiến thức &amp; Chất lượng tư vấn</h1>
+            <h1 className="font-semibold tracking-tight">Quản lý Kiến thức &amp; Chất lượng tư vấn</h1>
             <p className="mt-0.5 text-sm text-muted-foreground">
               Theo dõi các câu hỏi khách còn thiếu thông tin và rà soát những tình huống trợ lý trả lời chưa trọn vẹn.
             </p>
@@ -118,7 +107,7 @@ export function KnowledgeGapsScreen() {
           </div>
         ) : (
           <>
-            <div className="grid gap-3 md:grid-cols-4">
+            <div className="stagger grid gap-4 md:grid-cols-4">
               <Tile
                 label="Cần xem xét"
                 value={data.summary.gaps.pending}
@@ -149,6 +138,7 @@ export function KnowledgeGapsScreen() {
                 <TabsTrigger value="qa">Phiếu kiểm tra chất lượng ({data.qa.summary.total})</TabsTrigger>
                 <TabsTrigger value="regression">Kiểm chứng câu trả lời ({data.regressions.length})</TabsTrigger>
                 <TabsTrigger value="rounds">Kết quả đối chứng ({data.rounds.rounds.length})</TabsTrigger>
+                <TabsTrigger value="lessons">Bài học sau cuộc gọi</TabsTrigger>
               </TabsList>
               <TabsContent value="candidates" className="min-w-0">
                 <CandidatesTab
@@ -176,6 +166,9 @@ export function KnowledgeGapsScreen() {
               </TabsContent>
               <TabsContent value="rounds" className="min-w-0">
                 <RoundsTab data={data.rounds} />
+              </TabsContent>
+              <TabsContent value="lessons">
+                <LessonsTab />
               </TabsContent>
             </Tabs>
           </>

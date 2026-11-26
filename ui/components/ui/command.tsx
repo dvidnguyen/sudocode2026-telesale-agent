@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "cn"
+import { GlidePane } from "@/components/glass/glide-pane"
 
 import {
   Dialog,
@@ -91,17 +92,21 @@ function CommandInput({
 
 function CommandList({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.List>) {
   return (
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        "no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
+        "relative isolate max-h-72 [scrollbar-width:thin] scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
         className
       )}
       {...props}
-    />
+    >
+      {children}
+      <GlidePane selector='[data-slot="command-item"][data-selected="true"]' />
+    </CommandPrimitive.List>
   )
 }
 

@@ -8,6 +8,8 @@ export class PcmPlayer {
   private endsAt = 0 // performance.now() when the last scheduled chunk ends
   private idleTimer: number | null = null
   private sources = new Set<AudioBufferSourceNode>()
+  private meter: AnalyserNode | null = null
+  private frame = new Float32Array(1024)
 
   constructor(private onIdle?: () => void, private onStart?: () => void) {}
 
@@ -32,7 +34,12 @@ export class PcmPlayer {
     for (let i = 0; i < pcm.length; i++) data[i] = pcm[i] / 0x8000
     const src = ctx.createBufferSource()
     src.buffer = buffer
-    src.connect(ctx.destination)
+    if (!this.meter) {
+      this.meter = ctx.createAnalyser()
+      this.meter.fftSize = this.frame.length
+      this.meter.connect(ctx.destination)
+    }
+    src.connect(this.meter)
     src.onended = () => this.sources.delete(src)
     const wasPlaying = this.playing
     const startAt = Math.max(ctx.currentTime + 0.03, this.nextAt)
@@ -56,6 +63,20 @@ export class PcmPlayer {
     }, Math.max(0, this.endsAt - performance.now()) + 20)
   }
 
+  /** 0..1 loudness of what is playing right now. */
+  level() {
+    if (!this.meter || !this.playing) return 0
+    this.meter.getFloatTimeDomainData(this.frame)
+    let sum = 0
+    for (const s of this.frame) sum += s * s
+    return Math.min(1, Math.sqrt(sum / this.frame.length) / 0.2)
+  }
+
+  /** performance.now() when the last scheduled chunk ends. */
+  get until() {
+    return this.endsAt
+  }
+
   stop() {
     for (const s of this.sources) s.stop()
     this.sources.clear()
@@ -68,6 +89,6 @@ export class PcmPlayer {
   close() {
     this.stop()
     void this.ctx?.close()
-    this.ctx = null
+    this.ctx = this.meter = null
   }
 }

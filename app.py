@@ -15,6 +15,8 @@ customer gave is moved into the PII vault and replaced by `[ADDRESS_n]` in the s
 Business systems and memory are reached through MCP (`core/mcp`): `mcp` holds the sessions to
 `mcp-catalog` (tools, CRM lookup, brief freshness) and, when present, `mcp-memory` (`MemoryProxy`; otherwise
 long-term memory is `db.long_term_memory` directly). Without `mcp`, an in-process catalog server is used.
+Copilot (C.6, core/agent/copilot.py): `suggest` / `rewrite` / `decide` draft a reply without sending it, `revise` edits
+the sentence being typed, `send_reply` stores what the staff member sent; write tools wait for approval. A second graph over the same checkpointer.
 Injectable: `model`, `tools`, `decider`, `retriever`, `extractor`, `observer`, `mcp` (tests use fake models,
 `FakeDecider` and the in-process server; no RAG and rules-only observe by default).
 """
@@ -26,18 +28,20 @@ import logging
 import re
 import time
 from collections.abc import Callable, Sequence
+from contextlib import asynccontextmanager
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, RemoveMessage
 from langchain_core.tools import BaseTool
 from langgraph.graph import START
+from langgraph.types import Command
 
 from config.env import optional_env
 from core.identity import resolve
 from core.identity.decide import Decider, questions_for
 from core.identity.evidence import asking_due, mark_asked
 from core.identity.extract import phones_in
-from core.agent import guard, pii
+from core.agent import copilot, guard, pii
 from core.agent.context import CallContext
 from core.agent.graph import build_graph
 from core.agent.judge import Judge, verify_state
@@ -64,6 +68,8 @@ from langsmith import get_current_run_tree
 HANDOFF_REASONS = ("cau_hoi_y_te", "ngoai_pham_vi_tai_lieu", "khach_yeu_cau_gap_nguoi", "khieu_nai_nghiem_trong",
                    "loi_he_thong", "khach_mat_kien_nhan", "khac")
 log = logging.getLogger(__name__)
+COPILOT_HINT = "## Sửa câu trả lời\n- Nhân viên muốn viết lại câu vừa soạn: {hint}. Giữ đúng số liệu và chính sách đã tra."
+REVISE_TIMEOUT_S = 12
 # End of a sentence: . ? ! … followed by whitespace, or a newline. A dot inside "4.401.000đ" is not one, and a
 # final dot is only confirmed when the next chunk starts with a space (the turn's last sentence is sent at the end).
 SENTENCE_END_RX = re.compile(r"[.?!…](?=\s)|\n")
@@ -89,6 +95,27 @@ def after_opener(text: str) -> str:
     rest = OPENER_RX.sub("", text, count=1)
     first = rest.split(" ", 1)[0]
     return first.lower() + rest[len(first):] if first.lower() in LOWER_AFTER_OPENER else rest
+
+
+INTERRUPTED = "(khách ngắt lời)"
+
+
+def heard_prefix(full: str, heard: str) -> str:
+    """The longest word prefix of `full` that also starts `heard`'s words (spacing and case do not matter)."""
+    words, said = full.split(), heard.split()
+    n = 0
+    while n < min(len(words), len(said)) and words[n].strip(".,!?…").lower() == said[n].strip(".,!?…").lower():
+        n += 1
+    return " ".join(words[:n])
+
+
+class CopilotError(RuntimeError):
+    """A copilot step that does not fit the call's state. `code`: busy | draft_pending | no_open_turn | not_an_action |
+    no_draft | bad_edit | nothing_to_fix | edit_failed. `message`: what the staff member reads, when the code is not enough."""
+
+    def __init__(self, code: str, message: str = ""):
+        super().__init__(code)
+        self.code, self.message = code, message
 
 
 class CallAgent:
@@ -124,10 +151,11 @@ class CallAgent:
         # callbacks: Google Calendar hooks (gateway only, `core.integrations.calendar_sync.CallbackHooks`); None in eval
         tools = list(tools) if tools is not None else build_tools(self.mcp, memory=with_memory_server and memory_enabled,
                                                                   callbacks=callbacks)
-        self.graph = build_graph(
-            model=model, tools=tools, checkpointer=db.checkpointer, crm=self.crm, decider=decider,
-            retriever=retriever, brief_tools=self.btc_tools, client=self.mcp, judge=self._judge,
-        )
+        parts = dict(model=model, tools=tools, checkpointer=db.checkpointer, crm=self.crm, decider=decider,
+                     retriever=retriever, brief_tools=self.btc_tools, client=self.mcp, judge=self._judge)
+        self.graph = build_graph(**parts)
+        self._copilot_parts, self._copilot_graph = parts, None  # built on the first copilot turn
+        self._copilot_busy: set[str] = set()  # sessions with a copilot step running
         # baseline_no_memory: no long-term memory in the context; graph and state are unchanged.
         memory = MemoryProxy(self.mcp) if with_memory_server else db.long_term_memory
         self.context = CallContext(long_term_memory=memory if memory_enabled else None)
@@ -468,6 +496,210 @@ class CallAgent:
         await self.graph.aupdate_state(config, {"messages": [*drop, reply], "guard_note": ""}, as_node="guard")
         return reply.text
 
+    async def cut_reply(self, session_id: str, heard: str) -> str:
+        """The customer interrupted: keep only the part of the last reply they heard (voice barge-in). Nothing heard →
+        a short marker, so the history never claims they were told something. The observe step runs again on the cut
+        text, so questions, claims and facts used match what was heard. Returns the stored text."""
+        await self._join(session_id)
+        values = await self._values(session_id)
+        last = (values.get("messages") or [None])[-1]
+        if not isinstance(last, AIMessage) or last.tool_calls or copilot.is_draft(last):
+            return ""
+        full = pii.speak(last.text, values.get("pii"))
+        keep = heard_prefix(full, heard)
+        if keep == full.strip():
+            return last.text  # heard it all: nothing was interrupted
+        text, _ = pii.redact(keep, values.get("pii"))
+        stored = f"{text} {INTERRUPTED}" if text else INTERRUPTED
+        meta = {**last.response_metadata, "interrupted": True}
+        config = self._config(session_id)
+        await self.graph.aupdate_state(config, {"messages": [last.model_copy(update={"content": stored, "response_metadata": meta})]},
+                                       as_node="guard")
+        self._pending[session_id] = asyncio.create_task(self._observe(config, await self._values(session_id)))
+        return stored
+
+    # --- copilot (C.6): the agent drafts, a staff member sends (core/agent/copilot.py) -------------------------------
+
+    @property
+    def copilot_graph(self):
+        """The call graph with the `confirm` node; same checkpointer and threads as `graph`."""
+        if self._copilot_graph is None:
+            self._copilot_graph = build_graph(**self._copilot_parts, copilot=True)
+        return self._copilot_graph
+
+    async def _values(self, session_id: str) -> dict:
+        return (await self.graph.aget_state(self._config(session_id))).values
+
+    @asynccontextmanager
+    async def _copilot_step(self, session_id: str):
+        if session_id in self._copilot_busy:
+            raise CopilotError("busy")
+        self._copilot_busy.add(session_id)
+        try:
+            yield
+        finally:
+            self._copilot_busy.discard(session_id)
+
+    async def pending(self, session_id: str) -> dict | None:
+        """The open copilot turn: a draft reply, a write tool to approve, or nothing drafted (`copilot.pending_of`)."""
+        return copilot.pending_of(await self._values(session_id))
+
+    async def suggest(self, session_id: str, text: str) -> dict:
+        """Run one customer turn up to a draft reply or a write tool to approve; nothing reaches the customer."""
+        async with self._copilot_step(session_id):
+            await self._join(session_id)
+            state = await self._values(session_id)
+            if copilot.pending_of(state):
+                raise CopilotError("draft_pending")
+            masked, vault = pii.redact(normalize_text(text), state.get("pii"))
+            return await self._draft(session_id, {"messages": [HumanMessage(masked)], "pii": vault})
+
+    async def decide(self, session_id: str, approve: bool, reason: str = "",
+                     edits: dict[str, dict[str, str]] | None = None) -> dict:
+        """Approve or refuse the paused write tool; the turn goes on to the next draft (or the next paused tool).
+        `edits` {call id: {argument: value}}: what the staff member changed on the card before approving."""
+        async with self._copilot_step(session_id):
+            state = await self._values(session_id)
+            view = copilot.pending_of(state) or {}
+            if view.get("kind") != "action":
+                raise CopilotError("not_an_action")
+            try:
+                changed = copilot.read_edits(view, edits or {}, state.get("pii"), state.get("on")) if approve else {}
+            except ValueError as exc:
+                raise CopilotError("bad_edit", str(exc)) from exc
+            return await self._draft(session_id, Command(resume={"approve": approve, "reason": reason, "edits": changed}))
+
+    async def revise(self, session_id: str, text: str, hint: str = "") -> dict:
+        """Edit the sentence the staff member is typing: no `hint` → fix what `check_reply` finds wrong with it, else only
+        change its tone. One model call without tools (a second one when the first did not hold); the open turn, its draft
+        and the history stay as they are. Returns {"text", "findings"} of the edited sentence."""
+        async with self._copilot_step(session_id):
+            values = await self._values(session_id)
+            if copilot.pending_of(values) is None:
+                raise CopilotError("no_open_turn")
+            findings = self._check_reply(text, values)
+            if not hint and not findings:
+                raise CopilotError("nothing_to_fix")
+            masked, vault = pii.redact(guard.mask_output(text.strip()), values.get("pii"))
+            history = copilot.before_reply(values.get("messages", []))
+            model = (self._copilot_parts["model"] or build_model()).with_config(tags=["reply"], callbacks=[self._meter(session_id)])
+            had = {f["kind"] for f in findings if f["severity"] == "error"}
+            who = values.get("customer") or {}
+            name = " ".join([who.get("honorific") or "", *(who.get("name") or "").split()[-1:]]).strip()
+            todo, retry, best = ([] if hint else findings), "", None
+            for _ in range(2):
+                prompt = copilot.revise_messages(masked, history, self._docs_text(values), todo, hint, retry, name)
+                try:
+                    reply = await asyncio.wait_for(model.ainvoke(prompt), REVISE_TIMEOUT_S)
+                except Exception as exc:
+                    log.warning("copilot revise failed: %s", type(exc).__name__)
+                    break
+                said = pii.speak(reply.text.strip().strip('"“”'), vault)
+                for token, value in vault.items():  # a phone the staff member typed goes back as typed
+                    said = said if token in text else said.replace(token, value)
+                said = guard.mask_output(said).strip()
+                if not said:
+                    continue
+                found = self._check_reply(said, values)
+                if hint:
+                    new = {f["kind"] for f in found if f["severity"] == "error"} - had
+                    if not new and copilot.kept_numbers(text, said):
+                        return {"text": said, "findings": found}
+                    retry = "câu sửa phải giữ đúng mọi con số của câu cũ và không hứa thêm điều gì."
+                    continue
+                if best is None or len(found) < len(best["findings"]):
+                    best = {"text": said, "findings": found}
+                if not found:
+                    return best
+                todo, retry = found, f"câu \"{pii.redact(said, vault)[0]}\" vẫn sai như trên."
+            if best is None or len(best["findings"]) >= len(findings):
+                raise CopilotError("edit_failed")
+            return best
+
+    async def rewrite(self, session_id: str, hint: str) -> dict:
+        """Another draft for the same turn, written with the staff member's hint (or again after a failed draft)."""
+        async with self._copilot_step(session_id):
+            state = await self._values(session_id)
+            kind = (copilot.pending_of(state) or {}).get("kind")
+            if kind not in ("reply", "empty"):
+                raise CopilotError("no_draft" if kind else "no_open_turn")
+            drop = [RemoveMessage(id=state["messages"][-1].id)] if kind == "reply" else []
+            # as the guard node with a note: the graph goes on at `agent`, like a guard regeneration
+            await self.copilot_graph.aupdate_state(self._config(session_id), {
+                "messages": drop, "guard_note": COPILOT_HINT.format(hint=hint.strip() or "viết lại cho tự nhiên hơn"),
+            }, as_node="guard")
+            return await self._draft(session_id, None)
+
+    async def _draft(self, session_id: str, entry) -> dict:
+        """Run the copilot graph from `entry` and mark the reply it ends on as pending. A failed run leaves the open
+        turn without a draft: the staff member writes it."""
+        config = self._config(session_id)
+        error = None
+        try:
+            await self.copilot_graph.ainvoke(entry, {**config, "callbacks": [self._meter(session_id)]}, context=self.context)
+        except Exception as exc:
+            log.warning("copilot draft failed: %s", type(exc).__name__)
+            error = type(exc).__name__
+        messages = (await self._values(session_id)).get("messages", [])
+        last = messages[-1] if messages else None
+        if error and isinstance(last, AIMessage):  # a half-done step: no draft, the turn stays open
+            await self.copilot_graph.aupdate_state(config, {"messages": [RemoveMessage(id=last.id)], "guard_note": ""}, as_node="guard")
+        elif isinstance(last, AIMessage) and not last.tool_calls:
+            meta = {**last.response_metadata, **copilot.PENDING}
+            await self.copilot_graph.aupdate_state(config, {"messages": [last.model_copy(update={"response_metadata": meta})]},
+                                                   as_node="guard")
+        return {**((await self.pending(session_id)) or {}), "error": error}
+
+    async def check_reply(self, session_id: str, text: str) -> list[dict]:
+        """Guard and policy findings of `text` as the reply of the open turn (`copilot.findings_of`); no model call."""
+        return self._check_reply(text, await self._values(session_id))
+
+    @staticmethod
+    def _docs_text(values: dict) -> str:
+        return docs_block(values.get("docs") or []) + "\n" + (values.get("version_note") or "")
+
+    @classmethod
+    def _check_reply(cls, text: str, values: dict) -> list[dict]:
+        return copilot.findings_of(text, copilot.before_reply(values.get("messages", [])), values.get("brief") or {},
+                                   cls._docs_text(values), values.get("on"))
+
+    async def send_reply(self, session_id: str, text: str, author: str | None = None) -> dict:
+        """Close the open turn with what the staff member sends: the draft as it is, edited, or their own words.
+        Returns {"text" (what the customer gets), "suggested", "edited"}. The observe step runs on the sent text."""
+        async with self._copilot_step(session_id):
+            config = self._config(session_id)
+            values = await self._values(session_id)
+            view = copilot.pending_of(values)
+            if view is None:
+                raise CopilotError("no_open_turn")
+            messages = values["messages"]
+            said = guard.mask_output(text.strip())
+            edited = said != guard.mask_output(view["text"]).strip()
+            stored, vault = pii.redact(said, values.get("pii"))
+            meta = {"copilot": "sent", **({"author": copilot.STAFF, "staff": author} if edited else {})}
+            last = messages[-1]
+            changes: list = list(copilot.quiet_tool_messages(turn_messages(copilot.before_reply(messages))[1]))
+            if view["kind"] == "reply":
+                changes.append(AIMessage(stored, id=last.id, response_metadata=meta,
+                                         usage_metadata=last.usage_metadata))
+            else:
+                if view["kind"] == "action":  # their own words instead of the proposed action
+                    changes.append(RemoveMessage(id=last.id))
+                changes.append(AIMessage(stored, response_metadata=meta))
+            await self.copilot_graph.aupdate_state(config, {"messages": changes, "pii": vault, "guard_note": ""}, as_node="guard")
+            values = await self._values(session_id)
+            self.stream_stats.pop(session_id, None)  # no TTFT: nothing was streamed to the customer
+            self._raise_issues(session_id, view["customer_text"], said, values)
+            self._pending[session_id] = asyncio.create_task(self._observe(config, values))
+            return {"text": said, "suggested": view["text"], "edited": edited}
+
+    async def _drop_draft(self, session_id: str) -> None:
+        """Remove an unsent draft (or an unapproved tool call) before the call ends; run tools keep their results."""
+        messages = (await self._values(session_id)).get("messages") or []
+        if messages and copilot.is_draft(messages[-1]):
+            await self.copilot_graph.aupdate_state(self._config(session_id), {
+                "messages": [RemoveMessage(id=messages[-1].id)], "guard_note": ""}, as_node="guard")
+
     async def end_call(self, session_id: str) -> ConsolidateResult:
         """Close a call: write it into long-term memory. The call state is kept in the checkpoint.
 
@@ -476,6 +708,7 @@ class CallAgent:
         `result.writes` is the BTC `memory_writes` list of the call.
         """
         await self._join(session_id)
+        await self._drop_draft(session_id)
         memory = self.context.long_term_memory
         values = (await self.graph.aget_state(self._config(session_id))).values
         if not memory or not values.get("customer"):

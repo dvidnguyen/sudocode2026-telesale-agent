@@ -52,8 +52,13 @@ EVENT_TYPES = (
     "handoff",
     "identity_confirmed",
     "data_deletion_requested",
+    "objection",  # {"type", "text", "handling", "resolved"}: what the customer objected to and how the agent answered
+    "commitment_made",  # {"text", "quote"}: something the shop promised the customer, in the words the agent said
+    "sentiment",  # {"value", "reason"}: the customer's mood at the end of the call
 )
 EVENT_SOURCES = ("tool", "llm", "rule")  # rule: code, no model (e.g. a product the customer named)
+OBJECTION_TYPES = ("dat_qua", "so_gia", "can_hoi_nguoi_nha", "chua_can", "khong_tin", "khac")
+SENTIMENTS = ("binh_thuong", "hai_long", "kho_chiu", "gian")  # BTC handoff_brief.schema.json
 # Closing event → the event type it must reference via ref_event_id.
 CLOSES = {"blocker_resolved": "blocker_raised", "question_answered": "question_open"}
 

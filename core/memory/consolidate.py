@@ -4,7 +4,8 @@
 - Turn notes (`core/agent/observe.py`, written after each reply): profile facts per turn with their source turn.
   Two values of one slot in the same call → the later one supersedes the earlier (customer changed their mind).
 - LLM events (`source="llm"`): one model call over the masked transcript → products still being considered
-  (ranked, with a reason), blockers, open questions, summary, outcome; profile facts only for slots the turn
+  (ranked, with a reason), blockers, open questions, objections with how they were handled, commitments made to the
+  customer (quoted from the agent's own replies), sentiment, summary, outcome; profile facts only for slots the turn
   notes did not cover. The call runs on the agent side (`extract_call`, the runtime's `extractor` role); the
   result reaches `consolidate` as `extracted`, so the writer (in-process or the `mcp-memory` server) needs no model.
 - Outcome: tool results decide first (order → chot_don, handoff → chuyen_may, callback → hen_goi_lai), the
@@ -31,7 +32,7 @@ from core.observability import usage
 from core.identity.extract import mask
 from core.memory import LongTermMemory
 from core.memory import variants
-from core.memory.config import CALL_FACTS, OUTCOMES, MemoryConfig
+from core.memory.config import CALL_FACTS, OBJECTION_TYPES, OUTCOMES, SENTIMENTS, MemoryConfig
 from core.observability.tracing import step
 
 NAMED_PRODUCTS_MAX = 2  # products named by the customer kept when nothing was quoted
@@ -53,7 +54,7 @@ VALID: dict[str, Callable[[str], bool]] = {
     "color": lambda v: len(v) <= 20,
     "decision_maker": lambda v: len(v) <= 30 and bool(DECIDER_RX.search(v)),
     "competitor_price_vnd": lambda v: v.isdigit() and int(v) >= 1000,
-    "objection": lambda v: v in ("dat_qua", "so_gia", "can_hoi_nguoi_nha", "chua_can", "khong_tin", "khac"),
+    "objection": lambda v: v in OBJECTION_TYPES,
     "variant_sku": lambda v: v.upper().startswith("SKU-"),
     "address": lambda v: not v.startswith("[PHONE") and not re.fullmatch(r"[\d\s.+()-]+", v) and (v.startswith("[ADDRESS_") or (
         len(v) >= 10 and (any(c.isdigit() for c in v) or any(w in v.lower().split() for w in ADDRESS_WORDS)))),
@@ -142,6 +143,9 @@ class Extracted:
     open_questions: list[str] | None = None
     open_questions_status: str = "error"
     uncertain_cases: list[dict] | None = None
+    objections: list[dict] = field(default_factory=list)  # [{"type", "text", "handling", "resolved", "turn"}]
+    commitments: list[dict] = field(default_factory=list)  # [{"text", "quote", "turn"}]; the quote is in that reply
+    sentiment: dict | None = None  # {"value", "reason"}
     usage: dict | None = None  # tokens of the model call (`core.observability.usage.of_message`)
 
 
@@ -278,6 +282,9 @@ Return only JSON:
 {"facts": {"<key>": <value>}, "considering": [{"sku": "<sku>", "reason": "..."}], "blockers": ["..."],
  "resolved": ["<id>"], "open_questions": ["..."],
  "uncertain_cases": [{"question": "...", "turn": 1, "answered_later_turn": null}],
+ "objections": [{"type": "<objection>", "text": "...", "handling": "...", "resolved": false, "turn": 1}],
+ "commitments": [{"text": "...", "quote": "...", "turn": 1}],
+ "sentiment": {"value": "<sentiment>", "reason": "..."},
  "summary": "...", "outcome": "<outcome>"}
 - facts: only what the customer clearly stated about themselves, only these keys: KEYS.
   address only when the customer gave a delivery address (street / ward / district); never a name.
@@ -295,13 +302,52 @@ Return only JSON:
 - open_questions: ONLY genuine customer questions or concerns the agent still could not answer by the end of the call (exclude questions asked BY the agent to the customer, greetings, closing cues, or routine medical/human-request handoffs without a product/policy knowledge gap). Return [] if all customer questions were answered.
 - uncertain_cases: use ONLY `final_replies`, never earlier draft or pre-tool text in transcript. Include ONLY genuine customer questions or concerns where the agent expressed uncertainty or lacked knowledge at any turn (never questions asked BY the agent, greetings, or routine medical/human-request handoffs), including those answered later. Use the numbered uncertainty turn; answered_later_turn is a later turn with a substantive answer, or null.
   A promise to check or handoff is not an answer. Return [] when no such cases were observed.
+- objections: each reason to hesitate the customer voiced, in call order. type: OBJECTIONS. text: the customer's
+  point in a short Vietnamese phrase. handling: what the agent actually did about it, from `final_replies` ("báo KM
+  còn hiệu lực", "hẹn gọi lại sau khi hỏi chồng"), "" when it was not handled. resolved: true only when the customer
+  accepted. turn: the customer turn.
+- commitments: what the AGENT promised to do or give this customer ("giao trong 2 ngày", "10h mai em gọi lại", "giữ
+  giá tới cuối tuần"). quote: the exact words from that turn's `final_replies` agent text. Not prices or product facts.
+- sentiment: the customer's mood at the end, one of SENTIMENTS, with the words or behaviour that show it.
 - summary: 1-3 Vietnamese sentences: what the customer wanted, what was advised/quoted, how it ended.
 - outcome: one of OUTCOMES (hen_goi_lai = will call back / think more, chot_don = order placed,
   tu_choi = declined, chuyen_may = transferred to a human, khac = other)."""
 
 
-def _parse(text: str, config: MemoryConfig, open_ids: set[str], skus: set[str] = frozenset()) -> Extracted:
-    """Model reply → `Extracted`; unknown keys, ids, SKUs and outcomes are dropped."""
+def _rows(raw) -> list[dict]:
+    return [r for r in raw if isinstance(r, dict)] if isinstance(raw, list) else []
+
+
+def _turn(value) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else None
+
+
+def _objections(raw) -> list[dict]:
+    return [{"type": r["type"], "text": str(r["text"]).strip()[:200], "handling": str(r.get("handling") or "").strip()[:200],
+             "resolved": r.get("resolved") is True, "turn": _turn(r.get("turn"))}
+            for r in _rows(raw) if r.get("type") in OBJECTION_TYPES and str(r.get("text") or "").strip()]
+
+
+def _commitments(raw, replies: dict[int, str]) -> list[dict]:
+    """Promises whose quote really is in the agent's reply of that turn: a promise nobody made is not remembered."""
+    out = []
+    for r in _rows(raw):
+        text, quote, turn = str(r.get("text") or "").strip(), str(r.get("quote") or "").strip(), _turn(r.get("turn"))
+        if text and len(fold(quote)) >= 6 and fold(quote) in fold(replies.get(turn, "")):
+            out.append({"text": text[:200], "quote": quote[:300], "turn": turn})
+    return out
+
+
+def _sentiment(raw) -> dict | None:
+    if not isinstance(raw, dict) or raw.get("value") not in SENTIMENTS:
+        return None
+    return {"value": raw["value"], "reason": str(raw.get("reason") or "").strip()[:200]}
+
+
+def _parse(text: str, config: MemoryConfig, open_ids: set[str], skus: set[str] = frozenset(),
+           replies: dict[int, str] | None = None) -> Extracted:
+    """Model reply → `Extracted`; unknown keys, ids, SKUs and outcomes are dropped. `replies`: turn → what the agent
+    said (masked), the source a commitment must quote."""
     match = re.search(r"\{.*\}", text, re.S)
     data = json.loads(match.group() if match else text)
     facts = {}
@@ -328,6 +374,8 @@ def _parse(text: str, config: MemoryConfig, open_ids: set[str], skus: set[str] =
             seen.add(c["sku"])
             considering.append({"sku": c["sku"], "reason": str(c.get("reason") or "").strip()})
     return Extracted(
+        objections=_objections(data.get("objections")), commitments=_commitments(data.get("commitments"), replies or {}),
+        sentiment=_sentiment(data.get("sentiment")),
         facts=facts, blockers=texts("blockers"), resolved=[i for i in texts("resolved") if i in open_ids],
         questions=[q.strip() for q in raw_questions] if questions_status == "valid" else [], considering=considering,
         open_questions=[q.strip() for q in raw_questions] if questions_status == "valid" else None,
@@ -342,6 +390,7 @@ async def extract(model: BaseChatModel, messages: list[BaseMessage], open_items:
     """One model call; any failure → empty `Extracted` with `summary=None`."""
     config = config or MemoryConfig()
     system = EXTRACT_SYSTEM.replace("KEYS", ", ".join(config.ttl_days)).replace("OUTCOMES", ", ".join(OUTCOMES))
+    system = system.replace("OBJECTIONS", ", ".join(OBJECTION_TYPES)).replace("SENTIMENTS", ", ".join(SENTIMENTS))
     earlier = [{"id": e["id"], "type": e["type"], "text": e["payload"].get("text")} for e in open_items]
     products = quoted(messages)
     final = [{"turn": n, "customer": mask(customer, {}, []) if customer else None,
@@ -351,7 +400,8 @@ async def extract(model: BaseChatModel, messages: list[BaseMessage], open_items:
     reply = None
     try:
         reply = await model.ainvoke([SystemMessage(system), HumanMessage(user)])
-        out = _parse(reply.text, config, {e["id"] for e in open_items}, {p["sku"] for p in products})
+        out = _parse(reply.text, config, {e["id"] for e in open_items}, {p["sku"] for p in products},
+                     {f["turn"]: f["agent"] for f in final})
     except Exception:  # model error or bad JSON
         out = Extracted()
     out.usage = usage.of_message(reply)
@@ -572,6 +622,13 @@ async def consolidate(
         open_texts.append(text)
     for text in extracted.questions:
         await memory.episodes.add_event(session_id, "question_open", {"text": text}, source="llm")
+    moments = [("objection", o) for o in extracted.objections] + [("commitment_made", c) for c in extracted.commitments]
+    moments += [("sentiment", {**extracted.sentiment, "turn": None})] if extracted.sentiment else []
+    for kind, item in moments:
+        turn = item.get("turn")
+        payload = {k: mask(v, {}, []) if isinstance(v, str) else v for k, v in item.items() if k != "turn"}
+        await memory.episodes.add_event(session_id, kind, payload, source="llm", turn=turn)
+        result.events.append({"type": kind, "payload": payload, "turn": turn, "source": "llm"})
     kinds = {e["id"]: e["type"] for e in open_items}
     for ref in extracted.resolved:
         closing = "blocker_resolved" if kinds[ref] == "blocker_raised" else "question_answered"

@@ -16,7 +16,7 @@ import type { Identity, LlmModel, RuntimeView } from "@/lib/types"
 
 const TEST_PROVIDERS = ["openai", "deepseek"] // the test site switches between these two only
 
-export type StartConfig = { identity: Identity; on: string; channel: string }
+export type StartConfig = { identity: Identity; on: string; channel: string; mode: "chat" | "voice" }
 
 function Pick({ id, value, items, onChange, disabled }: { id: string; value: string; items: Record<string, string>; onChange: (v: string) => void; disabled?: boolean }) {
   return (
@@ -96,6 +96,7 @@ export function SetupPanel({ options, onStart, starting, locked, onAsr }: { opti
   const [crmId, setCrmId] = React.useState("")
   const [typed, setTyped] = React.useState("")
   const [on, setOn] = React.useState(options.default_on)
+  const [mode, setMode] = React.useState<StartConfig["mode"]>("chat")
   const [error, setError] = React.useState<string | null>(null)
   const [view, setView] = React.useState<RuntimeView | null>(null)
   const [models, setModels] = React.useState<LlmModel[]>([])
@@ -160,12 +161,23 @@ export function SetupPanel({ options, onStart, starting, locked, onAsr }: { opti
   const value = source === "crm" ? (crm?.[channel.kind] ?? "") : typed.trim()
   function start() {
     if (!value) return
-    onStart({ identity: { [channel.kind]: value } as Identity, on, channel: channel.id })
+    onStart({ identity: { [channel.kind]: value } as Identity, on, channel: channel.id, mode: options.asr ? mode : "chat" })
   }
 
   return (
     <div className="flex flex-col gap-5 p-4">
       <FieldGroup>
+        <Field>
+          <FieldLabel>Cách test</FieldLabel>
+          <div className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1 text-sm">
+            {(["chat", "voice"] as const).map((m) => (
+              <button key={m} type="button" aria-pressed={mode === m} disabled={locked || (m === "voice" && !options.asr)} onClick={() => setMode(m)} className={`rounded px-2 py-1 disabled:opacity-50 ${mode === m ? "bg-background font-medium shadow-sm" : "text-muted-foreground"}`}>
+                {m === "chat" ? "Chat" : "Gọi thoại"}
+              </button>
+            ))}
+          </div>
+        </Field>
+
         <Field>
           <FieldLabel htmlFor="channel">Kênh vào</FieldLabel>
           <Pick id="channel" value={channelId} items={Object.fromEntries(options.channels.map((c) => [c.id, c.label]))} onChange={(v) => { setChannelId(v); setCrmId("") }} disabled={locked} />
@@ -241,7 +253,7 @@ export function SetupPanel({ options, onStart, starting, locked, onAsr }: { opti
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       <Button onClick={start} disabled={!value || starting || locked}>
         {starting ? <Spinner data-icon="inline-start" /> : <Play data-icon="inline-start" />}
-        Bắt đầu chat
+        {mode === "voice" ? "Bắt đầu gọi" : "Bắt đầu chat"}
       </Button>
     </div>
   )

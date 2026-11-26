@@ -184,3 +184,41 @@ def test_blank_pieces_are_not_spoken():
     rt = VoiceRuntime(agent, VoiceConfig(hold_after_s=5), asr=FakeASR(["ok em"]), tts=FakeTTS())
     says = [e["text"] for e in _run(rt.turn("s1", b"wav")) if e["type"] == "say"]
     assert says == ["Dạ vâng ạ."]
+
+
+# --- barge-in -----------------------------------------------------------------------------------------------------
+class CuttableAgent(FakeAgent):
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.cut = []
+
+    async def cut_reply(self, session_id, heard):
+        self.cut.append(heard)
+        return f"{heard} (khách ngắt lời)"
+
+
+def test_barge_in_stops_speaking_and_stores_what_was_heard():
+    agent = CuttableAgent([["Dạ mẫu này.", "Giá là 5.200.000đ ạ.", "Bảo hành hai năm ạ."]])
+    rt = VoiceRuntime(agent, VoiceConfig(hold_after_s=5), asr=FakeASR(["giá bao nhiêu"]), tts=FakeTTS())
+    rows = []
+
+    async def on_turn(text, reply, ms):
+        rows.append(reply)
+        return None
+
+    async def scenario():
+        says = []
+        async for e in rt.turn("s1", b"wav", on_turn=on_turn):
+            if e["type"] == "say":
+                says.append(e["text"])
+                assert await rt.barge("s1", "Dạ mẫu") == {"text": None}  # the running turn stores it
+        return says
+
+    assert asyncio.run(scenario()) == ["Dạ mẫu này."]
+    assert agent.cut == ["Dạ mẫu"] and rows == ["Dạ mẫu (khách ngắt lời)"]
+
+
+def test_barge_in_after_the_turn_cuts_the_stored_reply():
+    agent = CuttableAgent([])
+    rt = VoiceRuntime(agent, VoiceConfig(), asr=FakeASR([]), tts=FakeTTS())
+    assert asyncio.run(rt.barge("s1", "Dạ")) == {"text": "Dạ (khách ngắt lời)"}

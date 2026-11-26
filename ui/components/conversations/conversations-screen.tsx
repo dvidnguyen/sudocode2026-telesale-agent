@@ -2,14 +2,16 @@
 
 import * as React from "react"
 import { useSearchParams } from "next/navigation"
-import { CircleCheck, PanelRightClose, PanelRightOpen, UserRoundPlus } from "lucide-react"
+import { CircleCheck, PanelRightClose, PanelRightOpen, Sparkles, UserRoundPlus } from "lucide-react"
 
 import { Composer } from "@/components/chat/composer"
 import { MessageList, type ChatMessage } from "@/components/chat/message-list"
 import { CallList } from "@/components/conversations/call-list"
 import { CallPanel } from "@/components/conversations/call-panel"
+import { CopilotCard } from "@/components/copilot/copilot-card"
 import { EndCallSummary } from "@/components/conversations/end-call-summary"
 import { NewCallDialog } from "@/components/conversations/new-call-dialog"
+import { LiquidGlass } from "@/components/glass/liquid-glass"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -22,9 +24,23 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { initials } from "@/components/user-menu"
-import { ApiError, endCall, getCall, getTimeline, listCalls, patchCall, startCall, streamTurn, submitTurnFeedback } from "@/lib/api"
+import {
+  ApiError,
+  copilotStep,
+  endCall,
+  getCall,
+  getCopilot,
+  getTimeline,
+  listCalls,
+  patchCall,
+  sendReply,
+  setCallMode,
+  startCall,
+  streamTurn,
+  submitTurnFeedback,
+} from "@/lib/api"
 import { FEEDBACK_REASON_LABEL, STATUS_LABEL, who } from "@/lib/format"
-import type { CallBrief, CallSummary, CustomerPublic, EndCallResult, Identity, Timeline, TurnFeedback, TurnRow } from "@/lib/types"
+import type { CallBrief, CallMode, CallSummary, CopilotPending, CustomerPublic, EndCallResult, Identity, Timeline, TurnFeedback, TurnRow } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export type StaffUser = { name: string }
@@ -42,6 +58,8 @@ type Active = {
   messages: ChatMessage[]
   turns: TurnRow[]
   result: EndCallResult | null
+  mode: CallMode
+  draft: CopilotPending | null // copilot: what waits for the staff member
 }
 
 function errorText(e: unknown): string {
@@ -52,8 +70,32 @@ function errorText(e: unknown): string {
 function messagesOf(turns: TurnRow[]): ChatMessage[] {
   return turns.flatMap((t) => [
     ...(t.customer_text ? [{ id: `${t.turn}-c`, role: "customer" as const, text: t.customer_text, at: t.at, turn: t.turn }] : []),
-    { id: `${t.turn}-a`, role: "agent" as const, text: t.agent_text, at: t.at, turn: t.turn, feedback: t.feedback ?? null },
+    { id: `${t.turn}-a`, ...replyOf(t) },
   ])
+}
+
+// Who the customer heard on a turn: the agent, or a staff member who used, edited or replaced its suggestion.
+function replyOf(t: TurnRow): Omit<ChatMessage, "id"> {
+  const c = t.copilot
+  return {
+    role: c ? "staff" : "agent",
+    text: t.agent_text,
+    at: t.at,
+    turn: t.turn,
+    feedback: t.feedback ?? null,
+    note: c ? (!c.edited ? "dùng gợi ý" : c.suggested ? "sửa gợi ý" : "tự viết") : undefined,
+  }
+}
+
+async function loadActive(sessionId: string): Promise<Active> {
+  const d = await getCall(sessionId)
+  const draft = d.mode === "copilot" && !d.ended ? (await getCopilot(sessionId)).pending : null
+  const messages = messagesOf(d.turns)
+  if (draft) messages.push({ id: `${d.turns.length + 1}-c`, role: "customer", text: draft.customer_text, turn: d.turns.length + 1 })
+  return {
+    sessionId: d.session_id, model: d.model, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
+    customer: d.customer, brief: d.brief, messages, turns: d.turns, result: d.result, mode: d.mode, draft,
+  }
 }
 
 type DownDraft = {
@@ -67,6 +109,17 @@ type DownDraft = {
 
 // Inbox: calls opened on this gateway (left), the live chat (middle), customer + call facts, Call Brief and
 // memory timeline (right). `user` is the logged-in staff member (null when the auth gate is off).
+function useHeight<T extends HTMLElement>(): [React.RefCallback<T>, number] {
+  const [height, setHeight] = React.useState(0)
+  const ref = React.useCallback((el: T | null) => {
+    if (!el) return
+    const observer = new ResizeObserver(() => setHeight(el.offsetHeight))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return [ref, height]
+}
+
 export function ConversationsScreen({ user }: { user: StaffUser | null }) {
   const params = useSearchParams() // ?session=<id> opens that call, ?new=1 opens the new-call dialog (⌘K palette)
   const wantedSession = params.get("session")
@@ -75,12 +128,17 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
   // Timeline of the customer of the active call; `for` says which customer it belongs to (stale while loading).
   const [timeline, setTimeline] = React.useState<{ for: string; data: Timeline } | null>(null)
   const [busy, setBusy] = React.useState(false)
+  const [opening, setOpening] = React.useState<string | null>(null)
+  const wantedRef = React.useRef<string | null>(null)
   const [starting, setStarting] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [startError, setStartError] = React.useState<string | null>(null)
   const [panelOpen, setPanelOpen] = React.useState(true)
   const [downDraft, setDownDraft] = React.useState<DownDraft | null>(null)
   const [savingFeedback, setSavingFeedback] = React.useState(false)
+  // The bars float over the messages: their heights become the list's top / bottom padding.
+  const [headRef, headHeight] = useHeight<HTMLDivElement>()
+  const [dockRef, dockHeight] = useHeight<HTMLDivElement>()
 
   const refreshCalls = React.useCallback(async () => {
     try {
@@ -112,13 +170,9 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
   React.useEffect(() => {
     if (!wantedSession) return
     let cancelled = false
-    getCall(wantedSession)
-      .then((d) => {
-        if (cancelled) return
-        setActive({
-          sessionId: d.session_id, model: d.model, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
-          customer: d.customer, brief: d.brief, messages: messagesOf(d.turns), turns: d.turns, result: d.result,
-        })
+    loadActive(wantedSession)
+      .then((a) => {
+        if (!cancelled) setActive(a)
       })
       .catch((e: unknown) => {
         if (!cancelled) setError(errorText(e))
@@ -145,16 +199,19 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
     }
   }, [customerId, ended]) // refetched after end_call: the call just written shows up
 
+  // The row is picked at the click; the call follows when it has loaded. The last click wins.
   async function open(sessionId: string) {
+    wantedRef.current = sessionId
+    setOpening(sessionId)
     try {
-      const d = await getCall(sessionId)
-      setActive({
-        sessionId, model: d.model, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
-        customer: d.customer, brief: d.brief, messages: messagesOf(d.turns), turns: d.turns, result: d.result,
-      })
+      const next = await loadActive(sessionId)
+      if (wantedRef.current !== sessionId) return
+      setActive(next)
       setError(null)
     } catch (e) {
-      setError(errorText(e))
+      if (wantedRef.current === sessionId) setError(errorText(e))
+    } finally {
+      if (wantedRef.current === sessionId) setOpening(null)
     }
   }
 
@@ -168,7 +225,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
       const summary = list.find((c) => c.session_id === started.session_id)
       setActive({
         sessionId: started.session_id, model: summary?.model ?? null, identity, on, channel: summary?.channel ?? "hotline", startedAt: summary?.started_at ?? new Date().toISOString(),
-        assignee: null, customer: started.customer, brief: started.brief, messages: [], turns: [], result: null,
+        assignee: null, customer: started.customer, brief: started.brief, messages: [], turns: [], result: null, mode: "auto", draft: null,
       })
       return true
     } catch (e) {
@@ -216,12 +273,67 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
     }
   }
 
+  async function onMode(mode: CallMode) {
+    if (!active || busy) return
+    try {
+      await setCallMode(active.sessionId, mode)
+      setActive((a) => a && { ...a, mode })
+      setError(null)
+    } catch (e) {
+      setError(errorText(e))
+    }
+  }
+
+  // Runs one copilot step of the open call; `apply` puts its result on screen (skipped when another call was opened).
+  async function copilot<T>(step: (sessionId: string) => Promise<T>, apply: (a: Active, value: T) => Active, undo?: (a: Active) => Active) {
+    if (!active || busy) return
+    const sessionId = active.sessionId
+    const onSame = (fn: (a: Active) => Active) => setActive((a) => (a && a.sessionId === sessionId ? fn(a) : a))
+    setBusy(true)
+    try {
+      const value = await step(sessionId)
+      onSame((a) => apply(a, value))
+      setError(null)
+    } catch (e) {
+      setError(errorText(e))
+      if (undo) onSame(undo)
+    } finally {
+      setBusy(false)
+      void refreshCalls()
+    }
+  }
+
+  function onSuggest(text: string) {
+    if (!active || busy) return
+    const n = active.turns.length + 1
+    setActive((a) => a && { ...a, messages: [...a.messages, { id: `${n}-c`, role: "customer", text, at: new Date().toISOString(), turn: n }] })
+    void copilot(
+      (id) => copilotStep(id, "suggest", { text }),
+      (a, draft) => ({ ...a, draft }),
+      (a) => ({ ...a, messages: a.messages.filter((m) => m.id !== `${n}-c`) }),
+    )
+  }
+
+  function onSendReply(text: string, acknowledged: boolean) {
+    void copilot(
+      (id) => sendReply(id, text, acknowledged),
+      (a, row) => ({
+        ...a,
+        draft: null,
+        turns: [...a.turns, row],
+        customer: row.customer ?? a.customer,
+        brief: row.brief ?? a.brief,
+        messages: [...a.messages, { id: `${row.turn}-a`, ...replyOf(row) }],
+      }),
+    )
+  }
+
   async function onEnd() {
     if (!active || busy) return
     setBusy(true)
     try {
       const result = await endCall(active.sessionId)
-      setActive((a) => a && { ...a, result })
+      setActive((a) => a && { ...a, result, draft: null })
       await refreshCalls()
     } catch (e) {
       setError(errorText(e))
@@ -247,7 +359,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
         a && {
           ...a,
           turns: a.turns.map((t) => (t.turn === turn ? { ...t, feedback } : t)),
-          messages: a.messages.map((m) => (m.role === "agent" && m.turn === turn ? { ...m, feedback } : m)),
+          messages: a.messages.map((m) => (m.role !== "customer" && m.turn === turn ? { ...m, feedback } : m)),
         },
     )
   }
@@ -303,30 +415,36 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
 
   const mine = Boolean(user && active?.assignee === user.name)
 
+  // While another call loads, the shown one takes no action: the picked row already names the other customer.
+  const locked = busy || (opening !== null && opening !== active?.sessionId)
+
   return (
-    <div className={cn("grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[300px_minmax(0,1fr)]", panelOpen && "xl:grid-cols-[300px_minmax(0,1fr)_360px]")}>
+    <div data-slot="panes" className={cn("grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] lg:grid-cols-[340px_minmax(0,1fr)]", panelOpen && "xl:grid-cols-[340px_minmax(0,1fr)_340px]")}>
       <CallList
         calls={calls}
-        selectedId={active?.sessionId ?? null}
+        selectedId={opening ?? active?.sessionId ?? null}
         onSelect={(id) => void open(id)}
         onRefresh={() => void refreshCalls()}
         action={<NewCallDialog onStart={onStart} pending={starting} error={startError} initialOpen={params.get("new") === "1"} />}
       />
 
-      <section className="flex min-h-0 flex-col">
+      <section className="relative flex min-h-0 min-w-0 flex-col">
         {active ? (
           <>
-            <div className="flex min-h-14 items-center justify-between gap-2 border-b px-4 py-2">
-              <div className="flex min-w-0 items-center gap-3">
+            <div ref={headRef} className="absolute inset-x-0 top-0 z-10 isolate rounded-[22px]">
+              <LiquidGlass />
+              <div className="flex min-h-15 items-center justify-between gap-2 px-4 py-2">
+              <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
                 <Avatar className="size-9">
                   <AvatarFallback>{active.customer?.name ? initials(active.customer.name) : "?"}</AvatarFallback>
                 </Avatar>
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="truncate text-sm font-semibold">{who(active.customer)}</span>
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Badge variant={active.result ? "secondary" : "default"}>{active.result ? STATUS_LABEL.ended : STATUS_LABEL.open}</Badge>
-                    <span className="truncate">{active.assignee ?? "Chưa phân công"}</span>
-                    {active.model ? <Badge variant="outline" className="font-mono">{active.model}</Badge> : null}
+                    <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", active.result ? "bg-muted-foreground/50" : "bg-success")} />
+                    <span className="shrink-0">{active.result ? STATUS_LABEL.ended : STATUS_LABEL.open}</span>
+                    <span className="truncate">· {active.assignee ?? "Chưa phân công"}</span>
+                    {active.model ? <Badge variant="outline" className="hidden font-mono 2xl:inline-flex">{active.model}</Badge> : null}
                   </div>
                 </div>
               </div>
@@ -334,18 +452,18 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
                 {!active.result ? (
                   <Tooltip>
                     <TooltipTrigger
-                      render={<Button variant="outline" size="sm" onClick={() => void onAssign(mine ? null : user?.name ?? null)} disabled={!user} />}
+                      render={<Button variant="outline" size="sm" onClick={() => void onAssign(mine ? null : user?.name ?? null)} disabled={!user || locked} />}
                     >
                       <UserRoundPlus data-icon="inline-start" />
-                      {mine ? "Bỏ nhận" : "Nhận xử lý"}
+                      <span className="max-2xl:sr-only">{mine ? "Bỏ nhận" : "Nhận xử lý"}</span>
                     </TooltipTrigger>
                     <TooltipContent>{user ? (mine ? "Trả lại hàng chờ" : `Phân công cho ${user.name}`) : "Đăng nhập để nhận xử lý"}</TooltipContent>
                   </Tooltip>
                 ) : null}
                 {!active.result ? (
-                  <Button size="sm" onClick={() => void onEnd()} disabled={busy}>
+                  <Button variant="outline" size="sm" onClick={() => void onEnd()} disabled={locked}>
                     <CircleCheck data-icon="inline-start" />
-                    Xử lý xong
+                    <span className="max-lg:sr-only">Xử lý xong</span>
                   </Button>
                 ) : null}
                 <Button variant="ghost" size="icon-sm" className="hidden xl:inline-flex" onClick={() => setPanelOpen((o) => !o)} aria-label={panelOpen ? "Ẩn bảng bên phải" : "Hiện bảng bên phải"}>
@@ -353,14 +471,52 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
                 </Button>
               </div>
             </div>
-            {error ? <p className="border-b bg-destructive/5 px-4 py-2 text-sm text-destructive">{error}</p> : null}
+              {error ? <p className="px-4 pb-2 text-sm text-destructive">{error}</p> : null}
+            </div>
             <MessageList
               messages={active.messages}
               customerName={who(active.customer)}
               onFeedback={onFeedback}
               feedbackDisabled={savingFeedback || Boolean(active.result?.deleted)}
+              inset={{ top: headHeight, bottom: dockHeight }}
+              className={cn("transition-opacity duration-300", locked && !busy && "opacity-50")}
             />
-            {active.result ? <EndCallSummary result={active.result} /> : <Composer onSend={onSend} busy={busy} disabled={false} />}
+            <div ref={dockRef} className="absolute inset-x-0 bottom-0 z-10 isolate rounded-[22px]">
+              <LiquidGlass />
+              {active.result ? (
+              <EndCallSummary result={active.result} />
+            ) : active.draft ? (
+              <CopilotCard
+                key={`${active.sessionId}-${active.turns.length}-${active.draft.kind}-${active.draft.text}-${active.draft.actions.map((x) => x.id).join()}`}
+                sessionId={active.sessionId}
+                pending={active.draft}
+                busy={locked}
+                onSend={onSendReply}
+                onRewrite={(hint) => void copilot((id) => copilotStep(id, "rewrite", { hint }), (a, draft) => ({ ...a, draft }))}
+                onDecide={(approve, reason, edits) => void copilot((id) => copilotStep(id, "decide", { approve, reason, edits }), (a, draft) => ({ ...a, draft }))}
+              />
+            ) : (
+              <Composer
+                onSend={active.mode === "copilot" ? onSuggest : onSend}
+                busy={locked}
+                disabled={false}
+                copilot={active.mode === "copilot"}
+                tools={
+                  <Button
+                    type="button"
+                    role="switch"
+                    aria-checked={active.mode === "copilot"}
+                    variant={active.mode === "copilot" ? "default" : "outline"}
+                    onClick={() => void onMode(active.mode === "copilot" ? "auto" : "copilot")}
+                    disabled={locked}
+                  >
+                    <Sparkles data-icon="inline-start" />
+                    Copilot
+                  </Button>
+                }
+              />
+            )}
+            </div>
           </>
         ) : (
           <Empty className="flex-1">
@@ -373,7 +529,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
       </section>
 
       {panelOpen ? (
-        <aside className="hidden min-h-0 flex-col border-l xl:flex">
+        <aside data-slot="brief-panel" className="hidden min-h-0 flex-col border-l xl:flex">
           {active ? (
             <CallPanel
               identity={active.identity}
@@ -382,7 +538,6 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
               on={active.on}
               startedAt={active.startedAt}
               assignee={active.assignee}
-              ended={Boolean(active.result)}
               nTurns={active.turns.length}
               brief={active.brief}
               timeline={timeline && timeline.for === customerId ? timeline.data : null}

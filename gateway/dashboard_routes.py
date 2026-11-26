@@ -14,7 +14,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
-from core.backoffice.ops import issues
+from core.backoffice.ops import copilot, issues
 from gateway.integration_routes import status as integration_status
 from eval.runners import cost as run_cost
 from eval.runners.score import ROWS, dig
@@ -109,6 +109,9 @@ async def ops(request: Request, days: int = Query(7, ge=1, le=90)) -> dict:
     out["tickets"]["c5"] = await issues.qa_counts(qa.pool) if qa is not None else issues.c5_counts()
     out["tickets"]["knowledge_gaps"] = await issues.gap_counts_pg(c5) if c5 is not None else issues.gap_counts()
     out["integrations"] = await integration_status(request.app)
+    ui = getattr(request.app.state, "ui_store", None)
+    if ui is not None:  # same window as the rest of the page
+        out["copilot"] = copilot.usage(await ui.copilot_blocks(out["window"]["from"]))
     return out
 
 

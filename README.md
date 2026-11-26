@@ -48,20 +48,25 @@ docker compose up -d --wait
 .venv/bin/python -m core.knowledge.sparse_colbert.impl.indexer
 ```
 
-**3.2 Một cuộc gọi trên terminal** (khách C001; gõ câu của khách, `/quit` để kết thúc và ghi memory):
+**3.2 Call trên  terminal** (khách C001; gõ câu của khách, `/quit` để kết thúc và ghi memory): optional
 
 ```bash
 .venv/bin/harness-chat --phone 0984726714
 ```
 
-**3.3 Web UI** (gateway ở :8000 và UI ở :3000, mỗi cái một terminal; sửa `.env` thì restart gateway):
+**3.3 Web UI** (UI ở :3000, mỗi cái một terminal; sửa `.env` thì restart gateway):
 
 ```bash
-.venv/bin/harness-api
 pnpm --dir ui dev
 ```
 
 Thử nhanh một cuộc qua UI → gateway → agent: `.venv/bin/python scripts/smoke_e2e.py`.
+
+**3.4 Server**  port 8000
+
+```bash
+.venv/bin/harness-api
+```
 
 **3.4 Gọi thoại (voice)**: cài một lần, rồi bật cả TTS, gateway, ASR và UI:
 
@@ -70,7 +75,7 @@ bash scripts/setup_voice.sh --yes
 bash scripts/run_voice.sh
 ```
 
-Mở `http://localhost:3000/call` (dùng `localhost`, đeo tai nghe), nhập SĐT, bấm Gọi. Mọi profile (GPU NVIDIA, Mac, CPU) mặc định dùng Whisper large-v3-turbo kèm prompt theo domain (cấu hình ở `.env.voice`; máy CPU chạy chậm hơn). Test riêng ASR hoặc TTS, đo độ trễ, xử lý lỗi: [docs/architecture/voice/voicestream/README.md](docs/architecture/voice/voicestream/README.md).
+Mở `http://localhost:3000/call` , nhập SĐT, bấm Gọi. Mọi profile (GPU NVIDIA, Mac, CPU) mặc định dùng Whisper large-v3-turbo kèm prompt theo domain (cấu hình ở `.env.voice`; máy CPU chạy chậm hơn). Test riêng ASR hoặc TTS, đo độ trễ, xử lý lỗi: [docs/architecture/voice/voicestream/README.md](docs/architecture/voice/voicestream/README.md).
 
 **3.5 Test:**
 
@@ -97,6 +102,7 @@ Cần `.env` có provider + key, Postgres đang chạy; RAG tự bật khi có Q
 
 - **Chạy một vài kịch bản**: thêm `--only J093,J094`. Muốn chạy tập khác thì đổi `--scenarios` (ví dụ `eval/testsets/public`, tập team sửa lỗi; các tập và vai trò của chúng ở [docs/eval/how-to-run.md](docs/eval/how-to-run.md)).
 - **Latency hợp lệ** cần `--parallel 1`; lượt chốt cuộc BTC thêm từ 11/2026 tắt bằng `--no-closing-turn`.
+- **Audio private / D01–D04**: `PYTHONPATH=. .venv/bin/python -m eval.runners.asr_hypotheses --asr-dir <thư mục có audio/ và ground_truth.json>` ghi `hypotheses.json`, rồi thêm `--asr <thư mục>` vào lệnh `reference_eval.py` ở trên (cần `bash scripts/setup_voice.sh --yes` để có ASR).
 - **Bộ test ASR** (202 WAV, ~1 GB, không nằm trong git): `bash scripts/download_asr_audio.sh`; chạy và chấm ASR: `python -m eval.runners.run_asr`, `score_asr` (xem [docs/architecture/voice/asr-benchmark.md](docs/architecture/voice/asr-benchmark.md)).
 - Giao thức đo (tập nào dùng để làm gì, quy tắc báo số): [docs/eval/protocol.md](docs/eval/protocol.md). Kết quả từng lượt: [docs/eval/reports/](docs/eval/reports/).
 

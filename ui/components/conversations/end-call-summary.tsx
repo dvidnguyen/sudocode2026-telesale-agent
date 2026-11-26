@@ -14,7 +14,7 @@ function writeText(w: Record<string, unknown>): string {
 // What `end_call` wrote into long-term memory (ConsolidateResult) plus C.5 candidate status.
 export function EndCallSummary({ result }: { result: EndCallResult }) {
   return (
-    <div className="flex flex-col gap-2 border-t bg-muted/40 p-3 text-sm">
+    <div className="flex flex-col gap-2 px-4 py-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">Cuộc gọi đã kết thúc</span>
         {result.outcome ? <Badge>{OUTCOME_LABEL[result.outcome] ?? result.outcome}</Badge> : null}
@@ -34,13 +34,16 @@ export function EndCallSummary({ result }: { result: EndCallResult }) {
         ) : null}
       </div>
       {result.writes.length ? (
-        <ul className="flex max-h-40 flex-col gap-1 overflow-auto text-xs text-muted-foreground">
+        <details className="text-xs text-muted-foreground">
+          <summary className="w-fit cursor-pointer select-none hover:text-foreground">Xem {result.writes.length} mục đã ghi</summary>
+        <ul className="mt-2 flex max-h-40 flex-col gap-1 overflow-auto text-xs text-muted-foreground">
           {result.writes.map((w, i) => (
             <li key={i} className="font-mono">
               {writeText(w)}
             </li>
           ))}
         </ul>
+        </details>
       ) : null}
     </div>
   )

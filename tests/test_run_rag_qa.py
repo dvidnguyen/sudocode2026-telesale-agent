@@ -55,3 +55,9 @@ async def test_answers_and_outputs(tmp_path):
     assert report["recall@3"] == 50.0 and report["abstain_rate_unanswerable"] == 100.0 and report["false_abstain_rate"] == 0.0
     md = (tmp_path / "answers.md").read_text(encoding="utf-8")
     assert "## version_conflict (1)" in md and "| Q38 | ✓ |" in md and "| Q44 | ✗ | ✓ |" in md
+
+
+def test_withheld_internal_chunks_count_at_their_rank():
+    retrieval = {"chunk_ids": ["DT-03", "VC-02"], "withheld": [{"chunk_id": "NB-02", "rank": 1}]}
+    assert run_rag_qa.retrieved_ids(retrieval, ["VC-02", "BH-01"]) == ["DT-03", "NB-02", "VC-02", "BH-01"]
+    assert run_rag_qa.retrieved_ids({}, ["BH-01"]) == ["BH-01"]

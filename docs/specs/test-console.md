@@ -44,8 +44,9 @@ Phía `CallAgent` chỉ thêm một móc nhỏ: `step_sinks[session_id]` đượ
 - **Số đã gọi là khách cũ.** `start_call` map một SĐT từng gọi về `customer_id` cũ (`new_customers`). Ca "SĐT chưa có hồ sơ" phải dùng nút **Mới**, không dùng lại số.
 - **Đổi LLM áp cho mọi cuộc mới** của gateway (`PUT /runtime`), cuộc đang mở chạy nốt. Trang Models cũng thấy thay đổi này.
 - **Đổi ASR** nạp lại model (~40 giây lần đầu) và ảnh hưởng mọi cuộc voice.
-- Test voice đầy đủ vẫn ở `/call`; Test Console chỉ thử ASR trên file WAV.
+- **Cách test: Chat | Gọi thoại** ở cột Thiết lập. Gọi thoại dùng chung phần xử lý với `/call` (`components/voice/use-voice-call.ts`): vòng tròn đại diện agent (đang nghe: nở theo giọng khách; đang xử lý: cung xoay; đang nói: rung theo âm lượng tiếng agent), lời hai bên bên dưới, bật / tắt mic, cho ngắt lời. Tab Các bước chỉ có thời gian mỗi lượt vì đường voice của gateway chưa gửi bước graph.
+- Trang `/call` giữ cho khách khi demo. Ở chế độ Chat có nút mic ở ô chat: chữ hiện dần trong ô khi đang nói (mỗi lần nghỉ 0,5 giây chốt một câu qua `/console/asr/test`; ASR nhanh hơn 2 giây thì có chữ tạm màu xám), sóng giọng dưới ô, bấm mic lần nữa để dừng rồi mới gửi. Trên Mac Apple Silicon đặt `ASR_DEVICE=auto` để chạy GPU; thử file WAV vẫn ở cột Thiết lập.
 
 ## Chưa làm
 
-Nối Google Sheet ca test (đọc ca, ghi Pass / Fail), preset nạp sẵn ngữ cảnh từng ca, ghi âm trực tiếp để thử ASR.
+Nối Google Sheet ca test (đọc ca, ghi Pass / Fail), preset nạp sẵn ngữ cảnh từng ca.

@@ -24,7 +24,7 @@ Ngưỡng chưa chắc: **TTFT**, tùy BTC có tính câu chờ không (chưa h�
 |---|---|---|---|---|
 | C.1 Dữ liệu và tiếng Việt | [c1-du-lieu-tieng-viet.md](c1-du-lieu-tieng-viet.md) | 12% | PII, trích xuất, transcript, audio / ASR / ITN: Claude; chuẩn hóa text: Thy | Dataset vượt mọi ngưỡng; còn D01–D04, giọng miền Trung, audio nhiễu |
 | C.2 Harness | [c2-harness.md](c2-harness.md) | 22% | Claude, bàn với team | Session Continuity, tool, guardrail, fallback đủ; lỗi E1–E17 phần lớn đã sửa; còn TTFT, CCR, E9, E12 |
-| C.3 MCP | [c3-mcp.md](c3-mcp.md) | 15% | Claude (MCP, không A2A) | Xong M1; M2 thêm `mcp-order`, `mcp-knowledge` |
+| C.3 MCP | [c3-mcp.md](c3-mcp.md) | 15% | Claude (MCP, không A2A) | Xong M1; M2 xong 18/11 (`mcp-order`, `mcp-knowledge`) |
 | C.4 Đánh giá | [c4-danh-gia.md](c4-danh-gia.md) | 15% | Claude | Giao thức đo, vòng 1A / 1B xong; lượt báo cáo chạy trên `private_v2` |
 | C.5 Cải tiến | [c5-cai-tien.md](c5-cai-tien.md) | 13% | Team | Knowledge Gap Loop xong trên giả lập ([báo cáo](../../eval/reports/2026-11-16/c5-m1-eval-2026-11-16.md)); vòng 0 / 1 chính thức hoãn |
 | C.6 Sản phẩm, demo | [c6-san-pham-demo.md](c6-san-pham-demo.md) | 13% | Team | Web UI xong (kể cả `/customers`, `/callbacks`); còn video, slide |

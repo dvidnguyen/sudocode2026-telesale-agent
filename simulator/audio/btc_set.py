@@ -5,7 +5,8 @@
 Audio: the team's VieNeu-TTS reading of BTC's recording script ("KỊCH BẢN THU ÂM — ĐỢT 1", D0x.wav + D0x.json with
 per-turn start/end). Reference text = what is spoken (the recording script). It equals BTC asr/ground_truth.json for
 every dialogue since BTC's v2 package (11/2026; D02 is now the same northern woman as D01 there). Turns that
-still differ from ground_truth.json keep the spoken text and BTC's per-turn entities. BTC marks D02 noisy; this reading is clean, so noisy = false.
+still differ from ground_truth.json keep the spoken text and BTC's per-turn entities. Dialogues BTC marks noisy (D02) get
+the noise of BTC's make_audio.py on top of the reading; the clean reading is kept in data/asr_btc/audio_clean/.
 """
 
 from __future__ import annotations
@@ -14,6 +15,8 @@ import argparse
 import json
 import re
 import shutil
+import subprocess
+import tempfile
 import unicodedata
 from pathlib import Path
 
@@ -25,6 +28,18 @@ SPEAKER = {"agent": "A", "customer": "C"}
 
 def _norm(text: str) -> list[str]:
     return re.sub(r"[^\w\s]", "", unicodedata.normalize("NFC", text.lower())).split()
+
+
+def btc_noise(clean: Path, out: Path) -> None:
+    """make_audio.add_noise_and_phone_band on the 16 kHz mono file: pink noise + 300-3400 Hz speech (same filter, plus a
+    seed so the file can be rebuilt)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        mono = Path(tmp, "mono16k.wav")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(clean), "-ac", "1", "-ar", "16000", str(mono)], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mono), "-f", "lavfi",
+                        "-i", "anoisesrc=color=pink:amplitude=0.035:sample_rate=16000:seed=2026", "-filter_complex",
+                        "[0:a]highpass=f=300,lowpass=f=3400[a];[a][1:a]amix=inputs=2:duration=first:normalize=0",
+                        "-ar", "16000", "-ac", "1", str(out)], check=True)
 
 
 def build(src: Path, out: Path = OUT) -> dict:
@@ -42,14 +57,20 @@ def build(src: Path, out: Path = OUT) -> dict:
             changed += _norm(g["text"]) != _norm(s["text"])
             turns.append({**g, "text": s["text"], "start": s["start"], "end": s["end"]})
         dialogue = {**d, "turns": turns, "full_text": " ".join(t["text"] for t in turns),
-                    "audio": f"audio/{d['id']}.wav", "duration_sec": spoken["duration"], "noisy": False}
+                    "audio": f"audio/{d['id']}.wav", "duration_sec": spoken["duration"]}
         if changed:
             dialogue["note"] = (f"{d['note']} · lời theo kịch bản thu âm BTC đợt 1 ({changed}/{len(turns)} lượt khác "
                                 "asr/ground_truth.json), entity giữ của BTC")
             dialogue.update(customer_gender="f", customer_region="bac")  # recording script: same woman as D01
         notes[d["id"]] = changed
         dialogues.append(dialogue)
-        shutil.copyfile(src / f"{d['id']}.wav", out / "audio" / f"{d['id']}.wav")
+        wav = out / "audio" / f"{d['id']}.wav"
+        if d.get("noisy"):
+            (out / "audio_clean").mkdir(exist_ok=True)
+            shutil.copyfile(src / wav.name, out / "audio_clean" / wav.name)
+            btc_noise(src / wav.name, wav)
+        else:
+            shutil.copyfile(src / wav.name, wav)
         segments = [{"start": t["start"], "end": t["end"], "speaker": t["speaker"]} for t in turns]
         (out / "audio" / f"{d['id']}.segments.json").write_text(
             json.dumps({"id": d["id"], "segments": segments}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

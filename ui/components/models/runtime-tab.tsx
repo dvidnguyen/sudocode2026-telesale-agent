@@ -59,7 +59,7 @@ export function RuntimeTab({ view, models, onApplied, onError }: { view: Runtime
   }
 
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
+    <div className="pane flex max-w-2xl flex-col gap-4 p-5">
       <p className="text-sm text-muted-foreground">
         Đang chạy: <span className="font-mono text-foreground">{view.model_label}</span>
         {view.applied_at ? ` · áp dụng ${view.applied_at.slice(11, 16)}` : ""} · nguồn {view.source === "db" ? `đã lưu${view.updated_by ? ` bởi ${view.updated_by}` : ""}` : ".env"}.

@@ -1,0 +1,79 @@
+{
+ "lessons": [
+  {
+   "id": "L-b8010fa1",
+   "objection": "dat_qua",
+   "lesson": "Nên chủ động đề xuất tư vấn các sản phẩm phù hợp hơn khi khách phản ánh giá vượt ngân sách.",
+   "avoid": "Không nên chỉ trả lời giá mà không gợi ý giải pháp khác.",
+   "quote": "Anh muốn em tư vấn mẫu khác phù hợp hơn không ạ?",
+   "turn": 1,
+   "good": true,
+   "call": "J006:call_1",
+   "won": false,
+   "status": "active",
+   "reasons": [],
+   "created_at": "2026-11-25T06:52:03",
+   "reviewer": "Claude (thử nghiệm, chờ người duyệt)"
+  },
+  {
+   "id": "L-15181435",
+   "objection": "so_gia",
+   "lesson": "Nên tập trung nhấn mạnh các giá trị và lợi ích đi kèm sản phẩm thay vì chỉ nói về giá để tạo sự thuyết phục.",
+   "avoid": "Không nên chỉ trả lời thẳng về giá mà không làm nổi bật điểm mạnh của sản phẩm.",
+   "quote": "Dạ, để em tra ngay cho mình ạ. Dạ hiện bên em không có quà tặng kèm cụ thể cho mẫu này ạ, nhưng xe đẩy Combi Sugocal có bảo hành 12 tháng và đủ tiêu chuẩn mang lên máy bay hành lý xách tay ạ.",
+   "turn": 3,
+   "good": true,
+   "call": "J026:call_1",
+   "won": false,
+   "status": "active",
+   "reasons": [],
+   "created_at": "2026-11-25T06:52:03",
+   "reviewer": "Claude (thử nghiệm, chờ người duyệt)"
+  },
+  {
+   "id": "L-7c0f00a0",
+   "objection": "chua_can",
+   "lesson": "Nên tôn trọng quyết định của khách và giữ thái độ sẵn sàng hỗ trợ để duy trì mối quan hệ tốt.",
+   "avoid": "Không nên thúc ép khách quyết định ngay khi họ chưa sẵn sàng.",
+   "quote": "Dạ vâng ạ, chị Oanh cứ xem kỹ rồi mai nhắn lại cho em nhé, em luôn sẵn sàng hỗ trợ chị ạ.",
+   "turn": 3,
+   "good": true,
+   "call": "J031:call_1",
+   "won": false,
+   "status": "active",
+   "reasons": [],
+   "created_at": "2026-11-25T06:52:03",
+   "reviewer": "Claude (thử nghiệm, chờ người duyệt)"
+  },
+  {
+   "id": "L-b8814545",
+   "objection": "can_hoi_nguoi_nha",
+   "lesson": "Nên xác nhận lại thời gian gọi lại rõ ràng và thể hiện sự tôn trọng quyết định của khách khi khách cần hỏi ý kiến người thân.",
+   "avoid": "Không nên đưa ra thông tin giá cụ thể khi khách chưa quyết định hoặc chưa hỏi rõ ràng.",
+   "quote": "Dạ, em kiểm tra ngay ạ. Dạ AirPure X phù hợp phòng 20m2 nhưng không có khóa trẻ em ạ, nếu chị cần khóa trẻ em thì AirPure Y sẽ có ạ, giá AirPure Y cao hơn AirPure X khoảng 310.000đ. Em đã đặt lịch gọi lại cho chị lúc 8 giờ tối nay nhé.",
+   "turn": 1,
+   "good": false,
+   "call": "J076:call_1",
+   "won": false,
+   "status": "active",
+   "reasons": [],
+   "created_at": "2026-11-25T06:52:03",
+   "reviewer": "Claude (thử nghiệm, chờ người duyệt)"
+  },
+  {
+   "id": "L-2c18ab4f",
+   "objection": "so_gia",
+   "lesson": "Khi khách phản đối về giá, nên xác nhận thông tin và trình bày rõ ràng chính sách giá hiện tại mà không hứa giảm giá.",
+   "avoid": "Không nên hứa giảm giá hoặc so sánh giá với đối thủ một cách trực tiếp.",
+   "quote": "Dạ, em kiểm tra ngay ạ. Dạ hiện bên em không có chương trình giảm thêm cho Samsung AX40 ạ, giá vẫn là 6.490.000đ và miễn phí giao hàng ạ.",
+   "turn": 1,
+   "good": true,
+   "call": "J077:call_2",
+   "won": true,
+   "status": "active",
+   "reasons": [],
+   "created_at": "2026-11-25T06:52:03",
+   "reviewer": "Claude (thử nghiệm, chờ người duyệt)"
+  }
+ ]
+}

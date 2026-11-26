@@ -142,7 +142,7 @@
    "agent_gender": "f",
    "agent_region": "nam",
    "scenario_ref": "SC-01 call_2",
-   "noisy": false,
+   "noisy": true,
    "note": "Khách gọi lại sau hai ngày — CÙNG khách với D01, chốt đơn, xác nhận tiếp nối",
    "turns": [
     {

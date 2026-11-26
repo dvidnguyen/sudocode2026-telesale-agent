@@ -1,0 +1,1241 @@
+{
+ "pairs": 4,
+ "canonicalization": "Ngoài normalization_rule của BTC, cả đáp án lẫn hypotheses đổi về một dạng vùng miền trước khi tính: ngàn → nghìn, 'trăm lẻ' → 'trăm linh'. Kết quả ASR thô chạy TN (chữ số → chữ, đọc kiểu Bắc) trước khi so.",
+ "btc_wer_clean": 10.8,
+ "btc_wer_noisy": 13.1,
+ "all": {
+  "pairs": 4,
+  "clean": {
+   "WER": 10.5,
+   "WER_ci95": [
+    2.7,
+    24.6
+   ],
+   "CER": 5.8,
+   "btc_entity": 30.0,
+   "n_entities": 10,
+   "wer_mean": 10.8,
+   "wer_median": 4.6,
+   "WER_after_clean": 11.0,
+   "team": {
+    "raw_wer": 29.84,
+    "raw_cer": 16.09,
+    "norm_wer": 10.47,
+    "norm_wer_parts": {
+     "substitutions": 9.95,
+     "deletions": 0.52,
+     "insertions": 0.0
+    },
+    "norm_cer": 5.79,
+    "entity_slot": 30.0,
+    "entity_instance": 30.0,
+    "entity_instances": 10,
+    "by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 2,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "payment": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     }
+    }
+   },
+   "team_after_clean_entity": 30.0,
+   "agent_entity": 30.0,
+   "agent_by_key": {
+    "blocker": {
+     "found": 0,
+     "n": 2,
+     "pct": 0.0
+    },
+    "budget_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "competitor_price_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "has_children": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "payment": {
+     "found": 1,
+     "n": 1,
+     "pct": 100.0
+    },
+    "room_area_m2": {
+     "found": 1,
+     "n": 1,
+     "pct": 100.0
+    },
+    "size_new": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "size_old": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "sku": {
+     "found": 1,
+     "n": 1,
+     "pct": 100.0
+    }
+   },
+   "files_invented_after_clean": 0,
+   "files_invented": 0,
+   "files_cut": 0,
+   "files_repeated": 0,
+   "audio_min": 0.8,
+   "rtf": 0.358
+  },
+  "noisy": {
+   "WER": 12.6,
+   "WER_ci95": [
+    5.4,
+    23.5
+   ],
+   "CER": 7.5,
+   "btc_entity": 20.0,
+   "n_entities": 10,
+   "wer_mean": 13.1,
+   "wer_median": 9.2,
+   "WER_after_clean": 13.1,
+   "team": {
+    "raw_wer": 30.89,
+    "raw_cer": 17.91,
+    "norm_wer": 12.57,
+    "norm_wer_parts": {
+     "substitutions": 11.52,
+     "deletions": 0.52,
+     "insertions": 0.52
+    },
+    "norm_cer": 7.5,
+    "entity_slot": 20.0,
+    "entity_instance": 20.0,
+    "entity_instances": 10,
+    "by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 2,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "payment": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     }
+    }
+   },
+   "team_after_clean_entity": 20.0,
+   "agent_entity": 20.0,
+   "agent_by_key": {
+    "blocker": {
+     "found": 0,
+     "n": 2,
+     "pct": 0.0
+    },
+    "budget_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "competitor_price_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "has_children": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "payment": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "room_area_m2": {
+     "found": 1,
+     "n": 1,
+     "pct": 100.0
+    },
+    "size_new": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "size_old": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "sku": {
+     "found": 1,
+     "n": 1,
+     "pct": 100.0
+    }
+   },
+   "files_invented_after_clean": 0,
+   "files_invented": 0,
+   "files_cut": 0,
+   "files_repeated": 0,
+   "audio_min": 0.8,
+   "rtf": 0.356
+  },
+  "delta_wer_median": 2.6,
+  "worse": 3
+ },
+ "kind": {
+  "btc_hong_dien_thoai": {
+   "pairs": 4,
+   "clean": {
+    "WER": 10.5,
+    "WER_ci95": [
+     2.7,
+     24.6
+    ],
+    "CER": 5.8,
+    "btc_entity": 30.0,
+    "n_entities": 10,
+    "wer_mean": 10.8,
+    "wer_median": 4.6,
+    "WER_after_clean": 11.0,
+    "team": {
+     "raw_wer": 29.84,
+     "raw_cer": 16.09,
+     "norm_wer": 10.47,
+     "norm_wer_parts": {
+      "substitutions": 9.95,
+      "deletions": 0.52,
+      "insertions": 0.0
+     },
+     "norm_cer": 5.79,
+     "entity_slot": 30.0,
+     "entity_instance": 30.0,
+     "entity_instances": 10,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 2,
+       "pct": 0.0
+      },
+      "budget_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "competitor_price_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "has_children": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "payment": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "size_new": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "size_old": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      }
+     }
+    },
+    "team_after_clean_entity": 30.0,
+    "agent_entity": 30.0,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 2,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "payment": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 0.8,
+    "rtf": 0.358
+   },
+   "noisy": {
+    "WER": 12.6,
+    "WER_ci95": [
+     5.4,
+     23.5
+    ],
+    "CER": 7.5,
+    "btc_entity": 20.0,
+    "n_entities": 10,
+    "wer_mean": 13.1,
+    "wer_median": 9.2,
+    "WER_after_clean": 13.1,
+    "team": {
+     "raw_wer": 30.89,
+     "raw_cer": 17.91,
+     "norm_wer": 12.57,
+     "norm_wer_parts": {
+      "substitutions": 11.52,
+      "deletions": 0.52,
+      "insertions": 0.52
+     },
+     "norm_cer": 7.5,
+     "entity_slot": 20.0,
+     "entity_instance": 20.0,
+     "entity_instances": 10,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 2,
+       "pct": 0.0
+      },
+      "budget_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "competitor_price_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "has_children": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "payment": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "size_new": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "size_old": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      }
+     }
+    },
+    "team_after_clean_entity": 20.0,
+    "agent_entity": 20.0,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 2,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "payment": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 0.8,
+    "rtf": 0.356
+   },
+   "delta_wer_median": 2.6,
+   "worse": 3
+  }
+ },
+ "level": {
+  "btc_hong_dien_thoai ": {
+   "pairs": 4,
+   "clean": {
+    "WER": 10.5,
+    "WER_ci95": [
+     2.7,
+     24.6
+    ],
+    "CER": 5.8,
+    "btc_entity": 30.0,
+    "n_entities": 10,
+    "wer_mean": 10.8,
+    "wer_median": 4.6,
+    "WER_after_clean": 11.0,
+    "team": {
+     "raw_wer": 29.84,
+     "raw_cer": 16.09,
+     "norm_wer": 10.47,
+     "norm_wer_parts": {
+      "substitutions": 9.95,
+      "deletions": 0.52,
+      "insertions": 0.0
+     },
+     "norm_cer": 5.79,
+     "entity_slot": 30.0,
+     "entity_instance": 30.0,
+     "entity_instances": 10,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 2,
+       "pct": 0.0
+      },
+      "budget_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "competitor_price_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "has_children": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "payment": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "size_new": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "size_old": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      }
+     }
+    },
+    "team_after_clean_entity": 30.0,
+    "agent_entity": 30.0,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 2,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "payment": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 0.8,
+    "rtf": 0.358
+   },
+   "noisy": {
+    "WER": 12.6,
+    "WER_ci95": [
+     5.4,
+     23.5
+    ],
+    "CER": 7.5,
+    "btc_entity": 20.0,
+    "n_entities": 10,
+    "wer_mean": 13.1,
+    "wer_median": 9.2,
+    "WER_after_clean": 13.1,
+    "team": {
+     "raw_wer": 30.89,
+     "raw_cer": 17.91,
+     "norm_wer": 12.57,
+     "norm_wer_parts": {
+      "substitutions": 11.52,
+      "deletions": 0.52,
+      "insertions": 0.52
+     },
+     "norm_cer": 7.5,
+     "entity_slot": 20.0,
+     "entity_instance": 20.0,
+     "entity_instances": 10,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 2,
+       "pct": 0.0
+      },
+      "budget_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "competitor_price_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "has_children": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "payment": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "size_new": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "size_old": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      }
+     }
+    },
+    "team_after_clean_entity": 20.0,
+    "agent_entity": 20.0,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 2,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "payment": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 0.8,
+    "rtf": 0.356
+   },
+   "delta_wer_median": 2.6,
+   "worse": 3
+  }
+ },
+ "region": {
+  "bac": {
+   "pairs": 3,
+   "clean": {
+    "WER": 3.5,
+    "WER_ci95": [
+     2.2,
+     6.1
+    ],
+    "CER": 2.3,
+    "btc_entity": 28.6,
+    "n_entities": 7,
+    "wer_mean": 3.8,
+    "wer_median": 3.1,
+    "WER_after_clean": 4.2,
+    "team": {
+     "raw_wer": 20.14,
+     "raw_cer": 12.04,
+     "norm_wer": 3.47,
+     "norm_wer_parts": {
+      "substitutions": 3.47,
+      "deletions": 0.0,
+      "insertions": 0.0
+     },
+     "norm_cer": 2.26,
+     "entity_slot": 28.6,
+     "entity_instance": 28.6,
+     "entity_instances": 7,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "budget_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "has_children": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "payment": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "size_new": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "size_old": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      }
+     }
+    },
+    "team_after_clean_entity": 28.6,
+    "agent_entity": 28.6,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "payment": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 0.6,
+    "rtf": 0.348
+   },
+   "noisy": {
+    "WER": 6.9,
+    "WER_ci95": [
+     4.3,
+     12.1
+    ],
+    "CER": 4.3,
+    "btc_entity": 14.3,
+    "n_entities": 7,
+    "wer_mean": 7.5,
+    "wer_median": 6.2,
+    "WER_after_clean": 7.6,
+    "team": {
+     "raw_wer": 23.61,
+     "raw_cer": 14.88,
+     "norm_wer": 6.94,
+     "norm_wer_parts": {
+      "substitutions": 6.25,
+      "deletions": 0.0,
+      "insertions": 0.69
+     },
+     "norm_cer": 4.3,
+     "entity_slot": 14.3,
+     "entity_instance": 14.3,
+     "entity_instances": 7,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "budget_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "has_children": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "payment": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "size_new": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "size_old": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      }
+     }
+    },
+    "team_after_clean_entity": 14.3,
+    "agent_entity": 14.3,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "payment": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 0.6,
+    "rtf": 0.344
+   },
+   "delta_wer_median": 3.1,
+   "worse": 3
+  },
+  "trung": {
+   "pairs": 1,
+   "clean": {
+    "WER": 31.9,
+    "WER_ci95": [
+     31.9,
+     31.9
+    ],
+    "CER": 16.6,
+    "btc_entity": 33.3,
+    "n_entities": 3,
+    "wer_mean": 31.9,
+    "wer_median": 31.9,
+    "WER_after_clean": 31.9,
+    "team": {
+     "raw_wer": 59.57,
+     "raw_cer": 28.77,
+     "norm_wer": 31.91,
+     "norm_wer_parts": {
+      "substitutions": 29.79,
+      "deletions": 2.13,
+      "insertions": 0.0
+     },
+     "norm_cer": 16.55,
+     "entity_slot": 33.3,
+     "entity_instance": 33.3,
+     "entity_instances": 3,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "competitor_price_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      }
+     }
+    },
+    "team_after_clean_entity": 33.3,
+    "agent_entity": 33.3,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 0.2,
+    "rtf": 0.389
+   },
+   "noisy": {
+    "WER": 29.8,
+    "WER_ci95": [
+     29.8,
+     29.8
+    ],
+    "CER": 17.2,
+    "btc_entity": 33.3,
+    "n_entities": 3,
+    "wer_mean": 29.8,
+    "wer_median": 29.8,
+    "WER_after_clean": 29.8,
+    "team": {
+     "raw_wer": 53.19,
+     "raw_cer": 27.4,
+     "norm_wer": 29.79,
+     "norm_wer_parts": {
+      "substitutions": 27.66,
+      "deletions": 2.13,
+      "insertions": 0.0
+     },
+     "norm_cer": 17.24,
+     "entity_slot": 33.3,
+     "entity_instance": 33.3,
+     "entity_instances": 3,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "competitor_price_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      }
+     }
+    },
+    "team_after_clean_entity": 33.3,
+    "agent_entity": 33.3,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 0.2,
+    "rtf": 0.39
+   },
+   "delta_wer_median": -2.1,
+   "worse": 0
+  }
+ },
+ "per_file": {
+  "D01": {
+   "wer": 3.1,
+   "cer": 2.4,
+   "words": 65,
+   "errors": 2.02,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.36
+  },
+  "D01__n": {
+   "wer": 6.2,
+   "cer": 3.3,
+   "words": 65,
+   "errors": 4.03,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.36
+  },
+  "D02": {
+   "wer": 2.2,
+   "cer": 0.7,
+   "words": 46,
+   "errors": 1.01,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.32
+  },
+  "D02__n": {
+   "wer": 4.3,
+   "cer": 3.6,
+   "words": 46,
+   "errors": 1.98,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.33
+  },
+  "D03": {
+   "wer": 31.9,
+   "cer": 16.6,
+   "words": 47,
+   "errors": 14.99,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.39
+  },
+  "D03__n": {
+   "wer": 29.8,
+   "cer": 17.2,
+   "words": 47,
+   "errors": 14.01,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.39
+  },
+  "D04": {
+   "wer": 6.1,
+   "cer": 4.3,
+   "words": 33,
+   "errors": 2.01,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.36
+  },
+  "D04__n": {
+   "wer": 12.1,
+   "cer": 7.5,
+   "words": 33,
+   "errors": 3.99,
+   "word_ratio": 1.03,
+   "invented": [],
+   "rtf": 0.33
+  }
+ }
+}

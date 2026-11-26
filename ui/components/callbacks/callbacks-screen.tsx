@@ -45,7 +45,11 @@ export function CallbacksScreen() {
 
   return (
     <ScrollArea className="min-h-0 min-w-0 flex-1">
-      <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-4 p-4 pt-1">
+        <div>
+          <h1 className="font-semibold">Lịch gọi lại</h1>
+          <p className="text-sm text-muted-foreground">Lịch agent đã hẹn với khách.</p>
+        </div>
         <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
           <TabsList>
             <TabsTrigger value="all">Tất cả</TabsTrigger>

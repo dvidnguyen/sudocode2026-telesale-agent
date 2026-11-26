@@ -1,8 +1,20 @@
 {
-  "extraKnownMarketplaces": {
-    "typesafe-ai": {"source": {"source": "github", "repo": "typesafe-ai/skills"}}
-  },
   "enabledPlugins": {
-    "typesafe@typesafe-ai": true
+    "typesafe@typesafe-ai": true,
+    "cekura@cekura-skills": true
+  },
+  "extraKnownMarketplaces": {
+    "typesafe-ai": {
+      "source": {
+        "source": "github",
+        "repo": "typesafe-ai/skills"
+      }
+    },
+    "cekura-skills": {
+      "source": {
+        "source": "github",
+        "repo": "cekura-ai/cekura-skills"
+      }
+    }
   }
 }

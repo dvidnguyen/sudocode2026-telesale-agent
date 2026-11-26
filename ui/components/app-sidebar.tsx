@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ChevronDown, Headset, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 
+import { GlidePane } from "@/components/glass/glide-pane"
 import { Button } from "@/components/ui/button"
 import {
   Collapsible,
@@ -77,7 +78,8 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="relative isolate">
+        <GlidePane selector='[data-slot="sidebar-menu-button"][data-active]' />
         {NAV_GROUPS.map((group) => (
           <Collapsible
             key={group.id}

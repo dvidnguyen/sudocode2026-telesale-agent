@@ -138,7 +138,7 @@ function CallContextPane({
                   id={`c5-ctx-turn-${t.turn}`}
                   className={
                     isHit
-                      ? "rounded-lg border-2 border-amber-500/60 bg-amber-500/5 p-3 text-xs"
+                      ? "rounded-lg border-2 border-warning/60 bg-warning/5 p-3 text-xs"
                       : "rounded-lg border p-3 text-xs"
                   }
                 >
@@ -202,7 +202,7 @@ function CallContextPane({
             <div className="flex flex-col gap-1.5">
               <p className="font-medium text-muted-foreground">Tín hiệu hệ thống ghi nhận ({candidate.occurrences.length})</p>
               {candidate.occurrences.map((o) => (
-                <div key={o.source_id} className="rounded-md border bg-background p-2">
+                <div key={o.source_id} className="rounded-md border bg-card p-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge variant="outline" className="font-mono text-[11px]">{o.source_type}</Badge>
                     {o.turn !== null ? <span>Lượt {o.turn}</span> : null}
@@ -219,7 +219,7 @@ function CallContextPane({
             <div className="flex flex-col gap-2">
               <p className="font-medium text-muted-foreground">Công cụ, tài liệu RAG &amp; bộ lọc theo lượt</p>
               {turnsWithTech.map((t) => (
-                <div key={t.turn} className="flex flex-col gap-1.5 rounded-md border bg-background p-2.5">
+                <div key={t.turn} className="flex flex-col gap-1.5 rounded-md border bg-card p-2.5">
                   <span className="font-semibold">Lượt {t.turn}</span>
                   {t.tool_calls.map((tc, idx) => (
                     <div key={idx} className="flex flex-col gap-0.5 border-l-2 border-muted pl-2 text-[11px]">
@@ -230,7 +230,7 @@ function CallContextPane({
                             tc.status === "error"
                               ? "h-auto max-w-full whitespace-normal break-all border-destructive/50 py-0.5 font-mono text-destructive"
                               : tc.status === "empty"
-                                ? "h-auto max-w-full whitespace-normal break-all border-amber-500/50 py-0.5 font-mono text-amber-700 dark:text-amber-300"
+                                ? "h-auto max-w-full whitespace-normal break-all border-warning/50 py-0.5 font-mono text-warning"
                                 : "h-auto max-w-full whitespace-normal break-all py-0.5 font-mono"
                           }
                         >
@@ -679,7 +679,7 @@ export function CandidatesTab({
                   isActive
                     ? "flex flex-col justify-between gap-1.5 rounded-lg border-2 border-primary bg-primary/5 p-3 text-left transition-colors"
                     : isPendingHighlight
-                      ? "flex flex-col justify-between gap-1.5 rounded-lg border border-amber-500/50 bg-amber-500/5 p-3 text-left transition-colors hover:bg-amber-500/10"
+                      ? "flex flex-col justify-between gap-1.5 rounded-lg border border-warning/50 bg-warning/5 p-3 text-left transition-colors hover:bg-warning/10"
                       : "flex flex-col justify-between gap-1.5 rounded-lg border bg-card p-3 text-left transition-colors hover:bg-muted/40"
                 }
               >
@@ -694,7 +694,7 @@ export function CandidatesTab({
         </div>
 
         {activeCard ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card px-3 py-2 text-xs">
             <div className="min-w-0 flex-1">
               <span className="font-semibold text-foreground">{activeCard.title}: </span>
               <span className="text-muted-foreground">{activeCard.rule}</span>
@@ -781,7 +781,7 @@ export function CandidatesTab({
         </Select>
       </div>
 
-      <div className="rounded-lg border">
+      <div className="pane overflow-hidden px-2 py-1.5">
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>

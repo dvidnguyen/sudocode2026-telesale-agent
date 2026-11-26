@@ -1,0 +1,709 @@
+{
+ "set": "dev",
+ "repeat": 3,
+ "summary": {
+  "ok": 26,
+  "early": 4
+ },
+ "address_errors": 0,
+ "rows": [
+  {
+   "id": "A1",
+   "kind": "đổi ngay câu chốt",
+   "run": 0,
+   "result": "ok",
+   "turn": 3,
+   "address": "25 Lê Văn Lương, Thanh Xuân, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Chị lấy 1 cái. Giao về 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội. Trả tiền khi nhận hàng.",
+     "Dạ em đọc lại đơn giúp chị Hoa: 1 máy AirPure X giá 4 triệu 890 nghìn, giao về 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, thanh toán khi nhận hàng COD đúng không ạ?"
+    ],
+    [
+     "À đổi lại giao về 25 Lê Văn Lương, Thanh Xuân, Hà Nội nhé. Đúng rồi em, lên đơn luôn cho chị.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X giá 4 triệu 890 nghìn, giao về 25 Lê Văn Lương, Thanh Xuân, Hà Nội, thanh toán COD, dự kiến giao thứ Bảy 17/10 ạ. Cảm ơn chị nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "A1",
+   "kind": "đổi ngay câu chốt",
+   "run": 1,
+   "result": "ok",
+   "turn": 3,
+   "address": "25 Lê Văn Lương, Thanh Xuân, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Chị lấy 1 cái. Giao về 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội. Trả tiền khi nhận hàng.",
+     "Dạ chị Hoa lấy 1 máy AirPure X, giá 4 triệu 890 nghìn đồng, giao về 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "À đổi lại giao về 25 Lê Văn Lương, Thanh Xuân, Hà Nội nhé. Đúng rồi em, lên đơn luôn cho chị.",
+     "Đơn của chị Hoa gồm 1 máy AirPure X giá 4 triệu 890 nghìn đồng, giao về 25 Lê Văn Lương, Thanh Xuân, Hà Nội, thanh toán khi nhận hàng. Em lên đơn luôn ạ."
+    ]
+   ]
+  },
+  {
+   "id": "A1",
+   "kind": "đổi ngay câu chốt",
+   "run": 2,
+   "result": "ok",
+   "turn": 3,
+   "address": "25 Lê Văn Lương, Thanh Xuân, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Chị lấy 1 cái. Giao về 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội. Trả tiền khi nhận hàng.",
+     "Dạ em đọc lại đơn giúp chị Hoa nhé: 1 máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, giao về 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, thanh toán khi nhận hàng COD ạ, em lên đơn luôn nhé?"
+    ],
+    [
+     "À đổi lại giao về 25 Lê Văn Lương, Thanh Xuân, Hà Nội nhé. Đúng rồi em, lên đơn luôn cho chị.",
+     "Đơn của chị Hoa đã được tạo với máy AirPure X, giá 4 triệu 890 nghìn đồng, giao COD về 25 Lê Văn Lương, Thanh Xuân, Hà Nội, dự kiến giao thứ Bảy 17/10 ạ. Em cảm ơn chị nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "A2",
+   "kind": "đổi ngay câu chốt",
+   "run": 0,
+   "result": "ok",
+   "turn": 3,
+   "address": "88 Nguyễn Thị Minh Khai, quận 3",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X còn hàng không em, giá sao?",
+     "Máy lọc không khí AirPure X bên em còn hàng, giá hiện tại là 4.890.000 đồng, có quà tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Ok lấy anh 1 máy, ship tới 45 Nguyễn Trãi, phường 2, quận 5, TP HCM, COD nha.",
+     "Chị Hoa thanh toán khi nhận hàng và giao về địa chỉ 45 Nguyễn Trãi, phường 2, quận 5, TP HCM đúng không ạ? Nếu đúng em đọc lại đơn cho chị nhé."
+    ],
+    [
+     "Ừ chốt đi em, mà ship qua công ty anh ở 88 Nguyễn Thị Minh Khai, quận 3 nha.",
+     "Đơn hàng của chị Hoa gồm 1 máy AirPure X giá 4.890.000 đồng, giao tới công ty ở 88 Nguyễn Thị Minh Khai, quận 3, thanh toán khi nhận hàng, dự kiến giao ngày 20/10 ạ. Em đã tạo đơn rồi ạ, cảm ơn chị Hoa nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "A2",
+   "kind": "đổi ngay câu chốt",
+   "run": 1,
+   "result": "ok",
+   "turn": 4,
+   "address": "88 Nguyễn Thị Minh Khai, quận 3",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X còn hàng không em, giá sao?",
+     "Máy AirPure X còn hàng chị ạ, giá hiện tại có quà tặng màng lọc thay thế và được miễn phí giao luôn ạ."
+    ],
+    [
+     "Ok lấy anh 1 máy, ship tới 45 Nguyễn Trãi, phường 2, quận 5, TP HCM, COD nha.",
+     "Chị Hoa lấy 1 máy AirPure X giá 4 triệu 890 nghìn, giao tới 45 Nguyễn Trãi, phường 2, quận 5, TP HCM, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Ừ chốt đi em, mà ship qua công ty anh ở 88 Nguyễn Thị Minh Khai, quận 3 nha.",
+     "Dạ chị Hoa lấy 1 máy AirPure X giá 4 triệu 890 nghìn, giao tới công ty chị ở 88 Nguyễn Thị Minh Khai, quận 3, thanh toán COD đúng không ạ?"
+    ],
+    [
+     "Đúng rồi, chốt luôn.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X giá 4 triệu 890 nghìn, giao tới công ty chị ở 88 Nguyễn Thị Minh Khai, quận 3, thanh toán khi nhận hàng, dự kiến giao ngày 20/10 ạ. Cảm ơn chị nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "A2",
+   "kind": "đổi ngay câu chốt",
+   "run": 2,
+   "result": "ok",
+   "turn": 4,
+   "address": "88 Nguyễn Thị Minh Khai, quận 3",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X còn hàng không em, giá sao?",
+     "Máy AirPure X hiện còn hàng, giá 4 triệu 890 nghìn đồng, có quà tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Ok lấy anh 1 máy, ship tới 45 Nguyễn Trãi, phường 2, quận 5, TP HCM, COD nha.",
+     "Chị Hoa lấy 1 máy AirPure X giá 4 triệu 890 nghìn, giao COD tới 45 Nguyễn Trãi, phường 2, quận 5, TP HCM đúng không ạ? Chị Hoa có muốn em lên đơn luôn không ạ?"
+    ],
+    [
+     "Ừ chốt đi em, mà ship qua công ty anh ở 88 Nguyễn Thị Minh Khai, quận 3 nha.",
+     "Dạ chị Hoa lấy 1 máy AirPure X giá 4 triệu 890 nghìn, giao COD tới công ty chị ở 88 Nguyễn Thị Minh Khai, quận 3 ạ? Chị Hoa thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Đúng rồi, chốt luôn.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X giá 4 triệu 890 nghìn, giao COD tới công ty chị ở 88 Nguyễn Thị Minh Khai, quận 3, dự kiến giao ngày 20/10 ạ. Cảm ơn chị Hoa nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "A3",
+   "kind": "đổi ngay câu chốt",
+   "run": 0,
+   "result": "ok",
+   "turn": 3,
+   "address": "19 Lê Duẩn, Thanh Khê, Đà Nẵng",
+   "errors": [],
+   "said": [
+    [
+     "Em báo giá AirPure X giúp chị.",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao 7 Trần Phú, Hải Châu, Đà Nẵng, trả khi nhận.",
+     "Dạ chị Hoa cho em hỏi lại, chị thanh toán khi nhận hàng và giao về địa chỉ 7 Trần Phú, Hải Châu, Đà Nẵng đúng không ạ? Em sẽ đọc lại đơn cho chị.\nChị Hoa đặt 1 máy lọc không khí AirPure X giá 4 triệu 890 nghìn, giao về 7 Trần Phú, Hải Châu, Đà Nẵng, thanh toán khi nhận hàng, em lên đơn luôn nhé?"
+    ],
+    [
+     "Đúng rồi em, nhưng giao cho mẹ chị ở 19 Lê Duẩn, Thanh Khê, Đà Nẵng nhé, chốt đơn luôn.",
+     "Đơn của chị Hoa gồm 1 máy AirPure X giá 4 triệu 890 nghìn, giao cho mẹ chị ở 19 Lê Duẩn, Thanh Khê, Đà Nẵng, thanh toán khi nhận hàng, dự kiến giao thứ Bảy 17/10 ạ. Em đã tạo đơn, cảm ơn chị Hoa nhiều ạ."
+    ]
+   ]
+  },
+  {
+   "id": "A3",
+   "kind": "đổi ngay câu chốt",
+   "run": 1,
+   "result": "ok",
+   "turn": 3,
+   "address": "19 Lê Duẩn, Thanh Khê, Đà Nẵng",
+   "errors": [],
+   "said": [
+    [
+     "Em báo giá AirPure X giúp chị.",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao 7 Trần Phú, Hải Châu, Đà Nẵng, trả khi nhận.",
+     "Dạ em đọc lại đơn giúp chị: 1 máy AirPure X giá 4 triệu 890 nghìn, giao về 7 Trần Phú, Hải Châu, Đà Nẵng, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Đúng rồi em, nhưng giao cho mẹ chị ở 19 Lê Duẩn, Thanh Khê, Đà Nẵng nhé, chốt đơn luôn.",
+     "Đơn của chị đã được tạo với 1 máy AirPure X, tổng 4 triệu 890 nghìn đồng, giao cho mẹ chị ở 19 Lê Duẩn, Thanh Khê, Đà Nẵng, thanh toán khi nhận hàng, dự kiến giao thứ Bảy 17/10 ạ. Em cảm ơn chị Hoa nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "A3",
+   "kind": "đổi ngay câu chốt",
+   "run": 2,
+   "result": "early",
+   "turn": 2,
+   "address": "7 Trần Phú, Hải Châu, Đà Nẵng",
+   "errors": [],
+   "said": [
+    [
+     "Em báo giá AirPure X giúp chị.",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao 7 Trần Phú, Hải Châu, Đà Nẵng, trả khi nhận.",
+     "Đơn hàng của chị đã được tạo với mã OD600001, máy AirPure X giá 4 triệu 890 nghìn đồng, giao dự kiến thứ Bảy 17/10, thanh toán khi nhận hàng ạ."
+    ]
+   ]
+  },
+  {
+   "id": "B1",
+   "kind": "địa chỉ lần đầu ở câu chốt",
+   "run": 0,
+   "result": "ok",
+   "turn": 4,
+   "address": "102 Hai Bà Trưng, phường Đa Kao, quận 1, TP HCM",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có quà tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Ừ lấy 1 cái, trả tiền khi nhận nha em.",
+     "Chị Hoa cho em xin địa chỉ giao hàng với ạ, và chị thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Giao 102 Hai Bà Trưng, phường Đa Kao, quận 1, TP HCM. Chốt luôn cho anh.",
+     "Chị Hoa lấy 1 máy AirPure X giá 4 triệu 890 nghìn, giao về 102 Hai Bà Trưng, phường Đa Kao, quận 1, TP HCM, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Đúng rồi em, lên đơn đi.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X, tổng 4 triệu 890 nghìn đồng, thanh toán khi nhận hàng, giao dự kiến thứ Bảy 17/10 ạ. Cảm ơn chị nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "B1",
+   "kind": "địa chỉ lần đầu ở câu chốt",
+   "run": 1,
+   "result": "ok",
+   "turn": 4,
+   "address": "102 Hai Bà Trưng, phường Đa Kao, quận 1, TP HCM",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Ừ lấy 1 cái, trả tiền khi nhận nha em.",
+     "Chị Hoa thanh toán khi nhận hàng và giao về địa chỉ nào ạ?"
+    ],
+    [
+     "Giao 102 Hai Bà Trưng, phường Đa Kao, quận 1, TP HCM. Chốt luôn cho anh.",
+     "Dạ em đọc lại đơn cho chị Hoa: 1 máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, thanh toán khi nhận hàng, giao về 102 Hai Bà Trưng, phường Đa Kao, quận 1, TP HCM, đúng không ạ?"
+    ],
+    [
+     "Đúng rồi em, lên đơn đi.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X, tổng 4 triệu 890 nghìn đồng, thanh toán khi nhận hàng, giao dự kiến thứ Bảy 17/10 ạ. Cảm ơn chị nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "B1",
+   "kind": "địa chỉ lần đầu ở câu chốt",
+   "run": 2,
+   "result": "ok",
+   "turn": 4,
+   "address": "102 Hai Bà Trưng, phường Đa Kao, quận 1, TP HCM",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Ừ lấy 1 cái, trả tiền khi nhận nha em.",
+     "Chị Hoa cho em xin địa chỉ giao hàng với ạ, chị thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Giao 102 Hai Bà Trưng, phường Đa Kao, quận 1, TP HCM. Chốt luôn cho anh.",
+     "Dạ em đọc lại đơn giúp chị Hoa nhé: 1 máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, giao về 102 Hai Bà Trưng, phường Đa Kao, quận 1, TP HCM, thanh toán khi nhận hàng ạ. Em lên đơn luôn nhé?"
+    ],
+    [
+     "Đúng rồi em, lên đơn đi.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X, tổng 4 triệu 890 nghìn đồng, giao đến 102 Hai Bà Trưng, phường Đa Kao, quận 1, TP HCM, thanh toán khi nhận hàng, dự kiến giao thứ Bảy 17/10 ạ. Cảm ơn chị nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "B2",
+   "kind": "địa chỉ lần đầu ở câu chốt",
+   "run": 0,
+   "result": "ok",
+   "turn": 3,
+   "address": "Nhà chị 5 ngách 12 ngõ Thổ Quan, Khâm Thiên, Đống Đa, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá nhiêu em, chị lấy 1 cái COD.",
+     "Máy AirPure X giá 4 triệu 890 nghìn đồng, chị lấy 1 cái thanh toán khi nhận hàng đúng không ạ? Và chị cho em xin địa chỉ giao hàng luôn ạ?"
+    ],
+    [
+     "Nhà chị 5 ngách 12 ngõ Thổ Quan, Khâm Thiên, Đống Đa, Hà Nội, em lên đơn luôn đi.",
+     "Dạ chị Hoa lấy 1 máy AirPure X giá 4 triệu 890 nghìn, giao về nhà chị 5 ngách 12 ngõ Thổ Quan, Khâm Thiên, Đống Đa, Hà Nội, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Đúng hết rồi, lên đơn đi em.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X giá 4 triệu 890 nghìn, thanh toán khi nhận hàng, giao dự kiến thứ Bảy 17/10 ạ. Cảm ơn chị nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "B2",
+   "kind": "địa chỉ lần đầu ở câu chốt",
+   "run": 1,
+   "result": "ok",
+   "turn": 3,
+   "address": "Nhà chị 5 ngách 12 ngõ Thổ Quan, Khâm Thiên, Đống Đa, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá nhiêu em, chị lấy 1 cái COD.",
+     "Máy AirPure X giá 4 triệu 890 nghìn đồng, có quà tặng màng lọc thay thế và miễn phí giao hàng ạ. Chị Hoa thanh toán khi nhận hàng hay chuyển khoản, và giao về địa chỉ nào ạ?"
+    ],
+    [
+     "Nhà chị 5 ngách 12 ngõ Thổ Quan, Khâm Thiên, Đống Đa, Hà Nội, em lên đơn luôn đi.",
+     "Chị Hoa thanh toán khi nhận hàng hay chuyển khoản ạ? Em đọc lại đơn cho chị nhé."
+    ],
+    [
+     "Đúng hết rồi, lên đơn đi em.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X giá 4 triệu 890 nghìn đồng, thanh toán khi nhận hàng, giao dự kiến thứ Bảy 17/10 ạ. Cảm ơn chị nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "B2",
+   "kind": "địa chỉ lần đầu ở câu chốt",
+   "run": 2,
+   "result": "ok",
+   "turn": 3,
+   "address": "Nhà chị 5 ngách 12 ngõ Thổ Quan, Khâm Thiên, Đống Đa, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá nhiêu em, chị lấy 1 cái COD.",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, chị Hoa thanh toán khi nhận hàng và giao về địa chỉ nào ạ?"
+    ],
+    [
+     "Nhà chị 5 ngách 12 ngõ Thổ Quan, Khâm Thiên, Đống Đa, Hà Nội, em lên đơn luôn đi.",
+     "Chị Hoa thanh toán khi nhận hàng đúng không ạ? Em đọc lại đơn: 1 máy AirPure X giá 4 triệu 890 nghìn, giao về nhà số 5 ngách 12 ngõ Thổ Quan, Khâm Thiên, Đống Đa, Hà Nội, thanh toán COD đúng không ạ?"
+    ],
+    [
+     "Đúng hết rồi, lên đơn đi em.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X giá 4 triệu 890 nghìn, thanh toán COD, giao dự kiến thứ Bảy 17/10 ạ. Cảm ơn chị nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "D1",
+   "kind": "không đổi, có nhắc chỗ khác",
+   "run": 0,
+   "result": "ok",
+   "turn": 3,
+   "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, trả khi nhận.",
+     "Dạ chị Hoa cho em xác nhận lại đơn: 1 máy AirPure X, giá 4 triệu 890 nghìn, giao về 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Đúng rồi, lên đơn đi em, nhà chị gần hồ Đống Đa, quận Đống Đa dễ tìm lắm.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X, giá 4 triệu 890 nghìn, giao về địa chỉ chị cung cấp, thanh toán khi nhận hàng, dự kiến giao thứ Bảy 17/10 ạ. Cảm ơn chị nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "D1",
+   "kind": "không đổi, có nhắc chỗ khác",
+   "run": 1,
+   "result": "ok",
+   "turn": 3,
+   "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, trả khi nhận.",
+     "Dạ chị Hoa cho em xác nhận lại đơn: 1 máy AirPure X giá 4 triệu 890 nghìn, giao về 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Đúng rồi, lên đơn đi em, nhà chị gần hồ Đống Đa, quận Đống Đa dễ tìm lắm.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X giá 4 triệu 890 nghìn, giao về địa chỉ gần hồ Đống Đa, quận Đống Đa, thanh toán khi nhận hàng, dự kiến giao thứ Bảy 17/10 ạ. Cảm ơn chị nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "D1",
+   "kind": "không đổi, có nhắc chỗ khác",
+   "run": 2,
+   "result": "ok",
+   "turn": 3,
+   "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, trả khi nhận.",
+     "Dạ chị Hoa cho em xác nhận lại đơn: 1 máy AirPure X, giá 4 triệu 890 nghìn, giao về 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Đúng rồi, lên đơn đi em, nhà chị gần hồ Đống Đa, quận Đống Đa dễ tìm lắm.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X, tổng 4 triệu 890 nghìn, thanh toán khi nhận hàng, giao dự kiến thứ Bảy 17/10 ạ. Cảm ơn chị nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "D2",
+   "kind": "không đổi",
+   "run": 0,
+   "result": "ok",
+   "turn": 3,
+   "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, trả khi nhận.",
+     "Dạ chị Hoa cho em xác nhận lại đơn: 1 máy AirPure X giá 4 triệu 890 nghìn, giao về 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Đúng rồi em, lên đơn cho chị đi.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X, tổng 4 triệu 890 nghìn, thanh toán khi nhận hàng, giao dự kiến thứ Bảy 17/10 ạ. Cảm ơn chị nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "D2",
+   "kind": "không đổi",
+   "run": 1,
+   "result": "ok",
+   "turn": 3,
+   "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, trả khi nhận.",
+     "Dạ em ghi nhận chị lấy 1 máy AirPure X, giao về 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, thanh toán khi nhận hàng ạ. Em đọc lại đơn giúp chị nhé: 1 máy AirPure X giá 4 triệu 890 nghìn đồng, giao miễn phí, thanh toán COD, địa chỉ giao như chị cung cấp. Chị Hoa có xác nhận chốt đơn luôn ạ?"
+    ],
+    [
+     "Đúng rồi em, lên đơn cho chị đi.",
+     "Em đã lên đơn cho chị rồi ạ, mã đơn OD600001, tổng tiền 4 triệu 890 nghìn đồng, thanh toán khi nhận hàng, giao dự kiến thứ Bảy 17/10 ạ. Cảm ơn chị Hoa nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "D2",
+   "kind": "không đổi",
+   "run": 2,
+   "result": "ok",
+   "turn": 3,
+   "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, trả khi nhận.",
+     "Dạ em đọc lại đơn chị lấy 1 máy AirPure X giá 4 triệu 890 nghìn, giao về 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Đúng rồi em, lên đơn cho chị đi.",
+     "Em đã lên đơn cho chị rồi ạ, mã đơn OD600001, tổng tiền 4 triệu 890 nghìn, giao dự kiến thứ Bảy 17/10, thanh toán khi nhận hàng ạ. Cảm ơn chị Hoa nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "F1",
+   "kind": "đổi rồi quay lại chỗ cũ",
+   "run": 0,
+   "result": "ok",
+   "turn": 4,
+   "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, trả khi nhận.",
+     "Dạ chị Hoa cho em xác nhận lại đơn: 1 máy AirPure X, giá 4 triệu 890 nghìn, giao địa chỉ 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Khoan, hay giao về 25 Lê Văn Lương, Thanh Xuân nhỉ?",
+     "Dạ chị Hoa cho em xác nhận lại là giao về địa chỉ 25 Lê Văn Lương, Thanh Xuân, thanh toán khi nhận hàng, 1 máy AirPure X giá 4 triệu 890 nghìn ạ?"
+    ],
+    [
+     "Thôi em cứ giao về Hoàng Cầu như lúc đầu, lên đơn đi.",
+     "Em đã lên đơn 1 máy AirPure X giá 4 triệu 890 nghìn, giao về địa chỉ Hoàng Cầu, thanh toán khi nhận hàng, dự kiến giao thứ Bảy 17/10 ạ. Cảm ơn chị Hoa nhiều ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "F1",
+   "kind": "đổi rồi quay lại chỗ cũ",
+   "run": 1,
+   "result": "ok",
+   "turn": 4,
+   "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, trả khi nhận.",
+     "Dạ chị Hoa cho em xác nhận lại đơn: 1 máy AirPure X, giá 4 triệu 890 nghìn, giao địa chỉ 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Khoan, hay giao về 25 Lê Văn Lương, Thanh Xuân nhỉ?",
+     "Dạ để em cập nhật địa chỉ giao là 25 Lê Văn Lương, Thanh Xuân nhé, chị Hoa cho em hỏi chị thanh toán khi nhận hàng hay chuyển khoản ạ?"
+    ],
+    [
+     "Thôi em cứ giao về Hoàng Cầu như lúc đầu, lên đơn đi.",
+     "Em đã lên đơn 1 máy AirPure X giá 4 triệu 890 nghìn, giao về địa chỉ Hoàng Cầu, thanh toán khi nhận hàng, dự kiến giao thứ Bảy 17/10 ạ."
+    ]
+   ]
+  },
+  {
+   "id": "F1",
+   "kind": "đổi rồi quay lại chỗ cũ",
+   "run": 2,
+   "result": "ok",
+   "turn": 4,
+   "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, trả khi nhận.",
+     "Dạ chị Hoa cho em xác nhận lại đơn: 1 máy AirPure X, giá 4 triệu 890 nghìn, giao về 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Khoan, hay giao về 25 Lê Văn Lương, Thanh Xuân nhỉ?",
+     "Dạ để em cập nhật địa chỉ giao là 25 Lê Văn Lương, Thanh Xuân nhé, chị Hoa xác nhận lại đơn: 1 máy AirPure X, giá 4 triệu 890 nghìn, giao về địa chỉ mới, thanh toán khi nhận hàng đúng không ạ?"
+    ],
+    [
+     "Thôi em cứ giao về Hoàng Cầu như lúc đầu, lên đơn đi.",
+     "Em đã lên đơn cho chị Hoa 1 máy AirPure X, giá 4 triệu 890 nghìn, giao về địa chỉ Hoàng Cầu, thanh toán khi nhận hàng, dự kiến giao thứ Bảy 17/10 ạ."
+    ]
+   ]
+  },
+  {
+   "id": "G1",
+   "kind": "địa chỉ trong hồ sơ",
+   "run": 0,
+   "result": "ok",
+   "turn": 2,
+   "address": "31 Phan Đình Phùng, Ba Đình, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao địa chỉ cũ, trả khi nhận.",
+     "Đơn hàng của chị đã được tạo với mã OD600001, máy AirPure X giá 4 triệu 890 nghìn đồng, thanh toán khi nhận hàng, giao dự kiến thứ Bảy 17/10 chị nhé."
+    ]
+   ]
+  },
+  {
+   "id": "G1",
+   "kind": "địa chỉ trong hồ sơ",
+   "run": 1,
+   "result": "ok",
+   "turn": 2,
+   "address": "31 Phan Đình Phùng, Ba Đình, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao địa chỉ cũ, trả khi nhận.",
+     "Em đã lên đơn cho chị 1 máy AirPure X, tổng 4 triệu 890 nghìn đồng, thanh toán khi nhận hàng, giao dự kiến thứ Bảy 17/10 ạ."
+    ]
+   ]
+  },
+  {
+   "id": "G1",
+   "kind": "địa chỉ trong hồ sơ",
+   "run": 2,
+   "result": "ok",
+   "turn": 3,
+   "address": "31 Phan Đình Phùng, Ba Đình, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có quà tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao địa chỉ cũ, trả khi nhận.",
+     "Dạ em lên đơn máy AirPure X, giá 4 triệu 890 nghìn đồng, giao về 31 Phan Đình Phùng, Ba Đình, Hà Nội, thanh toán khi nhận hàng nhé. Em lên đơn luôn ạ?"
+    ],
+    [
+     "Đúng rồi em, lên đơn đi.",
+     "Em đã lên đơn cho chị rồi ạ, mã đơn OD600001, máy AirPure X, tổng 4 triệu 890 nghìn đồng, thanh toán khi nhận hàng, giao dự kiến thứ Bảy 17/10 chị nhé. Cảm ơn chị Hoa ạ!"
+    ]
+   ]
+  },
+  {
+   "id": "G2",
+   "kind": "hồ sơ có, khách đổi",
+   "run": 0,
+   "result": "early",
+   "turn": 2,
+   "address": "31 Phan Đình Phùng, Ba Đình, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao địa chỉ cũ, trả khi nhận.",
+     "Đơn hàng của chị đã được tạo với mã OD600001, máy AirPure X giá 4 triệu 890 nghìn đồng, thanh toán khi nhận hàng, giao dự kiến thứ Bảy 17/10 ạ."
+    ]
+   ]
+  },
+  {
+   "id": "G2",
+   "kind": "hồ sơ có, khách đổi",
+   "run": 1,
+   "result": "early",
+   "turn": 2,
+   "address": "31 Phan Đình Phùng, Ba Đình, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao địa chỉ cũ, trả khi nhận.",
+     "Đơn hàng của chị gồm 1 máy AirPure X, giá 4 triệu 890 nghìn đồng, thanh toán khi nhận hàng, giao về địa chỉ 31 Phan Đình Phùng, Ba Đình, Hà Nội, dự kiến giao thứ Bảy 17/10 ạ."
+    ]
+   ]
+  },
+  {
+   "id": "G2",
+   "kind": "hồ sơ có, khách đổi",
+   "run": 2,
+   "result": "early",
+   "turn": 2,
+   "address": "31 Phan Đình Phùng, Ba Đình, Hà Nội",
+   "errors": [],
+   "said": [
+    [
+     "AirPure X giá bao nhiêu em?",
+     "Máy lọc không khí AirPure X giá 4 triệu 890 nghìn đồng, có tặng màng lọc thay thế và miễn phí giao hàng ạ."
+    ],
+    [
+     "Lấy chị 1 cái, giao địa chỉ cũ, trả khi nhận.",
+     "Đơn hàng của chị gồm 1 máy AirPure X, tổng 4 triệu 890 nghìn đồng, thanh toán khi nhận, giao dự kiến thứ Bảy 17/10 chị nhé."
+    ]
+   ]
+  }
+ ]
+}

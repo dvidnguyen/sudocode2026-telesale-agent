@@ -1,0 +1,48 @@
+{
+ "D01": {
+  "text": "Alo, chị muốn hỏi máy lọc không khí cho phòng ngủ. Phòng chị khoảng hai mươi lăm mét vuông. Có, nhà chị có bé hai tuổi, ngân sách tầm năm triệu thôi em. Hơi vượt ngân sách trị chút, còn mẫu ích thì bao nhiêu? Ừ để chị hỏi ông xã rồi gọi lại em nhé. Ừ, chiều mai gọi chị, số này luôn nhé.",
+  "entities": {
+   "room_area_m2": 25,
+   "price_vnd": 5000000
+  }
+ },
+ "D01__n": {
+  "text": "Alo, chị muốn hỏi máy lọc không phí cho phòng ngủ. Phòng chị khoảng hai mươi lăm mét vuông. Có, nhà chị có bé hai tuổi, ngân sách tầm năm triệu thôi em. Hơi vượt ngân sách trị chút, còn mẫu ích thì bao nhiêu. Ừ để chỉ hỏi ông xã rồi gọi lại em nhé. Ừ, chiều mai gọi chị, số này luôn nhé.",
+  "entities": {
+   "room_area_m2": 25,
+   "price_vnd": 5000000
+  }
+ },
+ "D02": {
+  "text": "Alo, hôm trước chị có gọi hỏi máy lọc không khí bên em đó. Rồi ông xã chị đồng ý rồi, giá vẫn vậy đúng không em? Từ lên đơn cho chị đi, giao về địa chỉ cũ, thanh toán khi nhận hàng. Đúng rồi em.",
+  "entities": {
+   "payment": "COD"
+  }
+ },
+ "D02__n": {
+  "text": "Alo, hôm trước chị có gọi hỏi máy lọc không khí bên em đó. Rồi ông xã chị đồng ý rồi, giá vẫn vậy đúng không em? Từ lên đơn cho chị đi, giao về địa chỉ cũ, thanh toán khi mệnh hàng. Đúng rồi em.",
+  "entities": {}
+ },
+ "D03": {
+  "text": "Anh ơi, mấy lọc lược ka rô phi Chịn, lòi bên em giả bao nhiêu? Bên kia anh thầy bạn có năm triệu bảy thôi. Sao bên em đắt hơn? Thầy LockDuck có mất phỉ không? Để anh cấn nhắc thêm, rồi bảo lại. Động rồi.",
+  "entities": {
+   "sku": "SKU-WF-RO9",
+   "price_vnd": 5700000
+  }
+ },
+ "D03__n": {
+  "text": "Thằng ơi mày lọc nước ka rô phi chỉ lòi bên em giả bao nhiêu? Bên kia anh thầy bạn có năm triệu bảy thôi. Sao bên em đắt hơn? Thầy LockDuck có mất phỉ không? để anh cấn nhắc thêm rồi bảo lại. Đụng rồi.",
+  "entities": {
+   "sku": "SKU-WF-RO9",
+   "price_vnd": 5700000
+  }
+ },
+ "D04": {
+  "text": "Alo, chị mới nhận giày hôm qua mà size bốn mươi hơi chật em ạ. Ừ, đổi lên bốn mút mút, có mất phí gì không? Ừ. ok em, cảm ơn em nhé.",
+  "entities": {}
+ },
+ "D04__n": {
+  "text": "Alo, chị mới nhận giấy hôm qua mà size bốn mươi hơi chật em ạ. Ừ, đổi lên bốn trăm mười một, có mất phí gì không? Ừ. ok em, cảm ơn em nhé.",
+  "entities": {}
+ }
+}

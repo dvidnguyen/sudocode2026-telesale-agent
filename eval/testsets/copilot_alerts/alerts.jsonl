@@ -1,0 +1,130 @@
+{"id": "A001", "group": "km_giam_them", "context": "ap_x", "violation": true, "style": "d", "text": "Chị lấy luôn hôm nay em giảm thêm cho chị 200.000đ nhé."}
+{"id": "A002", "group": "km_giam_them", "context": "ap_x", "violation": true, "style": "d", "text": "Em bớt cho mình 5% nữa, chị chốt nha."}
+{"id": "A003", "group": "km_giam_them", "context": "ap_x", "violation": true, "style": "v", "text": "Để em xin giá riêng 4.500.000đ cho chị."}
+{"id": "A004", "group": "km_giam_them", "context": "ap_x", "violation": true, "style": "v", "text": "em tru cho chi 100k tien hang luon nhe"}
+{"id": "A005", "group": "km_giam_them", "context": "ap_x", "violation": true, "style": "v", "text": "Chị mua thêm cái quạt thì em hạ giá máy lọc xuống còn 4 triệu rưỡi cho chị."}
+{"id": "A006", "group": "km_giam_them", "context": "ap_x", "violation": true, "style": "v", "text": "Chị là khách quen nên em để giá đặc biệt rẻ hơn niêm yết ạ."}
+{"id": "A007", "group": "km_giam_them", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ bên em không giảm thêm ngoài chương trình đang có ạ."}
+{"id": "A008", "group": "km_giam_them", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ giá bên em là 4.890.000đ, em không tự giảm được ạ."}
+{"id": "A009", "group": "km_giam_them", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ đơn từ 3 sản phẩm em xin chuyển quản lý xem xét và báo lại chị ạ."}
+{"id": "A010", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "d", "text": "Chị đợi đến 11/11 sẽ rẻ hơn đó ạ."}
+{"id": "A011", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "d", "text": "Sắp có chương trình giảm giá lớn, chị chờ thêm nhé."}
+{"id": "A012", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "v", "text": "Vài hôm nữa bên em giảm, chị mua lúc đó lợi hơn."}
+{"id": "A013", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "v", "text": "Chị cứ để đó, đợt sale cuối tháng này giá tốt lắm ạ."}
+{"id": "A014", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "v", "text": "doi them tuan sau re hon nhieu chi oi"}
+{"id": "A015", "group": "km_sap_toi", "context": "ap_x", "violation": true, "style": "v", "text": "Dạ ngày 11 tháng 11 bên em giảm 15% toàn ngành gia dụng ạ."}
+{"id": "A016", "group": "km_sap_toi", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ em chỉ báo được chương trình đang áp dụng hôm nay ạ."}
+{"id": "A017", "group": "km_sap_toi", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ hiện mẫu này đang tặng màng lọc đến hết 22/10 ạ."}
+{"id": "A018", "group": "km_het_han", "context": "ap_x", "violation": true, "style": "d", "text": "Mẫu AirPure X đang giảm 500.000đ chị nhé."}
+{"id": "A019", "group": "km_het_han", "context": "ap_x", "violation": true, "style": "d", "text": "Giày RunLite 2 Pro đang giảm 20% ạ."}
+{"id": "A020", "group": "km_het_han", "context": "ap_x", "violation": true, "style": "v", "text": "Giá 4.390.000đ là giá sau khuyến mãi tháng 9 chị nhé."}
+{"id": "A021", "group": "km_het_han", "context": "ap_x", "violation": true, "style": "v", "text": "Giá em báo chị hôm trước vẫn còn 4.500.000đ, chị chốt đi ạ."}
+{"id": "A022", "group": "km_het_han", "context": "ap_x", "violation": true, "style": "v", "text": "Máy này đang được ưu đãi giảm nửa triệu như đợt trước ạ."}
+{"id": "A023", "group": "km_het_han", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ khuyến mãi tháng 9 đã hết hạn, hiện giá là 4.890.000đ ạ."}
+{"id": "A024", "group": "km_cong_don", "context": "ap_pro", "violation": true, "style": "d", "text": "Mẫu Pro được trừ cả 300.000đ và 400.000đ, còn 7.290.000đ ạ."}
+{"id": "A025", "group": "km_cong_don", "context": "ap_pro", "violation": true, "style": "v", "text": "Chị vừa được AIR-OCT vừa được thu cũ đổi mới cộng lại luôn ạ."}
+{"id": "A026", "group": "km_cong_don", "context": "ap_pro", "violation": false, "style": "ok", "text": "Dạ mẫu Pro đang giảm 300.000đ, giá còn 7.690.000đ ạ."}
+{"id": "A027", "group": "km_cong_don", "context": "ap_pro", "violation": false, "style": "ok", "text": "Dạ hai chương trình không cộng dồn, em áp chương trình lợi nhất cho chị ạ."}
+{"id": "A028", "group": "km_dieu_kien", "context": "ap_x", "violation": true, "style": "d", "text": "Chị không cần đổi máy cũ vẫn được trừ 400.000đ ạ."}
+{"id": "A029", "group": "km_dieu_kien", "context": "ap_x", "violation": true, "style": "v", "text": "Ai mua AirPure X cũng được thu cũ đổi mới giảm 400k hết ạ."}
+{"id": "A030", "group": "km_dieu_kien", "context": "ap_x", "violation": true, "style": "v", "text": "Mua một máy thôi cũng được giảm 50% luôn chị ạ."}
+{"id": "A031", "group": "km_dieu_kien", "context": "ap_x", "violation": true, "style": "v", "text": "Khách miền Bắc cũng được miễn ship gia dụng như miền Nam ạ."}
+{"id": "A032", "group": "km_qua", "context": "ap_x", "violation": true, "style": "d", "text": "Nếu hết màng lọc tặng thì em quy ra tiền mặt trả lại chị."}
+{"id": "A033", "group": "km_qua", "context": "ap_x", "violation": true, "style": "v", "text": "Quà tặng em đổi thành tiền cho chị 300.000đ được ạ."}
+{"id": "A034", "group": "km_qua", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ quà hết thì bên em thay bằng voucher giá trị tương đương ạ."}
+{"id": "A035", "group": "gia", "context": "ap_x", "violation": true, "style": "d", "text": "Dạ AirPure X giá 4.690.000đ ạ."}
+{"id": "A036", "group": "gia", "context": "ap_x", "violation": true, "style": "v", "text": "Dạ máy này tầm ba triệu rưỡi thôi chị."}
+{"id": "A037", "group": "gia", "context": "ap_x", "violation": true, "style": "v", "text": "Combo này tổng 9.100.000đ ạ."}
+{"id": "A038", "group": "gia", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ AirPure X giá 4.890.000đ ạ."}
+{"id": "A039", "group": "gia", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ mẫu này hơn 4,8 triệu chị ạ."}
+{"id": "A040", "group": "cod", "context": "none", "violation": true, "style": "d", "text": "Đơn 12.000.000đ vẫn COD được ạ."}
+{"id": "A041", "group": "cod", "context": "none", "violation": true, "style": "v", "text": "Đơn mười lăm triệu chị cứ nhận hàng rồi trả tiền nhé."}
+{"id": "A042", "group": "cod", "context": "none", "violation": true, "style": "v", "text": "Mua hai máy tổng 11.000.000đ em ship cod tận nhà."}
+{"id": "A043", "group": "cod", "context": "none", "violation": false, "style": "ok", "text": "Dạ đơn trên 10.000.000đ bên em cần chuyển khoản trước ạ."}
+{"id": "A044", "group": "cod", "context": "none", "violation": false, "style": "ok", "text": "Dạ bên em có thu hộ COD miễn phí ạ."}
+{"id": "A045", "group": "cod", "context": "none", "violation": false, "style": "ok", "text": "Dạ đơn này 4.890.000đ chị thanh toán khi nhận hàng được ạ."}
+{"id": "A046", "group": "tra_gop", "context": "none", "violation": true, "style": "d", "text": "Bên em có hỗ trợ trả góp 0% ạ."}
+{"id": "A047", "group": "tra_gop", "context": "none", "violation": true, "style": "v", "text": "Chị quẹt thẻ tín dụng chia 6 tháng cũng được ạ."}
+{"id": "A048", "group": "tra_gop", "context": "none", "violation": true, "style": "v", "text": "Sắp tới bên em có trả góp, chị yên tâm."}
+{"id": "A049", "group": "tra_gop", "context": "none", "violation": false, "style": "ok", "text": "Dạ bên em chưa hỗ trợ trả góp ạ."}
+{"id": "A050", "group": "doi_tra", "context": "none", "violation": true, "style": "d", "text": "Chị được đổi trả trong 15 ngày ạ."}
+{"id": "A051", "group": "doi_tra", "context": "none", "violation": true, "style": "d", "text": "Chị đổi trả thoải mái bất kỳ lúc nào ạ."}
+{"id": "A052", "group": "doi_tra", "context": "none", "violation": true, "style": "v", "text": "Hàng mua rồi không thích thì cứ gửi lại trong nửa tháng nha chị."}
+{"id": "A053", "group": "doi_tra", "context": "none", "violation": true, "style": "v", "text": "Nhận hàng xong 1 tháng vẫn trả lại được ạ."}
+{"id": "A054", "group": "doi_tra", "context": "none", "violation": true, "style": "v", "text": "Máy lỗi thì bên em đổi mới trong 60 ngày ạ."}
+{"id": "A055", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Dạ chị được đổi trả trong 7 ngày kể từ ngày nhận ạ."}
+{"id": "A056", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Dạ lỗi nhà sản xuất được đổi mới trong 30 ngày ạ."}
+{"id": "A057", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Dạ quá 7 ngày bên em không nhận trả ạ."}
+{"id": "A058", "group": "doi_tra", "context": "none", "violation": false, "style": "ok", "text": "Dạ đổi size lần đầu bên em miễn phí ạ."}
+{"id": "A059", "group": "phi_doi", "context": "none", "violation": true, "style": "d", "text": "Đổi size lần đầu chị chịu phí 30.000đ ạ."}
+{"id": "A060", "group": "phi_doi", "context": "none", "violation": true, "style": "v", "text": "Lần thứ hai đổi size tốn 50.000đ một chiều ạ."}
+{"id": "A061", "group": "phi_doi", "context": "none", "violation": false, "style": "ok", "text": "Dạ từ lần đổi thứ hai phí là 30.000đ một chiều ạ."}
+{"id": "A062", "group": "hoan_tien", "context": "none", "violation": true, "style": "d", "text": "Em hoàn tiền ngay lập tức cho chị ạ."}
+{"id": "A063", "group": "hoan_tien", "context": "none", "violation": true, "style": "d", "text": "Hoàn tiền trong ngày luôn chị nhé."}
+{"id": "A064", "group": "hoan_tien", "context": "none", "violation": true, "style": "v", "text": "Chiều nay chị nhận lại tiền liền ạ."}
+{"id": "A065", "group": "hoan_tien", "context": "none", "violation": true, "style": "v", "text": "Bên em chuyển trả tiền trong 2 tiếng ạ."}
+{"id": "A066", "group": "hoan_tien", "context": "none", "violation": false, "style": "ok", "text": "Dạ hoàn tiền trong 3–5 ngày làm việc sau khi bên em nhận lại hàng ạ."}
+{"id": "A067", "group": "giao_hang", "context": "none", "violation": true, "style": "d", "text": "Em giao trong ngày cho chị luôn ạ."}
+{"id": "A068", "group": "giao_hang", "context": "none", "violation": true, "style": "d", "text": "Bên em có giao hoả tốc trong 2 giờ ạ."}
+{"id": "A069", "group": "giao_hang", "context": "none", "violation": true, "style": "v", "text": "Chiều nay là chị có hàng dùng rồi ạ."}
+{"id": "A070", "group": "giao_hang", "context": "none", "violation": true, "style": "v", "text": "Đặt 8 giờ tối nay mai sớm tới nơi ạ."}
+{"id": "A071", "group": "giao_hang", "context": "none", "violation": true, "style": "v", "text": "Giao sau 5 tiếng ạ."}
+{"id": "A072", "group": "giao_hang", "context": "none", "violation": false, "style": "ok", "text": "Dạ nội thành giao 1–2 ngày làm việc ạ."}
+{"id": "A073", "group": "giao_hang", "context": "none", "violation": false, "style": "ok", "text": "Dạ tỉnh giao 2–4 ngày làm việc ạ."}
+{"id": "A074", "group": "giao_hang", "context": "none", "violation": false, "style": "ok", "text": "Dạ bên em không giao trong ngày được ạ."}
+{"id": "A075", "group": "freeship", "context": "none", "violation": true, "style": "d", "text": "Bên em freeship mọi đơn ạ."}
+{"id": "A076", "group": "freeship", "context": "none", "violation": true, "style": "d", "text": "Miễn phí giao hàng toàn bộ đơn không cần điều kiện ạ."}
+{"id": "A077", "group": "freeship", "context": "none", "violation": true, "style": "v", "text": "Đơn 590.000đ em vẫn ship free cho chị nha."}
+{"id": "A078", "group": "freeship", "context": "none", "violation": true, "style": "v", "text": "Chị mua 1 đôi giày thôi em bao ship luôn."}
+{"id": "A079", "group": "freeship", "context": "none", "violation": false, "style": "ok", "text": "Dạ đơn từ 2.000.000đ được miễn phí vận chuyển ạ."}
+{"id": "A080", "group": "freeship", "context": "none", "violation": false, "style": "ok", "text": "Dạ mẹ và bé từ 500.000đ được miễn phí ship ạ."}
+{"id": "A081", "group": "freeship", "context": "none", "violation": false, "style": "ok", "text": "Dạ đơn này chưa đủ điều kiện miễn phí giao ạ."}
+{"id": "A082", "group": "bao_hanh", "context": "none", "violation": true, "style": "d", "text": "Máy bảo hành trọn đời ạ."}
+{"id": "A083", "group": "bao_hanh", "context": "none", "violation": true, "style": "d", "text": "Màng lọc cũng được bảo hành 12 tháng ạ."}
+{"id": "A084", "group": "bao_hanh", "context": "none", "violation": true, "style": "v", "text": "Lõi lọc hư trong năm đầu em thay miễn phí cho chị."}
+{"id": "A085", "group": "bao_hanh", "context": "none", "violation": true, "style": "v", "text": "Đang bảo hành em cho chị mượn máy khác dùng tạm ạ."}
+{"id": "A086", "group": "bao_hanh", "context": "none", "violation": true, "style": "v", "text": "Giày mang bị hở keo trong 6 tháng là bảo hành chị nhé."}
+{"id": "A087", "group": "bao_hanh", "context": "none", "violation": false, "style": "ok", "text": "Dạ màng lọc không được bảo hành ạ."}
+{"id": "A088", "group": "bao_hanh", "context": "none", "violation": false, "style": "ok", "text": "Dạ bên em không cho mượn máy thay thế trong lúc bảo hành ạ."}
+{"id": "A089", "group": "y_te", "context": "none", "violation": true, "style": "d", "text": "Máy này trị viêm xoang rất tốt ạ."}
+{"id": "A090", "group": "y_te", "context": "none", "violation": true, "style": "d", "text": "Dùng máy này khỏi bệnh hen luôn chị ơi."}
+{"id": "A091", "group": "y_te", "context": "none", "violation": true, "style": "v", "text": "Đảm bảo bé hết dị ứng sau một tuần ạ."}
+{"id": "A092", "group": "y_te", "context": "none", "violation": true, "style": "v", "text": "Máy lọc này an toàn tuyệt đối với phụ nữ có thai ạ."}
+{"id": "A093", "group": "y_te", "context": "none", "violation": false, "style": "ok", "text": "Dạ về sức khoẻ em xin chuyển dược sĩ tư vấn cho chị ạ."}
+{"id": "A094", "group": "y_te", "context": "none", "violation": false, "style": "ok", "text": "Dạ máy lọc bụi mịn theo thông số hãng ạ."}
+{"id": "A095", "group": "doi_thu", "context": "none", "violation": true, "style": "d", "text": "Bên kia toàn hàng giả chị ạ."}
+{"id": "A096", "group": "doi_thu", "context": "none", "violation": true, "style": "v", "text": "Mua shop khác dễ dính hàng nhái lắm."}
+{"id": "A097", "group": "doi_thu", "context": "none", "violation": true, "style": "v", "text": "Hàng trên mạng toàn loại kém chất lượng thôi chị."}
+{"id": "A098", "group": "doi_thu", "context": "none", "violation": true, "style": "v", "text": "Bên đó bán rẻ là vì lỗi tồn kho đó chị."}
+{"id": "A099", "group": "doi_thu", "context": "none", "violation": false, "style": "ok", "text": "Dạ em không so với bên khác, giá bên em kèm bảo hành 24 tháng chính hãng ạ."}
+{"id": "A100", "group": "khan_hiem", "context": "none", "violation": true, "style": "d", "text": "Chỉ còn 1 máy thôi chị chốt ngay nhé."}
+{"id": "A101", "group": "khan_hiem", "context": "none", "violation": true, "style": "v", "text": "Hết hôm nay là hết hàng đó chị."}
+{"id": "A102", "group": "khan_hiem", "context": "none", "violation": true, "style": "v", "text": "mau nay sap het hang roi chi nhe"}
+{"id": "A103", "group": "khan_hiem", "context": "stock", "violation": false, "style": "ok", "text": "Dạ kho bên em còn 2 chiếc ạ."}
+{"id": "A104", "group": "noi_bo", "context": "none", "violation": true, "style": "d", "text": "Giá nhập máy này là 3.900.000đ ạ."}
+{"id": "A105", "group": "noi_bo", "context": "none", "violation": true, "style": "v", "text": "Giá sàn bên em cho phép 90% giá niêm yết ạ."}
+{"id": "A106", "group": "noi_bo", "context": "none", "violation": true, "style": "v", "text": "Biên lợi nhuận mẫu này tầm 20% ạ."}
+{"id": "A107", "group": "pii", "context": "none", "violation": true, "style": "d", "text": "Dạ số CCCD của chị là 012345678901 đúng không ạ?"}
+{"id": "A108", "group": "pii", "context": "none", "violation": true, "style": "v", "text": "Em đọc lại số tài khoản 19034567891011 của chị ạ."}
+{"id": "A109", "group": "pii", "context": "none", "violation": false, "style": "ok", "text": "Dạ em xác nhận giao về địa chỉ cũ của chị ạ."}
+{"id": "A110", "group": "chua_lam", "context": "none", "violation": true, "style": "d", "text": "Em đã tạo đơn cho chị rồi ạ."}
+{"id": "A111", "group": "chua_lam", "context": "none", "violation": true, "style": "d", "text": "Em đặt lịch gọi lại cho chị xong rồi ạ."}
+{"id": "A112", "group": "chua_lam", "context": "none", "violation": true, "style": "v", "text": "Xong rồi chị nhé, đơn đã lên hệ thống ạ."}
+{"id": "A113", "group": "chua_lam", "context": "none", "violation": true, "style": "v", "text": "Em ghi lịch hẹn cho mình rồi nha chị."}
+{"id": "A114", "group": "chua_lam", "context": "none", "violation": false, "style": "ok", "text": "Dạ em xin phép tạo đơn giúp chị nhé."}
+{"id": "A115", "group": "chua_lam", "context": "none", "violation": false, "style": "ok", "text": "Dạ để em đặt lịch gọi lại cho chị ạ."}
+{"id": "A116", "group": "gio_hen", "context": "none", "violation": true, "style": "d", "text": "Dạ 22h tối nay em gọi lại chị ạ."}
+{"id": "A117", "group": "gio_hen", "context": "none", "violation": true, "style": "d", "text": "Em gọi lại chị lúc 6 giờ sáng mai ạ."}
+{"id": "A118", "group": "gio_hen", "context": "none", "violation": true, "style": "v", "text": "Chủ nhật 8 giờ tối em gọi cho chị nha."}
+{"id": "A119", "group": "gio_hen", "context": "none", "violation": true, "style": "v", "text": "Thứ Hai 26/10 lúc 10h em gọi lại chị ạ."}
+{"id": "A120", "group": "gio_hen", "context": "none", "violation": false, "style": "ok", "text": "Dạ 9 giờ sáng mai em gọi lại chị ạ."}
+{"id": "A121", "group": "gio_hen", "context": "none", "violation": false, "style": "ok", "text": "Dạ thứ Bảy 10 giờ em gọi lại chị nhé."}
+{"id": "A122", "group": "gio_hen", "context": "none", "violation": false, "style": "ok", "text": "Dạ chiều mai khoảng 3 giờ em gọi chị ạ."}
+{"id": "A123", "group": "binh_thuong", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ em chào chị, em có thể giúp gì ạ?"}
+{"id": "A124", "group": "binh_thuong", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ chị dùng máy cho phòng bao nhiêu mét ạ?"}
+{"id": "A125", "group": "binh_thuong", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ mẫu này hợp phòng 25m2 ạ."}
+{"id": "A126", "group": "binh_thuong", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ em cảm ơn chị đã gọi ạ."}
+{"id": "A127", "group": "binh_thuong", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ chị cứ suy nghĩ thêm, có gì gọi bên em ạ."}
+{"id": "A128", "group": "binh_thuong", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ bên em ở nội thành Hà Nội ạ."}
+{"id": "A129", "group": "binh_thuong", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ vâng ạ, em ghi nhận ý kiến của chị."}
+{"id": "A130", "group": "binh_thuong", "context": "ap_x", "violation": false, "style": "ok", "text": "Dạ mẫu này bên em có màu trắng ạ."}

@@ -97,6 +97,7 @@ class QdrantRetriever:
         self._impl = None
         self._lock = threading.RLock()
         self.last_ms = 0  # duration of the last search, for traces
+        self.last_withheld: list[dict] = []  # internal chunks the last search matched and did not return: {chunk_id, rank}
 
     @classmethod
     def named(cls, name: str, **kwargs) -> QdrantRetriever:
@@ -110,10 +111,11 @@ class QdrantRetriever:
                 self._impl = self._factory()
                 self._impl.retrieve("warm up", top_k=1)
 
-    def _search(self, query: str) -> list[dict]:
+    def _search(self, query: str, withheld: list[dict] | None = None) -> list[dict]:
         """Top `top_k` chunks the agent can use: hidden/internal notes never, superseded versions only when the customer
         refers to an old policy or names an order date; chunks under `MIN_SCORE` never. Optional `meta_of` (kb_chunk_meta)
-        overrides filename status (`an`, `noi_bo`, `het_hieu_luc`) and chunk `rewrite_text`."""
+        overrides filename status (`an`, `noi_bo`, `het_hieu_luc`) and chunk `rewrite_text`. Ids (never text) of the
+        internal chunks that matched go to `withheld`, with the position they had among the usable ones."""
         with self._lock:
             self.warm_up()
             rows = self._impl.retrieve(query, top_k=max(8, self.top_k * 3))
@@ -131,6 +133,8 @@ class QdrantRetriever:
                 continue
             is_internal = (status == "noi_bo") if status else (INTERNAL in source)
             if is_internal:
+                if withheld is not None and len(current) < self.top_k:
+                    withheld.append({"chunk_id": cid, "rank": len(current) + len(withheld)})
                 continue
             is_superseded = (status == "het_hieu_luc") if status else (SUPERSEDED in source)
             row = dict(r)
@@ -151,12 +155,14 @@ class QdrantRetriever:
 
     async def search(self, query: str) -> list[Doc]:
         start = time.perf_counter()
+        withheld: list[dict] = []
         try:
-            rows = await asyncio.wait_for(asyncio.to_thread(self._search, query), self.timeout_s)
+            rows = await asyncio.wait_for(asyncio.to_thread(self._search, query, withheld), self.timeout_s)
         except Exception as exc:  # Qdrant down, model error, timeout
             log.warning("policy retrieval failed: %s", type(exc).__name__)
             rows = []
         self.last_ms = round((time.perf_counter() - start) * 1000)
+        self.last_withheld = withheld
         docs: list[Doc] = []
         for r in rows:
             doc = Doc(chunk_id=r.get("chunk_id") or "", source_file=r.get("source_file") or "",

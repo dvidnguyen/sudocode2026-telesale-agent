@@ -30,7 +30,9 @@ outputs/
 # TTS audio (large); ground_truth, manifest, segments and error log stay in git
 data/asr_team/audio/*.wav
 data/asr_team/audio16k/
+data/asr_team/audio_noisy/
 data/asr_btc/audio/*.wav
+data/asr_btc/audio_clean/
 data/asr_btc/audio16k/
 data/asr_btc/runs/
 
@@ -61,3 +63,6 @@ next-env.d.ts
 
 # report_v1 sessions are generated after the drafts are approved; keep them out of git until the final run
 data/report_v1/
+
+# Noise recordings for the audio front-end bench (DEMAND, downloaded)
+data/noise/

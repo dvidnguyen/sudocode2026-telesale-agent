@@ -16,6 +16,29 @@
 
 ## [Unreleased]
 
+- Voice input on the server (`core/voice/frontend.py`, for calls from channels without a browser VAD): streaming DeepFilterNet3 + Silero VAD with a level gate, the browser's turn rules, raw and denoised audio per turn (ASR gets raw by default). Not wired into the gateway yet. Bench of denoisers × VADs on the team's audio mixed with DEMAND noise: `experiments/audio_frontend/`, report `docs/eval/reports/2026-11-26/audio-frontend-2026-11-26.md` (turns right in noise: 56% today → 75.5%).
+
+- Test Console: a voice call mode next to chat, on the CRM picker (no typing a phone number): an agent orb that moves with the voices, both sides' words below it, mic and barge-in controls. The call logic is shared with `/call`.
+
+- Test Console: a mic button in the chat box. Speech shows in the box while speaking (a phrase closes at each pause, the open one in grey), with a voice waveform under it; stop, check, then send.
+
+- Web UI: new look on every page, Apple style with liquid glass (pastel page, clear glass, light and dark). A glass pane glides to the picked item in menus, sidebar and lists. Inbox decluttered: three-line rows, floating chat bars, the Copilot switch in the composer, the picked row changes at the click. Dashboard rebuilt with animated charts (count-up, segmented outcomes, rings, calendar, day bars). The ⌘K palette has a capped height and scrolls.
+
+- Copilot: "Sửa giúp" fixes the sentence being typed from its alerts and four tone buttons rewrite that same sentence (`CallAgent.revise`, `POST /calls/{id}/copilot/revise`); quantity, payment, address, callback time and notes can be changed on the action card before approving; the card warns about an address that does not match what the customer just said; Dashboard shows how each staff member uses suggestions.
+
+- `order__create` ships to the address the customer last gave: an invented `[ADDRESS_n]`, a pointer ("địa chỉ cũ") or an older address in the turn where another was named is sent back with the customer's words; a street name said to confirm becomes the full address. Measured with `eval/runners/address_cases.py`.
+- Customers page: the profile panel closes again (X, Esc, backdrop).
+
+- Reflection (C.5 M2): lessons after calls, checked (evidence, no numbers, no promises, no copying from a call that broke a policy), approved by a person on `/knowledge-gaps`, rolled back when a round gets worse (`core/backoffice/improve/reflection.py`, `HARNESS_LESSONS`, off by default).
+- `order__create` no longer ships to a remembered address past its TTL that the customer has not confirmed in the call (`address_unconfirmed`), nor to an unresolved `[ADDRESS_n]` token. New case J168.
+
+- Voice (C.2 M2): barge-in behind a switch on `/call` (the stored reply is cut to what the customer heard), latency runner `eval/runners/run_voice.py` (TTFA p95, calls at once). Long calls: older turns are compressed to about 3,000 characters without a model call.
+
+- RAG: ids of internal chunks the search matched but withheld go to `retrieval.withheld`; `run_rag_qa.py` counts them (Recall@5 88.1 → 94.9%, `restricted` 20 → 80%). A filler no longer says "mình".
+- ASR dataset: 45/202 sessions have a noisy version (`simulator/audio/noise.py`, `data/asr_team/noise.jsonl`). End-of-call extraction keeps objections with their handling, quoted commitments and sentiment as episode events.
+
+- Copilot (C.6 M2): per-call mode where the agent drafts and a staff member sends; write tools (order, callback, handoff, data deletion) wait for approval (`core/agent/copilot.py`, `gateway/copilot_routes.py`, `ui/components/copilot/`). Replies are checked before sending by the guard and by policy rules with citations (`core/assist/`). The automatic graph and `run_eval` are unchanged.
+
 - `seed_history` follows BTC's answer (11/2026): `facts` is a list of `{field, value, as_of}` (the runner crashed on it before; dict still accepted), sessions load in date order and the newest `as_of` wins, `interest_sku` becomes a `product_advised` event, empty `facts` → address and room area taken from `summary`. Tests in `core/memory/tests/test_seed_history.py`.
 
 - BTC package v2 (11/2026) applied to `BTC-Data-Vong1-TEAMS/`: `reference_eval.py` (RQR `null` when the baseline is 0, `by_type_recall@5` for `unanswerable` / `restricted`), `asr/ground_truth.json` (D01 multi-value `sku` / `price_vnd`, D02 = same woman as D01), README, `asr/make_audio.py`, the D01–D04 script and the Q&A docx. `core/knowledge/rag_eval.py` reports the two new types; `eval/runners/score.py` prints BTC's RQR note; `data/asr_btc/ground_truth.json` rebuilt (0 turns differ from BTC now).

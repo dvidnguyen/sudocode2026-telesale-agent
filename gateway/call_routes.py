@@ -97,6 +97,27 @@ def registry(request: Request) -> dict[str, dict]:
     return request.app.state.calls
 
 
+def open_call(request: Request, session_id: str) -> dict:
+    """The registry entry of a call that still takes turns (404 / 409 otherwise)."""
+    info = registry(request).get(session_id)
+    if not info:
+        raise HTTPException(404, {"code": "not_found", "message": "không có cuộc gọi này"})
+    if info["ended"]:
+        raise HTTPException(409, {"code": "call_ended", "message": "cuộc gọi đã kết thúc"})
+    return info
+
+
+async def sync_turn_sources(request: Request, info: dict, row: dict) -> None:
+    """C.5 and QA tickets learn about a finished turn; never fails the turn."""
+    qa_store = getattr(request.app.state, "qa_store", None)
+    if qa_store is None:
+        return
+    try:
+        await qa_store.sync_ui_turn(getattr(request.app.state, "c5_root", None) or Path(__file__).resolve().parents[1], info, row)
+    except Exception as exc:
+        log.warning("QA sync_ui_turn failed: %s", type(exc).__name__)
+
+
 def _customer_public(customer: dict | None) -> dict | None:
     """What the UI shows about the speaker (no phone)."""
     if not customer:
@@ -146,7 +167,7 @@ def _summary(info: dict) -> dict:
         info["cost_usd"] = round(sum(costs), 6) if costs else None
     return {k: info[k] for k in ("session_id", "identity", "on", "channel", "started_at", "customer", "ended")} | {
         "n_turns": len(info["turns"]), "outcome": (info.get("result") or {}).get("outcome"),
-        "has_brief": bool(info.get("brief")), "assignee": info.get("assignee"),
+        "has_brief": bool(info.get("brief")), "assignee": info.get("assignee"), "mode": info.get("mode") or "auto",
         "updated_at": last["at"] if last else info["started_at"],
         "last_text": (last["agent_text"] or last["customer_text"])[:120] if last else None,
         "model": info.get("model"), "cost_usd": info["cost_usd"], "usage": info.get("usage"),
@@ -269,7 +290,7 @@ async def start_call(body: StartBody, request: Request) -> dict:
     info = registry(request).setdefault(session_id, {
         "session_id": session_id, "identity": identity, "on": on, "channel": body.channel or channel_of(identity),
         "started_at": datetime.now().isoformat(timespec="seconds"), "turns": [], "ended": False, "result": None,
-        "assignee": None, "model": _model_label(request), "c5_summary": None,
+        "assignee": None, "model": _model_label(request), "c5_summary": None, "mode": "auto",
     })
     info["brief"] = brief or {}
     info["customer"] = _customer_public(values.get("customer"))
@@ -322,6 +343,8 @@ async def turn(session_id: str, body: TurnBody, request: Request, steps: bool = 
         raise HTTPException(404, {"code": "not_found", "message": "không có cuộc gọi này"})
     if info["ended"]:
         raise HTTPException(409, {"code": "call_ended", "message": "cuộc gọi đã kết thúc"})
+    if info.get("mode") == "copilot":
+        raise HTTPException(409, {"code": "copilot_mode", "message": "cuộc đang ở chế độ copilot"})
     c5 = getattr(request.app.state, "c5", None)
     if c5 is not None:
         try:
@@ -351,12 +374,7 @@ async def turn(session_id: str, body: TurnBody, request: Request, steps: bool = 
             # cannot cancel the write. A few ms on `done` only.
             await _record_turn(request, agent, session_id, info, row, values)
             await _save_call(request, info)
-            qa_store = getattr(request.app.state, "qa_store", None)
-            if qa_store is not None:
-                try:
-                    await qa_store.sync_ui_turn(getattr(request.app.state, "c5_root", None) or Path(__file__).resolve().parents[1], info, row)
-                except Exception as exc:
-                    log.warning("QA sync_ui_turn failed: %s", type(exc).__name__)
+            await sync_turn_sources(request, info, row)
             yield f"data: {json.dumps({'done': True, 'turn': row}, ensure_ascii=False)}\n\n"
         except Exception as exc:  # the stream must end with an event the client understands
             log.warning("turn failed: %s", type(exc).__name__)

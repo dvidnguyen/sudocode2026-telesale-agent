@@ -1,10 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { RefreshCw, Search } from "lucide-react"
+import { Globe, MessageCircle, MessagesSquare, Phone, RefreshCw, Search, type LucideIcon } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
+import { GlidePane } from "@/components/glass/glide-pane"
 import { Button } from "@/components/ui/button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -13,38 +13,34 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { initials } from "@/components/user-menu"
 import { CHANNEL_LABEL, OUTCOME_LABEL, STATUS_LABEL, identityLabel, relativeTime, who } from "@/lib/format"
 import type { CallSummary } from "@/lib/types"
-import { cn } from "@/lib/utils"
 
 type Status = "all" | "open" | "ended"
 
+const CHANNEL_ICON: Record<string, LucideIcon> = { hotline: Phone, chat_fanpage: MessagesSquare, zalo_oa: MessageCircle, web_chat: Globe }
+
 function CallRow({ call, selected, onSelect }: { call: CallSummary; selected: boolean; onSelect: () => void }) {
-  const name = who(call.customer)
+  const status = call.ended ? (call.outcome ? (OUTCOME_LABEL[call.outcome] ?? call.outcome) : STATUS_LABEL.ended) : STATUS_LABEL.open
+  const ChannelIcon = CHANNEL_ICON[call.channel] ?? Phone
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className={cn(
-        "flex w-full gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors hover:bg-muted",
-        selected && "bg-primary/10",
-      )}
-    >
-      <Avatar className="mt-0.5 size-9">
+    <button type="button" onClick={onSelect} data-slot="call-row" data-selected={selected || undefined} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors">
+      <Avatar className="size-10">
         <AvatarFallback>{call.customer?.name ? initials(call.customer.name) : "?"}</AvatarFallback>
       </Avatar>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className={cn("truncate font-medium", selected && "text-primary")}>{name}</span>
-          <span className="shrink-0 text-xs text-muted-foreground">{relativeTime(call.updated_at)}</span>
+        <div className="flex items-baseline gap-1.5">
+          <span className="truncate font-semibold">{who(call.customer)}</span>
+          <span className="shrink-0 text-xs text-muted-foreground md:max-lg:hidden">{relativeTime(call.updated_at)}</span>
         </div>
-        <p className="truncate text-xs text-muted-foreground">{call.last_text ?? identityLabel(call.identity)}</p>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="outline">{CHANNEL_LABEL[call.channel] ?? call.channel}</Badge>
-          <Badge variant={call.ended ? "secondary" : "default"}>{call.ended ? (call.outcome ? (OUTCOME_LABEL[call.outcome] ?? call.outcome) : STATUS_LABEL.ended) : STATUS_LABEL.open}</Badge>
-        </div>
-        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span className="truncate">{call.assignee ?? "Chưa phân công"}</span>
-          <span className="shrink-0">{call.n_turns} lượt</span>
-        </div>
+        <p className="truncate text-muted-foreground">{call.last_text ?? identityLabel(call.identity)}</p>
+      </div>
+      <div className="flex shrink-0 flex-col items-end gap-1 text-xs">
+        <span data-slot="channel-chip" className="flex h-6 items-center gap-1 rounded-full border px-2 md:max-lg:hidden">
+          <ChannelIcon aria-hidden className="size-3" />
+          {CHANNEL_LABEL[call.channel] ?? call.channel}
+        </span>
+        <span data-slot="call-status" data-open={!call.ended || undefined} className="text-muted-foreground">
+          {status}
+        </span>
       </div>
     </button>
   )
@@ -80,12 +76,9 @@ export function CallList({
 
   return (
     <aside className="flex min-h-0 flex-col border-r">
-      <div className="flex flex-col gap-2 border-b p-3">
+      <div className="flex flex-col gap-3 p-4 pb-3">
         <div className="flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-semibold">Danh sách hội thoại</h2>
-            <p className="text-xs text-muted-foreground">Kênh, người phụ trách, trạng thái trước khi mở.</p>
-          </div>
+          <h2 className="text-2xl font-semibold tracking-tight whitespace-nowrap md:max-lg:text-base">Hội thoại</h2>
           <div className="flex shrink-0 items-center gap-1">
             <Button variant="ghost" size="icon-sm" onClick={onRefresh} aria-label="Tải lại">
               <RefreshCw />
@@ -99,7 +92,7 @@ export function CallList({
           </InputGroupAddon>
           <InputGroupInput type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm hội thoại, khách hàng…" aria-label="Tìm hội thoại" />
         </InputGroup>
-        <div className="grid min-w-0 grid-cols-2 gap-2">
+        <div className="grid min-w-0 grid-cols-[1.2fr_1fr] gap-2 md:max-lg:grid-cols-1">
           <Select items={statusItems} value={status} onValueChange={(v) => setStatus((v as Status) ?? "all")}>
             <SelectTrigger size="sm" className="w-full min-w-0" aria-label="Lọc trạng thái">
               <SelectValue />
@@ -131,7 +124,8 @@ export function CallList({
         </div>
       </div>
       <ScrollArea className="min-h-0 flex-1">
-        <div className="flex flex-col gap-0.5 p-2">
+        <div className="relative isolate flex flex-col gap-0.5 px-2 pb-3">
+          <GlidePane selector='[data-slot="call-row"][data-selected]' />
           {calls === null ? (
             <>
               <Skeleton className="h-20 w-full" />

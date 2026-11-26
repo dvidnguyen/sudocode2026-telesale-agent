@@ -9,6 +9,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { CurrentUserMenu } from "@/components/current-user-menu"
 import { GlobalSearch } from "@/components/global-search"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { cn } from "@/lib/utils"
 
 // Red dot on an icon button when there is something unread.
@@ -56,7 +57,7 @@ function HeaderButton({
 export function AppHeader() {
   return (
     // Equal flex sides keep the search centered in the bar.
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3">
+    <header data-slot="app-header" className="flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3">
       <div className="flex flex-1 items-center">
         {/* On mobile the sidebar is a sheet; this opens it. */}
         <SidebarTrigger className="-ml-1 md:hidden" />
@@ -69,6 +70,7 @@ export function AppHeader() {
         <HeaderButton label="Thông báo">
           <Bell />
         </HeaderButton>
+        <ThemeToggle />
         <HeaderButton label="Trợ giúp" className="max-sm:hidden">
           <CircleHelp />
         </HeaderButton>

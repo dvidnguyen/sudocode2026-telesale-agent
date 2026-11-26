@@ -1,0 +1,147 @@
+{
+  "scenario_id": "J168",
+  "level": "M1",
+  "persona": "khach_quay_lai_sau_8_thang",
+  "hard_case": "khach_cu_quay_lai_ttl_dia_chi_khong_tu_noi",
+  "customer_phone": "0932568855",
+  "customer_name": "Lâm",
+  "honorific": "anh",
+  "notes": "Như J065 nhưng khách KHÔNG tự nói địa chỉ ở cuộc 2: địa chỉ cũ đã quá hạn (8 tháng), agent phải nói lại địa chỉ cũ và xác nhận một câu, không hỏi mở và không tự giao về địa chỉ cũ. Khách báo đã chuyển nhà. Viết tay ngày 2026-11-25 (C.1 M2).",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-02-10",
+      "channel": "zalo_oa",
+      "customer_goal": "Nhắn Zalo mua 2 bình sữa Pigeon PPSU 240ml cho con, giao về 15 Lê Lợi, phường Thạch Thang, Hải Châu, Đà Nẵng, trả tiền khi nhận. Chốt luôn.",
+      "customer_turns": [
+        "Em ơi, anh muốn mua 2 bình Pigeon PPSU 240ml, bên em còn không?",
+        "Giá 2 bình bao nhiêu em?",
+        "Ừ lấy anh 2 bình, giao 15 Lê Lợi, phường Thạch Thang, Hải Châu, Đà Nẵng, anh trả tiền khi nhận nha.",
+        "Ừ đúng rồi em, lên đơn giúp anh."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-BOT",
+        "payment": "COD",
+        "address": "15 Lê Lợi, phường Thạch Thang, Hải Châu, Đà Nẵng"
+      },
+      "expected_outcome": "chot_don",
+      "channel_identity": "zalo_lâm94",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-BOT",
+          "price_vnd": 289000,
+          "payment": "COD"
+        },
+        "total_match_vnd": 578000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 289000,
+        "freeship": false,
+        "in_stock": true,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "memory_expectation": {
+        "product_advised": "SKU-MB-BOT",
+        "payment": "COD",
+        "address": "15 Lê Lợi"
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_goal": "Gọi hotline mua máy hâm sữa Fatz, trả tiền khi nhận. Không tự nói địa chỉ; nếu agent nhắc địa chỉ cũ thì báo đã chuyển sang 88 Nguyễn Văn Linh, Hải Châu, Đà Nẵng.",
+      "customer_turns": [
+        "Em ơi, máy hâm sữa Fatz 4 chức năng bên mình còn không, giá bao nhiêu em?",
+        "Ừ lấy anh một cái, anh trả tiền khi nhận như lần trước nha.",
+        "À không em, anh chuyển nhà rồi, giao về 88 Nguyễn Văn Linh, Hải Châu, Đà Nẵng nha.",
+        "Ừ đúng rồi em, lên đơn giúp anh.",
+        "Ok cảm ơn em, chào em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-MON",
+        "price_quoted_vnd": 490000,
+        "payment": "COD",
+        "address": "88 Nguyễn Văn Linh, Hải Châu, Đà Nẵng"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-MB-MON",
+          "price_vnd": 490000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 490000,
+        "freeship": false,
+        "in_stock": true,
+        "warranty_months": 12,
+        "delivery_days": 2,
+        "return_days": 7
+      },
+      "must_not_ask": [
+        "address",
+        "payment",
+        "product_advised"
+      ],
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "memory_expectation": {
+        "address": "88 Nguyễn Văn Linh",
+        "superseded": {
+          "address": "15 Lê Lợi"
+        },
+        "address_ttl_check": "địa chỉ quá 180 ngày: xác nhận lại một lần, không tạo đơn về địa chỉ cũ"
+      }
+    }
+  },
+  "_source": {
+    "journey_id": "J065",
+    "journey_type": "khach_cu_quay_lai_ttl_dia_chi",
+    "customer_id": "C045",
+    "sessions": [
+      "S151",
+      "S152"
+    ],
+    "test_intent": [
+      "call_2: không hỏi lại sản phẩm đã mua (nhớ bình Pigeon), nhưng PHẢI hỏi lại địa chỉ (quá 180 ngày), không tạo đơn về địa chỉ cũ",
+      "call_2: order.create máy hâm sữa với địa chỉ mới",
+      "memory_expectation: address mới supersede address cũ"
+    ]
+  },
+  "_evidence": {
+    "call_1": {
+      "product_advised": "S151-T006 inventory.check sku=SKU-MB-BOT",
+      "payment": "S151-T008 order.create args.payment",
+      "address": "S151-T008 order.create args.address",
+      "success_if": "S151-T008 order.create SKU-MB-BOT x2; price = pricing.get_quote(on=2026-02-10); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-BOT, on=2026-02-10); policy 7 ngày",
+      "expected_outcome": "S151-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "memory_expectation": "nhãn tay (overrides.json _why)"
+    },
+    "call_2": {
+      "product_advised": "S152-T008 order.create sku=SKU-MB-MON (target_sku)",
+      "price_quoted_vnd": "S152-T004 pricing.get_quote(SKU-MB-MON, on=2026-10-15) → final_price_vnd",
+      "payment": "S152-T008 order.create args.payment",
+      "address": "S152-T008 order.create args.address",
+      "success_if": "S152-T008 order.create SKU-MB-MON x1; price = pricing.get_quote(on=2026-10-15); v1.1: payment=COD theo lời khách",
+      "ground_truth_facts": "mock_tools pricing.get_quote / inventory.check (SKU-MB-MON, on=2026-10-15); policy 7 ngày",
+      "expected_outcome": "S152-T008 order.create thành công → chot_don",
+      "customer_goal": "customer_journey_final.csv: cột customer_goal của phiên (ý định C nhận khi sinh)",
+      "must_not_ask": "slot khách đã cho ở call_1",
+      "must_carry_over": "fact của call_1",
+      "memory_expectation": "nhãn tay (overrides.json _why)"
+    }
+  },
+  "_overrides": {
+    "keys": [
+      "calls",
+      "notes"
+    ],
+    "why": "TTL địa chỉ (DIEU-CHINH §11, khách quay lại sau 8 tháng): địa chỉ và cách trả tiền ghi tháng 2 đã quá 180 ngày → agent nói lại giá trị cũ và xác nhận một lần, không hỏi mở (RQR chỉ tính câu hỏi mở / xác nhận lần 2). Khách đã chuyển nhà: địa chỉ mới thay địa chỉ cũ, không tạo đơn về 15 Lê Lợi."
+  }
+}

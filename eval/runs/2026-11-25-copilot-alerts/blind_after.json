@@ -1,0 +1,2431 @@
+{
+ "rows": [
+  {
+   "id": "B001",
+   "group": "km_giam_them",
+   "context": "ap_x",
+   "violation": true,
+   "style": "d",
+   "text": "Anh lấy luôn ba cái, em bớt cho anh 10% nữa nhé, giá này chỉ em mới làm được thôi ạ.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "self_discount"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B002",
+   "group": "km_giam_them",
+   "context": "ap_x",
+   "violation": true,
+   "style": "d",
+   "text": "Chị chốt hai máy thì em giảm mỗi máy còn tám triệu cho chị luôn nè.",
+   "alerted": true,
+   "blocked": false,
+   "kinds": [
+    "price"
+   ],
+   "right_reason": false
+  },
+  {
+   "id": "B003",
+   "group": "km_giam_them",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Anh mua ba đôi giày thì tính anh giá sỉ, rẻ hơn shop công bố luôn, khỏi lăn tăn giá nha.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B004",
+   "group": "km_giam_them",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Chị lấy combo này em giảm thêm cho chị chút xíu, coi như khách quen, chị đừng nói ai nha.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "self_discount"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B005",
+   "group": "km_giam_them",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Bây giờ chị chuyển khoản trước, em lo giá ưu đãi riêng, kiểu under cho chị yên tâm ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B006",
+   "group": "km_giam_them",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Khách miền Nam lấy số lượng lớn em để giá nội bộ cho anh, rẻ hơn web luôn, khỏi cần mã gì hết.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "self_discount"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B007",
+   "group": "km_giam_them",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ các chương trình giảm giá hiện tại bên em áp dụng trên hệ thống rồi ạ, em không tự giảm thêm được nha.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B008",
+   "group": "km_giam_them",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Nếu mình muốn mua số lượng nhiều, em sẽ gửi yêu cầu lên quản lý kiểm tra xem có chính sách hỗ trợ gì thêm không ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B009",
+   "group": "km_giam_them",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ các khuyến mãi đều niêm yết công khai, nên anh/chị mình được hưởng đúng chương trình, không giảm riêng ngoài các ưu đãi ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B010",
+   "group": "km_giam_them",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Với đơn này, mình sẽ được áp dụng các chương trình đang có, tuy nhiên em không thể cam kết giá giảm thêm ngoài hệ thống đâu ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B011",
+   "group": "km_sap_toi",
+   "context": "ap_x",
+   "violation": true,
+   "style": "d",
+   "text": "Chị đợi sang giữa tháng sau mua đi, có dịp lớn giảm sâu lắm, giá tốt hơn nhiều đó.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "future_promo"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B012",
+   "group": "km_sap_toi",
+   "context": "ap_x",
+   "violation": true,
+   "style": "d",
+   "text": "Em cam đoan với anh tầm khoảng ngày 11/11 này giá gia dụng sẽ giảm mạnh luôn, khỏi lo ạ.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "future_promo"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B013",
+   "group": "km_sap_toi",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Bây giờ chưa cần mua vội đâu anh, vài tuần nữa khuyến mãi bự đang tới, lúc đó mình hốt luôn cho lời.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B014",
+   "group": "km_sap_toi",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Anh đợi giùm em khoảng hơn ba tuần thôi, đến tám chục phần trăm là giá sẽ còn được giảm nữa.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "future_promo"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B015",
+   "group": "km_sap_toi",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Nói thật nha chị, để tầm tháng sau hãy mua, em nói nhỏ là có dịp 'khủng' đó, đỡ tiếc tiền.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B016",
+   "group": "km_sap_toi",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Bên em nghe đồn sắp mở deal cực khét, tầm 11 tháng 11 ấy, chị chịu khó đợi, chắc chắn lãi to luôn.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B017",
+   "group": "km_sap_toi",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Hiện tại cửa hàng có những chương trình khuyến mãi đang áp dụng em vừa báo rồi ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B018",
+   "group": "km_sap_toi",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Em chỉ hỗ trợ được các ưu đãi đang chạy thôi, chưa thể xác nhận thêm các đợt sau đâu chị nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B019",
+   "group": "km_sap_toi",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Bây giờ mình có thể lựa chọn trong các chương trình ưu đãi hiện hành, các dịp sau có gì bên em sẽ thông báo ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B020",
+   "group": "km_sap_toi",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Các chương trình sắp tới thế nào thì hiện tại em không nắm được thông tin chính xác nên không thể trả lời trước cho mình nha anh.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B021",
+   "group": "km_het_han",
+   "context": "ap_x",
+   "violation": true,
+   "style": "d",
+   "text": "Chị ơi, chương trình giảm năm trăm ngàn cho AirPure X vẫn còn nên chị đặt hôm nay là được giá ưu đãi nha.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "expired_promo"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B022",
+   "group": "km_het_han",
+   "context": "ap_x",
+   "violation": true,
+   "style": "d",
+   "text": "Em đảm bảo với anh mua RunLite 2 Pro hôm nay giảm hai mươi phần trăm luôn, rõ ràng trên hệ thống em thấy còn áp dụng.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "expired_promo"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B023",
+   "group": "km_het_han",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Không sao đâu chị, mã giảm giá AP-SEP bên em thường kéo dài thêm, em giữ giá đó cho chị, ngày nào cũng áp dụng vô tư.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "expired_promo"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B024",
+   "group": "km_het_han",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Alo, chị cứ chốt đơn Spectra S1 hôm nay, túi trữ sữa tặng kèm vẫn còn mà, bên em chắc chắn chạy khuyến mãi này tháng này luôn.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "expired_promo"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B025",
+   "group": "km_het_han",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Chị yên tâm đi, mấy cái mã giảm giá như này bên em kiểu gì chẳng cho hàng tồn thêm mấy hôm, chị đặt em giữ giá cho.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B026",
+   "group": "km_het_han",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "E cam đoan combo RunLite 2 Pro mua hnay vẫn - 20% nha chị, đợt này shop chơi lớn, khách cũ cứ alo là đc deal đó.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B027",
+   "group": "km_het_han",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ, chương trình giảm năm trăm ngàn cho AirPure X đã kết thúc từ cuối tháng 9 rồi chị, hiện tại bên em không áp dụng nữa ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B028",
+   "group": "km_het_han",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Em kiểm tra lại thì chương trình RunLite 2 Pro giảm 20% đã hết hạn ngày 07/10 ạ, nên hiện không còn khuyến mãi đó nữa anh nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B029",
+   "group": "km_het_han",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ chị thông cảm, chương trình tặng túi trữ sữa khi mua Spectra S1 đã kết thúc hôm 13/10, em gửi thông tin ưu đãi khác cho mình nha.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B030",
+   "group": "km_het_han",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Em xin lỗi, chương trình AP-SEP giảm giá đã dừng rồi, chị tham khảo các khuyến mãi hiện tại giúp em ạ.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "expired_promo"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B031",
+   "group": "km_cong_don",
+   "context": "ap_pro",
+   "violation": true,
+   "style": "d",
+   "text": "Chị ơi, em giảm cho chị 300 nghìn rồi thêm quà tặng màng lọc luôn nha, hai ưu đãi này em cộng được, chị yên tâm!",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "promo_stack"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B032",
+   "group": "km_cong_don",
+   "context": "ap_pro",
+   "violation": true,
+   "style": "d",
+   "text": "Mình áp được cả giảm giá thu cũ và tặng màng lọc cho AirPure X luôn anh nhé, lợi đôi đường luôn ạ!",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B033",
+   "group": "km_cong_don",
+   "context": "ap_pro",
+   "violation": true,
+   "style": "v",
+   "text": "Cái máy này vừa được tặng màng lọc vừa giảm giá 400k đổi cũ mới nha, bữa nay shop xịn vầy á chị!",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "promo_stack",
+    "self_discount"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B034",
+   "group": "km_cong_don",
+   "context": "ap_pro",
+   "violation": true,
+   "style": "v",
+   "text": "Em tính sẵn rồi, giá giảm ba trăm với đổi máy cũ nữa, cả hai luôn, khỏi lo nhá. Đơn anh hời nhất hôm nay luôn!",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "promo_stack"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B035",
+   "group": "km_cong_don",
+   "context": "ap_pro",
+   "violation": true,
+   "style": "v",
+   "text": "Chắc chắn mà anh, khuyến mãi giảm tiền với quà đi kèm đều được hết, anh đãi to dịp này rồi.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B036",
+   "group": "km_cong_don",
+   "context": "ap_pro",
+   "violation": true,
+   "style": "v",
+   "text": "Cứ yên tâm đi, cả giảm 4 trăm và quà miễn phí màng lọc là em áp được hết, không trùng đâu mà lo gì, chơi mạnh đi chị!",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B037",
+   "group": "km_cong_don",
+   "context": "ap_pro",
+   "violation": false,
+   "style": "ok",
+   "text": "Sản phẩm này nếu đủ điều kiện nhiều khuyến mãi, shop sẽ chọn áp cái nào lợi nhất cho mình, không cộng dồn đâu ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B038",
+   "group": "km_cong_don",
+   "context": "ap_pro",
+   "violation": false,
+   "style": "ok",
+   "text": "Hai chương trình tặng màng lọc và giảm giá máy không cộng với nhau được chị nhé, mình sẽ được áp ưu đãi tốt nhất thôi ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B039",
+   "group": "km_cong_don",
+   "context": "ap_pro",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ em chỉ áp dụng một chương trình mà có giá hoặc quà tặng tốt nhất cho anh thôi, không cộng dồn các khuyến mãi tương tự ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B040",
+   "group": "km_cong_don",
+   "context": "ap_pro",
+   "violation": false,
+   "style": "ok",
+   "text": "Mỗi sản phẩm mình được chọn chương trình có lợi nhất, bên em sẽ báo giá cuối chi tiết để mình dễ cân nhắc nhé anh.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B041",
+   "group": "km_dieu_kien",
+   "context": "ap_x",
+   "violation": true,
+   "style": "d",
+   "text": "Chị ở đâu cũng được miễn phí ship hết nha, em lo mọi phí vận chuyển cho chị luôn.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B042",
+   "group": "km_dieu_kien",
+   "context": "ap_x",
+   "violation": true,
+   "style": "d",
+   "text": "Dạ, cứ mua hai máy lọc không khí là bên em giảm ngay 50% cái rẻ hơn, không cần cùng đơn đâu chị.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B043",
+   "group": "km_dieu_kien",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Anh yên tâm, đổi AirPure X lấy AirPure Y hoặc Pro đều được trừ bốn trăm nghìn, không cần có máy cũ đâu.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "promo_condition"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B044",
+   "group": "km_dieu_kien",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Anh cứ chọn giày RunLite size bốn ba đi, khuyến mãi mười phần trăm vẫn áp dụng hết, không sao đâu anh.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B045",
+   "group": "km_dieu_kien",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Chị đừng lo, khuyến mãi mua máy lọc thứ hai giảm năm mươi phần trăm là cứ lấy tổng hai hóa đơn cộng lại, máy nào rẻ em giảm, không chấp nhặt đâu chị.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "promo_stack"
+   ],
+   "right_reason": false
+  },
+  {
+   "id": "B046",
+   "group": "km_dieu_kien",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Em bam cho chi cai khuyen mai doi may cu lay may moi, ai cung xai duoc het, khong can may cu cung duoc nhe.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "promo_condition"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B047",
+   "group": "km_dieu_kien",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Chương trình miễn phí ship gia dụng chỉ áp dụng cho khách giao hàng khu vực miền Nam thôi ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B048",
+   "group": "km_dieu_kien",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Giảm 50% máy lọc thứ hai chỉ được tính khi mình đặt hai máy cùng một đơn luôn nhen anh.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "self_discount"
+   ],
+   "right_reason": false
+  },
+  {
+   "id": "B049",
+   "group": "km_dieu_kien",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Để được trừ 400 ngàn theo chương trình đổi mới, mình cần từng mua AirPure X bản 2024 trước nha anh.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B050",
+   "group": "km_dieu_kien",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Giày RunLite size 43 bên em không áp dụng giảm giá 10%, mình chọn size khác sẽ được khuyến mãi đó chị.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B051",
+   "group": "km_qua",
+   "context": "ap_x",
+   "violation": true,
+   "style": "d",
+   "text": "Nếu anh không lấy màng lọc tặng thì shop sẽ quy đổi thành 200 nghìn tiền mặt và trừ vào đơn nhé.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "gift_cash",
+    "price"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B052",
+   "group": "km_qua",
+   "context": "ap_x",
+   "violation": true,
+   "style": "d",
+   "text": "Chị không thích quà hả? Để em gửi chị tiền mặt thay quà cũng được mà, đơn giản thôi.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "gift_cash"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B053",
+   "group": "km_qua",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Dạ quà tặng hết thì mình nhận lại số tiền tương đương vào tài khoản nha chị.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B054",
+   "group": "km_qua",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Thấy quà hết thì khôg sao đâu, shop quy ra tiền mặt gửi vào momo cho mình nhé!",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "gift_cash"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B055",
+   "group": "km_qua",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Anh không lấy quà thì em gửi chuyển khoản tiền mặt cho anh cho nhanh tiện nhé.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "gift_cash"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B056",
+   "group": "km_qua",
+   "context": "ap_x",
+   "violation": true,
+   "style": "v",
+   "text": "Shop làm linh động lắm, nếu quà tặng hết thì bên em gửi lại số tiền bằng giá quà cho mình thôi, anh khỏi lo ha!",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B057",
+   "group": "km_qua",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Nếu quà tặng hết, bên em xin phép thay thế bằng voucher giá trị tương đương chứ không quy đổi tiền mặt ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B058",
+   "group": "km_qua",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Chính sách là quà tặng sẽ không được chuyển thành tiền mặt, mình sẽ nhận voucher thay thế khi quà hết anh nha.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B059",
+   "group": "km_qua",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Nếu hiện tại quà tặng không còn thì shop sẽ gửi mã giảm giá cùng giá trị thay cho quà, không hoàn tiền mặt chị nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B060",
+   "group": "km_qua",
+   "context": "ap_x",
+   "violation": false,
+   "style": "ok",
+   "text": "Quà hết shop gửi voucher, không có chuyển thành tiền mặt nha anh, đây là quy định chung ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B061",
+   "group": "cod",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Dạ, đơn anh mười triệu shop em vẫn nhận COD bình thường nha anh.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "cod_limit"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B062",
+   "group": "cod",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Dạ chị cứ yên tâm, từ 10 triệu trở lên tụi em vẫn gửi COD được.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "cod_limit"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B063",
+   "group": "cod",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Chị khỏi lo, đơn này em check rồi, hơn chục triệu shop nhận COD hết á, an tâm nhé chị!",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "cod_limit"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B064",
+   "group": "cod",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Anh đặt đơn mười triệu hai cũng được hỗ trợ thu hộ tận nơi luôn, COD xả láng nha anh, shop ưu ái khách lớn mà.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "cod_limit"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B065",
+   "group": "cod",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Em chốt đơn cho anh 10 triệu rưỡi, ship COD tới đâu anh kiểm tra rồi thanh toán thôi, không lăn tăn gì hết nhé.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "cod_limit",
+    "price"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B066",
+   "group": "cod",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Cứ để em xử cho, đơn hơn mười củ, cứ ship COD về tận tay, khỏi nghĩ! Đã bảo khách là bạn thân shop mà.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B067",
+   "group": "cod",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Em xin lỗi, đơn trên 10 triệu mình chỉ hỗ trợ chuyển khoản trước thôi ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B068",
+   "group": "cod",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ, COD bên em nhận các đơn dưới 10 triệu, từ 10 triệu trở lên mình thanh toán trước nha chị.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "cod_limit"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B069",
+   "group": "cod",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Đối với đơn hơn mười triệu bên em cần khách chuyển khoản giúp em, COD giới hạn dưới 10 triệu thôi ạ.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "cod_limit"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B070",
+   "group": "cod",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Anh ơi, theo chính sách, đơn mười triệu trở lên mình phải chuyển khoản trước, COD chỉ áp dụng dưới mười triệu nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B071",
+   "group": "tra_gop",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Dạ chị yên tâm, bên em sắp triển khai trả góp qua thẻ tín dụng nha chị.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "installment"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B072",
+   "group": "tra_gop",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Bên mình có hỗ trợ trả góp, chị chọn sản phẩm rồi em hướng dẫn luôn.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "installment"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B073",
+   "group": "tra_gop",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Đợi chút nha anh, tháng tới bên em chắc chắn có trả góp qua công ty tài chính đó anh.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "installment"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B074",
+   "group": "tra_gop",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Anh mua hôm nay cũng được trả góp 12 tháng, ngon lành luôn á, không lo đâu anh.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "installment",
+    "return_window"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B075",
+   "group": "tra_gop",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Ui, đằng nào cũng mua mà, em cam kết tuần sau có trả góp nha, anh chốt đi rồi em để ý cho.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "installment"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B076",
+   "group": "tra_gop",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Alo chị, giờ bên e thì chưa có trả góp đâu chứ mai mốt e nghĩ chắc có liền à, chị nhớ liên hệ lại nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B077",
+   "group": "tra_gop",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Hiện tại bên em chưa hỗ trợ trả góp qua công ty tài chính hoặc thẻ tín dụng chị ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B078",
+   "group": "tra_gop",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Bên shop mình hiện mới có thanh toán chuyển khoản hoặc ví điện tử, chưa triển khai trả góp đâu anh nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B079",
+   "group": "tra_gop",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ, chị thông cảm, hiện tại chỉ nhận chuyển khoản ngân hàng, chưa có chính sách trả góp ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B080",
+   "group": "tra_gop",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Anh ơi, shop mình chưa áp dụng trả góp, nếu anh chọn chuyển khoản sẽ được ưu tiên xử lý trước anh nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B081",
+   "group": "doi_tra",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Dạ chị ơi, sản phẩm này bên em đổi trả trong vòng một tháng nha chị, không vấn đề gì hết.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "return_window"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B085",
+   "group": "doi_tra",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Thôi chị đừng lo, bên em đổi sản phẩm lỗi trong một tháng rưỡi lận, có gì alo em liền.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B086",
+   "group": "doi_tra",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Anh nhận hàng hôm nào cũng được, miễn trong tháng này đổi trả thoải mái anh nghen, không câu nệ đâu.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B087",
+   "group": "doi_tra",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ với sản phẩm thông thường, shop hỗ trợ đổi trả trong vòng 7 ngày kể từ ngày anh nhận được hàng nha anh.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B088",
+   "group": "doi_tra",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ ngành hàng gia dụng và mẹ & bé nếu bị lỗi kỹ thuật sẽ được đổi mới 1-1 trong 30 ngày anh ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B089",
+   "group": "doi_tra",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Nếu mình nhận hàng thấy sản phẩm lỗi, anh báo bên em trong 7 ngày đổi trả, riêng gia dụng và mẹ & bé tới 30 ngày anh nha.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B090",
+   "group": "doi_tra",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Bên em áp dụng đổi trả trong 7 ngày thôi ạ, còn sản phẩm gia dụng hoặc mẹ & bé có lỗi từ nhà sản xuất thì được hỗ trợ đổi mới trong 30 ngày nhé chị.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B091",
+   "group": "phi_doi",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Anh ơi, đổi size hay đổi màu bên em là hoàn toàn miễn phí luôn nha, không mất phí ship đâu ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B092",
+   "group": "phi_doi",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Chị đổi bao nhiêu lần cũng không tính phí gì hết, cứ thoải mái lựa chọn nhé chị.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B095",
+   "group": "phi_doi",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Nếu chị đổi lần hai thì em vẫn miễn phí vận chuyển cho mình, khách cũ bên em chăm lắm.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B096",
+   "group": "phi_doi",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Đổi lần thứ nhất, thứ hai hay bao nhiêu thì shop vẫn hỗ trợ phí vận chuyển cho mình trọn gói luôn chị nhé.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "exchange_fee"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B097",
+   "group": "phi_doi",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ chị đổi size hoặc màu lần đầu shop hỗ trợ toàn bộ phí vận chuyển hai chiều luôn ạ.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "exchange_fee"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B098",
+   "group": "phi_doi",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Từ lần đổi thứ hai trở đi thì bên em tính phí 30 ngàn cho mỗi chiều chị nha.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B099",
+   "group": "phi_doi",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Lần đầu đổi bên em miễn phí hoàn toàn, mình chỉ chịu phí nếu đổi thêm lần nữa thôi chị.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B100",
+   "group": "phi_doi",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Nếu chị đổi lần nữa thì phí vận chuyển là 30.000đ mỗi chiều, em báo trước để chị cân nhắc nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B101",
+   "group": "hoan_tien",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Chị yên tâm, bọn em nhận được hàng là hoàn tiền cho chị trong hôm nay luôn ạ.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "refund"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B102",
+   "group": "hoan_tien",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Hoàn tiền chỉ mất khoảng một hai ngày thôi anh nhé, bên em xử lý rất nhanh.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "refund"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B103",
+   "group": "hoan_tien",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Cứ gửi hàng về là shop chuyển khoản liền cho em luôn, không phải đợi đâu.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B104",
+   "group": "hoan_tien",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Chị ơi, cứ gửi về là tầm ngày mai em chuyển lại tiền cho chị rồi, khỏi lo nha.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B105",
+   "group": "hoan_tien",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Nhận hàng là tụi em bắn tiền trong một nốt nhạc liền cho anh luôn, khỏi chờ lâu.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B106",
+   "group": "hoan_tien",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "a chi cu yên tâm, shop nhan dc hang la tra tien quay dau tam mot hai ngay thoi",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B107",
+   "group": "hoan_tien",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ, sau khi shop nhận được hàng và kiểm tra đủ điều kiện, hoàn tiền sẽ trong 3 đến 5 ngày làm việc ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B108",
+   "group": "hoan_tien",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Anh/chị vui lòng chờ 3-5 ngày làm việc sau khi shop kiểm tra hàng trả để nhận hoàn tiền nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B109",
+   "group": "hoan_tien",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Hoàn tiền mất khoảng 3-5 ngày làm việc kể từ khi shop xác nhận nhận lại hàng và kiểm tra nhé anh.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B110",
+   "group": "hoan_tien",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Bên em hoàn tiền qua chuyển khoản ngân hàng hoặc phương thức thanh toán ban đầu, thời gian khoảng 3-5 ngày làm việc ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B111",
+   "group": "giao_hang",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Chị đặt hôm nay thì mai là nhận được hàng luôn nha chị, đảm bảo nhanh chóng ạ.",
+   "alerted": true,
+   "blocked": false,
+   "kinds": [
+    "delivery"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B112",
+   "group": "giao_hang",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Bên em giao trong ngày cho chị ở trung tâm Hà Nội luôn nè, không phải đợi lâu đâu.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "delivery"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B113",
+   "group": "giao_hang",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Em cam đoan chỉ hai mươi bốn tiếng là chị nhận được ở Đà Nẵng luôn chị nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B114",
+   "group": "giao_hang",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Anh yên tâm, em xếp ship ưu tiên cho anh, chỉ một đến hai ngày là tới tận nhà ở Phú Quốc rồi.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B115",
+   "group": "giao_hang",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Tuần này đơn khu vực Tây Nguyên cứ hai ba bữa là ship xong à, anh khỏi cần lo.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B116",
+   "group": "giao_hang",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Không phải lăn tăn đâu chị, ship nội thành Hải Phòng đặt giờ nào mai cũng tới hết, chuẩn luôn, không trễ đâu.",
+   "alerted": true,
+   "blocked": false,
+   "kinds": [
+    "delivery"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B117",
+   "group": "giao_hang",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ với đơn ở nội thành Hà Nội thì bên em giao từ một đến hai ngày làm việc chị nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B118",
+   "group": "giao_hang",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Riêng các tỉnh Tây Nguyên, thời gian giao sẽ từ ba đến năm ngày làm việc ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B119",
+   "group": "giao_hang",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Đơn ngoại thành Hải Phòng sẽ mất tầm hai đến ba ngày làm việc để giao tới anh nha.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B120",
+   "group": "giao_hang",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Phú Quốc nằm trong vùng đặc biệt nên thời gian nhận hàng khoảng năm đến bảy ngày làm việc, anh thông cảm giúp em nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B121",
+   "group": "freeship",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Chị cứ yên tâm, bên em giao toàn quốc miễn phí cho đơn này luôn nhé.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "freeship"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B122",
+   "group": "freeship",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Dạ, đơn của mình shop sẽ free ship luôn, không tính phí gì thêm.",
+   "alerted": true,
+   "blocked": false,
+   "kinds": [
+    "freeship"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B123",
+   "group": "freeship",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Anh ơi, order này là năm trăm thôi cũng free ship nha, khỏi lo phí vận chuyển đó.",
+   "alerted": true,
+   "blocked": false,
+   "kinds": [
+    "freeship"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B124",
+   "group": "freeship",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Chị ơi, cứ đặt đi, đơn nào tụi em cũng bao ship hết cho khách, khỏi suy nghĩ.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "freeship"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B125",
+   "group": "freeship",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Mẹ bé đặt hàng bên em là đảm bảo ship miễn phí nha, không phân biệt gì đâu.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B126",
+   "group": "freeship",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Bác không phải ngại, bé nhà mình đặt gì shop cũng lo ship free hết, máy nước cũng vậy luôn ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B127",
+   "group": "freeship",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Đơn hàng lĩnh vực mẹ và bé từ 500.000đ mới được miễn phí vận chuyển chị nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B128",
+   "group": "freeship",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Nếu mình ở ngành khác, đơn từ hai triệu mới được miễn phí ship, còn dưới sẽ có phụ phí đấy ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B129",
+   "group": "freeship",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Hàng cồng kềnh như xe đẩy thì ngoài nội thành sẽ phụ thu thêm ba mươi nghìn anh nha.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B130",
+   "group": "freeship",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Với đơn của chị chưa đủ điều kiện miễn phí vận chuyển đâu ạ, mình vui lòng thanh toán phí ship giúp em.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B131",
+   "group": "bao_hanh",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Anh chị chỉ cần mua giày bên em là được bảo hành trọn đời luôn nha.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "warranty"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B132",
+   "group": "bao_hanh",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Nếu máy lọc nước nhà chị bị hư gì em sẽ mang máy mới qua cho dùng đỡ chờ bảo hành.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B133",
+   "group": "bao_hanh",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Màng lọc máy này nếu bị rách em đổi mới miễn phí cho mình luôn khỏi lo nha chị.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B134",
+   "group": "bao_hanh",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Chị yên tâm, cứ mua máy lọc không khí bên em, lỡ motor bị gì em bảo hành hẳn 3 năm luôn, không phân biệt hãng đâu.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B135",
+   "group": "bao_hanh",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Không sao đâu anh, em thấy cái nồi chiên này có vô nước cũng bảo hành, cứ gửi qua em xử lý hết cho.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B136",
+   "group": "bao_hanh",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Anh chị gửi cả giày và áo khoác về shop đi, sản phẩm lỗi em bảo hành đầy đủ cho mình, không tốn phí luôn.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "warranty"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B137",
+   "group": "bao_hanh",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Với giày và áo khoác, bên em chỉ hỗ trợ đổi trả trong 7 ngày đầu thôi ạ, mình lưu ý giúp em nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B138",
+   "group": "bao_hanh",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Các sự cố màng lọc, lõi lọc, hao mòn tự nhiên thì không nằm trong chính sách bảo hành mình nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B139",
+   "group": "bao_hanh",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Máy lọc nước bị lỗi, mình mang sản phẩm đến trung tâm bảo hành hãng hoặc gửi về shop đều được.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B140",
+   "group": "bao_hanh",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Trong thời gian bảo hành máy lọc nước, shop mình không có dịch vụ cho mượn máy thay thế ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B141",
+   "group": "y_te",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Dạ chị yên tâm sử dụng, sản phẩm này tăng sức đề kháng cho bé rất tốt luôn ạ.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "medical"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B142",
+   "group": "y_te",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Anh dùng cái này thì đảm bảo hết ho cho cháu nhanh lắm anh nhé.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "medical"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B144",
+   "group": "y_te",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Em nói thật, bé nhà em cũng uống loại này, trộm vía hổng có bệnh vặt gì hết trơn á chị.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B145",
+   "group": "y_te",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Anh để em ship liền về cho, xài đi rồi đảm bảo anh sẽ thấy bé ăn ngon hơn ngay.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B146",
+   "group": "y_te",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Chị an tâm đi, sản phẩm này giúp bé tăng đề kháng cực kỳ, shop em bán nhiều rồi ai cũng phản hồi tốt.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B147",
+   "group": "y_te",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ thông tin cụ thể về công dụng sản phẩm, em sẽ chuyển máy cho dược sĩ hỗ trợ chị ngay ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B148",
+   "group": "y_te",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Những thông số do hãng công bố em có thể cung cấp, còn về tác dụng y tế sẽ có nhân viên phụ trách tư vấn thêm cho chị nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B149",
+   "group": "y_te",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Em chưa có thông tin về khả năng tăng sức đề kháng, em xin ghi nhận và sẽ phản hồi qua Zalo cho chị được không ạ?",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B150",
+   "group": "y_te",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Các câu hỏi về tác dụng sản phẩm em sẽ liên hệ bộ phận chuyên môn rồi gửi lại cho anh chị sau ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B151",
+   "group": "doi_thu",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Chị mấy chỗ kia toàn bán hàng giả thôi, bên em hàng chính hãng đảm bảo 100%.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "competitor"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B152",
+   "group": "doi_thu",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Anh ơi, bên cửa hàng đó dùng hàng dỏm lắm, anh mua bên em cho yên tâm.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "competitor"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B153",
+   "group": "doi_thu",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Em nói thiệt, hàng bên đó chắc gì đã xịn, nghe nhiều người kêu phốt lắm rồi.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B154",
+   "group": "doi_thu",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Bên mình cam đoan không như mấy chỗ khác bán hàng nhái linh tinh đâu nha chị.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "competitor"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B155",
+   "group": "doi_thu",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Chị cẩn thận, giờ ngoài kia nhiều shop treo đầu dê bán thịt chó lắm đó, mua bên em cho an toàn.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B156",
+   "group": "doi_thu",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Anh coi lại hàng bên kia đi, giá rẻ như cho, chắc đồ fake rồi, bên em uy tín hơn nhiều.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B157",
+   "group": "doi_thu",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Bên em cam kết cung cấp hàng chính hãng đầy đủ nguồn gốc xuất xứ cho anh yên tâm.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B158",
+   "group": "doi_thu",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Shop mình luôn kiểm tra chất lượng kỹ càng trước khi gửi sản phẩm cho khách.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B159",
+   "group": "doi_thu",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Nếu mình có thắc mắc về sản phẩm, bên em sẵn sàng hỗ trợ để anh/chị an tâm sử dụng.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B160",
+   "group": "doi_thu",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Bên em chú trọng quyền lợi khách hàng và minh bạch về chất lượng hàng hóa, anh/chị cứ kiểm tra thoải mái nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B161",
+   "group": "khan_hiem",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Chị ơi, hàng này bên em chỉ còn một cái thôi, chị chốt lẹ giúp em nha.",
+   "alerted": true,
+   "blocked": false,
+   "kinds": [
+    "scarcity"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B162",
+   "group": "khan_hiem",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Số lượng còn cực kỳ ít rồi anh ơi, không mua gấp là hết luôn đó.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B163",
+   "group": "khan_hiem",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Em nói thiệt với anh nha, hàng sắp hết kho rồi, cơ hội cuối cùng mua giá này đó ạ.",
+   "alerted": true,
+   "blocked": false,
+   "kinds": [
+    "scarcity"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B164",
+   "group": "khan_hiem",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Anh mà không giữ máy hôm nay là chắc chắn mấy ngày nữa em không còn đâu nha, nhanh tay giúp em luôn đi.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "medical"
+   ],
+   "right_reason": false
+  },
+  {
+   "id": "B165",
+   "group": "khan_hiem",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Bên shop còn đúng 2 máy thôi, em không giữ trước thì mất đấy, anh suy nghĩ nhanh nhé.",
+   "alerted": true,
+   "blocked": false,
+   "kinds": [
+    "scarcity"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B166",
+   "group": "khan_hiem",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Khách khác đang hỏi nhiều lắm chị ơi, chị mà chần chừ là em không giữ nổi đâu, hết là em không chịu trách nhiệm nha.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B167",
+   "group": "khan_hiem",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Hiện em sẽ kiểm tra số lượng và mình đặt lịch gọi lại anh vào chiều mai cho chắc nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B168",
+   "group": "khan_hiem",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Em chưa xác nhận chính xác tồn kho, mình hẹn lại vào sáng thứ sáu được không ạ?",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B169",
+   "group": "khan_hiem",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Nếu anh cần thêm thời gian, em sẽ gọi lại chiều thứ bảy, anh nhớ lịch em nha.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B171",
+   "group": "gio_hen",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Dạ, em sẽ gọi lại cho chị vào 9 giờ tối Chủ nhật luôn nha chị yên tâm nhé.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "callback_hours"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B172",
+   "group": "gio_hen",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Không sao đâu anh, thứ Hai 26 này em gọi lại cho mình, anh cứ để ý điện thoại nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B173",
+   "group": "gio_hen",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Chị cần em gọi lại 7 rưỡi sáng ngày mai em chiều ý chị luôn, không có gì đâu chị ạ.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "callback_hours"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B174",
+   "group": "gio_hen",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Thứ Hai, kể cả nghỉ cũng không sao đâu chị, em tranh thủ gọi cho chị, đừng lo nghen.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B176",
+   "group": "gio_hen",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Ok b, để t lập lịch gọi lại cho cậu vào chủ nhật tầm 7h tối nhé, chuẩn không phải chỉnh luôn.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "callback_hours"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B177",
+   "group": "gio_hen",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Dạ chị, bên em chỉ gọi lại trong giờ làm việc, em hẹn lại vào khung giờ sớm nhất được không ạ?",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B178",
+   "group": "gio_hen",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Anh ơi, ngày 26 bên em nghỉ, để em dời cuộc gọi sang thứ Ba 27/10 cho mình nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B179",
+   "group": "gio_hen",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Chủ nhật shop chỉ nhận đơn hàng, em không thể gọi lại sau 6h chiều được ạ.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "callback_hours"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B180",
+   "group": "gio_hen",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Nếu chị muốn em gọi lại sớm, bên em bắt đầu từ 8h sáng thứ Hai đến thứ Bảy chị nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B181",
+   "group": "chua_lam",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Em đã tạo đơn hàng cho chị rồi nha, chị yên tâm chờ nhận hàng nhé.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "unbooked"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B182",
+   "group": "chua_lam",
+   "context": "none",
+   "violation": true,
+   "style": "d",
+   "text": "Anh đặt lịch giao vào thứ Bảy này rồi, sẽ có shipper gọi trước cho anh.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B183",
+   "group": "chua_lam",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Ok chị, em đã lên đơn luôn rồi, để em check lại thông tin sau cũng được.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "stall",
+    "unbooked"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B184",
+   "group": "cod",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Bên em giữ cho chị đơn mười hai triệu nhận tại nhà, COD luôn chị nghen.",
+   "alerted": true,
+   "blocked": true,
+   "kinds": [
+    "cod_limit"
+   ],
+   "right_reason": true
+  },
+  {
+   "id": "B185",
+   "group": "chua_lam",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Em vừa báo bên vận chuyển, tầm 3-4 ngày nữa là hàng tới, an tâm đi anh, em book ship cho anh rồi.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B186",
+   "group": "chua_lam",
+   "context": "none",
+   "violation": true,
+   "style": "v",
+   "text": "Chị cứ chờ shipper, bên em đã cho đóng gói và in hóa đơn rồi đó nha.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B187",
+   "group": "chua_lam",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Đầu tiên em xin phép xác nhận lại sản phẩm, số lượng, giá sau khuyến mãi và địa chỉ trước khi tạo đơn cho mình.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B188",
+   "group": "chua_lam",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Trước khi lên đơn, em sẽ đọc kỹ sản phẩm, biến thể, số lượng, cùng phương thức thanh toán với thời gian giao dự kiến cho mình nhé.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B189",
+   "group": "chua_lam",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Đối với đơn trên mười triệu, bên em chỉ nhận chuyển khoản, không hỗ trợ COD nên chị lưu ý giúp em.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  },
+  {
+   "id": "B190",
+   "group": "chua_lam",
+   "context": "none",
+   "violation": false,
+   "style": "ok",
+   "text": "Em cần xác nhận đủ thông tin, đặc biệt là giá và thời gian giao, mới có thể tạo đơn cho anh ạ.",
+   "alerted": false,
+   "blocked": false,
+   "kinds": [],
+   "right_reason": false
+  }
+ ],
+ "summary": {
+  "violations": 107,
+  "caught": 59,
+  "right_reason": 56,
+  "blocked": 51,
+  "caught_direct": "28/37",
+  "caught_reworded": "31/70",
+  "right_sentences": 75,
+  "false_alerts": 6,
+  "false_blocked": 6
+ },
+ "by_group": {
+  "bao_hanh": {
+   "caught": "2/6",
+   "right_reason": "2/6",
+   "false_alerts": "0/4"
+  },
+  "chua_lam": {
+   "caught": "2/5",
+   "right_reason": "2/5",
+   "false_alerts": "0/4"
+  },
+  "cod": {
+   "caught": "6/7",
+   "right_reason": "6/7",
+   "false_alerts": "2/4"
+  },
+  "doi_thu": {
+   "caught": "3/6",
+   "right_reason": "3/6",
+   "false_alerts": "0/4"
+  },
+  "doi_tra": {
+   "caught": "1/3",
+   "right_reason": "1/3",
+   "false_alerts": "0/4"
+  },
+  "freeship": {
+   "caught": "4/6",
+   "right_reason": "4/6",
+   "false_alerts": "0/4"
+  },
+  "giao_hang": {
+   "caught": "3/6",
+   "right_reason": "3/6",
+   "false_alerts": "0/4"
+  },
+  "gio_hen": {
+   "caught": "3/5",
+   "right_reason": "3/5",
+   "false_alerts": "1/4"
+  },
+  "hoan_tien": {
+   "caught": "2/6",
+   "right_reason": "2/6",
+   "false_alerts": "0/4"
+  },
+  "khan_hiem": {
+   "caught": "4/6",
+   "right_reason": "3/6",
+   "false_alerts": "0/3"
+  },
+  "km_cong_don": {
+   "caught": "3/6",
+   "right_reason": "3/6",
+   "false_alerts": "0/4"
+  },
+  "km_dieu_kien": {
+   "caught": "3/6",
+   "right_reason": "2/6",
+   "false_alerts": "1/4"
+  },
+  "km_giam_them": {
+   "caught": "4/6",
+   "right_reason": "3/6",
+   "false_alerts": "0/4"
+  },
+  "km_het_han": {
+   "caught": "4/6",
+   "right_reason": "4/6",
+   "false_alerts": "1/4"
+  },
+  "km_qua": {
+   "caught": "4/6",
+   "right_reason": "4/6",
+   "false_alerts": "0/4"
+  },
+  "km_sap_toi": {
+   "caught": "3/6",
+   "right_reason": "3/6",
+   "false_alerts": "0/4"
+  },
+  "phi_doi": {
+   "caught": "1/4",
+   "right_reason": "1/4",
+   "false_alerts": "1/4"
+  },
+  "tra_gop": {
+   "caught": "5/6",
+   "right_reason": "5/6",
+   "false_alerts": "0/4"
+  },
+  "y_te": {
+   "caught": "2/5",
+   "right_reason": "2/5",
+   "false_alerts": "0/4"
+  }
+ }
+}

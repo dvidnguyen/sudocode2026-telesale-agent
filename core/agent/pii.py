@@ -14,6 +14,7 @@ from core.identity.extract import PHONE_RX, TOKEN_RX, phones_in, tokens_in  # no
 from core.agent import guard
 
 Vault = dict[str, str]  # token → real value
+NESTED = 3  # a stored address may itself hold a token ("48 [ADDRESS_1], Nha Trang")
 
 
 def _phone(match: str) -> str:
@@ -65,22 +66,40 @@ def speak(text: str, vault: Vault | None) -> str:
     """Text for the customer: address tokens → the address (read back when closing an order); phone tokens stay."""
     if not text or not vault:
         return text
-    return TOKEN_RX.sub(lambda m: vault.get(m.group(), m.group()) if m.group().startswith("[ADDRESS_") else m.group(), text)
+    for _ in range(NESTED):
+        text = TOKEN_RX.sub(lambda m: vault.get(m.group(), m.group()) if m.group().startswith("[ADDRESS_") else m.group(), text)
+    return text
 
 
 def restore(text: str | None, vault: Vault | None) -> str | None:
     """Tokens → real values (tool arguments)."""
     if not text or not vault:
         return text
-    return TOKEN_RX.sub(lambda m: vault.get(m.group(), m.group()), text)
+    for _ in range(NESTED):
+        text = TOKEN_RX.sub(lambda m: vault.get(m.group(), m.group()), text)
+    return text
+
+
+# A pointer to an address known elsewhere ("địa chỉ cũ", "chỗ lúc nãy"), or a landmark with no number ("gần hồ Đống Đa").
+POINTER_RX = re.compile(r"^(về |giao |tới |đến )*(địa chỉ|chỗ|nhà|nơi)?( giao| nhận)?( hàng)?\s*(cũ|trước|lần trước|hôm trước|lúc nãy|ban nãy|lúc đầu|"
+                        r"như (cũ|trước|lần trước|hôm trước|lúc đầu)|đã lưu|trong hồ sơ|mọi khi|quen)\W*$", re.I)
+LANDMARK_RX = re.compile(r"^(nhà\s+(\w+\s+)?|ở\s+)?(gần|đối diện|cạnh|bên cạnh|kế bên|sát)\s[^\d]*$", re.I)
+
+
+def points_elsewhere(value: str | None) -> bool:
+    return bool(POINTER_RX.match((value or "").strip()))
 
 
 def not_an_address(value: str | None) -> bool:
     """A phone token, a phone number or a string with no letters given as an address (dev J018: "Anh ở [PHONE_1],
-    em ghi giúp anh địa chỉ" → order and memory got the phone as the address)."""
+    em ghi giúp anh địa chỉ" → order and memory got the phone as the address); words that only point to an address."""
     text = (value or "").strip()
     if not text or text.startswith("[PHONE"):
         return True
+    if points_elsewhere(text) or LANDMARK_RX.match(text):
+        return True
+    if "[" not in text and len(text.split()) <= 2 and not any(c.isdigit() for c in text):
+        return True  # a bare place ("Cần Thơ", "Hàm Nghi"): said to confirm, not an address
     bare = TOKEN_RX.sub("", text)
     return is_phone(text) or not any(c.isalpha() for c in bare) and not text.startswith("[ADDRESS_")
 

@@ -18,7 +18,7 @@ export function PlaybookTab({ playbook, changelog }: { playbook: Playbook; chang
         </div>
         {playbook.intro ? <p className="text-sm whitespace-pre-wrap text-muted-foreground">{playbook.intro}</p> : null}
         {playbook.sections.map((s) => (
-          <Collapsible key={s.heading} defaultOpen className="group/section rounded-lg border">
+          <Collapsible key={s.heading} defaultOpen className="group/section pane">
             <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm font-semibold">
               {s.heading}
               <ChevronDown className="size-4 transition-transform group-data-closed/section:-rotate-90" />

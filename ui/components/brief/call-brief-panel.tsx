@@ -8,7 +8,7 @@ import type { CallBrief } from "@/lib/types"
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-1.5">
-      <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{title}</h3>
+      <h3 className="text-sm font-semibold">{title}</h3>
       {children}
     </section>
   )
@@ -56,11 +56,11 @@ export function CallBriefPanel({ brief }: { brief: CallBrief }) {
   const facts = Object.entries(brief.profile_facts ?? {})
   const last = brief.last_session
   return (
-    <div className="flex flex-col gap-3 p-3 text-sm">
+    <div className="flex flex-col gap-5 p-4 pt-3 text-sm">
       <div className="flex flex-wrap items-center gap-1.5">
-        {brief.is_returning ? <Badge>Khách quay lại</Badge> : <Badge variant="outline">Lần đầu</Badge>}
-        {typeof brief.n_previous_sessions === "number" ? <Badge variant="outline">{brief.n_previous_sessions} cuộc trước</Badge> : null}
-        {typeof brief.latency_ms === "number" ? <Badge variant="outline">brief {ms(brief.latency_ms)}</Badge> : null}
+        {brief.is_returning ? <Badge variant="secondary">Khách quay lại</Badge> : <Badge variant="outline">Lần đầu</Badge>}
+        {typeof brief.n_previous_sessions === "number" ? <Badge variant="secondary">{brief.n_previous_sessions} cuộc trước</Badge> : null}
+        {typeof brief.latency_ms === "number" ? <Badge variant="secondary">brief {ms(brief.latency_ms)}</Badge> : null}
       </div>
       {brief.stale_warnings?.length ? (
         <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2.5 text-destructive">
@@ -74,7 +74,7 @@ export function CallBriefPanel({ brief }: { brief: CallBrief }) {
       ) : null}
       {brief.suggested_opening ? (
         <Section title="Câu mở đầu gợi ý">
-          <p className="rounded-lg bg-muted p-2.5 italic">“{brief.suggested_opening}”</p>
+          <p className="rounded-xl bg-card p-3 leading-relaxed">“{brief.suggested_opening}”</p>
         </Section>
       ) : null}
       {brief.suggested_next_action ? (
@@ -86,7 +86,7 @@ export function CallBriefPanel({ brief }: { brief: CallBrief }) {
         <Section title="Sản phẩm đã tư vấn">
           <ul className="flex flex-col gap-1.5">
             {brief.products_advised.map((p) => (
-              <li key={p.sku} className="rounded-lg border p-2">
+              <li key={p.sku} className="rounded-xl bg-card p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate font-medium">{p.name ?? p.sku}</span>
                   {typeof p.price_quoted_vnd === "number" ? <span className="shrink-0 tabular-nums">{vnd(p.price_quoted_vnd)}</span> : null}

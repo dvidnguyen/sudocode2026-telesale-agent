@@ -10,18 +10,20 @@ import { MessageList, type ChatMessage } from "@/components/chat/message-list"
 import { MemoryPanel } from "@/components/console/memory-panel"
 import { SetupPanel, type StartConfig } from "@/components/console/setup-panel"
 import { StepsPanel, type TurnSteps } from "@/components/console/steps-panel"
+import { VoiceStage } from "@/components/console/voice-stage"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useVoiceCall } from "@/components/voice/use-voice-call"
 import { ApiError, endCall, getTrace } from "@/lib/api"
 import { getCustomerDetail, getOptions, startConsoleCall, streamSteps, type AsrState, type ConsoleOptions, type CustomerDetail } from "@/lib/console"
-import { CHANNEL_LABEL, who } from "@/lib/format"
-import type { CallBrief, CustomerPublic, EndCallResult, Identity, TraceRow } from "@/lib/types"
+import { CHANNEL_LABEL, ms, who } from "@/lib/format"
+import type { CallBrief, CustomerPublic, EndCallResult, Identity, TraceRow, TurnRow } from "@/lib/types"
 
-type Active = { sessionId: string; channel: string; on: string; identity: Identity; customer: CustomerPublic | null; brief: CallBrief }
+type Active = { sessionId: string; mode: StartConfig["mode"]; channel: string; on: string; identity: Identity; customer: CustomerPublic | null; brief: CallBrief }
 
 function errorText(e: unknown) {
   if (e instanceof ApiError) return e.code === "gateway_down" ? "Không kết nối được gateway." : e.message
@@ -47,7 +49,22 @@ export function ConsoleScreen() {
     getOptions().then(setOptions).catch((e) => setLoadError(errorText(e)))
   }, [])
 
+  const [voiceLive, setVoiceLive] = React.useState(false)
+  const sessionRef = React.useRef<string | null>(null)
+
+  // After any turn: a customer identified mid-call refreshes the header and brief; observe notes feed the memory tab.
+  function afterTurn(row: TurnRow) {
+    const sid = sessionRef.current
+    if (!sid) return
+    if (row.customer || row.brief) setActive((a) => a && { ...a, customer: row.customer ?? a.customer, brief: row.brief ?? a.brief })
+    void getTrace(sid).then((r) => sessionRef.current === sid && setNotes(r.turns)).catch(() => undefined)
+  }
+  const call = useVoiceCall({ onTurn: afterTurn })
+
   function reset() {
+    call.reset()
+    sessionRef.current = null
+    setVoiceLive(false)
     setActive(null)
     setMessages([])
     setTurns([])
@@ -62,10 +79,17 @@ export function ConsoleScreen() {
     reset()
     setStarting(true)
     try {
+      if (cfg.mode === "voice") await call.prepare() // inside the click: autoplay is allowed
       const r = await startConsoleCall(cfg.identity, cfg.on, cfg.channel)
-      setActive({ sessionId: r.session_id, channel: cfg.channel, on: cfg.on, identity: cfg.identity, customer: r.customer, brief: r.brief })
+      sessionRef.current = r.session_id
+      setActive({ sessionId: r.session_id, mode: cfg.mode, channel: cfg.channel, on: cfg.on, identity: cfg.identity, customer: r.customer, brief: r.brief })
+      if (cfg.mode === "voice") {
+        // Not awaited: it lasts until the pick-up line is over.
+        call.connect(r.session_id, () => setVoiceLive(true)).catch((e: unknown) => call.setError(e instanceof Error ? e.message : String(e)))
+      }
       if (r.customer?.customer_id) setBefore(await getCustomerDetail(r.customer.customer_id, cfg.on).catch(() => null))
     } catch (e) {
+      call.hangUp() // the speaker opened for a voice call that never started
       setError(errorText(e))
     } finally {
       setStarting(false)
@@ -90,13 +114,12 @@ export function ConsoleScreen() {
           const row = ev.turn
           setTurns((t) => t.map((x) => (x.turn === n ? { ...x, done: true, total_ms: row.total_ms } : x)))
           setMessages((m) => m.map((x) => (x.id === `${n}-a` ? { ...x, text: row.agent_text || x.text, at: row.at, pending: false } : x)))
-          if (row.customer || row.brief) setActive((a) => a && { ...a, customer: row.customer ?? a.customer, brief: row.brief ?? a.brief })
+          afterTurn(row)
         } else {
           setError(`Lượt lỗi: ${ev.error}`)
           setMessages((m) => m.map((x) => (x.id === `${n}-a` ? { ...x, pending: false } : x)))
         }
       }
-      void getTrace(active.sessionId).then((r) => setNotes(r.turns)).catch(() => undefined) // observe notes: facts per turn
     } catch (e) {
       setError(errorText(e))
       setMessages((m) => m.map((x) => (x.id === `${n}-a` ? { ...x, pending: false } : x)))
@@ -107,6 +130,7 @@ export function ConsoleScreen() {
 
   async function finish() {
     if (!active) return
+    call.hangUp()
     setBusy(true)
     try {
       setResult(await endCall(active.sessionId))
@@ -171,9 +195,13 @@ export function ConsoleScreen() {
                   </Button>
                 )}
               </div>
-              <MessageList messages={messages} customerName={active.customer?.name ?? undefined} />
+              {active.mode === "voice" ? (
+                <VoiceStage call={call} live={voiceLive} ended={ended} customerName={active.customer?.name ?? undefined} />
+              ) : (
+                <MessageList messages={messages} customerName={active.customer?.name ?? undefined} />
+              )}
               {error ? <p className="border-t px-4 py-2 text-sm text-destructive">{error}</p> : null}
-              <Composer onSend={(t) => void send(t)} busy={busy} disabled={ended} />
+              {active.mode === "chat" ? <Composer onSend={(t) => void send(t)} busy={busy} disabled={ended} voice={!!options?.asr} /> : null}
             </>
           ) : (
             <div className="flex flex-1 items-center justify-center p-8 text-center text-sm text-muted-foreground">
@@ -191,7 +219,18 @@ export function ConsoleScreen() {
             </TabsList>
             <TabsContent value="steps" className="min-h-0 flex-1">
               <ScrollArea className="h-full">
-                <StepsPanel turns={turns} />
+                {active?.mode === "voice" ? (
+                  <div className="flex flex-col gap-2 p-4 text-sm">
+                    <p className="text-muted-foreground">Gọi thoại chưa có các bước của graph, chỉ có thời gian mỗi lượt (từ lúc khách ngừng nói).</p>
+                    {call.measures.map((m) => (
+                      <p key={m.n} className="font-mono text-xs">
+                        Lượt {m.n} · ASR {ms(m.asr ?? null)} · tiếng đầu {ms(m.ttfa ?? null)} · nội dung {ms(m.ttfaContent ?? null)}
+                      </p>
+                    ))}
+                  </div>
+                ) : (
+                  <StepsPanel turns={turns} />
+                )}
               </ScrollArea>
             </TabsContent>
             <TabsContent value="memory" className="min-h-0 flex-1">

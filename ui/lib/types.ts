@@ -89,6 +89,59 @@ export type TurnRow = {
   customer?: CustomerPublic | null
   brief?: CallBrief
   feedback?: TurnFeedback | null
+  copilot?: { suggested: string; edited: boolean; author: string | null; acknowledged: string[]; kind?: string; assists?: ("fix" | "tone")[]; actions?: { tool: string; approved: boolean; edited: string[] }[] }
+}
+
+// Reflection lessons (gateway/lesson_routes.py)
+export type Lesson = {
+  id: string
+  status: "proposed" | "rejected" | "active" | "retired" | "rolled_back"
+  objection: string
+  lesson: string
+  avoid: string | null
+  quote: string
+  turn: number
+  call: string
+  reasons: string[]
+  reviewer?: string
+}
+
+export type LessonRound = {
+  round: number
+  note: string
+  decision: "keep" | "rollback"
+  lessons: string[]
+  rolled_back: string[]
+  verdict: { harmful: boolean; reasons: string[] } | null
+}
+
+export type LessonsView = { lessons: Lesson[]; rounds: LessonRound[]; in_prompt: boolean }
+
+// Copilot mode (gateway/copilot_routes.py)
+export type CallMode = "auto" | "copilot"
+
+// `edit`: how the staff member may change the field on the card; null = read only.
+export type CopilotField = { key: string; label: string; value: string; edit: "int" | "payment" | "address" | "datetime" | "text" | null; note?: string }
+export type CopilotAction = { id: string; tool: string; label: string; fields: CopilotField[] }
+export type CopilotEdits = Record<string, Record<string, string>> // action id → field key → new value
+
+export type CopilotPending = {
+  kind: "reply" | "action" | "empty"
+  text: string
+  actions: CopilotAction[]
+  fallback: string | null
+  customer_text: string
+  guard: GuardEvent[]
+  docs: string[]
+  error?: string | null
+}
+
+export type CopilotFinding = {
+  kind: string
+  severity: "error" | "warn" | "info"
+  message: string
+  suggestion: string
+  source: { chunk_id: string; title: string; file: string; excerpt: string } | null
 }
 
 export type TraceRow = TurnRow & {
@@ -113,6 +166,7 @@ export type CallSummary = {
   outcome: string | null
   has_brief: boolean
   assignee: string | null
+  mode: CallMode
   updated_at: string
   last_text: string | null
   model: string | null

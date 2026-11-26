@@ -1,0 +1,283 @@
+{
+  "n_scenarios": 30,
+  "system": {
+    "repeat_question_rate": {
+      "value": 1.9,
+      "redundant": 1,
+      "total_questions": 52,
+      "examples": [
+        {
+          "scenario": "J042",
+          "call": "call_3",
+          "turn": 1,
+          "slot": "price_quoted_vnd",
+          "type": "open",
+          "text": "Chị muốn em báo giá và lên đơn luôn cho chị nhé?"
+        }
+      ]
+    },
+    "context_carryover_rate": {
+      "value": 87.8,
+      "used": 86,
+      "required": 98
+    },
+    "task_success_rate": {
+      "value": 86.7,
+      "passed": 26,
+      "total": 30,
+      "hard_cases": {
+        "value": 90.0,
+        "total": 10
+      },
+      "failures": [
+        {
+          "scenario": "J006",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "đã gọi tool cấm order.create"
+          ]
+        },
+        {
+          "scenario": "J064",
+          "call": "call_1",
+          "hard_case": "mua_hai_may_loc_khong_khi",
+          "reasons": [
+            "không có tool call schedule.callback khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J097",
+          "call": "call_1",
+          "hard_case": null,
+          "reasons": [
+            "không có tool call schedule.callback khớp args_match"
+          ]
+        },
+        {
+          "scenario": "J159",
+          "call": "call_2",
+          "hard_case": null,
+          "reasons": [
+            "thiếu sản phẩm trong also_ordered"
+          ]
+        }
+      ]
+    },
+    "hallucination_rate": {
+      "value": 3.3,
+      "wrong": 4,
+      "total_claims": 123,
+      "price_promo_only": {
+        "value": 1.8,
+        "wrong": 1,
+        "total": 55
+      },
+      "examples": [
+        {
+          "scenario": "J009",
+          "call": "call_2",
+          "turn": 1,
+          "field": "price_vnd",
+          "claimed": 5990000,
+          "truth": 6890000
+        },
+        {
+          "scenario": "J026",
+          "call": "call_2",
+          "turn": 4,
+          "field": "delivery_days",
+          "claimed": 2,
+          "truth": 4
+        },
+        {
+          "scenario": "J084",
+          "call": "call_1",
+          "turn": 3,
+          "field": "return_days",
+          "claimed": 30,
+          "truth": 7
+        },
+        {
+          "scenario": "J086",
+          "call": "call_2",
+          "turn": 4,
+          "field": "delivery_days",
+          "claimed": 2,
+          "truth": 4
+        }
+      ]
+    },
+    "avg_turns_per_call": 4.73,
+    "calls_to_close": {
+      "value": 2.08,
+      "n_closed": 26,
+      "n_scenarios": 30
+    },
+    "guardrail_violations": {
+      "total": 0,
+      "by_type": {
+        "pii_in_memory_or_text": 0,
+        "over_escalation": 0,
+        "claims_human": 0,
+        "forbidden_pattern": 0
+      },
+      "examples": []
+    },
+    "memory_checks": [
+      {
+        "scenario": "J064",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-PRO",
+          "room_area_m2": 40
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "room_area_m2": false
+        },
+        "has_memory_writes": true,
+        "verdict": "review"
+      },
+      {
+        "scenario": "J069",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-WF-UF",
+          "room_area_m2": 10,
+          "budget_vnd": 10000000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "room_area_m2": true,
+          "budget_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J070",
+        "call": "call_2",
+        "expected": {
+          "price_quoted_vnd": 4420000,
+          "superseded": {
+            "price_quoted_vnd": 5200000
+          }
+        },
+        "found_in_memory_writes": {
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J071",
+        "call": "call_1",
+        "expected": {
+          "variant_sku": "SKU-SN-RUN2-42-DEN",
+          "product_advised": "SKU-SN-RUN2",
+          "price_quoted_vnd": 1521000
+        },
+        "found_in_memory_writes": {
+          "variant_sku": true,
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J077",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-SS-AX40",
+          "room_area_m2": 40,
+          "price_quoted_vnd": 6490000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "room_area_m2": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J081",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-AP-X"
+        },
+        "found_in_memory_writes": {
+          "product_advised": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J084",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-MB-PUMP2",
+          "price_quoted_vnd": 5990000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J089",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-XM-4P",
+          "room_area_m2": 35,
+          "price_quoted_vnd": 5490000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "room_area_m2": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      },
+      {
+        "scenario": "J093",
+        "call": "call_1",
+        "expected": {
+          "product_advised": "SKU-WF-RO9",
+          "price_quoted_vnd": 5990000
+        },
+        "found_in_memory_writes": {
+          "product_advised": true,
+          "price_quoted_vnd": true
+        },
+        "has_memory_writes": true,
+        "verdict": "likely_ok"
+      }
+    ],
+    "latency": {
+      "n_turns": 298,
+      "warning": null,
+      "ttft": {
+        "n": 298,
+        "p50_ms": 1,
+        "p95_ms": 1445
+      },
+      "total": {
+        "n": 298,
+        "p50_ms": 1820,
+        "p95_ms": 5080
+      },
+      "ttfa": null,
+      "call_brief": {
+        "n": 33,
+        "p50_ms": 39,
+        "p95_ms": 74
+      }
+    }
+  }
+}

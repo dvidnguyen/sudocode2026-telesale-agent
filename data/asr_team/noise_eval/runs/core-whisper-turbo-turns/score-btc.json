@@ -1,0 +1,2241 @@
+{
+ "pairs": 4,
+ "canonicalization": "Ngoài normalization_rule của BTC, cả đáp án lẫn hypotheses đổi về một dạng vùng miền trước khi tính: ngàn → nghìn, 'trăm lẻ' → 'trăm linh'. Kết quả ASR thô chạy TN (chữ số → chữ, đọc kiểu Bắc) trước khi so.",
+ "btc_wer_clean": 8.9,
+ "btc_wer_noisy": 9.9,
+ "all": {
+  "pairs": 4,
+  "clean": {
+   "WER": 9.0,
+   "WER_ci95": [
+    6.9,
+    10.9
+   ],
+   "CER": 4.8,
+   "btc_entity": 31.0,
+   "n_entities": 29,
+   "wer_mean": 8.9,
+   "wer_median": 8.4,
+   "WER_after_clean": 9.1,
+   "team": {
+    "raw_wer": 36.94,
+    "raw_cer": 26.87,
+    "norm_wer": 8.96,
+    "norm_wer_parts": {
+     "substitutions": 7.26,
+     "deletions": 1.7,
+     "insertions": 0.0
+    },
+    "norm_cer": 4.85,
+    "entity_slot": 34.5,
+    "entity_instance": 35.5,
+    "entity_instances": 31,
+    "by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 2,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "bulky_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "color": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "delivery_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "exchange_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "in_stock": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "min_free_ship_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "order_id": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     },
+     "payment": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "phone": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 4,
+      "n": 4,
+      "pct": 100.0
+     },
+     "promo_expiry": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "return_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 2,
+      "pct": 50.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 2,
+      "n": 5,
+      "pct": 40.0
+     },
+     "warranty_months": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     }
+    }
+   },
+   "team_after_clean_entity": 35.5,
+   "agent_entity": 35.5,
+   "agent_by_key": {
+    "blocker": {
+     "found": 0,
+     "n": 2,
+     "pct": 0.0
+    },
+    "budget_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "bulky_fee_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "color": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "competitor_price_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "delivery_days": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "exchange_fee_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "has_children": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "in_stock": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "min_free_ship_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "order_id": {
+     "found": 2,
+     "n": 2,
+     "pct": 100.0
+    },
+    "payment": {
+     "found": 1,
+     "n": 1,
+     "pct": 100.0
+    },
+    "phone": {
+     "found": 1,
+     "n": 1,
+     "pct": 100.0
+    },
+    "price_vnd": {
+     "found": 4,
+     "n": 4,
+     "pct": 100.0
+    },
+    "promo_expiry": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "return_days": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "room_area_m2": {
+     "found": 1,
+     "n": 2,
+     "pct": 50.0
+    },
+    "size_new": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "size_old": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "sku": {
+     "found": 2,
+     "n": 5,
+     "pct": 40.0
+    },
+    "warranty_months": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    }
+   },
+   "files_invented_after_clean": 0,
+   "files_invented": 0,
+   "files_cut": 0,
+   "files_repeated": 0,
+   "audio_min": 3.1,
+   "rtf": 0.357
+  },
+  "noisy": {
+   "WER": 9.9,
+   "WER_ci95": [
+    8.8,
+    11.0
+   ],
+   "CER": 5.6,
+   "btc_entity": 31.0,
+   "n_entities": 29,
+   "wer_mean": 9.9,
+   "wer_median": 9.9,
+   "WER_after_clean": 10.0,
+   "team": {
+    "raw_wer": 37.87,
+    "raw_cer": 27.75,
+    "norm_wer": 9.89,
+    "norm_wer_parts": {
+     "substitutions": 8.19,
+     "deletions": 1.55,
+     "insertions": 0.15
+    },
+    "norm_cer": 5.6,
+    "entity_slot": 34.5,
+    "entity_instance": 35.5,
+    "entity_instances": 31,
+    "by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 2,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "bulky_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "color": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "delivery_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "exchange_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "in_stock": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "min_free_ship_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "order_id": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     },
+     "payment": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "phone": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 4,
+      "n": 4,
+      "pct": 100.0
+     },
+     "promo_expiry": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "return_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 2,
+      "pct": 50.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 2,
+      "n": 5,
+      "pct": 40.0
+     },
+     "warranty_months": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     }
+    }
+   },
+   "team_after_clean_entity": 35.5,
+   "agent_entity": 35.5,
+   "agent_by_key": {
+    "blocker": {
+     "found": 0,
+     "n": 2,
+     "pct": 0.0
+    },
+    "budget_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "bulky_fee_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "color": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "competitor_price_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "delivery_days": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "exchange_fee_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "has_children": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "in_stock": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "min_free_ship_vnd": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "order_id": {
+     "found": 2,
+     "n": 2,
+     "pct": 100.0
+    },
+    "payment": {
+     "found": 1,
+     "n": 1,
+     "pct": 100.0
+    },
+    "phone": {
+     "found": 1,
+     "n": 1,
+     "pct": 100.0
+    },
+    "price_vnd": {
+     "found": 4,
+     "n": 4,
+     "pct": 100.0
+    },
+    "promo_expiry": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "return_days": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "room_area_m2": {
+     "found": 1,
+     "n": 2,
+     "pct": 50.0
+    },
+    "size_new": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "size_old": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    },
+    "sku": {
+     "found": 2,
+     "n": 5,
+     "pct": 40.0
+    },
+    "warranty_months": {
+     "found": 0,
+     "n": 1,
+     "pct": 0.0
+    }
+   },
+   "files_invented_after_clean": 0,
+   "files_invented": 0,
+   "files_cut": 0,
+   "files_repeated": 0,
+   "audio_min": 3.1,
+   "rtf": 0.354
+  },
+  "delta_wer_median": 0.6,
+  "worse": 2
+ },
+ "kind": {
+  "btc_hong_dien_thoai": {
+   "pairs": 4,
+   "clean": {
+    "WER": 9.0,
+    "WER_ci95": [
+     6.9,
+     10.9
+    ],
+    "CER": 4.8,
+    "btc_entity": 31.0,
+    "n_entities": 29,
+    "wer_mean": 8.9,
+    "wer_median": 8.4,
+    "WER_after_clean": 9.1,
+    "team": {
+     "raw_wer": 36.94,
+     "raw_cer": 26.87,
+     "norm_wer": 8.96,
+     "norm_wer_parts": {
+      "substitutions": 7.26,
+      "deletions": 1.7,
+      "insertions": 0.0
+     },
+     "norm_cer": 4.85,
+     "entity_slot": 34.5,
+     "entity_instance": 35.5,
+     "entity_instances": 31,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 2,
+       "pct": 0.0
+      },
+      "budget_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "bulky_fee_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "color": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "competitor_price_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "delivery_days": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "exchange_fee_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "has_children": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "in_stock": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "min_free_ship_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "order_id": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      },
+      "payment": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "phone": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 4,
+       "n": 4,
+       "pct": 100.0
+      },
+      "promo_expiry": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "return_days": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 2,
+       "pct": 50.0
+      },
+      "size_new": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "size_old": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 2,
+       "n": 5,
+       "pct": 40.0
+      },
+      "warranty_months": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      }
+     }
+    },
+    "team_after_clean_entity": 35.5,
+    "agent_entity": 35.5,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 2,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "bulky_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "color": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "delivery_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "exchange_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "in_stock": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "min_free_ship_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "order_id": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     },
+     "payment": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "phone": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 4,
+      "n": 4,
+      "pct": 100.0
+     },
+     "promo_expiry": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "return_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 2,
+      "pct": 50.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 2,
+      "n": 5,
+      "pct": 40.0
+     },
+     "warranty_months": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 3.1,
+    "rtf": 0.357
+   },
+   "noisy": {
+    "WER": 9.9,
+    "WER_ci95": [
+     8.8,
+     11.0
+    ],
+    "CER": 5.6,
+    "btc_entity": 31.0,
+    "n_entities": 29,
+    "wer_mean": 9.9,
+    "wer_median": 9.9,
+    "WER_after_clean": 10.0,
+    "team": {
+     "raw_wer": 37.87,
+     "raw_cer": 27.75,
+     "norm_wer": 9.89,
+     "norm_wer_parts": {
+      "substitutions": 8.19,
+      "deletions": 1.55,
+      "insertions": 0.15
+     },
+     "norm_cer": 5.6,
+     "entity_slot": 34.5,
+     "entity_instance": 35.5,
+     "entity_instances": 31,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 2,
+       "pct": 0.0
+      },
+      "budget_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "bulky_fee_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "color": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "competitor_price_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "delivery_days": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "exchange_fee_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "has_children": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "in_stock": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "min_free_ship_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "order_id": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      },
+      "payment": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "phone": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 4,
+       "n": 4,
+       "pct": 100.0
+      },
+      "promo_expiry": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "return_days": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 2,
+       "pct": 50.0
+      },
+      "size_new": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "size_old": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 2,
+       "n": 5,
+       "pct": 40.0
+      },
+      "warranty_months": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      }
+     }
+    },
+    "team_after_clean_entity": 35.5,
+    "agent_entity": 35.5,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 2,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "bulky_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "color": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "delivery_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "exchange_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "in_stock": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "min_free_ship_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "order_id": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     },
+     "payment": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "phone": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 4,
+      "n": 4,
+      "pct": 100.0
+     },
+     "promo_expiry": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "return_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 2,
+      "pct": 50.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 2,
+      "n": 5,
+      "pct": 40.0
+     },
+     "warranty_months": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 3.1,
+    "rtf": 0.354
+   },
+   "delta_wer_median": 0.6,
+   "worse": 2
+  }
+ },
+ "level": {
+  "btc_hong_dien_thoai ": {
+   "pairs": 4,
+   "clean": {
+    "WER": 9.0,
+    "WER_ci95": [
+     6.9,
+     10.9
+    ],
+    "CER": 4.8,
+    "btc_entity": 31.0,
+    "n_entities": 29,
+    "wer_mean": 8.9,
+    "wer_median": 8.4,
+    "WER_after_clean": 9.1,
+    "team": {
+     "raw_wer": 36.94,
+     "raw_cer": 26.87,
+     "norm_wer": 8.96,
+     "norm_wer_parts": {
+      "substitutions": 7.26,
+      "deletions": 1.7,
+      "insertions": 0.0
+     },
+     "norm_cer": 4.85,
+     "entity_slot": 34.5,
+     "entity_instance": 35.5,
+     "entity_instances": 31,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 2,
+       "pct": 0.0
+      },
+      "budget_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "bulky_fee_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "color": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "competitor_price_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "delivery_days": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "exchange_fee_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "has_children": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "in_stock": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "min_free_ship_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "order_id": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      },
+      "payment": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "phone": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 4,
+       "n": 4,
+       "pct": 100.0
+      },
+      "promo_expiry": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "return_days": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 2,
+       "pct": 50.0
+      },
+      "size_new": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "size_old": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 2,
+       "n": 5,
+       "pct": 40.0
+      },
+      "warranty_months": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      }
+     }
+    },
+    "team_after_clean_entity": 35.5,
+    "agent_entity": 35.5,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 2,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "bulky_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "color": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "delivery_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "exchange_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "in_stock": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "min_free_ship_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "order_id": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     },
+     "payment": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "phone": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 4,
+      "n": 4,
+      "pct": 100.0
+     },
+     "promo_expiry": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "return_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 2,
+      "pct": 50.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 2,
+      "n": 5,
+      "pct": 40.0
+     },
+     "warranty_months": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 3.1,
+    "rtf": 0.357
+   },
+   "noisy": {
+    "WER": 9.9,
+    "WER_ci95": [
+     8.8,
+     11.0
+    ],
+    "CER": 5.6,
+    "btc_entity": 31.0,
+    "n_entities": 29,
+    "wer_mean": 9.9,
+    "wer_median": 9.9,
+    "WER_after_clean": 10.0,
+    "team": {
+     "raw_wer": 37.87,
+     "raw_cer": 27.75,
+     "norm_wer": 9.89,
+     "norm_wer_parts": {
+      "substitutions": 8.19,
+      "deletions": 1.55,
+      "insertions": 0.15
+     },
+     "norm_cer": 5.6,
+     "entity_slot": 34.5,
+     "entity_instance": 35.5,
+     "entity_instances": 31,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 2,
+       "pct": 0.0
+      },
+      "budget_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "bulky_fee_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "color": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "competitor_price_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "delivery_days": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "exchange_fee_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "has_children": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "in_stock": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "min_free_ship_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "order_id": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      },
+      "payment": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "phone": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 4,
+       "n": 4,
+       "pct": 100.0
+      },
+      "promo_expiry": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "return_days": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 2,
+       "pct": 50.0
+      },
+      "size_new": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "size_old": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 2,
+       "n": 5,
+       "pct": 40.0
+      },
+      "warranty_months": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      }
+     }
+    },
+    "team_after_clean_entity": 35.5,
+    "agent_entity": 35.5,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 2,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "bulky_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "color": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "delivery_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "exchange_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "in_stock": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "min_free_ship_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "order_id": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     },
+     "payment": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "phone": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 4,
+      "n": 4,
+      "pct": 100.0
+     },
+     "promo_expiry": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "return_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 2,
+      "pct": 50.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 2,
+      "n": 5,
+      "pct": 40.0
+     },
+     "warranty_months": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 3.1,
+    "rtf": 0.354
+   },
+   "delta_wer_median": 0.6,
+   "worse": 2
+  }
+ },
+ "region": {
+  "bac": {
+   "pairs": 3,
+   "clean": {
+    "WER": 8.0,
+    "WER_ci95": [
+     6.6,
+     9.7
+    ],
+    "CER": 4.2,
+    "btc_entity": 30.0,
+    "n_entities": 20,
+    "wer_mean": 7.8,
+    "wer_median": 7.2,
+    "WER_after_clean": 8.2,
+    "team": {
+     "raw_wer": 34.9,
+     "raw_cer": 25.7,
+     "norm_wer": 7.96,
+     "norm_wer_parts": {
+      "substitutions": 5.92,
+      "deletions": 2.04,
+      "insertions": 0.0
+     },
+     "norm_cer": 4.2,
+     "entity_slot": 35.0,
+     "entity_instance": 36.4,
+     "entity_instances": 22,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "budget_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "color": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "delivery_days": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "exchange_fee_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "has_children": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "in_stock": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "order_id": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      },
+      "payment": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 3,
+       "n": 3,
+       "pct": 100.0
+      },
+      "promo_expiry": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 2,
+       "pct": 50.0
+      },
+      "size_new": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "size_old": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 1,
+       "n": 4,
+       "pct": 25.0
+      }
+     }
+    },
+    "team_after_clean_entity": 36.4,
+    "agent_entity": 36.4,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "color": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "delivery_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "exchange_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "in_stock": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "order_id": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     },
+     "payment": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 3,
+      "n": 3,
+      "pct": 100.0
+     },
+     "promo_expiry": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 2,
+      "pct": 50.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 1,
+      "n": 4,
+      "pct": 25.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 2.4,
+    "rtf": 0.347
+   },
+   "noisy": {
+    "WER": 9.4,
+    "WER_ci95": [
+     8.4,
+     10.2
+    ],
+    "CER": 5.1,
+    "btc_entity": 30.0,
+    "n_entities": 20,
+    "wer_mean": 9.4,
+    "wer_median": 9.7,
+    "WER_after_clean": 9.6,
+    "team": {
+     "raw_wer": 36.73,
+     "raw_cer": 27.0,
+     "norm_wer": 9.39,
+     "norm_wer_parts": {
+      "substitutions": 7.35,
+      "deletions": 1.84,
+      "insertions": 0.2
+     },
+     "norm_cer": 5.13,
+     "entity_slot": 35.0,
+     "entity_instance": 36.4,
+     "entity_instances": 22,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "budget_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "color": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "delivery_days": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "exchange_fee_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "has_children": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "in_stock": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "order_id": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      },
+      "payment": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 3,
+       "n": 3,
+       "pct": 100.0
+      },
+      "promo_expiry": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 2,
+       "pct": 50.0
+      },
+      "size_new": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "size_old": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 1,
+       "n": 4,
+       "pct": 25.0
+      }
+     }
+    },
+    "team_after_clean_entity": 36.4,
+    "agent_entity": 36.4,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "budget_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "color": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "delivery_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "exchange_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "has_children": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "in_stock": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "order_id": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     },
+     "payment": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 3,
+      "n": 3,
+      "pct": 100.0
+     },
+     "promo_expiry": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 2,
+      "pct": 50.0
+     },
+     "size_new": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "size_old": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 1,
+      "n": 4,
+      "pct": 25.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 2.4,
+    "rtf": 0.342
+   },
+   "delta_wer_median": 1.2,
+   "worse": 2
+  },
+  "trung": {
+   "pairs": 1,
+   "clean": {
+    "WER": 12.1,
+    "WER_ci95": [
+     12.1,
+     12.1
+    ],
+    "CER": 6.8,
+    "btc_entity": 33.3,
+    "n_entities": 9,
+    "wer_mean": 12.1,
+    "wer_median": 12.1,
+    "WER_after_clean": 12.1,
+    "team": {
+     "raw_wer": 43.31,
+     "raw_cer": 30.43,
+     "norm_wer": 12.1,
+     "norm_wer_parts": {
+      "substitutions": 11.46,
+      "deletions": 0.64,
+      "insertions": 0.0
+     },
+     "norm_cer": 6.81,
+     "entity_slot": 33.3,
+     "entity_instance": 33.3,
+     "entity_instances": 9,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "bulky_fee_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "competitor_price_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "min_free_ship_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "phone": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "return_days": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "warranty_months": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      }
+     }
+    },
+    "team_after_clean_entity": 33.3,
+    "agent_entity": 33.3,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "bulky_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "min_free_ship_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "phone": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "return_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "warranty_months": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 0.7,
+    "rtf": 0.389
+   },
+   "noisy": {
+    "WER": 11.5,
+    "WER_ci95": [
+     11.5,
+     11.5
+    ],
+    "CER": 7.0,
+    "btc_entity": 33.3,
+    "n_entities": 9,
+    "wer_mean": 11.5,
+    "wer_median": 11.5,
+    "WER_after_clean": 11.5,
+    "team": {
+     "raw_wer": 41.4,
+     "raw_cer": 30.04,
+     "norm_wer": 11.46,
+     "norm_wer_parts": {
+      "substitutions": 10.83,
+      "deletions": 0.64,
+      "insertions": 0.0
+     },
+     "norm_cer": 7.01,
+     "entity_slot": 33.3,
+     "entity_instance": 33.3,
+     "entity_instances": 9,
+     "by_key": {
+      "blocker": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "bulky_fee_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "competitor_price_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "min_free_ship_vnd": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "phone": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "return_days": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "warranty_months": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      }
+     }
+    },
+    "team_after_clean_entity": 33.3,
+    "agent_entity": 33.3,
+    "agent_by_key": {
+     "blocker": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "bulky_fee_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "competitor_price_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "min_free_ship_vnd": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "phone": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "return_days": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "warranty_months": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 0.7,
+    "rtf": 0.39
+   },
+   "delta_wer_median": -0.6,
+   "worse": 0
+  }
+ },
+ "per_file": {
+  "D01": {
+   "wer": 9.7,
+   "cer": 4.7,
+   "words": 186,
+   "errors": 18.04,
+   "word_ratio": 0.96,
+   "invented": [],
+   "rtf": 0.36
+  },
+  "D01__n": {
+   "wer": 9.7,
+   "cer": 4.6,
+   "words": 186,
+   "errors": 18.04,
+   "word_ratio": 0.96,
+   "invented": [],
+   "rtf": 0.36
+  },
+  "D02": {
+   "wer": 7.2,
+   "cer": 3.9,
+   "words": 167,
+   "errors": 12.02,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.32
+  },
+  "D02__n": {
+   "wer": 8.4,
+   "cer": 4.7,
+   "words": 167,
+   "errors": 14.03,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.33
+  },
+  "D03": {
+   "wer": 12.1,
+   "cer": 6.8,
+   "words": 157,
+   "errors": 19.0,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.39
+  },
+  "D03__n": {
+   "wer": 11.5,
+   "cer": 7.0,
+   "words": 157,
+   "errors": 18.05,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.39
+  },
+  "D04": {
+   "wer": 6.6,
+   "cer": 3.8,
+   "words": 137,
+   "errors": 9.04,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.36
+  },
+  "D04__n": {
+   "wer": 10.2,
+   "cer": 6.4,
+   "words": 137,
+   "errors": 13.97,
+   "word_ratio": 1.01,
+   "invented": [],
+   "rtf": 0.33
+  }
+ }
+}

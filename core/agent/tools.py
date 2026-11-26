@@ -26,13 +26,14 @@ import re
 import unicodedata
 
 from langchain.tools import ToolRuntime
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import BaseTool, tool
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.btc.mock_tools import load_btc_tools  # noqa: F401 (re-exported for tests)
 from core.agent import pii
 from core.agent.context import CallContext
+from core.agent.judge.state import ADDRESS_WORD_RX, SENTENCE_RX
 from core.agent.state import CallState
 from core.mcp.client import MCPClient, ToolError
 from core.mcp.proxies import MEMORY, server_for
@@ -40,6 +41,9 @@ from core.agent.router import fold
 from core.memory import variants
 from core.memory.consolidate import tool_calls
 
+ADDRESS_REF = ("Địa chỉ giao MỚI NHẤT khách chọn, đầy đủ cả số nhà. Khách vừa nói (còn là chữ): chép phần địa chỉ, không kèm lời dẫn; khách chỉ nhắc lại tên đường để "
+               "xác nhận thì truyền địa chỉ đầy đủ đã nói. Đã hiện thành [ADDRESS_n] trong hội "
+               "thoại: truyền đúng token đó; không tự đặt số n. Trong Call Brief: chép địa chỉ, không viết 'địa chỉ cũ'")
 PHONE_REF = "SĐT người nhận nếu khác SĐT khách, dạng [PHONE_n]; bỏ trống = SĐT khách"
 
 
@@ -197,6 +201,103 @@ def _offered(state: CallState) -> set[str]:
 
 def _is_offered(sku: str | None, offered: set[str]) -> bool:
     return bool(sku) and any(sku == s or sku.startswith(f"{s}-") for s in offered)
+
+
+def _unconfirmed_old_address(state: CallState, address: str) -> str | None:
+    """Date of the remembered address when it is past its TTL, is the one being used, and the agent has not read it
+    back before the customer's last turn (so there was nothing to agree to); None when it may be used."""
+    fact = ((state.get("brief") or {}).get("profile_facts") or {}).get("address") or {}
+    words = lambda text: re.findall(r"\w+", fold(text or ""))  # noqa: E731
+    remembered = words(str(fact.get("value")))
+    if not fact.get("stale") or not fact.get("value") or words(address) != remembered:
+        return None
+    messages = state.get("messages", [])
+    last_customer = max((i for i, m in enumerate(messages) if isinstance(m, HumanMessage)), default=0)
+    said = [pii.restore(m.text, state.get("pii")) for m in messages[:last_customer] if isinstance(m, AIMessage) and m.text]
+    said += [pii.restore(m.text, state.get("pii")) for m in messages if isinstance(m, HumanMessage)]  # they gave it themselves
+    start = " ".join(remembered[:3])  # "15 le loi": enough to tell the address was named
+    return None if any(start in " ".join(words(t)) for t in said) else str(fact.get("observed_at") or "trước đây")
+
+
+# "về 25 Lê Văn Lương", "số 8 ngõ 61", "102 Hai Bà Trưng": a place cue or the start, a house number, then a name. A number
+# followed by a unit is a quantity, a price or a time.
+HOUSE_RX = re.compile(r"(?:^|[.,;:!?]\s*|\b(?:về|tới|đến|qua|sang|ở|tại|giao|ship|gửi|thành|là|chỉ|nhà|số|ra|cho)\s+)(?:số\s+)?\d{1,4}[a-d]?(?:/\d+)*\s+"
+                      r"(?!(?:cái|chiếc|máy|bộ|hộp|gói|túi|đôi|thùng|con|m2|m²|mét|triệu|tr|củ|nghìn|ngàn|k|đ|đồng|vnd|giờ|h|tiếng|phút|ngày|tuần|tháng|năm|"
+                      r"người|lần|rưỡi|giây|nha|nhé|luôn|sao|tuổi|sáng|chiều|tối|trưa|mẫu|sản)\b)[^\W\d]", re.I)
+
+
+MOVE_RX = re.compile(r"\b(giao|ship|gửi|chuyển|đổi)\b|\[ADDRESS_", re.I)
+
+
+def said_address(text: str) -> str:
+    """The clauses of a customer turn that name a place to deliver to, as said ("" when there are none)."""
+    best = ""
+    for sentence in SENTENCE_RX.split(text):
+        clauses = sentence.split(",")
+        hit = [bool(ADDRESS_WORD_RX.search(c) or HOUSE_RX.search(c.strip()) or "[ADDRESS_" in c) for c in clauses]
+        if any(hit):
+            best = ",".join(clauses[hit.index(True):len(hit) - hit[::-1].index(True)]).strip()
+    return best
+
+
+def _last_customer_text(state: CallState) -> str:
+    return next((m.text for m in reversed(state.get("messages", [])) if isinstance(m, HumanMessage)), "")
+
+
+def _known_addresses(state: CallState) -> list[str]:
+    """What the model may pass as the address: the call's tokens, newest first, then the remembered one."""
+    tokens = [t for t in reversed(list(state.get("pii") or {})) if t.startswith("[ADDRESS_")]
+    fact = ((state.get("brief") or {}).get("profile_facts") or {}).get("address") or {}
+    return [*tokens, *([f'"{fact["value"]}" (Call Brief)'] if fact.get("value") else [])]
+
+
+def _address_problem(state: CallState, address: str, real: str) -> dict | None:
+    """Error for an address the customer did not choose: a token with nothing behind it, a pointer ("địa chỉ cũ"), or a
+    known address while they just named another place in this turn (asked once per turn: the model may keep it)."""
+    messages = state.get("messages", [])
+    last = max((i for i, m in enumerate(messages) if isinstance(m, HumanMessage)), default=0)
+    turn = _last_customer_text(state)
+    said = said_address(turn)
+    if real.startswith("[ADDRESS_") or pii.points_elsewhere(real):
+        if said and said not in (state.get("pii") or {}):
+            return {"error": "invalid_address", "detail": f"{address} không phải địa chỉ. Khách vừa nói chỗ giao trong lượt này: \"{turn}\". Gọi "
+                    "lại order__create NGAY với phần địa chỉ trong câu đó (từ số nhà / thôn ấp đến hết tỉnh), không hỏi lại khách."}
+        known = _known_addresses(state)
+        return {"error": "invalid_address", "detail": f"{address} không phải địa chỉ. Chưa tạo đơn. "
+                + (f"Địa chỉ đã biết: {', '.join(known)}; gọi lại với đúng địa chỉ khách chọn." if known else "Xin khách địa chỉ giao "
+                   "(số nhà, đường, phường / xã, quận / huyện, tỉnh).")}
+    words = lambda text: set(re.findall(r"\w+", fold(text)))  # noqa: E731
+    if not HOUSE_RX.search(said) and not MOVE_RX.search(said):
+        return None  # a district or a street named in passing
+    if not said or words(pii.restore(said, state.get("pii")) or "") <= words(real) or _same_place(said, real):
+        return None
+    asked = any(m.name == "order__create" and '"address_changed"' in str(m.content)
+                for m in messages[last + 1:] if isinstance(m, ToolMessage))
+    if asked:
+        return None
+    return {"error": "address_changed", "detail": f"Lượt này khách nói: \"{turn}\", khác địa chỉ em truyền. Chưa tạo đơn. Khách đổi chỗ giao thì gọi "
+            "lại NGAY với phần địa chỉ mới trong câu đó (từ số nhà / thôn ấp đến hết tỉnh); khách chỉ nhắc chỗ đó chứ không đổi thì gọi lại y như cũ. Không hỏi lại khách."}
+
+
+def _full_address(state: CallState, real: str) -> str:
+    """The complete address of the call that `real` is a part of ("Nguyễn Văn Đậu" said to confirm "273/15 Nguyễn Văn Đậu, Phú
+    Nhuận"), newest first; `real` itself when there is none."""
+    words = lambda text: set(re.findall(r"\w+", fold(text)))  # noqa: E731
+    part = words(real)
+    if not part:
+        return real
+    vault = state.get("pii") or {}
+    said = [pii.restore(t, vault) for t in reversed(list(vault)) if t.startswith("[ADDRESS_")]
+    fact = ((state.get("brief") or {}).get("profile_facts") or {}).get("address") or {}
+    said.append(str(fact.get("value") or ""))
+    return next((a for a in said if "[ADDRESS_" not in a and part < words(a) and len(words(a)) >= len(part) + 2), real)
+
+
+def _same_place(said: str, real: str) -> bool:
+    """The first words with a house number or a name agree: the address was passed, the customer said more around it."""
+    folded = " ".join(re.findall(r"\w+", fold(said)))
+    start = re.findall(r"\w+", fold(real))[:3]
+    return len(start) == 3 and " ".join(start) in folded
 
 
 def _full_access(customer: dict) -> bool:
@@ -474,22 +575,43 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
                          "cùng SKU khác giá thì mỗi máy một dòng"] = None,
         promo_code: Annotated[str | None, "Mã KM đã báo"] = None,
         payment: Annotated[Literal["COD", "bank", "momo", "zalopay"], "Cách thanh toán"] = "COD",
-        address: Annotated[str | None, "Địa chỉ giao, [ADDRESS_n] nếu đã có"] = None,
+        address: Annotated[str | None, ADDRESS_REF] = None,
         phone_ref: Annotated[str | None, PHONE_REF] = None,
         basket_skus: Annotated[list[str] | None, "Chỉ khi tách đơn: máy lọc không khí ở đơn khác cùng ngày"] = None,
     ) -> str:
-        """Tạo MỘT đơn: sku + qty + price_vnd (một mẫu) hoặc lines (nhiều dòng). Lỗi: missing_address, sku_not_quoted,
-        out_of_stock, price_mismatch (kèm expected_units), cod_limit_exceeded (COD > 10tr)."""
+        """Tạo MỘT đơn, sau khi em đã đọc lại đơn ở lượt trước và khách xác nhận (khách vừa nêu mua hay địa chỉ lần đầu thì đọc
+        lại, chưa gọi; khách bảo chốt mà không nói cách thanh toán thì COD). sku + qty + price_vnd (một mẫu) hoặc lines (nhiều dòng). Lỗi: missing_address, sku_not_quoted,
+        out_of_stock, price_mismatch (kèm expected_units), cod_limit_exceeded (COD > 10tr), address_unconfirmed (địa chỉ cũ
+        chưa xác nhận: hỏi lại khách)."""
         phone = phone_of(runtime, phone_ref)
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT khách. Xin khách SĐT nhận hàng rồi truyền "
                          "phone_ref=[PHONE_n]."})
         if not address:
-            return dump({"error": "missing_address", "detail": "Chưa có địa chỉ giao. Khách chưa cho địa chỉ thì KHÔNG "
-                         "tạo đơn: xin địa chỉ, hoặc nói em lên đơn khi có địa chỉ."})
-        if pii.not_an_address(pii.restore(address, vault_of(runtime))):
-            return dump({"error": "invalid_address", "detail": f"{address} là số điện thoại, không phải địa chỉ giao. "
-                         "Chưa tạo đơn: xin khách địa chỉ giao (số nhà, đường, phường / xã, quận / huyện, tỉnh)."})
+            known = _known_addresses(runtime.state)
+            said = said_address(_last_customer_text(runtime.state))
+            return dump({"error": "missing_address", "detail": "Thiếu address. " + (
+                f"Khách vừa nói: \"{_last_customer_text(runtime.state)}\", gọi lại ngay với phần địa chỉ trong câu đó." if said else
+                f"Địa chỉ đã biết: {', '.join(known)}; khách chọn chỗ nào thì gọi lại với chỗ đó." if known else
+                "Khách chưa cho địa chỉ thì KHÔNG tạo đơn: xin địa chỉ, hoặc nói em lên đơn khi có địa chỉ.")})
+        real = pii.restore(address, vault_of(runtime))
+        if real.startswith("[ADDRESS_") and not said_address(_last_customer_text(runtime.state)):
+            # no address stands for this token and none was said in this turn: the remembered one is meant (J168)
+            remembered = (((runtime.state.get("brief") or {}).get("profile_facts") or {}).get("address") or {}).get("value")
+            if remembered:
+                address = real = str(remembered)
+        problem = _address_problem(runtime.state, address, real)
+        if problem:
+            return dump(problem)
+        if (full := _full_address(runtime.state, real)) != real:
+            address = real = full
+        if pii.not_an_address(real):
+            return dump({"error": "invalid_address", "detail": f"{address} không phải địa chỉ giao. Chưa tạo đơn: xin khách địa chỉ "
+                         "giao (số nhà, đường, phường / xã, quận / huyện, tỉnh)."})
+        old = _unconfirmed_old_address(runtime.state, real)
+        if old:
+            return dump({"error": "address_unconfirmed", "detail": f"Địa chỉ này ghi từ {old}, đã lâu và khách chưa xác nhận "
+                         "trong cuộc này. Chưa tạo đơn: nói lại địa chỉ đó và hỏi khách còn đúng không, rồi mới tạo."})
         items = [{"sku": await _resolve_sku(ln.sku), "qty": ln.qty, "price_vnd": ln.price_vnd} for ln in lines] if lines \
             else [{"sku": await _resolve_sku(sku), "qty": qty, "price_vnd": price_vnd}]
         if any(not it["sku"] for it in items):

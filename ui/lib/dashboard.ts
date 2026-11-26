@@ -5,6 +5,19 @@ import { gwGet } from "@/lib/api"
 export type RoleUsage = { input: number; output: number; cached: number; calls: number }
 export type Percentiles = { n: number; p50_ms: number | null; p95_ms: number | null }
 
+export type CopilotCounts = {
+  turns: number
+  as_is: number
+  edited: number
+  own_words: number
+  sent_with_alerts: number
+  fixes: number
+  tones: number
+  approved: number
+  approved_edited: number
+  refused: number
+}
+
 export type OpsSummary = {
   window: { days: number; from: string; to: string }
   totals: {
@@ -40,6 +53,7 @@ export type OpsSummary = {
     c5: { total: number; by_status: Record<string, number>; by_source: Record<string, number>; error?: string }
     knowledge_gaps: { total: number; approved: number; pending: number; by_category: Record<string, number>; error?: string }
   }
+  copilot?: { total: CopilotCounts; staff: (CopilotCounts & { author: string | null })[] }
   integrations?: {
     google_calendar: {
       configured: boolean; server: string; sync: boolean; slot_check: boolean
@@ -128,6 +142,9 @@ export const OUTCOME_COLOR: Record<string, string> = {
   hen_goi_lai: "var(--viz-2)",
   tu_choi: "var(--viz-3)",
   chuyen_may: "var(--viz-4)",
+  khac: "var(--viz-other)",
+  khong_ro: "color-mix(in srgb, var(--viz-other) 60%, transparent)",
+  chua_ket_thuc: "color-mix(in srgb, var(--viz-other) 34%, transparent)",
 }
 
 export const OUTCOME_ORDER = ["chot_don", "hen_goi_lai", "tu_choi", "chuyen_may", "khac", "khong_ro", "chua_ket_thuc"]

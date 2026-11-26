@@ -24,3 +24,8 @@ def test_reference_follows_the_recording_script(tmp_path):
     assert built["D01"]["full_text"] == btc["D01"]["full_text"] or report["turns_changed_vs_btc"]["D01"] == 0
     segments = json.loads((tmp_path / "audio" / "D02.segments.json").read_text())["segments"]
     assert [s["speaker"] for s in segments] == [t["speaker"] for t in btc["D02"]["turns"]]
+    # BTC marks D02 noisy: the audio carries BTC's noise, the clean reading stays beside it
+    assert [d for d in built if built[d]["noisy"]] == [d for d in btc if btc[d]["noisy"]] == ["D02"]
+    assert (tmp_path / "audio_clean" / "D02.wav").read_bytes() == (SRC / "D02.wav").read_bytes()
+    assert (tmp_path / "audio" / "D02.wav").read_bytes() != (SRC / "D02.wav").read_bytes()
+    assert (tmp_path / "audio" / "D01.wav").read_bytes() == (SRC / "D01.wav").read_bytes()

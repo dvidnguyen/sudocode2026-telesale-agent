@@ -13,15 +13,20 @@ import type {
   C5Summary,
   CallBrief,
   CallDetail,
+  CallMode,
   CallSummary,
   Catalog,
   ChangelogEntry,
+  CopilotFinding,
+  CopilotPending,
   CustomerPublic,
   EndCallResult,
   Identity,
   KbDoc,
   KbDocsResponse,
   KbSearch,
+  Lesson,
+  LessonsView,
   LlmModel,
   ModelsSummary,
   Playbook,
@@ -35,6 +40,7 @@ import type {
   Timeline,
   TraceRow,
   TurnFeedback,
+  TurnRow,
 } from "@/lib/types"
 
 export class ApiError extends Error {
@@ -86,6 +92,45 @@ export function patchCall(sessionId: string, body: { assignee: string | null }) 
 
 export function endCall(sessionId: string) {
   return json<EndCallResult>(`/calls/${encodeURIComponent(sessionId)}/end`, { method: "POST" })
+}
+
+// Reflection lessons
+export function listLessons() {
+  return json<LessonsView>("/lessons")
+}
+
+export function decideLesson(id: string, body: { status: "active" | "rejected" | "retired"; reviewer: string }) {
+  return json<Lesson>(`/lessons/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) })
+}
+
+// Copilot mode
+function copilotPath(sessionId: string, step = "") {
+  return `/calls/${encodeURIComponent(sessionId)}/copilot${step}`
+}
+
+export function setCallMode(sessionId: string, mode: CallMode) {
+  return json<{ mode: CallMode }>(`/calls/${encodeURIComponent(sessionId)}/mode`, { method: "PUT", body: JSON.stringify({ mode }) })
+}
+
+export function getCopilot(sessionId: string) {
+  return json<{ mode: CallMode; pending: CopilotPending | null }>(copilotPath(sessionId))
+}
+
+export function copilotStep(sessionId: string, step: "suggest" | "rewrite" | "decide", body: Record<string, unknown>) {
+  return json<{ pending: CopilotPending }>(copilotPath(sessionId, `/${step}`), { method: "POST", body: JSON.stringify(body) }).then((r) => r.pending)
+}
+
+export function checkReply(sessionId: string, text: string) {
+  return json<{ findings: CopilotFinding[] }>(copilotPath(sessionId, "/check"), { method: "POST", body: JSON.stringify({ text }) })
+}
+
+// Edits the sentence being typed: no hint = fix what the check found, else only change its tone. Stores nothing.
+export function reviseReply(sessionId: string, text: string, hint: string) {
+  return json<{ text: string; findings: CopilotFinding[] }>(copilotPath(sessionId, "/revise"), { method: "POST", body: JSON.stringify({ text, hint }) })
+}
+
+export function sendReply(sessionId: string, text: string, acknowledged: boolean) {
+  return json<{ turn: TurnRow }>(copilotPath(sessionId, "/send"), { method: "POST", body: JSON.stringify({ text, acknowledged }) }).then((r) => r.turn)
 }
 
 export function getTrace(sessionId: string) {
