@@ -10,7 +10,8 @@ the dialogues listed in it (its `reference_date` dates relative days). Writes <a
 Steps, the same the voice channel takes: split the recording on silence into utterances of at most 28 s (BTC asks readers to
 pause about a second between turns; one long file makes Whisper invent subtitle credits and loop) → core.asr with the ASR_*
 settings (environment, then .env.voice) and the live token cap → core.voice.asr.clean → text = TN (numbers in words),
-entities = normalize_text + core.speech.entities (one value per key).
+entities = eval.runners.asr_entities (rules + one LLM call for BTC's other keys; `--entities rules` = rules only),
+one value per key.
 No speakers are guessed, so `turns` is left out: diarization and per-turn entities are not scored.
 """
 
@@ -126,7 +127,8 @@ def transcribe(service, config, x: np.ndarray) -> list[dict]:
     return out
 
 
-def hypothesis(utterances: list[dict], call_date: str, skus: dict[str, str]) -> dict:
+def hypothesis(utterances: list[dict], call_date: str, skus: dict[str, str], mode: str = "llm") -> dict:
+    """mode "llm": eval.runners.asr_entities (rules + one LLM call); "rules": core.speech.entities only."""
     from core.agent.normalize import normalize_text
     from core.speech import normalize
     from core.speech.entities import extract_entities
@@ -134,6 +136,10 @@ def hypothesis(utterances: list[dict], call_date: str, skus: dict[str, str]) -> 
 
     kept = [c for c in (clean(u["text"]) for u in utterances) if c]
     text = " ".join(kept)
+    if mode == "llm":
+        from eval.runners.asr_entities import entities as llm_entities
+
+        return {"text": normalize(text, "bac").text, "entities": llm_entities(text, call_date, skus)}
     written = " ".join(normalize_text(c, "whisper_turbo") for c in kept)
     entities = extract_entities(written, call_date, skus)
     return {"text": normalize(text, "bac").text,
@@ -149,6 +155,8 @@ def main() -> None:
     ap.add_argument("--audio", type=Path, help="folder with the recordings (default: <asr-dir>/audio)")
     ap.add_argument("--date", default="", help="call date for relative days (default: ground_truth reference_date, else BTC's 2026-10-15)")
     ap.add_argument("--details", type=Path, help="also write utterances (start, end, raw text, seconds) to this JSON")
+    ap.add_argument("--entities", choices=["llm", "rules"], default="llm",
+                    help="llm: rules + one LLM call per dialogue (needs OPENAI_API_KEY); rules: offline, fewer keys")
     a = ap.parse_args()
     audio = a.audio or a.asr_dir / "audio"
     gt_path = a.asr_dir / "ground_truth.json"
@@ -168,7 +176,7 @@ def main() -> None:
     for i in ids:
         x = load_16k(files[i])
         details[i] = transcribe(service, config, x)
-        hyps[i] = hypothesis(details[i], call_date, skus)
+        hyps[i] = hypothesis(details[i], call_date, skus, a.entities)
         print(f"{i}: {len(details[i])} utterances, {len(x) / RATE:.1f}s audio, "
               f"{sum(u['asr_sec'] for u in details[i]):.1f}s ASR, entities {len(hyps[i]['entities'])}", flush=True)
     (a.asr_dir / "hypotheses.json").write_text(json.dumps(hyps, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

@@ -12,6 +12,7 @@
 Pairs: the sessions of data/asr_team/noise.jsonl, the clean WAV (`S028`) and its noisy WAV (`S028__n`), with one ground
 truth built by simulator.audio.ground_truth. `noisy` is BTC's flag, so reference_eval.wer_cer reports wer_clean / wer_noisy.
 Written to data/asr_team/noise_eval/ (data/asr_team/ground_truth.json is not touched).
+Runs go to runs/core-whisper-turbo* or runs/core-whisper-cpp*, after ASR_BACKEND.
 ASR: the ASR_* values of .env.voice, default prompt, no per-session terms. Both sides get the same ffmpeg 16 kHz resampling.
 `--turns` cuts each WAV at the ground-truth turn times and uses the live token cap: the closest to a phone call, but with
 perfect segmentation; the whole file is how BTC scores dialogues. `--speaker C` keeps the customer's turns only: what the
@@ -42,7 +43,7 @@ from simulator.audio.ground_truth import ASR_DIR, build_dialogue, sku_by_term
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ASR_DIR / "noise_eval"
 CACHE = ASR_DIR / "audio16k" / "noise_eval"  # git-ignored
-CONFIG = "core-whisper-turbo"
+CONFIGS = {"whisper_cpp": "core-whisper-cpp", "whisper_turbo": "core-whisper-turbo"}  # run folder per ASR backend
 
 
 def noise_rows(audio_set: str = "team") -> dict[str, dict]:
@@ -127,6 +128,11 @@ def voice_config():
     return ASRConfig.from_env({k: v for k, v in dotenv_values(ROOT / ".env.voice").items() if k.startswith("ASR_") and v})
 
 
+def run_name() -> str:
+    """Folder of this backend's runs, so one backend never resumes or overwrites another's results."""
+    return CONFIGS[voice_config().backend]
+
+
 def suffix(turns: bool, split: bool) -> str:
     return "-split" if split else "-turns" if turns else ""
 
@@ -137,7 +143,7 @@ def run(ids: list[str], turns: bool, split: bool = False) -> None:
 
     gt, config = ground_truth(), voice_config()
     service = ASRService(config=config)
-    run_dir = OUT / "runs" / (CONFIG + suffix(turns, split))
+    run_dir = OUT / "runs" / (run_name() + suffix(turns, split))
     run_dir.mkdir(parents=True, exist_ok=True)
     done_path = run_dir / "results.json"
     results = json.loads(done_path.read_text(encoding="utf-8")) if done_path.exists() else {}
@@ -271,7 +277,7 @@ def score(turns: bool, speaker: str = "", audio_set: str = "team", split: bool =
     from core.speech.itn import itn
     from core.voice.asr import clean
 
-    run_dir = OUT / "runs" / (CONFIG + suffix(turns, split))
+    run_dir = OUT / "runs" / (run_name() + suffix(turns, split))
     results = json.loads((run_dir / "results.json").read_text(encoding="utf-8"))
     gt, rows, skus = ground_truth(), noise_rows(audio_set), sku_by_term()
     if speaker == "C":
@@ -341,7 +347,7 @@ def btc_official(turns: bool, split: bool = False) -> dict:
     from core.speech.itn import itn
     from simulator.audio.btc_set import BTC_GT
 
-    run_dir = OUT / "runs" / (CONFIG + suffix(turns, split))
+    run_dir = OUT / "runs" / (run_name() + suffix(turns, split))
     results = json.loads((run_dir / "results.json").read_text(encoding="utf-8"))
     gt, skus = json.loads(BTC_GT.read_text(encoding="utf-8")), sku_by_term()
     picked = {d["id"]: f"{d['id']}__n" if d["noisy"] else d["id"] for d in gt["dialogues"]}

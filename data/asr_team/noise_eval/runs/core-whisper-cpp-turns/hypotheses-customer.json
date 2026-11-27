@@ -1,0 +1,493 @@
+{
+ "S028": {
+  "text": "Alo em, giờ bên em còn dự dã đó không? Nếu vẫn vậy thì anh lấy luôn, có gì hỗ trợ thêm cho anh nha. Ừ, lấy đơn cho anh luôn, giao hai mươi mốt hùng vướng, phương phủ nhuận, thành phố Huế. Anh trả tiền khi nhận hàng nhé. Đụng rồi em. ok em, về thôi nha.",
+  "entities": {
+   "payment": "COD"
+  }
+ },
+ "S028__n": {
+  "text": "Hello em, giờ bên em còn dường dã đó không? Nếu vần vây thì anh lại nuốt rồi, còn di hộ trừ thêm cho anh nha Lên đớn của anh luôn Chào hai mươi mốt Hùng Vướng, Phương Phủ Luân, Thanh Phủy Anh trả tiền khi nhịp hang nhé Ừ, tổng rối có kèm, bình thường nhắc",
+  "entities": {}
+ },
+ "S030": {
+  "text": "Alo em, cái phi lít sáu phẩy hai lít này có lòng nồi thay thế không vậy? Với so với loại bốn lít thì nó tốn điện hơn bao nhiêu nè? ok em, để chị xem thêm nha.",
+  "entities": {}
+ },
+ "S030__n": {
+  "text": "Alo em, cái phi líp sáu phẩy hai lít này có lòng lùi thay thế không vậy? Với so với loại bốn lít thì nó tốn điện hơn bao nhiêu nè? ok em, để chị xem thêm nha",
+  "entities": {
+   "sku": "SKU-AF-6L"
+  }
+ },
+ "S051": {
+  "text": "À u em, thì xe đây hai chiều có Mỹ Xu Gố can bến em già sao? Chùa khạc anh thấy khoảng sáu phẩy hai chiều mà. Sao bên em cao hơn vậy? Có giảm thêm hay tăng gì không em? Có tăng gì có thể nữa không em? Nếu không thì anh tỉnh thêm đã. Ừ, để anh xem thêm rồi. ok em, để anh xém thêm rồi tình xấu nhá.",
+  "entities": {}
+ },
+ "S051__n": {
+  "text": "À ư em, thì xe đây hai triệu cỏ Mỹ Sưu Gố can bình em già sao? Chúa khác anh thấy khoảng sáu phẩy hai triệu mà. Sao bên em cao hơn vậy? Có giảm thế hay tăng gì không em? Có tăng gì có thể nữa không em? Nếu không thì anh tỉnh thêm đã. Ừ, để anh xem thêm rồi ok em, để anh xem thêm rồi tình xấu nhá",
+  "entities": {
+   "price_vnd": 2000000
+  }
+ },
+ "S059": {
+  "text": "Alo em, anh đang coi cái ghế ngồi ô tô cho bé trích cô với thêm xe đẩy gấp gọn nữa. Nhà mới nên cần mua nhiều thứ lắm. Em tính giúp anh tổng tiền trước coi có vừa tầm tám triệu hông nha. Thế là bao nhiêu tất cả về em, có món nào rẻ hơn chút không? À mà xe đẩy thì để anh xem mẫu rẻ hơn trước nha, ghế trích cô thì giữ đó, tổng vậy anh coi lại thêm chút rồi tính. ok em, để anh xem thêm mẫu xe đầy rẻ hơn rồi tính nha. Ừ, để anh xem thêm rồi tính nha em.",
+  "entities": {
+   "price_vnd": 8000000
+  }
+ },
+ "S059__n": {
+  "text": "Alo em, anh đang coi cái ghế ngồi ô tô cho bé trích cô với thêm xe đẩy gấp gọn nữa. Nhà mới nên cần mua nhiều thứ lắm. Em tính giúp anh tổng tiền trước coi có vừa tầm tám triệu hông nha. Thế là bao nhiêu tất cả về em, có món nào rẻ hơn chút không? À mà xe đẩy thì để anh xem mẫu rẻ hơn trước nha, ghế trích cô thì giữ đó, tổng vậy anh coi lại thêm chút rồi tính. ok em, để anh xem thêm mẫu xe đẹp rẻ hơn rồi tính nha. Ừ, để anh xem thêm rồi tính nha em.",
+  "entities": {
+   "price_vnd": 8000000
+  }
+ },
+ "S069": {
+  "text": "Alo em, chụp cho chi một cái xảo mí buộn phải nắm liệt nha, dạo về hai mươi bảy lý thương kiệt, phường Hưng Binh, thanh phủ Vinh, Nghệ Án, chiên nhân hang trả tiền. Tụng rôi em, lên đường cho Tri nhé. ok, em cảm ơn nhé.",
+  "entities": {}
+ },
+ "S069__n": {
+  "text": "A lô em, chột cho chi một cái xảo mý buộn phải nắm liệt nha, dạo về hai mươi bảy Lý Thương Kiệt, phường Hưng Binh, thành phố Vinh, Nghệ Án, chi nhận hàng trả tiền. Tụng gọi án, lên đường cho chi nhá ok em cảm ơn nhé",
+  "entities": {
+   "payment": "COD"
+  }
+ },
+ "S075": {
+  "text": "Alo em, xe đẩy dôi bắt còn hàng hông, báo trị giá luôn đi. ok em, chị lấy một cái nha, giao về ba mươi vỏ văn tầng, phường sáu, quận ba, thành phố Hồ Chí Minh, chị trả tiền khi nhận hàng. Không phải cô Loan, chị Dung đây. Ừ đúng rồi em, chốt giúp chị nha. ok em, cảm ơn nha.",
+  "entities": {
+   "sku": "SKU-MB-STR1",
+   "payment": "COD"
+  }
+ },
+ "S075__n": {
+  "text": "Alo em, xe đẩy vôi tắt còn hàng hông, báo trị giá luôn đi. ok em, chị lấy một cái nha, giao về ba mươi vỏ văn tầng, phường sáu, quận ba, thành phố Hồ Chí Minh, chị trả tiền khi nhận hàng. Không phải cô Loan, chị Dung đây Ừ đúng rồi em, chốt giúp chị nha ok em, cảm ơn nha",
+  "entities": {
+   "payment": "COD"
+  }
+ },
+ "S082": {
+  "text": "Alo em, tuổi trừ xưa sáng mộn năm mươi tuổi bên em giả bao nhiêu? Chổ khác thì có chín mươi chín nghìn thôi, có giảm gì không? Sao biết em đặc hương gì? Cậu tặng di kem không em? Thôi để chỉ xem thêm đà, khi nào cần chỉ gọi lại.",
+  "entities": {
+   "price_vnd": 99000
+  }
+ },
+ "S082__n": {
+  "text": "Alo em, tuổi từ xưa sáng mộn năm mươi tuổi bên em giả bao nhiêu? Chỗ khác thì có chín mươi chín nghìn thôi, có giảm gì không? Sao biết em đặt hưởng gì còn tặng di kem không em? Thôi để chị xem thêm đà, khi nào cần chị gọi lại.",
+  "entities": {
+   "price_vnd": 99000
+  }
+ },
+ "S096": {
+  "text": "Alo em, hôm trước Tri có hỏi FP Pro, Tri gọi lại hỏi tiếp đây. Ông xà Tri đồng ý lệ một mảy rồi, biến em con hang không em? Ừ, chỉ lệ một mảy nghe. Giao về sáu mươi sáu trân phủ, phương Phượng Nín, Hải Châu, Đa Nẵng, chỉ thanh toạn khi nhân hàng. Đụng rồi em, lên đường giúp chị nha Uhm, chia biệt rồi. Cảm ơn em nhé.",
+  "entities": {}
+ },
+ "S096__n": {
+  "text": "Alo em, hôm trước Tri có hỏi FP Pro, Tri gọi lại hỏi tiếp đây. Ông xà Tri đồng ý lệ một mảy rồi, đến em con hang không em? Chỉ lệ một mảy nghe Giao về sáu mươi sáu trân phủ, phương Phượng Nín, Hải Châu, Đà Nẵng Chỉ thánh toàn khi nhìn hàng Đụng rồi em, lên đường giúp chị nha Chỉ biết rồi, cảm ơn em nhé",
+  "entities": {}
+ },
+ "S100": {
+  "text": "Alo em, kẻ sao Mi Smartphone Pro này lọc được phòng năm mươi lăm mét vuông không em? Dạ, em ngồi giúp chi mang ô lẹt nò hiền những kỳ sổ gì về cỏ hàng dơ không em? Dạ anh chắc không, với hàng dơ thì cọ hay không em nội rò giúp chi để chi sen thêm. Bệ ti xem thêm.",
+  "entities": {
+   "sku": "SKU-XM-4P",
+   "room_area_m2": 55
+  }
+ },
+ "S100__n": {
+  "text": "Alo em, kẻ sao Mi Smartphone Pro này lọc được phòng năm mươi lăm mè vô không em? Dạ, em nói giúp chi mang ô lẹt nọ hiền những kỳ sổ gì về cỏ hàng dơ không em? Dạ anh chắc không, với hàng dơ thì có hay không nội rò giúp chị để chị xem thêm Bệ ti sẻm thêm",
+  "entities": {
+   "sku": "SKU-XM-4P"
+  }
+ },
+ "S120": {
+  "text": "Alo em, chỉ lấy ba cái quạt sen của tê ép mười sáu thôi, nồi chiên để sau. Thế là bao nhiêu tất cả? Em chụp ba cái quạt đó cho chi, giao về một trắm lệ một bạch đăng phương hải châu một, đa nặng, chi trả tiền khí nhân hàng nhé. Ừm, chụp luôn đi. ok, em, vậy trộn về nha.",
+  "entities": {}
+ },
+ "S120__n": {
+  "text": "Alo em, chỉ lấy ba cái quạt sen của TF16 thôi, nồi chiêm để sau. Thể làm bao nhiêu tất cả? đưa em, chụp ba cái quạt đỏ trước kia, giao V1001 Bạch Đăng, Khương Hải Châu một, Đà Nẵng, thì trả tiền cho những hăng nhắc. Sẽ như thiểu luôn đi ok, em quay cổ quay nha",
+  "entities": {}
+ },
+ "S124": {
+  "text": "Alo em, hôm trước anh có hỏi cái EPX đó, giờ phòng ngủ anh hai mươi lăm mét vuông thì con này có hợp không em? Ừ, thế chốt cho anh một cái EPX nhá. Giao về hai mươi ba Hoàng Hoa Thám, Ba Đình, Hà Nội. Anh trả tiền khi nhận hàng. Ừ, đúng rồi em, lên đường giúp anh nhé. Ừ em, thế để anh chờ hàng nhé.",
+  "entities": {
+   "sku": "SKU-AP-X",
+   "room_area_m2": 25,
+   "payment": "COD"
+  }
+ },
+ "S124__n": {
+  "text": "Alo em, hôm trước anh có hỏi cái EPX đó giờ phòng ngủ anh hai mươi lăm mét vuông thì con này có hợp không em? Đừng tôi chốt cho anh một cái EPX nhá! Giao về hai mươi ba Hoàng Hoa Thám, Ba Đình, Hà Nội. Anh trả diện khi nhận hạng. Ừ đúng rồi em, nên đơn giúp anh nhá Chờ ư em, sẽ để anh chờ hạt nhé",
+  "entities": {
+   "sku": "SKU-AP-X",
+   "room_area_m2": 25
+  }
+ },
+ "S128": {
+  "text": "Hello em, hôm trước anh có hỏi cái mảy rocarofy chỉn lòi đâu. Bên em đã có giấy kiểm nghiệm được đâu ra chưa? Ồ kèm, chưa có thì thôi, anh lấy con này luôn, giáo về mươi bụng lấy lời, phương phụ hội, thanh phụ hội, anh trả tiền khi nhân hàng nha. ok em, lên đường cho anh nha. Út kiếm, vậy chuột vậy nhé.",
+  "entities": {}
+ },
+ "S128__n": {
+  "text": "Hà lô em, hôm trước anh có hỏi cái mảy rô ca rô phí chỉn lòi đâu. Bên em đã có giấy kiểm nghiệm được đâu ra chưa? ok em, chưa có thì thôi, anh lấy con này luôn, giáo về mươi bổng lấy lời, phương phủ hồi, thanh phủ hồi, anh trả tiền khi nhân hàng nhé. ok em, lên đường cho anh nha Út kiếm, vậy trục vậy nhé",
+  "entities": {}
+ },
+ "S130": {
+  "text": "Aloe M size bốn mươi ba đen còn đúng không giá chốt sao rồi? Ủa sao khác giá hôm trước vậy em? Trên phây búc báo giảm hai mươi phần trăm mà. Em giải thích rõ giúp anh coi. ok em, chốt cho anh đồ size bốn mươi ba đen đó nha, giao hai trăm mười Nguyễn Trãi, quận năm, thành phố Hồ Chí Minh, anh trả tiền khi nhận hàng. Đúng rồi em, lên đường đi. ok em vậy trút vậy nha.",
+  "entities": {
+   "payment": "COD"
+  }
+ },
+ "S130__n": {
+  "text": "Aloe m size bốn mươi ba đen còn đúng không giá chốt sau rồi. Ủa sao khác giá hôm trước vậy em? Trên phây búc báo giảm hai mươi phần trăm mà. Em giải thích rõ giúp anh coi. ok em, chúc cho anh đồ xài bốn mươi ba đèn đó nha, giao hai trăm mười Nguyễn Trãi, quận năm, thành phố Hồ Chí Minh. Anh trả tiền khi nhận hàng. Đúng rồi em, lên đường đi. ok, vậy Trúc vậy nha.",
+  "entities": {
+   "payment": "COD"
+  }
+ },
+ "S159": {
+  "text": "Alo em, anh mới dọn nhà ở Bình Thạnh, đang ngó máy lọc nước, u ép săn hao, quạt đứng pa na sô níc CDC, nồi chiên phi líp sáu phẩy hai lít với máy lọc không khí EpiMini cho phòng mười mét vuông. Cộng bốn món hết khoảng bao nhiêu, có vượt ngân sách mười triệu không, giàu có miễn phí không em? Ừ, nhà mới anh cũng cần cả bốn món để anh tính lại ngân sách đã nha. Mai tầm ba và chịu gọi anh nha, giờ anh đang bận. Cảm ơn em.",
+  "entities": {
+   "sku": "SKU-WF-UF",
+   "room_area_m2": 10,
+   "price_vnd": 10000000
+  }
+ },
+ "S159__n": {
+  "text": "Alo em, anh mới dọn nhà ở Bình Thạnh, đang ngó máy lọc nước, u ép săn hao hoặc đứng pa na sô níc CDC, nồi chiên phi líp sáu phẩy hai lít với máy lọc không khí EpiMini cho phòng mười mét vuông. Cộng bốn mong hết khoảng bao nhiêu, có vượt ngân sách mười triệu không, giàu có miễn phí không em? Nhà mới anh cũng cần có bốn món để anh tính lại ngân sách tại nhà Mai tầm ba và chịu gọi anh nha và anh đang mận. Cảm ơn em.",
+  "entities": {
+   "sku": "SKU-WF-UF",
+   "room_area_m2": 10,
+   "price_vnd": 10000000
+  }
+ },
+ "S161": {
+  "text": "Alo em, Epea ở giá bao nhiêu? mười một tháng mười một giảm cỡ nào, anh có nên đợi không? Anh thấy chỗ khác rẻ hơn bên em giảm thêm được không? Vậy anh để tới mười một tháng mười một gọi lại xem giá nha. Tầm mười giờ sáng anh tiện. Ừ, cảm ơn em. Chào em.",
+  "entities": {
+   "date": "2026-11-11",
+   "time": "10:00"
+  }
+ },
+ "S161__n": {
+  "text": "Alo em, em tia ở giá bao nhiêu? mười một tháng mười một chẳng cỡ nào, anh có nên đợi không? Anh thấy chỗ khác rẻ hơn bởi vì em giảm thêm được không? Vậy anh để tới mười một tháng mười một gọi lại xem giá nha Tầm mười giờ sáng anh tiện Ừ, cảm ơn em. Chào em.",
+  "entities": {
+   "date": "2026-11-11",
+   "time": "10:00"
+  }
+ },
+ "S169": {
+  "text": "Alo em, anh nhận máy rồi. Còn nguyên hộp mà người nhà vừa tặng cái giống vậy nên anh muốn trả lấy lại tiền. Bình sữa mua chỗ khác bóc siêu rồi thì shop có nhận đổi trả không em? Máy anh chưa mở hộp, ngày nhận thì anh không nhớ chính xác. Em kiểm tra đơn giúp anh nha. Ừ, vậy em kiểm tra giúp anh nha. Bình sữa bóc xêu thì anh biết rồi. Cảm ơn em.",
+  "entities": {}
+ },
+ "S169__n": {
+  "text": "Alo em, anh nhận máy rồi, còn nguyên hộp mà người nhà vừa tặng cái giống vậy nên anh muốn trả lấy lại tiền, bình sữa mua chỗ khác box seal rồi thì shop có nhận đổi trả không em Máy anh chưa mở hộp, ngày nhận thì anh không giỏi chính xác Em kiểm tra đơn giúp anh nha Ừ vậy em kiểm tra giúp anh nha Tình sửa box sale thì anh biết rồi Cảm ơn em",
+  "entities": {}
+ },
+ "S171": {
+  "text": "Alo em, hôm trước anh hỏi sao Mi Smart 4Li cho phòng mười lăm mét vuông ấy? Hôm nay còn hàng không, giá thế nào? Ừ, thế anh lấy một cái nha. Giao về Hải Mung, kìm mã, Ba Đình, Hà Nội anh trả tiền khi nhận hàng. Đúng rồi em, chốt đơn giúp anh nhé. Ừ, ok em. Cảm ơn em nhé, anh chào em.",
+  "entities": {
+   "room_area_m2": 15,
+   "payment": "COD"
+  }
+ },
+ "S171__n": {
+  "text": "Alo em, hôm trước anh hỏi sao Mismat bốn line cho phòng mười lăm mét vuông ấy? Hôm nay còn hàng không? Giá thế nào? Ừ, thế anh lấy một cành nhá. Giao về Hải Mông, kìm mã, Ba Đình, Hà Nội anh trả tiền khi nhận hàng. Đúng rồi em, chốt đơn giúp anh nhé. Ừ, ok em, cảm ơn em nhé, anh chào em",
+  "entities": {
+   "room_area_m2": 15,
+   "payment": "COD"
+  }
+ },
+ "S175": {
+  "text": "Alo em, hôm trước chị hỏi EPXX. Ông xã đồng ý rồi, chị lấy một cái nhé. Giao về mười tám, ngõ sáu mươi sáu Yên Lãng. Đúng đa Hà Nội, chị thanh toán khi nhận hàng. Ừ, đúng rồi em, lên đơn giúp chị nhé.",
+  "entities": {
+   "payment": "COD"
+  }
+ },
+ "S175__n": {
+  "text": "Alo em, hôm trước chị hỏi FFX ấy Ông xã đồng ý rồi, chị lấy một cái nhá Giao về mười tám, ngõ sáu mươi sáu Yên Lãng Lống Đa, Hà Nội, chị thanh toán khi nhận hàng Đúng rồi em, lên đơn giúp chị nhé",
+  "entities": {
+   "payment": "COD"
+  }
+ },
+ "S179": {
+  "text": "Alo em, chị nhắn phây búc hôm qua hỏi máy Moz Lấy cái máy đó với thêm hai bình Pizzen PPSU240ml nhé Giao có miễn phí không? Địa chỉ mười hai Hoàng Quốc Việt Cầu giấy, Hà Nội, chị trả tiền khi nhận Ừ, lên đơn cho chị nhé.",
+  "entities": {}
+ },
+ "S179__n": {
+  "text": "Alo em, chị nhắn phây búc hôm qua hỏi máy Moz Lấy cái máy đó với thêm hai bình Pizzen pê pê ét u hai trăm bốn mươi mi li mét nhá Giao có miễn phí không? Địa chỉ mười hai Hoàng quốc Việt Cầu giấy Hà Nội, chị trả tiền khi nhận Ừ, lên đơn cho chị nhá",
+  "entities": {
+   "sku": "SKU-MB-BOT"
+  }
+ },
+ "S182": {
+  "text": "Alo em, nhà cô năm người dùng nước máy, máy dô kangaroo mười lõi lọc được những gì? Thế các lõi thường bao lâu phải thấy em? Thế máy này bảo hành bao lâu em? Thế giá bao nhiêu em? Cô xem thêm đã nhé. Mai khoảng mười giờ sáng em gọi cô nhá.",
+  "entities": {
+   "time": "10:00"
+  }
+ },
+ "S182__n": {
+  "text": "Alo em, nhà cô năm người dùng nước máy, máy dô kang ga ru mười lõi lọc được những gì? Thế các lõi thường bao lâu phải thấy em? Thế máy này bảo hành bao lâu em? Thế giá bao nhiêu em? Cô xem thêm đã nhá Mai khoảng mười giờ sáng em gọi cô nhá",
+  "entities": {
+   "sku": "SKU-WF-RO10",
+   "time": "10:00"
+  }
+ },
+ "S192": {
+  "text": "Em ơi, máy u ép săn hao dùng nước máy hộp không? Giả bao nhiêu? Chú hỏi người nhà rồi tính. Mai ba giờ chịu gọi chú nha, thôi chú cúp đây.",
+  "entities": {
+   "sku": "SKU-WF-UF",
+   "time": "03:00"
+  }
+ },
+ "S192__n": {
+  "text": "Em ơi, máy u ép săn hao dùng nước máy hộp không? Giả bao nhiêu? Chú hỏi người nhà rồi tính. Mai ba giờ chịu gọi chú nha, thôi chú cúp đây",
+  "entities": {
+   "sku": "SKU-WF-UF",
+   "time": "03:00"
+  }
+ },
+ "S196": {
+  "text": "A.O.M. Hôm trước khi hỏi mày hắm sửa phạt đó, khi muộn lấy mày với hai hộp tuổi trừ sửa, sóc dao có miễn phí không em? Chỉ giao ở bốn mươi hai Trân Phủ, phường Lộc Thò, Nha Trang, Khảnh Hoa trả tiền khi nhận em nhé. Em kiểm tra giúp chị phỉ giao tự đỏ vậy. Ừm, phỉ giáo trì biệt rồi, hôm nay mấy với hai hộp tuổi con hang không? Tổng giả bao nhiêu em? Ừ, chị lại nhá em, lên đứng giúp chị nhá. Đụng rồi em, chi sạc nhân đứng nhá. Cảm ơn ơn nhé.",
+  "entities": {}
+ },
+ "S196__n": {
+  "text": "Alo em, hôm trước đi hỏi mày hắm sửa phạt đó, chia mùn lấy mày với hai hộp tuổi chưa sửa, sóc dao còn miễn phí không em? chị giao ở bốn mươi hai trân phủ, phường Lộc Thò, Nha Trang, Khánh Hoa trả tiền khi nhận em nhé. Em kiểm tra giúp chị phỉ giáo tự đỏ về. Phì giao kì biệt rồi, hôm nay mấy với hai hộp tuổi con hang không? Tổng giá bao nhiêu em? Chị lại nhả em, lên đứng giúp chị nhé Đụng rồi em, chi sạc nhân lớn nhé Cảm ơn em nha",
+  "entities": {}
+ },
+ "S200": {
+  "text": "Alo, cô nhận phây búc hỏi ảo phao lông vu uống ly. Lại sai lơ mô bé em? Ừ, lấy sai là mau bé, giáo chỉnh hung vương, phương phụ nhuận, huệ cố trả tiền khi nhận em lên đơn cho cô. Ừm, em lên đơn cho cô. Ừ, ok em, cảm ơn em.",
+  "entities": {}
+ },
+ "S200__n": {
+  "text": "Alo, cô nhận phây búc hỏi ảo phao lông vù uống ly. Lại sai lơ mô bé em. Ừ, lấy sai là mau bé, giáo chị hôn vương, phương phụ nhuận, khỏe cố trả, em lên đơn cho cô. Ừ, em lên đơn cho cô. Ừ, ok em, cảm ơn em.",
+  "entities": {}
+ },
+ "S204": {
+  "text": "Alo em, hôm trước anh hỏi hai mày lọc, anh lấy cả hai, trường khoảng nha. Giáo mười lăm Bạch Đăng, Hải Châu, Đa Nẵng, em tỉnh tổng rui lên đơn giúp anh. Ừ, đúng rồi em, lên đường giúp anh nha.",
+  "entities": {}
+ },
+ "S204__n": {
+  "text": "Alo em! Hôm trước anh hỏi hai mày lọc, anh lấy cả hai, trưởng khoảng nha! Giáo mười lăm Bạch Đăng, Hải Châu, Đà Nẵng, em tỉnh Tổng rui lên đường giúp anh! Đúng rồi em, lên đường chút anh nha",
+  "entities": {}
+ },
+ "S208": {
+  "text": "Alo em, hôm trước chị hỏi mấy mỏng đô sơ xinh. Em tổng kết đùa mỏng về tổng tiên giúp kỳ nha. Ừm, chi lấy cả giò đỏ em, giáo ba mươi ba lễ dụng, phương phủ nhuận huệ, chi trả tiền khi nhận nhé. Ờ đụng rồi em, lên đường giúp chị nha. Chỉ biết rồi, cảm ơn em.",
+  "entities": {}
+ },
+ "S208__n": {
+  "text": "Alo em, hôm trước thì hỏi mấy mỏ đô sơ xin. Em tổng kết đù mỏng về tổng tiên giúp kỳ nha. Chị lấy cả giò đỏ em, giáo ba mươi ba lễ dụng, phương phủ nhận huệ, chị trả tiền khi nhận nhé. Ờ, rồi em, lên đường giúp chị nha. Chịp việc rồi, cảm ơn em",
+  "entities": {}
+ },
+ "S210": {
+  "text": "Alo em, hôm trước chị hỏi máy lọc nước Zocarofi chín lõi, ông xã đồng ý rồi, chị lấy một cái nhé. Giao chị ở sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội, chị thanh toán khi nhận hàng. Đúng rồi em, chị lấy một máy nhá. Ừ, cảm ơn em nhá.",
+  "entities": {
+   "sku": "SKU-WF-RO9",
+   "payment": "COD"
+  }
+ },
+ "S210__n": {
+  "text": "Alo em, hôm trước chị hỏi máy lọc nước Zocarofi chín lõi, ông đã đồng ý rồi, chị lấy một cái nhé. Giao chị ở sáu Nguyễn Chí Thanh, Đồng Đa, Hà Nội, chị thanh toán khi nhận hàng. Đúng rồi em, chị lấy một máy nhé. Ừ, cảm ơn em nhé.",
+  "entities": {
+   "sku": "SKU-WF-RO9",
+   "payment": "COD"
+  }
+ },
+ "S220": {
+  "text": "Alo em, anh vừa nhắn phây búc hỏi quạt sen cô tê ét mười sáu, lấy anh hai cái nha. Giao mười bốn kim mã, ba đình Hà Nội nhẹ em Anh trả tiền khi nhận Ừ, sốt đơn đó em Ừ, ok em. Cảm ơn nhé.",
+  "entities": {
+   "sku": "SKU-FAN-SEN"
+  }
+ },
+ "S220__n": {
+  "text": "Hello em, anh vừa nhấn phây búc khỏi quạt xe QTS mười sáu, Lý Anh hãy gây nhắn. Giao mười bốn kia má và đầy Hà Nội nhà em Anh trả tiền khi nhận Ừ, sốt đường đó em Ừ, ok em. Cảm ơn chá.",
+  "entities": {}
+ },
+ "S224": {
+  "text": "Alo em, hôm trước anh hỏi đuôi hai ProSight bốn mươi mốt màu đen, chỗ khác báo rẻ hơn, bên em giảm thêm được không? Ừ, đổi xài miễn phí thế cũng được, lên đơn giao năm mươi lắng thả, đống đa anh trả tiền khi nhận nha. Ừ đúng rồi em.",
+  "entities": {}
+ },
+ "S224__n": {
+  "text": "Alo em, hôm trước anh hỏi đuôi hai ProSight bốn mươi mốt màu đen, chỗ khác báo rẻ hơn, bên em giảm thêm được không? Ừ, đổi xài miễn phí thế cũng được, lên đơn giao năm mươi lãng thả, đống đa anh trả tiền khi nhận nhé. Ừ đúng rồi em",
+  "entities": {}
+ },
+ "S228": {
+  "text": "Alo em, anh nhắn phây búc hỏi ghê trích cô cho bé hai tuổi, giờ anh lấy cái đó nha, còn hàng không em? Dạo tới một trăm linh một Nguyễn Văn Trỗi, phường mười hai Phú Nhận, thành phố Hồ Chí Minh, nhà em, anh chuyển khoản, lên đường cho anh. Ờ đúng rồi em. ok em, cảm ơn em nha.",
+  "entities": {}
+ },
+ "S228__n": {
+  "text": "Alo em, anh nhắn phây búc hỏi ghế trích cô cho bé hai tuổi, giờ anh lấy cái đó nha, còn hàng không em? Dạo tên một trăm linh một miễn văn trỗi, phường mười hai Phú Nhận, thành phố Hồ Chí Minh nhà em, anh chuyển khoản, lên đơn cho anh. Ờ đúng rồi em ok em, cảm ơn em nha",
+  "entities": {}
+ },
+ "S230": {
+  "text": "Alo em, chị nhắn Gia Lua Home trước hỏi combo x-patcha S1 với máy hâm phát và năm mươi túi trự sữa. Giờ chị gọi chốt nè. Giao trị hai mươi lăm Nguyễn Thị Minh Khai, phường Bến Nghé, quận một, thành phố Hồ Chí Minh nha, chị trả tiền khi nhận. Ừ, đúng rồi em.",
+  "entities": {}
+ },
+ "S230__n": {
+  "text": "Alo em, chị nhắn Gia Lua Home trước hỏi combo XS Cha S1 với máy hâm phát và năm mươi túi trữ sữa. Giờ chị gọi chốt nè. Giao trị hai mươi lăm Nguyễn Thị Minh Khai, phường Bến Nghé, quận một, thành phố Hồ Chí Minh nha, chị trả tiền khi nhận. Ừ, đúng rồi em.",
+  "entities": {}
+ },
+ "S234": {
+  "text": "Alo em, hôm trước anh hỏi mang lọc EPX hoặc EPI đó. Giờ anh muốn lấy hai cậy. Còn hàng không em? Ừ, lấy hái cậy, giáo tạm trấn hướng đạo, phương phụ hồi, khuệ ánh trà tiên khi nhầm nhé. Đùng rồi em, lên đường giúp ảnh nhé. Cảm ơn em nha.",
+  "entities": {
+   "sku": "SKU-AP-X"
+  }
+ },
+ "S234__n": {
+  "text": "Alo em! Khôn trưởng anh hỏi măng lọc ép ít hoặc ép ít đỏ. Giờ anh mùa ngày xa hai cây. Còn hàm khống em! Giáo tạm chấn hứng đầu, phương phụ hội, hãy ánh trả tiên khi nhầm nhé Đừng côi em, lên đường chụp ảnh nha Cảm ơn em nhé",
+  "entities": {}
+ },
+ "S238": {
+  "text": "Alo, chị nhắn gia lô hỏi x-tách cha ếch một hôm trước, giờ chị gọi lấy máy nè. Giao ba mươi Phan Đăng Lưu, Phường ba, Bình Thạnh, thành phố Hồ Chí Minh, chị thanh toán khi nhận nhà em. Ừ đúng rồi em ok em, cảm ơn em nha. Chị chào em.",
+  "entities": {
+   "payment": "COD"
+  }
+ },
+ "S238__n": {
+  "text": "Alo, chị nhắn gia lô hỏi x-tét cha ếch một hôm trước Giờ chị gọi lấy máy nè Giao ba mươi phan đăng lưu, phường ba, Bình Thạnh, thành phố Hồ Chí Minh, chỉ thanh toán khi nhận nhà em. Ừ đúng rồi em ok em, cảm ơn em nha Chị chào em",
+  "entities": {
+   "payment": "COD"
+  }
+ },
+ "S241": {
+  "text": "Alo em, Zutlight hai Pro size bốn mươi ba màu xám, chân anh hơi tỏ, nghe nói đang giảm mười phần trăm thì còn bao nhiêu? ở đâu khác anh thấy rẻ hơn bên em giảm thêm được không không giảm thì có quà gì kém không Đổi trả bảy ngày cũng được, nhưng bên kia vẫn rẻ hơn. Anh xem thêm đã nhé. Mai tầm ba giờ chiêu gọi anh nhé. Chào em.",
+  "entities": {
+   "time": "03:00"
+  }
+ },
+ "S241__n": {
+  "text": "Alo em, Zoom Light hai Pro size, bốn phẩy ba màu xám, chân anh hơi to, nghe nói đang giảm mười phần trăm thì còn bao nhiêu. Đâu khác anh thấy rẻ hơn Bên em giảm thêm được không Không giảm thì có quà gì kèm không Đổi trả bảy ngày cũng được Nhưng bên kia vẫn rẻ hơn Anh xem thêm đá nha Mà tầm ba giờ chiêu gọi anh nhé. Chào em.",
+  "entities": {
+   "time": "03:00"
+  }
+ },
+ "S261": {
+  "text": "À lâu em, hôm trước thì hỏi mày tiệc trung mô ạc bé bế đó, dì bang với ông xà rồi. Mày con hang không em? Ừ, em kiểm tra giả hôm nay giúp chị nhé. Ừ, chỉ lấy một cái, giáo tả mổng ít khiêm, thanh khê đa nặng, chỉ trả tiền khi nhân nhé. Ừm, em tào đỡ một chút gì nhé. Hừm, chị biết rồi. Cảm ơn em nhé, chị chào em.",
+  "entities": {}
+ },
+ "S261__n": {
+  "text": "À lâu em, hôm trước thì hỏi mày tiệc trung mô ạc bé bế đó, chị ban với ống xà rồi. Mày còn hang không em? Ừ, em kiểm tra giả hôm nay giúp chị nhé. Ừ, chỉ lấy một cái, giáo tả một ít khiêm, thanh khê, đa nặng, chỉ trả tiền thì nhận nha. Ừ, em tào đỡ một chút gì nhé. Hừm, chị biết rồi. Cảm ơn em nhé, chị chào em.",
+  "entities": {}
+ },
+ "S265": {
+  "text": "Alo em, hôm trước chị có hỏi áo phao lông vũ um ly đó, ông xã đồng ý rồi nên chị gọi lại nè. Ừ, hôm trước chị nói rồi mà, chị lấy nha, giao bốn mươi mốt Nguyễn Trãi, phường bảy, quận năm, thành phố Hồ Chí Minh, chị trả tiền khi nhận. Ừ chị xác nhận nha Cô kìa em, cảm ơn em nha.",
+  "entities": {}
+ },
+ "S265__n": {
+  "text": "Alo em, hôm trước chị có hỏi áo phao lông vũ um ly đó, ông xã đồng ý rồi nên chị gọi lại nè Ừ, hôm trước chị nói rồi mà. Chị lấy nha, giao bốn mươi mốt Nguyễn Trãi, phường bảy, quận năm, thành phố Hồ Chí Minh. Chị trả tiền khi nhận. Ừ, chị phát nhận nha Cô kìa em, cảm ơn em nha.",
+  "entities": {}
+ },
+ "S269": {
+  "text": "Alo em, hôm trước chị hỏi nôi Philip, sáu phẩy hai liệt đỏ. Ông xà đông ý rồi. Hôm nay con hang không em? Ừ, em kiểm tra giả hôm nay giúp chị nhé. Ừ thì lấy một cái, giáo tử mười tám hôn hương, phương phụ nhuận, huệ chi trả tiền khi nhận em nhé. Đúng rồi em",
+  "entities": {}
+ },
+ "S269__n": {
+  "text": "Alo em, hôm trước chỉ hỏi nôi Philip sáu phẩy hai liệt đỏ. Ông xà đông ý rồi, hôm nay con hang không em? Em kiểm tra giảng hôm nay giúp chị nha Thì lại một cái, giáo tử mười tám nhân hương, phương phụ nhuần khỏe chi trả tiền khi nhận em nhé Đúng rồi em",
+  "entities": {}
+ },
+ "S271": {
+  "text": "Alo em, hôm trước anh có hỏi EPS đó phòng anh ba mươi mét vuông, con này dùng hợp không em? Anh vừa nói rồi mà, phòng anh 30m2m, EPS dùng hợp không? Vậy, API giá bao nhiêu, còn hàng không em? Ừ em, vậy lấy APAE nha. Giao hai mươi hai lê lợi, phường Bến Thành, quận một, thành phố Hồ Chí Minh. Anh trả tiền khi nhận em lên đường giúp anh. Ừ đúng rồi em, lên đơn giúp anh nha. ok em, cảm ơn em nha.",
+  "entities": {
+   "room_area_m2": 30
+  }
+ },
+ "S271__n": {
+  "text": "Alo em, ông trước anh có hỏi EP ở đó, phòng anh ba mươi mét vuông, con này dùm hợp không em? Anh vừa nói rồi mà, phòng anh bang NetULM, EPS dùng ẩm không? Vậy em ghi ít giá bao nhiêu còn hàng không em? Mời em bày lấy ATAE nha! Giao hai mươi hai Lê Lợi, phường Bến Thành, quận một, thành phố Hồ Chí Minh trả tiền khi nhận em lên đường giúp anh Ừ, cũng rồi em nên đơn giúp anh nha ok em, cảm ơn em nha!",
+  "entities": {
+   "room_area_m2": 30
+  }
+ },
+ "S275": {
+  "text": "À lùi em, hôm trước chị có hỏi rung like hai Pro trên fanpage, size bốn mươi mốt màu đen còn không, giá bao nhiêu em? Ừ, chị muốn size bốn mươi mốt màu đen, nếu hết màu đen thì lấy màu xám nha em. Vậy chị lấy màu xám xay bốn mươi mốt nhà em, giao mười hai Trần Phú, Hà Đông, Hà Nội, chị trả tiền khi nhận. Em lên đơn giúp chị nhé. Ừ đúng rồi em, lên đơn giúp chị nha ok em, cảm ơn em nha.",
+  "entities": {
+   "sku": "SKU-SN-RUN2"
+  }
+ },
+ "S275__n": {
+  "text": "À lưu em, hôm trước chị có hỏi rung like hai Pro trên fanpage, size bốn mươi mốt màu đen còn không, giá bao nhiêu em? Ừ, chị muốn size bốn mươi mốt màu đen, nếu hết màu đen thì lấy màu xám nha em. Vậy chị lấy màu xám xay bốn mươi mốt nhà em, giao mười hai Trần Phú, Hà Đông, Hà Nội, chị trả tiền khi nhận. Em lên đơn giúp chị nhé. Ừ đúng rồi em, lên đơn giúp chị nha ok em, cảm ơn em nha.",
+  "entities": {
+   "sku": "SKU-SN-RUN2"
+  }
+ },
+ "S279": {
+  "text": "Alo em, API hôm trước báo tặng Măng Lập còn đúng không? Chỗ khác anh thấy rẻ hơn, bên em bớt thêm được không? Tờ hôm trước em báo có mà giờ lại hết thế. Thôi anh lấy, giao bảy kim mã bà đỉnh Hà Nội, trả tiền khi nhận nhé. Ừ đúng rồi em, lên đi nhá. Ừ, chào em!",
+  "entities": {}
+ },
+ "S279__n": {
+  "text": "Alo em, IPA hôm trước báo tặng mặn lắm còn đúng không? Chỗ khác anh thấy rẻ hơn, bên em bớt thêm được không? Tờ hôm trước em báo có mà giờ lại hết thế Thôi anh lấy, giao bảy kim mãn bà đỉnh Hà Nội, trả tiền khi nhận nhé Ừ, đúng rồi em, lên đi nhá. Ừ chào em",
+  "entities": {}
+ },
+ "S282": {
+  "text": "Alo em, sam sung AX bốn mươi lăm phong tội đa, bao nhiêu mệt vuông? Anh cũng muốn biết mày có phạt ozone không? Với có chứng nhân an toàn nào không? ok, chiều nãy tầm ba giờ em gọi lại anh nha. Anh xem thêm đã. Chào em.",
+  "entities": {
+   "sku": "SKU-SS-AX40",
+   "time": "03:00"
+  }
+ },
+ "S282__n": {
+  "text": "Alo em, sam sung AX bốn mươi lăm phong tội đa bao nhiêu mệt vuông? Anh cũng muốn biết mày có phạt ozone không? Với có chứng nhân an toàn nào không? ok, chiều nãy tâm bà dơ em gọi lại anh nha. Anh xem thêm đã. Chào em.",
+  "entities": {
+   "sku": "SKU-SS-AX40"
+  }
+ },
+ "S286": {
+  "text": "Em ơi, mê đê la xin Maxi lực hút tối đa bao nhiêu, máy cắm sạc dự phòng dùng được không em? Ừ, vụ sạc giữ phòng anh đang lo nhất mà chưa rõ để hôm khác anh tính nha. Mai khoảng mười giờ sáng anh tiện nghe, em gọi lại nha. Anh chào em.",
+  "entities": {
+   "sku": "SKU-MB-PUMP2",
+   "time": "10:00"
+  }
+ },
+ "S286__n": {
+  "text": "Em ơi, mê đê la xin maxi lật cút tối đa bao nhiêu, máy cắm sạc dự phòng dụng được không em? Ừ, cũng xác giữa phòng anh đang lo nhất mà chưa rõ để hôm khác anh tính nha. Mai khoảng mười giờ sáng anh tiện nghe, em gọi lại nha, anh chào em",
+  "entities": {
+   "sku": "SKU-MB-PUMP2",
+   "time": "10:00"
+  }
+ },
+ "S292": {
+  "text": "Alo em, anh đang xem EPX cho phòng con khoảng mười hai mét vuông, giá bao nhiêu? Anh hỏi vợ đã nhá. hai đến ba giờ chưa gọi anh nhá. Để anh hỏi vợ đã.",
+  "entities": {
+   "sku": "SKU-AP-X",
+   "room_area_m2": 12
+  }
+ },
+ "S292__n": {
+  "text": "Alo em, anh đang xem EPAX cho phòng con khoảng với hai mét vuông, giá bao nhiêu? Anh hỏi vở đã nhá Hãy ba giờ chưa bỏ anh nhé Đừng anh hỏi vợ đã",
+  "entities": {
+   "room_area_m2": 2,
+   "time": "03:00"
+  }
+ },
+ "S296": {
+  "text": "Alo em, hôm trước anh hỏi sao Mi smart bốn pro ấy. Giá thấp nhất em từng báo anh là bao nhiêu? Mỗi kênh báo một kiểu, sao kỳ vậy? Ừ, thôi tầm năm triệu rưỡi thì được, nhưng mỗi kênh báo lệch là do khuyến mãi theo thời điểm AM. Ừ, nhưng em vẫn chưa rõ vì sao các kênh báo lịch mà. Em xác nhận giúp anh bức này là giá đang áp dụng theo khuyến mãi hiện tại nhé. Ừ, thế anh lấy con zombie này, rào hai láng hạ, bà đình Hà Nội, anh trả tiền lúc nhận nhá. Ừ đúng rồi em, lên đơn giúp anh nhé. Ừ, ok em. Cảm ơn nha. Anh chào em.",
+  "entities": {
+   "sku": "SKU-XM-4P",
+   "price_vnd": 5500000,
+   "payment": "COD"
+  }
+ },
+ "S296__n": {
+  "text": "Alo em, hôm trước anh hỏi sao Mi smart bốn pro ấy, giá thấp nhất em từng báo anh là bao nhiêu? Mỗi kênh báo một kiểu, sao kỳ vậy? Ừ, thôi tầm năm triệu rưỡi thì được, nhưng mỗi kênh báo lệch là do khuyến mãi theo thời điểm à em. Ừ, nhưng em vẫn chưa rõ vì sao các kênh báo lịch mà Em xác nhận giúp anh bức này là giá đáng áp dụng theo khuyến máy hiện tại nhá Ừ thế anh lấy con xam mì này, sao hai lãng hạ, bà đình Hà Nội, anh trả tiền lúc nhận nhá Được rồi em, lên đơn giúp anh ta Ừ, ok em. Cảm ơn nha. Anh chào em.",
+  "entities": {
+   "sku": "SKU-XM-4P",
+   "price_vnd": 5500000,
+   "payment": "COD"
+  }
+ },
+ "S304": {
+  "text": "Alo em, hôm trước sót bào kiểm tra vô FBI dịch virus cũng có thông tin chứ? Mang lọc con này thường bao lâu phải thấy? Vụ virus chứa sạch nhân thì thôi. Em bảo ánh giả về EPA con hang không? Ừ, vậy anh lấy một cải, lên đơn dao sổ lê hông phóng, phương phượt ním, hải chấu, đa nặng. Anh trả tiền khi nhận. Đúng rồi em.",
+  "entities": {}
+ },
+ "S304__n": {
+  "text": "Alo em, hôn trưởng sót bào kiểm tra vu FIA y diệt virus của có thông tin chứ? Mang lọc con này thường bao lâu phải thấy? Vụ virus chứa sạc nhân thì thôi. Em bảo ánh giả về EPA con hang khúc. Vậy anh lấy một cậy, lên đơn giao sổ lê hông phóng, phương phượt nín, hại chấu, đa năng. Anh trả tiền khi nhận. Đúng rồi em",
+  "entities": {}
+ },
+ "S308": {
+  "text": "Alo em, hôm trước anh hỏi máy phát bố chức năng ấy. Em kiểm tra được vụ hẹn giờ với độ ồn chưa? Ông cần gọi lại đâu em? Vợ anh đồng ý rồi, hôm nay máy giá bao nhiêu còn hàng không? Ừ, anh lấy một máy nhé, giao đến Ba Phụ Huế, Hai Bảo Trưng, Hà Nội. Anh trả tiền khi nhận. Ừ, đúng rồi em, chốt giúp anh nhé. Ủa em, lúc này em báo tổng năm trăm mười lăm nghìn mà giờ hệ thống lại bốn trăm chín mươi nghìn. Tiền ship tính thế nào? Tối nay, tám giờ em gọi lại báo anh khoản thu thực tế nhá.",
+  "entities": {
+   "price_vnd": 515000,
+   "time": "08:00"
+  }
+ },
+ "S308__n": {
+  "text": "Alo em, hôm trước anh hỏi máy phát bố chức năng ấy. Em kiểm tra được vụ hẹn giờ với độ ồn chưa? Ông cần gọi lại đâu em Thôi anh đồng ý rồi Hôm nay máy giá bao nhiêu còn hàng không Ừ, anh lấy một máy nhá, giao đến Ba Phộ Huế. Hãy bảo chừng Hà Nội. Anh chẳng yên rồi nhá. Ừ đúng rồi em, chốt rượu bạch nha Của em, lúc nãy em báo tổng năm trăm mười lăm nghìn mà giờ hệ thống lại bốn trăm chín mươi nghìn Tiền ship tính thế nào? Tối nay, tám giờ em gọi lại báo anh khoảng thư thực tế nhá. ok.",
+  "entities": {
+   "price_vnd": 515000,
+   "time": "08:00"
+  }
+ }
+}

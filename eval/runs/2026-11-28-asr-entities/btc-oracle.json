@@ -1,0 +1,319 @@
+{
+ "set": "btc",
+ "oracle": true,
+ "model": "openai/gpt-4.1-mini",
+ "per_entry": {
+  "D01": {
+   "rules": {
+    "entities": {
+     "room_area_m2": 25,
+     "sku": "SKU-AP-X",
+     "price_vnd": 5000000,
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "has_children",
+     "budget_vnd",
+     "price_vnd",
+     "promo_expiry",
+     "blocker"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "room_area_m2": 25,
+     "has_children": true,
+     "budget_vnd": 5000000,
+     "sku": "SKU-AP-X",
+     "price_vnd": 5200000,
+     "promo_expiry": "2026-10-22",
+     "blocker": "can hoi vo",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "blocker"
+    ]
+   }
+  },
+  "D02": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-AP-Y",
+     "price_vnd": 5200000,
+     "payment": "COD",
+     "order_id": "OD312456"
+    },
+    "miss": [
+     "room_area_m2",
+     "delivery_days"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AP-Y",
+     "room_area_m2": 25,
+     "price_vnd": 5200000,
+     "delivery_days": 2,
+     "order_id": "OD312456",
+     "address": "số mười hai ngõ ba mươi tám phố hoàng cầu quận đống đa",
+     "payment": "COD"
+    },
+    "miss": []
+   }
+  },
+  "D03": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-WF-RO9",
+     "price_vnd": 5990000,
+     "phone": "0917223456"
+    },
+    "miss": [
+     "warranty_months",
+     "competitor_price_vnd",
+     "return_days",
+     "min_free_ship_vnd",
+     "bulky_fee_vnd",
+     "blocker"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-WF-RO9",
+     "price_vnd": 5990000,
+     "warranty_months": 36,
+     "competitor_price_vnd": 5700000,
+     "return_days": 7,
+     "min_free_ship_vnd": 2000000,
+     "bulky_fee_vnd": 30000,
+     "phone": "0917223456"
+    },
+    "miss": [
+     "blocker"
+    ]
+   }
+  },
+  "D04": {
+   "rules": {
+    "entities": {
+     "order_id": "OD521338",
+     "sku": "SKU-SN-RUN2"
+    },
+    "miss": [
+     "size_old",
+     "color",
+     "size_new",
+     "exchange_fee_vnd",
+     "in_stock"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "order_id": "OD521338",
+     "sku": "SKU-SN-RUN2",
+     "size_old": 40,
+     "size_new": 41,
+     "color": "den",
+     "exchange_fee_vnd": 0,
+     "in_stock": true,
+     "delivery_days": 1
+    },
+    "miss": []
+   }
+  }
+ },
+ "summary": {
+  "rules": {
+   "all": [
+    11,
+    29
+   ],
+   "money_phone": [
+    3,
+    9
+   ],
+   "keys": {
+    "room_area_m2": [
+     1,
+     2
+    ],
+    "has_children": [
+     0,
+     1
+    ],
+    "budget_vnd": [
+     0,
+     1
+    ],
+    "sku": [
+     4,
+     4
+    ],
+    "price_vnd": [
+     2,
+     3
+    ],
+    "promo_expiry": [
+     0,
+     1
+    ],
+    "blocker": [
+     0,
+     2
+    ],
+    "delivery_days": [
+     0,
+     1
+    ],
+    "payment": [
+     1,
+     1
+    ],
+    "order_id": [
+     2,
+     2
+    ],
+    "warranty_months": [
+     0,
+     1
+    ],
+    "competitor_price_vnd": [
+     0,
+     1
+    ],
+    "return_days": [
+     0,
+     1
+    ],
+    "min_free_ship_vnd": [
+     0,
+     1
+    ],
+    "bulky_fee_vnd": [
+     0,
+     1
+    ],
+    "phone": [
+     1,
+     1
+    ],
+    "size_old": [
+     0,
+     1
+    ],
+    "color": [
+     0,
+     1
+    ],
+    "size_new": [
+     0,
+     1
+    ],
+    "exchange_fee_vnd": [
+     0,
+     1
+    ],
+    "in_stock": [
+     0,
+     1
+    ]
+   }
+  },
+  "llm": {
+   "all": [
+    27,
+    29
+   ],
+   "money_phone": [
+    9,
+    9
+   ],
+   "keys": {
+    "room_area_m2": [
+     2,
+     2
+    ],
+    "has_children": [
+     1,
+     1
+    ],
+    "budget_vnd": [
+     1,
+     1
+    ],
+    "sku": [
+     4,
+     4
+    ],
+    "price_vnd": [
+     3,
+     3
+    ],
+    "promo_expiry": [
+     1,
+     1
+    ],
+    "blocker": [
+     0,
+     2
+    ],
+    "delivery_days": [
+     1,
+     1
+    ],
+    "payment": [
+     1,
+     1
+    ],
+    "order_id": [
+     2,
+     2
+    ],
+    "warranty_months": [
+     1,
+     1
+    ],
+    "competitor_price_vnd": [
+     1,
+     1
+    ],
+    "return_days": [
+     1,
+     1
+    ],
+    "min_free_ship_vnd": [
+     1,
+     1
+    ],
+    "bulky_fee_vnd": [
+     1,
+     1
+    ],
+    "phone": [
+     1,
+     1
+    ],
+    "size_old": [
+     1,
+     1
+    ],
+    "color": [
+     1,
+     1
+    ],
+    "size_new": [
+     1,
+     1
+    ],
+    "exchange_fee_vnd": [
+     1,
+     1
+    ],
+    "in_stock": [
+     1,
+     1
+    ]
+   }
+  }
+ }
+}
