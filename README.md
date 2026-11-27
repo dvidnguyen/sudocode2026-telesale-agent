@@ -117,12 +117,16 @@ Thử nhanh một cuộc qua UI → gateway → agent: `python scripts/smoke_e2e
 harness-api
 ```
 
+Chạy riêng `harness-api` không bật TTS và `whisper-server`. Cần gọi thoại thì dùng `run_voice.sh` (mục 3.5); nếu `.env.voice` đang đặt `ASR_BACKEND=whisper_cpp` mà không có `whisper-server`, mọi lượt thoại đều lỗi nhận giọng.
+
 **3.5 Gọi thoại (voice)**: cài một lần, rồi bật cả TTS, gateway, ASR và UI:
 
 ```bash
 bash scripts/setup_voice.sh --yes
 bash scripts/run_voice.sh
 ```
+
+`setup_voice.sh` ghi `.env.voice`; chạy lại thì giữ backend ASR, cài đặt `whisper.cpp` và công tắc prompt đang có (bản cũ lưu ở `.env.voice.bak`, dòng bạn tự thêm khác thì chép lại từ đó).
 
 `setup_voice.sh` tự nhận máy và chọn cấu hình. Muốn chọn tay thì thêm `--profile`:
 
@@ -143,15 +147,46 @@ bash scripts/setup_gpu.sh
 
 </details>
 
+<details>
+<summary>ASR nhanh hơn bằng whisper.cpp (Mac: tự bật nếu đã cài)</summary>
+
+Cùng model Whisper large-v3-turbo, chạy qua `whisper-server`. Đo trên MacBook M1 Pro: trung vị 809 ms so với 1437 ms mỗi câu, WER 9,1% so với 8,5% ([báo cáo](docs/eval/reports/2026-11-27-voice-latency.md)). Mới chạy trên macOS; Linux / Windows chưa thử (cần tự build `whisper-server` và đưa vào `PATH`).
+
+Cài trước khi chạy `setup_voice.sh` lần đầu thì script tự chọn `whisper.cpp` và tự tải model (~1,6 GB):
+
+```bash
+brew install whisper-cpp
+```
+
+Máy đã setup bằng cách cũ thì chuyển một lần:
+
+```bash
+bash scripts/setup_voice.sh --yes --asr-backend whisper_cpp
+```
+
+Đã có sẵn file ggml thì thêm `--asr-cpp-model <đường dẫn>`. `run_voice.sh` tự bật `whisper-server` ở cổng 8012 (log `logs/voice/asr.log`). Backend này không dùng prompt từ vựng. Quay lại cách cũ: `bash scripts/setup_voice.sh --yes --asr-backend whisper_turbo`.
+
+</details>
+
 `run_voice.sh` đã bật cả UI (:3000) và gateway (:8000): **bỏ qua mục 3.3 và 3.4**, nếu đang chạy thì tắt trước để không trùng cổng (script có thể báo sẵn sàng trong khi bạn đang dùng tiến trình cũ). Vẫn cần `docker compose up -d --wait` (mục 3.1).
 
-Mở `http://localhost:3000/call` , nhập SĐT, bấm Gọi. Muốn thử lớp xử lý giọng mới (server cắt lượt bằng DFN3 + Silero, `core/voice/stream`): mở `http://localhost:3000/test-console` → **Gọi thoại** → **Xử lý giọng đầu vào: Lớp mới (server)**, hoặc chọn **Lớp cũ (trình duyệt)** để so. `setup_voice.sh` đã tải sẵn hai model đó; thêm `VOICE_RECORD=true` vào `.env` nếu muốn mỗi cuộc gọi được ghi âm kèm số đo vào `data/voice_calls/`. Mọi profile (GPU NVIDIA, Mac, CPU) mặc định dùng Whisper large-v3-turbo kèm prompt theo domain (cấu hình ở `.env.voice`; máy CPU chạy chậm hơn). Test riêng ASR hoặc TTS, đo độ trễ, xử lý lỗi: [docs/architecture/voice/voicestream/README.md](docs/architecture/voice/voicestream/README.md).
+Mở `http://localhost:3000/call` , nhập SĐT, bấm Gọi. Muốn thử lớp xử lý giọng mới (server cắt lượt bằng DFN3 + Silero, `core/voice/stream`): mở `http://localhost:3000/test-console` → **Gọi thoại** → **Xử lý giọng đầu vào: Lớp mới (server)**, hoặc chọn **Lớp cũ (trình duyệt)** để so. `setup_voice.sh` đã tải sẵn hai model đó; thêm `VOICE_RECORD=true` vào `.env` nếu muốn mỗi cuộc gọi được ghi âm kèm số đo vào `data/voice_calls/`. Mọi profile dùng Whisper large-v3-turbo; không có `whisper.cpp` thì chạy qua `transformers`, kèm prompt theo domain (cấu hình ở `.env.voice`; máy CPU chạy chậm hơn). Test riêng ASR hoặc TTS, đo độ trễ, xử lý lỗi: [docs/architecture/voice/voicestream/README.md](docs/architecture/voice/voicestream/README.md).
 
 **3.6 Test:**
 
 ```bash
 python -m pytest -q
 ruff check .
+```
+
+Test cần `.env` có key của provider đang dùng. Nhóm C.5 (`tests/test_c5*.py`, `tests/test_knowledge_gap.py`) cần thêm một database Postgres riêng để thử, không có thì báo lỗi `HARNESS_POSTGRES_URI is required`: đặt biến `C5_TEST_POSTGRES_URI` trong shell (test tạo schema tạm rồi xoá; không đọc từ `.env`).
+
+```bash
+docker compose exec postgres createdb -U telesale telesale_test
+```
+
+```bash
+C5_TEST_POSTGRES_URI=postgresql://telesale:telesale@127.0.0.1:5432/telesale_test python -m pytest -q
 ```
 
 ## 4. Chạy theo yêu cầu của BTC

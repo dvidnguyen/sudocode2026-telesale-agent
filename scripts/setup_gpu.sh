@@ -45,9 +45,11 @@ if ! command -v pnpm >/dev/null 2>&1; then
 fi
 
 # 3. Khởi tạo Python venv và cài đặt thư viện
-echo "==> [3/7] Tạo môi trường Python venv (Python >= 3.11)..."
-[ -d .venv ] || uv venv .venv --python ">=3.11"
+echo "==> [3/7] Tạo môi trường Python venv (Python 3.12)..."
+[ -d .venv ] || uv venv .venv --python 3.12  # the cu124 torch wheels stop at Python 3.13
 PY="$ROOT/.venv/bin/python"
+"$PY" -c 'import sys; sys.exit(not (3, 11) <= sys.version_info[:2] <= (3, 13))' \
+    || { echo ".venv đang dùng $("$PY" -V), torch CUDA 12.4 cần Python 3.11–3.13: xoá thư mục .venv rồi chạy lại" >&2; exit 1; }
 
 echo "==> [4/7] Cài đặt PyTorch với hỗ trợ CUDA & Dependencies (dev + asr)..."
 # Cài đặt torch CUDA 12.4

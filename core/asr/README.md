@@ -16,7 +16,7 @@ Configuration environment variables:
 | `ASR_LANGUAGE` | `vi` | Transcription language |
 | `ASR_DEVICE` | `cuda` if available, else `cpu` | `cpu`, `cuda`, or `auto` (CUDA, then Apple MPS, then CPU) |
 | `ASR_COMPUTE_TYPE` | `float16` on GPU, `float32` on CPU | torch dtype |
-| `ASR_PROMPT_ENABLED` | `false` | domain prompt (`.env.voice` turns it on for calls) |
+| `ASR_PROMPT_ENABLED` | `false` | domain prompt (`setup_voice.sh` turns it on for `transformers`; `whisper_cpp` sends none) |
 | `ASR_CHUNK_LENGTH_S` | `30` | window length, 0 = whole file |
 | `ASR_MAX_NEW_TOKENS` | `0` | generated-token cap (live calls cap by utterance length) |
 | `ASR_SAMPLE_RATE` | `16000` | Preprocessing target sample rate |

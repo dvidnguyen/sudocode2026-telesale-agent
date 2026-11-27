@@ -16,6 +16,10 @@
 
 ## [Unreleased]
 
+- `setup_gpu.sh` creates the venv with Python 3.12 and stops on an unsupported one: the CUDA 12.4 torch wheels have no Python 3.14 build.
+
+- `setup_voice.sh` keeps the ASR backend, whisper.cpp settings and prompt switch of an existing `.env.voice` (backup in `.env.voice.bak`) and takes `--asr-backend whisper_cpp` (downloads the pinned ggml model unless `--asr-cpp-model` is given; picked by default on a first Mac setup with whisper-server); paths in `.env.voice` are quoted (a repo path with spaces broke `run_voice.sh`); `run_voice.sh` says when the ASR model failed to load; README covers whisper.cpp, `harness-api` alone and the C.5 test database.
+
 - Guard: a reply that asks the customer for a size, colour or detail is no longer cut as a bare waiting phrase (`stall`).
 
 - Size / colour (playbook 2026-11-27.2): `inventory__check` refuses a variant nobody named (`variant_not_chosen`, with the in-stock choices), so the agent asks instead of picking one; the playbook forbids "as you said" for things the customer never said.
