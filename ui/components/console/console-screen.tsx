@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { RotateCcw, Square } from "lucide-react"
+import { PanelLeftClose, PanelLeftOpen, RotateCcw, Square } from "lucide-react"
 
 import { CallBriefPanel } from "@/components/brief/call-brief-panel"
 import { Composer } from "@/components/chat/composer"
@@ -18,11 +18,13 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useVoiceCall } from "@/components/voice/use-voice-call"
 import { ApiError, endCall, getTrace } from "@/lib/api"
 import { getCustomerDetail, getOptions, startConsoleCall, streamSteps, type AsrState, type ConsoleOptions, type CustomerDetail } from "@/lib/console"
 import { CHANNEL_LABEL, ms, who } from "@/lib/format"
 import type { CallBrief, CustomerPublic, EndCallResult, Identity, TraceRow, TurnRow } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 type Active = { sessionId: string; mode: StartConfig["mode"]; channel: string; on: string; identity: Identity; customer: CustomerPublic | null; brief: CallBrief }
 
@@ -51,6 +53,19 @@ export function ConsoleScreen() {
   }, [])
 
   const [voiceLive, setVoiceLive] = React.useState(false)
+  const [setupOpen, setSetupOpen] = React.useState(true)
+
+  // ⌘B / Ctrl+B folds the setup panel, like the sidebar of the operations site.
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === "b" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault()
+        setSetupOpen((v) => !v)
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
   const sessionRef = React.useRef<string | null>(null)
 
   // After any turn: a customer identified mid-call refreshes the header and brief; observe notes feed the memory tab.
@@ -145,10 +160,19 @@ export function ConsoleScreen() {
   }
 
   const ended = result !== null
+  const setupLabel = setupOpen ? "Thu gọn thiết lập" : "Mở thiết lập"
 
   return (
     <div className="flex h-dvh min-h-0 flex-col bg-background">
       <header className="flex items-center gap-3 border-b px-4 py-2.5">
+        <Tooltip>
+          <TooltipTrigger
+            render={<Button variant="ghost" size="icon-sm" onClick={() => setSetupOpen((v) => !v)} aria-label={setupLabel} aria-expanded={setupOpen} aria-controls="console-setup" />}
+          >
+            {setupOpen ? <PanelLeftClose /> : <PanelLeftOpen />}
+          </TooltipTrigger>
+          <TooltipContent side="bottom">{setupLabel} (⌘B)</TooltipContent>
+        </Tooltip>
         <BrandLogo className="h-5" />
         <h1 className="font-semibold">Test Console</h1>
         <Badge variant="outline">dành cho tester</Badge>
@@ -157,9 +181,19 @@ export function ConsoleScreen() {
           Site vận hành →
         </Link>
       </header>
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)_440px]">
-        <aside className="min-h-0 border-b lg:border-r lg:border-b-0">
-          <ScrollArea className="h-full">
+      <div
+        className={cn(
+          "grid min-h-0 flex-1 grid-cols-1 transition-[grid-template-columns] duration-300 ease-out motion-reduce:transition-none",
+          setupOpen ? "lg:grid-cols-[320px_minmax(0,1fr)_440px]" : "lg:grid-cols-[0px_minmax(0,1fr)_440px]",
+        )}
+      >
+        {/* Folded, not unmounted: the choices made in the setup panel stay. */}
+        <aside
+          id="console-setup"
+          inert={!setupOpen}
+          className={cn("min-h-0 min-w-0 overflow-hidden border-b lg:border-b-0", setupOpen ? "lg:border-r" : "max-lg:hidden")}
+        >
+          <ScrollArea className="h-full lg:w-80">
             {options ? (
               <SetupPanel options={options} onStart={(c) => void start(c)} starting={starting} locked={!!active && !ended} onAsr={(a: AsrState) => setOptions((o) => o && { ...o, asr: a })} />
             ) : loadError ? (
