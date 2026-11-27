@@ -16,7 +16,7 @@
 
 ## [Unreleased]
 
-- ASR eval: `hypotheses.json` entities now come from rules plus one LLM call per dialogue (`eval/runners/asr_entities.py`, `asr_hypotheses --entities llm`), covering BTC's money/fee/warranty/size keys; D01–D04 entity accuracy 34.5% → 82.8% with WER unchanged.
+- ASR eval: `hypotheses.json` entities now come from rules plus one LLM call per dialogue (`eval/runners/asr_entities.py`, `asr_hypotheses --entities llm`), covering BTC's money/fee/warranty/size keys; D01–D04 entity accuracy 34.5% → 86.2% (submission path) with WER unchanged.
 - Test Console: **Reset memory** button under the caller picker (`POST /console/reset-memory`, `LongTermMemory.reset`) wipes what earlier test calls wrote, so a CRM customer starts again from the BTC seed and a typed number is a first-time caller again.
 - Voice: amounts with a spoken tail ("5 triệu hai trăm nghìn", "5 triệu rưỡi", "5 triệu 20 nghìn") are normalized correctly; `whisper_cpp` turns get the Whisper normalization pass, and the `ASR_*` environment no longer changes how chat text is handled.
 - Voice: the agent reads the normalized transcript and the UI shows it.
