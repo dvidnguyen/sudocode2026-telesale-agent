@@ -56,7 +56,7 @@ async def test_tool_list_marks_reads_and_writes(client):
         "memory__profile", "memory__profile_history", "memory__episodes", "memory__episode", "memory__events",
         "memory__open_items", "memory__timeline", "memory__forgotten_on", "memory__search", "memory__brief",
             "memory__new_customer"}
-    assert {n for n, ro in tools.items() if not ro} == {"memory__consolidate", "memory__forget"}
+    assert {n for n, ro in tools.items() if not ro} == {"memory__consolidate", "memory__forget", "memory__reset"}
 
 
 async def test_consolidate_then_brief_through_the_proxy(client):
@@ -90,6 +90,8 @@ async def test_consolidate_then_brief_through_the_proxy(client):
     assert hits and hits[0]["session_id"] == "S1"
     assert not await write_call(memory, session_id="S1", customer=HOA, channel="hotline", on="2026-10-15",
                                 messages=CALL_1)  # already written
+    assert (await memory.reset(["C001"]))["calls"] == 1  # test console reset through the proxy
+    assert await memory.profile.current("C001", "2026-10-15") == [] and await memory.episodes.get("S1") is None
 
 
 async def test_forget_removes_everything_and_marks_the_date(client):
