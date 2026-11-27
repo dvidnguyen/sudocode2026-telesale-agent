@@ -84,7 +84,7 @@
     "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
     "WER": 11.1,
     "CER": 5.5,
-    "entity_accuracy": 82.8,
+    "entity_accuracy": 86.2,
     "n_entities": 29,
     "entity_accuracy_per_turn": null,
     "n_entities_per_turn": 0,

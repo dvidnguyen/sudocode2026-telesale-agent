@@ -9,7 +9,6 @@
    "price_vnd": 5200000,
    "promo_expiry": "2026-10-22",
    "blocker": "can hoi vo",
-   "delivery_days": 1,
    "date": "2026-10-22"
   }
  },
@@ -19,8 +18,8 @@
    "sku": "SKU-AP-Y",
    "room_area_m2": 25,
    "price_vnd": 5200000,
-   "delivery_days": 1,
-   "address": "số mười hai ngõ ba mươi tám phố Hoàng Cầu, quận Đống Đa",
+   "delivery_days": 2,
+   "address": "số 12 ngõ 38 phố Hoàng Cầu, quận Đống Đa",
    "payment": "COD",
    "order_id": "OD312456"
   }
@@ -34,7 +33,6 @@
    "return_days": 7,
    "min_free_ship_vnd": 2000000,
    "bulky_fee_vnd": 30000,
-   "exchange_fee_vnd": 0,
    "phone": "0917223456"
   }
  },
@@ -42,15 +40,13 @@
   "text": "Alo, chị mới nhận giày hôm qua mà size bốn mươi hơi chật em ạ Dạ em, chào chị. Em thấy đơn ô đê năm trăm hai mươi mốt nghìn ba trăm ba mươi tám giày rung light hai Pro size bốn mươi màu đen. Chị muốn đổi lên size bốn mươi mốt ạ? Ừ, đổi lên bốn mũi mốt, có mất phí gì không? Và đổi size, lần đầu bên em miễn phí hoàn toàn. Shop chiều phí ship hai chiều à. Em kiểm tra tồn kho size bốn mươi mốt màu đen trị chờ em chút Nhà con Hà Nga, bên vận chuyển sẽ qua lấy đôi cũ trong một đến hai ngày làm việc và giao đôi mới. Chị giữ nguyên hộp và tem giúp em nhé ok em, cảm ơn em nhé",
   "entities": {
    "order_id": "OD521338",
-   "sku": "SKU-SN-TRK",
+   "sku": "SKU-SN-RUN2",
    "size_old": 40,
    "size_new": 41,
    "color": "den",
    "exchange_fee_vnd": 0,
-   "blocker": "phi ship doi size",
-   "address": "Nhà con Hà Nga",
    "delivery_days": 1,
-   "in_stock": true
+   "address": "Nhà con Hà Nga"
   }
  }
 }

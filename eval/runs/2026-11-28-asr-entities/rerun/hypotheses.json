@@ -1,0 +1,52 @@
+{
+ "D01": {
+  "text": "Dạ shop BTC xin nghe. Em có thể giúp gì cho mình hả? Alo, chị muốn hỏi máy lọc không khí cho phòng ngủ. Phòng chị khoảng hai mươi lăm mét vuông Dạ phòng hai mươi lăm mét thì bên em có hai mẫu phù hợp là EPX và EPI ạ. Nhà mình có bé nhỏ không chị? Có, nhà chị có bé hai tuổi, ngân sách tầm năm triệu thôi em Dạ vậy em gợi ý mẫu APE có khóa trẻ em giá năm triệu hai trăm nghìn, đang có khuyến mãi tặng một mảng lọc đến hết ngày hai mươi hai tháng mười ạ Hơi vượt ngân sách trị chút, còn mẫu ích thì bao nhiêu Giả mẫu ích là bốn triệu tám trăm chín mươi nghìn, cũng được tặng màng lọc nhưng không có khóa trẻ em chị ạ Ừ để chị hỏi ông xã rồi gọi lại em nhé Dạ vâng, em ghi nhận. Mai hoặc ngày kia em gọi lại chị được không ạ? Ừ, chiều mai gọi chị, số này luôn nhé",
+  "entities": {
+   "room_area_m2": 25,
+   "has_children": true,
+   "budget_vnd": 5000000,
+   "sku": "SKU-AP-X",
+   "price_vnd": 5200000,
+   "promo_expiry": "2026-10-22",
+   "blocker": "can hoi vo",
+   "date": "2026-10-22"
+  }
+ },
+ "D02": {
+  "text": "Alo, hôm trước chị có gọi hỏi máy lọc không khí bên em đó Dạ em chào Trì Hôm mười lăm, bên em có tư vấn trị mẫu EPE cho phòng ngủ hai mươi lăm mét, giá năm triệu hai trăm nghìn. Chị đã cao đổi với anh nhà chưa à? Rồi ông xã chị đồng ý rồi Giá vẫn vậy đúng không em do vẫn năm triệu hai trăm nghìn còn tặng mạng lọc do nội thành một đến hai ngày làm bia gà từ lên đơn cho chị đi, giao về địa chỉ cũ, thanh toán khi nệnh hàng Dạ em xác nhận lại, một máy FPE năm triệu hai trăm nghìn giao về số mười hai ngõ ba mươi tám phố Hoàng Cầu, quận Đống Đa, thành toán cê ô đê, đúng không ạ? Đúng rồi em Và má đơn của chị là ô đê ba trăm mười hai nghìn bốn trăm năm mươi sáu Em cảm ơn chị ạ",
+  "entities": {
+   "sku": "SKU-AP-Y",
+   "room_area_m2": 25,
+   "price_vnd": 5200000,
+   "delivery_days": 2,
+   "address": "số 12 ngõ 38 phố Hoàng Cầu, quận Đống Đa",
+   "payment": "COD",
+   "order_id": "OD312456"
+  }
+ },
+ "D03": {
+  "text": "Em ơi, mày lọc lược ca rô phía chị, lòi bên em giả bao nhiêu? Dạ máy ka rô phi chín lõi bên em giá năm triệu chín trăm chín mươi nghìn, bảo hành ba mươi sáu tháng ạ Bên kia anh thầy bạn có năm triều bảy thôi. Sao bên em đắt hơn? Giá bên em bảo hành ba năm thân máy, do lắp tận nơi và đổi trả trong bảy ngày ạ. Em không so được giá bên khác nhưng giá bên em là giá nghiêm yết chính hãng Thế lóc đắc có mất phỉ không? Giá đơn từ hai triệu được miễn phí vận chuyển, hàng công kênh ngoài nội thành phụ thu ba mươi nghìn thôi ạ Để anh cấn nhắc thêm, rồi bảo lại Dạ vâng, số của anh là không chín một bảy hai hai ba bốn năm sáu đúng không ạ? Em lưu lại để gọi lại anh Đụng rồi",
+  "entities": {
+   "sku": "SKU-WF-RO9",
+   "price_vnd": 5990000,
+   "warranty_months": 36,
+   "return_days": 7,
+   "min_free_ship_vnd": 2000000,
+   "bulky_fee_vnd": 30000,
+   "phone": "0917223456"
+  }
+ },
+ "D04": {
+  "text": "Alo, chị mới nhận giày hôm qua mà size bốn mươi hơi chật em ạ Dạ em, chào chị. Em thấy đơn ô đê năm trăm hai mươi mốt nghìn ba trăm ba mươi tám giày rung light hai Pro size bốn mươi màu đen. Chị muốn đổi lên size bốn mươi mốt ạ? Ừ, đổi lên bốn mũi mốt, có mất phí gì không? Và đổi size, lần đầu bên em miễn phí hoàn toàn. Shop chiều phí ship hai chiều à. Em kiểm tra tồn kho size bốn mươi mốt màu đen trị chờ em chút Nhà con Hà Nga, bên vận chuyển sẽ qua lấy đôi cũ trong một đến hai ngày làm việc và giao đôi mới. Chị giữ nguyên hộp và tem giúp em nhé ok em, cảm ơn em nhé",
+  "entities": {
+   "order_id": "OD521338",
+   "sku": "SKU-SN-RUN2",
+   "size_old": 40,
+   "size_new": 41,
+   "color": "den",
+   "exchange_fee_vnd": 0,
+   "delivery_days": 1,
+   "address": "Nhà con Hà Nga"
+  }
+ }
+}
