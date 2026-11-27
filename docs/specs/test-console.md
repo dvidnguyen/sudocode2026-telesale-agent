@@ -33,6 +33,7 @@ Bốn giai đoạn theo thứ tự thời gian, để tester thấy memory đư�
 |---|---|---|
 | GET | `/console/options` | kênh, 50 khách CRM seed (không có field nhạy cảm ngoài định danh của chính seed), ngày mặc định, trạng thái ASR |
 | POST | `/console/fresh-identity` `{kind}` | định danh không có trong CRM và chưa có trong `new_customers` của memory |
+| POST | `/console/reset-memory` `{identity}` | xóa memory mà các lần test trước ghi cho người gọi này (hồ sơ, lịch sử cuộc gọi, yêu cầu xóa QT-06; số nhập tay thì bỏ luôn dòng `new_customers`). Tìm khách giống `start_call`; SĐT dùng chung nhiều khách CRM thì reset cả nhóm. Khác `DELETE /customers/{id}`: không giữ dòng `forgotten`, nên khách CRM nạp lại dữ liệu seed BTC |
 | GET / PUT | `/console/asr` | xem model ASR (chỉ còn `whisper_turbo`); 409 `voice_call_open` nếu còn cuộc voice mở; model nạp ở lần nghe đầu |
 | POST | `/console/asr/test` | một WAV → chữ nghe được, `asr_ms`, `audio_s` |
 | POST | `/calls/{id}/turns?steps=1` | như `/turns` nhưng thêm event `data: {"step": {node, ms, at_ms, …}}` |
@@ -41,6 +42,7 @@ Phía `CallAgent` chỉ thêm một móc nhỏ: `step_sinks[session_id]` đượ
 
 ## Lưu ý khi test
 
+- **Reset memory trước mỗi ca cần khách "sạch".** Nút **Reset memory** dưới ô chọn khách (có hỏi xác nhận, khóa khi đang trong cuộc): khách CRM quay về đúng dữ liệu seed của BTC, số nhập tay thành khách gọi lần đầu. Transcript ở trang Hội thoại vẫn giữ. Nhiều người test chung một gateway thì báo nhau trước khi reset khách đang được người khác test.
 - **Số đã gọi là khách cũ.** `start_call` map một SĐT từng gọi về `customer_id` cũ (`new_customers`). Ca "SĐT chưa có hồ sơ" phải dùng nút **Mới**, không dùng lại số.
 - **Đổi LLM áp cho mọi cuộc mới** của gateway (`PUT /runtime`), cuộc đang mở chạy nốt. Trang Models cũng thấy thay đổi này.
 - **Đổi ASR** nạp lại model (~40 giây lần đầu) và ảnh hưởng mọi cuộc voice.

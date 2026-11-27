@@ -1,17 +1,18 @@
 "use client"
 
 import * as React from "react"
-import { Dices, Mic, Play, Save } from "lucide-react"
+import { Dices, Mic, Play, RotateCcw, Save } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { ApiError, getRuntime, listModels, patchModel, putRuntime } from "@/lib/api"
-import { asrTest, freshIdentity, setAsr, type AsrState, type Channel, type ConsoleOptions } from "@/lib/console"
+import { asrTest, freshIdentity, resetMemory, setAsr, type AsrState, type Channel, type ConsoleOptions } from "@/lib/console"
 import type { Identity, LlmModel, RuntimeView } from "@/lib/types"
 
 const TEST_PROVIDERS = ["openai", "deepseek"] // the test site switches between these two only
@@ -87,6 +88,55 @@ function AsrBox({ asr, onChange, onError }: { asr: AsrState; onChange: (a: AsrSt
       </label>
       {result ? <p className="rounded-md bg-muted px-2 py-1 text-xs">{result}</p> : null}
     </Field>
+  )
+}
+
+// Wipe what earlier test calls wrote for the chosen caller (confirmed): CRM customer → BTC seed, typed number → new caller.
+function ResetMemory({ identity, label, disabled }: { identity: Identity | null; label: string; disabled: boolean }) {
+  const [open, setOpen] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
+  const [done, setDone] = React.useState<string | null>(null)
+  async function run() {
+    if (!identity) return
+    setBusy(true)
+    try {
+      const r = await resetMemory(identity)
+      setDone(r.customer_ids.length ? `Đã reset ${r.customer_ids.join(", ")}: xóa ${r.facts} fact, ${r.calls} cuộc gọi.` : "Số này chưa có memory nào, không cần reset.")
+      setOpen(false)
+    } catch (e) {
+      setDone(errorText(e))
+      setOpen(false)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <Button type="button" variant="outline" size="sm" className="w-fit" disabled={!identity || disabled} onClick={() => setOpen(true)}>
+        <RotateCcw data-icon="inline-start" />
+        Reset memory
+      </Button>
+      {done ? <p className="text-xs text-muted-foreground">{done}</p> : null}
+      <Dialog open={open} onOpenChange={(v) => !v && !busy && setOpen(false)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reset memory của {label}?</DialogTitle>
+            <DialogDescription>
+              Xóa hồ sơ và lịch sử cuộc gọi mà các lần test trước đã ghi. Khách CRM quay về dữ liệu seed của BTC, số nhập tay thành khách gọi lần đầu. Không hoàn tác được; transcript ở trang Hội thoại vẫn giữ.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" disabled={busy} onClick={() => setOpen(false)}>
+              Hủy
+            </Button>
+            <Button variant="destructive" disabled={busy} onClick={() => void run()}>
+              {busy ? <Spinner data-icon="inline-start" /> : null}
+              Reset
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
 
@@ -242,6 +292,8 @@ export function SetupPanel({ options, onStart, starting, locked, onAsr }: { opti
             </>
           )}
         </Field>
+
+        <ResetMemory key={`${channel.kind}:${value}`} identity={value ? ({ [channel.kind]: value } as Identity) : null} label={source === "crm" && crm ? crm.customer_id : value} disabled={locked} />
 
         <Field>
           <FieldLabel htmlFor="on">Ngày gọi</FieldLabel>

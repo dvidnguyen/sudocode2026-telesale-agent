@@ -400,3 +400,28 @@ async def test_a_new_fanpage_customer_is_remembered_under_the_channel_identity(p
 def test_decision_maker_must_be_another_person():
     assert all(VALID["decision_maker"](v) for v in ("chồng", "mẹ em", "cần hỏi ý chồng", "sếp"))
     assert not any(VALID["decision_maker"](v) for v in ("true", "false", "chị Dung", "anh"))
+
+
+def _stable(brief: dict) -> dict:
+    return {k: v for k, v in brief.items() if k != "latency_ms"}
+
+
+async def test_reset_returns_crm_customer_to_btc_seed(pool):
+    """Test console reset: after a call wrote memory (and even after a QT-06 deletion), the brief equals the one of a
+    customer that has never called us: only the CRM seed history, nothing the agent wrote."""
+    memory, tools = LongTermMemory(pool), load_btc_tools().TOOLS
+    pristine = _stable(await build_brief(memory, OANH, "2026-10-17", tools, started=time.perf_counter()))
+    assert pristine["n_previous_sessions"] > 0 and pristine["open_blockers"] == []  # C031 has a seed session
+
+    await consolidate(memory, extractor(EXTRACTED_1), session_id="S1", customer=OANH, channel="hotline",
+                      on="2026-10-15", messages=CALL_1)
+    dirty = _stable(await build_brief(memory, OANH, "2026-10-17", tools, started=time.perf_counter()))
+    assert dirty != pristine and dirty["open_blockers"] == ["cần hỏi ý chồng"]
+
+    assert await memory.reset(["C031"]) == {"facts": 3, "calls": 1}
+    assert _stable(await build_brief(memory, OANH, "2026-10-17", tools, started=time.perf_counter())) == pristine
+
+    await memory.forget("C031", "2026-10-16")  # QT-06: the seed history is hidden too
+    assert (await build_brief(memory, OANH, "2026-10-17", tools, started=time.perf_counter()))["n_previous_sessions"] == 0
+    await memory.reset(["C031"])
+    assert _stable(await build_brief(memory, OANH, "2026-10-17", tools, started=time.perf_counter())) == pristine

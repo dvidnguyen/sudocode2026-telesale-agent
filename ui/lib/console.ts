@@ -24,6 +24,8 @@ export type ConsoleEvent = { chunk: string } | { step: Step } | { done: true; tu
 
 export const getOptions = () => gwGet<ConsoleOptions>("/console/options")
 export const freshIdentity = (kind: Channel["kind"]) => gwSend<{ kind: string; value: string }>("/console/fresh-identity", "POST", { kind })
+export const resetMemory = (identity: Identity) =>
+  gwSend<{ ok: boolean; customer_ids: string[]; facts: number; calls: number }>("/console/reset-memory", "POST", { identity })
 export const setAsr = (model: string) => gwSend<AsrState>("/console/asr", "PUT", { model })
 export const getCustomerDetail = (id: string, on?: string) =>
   gwGet<CustomerDetail>(`/customers/${encodeURIComponent(id)}${on ? `?on=${on}` : ""}`).catch((e) => {

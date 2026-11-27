@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from core.asr.config import ASR_MODELS, ASRConfig
+from core.identity import resolve
 from core.voice import VoiceRuntime
 from core.voice.asr import LiveASR
 from gateway.call_routes import DEFAULT_ON, get_agent, registry
@@ -96,6 +97,34 @@ async def fresh_identity(body: FreshBody, request: Request) -> dict:
             continue
         return {"kind": "phone", "value": phone}
     raise HTTPException(503, {"code": "no_free_number", "message": "không sinh được số chưa dùng"})
+
+
+class ResetBody(BaseModel):
+    identity: dict[str, str]
+
+
+@router.post("/console/reset-memory", dependencies=[Depends(supervisor_or_open)])
+async def reset_memory(body: ResetBody, request: Request) -> dict:
+    """Wipe what earlier test calls wrote for this caller: a CRM customer is back to the BTC seed, a typed number is a
+    first-time caller again. Same CRM lookup as `start_call`; a phone shared by several CRM customers resets them all."""
+    identity = {k: v.strip() for k, v in body.identity.items() if k in KINDS and v.strip()}
+    if not identity:
+        raise HTTPException(400, {"code": "invalid_value", "message": "cần phone | zalo_id | fb_id"})
+    agent = get_agent(request)
+    memory = getattr(agent.context, "long_term_memory", None)
+    if memory is None:
+        raise HTTPException(503, {"code": "memory_off", "message": "bộ nhớ dài hạn chưa bật"})
+    customer = resolve(identity, agent.crm)
+    phone = identity.get("phone")
+    if customer["status"] == "known":
+        ids = [customer["customer_id"]]
+    elif customer.get("candidates"):
+        ids = [c["customer_id"] for c in customer["candidates"]]
+    else:
+        known_id = await memory.new_customer_id(phone) if phone else None
+        ids = [known_id] if known_id else []
+    deleted = await memory.reset(ids, phone=phone if customer["status"] == "unknown" else None)
+    return {"ok": True, "customer_ids": ids, **deleted}
 
 
 class AsrBody(BaseModel):

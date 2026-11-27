@@ -184,6 +184,14 @@ def build_server(memory: LongTermMemory | None = None, uri: str | None = None) -
         _log_write("memory__forget", customer_id=customer_id, on=on, key=key, deleted=deleted)
         return {"ok": True, "deleted": deleted}
 
+    @mcp.tool(name="memory__reset", annotations=DELETE)
+    async def reset(customer_ids: list[str], ctx: Context, phone: str | None = None) -> dict:
+        """Reset khi test: xóa profile, lịch sử cuộc gọi và cả yêu cầu xóa (QT-06) của các khách, để khách CRM nạp
+        lại seed BTC; có `phone` thì bỏ luôn mapping số mới → khách gọi lần đầu."""
+        deleted = await mem(ctx).reset(customer_ids, phone=phone)
+        _log_write("memory__reset", customer_ids=customer_ids, phone=phone, **deleted)
+        return {"ok": True, **deleted}
+
     return mcp
 
 

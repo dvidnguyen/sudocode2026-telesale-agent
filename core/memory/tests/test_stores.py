@@ -171,3 +171,22 @@ async def test_episode_forget_cascades_events(pool):
     await store.add_event("S001", "product_advised", {"sku": "BED-01"}, source="tool")
     assert await store.forget("C001") == 1
     assert await store.events("C001") == []
+
+
+async def test_reset_wipes_memory_and_deletion_request(pool):
+    from core.memory import LongTermMemory
+
+    memory = LongTermMemory(pool)
+    await memory.profile.set("C001", "honorific", "chị", "2026-01-10")
+    await memory.episodes.open("S001", "C001", "hotline", "2026-01-10")
+    await memory.forget("C002", "2026-01-10")
+    await memory.register_new_customer("0911111111", "NEW-1", "2026-01-10")
+    await memory.profile.set("NEW-1", "honorific", "anh", "2026-01-10")
+
+    assert await memory.reset(["C001", "C002"]) == {"facts": 1, "calls": 1}
+    assert await memory.profile.current("C001", "2026-03-01") == []
+    assert await memory.forgotten_on("C002") is None  # CRM seed history loads again
+    assert await memory.new_customer_id("0911111111") == "NEW-1"  # untouched without phone
+
+    assert await memory.reset(["NEW-1"], phone="0911111111") == {"facts": 1, "calls": 0}
+    assert await memory.new_customer_id("0911111111") is None  # first-time caller again
