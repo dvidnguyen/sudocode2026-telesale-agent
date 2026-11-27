@@ -91,6 +91,10 @@ class MemoryProxy:
     async def new_customer_id(self, phone: str) -> str | None:
         return (await self._c.call(self._s, "memory__new_customer", {"phone": phone}))["customer_id"]
 
+    async def reset(self, customer_ids: list[str], phone: str | None = None) -> dict:
+        data = await self._c.call(self._s, "memory__reset", {"customer_ids": customer_ids, "phone": phone})
+        return {"facts": data["facts"], "calls": data["calls"]}
+
     async def brief(self, customer_id: str, on: str, name: str | None = None, honorific: str | None = None) -> dict:
         """Precomputed Call Brief from the server (no freshness check); `build_brief` is the full one."""
         return await self._c.call(self._s, "memory__brief", {"customer_id": customer_id, "on": on, "name": name,

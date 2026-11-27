@@ -33,6 +33,20 @@ class LongTermMemory:
             )
         return await self.profile.forget(customer_id)
 
+    async def reset(self, customer_ids: list[str], phone: str | None = None) -> dict:
+        """Test reset (test console): delete profile, calls and any deletion request of `customer_ids`, so a CRM
+        customer starts again from the BTC seed; with `phone`, also drop its new-caller mapping (a first-time caller
+        again). Unlike `forget`, nothing is kept. Returns the number of facts and calls deleted."""
+        facts = calls = 0
+        for customer_id in customer_ids:
+            calls += await self.episodes.forget(customer_id)
+            facts += await self.profile.forget(customer_id)
+        async with self.pool.connection() as conn:
+            await conn.execute("DELETE FROM forgotten WHERE customer_id = ANY(%s)", (customer_ids,))
+            if phone:
+                await conn.execute("DELETE FROM new_customers WHERE phone=%s", (phone,))
+        return {"facts": facts, "calls": calls}
+
     async def forgotten_on(self, customer_id: str) -> str | None:
         """Date of the customer's data deletion request, or None."""
         async with self.pool.connection() as conn:
