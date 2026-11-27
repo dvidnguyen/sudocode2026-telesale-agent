@@ -145,9 +145,9 @@ class WhisperTurboNormalizer:
         """Normalize mixed digits and spoken scales (5 triệu 490 ngàn -> 5.490.000đ)."""
         def _rep_m_k(m: re.Match) -> str:
             millions = int(m.group(1))
-            tail_str = m.group(2) or m.group(3)
-            # e.g. 5 triệu 490 -> 5.490.000đ
-            thousands = int(tail_str.ljust(3, "0")) if len(tail_str) <= 3 else int(tail_str)
+            # With a unit the tail is a count of thousands ("20 nghìn" = 20.000); without it, the leading digits
+            # ("5 triệu 49" = 5.490.000đ).
+            thousands = int(m.group(2)) if m.group(2) else int(m.group(3).ljust(3, "0"))
             amount = millions * 1_000_000 + thousands * 1_000
             return f"{amount:,}".replace(",", ".") + "đ"
 

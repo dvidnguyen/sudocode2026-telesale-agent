@@ -41,8 +41,14 @@ def _crm_customers() -> list[dict]:
             for r in rows]
 
 
-def _asr_options() -> list[dict]:
-    return [{"id": k, "model_id": v["model_id"]} for k, v in ASR_MODELS.items()]
+CPP = "whisper_cpp"  # the same model behind a local whisper-server, offered when this machine is set up for it
+
+
+def _asr_options(current: str | None = None) -> list[dict]:
+    options = [{"id": k, "model_id": v["model_id"]} for k, v in ASR_MODELS.items()]
+    if current == CPP or os.environ.get("ASR_BACKEND") == CPP:
+        options.insert(0, {"id": CPP, "model_id": "whisper-server (ggml)"})
+    return options
 
 
 def _asr_state(request: Request) -> dict:
@@ -56,9 +62,10 @@ def _asr_state(request: Request) -> dict:
         return {"current": None, "model_id": None, "device": None, "loaded": False, "options": _asr_options(),
                 "error": str(exc)[:200]}
     cfg = runtime.asr.config
-    current = next((k for k, v in ASR_MODELS.items() if v["model_id"] == cfg.model_name), cfg.model_name)
+    current = CPP if cfg.backend == CPP else next(
+        (k for k, v in ASR_MODELS.items() if v["model_id"] == cfg.model_name), cfg.model_name)
     return {"current": current, "model_id": cfg.model_name, "device": cfg.device, "loaded": runtime.asr.loaded,
-            "options": _asr_options(), "error": None}
+            "options": _asr_options(current), "error": None}
 
 
 @router.get("/console/options")
@@ -103,11 +110,13 @@ async def get_asr(request: Request) -> dict:
 @router.put("/console/asr", dependencies=[Depends(supervisor_or_open)])
 async def put_asr(body: AsrBody, request: Request) -> dict:
     """Swap the ASR model of the voice runtime (loaded on the next utterance or `POST /voice/warmup`)."""
-    if body.model not in ASR_MODELS:
-        raise HTTPException(400, {"code": "invalid_value", "message": f"model phải là {' | '.join(ASR_MODELS)}"})
+    allowed = [o["id"] for o in _asr_options()]
+    if body.model not in allowed:
+        raise HTTPException(400, {"code": "invalid_value", "message": f"model phải là {' | '.join(allowed)}"})
     env = {k: v for k, v in os.environ.items() if k not in ("ASR_BACKEND", "ASR_MODEL_NAME")}
+    chosen = {"ASR_BACKEND": CPP} if body.model == CPP else {"ASR_MODEL": body.model}
     try:
-        asr = LiveASR(ASRConfig.from_env({**env, "ASR_MODEL": body.model}))
+        asr = LiveASR(ASRConfig.from_env({**env, **chosen}))
     except ValueError as exc:
         raise HTTPException(400, {"code": "invalid_asr_config", "message": str(exc)[:200]}) from exc
     try:

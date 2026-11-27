@@ -16,6 +16,10 @@
 
 ## [Unreleased]
 
+- Voice: amounts with a spoken tail ("5 triệu hai trăm nghìn", "5 triệu rưỡi", "5 triệu 20 nghìn") are normalized correctly; `whisper_cpp` turns get the Whisper normalization pass, and the `ASR_*` environment no longer changes how chat text is handled.
+- Voice: the agent reads the normalized transcript and the UI shows it.
+- Test Console: the ASR picker names `whisper_cpp` when it is running; the setup panel folds from a header button (⌘B).
+
 - README shortened to setup, run and test; voice options, whisper.cpp and the C.5 test database moved to `docs/commands.md`.
 
 - README: one command set for macOS, Linux and Windows (Git Bash), run from the repo root with `uv run --no-sync` (no venv activation).

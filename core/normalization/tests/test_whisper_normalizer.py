@@ -1,6 +1,8 @@
 """Unit tests for Whisper Turbo Text Normalizer."""
 
 
+import pytest
+
 from core.agent.normalize import normalize_text
 from core.normalization.whisper_normalizer import (
     WhisperTurboNormalizer,
@@ -80,3 +82,28 @@ class TestWhisperTurboNormalizer:
         assert "AirPure Y" in norm
         assert "Zalo OA" in norm
         assert "0929486628" in norm
+
+
+@pytest.mark.parametrize("raw,chat,voice", [
+    ("giá 5 triệu hai trăm nghìn", "giá 5 triệu 200 nghìn", "giá 5.200.000đ"),
+    ("giá 5 triệu hai trăm", "giá 5 triệu 200 nghìn", "giá 5.200.000đ"),
+    ("tầm 5 triệu rưỡi", "tầm 5 triệu 500 nghìn", "tầm 5.500.000đ"),
+    ("5 triệu hai trăm chín mươi nghìn", "5 triệu 290 nghìn", "5.290.000đ"),
+    ("giá 5 triệu 20 nghìn", "giá 5 triệu 20 nghìn", "giá 5.020.000đ"),
+    ("giá 5 triệu 49", "giá 5 triệu 49", "giá 5.490.000đ"),
+])
+def test_amount_with_a_spoken_tail(raw, chat, voice):
+    assert normalize_text(raw) == chat
+    for engine in ("whisper_turbo", "whisper_cpp"):
+        assert normalize_text(raw, engine) == voice
+        assert normalize_text(voice) == voice  # the agent normalizes the voice text again
+
+
+@pytest.mark.parametrize("raw", ["5 triệu một chút", "5 triệu hai cái", "5 triệu trăm phần trăm"])
+def test_unsure_tail_is_left_alone_in_chat(raw):
+    assert normalize_text(raw) == raw
+
+
+def test_asr_environment_does_not_change_chat_text(monkeypatch):
+    monkeypatch.setenv("ASR_BACKEND", "whisper_turbo")
+    assert normalize_text("giá 5 triệu 200 nghìn") == "giá 5 triệu 200 nghìn"

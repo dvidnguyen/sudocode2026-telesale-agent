@@ -23,6 +23,7 @@ from collections import deque
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass, field, replace
 
+from core.agent.normalize import normalize_text
 from core.agent.prompts import FILLERS
 from core.voice.asr import Heard, LiveASR
 from core.voice.config import VoiceConfig
@@ -147,6 +148,10 @@ class VoiceRuntime:
                 return replace(heard, asr_ms=round((time.perf_counter() - started) * 1000)), True
         return await self.asr.transcribe(wav), False
 
+    def normalized(self, text: str) -> str:
+        """An ASR transcript in the form the agent reads (numbers, phones, product names)."""
+        return normalize_text(text, getattr(self.asr.config, "backend", None)) if text else ""
+
     # --- a customer turn --------------------------------------------------------------------------------------
     async def turn(self, session_id: str, wav: bytes, *, customer: dict | None = None, on_turn: OnTurn | None = None,
                    speech_end_lag_ms: int = 0, early: asyncio.Task | None = None) -> AsyncIterator[dict]:
@@ -155,7 +160,8 @@ class VoiceRuntime:
         t0 = time.perf_counter()
         async with call.lock:
             heard, used_early = await self._hear(wav, early)
-            yield {"type": "transcript", "text": heard.text, "asr_ms": heard.asr_ms, "audio_s": round(heard.audio_s, 2),
+            yield {"type": "transcript", "text": heard.text, "normalized": self.normalized(heard.text),
+                   "asr_ms": heard.asr_ms, "audio_s": round(heard.audio_s, 2),
                    **({"error": heard.error} if heard.error else {})}
             marks: dict = {"asr_ms": heard.asr_ms, **({"asr_early": True} if used_early else {})}
             tts_ok = [True]
@@ -170,7 +176,7 @@ class VoiceRuntime:
                 while texts:
                     text = " ".join(texts)
                     turn_t0 = time.perf_counter()
-                    producer = asyncio.create_task(self._produce(session_id, text, active, call.phrases))
+                    producer = asyncio.create_task(self._produce(session_id, self.normalized(text), active, call.phrases))
                     reply: list[str] = []
                     while (line := await active.queue.get()) is not None:
                         if active.barged is not None:

@@ -1,4 +1,5 @@
 import asyncio
+from types import SimpleNamespace
 
 from core.asr.schemas import ASRErrorInfo, ASRResult
 from core.voice.asr import Heard, LiveASR, clean
@@ -122,6 +123,16 @@ def test_turn_speaks_reply_in_order_and_reports_latency():
     assert rows == [("giá bao nhiêu", "Dạ, để em xem thử ạ.Giá là 5.200.000đ ạ.")]
     latency = events[-1]["latency"]
     assert latency["ttfa_ms"] >= 100 and latency["ttfa_content_ms"] >= latency["ttfa_ms"]
+
+
+def test_agent_reads_the_normalized_transcript_and_the_ui_gets_both():
+    agent = FakeAgent([["Dạ vâng ạ."]])
+    asr = FakeASR(["giá 5 triệu hai trăm nghìn"])
+    asr.config = SimpleNamespace(backend="whisper_cpp")
+    rt = VoiceRuntime(agent, VoiceConfig(hold_after_s=5), asr=asr, tts=FakeTTS())
+    heard = next(e for e in _run(rt.turn("s1", b"wav")) if e["type"] == "transcript")
+    assert (heard["text"], heard["normalized"]) == ("giá 5 triệu hai trăm nghìn", "giá 5.200.000đ")
+    assert agent.calls == ["giá 5.200.000đ"]
 
 
 def test_slow_turn_says_one_fitted_hold_line():

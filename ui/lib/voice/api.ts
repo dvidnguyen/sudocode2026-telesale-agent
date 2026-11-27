@@ -2,7 +2,7 @@
 import { ApiError } from "@/lib/api"
 
 export type VoiceEvent =
-  | { type: "transcript"; text: string; asr_ms?: number; audio_s?: number; queued?: boolean; error?: string }
+  | { type: "transcript"; text: string; normalized?: string; asr_ms?: number; audio_s?: number; queued?: boolean; error?: string }
   | { type: "say"; text: string; kind: "agent" | "filler" | "hold" | "ack" | "pickup" | "unclear" }
   | { type: "audio"; pcm: string; sr: number }
   | { type: "tts_error"; message: string }
