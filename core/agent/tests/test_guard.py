@@ -328,6 +328,9 @@ def test_a_waiting_phrase_alone_is_a_stall_but_an_answer_or_a_refusal_is_not():
     assert not guard.stalled("Dạ hiện em chưa có thông tin về việc này ạ, em ghi nhận và báo lại mình sau.")
     assert not guard.stalled("Dạ em xin chuyển máy cho nhân viên chuyên môn ạ.")
     assert "stall" not in guard.problems("Dạ để em kiểm tra giá ạ.", [])  # the sentence before a tool call is fine
+    assert not guard.stalled("Anh muốn size và màu nào ạ? Em kiểm tra hàng cho anh.")
+    assert not guard.stalled("Anh cho em xin size với màu để em kiểm tra tồn kho nhé.")
+    assert guard.stalled("Dạ để em xem mẫu nào còn hàng ạ.")
     assert "policy__search" in guard.note({"stall": []})
     assert guard.fallback({"stall": []}) == guard.FALLBACK["stall"]
 

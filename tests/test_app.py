@@ -8,8 +8,8 @@ from langchain_core.messages import AIMessage, ToolMessage, SystemMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import Field
 
-from app import CallAgent
-from core.agent.prompts import FILLERS
+from app import INTERRUPTED, CallAgent, after_filler
+from core.agent.prompts import FILLER_LINES, FILLERS
 from core.identity.decide import Answer, FakeDecider
 from core.agent import guard
 from core.knowledge.retriever import FakeRetriever, QdrantRetriever
@@ -414,7 +414,9 @@ async def test_harness_filler_is_said_at_once_on_a_tool_turn_and_the_models_own_
     chunks = await collect(agent, "SF1", "AirPure X giá bao nhiêu em?")
     assert chunks[0] in FILLERS  # said by the harness before the model answered
     assert "em kiểm tra giá cho chị ngay" not in "".join(chunks)  # the model's own filler: dropped
-    assert "".join(chunks).endswith("Dạ AirPure X giá 4.890.000đ ạ.")
+    # the reply follows the filler without a second "Dạ", and is sent once
+    assert chunks[0] in FILLER_LINES["lookup"]
+    assert "".join(chunks) == chunks[0] + " AirPure X giá 4.890.000đ ạ."
     assert agent.stream_stats["SF1"]["pre_tool_sentence"] == "harness"
     assert agent.stream_stats["SF1"]["ttft_ms"] < agent.stream_stats["SF1"]["ttft_content_ms"]
 
@@ -441,8 +443,31 @@ async def test_a_filler_is_said_when_the_model_goes_straight_to_a_tool():
     agent.harness_filler = True
     await agent.start_call("SF3", {"phone": "0984726714"}, "2026-10-15")
     chunks = await collect(agent, "SF3", "Ok em, cảm ơn nha.")
-    assert chunks[0] in FILLERS and "".join(chunks).endswith("Dạ AirPure X giá 4.890.000đ ạ.")
+    assert chunks[0] in FILLER_LINES["lookup"]  # picked from the tool's name
+    assert "".join(chunks) == chunks[0] + " AirPure X giá 4.890.000đ ạ."
     assert agent.stream_stats["SF3"]["pre_tool_sentence"] == "harness"
+
+
+async def test_a_barge_in_after_a_filler_keeps_what_was_heard():
+    model = RecordingModel(messages=iter([
+        AIMessage("", tool_calls=[{"name": "pricing__get_quote", "args": {"sku": "SKU-AP-X"}, "id": "q1"}]),
+        AIMessage("Dạ AirPure X giá 4.890.000đ ạ. Mình lấy một cái nhé."),
+    ]))
+    agent = make_agent(model)
+    agent.harness_filler = True
+    await agent.start_call("SF4", {"phone": "0984726714"}, "2026-10-15")
+    await collect(agent, "SF4", "AirPure X giá bao nhiêu em?")
+    # `heard` as the voice client sends it: the reply without the filler and without the stripped "Dạ"
+    assert await agent.cut_reply("SF4", "AirPure X giá") == f"AirPure X giá {INTERRUPTED}"
+
+
+def test_after_filler_drops_a_leading_da_only():
+    assert after_filler("Dạ, em đặt lịch rồi ạ.") == "Em đặt lịch rồi ạ."
+    assert after_filler("Vâng ạ, em đặt rồi.") == "Em đặt rồi."
+    assert after_filler("Dạ vâng ạ, còn hàng ạ.") == "Còn hàng ạ."
+    assert after_filler("Dạ vâng ạ.") == "Dạ vâng ạ."  # nothing but the acknowledgement: kept
+    assert after_filler("Dạng này còn hàng ạ.") == "Dạng này còn hàng ạ."
+    assert after_filler("em xem rồi ạ.") == "em xem rồi ạ."
 
 
 async def test_docs_of_earlier_turns_are_kept_behind_the_new_ones():
