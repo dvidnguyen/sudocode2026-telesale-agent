@@ -1,0 +1,2568 @@
+{
+ "set": "team",
+ "oracle": false,
+ "model": "openai/gpt-4.1-mini",
+ "per_entry": {
+  "S028": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1890000,
+     "payment": "COD",
+     "order_id": "OD600037",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 1890000,
+     "in_stock": true,
+     "warranty_months": 12,
+     "exchange_fee_vnd": 0,
+     "address": "21 Hùng Vương, Phường Phú Nhuận, TP.Huế",
+     "payment": "COD",
+     "order_id": "OD600037",
+     "total_vnd": 1890000,
+     "delivery_days": 5,
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "sku"
+    ]
+   }
+  },
+  "S028__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1890000,
+     "payment": "COD",
+     "order_id": "OD610",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 1890000,
+     "delivery_days": 5,
+     "payment": "COD",
+     "total_vnd": 1890000,
+     "return_days": 12,
+     "order_id": "OD610",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   }
+  },
+  "S030": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-AF-6L"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 0,
+     "sku": "SKU-AF-6L"
+    },
+    "miss": []
+   }
+  },
+  "S030__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-AF-6L"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AF-6L",
+     "blocker": "can xem them"
+    },
+    "miss": []
+   }
+  },
+  "S051": {
+   "rules": {
+    "entities": {
+     "price_vnd": 2000000,
+     "payment": "COD",
+     "time": "10:00",
+     "date": "2026-10-16"
+    },
+    "miss": [
+     "sku",
+     "price_vnd"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 2000000,
+     "competitor_price_vnd": 6200000,
+     "warranty_months": 12,
+     "min_free_ship_vnd": 0,
+     "exchange_fee_vnd": 0,
+     "payment": "COD",
+     "blocker": "so sanh gia",
+     "delivery_days": 1,
+     "time": "10:00",
+     "date": "2026-10-16"
+    },
+    "miss": [
+     "sku",
+     "price_vnd"
+    ]
+   }
+  },
+  "S051__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 2000000,
+     "payment": "COD",
+     "time": "10:00",
+     "date": "2026-10-16"
+    },
+    "miss": [
+     "sku",
+     "price_vnd"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 2000000,
+     "sku": "SKU-MB-STR2",
+     "min_free_ship_vnd": 0,
+     "payment": "COD",
+     "warranty_months": 2,
+     "blocker": "so sanh gia",
+     "delivery_days": 1,
+     "time": "10:00",
+     "date": "2026-10-16"
+    },
+    "miss": [
+     "price_vnd"
+    ]
+   }
+  },
+  "S059": {
+   "rules": {
+    "entities": {
+     "price_vnd": 8000000,
+     "payment": "COD",
+     "sku": "SKU-MB-CAR",
+     "time": "10:00",
+     "date": "2026-10-16"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-CAR",
+     "price_vnd": 4990000,
+     "total_vnd": 8480000,
+     "min_free_ship_vnd": 0,
+     "payment": "COD",
+     "in_stock": true,
+     "budget_vnd": 8000000,
+     "blocker": "so sanh gia",
+     "address": "nhà mới",
+     "delivery_days": 1,
+     "time": "10:00",
+     "date": "2026-10-16"
+    },
+    "miss": []
+   }
+  },
+  "S059__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 8000000,
+     "payment": "COD",
+     "sku": "SKU-MB-CAR",
+     "time": "10:00",
+     "date": "2026-10-16"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-CAR",
+     "price_vnd": 4990000,
+     "total_vnd": 8480000,
+     "min_free_ship_vnd": 0,
+     "exchange_fee_vnd": 0,
+     "blocker": "so sanh gia",
+     "in_stock": true,
+     "payment": "COD",
+     "promo_code": "FREESHIP",
+     "promo_expiry": "2026-10-16",
+     "time": "10:00",
+     "date": "2026-10-16"
+    },
+    "miss": []
+   }
+  },
+  "S069": {
+   "rules": {
+    "entities": {
+     "payment": "COD",
+     "price_vnd": 1590000,
+     "order_id": "OD600054",
+     "date": "2026-10-28"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AF-XM",
+     "price_vnd": 1590000,
+     "address": "27 lý thường kiệt, phường Hưng Bình, thành phố Vinh, Nghệ An",
+     "payment": "COD",
+     "order_id": "OD600054",
+     "restock_date": "2026-10-28",
+     "date": "2026-10-28"
+    },
+    "miss": []
+   }
+  },
+  "S069__n": {
+   "rules": {
+    "entities": {
+     "payment": "COD",
+     "price_vnd": 1590000,
+     "order_id": "OD600054",
+     "date": "2026-10-28"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AF-XM",
+     "price_vnd": 1590000,
+     "address": "27 Lý Thường Kiệt, Phường Hưng Bình, Thành phố Vinh, Nghệ An",
+     "payment": "COD",
+     "order_id": "OD600054",
+     "restock_date": "2026-10-28",
+     "date": "2026-10-28"
+    },
+    "miss": []
+   }
+  },
+  "S075": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-MB-STR1",
+     "price_vnd": 3490000,
+     "payment": "COD",
+     "order_id": "OD600004",
+     "date": "2026-10-24"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-STR1",
+     "in_stock": true,
+     "price_vnd": 3490000,
+     "exchange_fee_vnd": 0,
+     "address": "30 Võ Văn Tần, phường 6, quận 3, TP.HCM",
+     "payment": "COD",
+     "order_id": "OD600004",
+     "delivery_days": 2,
+     "date": "2026-10-24"
+    },
+    "miss": []
+   }
+  },
+  "S075__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 3490000,
+     "payment": "COD",
+     "order_id": "OD600000",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-STR1",
+     "price_vnd": 3490000,
+     "address": "30 võ văn tầng, phường 6, quận 3, TP.HCM",
+     "payment": "COD",
+     "delivery_days": 2,
+     "order_id": "OD600000",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S082": {
+   "rules": {
+    "entities": {
+     "price_vnd": 99000
+    },
+    "miss": [
+     "payment"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 119000,
+     "competitor_price_vnd": 99000,
+     "min_free_ship_vnd": 500000,
+     "exchange_fee_vnd": 0,
+     "blocker": "can xem them"
+    },
+    "miss": [
+     "payment"
+    ]
+   }
+  },
+  "S082__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 99000
+    },
+    "miss": [
+     "payment"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "competitor_price_vnd": 99000,
+     "price_vnd": 119000,
+     "min_free_ship_vnd": 500000,
+     "blocker": "can hoi vo"
+    },
+    "miss": [
+     "payment"
+    ]
+   }
+  },
+  "S096": {
+   "rules": {
+    "entities": {
+     "price_vnd": 7690000,
+     "payment": "COD",
+     "order_id": "OD600000006",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AP-PRO",
+     "price_vnd": 7690000,
+     "min_free_ship_vnd": 7690000,
+     "address": "66 Trần Phú, phường Phước Ninh, Hải Châu, Đà Nẵng",
+     "payment": "COD",
+     "delivery_days": 1,
+     "order_id": "OD600000006",
+     "restock_date": "2026-10-24",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S096__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 7690000,
+     "payment": "COD",
+     "order_id": "OD600000006",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AP-PRO",
+     "price_vnd": 7690000,
+     "min_free_ship_vnd": 7690000,
+     "address": "66 Trân Phủ, Phương Phượng Ninh, Hải Châu, Đà Nẵng",
+     "payment": "COD",
+     "delivery_days": 2,
+     "order_id": "OD600000006",
+     "restock_date": "2026-10-24",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S100": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-XM-4P",
+     "room_area_m2": 55,
+     "time": "10:00",
+     "date": "2026-10-16"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-XM-4P",
+     "room_area_m2": 55,
+     "in_stock": true,
+     "return_days": 1,
+     "blocker": "can hoi vo",
+     "time": "10:00",
+     "date": "2026-10-16"
+    },
+    "miss": []
+   }
+  },
+  "S100__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-XM-4P",
+     "room_area_m2": 60,
+     "time": "10:00",
+     "date": "2026-10-16"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-XM-4P",
+     "room_area_m2": 60,
+     "in_stock": false,
+     "blocker": "can hoi vo",
+     "time": "10:00",
+     "date": "2026-10-16"
+    },
+    "miss": []
+   }
+  },
+  "S120": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1770000,
+     "payment": "COD",
+     "sku": "SKU-FAN-SEN",
+     "order_id": "OD600028",
+     "date": "2026-10-24"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-FAN-SEN",
+     "total_vnd": 1770000,
+     "exchange_fee_vnd": 0,
+     "in_stock": true,
+     "address": "101 Bạch Đăng, phương Hải Châu 1, Đà Nẵng",
+     "payment": "COD",
+     "order_id": "OD600028",
+     "delivery_days": 2,
+     "price_vnd": 1770000,
+     "date": "2026-10-24"
+    },
+    "miss": []
+   }
+  },
+  "S120__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1770000,
+     "payment": "COD",
+     "order_id": "OD600",
+     "sku": "SKU-FAN-SEN",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-FAN-SEN",
+     "price_vnd": 1770000,
+     "exchange_fee_vnd": 0,
+     "in_stock": true,
+     "address": "101 vạch đẳng Phường Hải Châu 1, Đà Nẵng",
+     "delivery_days": 2,
+     "payment": "COD",
+     "order_id": "OD600",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S124": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-AP-X",
+     "room_area_m2": 25,
+     "price_vnd": 4890000,
+     "payment": "COD"
+    },
+    "miss": [
+     "order_id",
+     "date"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "room_area_m2": 25,
+     "sku": "SKU-AP-X",
+     "price_vnd": 4890000,
+     "in_stock": true,
+     "address": "23 Hoàng Hoa Thám, Ba Đình, Hà Nội",
+     "payment": "COD"
+    },
+    "miss": [
+     "order_id",
+     "date"
+    ]
+   }
+  },
+  "S124__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-AP-X",
+     "room_area_m2": 25,
+     "price_vnd": 4890000,
+     "payment": "COD",
+     "date": "2026-10-20"
+    },
+    "miss": [
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "room_area_m2": 25,
+     "sku": "SKU-AP-X",
+     "price_vnd": 4890000,
+     "delivery_days": 3,
+     "address": "23 Hoàng Hoa Thám, Ba Đình, Hà Nội",
+     "payment": "COD",
+     "total_vnd": 4890000,
+     "date": "2026-10-20"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S128": {
+   "rules": {
+    "entities": {
+     "time": "10:00",
+     "price_vnd": 5990000,
+     "order_id": "OD600000005",
+     "sku": "SKU-WF-RO9",
+     "payment": "COD",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-WF-RO9",
+     "competitor_price_vnd": 5990000,
+     "price_vnd": 5990000,
+     "exchange_fee_vnd": 0,
+     "address": "14 Lê Lợi, phường Phú Hội, thành phố Huế",
+     "order_id": "OD600000005",
+     "total_vnd": 5990000,
+     "payment": "COD",
+     "in_stock": true,
+     "delivery_days": 5,
+     "time": "10:00",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S128__n": {
+   "rules": {
+    "entities": {
+     "time": "10:00",
+     "price_vnd": 5990000,
+     "order_id": "OD600000005",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "sku",
+     "order_id",
+     "payment"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-WF-RO10",
+     "price_vnd": 5990000,
+     "exchange_fee_vnd": 0,
+     "address": "14 Lê Lợi, phường Phú Hội, thành phố Huế",
+     "order_id": "OD600000005",
+     "total_vnd": 5990000,
+     "delivery_days": 5,
+     "payment": "COD",
+     "in_stock": true,
+     "time": "10:00",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   }
+  },
+  "S130": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1740000,
+     "payment": "COD",
+     "order_id": "OD600000",
+     "date": "2026-10-19"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "size": 43,
+     "color": "den",
+     "price_vnd": 1740000,
+     "promo_code": "EZO",
+     "promo_expiry": "2026-10-16",
+     "payment": "COD",
+     "address": "210 Nguyễn Trãi, quận 5, TP.HCM",
+     "sku": "SKU-SN-RUN2",
+     "total_vnd": 1740000,
+     "delivery_days": 3,
+     "order_id": "OD600000",
+     "date": "2026-10-19"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S130__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1740000,
+     "payment": "COD",
+     "order_id": "OD600006",
+     "date": "2026-10-19"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "size": 43,
+     "color": "den",
+     "price_vnd": 1740000,
+     "sku": "SKU-SN-RUN2",
+     "promo_code": "AESA UN2S IOE",
+     "promo_expiry": "2026-10-16",
+     "address": "210 Nguyễn Trãi, quận 5, TP.HCM",
+     "payment": "COD",
+     "order_id": "OD600006",
+     "total_vnd": 1740000,
+     "delivery_days": 3,
+     "date": "2026-10-19"
+    },
+    "miss": []
+   }
+  },
+  "S159": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-WF-UF",
+     "room_area_m2": 10,
+     "price_vnd": 10000000,
+     "time": "03:00"
+    },
+    "miss": [
+     "time"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-WF-UF",
+     "price_vnd": 3290000,
+     "total_vnd": 11920000,
+     "budget_vnd": 10000000,
+     "min_free_ship_vnd": 0,
+     "address": "Bình Thạnh",
+     "room_area_m2": 10,
+     "time": "03:00"
+    },
+    "miss": [
+     "time"
+    ]
+   }
+  },
+  "S159__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-WF-UF",
+     "price_vnd": 3290000
+    },
+    "miss": [
+     "room_area_m2",
+     "time"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-WF-UF",
+     "price_vnd": 3290000,
+     "total_vnd": 11920000,
+     "budget_vnd": 10000000,
+     "address": "Bình Thạnh"
+    },
+    "miss": [
+     "room_area_m2",
+     "time"
+    ]
+   }
+  },
+  "S161": {
+   "rules": {
+    "entities": {
+     "date": "2026-11-11",
+     "price_vnd": 5200000,
+     "time": "10:00"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AP-X",
+     "competitor_price_vnd": 5200000,
+     "promo_expiry": "2026-11-11",
+     "blocker": "cho doi den 11 11",
+     "date": "2026-11-11",
+     "price_vnd": 5200000,
+     "time": "10:00"
+    },
+    "miss": [
+     "sku"
+    ]
+   }
+  },
+  "S161__n": {
+   "rules": {
+    "entities": {
+     "date": "2026-11-11",
+     "price_vnd": 5200000,
+     "time": "10:00"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 5200000,
+     "warranty_months": 24,
+     "promo_expiry": "2026-11-11",
+     "date": "2026-11-11",
+     "time": "10:00"
+    },
+    "miss": [
+     "sku"
+    ]
+   }
+  },
+  "S169": {
+   "rules": {
+    "entities": {
+     "payment": "COD",
+     "price_vnd": 1890000
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "return_days": 7,
+     "exchange_fee_vnd": 0,
+     "total_vnd": 1890000,
+     "payment": "COD",
+     "price_vnd": 1890000
+    },
+    "miss": []
+   }
+  },
+  "S169__n": {
+   "rules": {
+    "entities": {
+     "payment": "COD",
+     "price_vnd": 1890000
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "return_days": 7,
+     "exchange_fee_vnd": 0,
+     "total_vnd": 1890000,
+     "payment": "COD",
+     "price_vnd": 1890000
+    },
+    "miss": []
+   }
+  },
+  "S171": {
+   "rules": {
+    "entities": {
+     "room_area_m2": 15,
+     "price_vnd": 2990000,
+     "payment": "COD",
+     "order_id": "OD600007",
+     "date": "2026-10-21"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-XM-4L",
+     "room_area_m2": 15,
+     "in_stock": true,
+     "price_vnd": 2990000,
+     "min_free_ship_vnd": 2990000,
+     "warranty_months": 24,
+     "address": "21 Kim Mã, Ba Đình, Hà Nội",
+     "payment": "COD",
+     "delivery_days": 2,
+     "order_id": "OD600007",
+     "date": "2026-10-21"
+    },
+    "miss": []
+   }
+  },
+  "S171__n": {
+   "rules": {
+    "entities": {
+     "room_area_m2": 15,
+     "price_vnd": 2990000,
+     "payment": "COD",
+     "order_id": "OD600",
+     "date": "2026-10-21"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-XM-4L",
+     "room_area_m2": 15,
+     "in_stock": true,
+     "price_vnd": 2990000,
+     "warranty_months": 24,
+     "address": "21 Kim Ma, Ba Dinh, Ha Noi",
+     "payment": "COD",
+     "delivery_days": 2,
+     "order_id": "OD600",
+     "date": "2026-10-21"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S175": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-AP-X",
+     "payment": "COD",
+     "price_vnd": 4890000,
+     "order_id": "OD6000001",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AP-X",
+     "price_vnd": 4890000,
+     "promo_code": "MẢNG LỌC THAY THẾ",
+     "min_free_ship_vnd": 2000000,
+     "address": "18 ngõ 66 Yên Lãng, Đống Đa, Hà Nội",
+     "delivery_days": 1,
+     "payment": "COD",
+     "order_id": "OD6000001",
+     "restock_date": "2026-10-22",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S175__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-AP-X",
+     "payment": "COD",
+     "price_vnd": 4890000,
+     "order_id": "OD600001",
+     "date": "2026-10-22"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AP-X",
+     "price_vnd": 4890000,
+     "promo_code": "APX",
+     "address": "18 ngõ 66 Yên Lãng, Lống Đa, Hà Nội",
+     "payment": "COD",
+     "total_vnd": 4890000,
+     "order_id": "OD600001",
+     "delivery_days": 2,
+     "date": "2026-10-22"
+    },
+    "miss": []
+   }
+  },
+  "S179": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1890000,
+     "payment": "COD",
+     "order_id": "OD600010",
+     "date": "2026-10-20"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-STER",
+     "price_vnd": 1890000,
+     "total_vnd": 2468000,
+     "min_free_ship_vnd": 2468000,
+     "address": "12 Hoàng Quốc Việt Cầu giấy, Hà Nội",
+     "payment": "COD",
+     "delivery_days": 1,
+     "restock_date": "2026-10-20",
+     "order_id": "OD600010",
+     "date": "2026-10-20"
+    },
+    "miss": []
+   }
+  },
+  "S179__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1890000,
+     "payment": "COD",
+     "order_id": "OD600010",
+     "date": "2026-10-20"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-STER",
+     "price_vnd": 1890000,
+     "total_vnd": 2468000,
+     "min_free_ship_vnd": 2468000,
+     "address": "12 Hoàng quốc Việt Cầu giấy Hà Nội",
+     "payment": "COD",
+     "delivery_days": 3,
+     "order_id": "OD600010",
+     "date": "2026-10-20"
+    },
+    "miss": []
+   }
+  },
+  "S182": {
+   "rules": {
+    "entities": {
+     "price_vnd": 6890000,
+     "time": "10:00",
+     "date": "2026-10-20"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-WF-RO10",
+     "warranty_months": 36,
+     "price_vnd": 6890000,
+     "min_free_ship_vnd": 0,
+     "delivery_days": 1,
+     "restock_date": "2026-10-20",
+     "time": "10:00",
+     "date": "2026-10-20"
+    },
+    "miss": []
+   }
+  },
+  "S182__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-WF-RO10",
+     "price_vnd": 6890000,
+     "time": "10:00",
+     "date": "2026-10-20"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-WF-RO10",
+     "room_area_m2": 5,
+     "warranty_months": 36,
+     "price_vnd": 6890000,
+     "min_free_ship_vnd": 0,
+     "return_days": 0,
+     "delivery_days": 1,
+     "blocker": "can hoi vo",
+     "restock_date": "2026-10-20",
+     "time": "10:00",
+     "date": "2026-10-20"
+    },
+    "miss": []
+   }
+  },
+  "S192": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-WF-UF",
+     "time": "03:00"
+    },
+    "miss": [
+     "price_vnd",
+     "time"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-WF-UF",
+     "time": "03:00"
+    },
+    "miss": [
+     "price_vnd",
+     "time"
+    ]
+   }
+  },
+  "S192__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-WF-UF",
+     "price_vnd": 3290000,
+     "time": "00:00"
+    },
+    "miss": [
+     "time"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-WF-UF",
+     "price_vnd": 3290000,
+     "warranty_months": 36,
+     "min_free_ship_vnd": 0,
+     "blocker": "can hoi vo",
+     "delivery_days": 1,
+     "time": "00:00"
+    },
+    "miss": [
+     "time"
+    ]
+   }
+  },
+  "S196": {
+   "rules": {
+    "entities": {
+     "price_vnd": 35000,
+     "payment": "COD",
+     "sku": "SKU-MB-MON",
+     "order_id": "OD600001",
+     "date": "2026-10-24"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "address": "42 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa",
+     "payment": "COD",
+     "price_vnd": 490000,
+     "total_vnd": 763000,
+     "delivery_days": 4,
+     "order_id": "OD600001",
+     "sku": "SKU-MB-MON",
+     "date": "2026-10-24"
+    },
+    "miss": []
+   }
+  },
+  "S196__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 35000,
+     "payment": "COD",
+     "sku": "SKU-MB-MON",
+     "order_id": "OD6000001",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-MON",
+     "price_vnd": 490000,
+     "total_vnd": 763000,
+     "bulky_fee_vnd": 35000,
+     "payment": "COD",
+     "address": "42 Trần Phú, phường Lộc Thọ, Nha Trang, Khánh Hòa",
+     "order_id": "OD6000001",
+     "delivery_days": 4,
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S200": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1490000,
+     "payment": "COD",
+     "date": "2026-10-29"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-JK-DWN",
+     "color": "be",
+     "price_vnd": 1490000,
+     "bulky_fee_vnd": 35000,
+     "total_vnd": 1490000,
+     "address": "9 Hùng Vương, phường Phú Nhuận, Huế Thanh Tòa",
+     "payment": "COD",
+     "in_stock": true,
+     "delivery_days": 6,
+     "date": "2026-10-29"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S200__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1490000,
+     "payment": "COD",
+     "date": "2026-10-29"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "color": "be",
+     "price_vnd": 1490000,
+     "bulky_fee_vnd": 35000,
+     "total_vnd": 1490000,
+     "address": "9 Hùng Vương, phường Phú Nhận, Huế Thanh Tòa",
+     "payment": "COD",
+     "delivery_days": 6,
+     "in_stock": true,
+     "sku": "SKU-JK-DWN",
+     "date": "2026-10-29"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S204": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-SS-AX40",
+     "price_vnd": 46490000,
+     "order_id": "OD600004",
+     "date": "2026-10-21"
+    },
+    "miss": [
+     "price_vnd"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-SS-AX40",
+     "price_vnd": 46490000,
+     "total_vnd": 13380000,
+     "in_stock": true,
+     "address": "15 Bạch Đằng, Hải Châu, Đà Nẵng",
+     "payment": "CHUYỂN KHOẢN",
+     "delivery_days": 2,
+     "order_id": "OD600004",
+     "date": "2026-10-21"
+    },
+    "miss": [
+     "price_vnd"
+    ]
+   }
+  },
+  "S204__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-SS-AX40",
+     "price_vnd": 46490000,
+     "order_id": "OD6000004",
+     "date": "2026-10-21"
+    },
+    "miss": [
+     "price_vnd",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "address": "15 Bạch Đăng, Hải Châu, Đà Nẵng",
+     "sku": "SKU-SS-AX40",
+     "price_vnd": 46490000,
+     "total_vnd": 13380000,
+     "in_stock": true,
+     "payment": "CHUYỂN KHOẢN",
+     "delivery_days": 2,
+     "order_id": "OD6000004",
+     "date": "2026-10-21"
+    },
+    "miss": [
+     "price_vnd",
+     "order_id"
+    ]
+   }
+  },
+  "S208": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1890000,
+     "sku": "SKU-MB-BOT",
+     "payment": "COD",
+     "order_id": "OD600010",
+     "date": "2026-10-24"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-BOT",
+     "price_vnd": 1890000,
+     "total_vnd": 3485000,
+     "min_free_ship_vnd": 2000000,
+     "address": "33 Lê Duẩn, Phường Phú Nhuận, Huế",
+     "payment": "COD",
+     "delivery_days": 4,
+     "order_id": "OD600010",
+     "date": "2026-10-24"
+    },
+    "miss": []
+   }
+  },
+  "S208__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1890000,
+     "sku": "SKU-MB-BOT",
+     "payment": "COD",
+     "order_id": "OD600010",
+     "date": "2026-10-24"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-BOT",
+     "price_vnd": 1890000,
+     "total_vnd": 3485000,
+     "min_free_ship_vnd": 2000000,
+     "address": "33 Lê Duận, Phường Phú Nhuận, Huế",
+     "payment": "COD",
+     "delivery_days": 4,
+     "order_id": "OD600010",
+     "date": "2026-10-24"
+    },
+    "miss": []
+   }
+  },
+  "S210": {
+   "rules": {
+    "entities": {
+     "payment": "COD",
+     "price_vnd": 5990000,
+     "order_id": "OD600006",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-WF-RO9",
+     "price_vnd": 5990000,
+     "address": "Sáu Nguyễn Trí Thanh, Đồng Đa, Hà Nội",
+     "payment": "COD",
+     "delivery_days": 1,
+     "min_free_ship_vnd": 2000000,
+     "order_id": "OD600006",
+     "restock_date": "2026-10-22",
+     "date": "2026-10-22"
+    },
+    "miss": []
+   }
+  },
+  "S210__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-WF-RO9",
+     "payment": "COD",
+     "price_vnd": 5990000,
+     "order_id": "OD600006",
+     "date": "2026-10-22"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 5990000,
+     "address": "6 Nguyễn Trí Thanh, Đồng Đa, Hà Nội",
+     "payment": "COD",
+     "delivery_days": 1,
+     "min_free_ship_vnd": 2000000,
+     "order_id": "OD600006",
+     "restock_date": "2026-10-22",
+     "sku": "SKU-WF-RO9",
+     "date": "2026-10-22"
+    },
+    "miss": []
+   }
+  },
+  "S220": {
+   "rules": {
+    "entities": {
+     "price_vnd": 590000,
+     "payment": "COD",
+     "date": "2026-10-20",
+     "order_id": "OD600",
+     "sku": "SKU-FAN-SEN"
+    },
+    "miss": [
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 590000,
+     "sku": "SKU-FAN-SEN",
+     "address": "14 Kim Mã, Ba Đình, Hà Nội",
+     "payment": "COD",
+     "delivery_days": 3,
+     "date": "2026-10-20",
+     "order_id": "OD600"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S220__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 590000,
+     "payment": "COD",
+     "date": "2026-10-20",
+     "sku": "SKU-FAN-SEN"
+    },
+    "miss": [
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-FAN-SEN",
+     "price_vnd": 590000,
+     "bulky_fee_vnd": 25000,
+     "address": "14 Kim Ma, Ba Dinh, Ha Noi",
+     "payment": "COD",
+     "delivery_days": 3,
+     "restock_date": "2026-10-20",
+     "date": "2026-10-20"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S224": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1990000,
+     "payment": "COD",
+     "order_id": "OD600004",
+     "date": "2026-10-27"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-SN-RUN2",
+     "color": "den",
+     "size": 41,
+     "competitor_price_vnd": 1990000,
+     "price_vnd": 1990000,
+     "exchange_fee_vnd": 0,
+     "return_days": 7,
+     "bulky_fee_vnd": 25000,
+     "total_vnd": 2015000,
+     "address": "50 láng hạ, Đông Đa",
+     "payment": "COD",
+     "delivery_days": 6,
+     "order_id": "OD600004",
+     "date": "2026-10-27"
+    },
+    "miss": [
+     "sku"
+    ]
+   }
+  },
+  "S224__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1990000,
+     "payment": "COD",
+     "order_id": "OD600004",
+     "date": "2026-10-27"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-SN-RUN2",
+     "color": "den",
+     "size": 41,
+     "competitor_price_vnd": 1990000,
+     "price_vnd": 1990000,
+     "exchange_fee_vnd": 0,
+     "return_days": 7,
+     "bulky_fee_vnd": 25000,
+     "total_vnd": 2015000,
+     "address": "50 láng hạ",
+     "payment": "COD",
+     "delivery_days": 6,
+     "order_id": "OD600004",
+     "date": "2026-10-27"
+    },
+    "miss": [
+     "sku"
+    ]
+   }
+  },
+  "S228": {
+   "rules": {
+    "entities": {
+     "price_vnd": 4990000,
+     "order_id": "OD600",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-CAR",
+     "price_vnd": 4990000,
+     "address": "101 Nguyễn Văn Trỗi, phường 12 Phú Nhuận, TP.HCM",
+     "payment": "CHUYỂN KHOẢN",
+     "delivery_days": 1,
+     "restock_date": "2026-10-22",
+     "order_id": "OD600",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S228__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 4990000,
+     "order_id": "OD600012",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-CAR",
+     "in_stock": true,
+     "price_vnd": 4990000,
+     "min_free_ship_vnd": 0,
+     "address": "101 Nguyễn Văn Trỗi, phường 12, Phú Nhuận, TP.HCM",
+     "payment": "CHUYỂN KHOẢN",
+     "delivery_days": 1,
+     "order_id": "OD600012",
+     "restock_date": "2026-10-22",
+     "date": "2026-10-22"
+    },
+    "miss": []
+   }
+  },
+  "S230": {
+   "rules": {
+    "entities": {
+     "price_vnd": 4790000,
+     "payment": "COD",
+     "order_id": "OD6000007",
+     "date": "2026-10-21"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-PUMP1",
+     "total_vnd": 4790000,
+     "address": "25 Nguyễn Thị Minh Khai, phường Bến Nghé, quận 1, TP.HCM",
+     "payment": "COD",
+     "delivery_days": 1,
+     "order_id": "OD6000007",
+     "restock_date": "2026-10-21",
+     "price_vnd": 4790000,
+     "date": "2026-10-21"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S230__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 4790000,
+     "payment": "COD",
+     "order_id": "OD600007",
+     "date": "2026-10-21"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-PUMP1",
+     "total_vnd": 4790000,
+     "address": "25 Nguyễn Thị Minh Khai, phường Bến Nghé, quận 1, TP.HCM",
+     "payment": "COD",
+     "delivery_days": 2,
+     "order_id": "OD600007",
+     "restock_date": "2026-10-21",
+     "price_vnd": 4790000,
+     "date": "2026-10-21"
+    },
+    "miss": []
+   }
+  },
+  "S234": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-AP-X",
+     "price_vnd": 690000,
+     "order_id": "OD600013",
+     "date": "2026-10-24"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AP-X",
+     "price_vnd": 690000,
+     "bulky_fee_vnd": 35000,
+     "address": "8 chân hưng đạo, phường phú hội, Huế",
+     "delivery_days": 2,
+     "order_id": "OD600013",
+     "restock_date": "2026-10-24",
+     "payment": "COD",
+     "in_stock": true,
+     "date": "2026-10-24"
+    },
+    "miss": []
+   }
+  },
+  "S234__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 690000,
+     "order_id": "OD600000",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AP-X",
+     "price_vnd": 690000,
+     "bulky_fee_vnd": 35000,
+     "payment": "COD",
+     "address": "Giáo tạm chân hướng đạo, khương phụ hội",
+     "delivery_days": 2,
+     "order_id": "OD600000",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S238": {
+   "rules": {
+    "entities": {
+     "price_vnd": 4290000,
+     "payment": "COD",
+     "order_id": "OD600011",
+     "date": "2026-10-21"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-PUMP2",
+     "price_vnd": 4290000,
+     "in_stock": true,
+     "address": "30 Phan Đăng Lưu, phường 3, Bình Thạnh, TP.HCM",
+     "payment": "COD",
+     "delivery_days": 1,
+     "min_free_ship_vnd": 2000000,
+     "order_id": "OD600011",
+     "restock_date": "2026-10-21",
+     "date": "2026-10-21"
+    },
+    "miss": [
+     "sku"
+    ]
+   }
+  },
+  "S238__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 4290000,
+     "payment": "COD",
+     "order_id": "OD600011",
+     "date": "2026-10-21"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "in_stock": true,
+     "price_vnd": 4290000,
+     "exchange_fee_vnd": 0,
+     "address": "30 Phan Đăng Lưu, phường 3, Bình Thạnh, TP.HCM",
+     "payment": "COD",
+     "delivery_days": 1,
+     "total_vnd": 4290000,
+     "order_id": "OD600011",
+     "sku": "SKU-MB-PUMP1",
+     "date": "2026-10-21"
+    },
+    "miss": []
+   }
+  },
+  "S241": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1740000,
+     "time": "00:00"
+    },
+    "miss": [
+     "sku",
+     "time"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-SN-RUN2",
+     "size": 43,
+     "color": "xam",
+     "price_vnd": 1740000,
+     "promo_code": "GIAM 10%",
+     "blocker": "khong ap dung uu dai size 43",
+     "return_days": 7,
+     "time": "00:00"
+    },
+    "miss": [
+     "time"
+    ]
+   }
+  },
+  "S241__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1740000,
+     "time": "00:00"
+    },
+    "miss": [
+     "sku",
+     "time"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-SN-RUN2",
+     "size": 43,
+     "color": "xam",
+     "price_vnd": 1740000,
+     "promo_code": "GIAM 10%",
+     "blocker": "khong ap dung giam gia size 43",
+     "return_days": 7,
+     "time": "00:00"
+    },
+    "miss": [
+     "time"
+    ]
+   }
+  },
+  "S261": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1890000,
+     "payment": "COD",
+     "order_id": "OD600",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-STER",
+     "in_stock": true,
+     "price_vnd": 1890000,
+     "min_free_ship_vnd": 0,
+     "warranty_months": 12,
+     "total_vnd": 1890000,
+     "address": "8 Ông Ích Khiêm, Thanh Khê, Đà Nẵng",
+     "payment": "COD",
+     "delivery_days": 2,
+     "order_id": "OD600",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S261__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1890000,
+     "payment": "COD",
+     "order_id": "OD60000013",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 1890000,
+     "warranty_months": 12,
+     "min_free_ship_vnd": 1890000,
+     "address": "8 ông Hích Khiêm, Thanh Khê, Đà Nẵng",
+     "payment": "COD",
+     "delivery_days": 1,
+     "order_id": "OD60000013",
+     "restock_date": "2026-10-24",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   }
+  },
+  "S265": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1490000,
+     "payment": "COD",
+     "date": "2026-10-27",
+     "order_id": "OD600001"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-JK-DWN",
+     "color": "den",
+     "price_vnd": 1490000,
+     "bulky_fee_vnd": 25000,
+     "total_vnd": 1490000,
+     "address": "41 Nguyễn Trãi, phường 7, quận 5, TP.HCM",
+     "payment": "COD",
+     "delivery_days": 4,
+     "order_id": "OD600001",
+     "date": "2026-10-27"
+    },
+    "miss": []
+   }
+  },
+  "S265__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 1490000,
+     "payment": "COD",
+     "date": "2026-10-27",
+     "order_id": "OD600001"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-JK-DWN",
+     "color": "den",
+     "price_vnd": 1490000,
+     "bulky_fee_vnd": 25000,
+     "total_vnd": 1515000,
+     "address": "41 Nguyễn Trãi, phường 7, quận 5, TP.HCM",
+     "payment": "COD",
+     "delivery_days": 4,
+     "order_id": "OD600001",
+     "date": "2026-10-27"
+    },
+    "miss": []
+   }
+  },
+  "S269": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-AF-6L",
+     "price_vnd": 3990000,
+     "payment": "COD",
+     "order_id": "OD600000003",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AF-6L",
+     "price_vnd": 3990000,
+     "warranty_months": 12,
+     "total_vnd": 3990000,
+     "address": "18 Hùng Vương, Phương Phủ Nhuận, Huế",
+     "payment": "COD",
+     "delivery_days": 4,
+     "order_id": "OD600000003",
+     "restock_date": "2026-10-24",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S269__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-AF-6L",
+     "price_vnd": 3990000,
+     "payment": "COD",
+     "order_id": "OD600000",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AF-6L",
+     "price_vnd": 3990000,
+     "warranty_months": 12,
+     "address": "18 Hùng Vương, Phường Phụ Nhuận, Huệ",
+     "payment": "COD",
+     "delivery_days": 4,
+     "total_vnd": 3990000,
+     "order_id": "OD600000",
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S271": {
+   "rules": {
+    "entities": {
+     "room_area_m2": 30,
+     "sku": "SKU-AP-X",
+     "price_vnd": 5200000,
+     "payment": "COD",
+     "order_id": "OD600004",
+     "date": "2026-10-22"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "room_area_m2": 30,
+     "sku": "SKU-AP-X",
+     "in_stock": false,
+     "price_vnd": 5200000,
+     "warranty_months": 24,
+     "promo_code": "TẶNG KÈM HÀNG LỌC",
+     "address": "22 lê lợi, phường Bến Thành, quận 1, TP.HCM",
+     "payment": "COD",
+     "delivery_days": 2,
+     "order_id": "OD600004",
+     "restock_date": "2026-10-22",
+     "date": "2026-10-22"
+    },
+    "miss": []
+   }
+  },
+  "S271__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-AP-X",
+     "room_area_m2": 30,
+     "price_vnd": 5200000,
+     "payment": "COD",
+     "order_id": "OD600000",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "room_area_m2": 30,
+     "sku": "SKU-AP-X",
+     "price_vnd": 5200000,
+     "warranty_months": 24,
+     "in_stock": true,
+     "address": "22 Lê Lợi, phường Vén Thành, quận 1, TP.HCM",
+     "payment": "COD",
+     "delivery_days": 2,
+     "order_id": "OD600000",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S275": {
+   "rules": {
+    "entities": {
+     "date": "2026-10-24",
+     "price_vnd": 1521000,
+     "payment": "COD",
+     "order_id": "OD600006"
+    },
+    "miss": [
+     "sku"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-SN-RUN2",
+     "size_old": 40,
+     "size_new": 41,
+     "color": "den",
+     "in_stock": false,
+     "restock_date": "2026-10-24",
+     "price_vnd": 1521000,
+     "address": "12 Trần Phú, Hà Đông, Hà Nội",
+     "payment": "COD",
+     "delivery_days": 2,
+     "order_id": "OD600006",
+     "total_vnd": 1521000,
+     "date": "2026-10-24"
+    },
+    "miss": []
+   }
+  },
+  "S275__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-SN-RUN2",
+     "date": "2026-10-24",
+     "price_vnd": 1521000,
+     "payment": "COD",
+     "order_id": "OD600000006"
+    },
+    "miss": [
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-SN-RUN2",
+     "size_new": 41,
+     "color": "den",
+     "in_stock": false,
+     "price_vnd": 1521000,
+     "address": "12 Trần Phú, Hà Đông, Hà Nội",
+     "payment": "COD",
+     "delivery_days": 2,
+     "order_id": "OD600000006",
+     "total_vnd": 1521000,
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S279": {
+   "rules": {
+    "entities": {
+     "price_vnd": 5200000,
+     "sku": "SKU-AP-Y",
+     "payment": "COD",
+     "date": "2026-10-27",
+     "order_id": "OD600002"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AP-Y",
+     "price_vnd": 5200000,
+     "warranty_months": 24,
+     "return_days": 7,
+     "exchange_fee_vnd": 0,
+     "address": "7 kim mã Ba Đình Hà Nội",
+     "payment": "COD",
+     "delivery_days": 3,
+     "order_id": "OD600002",
+     "blocker": "so sanh gia",
+     "date": "2026-10-27"
+    },
+    "miss": []
+   }
+  },
+  "S279__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 5200000,
+     "payment": "COD",
+     "date": "2026-10-27",
+     "order_id": "OD6000002"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 5200000,
+     "warranty_months": 24,
+     "return_days": 7,
+     "exchange_fee_vnd": 0,
+     "in_stock": false,
+     "address": "7 kim mã Bà Đình, Hà Nội",
+     "payment": "COD",
+     "delivery_days": 3,
+     "order_id": "OD6000002",
+     "blocker": "so sanh gia",
+     "date": "2026-10-27"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   }
+  },
+  "S282": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-SS-AX40",
+     "room_area_m2": 40,
+     "time": "03:00"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-SS-AX40",
+     "room_area_m2": 40,
+     "in_stock": false,
+     "blocker": "can hoi vo",
+     "time": "03:00"
+    },
+    "miss": []
+   }
+  },
+  "S282__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-SS-AX40",
+     "room_area_m2": 40
+    },
+    "miss": [
+     "time"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-SS-AX40",
+     "room_area_m2": 40,
+     "blocker": "chua co thong tin phat ozone va chung nhan an toan",
+     "delivery_days": 1
+    },
+    "miss": [
+     "time"
+    ]
+   }
+  },
+  "S286": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-MB-PUMP2",
+     "time": "10:00"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-PUMP2",
+     "blocker": "can hoi ve sac du phong",
+     "time": "10:00"
+    },
+    "miss": []
+   }
+  },
+  "S286__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-MB-PUMP2",
+     "time": "10:00"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-PUMP2",
+     "blocker": "can hoi vo",
+     "time": "10:00"
+    },
+    "miss": []
+   }
+  },
+  "S292": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-AP-X",
+     "room_area_m2": 12,
+     "price_vnd": 4890000,
+     "time": "23:00"
+    },
+    "miss": [
+     "time"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "room_area_m2": 12,
+     "sku": "SKU-AP-X",
+     "price_vnd": 4890000,
+     "warranty_months": 24,
+     "min_free_ship_vnd": 0,
+     "blocker": "can hoi vo",
+     "time": "23:00"
+    },
+    "miss": [
+     "time"
+    ]
+   }
+  },
+  "S292__n": {
+   "rules": {
+    "entities": {
+     "price_vnd": 4890000,
+     "time": "03:00"
+    },
+    "miss": [
+     "sku",
+     "room_area_m2",
+     "time"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 4890000,
+     "warranty_months": 24,
+     "min_free_ship_vnd": 0,
+     "blocker": "can hoi vo",
+     "time": "03:00"
+    },
+    "miss": [
+     "sku",
+     "room_area_m2",
+     "time"
+    ]
+   }
+  },
+  "S296": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-XM-4P",
+     "price_vnd": 5490000,
+     "payment": "COD",
+     "date": "2026-10-24",
+     "order_id": "OD600000007"
+    },
+    "miss": [
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 5490000,
+     "sku": "SKU-XM-4P",
+     "promo_code": "MANG LOC",
+     "min_free_ship_vnd": 0,
+     "address": "2 láng hạ, bà đình Hà Nội",
+     "payment": "COD",
+     "delivery_days": 1,
+     "order_id": "OD600000007",
+     "total_vnd": 5490000,
+     "date": "2026-10-24"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S296__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-XM-4P",
+     "price_vnd": 5490000,
+     "payment": "COD",
+     "date": "2026-10-24",
+     "order_id": "OD600"
+    },
+    "miss": [
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 5490000,
+     "sku": "SKU-XM-4P",
+     "promo_code": "TẶNG KÈ MĂNG LỌC VÀ MIỄN PHÍ VẬN CHUYỂN",
+     "payment": "COD",
+     "address": "2 láng hạ, Ba Đình, Hà Nội",
+     "delivery_days": 2,
+     "total_vnd": 5490000,
+     "date": "2026-10-24",
+     "order_id": "OD600"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S304": {
+   "rules": {
+    "entities": {
+     "time": "00:00",
+     "price_vnd": 5200000,
+     "payment": "COD",
+     "order_id": "OD600000005",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-AP-Y",
+     "price_vnd": 5200000,
+     "in_stock": true,
+     "total_vnd": 5200000,
+     "address": "6 Lê Hồng Phong, Phường Phước Ninh, Hải Châu, Đà Nẵng",
+     "payment": "COD",
+     "delivery_days": 1,
+     "order_id": "OD600000005",
+     "time": "00:00",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "order_id"
+    ]
+   }
+  },
+  "S304__n": {
+   "rules": {
+    "entities": {
+     "time": "00:00",
+     "price_vnd": 5200000,
+     "payment": "COD",
+     "order_id": "OD600000000",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   },
+   "llm": {
+    "entities": {
+     "price_vnd": 5200000,
+     "sku": "SKU-AP-X",
+     "promo_code": "NONE",
+     "min_free_ship_vnd": 0,
+     "address": "6 Lê Hồng Phong, Phường Phước Minh, Hải Châu, Đà Nẵng",
+     "payment": "COD",
+     "delivery_days": 2,
+     "order_id": "OD600000000",
+     "time": "00:00",
+     "date": "2026-10-22"
+    },
+    "miss": [
+     "sku",
+     "order_id"
+    ]
+   }
+  },
+  "S308": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-MB-MON",
+     "price_vnd": 490000,
+     "payment": "COD",
+     "order_id": "OD600006",
+     "date": "2026-10-22",
+     "time": "08:00"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-MON",
+     "price_vnd": 490000,
+     "total_vnd": 515000,
+     "bulky_fee_vnd": 25000,
+     "address": "3 Phố Huế, Hai Bà Trưng, Hà Nội",
+     "payment": "COD",
+     "order_id": "OD600006",
+     "delivery_days": 2,
+     "return_days": 1,
+     "blocker": "can goi lai lam ro phi giao",
+     "date": "2026-10-22",
+     "time": "08:00"
+    },
+    "miss": []
+   }
+  },
+  "S308__n": {
+   "rules": {
+    "entities": {
+     "sku": "SKU-MB-MON",
+     "price_vnd": 490000,
+     "payment": "COD",
+     "order_id": "OD600006",
+     "date": "2026-10-22",
+     "time": "08:00"
+    },
+    "miss": []
+   },
+   "llm": {
+    "entities": {
+     "sku": "SKU-MB-MON",
+     "price_vnd": 490000,
+     "bulky_fee_vnd": 25000,
+     "total_vnd": 515000,
+     "order_id": "OD600006",
+     "address": "3 phố Huế, 2 bà Trưng, Hà Nội",
+     "payment": "COD",
+     "delivery_days": 2,
+     "date": "2026-10-22",
+     "time": "08:00"
+    },
+    "miss": []
+   }
+  }
+ },
+ "summary": {
+  "rules": {
+   "all": [
+    296,
+    388
+   ],
+   "money_phone": [
+    77,
+    82
+   ],
+   "keys": {
+    "price_vnd": [
+     77,
+     82
+    ],
+    "payment": [
+     45,
+     48
+    ],
+    "sku": [
+     44,
+     84
+    ],
+    "order_id": [
+     30,
+     62
+    ],
+    "date": [
+     71,
+     72
+    ],
+    "time": [
+     17,
+     26
+    ],
+    "room_area_m2": [
+     12,
+     14
+    ]
+   }
+  },
+  "llm": {
+   "all": [
+    324,
+    388
+   ],
+   "money_phone": [
+    77,
+    82
+   ],
+   "keys": {
+    "price_vnd": [
+     77,
+     82
+    ],
+    "payment": [
+     46,
+     48
+    ],
+    "sku": [
+     71,
+     84
+    ],
+    "order_id": [
+     30,
+     62
+    ],
+    "date": [
+     71,
+     72
+    ],
+    "time": [
+     17,
+     26
+    ],
+    "room_area_m2": [
+     12,
+     14
+    ]
+   }
+  }
+ }
+}

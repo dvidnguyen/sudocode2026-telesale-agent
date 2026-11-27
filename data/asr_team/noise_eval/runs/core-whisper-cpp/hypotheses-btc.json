@@ -1,0 +1,63 @@
+{
+ "D01": {
+  "text": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ? Alo, chị muốn hỏi máy lọc không khí cho phòng ngủ, phòng chị khoảng hai mươi lăm mét vuông. Dạ phòng hai mươi lăm mét thì bên em có hai mẫu phù hợp là EPX và EPI ạ, nhà mình có bé nhỏ không chị? Có, nhà chị có bé hai tuổi, ngân sách tầm năm triệu thôi em. Dạ vậy em gợi ý mẫu EPI có khóa trẻ em, giá năm triệu hai trăm nghìn, đang có khuyến mãi tặng một mảng lọc đến hết ngày hai mươi hai tháng mười. Hơi vượt ngân sách chị chút, còn mẫu X thì bao nhiêu? Dạ mẫu X là bốn triệu tám trăm chín mươi nghìn, cũng được tặng mảng lọc nhưng không có khóa trẻ em chị ạ. Ừ để chị hỏi ông xã rồi gọi lại em nhé. Dạ vâng, em ghi nhận, mai hoặc ngày kia em gọi lại chị được không ạ? Ừ chiều mai gọi chị, số này luôn nhé.",
+  "entities": {
+   "room_area_m2": 25,
+   "sku": "SKU-AP-X",
+   "price_vnd": 5000000,
+   "date": "2026-10-22"
+  }
+ },
+ "D01__n": {
+  "text": "Dạ shop BTC xin nghe, em có thể giúp gì cho mình ạ? Alo, chị muốn hỏi máy lọc không phí cho phòng ngủ, phòng chị khoảng hai mươi lăm mét vuông. Dạ phòng hai mươi lăm mét thì bên em có hai mẫu phù hợp là EPAX và EPAY ạ, nhà mình có bé nhỏ không chị? Có, nhà chị có bé hai tuổi, ngân sách tầm năm triệu thôi em. Dạ vậy em gợi ý mẫu EPAY có khóa trẻ em, giá năm triệu hai trăm nghìn, đang có khuyến mãi tặng một mảng lọc đến hết ngày hai mươi hai tháng mười. Hơi vượt ngân sách chị chút, còn mẫu X thì bao nhiêu? Dạ mẫu X là bốn triệu tám trăm chín mươi nghìn, cũng được tặng mảng lọc nhưng không có khóa trẻ em chị ạ. Ừ để chị hỏi ông xã rồi gọi lại em nhé. Dạ vâng, em ghi nhận, mai hoặc ngày kia em gọi lại chị được không ạ? Ừ chiều mai gọi chị, số này luôn nhé.",
+  "entities": {
+   "room_area_m2": 25,
+   "price_vnd": 5000000,
+   "date": "2026-10-22"
+  }
+ },
+ "D02": {
+  "text": "Alo, hôm trước chị có gọi hỏi máy lọc không khí bên em đó. Dạ em chào chị. Hôm mười lăm bên em có tư vấn trị mẫu EPE cho phòng ngủ hai mươi lăm mét, giá năm triệu hai trăm nghìn. Chị đã trao đổi với anh nhà chưa ạ? Rồi, ông xã chị đồng ý rồi. Giá vẫn vậy đúng không em? Già vẫn năm triệu hai trăm nghìn, còn tặng mạng lọc. Giao nội thành một đến hai ngày làm việc à? Ừ lên đơn cho chị đi, giao về địa chỉ cũ, thanh toán khi nhận hàng. Dạ em xác nhận lại, một máy EPE năm triệu hai trăm nghìn, giao về số mười hai ngõ ba mươi tám phố Hoàng Cầu, quận Đống Đa, thành toán cê ô đê, đúng không ạ? Đúng rồi em. Già má đơn của chị là ô đê ba trăm mười hai nghìn bốn trăm năm mươi sáu, em cảm ơn chị ạ.",
+  "entities": {
+   "sku": "SKU-AP-Y",
+   "price_vnd": 5200000,
+   "payment": "COD",
+   "order_id": "OD312456"
+  }
+ },
+ "D02__n": {
+  "text": "Alo, hôm trước chị có gọi hỏi máy lọc không khí bên em đó. Dạ em chào chị. Hôm mười lăm bên em có tư vấn trị mẫu EPE cho phòng ngủ hai mươi lăm mét, giá năm triệu hai trăm nghìn. Chị đã cao đổi với anh nhà chưa ạ? Rồi ông xã chị đồng ý rồi, giá vẫn vậy đúng không em? Già vẫn năm triệu hai trăm nghìn, còn tặng mạng lọc, giao nội thành một đến hai ngày làm việc à? Ừ lên đơn cho chị đi, giao về địa chỉ cũ, thanh toán khi mệnh hàng. Dạ em xác nhận lại, một máy EPE năm triệu hai trăm nghìn, giao về số mười hai ngõ ba mươi tám phố Hoàng Cầu, quận Đống Đa, thành toán cê ô đê, đúng không ạ? Đúng rồi em. Dạ má đơn của chị là ô đê ba trăm mười hai nghìn bốn trăm năm mươi sáu, em cảm ơn chị ạ.",
+  "entities": {
+   "sku": "SKU-AP-Y",
+   "price_vnd": 5200000,
+   "payment": "COD",
+   "order_id": "OD312456"
+  }
+ },
+ "D03": {
+  "text": "Em ơi mày lọc lược carofi chín lõi bên em giá bao nhiêu? Giá máy carofi chín lõi bên em giá năm triệu chín trăm chín mươi nghìn, bảo hành ba mươi sáu tháng ạ. Bên kia ăn thầy bảng có năm triệu bảy thôi, sao bên em đắt hơn? Giá bên em bảo hành ba năm thân máy, do lóc tận nơi và đổi trả trong bảy ngày ạ. Em không so được giá bên khác nhưng giá bên em là giá nghiêm yết chính hãng. Thầy lóc đắt có mất phí không? Giá đơn từ hai triệu được miễn phí vận chuyển. Hàng công kình ngoài nội thành phụ thu ba mươi nghìn thôi ạ. Để anh cấn nhắc thêm, rồi bảo lại. Dạ vâng, số của anh là không chín một bảy hai hai ba bốn năm sáu đúng không ạ? Em lưu lại để gọi lại anh. Đúng rồi.",
+  "entities": {
+   "price_vnd": 5990000,
+   "phone": "0917223456"
+  }
+ },
+ "D03__n": {
+  "text": "Thầy ơi mày lọc nửa caro phi chín lõi bên em giả bao nhiêu? Giả máy caro phi chín lõi bên em giá năm triệu chín trăm chín mươi nghìn, bảo hành ba mươi sáu tháng ạ. Bên kia anh thầy bảng có năm triệu bảy thôi, sao bên em đắt hơn? Giả bên em bảo hành ba năm thân máy, do lóc tận nơi và đổi trả trong bảy ngày ạ. Em không so được giá bên khác, nhưng giá bên em là giá nghiêm yết chính hãng. Thầy lóc đắt có mất phỉ không? Giả đơn từ hai triệu được miễn phí vận chuyển. Hàng công kề ngoài nội thành phụ thu ba mươi nghìn thôi ạ. Để anh cân nhắc thêm, rồi bảo lại. Dạ vâng, số của anh là không chín một bảy hai hai ba bốn năm sáu đúng không ạ? Em lưu lại để gọi lại anh. Đúng rồi.",
+  "entities": {
+   "price_vnd": 5990000,
+   "phone": "0917223456"
+  }
+ },
+ "D04": {
+  "text": "Alo, chị mới nhận giày hôm qua mà size bốn mươi hơi chật em ạ. Dạ em, chào chị. Em thấy đơn ô đê năm trăm hai mươi mốt nghìn ba trăm ba mươi tám giày rung light hai Pro size bốn mươi màu đen. Chị muốn đổi lên size bốn mươi mốt ạ. Ừ, đổi lên bốn mươi mốt, có mất phí gì không? Dạ đổi size, lần đầu bên em miễn phí hoàn toàn. Sắp chiều phí ship hai chiều à. Em kiểm tra tồn kho size bốn mươi mốt màu đen chị chờ em chút. Ừ. Dạ còn hàng ạ. Bên vận chuyển sẽ qua lấy đôi cũ trong một đến hai ngày làm việc và giao đôi mới. Chị giữ nguyên hộp và tem giúp em nhé. ok em, cảm ơn em nhé.",
+  "entities": {
+   "order_id": "OD521338"
+  }
+ },
+ "D04__n": {
+  "text": "Alo, chị mới nhận giấy hôm qua mà size bốn mươi hơi chật em ạ. Dạ em, chào chị. Em thấy đơn ô đê năm trăm hai mươi mốt nghìn ba trăm ba mươi tám giày rung light hai Pro size bốn mươi màu đen. Chị muốn đổi lên size bốn mươi mốt ạ. Ừ, đổi lên bốn mươi mốt có mất phí gì không? Dạ đổi size, lần đầu bên em miễn phí hoàn toàn. Sắp chịu phí ship hai chiều à. Em kiểm tra tồn kho size bốn mươi mốt màu đen chị chờ em chút. Ừ. Dạ còn hàng ạ. Bên vận chuyển sẽ qua lấy đôi cũ trong một đến hai ngày làm việc và giao đôi mới. Chị giữ nguyên hộp và tem giúp em nhé. ok em, cảm ơn em nhé.",
+  "entities": {
+   "order_id": "OD521338"
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "config": {
+  "backend": "whisper_cpp",
+  "model_name": "whisper-large-v3-turbo",
+  "language": "vi",
+  "device": "auto",
+  "compute_type": "float16",
+  "beam_size": 1,
+  "vad_filter": false,
+  "cpp_url": "http://127.0.0.1:8012",
+  "cpp_audio_ctx": 0,
+  "chunk_length_s": 30.0,
+  "stride_length_s": 4.0,
+  "max_new_tokens": 0,
+  "sample_rate": 16000,
+  "max_duration_seconds": 3600.0,
+  "max_file_size_bytes": 104857600,
+  "prompt_enabled": false,
+  "prompt_strategy": "domain_aware",
+  "custom_prompt": "",
+  "max_prompt_terms": 30,
+  "max_prompt_tokens": 100,
+  "include_brands": true,
+  "include_products": true,
+  "include_technical_terms": true,
+  "condition_on_previous_text": true
+ },
+ "prompt": "",
+ "device": "",
+ "core_asr_commit": "022fd57",
+ "segmentation": "whole file"
+}

@@ -1,0 +1,186 @@
+{
+ "as_is": {
+  "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+  "WER": 10.4,
+  "CER": 5.2,
+  "entity_accuracy": 34.5,
+  "n_entities": 29,
+  "entity_accuracy_per_turn": null,
+  "n_entities_per_turn": 0,
+  "diarization_turn_accuracy": null,
+  "n_dialogues": 4,
+  "wer_noisy": 10.8,
+  "wer_clean": 10.1,
+  "per_dialogue": {
+   "D01": {
+    "wer": 9.7,
+    "cer": 4.6,
+    "noisy": false
+   },
+   "D02": {
+    "wer": 10.8,
+    "cer": 5.9,
+    "noisy": true
+   },
+   "D03": {
+    "wer": 12.7,
+    "cer": 6.0,
+    "noisy": false
+   },
+   "D04": {
+    "wer": 8.0,
+    "cer": 4.5,
+    "noisy": false
+   }
+  }
+ },
+ "canon": {
+  "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+  "WER": 10.4,
+  "CER": 5.2,
+  "entity_accuracy": 34.5,
+  "n_entities": 29,
+  "entity_accuracy_per_turn": null,
+  "n_entities_per_turn": 0,
+  "diarization_turn_accuracy": null,
+  "n_dialogues": 4,
+  "wer_noisy": 10.8,
+  "wer_clean": 10.1,
+  "per_dialogue": {
+   "D01": {
+    "wer": 9.7,
+    "cer": 4.6,
+    "noisy": false
+   },
+   "D02": {
+    "wer": 10.8,
+    "cer": 5.9,
+    "noisy": true
+   },
+   "D03": {
+    "wer": 12.7,
+    "cer": 6.0,
+    "noisy": false
+   },
+   "D04": {
+    "wer": 8.0,
+    "cer": 4.5,
+    "noisy": false
+   }
+  }
+ },
+ "entities": {
+  "D01": {
+   "btc": {
+    "room_area_m2": 25,
+    "has_children": true,
+    "budget_vnd": 5000000,
+    "sku": [
+     "SKU-AP-Y",
+     "SKU-AP-X"
+    ],
+    "price_vnd": [
+     5200000,
+     4890000
+    ],
+    "promo_expiry": "2026-10-22",
+    "blocker": "can hoi chong"
+   },
+   "heard": {
+    "room_area_m2": [
+     25
+    ],
+    "sku": [
+     "SKU-AP-X",
+     "SKU-AP-Y"
+    ],
+    "price_vnd": [
+     5000000,
+     5200000,
+     4890000
+    ],
+    "date": [
+     "2026-10-22"
+    ]
+   }
+  },
+  "D02": {
+   "btc": {
+    "sku": "SKU-AP-Y",
+    "price_vnd": 5200000,
+    "room_area_m2": 25,
+    "delivery_days": 2,
+    "payment": "COD",
+    "order_id": "OD312456"
+   },
+   "heard": {
+    "sku": [
+     "SKU-AP-Y"
+    ],
+    "price_vnd": [
+     5200000
+    ],
+    "payment": [
+     "COD"
+    ],
+    "order_id": [
+     "OD312456"
+    ]
+   }
+  },
+  "D03": {
+   "btc": {
+    "sku": "SKU-WF-RO9",
+    "price_vnd": 5990000,
+    "warranty_months": 36,
+    "competitor_price_vnd": 5700000,
+    "return_days": 7,
+    "min_free_ship_vnd": 2000000,
+    "bulky_fee_vnd": 30000,
+    "blocker": "so sanh gia",
+    "phone": "0917223456"
+   },
+   "heard": {
+    "sku": [
+     "SKU-WF-RO9"
+    ],
+    "price_vnd": [
+     5990000,
+     2000000,
+     30000
+    ],
+    "phone": [
+     "0917223456"
+    ]
+   }
+  },
+  "D04": {
+   "btc": {
+    "size_old": 40,
+    "order_id": "OD521338",
+    "sku": "SKU-SN-RUN2",
+    "color": "den",
+    "size_new": 41,
+    "exchange_fee_vnd": 0,
+    "in_stock": true
+   },
+   "heard": {
+    "order_id": [
+     "OD521338"
+    ]
+   }
+  }
+ },
+ "raw": {
+  "D01": "Dạ shop BTC xin nghe. Em có thể giúp gì cho mình hả? Alo, chị muốn hỏi máy lọc không khí cho phòng ngủ. Phòng chị khoảng 25m2. Dạ phòng 25m thì bên em có 2 mẫu phù hợp là EPX và EPI ạ. Nhà mình có bé nhỏ không chị? Có, nhà chị có bé 2 tuổi, ngân sách tầm 5 triệu thôi em Dạ vậy em gợi ý mẫu APE có khóa trẻ em giá 5 triệu 200 nghìn, đang có khuyến mãi tặng một mảng lọc đến hết ngày 22 tháng 10 ạ. Hơi vượt ngân sách trị chút, còn mẫu ích thì bao nhiêu Giả mẫu ích là 4 triệu 890 nghìn, cũng được tặng màng lọc nhưng không có khóa trẻ em chị ạ. Ừ để chị hỏi ông xã rồi gọi lại em nhé Dạ vâng, em ghi nhận. Mai hoặc ngày kia em gọi lại chị được không ạ? Ừ, chiều mai gọi chị, số này luôn nhé.",
+  "D02": "Alo, hôm trước chị có gọi hỏi máy lọc không khí bên em đó. Dạ em chào chị. Hôm 15 bên em có tư vấn trị mẫu EPE cho phòng ngủ 25m giá 5 triệu 200 nghìn. Chị đã cao đổi với anh nhà chưa à? Rồi ông xã chị đồng ý rồi Giá vẫn vậy đúng không em Giàu vẫn 5 triệu 200 nghìn, còn tặng mạng lọc, giao nội thành 1 đến 2 ngày làm bia gà. Từ lên đơn cho chị đi, giao về địa chỉ cũ, thanh toán khi mệnh hàng Dạ em xác nhận lại, một máy FPE 5 triệu 200 nghìn giao về số 12 ngõ 38 phố Hoàng Cầu, quận Đống Đa, thành toán COD, đúng không ạ? Đúng rồi em Và má đơn của chị là OD 312456 Em cảm ơn chị ạ",
+  "D03": "Em ơi, mày lọc lược ca rô phía chị, lòi bên em giả bao nhiêu? Dạ máy Karofi 9 lõi bên em giá 5.990.000, bảo hành 36 tháng ạ. Bên kia anh thầy bạn có 5 triều 7 thôi. Sao bên em đắt hơn? Giá bên em bảo hành 3 năm thân máy, do lắp tận nơi và đổi trả trong 7 ngày ạ. Em không so được giá bên khác nhưng giá bên em là giá nghiêm yết chính hãng. Thế lắp đặt có mất phỉ không? Giá đơn từ 2 triệu được miễn phí vận chuyển, hàng công kênh ngoài nội thành phụ thu 30.000 thôi ạ. Để anh cấn nhắc thêm, rồi bảo lại. Dạ vâng, số của anh là 0917223456 đúng không ạ? Em lưu lại để gọi lại anh. Đụng rồi.",
+  "D04": "Alo, chị mới nhận giày hôm qua mà size 40 hơi chật em ạ. Dạ em, chào chị. Em thấy đơn OD 521338 giày rung light 2 Pro size 40 màu đen. Chị muốn đổi lên size 41 ạ? Ừ, đổi lên 4 mũi mốt, có mất phí gì không? Và đổi size, lần đầu bên em miễn phí hoàn toàn. Shop chiều phí ship 2 chiều à. Em kiểm tra tồn kho size 41 màu đen trị chờ em chút. Ừ. Nhà con Hà Nga, bên vận chuyển sẽ qua lấy đôi cũ trong 1-2 ngày làm việc và giao đôi mới. Chị giữ nguyên hộp và tem giúp em nhé. Ok em, cảm ơn em nhé."
+ },
+ "invented": {
+  "D01": [],
+  "D02": [],
+  "D03": [],
+  "D04": []
+ }
+}

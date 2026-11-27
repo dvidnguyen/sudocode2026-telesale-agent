@@ -1,0 +1,3483 @@
+{
+ "pairs": 45,
+ "canonicalization": "Ngoài normalization_rule của BTC, cả đáp án lẫn hypotheses đổi về một dạng vùng miền trước khi tính: ngàn → nghìn, 'trăm lẻ' → 'trăm linh'. Kết quả ASR thô chạy TN (chữ số → chữ, đọc kiểu Bắc) trước khi so.",
+ "btc_wer_clean": 13.6,
+ "btc_wer_noisy": 16.8,
+ "all": {
+  "pairs": 45,
+  "clean": {
+   "WER": 12.9,
+   "WER_ci95": [
+    10.8,
+    15.1
+   ],
+   "CER": 7.3,
+   "btc_entity": 78.9,
+   "n_entities": 194,
+   "wer_mean": 13.6,
+   "wer_median": 10.7,
+   "WER_after_clean": 12.9,
+   "team": {
+    "raw_wer": 36.07,
+    "raw_cer": 26.95,
+    "norm_wer": 12.88,
+    "norm_wer_parts": {
+     "substitutions": 8.64,
+     "deletions": 3.94,
+     "insertions": 0.3
+    },
+    "norm_cer": 7.28,
+    "entity_slot": 79.9,
+    "entity_instance": 80.4,
+    "entity_instances": 260,
+    "by_key": {
+     "date": {
+      "found": 37,
+      "n": 38,
+      "pct": 97.4
+     },
+     "order_id": {
+      "found": 18,
+      "n": 31,
+      "pct": 58.1
+     },
+     "payment": {
+      "found": 23,
+      "n": 24,
+      "pct": 95.8
+     },
+     "price_vnd": {
+      "found": 84,
+      "n": 91,
+      "pct": 92.3
+     },
+     "room_area_m2": {
+      "found": 10,
+      "n": 10,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 27,
+      "n": 52,
+      "pct": 51.9
+     },
+     "time": {
+      "found": 10,
+      "n": 14,
+      "pct": 71.4
+     }
+    }
+   },
+   "team_after_clean_entity": 80.4,
+   "agent_entity": 81.9,
+   "agent_by_key": {
+    "date": {
+     "found": 37,
+     "n": 38,
+     "pct": 97.4
+    },
+    "order_id": {
+     "found": 18,
+     "n": 31,
+     "pct": 58.1
+    },
+    "payment": {
+     "found": 23,
+     "n": 24,
+     "pct": 95.8
+    },
+    "price_vnd": {
+     "found": 88,
+     "n": 91,
+     "pct": 96.7
+    },
+    "room_area_m2": {
+     "found": 10,
+     "n": 10,
+     "pct": 100.0
+    },
+    "sku": {
+     "found": 27,
+     "n": 52,
+     "pct": 51.9
+    },
+    "time": {
+     "found": 10,
+     "n": 14,
+     "pct": 71.4
+    }
+   },
+   "files_invented_after_clean": 0,
+   "files_invented": 0,
+   "files_cut": 1,
+   "files_repeated": 0,
+   "audio_min": 42.8,
+   "rtf": 0.111
+  },
+  "noisy": {
+   "WER": 16.7,
+   "WER_ci95": [
+    14.5,
+    19.0
+   ],
+   "CER": 10.3,
+   "btc_entity": 73.7,
+   "n_entities": 194,
+   "wer_mean": 16.8,
+   "wer_median": 15.2,
+   "WER_after_clean": 16.6,
+   "team": {
+    "raw_wer": 39.84,
+    "raw_cer": 29.5,
+    "norm_wer": 16.69,
+    "norm_wer_parts": {
+     "substitutions": 11.82,
+     "deletions": 4.32,
+     "insertions": 0.55
+    },
+    "norm_cer": 10.28,
+    "entity_slot": 74.7,
+    "entity_instance": 76.5,
+    "entity_instances": 260,
+    "by_key": {
+     "date": {
+      "found": 38,
+      "n": 38,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 12,
+      "n": 31,
+      "pct": 38.7
+     },
+     "payment": {
+      "found": 22,
+      "n": 24,
+      "pct": 91.7
+     },
+     "price_vnd": {
+      "found": 86,
+      "n": 91,
+      "pct": 94.5
+     },
+     "room_area_m2": {
+      "found": 7,
+      "n": 10,
+      "pct": 70.0
+     },
+     "sku": {
+      "found": 25,
+      "n": 52,
+      "pct": 48.1
+     },
+     "time": {
+      "found": 9,
+      "n": 14,
+      "pct": 64.3
+     }
+    }
+   },
+   "team_after_clean_entity": 76.5,
+   "agent_entity": 77.3,
+   "agent_by_key": {
+    "date": {
+     "found": 38,
+     "n": 38,
+     "pct": 100.0
+    },
+    "order_id": {
+     "found": 12,
+     "n": 31,
+     "pct": 38.7
+    },
+    "payment": {
+     "found": 22,
+     "n": 24,
+     "pct": 91.7
+    },
+    "price_vnd": {
+     "found": 88,
+     "n": 91,
+     "pct": 96.7
+    },
+    "room_area_m2": {
+     "found": 7,
+     "n": 10,
+     "pct": 70.0
+    },
+    "sku": {
+     "found": 25,
+     "n": 52,
+     "pct": 48.1
+    },
+    "time": {
+     "found": 9,
+     "n": 14,
+     "pct": 64.3
+    }
+   },
+   "files_invented_after_clean": 0,
+   "files_invented": 1,
+   "files_cut": 1,
+   "files_repeated": 0,
+   "audio_min": 42.8,
+   "rtf": 0.126
+  },
+  "delta_wer_median": 2.7,
+  "worse": 35
+ },
+ "kind": {
+  "duong_pho": {
+   "pairs": 24,
+   "clean": {
+    "WER": 12.6,
+    "WER_ci95": [
+     9.9,
+     15.6
+    ],
+    "CER": 6.6,
+    "btc_entity": 81.4,
+    "n_entities": 102,
+    "wer_mean": 12.2,
+    "wer_median": 10.5,
+    "WER_after_clean": 12.6,
+    "team": {
+     "raw_wer": 36.93,
+     "raw_cer": 27.47,
+     "norm_wer": 12.58,
+     "norm_wer_parts": {
+      "substitutions": 8.74,
+      "deletions": 3.61,
+      "insertions": 0.24
+     },
+     "norm_cer": 6.59,
+     "entity_slot": 82.4,
+     "entity_instance": 81.3,
+     "entity_instances": 134,
+     "by_key": {
+      "date": {
+       "found": 17,
+       "n": 18,
+       "pct": 94.4
+      },
+      "order_id": {
+       "found": 10,
+       "n": 17,
+       "pct": 58.8
+      },
+      "payment": {
+       "found": 13,
+       "n": 13,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 41,
+       "n": 46,
+       "pct": 89.1
+      },
+      "room_area_m2": {
+       "found": 6,
+       "n": 6,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 18,
+       "n": 27,
+       "pct": 66.7
+      },
+      "time": {
+       "found": 4,
+       "n": 7,
+       "pct": 57.1
+      }
+     }
+    },
+    "team_after_clean_entity": 81.3,
+    "agent_entity": 84.3,
+    "agent_by_key": {
+     "date": {
+      "found": 17,
+      "n": 18,
+      "pct": 94.4
+     },
+     "order_id": {
+      "found": 10,
+      "n": 17,
+      "pct": 58.8
+     },
+     "payment": {
+      "found": 13,
+      "n": 13,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 45,
+      "n": 46,
+      "pct": 97.8
+     },
+     "room_area_m2": {
+      "found": 6,
+      "n": 6,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 18,
+      "n": 27,
+      "pct": 66.7
+     },
+     "time": {
+      "found": 4,
+      "n": 7,
+      "pct": 57.1
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 22.1,
+    "rtf": 0.116
+   },
+   "noisy": {
+    "WER": 19.5,
+    "WER_ci95": [
+     16.2,
+     23.2
+    ],
+    "CER": 12.5,
+    "btc_entity": 73.5,
+    "n_entities": 102,
+    "wer_mean": 19.4,
+    "wer_median": 19.1,
+    "WER_after_clean": 19.2,
+    "team": {
+     "raw_wer": 43.58,
+     "raw_cer": 32.41,
+     "norm_wer": 19.49,
+     "norm_wer_parts": {
+      "substitutions": 12.94,
+      "deletions": 5.85,
+      "insertions": 0.71
+     },
+     "norm_cer": 12.54,
+     "entity_slot": 74.5,
+     "entity_instance": 74.6,
+     "entity_instances": 134,
+     "by_key": {
+      "date": {
+       "found": 18,
+       "n": 18,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 5,
+       "n": 17,
+       "pct": 29.4
+      },
+      "payment": {
+       "found": 13,
+       "n": 13,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 41,
+       "n": 46,
+       "pct": 89.1
+      },
+      "room_area_m2": {
+       "found": 3,
+       "n": 6,
+       "pct": 50.0
+      },
+      "sku": {
+       "found": 16,
+       "n": 27,
+       "pct": 59.3
+      },
+      "time": {
+       "found": 4,
+       "n": 7,
+       "pct": 57.1
+      }
+     }
+    },
+    "team_after_clean_entity": 74.6,
+    "agent_entity": 76.1,
+    "agent_by_key": {
+     "date": {
+      "found": 18,
+      "n": 18,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 5,
+      "n": 17,
+      "pct": 29.4
+     },
+     "payment": {
+      "found": 13,
+      "n": 13,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 43,
+      "n": 46,
+      "pct": 93.5
+     },
+     "room_area_m2": {
+      "found": 3,
+      "n": 6,
+      "pct": 50.0
+     },
+     "sku": {
+      "found": 16,
+      "n": 27,
+      "pct": 59.3
+     },
+     "time": {
+      "found": 4,
+      "n": 7,
+      "pct": 57.1
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 1,
+    "files_cut": 1,
+    "files_repeated": 0,
+    "audio_min": 22.1,
+    "rtf": 0.114
+   },
+   "delta_wer_median": 5.9,
+   "worse": 19
+  },
+  "song_yeu": {
+   "pairs": 21,
+   "clean": {
+    "WER": 13.2,
+    "WER_ci95": [
+     10.4,
+     16.7
+    ],
+    "CER": 8.0,
+    "btc_entity": 76.1,
+    "n_entities": 92,
+    "wer_mean": 15.3,
+    "wer_median": 11.8,
+    "WER_after_clean": 13.2,
+    "team": {
+     "raw_wer": 35.16,
+     "raw_cer": 26.38,
+     "norm_wer": 13.2,
+     "norm_wer_parts": {
+      "substitutions": 8.53,
+      "deletions": 4.3,
+      "insertions": 0.38
+     },
+     "norm_cer": 8.01,
+     "entity_slot": 77.2,
+     "entity_instance": 79.4,
+     "entity_instances": 126,
+     "by_key": {
+      "date": {
+       "found": 20,
+       "n": 20,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 8,
+       "n": 14,
+       "pct": 57.1
+      },
+      "payment": {
+       "found": 10,
+       "n": 11,
+       "pct": 90.9
+      },
+      "price_vnd": {
+       "found": 43,
+       "n": 45,
+       "pct": 95.6
+      },
+      "room_area_m2": {
+       "found": 4,
+       "n": 4,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 9,
+       "n": 25,
+       "pct": 36.0
+      },
+      "time": {
+       "found": 6,
+       "n": 7,
+       "pct": 85.7
+      }
+     }
+    },
+    "team_after_clean_entity": 79.4,
+    "agent_entity": 79.4,
+    "agent_by_key": {
+     "date": {
+      "found": 20,
+      "n": 20,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 8,
+      "n": 14,
+      "pct": 57.1
+     },
+     "payment": {
+      "found": 10,
+      "n": 11,
+      "pct": 90.9
+     },
+     "price_vnd": {
+      "found": 43,
+      "n": 45,
+      "pct": 95.6
+     },
+     "room_area_m2": {
+      "found": 4,
+      "n": 4,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 9,
+      "n": 25,
+      "pct": 36.0
+     },
+     "time": {
+      "found": 6,
+      "n": 7,
+      "pct": 85.7
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 1,
+    "files_repeated": 0,
+    "audio_min": 20.7,
+    "rtf": 0.106
+   },
+   "noisy": {
+    "WER": 13.7,
+    "WER_ci95": [
+     11.7,
+     15.9
+    ],
+    "CER": 7.9,
+    "btc_entity": 73.9,
+    "n_entities": 92,
+    "wer_mean": 13.8,
+    "wer_median": 11.7,
+    "WER_after_clean": 13.7,
+    "team": {
+     "raw_wer": 35.87,
+     "raw_cer": 26.38,
+     "norm_wer": 13.7,
+     "norm_wer_parts": {
+      "substitutions": 10.64,
+      "deletions": 2.69,
+      "insertions": 0.38
+     },
+     "norm_cer": 7.86,
+     "entity_slot": 75.0,
+     "entity_instance": 78.6,
+     "entity_instances": 126,
+     "by_key": {
+      "date": {
+       "found": 20,
+       "n": 20,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 7,
+       "n": 14,
+       "pct": 50.0
+      },
+      "payment": {
+       "found": 9,
+       "n": 11,
+       "pct": 81.8
+      },
+      "price_vnd": {
+       "found": 45,
+       "n": 45,
+       "pct": 100.0
+      },
+      "room_area_m2": {
+       "found": 4,
+       "n": 4,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 9,
+       "n": 25,
+       "pct": 36.0
+      },
+      "time": {
+       "found": 5,
+       "n": 7,
+       "pct": 71.4
+      }
+     }
+    },
+    "team_after_clean_entity": 78.6,
+    "agent_entity": 78.6,
+    "agent_by_key": {
+     "date": {
+      "found": 20,
+      "n": 20,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 7,
+      "n": 14,
+      "pct": 50.0
+     },
+     "payment": {
+      "found": 9,
+      "n": 11,
+      "pct": 81.8
+     },
+     "price_vnd": {
+      "found": 45,
+      "n": 45,
+      "pct": 100.0
+     },
+     "room_area_m2": {
+      "found": 4,
+      "n": 4,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 9,
+      "n": 25,
+      "pct": 36.0
+     },
+     "time": {
+      "found": 5,
+      "n": 7,
+      "pct": 71.4
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 20.7,
+    "rtf": 0.139
+   },
+   "delta_wer_median": 2.2,
+   "worse": 16
+  }
+ },
+ "level": {
+  "duong_pho 10 dB": {
+   "pairs": 8,
+   "clean": {
+    "WER": 12.4,
+    "WER_ci95": [
+     9.2,
+     15.9
+    ],
+    "CER": 6.0,
+    "btc_entity": 81.8,
+    "n_entities": 33,
+    "wer_mean": 11.6,
+    "wer_median": 10.5,
+    "WER_after_clean": 12.4,
+    "team": {
+     "raw_wer": 37.49,
+     "raw_cer": 27.66,
+     "norm_wer": 12.35,
+     "norm_wer_parts": {
+      "substitutions": 10.39,
+      "deletions": 1.48,
+      "insertions": 0.49
+     },
+     "norm_cer": 6.05,
+     "entity_slot": 81.8,
+     "entity_instance": 84.6,
+     "entity_instances": 39,
+     "by_key": {
+      "date": {
+       "found": 6,
+       "n": 6,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 3,
+       "n": 6,
+       "pct": 50.0
+      },
+      "payment": {
+       "found": 5,
+       "n": 5,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 13,
+       "n": 13,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 5,
+       "n": 7,
+       "pct": 71.4
+      },
+      "time": {
+       "found": 1,
+       "n": 2,
+       "pct": 50.0
+      }
+     }
+    },
+    "team_after_clean_entity": 84.6,
+    "agent_entity": 84.6,
+    "agent_by_key": {
+     "date": {
+      "found": 6,
+      "n": 6,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 3,
+      "n": 6,
+      "pct": 50.0
+     },
+     "payment": {
+      "found": 5,
+      "n": 5,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 13,
+      "n": 13,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 5,
+      "n": 7,
+      "pct": 71.4
+     },
+     "time": {
+      "found": 1,
+      "n": 2,
+      "pct": 50.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 7.2,
+    "rtf": 0.118
+   },
+   "noisy": {
+    "WER": 14.3,
+    "WER_ci95": [
+     10.3,
+     17.6
+    ],
+    "CER": 7.5,
+    "btc_entity": 78.8,
+    "n_entities": 33,
+    "wer_mean": 13.8,
+    "wer_median": 13.6,
+    "WER_after_clean": 14.3,
+    "team": {
+     "raw_wer": 40.14,
+     "raw_cer": 28.71,
+     "norm_wer": 14.32,
+     "norm_wer_parts": {
+      "substitutions": 11.43,
+      "deletions": 2.52,
+      "insertions": 0.37
+     },
+     "norm_cer": 7.55,
+     "entity_slot": 78.8,
+     "entity_instance": 82.1,
+     "entity_instances": 39,
+     "by_key": {
+      "date": {
+       "found": 6,
+       "n": 6,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 3,
+       "n": 6,
+       "pct": 50.0
+      },
+      "payment": {
+       "found": 5,
+       "n": 5,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 13,
+       "n": 13,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 4,
+       "n": 7,
+       "pct": 57.1
+      },
+      "time": {
+       "found": 1,
+       "n": 2,
+       "pct": 50.0
+      }
+     }
+    },
+    "team_after_clean_entity": 82.1,
+    "agent_entity": 82.1,
+    "agent_by_key": {
+     "date": {
+      "found": 6,
+      "n": 6,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 3,
+      "n": 6,
+      "pct": 50.0
+     },
+     "payment": {
+      "found": 5,
+      "n": 5,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 13,
+      "n": 13,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 4,
+      "n": 7,
+      "pct": 57.1
+     },
+     "time": {
+      "found": 1,
+      "n": 2,
+      "pct": 50.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 7.2,
+    "rtf": 0.109
+   },
+   "delta_wer_median": 2.2,
+   "worse": 5
+  },
+  "duong_pho 15 dB": {
+   "pairs": 7,
+   "clean": {
+    "WER": 12.4,
+    "WER_ci95": [
+     8.6,
+     16.4
+    ],
+    "CER": 5.7,
+    "btc_entity": 70.0,
+    "n_entities": 30,
+    "wer_mean": 12.1,
+    "wer_median": 10.7,
+    "WER_after_clean": 12.4,
+    "team": {
+     "raw_wer": 34.54,
+     "raw_cer": 23.95,
+     "norm_wer": 12.38,
+     "norm_wer_parts": {
+      "substitutions": 9.7,
+      "deletions": 2.46,
+      "insertions": 0.22
+     },
+     "norm_cer": 5.68,
+     "entity_slot": 73.3,
+     "entity_instance": 73.8,
+     "entity_instances": 42,
+     "by_key": {
+      "date": {
+       "found": 5,
+       "n": 5,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 2,
+       "n": 4,
+       "pct": 50.0
+      },
+      "payment": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 14,
+       "n": 15,
+       "pct": 93.3
+      },
+      "room_area_m2": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 5,
+       "n": 11,
+       "pct": 45.5
+      },
+      "time": {
+       "found": 1,
+       "n": 3,
+       "pct": 33.3
+      }
+     }
+    },
+    "team_after_clean_entity": 73.8,
+    "agent_entity": 73.8,
+    "agent_by_key": {
+     "date": {
+      "found": 5,
+      "n": 5,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 2,
+      "n": 4,
+      "pct": 50.0
+     },
+     "payment": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 14,
+      "n": 15,
+      "pct": 93.3
+     },
+     "room_area_m2": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 5,
+      "n": 11,
+      "pct": 45.5
+     },
+     "time": {
+      "found": 1,
+      "n": 3,
+      "pct": 33.3
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 6.2,
+    "rtf": 0.118
+   },
+   "noisy": {
+    "WER": 21.9,
+    "WER_ci95": [
+     14.2,
+     31.8
+    ],
+    "CER": 15.0,
+    "btc_entity": 60.0,
+    "n_entities": 30,
+    "wer_mean": 22.9,
+    "wer_median": 21.9,
+    "WER_after_clean": 20.9,
+    "team": {
+     "raw_wer": 43.74,
+     "raw_cer": 32.38,
+     "norm_wer": 21.87,
+     "norm_wer_parts": {
+      "substitutions": 11.44,
+      "deletions": 9.27,
+      "insertions": 1.16
+     },
+     "norm_cer": 14.95,
+     "entity_slot": 63.3,
+     "entity_instance": 64.3,
+     "entity_instances": 42,
+     "by_key": {
+      "date": {
+       "found": 5,
+       "n": 5,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 1,
+       "n": 4,
+       "pct": 25.0
+      },
+      "payment": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 13,
+       "n": 15,
+       "pct": 86.7
+      },
+      "room_area_m2": {
+       "found": 0,
+       "n": 2,
+       "pct": 0.0
+      },
+      "sku": {
+       "found": 5,
+       "n": 11,
+       "pct": 45.5
+      },
+      "time": {
+       "found": 1,
+       "n": 3,
+       "pct": 33.3
+      }
+     }
+    },
+    "team_after_clean_entity": 64.3,
+    "agent_entity": 64.3,
+    "agent_by_key": {
+     "date": {
+      "found": 5,
+      "n": 5,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 1,
+      "n": 4,
+      "pct": 25.0
+     },
+     "payment": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 13,
+      "n": 15,
+      "pct": 86.7
+     },
+     "room_area_m2": {
+      "found": 0,
+      "n": 2,
+      "pct": 0.0
+     },
+     "sku": {
+      "found": 5,
+      "n": 11,
+      "pct": 45.5
+     },
+     "time": {
+      "found": 1,
+      "n": 3,
+      "pct": 33.3
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 1,
+    "files_cut": 1,
+    "files_repeated": 0,
+    "audio_min": 6.2,
+    "rtf": 0.157
+   },
+   "delta_wer_median": 4.0,
+   "worse": 6
+  },
+  "duong_pho 5 dB": {
+   "pairs": 9,
+   "clean": {
+    "WER": 12.9,
+    "WER_ci95": [
+     7.9,
+     19.9
+    ],
+    "CER": 7.6,
+    "btc_entity": 89.7,
+    "n_entities": 39,
+    "wer_mean": 12.7,
+    "wer_median": 8.8,
+    "WER_after_clean": 12.9,
+    "team": {
+     "raw_wer": 38.06,
+     "raw_cer": 29.72,
+     "norm_wer": 12.9,
+     "norm_wer_parts": {
+      "substitutions": 6.81,
+      "deletions": 6.04,
+      "insertions": 0.05
+     },
+     "norm_cer": 7.63,
+     "entity_slot": 89.7,
+     "entity_instance": 84.9,
+     "entity_instances": 53,
+     "by_key": {
+      "date": {
+       "found": 6,
+       "n": 7,
+       "pct": 85.7
+      },
+      "order_id": {
+       "found": 5,
+       "n": 7,
+       "pct": 71.4
+      },
+      "payment": {
+       "found": 6,
+       "n": 6,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 14,
+       "n": 18,
+       "pct": 77.8
+      },
+      "room_area_m2": {
+       "found": 4,
+       "n": 4,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 8,
+       "n": 9,
+       "pct": 88.9
+      },
+      "time": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      }
+     }
+    },
+    "team_after_clean_entity": 84.9,
+    "agent_entity": 92.5,
+    "agent_by_key": {
+     "date": {
+      "found": 6,
+      "n": 7,
+      "pct": 85.7
+     },
+     "order_id": {
+      "found": 5,
+      "n": 7,
+      "pct": 71.4
+     },
+     "payment": {
+      "found": 6,
+      "n": 6,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 18,
+      "n": 18,
+      "pct": 100.0
+     },
+     "room_area_m2": {
+      "found": 4,
+      "n": 4,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 8,
+      "n": 9,
+      "pct": 88.9
+     },
+     "time": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 8.8,
+    "rtf": 0.112
+   },
+   "noisy": {
+    "WER": 22.0,
+    "WER_ci95": [
+     17.6,
+     26.3
+    ],
+    "CER": 14.8,
+    "btc_entity": 79.5,
+    "n_entities": 39,
+    "wer_mean": 21.8,
+    "wer_median": 24.8,
+    "WER_after_clean": 22.0,
+    "team": {
+     "raw_wer": 46.16,
+     "raw_cer": 35.37,
+     "norm_wer": 21.96,
+     "norm_wer_parts": {
+      "substitutions": 15.1,
+      "deletions": 6.18,
+      "insertions": 0.67
+     },
+     "norm_cer": 14.85,
+     "entity_slot": 79.5,
+     "entity_instance": 77.4,
+     "entity_instances": 53,
+     "by_key": {
+      "date": {
+       "found": 7,
+       "n": 7,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 1,
+       "n": 7,
+       "pct": 14.3
+      },
+      "payment": {
+       "found": 6,
+       "n": 6,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 15,
+       "n": 18,
+       "pct": 83.3
+      },
+      "room_area_m2": {
+       "found": 3,
+       "n": 4,
+       "pct": 75.0
+      },
+      "sku": {
+       "found": 7,
+       "n": 9,
+       "pct": 77.8
+      },
+      "time": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      }
+     }
+    },
+    "team_after_clean_entity": 77.4,
+    "agent_entity": 81.1,
+    "agent_by_key": {
+     "date": {
+      "found": 7,
+      "n": 7,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 1,
+      "n": 7,
+      "pct": 14.3
+     },
+     "payment": {
+      "found": 6,
+      "n": 6,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 17,
+      "n": 18,
+      "pct": 94.4
+     },
+     "room_area_m2": {
+      "found": 3,
+      "n": 4,
+      "pct": 75.0
+     },
+     "sku": {
+      "found": 7,
+      "n": 9,
+      "pct": 77.8
+     },
+     "time": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 8.8,
+    "rtf": 0.088
+   },
+   "delta_wer_median": 8.9,
+   "worse": 8
+  },
+  "song_yeu mất gói 2%": {
+   "pairs": 8,
+   "clean": {
+    "WER": 13.8,
+    "WER_ci95": [
+     8.6,
+     22.4
+    ],
+    "CER": 8.9,
+    "btc_entity": 73.0,
+    "n_entities": 37,
+    "wer_mean": 18.3,
+    "wer_median": 11.2,
+    "WER_after_clean": 13.8,
+    "team": {
+     "raw_wer": 34.23,
+     "raw_cer": 26.43,
+     "norm_wer": 13.76,
+     "norm_wer_parts": {
+      "substitutions": 8.37,
+      "deletions": 4.84,
+      "insertions": 0.55
+     },
+     "norm_cer": 8.95,
+     "entity_slot": 75.7,
+     "entity_instance": 79.2,
+     "entity_instances": 48,
+     "by_key": {
+      "date": {
+       "found": 8,
+       "n": 8,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 3,
+       "n": 5,
+       "pct": 60.0
+      },
+      "payment": {
+       "found": 4,
+       "n": 4,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 16,
+       "n": 17,
+       "pct": 94.1
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 3,
+       "n": 9,
+       "pct": 33.3
+      },
+      "time": {
+       "found": 3,
+       "n": 4,
+       "pct": 75.0
+      }
+     }
+    },
+    "team_after_clean_entity": 79.2,
+    "agent_entity": 79.2,
+    "agent_by_key": {
+     "date": {
+      "found": 8,
+      "n": 8,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 3,
+      "n": 5,
+      "pct": 60.0
+     },
+     "payment": {
+      "found": 4,
+      "n": 4,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 16,
+      "n": 17,
+      "pct": 94.1
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 3,
+      "n": 9,
+      "pct": 33.3
+     },
+     "time": {
+      "found": 3,
+      "n": 4,
+      "pct": 75.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 1,
+    "files_repeated": 0,
+    "audio_min": 7.9,
+    "rtf": 0.098
+   },
+   "noisy": {
+    "WER": 12.7,
+    "WER_ci95": [
+     9.4,
+     16.2
+    ],
+    "CER": 7.5,
+    "btc_entity": 67.6,
+    "n_entities": 37,
+    "wer_mean": 12.5,
+    "wer_median": 10.1,
+    "WER_after_clean": 12.7,
+    "team": {
+     "raw_wer": 33.46,
+     "raw_cer": 25.06,
+     "norm_wer": 12.71,
+     "norm_wer_parts": {
+      "substitutions": 10.57,
+      "deletions": 1.76,
+      "insertions": 0.39
+     },
+     "norm_cer": 7.51,
+     "entity_slot": 70.3,
+     "entity_instance": 75.0,
+     "entity_instances": 48,
+     "by_key": {
+      "date": {
+       "found": 8,
+       "n": 8,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 1,
+       "n": 5,
+       "pct": 20.0
+      },
+      "payment": {
+       "found": 3,
+       "n": 4,
+       "pct": 75.0
+      },
+      "price_vnd": {
+       "found": 17,
+       "n": 17,
+       "pct": 100.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 3,
+       "n": 9,
+       "pct": 33.3
+      },
+      "time": {
+       "found": 3,
+       "n": 4,
+       "pct": 75.0
+      }
+     }
+    },
+    "team_after_clean_entity": 75.0,
+    "agent_entity": 75.0,
+    "agent_by_key": {
+     "date": {
+      "found": 8,
+      "n": 8,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 1,
+      "n": 5,
+      "pct": 20.0
+     },
+     "payment": {
+      "found": 3,
+      "n": 4,
+      "pct": 75.0
+     },
+     "price_vnd": {
+      "found": 17,
+      "n": 17,
+      "pct": 100.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 3,
+      "n": 9,
+      "pct": 33.3
+     },
+     "time": {
+      "found": 3,
+      "n": 4,
+      "pct": 75.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 7.9,
+    "rtf": 0.137
+   },
+   "delta_wer_median": 1.7,
+   "worse": 6
+  },
+  "song_yeu mất gói 5%": {
+   "pairs": 7,
+   "clean": {
+    "WER": 14.0,
+    "WER_ci95": [
+     10.7,
+     18.5
+    ],
+    "CER": 7.9,
+    "btc_entity": 71.4,
+    "n_entities": 28,
+    "wer_mean": 14.6,
+    "wer_median": 11.8,
+    "WER_after_clean": 14.0,
+    "team": {
+     "raw_wer": 37.6,
+     "raw_cer": 27.28,
+     "norm_wer": 14.03,
+     "norm_wer_parts": {
+      "substitutions": 9.81,
+      "deletions": 3.95,
+      "insertions": 0.27
+     },
+     "norm_cer": 7.93,
+     "entity_slot": 71.4,
+     "entity_instance": 73.7,
+     "entity_instances": 38,
+     "by_key": {
+      "date": {
+       "found": 6,
+       "n": 6,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 2,
+       "n": 5,
+       "pct": 40.0
+      },
+      "payment": {
+       "found": 3,
+       "n": 4,
+       "pct": 75.0
+      },
+      "price_vnd": {
+       "found": 13,
+       "n": 13,
+       "pct": 100.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 2,
+       "n": 8,
+       "pct": 25.0
+      },
+      "time": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      }
+     }
+    },
+    "team_after_clean_entity": 73.7,
+    "agent_entity": 73.7,
+    "agent_by_key": {
+     "date": {
+      "found": 6,
+      "n": 6,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 2,
+      "n": 5,
+      "pct": 40.0
+     },
+     "payment": {
+      "found": 3,
+      "n": 4,
+      "pct": 75.0
+     },
+     "price_vnd": {
+      "found": 13,
+      "n": 13,
+      "pct": 100.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 2,
+      "n": 8,
+      "pct": 25.0
+     },
+     "time": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 6.3,
+    "rtf": 0.11
+   },
+   "noisy": {
+    "WER": 15.7,
+    "WER_ci95": [
+     12.7,
+     20.0
+    ],
+    "CER": 9.0,
+    "btc_entity": 67.9,
+    "n_entities": 28,
+    "wer_mean": 16.3,
+    "wer_median": 14.0,
+    "WER_after_clean": 15.7,
+    "team": {
+     "raw_wer": 39.24,
+     "raw_cer": 28.79,
+     "norm_wer": 15.74,
+     "norm_wer_parts": {
+      "substitutions": 11.17,
+      "deletions": 4.09,
+      "insertions": 0.48
+     },
+     "norm_cer": 8.99,
+     "entity_slot": 67.9,
+     "entity_instance": 71.1,
+     "entity_instances": 38,
+     "by_key": {
+      "date": {
+       "found": 6,
+       "n": 6,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 3,
+       "n": 5,
+       "pct": 60.0
+      },
+      "payment": {
+       "found": 3,
+       "n": 4,
+       "pct": 75.0
+      },
+      "price_vnd": {
+       "found": 13,
+       "n": 13,
+       "pct": 100.0
+      },
+      "room_area_m2": {
+       "found": 1,
+       "n": 1,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 1,
+       "n": 8,
+       "pct": 12.5
+      },
+      "time": {
+       "found": 0,
+       "n": 1,
+       "pct": 0.0
+      }
+     }
+    },
+    "team_after_clean_entity": 71.1,
+    "agent_entity": 71.1,
+    "agent_by_key": {
+     "date": {
+      "found": 6,
+      "n": 6,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 3,
+      "n": 5,
+      "pct": 60.0
+     },
+     "payment": {
+      "found": 3,
+      "n": 4,
+      "pct": 75.0
+     },
+     "price_vnd": {
+      "found": 13,
+      "n": 13,
+      "pct": 100.0
+     },
+     "room_area_m2": {
+      "found": 1,
+      "n": 1,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 1,
+      "n": 8,
+      "pct": 12.5
+     },
+     "time": {
+      "found": 0,
+      "n": 1,
+      "pct": 0.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 6.3,
+    "rtf": 0.138
+   },
+   "delta_wer_median": 2.0,
+   "worse": 5
+  },
+  "song_yeu mất gói 8%": {
+   "pairs": 6,
+   "clean": {
+    "WER": 11.7,
+    "WER_ci95": [
+     7.8,
+     17.9
+    ],
+    "CER": 6.9,
+    "btc_entity": 85.2,
+    "n_entities": 27,
+    "wer_mean": 12.1,
+    "wer_median": 9.7,
+    "WER_after_clean": 11.7,
+    "team": {
+     "raw_wer": 33.91,
+     "raw_cer": 25.45,
+     "norm_wer": 11.72,
+     "norm_wer_parts": {
+      "substitutions": 7.48,
+      "deletions": 3.97,
+      "insertions": 0.26
+     },
+     "norm_cer": 6.95,
+     "entity_slot": 85.2,
+     "entity_instance": 85.0,
+     "entity_instances": 40,
+     "by_key": {
+      "date": {
+       "found": 6,
+       "n": 6,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 3,
+       "n": 4,
+       "pct": 75.0
+      },
+      "payment": {
+       "found": 3,
+       "n": 3,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 14,
+       "n": 15,
+       "pct": 93.3
+      },
+      "room_area_m2": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 4,
+       "n": 8,
+       "pct": 50.0
+      },
+      "time": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      }
+     }
+    },
+    "team_after_clean_entity": 85.0,
+    "agent_entity": 85.0,
+    "agent_by_key": {
+     "date": {
+      "found": 6,
+      "n": 6,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 3,
+      "n": 4,
+      "pct": 75.0
+     },
+     "payment": {
+      "found": 3,
+      "n": 3,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 14,
+      "n": 15,
+      "pct": 93.3
+     },
+     "room_area_m2": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 4,
+      "n": 8,
+      "pct": 50.0
+     },
+     "time": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 6.5,
+    "rtf": 0.112
+   },
+   "noisy": {
+    "WER": 12.9,
+    "WER_ci95": [
+     9.9,
+     16.6
+    ],
+    "CER": 7.2,
+    "btc_entity": 88.9,
+    "n_entities": 27,
+    "wer_mean": 12.7,
+    "wer_median": 10.8,
+    "WER_after_clean": 12.9,
+    "team": {
+     "raw_wer": 35.5,
+     "raw_cer": 25.64,
+     "norm_wer": 12.91,
+     "norm_wer_parts": {
+      "substitutions": 10.2,
+      "deletions": 2.45,
+      "insertions": 0.26
+     },
+     "norm_cer": 7.19,
+     "entity_slot": 88.9,
+     "entity_instance": 90.0,
+     "entity_instances": 40,
+     "by_key": {
+      "date": {
+       "found": 6,
+       "n": 6,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 3,
+       "n": 4,
+       "pct": 75.0
+      },
+      "payment": {
+       "found": 3,
+       "n": 3,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 15,
+       "n": 15,
+       "pct": 100.0
+      },
+      "room_area_m2": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 5,
+       "n": 8,
+       "pct": 62.5
+      },
+      "time": {
+       "found": 2,
+       "n": 2,
+       "pct": 100.0
+      }
+     }
+    },
+    "team_after_clean_entity": 90.0,
+    "agent_entity": 90.0,
+    "agent_by_key": {
+     "date": {
+      "found": 6,
+      "n": 6,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 3,
+      "n": 4,
+      "pct": 75.0
+     },
+     "payment": {
+      "found": 3,
+      "n": 3,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 15,
+      "n": 15,
+      "pct": 100.0
+     },
+     "room_area_m2": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 5,
+      "n": 8,
+      "pct": 62.5
+     },
+     "time": {
+      "found": 2,
+      "n": 2,
+      "pct": 100.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 6.5,
+    "rtf": 0.141
+   },
+   "delta_wer_median": 3.1,
+   "worse": 5
+  }
+ },
+ "region": {
+  "bac": {
+   "pairs": 13,
+   "clean": {
+    "WER": 10.6,
+    "WER_ci95": [
+     7.3,
+     15.4
+    ],
+    "CER": 6.5,
+    "btc_entity": 78.7,
+    "n_entities": 61,
+    "wer_mean": 11.0,
+    "wer_median": 8.1,
+    "WER_after_clean": 10.6,
+    "team": {
+     "raw_wer": 33.42,
+     "raw_cer": 26.41,
+     "norm_wer": 10.59,
+     "norm_wer_parts": {
+      "substitutions": 5.72,
+      "deletions": 4.84,
+      "insertions": 0.03
+     },
+     "norm_cer": 6.49,
+     "entity_slot": 78.7,
+     "entity_instance": 78.2,
+     "entity_instances": 78,
+     "by_key": {
+      "date": {
+       "found": 11,
+       "n": 12,
+       "pct": 91.7
+      },
+      "order_id": {
+       "found": 6,
+       "n": 10,
+       "pct": 60.0
+      },
+      "payment": {
+       "found": 7,
+       "n": 7,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 24,
+       "n": 27,
+       "pct": 88.9
+      },
+      "room_area_m2": {
+       "found": 3,
+       "n": 3,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 7,
+       "n": 14,
+       "pct": 50.0
+      },
+      "time": {
+       "found": 3,
+       "n": 5,
+       "pct": 60.0
+      }
+     }
+    },
+    "team_after_clean_entity": 78.2,
+    "agent_entity": 80.8,
+    "agent_by_key": {
+     "date": {
+      "found": 11,
+      "n": 12,
+      "pct": 91.7
+     },
+     "order_id": {
+      "found": 6,
+      "n": 10,
+      "pct": 60.0
+     },
+     "payment": {
+      "found": 7,
+      "n": 7,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 26,
+      "n": 27,
+      "pct": 96.3
+     },
+     "room_area_m2": {
+      "found": 3,
+      "n": 3,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 7,
+      "n": 14,
+      "pct": 50.0
+     },
+     "time": {
+      "found": 3,
+      "n": 5,
+      "pct": 60.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 12.4,
+    "rtf": 0.114
+   },
+   "noisy": {
+    "WER": 14.0,
+    "WER_ci95": [
+     10.8,
+     17.8
+    ],
+    "CER": 9.1,
+    "btc_entity": 77.0,
+    "n_entities": 61,
+    "wer_mean": 15.0,
+    "wer_median": 10.4,
+    "WER_after_clean": 14.0,
+    "team": {
+     "raw_wer": 37.59,
+     "raw_cer": 29.14,
+     "norm_wer": 13.95,
+     "norm_wer_parts": {
+      "substitutions": 8.81,
+      "deletions": 5.04,
+      "insertions": 0.1
+     },
+     "norm_cer": 9.12,
+     "entity_slot": 77.0,
+     "entity_instance": 78.2,
+     "entity_instances": 78,
+     "by_key": {
+      "date": {
+       "found": 12,
+       "n": 12,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 5,
+       "n": 10,
+       "pct": 50.0
+      },
+      "payment": {
+       "found": 7,
+       "n": 7,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 25,
+       "n": 27,
+       "pct": 92.6
+      },
+      "room_area_m2": {
+       "found": 2,
+       "n": 3,
+       "pct": 66.7
+      },
+      "sku": {
+       "found": 7,
+       "n": 14,
+       "pct": 50.0
+      },
+      "time": {
+       "found": 3,
+       "n": 5,
+       "pct": 60.0
+      }
+     }
+    },
+    "team_after_clean_entity": 78.2,
+    "agent_entity": 79.5,
+    "agent_by_key": {
+     "date": {
+      "found": 12,
+      "n": 12,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 5,
+      "n": 10,
+      "pct": 50.0
+     },
+     "payment": {
+      "found": 7,
+      "n": 7,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 26,
+      "n": 27,
+      "pct": 96.3
+     },
+     "room_area_m2": {
+      "found": 2,
+      "n": 3,
+      "pct": 66.7
+     },
+     "sku": {
+      "found": 7,
+      "n": 14,
+      "pct": 50.0
+     },
+     "time": {
+      "found": 3,
+      "n": 5,
+      "pct": 60.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 12.4,
+    "rtf": 0.117
+   },
+   "delta_wer_median": 2.6,
+   "worse": 11
+  },
+  "nam": {
+   "pairs": 15,
+   "clean": {
+    "WER": 11.5,
+    "WER_ci95": [
+     8.3,
+     16.2
+    ],
+    "CER": 7.5,
+    "btc_entity": 77.6,
+    "n_entities": 58,
+    "wer_mean": 13.5,
+    "wer_median": 9.5,
+    "WER_after_clean": 11.5,
+    "team": {
+     "raw_wer": 34.91,
+     "raw_cer": 27.16,
+     "norm_wer": 11.53,
+     "norm_wer_parts": {
+      "substitutions": 6.19,
+      "deletions": 4.78,
+      "insertions": 0.56
+     },
+     "norm_cer": 7.52,
+     "entity_slot": 77.6,
+     "entity_instance": 80.2,
+     "entity_instances": 81,
+     "by_key": {
+      "date": {
+       "found": 11,
+       "n": 11,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 5,
+       "n": 8,
+       "pct": 62.5
+      },
+      "payment": {
+       "found": 6,
+       "n": 6,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 26,
+       "n": 27,
+       "pct": 96.3
+      },
+      "room_area_m2": {
+       "found": 4,
+       "n": 4,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 10,
+       "n": 20,
+       "pct": 50.0
+      },
+      "time": {
+       "found": 3,
+       "n": 5,
+       "pct": 60.0
+      }
+     }
+    },
+    "team_after_clean_entity": 80.2,
+    "agent_entity": 80.2,
+    "agent_by_key": {
+     "date": {
+      "found": 11,
+      "n": 11,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 5,
+      "n": 8,
+      "pct": 62.5
+     },
+     "payment": {
+      "found": 6,
+      "n": 6,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 26,
+      "n": 27,
+      "pct": 96.3
+     },
+     "room_area_m2": {
+      "found": 4,
+      "n": 4,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 10,
+      "n": 20,
+      "pct": 50.0
+     },
+     "time": {
+      "found": 3,
+      "n": 5,
+      "pct": 60.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 1,
+    "files_repeated": 0,
+    "audio_min": 13.9,
+    "rtf": 0.117
+   },
+   "noisy": {
+    "WER": 14.4,
+    "WER_ci95": [
+     10.3,
+     19.8
+    ],
+    "CER": 9.7,
+    "btc_entity": 77.6,
+    "n_entities": 58,
+    "wer_mean": 14.0,
+    "wer_median": 11.3,
+    "WER_after_clean": 14.4,
+    "team": {
+     "raw_wer": 37.5,
+     "raw_cer": 28.53,
+     "norm_wer": 14.44,
+     "norm_wer_parts": {
+      "substitutions": 9.31,
+      "deletions": 4.38,
+      "insertions": 0.75
+     },
+     "norm_cer": 9.69,
+     "entity_slot": 77.6,
+     "entity_instance": 76.5,
+     "entity_instances": 81,
+     "by_key": {
+      "date": {
+       "found": 11,
+       "n": 11,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 5,
+       "n": 8,
+       "pct": 62.5
+      },
+      "payment": {
+       "found": 6,
+       "n": 6,
+       "pct": 100.0
+      },
+      "price_vnd": {
+       "found": 26,
+       "n": 27,
+       "pct": 96.3
+      },
+      "room_area_m2": {
+       "found": 2,
+       "n": 4,
+       "pct": 50.0
+      },
+      "sku": {
+       "found": 9,
+       "n": 20,
+       "pct": 45.0
+      },
+      "time": {
+       "found": 3,
+       "n": 5,
+       "pct": 60.0
+      }
+     }
+    },
+    "team_after_clean_entity": 76.5,
+    "agent_entity": 76.5,
+    "agent_by_key": {
+     "date": {
+      "found": 11,
+      "n": 11,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 5,
+      "n": 8,
+      "pct": 62.5
+     },
+     "payment": {
+      "found": 6,
+      "n": 6,
+      "pct": 100.0
+     },
+     "price_vnd": {
+      "found": 26,
+      "n": 27,
+      "pct": 96.3
+     },
+     "room_area_m2": {
+      "found": 2,
+      "n": 4,
+      "pct": 50.0
+     },
+     "sku": {
+      "found": 9,
+      "n": 20,
+      "pct": 45.0
+     },
+     "time": {
+      "found": 3,
+      "n": 5,
+      "pct": 60.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 1,
+    "files_repeated": 0,
+    "audio_min": 13.9,
+    "rtf": 0.131
+   },
+   "delta_wer_median": 2.5,
+   "worse": 12
+  },
+  "trung": {
+   "pairs": 17,
+   "clean": {
+    "WER": 15.9,
+    "WER_ci95": [
+     13.7,
+     18.0
+    ],
+    "CER": 7.7,
+    "btc_entity": 80.0,
+    "n_entities": 75,
+    "wer_mean": 15.7,
+    "wer_median": 14.3,
+    "WER_after_clean": 15.9,
+    "team": {
+     "raw_wer": 39.19,
+     "raw_cer": 27.2,
+     "norm_wer": 15.88,
+     "norm_wer_parts": {
+      "substitutions": 13.08,
+      "deletions": 2.5,
+      "insertions": 0.3
+     },
+     "norm_cer": 7.7,
+     "entity_slot": 82.7,
+     "entity_instance": 82.2,
+     "entity_instances": 101,
+     "by_key": {
+      "date": {
+       "found": 15,
+       "n": 15,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 7,
+       "n": 13,
+       "pct": 53.8
+      },
+      "payment": {
+       "found": 10,
+       "n": 11,
+       "pct": 90.9
+      },
+      "price_vnd": {
+       "found": 34,
+       "n": 37,
+       "pct": 91.9
+      },
+      "room_area_m2": {
+       "found": 3,
+       "n": 3,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 10,
+       "n": 18,
+       "pct": 55.6
+      },
+      "time": {
+       "found": 4,
+       "n": 4,
+       "pct": 100.0
+      }
+     }
+    },
+    "team_after_clean_entity": 82.2,
+    "agent_entity": 84.2,
+    "agent_by_key": {
+     "date": {
+      "found": 15,
+      "n": 15,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 7,
+      "n": 13,
+      "pct": 53.8
+     },
+     "payment": {
+      "found": 10,
+      "n": 11,
+      "pct": 90.9
+     },
+     "price_vnd": {
+      "found": 36,
+      "n": 37,
+      "pct": 97.3
+     },
+     "room_area_m2": {
+      "found": 3,
+      "n": 3,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 10,
+      "n": 18,
+      "pct": 55.6
+     },
+     "time": {
+      "found": 4,
+      "n": 4,
+      "pct": 100.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 0,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 16.5,
+    "rtf": 0.103
+   },
+   "noisy": {
+    "WER": 20.8,
+    "WER_ci95": [
+     19.1,
+     22.8
+    ],
+    "CER": 11.7,
+    "btc_entity": 68.0,
+    "n_entities": 75,
+    "wer_mean": 20.7,
+    "wer_median": 19.7,
+    "WER_after_clean": 20.5,
+    "team": {
+     "raw_wer": 43.66,
+     "raw_cer": 30.62,
+     "norm_wer": 20.81,
+     "norm_wer_parts": {
+      "substitutions": 16.39,
+      "deletions": 3.69,
+      "insertions": 0.73
+     },
+     "norm_cer": 11.71,
+     "entity_slot": 70.7,
+     "entity_instance": 75.2,
+     "entity_instances": 101,
+     "by_key": {
+      "date": {
+       "found": 15,
+       "n": 15,
+       "pct": 100.0
+      },
+      "order_id": {
+       "found": 2,
+       "n": 13,
+       "pct": 15.4
+      },
+      "payment": {
+       "found": 9,
+       "n": 11,
+       "pct": 81.8
+      },
+      "price_vnd": {
+       "found": 35,
+       "n": 37,
+       "pct": 94.6
+      },
+      "room_area_m2": {
+       "found": 3,
+       "n": 3,
+       "pct": 100.0
+      },
+      "sku": {
+       "found": 9,
+       "n": 18,
+       "pct": 50.0
+      },
+      "time": {
+       "found": 3,
+       "n": 4,
+       "pct": 75.0
+      }
+     }
+    },
+    "team_after_clean_entity": 75.2,
+    "agent_entity": 76.2,
+    "agent_by_key": {
+     "date": {
+      "found": 15,
+      "n": 15,
+      "pct": 100.0
+     },
+     "order_id": {
+      "found": 2,
+      "n": 13,
+      "pct": 15.4
+     },
+     "payment": {
+      "found": 9,
+      "n": 11,
+      "pct": 81.8
+     },
+     "price_vnd": {
+      "found": 36,
+      "n": 37,
+      "pct": 97.3
+     },
+     "room_area_m2": {
+      "found": 3,
+      "n": 3,
+      "pct": 100.0
+     },
+     "sku": {
+      "found": 9,
+      "n": 18,
+      "pct": 50.0
+     },
+     "time": {
+      "found": 3,
+      "n": 4,
+      "pct": 75.0
+     }
+    },
+    "files_invented_after_clean": 0,
+    "files_invented": 1,
+    "files_cut": 0,
+    "files_repeated": 0,
+    "audio_min": 16.5,
+    "rtf": 0.129
+   },
+   "delta_wer_median": 4.3,
+   "worse": 12
+  }
+ },
+ "per_file": {
+  "S028": {
+   "wer": 7.9,
+   "cer": 4.0,
+   "words": 216,
+   "errors": 17.06,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.09
+  },
+  "S028__n": {
+   "wer": 28.2,
+   "cer": 20.6,
+   "words": 216,
+   "errors": 60.91,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.09
+  },
+  "S030": {
+   "wer": 2.0,
+   "cer": 1.3,
+   "words": 102,
+   "errors": 2.04,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.08
+  },
+  "S030__n": {
+   "wer": 8.8,
+   "cer": 6.4,
+   "words": 102,
+   "errors": 8.98,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.08
+  },
+  "S051": {
+   "wer": 14.3,
+   "cer": 5.9,
+   "words": 244,
+   "errors": 34.89,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.08
+  },
+  "S051__n": {
+   "wer": 15.6,
+   "cer": 7.6,
+   "words": 244,
+   "errors": 38.06,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.16
+  },
+  "S059": {
+   "wer": 6.3,
+   "cer": 3.0,
+   "words": 286,
+   "errors": 18.02,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.14
+  },
+  "S059__n": {
+   "wer": 7.3,
+   "cer": 3.9,
+   "words": 286,
+   "errors": 20.88,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.14
+  },
+  "S069": {
+   "wer": 13.9,
+   "cer": 4.9,
+   "words": 137,
+   "errors": 19.04,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.07
+  },
+  "S069__n": {
+   "wer": 19.7,
+   "cer": 8.7,
+   "words": 137,
+   "errors": 26.99,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.1
+  },
+  "S075": {
+   "wer": 9.5,
+   "cer": 4.9,
+   "words": 222,
+   "errors": 21.09,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.11
+  },
+  "S075__n": {
+   "wer": 13.5,
+   "cer": 8.4,
+   "words": 222,
+   "errors": 29.97,
+   "word_ratio": 0.97,
+   "invented": [],
+   "rtf": 0.12
+  },
+  "S082": {
+   "wer": 22.9,
+   "cer": 11.2,
+   "words": 157,
+   "errors": 35.95,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.16
+  },
+  "S082__n": {
+   "wer": 22.9,
+   "cer": 11.2,
+   "words": 157,
+   "errors": 35.95,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.16
+  },
+  "S096": {
+   "wer": 17.1,
+   "cer": 9.8,
+   "words": 216,
+   "errors": 36.94,
+   "word_ratio": 0.97,
+   "invented": [],
+   "rtf": 0.1
+  },
+  "S096__n": {
+   "wer": 17.1,
+   "cer": 9.1,
+   "words": 216,
+   "errors": 36.94,
+   "word_ratio": 0.95,
+   "invented": [],
+   "rtf": 0.14
+  },
+  "S100": {
+   "wer": 12.1,
+   "cer": 7.3,
+   "words": 224,
+   "errors": 27.1,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.1
+  },
+  "S100__n": {
+   "wer": 16.5,
+   "cer": 9.5,
+   "words": 224,
+   "errors": 36.96,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.16
+  },
+  "S120": {
+   "wer": 8.8,
+   "cer": 4.1,
+   "words": 227,
+   "errors": 19.98,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.07
+  },
+  "S120__n": {
+   "wer": 26.0,
+   "cer": 16.7,
+   "words": 227,
+   "errors": 59.02,
+   "word_ratio": 0.94,
+   "invented": [],
+   "rtf": 0.08
+  },
+  "S124": {
+   "wer": 32.5,
+   "cer": 28.5,
+   "words": 234,
+   "errors": 76.05,
+   "word_ratio": 0.71,
+   "invented": [],
+   "rtf": 0.11
+  },
+  "S124__n": {
+   "wer": 20.5,
+   "cer": 12.0,
+   "words": 234,
+   "errors": 47.97,
+   "word_ratio": 0.95,
+   "invented": [],
+   "rtf": 0.09
+  },
+  "S128": {
+   "wer": 14.7,
+   "cer": 9.3,
+   "words": 231,
+   "errors": 33.96,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.08
+  },
+  "S128__n": {
+   "wer": 19.0,
+   "cer": 11.7,
+   "words": 231,
+   "errors": 43.89,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.12
+  },
+  "S130": {
+   "wer": 9.6,
+   "cer": 5.1,
+   "words": 302,
+   "errors": 28.99,
+   "word_ratio": 0.97,
+   "invented": [],
+   "rtf": 0.12
+  },
+  "S130__n": {
+   "wer": 11.6,
+   "cer": 6.3,
+   "words": 302,
+   "errors": 35.03,
+   "word_ratio": 0.97,
+   "invented": [],
+   "rtf": 0.15
+  },
+  "S159": {
+   "wer": 8.3,
+   "cer": 3.4,
+   "words": 216,
+   "errors": 17.93,
+   "word_ratio": 0.97,
+   "invented": [],
+   "rtf": 0.11
+  },
+  "S159__n": {
+   "wer": 44.0,
+   "cer": 37.2,
+   "words": 216,
+   "errors": 95.04,
+   "word_ratio": 0.65,
+   "invented": [],
+   "rtf": 0.18
+  },
+  "S161": {
+   "wer": 25.7,
+   "cer": 21.4,
+   "words": 206,
+   "errors": 52.94,
+   "word_ratio": 0.8,
+   "invented": [],
+   "rtf": 0.15
+  },
+  "S161__n": {
+   "wer": 11.7,
+   "cer": 7.2,
+   "words": 206,
+   "errors": 24.1,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.18
+  },
+  "S169": {
+   "wer": 6.6,
+   "cer": 4.7,
+   "words": 197,
+   "errors": 13.0,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.12
+  },
+  "S169__n": {
+   "wer": 15.2,
+   "cer": 11.3,
+   "words": 197,
+   "errors": 29.94,
+   "word_ratio": 1.01,
+   "invented": [],
+   "rtf": 0.07
+  },
+  "S171": {
+   "wer": 6.9,
+   "cer": 4.0,
+   "words": 231,
+   "errors": 15.94,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.12
+  },
+  "S171__n": {
+   "wer": 9.1,
+   "cer": 6.9,
+   "words": 231,
+   "errors": 21.02,
+   "word_ratio": 0.96,
+   "invented": [],
+   "rtf": 0.11
+  },
+  "S175": {
+   "wer": 7.3,
+   "cer": 3.4,
+   "words": 177,
+   "errors": 12.92,
+   "word_ratio": 0.96,
+   "invented": [],
+   "rtf": 0.11
+  },
+  "S175__n": {
+   "wer": 8.5,
+   "cer": 3.0,
+   "words": 177,
+   "errors": 15.04,
+   "word_ratio": 0.97,
+   "invented": [],
+   "rtf": 0.08
+  },
+  "S179": {
+   "wer": 19.3,
+   "cer": 11.3,
+   "words": 197,
+   "errors": 38.02,
+   "word_ratio": 0.88,
+   "invented": [],
+   "rtf": 0.08
+  },
+  "S179__n": {
+   "wer": 22.8,
+   "cer": 12.7,
+   "words": 197,
+   "errors": 44.92,
+   "word_ratio": 0.88,
+   "invented": [],
+   "rtf": 0.1
+  },
+  "S182": {
+   "wer": 8.1,
+   "cer": 3.3,
+   "words": 221,
+   "errors": 17.9,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.15
+  },
+  "S182__n": {
+   "wer": 10.4,
+   "cer": 5.7,
+   "words": 221,
+   "errors": 22.98,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.16
+  },
+  "S192": {
+   "wer": 66.3,
+   "cer": 64.7,
+   "words": 86,
+   "errors": 57.02,
+   "word_ratio": 0.37,
+   "invented": [],
+   "rtf": 0.1
+  },
+  "S192__n": {
+   "wer": 7.0,
+   "cer": 2.9,
+   "words": 86,
+   "errors": 6.02,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.16
+  },
+  "S196": {
+   "wer": 20.1,
+   "cer": 8.6,
+   "words": 343,
+   "errors": 68.94,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.13
+  },
+  "S196__n": {
+   "wer": 19.8,
+   "cer": 11.0,
+   "words": 343,
+   "errors": 67.91,
+   "word_ratio": 0.95,
+   "invented": [],
+   "rtf": 0.08
+  },
+  "S200": {
+   "wer": 18.7,
+   "cer": 11.7,
+   "words": 235,
+   "errors": 43.95,
+   "word_ratio": 0.94,
+   "invented": [],
+   "rtf": 0.09
+  },
+  "S200__n": {
+   "wer": 18.7,
+   "cer": 11.7,
+   "words": 235,
+   "errors": 43.95,
+   "word_ratio": 0.97,
+   "invented": [],
+   "rtf": 0.14
+  },
+  "S204": {
+   "wer": 13.6,
+   "cer": 6.5,
+   "words": 169,
+   "errors": 22.98,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.09
+  },
+  "S204__n": {
+   "wer": 21.9,
+   "cer": 17.0,
+   "words": 169,
+   "errors": 37.01,
+   "word_ratio": 1.06,
+   "invented": [
+    "Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn",
+    "Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn Hôm trước "
+   ],
+   "rtf": 0.15
+  },
+  "S208": {
+   "wer": 14.1,
+   "cer": 6.7,
+   "words": 306,
+   "errors": 43.15,
+   "word_ratio": 0.97,
+   "invented": [],
+   "rtf": 0.08
+  },
+  "S208__n": {
+   "wer": 19.6,
+   "cer": 9.5,
+   "words": 306,
+   "errors": 59.98,
+   "word_ratio": 0.96,
+   "invented": [],
+   "rtf": 0.13
+  },
+  "S210": {
+   "wer": 6.0,
+   "cer": 2.6,
+   "words": 167,
+   "errors": 10.02,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.13
+  },
+  "S210__n": {
+   "wer": 9.6,
+   "cer": 4.9,
+   "words": 167,
+   "errors": 16.03,
+   "word_ratio": 0.96,
+   "invented": [],
+   "rtf": 0.13
+  },
+  "S220": {
+   "wer": 15.7,
+   "cer": 9.3,
+   "words": 210,
+   "errors": 32.97,
+   "word_ratio": 0.93,
+   "invented": [],
+   "rtf": 0.1
+  },
+  "S220__n": {
+   "wer": 28.6,
+   "cer": 22.4,
+   "words": 210,
+   "errors": 60.06,
+   "word_ratio": 0.87,
+   "invented": [],
+   "rtf": 0.08
+  },
+  "S224": {
+   "wer": 6.9,
+   "cer": 4.8,
+   "words": 232,
+   "errors": 16.01,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.07
+  },
+  "S224__n": {
+   "wer": 9.5,
+   "cer": 5.9,
+   "words": 232,
+   "errors": 22.04,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.14
+  },
+  "S228": {
+   "wer": 10.5,
+   "cer": 8.8,
+   "words": 190,
+   "errors": 19.95,
+   "word_ratio": 0.97,
+   "invented": [],
+   "rtf": 0.13
+  },
+  "S228__n": {
+   "wer": 10.0,
+   "cer": 6.6,
+   "words": 190,
+   "errors": 19.0,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.16
+  },
+  "S230": {
+   "wer": 10.9,
+   "cer": 7.3,
+   "words": 239,
+   "errors": 26.05,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.11
+  },
+  "S230__n": {
+   "wer": 11.3,
+   "cer": 7.8,
+   "words": 239,
+   "errors": 27.01,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.13
+  },
+  "S234": {
+   "wer": 21.1,
+   "cer": 8.0,
+   "words": 204,
+   "errors": 43.04,
+   "word_ratio": 0.93,
+   "invented": [],
+   "rtf": 0.15
+  },
+  "S234__n": {
+   "wer": 29.9,
+   "cer": 16.6,
+   "words": 204,
+   "errors": 61.0,
+   "word_ratio": 0.88,
+   "invented": [],
+   "rtf": 0.13
+  },
+  "S238": {
+   "wer": 6.8,
+   "cer": 3.3,
+   "words": 222,
+   "errors": 15.1,
+   "word_ratio": 1.01,
+   "invented": [],
+   "rtf": 0.09
+  },
+  "S238__n": {
+   "wer": 10.8,
+   "cer": 5.6,
+   "words": 222,
+   "errors": 23.98,
+   "word_ratio": 1.01,
+   "invented": [],
+   "rtf": 0.19
+  },
+  "S241": {
+   "wer": 8.1,
+   "cer": 4.9,
+   "words": 198,
+   "errors": 16.04,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.13
+  },
+  "S241__n": {
+   "wer": 6.6,
+   "cer": 3.1,
+   "words": 198,
+   "errors": 13.07,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.1
+  },
+  "S261": {
+   "wer": 22.8,
+   "cer": 12.4,
+   "words": 224,
+   "errors": 51.07,
+   "word_ratio": 0.96,
+   "invented": [],
+   "rtf": 0.11
+  },
+  "S261__n": {
+   "wer": 21.9,
+   "cer": 11.4,
+   "words": 224,
+   "errors": 49.06,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.17
+  },
+  "S265": {
+   "wer": 7.2,
+   "cer": 2.9,
+   "words": 222,
+   "errors": 15.98,
+   "word_ratio": 1.01,
+   "invented": [],
+   "rtf": 0.09
+  },
+  "S265__n": {
+   "wer": 9.0,
+   "cer": 5.5,
+   "words": 222,
+   "errors": 19.98,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.1
+  },
+  "S269": {
+   "wer": 12.7,
+   "cer": 5.3,
+   "words": 236,
+   "errors": 29.97,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.09
+  },
+  "S269__n": {
+   "wer": 18.6,
+   "cer": 9.3,
+   "words": 236,
+   "errors": 43.9,
+   "word_ratio": 0.97,
+   "invented": [],
+   "rtf": 0.11
+  },
+  "S271": {
+   "wer": 14.9,
+   "cer": 6.3,
+   "words": 303,
+   "errors": 45.15,
+   "word_ratio": 0.92,
+   "invented": [],
+   "rtf": 0.14
+  },
+  "S271__n": {
+   "wer": 24.8,
+   "cer": 15.6,
+   "words": 303,
+   "errors": 75.14,
+   "word_ratio": 0.92,
+   "invented": [],
+   "rtf": 0.07
+  },
+  "S275": {
+   "wer": 8.1,
+   "cer": 5.2,
+   "words": 283,
+   "errors": 22.92,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.09
+  },
+  "S275__n": {
+   "wer": 10.6,
+   "cer": 8.0,
+   "words": 283,
+   "errors": 30.0,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.11
+  },
+  "S279": {
+   "wer": 9.0,
+   "cer": 4.8,
+   "words": 245,
+   "errors": 22.05,
+   "word_ratio": 0.97,
+   "invented": [],
+   "rtf": 0.11
+  },
+  "S279__n": {
+   "wer": 12.7,
+   "cer": 7.5,
+   "words": 245,
+   "errors": 31.11,
+   "word_ratio": 0.96,
+   "invented": [],
+   "rtf": 0.14
+  },
+  "S282": {
+   "wer": 11.8,
+   "cer": 4.6,
+   "words": 93,
+   "errors": 10.97,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.11
+  },
+  "S282__n": {
+   "wer": 14.0,
+   "cer": 6.0,
+   "words": 93,
+   "errors": 13.02,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.16
+  },
+  "S286": {
+   "wer": 10.5,
+   "cer": 5.1,
+   "words": 124,
+   "errors": 13.02,
+   "word_ratio": 1.03,
+   "invented": [],
+   "rtf": 0.17
+  },
+  "S286__n": {
+   "wer": 13.7,
+   "cer": 6.9,
+   "words": 124,
+   "errors": 16.99,
+   "word_ratio": 1.03,
+   "invented": [],
+   "rtf": 0.13
+  },
+  "S292": {
+   "wer": 10.7,
+   "cer": 3.7,
+   "words": 84,
+   "errors": 8.99,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.15
+  },
+  "S292__n": {
+   "wer": 33.3,
+   "cer": 31.0,
+   "words": 84,
+   "errors": 27.97,
+   "word_ratio": 0.71,
+   "invented": [],
+   "rtf": 0.14
+  },
+  "S296": {
+   "wer": 7.3,
+   "cer": 3.5,
+   "words": 385,
+   "errors": 28.11,
+   "word_ratio": 0.99,
+   "invented": [],
+   "rtf": 0.12
+  },
+  "S296__n": {
+   "wer": 9.9,
+   "cer": 6.0,
+   "words": 385,
+   "errors": 38.12,
+   "word_ratio": 0.98,
+   "invented": [],
+   "rtf": 0.16
+  },
+  "S304": {
+   "wer": 20.2,
+   "cer": 8.4,
+   "words": 253,
+   "errors": 51.11,
+   "word_ratio": 0.96,
+   "invented": [],
+   "rtf": 0.15
+  },
+  "S304__n": {
+   "wer": 22.9,
+   "cer": 10.4,
+   "words": 253,
+   "errors": 57.94,
+   "word_ratio": 0.95,
+   "invented": [],
+   "rtf": 0.13
+  },
+  "S308": {
+   "wer": 5.1,
+   "cer": 2.7,
+   "words": 393,
+   "errors": 20.04,
+   "word_ratio": 1.0,
+   "invented": [],
+   "rtf": 0.12
+  },
+  "S308__n": {
+   "wer": 14.0,
+   "cer": 10.6,
+   "words": 393,
+   "errors": 55.02,
+   "word_ratio": 0.96,
+   "invented": [],
+   "rtf": 0.1
+  }
+ }
+}
