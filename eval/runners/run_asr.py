@@ -5,6 +5,7 @@
 
 Configs:
 - core-whisper-turbo[-prompt]: Whisper large-v3-turbo through core.asr (models/voice/asr/whisper-large-v3-turbo), as live
+- core-whisper-turbo-cuda: same model from the Hub on a CUDA GPU, 30 s chunks; exits on a machine without CUDA
 - whispercpp-turbo: whisper.cpp (brew whisper-cli) + ggml-large-v3-turbo in ../asr-models, Metal
 
 Same input for all: 48 kHz WAV resampled once to 16 kHz mono (cached, git-ignored), language vi,
@@ -47,20 +48,16 @@ SELECT = ["S002", "S011", "S012", "S023", "S040", "S003", "S004", "S015", "S036"
 
 CONFIGS = {
     "whispercpp-turbo": {"backend": "whispercpp", "model": MODELS / "whisper.cpp" / "ggml-large-v3-turbo.bin"},
-    "phowhisper-small": {"backend": "transformers", "model": MODELS / "PhoWhisper-small"},
-    "phowhisper-medium": {"backend": "transformers", "model": MODELS / "PhoWhisper-medium"},
-    # As deployed through core.asr.ASRService with its own defaults (see meta.json "asr_config").
-    "core-fasterwhisper-small": {"backend": "core_asr", "model": Path("small"),
-                                 "asr": {"backend": "faster_whisper", "model_name": "small"}},
-    "core-phowhisper-small": {"backend": "core_asr", "model": MODELS / "PhoWhisper-small",
-                              "asr": {"backend": "phowhisper", "model_name": str(MODELS / "PhoWhisper-small"),
-                                      "chunk_length_s": 0}},  # adapter before the fix: whole file, CPU
-    "core-phowhisper-small-v2": {"backend": "core_asr", "model": MODELS / "PhoWhisper-small",
-                                 "asr": {"backend": "phowhisper", "model_name": str(MODELS / "PhoWhisper-small"),
-                                         "device": "auto"}},  # 30 s chunks, Apple GPU / CUDA when present
-    "core-whisper-turbo": {"backend": "core_asr", "model": Path("openai/whisper-large-v3-turbo"),
-                           "asr": {"backend": "whisper_turbo", "model_name": "openai/whisper-large-v3-turbo",
-                                   "device": "cuda", "chunk_length_s": 30.0, "stride_length_s": 4.0}}
+    # As deployed through core.asr.ASRService (see meta.json "asr_config").
+    "core-whisper-turbo": {"backend": "core_asr", "model": TURBO,
+                           "asr": {"backend": "whisper_turbo", "model_name": str(TURBO), "device": "auto"}},
+    "core-whisper-turbo-prompt": {"backend": "core_asr", "model": TURBO,
+                                  "asr": {"backend": "whisper_turbo", "model_name": str(TURBO), "device": "auto",
+                                          "prompt_enabled": True}},  # domain prompt, like .env.voice
+    # CUDA-only run on a GPU box, model from the Hub; refuses to start on CPU.
+    "core-whisper-turbo-cuda": {"backend": "core_asr", "model": Path("openai/whisper-large-v3-turbo"),
+                                "asr": {"backend": "whisper_turbo", "model_name": "openai/whisper-large-v3-turbo",
+                                        "device": "cuda", "chunk_length_s": 30.0, "stride_length_s": 4.0}},
 }
 
 
