@@ -131,7 +131,7 @@ def coerce(key: str, value, money: set[int], phones: set[str], orders: set[str],
 def _cache() -> dict[str, dict]:
     if not CACHE.exists():
         return {}
-    return {r["key"]: r["out"] for r in map(json.loads, CACHE.read_text(encoding="utf-8").splitlines()) if r}
+    return {r["prompt_sha256"]: r["out"] for r in map(json.loads, CACHE.read_text(encoding="utf-8").splitlines()) if r}
 
 
 def ask_llm(written: str, call_date: str, model_name: str = MODEL) -> dict:
@@ -154,7 +154,7 @@ def ask_llm(written: str, call_date: str, model_name: str = MODEL) -> dict:
     out = json.loads(llm.invoke(msgs).content)
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     with CACHE.open("a", encoding="utf-8") as f:
-        f.write(json.dumps({"key": key, "model": f"{PROVIDER}/{model_name}", "out": out}, ensure_ascii=False) + "\n")
+        f.write(json.dumps({"prompt_sha256": key, "model": f"{PROVIDER}/{model_name}", "out": out}, ensure_ascii=False) + "\n")
     return out
 
 
