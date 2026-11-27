@@ -40,13 +40,15 @@ def test_config_reads_environment() -> None:
 
 
 def test_config_model_selection() -> None:
-    cfg_pho = ASRConfig.from_env({"ASR_MODEL": "phowhisper"})
-    assert cfg_pho.backend == "phowhisper"
-    assert cfg_pho.model_name == "vinai/PhoWhisper-small"
-
     cfg_turbo = ASRConfig.from_env({"ASR_MODEL": "whisper_turbo"})
     assert cfg_turbo.backend == "whisper_turbo"
     assert cfg_turbo.model_name == "openai/whisper-large-v3-turbo"
+
+
+@pytest.mark.parametrize("values", [{"ASR_MODEL": "phowhisper"}, {"ASR_BACKEND": "phowhisper"}, {"ASR_MODEL": "phowhisper-small"}])
+def test_phowhisper_is_rejected(values) -> None:
+    with pytest.raises(ValueError, match="PhoWhisper has been removed"):
+        ASRConfig.from_env(values)
 
 
 def test_faster_whisper_is_rejected_from_pipeline() -> None:

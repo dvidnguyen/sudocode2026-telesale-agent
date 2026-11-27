@@ -107,7 +107,7 @@ def _run(gen):
 
 
 def test_turn_speaks_reply_in_order_and_reports_latency():
-    agent, tts = FakeAgent([["Dạ, em kiểm tra ngay ạ.", "Giá là 5.200.000đ ạ."]]), FakeTTS()
+    agent, tts = FakeAgent([["Dạ, để em xem thử ạ.", "Giá là 5.200.000đ ạ."]]), FakeTTS()
     rt = VoiceRuntime(agent, VoiceConfig(hold_after_s=5), asr=FakeASR(["giá bao nhiêu"]), tts=tts)
     rows = []
 
@@ -119,7 +119,7 @@ def test_turn_speaks_reply_in_order_and_reports_latency():
     kinds = [(e["type"], e.get("kind")) for e in events if e["type"] in ("say", "transcript", "turn", "done")]
     assert kinds == [("transcript", None), ("say", "filler"), ("say", "agent"), ("turn", None), ("done", None)]
     assert tts.said[1] == "Giá là năm triệu hai trăm nghìn ạ."
-    assert rows == [("giá bao nhiêu", "Dạ, em kiểm tra ngay ạ.Giá là 5.200.000đ ạ.")]
+    assert rows == [("giá bao nhiêu", "Dạ, để em xem thử ạ.Giá là 5.200.000đ ạ.")]
     latency = events[-1]["latency"]
     assert latency["ttfa_ms"] >= 100 and latency["ttfa_content_ms"] >= latency["ttfa_ms"]
 
@@ -222,3 +222,19 @@ def test_barge_in_after_the_turn_cuts_the_stored_reply():
     agent = CuttableAgent([])
     rt = VoiceRuntime(agent, VoiceConfig(), asr=FakeASR([]), tts=FakeTTS())
     assert asyncio.run(rt.barge("s1", "Dạ")) == {"text": "Dạ (khách ngắt lời)"}
+
+
+def test_an_early_transcript_is_used_and_a_failed_one_is_redone():
+    runtime = VoiceRuntime(agent=None, asr=FakeASR(["again"]), tts=FakeTTS())
+
+    async def run():
+        async def done(heard):
+            return heard
+
+        ok = await runtime._hear(b"", asyncio.create_task(done(Heard("early", 900, 1.0))))
+        bad = await runtime._hear(b"", asyncio.create_task(done(Heard("", 900, 1.0, "inference_failed"))))
+        return ok, bad
+
+    (heard, used), (redone, used_bad) = asyncio.run(run())
+    assert used and heard.text == "early" and heard.asr_ms < 900  # only the wait counts
+    assert not used_bad and redone.text == "again"

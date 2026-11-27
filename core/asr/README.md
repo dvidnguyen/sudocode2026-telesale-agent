@@ -1,19 +1,24 @@
 # ASR
 
-The ASR module uses the pretrained multilingual Whisper `small` checkpoint through Faster-Whisper. It runs locally, supports Vietnamese, exposes a replaceable `BaseTranscriber` interface, and uses CPU/int8 by default for a practical CPU baseline. `base` is a smaller/faster alternative; `medium` or larger checkpoints may improve recognition at higher memory and latency cost. PhoWhisper is a Vietnamese-specific candidate for later measured comparison, but is not the default because checkpoint license/deployment terms and comparable project evaluation data have not been verified here. No model is fine-tuned.
+The ASR is Whisper large-v3-turbo (`openai/whisper-large-v3-turbo`, local copy under `models/voice/asr/whisper-large-v3-turbo`) through the Hugging Face `transformers` pipeline (`WhisperTurboTranscriber`), with an optional domain prompt (`prompt_builder.py`). It runs locally and is not fine-tuned. PhoWhisper and Faster-Whisper were removed (2026-11-26): `ASR_BACKEND` / `ASR_MODEL` set to them raise an error.
 
-The model is initialized lazily once per `FasterWhisperTranscriber` instance and cached there. PyAV decodes supported containers, validates that an audio stream has samples, and resamples/re-encodes to mono 16 kHz signed 16-bit WAV. No noise reduction is applied. Default limits are 100 MiB per input and one hour duration.
+The model is loaded lazily once per transcriber and cached. PyAV decodes supported containers and resamples to mono 16 kHz signed 16-bit WAV. Audio is fed in 30 s windows. Default limits are 100 MiB per input and one hour duration.
 
 Configuration environment variables:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ASR_MODEL_NAME` | `small` | Faster-Whisper model name or local model path |
+| `ASR_MODEL` / `ASR_BACKEND` | `whisper_turbo` | `ASR_BACKEND=whisper_cpp` runs the same model through a `whisper-server` |
+| `ASR_CPP_URL` | `http://127.0.0.1:8012` | server address (`whisper_cpp`) |
+| `ASR_CPP_MODEL` | none | ggml file `scripts/run_voice.sh` starts the server with |
+| `ASR_CPP_AUDIO_CTX` | `0` | `768`: faster on clips up to 14 s, less accurate on short ones |
+| `ASR_MODEL_NAME` | `openai/whisper-large-v3-turbo` | or a local folder holding it |
 | `ASR_LANGUAGE` | `vi` | Transcription language |
-| `ASR_DEVICE` | `cpu` | `cpu`, `cuda`, or `auto` |
-| `ASR_COMPUTE_TYPE` | `int8` | CTranslate2 compute type |
-| `ASR_BEAM_SIZE` | `5` | Decoding beam size |
-| `ASR_VAD_FILTER` | `false` | Faster-Whisper VAD filter |
+| `ASR_DEVICE` | `cuda` if available, else `cpu` | `cpu`, `cuda`, or `auto` (CUDA, then Apple MPS, then CPU) |
+| `ASR_COMPUTE_TYPE` | `float16` on GPU, `float32` on CPU | torch dtype |
+| `ASR_PROMPT_ENABLED` | `false` | domain prompt (`setup_voice.sh` turns it on for `transformers`; `whisper_cpp` sends none) |
+| `ASR_CHUNK_LENGTH_S` | `30` | window length, 0 = whole file |
+| `ASR_MAX_NEW_TOKENS` | `0` | generated-token cap (live calls cap by utterance length) |
 | `ASR_SAMPLE_RATE` | `16000` | Preprocessing target sample rate |
 | `ASR_MAX_DURATION_SECONDS` | `3600` | Maximum decoded duration |
 | `ASR_MAX_FILE_SIZE_BYTES` | `104857600` | Maximum encoded input size |

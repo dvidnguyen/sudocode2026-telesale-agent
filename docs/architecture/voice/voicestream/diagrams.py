@@ -48,10 +48,10 @@ s.edge([(505, 300), (465, 300), (465, 680), (410, 680)])
 
 s.frame(920, 120, 520, 960, "core/voice · VoiceRuntime")
 s.block(945, 170, 470, 150, "1 · ASR một câu (asr.py)", [
-    "PhoWhisper-small local, 1 câu / lần (khóa luồng)",
+    "Whisper large-v3-turbo local + prompt domain, 1 câu / lần (khóa luồng)",
     "lọc câu ảo kiểu \"cảm ơn các bạn đã theo dõi\"",
 ])
-note(s, 1180, 334, "core.asr · transformers + torch · CPU · model ../asr-models/PhoWhisper-small")
+note(s, 1180, 334, "core.asr · transformers + torch · GPU Mac (MPS) / CUDA · models/voice/asr/whisper-large-v3-turbo")
 s.block(945, 360, 470, 200, "2 · CallAgent.respond_stream (giữ nguyên)", [
     "normalize (ITN) → PII → graph → guard từng câu",
     "câu chờ của harness khi lượt cần tool",
@@ -92,7 +92,7 @@ steps = [
     ("Khách ngừng nói\n(frame có tiếng cuối)", RED, "t0 · TTFA bắt đầu"),
     ("VAD đợi im 700 ms\n→ cắt câu", PEACH, "speech_end_lag_ms"),
     ("Gửi WAV\n/voice/turn", GRAY, "localhost ~ms"),
-    ("ASR\nPhoWhisper-small", BLUE, "asr_ms"),
+    ("ASR\nWhisper Turbo", BLUE, "asr_ms"),
     ("respond_stream\ncâu đầu / câu chờ", CYAN, "TTFT agent hoặc câu chờ"),
     ("TN + TTS\nchunk đầu", TEAL, "tts chunk đầu"),
     ("Byte audio đầu\n→ ttfa_ms", RED, "ttfa_content_ms = câu thật"),
@@ -119,7 +119,7 @@ s.box(70, 690, 380, 90, "Đích (checklist): Silero VAD +\nmodel hết câu: Sma
 s.box(490, 690, 400, 90, "Câu chưa xong (\"anh muốn hỏi là…\",\nđọc dở SĐT / địa chỉ) → kéo dài timer;\nxong rõ → cắt sớm 300 ms", size=13, stroke=GRAY, dash="6 4")
 s.edge([(450, 735), (490, 735)], dash=True)
 s.text(480, 840, "Turn detector của LiveKit (MultilingualModel): không thấy tiếng Việt (chưa đối chiếu docs chính thức);", size=14, color=NOTE)
-s.text(480, 868, "PhoWhisper không stream nên chưa có transcript từng phần cho nhánh semantic.", size=14, color=NOTE)
+s.text(480, 868, "Whisper Turbo không stream nên chưa có transcript từng phần cho nhánh semantic.", size=14, color=NOTE)
 s.text(480, 920, "Nghe khi agent đang nói: v1 bỏ (mic đóng). Barge-in = checklist B.", size=15, weight=600)
 s.text(480, 952, "Lưu ý khi làm: câu agent bị cắt giữa chừng phải sửa lại message đã lưu (khách chưa nghe hết).", size=13, color=NOTE)
 

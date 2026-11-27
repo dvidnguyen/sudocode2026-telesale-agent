@@ -46,3 +46,18 @@ Noise DEMAND để ở `data/noise/demand/<ENV>/ch01.wav` (git-ignored). Tải t
 cd ../.. && PYTHONPATH=. .venv/bin/python experiments/audio_frontend/bench_asr.py run && \
   PYTHONPATH=. .venv/bin/python experiments/audio_frontend/bench_asr.py score   # ASR: venv của project, cấu hình .env.voice
 ```
+
+## Bench cho package `core/voice/stream` (phân tầng L0–L5)
+
+Plan: [docs/architecture/voice/voicestream/phan-tang.md](../../docs/architecture/voice/voicestream/phan-tang.md). Hai script này chạy bằng **venv của project** (cần `onnxruntime`, `scipy`), không phải venv bench. Kết quả ghi vào `data/noise/bench/stream/` (git-ignored).
+
+```bash
+# T0: bản phân tầng so với module cũ (legacy_stream_frontend.py), 10 phiên test × 7 điều kiện
+PYTHONPATH=. .venv/bin/python experiments/audio_frontend/bench_stream.py --t0
+# T2: một điểm quét trên phiên dev, đủ lưới noise × SNR (--n 4 để chạy thử trước)
+PYTHONPATH=. .venv/bin/python experiments/audio_frontend/bench_stream.py --set dev --grid --cfg endpointer=dual_gate --cfg hold_gate_db=25
+# P3: số đo L5 (chỉ nhìn hai kênh) so với đáp án của bench
+PYTHONPATH=. .venv/bin/python experiments/audio_frontend/bench_l5.py --n 10
+```
+
+`legacy_stream_frontend.py` là bản cũ của `core/voice/frontend.py`. File này chỉ được giữ để chạy lại T0.

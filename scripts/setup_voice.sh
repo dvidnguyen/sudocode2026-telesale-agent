@@ -5,10 +5,11 @@
 # Usage: bash scripts/setup_voice.sh                 interactive: scans the machine, lists options (+ Other)
 #        bash scripts/setup_voice.sh [flags]         no questions (CI, scripts, re-runs)
 #   --profile        auto (detect) · gpu (NVIDIA) · mac (Apple Silicon) · cpu (no GPU) · cpu-low (weak CPU)
-#   --asr            whisper-turbo · phowhisper-small · phowhisper-medium
-#                    (whisper-turbo = openai/whisper-large-v3-turbo, the default for every profile; phowhisper-small = optional lighter model)
-#   --asr-model      any other ASR model: a Hugging Face repo id or a local folder (with --asr-backend)
-#   --asr-backend    whisper_turbo (Whisper large-v3-turbo) · phowhisper (other transformers Whisper checkpoints)
+#   --asr            whisper-turbo (openai/whisper-large-v3-turbo, the only ASR)
+#   --asr-model      a local folder (or Hugging Face repo id) holding Whisper large-v3-turbo
+#   --asr-backend    whisper_turbo (transformers) · whisper_cpp (whisper-server). First setup on a Mac that has
+#                    whisper-server takes whisper_cpp, else whisper_turbo
+#   --asr-cpp-model  a local ggml file of Whisper large-v3-turbo; without it the script downloads one (~1.6 GB)
 #   --device         auto (CUDA, then Apple GPU, else CPU) · cpu · cuda
 #   --tts            vieneu · none (agent answers in text only)
 #   --tts-backend    onnx (CPU) · pytorch (NVIDIA GPU)
@@ -17,6 +18,7 @@
 #   --no-ui          skip `pnpm install` for ui/
 #   --interactive    ask even when flags are given · --yes  never ask
 # Idempotent: what is already there (model folder, VieNeu clone, venvs) is kept. Run scripts/install.sh first.
+# A rewrite of .env.voice keeps its ASR backend, whisper.cpp settings and prompt switch (old file: .env.voice.bak).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -24,7 +26,7 @@ export PYTHONUTF8=1  # Windows: Vietnamese output in pipes and log files
 ROOT="$(pwd -W 2>/dev/null || pwd)"  # Git Bash: C:/... form, readable by Windows Python
 
 PROFILE=auto
-ASR=""; ASR_MODEL=""; ASR_BACKEND_IN=""; DEVICE=""; TTS=""; TTS_BACKEND=""; PRECISION=""
+ASR=""; ASR_MODEL=""; ASR_BACKEND_IN=""; CPP_MODEL=""; DEVICE=""; TTS=""; TTS_BACKEND=""; PRECISION=""
 VOICE="Xuân Vĩnh"
 WITH_UI=1
 INTERACTIVE=0
@@ -35,6 +37,7 @@ while [ $# -gt 0 ]; do
     --asr) ASR="$2"; shift 2 ;;
     --asr-model) ASR_MODEL="$2"; shift 2 ;;
     --asr-backend) ASR_BACKEND_IN="$2"; shift 2 ;;
+    --asr-cpp-model) CPP_MODEL="$2"; shift 2 ;;
     --device) DEVICE="$2"; shift 2 ;;
     --tts) TTS="$2"; shift 2 ;;
     --tts-backend) TTS_BACKEND="$2"; shift 2 ;;
@@ -43,7 +46,7 @@ while [ $# -gt 0 ]; do
     --no-ui) WITH_UI=0; shift ;;
     --interactive) INTERACTIVE=1; shift ;;
     --yes|-y) INTERACTIVE=0; shift ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
     *) echo "Tham số không hợp lệ: $1 (xem --help)" >&2; exit 2 ;;
   esac
 done
@@ -115,15 +118,9 @@ if [ "$INTERACTIVE" = 1 ]; then
   if [ "$PROFILE" = custom ]; then
     PROFILE="$DETECTED"
     echo
-    choose "2. Model ASR:" 1 \
-      "whisper-turbo      — Whisper large-v3-turbo, mặc định mọi profile (~1,6 GB)" \
-      "phowhisper-small   — tuỳ chọn nhẹ hơn nếu máy không chạy nổi turbo (~0,9 GB)" \
-      "phowhisper-medium  — chính xác hơn, nặng hơn, nên có GPU (~3 GB)"
-    if [ "$PICK_OTHER" = 1 ]; then
-      ASR_MODEL="$PICK"
-      choose --no-other "   Loại model:" 1 "whisper_turbo   — Whisper large-v3-turbo (vd openai/whisper-large-v3-turbo)" \
-                                 "phowhisper      — checkpoint Whisper khác của transformers (vd vinai/PhoWhisper-large)"
-      ASR_BACKEND_IN="$PICK"
+    choose "2. Model ASR (chỉ có Whisper large-v3-turbo; Other = thư mục local chứa bản turbo):" 1 \
+      "whisper-turbo      — Whisper large-v3-turbo (~1,6 GB)"
+    if [ "$PICK_OTHER" = 1 ]; then ASR_MODEL="$PICK"; ASR_BACKEND_IN=whisper_turbo
     else ASR="$PICK"; fi
     echo
     case "$DETECTED" in gpu) d=3 ;; mac) d=1 ;; *) d=2 ;; esac
@@ -159,24 +156,42 @@ case "$PROFILE" in
   *) echo "--profile không hợp lệ: $PROFILE" >&2; exit 2 ;;
 esac
 [ -z "$ASR_MODEL" ] && ASR="${ASR:-$P_ASR}"
+
+# Value of a variable in the .env.voice of an earlier run, without quotes ("" when absent).
+old() { [ -f .env.voice ] && sed -n "s/^$1=//p" .env.voice | tail -1 | tr -d '\r' | sed 's/^"//; s/"$//'; return 0; }
+case "$ASR_BACKEND_IN" in ""|whisper_turbo|whisper_cpp) ;; *) echo "--asr-backend không hợp lệ: $ASR_BACKEND_IN" >&2; exit 2 ;; esac
+OLD_BACKEND="$(old ASR_BACKEND)"  # an old value no longer supported (phowhisper) is simply replaced below
+WANT_BACKEND="${ASR_BACKEND_IN:-$OLD_BACKEND}"
+if [ -z "$WANT_BACKEND" ] && [ "$PROFILE" = mac ]; then
+  if command -v whisper-server >/dev/null 2>&1; then WANT_BACKEND=whisper_cpp
+  else echo "Gợi ý: ASR nhanh hơn trên Mac cần whisper-server: brew install whisper-cpp, rồi chạy lại với --asr-backend whisper_cpp"; fi
+fi
+CPP=0; [ "$WANT_BACKEND" = whisper_cpp ] && CPP=1
+CPP_FETCH=0
+if [ "$CPP" = 1 ]; then
+  ASR_BACKEND_IN=""  # the transformers model below is still downloaded (way back: --asr-backend whisper_turbo)
+  CPP_GIVEN="$CPP_MODEL"
+  CPP_MODEL="${CPP_MODEL:-$(old ASR_CPP_MODEL)}"
+  if [ -n "$CPP_GIVEN" ] && [ ! -f "$CPP_GIVEN" ]; then echo "Không thấy file --asr-cpp-model: $CPP_GIVEN" >&2; exit 2; fi
+  if [ -f "$CPP_MODEL" ]; then CPP_MODEL="$(cd "$(dirname "$CPP_MODEL")" && { pwd -W 2>/dev/null || pwd; })/$(basename "$CPP_MODEL")"
+  else CPP_MODEL="$ROOT/models/voice/asr-cpp/ggml-large-v3-turbo.bin"; CPP_FETCH=1; fi
+  command -v whisper-server >/dev/null 2>&1 || echo "Cảnh báo: chưa có whisper-server trên PATH (macOS: brew install whisper-cpp)"
+fi
 DEVICE="${DEVICE:-$P_DEVICE}"; TTS="${TTS:-vieneu}"
 TTS_BACKEND="${TTS_BACKEND:-$P_TTS_BACKEND}"; PRECISION="${PRECISION:-$P_PRECISION}"
 
 ASR_PATH=""
 if [ -n "$ASR_MODEL" ]; then
   case "${ASR_BACKEND_IN:-}" in
-    phowhisper|whisper_turbo) BACKEND="$ASR_BACKEND_IN" ;;
-    "") case "$ASR_MODEL" in *turbo*) BACKEND=whisper_turbo ;; *) BACKEND=phowhisper ;; esac ;;
+    whisper_turbo|"") BACKEND=whisper_turbo ;;
     *) echo "--asr-backend không hợp lệ: $ASR_BACKEND_IN" >&2; exit 2 ;;
   esac
   if [ -d "$ASR_MODEL" ]; then REPO=""; ASR_PATH="$(cd "$ASR_MODEL" && { pwd -W 2>/dev/null || pwd; })"
   else REPO="$ASR_MODEL"; DIR="$(basename "$ASR_MODEL")"; fi
-  ASR_LABEL="$ASR_MODEL"; ASR_FLAG="--asr-model $ASR_MODEL --asr-backend $BACKEND"
+  ASR_LABEL="$ASR_MODEL"; ASR_FLAG="--asr-model $ASR_MODEL"
 else
   case "$ASR" in
     whisper-turbo)     REPO=openai/whisper-large-v3-turbo;   BACKEND=whisper_turbo;  DIR=whisper-large-v3-turbo ;;
-    phowhisper-small)  REPO=vinai/PhoWhisper-small;          BACKEND=phowhisper;     DIR=PhoWhisper-small ;;
-    phowhisper-medium) REPO=vinai/PhoWhisper-medium;         BACKEND=phowhisper;     DIR=PhoWhisper-medium ;;
     *) echo "--asr không hợp lệ: $ASR (model khác: --asr-model)" >&2; exit 2 ;;
   esac
   ASR_LABEL="$ASR"; ASR_FLAG="--asr $ASR"
@@ -187,6 +202,11 @@ case "$PRECISION" in fp32|int8) ;; *) echo "--tts-precision không hợp lệ: $
 case "$TTS_BACKEND" in onnx|pytorch) ;; *) echo "--tts-backend không hợp lệ: $TTS_BACKEND" >&2; exit 2 ;; esac
 [ "$PRECISION" = int8 ] && [ "$VNNI" = 0 ] && echo "Cảnh báo: int8 trên CPU không có VNNI có thể đọc sai (VieNeu docs/streaming.md)"
 
+if [ "$CPP" = 1 ]; then BACKEND=whisper_cpp; ASR_FLAG="$ASR_FLAG --asr-backend whisper_cpp --asr-cpp-model \"$CPP_MODEL\""
+else ASR_FLAG="$ASR_FLAG --asr-backend $BACKEND"; fi
+# Domain prompt: kept from the same backend's earlier setup, else on for transformers (whisper_cpp sends none).
+PROMPT=true; [ "$CPP" = 1 ] && PROMPT=false
+[ "$OLD_BACKEND" = "$BACKEND" ] && [ -n "$(old ASR_PROMPT_ENABLED)" ] && PROMPT="$(old ASR_PROMPT_ENABLED)"
 echo "Sẽ cài: ASR $ASR_LABEL ($BACKEND) trên $DEVICE · TTS $TTS ($TTS_BACKEND, $PRECISION, $VOICE)"
 CMD="bash scripts/setup_voice.sh --yes --profile $PROFILE $ASR_FLAG --device $DEVICE --tts $TTS --tts-backend $TTS_BACKEND --tts-precision $PRECISION --tts-voice \"$VOICE\""
 echo "Lệnh tương đương (chạy lại không cần hỏi): $CMD"
@@ -204,8 +224,8 @@ VOICE_DIR="models/voice"
 VIENEU_DIR="$VOICE_DIR/VieNeu-TTS"
 mkdir -p "$VOICE_DIR/asr"
 
-echo "== 1/5 Thư viện ASR vào .venv (torch, transformers, faster-whisper, av)"
-if command -v uv >/dev/null 2>&1; then uv pip install --python "$PY" -e '.[asr]'; else "$PY" -m pip install -e '.[asr]'; fi
+echo "== 1/5 Thư viện ASR + xử lý giọng đầu vào vào .venv (torch, transformers, av, onnxruntime, scipy)"
+if command -v uv >/dev/null 2>&1; then uv pip install --python "$PY" -e '.[asr,voice-frontend]'; else "$PY" -m pip install -e '.[asr,voice-frontend]'; fi
 
 # PyPI torch on Windows is CPU only: take the CUDA build for the gpu profile.
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*)
@@ -214,6 +234,29 @@ case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*)
     uv pip install --python "$PY" --reinstall-package torch torch --index-url https://download.pytorch.org/whl/cu128
   fi ;;
 esac
+
+# Voice input layers (core/voice/stream): DeepFilterNet3 streaming ONNX + Silero VAD, pinned by commit and sha256.
+sha256_of() {  # sha256sum (Linux, Git Bash) or shasum (macOS)
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1
+}
+fetch_model() {  # url, path, sha256
+  if [ -e "$2" ] && [ "$(sha256_of "$2")" = "$3" ]; then echo "đã có $2"; return; fi
+  mkdir -p "$(dirname "$2")"
+  curl -fsSL -o "$2.part" "$1"
+  [ "$(sha256_of "$2.part")" = "$3" ] || { rm -f "$2.part"; echo "sai sha256: $1" >&2; exit 1; }
+  mv "$2.part" "$2"; echo "đã tải $2"
+}
+echo "== 1b Model lớp xử lý giọng (DFN3 + Silero, ~18 MB)"
+fetch_model "https://huggingface.co/kimtos-labs/denoiser-dfn3/resolve/888f33c41851d7168ae31c3637c323b9e2f3c2a4/denoiser_model.onnx" \
+  "$VOICE_DIR/denoise/dfn3_stream.onnx" fe5eb64fa2e4154c83f8e4935e82871c850c154387ee892e0ab65fe179e7d8c9
+fetch_model "https://github.com/snakers4/silero-vad/raw/57053ec6ef95ab4704d380e3ff5b98c2f093586c/src/silero_vad/data/silero_vad.onnx" \
+  "$VOICE_DIR/vad/silero_vad.onnx" f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31
+
+if [ "$CPP_FETCH" = 1 ]; then
+  echo "== 1c Model whisper.cpp (~1,6 GB) → $CPP_MODEL"
+  fetch_model "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo.bin" \
+    "$CPP_MODEL" 1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69
+fi
 
 echo "== 2/5 Model ASR ${REPO:-thư mục local} → $ASR_PATH"
 if [ -z "$REPO" ] || [ -e "$ASR_PATH/config.json" ]; then
@@ -253,23 +296,32 @@ fi
 
 if [ "$WITH_UI" = 1 ]; then
   echo "== 5/5 UI (pnpm install)"
-  if command -v pnpm >/dev/null 2>&1; then pnpm --dir ui install; else echo "Chưa có pnpm: bỏ qua UI (README mục Cài đặt)"; fi
+  if command -v pnpm >/dev/null 2>&1; then pnpm --dir ui install; else echo "Chưa có pnpm: bỏ qua UI (README mục 2)"; fi
 fi
 
 case "$ASR_PATH" in /*|[A-Za-z]:/*) ASR_ABS="$ASR_PATH" ;; *) ASR_ABS="$ROOT/$ASR_PATH" ;; esac
+CPP_LINES=""
+if [ "$CPP" = 1 ]; then
+  CPP_URL="$(old ASR_CPP_URL)"; CPP_CTX="$(old ASR_CPP_AUDIO_CTX)"
+  CPP_LINES="ASR_CPP_MODEL=\"$CPP_MODEL\"
+ASR_CPP_URL=${CPP_URL:-http://127.0.0.1:8012}
+ASR_CPP_AUDIO_CTX=${CPP_CTX:-0}"
+fi
+[ -f .env.voice ] && cp .env.voice .env.voice.bak
 cat > .env.voice <<EOF
 # Written by scripts/setup_voice.sh $(date +%Y-%m-%d). Same setup again: $CMD
 # Read by scripts/run_voice.sh on top of .env. Machine-specific, not committed.
 ASR_BACKEND=$BACKEND
-ASR_MODEL_NAME=$ASR_ABS
+ASR_MODEL_NAME="$ASR_ABS"
 ASR_DEVICE=$DEVICE
-ASR_PROMPT_ENABLED=true
+ASR_PROMPT_ENABLED=$PROMPT
 VOICE_TTS=$TTS
-VOICE_TTS_DIR=$ROOT/$VIENEU_DIR
+VOICE_TTS_DIR="$ROOT/$VIENEU_DIR"
 VOICE_TTS_URL=http://127.0.0.1:8011
 VOICE_TTS_VOICE="$VOICE"
 VIENEU_BACKEND=$TTS_BACKEND
 VIENEU_PRECISION=$PRECISION
+$CPP_LINES
 EOF
 echo
 echo "Xong. Cấu hình ở .env.voice. Chạy: bash scripts/run_voice.sh  → mở http://localhost:3000/call"

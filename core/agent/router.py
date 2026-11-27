@@ -67,8 +67,9 @@ INTENTS: tuple[Intent, ...] = (
     Intent("hen_goi_lai", re.compile(r"goi lai|nhan lai|goi (cho|em|anh|chi|co) (luc|sau|tam|vao)|\bhen\b(?!\s+gio\b)|de (anh|chi|co|em|toi|minh) (xem|hoi|suy nghi|tinh|ban)|hoi (vo|chong|ong xa|ba xa|nguoi nha|me|ba)|xem them|suy nghi"
                                      r"|" + CALLBACK_TIME, re.I),
            LOOKUP + ("schedule__callback",),
-           "Khách muốn để sau / hẹn gọi lại (PB-03): chốt một khung giờ cụ thể và gọi schedule__callback; ngày nghỉ thì tool "
-           "tự dời, báo lại ngày tool trả về."),
+           "Khách muốn để sau / hẹn gọi lại (PB-03), theo mục Hẹn gọi lại: khách nhờ em gọi và đã nêu giờ / buổi thì gọi "
+           "schedule__callback (ngày nghỉ tool tự dời, báo lại ngày tool trả về); thiếu giờ thì hỏi giờ; khách nói tự gọi "
+           "lại thì hỏi có cần em đặt lịch cho mình luôn không, chưa đặt."),
     Intent("gia_ton_kho", re.compile(r"\bgia\b|bao nhieu|nhieu tien|con hang|het hang|co hang|con (khong|ko|k|nao)\b|\bton\b|khuyen mai|\bgiam\b|uu dai|\bqua\b|\btang\b|re hon|\bdat\b|\bbot\b|\bbn\b", re.I),
            LOOKUP + ("pricing__quote_order", "schedule__callback"),
            "Khách hỏi giá / tồn kho / khuyến mãi: tra tool rồi nói đúng số tool trả; không so sánh giá bên khác."),
@@ -82,10 +83,14 @@ INTENTS: tuple[Intent, ...] = (
 FALLBACK = Intent("khac", None, LOOKUP + ORDER + AFTER_SALES + ("schedule__callback", "privacy__delete_data"), "")
 CLOSING = Intent("ket_thuc", None, LOOKUP + ORDER + ("schedule__callback",),
                  "Lượt chốt cuộc gọi: khách đã nói xong. Nếu khách đã đồng ý mua mà chưa có đơn thì đọc lại đơn và gọi "
-                 "order__create ngay; nếu khách hẹn lại mà chưa đặt lịch thì schedule__callback; còn lại chào và kết thúc.")
+                 "order__create ngay; nếu khách đã nhờ em gọi lại mà chưa đặt lịch thì schedule__callback; còn lại chào và kết thúc.")
 ALL_TOOLS = tuple(dict.fromkeys(FALLBACK.tools + CLOSING.tools + tuple(t for i in INTENTS for t in i.tools)))
 
 
+# The customer is the one who will call / text back ("mai anh gọi lại", "khi nào cần chị nhắn"), folded text.
+SELF_CALL_RX = re.compile(r"\b(anh|chi|co|chu|bac|minh|toi|a|c)( se)?( de| tu)? (goi|nhan)\b")
+SELF_CALL_HINT = ("Khách nói chính khách sẽ gọi / nhắn lại: CHƯA gọi schedule__callback và chưa hỏi giờ. Nhận lời một câu rồi "
+                  "hỏi đúng một lần: \"Mình có cần em đặt lịch gọi lại cho mình luôn không ạ?\"")
 BY_NAME = {i.name: i for i in INTENTS}
 SHORT_FOLLOW_UP = 6  # words: "chị ở quận 7 nha", "tầm 3h chiều" → continue the previous route (an answer, not a new topic)
 
@@ -109,7 +114,10 @@ def route(customer_text: str, *, closing: bool = False, has_order: bool = False,
         if chosen.name == "chot_don" and has_order:
             chosen = BY_NAME["don_cu"]  # an order exists in this call: "lên đơn" again means check / amend it, not a second order
             cue = "đơn đã tạo trong cuộc"
-    return {"intent": chosen.name, "tools": list(chosen.tools), "hint": chosen.hint, "cue": cue}
+    hint = chosen.hint
+    if chosen.name == "hen_goi_lai" and SELF_CALL_RX.search(fold(customer_text)):
+        hint = SELF_CALL_HINT
+    return {"intent": chosen.name, "tools": list(chosen.tools), "hint": hint, "cue": cue}
 
 
 def tool_sets() -> dict[str, tuple[str, ...]]:

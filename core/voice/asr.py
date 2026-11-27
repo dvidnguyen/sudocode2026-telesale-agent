@@ -1,6 +1,6 @@
 """Local ASR for one utterance (the audio between the client's VAD start and end of speech).
 
-Wraps `core.asr.ASRService` (PhoWhisper or Faster-Whisper, chosen by the `ASR_*` variables). The model is loaded
+Wraps `core.asr.ASRService` (Whisper large-v3-turbo, configured by the `ASR_*` variables). The model is loaded
 once, on the first utterance or by `warmup()`, and runs in a worker thread one utterance at a time.
 """
 
@@ -55,7 +55,7 @@ LIVE_MAX_NEW_TOKENS = 448  # an utterance is at most 30 s (client cap)
 
 
 def token_cap(seconds: float) -> int:
-    """Generated-token cap for one utterance: Vietnamese speech is ~5–6 PhoWhisper tokens / s; a short clip that
+    """Generated-token cap for one utterance: Vietnamese speech is ~5–6 Whisper tokens / s; a short clip that
     decodes into a long run of dots stops early instead of running to the global cap (2.7 s clip: 34 s → seconds)."""
     return max(24, min(LIVE_MAX_NEW_TOKENS, int(seconds * 8) + 16))
 
@@ -87,7 +87,7 @@ class LiveASR:
         seconds = wav_seconds(data)
         with self._lock:
             transcriber = self.service.transcriber
-            if hasattr(transcriber, "config") and getattr(transcriber.config, "backend", "") in ("phowhisper", "whisper_turbo"):
+            if hasattr(transcriber, "config") and getattr(transcriber.config, "backend", "") == "whisper_turbo":
                 transcriber.config = replace(transcriber.config, max_new_tokens=token_cap(seconds))
             result = self.service.transcribe(data)
         ms = round((time.perf_counter() - started) * 1000)

@@ -1,4 +1,4 @@
-"""Server-side audio front-end for one call: denoise (DeepFilterNet3, streaming) → VAD (Silero + level gate) → utterances.
+"""LEGACY (was core/voice/frontend.py, replaced by core/voice/stream; kept only for the T0 check in bench_stream.py). Server-side audio front-end for one call: denoise (DeepFilterNet3, streaming) → VAD (Silero + level gate) → utterances.
 
 Feed it the caller's audio as it arrives (any of 8 / 16 / 48 kHz, PCM16 bytes or float32) and it returns events:
 `SpeechStart` when the customer starts talking and `Utterance` when their turn ends (silence), with both the raw and the
@@ -21,7 +21,7 @@ from typing import Mapping
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[2]  # repo root (experiments/audio_frontend/../..)
 SR = 16_000  # VAD / ASR rate
 DF_SR, DF_HOP, DF_STATES = 48_000, 480, 45_304
 DF_DELAY = 480  # samples at 16 kHz the denoiser lags its input (3 hops)

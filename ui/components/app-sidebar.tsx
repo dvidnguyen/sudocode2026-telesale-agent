@@ -3,8 +3,9 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ChevronDown, Headset, PanelLeftClose, PanelLeftOpen } from "lucide-react"
+import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 
+import { BrandLogo } from "@/components/brand-logo"
 import { GlidePane } from "@/components/glass/glide-pane"
 import { Button } from "@/components/ui/button"
 import {
@@ -27,8 +28,6 @@ import {
 } from "@/components/ui/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { NAV_GROUPS } from "@/components/nav"
-
-const APP_NAME = "Telesale Agent"
 
 // Stagger between rows: 33ms, scaled by sqrt(10 / rows) past 10 rows so a long list does not wait.
 function rowGap(rows: number) {
@@ -66,12 +65,9 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="flex h-8 items-center gap-2 group-data-[collapsible=icon]:justify-center">
-          <div className="flex items-center gap-2 overflow-hidden group-data-[collapsible=icon]:hidden">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Headset className="size-4" />
-            </div>
-            <span className="truncate text-sm font-semibold">{APP_NAME}</span>
-          </div>
+          <Link href="/conversations" className="flex items-center overflow-hidden pl-1 group-data-[collapsible=icon]:hidden">
+            <BrandLogo />
+          </Link>
           <div className="ml-auto group-data-[collapsible=icon]:ml-0">
             <SidebarToggle />
           </div>

@@ -13,6 +13,7 @@ import logging
 from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from starlette.requests import HTTPConnection
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -25,7 +26,7 @@ router = APIRouter(tags=["voice"], dependencies=[Depends(optional_user)])
 MAX_UTTERANCE_BYTES = 4 * 1024 * 1024  # ~2 min of 16 kHz mono PCM16
 
 
-def voice_runtime(request: Request) -> VoiceRuntime:
+def voice_runtime(request: HTTPConnection) -> VoiceRuntime:
     agent = get_agent(request)
     runtime = getattr(request.app.state, "voice", None)
     if runtime is None:
@@ -34,7 +35,7 @@ def voice_runtime(request: Request) -> VoiceRuntime:
     return runtime
 
 
-def _open_call(request: Request, session_id: str) -> dict:
+def _open_call(request: HTTPConnection, session_id: str) -> dict:
     info = registry(request).get(session_id)
     if not info:
         raise HTTPException(404, {"code": "not_found", "message": "không có cuộc gọi này"})
@@ -104,8 +105,15 @@ async def voice_turn(session_id: str, request: Request) -> StreamingResponse:
     wav = await _utterance(request)
     lag = int(request.headers.get("x-speech-end-lag-ms") or 0)
 
+    return _sse(runtime.turn(session_id, wav, customer=info.get("customer"), on_turn=make_on_turn(request, info, agent, session_id),
+                             speech_end_lag_ms=max(0, min(lag, 10_000))))
+
+
+def make_on_turn(conn: HTTPConnection, info: dict, agent, session_id: str):
+    """Callback that stores each answered voice turn in the call registry (inbox / Trace see it)."""
+
     async def on_turn(text: str, reply: str, total_ms: int) -> dict:
-        row = await _turn_row(agent, session_id, len(info["turns"]) + 1, text, reply, total_ms, _prices(request))
+        row = await _turn_row(agent, session_id, len(info["turns"]) + 1, text, reply, total_ms, _prices(conn))
         row["channel_mode"] = "voice"
         info["turns"].append(row)
         values = (await agent.graph.aget_state(agent._config(session_id))).values
@@ -115,8 +123,7 @@ async def voice_turn(session_id: str, request: Request) -> StreamingResponse:
             row["customer"], row["brief"] = customer, info["brief"]
         return row
 
-    return _sse(runtime.turn(session_id, wav, customer=info.get("customer"), on_turn=on_turn,
-                             speech_end_lag_ms=max(0, min(lag, 10_000))))
+    return on_turn
 
 
 class BargeBody(BaseModel):

@@ -44,13 +44,13 @@ fi
 echo "== 2/4 .env"
 if [ ! -f .env ]; then
   cp .env.example .env
-  echo "Đã tạo .env từ .env.example. Chọn HARNESS_PROVIDER, điền key của provider đó (README, mục Biến môi trường) rồi chạy scripts/check_env.py."
+  echo "Đã tạo .env từ .env.example. Chọn HARNESS_PROVIDER, điền key của provider đó (README mục 2) rồi chạy scripts/check_env.py."
 fi
 # Checks variable names only; never prints values. Full check (keys in use, services): scripts/check_env.py
 provider="$(grep -E '^HARNESS_PROVIDER=' .env | head -1 | cut -d= -f2 | tr -d '[:space:]')"
 case "${provider:-deepseek}" in openai) key=OPENAI_API_KEY ;; *) key=DEEPSEEK_API_KEY ;; esac
 for name in HARNESS_POSTGRES_URI "$key"; do
-  grep -qE "^${name}=.+" .env || echo "Cảnh báo: .env chưa có giá trị cho ${name} (README, mục Biến môi trường)"
+  grep -qE "^${name}=.+" .env || echo "Cảnh báo: .env chưa có giá trị cho ${name} (README mục 2)"
 done
 
 if [ "$WITH_DB" = 1 ]; then

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { FlaskConical, RotateCcw, Square } from "lucide-react"
+import { RotateCcw, Square } from "lucide-react"
 
 import { CallBriefPanel } from "@/components/brief/call-brief-panel"
 import { Composer } from "@/components/chat/composer"
@@ -11,6 +11,7 @@ import { MemoryPanel } from "@/components/console/memory-panel"
 import { SetupPanel, type StartConfig } from "@/components/console/setup-panel"
 import { StepsPanel, type TurnSteps } from "@/components/console/steps-panel"
 import { VoiceStage } from "@/components/console/voice-stage"
+import { BrandLogo } from "@/components/brand-logo"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -85,7 +86,7 @@ export function ConsoleScreen() {
       setActive({ sessionId: r.session_id, mode: cfg.mode, channel: cfg.channel, on: cfg.on, identity: cfg.identity, customer: r.customer, brief: r.brief })
       if (cfg.mode === "voice") {
         // Not awaited: it lasts until the pick-up line is over.
-        call.connect(r.session_id, () => setVoiceLive(true)).catch((e: unknown) => call.setError(e instanceof Error ? e.message : String(e)))
+        call.connect(r.session_id, () => setVoiceLive(true), cfg.voiceInput).catch((e: unknown) => call.setError(e instanceof Error ? e.message : String(e)))
       }
       if (r.customer?.customer_id) setBefore(await getCustomerDetail(r.customer.customer_id, cfg.on).catch(() => null))
     } catch (e) {
@@ -148,7 +149,7 @@ export function ConsoleScreen() {
   return (
     <div className="flex h-dvh min-h-0 flex-col bg-background">
       <header className="flex items-center gap-3 border-b px-4 py-2.5">
-        <FlaskConical className="size-5" />
+        <BrandLogo className="h-5" />
         <h1 className="font-semibold">Test Console</h1>
         <Badge variant="outline">dành cho tester</Badge>
         <span className="flex-1" />
