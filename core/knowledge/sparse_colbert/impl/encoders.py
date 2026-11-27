@@ -1,14 +1,18 @@
 """BGE-M3 multi-vector and Vietnamese BM25 encoders."""
 
+import logging
 import re
 from collections.abc import Iterable
 from typing import Any
 
 from FlagEmbedding import BGEM3FlagModel
 from fastembed import SparseTextEmbedding
+from huggingface_hub import snapshot_download
 from pyvi import ViTokenizer
 
 from core.knowledge.sparse_colbert.config import BGE_MAX_SEQ_LENGTH, BGE_MODEL_NAME
+
+log = logging.getLogger(__name__)
 
 
 def segment_vietnamese(text: str) -> str:
@@ -42,7 +46,12 @@ def embed_bm25_query(encoder: SparseTextEmbedding, text: str) -> Any:
 
 
 def load_bge_model() -> BGEM3FlagModel:
-    return BGEM3FlagModel(BGE_MODEL_NAME, use_fp16=False)
+    """The cached snapshot first, without any network call; the Hub only when it is missing or incomplete."""
+    try:
+        return BGEM3FlagModel(snapshot_download(BGE_MODEL_NAME, local_files_only=True), use_fp16=False)
+    except Exception:
+        log.warning("%s not usable from the local cache; asking the Hugging Face Hub", BGE_MODEL_NAME, exc_info=True)
+        return BGEM3FlagModel(BGE_MODEL_NAME, use_fp16=False)
 
 
 def encode_bge(

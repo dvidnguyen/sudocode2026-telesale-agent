@@ -60,6 +60,17 @@ else
   echo "== TTS tắt: agent trả lời bằng chữ"
 fi
 
+if [ "${ASR_BACKEND:-}" = whisper_cpp ]; then
+  ASR_CPP_URL="${ASR_CPP_URL:-http://127.0.0.1:8012}"; export ASR_CPP_URL
+  [ -f "${ASR_CPP_MODEL:-}" ] || { echo "ASR_CPP_MODEL không trỏ tới file ggml (.env.voice)" >&2; exit 1; }
+  command -v whisper-server >/dev/null || { echo "Thiếu whisper-server (macOS: brew install whisper-cpp)" >&2; exit 1; }
+  echo "== ASR whisper.cpp :${ASR_CPP_URL##*:}"
+  whisper-server -m "$ASR_CPP_MODEL" -l "${ASR_LANGUAGE:-vi}" -bs 1 -bo 1 -sns \
+    --host 127.0.0.1 --port "${ASR_CPP_URL##*:}" >logs/voice/asr.log 2>&1 &
+  last=$!; PIDS="$PIDS $last"
+  wait_http "$ASR_CPP_URL/" 120 "ASR whisper.cpp" "$last"
+fi
+
 echo "== Gateway :$API_PORT (ASR $ASR_BACKEND, $ASR_DEVICE)"
 # PYTHONPATH=. so a git worktree runs its own code, not the editable install of another checkout.
 API_PORT="$API_PORT" PYTHONPATH=. "$PY" -c "from gateway.api import main; main()" >logs/voice/gateway.log 2>&1 &
@@ -67,10 +78,15 @@ last=$!; PIDS="$PIDS $last"
 wait_http "http://127.0.0.1:$API_PORT/health" 300 "Gateway" "$last"
 echo "== Nạp model ASR (lần đầu có thể mất khoảng một phút)"
 curl -s -X POST "http://127.0.0.1:$API_PORT/voice/warmup" >/dev/null
+asr_ok=0
 for _ in $(seq 1 300); do
-  curl -s "http://127.0.0.1:$API_PORT/voice/health" | grep -q '"loaded":true' && break
+  curl -s "http://127.0.0.1:$API_PORT/voice/health" | grep -q '"loaded":true' && { asr_ok=1; break; }
+  # a finished warmup that failed reports its error code: no point waiting on
+  state="$(curl -s -X POST "http://127.0.0.1:$API_PORT/voice/warmup")"
+  case "$state" in *'"loading":false'*'"loaded":false'*) break ;; esac
   sleep 1
 done
+[ "$asr_ok" = 1 ] || echo "CẢNH BÁO: model ASR chưa nạp được (${state:-không có phản hồi}). Gọi thoại sẽ không nghe được: xem logs/voice/gateway.log, chạy lại bash scripts/setup_voice.sh --yes" >&2
 
 if [ "$WITH_UI" = 1 ]; then
   echo "== UI :3000"

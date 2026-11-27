@@ -21,10 +21,10 @@ import base64
 import time
 from collections import deque
 from collections.abc import AsyncIterator, Awaitable, Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from core.agent.prompts import FILLERS
-from core.voice.asr import LiveASR
+from core.voice.asr import Heard, LiveASR
 from core.voice.config import VoiceConfig
 from core.voice.phrases import Phrases
 from core.voice.spoken import to_spoken
@@ -131,17 +131,33 @@ class VoiceRuntime:
             yield event
         yield {"type": "done", "latency": marks}
 
+    def listen_early(self, wav: bytes) -> asyncio.Task:
+        """Start transcribing a turn that may be over; pass the task to `turn` if nothing more was said."""
+        return asyncio.create_task(self.asr.transcribe(wav))
+
+    async def _hear(self, wav: bytes, early: asyncio.Task | None) -> tuple[Heard, bool]:
+        """(transcript, whether the early one was used). `asr_ms` = time waited from here."""
+        if early is not None:
+            started = time.perf_counter()
+            try:
+                heard = await early
+            except Exception:
+                heard = None
+            if heard is not None and not heard.error:
+                return replace(heard, asr_ms=round((time.perf_counter() - started) * 1000)), True
+        return await self.asr.transcribe(wav), False
+
     # --- a customer turn --------------------------------------------------------------------------------------
     async def turn(self, session_id: str, wav: bytes, *, customer: dict | None = None, on_turn: OnTurn | None = None,
-                   speech_end_lag_ms: int = 0) -> AsyncIterator[dict]:
+                   speech_end_lag_ms: int = 0, early: asyncio.Task | None = None) -> AsyncIterator[dict]:
         """The customer's utterance → events until the agent has said everything (and any queued interjection)."""
         call = self._call(session_id, customer)
         t0 = time.perf_counter()
         async with call.lock:
-            heard = await self.asr.transcribe(wav)
+            heard, used_early = await self._hear(wav, early)
             yield {"type": "transcript", "text": heard.text, "asr_ms": heard.asr_ms, "audio_s": round(heard.audio_s, 2),
                    **({"error": heard.error} if heard.error else {})}
-            marks: dict = {"asr_ms": heard.asr_ms}
+            marks: dict = {"asr_ms": heard.asr_ms, **({"asr_early": True} if used_early else {})}
             tts_ok = [True]
             if not heard.text:
                 async for event in self._speak(_Line("unclear", call.phrases.unclear()), marks, t0, tts_ok):

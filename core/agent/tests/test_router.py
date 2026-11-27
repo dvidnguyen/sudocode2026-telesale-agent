@@ -76,6 +76,109 @@ def test_tool_cue_matches_accented_and_unaccented_turns():
         assert not tool_cue(text), text
 
 
+def test_no_cue_on_a_pushback_or_a_bare_clock_time():
+    from core.agent.prompts import tool_cue
+
+    for text in ("Nhưng mà anh đâu có nói là hẹn lúc 10 giờ đâu", "anh co noi 10 gio dau", "Ủa sao lại giá đó em",
+                 "không phải màu đó em", "em đặt nhầm rồi, anh chốt màu đen", "10 giờ", "tầm 10h30 nha", "9:00 được á"):
+        assert not tool_cue(text), text
+    # a southern "yes", plain questions and a time with "call me" are not pushbacks
+    for text in ("Ừa, chốt đơn luôn em", "nhưng mà còn màu đen không em", "không phải trả phí ship hả, giá bao nhiêu",
+                 "ok e, 7h goi c nha", "Ok em, 10h mai nhắn chị nha."):
+        assert tool_cue(text), text
+
+
+def test_filler_topic_follows_the_task():
+    from core.agent.prompts import FILLER_LINES, filler_topic
+
+    assert filler_topic("anh gọi lại sau nha") == "callback"
+    assert filler_topic("ok em, tối 8h gọi chị nhé") == "callback"
+    assert filler_topic("lên đơn cho chị") == "order"
+    assert filler_topic("con này giá bao nhiêu") == "lookup"
+    assert filler_topic("ok em") == "wait"
+    assert filler_topic("ok em", "schedule__callback") == "callback"
+    assert filler_topic("ok em", "inventory__check") == "lookup"
+    assert filler_topic("ok em", "handoff__transfer") == "wait"
+    assert filler_topic("ủa sao lại vậy", "schedule__callback") == "wait"
+    assert all(len(lines) >= 2 for lines in FILLER_LINES.values())  # rotation never repeats back to back
+
+
+def test_filler_lines_pass_the_guard():
+    from langchain_core.messages import HumanMessage
+
+    from core.agent import guard
+    from core.agent.prompts import FILLERS
+
+    for line in FILLERS:
+        assert not guard.problems(line, [HumanMessage("ok em")]), line
+
+
+def test_a_customer_who_calls_back_is_offered_a_booking():
+    from core.agent.router import SELF_CALL_HINT
+
+    for text in ("Chắc là ngày 16 anh sẽ gọi lại nha", "Mai anh gọi lại em sau nha", "khi nào cần chị gọi lại"):
+        assert route(text)["hint"] == SELF_CALL_HINT, text
+    for text in ("10h mai gọi chị nha", "Ngày 16 em gọi lại cho anh nha"):
+        assert route(text)["hint"] != SELF_CALL_HINT, text
+
+
+def test_no_immediate_filler_for_a_callback_without_an_hour():
+    from core.agent.prompts import tool_cue
+
+    for text in ("Chắc là ngày 16 anh sẽ gọi lại nha", "Mai anh gọi lại em sau nha", "Ngày 16 em gọi lại cho anh nha"):
+        assert not tool_cue(text), text
+    for text in ("10h sáng mai gọi chị nha", "gọi lại cho anh lúc 3 giờ nha"):
+        assert tool_cue(text), text
+
+
+def test_a_callback_needs_a_time_the_customer_said():
+    from langchain_core.messages import HumanMessage
+
+    from core.agent.prompts import CLOSING_CUE
+    from core.agent.tools import _time_missing
+
+    def missing(*said):
+        return _time_missing({"messages": [HumanMessage(t) for t in said]})
+
+    for said in (("Ngày 16 em gọi lại cho anh nha",), ("Mai anh gọi lại em sau nha",), ("tôi muốn đổi sang hôm khác",),
+                 ("ngày 16 anh sẽ gọi lại", "ừ vậy em đặt giúp anh đi")):
+        assert missing(*said), said
+    assert missing("trước 5h giao nha", "ok", "à", "ngày 16 gọi anh")  # an old hour no longer counts
+    assert missing("cái tủ chiều cao bao nhiêu, ngày 16 gọi anh")
+    for said in (("10h sáng mai gọi chị",), ("chiều thứ 7 nha",), ("chieu mai goi lai e",), ("mười giờ được á",),
+                 ("ngày 16 gọi anh", "3 giờ đi"), ("gọi lại sau", CLOSING_CUE)):
+        assert not missing(*said), said
+
+
+def test_a_variant_nobody_named_is_not_chosen_for_the_customer():
+    from langchain_core.messages import HumanMessage
+
+    from core.agent.tools import _unsaid_variant
+
+    def unsaid(sku, *said, **state):
+        return sorted(_unsaid_variant({"messages": [HumanMessage(t) for t in said], **state}, sku))
+
+    shoe = "SKU-SN-TRK-40-DEN"
+    assert unsaid(shoe, "cho anh xem mẫu giày đi leo núi", "giao đến quận 7, tầm 40k thôi") == ["color", "size"]
+    assert unsaid(shoe, "size 40 còn không em") == ["color"]
+    assert unsaid(shoe, "lấy đôi 40 màu đen") == unsaid(shoe, "size 40 mau den nha") == []
+    assert unsaid(shoe, "ok", brief={"products_advised": [{"sku": shoe}]}) == []
+    assert unsaid(shoe, "màu đen nha", brief={"profile_facts": {"size": {"value": "40"}}}) == []
+    assert unsaid("SKU-JK-WND-M-BE", "áo size M màu be") == []
+    assert unsaid("SKU-JK-WND-M-BE", "phòng 20 m vuông") == ["color", "size"]
+    assert unsaid("SKU-AP-Y", "ok") == []
+
+
+async def test_inventory_refuses_an_unnamed_variant_and_lists_what_is_in_stock():
+    from core.agent.tests.test_graph import run_one_tool
+
+    out = await run_one_tool("inventory__check", {"sku": "SKU-SN-TRK-40-DEN"}, said="cho anh xem giày leo núi")
+    assert out["error"] == "variant_not_chosen" and out["missing"] == ["size", "color"]
+    assert out["available"] and all(v["variant_sku"].startswith("SKU-SN-TRK-") for v in out["available"])
+    out = await run_one_tool("inventory__check", {"sku": "SKU-SN-TRK-40-DEN"}, said="size 40 đen")
+    assert "error" not in out and out["sku"] == "SKU-SN-TRK-40-DEN"
+
+
 def test_child_safety_question_goes_to_handoff():
     from core.agent.router import HANDOFF_RX
     from core.agent.observe import _fold

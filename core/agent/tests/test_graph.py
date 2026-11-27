@@ -25,9 +25,10 @@ def tool_call(name: str, args: dict) -> AIMessage:
     return AIMessage("", tool_calls=[{"name": name, "args": args, "id": "c1"}])
 
 
-async def run_one_tool(name: str, args: dict, on: str = "2026-10-15", customer: dict | None = None) -> dict:
+async def run_one_tool(name: str, args: dict, on: str = "2026-10-15", customer: dict | None = None,
+                       said: str = "hi") -> dict:
     model = FakeToolModel(messages=iter([tool_call(name, args), AIMessage("xong")]))
-    state = {"messages": [{"role": "user", "content": "hi"}], "on": on}
+    state = {"messages": [{"role": "user", "content": said}], "on": on}
     if customer:
         state["customer"] = customer
     result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
@@ -52,13 +53,14 @@ def test_tool_schemas_match_btc_and_hide_on():
 
 async def test_on_comes_from_state():
     # Size 41 black is out of stock from 2026-10-17 (inventory_timeline.json).
-    assert (await run_one_tool("inventory__check", {"sku": "SKU-SN-RUN2-41-DEN"}))["in_stock"]
-    later = await run_one_tool("inventory__check", {"sku": "sku-sn-run2-41-den"}, on="2026-10-17")
+    said = "còn size 41 đen không em"
+    assert (await run_one_tool("inventory__check", {"sku": "SKU-SN-RUN2-41-DEN"}, said=said))["in_stock"]
+    later = await run_one_tool("inventory__check", {"sku": "sku-sn-run2-41-den"}, on="2026-10-17", said=said)
     assert later["in_stock"] is False and later["restock_expected"] == "2026-10-24"
 
 
 async def test_btc_exception_becomes_error_not_crash():
-    result = await run_one_tool("schedule__callback", {"callback_at": "chiều mai 3h"}, customer=HOA)
+    result = await run_one_tool("schedule__callback", {"callback_at": "chiều mai 3h"}, customer=HOA, said="chiều mai 3h")
     assert result["error"] == "tool_failed"
 
 
@@ -67,13 +69,13 @@ HOA = {"status": "known", "customer_id": "C001", "name": "Hoa", "honorific": "ch
 
 async def test_tools_take_the_phone_from_the_state_not_from_the_model():
     assert (await run_one_tool("schedule__callback", {"callback_at": "2026-10-16T15:00"}))["error"] == "missing_phone"
-    booked = await run_one_tool("schedule__callback", {"callback_at": "2026-10-16T15:00"}, customer=HOA)
+    booked = await run_one_tool("schedule__callback", {"callback_at": "2026-10-16T15:00"}, customer=HOA, said="3h chiều mai")
     assert booked["callback_id"] and "0984726714" not in json.dumps(booked)  # phone hidden in the result
 
     model = FakeToolModel(messages=iter([
         tool_call("schedule__callback", {"callback_at": "2026-10-16T15:00", "phone_ref": "[PHONE_1]"}), AIMessage("xong"),
     ]))
-    state = {"messages": [{"role": "user", "content": "gọi số [PHONE_1] nhé"}], "on": "2026-10-15",
+    state = {"messages": [{"role": "user", "content": "3h chiều mai gọi số [PHONE_1] nhé"}], "on": "2026-10-15",
              "pii": {"[PHONE_1]": "0912345678"}}
     result = await build_graph(model=model, decider=FakeDecider()).ainvoke(state)
     booked = json.loads(next(m for m in result["messages"] if isinstance(m, ToolMessage)).content)
@@ -373,7 +375,7 @@ async def test_order_create_refuses_a_base_sku_when_the_product_has_variants():
 
 async def test_schedule_callback_tells_how_to_say_the_booked_time():
     # J094: the customer must hear the weekday and the date, not only "10 giờ sáng mai"
-    result = await run_one_tool("schedule__callback", {"callback_at": "2026-10-17T10:00"}, customer=HOA)
+    result = await run_one_tool("schedule__callback", {"callback_at": "2026-10-17T10:00"}, customer=HOA, said="10h sáng thứ 7")
     assert result.get("callback_id") and "thứ Bảy 17/10 lúc 10:00" in result["say"]
 
 
@@ -394,10 +396,12 @@ async def test_order_create_needs_an_address():
 
 async def test_after_hours_callback_moves_to_the_next_morning():
     """J093: 22:00 tonight is after closing, so the nearest slot is 17/10 at opening (08:00 Saturday); keep the ask."""
-    out = await run_one_tool("schedule__callback", {"callback_at": "2026-10-16T22:00"}, on="2026-10-16", customer=HOA)
+    out = await run_one_tool("schedule__callback", {"callback_at": "2026-10-16T22:00"}, on="2026-10-16", customer=HOA,
+                             said="10h tối nay gọi chị")
     assert out["callback_at"] == "2026-10-17T08:00" and out["moved_from"] == "2026-10-16T22:00"
     assert "17/10" in out["say"] and "đã dời" in out["say"]
-    early = await run_one_tool("schedule__callback", {"callback_at": "2026-10-19T06:00"}, on="2026-10-19", customer=HOA)
+    early = await run_one_tool("schedule__callback", {"callback_at": "2026-10-19T06:00"}, on="2026-10-19", customer=HOA,
+                               said="6h sáng nay")
     assert early["callback_at"] == "2026-10-19T08:00" and early["moved_from"] == "2026-10-19T06:00"  # same day
 
 

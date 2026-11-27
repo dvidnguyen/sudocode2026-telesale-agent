@@ -18,6 +18,7 @@ This file is the harness policy layer; the servers hold no notion of a call:
 
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import datetime, timedelta
 from typing import Annotated, Literal
@@ -34,6 +35,7 @@ from core.btc.mock_tools import load_btc_tools  # noqa: F401 (re-exported for te
 from core.agent import pii
 from core.agent.context import CallContext
 from core.agent.judge.state import ADDRESS_WORD_RX, SENTENCE_RX
+from core.agent.prompts import CLOCK, CLOSING_CUE
 from core.agent.state import CallState
 from core.mcp.client import MCPClient, ToolError
 from core.mcp.proxies import MEMORY, server_for
@@ -61,6 +63,66 @@ def in_memory_client() -> MCPClient:
     from mcp_servers.catalog.server import btc_servers
 
     return MCPClient(btc_servers(load_btc_tools())).start()
+
+
+# An hour or a part of the day in a customer turn. Parts of the day: accented text, or unaccented chat next to "mai /
+# nay" (folded alone, "sáng" is also "sang" and "tối" is "tôi").
+HOUR_RX = re.compile(CLOCK + r"|\b(mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|muoi mot|muoi hai) gio\b|"
+                     r"\b(sang|trua|chieu|toi) (mai|nay)\b|\b(goi|nhan) (luon|ngay)\b|\bbay gio\b|\bgio em goi\b")  # or "now"
+DAY_PART_RX = re.compile(r"\b(sáng|trưa|chiều(?! (?:cao|dài|rộng|sâu))|tối(?! (?:đa|thiểu))|đêm|khuya|giờ hành chính)\b")
+TIME_TURNS = 3  # customer turns a said time stays valid for
+
+
+def _time_missing(state: CallState) -> bool:
+    """No recent customer turn (the last `TIME_TURNS`, after the last booking) names an hour or a part of the day.
+    Never on the closing turn (nobody to ask)."""
+    said: list[str] = []
+    for m in state.get("messages", []):
+        if isinstance(m, HumanMessage):
+            said.append(m.text)
+        elif isinstance(m, ToolMessage) and m.name == "schedule__callback" and '"callback_id"' in str(m.content):
+            said = said[-1:]  # keep the turn that booked: it may be corrected right away
+    if not said or said[-1] == CLOSING_CUE:
+        return False
+    return not any(HOUR_RX.search(fold(t)) or DAY_PART_RX.search(unicodedata.normalize("NFC", t).lower())
+                   for t in said[-TIME_TURNS:])
+
+
+# How a customer names a colour of the catalog: accented text, or "mau <colour>" typed without accents.
+SPOKEN_COLORS = {"den": r"đen|mau den", "trang": r"trắng|mau trang", "xam": r"xám|ghi|mau xam", "be": r"be|kem",
+                 "navy": r"navy|xanh|mau xanh"}
+
+
+def _unsaid_variant(state: CallState, sku: str) -> dict[str, str]:
+    """{"size", "color"} of the variant that nobody named: not in a customer turn, the Call Brief or the customer's
+    orders. A dimension with one choice only, and a SKU already known from the brief or an order, count as named."""
+    info = variants.variant_of(sku)
+    if info is None:
+        return {}
+    messages = state.get("messages", [])
+    brief = json.dumps(state.get("brief") or {}, ensure_ascii=False, default=str)
+    orders = " ".join(str(m.content) for m in messages if isinstance(m, ToolMessage) and m.name == "order__status")
+    if sku in brief or sku in orders:
+        return {}
+    said = " ".join(m.text for m in messages if isinstance(m, HumanMessage))
+    facts = (state.get("brief") or {}).get("profile_facts") or {}
+    said += "".join(f" size {facts[k]['value']} màu {facts[k]['value']}" for k in ("size", "color") if k in facts)
+    said = unicodedata.normalize("NFC", said).lower()
+    siblings = [variants.variant_of(v) for v in variants.variants_of(info["parent"])]
+    unsaid = {}
+    for key in ("size", "color"):
+        value = variants.fold(info[key])
+        if len({variants.fold(v[key]) for v in siblings}) < 2:
+            continue
+        if key == "color":
+            rx, text = rf"\b(?:{SPOKEN_COLORS.get(value, re.escape(value))})\b", said
+        elif value.isdigit():
+            rx, text = rf"(?<![\d.,]){value}(?![\d.,]|\s?(?:m2|m²|k\b|tr|h\b|giờ|%))", said
+        else:  # letter sizes: "size m", "cỡ xl"; a lone "xl"
+            rx, text = rf"\b(?:size|sai|cỡ|co)\s*{value}\b" + ("|\\bxl\\b" if value == "xl" else ""), said
+        if not re.search(rx, text):
+            unsaid[key] = value
+    return unsaid
 
 
 async def _busy_slot(callbacks, callback_at: str, earlier: list) -> dict | None:
@@ -431,6 +493,20 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
                 return _variant_of(item, words[cut:]) or sku
         return None
 
+    async def _variant_choices(sku: str, unsaid: dict[str, str], on: str | None) -> dict:
+        """`variant_not_chosen` result: the in-stock variants that keep what the customer did say."""
+        info = variants.variant_of(sku)
+        kept = [v for v in variants.variants_of(info["parent"])
+                if all(variants.fold(variants.variant_of(v)[k]) == variants.fold(info[k])
+                       for k in ("size", "color") if k not in unsaid)]
+        stock = await asyncio.gather(*(run("inventory__check", sku=v, on=on) for v in kept))
+        free = [{"variant_sku": v, "size": variants.variant_of(v)["size"], "color": variants.variant_of(v)["color"], "in_stock": True}
+                for v, r in zip(kept, stock) if r.get("in_stock")]
+        names = " và ".join({"size": "size", "color": "màu"}[k] for k in unsaid)
+        return {"error": "variant_not_chosen", "sku": info["parent"], "missing": list(unsaid), "available": free,
+                "detail": f"Khách chưa nói {names}: không chọn thay. `available` là MỌI lựa chọn còn hàng khớp lời khách (đã "
+                          f"kiểm tra tồn; rỗng = đã hết): nêu ngắn rồi hỏi khách {names}. Không cần gọi lại cho từng mã."}
+
     @tool("crm__get_customer")
     async def crm_get_customer(
         runtime: ToolRuntime[CallContext, CallState],
@@ -516,10 +592,15 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
     async def inventory_check(sku: Annotated[str, "Mã lấy từ kết quả catalog__search hoặc Call Brief, không tự đặt"],
                               runtime: ToolRuntime[CallContext, CallState]) -> str:
         """Kiểm tra tồn kho tại ngày cuộc gọi. Hết hàng có thể kèm `restock_expected`;
-        SKU ngừng bán kèm `successor_sku`."""
+        SKU ngừng bán kèm `successor_sku`. Chỉ truyền mã biến thể đúng size / màu khách đã nói: không chọn thay khách.
+        Lỗi `variant_not_chosen`: khách chưa nói size / màu, `available` là mọi lựa chọn còn hàng (đủ để trả lời "còn
+        size / màu nào") để hỏi khách: gọi MỘT lần cho một mẫu là đủ, không gọi cho từng mã."""
         resolved = await _resolve_sku(sku)
         if not resolved:
             return dump({"error": "unknown_sku", "detail": UNKNOWN_SKU})
+        unsaid = _unsaid_variant(runtime.state, resolved)
+        if unsaid:
+            return dump(await _variant_choices(resolved, unsaid, on_of(runtime)))
         return await call("inventory__check", sku=resolved, on=on_of(runtime))
 
     @tool("pricing__get_quote")
@@ -728,8 +809,10 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         note: Annotated[str | None, "Ghi chú cho lần gọi lại"] = None,
         phone_ref: Annotated[str | None, PHONE_REF] = None,
     ) -> str:
-        """Đặt lịch gọi lại. Gọi ngay trong lượt khách nêu thời điểm (kể cả câu ngắn "10h sáng mai nha"), một lần
-        cho mỗi thời điểm. Lịch chỉ tồn tại khi tool trả `callback_id`: chưa gọi thì không nói "đã đặt / đã ghi lịch".
+        """Đặt lịch để EM gọi lại khách. Gọi ngay trong lượt khách nhờ gọi lại (hoặc đồng ý đặt lịch) và đã nêu giờ
+        hoặc buổi (kể cả câu ngắn "10h sáng mai nha"), một lần cho mỗi thời điểm. KHÔNG gọi khi khách nói chính
+        khách sẽ gọi lại (hỏi trước có cần em đặt lịch không), hoặc mới nêu ngày mà chưa có giờ (hỏi giờ, không tự
+        điền giờ). Lịch chỉ tồn tại khi tool trả `callback_id`: chưa gọi thì không nói "đã đặt / đã ghi lịch".
         Khách nói khoảng giờ ("3-5h chiều") thì đặt mốc đầu. Nếu rơi vào ngày nghỉ/ngoài giờ, lịch bị dời
         (`moved_from`) và phải báo khách thời điểm mới. Lỗi `slot_busy`: khung đó đã kín lịch, CHƯA đặt; báo khách và
         hỏi khách chọn một giờ trong `free`, khách chọn giờ nào thì gọi lại với giờ đó (khách vẫn muốn giờ cũ thì
@@ -737,6 +820,10 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         phone = phone_of(runtime, phone_ref)
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT để gọi lại. Xin khách SĐT rồi truyền phone_ref."})
+        if _time_missing(runtime.state):
+            return dump({"error": "missing_time",
+                         "detail": "Khách chưa nói giờ hay buổi nên CHƯA đặt lịch; không tự chọn giờ. Khách nhờ em gọi lại thì "
+                                   "hỏi tiện giờ nào; khách nói tự gọi lại thì hỏi có cần em đặt lịch cho mình luôn không."})
         earlier = tool_calls(runtime.state.get("messages", []))
         # Outside opening hours the mock shifts BACKWARDS to 08:00 the same day, which loses a request made for the
         # evening (J093). Move it to the nearest workable slot ourselves: before opening → same day at opening; after

@@ -27,10 +27,6 @@ _SUPPORTED_FORMATS = (
 )
 
 ASR_MODELS: dict[str, dict[str, str]] = {
-    "phowhisper": {
-        "model_id": "vinai/PhoWhisper-small",
-        "backend": "transformers",
-    },
     "whisper_turbo": {
         "model_id": "openai/whisper-large-v3-turbo",
         "backend": "transformers",
@@ -47,8 +43,10 @@ class ASRConfig:
     compute_type: str = "float16"
     beam_size: int = 1
     vad_filter: bool = False
-    # Audio fed in 30 s windows with stride. Whole long files made PhoWhisper repeat and invent sentences
-    # (docs/architecture/voice/asr-benchmark.md). 0 = no chunking.
+    # whisper_cpp backend: server address; encoder context for clips up to 14 s (0 = full, 768 = faster, less accurate).
+    cpp_url: str = "http://127.0.0.1:8012"
+    cpp_audio_ctx: int = 0
+    # Audio fed in 30 s windows with stride (whole long files made Whisper repeat and invent sentences). 0 = no chunking.
     chunk_length_s: float = 30.0
     stride_length_s: float = 4.0
     # Cap on generated tokens (0 = model default). Short live utterances cap keeps utterance bounded.
@@ -70,13 +68,9 @@ class ASRConfig:
     condition_on_previous_text: bool = True
 
     def __post_init__(self) -> None:
-        valid_backends = {"whisper_turbo", "phowhisper", "transformers", "faster_whisper"}
-        if self.backend not in valid_backends:
-            raise ValueError(
-                f"backend must be one of {valid_backends - {'faster_whisper'}}, got '{self.backend}'."
-            )
-        if self.backend == "phowhisper" and self.model_name == "openai/whisper-large-v3-turbo":
-            object.__setattr__(self, "model_name", "vinai/PhoWhisper-small")
+        # faster_whisper only for the legacy FasterWhisperTranscriber class; get_transcriber() refuses it.
+        if self.backend not in {"whisper_turbo", "whisper_cpp", "transformers", "faster_whisper"}:
+            raise ValueError(f"backend must be 'whisper_turbo' or 'whisper_cpp', got '{self.backend}'.")
         if not self.model_name.strip():
             raise ValueError("model_name must not be empty.")
         if not self.language.strip():
@@ -101,25 +95,15 @@ class ASRConfig:
         if raw_backend == "faster_whisper":
             raise ValueError(
                 "Faster-Whisper has been removed from the ASR pipeline. "
-                "Please configure ASR_MODEL='whisper_turbo' (or ASR_BACKEND='whisper_turbo') "
-                "or ASR_MODEL='phowhisper'."
+                "Please configure ASR_MODEL='whisper_turbo' (or ASR_BACKEND='whisper_turbo')."
             )
-
-        if raw_model_sel in ("whisper_turbo", "turbo", "whisper-turbo", "large-v3-turbo"):
-            backend = "whisper_turbo"
-            default_model = ASR_MODELS["whisper_turbo"]["model_id"]
-        elif raw_model_sel in ("phowhisper", "phowhisper-small", "phowhisper_small", "phowhisper-medium"):
-            backend = "phowhisper"
-            default_model = ASR_MODELS["phowhisper"]["model_id"]
-        elif raw_backend in ("whisper_turbo", "whisper-turbo", "transformers"):
-            backend = "whisper_turbo"
-            default_model = ASR_MODELS["whisper_turbo"]["model_id"]
-        elif raw_backend == "phowhisper":
-            backend = "phowhisper"
-            default_model = ASR_MODELS["phowhisper"]["model_id"]
-        else:
-            backend = "whisper_turbo"
-            default_model = ASR_MODELS["whisper_turbo"]["model_id"]
+        if "phowhisper" in (raw_backend, raw_model_sel) or raw_model_sel.startswith("phowhisper"):
+            raise ValueError(
+                "PhoWhisper has been removed from the ASR pipeline: the ASR is Whisper large-v3-turbo. "
+                "Set ASR_MODEL='whisper_turbo' (ASR_MODEL_NAME may point to a local copy of it)."
+            )
+        backend = "whisper_cpp" if raw_backend in ("whisper_cpp", "whispercpp") else "whisper_turbo"
+        default_model = ASR_MODELS["whisper_turbo"]["model_id"]
 
         model_name = values.get("ASR_MODEL_NAME") or (
             values.get("ASR_MODEL")
@@ -128,12 +112,12 @@ class ASRConfig:
                 "turbo",
                 "whisper-turbo",
                 "large-v3-turbo",
-                "phowhisper",
-                "phowhisper-small",
-                "phowhisper_small",
             )
             else None
         ) or default_model
+
+        if backend == "whisper_cpp":
+            model_name = default_model  # the server holds its own ggml file; ASR_MODEL_NAME is for transformers
 
         # Auto-detect cuda if available and not explicitly requested
         requested_device = values.get("ASR_DEVICE")
@@ -153,6 +137,8 @@ class ASRConfig:
             backend=backend,
             model_name=model_name,
             language=values.get("ASR_LANGUAGE", "vi"),
+            cpp_url=values.get("ASR_CPP_URL", "http://127.0.0.1:8012").rstrip("/"),
+            cpp_audio_ctx=int(values.get("ASR_CPP_AUDIO_CTX", "0")),
             device=device,
             compute_type=compute_type,
             beam_size=_positive_int(values.get("ASR_BEAM_SIZE", "1"), "ASR_BEAM_SIZE"),

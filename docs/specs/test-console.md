@@ -33,7 +33,7 @@ Bốn giai đoạn theo thứ tự thời gian, để tester thấy memory đư�
 |---|---|---|
 | GET | `/console/options` | kênh, 50 khách CRM seed (không có field nhạy cảm ngoài định danh của chính seed), ngày mặc định, trạng thái ASR |
 | POST | `/console/fresh-identity` `{kind}` | định danh không có trong CRM và chưa có trong `new_customers` của memory |
-| GET / PUT | `/console/asr` | xem / đổi model ASR (`phowhisper` \| `whisper_turbo`); 409 `voice_call_open` nếu còn cuộc voice mở; model nạp ở lần nghe đầu |
+| GET / PUT | `/console/asr` | xem model ASR (chỉ còn `whisper_turbo`); 409 `voice_call_open` nếu còn cuộc voice mở; model nạp ở lần nghe đầu |
 | POST | `/console/asr/test` | một WAV → chữ nghe được, `asr_ms`, `audio_s` |
 | POST | `/calls/{id}/turns?steps=1` | như `/turns` nhưng thêm event `data: {"step": {node, ms, at_ms, …}}` |
 

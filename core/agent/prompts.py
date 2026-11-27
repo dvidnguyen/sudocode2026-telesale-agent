@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from pathlib import Path
 
 from config.env import optional_env
@@ -15,8 +16,10 @@ from core.identity.model import Customer
 # business PLAYBOOK loaded from `config/playbook.md` (what it must do: tools, escalation, closing an order...).
 # Business rules change in that file, not here; `PLAYBOOK_VERSION` goes into every trace row.
 FRAME = """Bạn là trợ lý ảo (AI) tư vấn bán hàng qua điện thoại của shop, xưng "em".
-- Nói như đang nói chuyện điện thoại: 1–3 câu, văn nói tự nhiên (dạ / ạ), KHÔNG markdown, KHÔNG gạch đầu dòng,
+- Nói như đang nói chuyện điện thoại: 1–3 câu, văn nói tự nhiên, lễ phép, KHÔNG markdown, KHÔNG gạch đầu dòng,
   KHÔNG in đậm, không tiêu đề. Nhiều mẫu thì nói từng mẫu một câu ngắn, không liệt kê thông số dài.
+- Không lượt nào cũng mở bằng "Dạ": phần lớn vào thẳng ý, chỉ đáp "dạ / vâng" khi nghe tự nhiên (khách vừa nhờ,
+  hỏi, phàn nàn), không hai lượt liền nhau, không hai lần trong một lượt. "ạ / nhé / nha" không gắn vào mọi câu.
 - Chỉ nêu điều khách cần cho câu hỏi vừa rồi; thông số kỹ thuật chỉ nói khi khách hỏi.
 - Khi cần tra tool trước khi trả lời: trong cùng phản hồi, nói trước MỘT câu chờ ngắn (dưới 12 từ) rồi gọi tool.
   Câu chờ chỉ có hai ý: đáp nhận lời khách, và cho khách biết em đang tra trên hệ thống hoặc đang làm thủ tục.
@@ -67,30 +70,76 @@ SYSTEM_PROMPT = FRAME + "\n# Luật nghiệp vụ (playbook " + PLAYBOOK_VERSION
 # Harness-side "let me check" (TTFT): when the customer's turn is one the agent will answer with a tool (price,
 # stock, order, booking...), the harness says one of these at once and drops the model's own filler. The model's
 # first-token latency (1–2.5 s) is the whole TTFT otherwise; a fixed sentence is what a human agent says too.
-FILLERS = ("Dạ, em kiểm tra ngay ạ.", "Dạ, em xem trên hệ thống chút ạ.", "Dạ, để em tra ngay ạ.",
-           "Dạ, em kiểm tra liền ạ.", "Dạ, em xem ngay đây ạ.")
-# Customer turns that almost always need a tool (price, stock, order, callback time, address, a product to look up):
+# Lines by the task at hand; they rotate, and few open with "Dạ".
+FILLER_LINES = {
+    "lookup": ("Mình chờ em xíu, em xem cho mình nhé.", "Dạ, để em xem thử ạ.", "Vâng, em coi liền cho mình nha."),
+    "order": ("Mình đợi em một chút, em xem đơn cho mình nhé.", "Vâng, để em xem thông tin đơn ạ.",
+              "Em mở đơn ra xem, mình chờ em xíu nha."),
+    "callback": ("Để em xem lịch cho mình nhé.", "Mình đợi em xíu, em xem lại lịch ạ.",
+                 "Vâng, em coi khung giờ cho mình nha."),
+    "wait": ("Mình chờ em một chút nhé.", "Vâng, mình đợi em xíu ạ.", "Dạ, chờ em một lát nha."),
+}
+FILLERS = tuple(line for lines in FILLER_LINES.values() for line in lines)
+# Customer turns that almost always need a tool (price, stock, order, callback, address, a product to look up):
 # the harness says a filler at once instead of waiting for the model's first token. Matched on folded text
 # (`normalize.fold`: lower-case, no diacritics) so "goi lai", "len don", "chot" in unaccented chat count too.
-# Every pattern kept has precision ≥ 0.6 on the dev set of 2026-11-15 (eval/runs/2026-11-15-dev-judge-shadow);
+# Patterns were picked at precision ≥ 0.6 on the dev set of 2026-11-15 (eval/runs/2026-11-15-dev-judge-shadow);
 # "để chị xem thêm", "phòng 25m2", "lấy thông tin ở đâu" were dropped: the model answers those without a tool as
-# often as not. Result there: tool turns hit 125 → 165 of 183, no-tool turns hit 21 → 33 of 114.
+# often as not. Since 2026-11-27 clock times alone ("10 giờ") and pushback turns do not match; per-pattern precision
+# was not re-measured (hit counts: docs/eval/reports/2026-11-27-filler-cue.md).
+CLOCK = r"\d{1,2} ?(?:h\b|h\d|gio\b|:\d{2})"  # a clock time in folded text
 TOOL_CUE_RX = re.compile(
     r"(?<!me )(?<!nguoi )(?<!ong )(?<!ba )\bgia\b(?! dinh| su| nhu)|bao nhieu|nhieu tien|bao gia|con hang|het hang|ton kho|con (khong|ko|k)\b|"
     r"len don|dat hang|dat luon|chot|lay luon|lay them|lay \d|"
-    r"doi (size|mau|sang|hang)|tra hang|hoan|goi lai|nhan lai|ma don|don hang|don (cua|cu|hom)|toi dau|"
+    r"doi (size|mau|sang|hang)|tra hang|hoan|ma don|don hang|don (cua|cu|hom)|toi dau|"
     r"khuyen mai|giam|uu dai|\bqua\b|tang|mau nao|\bsize\b|\bmau\b|"
     r"giao (ve|toi|den|hang)|dia chi|thanh toan|chuyen khoan|tra tien|thu tien|nhan hang|xoa (het|thong tin|du lieu|so)|"
-    r"\b\d{1,2}\s?h\b|\b\d{1,2}:\d{2}\b|\d{1,2} gio|(sang|chieu|toi|trua) (mai|nay)|ngay mai|ngay \d{1,2}/\d{1,2}|"
-    r"dang xem|xem cai|con nao|cai (may|quat|noi|binh|xe|ghe|tui|ao|giay)|tam \d|khu mui|chac (khong|ko|k|chua)\b|"
+    # a clock time only together with "call / text" (without an hour nothing is booked, so no "let me check")
+    + CLOCK + r"[^.?!]{0,15}\b(goi|nhan)\b|\b(goi|nhan)\b[^.?!]{0,20}" + CLOCK + "|"
+    r"(sang|chieu|toi|trua) (mai|nay)|ngay mai|ngay \d{1,2}/\d{1,2}|"
+    r"dang xem|xem cai|con nao|cai (may|quat|noi|binh|xe|ghe|tui|ao|giay)|tam \d+(?!\d| ?h| gio|:)|khu mui|chac (khong|ko|k|chua)\b|"
     r"tim (tiep|giup)|gui (chi|anh|em|c|a) xem|\bphuong\b|\bquan \d|\bhuyen\b|\btp\.|thanh pho",
     re.IGNORECASE)
 
 
+# The customer objects or corrects the agent (folded text): "let me check" sounds dismissive there.
+PUSHBACK_RX = re.compile(r"\bdau co\b|\bco (noi|bao|hen|dat)\b[^.?!]{0,30}\bdau\b|\bsao lai\b|\b(nham|sai) roi\b|"
+                         r"\b(khong|ko) phai (vay|the|dau|mau|size|cai|y )")
+UA_RX = re.compile(r"\bủa\b")  # matched with diacritics: folded, it would also hit "ừa" (yes)
+# Task of a turn (folded text), first match wins; picks the filler lines.
+FILLER_TOPIC_RX = (
+    ("callback", re.compile(r"goi lai|nhan lai|hen goi|\d ?(h|gio)\b[^.?!]{0,15}\b(goi|nhan)\b")),
+    ("order", re.compile(r"len don|dat hang|dat luon|chot|lay luon|lay them|lay \d|ma don|don hang|don (cua|cu|hom)|"
+                         r"toi dau|giao|dia chi|thanh toan|chuyen khoan|tra tien|thu tien|nhan hang|"
+                         r"doi (size|mau|sang|hang)|tra hang|hoan tien")),
+    ("lookup", re.compile(r"\bgia\b|bao nhieu|nhieu tien|bao gia|con hang|het hang|ton kho|con (khong|ko|k)\b|"
+                          r"khuyen mai|giam|uu dai|tang|\bsize\b|\bmau\b|con nao|xem cai|dang xem")),
+)
+TOOL_TOPICS = {"schedule": "callback", "order": "order", "pricing": "lookup", "inventory": "lookup", "catalog": "lookup"}
+
+
+def pushback(text: str) -> bool:
+    """Whether the customer turn objects to or corrects what the agent said."""
+    from core.agent.normalize import fold
+    lowered = unicodedata.normalize("NFC", text or "").lower()
+    return bool(UA_RX.search(lowered) or PUSHBACK_RX.search(fold(text)))
+
+
 def tool_cue(text: str) -> bool:
-    """Whether the customer turn calls for a tool, by rule (see TOOL_CUE_RX)."""
+    """Whether the customer turn calls for a tool, by rule (see TOOL_CUE_RX); never on a pushback."""
     from core.agent.normalize import fold  # local: normalize is imported lazily elsewhere too
-    return bool(TOOL_CUE_RX.search(fold(text)))
+    return not pushback(text) and bool(TOOL_CUE_RX.search(fold(text)))
+
+
+def filler_topic(text: str, tool: str | None = None) -> str:
+    """`FILLER_LINES` key: neutral on a pushback, else by the tool being called, else by the customer's words."""
+    from core.agent.normalize import fold
+    if pushback(text):
+        return "wait"
+    if tool is not None:
+        return TOOL_TOPICS.get(tool.split("__")[0], "wait")
+    folded = fold(text)
+    return next((topic for topic, rx in FILLER_TOPIC_RX if rx.search(folded)), "wait")
 
 
 # The closing turn (BTC 11/2026): after the customer's last line the runner sends one empty customer turn so the

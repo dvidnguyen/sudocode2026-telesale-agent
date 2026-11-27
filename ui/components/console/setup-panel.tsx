@@ -16,7 +16,8 @@ import type { Identity, LlmModel, RuntimeView } from "@/lib/types"
 
 const TEST_PROVIDERS = ["openai", "deepseek"] // the test site switches between these two only
 
-export type StartConfig = { identity: Identity; on: string; channel: string; mode: "chat" | "voice" }
+export type VoiceInput = "browser" | "server"
+export type StartConfig = { identity: Identity; on: string; channel: string; mode: "chat" | "voice"; voiceInput: VoiceInput }
 
 function Pick({ id, value, items, onChange, disabled }: { id: string; value: string; items: Record<string, string>; onChange: (v: string) => void; disabled?: boolean }) {
   return (
@@ -97,6 +98,7 @@ export function SetupPanel({ options, onStart, starting, locked, onAsr }: { opti
   const [typed, setTyped] = React.useState("")
   const [on, setOn] = React.useState(options.default_on)
   const [mode, setMode] = React.useState<StartConfig["mode"]>("chat")
+  const [voiceInput, setVoiceInput] = React.useState<VoiceInput>("server")
   const [error, setError] = React.useState<string | null>(null)
   const [view, setView] = React.useState<RuntimeView | null>(null)
   const [models, setModels] = React.useState<LlmModel[]>([])
@@ -161,7 +163,7 @@ export function SetupPanel({ options, onStart, starting, locked, onAsr }: { opti
   const value = source === "crm" ? (crm?.[channel.kind] ?? "") : typed.trim()
   function start() {
     if (!value) return
-    onStart({ identity: { [channel.kind]: value } as Identity, on, channel: channel.id, mode: options.asr ? mode : "chat" })
+    onStart({ identity: { [channel.kind]: value } as Identity, on, channel: channel.id, mode: options.asr ? mode : "chat", voiceInput })
   }
 
   return (
@@ -177,6 +179,24 @@ export function SetupPanel({ options, onStart, starting, locked, onAsr }: { opti
             ))}
           </div>
         </Field>
+
+        {mode === "voice" ? (
+          <Field>
+            <FieldLabel>Xử lý giọng đầu vào</FieldLabel>
+            <div className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1 text-sm">
+              {(["server", "browser"] as const).map((v) => (
+                <button key={v} type="button" aria-pressed={voiceInput === v} disabled={locked} onClick={() => setVoiceInput(v)} className={`rounded px-2 py-1 disabled:opacity-50 ${voiceInput === v ? "bg-background font-medium shadow-sm" : "text-muted-foreground"}`}>
+                  {v === "server" ? "Lớp mới (server)" : "Lớp cũ (trình duyệt)"}
+                </button>
+              ))}
+            </div>
+            <FieldDescription>
+              {voiceInput === "server"
+                ? "Mic gửi liên tục lên gateway; DFN3 + Silero cắt lượt (core/voice/stream). ASR nghe audio gốc."
+                : "VAD năng lượng trên trình duyệt (mic.ts) cắt câu, gửi từng file WAV như trước."}
+            </FieldDescription>
+          </Field>
+        ) : null}
 
         <Field>
           <FieldLabel htmlFor="channel">Kênh vào</FieldLabel>

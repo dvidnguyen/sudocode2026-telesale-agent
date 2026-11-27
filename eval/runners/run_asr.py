@@ -1,11 +1,11 @@
 """Run a local ASR config over the team audio set and keep raw transcripts for scoring.
 
-    python -m eval.runners.run_asr --config phowhisper-small --sessions S002 S011 ...
+    python -m eval.runners.run_asr --config core-whisper-turbo --sessions S002 S011 ...
     python -m eval.runners.run_asr --config whispercpp-turbo --subset select
 
-Configs (models live in ../asr-models, outside the repo):
-- whispercpp-turbo: whisper.cpp (brew whisper-cli) + ggml-large-v3-turbo, Metal
-- phowhisper-small / phowhisper-medium: vinai/PhoWhisper via transformers, MPS
+Configs:
+- core-whisper-turbo[-prompt]: Whisper large-v3-turbo through core.asr (models/voice/asr/whisper-large-v3-turbo), as live
+- whispercpp-turbo: whisper.cpp (brew whisper-cli) + ggml-large-v3-turbo in ../asr-models, Metal
 
 Same input for all: 48 kHz WAV resampled once to 16 kHz mono (cached, git-ignored), language vi,
 greedy decoding, temperature 0, no prompt. Output: data/asr_team/runs/<config>/<id>.txt and
@@ -40,6 +40,7 @@ def use_set(name: str) -> None:
     ASR_DIR = SETS[name]
     AUDIO_48K, AUDIO_16K, RUNS = ASR_DIR / "audio", ASR_DIR / "audio16k", ASR_DIR / "runs"
 MODELS = ROOT.parent / "asr-models"
+TURBO = ROOT / "models" / "voice" / "asr" / "whisper-large-v3-turbo"
 
 # Fixed model-selection subset: 5 Bắc + 5 Nam customers, prices and order ids, no hard cases (J051+).
 SELECT = ["S002", "S011", "S012", "S023", "S040", "S003", "S004", "S015", "S036", "S090"]
@@ -59,7 +60,7 @@ CONFIGS = {
                                          "device": "auto"}},  # 30 s chunks, Apple GPU / CUDA when present
     "core-whisper-turbo": {"backend": "core_asr", "model": Path("openai/whisper-large-v3-turbo"),
                            "asr": {"backend": "whisper_turbo", "model_name": "openai/whisper-large-v3-turbo",
-                                   "device": "cuda", "chunk_length_s": 30.0, "stride_length_s": 4.0}},
+                                   "device": "cuda", "chunk_length_s": 30.0, "stride_length_s": 4.0}}
 }
 
 

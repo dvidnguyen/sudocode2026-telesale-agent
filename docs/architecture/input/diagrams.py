@@ -15,9 +15,9 @@ s.frame(40, 120, 420, 420, "Kênh gọi điện (audio)")
 s.pill(250, 190, 250, 56, "Khách nói")
 s.box(70, 250, 360, 70, "core/asr · AudioPreprocessor\n16 kHz mono, giới hạn 1 giờ / 100 MB", size=14)
 s.edge([(250, 218), (250, 250)])
-s.block(70, 345, 360, 170, "ASR · PhoWhisper-small", [
-    "cắt đoạn 30 s · GPU khi có (CUDA / MPS)",
-    "dự phòng: faster-whisper small · CPU",
+s.block(70, 345, 360, 170, "ASR · Whisper large-v3-turbo", [
+    "prompt theo domain · cắt đoạn 30 s",
+    "GPU khi có (CUDA / MPS), không thì CPU",
 ], color=BLUE)
 s.edge([(250, 320), (250, 345)])
 
@@ -67,8 +67,8 @@ s.save(OUT / "input-overview.svg")
 
 # 2. One sentence, step by step --------------------------------------------------------------
 s = Svg(1800, 900, "02 · Một câu đi qua normalize_text")
-cols = [("Kênh audio (PhoWhisper chép lời)", BLUE, [
-    ("ASR", "anh lấy e pi y năm triệu hai,\nsố không chín một bảy hai hai ba bốn năm sáu"),
+cols = [("Kênh audio (Whisper Turbo chép lời)", BLUE, [
+    ("ASR", "anh lấy Air Pure Y 5 triệu 2,\nsố không chín một bảy hai hai ba bốn năm sáu"),
     ("① teencode", "(không có gì để đổi)"),
     ("② ITN + domain", "anh lấy AirPure Y 5.200.000đ,\nsố 0917223456"),
     ("③ ④", "(không đổi)"),

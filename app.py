@@ -50,7 +50,7 @@ from core.llm.factory import build_model
 from core.agent.nodes import JUDGED_KINDS, ProviderUnavailable, is_fallback
 from core.agent.normalize import normalize_text
 from core.agent.observe import call_products, focus_sku_of, observe_turn, turn_messages
-from core.agent.prompts import CLOSING_CUE, FILLERS, tool_cue
+from core.agent.prompts import CLOSING_CUE, FILLER_LINES, filler_topic, tool_cue
 from core.agent.tools import build_tools, in_memory_client
 from core.mcp.client import MCPClient
 from core.mcp.proxies import MemoryProxy, catalog_tools
@@ -83,7 +83,7 @@ def _sentence_end(text: str, after: int) -> int | None:
 
 
 CLOSING_OPENER = "Dạ, "  # said at once on the closing turn (TTFT); the model's reply continues it
-OPENER_RX = re.compile(r"^\s*dạ\s*[,.!]?\s*", re.I)
+OPENER_RX = re.compile(r"^\s*dạ(?!\w)\s*[,.!]?\s*", re.I)
 
 
 LOWER_AFTER_OPENER = {"em", "anh", "chị", "cô", "chú", "bác", "bạn", "mình", "vâng", "cảm", "chúc", "hẹn", "rất", "xin"}
@@ -95,6 +95,17 @@ def after_opener(text: str) -> str:
     rest = OPENER_RX.sub("", text, count=1)
     first = rest.split(" ", 1)[0]
     return first.lower() + rest[len(first):] if first.lower() in LOWER_AFTER_OPENER else rest
+
+
+# The model's own acknowledgement ("Dạ", "Vâng ạ,", "Dạ vâng ạ.") at the start of a reply.
+ACK_RX = re.compile(r"^\s*(?:(?:dạ|vâng)(?!\w)(?:\s+ạ(?!\w))?\s*[,.!]?\s*)+", re.I)
+
+
+def after_filler(text: str) -> str:
+    """The model's reply after a harness filler sentence: its leading "Dạ" / "Vâng" dropped, first letter capitalized.
+    A reply that is nothing but the acknowledgement stays as it is."""
+    rest = ACK_RX.sub("", text, count=1)
+    return text if rest == text or not rest else rest[:1].upper() + rest[1:]
 
 
 INTERRUPTED = "(khách ngắt lời)"
@@ -143,7 +154,7 @@ class CallAgent:
         self._judge = judge or Judge()  # guard layer 2, HARNESS_JUDGE=off by default; runs in the observe step
         self._pending: dict[str, asyncio.Task] = {}  # session_id → observe task of the last turn
         self.stream_stats: dict[str, dict] = {}  # session_id → TTFT of the last streamed turn (`_ttft`)
-        self.harness_filler = optional_env("HARNESS_FILLER", "1") != "0"  # harness-side "let me check" (prompts.FILLERS)
+        self.harness_filler = optional_env("HARNESS_FILLER", "1") != "0"  # harness-side "let me check" (prompts.FILLER_LINES)
         self._filler_i: dict[str, int] = {}  # session_id → fillers said so far (rotation)
         self._meters: dict[str, UsageMeter] = {}  # session_id → LLM token usage per role (`usage`)
         self.step_sinks: dict[str, Callable[[str, dict], None]] = {}  # session_id → fn(node, update) per graph step (test console)
@@ -274,9 +285,10 @@ class CallAgent:
         # Harness-side "let me check": said at once when the customer's turn calls for a tool (price, stock,
         # order...). The model's own filler is then dropped (a tool-calling message after a filler); a reply that
         # needs no tool follows the filler after a short hold. Off for the closing turn.
+        harness_said = False  # the first model words after a harness filler lose their "Dạ" / "Vâng" (`after_filler`)
         if self.harness_filler and text.strip() and tool_cue(masked):
-            filler = self._next_filler(session_id)
-            sent, filler_said = filler, True
+            filler = self._next_filler(session_id, filler_topic(masked))
+            sent, filler_said, harness_said = filler, True, True
             first_at["harness"] = time.perf_counter() - started
             yield filler
         # Closing turn (the customer said nothing): "Dạ, " at once, the model's reply follows without its own "Dạ".
@@ -313,8 +325,9 @@ class CallAgent:
                     filler_said = filler_said or bool(sent_by_msg.get(chunk.id))
                     held.pop(chunk.id, None)  # a second "let me check": never said
                     if self.harness_filler and not sent:  # the model went straight to a tool: "let me check" now
-                        filler = self._next_filler(session_id)
-                        sent, filler_said = filler, True
+                        tool = chunk.tool_call_chunks[0].get("name")
+                        filler = self._next_filler(session_id, filler_topic(masked if text.strip() else "", tool))
+                        sent, filler_said, harness_said = filler, True, True
                         first_at["harness"] = time.perf_counter() - started
                         yield filler
                 if not chunk.text or (meta.get("langgraph_node") == "turn" and not draft_safe):
@@ -346,6 +359,8 @@ class CallAgent:
                             continue
                     if opened:  # first model words after the closing "Dạ, "
                         ready, opened = after_opener(ready), False
+                    if harness_said and not sent_by_msg:
+                        ready = after_filler(ready)
                     if not ready.strip():
                         continue
                     found = guard.problems(guard.mask_output(sent + ready), history, extra, (brief or {}).get("must_not_ask"))
@@ -376,6 +391,9 @@ class CallAgent:
         # (dev J069: the whole reply was sent again on a new line because "Dạ anh…" did not start with "anh…")
         if final and opener_said and not cut:
             final = after_opener(final)
+        # same for the filler: only when the final message holds the first model words heard (or none were)
+        if final and harness_said and next(iter(sent_by_msg), getattr(last, "id", None)) == getattr(last, "id", None):
+            final = after_filler(final)
         already = sent_by_msg.get(getattr(last, "id", None), "").strip()
         if final and not cut and final.startswith(already):
             rest = final[len(already):]  # the unsent end of the final message
@@ -416,11 +434,12 @@ class CallAgent:
         pre = "harness" if "harness" in first_at else bool(set(first_at) & tool_msgs)
         return {"ttft_ms": ms(heard), "ttft_content_ms": ms(content), "pre_tool_sentence": pre}
 
-    def _next_filler(self, session_id: str) -> str:
-        """The next "let me check" sentence of the session (they rotate so a call does not repeat one)."""
+    def _next_filler(self, session_id: str, topic: str) -> str:
+        """The next "let me check" sentence for `topic` (one counter per session: never the same line twice in a row)."""
         i = self._filler_i.get(session_id, 0)
         self._filler_i[session_id] = i + 1
-        return FILLERS[i % len(FILLERS)]
+        lines = FILLER_LINES[topic]
+        return lines[i % len(lines)]
 
     @staticmethod
     def _decider_runs(state: dict, masked: str, vault: dict) -> bool:
@@ -506,6 +525,9 @@ class CallAgent:
         if not isinstance(last, AIMessage) or last.tool_calls or copilot.is_draft(last):
             return ""
         full = pii.speak(last.text, values.get("pii"))
+        # after a harness filler the customer heard the reply without its "Dạ" / "Vâng" (`heard` leaves the filler out)
+        if not heard.lstrip().lower().startswith(("dạ", "vâng")):
+            full = after_filler(full)
         keep = heard_prefix(full, heard)
         if keep == full.strip():
             return last.text  # heard it all: nothing was interrupted

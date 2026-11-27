@@ -24,18 +24,18 @@ _TOPICS = (
 _PRESENCE = re.compile(r"\b(alo|a lo|lau (vay|qua|the)|con (do|o do|nghe) (khong|ko|k)|em oi|sao lau|xong chua)\b")
 
 _HOLD = {
-    "price": ("Dạ, {x} đợi em xíu, em xem giá cho {x} ạ.", "Dạ, {x} cho em một chút, em tính giá cho {x} ngay ạ."),
-    "stock": ("Dạ, {x} chờ em chút, em xem bên em còn hàng không ạ.", "Dạ, {x} đợi em xíu, em kiểm tra kho cho {x} ạ."),
-    "order": ("Dạ, {x} chờ em chút, em kiểm tra đơn cho {x} ạ.", "Dạ, {x} đợi em xíu, em xem thông tin giao hàng ạ."),
-    "policy": ("Dạ, {x} đợi em xíu, em xem lại chính sách cho chắc ạ.",
-               "Dạ, {x} cho em một chút, em tra đúng điều khoản cho {x} ạ."),
-    None: ("Dạ, {x} cho em một chút ạ.", "Dạ vâng, {x} chờ em xíu nhé."),
+    "price": ("Đợi em xíu, em xem giá cho {x} nhé.", "Dạ, {x} cho em một chút, em tính giá cho {x} ạ."),
+    "stock": ("{X} chờ em chút, em xem bên em còn hàng không nhé.", "Em kiểm tra kho cho {x}, {x} đợi em xíu nha."),
+    "order": ("{X} chờ em chút, em kiểm tra đơn cho {x} nhé.", "Em đang xem thông tin giao hàng, {x} đợi em xíu ạ."),
+    "policy": ("Đợi em xíu, em xem lại chính sách cho chắc nhé.",
+               "Vâng, {x} cho em một chút, em tra đúng điều khoản cho {x} ạ."),
+    None: ("{X} cho em một chút nhé.", "Vâng, {x} chờ em xíu ạ."),
 }
-_STILL_HERE = ("Dạ em vẫn đây ạ, em đang kiểm tra trên hệ thống, {x} chờ em thêm chút nhé.",
-               "Dạ em nghe ạ, hệ thống đang trả kết quả, {x} đợi em xíu thôi ạ.")
-_NOTED = ("Dạ vâng, em ghi nhận thêm ạ.", "Dạ, em nghe rồi ạ, em xử lý luôn cho {x} nhé.")
-_UNCLEAR = ("Dạ, em chưa nghe rõ, {x} nói lại giúp em được không ạ?",
-            "Dạ, tiếng hơi nhỏ, {x} nói lại giúp em chút nhé.")
+_STILL_HERE = ("Em vẫn đây ạ, em đang kiểm tra trên hệ thống, {x} chờ em thêm chút nhé.",
+               "Em nghe đây, hệ thống đang trả kết quả, {x} đợi em xíu thôi nha.")
+_NOTED = ("Vâng, em ghi nhận thêm ạ.", "Em nghe rồi, em xử lý luôn cho {x} nhé.")
+_UNCLEAR = ("Em chưa nghe rõ, {x} nói lại giúp em được không ạ?",
+            "Tiếng hơi nhỏ, {x} nói lại giúp em chút nhé.")
 _PICKUP = ("Dạ, em nghe ạ.", "Dạ alo, em nghe đây ạ.")
 
 
@@ -68,7 +68,8 @@ class Phrases:
             i += 1
             choice = options[i % len(options)]
         self._turn[kind], self._last[kind] = i + 1, choice
-        return choice.format(x=address_of(self.customer))
+        who = address_of(self.customer)
+        return choice.format(x=who, X=who[:1].upper() + who[1:])
 
     def pickup(self) -> str:
         return self._pick("pickup", _PICKUP)

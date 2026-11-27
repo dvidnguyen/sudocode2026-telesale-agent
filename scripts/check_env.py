@@ -1,4 +1,4 @@
-"""Pre-flight check before running the project (README, "Cài đặt và chạy").
+"""Pre-flight check before running the project (README sections 2 and 3).
 
 Checks tools, `.env`, provider keys for the models the system will actually use, Postgres,
 Qdrant + the RAG index, and accounts when the login gate is on. Never prints a secret value.
@@ -210,7 +210,7 @@ def rag(choice: str) -> None:
         return
     missing = [m for m in RAG_LIBS if importlib.util.find_spec(m) is None]
     if missing:
-        bad(f"thiếu thư viện RAG: {', '.join(missing)}", "cài thư viện RAG (README, Cài thư viện)")
+        bad(f"thiếu thư viện RAG: {', '.join(missing)}", "cài thư viện RAG (README mục 2)")
     else:
         ok("thư viện RAG đủ")
     import httpx
@@ -222,7 +222,7 @@ def rag(choice: str) -> None:
         bad(f"không gọi được Qdrant ở {url} ({type(exc).__name__})", "docker compose up -d --wait")
         return
     if r.status_code == 404:
-        bad(f"Qdrant chưa có collection {RAG_COLLECTION}", "chạy indexer (README, Khởi tạo dữ liệu)")
+        bad(f"Qdrant chưa có collection {RAG_COLLECTION}", "chạy indexer (README mục 2)")
         return
     points = (r.json().get("result") or {}).get("points_count") or 0
     (ok if points else bad)(f"collection {RAG_COLLECTION}: {points} chunk")
@@ -292,7 +292,7 @@ def main() -> None:
     if failed:
         print(f"{failed} mục cần sửa trước khi chạy.")
         sys.exit(1)
-    print("Đủ điều kiện chạy (README, Chạy core / Chạy web UI).")
+    print("Đủ điều kiện chạy (README mục 3).")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Domain-aware initial prompt builder for PhoWhisper / Whisper ASR.
+"""Domain-aware initial prompt builder for the Whisper ASR.
 
 Builds concise, brand- and product-aware context prompts for telesale conversations
 in Vietnamese with code-switching and English terminology.

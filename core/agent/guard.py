@@ -76,7 +76,9 @@ FALLBACK_LLM_AGAIN = ("Dạ em xin lỗi, hệ thống bên em đang gặp sự 
 # model promised to look something up and stopped. Short, no digits, none of the "no info" / handoff phrasings.
 STALL_RX = re.compile(r"\b(?:em|để em)\s+(?:xin\s+|sẽ\s+)?(?:kiểm tra|tra|xem|check)\b", re.I)
 STALL_MAX_WORDS = 18
-STALL_OK_RX = re.compile(r"chưa có thông tin|chuyển máy|không có|\d", re.I)
+# Asking the customer for a choice or a detail ("size nào ạ? Em kiểm tra cho mình") gives them something to answer.
+STALL_OK_RX = re.compile(r"chưa có thông tin|chuyển máy|không có|\d|\b(?:nào|gì|mấy|bao nhiêu|ở đâu)\b[^.!?]{0,60}\?|"
+                         r"cho em (?:xin|biết|hỏi)", re.I)
 
 FALLBACK = {
     "price": "Dạ hiện em chưa có thông tin giá chính xác của mẫu này ạ, mình cho em xin đúng tên hoặc mã mẫu để em tra "

@@ -8,6 +8,7 @@ import type { TurnRow } from "@/lib/types"
 import { voiceBarge, voiceHealth, voiceInterject, voicePickup, voiceTurn, voiceWarmup, type VoiceEvent } from "@/lib/voice/api"
 import { MicVAD, type Utterance } from "@/lib/voice/mic"
 import { PcmPlayer } from "@/lib/voice/player"
+import { ServerMic, type StreamEvent } from "@/lib/voice/stream"
 
 export type VoiceStatus = "listening" | "customer" | "thinking" | "agent"
 export type Measure = { n: number; asr?: number; ttfa?: number; ttfaContent?: number; client?: number }
@@ -38,7 +39,7 @@ export function useVoiceCall({ onTurn }: { onTurn?: (row: TurnRow) => void } = {
   const [bargeOn, setBargeOn] = React.useState(false)
 
   const session = React.useRef<string | null>(null)
-  const mic = React.useRef<MicVAD | null>(null)
+  const mic = React.useRef<MicVAD | ServerMic | null>(null)
   const player = React.useRef<PcmPlayer | null>(null)
   const micLevel = React.useRef(0) // read every frame by the meters: a ref, not state
   const busyRef = React.useRef(false)
@@ -218,8 +219,48 @@ export function useVoiceCall({ onTurn }: { onTurn?: (row: TurnRow) => void } = {
     await player.current.resume()
   }
 
-  /** Checks ASR / TTS, opens the mic, then plays the agent's pick-up line. `onLive` fires once the call can be used. */
-  async function connect(sessionId: string, onLive?: () => void) {
+  // "server" input: turns cut by the gateway arrive as `turn_start` … `turn_end`; each turn's events are fed to `consume`.
+  const channels = React.useRef(new Map<number, Channel>())
+  const openTurns = React.useRef(0)
+  const onStreamEvent = React.useCallback(
+    (e: StreamEvent) => {
+      if (e.type === "speech_start") {
+        onBarge()
+        if (!busyRef.current) setStatus("customer")
+      } else if (e.type === "turn_start") {
+        const ch = new Channel()
+        channels.current.set(e.turn, ch)
+        openTurns.current += 1
+        setBusyBoth(true)
+        setStatus("thinking")
+        const id = add("customer", "…", true)
+        const endedAt = performance.now() - e.lag_ms
+        void consume(ch.events(), { customerId: id, endedAt })
+          .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)))
+          .finally(() => {
+            openTurns.current = Math.max(0, openTurns.current - 1)
+            if (openTurns.current === 0) {
+              setBusyBoth(false)
+              if (!player.current?.playing) setStatus("listening")
+            }
+          })
+      } else if (e.type === "turn_end") {
+        channels.current.get(e.turn)?.close()
+        channels.current.delete(e.turn)
+      } else if (e.type === "interject") {
+        if (e.queued) add("customer", e.text)
+      } else if ("turn" in e && typeof e.turn === "number" && channels.current.has(e.turn)) {
+        channels.current.get(e.turn)?.put(e as VoiceEvent)
+      } else if (e.type === "error") {
+        setError(`Lỗi voice stream (${e.error}).`)
+      }
+    },
+    [add, consume, onBarge],
+  )
+
+  /** Checks ASR / TTS, opens the mic, then plays the agent's pick-up line. `onLive` fires once the call can be used.
+   * `input`: "browser" = VAD in the browser, one WAV per turn (old); "server" = mic streamed, the gateway cuts turns. */
+  async function connect(sessionId: string, onLive?: () => void, input: "browser" | "server" = "browser") {
     const call = ++callNo.current
     const gone = () => call !== callNo.current
     session.current = sessionId
@@ -233,14 +274,26 @@ export function useVoiceCall({ onTurn }: { onTurn?: (row: TurnRow) => void } = {
       if (gone()) return
       if (w.error) throw new Error(`ASR lỗi: ${w.error}`)
     }
-    const next = new MicVAD({
-      onSpeechStart: () => {
-        onBarge()
-        if (!busyRef.current) setStatus("customer")
-      },
-      onSpeechEnd: (u) => void onUtterance(u),
-      onLevel: (lv) => (micLevel.current = lv),
-    })
+    channels.current.forEach((c) => c.close())
+    channels.current.clear()
+    openTurns.current = 0
+    const next =
+      input === "server"
+        ? new ServerMic(sessionId, {
+            onEvent: onStreamEvent,
+            onLevel: (lv) => (micLevel.current = lv),
+            onClose: (code) => {
+              if (code !== 1000 && code !== 1005 && !gone()) setError(`WebSocket voice đóng (mã ${code}).`)
+            },
+          })
+        : new MicVAD({
+            onSpeechStart: () => {
+              onBarge()
+              if (!busyRef.current) setStatus("customer")
+            },
+            onSpeechEnd: (u) => void onUtterance(u),
+            onLevel: (lv) => (micLevel.current = lv),
+          })
     mic.current = next
     await next.start()
     if (gone()) return next.stop()
@@ -322,4 +375,34 @@ export function useVoiceCall({ onTurn }: { onTurn?: (row: TurnRow) => void } = {
   const level = React.useCallback(() => (player.current?.playing ? player.current.level() : micLevel.current), [])
 
   return { messages, status, note, error, setError, setNote, micOn, bargeOn, busy, measures, level, prepare, connect, openText, sendText, hangUp, reset, toggleMic, setBarge }
+}
+
+// Events of one server-cut turn, handed to `consume` as an async generator.
+class Channel {
+  private items: VoiceEvent[] = []
+  private wake: (() => void) | null = null
+  private done = false
+
+  put(e: VoiceEvent) {
+    this.items.push(e)
+    this.wake?.()
+  }
+
+  close() {
+    this.done = true
+    this.wake?.()
+  }
+
+  async *events(): AsyncGenerator<VoiceEvent> {
+    while (true) {
+      const e = this.items.shift()
+      if (e) {
+        yield e
+        continue
+      }
+      if (this.done) return
+      await new Promise<void>((ok) => (this.wake = ok))
+      this.wake = null
+    }
+  }
 }
