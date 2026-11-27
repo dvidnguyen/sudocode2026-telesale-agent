@@ -98,10 +98,10 @@ else
 fi
 
 # 6. Thiết lập Voice & ASR/TTS trên GPU
-echo "==> [7/7] Thiết lập Voice Models trên GPU (PhoWhisper CUDA + VieNeu PyTorch CUDA)..."
+echo "==> [7/7] Thiết lập Voice Models trên GPU (Whisper large-v3-turbo CUDA + VieNeu PyTorch CUDA)..."
 bash scripts/setup_voice.sh --yes \
     --profile gpu \
-    --asr phowhisper-small \
+    --asr whisper-turbo \
     --device cuda \
     --tts vieneu \
     --tts-backend pytorch \

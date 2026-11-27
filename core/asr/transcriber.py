@@ -205,180 +205,6 @@ class WhisperTurboTranscriber(BaseTranscriber):
                     pass
 
 
-class PhoWhisperTranscriber(BaseTranscriber):
-    """Adapter for VinAI PhoWhisper speech recognition model via Hugging Face pipeline."""
-
-    def __init__(self, config: ASRConfig | None = None) -> None:
-        self.config = config or ASRConfig.from_env()
-        self._pipe: Any | None = None
-        self._pipe_lock = Lock()
-        self._prompt_builder = self._init_prompt_builder()
-
-    def _init_prompt_builder(self) -> DomainPromptBuilder:
-        return DomainPromptBuilder(
-            PromptBuilderConfig(
-                enabled=self.config.prompt_enabled,
-                strategy=self.config.prompt_strategy,
-                custom_prompt=self.config.custom_prompt,
-                max_terms=self.config.max_prompt_terms,
-                max_tokens=self.config.max_prompt_tokens,
-                include_brands=self.config.include_brands,
-                include_products=self.config.include_products,
-                include_technical_terms=self.config.include_technical_terms,
-            )
-        )
-
-    def transcribe(
-        self,
-        audio: PreparedAudio,
-        context_terms: Sequence[str] | None = None,
-    ) -> ASRResult:
-        try:
-            pipe = self._get_pipeline()
-        except ASRModelError as exc:
-            return _error_result(exc.code, str(exc))
-
-        started = perf_counter()
-        initial_prompt = None
-        if self.config.prompt_enabled and self._prompt_builder:
-            initial_prompt = self._prompt_builder.build_prompt(context_terms=context_terms)
-
-        try:
-            chunking: dict[str, Any] = {}
-            if self.config.chunk_length_s > 0:
-                chunking["chunk_length_s"] = self.config.chunk_length_s
-                if hasattr(self.config, "stride_length_s") and self.config.stride_length_s > 0:
-                    chunking["stride_length_s"] = (
-                        (self.config.stride_length_s, self.config.stride_length_s / 2.0)
-                        if isinstance(self.config.stride_length_s, (int, float))
-                        else self.config.stride_length_s
-                    )
-
-            audio_input: Any = {"raw": _read_pcm16(audio.path), "sampling_rate": audio.sample_rate}
-            gen_kwargs: dict[str, Any] = {
-                "language": self.config.language,
-                "task": "transcribe",
-                **({"max_new_tokens": self.config.max_new_tokens} if self.config.max_new_tokens > 0 else {}),
-            }
-            if initial_prompt:
-                tokenizer = getattr(pipe, "tokenizer", None)
-                if tokenizer and hasattr(tokenizer, "get_prompt_ids"):
-                    try:
-                        prompt_ids = tokenizer.get_prompt_ids(initial_prompt, return_tensors="pt")
-                        model = getattr(pipe, "model", None)
-                        if model and hasattr(model, "device"):
-                            prompt_ids = prompt_ids.to(model.device)
-                        gen_kwargs["prompt_ids"] = prompt_ids
-                    except Exception as p_exc:
-                        _LOGGER.warning("Could not encode prompt_ids for PhoWhisper: %s", p_exc)
-
-            output = pipe(
-                audio_input,
-                return_timestamps=True,
-                generate_kwargs=gen_kwargs,
-                **chunking,
-            )
-            raw_text = output.get("text", "")
-            chunks = output.get("chunks", [])
-            segments = []
-            for chunk in chunks:
-                ts = chunk.get("timestamp", (0.0, 0.0))
-                start = float(ts[0]) if ts and ts[0] is not None else 0.0
-                end = float(ts[1]) if ts and ts[1] is not None else start
-                segments.append(
-                    TranscriptSegment(
-                        start=start,
-                        end=end,
-                        text=chunk.get("text", ""),
-                    )
-                )
-            if not segments and raw_text:
-                segments.append(
-                    TranscriptSegment(
-                        start=0.0,
-                        end=audio.duration_seconds,
-                        text=raw_text,
-                    )
-                )
-        except Exception as exc:
-            code = "out_of_memory" if _is_out_of_memory(exc) else "inference_failed"
-            message = (
-                "PhoWhisper inference ran out of memory."
-                if code == "out_of_memory"
-                else f"PhoWhisper failed to transcribe audio: {exc}"
-            )
-            return _error_result(code, message)
-
-        elapsed_ms = (perf_counter() - started) * 1_000
-        rtf = (elapsed_ms / 1_000) / audio.duration_seconds if audio.duration_seconds > 0 else 0.0
-
-        return ASRResult(
-            status="success",
-            raw_text=raw_text,
-            language=self.config.language,
-            segments=tuple(segments),
-            metadata={
-                "backend": "phowhisper",
-                "model": self.config.model_name,
-                "device": self.config.device,
-                "compute_type": self.config.compute_type,
-                "duration_seconds": audio.duration_seconds,
-                "inference_time_ms": elapsed_ms,
-                "real_time_factor": rtf,
-                "initial_prompt": initial_prompt,
-            },
-        )
-
-    def _get_pipeline(self) -> Any:
-        if self._pipe is not None:
-            return self._pipe
-        with self._pipe_lock:
-            if self._pipe is not None:
-                return self._pipe
-            try:
-                import torch
-                from transformers import pipeline
-
-                model_id = self.config.model_name
-                if "/" not in model_id and "\\" not in model_id:
-                    model_id = f"vinai/PhoWhisper-{model_id}"
-
-                device, dtype = _torch_device(self.config.device, torch, compute_type=self.config.compute_type)
-                _LOGGER.info(
-                    "Loading PhoWhisper (model=%s, device=%s, dtype=%s)",
-                    model_id,
-                    device,
-                    dtype,
-                )
-                self._pipe = pipeline(
-                    task="automatic-speech-recognition",
-                    model=model_id,
-                    device=device,
-                    dtype=dtype,
-                )
-            except Exception as exc:
-                raise ASRModelError(
-                    "model_load_failed",
-                    f"PhoWhisper could not load model: {exc}",
-                ) from exc
-        return self._pipe
-
-    def unload(self) -> None:
-        with self._pipe_lock:
-            if self._pipe is not None:
-                del self._pipe
-                self._pipe = None
-                try:
-                    import gc
-                    import torch
-
-                    gc.collect()
-                    if torch.cuda.is_available():
-                        torch.cuda.empty_cache()
-                except Exception:
-                    pass
-
-
 class FasterWhisperTranscriber(BaseTranscriber):
     """Deprecated legacy adapter. Faster-Whisper is removed from the active pipeline."""
 
@@ -500,12 +326,14 @@ def get_transcriber(config: ASRConfig | None = None) -> BaseTranscriber:
     if backend == "faster_whisper":
         raise ValueError(
             "Faster-Whisper has been removed from the ASR pipeline. "
-            "Please configure ASR_BACKEND='whisper_turbo' or 'phowhisper'."
+            "Please configure ASR_BACKEND='whisper_turbo'."
         )
-    if backend == "phowhisper" or "phowhisper" in model_name or "pho" in model_name:
-        return PhoWhisperTranscriber(cfg)
-    if backend in ("whisper_turbo", "whisper-turbo", "large-v3-turbo") or "turbo" in model_name:
-        return WhisperTurboTranscriber(cfg)
+    if "phowhisper" in model_name:
+        raise ValueError("PhoWhisper has been removed from the ASR pipeline: use Whisper large-v3-turbo.")
+    if backend == "whisper_cpp":
+        from core.asr.whisper_cpp import WhisperCppTranscriber  # local: it imports BaseTranscriber from here
+
+        return WhisperCppTranscriber(cfg)
     return WhisperTurboTranscriber(cfg)
 
 

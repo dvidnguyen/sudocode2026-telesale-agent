@@ -16,8 +16,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Telesale Agent",
+  title: "Alomi",
   description: "Web UI cho agent telesale: hội thoại, Call Brief, timeline bộ nhớ",
+  icons: { icon: "/branding/favicon.svg" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

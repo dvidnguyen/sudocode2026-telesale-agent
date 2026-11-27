@@ -5,6 +5,7 @@ import { Headset, Mic, MicOff, MessageSquareText, PhoneCall, PhoneOff } from "lu
 
 import { MessageList } from "@/components/chat/message-list"
 import { Composer } from "@/components/chat/composer"
+import { BrandLogo } from "@/components/brand-logo"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -74,11 +75,9 @@ export function VoiceCallScreen() {
     return (
       <main className="flex min-h-svh items-center justify-center bg-sidebar p-4">
         <div className="flex w-full max-w-sm flex-col gap-6 pane p-6">
-          <div className="flex items-center gap-2 font-semibold">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Headset className="size-4" />
-            </span>
-            Gọi tổng đài
+          <div className="flex flex-col items-start gap-3">
+            <BrandLogo />
+            <span className="font-semibold">Gọi tổng đài</span>
           </div>
           <form
             className="flex flex-col gap-4"

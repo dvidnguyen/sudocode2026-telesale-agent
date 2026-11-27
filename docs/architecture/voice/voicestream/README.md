@@ -3,6 +3,7 @@
 Khách gọi bằng giọng nói trên web (`/call`), agent trả lời bằng giọng nói. Luồng: mic trình duyệt → VAD cắt câu → ASR local → `CallAgent` (giữ nguyên guard, PII, tool, memory) → đọc thành lời → TTS local → loa. Nhánh `feat/voice-call`.
 
 - Kiến trúc, từng module dùng model / lib gì, checklist ca khó: [`kien-truc.md`](kien-truc.md)
+- Plan phân tầng xử lý âm thanh và giữ lượt (L0 Audio In → L5 Ghi âm + Đo), các quyết định đã chốt, phase và test: [`phan-tang.md`](phan-tang.md)
 - Chọn và tinh chỉnh model theo máy (profile, flag, `.env.voice`): [`kien-truc.md` mục 4](kien-truc.md#4-chọn-và-tinh-chỉnh-theo-máy)
 
 ## 1. Chạy (tối giản)
@@ -15,7 +16,7 @@ Khách gọi bằng giọng nói trên web (`/call`), agent trả lời bằng g
 bash scripts/setup_voice.sh --yes
 ```
 
-Mặc định mọi profile (GPU NVIDIA, Mac, CPU) dùng Whisper large-v3-turbo + prompt theo domain (`ASR_PROMPT_ENABLED=true`); máy CPU chạy chậm hơn, nếu không chạy nổi thì thêm `--asr phowhisper-small`. Đổi model: chạy lại script có cờ, hoặc sửa `.env.voice`.
+Mặc định mọi profile (GPU NVIDIA, Mac, CPU) dùng Whisper large-v3-turbo + prompt theo domain (`ASR_PROMPT_ENABLED=true`); máy CPU chạy chậm hơn. Đây là model ASR duy nhất (PhoWhisper đã gỡ ngày 26/11).
 
 **Chạy cả cuộc gọi** (TTS :8011 → gateway :8000 → nạp ASR → UI :3000; Ctrl-C tắt hết, log ở `logs/voice/`):
 
@@ -83,7 +84,7 @@ Cách đọc cột **Kết luận**:
 
 | # | Yêu cầu của đề | Chỉ tiêu | Hiện tại | Kết luận | Code ở đâu · việc tiếp |
 |---|---|---|---|---|---|
-| 12 | ASR local + WER/CER (C.1) | Chạy local, báo WER/CER trên ≥ 20 file | Whisper Turbo local (mặc định từ 24/11). WER 7,6 % là số của PhoWhisper-small (43 file, `asr-benchmark.md`); Turbo đúng cấu hình đang chạy **chưa đo** | Đạt với PhoWhisper, Turbo chờ đo | `core/asr/` |
+| 12 | ASR local + WER/CER (C.1) | Chạy local, báo WER/CER trên ≥ 20 file | Whisper Turbo local (model duy nhất từ 26/11). Số WER/CER của Turbo đúng cấu hình đang chạy **chưa đo** (runner: `eval/runners/run_asr.py --config core-whisper-turbo-prompt`) | Chờ đo Turbo | `core/asr/` |
 | 13 | ASR trả ra rác thì hệ thống nói gì (C.2 xử lý lỗi) | Có câu đáp hợp lý | ASR rỗng / câu ảo / chuỗi "......" → "Dạ, em chưa nghe rõ, … nói lại giúp em được không ạ?", không gọi agent. Có test đơn vị; chưa đo tỉ lệ trên audio thật | Đạt (chưa đo tỉ lệ) | `core/voice/asr.py: clean`, `phrases.py` |
 
 ### 2.3 Điểm thưởng (tối đa +5 %, chỉ tính khi M1 hoàn chỉnh)

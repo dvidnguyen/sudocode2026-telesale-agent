@@ -26,7 +26,7 @@ Repo có ba nhóm, không trộn lẫn. Mỗi thư mục dưới đây một dò
 │   ├── speech/         TN (chữ → lời đọc) và ITN (lời nói → chữ số)
 │   ├── normalization/  Chuẩn hóa text đầu vào
 │   ├── assist/         dữ kiện chính sách + luật cam kết, copilot dùng để kiểm câu trước khi gửi
-│   ├── asr/            ASR local (Whisper Turbo mặc định, PhoWhisper tùy chọn), đo WER / CER
+│   ├── asr/            ASR local (Whisper large-v3-turbo), đo WER / CER
 │   ├── input_processing/  Ghép ASR → chuẩn hóa (chưa nối vào graph)
 │   └── voice/          Gọi thoại: ASR → respond_stream → TTS (xem architecture/voice/voicestream/)
 ├── mcp_servers/        MCP server: catalog/, order/, memory/, knowledge/

@@ -5,10 +5,9 @@
 # Usage: bash scripts/setup_voice.sh                 interactive: scans the machine, lists options (+ Other)
 #        bash scripts/setup_voice.sh [flags]         no questions (CI, scripts, re-runs)
 #   --profile        auto (detect) · gpu (NVIDIA) · mac (Apple Silicon) · cpu (no GPU) · cpu-low (weak CPU)
-#   --asr            whisper-turbo · phowhisper-small · phowhisper-medium
-#                    (whisper-turbo = openai/whisper-large-v3-turbo, the default for every profile; phowhisper-small = optional lighter model)
-#   --asr-model      any other ASR model: a Hugging Face repo id or a local folder (with --asr-backend)
-#   --asr-backend    whisper_turbo (Whisper large-v3-turbo) · phowhisper (other transformers Whisper checkpoints)
+#   --asr            whisper-turbo (openai/whisper-large-v3-turbo, the only ASR)
+#   --asr-model      a local folder (or Hugging Face repo id) holding Whisper large-v3-turbo
+#   --asr-backend    whisper_turbo
 #   --device         auto (CUDA, then Apple GPU, else CPU) · cpu · cuda
 #   --tts            vieneu · none (agent answers in text only)
 #   --tts-backend    onnx (CPU) · pytorch (NVIDIA GPU)
@@ -115,15 +114,9 @@ if [ "$INTERACTIVE" = 1 ]; then
   if [ "$PROFILE" = custom ]; then
     PROFILE="$DETECTED"
     echo
-    choose "2. Model ASR:" 1 \
-      "whisper-turbo      — Whisper large-v3-turbo, mặc định mọi profile (~1,6 GB)" \
-      "phowhisper-small   — tuỳ chọn nhẹ hơn nếu máy không chạy nổi turbo (~0,9 GB)" \
-      "phowhisper-medium  — chính xác hơn, nặng hơn, nên có GPU (~3 GB)"
-    if [ "$PICK_OTHER" = 1 ]; then
-      ASR_MODEL="$PICK"
-      choose --no-other "   Loại model:" 1 "whisper_turbo   — Whisper large-v3-turbo (vd openai/whisper-large-v3-turbo)" \
-                                 "phowhisper      — checkpoint Whisper khác của transformers (vd vinai/PhoWhisper-large)"
-      ASR_BACKEND_IN="$PICK"
+    choose "2. Model ASR (chỉ có Whisper large-v3-turbo; Other = thư mục local chứa bản turbo):" 1 \
+      "whisper-turbo      — Whisper large-v3-turbo (~1,6 GB)"
+    if [ "$PICK_OTHER" = 1 ]; then ASR_MODEL="$PICK"; ASR_BACKEND_IN=whisper_turbo
     else ASR="$PICK"; fi
     echo
     case "$DETECTED" in gpu) d=3 ;; mac) d=1 ;; *) d=2 ;; esac
@@ -165,8 +158,7 @@ TTS_BACKEND="${TTS_BACKEND:-$P_TTS_BACKEND}"; PRECISION="${PRECISION:-$P_PRECISI
 ASR_PATH=""
 if [ -n "$ASR_MODEL" ]; then
   case "${ASR_BACKEND_IN:-}" in
-    phowhisper|whisper_turbo) BACKEND="$ASR_BACKEND_IN" ;;
-    "") case "$ASR_MODEL" in *turbo*) BACKEND=whisper_turbo ;; *) BACKEND=phowhisper ;; esac ;;
+    whisper_turbo|"") BACKEND=whisper_turbo ;;
     *) echo "--asr-backend không hợp lệ: $ASR_BACKEND_IN" >&2; exit 2 ;;
   esac
   if [ -d "$ASR_MODEL" ]; then REPO=""; ASR_PATH="$(cd "$ASR_MODEL" && { pwd -W 2>/dev/null || pwd; })"
@@ -175,8 +167,6 @@ if [ -n "$ASR_MODEL" ]; then
 else
   case "$ASR" in
     whisper-turbo)     REPO=openai/whisper-large-v3-turbo;   BACKEND=whisper_turbo;  DIR=whisper-large-v3-turbo ;;
-    phowhisper-small)  REPO=vinai/PhoWhisper-small;          BACKEND=phowhisper;     DIR=PhoWhisper-small ;;
-    phowhisper-medium) REPO=vinai/PhoWhisper-medium;         BACKEND=phowhisper;     DIR=PhoWhisper-medium ;;
     *) echo "--asr không hợp lệ: $ASR (model khác: --asr-model)" >&2; exit 2 ;;
   esac
   ASR_LABEL="$ASR"; ASR_FLAG="--asr $ASR"
@@ -204,8 +194,8 @@ VOICE_DIR="models/voice"
 VIENEU_DIR="$VOICE_DIR/VieNeu-TTS"
 mkdir -p "$VOICE_DIR/asr"
 
-echo "== 1/5 Thư viện ASR vào .venv (torch, transformers, faster-whisper, av)"
-if command -v uv >/dev/null 2>&1; then uv pip install --python "$PY" -e '.[asr]'; else "$PY" -m pip install -e '.[asr]'; fi
+echo "== 1/5 Thư viện ASR + xử lý giọng đầu vào vào .venv (torch, transformers, av, onnxruntime, scipy)"
+if command -v uv >/dev/null 2>&1; then uv pip install --python "$PY" -e '.[asr,voice-frontend]'; else "$PY" -m pip install -e '.[asr,voice-frontend]'; fi
 
 # PyPI torch on Windows is CPU only: take the CUDA build for the gpu profile.
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*)
@@ -214,6 +204,23 @@ case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*)
     uv pip install --python "$PY" --reinstall-package torch torch --index-url https://download.pytorch.org/whl/cu128
   fi ;;
 esac
+
+# Voice input layers (core/voice/stream): DeepFilterNet3 streaming ONNX + Silero VAD, pinned by commit and sha256.
+sha256_of() {  # sha256sum (Linux, Git Bash) or shasum (macOS)
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1
+}
+fetch_model() {  # url, path, sha256
+  if [ -e "$2" ] && [ "$(sha256_of "$2")" = "$3" ]; then echo "đã có $2"; return; fi
+  mkdir -p "$(dirname "$2")"
+  curl -fsSL -o "$2.part" "$1"
+  [ "$(sha256_of "$2.part")" = "$3" ] || { rm -f "$2.part"; echo "sai sha256: $1" >&2; exit 1; }
+  mv "$2.part" "$2"; echo "đã tải $2"
+}
+echo "== 1b Model lớp xử lý giọng (DFN3 + Silero, ~18 MB)"
+fetch_model "https://huggingface.co/kimtos-labs/denoiser-dfn3/resolve/888f33c41851d7168ae31c3637c323b9e2f3c2a4/denoiser_model.onnx" \
+  "$VOICE_DIR/denoise/dfn3_stream.onnx" fe5eb64fa2e4154c83f8e4935e82871c850c154387ee892e0ab65fe179e7d8c9
+fetch_model "https://github.com/snakers4/silero-vad/raw/57053ec6ef95ab4704d380e3ff5b98c2f093586c/src/silero_vad/data/silero_vad.onnx" \
+  "$VOICE_DIR/vad/silero_vad.onnx" f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31
 
 echo "== 2/5 Model ASR ${REPO:-thư mục local} → $ASR_PATH"
 if [ -z "$REPO" ] || [ -e "$ASR_PATH/config.json" ]; then

@@ -145,7 +145,7 @@ bash scripts/setup_gpu.sh
 
 `run_voice.sh` đã bật cả UI (:3000) và gateway (:8000): **bỏ qua mục 3.3 và 3.4**, nếu đang chạy thì tắt trước để không trùng cổng (script có thể báo sẵn sàng trong khi bạn đang dùng tiến trình cũ). Vẫn cần `docker compose up -d --wait` (mục 3.1).
 
-Mở `http://localhost:3000/call` , nhập SĐT, bấm Gọi. Mọi profile (GPU NVIDIA, Mac, CPU) mặc định dùng Whisper large-v3-turbo kèm prompt theo domain (cấu hình ở `.env.voice`; máy CPU chạy chậm hơn). Test riêng ASR hoặc TTS, đo độ trễ, xử lý lỗi: [docs/architecture/voice/voicestream/README.md](docs/architecture/voice/voicestream/README.md).
+Mở `http://localhost:3000/call` , nhập SĐT, bấm Gọi. Muốn thử lớp xử lý giọng mới (server cắt lượt bằng DFN3 + Silero, `core/voice/stream`): mở `http://localhost:3000/test-console` → **Gọi thoại** → **Xử lý giọng đầu vào: Lớp mới (server)**, hoặc chọn **Lớp cũ (trình duyệt)** để so. `setup_voice.sh` đã tải sẵn hai model đó; thêm `VOICE_RECORD=true` vào `.env` nếu muốn mỗi cuộc gọi được ghi âm kèm số đo vào `data/voice_calls/`. Mọi profile (GPU NVIDIA, Mac, CPU) mặc định dùng Whisper large-v3-turbo kèm prompt theo domain (cấu hình ở `.env.voice`; máy CPU chạy chậm hơn). Test riêng ASR hoặc TTS, đo độ trễ, xử lý lỗi: [docs/architecture/voice/voicestream/README.md](docs/architecture/voice/voicestream/README.md).
 
 **3.6 Test:**
 

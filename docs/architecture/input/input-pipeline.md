@@ -1,8 +1,8 @@
 # Input pipeline: audio và chat chung một đường
 
-Khách gọi điện hay nhắn tin thì cuối cùng cũng thành một câu text, rồi đi qua cùng một hàm `normalize_text` (`core/agent/normalize.py`) trước khi tới agent. Kênh gọi điện chỉ thêm một bước phía trước: ASR PhoWhisper-small (`core/asr`). Chuẩn hóa xong mới che PII, nên SĐT đọc bằng chữ ("không chín một bảy…") cũng bị che thành `[PHONE_1]`.
+Khách gọi điện hay nhắn tin thì cuối cùng cũng thành một câu text, rồi đi qua cùng một hàm `normalize_text` (`core/agent/normalize.py`) trước khi tới agent. Kênh gọi điện chỉ thêm một bước phía trước: ASR Whisper large-v3-turbo (`core/asr`). Chuẩn hóa xong mới che PII, nên SĐT đọc bằng chữ ("không chín một bảy…") cũng bị che thành `[PHONE_1]`.
 
-Số đo (cập nhật 2026-11-18, 43 hội thoại audio PhoWhisper-small và 51 lượt chat): SKU sai 43 → 0, thanh toán COD sai 43 → 3, entity chính xác trên audio 13,95% → 73,91%, kênh chat 0 entity bị mất, mỗi lượt chuẩn hóa dưới 1,2 ms.
+Số đo cũ (2026-11-18, đo trên transcript của PhoWhisper-small, model nay đã gỡ; Turbo chưa đo lại; 43 hội thoại audio và 51 lượt chat): SKU sai 43 → 0, thanh toán COD sai 43 → 3, entity chính xác trên audio 13,95% → 73,91%, kênh chat 0 entity bị mất, mỗi lượt chuẩn hóa dưới 1,2 ms.
 
 ![Đầu vào của khách: audio và text chung một đường](input-overview.svg)
 
@@ -18,10 +18,10 @@ Số đo (cập nhật 2026-11-18, 43 hội thoại audio PhoWhisper-small và 5
 ## Hai kênh
 
 **Gọi điện:** `audio → AudioPreprocessor (16 kHz mono) → Whisper large-v3-turbo → text thô`.
-- Mặc định Whisper Turbo + prompt theo domain (PR 54, 24/11); PhoWhisper-small là tùy chọn nhẹ, faster-whisper đã bỏ. Số cũ ([../voice/asr-benchmark.md](../voice/asr-benchmark.md)) là của PhoWhisper-small: held-out WER 7,6%, entity 85,5%. Turbo đúng cấu hình đang chạy chưa đo lại.
+- Whisper Turbo + prompt theo domain là model ASR duy nhất (PR 54, 24/11). PhoWhisper và faster-whisper đã gỡ khỏi code (26/11). Số cũ trong [../voice/asr-benchmark.md](../voice/asr-benchmark.md) là của PhoWhisper, chỉ còn làm lịch sử. Turbo đúng cấu hình đang chạy chưa đo lại.
 - Cắt đoạn 30 s (`ASR_CHUNK_LENGTH_S=30`): Whisper học trên đoạn tối đa 30 s, đưa cả cuộc dài vào một lần thì model lặp câu và bịa thêm ở cuối file.
 - `ASR_DEVICE=auto` chọn CUDA, rồi GPU Mac (MPS), rồi CPU.
-- PhoWhisper viết số bằng chữ và tên theo kiểu tiếng Việt ("e pi y năm triệu hai"), đúng dạng ITN đổi ngược được. Turbo viết số dạng chữ số ("4 triệu 890 ngàn") và tên theo kiểu tiếng Anh, nên có bộ chuẩn hóa riêng (`core/normalization/whisper_normalizer.py`).
+- Turbo viết số dạng chữ số ("4 triệu 890 ngàn") và tên theo kiểu tiếng Anh, nên có bộ chuẩn hóa riêng (`core/normalization/whisper_normalizer.py`).
 
 **Chat** (Zalo OA, Fanpage): vào thẳng `normalize_text`, không qua ASR. Lỗi kiểu khác: teencode ("ko", "bn", "đc"), không dấu, tiền viết tắt ("5tr2", "500k"). Không cần nhánh riêng: bước teencode lo viết tắt, ITN không đụng chữ số có sẵn. Cờ `input_mode` (`asr_transcript` / `chat_teencode` / `clean`) chỉ để ghi trace và đo riêng từng kênh, không rẽ nhánh xử lý.
 
@@ -85,8 +85,8 @@ Chi tiết: `data/asr_team/runs/normalize_check.json`, [../voice/asr-benchmark.m
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
-| `ASR_BACKEND` | `whisper_turbo` | `phowhisper` cho máy CPU / nhẹ |
-| `ASR_MODEL_NAME` | `openai/whisper-large-v3-turbo` | đường dẫn local, hoặc `vinai/PhoWhisper-small` |
+| `ASR_BACKEND` | `whisper_turbo` | giá trị duy nhất |
+| `ASR_MODEL_NAME` | `openai/whisper-large-v3-turbo` | hoặc đường dẫn local tới bản turbo |
 | `ASR_DEVICE` | `cuda` nếu có, không thì `cpu` | `auto` dùng GPU Mac (mps) |
 | `ASR_PROMPT_ENABLED` | `false` | `true` bật prompt theo domain (`core/asr/prompt_builder.py`) |
 | `ASR_CHUNK_LENGTH_S` | `30` | 0 = không cắt đoạn |
@@ -94,9 +94,9 @@ Chi tiết: `data/asr_team/runs/normalize_check.json`, [../voice/asr-benchmark.m
 
 ```bash
 # kiểm hai kênh qua normalize_text, so với bản trên main
-PYTHONPATH=. python -m eval.runners.normalize_check --asr-configs core-fasterwhisper-small core-phowhisper-small-v2
+PYTHONPATH=. python -m eval.runners.normalize_check --asr-configs core-whisper-turbo-prompt
 # so model ASR
-PYTHONPATH=. python -m eval.runners.run_asr --config core-phowhisper-small-v2 --subset all
+PYTHONPATH=. python -m eval.runners.run_asr --config core-whisper-turbo-prompt --subset all
 # unit test chuẩn hóa và ITN
 pytest core/agent/tests/test_normalize.py core/speech/tests/test_itn.py -v
 ```
