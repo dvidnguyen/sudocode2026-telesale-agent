@@ -47,12 +47,20 @@ SELECT = ["S002", "S011", "S012", "S023", "S040", "S003", "S004", "S015", "S036"
 
 CONFIGS = {
     "whispercpp-turbo": {"backend": "whispercpp", "model": MODELS / "whisper.cpp" / "ggml-large-v3-turbo.bin"},
-    # As deployed through core.asr.ASRService (see meta.json "asr_config").
-    "core-whisper-turbo": {"backend": "core_asr", "model": TURBO,
-                           "asr": {"backend": "whisper_turbo", "model_name": str(TURBO), "device": "auto"}},
-    "core-whisper-turbo-prompt": {"backend": "core_asr", "model": TURBO,
-                                  "asr": {"backend": "whisper_turbo", "model_name": str(TURBO), "device": "auto",
-                                          "prompt_enabled": True}},  # domain prompt, like .env.voice
+    "phowhisper-small": {"backend": "transformers", "model": MODELS / "PhoWhisper-small"},
+    "phowhisper-medium": {"backend": "transformers", "model": MODELS / "PhoWhisper-medium"},
+    # As deployed through core.asr.ASRService with its own defaults (see meta.json "asr_config").
+    "core-fasterwhisper-small": {"backend": "core_asr", "model": Path("small"),
+                                 "asr": {"backend": "faster_whisper", "model_name": "small"}},
+    "core-phowhisper-small": {"backend": "core_asr", "model": MODELS / "PhoWhisper-small",
+                              "asr": {"backend": "phowhisper", "model_name": str(MODELS / "PhoWhisper-small"),
+                                      "chunk_length_s": 0}},  # adapter before the fix: whole file, CPU
+    "core-phowhisper-small-v2": {"backend": "core_asr", "model": MODELS / "PhoWhisper-small",
+                                 "asr": {"backend": "phowhisper", "model_name": str(MODELS / "PhoWhisper-small"),
+                                         "device": "auto"}},  # 30 s chunks, Apple GPU / CUDA when present
+    "core-whisper-turbo": {"backend": "core_asr", "model": Path("openai/whisper-large-v3-turbo"),
+                           "asr": {"backend": "whisper_turbo", "model_name": "openai/whisper-large-v3-turbo",
+                                   "device": "cuda", "chunk_length_s": 30.0, "stride_length_s": 4.0}}
 }
 
 
@@ -115,6 +123,12 @@ def run_transformers(model: Path, files: list[Path]) -> dict[str, tuple[str, flo
 def run_core_asr(asr: dict, files: list[Path]) -> tuple[dict[str, tuple[str, float]], dict]:
     """{id: (text, asr_sec)} through core.asr.ASRService; the first call (model load) is a warm-up."""
     from dataclasses import asdict
+
+    if asr.get("device") == "cuda":
+        import torch
+
+        if not torch.cuda.is_available():
+            raise SystemExit("This ASR config requires a CUDA GPU; refusing to benchmark Whisper on CPU.")
 
     from core.asr.config import ASRConfig
     from core.asr.service import ASRService
