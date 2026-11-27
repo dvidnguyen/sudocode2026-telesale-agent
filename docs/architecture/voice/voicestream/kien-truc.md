@@ -80,7 +80,7 @@ Câu chờ khi lượt cần tool (`prompts.FILLER_LINES`, chọn theo việc: t
 
 ## 4. Chọn và tinh chỉnh theo máy
 
-Cách chạy: `README.md` mục 1. Phần này giải thích các lựa chọn của `setup_voice.sh`.
+Cách chạy: `docs/commands.md` mục "Voice: cấu hình theo máy". Phần này giải thích các lựa chọn của `setup_voice.sh`.
 
 ### 4.1 Chọn theo máy: `--profile`
 
@@ -106,7 +106,7 @@ bash scripts/setup_voice.sh --tts none
 bash scripts/setup_voice.sh --tts-voice "Ngọc Huyền"
 ```
 
-ASR qua `whisper.cpp` (`--asr-backend whisper_cpp`): `README.md` mục 3.5. Chạy lại script giữ backend đang ghi trong `.env.voice`.
+ASR qua `whisper.cpp` (`--asr-backend whisper_cpp`): `docs/commands.md` mục "Voice: cấu hình theo máy". Chạy lại script giữ backend đang ghi trong `.env.voice`.
 
 Dòng 1: máy không GPU (Turbo trên CPU, chậm hơn). Dòng 3: không có TTS, agent trả lời bằng chữ.
 

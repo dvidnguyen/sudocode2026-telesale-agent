@@ -16,6 +16,10 @@
 
 ## [Unreleased]
 
+- README shortened to setup, run and test; voice options, whisper.cpp and the C.5 test database moved to `docs/commands.md`.
+
+- README: one command set for macOS, Linux and Windows (Git Bash), run from the repo root with `uv run --no-sync` (no venv activation).
+
 - `setup_gpu.sh` creates the venv with Python 3.12 and stops on an unsupported one: the CUDA 12.4 torch wheels have no Python 3.14 build.
 
 - `setup_voice.sh` keeps the ASR backend, whisper.cpp settings and prompt switch of an existing `.env.voice` (backup in `.env.voice.bak`) and takes `--asr-backend whisper_cpp` (downloads the pinned ggml model unless `--asr-cpp-model` is given; picked by default on a first Mac setup with whisper-server); paths in `.env.voice` are quoted (a repo path with spaces broke `run_voice.sh`); `run_voice.sh` says when the ASR model failed to load; README covers whisper.cpp, `harness-api` alone and the C.5 test database.

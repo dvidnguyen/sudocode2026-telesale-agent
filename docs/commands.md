@@ -1,6 +1,42 @@
 # Lệnh chi tiết
 
+Chạy từ thư mục gốc repo. Chưa bật venv thì thêm `uv run --no-sync` trước `python …` / `harness-…` (như README).
+
 Phần lệnh dài đã tách khỏi README gốc cho gọn: vLLM qua SSH tunnel, GPU Manager, `harness-chat` và simulator, nhập feedback M1, Knowledge Gap Loop (C.5), tải audio bộ test ASR. Nội dung giữ nguyên từ README cũ. Cấu trúc repo: [REPO_GUIDE.md](REPO_GUIDE.md). Chạy đánh giá: [eval/how-to-run.md](eval/how-to-run.md).
+
+## Voice: cấu hình theo máy
+
+`bash scripts/setup_voice.sh --yes` tự nhận máy và ghi `.env.voice`; `bash scripts/run_voice.sh` bật TTS, ASR, gateway và UI (đang chạy `harness-api` / `pnpm dev` riêng thì tắt trước để không trùng cổng). Chạy lại setup thì giữ backend ASR, cài đặt `whisper.cpp` và công tắc prompt đang có (bản cũ ở `.env.voice.bak`). Biến trùng: shell, rồi `.env.voice`, rồi `.env`.
+
+| Máy | `--profile` | ASR | TTS |
+|---|---|---|---|
+| macOS Apple Silicon | `mac` | `whisper.cpp` nếu có, không thì GPU của Mac | CPU |
+| Linux / Windows có card NVIDIA | `gpu` | CUDA | CUDA |
+| Linux / Windows không có GPU | `cpu` (máy yếu: `cpu-low`) | CPU, chậm hơn | CPU |
+
+Linux server có card NVIDIA cài từ đầu: `bash scripts/setup_gpu.sh` (thay cho `install.sh` + `setup_voice.sh`). Linux và Windows chưa được chạy thử.
+
+**`whisper.cpp`** (cùng model Whisper large-v3-turbo, qua `whisper-server`; trên M1 Pro trung vị 809 ms so với 1437 ms mỗi câu, WER 9,1% so với 8,5%: [báo cáo](eval/reports/2026-11-27-voice-latency.md)). Máy đã setup bằng cách cũ chuyển một lần; script tự tải model (~1,6 GB), có sẵn file thì thêm `--asr-cpp-model <đường dẫn>`:
+
+```bash
+bash scripts/setup_voice.sh --yes --asr-backend whisper_cpp
+```
+
+Quay lại: `--asr-backend whisper_turbo`. `whisper-server` do `run_voice.sh` bật (cổng 8012, log `logs/voice/asr.log`); chạy riêng `harness-api` thì mọi lượt thoại lỗi nhận giọng. Backend này không dùng prompt từ vựng.
+
+Thử lớp xử lý giọng trên server: `http://localhost:3000/test-console` → **Gọi thoại** → **Lớp mới (server)**; `VOICE_RECORD=true` trong `.env` để ghi âm vào `data/voice_calls/`. Test riêng ASR / TTS, xử lý lỗi: [voicestream](architecture/voice/voicestream/README.md).
+
+## Test
+
+Test cần `.env` có key của provider đang dùng. Thử nhanh một cuộc qua UI: `uv run --no-sync python scripts/smoke_e2e.py`. Nhóm C.5 (`tests/test_c5*.py`, `tests/test_knowledge_gap.py`) cần database riêng, không có thì báo `HARNESS_POSTGRES_URI is required`; đặt `C5_TEST_POSTGRES_URI` trong shell (không đọc từ `.env`):
+
+```bash
+docker compose exec postgres createdb -U telesale telesale_test
+```
+
+```bash
+C5_TEST_POSTGRES_URI=postgresql://telesale:telesale@127.0.0.1:5432/telesale_test uv run --no-sync python -m pytest -q
+```
 
 ## vLLM và GPU Manager
 

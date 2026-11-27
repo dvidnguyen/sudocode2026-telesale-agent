@@ -296,7 +296,7 @@ fi
 
 if [ "$WITH_UI" = 1 ]; then
   echo "== 5/5 UI (pnpm install)"
-  if command -v pnpm >/dev/null 2>&1; then pnpm --dir ui install; else echo "Chưa có pnpm: bỏ qua UI (README mục Cài đặt)"; fi
+  if command -v pnpm >/dev/null 2>&1; then pnpm --dir ui install; else echo "Chưa có pnpm: bỏ qua UI (README mục 2)"; fi
 fi
 
 case "$ASR_PATH" in /*|[A-Za-z]:/*) ASR_ABS="$ASR_PATH" ;; *) ASR_ABS="$ROOT/$ASR_PATH" ;; esac
