@@ -6,7 +6,7 @@
 
 | Chỉ số (đề A.5) | whisper.cpp 28/11 | transformers 25/11 | Ghi chú |
 |---|---|---|---|
-| **D01–D04, chấm bằng `reference_eval.py` của BTC** (đường chạy thật: cắt theo khoảng lặng → `hypotheses.json`) | WER **11,1%**, CER **5,5%**, entity **82,8%** (24/29) với bộ rút mới; bộ luật cũ 34,5% (10/29) | WER 9,9%, entity 31,0% | Sạch 10,8%, nhiễu (D02) 12,0%. Bộ rút mới: mục 4 |
+| **D01–D04, chấm bằng `reference_eval.py` của BTC** (đường chạy thật: cắt theo khoảng lặng → `hypotheses.json`) | WER **11,1%**, CER **5,5%**, entity **86,2%** (25/29) với bộ rút mới, chạy đúng đường xuất file nộp; bộ luật cũ 34,5% (10/29) | WER 9,9%, entity 31,0% | Sạch 10,8%, nhiễu (D02) 12,0%. Bộ rút mới: mục 4 |
 | D01–D04, đưa cả file một lần | WER **9,0%**, CER 4,2% | WER 34,2% (D01 103,8% vì chèn câu quảng cáo YouTube 10 lần) | Không còn câu bịa |
 | **Entity SĐT + số tiền** (định nghĩa của đề A.5: từng giá trị, khớp tuyệt đối), D01–D04 | **8/10** với bộ rút mới: tiền **7/9**, SĐT 1/1 (bộ cũ 3/10: tiền 2/9, SĐT 1/1); lời ASR nghe đúng 9/10 | — | Hai giá trị tiền sai: giá thứ hai của D01 (file nộp ghi một giá trị mỗi khóa) và "triệu" nghe thành "triều" (mục 4b) |
 | Entity số tiền, 45 cặp của đội | **77/82 (93,9%)** | — | Bộ của đội không có SĐT nào |
@@ -14,7 +14,7 @@
 | 45 cặp, chỉ lời khách, cắt theo mốc đáp án | sạch 20,3%, nhiễu 24,2% | 19,1% / 24,1% | |
 | Khách giọng Trung, chỉ lời khách | sạch **38,6%**, nhiễu 42,8% | 38,2% / 43,8% | Vẫn là điểm yếu lớn nhất |
 
-Kết luận: whisper.cpp giữ độ chính xác ngang bản `transformers` khi cắt theo câu (đây là cách voice nhận lời khách). Cả file thì tốt hơn hẳn vì không còn câu bịa. Mỗi câu nhận nhanh hơn khoảng 1,8 lần ([voice-latency](../2026-11-27-voice-latency.md)). Entity của BTC trước đây thấp là do **bộ rút entity**, không phải ASR. Bộ rút mới (luật + một lần gọi LLM mỗi hội thoại) nâng entity từ 34,5% lên 82,8% mà không đổi WER.
+Kết luận: whisper.cpp giữ độ chính xác ngang bản `transformers` khi cắt theo câu (đây là cách voice nhận lời khách). Cả file thì tốt hơn hẳn vì không còn câu bịa. Mỗi câu nhận nhanh hơn khoảng 1,8 lần ([voice-latency](../2026-11-27-voice-latency.md)). Entity của BTC trước đây thấp là do **bộ rút entity**, không phải ASR. Bộ rút mới (luật + một lần gọi LLM mỗi hội thoại) nâng entity từ 34,5% lên 86,2% mà không đổi WER.
 
 ## 2. Phạm vi
 
@@ -81,7 +81,8 @@ Kết luận: whisper.cpp giữ độ chính xác ngang bản `transformers` khi
 |---|---|---|
 | Dev: 90 bản ASR của đội, 8 khóa cũ | 296/388 (76,3%) | **324/388 (83,5%)** |
 | Dev: số tiền + SĐT | 77/82 | 77/82, không tụt |
-| **Test: D01–D04, lời ASR, `reference_eval.py` của BTC** | 10/29 (34,5%) | **24/29 (82,8%)** |
+| **Test: D01–D04, đường xuất file nộp (`asr_hypotheses`), `reference_eval.py` của BTC** | 10/29 (34,5%) | **25/29 (86,2%)** |
+| Test: D01–D04, transcript đã lưu (lần chạy đầu) | 10/29 (34,5%) | 24/29 (82,8%) |
 | **Test: D01–D04, định nghĩa đề A.5** (từng giá trị SĐT + tiền) | 3/10 (tiền 2/9, SĐT 1/1) | **8/10 (tiền 7/9, SĐT 1/1)** |
 | D01–D04 trên lời đáp án (bỏ lỗi ASR) | 11/29 (37,9%) | 27/29 (93,1%) |
 
@@ -89,19 +90,20 @@ Trên dev, ưu tiên luật cho SKU tốt hơn ưu tiên LLM một chút (324 so
 
 **Hai định nghĩa entity:** `reference_eval.py` chấm mọi khóa trong đáp án (22 loại: tiền, SKU, màu, `blocker`, true/false…), mỗi khóa trúng một giá trị trong danh sách là đúng. Đề A.5 chỉ tính SĐT và số tiền, đếm từng giá trị, báo riêng tiền và SĐT. Báo cáo ghi cả hai. Theo đề, D01 có hai mức giá; file nộp chỉ ghi một giá trị cho mỗi khóa nên luôn mất một.
 
-**Tách theo nguồn khóa** (test, lời ASR): khóa có trong từ vựng công khai đúng **20/25 (80%)**; 4 khóa chỉ biết từ D01–D04 đúng 4/4. Con số 80% là ước lượng sát hơn cho bộ ẩn.
+**Tách theo nguồn khóa** (test, đường xuất file nộp): khóa có trong từ vựng công khai đúng **21/25 (84%)**; 4 khóa chỉ biết từ D01–D04 đúng 4/4. Con số 84% là ước lượng sát hơn cho bộ ẩn.
 
-**Đường đo:** số trên đo từ transcript đã lưu trong `hypotheses.json` (dạng chữ). Lúc nộp, `asr_hypotheses --entities llm` đưa lời ASR thô qua ITN, nên kết quả luật và câu hỏi gửi LLM có thể hơi khác. Sau khi các vòng harness chạy xong, chạy lại D01–D04 bằng chính `asr_hypotheses` và chấm lại bằng `reference_eval.py`. Hiện `data/asr_btc/hypotheses.json` là bản từ transcript đã lưu.
+**Đường đo:** số chính thức chạy lại D01–D04 bằng chính `asr_hypotheses --entities llm` (28/11 00:57): cắt theo khoảng lặng, ASR whisper.cpp, ITN trên lời thô, rồi bộ rút. Chữ trong file giống hệt lần trước, chỉ entity khác. Lần đầu đo từ transcript đã lưu (dạng chữ) ra 24/29; khác nhau ở D02 `delivery_days`, D04 `sku` (đường thật ra đúng) và D04 `in_stock` (đường thật trượt). `data/asr_btc/hypotheses.json` là bản của đường thật; bản cũ lưu ở `eval/runs/2026-11-28-asr-entities/hypotheses-stored-text.json`.
 
-**5 khóa còn sai trên D01–D04:**
+**4 khóa còn sai trên D01–D04** (đường xuất file nộp):
 
 | Khóa | Đáp án | Ra | Nguyên nhân |
 |---|---|---|---|
 | D03 `competitor_price_vnd` | 5.700.000 | trống | ASR nghe "năm **triều** bảy", ITN không ra số |
-| D02 `delivery_days` | 2 | 1 | Lỗi ASR: trên lời đáp án thì ra đúng |
-| D04 `sku` | SKU-SN-RUN2 | SKU-SN-TRK | Lỗi ASR làm luật khớp nhầm tên. Trên lời đáp án thì ra đúng |
+| D04 `in_stock` | true | trống | LLM không điền dù agent nói còn hàng |
 | D01 `blocker` | can hoi chong | can hoi vo | Model chép ví dụ "can hoi vo" trong mô tả khóa. Đây là lỗi prompt, phát hiện trên test nên **chưa sửa** để số test còn sạch |
 | D03 `blocker` | so sanh gia | trống | Chữ tự do so khớp tuyệt đối, khó đoán đúng nguyên văn |
+
+Hai đường khác nhau vì đầu vào khác: đường thật đưa lời ASR thô qua ITN, lần đầu đưa transcript đã đổi số ra chữ. Luật và LLM thấy chữ hơi khác nên vài khóa đổi kết quả. Cache theo đúng transcript giữ cho mỗi đường chạy lặp lại được.
 
 **Chi phí:** một lần gọi model cho mỗi hội thoại, khoảng 1,6–1,7 nghìn token vào (đếm bằng `tiktoken` o200k: prompt 1.326, ví dụ 109, transcript D01–D04 173–235). BTC có 12 hội thoại, nên chi phí không đáng kể. Không có `OPENAI_API_KEY` thì dùng `--entities rules`.
 
