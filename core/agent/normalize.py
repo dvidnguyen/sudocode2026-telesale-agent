@@ -24,7 +24,6 @@ Vietnamese chat well; a wrong rewrite is worse than none.
 from __future__ import annotations
 
 import logging
-import os
 import re
 import unicodedata
 from functools import lru_cache
@@ -185,6 +184,26 @@ def _numbers(text: str) -> str:
     return _NUM_RX.sub(sub, text)
 
 
+# "5 triệu hai trăm nghìn", "5 triệu rưỡi": digits before the unit, the tail in words.
+_W = "|".join(sorted(set(_DIGITS) | set(_TENS) | set(_HUNDRED) | _SKIP, key=len, reverse=True))
+_MIXED_TAIL_RX = re.compile(
+    rf"(?<![\w.,])(\d+\s*(?:triệu|tr))\s+(?:(rưỡi)|((?:(?:{_W})\s+)+)(nghìn|ngàn)|((?:{_W})\s+trăm(?:\s+(?:{_W}))*))(?![\w])",
+    re.IGNORECASE)
+
+
+def _mixed_money(text: str) -> str:
+    """Write the spoken tail after `<digits> triệu` in digits (`5 triệu 200 nghìn`); unsure phrases stay."""
+    def sub(m: re.Match) -> str:
+        head, half, words, unit, bare = m.groups()
+        if half:
+            return f"{head} 500 nghìn"
+        value = _group_value((words or bare).lower().split())
+        if value is None or not 0 < value < 1000:
+            return m.group(0)
+        return f"{head} {value} {unit or 'nghìn'}"
+    return _MIXED_TAIL_RX.sub(sub, text)
+
+
 # ----------------------------------------------------------------------------- units
 _AREA_RX = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:m2|m²|mét vuông|met vuong|m vuông|mét vuong|m vuong)\b", re.IGNORECASE)
 _AREA_BARE_RX = re.compile(r"\bmét vuông\b|\bm vuông\b|\bm²", re.IGNORECASE)
@@ -224,8 +243,8 @@ def normalize_text_whisper_turbo(text: str) -> str:
         return text
     from core.normalization.whisper_normalizer import normalize_whisper_turbo_text
 
-    # 1. Specialized Whisper Turbo normalization pass
-    out = normalize_whisper_turbo_text(text)
+    # 1. Specialized Whisper Turbo normalization pass (mixed amounts first: it reads digits only)
+    out = normalize_whisper_turbo_text(_mixed_money(text))
     # 2. Standard pipeline passes (teencode, numbers, units)
     out = _teencode(out)
     out = _input_pipeline(out)
@@ -234,15 +253,17 @@ def normalize_text_whisper_turbo(text: str) -> str:
     return re.sub(r"[ \t]{2,}", " ", out).strip()
 
 
+WHISPER_ENGINES = ("whisper_turbo", "whisper_cpp", "whisper", "openai/whisper-large-v3-turbo")
+
+
 def normalize_text(text: str, asr_engine: str | None = None) -> str:
     """Canonical form of one customer turn, chat or ASR (see module docstring). Idempotent.
-    Pass asr_engine='whisper_turbo' (or set ASR_BACKEND=whisper_turbo) to activate the
-    dedicated Whisper Turbo normalization pipeline."""
+    `asr_engine` = the ASR backend of a voice turn; a Whisper one adds the Whisper normalization pass.
+    The ASR_* environment is not read, so it never changes how chat text is handled."""
     if not text or text.startswith("[Hệ thống:"):
         return text
 
-    engine = asr_engine or os.getenv("ASR_BACKEND", "")
-    if engine in ("whisper_turbo", "whisper", "openai/whisper-large-v3-turbo"):
+    if asr_engine in WHISPER_ENGINES:
         return normalize_text_whisper_turbo(text)
 
     # Check for strong Whisper Turbo indicators (e.g. YouTube credit hallucinations or hyphenated mobile phones)
@@ -250,7 +271,7 @@ def normalize_text(text: str, asr_engine: str | None = None) -> str:
             re.search(r"\b0\d{2,3}-\d{3,4}-\d{3,4}\b", text)):
         return normalize_text_whisper_turbo(text)
 
-    out = _teencode(text)
+    out = _teencode(_mixed_money(text))
     out = _input_pipeline(out)
     out = _numbers(out)  # number words core.speech leaves alone ("hai mươi tư tháng" -> 24 tháng)
     out = _units(out)

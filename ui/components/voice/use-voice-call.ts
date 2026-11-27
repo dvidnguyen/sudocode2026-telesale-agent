@@ -88,7 +88,8 @@ export function useVoiceCall({ onTurn }: { onTurn?: (row: TurnRow) => void } = {
           if (ev.queued) {
             agentId = null // the interjection was already shown; its answer gets a new bubble
           } else if (opts.customerId) {
-            if (ev.text) update(opts.customerId, { text: ev.text, pending: false })
+            // the bubble shows what the agent reads: numbers, phones and product names normalized
+            if (ev.text) update(opts.customerId, { text: ev.normalized || ev.text, pending: false })
             else update(opts.customerId, { text: "(không nghe rõ)", pending: false })
           }
         } else if (ev.type === "say") {
