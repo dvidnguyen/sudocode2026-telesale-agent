@@ -240,3 +240,16 @@ def test_trace_lists_only_sent_write_calls_with_the_harness_arguments():
     assert rows[2]["args"] == {"brief": brief}
     assert trace.refused_rows(msgs, sent) == [{"name": "order.create", "args": {"sku": "SKU-AP-X"}, "error": "qty_mismatch"}]
     assert len(trace.tool_rows(msgs)) == 4 and trace.refused_rows(msgs, None) == []  # not recording: nothing dropped
+
+
+def test_trace_names_the_agent_model_of_the_runtime_file(monkeypatch):
+    """The label must come from HARNESS_RUNTIME, not from the web UI's OPENAI_MODEL default."""
+    from eval.runners.run_scenarios import agent_label
+
+    for name, value in (("HARNESS_PROVIDER", "openai"), ("OPENAI_MODEL", "gpt-4o-mini"),
+                        ("HARNESS_RUNTIME", "config/runtime.json")):
+        monkeypatch.setenv(name, value)
+    for name in ("HARNESS_OBSERVER_PROVIDER", "HARNESS_OBSERVER_MODEL", "HARNESS_JUDGE_VERIFY",
+                 "HARNESS_JUDGE_APPROVE", "TYPESAFE_MODEL", "HARNESS_RAG", "HARNESS_FILLER"):
+        monkeypatch.setenv(name, "")  # stored_runtime mirrors the file into these: restored after the test
+    assert agent_label() == "openai/gpt-4.1-mini"

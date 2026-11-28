@@ -34,10 +34,10 @@ load_env_file()
 from core.knowledge.retriever import RETRIEVERS, QdrantRetriever  # noqa: E402
 from core.mcp.servers import rag_via  # noqa: E402
 from config.env import required_env  # noqa: E402
-from core.llm.factory import model_label  # noqa: E402
 from core.llm.factory import build_observer, observer_is_agent, observer_label  # noqa: E402
 from core.agent.observe import observe_version  # noqa: E402
-from eval.runners.run_scenarios import CONFIGS, file_logger, load_scenarios, production_agents, run_all  # noqa: E402
+from eval.runners.run_scenarios import (CONFIGS, agent_label, file_logger, load_scenarios, production_agents,  # noqa: E402
+                                        run_all)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -124,7 +124,7 @@ async def amain(args: argparse.Namespace) -> int:
         log(f"== runtime={os.environ.get('HARNESS_RUNTIME')} roles={ {k: f'{v.provider}/{v.model}' for k, v in runtime.roles.items()} } "
             f"judge verify={runtime.judge.verify} approve={runtime.judge.approve} rag={runtime.switches.rag} "
             f"filler={runtime.switches.filler}")
-    log(f"== run_id={run_id} config={args.config} scenarios={len(scenarios)} rag={args.rag} model={model_label()} "
+    log(f"== run_id={run_id} config={args.config} scenarios={len(scenarios)} rag={args.rag} model={agent_label()} "
         f"observer={observer_label()} out={args.out}")
     if observer_is_agent():
         log("!! observer = model của agent: intent, câu hỏi và claim chính sách do chính agent tự trích, nên HR / RQR / CCR "
@@ -146,7 +146,7 @@ async def amain(args: argparse.Namespace) -> int:
 
     try:
         protocol.register(Path(args.scenarios), out=str(args.out), config=args.config, observer=observer_label(),
-                          instrument=observe_version(), model=model_label(), judge=os.environ.get("HARNESS_JUDGE", "off"),
+                          instrument=observe_version(), model=agent_label(), judge=os.environ.get("HARNESS_JUDGE", "off"),
                           n_scenarios=len(scenarios), run_id=run_id, rag=args.rag, rag_via=rag_via(),
                           parallel=args.parallel, no_closing_turn=args.no_closing_turn, force=args.force, log=log)
     except protocol.ProtocolError as exc:

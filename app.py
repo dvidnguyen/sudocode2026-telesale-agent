@@ -59,7 +59,7 @@ from core.memory.brief import build_brief
 from core.memory.connect import MemoryDB
 from core.memory.consolidate import (ConsolidateResult, channel_of, consolidate, extract_call, extracted_to_dict,
                                      new_caller, outcome_from_tools, tool_events)
-from core.backoffice.improve.feedback.issues import append_issue, block_final_issue
+from core.backoffice.improve.feedback.issues import append_issue, block_final_issue, verify_block_issue
 from core.observability.tracing import step, stream_step
 from core.observability.usage import UsageMeter
 from langsmith import get_current_run_tree
@@ -364,6 +364,9 @@ class CallAgent:
                     if not ready.strip():
                         continue
                     found = guard.problems(guard.mask_output(sent + ready), history, extra, (brief or {}).get("must_not_ask"))
+                    if judged and not found and guard.risky(ready):
+                        hold, pending = True, ""  # Jev reads it in the guard node before it is said
+                        break
                     if found and judged and set(found) <= set(JUDGED_KINDS):
                         hold, pending = True, ""
                         break
@@ -414,8 +417,11 @@ class CallAgent:
         try:
             turn = sum(isinstance(m, HumanMessage) for m in values.get("messages", []))
             addresses = tuple(v for t, v in (values.get("pii") or {}).items() if t.startswith("[ADDRESS_"))
-            issue = block_final_issue(session_id, turn, "" if text.startswith("[Hệ thống:") else text, heard,
-                                      values.get("judge_events") or [], addresses)
+            said = "" if text.startswith("[Hệ thống:") else text
+            blocked = verify_block_issue(session_id, turn, said, heard, values.get("guard_events") or [], addresses)
+            if blocked:
+                append_issue(blocked)
+            issue = block_final_issue(session_id, turn, said, heard, values.get("judge_events") or [], addresses)
             if issue:
                 append_issue(issue)
                 log.info("C.5 issue %s raised (%s)", issue["id"], issue["source"])

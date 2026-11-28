@@ -58,6 +58,32 @@ def block_final_issue(session_id: str, turn: int, customer_text: str, heard: str
     }
 
 
+def verify_block_issue(session_id: str, turn: int, customer_text: str, heard: str, events: list[dict],
+                       addresses: tuple[str, ...] = ()) -> dict | None:
+    """Ticket for a reply Jev blocked (`guard_events` of kind `jev`). The reviewer sets `review.decision` to
+    `jev_right` or `jev_wrong`; `eval.runners.judge_cases_from_issues` turns reviewed tickets into calibration cases."""
+    blocked = [e for e in events if "jev" in (e.get("kinds") or []) and (e.get("judge") or {}).get("findings")]
+    if not blocked:
+        return None
+    judge = blocked[0]["judge"]
+    mask = lambda text: scrub(scrub_address(text or "", addresses))  # noqa: E731
+    return {
+        "id": hashlib.sha1(f"{session_id}|{turn}|jev".encode()).hexdigest()[:12],
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "source": "verify:block", "status": "open", "severity": "medium",
+        "trace": {"session_id": session_id, "langsmith_thread": session_id, "turn": turn, "revision": "",
+                  "judge_version": judge.get("version"), "judge_model": judge.get("model")},
+        "evidence": {"customer_said": mask(customer_text), "customer_heard": mask(heard),
+                     "removed": mask(blocked[0].get("removed")), "findings": judge["findings"],
+                     "answers": judge.get("answers"), "judge_state": scrub(judge.get("state"))},
+        "proposed_category": None,
+        "candidates": ["prompt", "tool_description", "judge_input", "judge_threshold"],
+        "impact": "Câu trả lời bị chặn và viết lại. Jev sai thì khách chờ thêm và có thể nghe câu kém hơn.",
+        "review": {"decision": None, "reason": None, "reviewer": None, "decided_at": None},
+        "verification": {"regression_case": None, "before_after": None, "rollback_version": None},
+    }
+
+
 def append_issue(issue: dict, path: Path | None = None) -> None:
     """Append one ticket to `path` (default `ISSUES_FILE`); skipped when a ticket with the same id is there."""
     path = path or ISSUES_FILE

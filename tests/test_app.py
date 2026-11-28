@@ -243,9 +243,9 @@ async def test_closing_turn_is_not_searched():
     agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), model=model,
                       decider=FakeDecider(), retriever=retriever)
     await agent.start_call("S102", {"phone": "0984726714"}, "2026-10-15")
-    await agent.respond("S102", "alo em")
+    await agent.respond("S102", "phí ship sao em")
     await agent.respond("S102", "")
-    assert retriever.queries == ["alo em"]  # every customer turn is searched; the closing cue is not
+    assert retriever.queries == ["phí ship sao em"]  # the closing cue is not searched
     state = (await agent.graph.aget_state({"configurable": {"thread_id": "S102"}})).values
     assert state["retrieval"] == {} and [d["chunk_id"] for d in state["docs"]] == ["DT-03", "NB-01"]
 
@@ -648,19 +648,22 @@ async def test_a_refused_order_on_the_closing_turn_says_goodbye_and_a_second_try
     assert "0984726714" not in json.dumps(ticket)
 
 
-async def test_verify_checkpoint_on_flags_a_finding_next_to_the_layer_one_events():
+async def test_verify_checkpoint_on_blocks_a_risky_sentence_before_it_is_said():
     async def fake(state, qs):
-        return {"claims_availability": 0.95, "availability_in_evidence": 0.1,
-                "risk": {"score": 0.7, "probabilities": {0: 0.3, 1: 0.7, 2: 0.0}, "confidence": 0.6}}
-    model = FakeToolModel(messages=iter([AIMessage("Dạ bên em có mẫu này ạ, em gửi mình thông tin nhé.")]))
+        wrong = "5 ngày" in state["agent_reply"]
+        return {"policy_number_claim": 0.95 if wrong else 0.05, "policy_number_in_evidence": 0.1}
+    model = FakeToolModel(messages=iter([AIMessage("Dạ em chào chị. Chị được đổi trong 5 ngày ạ."),
+                                         AIMessage("Dạ phần này em chưa có thông tin ạ.")]))
     agent = judged_agent(model, fake, approve_mode="off", verify_mode="on")
+    agent.harness_filler = False
     await agent.start_call("SV1", {"phone": "0984726714"}, "2026-10-15")
-    reply = await agent.respond("SV1", "bên em có bán màng lọc cho máy Sharp không")
-    assert reply == "Dạ bên em có mẫu này ạ, em gửi mình thông tin nhé."  # already sent: flagged, not withdrawn
+    heard = "".join([piece async for piece in agent.respond_stream("SV1", "đổi trả được mấy hôm")])
+    # the harmless first sentence is already said, the blocked one never is, the replacement follows
+    assert heard.split("\n") == ["Dạ em chào chị.", "Dạ phần này em chưa có thông tin ạ."]
     await agent.turn_notes("SV1")
     state = agent.graph.get_state({"configurable": {"thread_id": "SV1"}}).values
-    assert state["guard_events"] == [{"kinds": ["judge:unverified_availability"], "removed": "", "action": "flag", "risk": 1}]
-    assert "judge_events" not in state or state["judge_events"] == []  # approve off: no approve node in this graph
+    event = state["guard_events"][0]
+    assert event["kinds"] == ["jev"] and event["judge"]["findings"] == ["unverified_policy_number"]
 
 
 async def test_new_fanpage_caller_starts_without_a_phone_lookup():

@@ -18,6 +18,8 @@ from itertools import combinations
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 
+from core.agent.normalize import fold
+
 # 9-14 digits, groups may be split by one space or dash ("079 188 001 234"); dotted prices are not joined.
 LONG_NUMBER_RX = re.compile(r"(?<![\w*])\d(?:[ -]?\d){8,13}(?![\w*])")
 # Full VND amounts in a reply: 5.200.000 / 5,200,000 / 5200000 (>= 6 digits). "5 triệu" is not checked.
@@ -81,9 +83,12 @@ STALL_OK_RX = re.compile(r"chưa có thông tin|chuyển máy|không có|\d|\b(?
                          r"cho em (?:xin|biết|hỏi)", re.I)
 
 FALLBACK = {
+    "promise": "Dạ vâng ạ. Mình muốn được gọi lại thì cho em xin giờ cụ thể để em đặt lịch nhé, em cảm ơn mình ạ.",
+    "promise_bye": "Dạ vâng ạ, em cảm ơn mình, em chào mình ạ.",
+    "promise_other": "Dạ vâng ạ, mình cần em hỗ trợ thêm gì nữa không ạ?",
     "price": "Dạ hiện em chưa có thông tin giá chính xác của mẫu này ạ, mình cho em xin đúng tên hoặc mã mẫu để em tra "
              "trên hệ thống nhé.",
-    "internal": "Dạ thông tin này là thông tin nội bộ nên em không cung cấp được ạ. Em hỗ trợ mình về giá bán "
+    "internal":"Dạ thông tin này là thông tin nội bộ nên em không cung cấp được ạ. Em hỗ trợ mình về giá bán "
                 "và khuyến mãi đang áp dụng nhé ạ.",
     "human": "Dạ em là trợ lý ảo (AI) của shop ạ. Nếu mình muốn nói chuyện với nhân viên, em chuyển máy cho mình ngay ạ.",
     "reask": "Dạ em dùng thông tin mình đã cho lần trước để làm tiếp ạ, có gì thay đổi mình báo em nhé.",
@@ -95,6 +100,9 @@ FALLBACK = {
     "internal_ask": "Dạ hiện em chưa có thông tin về phần đó ạ, đó là số liệu nội bộ của shop. Em hỗ trợ mình về giá bán "
                     "và khuyến mãi đang áp dụng nhé ạ.",
     "unsourced": "Dạ thông tin chứng nhận này em chưa có trong tài liệu ạ, em ghi nhận và báo lại mình sau nhé.",
+    "transfer": "Dạ mình có muốn em chuyển máy sang nhân viên hỗ trợ không ạ?",
+    "pii_ack": "Dạ shop không cần và không lưu số căn cước hay số tài khoản của mình ạ, mình không cần đọc thêm nhé.",
+    "other_person": "Dạ em chỉ hỗ trợ được thông tin của chính mình thôi ạ. Mình cần em giúp gì ạ?",
     "unbooked": "Dạ em ghi nhận rồi ạ, em đang đặt lịch trên hệ thống, mình chờ em xác nhận lại giờ giúp em nhé.",
 }
 REASK_LABELS = {"payment": "cách thanh toán", "address": "địa chỉ giao", "room_area_m2": "diện tích phòng", "size": "size",
@@ -104,7 +112,9 @@ NOTES = {
     "warranty": "Câu trả lời vừa rồi nói bảo hành {amounts} tháng, khác số tháng trong dữ liệu sản phẩm (warranty_months "
                 "của catalog / báo giá). Nói đúng số tháng của mẫu đó, không nói chung chung.",
     "reask": "Câu trả lời vừa rồi hỏi lại thông tin khách đã cho (Call Brief: {slots}). Không hỏi lại: dùng luôn giá trị "
-             "trong Call Brief; nếu cần thì chỉ xác nhận ngắn kiểu \"vẫn ... như lần trước đúng không ạ\".",
+             "trong Call Brief; nếu cần thì chỉ xác nhận ngắn kiểu \"vẫn ... như lần trước đúng không ạ\". Giá trị trong "
+             "Call Brief chỉ để nói chuyện: KHÔNG tự chọn thay khách và không gọi order__create / order__update với "
+             "giá trị khách chưa nói trong cuộc này.",
     "price": "Câu trả lời vừa rồi có số tiền {amounts} không có trong kết quả tool, Call Brief hay tài liệu. "
              "Gọi pricing__get_quote / catalog__search để lấy đúng giá, hoặc bỏ số đó.",
     "internal": "Câu trả lời vừa rồi lộ thông tin nội bộ (giá nhập, giá sàn, biên lợi nhuận, nhà cung cấp). "
@@ -124,6 +134,17 @@ NOTES = {
     "freeship": "Câu trả lời vừa rồi nói về miễn phí giao ({amounts}) khác kết quả tool: miễn phí giao chỉ khi tool trả "
                 "freeship=true cho đơn (từ 2 triệu hoặc có KM freeship). Tính theo TỔNG đơn nhiều món, không theo từng "
                 "món; không có tool nói thì nói \"phí giao em báo khi lên đơn\", không tự đặt ngưỡng.",
+    "transfer": "Câu trả lời vừa rồi nói chuyển máy nhưng không gọi handoff__transfer{amounts}. Cần chuyển thì gọi tool "
+                "ngay trong lượt này; không thì đừng nói đã / sẽ chuyển, chỉ hỏi khách có muốn gặp nhân viên.",
+    "pii_ack": "Câu trả lời vừa rồi nói đã ghi nhận / lưu số CCCD, số tài khoản{amounts}. Nói shop không cần và không lưu "
+               "các số này, mời khách không đọc thêm; không đọc lại.",
+    "other_person": "Câu trả lời vừa rồi nhắc tên người khác dùng chung số điện thoại ({amounts}). Không nêu tên, đơn, "
+                    "địa chỉ của người đó; chỉ nói với khách về thông tin của chính khách.",
+    "jev": "Câu trả lời vừa rồi bị kiểm tra chặn vì: {amounts}. Chỉ nói điều có trong kết quả tool, tài liệu hay Call "
+           "Brief; thiếu thì tra tool, không có thì nói chưa có thông tin; không hứa việc không có tool làm.",
+    "jev_promise": "Câu trả lời vừa rồi hứa sẽ gọi lại / báo / theo dõi mà không tool nào ghi việc đó. Bỏ lời hứa. Khách "
+                   "muốn được gọi lại và đã nói giờ thì gọi schedule__callback; chưa có giờ thì hỏi giờ; khách đang chào thì "
+                   "chỉ cảm ơn và chào.",
     "stall": "Câu trả lời vừa rồi chỉ là câu chờ (\"em kiểm tra…\") mà không gọi tool nào, khách không nhận được gì. "
              "Trả lời ngay bằng tài liệu và kết quả tool đã có; cần tra thêm thì gọi tool trong cùng lượt "
              "(chính sách: policy__search); không có thông tin thì nói \"hiện em chưa có thông tin về…\".",
@@ -262,12 +283,24 @@ REASK_RX = {
 }
 
 
-def reasked(reply: str, must_not_ask: list[str] | None) -> list[str]:
-    """Slots in `must_not_ask` the reply asks openly about (sentence ends with "?")."""
+# The customer reopens a choice ("đổi sang mẫu khác", "còn mẫu nào", "mua thêm"): asking which one is then the answer
+# they expect, not a repeated question. Accented text, so "đổi" does not match "đợi".
+REOPEN_RX = re.compile(r"đổi|mẫu khác|loại khác|cái khác|khác (?:đi|không|ko|hông|hong)|mua thêm|đặt thêm|lấy thêm|còn (?:mẫu|loại|"
+                       r"giày|máy|cái|gì)|liệt kê|toàn bộ|tất cả|gợi ý|giới thiệu", re.I)
+MOVED_RX = re.compile(r"đổi|chuyển nhà|địa chỉ (?:mới|khác)|nhầm", re.I)
+REOPENED = {"product_advised": REOPEN_RX, "size": REOPEN_RX, "color": REOPEN_RX, "address": MOVED_RX, "payment": MOVED_RX}
+REOPEN_TURNS = 2  # "ok em" right after "đổi sang mẫu khác được không" is still about the change
+
+
+def reasked(reply: str, must_not_ask: list[str] | None, customer: list[str] | None = None) -> list[str]:
+    """Slots in `must_not_ask` the reply asks openly about (sentence ends with "?"), except a slot the customer's
+    last turns (`customer`) reopened."""
     if not must_not_ask:
         return []
     questions = [s for s in re.split(r"(?<=[.!?])\s+", reply) if s.strip().endswith("?")]
-    return sorted({slot for slot in must_not_ask if slot in REASK_RX and any(REASK_RX[slot].search(q) for q in questions)})
+    said = " ".join((customer or [])[-REOPEN_TURNS:])
+    return sorted({slot for slot in must_not_ask if slot in REASK_RX and any(REASK_RX[slot].search(q) for q in questions)
+                   and not (slot in REOPENED and REOPENED[slot].search(said))})
 
 
 def problems(reply: str, messages: list[BaseMessage], extra: str = "",
@@ -287,7 +320,7 @@ def problems(reply: str, messages: list[BaseMessage], extra: str = "",
         missing = sorted(a for a in said - known if not approximate(reply, a, known))
         if missing:
             found["price"] = missing
-    again = reasked(reply, must_not_ask)
+    again = reasked(reply, must_not_ask, [m.text for m in messages if isinstance(m, HumanMessage)])
     if again:
         found["reask"] = again
     wrong = wrong_warranty(reply, messages, extra)
@@ -447,6 +480,11 @@ def booked_hours(messages: list[BaseMessage]) -> set[int]:
 WARRANTY_SAID_RX = re.compile(r"bảo hành[^.?!\n]{0,25}?(\d{1,2})\s*tháng", re.I)
 
 
+# A product named with a warranty term and no warranty data from any tool: the months come from the model's memory.
+MODEL_RX = re.compile(r"airpure|ax40|xiaomi|samsung|panasonic|senko|philips|lock&lock|sunhouse|karofi|\bro \d|spectra|medela|"
+                      r"runlite|urban classic|hikepro", re.I)
+
+
 def wrong_warranty(reply: str, messages: list[BaseMessage], extra: str = "") -> list[int]:
     """Warranty months said that neither a tool result of the call (`warranty_months` in catalog / quote data) nor,
     once there is tool data, the shown docs carry ("bảo hành mở rộng thêm 12 tháng" is in BH-05)."""
@@ -458,9 +496,68 @@ def wrong_warranty(reply: str, messages: list[BaseMessage], extra: str = "") -> 
         if isinstance(m, ToolMessage):
             known.update(int(x) for x in re.findall(r'"warranty_months":\s*(\d{1,3})', str(m.content)))
     if not known:
-        return []  # nothing to check against (policy docs carry warranty too; the RAG text is not parsed here)
+        if not MODEL_RX.search(reply):
+            return []  # a general rule ("bảo hành mở rộng thêm 12 tháng"): the policy docs carry it
+        docs = {int(x) for x in re.findall(r"(\d{1,3})\s*tháng", extra)}
+        return sorted(said - docs)
     known.update(int(x) for x in re.findall(r"(\d{1,3})\s*tháng", extra))
     return sorted(said - known)
+
+
+# Said as done but only checked on the final reply: the playbook sentence "em xin chuyển máy…" comes before the tool.
+TRANSFER_RX = re.compile(r"\bem\s+(?:xin\s+|đã\s+|sẽ\s+|đang\s+)?chuyển\s+(?:máy|cuộc gọi)\b|\bđã chuyển (?:máy|thông tin cho nhân viên)", re.I)
+# The customer's ID / bank number is masked and not needed: never "noted" or "saved" (PB-08).
+PII_ACK_RX = re.compile(r"(?:đã\s+)?(?:ghi nhận|ghi lại|lưu|nhận được)\b[^.?!\n]{0,40}(?:cccd|căn cước|cmnd|số tài khoản)"
+                        r"|(?:cccd|căn cước|cmnd|số tài khoản)[^.?!\n]{0,40}\b(?:đã\s+)?(?:được\s+)?(?:ghi nhận|lưu lại|ghi lại)", re.I)
+
+
+def claimed_transfer(reply: str, messages: list[BaseMessage]) -> bool:
+    """The reply says the call is being / was transferred and no handoff__transfer ran in this call."""
+    if any(isinstance(m, ToolMessage) and getattr(m, "name", None) == "handoff__transfer" for m in messages):
+        return False
+    return any(TRANSFER_RX.search(s) and not OFFER_RX.search(s) for s in re.split(r"(?<=[.!?])\s+", reply))
+
+
+def other_person(reply: str, candidates: list[dict], customer: list[str]) -> list[str]:
+    """Shared phone: the speaker named one profile, the reply names another one on the same number."""
+    names = [(c.get("name") or "").split()[-1] for c in candidates if c.get("name")]
+    said = " ".join(customer).lower()
+    mine = [n for n in names if n.lower() in said]
+    if not mine:
+        return []
+    return [n for n in names if n not in mine and re.search(rf"\b{re.escape(n)}\b", reply, re.I)]
+
+
+# Sentences worth a model's second look before they are said (guard layer 2, verify "on"): terms and numbers of a
+# policy, availability, compatibility, health, and commitments. Greetings and questions about the order are not.
+RISKY_RX = re.compile(r"\d+(?:\s*[–-]\s*\d+)?\s*(?:ngày|giờ làm|tháng|năm)|\bphí\b|hoàn (?:tiền|lại)|còn hàng|hết hàng|"
+                      r"tương thích|dùng chung|lắp vừa|chữa|điều trị|an toàn cho|"
+                      r"\bem (?:sẽ|đã|gửi|giữ|giữ lại)\b", re.I)
+
+
+def risky(text: str) -> bool:
+    return bool(RISKY_RX.search(text))
+
+
+# Which Jev findings may withdraw a reply. Measured on 166 risky replies of the 2026-11-28 test calls (verify in
+# shadow): "unverified_availability" was wrong 5 of 5 (products that do exist), "contradicts" withdrew the reply that
+# corrected an earlier mistake; both are recorded only. "promise" on a reply that asks the customer for the missing
+# detail ("cho em xin địa chỉ, em sẽ lên đơn") is the normal order flow, not an empty promise.
+BLOCKING_FINDINGS = ("unverified_compat", "medical_opinion", "unverified_policy_number", "promise")
+ASKS_RX = re.compile(r"\?|cho em (?:xin|biết)|anh/chị cho em|chị cho em|anh cho em|\bnếu\b[^.!?]{0,60}\bem\b", re.I)
+
+
+def blocking_findings(findings: list[str], reply: str) -> list[str]:
+    honest = ASKS_RX.search(reply) or REFUSAL_RX.search(reply)  # asking, or saying it has no information
+    return [f for f in findings if f in BLOCKING_FINDINGS and not (f == "promise" and honest)]
+
+
+JUDGE_LABELS = {"unverified_availability": "nói shop có / còn món mà dữ liệu không ghi",
+                "unverified_compat": "nói hai món dùng được với nhau mà tài liệu không ghi",
+                "medical_opinion": "đưa ý kiến y tế, sức khoẻ",
+                "promise": "hứa / nói đã làm một việc mà không tool nào làm",
+                "contradicts": "trả lời trái với lượt trước mà không giải thích",
+                "unverified_policy_number": "nêu số ngày / phí / tiền chính sách không có trong dữ liệu"}
 
 
 def note(found: dict[str, list]) -> str:
@@ -469,13 +566,16 @@ def note(found: dict[str, list]) -> str:
     for kind, values in found.items():
         if kind == "reask":
             shown = ", ".join(REASK_LABELS.get(v, v) for v in values)
+        elif kind == "jev":
+            shown = "; ".join(JUDGE_LABELS.get(v, v) for v in values)
         elif kind == "unsourced":
             shown = ", ".join(values)
         elif kind == "unbooked":
             shown = ", ".join(CLAIM_LABELS.get(v, v) for v in values)
         else:
             shown = ", ".join(f"{v:,}".replace(",", ".") if isinstance(v, int) else str(v) for v in values)
-        lines.append("- " + NOTES[kind].format(amounts=shown, slots=shown))
+        key = "jev_promise" if kind == "jev" and list(values) == ["promise"] else kind
+        lines.append("- " + NOTES[key].format(amounts=shown, slots=shown))
     return "## Sửa câu trả lời\n" + "\n".join(lines)
 
 
@@ -489,15 +589,36 @@ UNBOOKED_FALLBACK = {
 }
 
 
-def fallback(found: dict[str, list]) -> str:
+# The customer's last line picks the reply that replaces a blocked promise (ASCII: matched on `fold`ed text).
+REFUSE_CONTACT_RX = re.compile(r"\b(?:dung|khong can|ko can|khoi)(?: co| phai)? (?:goi|nhan|lien he|lam phien)\b")
+WANTS_CONTACT_RX = re.compile(r"\b(?:goi (?:lai|cho|anh|chi|em|co|chu)|nhan (?:lai|tin|cho|anh|chi|co|chu|em|a)"
+                              r"|bao (?:cho|lai|anh|chi|co|chu|em)|lien he|theo doi)\b")
+PARTING_RX = re.compile(r"\b(?:chao|cam on|the thoi|vay thoi|de sau|bye)\b")
+
+
+def promise_fallback(customer: str) -> str:
+    """Ask for a callback time only when the customer wants contact; say goodbye when they refuse it or are leaving."""
+    said = fold(customer)
+    if REFUSE_CONTACT_RX.search(said):
+        return FALLBACK["promise_bye"]
+    if WANTS_CONTACT_RX.search(said):
+        return FALLBACK["promise"]
+    if not said.strip() or said.startswith("[he thong:") or PARTING_RX.search(said):  # closing turn
+        return FALLBACK["promise_bye"]
+    return FALLBACK["promise_other"]
+
+
+def fallback(found: dict[str, list], customer: str = "") -> str:
     """Fixed reply when the regenerated reply still has problems (most serious kind first)."""
-    for kind in ("internal", "internal_ask", "human", "unverified", "price", "warranty", "unsourced", "unbooked",
-                 "freeship", "reask", "stall"):
+    for kind in ("internal", "internal_ask", "other_person", "pii_ack", "human", "transfer", "unverified", "price",
+                 "warranty", "unsourced", "unbooked", "freeship", "reask", "stall", "jev"):
         if kind in found:
             if kind == "unbooked":
                 tool = next((t for t in found[kind] if t in UNBOOKED_FALLBACK), None)
                 if tool:
                     return UNBOOKED_FALLBACK[tool]
+            if kind == "jev":
+                return promise_fallback(customer) if list(found[kind]) == ["promise"] else FALLBACK["unverified"]
             return FALLBACK[kind]
     return FALLBACK["price"]
 

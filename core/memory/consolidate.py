@@ -315,6 +315,8 @@ Return only JSON:
   asked about for a product, such as a replacement filter: list the product itself), most likely first, with a short
   Vietnamese reason tied to what the customer said (e.g. "có khóa trẻ em, hợp nhà có bé"). Leave out products
   only mentioned in passing or ruled out. [] when nothing is left to choose (e.g. an order was placed).
+  The product the customer asked about by name stays first unless the customer moved away from it; a product the
+  agent suggested counts only when the customer showed interest in it.
 - blockers: reasons the customer gave for not buying yet, short Vietnamese phrases (e.g. "cần hỏi ý chồng",
   "chê giá cao", "đang so giá bên khác"). Not "will call back", "not decided yet", or details the agent still
   needs (address, size); return [] when the customer gave no reason.

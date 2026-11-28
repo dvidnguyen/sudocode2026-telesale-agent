@@ -309,7 +309,7 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                            "intent": notes.get("intent"), "note_source": notes.get("source"), "closing_turn": text == "",
                            "customer_text_norm": seen if (text and seen != text) else None,
                            "playbook_version": PLAYBOOK_VERSION if i == 1 else None,
-                           "model": model_label() if i == 1 else None,
+                           "model": agent_label() if i == 1 else None,
                            "observer_model": observer_label() if i == 1 else None,
                            "observer_version": observe_version() if i == 1 else None,
                            "tokens": _tokens(turn_msgs, usage.diff(_usage(agent, session), before)),
@@ -436,6 +436,15 @@ def stored_runtime():
                        "TYPESAFE_MODEL": cfg.judge.model, "HARNESS_RAG": cfg.switches.rag,
                        "HARNESS_FILLER": "1" if cfg.switches.filler else "0"})
     return cfg
+
+
+def agent_label() -> str:
+    """`<provider>/<model>` of the agent the run builds: the runtime config's agent role, else the env default."""
+    runtime = stored_runtime()
+    if runtime is None:
+        return model_label()
+    role = runtime.roles["agent"]
+    return model_label(role.provider, role.model)
 
 
 def production_agents(*, retriever=None, observer=None, base_uri: str | None = None, mcp_timeout_s: float | None = None):

@@ -36,9 +36,10 @@ def test_search_query_adds_the_previous_turn_only_for_follow_ups():
     first = [HumanMessage("AirPure X bảo hành mấy năm em"), AIMessage("Dạ 2 năm ạ.")]
     assert search_query(first) == "AirPure X bảo hành mấy năm em"
     assert search_query(first + [HumanMessage("thế còn cái kia thì sao em")]) == "AirPure X bảo hành mấy năm em thế còn cái kia thì sao em"
-    assert search_query(first + [HumanMessage("ừ")]) == "AirPure X bảo hành mấy năm em ừ"
+    assert search_query(first + [HumanMessage("ừ")]) == ""  # asks nothing: the docs already shown stay
+    assert search_query(first + [HumanMessage("còn ship?")]) == "AirPure X bảo hành mấy năm em còn ship?"
     assert search_query(first + [HumanMessage("phí ship về Cần Thơ bao nhiêu em")]) == "phí ship về Cần Thơ bao nhiêu em"
-    assert search_query([HumanMessage("alo em")]) == "alo em"  # first turn: nothing to lean on, still searched
+    assert search_query([HumanMessage("alo em")]) == ""  # a bare greeting is not searched
     assert search_query(first + [HumanMessage(CLOSING_CUE)]) == ""
     assert search_query([]) == ""
 

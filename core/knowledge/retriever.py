@@ -3,7 +3,7 @@
 - `Retriever`: async `search(query) -> list[Doc]`; `None` in the graph = RAG off.
 - `QdrantRetriever`: wraps a sync `core.rag_*` retriever (BGE-M3 + Qdrant), loaded on first search.
 - `search_query`: what the retrieve node searches for: the customer's turn, with the previous customer turn in
-  front when this one leans on it ("thế còn cái kia thì sao em"). Every non-empty turn is searched.
+  front when this one leans on it ("thế còn cái kia thì sao em"). Greetings and bare acknowledgements are skipped.
 - `policy_search_tool`: `policy__search`, the agent's own way to fetch more docs mid-turn (two-part questions,
   a follow-up the pre-retrieval missed). Same retriever, same `docs_block` masking.
 - `docs_block`: "Tài liệu" section; internal chunks are withheld, `RESTRICTED` chunks are rewritten without their
@@ -180,6 +180,17 @@ def customer_turns(messages: Sequence[BaseMessage]) -> list[str]:
     return [m.text.strip() for m in messages if isinstance(m, HumanMessage)]
 
 
+# A turn that is only a greeting, an acknowledgement, thanks or a goodbye asks nothing: no search (the docs of
+# earlier turns stay in the state). Every word of the turn must be one of these.
+SMALL_TALK_RX = re.compile(r"(?:(?:alo|hello|hi|xin chào|chào|dạ|vâng|ừ|ừa|ờ|ok|oke|okie|okii+|thanks|thank you|cảm ơn|cám ơn|"
+                           r"tạm biệt|bye|được rồi|được|đúng rồi|rồi|thôi|nha|nhé|nghe|ạ|á|à|đó|luôn|em ơi|em|anh|chị|shop|"
+                           r"bạn|nhiều|nè)\b[\s,.!?]*)+", re.I)
+
+
+def small_talk(text: str) -> bool:
+    return bool(SMALL_TALK_RX.fullmatch(text.strip()))
+
+
 def search_query(messages: Sequence[BaseMessage]) -> str:
     """Query of the retrieve node for the last customer turn; "" = nothing to search (closing turn).
 
@@ -189,7 +200,7 @@ def search_query(messages: Sequence[BaseMessage]) -> str:
     """
     turns = customer_turns(messages)
     current = turns[-1] if turns else ""
-    if not current or current == CLOSING_CUE:
+    if not current or current == CLOSING_CUE or small_talk(current):
         return ""
     if len(turns) >= 2 and (FOLLOW_UP_RX.search(current) or len(current.split()) < SHORT_TURN):
         return f"{turns[-2]} {current}".strip()

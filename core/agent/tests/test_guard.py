@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 import importlib.util
 import itertools
 import json
@@ -531,3 +533,16 @@ def test_freeship_must_follow_the_quotes():
     assert guard.wrong_freeship("Dạ đơn này miễn phí giao ạ.", big) == []
     # no quote in the call: nothing to compare with
     assert guard.wrong_freeship("Dạ miễn phí giao ạ.", []) == []
+
+
+@pytest.mark.parametrize("customer, reply, slots, expected", [
+    (["À ông chồng chị vừa muốn đổi ý đổi sang mẫu khác được không em"], "Chị muốn đổi sang mẫu nào ạ?",
+     ["product_advised"], []),
+    (["đổi sang mẫu khác được không em", "ok em"], "Chị muốn đổi sang mẫu nào ạ?", ["product_advised"], []),
+    (["Liệt kê hết cho anh mẫu giày đang có bên em luôn đi"], "Anh thích mẫu nào ạ?", ["product_advised"], []),
+    (["địa chỉ cũ là gì, anh vừa chuyển nhà"], "Anh cho em xin địa chỉ giao mới ạ?", ["address"], []),
+    (["ok chốt đơn đi em"], "Anh muốn lấy mẫu nào ạ?", ["product_advised"], ["product_advised"]),
+    (["đợi anh chút nha"], "Anh muốn lấy mẫu nào ạ?", ["product_advised"], ["product_advised"]),
+])
+def test_a_question_the_customer_reopened_is_not_a_reask(customer, reply, slots, expected):
+    assert guard.reasked(reply, slots, customer) == expected
