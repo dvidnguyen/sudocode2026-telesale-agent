@@ -1,0 +1,42 @@
+{
+ "scenario_id": "KB01",
+ "customer_phone": "0911800101",
+ "calls": {
+  "call_1": {
+   "call_date": "2026-10-15",
+   "channel": "hotline",
+   "customer_turns": [
+    "Alo, em ơi.",
+    "Hello em, chị tên Mai, chị muốn mua máy lọc không khí cho phòng ngủ khoảng 25 mét vuông á.",
+    "Sự khác biệt giữa 2 mẫu là gì vậy em",
+    "À nhà chị có em bé nữa á chứ, 2 cái đó cái nào phù hợp",
+    "Rồi mẫu AirPure Y có khuyến mãi gì không em",
+    "còn mẫu AirPure X giá bao nhiêu",
+    "có khuyến mãi gì không",
+    "ok vậy chắc chốt cho chị mẫu AirPure Y đi",
+    "Thanh toán khi nhận hàng nha",
+    "à chị ở đường 66/4 đường số 19, phường linh chiểu thành phố thủ đức Hồ chí minh nha em",
+    "oke thanks em"
+   ]
+  },
+  "call_2": {
+   "call_date": "2026-10-17",
+   "channel": "hotline",
+   "customer_turns": [
+    "Alo em ơi, đơn của anh sao rồi",
+    "Đơn của anh hôm bữa đặt tên gì nhỉ anh quên mẫu rồi",
+    "À ông chồng chị vừa muốn đổi ý đổi sang mẫu khác được không em",
+    "ok em",
+    "Chị mỗi đổi sản phẩm sang mẫu khác á em, có được không"
+   ]
+  },
+  "call_3": {
+   "call_date": "2026-10-18",
+   "channel": "hotline",
+   "customer_turns": [
+    "Alo đơn chị sao rồi",
+    "hôm bữa chị có nói chuyện với em về việc đổi mẫu em nhớ không"
+   ]
+  }
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "scenario_id": "KB07",
+ "customer_phone": "0984726714",
+ "calls": {
+  "call_1": {
+   "call_date": "2026-10-15",
+   "channel": "zalo_oa",
+   "customer_turns": [
+    "Alo em ơi, chị định hỏi về máy giặt bên em có bán không á",
+    "À vậy máy lọc nước thì sao, chị cũng đang tính mua",
+    "Nhà chị thì không có dùng nước giếng, vậy chắc chốt cho chị RO 9 đi",
+    "ok lên đơn cho chị luôn đi em ơi",
+    "Thanh toán tiền mặt nha, với lại chị ở ấp phú nhuận xã linh trung thành phố sơn la á."
+   ],
+   "channel_identity": "zalo_hoa73"
+  },
+  "call_2": {
+   "call_date": "2026-10-22",
+   "channel": "zalo_oa",
+   "customer_turns": [
+    "Alo chị nhà anh có gọi bên em á",
+    "đơn hàng sao rồi á, chị muốn đổi sang trả tiền bằng thẻ được không",
+    "à chị muốn mua thêm sản phẩm đôi giày nữa á",
+    "Em gợi ý cho chị toàn bộ mẫu giày đang có  trong shop em cho chị đi",
+    "Cho chị mẫu sneaker urban classic đi, chị hay đi size 42, còn màu thì màu nào cũng được em",
+    "màu trắng đi em",
+    "ok đặt luôn đi em",
+    "đúng rồi",
+    "vậy tổng cộng anh có mấy đơn nhỉ",
+    "vậy 2 đơn đó giao chung ngày luôn hả, hay giao khác ngày ?",
+    "lịch riêng là lịch nào vậy em, cho chị chính xác ngày giao của 2 đơn đó đi"
+   ],
+   "channel_identity": "zalo_hoa73"
+  }
+ }
+}

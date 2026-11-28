@@ -1,0 +1,1 @@
+{"scenario_id": "TC081", "customer_phone": "0984726714", "calls": {"call_1": {"call_date": "2026-10-15", "channel": "hotline", "customer_turns": ["Chị hỏi máy lọc AirPure Y cho phòng 30 mét, để chị xem"]}, "call_2": {"call_date": "2026-10-16", "channel": "zalo_oa", "customer_turns": ["Em ơi chị nhắn tiếp, giá hôm trước còn không"], "channel_identity": "zalo_hoa73"}}}
