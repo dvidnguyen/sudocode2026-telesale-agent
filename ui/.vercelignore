@@ -1,0 +1,7 @@
+# Not needed to build or serve the UI on Vercel
+node_modules
+.next
+.claude
+*.log
+.env*
+tsconfig.tsbuildinfo

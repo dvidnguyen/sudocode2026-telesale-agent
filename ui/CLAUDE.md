@@ -31,6 +31,7 @@ ui/
 ├── app/
 │   ├── layout.tsx                Root: nền pastel `data-glass`, script đặt sáng / tối trước khi vẽ (`lib/theme.ts`), Geist (`--font-geist`, dự phòng ngoài macOS) + Geist Mono, TooltipProvider
 │   ├── globals.css               Token shadcn + khối "Apple theme" (liquid glass, sáng và tối) ở cuối file. `--font-sans` khai ở đây: SF Pro của hệ thống rồi tới Geist
+│   ├── page.tsx                  Landing công khai ở `/` (không qua gate trong proxy.ts): 3 cảnh cuộn: hero (nền "bát" sáng vẽ trên canvas 96×60, orb kính, lưới 8 số đo) → câu ghim hiện từng chữ → panel tối + thẻ Call Brief kính → Tác động kinh doanh (đơn / chuyển người / lịch gọi lại / chi phí, đếm từ `eval/runs/2026-11-28-private-v2-final`; máy tính ước tính `impact-calculator.tsx` ghi rõ giả định). Số lấy từ `docs/eval/bao-cao-danh-gia.md`, không đưa số chưa đo. Code: components/landing/ (`landing-motion.tsx` chạy canvas + cuộn, `letters.tsx` tách chữ, `orb-scene.tsx`), CSS riêng `app/landing.css`
 │   ├── login/page.tsx            Đăng nhập (ngoài group (app), không sidebar). `?next=` chỉ nhận path cùng site; đọc searchParams trong <Suspense>
 │   ├── call/page.tsx             Trang khách "Gọi tổng đài" (ngoài group (app)): gọi voice (mic ↔ agent) hoặc nhắn tin = VoiceCallScreen (components/voice/), audio ở lib/voice/ (mic + VAD, player, API /voice/*). Thiết kế: ../docs/architecture/voice/voicestream/README.md
 │   ├── test-console/page.tsx     Site riêng cho tester (ngoài group (app)): ConsoleScreen = Thiết lập (cột trái thu / mở bằng nút ở header, ⌘B; Chat | Gọi thoại, kênh, khách CRM / số mới, LLM, ASR) · chat hoặc VoiceStage (vòng tròn `components/voice/voice-orb.tsx`; xử lý cuộc gọi dùng chung `use-voice-call.ts` với /call) · Các bước / Memory / Call Brief. Spec `../docs/specs/test-console.md`, client `lib/console.ts`, API `gateway/console_routes.py`
@@ -92,7 +93,7 @@ ui/
 │   └── types.ts                  Type theo gateway/call_routes.py và schema BTC (CallBrief, TurnRow, TraceRow, EndCallResult, Episode, EpisodeEvent)
 ├── proxy.ts                      Gate trang (Next 16 đổi tên middleware): access hợp lệ → đi; hết hạn + có refresh → gọi gateway đổi token, ghi cookie mới
 │                                 và sửa header Cookie của request cho server component; còn lại → /login?next=…, xoá cookie. Không chạy cho /api, _next, file tĩnh
-├── next.config.ts                cacheComponents on; redirect `/` → `/conversations`; rewrite `/api/gw/:path*` → `API_URL/:path*`
+├── next.config.ts                cacheComponents on; rewrite `/api/gw/:path*` → `API_URL/:path*`
 └── package.json
 ```
 

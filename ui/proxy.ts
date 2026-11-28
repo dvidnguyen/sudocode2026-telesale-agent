@@ -18,6 +18,7 @@ const HOME = "/conversations"
 export async function proxy(request: NextRequest) {
   if (!AUTH_REQUIRED) return NextResponse.next()
   const { pathname, search } = request.nextUrl
+  if (pathname === "/") return NextResponse.next() // public landing page
   const access = request.cookies.get(ACCESS_COOKIE)?.value
   const verified = await verifyAccessToken(access)
 
