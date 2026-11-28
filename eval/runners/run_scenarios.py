@@ -401,6 +401,40 @@ async def run_all(scenarios: list[dict], config: str, out: Path, run_id: str, ma
 
 
 # ----------------------------------------------------------------------------- the real agent
+def stored_runtime():
+    """RuntimeConfig of the deployed system, or None (HARNESS_RUNTIME unset / "env": models and Jev from the env).
+
+    HARNESS_RUNTIME=<file.json> (config/runtime.json is the deployed one, what BTC should use) or "db" (the gateway's
+    `app_config` row "runtime" in Postgres). With it an eval run measures the system as deployed: same agent / decider /
+    observer / extractor models, Jev modes, RAG and filler switches. The environment is mirrored (observer, judge, RAG)
+    so trace labels and the ledger match."""
+    source = os.environ.get("HARNESS_RUNTIME", "env").strip()
+    if source.lower() in ("", "env"):
+        return None
+    from core.llm.runtime import RuntimeConfig
+
+    if source.lower() == "db":
+        import psycopg
+
+        with psycopg.connect(os.environ["HARNESS_POSTGRES_URI"], connect_timeout=5) as conn:
+            row = conn.execute("SELECT value FROM public.app_config WHERE key = 'runtime'").fetchone()
+        if not row:
+            raise SystemExit("HARNESS_RUNTIME=db but no saved runtime config in app_config")
+        value = row[0] if isinstance(row[0], dict) else json.loads(row[0])
+    else:
+        path = Path(source)
+        if not path.is_file():
+            raise SystemExit(f"HARNESS_RUNTIME={source}: no such file (use env, db or a runtime JSON such as config/runtime.json)")
+        value = json.loads(path.read_text(encoding="utf-8"))
+    cfg = RuntimeConfig.from_dict(value)
+    obs = cfg.roles["observer"]
+    os.environ.update({"HARNESS_OBSERVER_PROVIDER": obs.provider, "HARNESS_OBSERVER_MODEL": obs.model,
+                       "HARNESS_JUDGE_VERIFY": cfg.judge.verify, "HARNESS_JUDGE_APPROVE": cfg.judge.approve,
+                       "TYPESAFE_MODEL": cfg.judge.model, "HARNESS_RAG": cfg.switches.rag,
+                       "HARNESS_FILLER": "1" if cfg.switches.filler else "0"})
+    return cfg
+
+
 def production_agents(*, retriever=None, observer=None, base_uri: str | None = None, mcp_timeout_s: float | None = None):
     """`make_agent` for real runs: a throwaway Postgres schema per scenario, the two MCP servers (stdio) on
     it, `CallAgent` with the working model. `memory_enabled` follows the config."""
@@ -412,6 +446,19 @@ def production_agents(*, retriever=None, observer=None, base_uri: str | None = N
 
     uri0 = base_uri or os.environ["HARNESS_POSTGRES_URI"]
     timeout = mcp_timeout_s if mcp_timeout_s is not None else tool_timeout_s()
+    runtime, parts = stored_runtime(), {}
+    if runtime is not None:  # same construction as gateway/api.py `rebuild`
+        from core.agent.judge import Judge
+        from core.identity.decide import LLMDecider
+        from core.llm.factory import build_model
+
+        r = runtime.roles
+        parts = {"model": build_model(r["agent"].provider, r["agent"].model),
+                 "decider": LLMDecider(factory=lambda: build_model(r["decider"].provider, r["decider"].model)),
+                 "extractor": build_model(r["extractor"].provider, r["extractor"].model),
+                 "judge": Judge(mode="off", model=runtime.judge.model, verify_mode=runtime.judge.verify,
+                                approve_mode=runtime.judge.approve)}
+        observer = build_model(r["observer"].provider, r["observer"].model)
 
     @contextlib.asynccontextmanager
     async def make_agent(scn: dict, config: str) -> AsyncIterator[tuple[CallAgent, LongTermMemory | None]]:
@@ -423,7 +470,9 @@ def production_agents(*, retriever=None, observer=None, base_uri: str | None = N
         try:
             with MCPClient(local_servers(env_overrides={"HARNESS_POSTGRES_URI": uri}), timeout_s=timeout) as mcp:
                 agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), mcp=mcp,
-                                  memory_enabled=(config == "full"), observer=observer, retriever=retriever)
+                                  memory_enabled=(config == "full"), observer=observer, retriever=retriever, **parts)
+                if runtime is not None:
+                    agent.harness_filler = runtime.switches.filler
                 if config == "full" and seed_of(scn):
                     async with open_pool(uri=uri) as pool:  # same tables the mcp-memory server reads
                         await init_schema(pool)

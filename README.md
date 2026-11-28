@@ -25,7 +25,7 @@ pnpm --dir ui install        # web UI
 | `HARNESS_PROVIDER` | `openai`, `deepseek` hoặc `vllm` |
 | `OPENAI_API_KEY` / `DEEPSEEK_API_KEY` | key của provider đang dùng |
 | `AUTH_JWT_SECRET` | cho web UI: `uv run --no-sync python -c "import secrets; print(secrets.token_hex(32))"` |
-| `TYPESAFE_API_KEY`, `HARNESS_JUDGE` | tuỳ chọn: guard lớp 2; không có key thì đặt `HARNESS_JUDGE=off` |
+| `TYPESAFE_API_KEY` | guard lớp 2 (Jev), có trong cấu hình đo (mục 4.1); không có key thì Jev bỏ qua, chạy web UI thì đặt `HARNESS_JUDGE=off` |
 
 Rồi tạo index chính sách (lần đầu vài phút vì tải model) và kiểm tra:
 
@@ -95,24 +95,60 @@ Test C.5 và gọi trên terminal: [docs/commands.md](docs/commands.md).
 
 ## 4. Chạy theo yêu cầu của BTC
 
-Đã cài xong (mục 2). Cần `.env` có provider + key, Postgres đang chạy; RAG tự bật khi có Qdrant + index (`--rag none` để tắt). Mỗi kịch bản chạy trên một schema Postgres riêng rồi xoá.
+Đã cài xong (mục 2), Postgres + Qdrant đang chạy (`docker compose up -d --wait`), index chính sách đã tạo. Mỗi kịch bản chạy trên một schema Postgres riêng rồi xoá, nên baseline thật sự không có bộ nhớ.
+
+### 4.1 Cấu hình hệ thống khi đo
+
+Số trong báo cáo đo **đúng hệ thống như khi chạy thật**, cấu hình ghi trong [`config/runtime.json`](config/runtime.json) (cùng nội dung với cấu hình gateway dùng). Đặt `HARNESS_RUNTIME=config/runtime.json` thì `run_eval.py` dựng agent theo file này thay vì theo `.env`:
+
+| Thành phần | Giá trị |
+|---|---|
+| Agent | `openai/gpt-4.1-mini` |
+| Decider (nhận diện khách), observer (trích câu hỏi / claim cho trace), extractor (ghi bộ nhớ cuối cuộc) | `openai/gpt-4o-mini` |
+| Guard lớp 2 (TypeSafe Jev `jev-1.14.0`) | verify `shadow` (chỉ ghi), approve `on` (chặn tạo đơn / chuyển máy / xoá dữ liệu không có căn cứ) |
+| RAG chính sách | `sparse_colbert` qua MCP |
+| Câu chờ trước tool, bộ nhớ dài hạn | bật (`baseline_no_memory` chỉ tắt bộ nhớ, mọi thứ khác giống hệt) |
+| Bài học C.5 | tắt (`HARNESS_LESSONS` không đặt) |
+
+`.env` cần `OPENAI_API_KEY` và `TYPESAFE_API_KEY`. Không có `TYPESAFE_API_KEY` thì Jev không chặn được gì (mỗi lần gọi lỗi, agent chạy tiếp), kết quả sẽ khác số báo cáo ở các ca tạo đơn.
+
+### 4.2 Hai cấu hình, chấm bằng script BTC
 
 ```bash
-# 1. Chạy kịch bản ở hai cấu hình (có và không bộ nhớ), ra trace JSONL
-uv run --no-sync python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config full --out runs/full.jsonl
-uv run --no-sync python run_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --config baseline_no_memory --out runs/baseline.jsonl
+export HARNESS_RUNTIME=config/runtime.json
+S=BTC-Data-Vong1-TEAMS/test_set/public_sample          # bộ ẩn: thư mục kịch bản của BTC
+uv run --no-sync python run_eval.py --scenarios $S --config full --parallel 1 --out runs/full.jsonl
+uv run --no-sync python run_eval.py --scenarios $S --config baseline_no_memory --parallel 1 --out runs/baseline.jsonl
 
-# 2. Chấm bằng script BTC (số chính thức)
-uv run --no-sync python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --trace runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json
-
-# Hoặc chấm và in bảng A.6 kèm ngưỡng M1, số đo thêm, danh sách ca sai
-uv run --no-sync python -m eval.runners.score --scenarios BTC-Data-Vong1-TEAMS/test_set/public_sample --full runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json
+# Số chính thức: script của BTC
+uv run --no-sync python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios $S --trace runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json
+# Thêm: bảng A.6 kèm ngưỡng M1, Tool-Call Accuracy, độ trễ, danh sách ca sai; chi phí mỗi cuộc
+uv run --no-sync python -m eval.runners.score --scenarios $S --full runs/full.jsonl --baseline runs/baseline.jsonl --out runs/report.json --md runs/report.md
+uv run --no-sync python -m eval.runners.cost runs/full.jsonl --price-in 0.40 --price-out 1.60 --price-cached 0.10 --md runs/cost.md
 ```
 
-- **Chạy một vài kịch bản**: thêm `--only J093,J094`. Muốn chạy tập khác thì đổi `--scenarios` (ví dụ `eval/testsets/public`, tập team sửa lỗi; các tập và vai trò của chúng ở [docs/eval/how-to-run.md](docs/eval/how-to-run.md)).
-- **Latency hợp lệ** cần `--parallel 1`; lượt chốt cuộc BTC thêm từ 11/2026 tắt bằng `--no-closing-turn`.
-- **Audio private / D01–D04**: `PYTHONPATH=. uv run --no-sync python -m eval.runners.asr_hypotheses --asr-dir <thư mục có audio/ và ground_truth.json>` ghi `hypotheses.json`, rồi thêm `--asr <thư mục>` vào lệnh `reference_eval.py` ở trên (cần `bash scripts/setup_voice.sh --yes` để có ASR).
-- **Bộ test ASR** (202 WAV, ~1 GB, không nằm trong git): `bash scripts/download_asr_audio.sh`; chạy và chấm ASR: `uv run --no-sync python -m eval.runners.run_asr`, `score_asr` (xem [docs/architecture/voice/asr-benchmark.md](docs/architecture/voice/asr-benchmark.md)).
+- `--parallel 1` để độ trễ hợp lệ (chạy song song làm TTFT / total tăng). Lượt chốt cuộc BTC thêm từ 11/2026 luôn chạy; `--no-closing-turn` để tắt.
+- Log đầu mỗi lượt in dòng `== runtime=… roles=… judge verify=shadow approve=on`: kiểm dòng này để chắc đang đo đúng cấu hình.
+- Chạy vài kịch bản: thêm `--only J093,J094`. Các tập của đội và vai trò: [docs/eval/how-to-run.md](docs/eval/how-to-run.md).
+
+### 4.3 ASR trên audio của BTC (WER, CER, entity)
+
+ASR chạy local bằng **whisper.cpp** (`whisper-server`, model Whisper large-v3-turbo ggml). Bộ rút entity gọi `openai/gpt-4.1-mini` một lần mỗi hội thoại (cần `OPENAI_API_KEY`; `--entities rules` để chạy không cần mạng, ít khóa hơn).
+
+```bash
+# 1. Cài một lần: whisper-server (macOS: brew install whisper-cpp; Linux / Windows: build https://github.com/ggml-org/whisper.cpp)
+bash scripts/setup_voice.sh --yes --asr-backend whisper_cpp      # tải model ggml (~1,6 GB), ghi .env.voice
+# 2. Bật ASR (đường dẫn model nằm trong .env.voice, ASR_CPP_MODEL)
+whisper-server -m <ASR_CPP_MODEL> -l vi -bs 1 -bo 1 -sns --host 127.0.0.1 --port 8012 &
+# 3. Thư mục <dir> có audio/<id>.wav và ground_truth.json → <dir>/hypotheses.json
+PYTHONPATH=. uv run --no-sync python -m eval.runners.asr_hypotheses --asr-dir <dir>
+# 4. Chấm: thêm --asr <dir> vào lệnh reference_eval.py ở mục 4.2
+uv run --no-sync python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios $S --trace runs/full.jsonl --asr <dir>
+```
+
+File của đội cho D01–D04: `data/asr_btc/hypotheses.json` (WER 11,1%, CER 5,5%, entity 86,2%: [báo cáo ASR](docs/eval/reports/2026-11-28/asr-whisper-cpp.md)).
+
+- **Bộ test ASR của đội** (202 WAV, ~1 GB, không nằm trong git): `bash scripts/download_asr_audio.sh`; chạy và chấm: `uv run --no-sync python -m eval.runners.run_asr`, `score_asr` ([docs/architecture/voice/asr-benchmark.md](docs/architecture/voice/asr-benchmark.md)).
 - Giao thức đo (tập nào dùng để làm gì, quy tắc báo số): [docs/eval/protocol.md](docs/eval/protocol.md). Kết quả từng lượt: [docs/eval/reports/](docs/eval/reports/).
 
 ## 5. Tài liệu

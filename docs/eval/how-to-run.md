@@ -22,7 +22,7 @@ docker compose up -d --wait                      # Postgres + Qdrant
 .venv/bin/python scripts/check_env.py --ping     # đủ key và dịch vụ chưa
 ```
 
-Agent `openai/gpt-4.1-mini`, observer `deepseek` (khác họ model để agent không tự chấm). RAG `sparse_colbert` phải bật (log không được có `RAG OFF`). Cây làm việc sạch nếu chạy tập `report`.
+Số báo cáo đo **hệ thống như khi chạy thật**: `HARNESS_RUNTIME=config/runtime.json` (đã có trong `.env.example`) cho `run_eval.py` dựng agent theo file này, cùng nội dung cấu hình gateway dùng. Agent `openai/gpt-4.1-mini`; decider, observer, extractor `openai/gpt-4o-mini`; Jev verify `shadow`, approve `on` (cần `TYPESAFE_API_KEY`); RAG `sparse_colbert`; câu chờ bật. `HARNESS_RUNTIME=db` đọc thẳng cấu hình gateway đang lưu trong Postgres; `env` dùng các biến `HARNESS_*` như trước. Log đầu lượt in dòng `== runtime=…`: kiểm dòng này trước khi đọc số. RAG `sparse_colbert` phải bật (log không được có `RAG OFF`). Cây làm việc sạch nếu chạy tập `report`.
 
 ## Chạy và chấm
 
