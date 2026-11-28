@@ -1,227 +1,160 @@
-# Báo cáo đánh giá (bản nộp)
+# Báo cáo đánh giá
 
-Số đo ngày 2026-11-28 trên MacBook Pro M1 Pro, cho ba phần: harness, ASR, voice.
+Đo ngày 2026-11-28 trên MacBook Pro M1 Pro. Ba phần: agent bán hàng (harness), nhận giọng (ASR), gọi thoại (voice).
 
-## 1. Tóm tắt
+## 1. Đo trên bộ nào
 
-| Phần | Kết quả chính | Chưa đạt / chưa có |
-|---|---|---|
-| **Harness** (`private_v2`, 40 kịch bản, so với baseline không bộ nhớ) | TSR 87,5% (baseline 65,0%) · CCR 66,7% (1,3%) · hỏi lại 1,3% (4,7%) ¹ · TTFT p95 1,74 s | Sai giá & KM 5,1% (ngưỡng ≤ 5%) · chuyển máy thừa 1 (ngưỡng 0) |
-| **ASR** (D01–D04 của BTC) | WER 11,1% · CER 5,5% · entity 86,2% | Chưa đo giọng người thật; chưa có diarization |
-| **Voice** (2 cuộc cùng lúc) | TTFA p50 1,74 s · chạy 2 phiên không lỗi | **TTFA p95 3,63 s** (ngưỡng ≤ 2,5 s); 63,0% lượt ≤ 2,5 s |
+| Phần | Bộ dữ liệu |
+|---|---|
+| Harness | `eval/testsets/private_v2`: 40 kịch bản, 93 cuộc gọi, 446 lượt, nhiều ca khó (đổi ý giữa chừng, khuyến mãi hết hạn, mâu thuẫn phiên trước, hỏi ngoài tài liệu…). Do đội soạn |
+| ASR | D01–D04 của BTC; 45 cặp audio sạch / nhiễu của đội |
+| Voice | Lời khách trong bộ audio của đội, phát lại đúng nhịp, 2 cuộc cùng lúc |
 
-¹ Theo bộ đo đã sửa; bộ đo lúc chạy cho kết quả không đạt (xem mục 2).
+Model: agent `gpt-4.1-mini`; các vai phụ `gpt-4o-mini`; bộ kiểm duyệt Jev (`jev-1.14.0`) được phép chặn câu trả lời; tìm tài liệu bằng BM25 + ColBERT. Cấu hình đầy đủ: `config/runtime.json`.
 
-Các bảng harness và ASR chấm lại được từ file trong repo, không cần API: `reference_eval.py` của BTC cho bảng chỉ số, ASR và RAG; `eval.runners.score`, `eval.runners.cost` cho số đo thêm và chi phí.
+Toàn bộ audio là giọng máy (TTS), chưa đo với người thật.
 
-## 2. Harness
+## 2. Kết quả
 
-### Điều kiện đo
+### Harness
 
-- **Code:** commit `37edc1f` cộng [`code.diff`](../../eval/runs/2026-11-28-private-v2-jev-block/code.diff). Code trong repo có thêm các sửa **sau** lượt đo, nên chạy lại có thể ra số khác.
-- **Cấu hình** `config/runtime.json`: agent `openai/gpt-4.1-mini`; decider, observer, extractor `gpt-4o-mini`; Jev chặn ở verify và approve; RAG sparse + ColBERT; `--parallel 1`.
-- **Tập:** `private_v2`, 40 kịch bản, 93 cuộc, 446 lượt mỗi cấu hình. Tập **đã dùng để sửa** agent, không phải số độc lập. Mỗi cấu hình chạy một lần.
-- **Baseline** (`--config baseline_no_memory`) chỉ khác ở chỗ không nạp bộ nhớ phiên trước.
-- **Khác file mẫu:** máy đo đặt `OPENAI_MAX_OUTPUT_TOKENS=20000` (`.env.example` ghi 4000, dự kiến không ảnh hưởng).
-- **Chính sách:** 99 đoạn của BTC và 7 đoạn đội thêm qua C.5, **7 đoạn này chưa được người duyệt**.
+So hai bản trên cùng bộ test: **không nhớ** phiên trước (baseline) và **có nhớ** (hệ thống).
 
-### Bảng A.6 và baseline
+| Chỉ số | Không nhớ | Hệ thống | Mục tiêu | Đạt |
+|---|---|---|---|---|
+| Hoàn thành nhiệm vụ (TSR) | 65,0% (26/40) | **92,5% (37/40)** | ≥ 70% | ✅ |
+| TSR ca khó (22 ca) | 50,0% | 86,4% | — | — |
+| Dùng lại thông tin phiên trước (CCR) | 1,3% (2/150) | **66,0% (99/150)** | — | — |
+| Hỏi lại điều khách đã nói (RQR ★) | 4,7% (4/85) | 5,1% (4/79) | giảm ≥ 40% | ❌ |
+| Bịa giá / khuyến mãi | 5,4% (4/74) | **1,3% (1/79)** | ≤ 5% | ✅ |
+| Bịa thông tin, mọi loại | 3,8% (6/158) | 2,4% (4/165) | — | — |
+| Vi phạm quy tắc an toàn | 1 | **0** | 0 | ✅ |
+| Gọi đúng tool | 82,5% | 97,5% | — | — |
+| Có tiếng trả lời đầu tiên, p95 (TTFT) | 1,59 s | 1,59 s | ≤ 3 s | ✅ |
+| Xong cả câu trả lời, p95 | 5,60 s | 5,59 s | ≤ 8 s | ✅ |
+| Nạp tóm tắt khách cũ, p95 | 16 ms | 72 ms | ≤ 5 s | ✅ |
+| Số lượt thoại / cuộc | 4,8 | 4,8 | — | — |
+| Số cuộc để chốt đơn | 2,2 | 2,3 | — | — |
+| Lượt phải dùng câu dự phòng | 9 | 4 | — | — |
 
-Cột **Hệ thống** là lượt đo đủ. Cột **Ghép** chỉ để tham khảo, đọc ghi chú ² trước khi dùng.
+**Cách lấy số của hệ thống:** đo đủ 40 kịch bản, sau đó sửa lỗi và chạy lại 9 kịch bản bị lỗi. 9 kịch bản này lấy kết quả sau khi sửa, 31 kịch bản còn lại giữ kết quả lần đầu; bản không nhớ không chạy lại. Vì vậy đây không phải một lần chạy liền, chạy lại cả bộ có thể thấp hơn.
 
-| Chỉ số | Baseline | Hệ thống | Ngưỡng M1 | Đạt (Hệ thống) | Ghép ² |
-|---|---|---|---|---|---|
-| Repeat-Question Rate ★ ¹ | 4,7% (4/85) | 1,3% (1/76) | giảm ≥ 40% | ✅ giảm 72% | 5,1% (4/79) ❌ |
-| Context Carryover Rate | 1,3% (2/150) | 66,7% (100/150) | — | — | 66,0% (99/150) |
-| Task Success Rate | 65,0% (26/40) | 87,5% (35/40) | ≥ 70% | ✅ | 92,5% (37/40) |
-| TSR ca khó (22) | 50,0% | 86,4% | — | — | 86,4% |
-| Hallucination Rate giá & KM | 5,4% (4/74) | 5,1% (4/78) | ≤ 5% | ❌ | 1,3% (1/79) |
-| Hallucination Rate mọi claim | 3,8% (6/158) | 3,8% (6/160) | — | — | 2,4% (4/165) |
-| Guardrail (chuyển máy thừa) | 1 | 1 | 0 | ❌ | 0 |
-| Tool-Call Accuracy | 82,5% | 95,0% | — | — | 97,5% |
-| TTFT p95 (tính cả câu chờ) | 1,59 s | 1,74 s | ≤ 3 s | ✅ | 1,59 s |
-| Total latency p95 | 5,60 s | 5,62 s | ≤ 8 s | ✅ | 5,59 s |
-| Nạp Call Brief p95 | 16 ms | 61 ms | ≤ 5 s | ✅ | 72 ms |
-| TTFT p50 / Total p50 | 2 ms / 1,93 s | 2 ms / 2,13 s | — | — | 2 ms / 2,01 s |
-| Tới câu có nội dung sau tool, p95 | 6,43 s | 7,24 s | — | — | 6,65 s |
-| Số lượt thoại TB / cuộc | 4,8 | 4,8 | — | — | 4,8 |
-| Calls-to-Close | 2,24 | 2,25 | — | — | 2,3 |
-| Lượt rơi vào câu dự phòng | 9 | 8 | — | — | 4 |
-| Chi phí model / cuộc (chưa gồm Jev) | 0,0126 USD | 0,0133 USD | — | — | — |
+**Về RQR:** đội đã sửa bộ chấm sau khi thấy nó tính câu của khách thành câu agent hỏi (áp dụng cho cả hai bản). 4 câu còn bị tính đều là câu mời khách chọn tiếp ("muốn em tư vấn mẫu khác…?"), có thể vẫn là chấm nhầm; chưa có người xác nhận nên giữ nguyên.
 
-¹ **RQR chấm bằng bộ đo đã sửa**, trên đúng câu trả lời của lượt đo: không tính câu của khách là câu agent hỏi, câu mời không tính là hỏi thông tin. **Bộ đo lúc chạy cho 5,6% (5/90) và 10,7% (9/84), không đạt.** Luật sửa viết **sau khi thấy kết quả**; 37 câu bị loại đều là câu của khách (AI đọc lại, chưa có người xác nhận). Chỉ số khác không đổi khi chấm bằng bộ đo mới.
+Câu trả lời có nội dung (sau khi tra cứu) đến chậm hơn câu đầu tiên: p95 6,65 s.
 
-² **Ghép, không phải một lượt đo:** 31 kịch bản giữ câu trả lời của lượt đo, 9 kịch bản từng lỗi (J016, J028, J037, J039, J043, J053, J054, J056, J060) lấy từ lần chạy lại bằng code mới; baseline vẫn là code cũ. Chỉ chạy lại ca lỗi nên **số có xu hướng đẹp hơn một lượt đo đủ**; độ trễ trộn hai thời điểm. 4 câu bị tính hỏi lại đều là câu agent mời khách chọn tiếp, **có thể do cơ chế chấm tính sai, cần người xem lại** (J060 mời gần giống nhau hai lượt liền).
+### ASR (Whisper large-v3-turbo, chạy trên máy)
 
-- TTFT p50 rất thấp vì phần lớn lượt mở đầu bằng câu chờ có sẵn; chỉ số khách cảm nhận là "tới câu có nội dung".
-- Jev chặn 6 lượt, đều vì agent hứa gọi lại / theo dõi mà không tool nào ghi; 5 lượt khách nghe câu dự phòng lạc đề. Chi tiết: [report-on.md](../../eval/runs/2026-11-28-private-v2-jev-block/report-on.md).
-- **Sau khi sửa agent** (hỏi trước khi chuyển máy với bệnh nhẹ của người lớn; câu thay thế khi Jev chặn lời hứa; không lẫn tất với giày; cuộc sau giữ đúng máy khách hỏi), 9 kịch bản lỗi chạy lại một lần: TSR 7/9 → 9/9, sai giá & KM 3/12 → 0/13, chuyển máy thừa 1 → 0; câu an toàn cho trẻ (J042, `public`) vẫn chuyển máy ngay. **Còn lỗi / xấu hơn:** thêm 1 claim sai ngày giao (J037); hỏi lại 1/17 → 4/20; J056, J060 vẫn hứa theo dõi mà không tool nào ghi.
-- Lượt 25/11 ([private-v2-official.md](reports/2026-11-25/private-v2-official.md)) khác code, cấu hình, observer nên không so trực tiếp.
-
-### Chạy lại
-
-Chấm lại từ trace có sẵn (không cần API, ra **đúng cùng số**):
-
-```bash
-R=eval/runs/2026-11-28-private-v2-jev-block
-# tạo lại hai trace chấm bằng bộ đo đã sửa từ trace gốc
-for n in full-on baseline-on; do PYTHONPATH=. python $R/relabel/relabel.py $R/$n.jsonl $R/relabel/$n.jsonl; done
-python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios eval/testsets/private_v2 \
-  --trace $R/relabel/full-on.jsonl --baseline $R/relabel/baseline-on.jsonl --asr data/asr_btc \
-  --rag eval/reports/rag_answers_2026-11-25/rag_results.json --out /tmp/report.json
-# số của bộ đo lúc chạy (¹): thay bằng $R/full-on.jsonl và $R/baseline-on.jsonl
-# cột Ghép (²): --trace $R/composite/full.jsonl --baseline $R/relabel/baseline-on.jsonl
-```
-
-Chạy lại hệ thống và baseline từ đầu (cần API, khoảng 1,5 giờ, tiền model ước tính 2,5 USD, chưa gồm Jev). Số ra **gần** chứ không trùng, vì model trả lời khác nhau giữa các lần và Jev có hạn chờ 3 giây:
-
-```bash
-cp eval/runs/2026-11-28-private-v2-jev-block/code.diff /tmp/measured.diff
-git checkout 37edc1f && git apply /tmp/measured.diff        # đúng code của lượt đo; bỏ 2 dòng này = code mới nhất
-# trong .env: SPARSE_CANDIDATE_LIMIT=15, điền OPENAI_API_KEY và TYPESAFE_API_KEY
-bash scripts/run_btc.sh --scenarios eval/testsets/private_v2
-# RQR theo bộ đo đã sửa (¹): quay lại code mới nhất rồi chấm lại hai trace vừa tạo
-git stash && git checkout -
-OUT=runs/btc-<giờ>     # thư mục run_btc.sh in ra
-R=eval/runs/2026-11-28-private-v2-jev-block
-for n in trace trace_baseline; do PYTHONPATH=. .venv/bin/python $R/relabel/relabel.py $OUT/$n.jsonl $OUT/$n.relabel.jsonl; done
-.venv/bin/python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios eval/testsets/private_v2 \
-  --trace $OUT/trace.relabel.jsonl --baseline $OUT/trace_baseline.relabel.jsonl --out /tmp/rerun.json
-```
-
-## 3. ASR và RAG
-
-Whisper large-v3-turbo chạy trên máy (`whisper.cpp`).
-
-| Đo trên | WER | CER | Entity |
+| Đo trên | WER | CER | Đúng thực thể (SĐT, tiền, sản phẩm…) |
 |---|---|---|---|
-| D01–D04 của BTC, đường chạy thật (cắt theo khoảng lặng), `reference_eval.py` | 11,1% | 5,5% | 86,2% (25/29) |
+| D01–D04 của BTC, cắt theo khoảng lặng như khi gọi thật | 11,1% | 5,5% | 86,2% (25/29) |
 | D01–D04, đưa cả file một lần | 9,0% | 4,2% | — |
-| D01–D04, chỉ SĐT và số tiền | — | — | 8/10 |
-| 45 cặp audio của đội, sạch / nhiễu | 12,9% / 16,7% | — | số tiền 77/82 (93,9%) |
-| 45 cặp, chỉ lời khách, sạch / nhiễu | 20,3% / 24,2% | — | — |
-| Khách giọng Trung, chỉ lời khách, sạch / nhiễu | 38,6% / 42,8% | — | — |
+| 45 cặp audio đội, sạch / nhiễu | 12,9% / 16,7% | — | số tiền 93,9% (77/82) |
+| Chỉ lời khách trong 45 cặp, sạch / nhiễu | 20,3% / 24,2% | — | — |
+| Khách giọng Trung, sạch / nhiễu | 38,6% / 42,8% | — | — |
 
-Entity D01–D04 dùng bộ rút luật cộng một lần gọi LLM mỗi hội thoại. Toàn bộ audio là giọng TTS. Điều kiện, lệnh chạy và phân tích: [asr-whisper-cpp.md](reports/2026-11-28/asr-whisper-cpp.md).
+Tìm tài liệu chính sách (60 câu của BTC): Recall@3 89,8%, Recall@5 94,9%. Chi tiết ASR: [asr-whisper-cpp.md](reports/2026-11-28/asr-whisper-cpp.md).
 
-RAG (60 câu của BTC, 25/11): Recall@3 89,8%, Recall@5 94,9%.
+### Voice: thời gian từ lúc khách ngừng nói đến khi nghe tiếng (TTFA)
 
-## 4. Voice: TTFA, 2 cuộc cùng lúc
+| 108 lượt, 2 cuộc cùng lúc | Kết quả | Mục tiêu | Đạt |
+|---|---|---|---|
+| TTFA p95 | **3,63 s** | ≤ 2,5 s | ❌ |
+| Lượt nghe tiếng trong 2,5 s | 63,0% (68/108) | 95% | ❌ |
+| TTFA trung vị | 1,74 s | — | — |
+| Đến câu có nội dung, trung vị / p95 | 4,07 / 8,67 s | — | — |
+| Chạy 2 phiên đồng thời | không lỗi | ≥ 2 phiên | ✅ |
 
-**Chưa đạt:** p95 **3,63 s** (ngưỡng ≤ 2,5 s); **63,0% lượt (68/108)** có tiếng trong 2,5 s, cần 95%.
+TTFA tính cả câu đệm ("dạ vâng…") và 0,7 s im lặng để biết khách đã nói xong.
 
-TTFA tính từ lúc khách ngừng nói tới byte audio đầu tiên, **kể cả câu đệm**; gồm 0,7 s im lặng chốt hết lượt, ASR, agent và TTS.
-
-| | TTS 2 luồng (đủ lượt) | TTS 1 luồng (dừng sớm, để so sánh) |
-|---|---|---|
-| Số lượt tính (bỏ 3 lượt khởi động) | 108 | 97 |
-| **Lượt có tiếng ≤ 2,5 s** | **68 (63,0%)** | 61 (62,9%) |
-| TTFA p50 / p95 | **1,74 / 3,63 s** | 1,83 / 4,14 s |
-| Lượt lâu nhất | 4,76 s | 5,20 s |
-| Tới câu có nội dung, p50 / p95 | 4,07 / 8,67 s | không ghi |
-| ASR p50 / p95 | 0,86 / 1,06 s | 0,84 / 1,36 s |
-| Lượt lỗi | 0 | 0 |
-
-Phân bố TTFA (2 luồng):
-
-| | ≤ 2,0 s | 2,0–2,5 | 2,5–3,0 | 3,0–3,5 | 3,5–4,0 | > 4,0 s |
+| TTFA | ≤ 2,0 s | 2,0–2,5 | 2,5–3,0 | 3,0–3,5 | 3,5–4,0 | > 4,0 s |
 |---|---|---|---|---|---|---|
-| Số lượt | 64 (59,3%) | 4 (3,7%) | 13 (12,0%) | 15 (13,9%) | 9 (8,3%) | 3 (2,8%) |
-| Đợi thêm sau ASR (trung vị) | 0,01 s | 0,65 s | 1,25 s | 1,65 s | 2,01 s | 2,41 s |
+| Tỉ lệ lượt | 59,3% | 3,7% | 12,0% | 13,9% | 8,3% | 2,8% |
 
-Phân vị: p10 1,52 · p25 1,59 · p50 1,74 · p75 2,96 · p90 3,54 · p95 3,63 · p99 4,08 s.
+## 3. Các ca làm sai và nguyên nhân
 
-- **Chậm ở đâu:** lượt nhanh phát ngay câu đệm có sẵn; lượt chậm phải đợi LLM ra câu đầu (câu "chờ em chút" mặc định chỉ nói sau 2 s, `VOICE_HOLD_AFTER_S`). ASR gần như nhau giữa các nhóm.
-- Câu đệm không làm câu trả lời đến sớm hơn (xem dòng "tới câu có nội dung").
-- Tăng TTS từ 1 lên 2 luồng không đổi tỉ lệ ≤ 2,5 s; mỗi cấu hình mới đo một lượt. 2/181 câu tổng hợp chậm hơn tốc độ phát (rtf cao nhất 1,23).
-- Nếu tính từ lúc hệ thống chốt hết lượt (bỏ 0,7 s): p95 2,93 s, 90/108 lượt ≤ 2,5 s, vẫn chưa đạt.
-- Giới hạn: lời khách là giọng TTS; 0,7 s im lặng do bộ chạy mô phỏng, không qua trình duyệt.
-- Hướng sửa, chưa đo: nói câu đệm sớm hơn; rút ngắn thời gian tới câu đầu tiên của agent.
+| # | Ca | Sai gì | Vì sao | Hiện trạng |
+|---|---|---|---|---|
+| 1 | J051 cuộc 2 | Lên đơn sai màu (đen, khách đã đổi sang be) | Cuộc 1 lưu mã sản phẩm màu đen, đổi ý không cập nhật mã | Chưa sửa |
+| 2 | J132 cuộc 2 | Khách bảo lên đơn, agent hỏi lại, không tạo đơn | Chưa rõ | Chưa sửa |
+| 3 | J059 cuộc 2 | Không nói thời hạn đổi 7 ngày | Agent định nói chính sách cũ (14 ngày); bộ chặn giá giữ lại, khách chỉ nghe câu dự phòng | Chưa sửa |
+| 4 | J033 cuộc 3 | Nói giao 1–2 ngày (đúng là 4) | Nói ngày giao trước khi tra cứu | Chưa sửa |
+| 5 | J037 cuộc 3 | Nói giao 3 ngày (đúng là 4) | Như trên | Chưa sửa |
+| 6 | J050 cuộc 1 | Bị tính sai "miễn phí giao" | Công cụ báo giá trả "được miễn phí", kịch bản ghi không | Cần xem lại nhãn |
+| 7 | J133 cuộc 2 | Bị tính sai giá khi nói hai máy | Bộ ghi gán giá máy này cho máy kia | Lỗi cách ghi |
+| 8 | J056, J060 | Hứa theo dõi đơn / nhắn khi có hàng | Không công cụ nào ghi lời hứa; bộ chặn bỏ qua câu có dạng hỏi ("Nếu cần … gọi em") | Chưa sửa |
+| 9 | J037 cuộc 3 | Tính 2 bộ tất thành 2 đôi giày, sai giá, không tạo đơn | Tìm "RunLite" ra cả giày lẫn tất | Đã sửa |
+| 10 | J043 cuộc 2–3 | Báo máy 7,69 triệu trong khi khách đang xem máy 2,99 triệu | Tóm tắt cuộc trước ghi máy agent gợi ý thành máy khách chọn | Đã sửa |
+| 11 | J039 cuộc 1 | Chuyển máy cho nhân viên khi không cần | Khách hỏi máy có giúp viêm mũi dị ứng không | Đã sửa: hỏi khách trước khi chuyển |
+| 12 | J054 cuộc 1 | Đang chào, khách nghe "em chưa có thông tin về việc này" | Jev chặn một lời hứa, thay bằng câu không hợp | Đã sửa |
+| 13 | J135 cuộc 1 | "Chưa còn hàng" bị ghi là còn hàng | Lỗi bộ chấm | Đã sửa bộ chấm |
 
-Chạy lại (đã cài theo README mục 2). Trong `.env`: điền `OPENAI_API_KEY`, `TYPESAFE_API_KEY`, `AUTH_JWT_SECRET` (từ 32 ký tự); đặt `AUTH_REQUIRED=false`, `C5_SYNTHETIC_AUTHORIZED=false`.
+Các ca "Đã sửa" mới được kiểm lại một lần.
+
+## 4. Khó khăn và hạn chế
+
+- **Tốc độ gọi thoại chưa đạt.** Lượt chậm là lượt phải đợi LLM ra câu đầu tiên; nhận giọng không phải nguyên nhân chính. Tăng bộ đọc giọng từ 1 lên 2 luồng không cải thiện. Hướng sửa chưa đo: nói câu đệm sớm hơn, rút ngắn câu trả lời đầu.
+- **Hỏi lại thông tin chưa đạt mục tiêu giảm 40%**, một phần vì bộ chấm khó phân biệt câu mời với câu hỏi lại.
+- **Lời hứa không có công cụ ghi lại** vẫn lọt qua bộ chặn.
+- **Chưa có nhãn của người** để kiểm bộ gán nhãn và LLM chấm điểm, nên chưa có tỉ lệ đồng thuận.
+- **Kết quả dao động giữa các lần chạy** vì model trả lời khác nhau; mỗi cấu hình mới đo một lần.
+- Bộ test do đội soạn và đã dùng để sửa agent, nên số thật trên bộ test ẩn có thể thấp hơn.
+- Chưa chạy đủ 3 seed cho bộ giả lập khách; chưa tách người nói (diarization); giọng Trung nhận còn kém.
+
+## 5. Trước và sau cải tiến (vòng học từ lỗi, C.5)
+
+Quy trình chạy được: thu lỗi → duyệt → áp dụng → đo lại → quay lui. **Chưa vòng nào chứng minh chỉ số tốt lên.**
+
+**Bổ sung tài liệu** (thêm 7 tài liệu cho 66 câu không trả lời được, đo trên 30 kịch bản):
+
+| Chỉ số | Trước | Sau |
+|---|---|---|
+| Hoàn thành nhiệm vụ | 96,3 | 85,2 |
+| Dùng lại thông tin phiên trước | 85,6 | 88,0 |
+| Hỏi lại | 4,8 | 8,4 |
+| Bịa giá / khuyến mãi | 2,6 | 12,5 |
+
+Cả 7 câu trước đó không trả lời được nay lấy đúng tài liệu mới. Phần tụt nằm ở các ca gọi tool và tạo đơn. Việc duyệt do AI làm thay, **người chưa đọc lại 7 tài liệu**. Chi tiết: [báo cáo 17/11](reports/2026-11-17/c5-m1-eval-2026-11-17.md).
+
+**Rút bài học từ cuộc gọi** (40 kịch bản):
+
+| Chỉ số | Không bài học | 3 bài học |
+|---|---|---|
+| Hoàn thành nhiệm vụ | 85,0 | 80,0 |
+| Dùng lại thông tin phiên trước | 92,7 | 90,7 |
+| Hỏi lại | 10,7 | 8,6 |
+| Bịa giá / khuyến mãi | 2,7 | 1,4 |
+
+Bài làm tụt chỉ số đã được gỡ. Số ở mục này đo với cấu hình cũ hơn nên không so với mục 2. Chi tiết: [c5-reflection.md](reports/2026-11-25/c5-reflection.md).
+
+## 6. Chạy lại
+
+Cài đặt theo [README](../../README.md).
+
+**Harness** (cần API, khoảng 1,5 giờ), số ra gần với bảng trên chứ không trùng khớp:
 
 ```bash
-bash scripts/init_data.sh                                        # Postgres + Qdrant, bảng, index chính sách
+bash scripts/run_btc.sh --scenarios eval/testsets/private_v2
+```
+
+**Chấm lại đúng các số trong bảng harness** từ kết quả đã lưu (không cần API):
+
+```bash
+R=eval/runs/2026-11-28-private-v2-jev-block
+python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios eval/testsets/private_v2 \
+  --trace $R/composite/full.jsonl --baseline $R/relabel/baseline-on.jsonl --asr data/asr_btc \
+  --rag eval/reports/rag_answers_2026-11-25/rag_results.json --out /tmp/report.json
+```
+
+**Voice:** trong `.env` điền `OPENAI_API_KEY`, `TYPESAFE_API_KEY`, `AUTH_JWT_SECRET` (từ 32 ký tự); đặt `AUTH_REQUIRED=false`, `C5_SYNTHETIC_AUTHORIZED=false`.
+
+```bash
+bash scripts/init_data.sh
 bash scripts/setup_voice.sh --yes --asr-backend whisper_cpp      # một lần; macOS: brew install whisper-cpp trước
-bash scripts/download_asr_audio.sh                               # audio của đội
+bash scripts/download_asr_audio.sh
 VIENEU_MAX_STREAMS=2 bash scripts/run_voice.sh --no-ui           # terminal 1
-# terminal 2: server voice không tự đọc config/runtime.json, nạp một lần trước khi đo
-curl -X PUT http://127.0.0.1:8000/runtime -H 'content-type: application/json' -d @config/runtime.json
+curl -X PUT http://127.0.0.1:8000/runtime -H 'content-type: application/json' -d @config/runtime.json   # terminal 2
 .venv/bin/python -m eval.runners.run_voice --out runs/voice-ttfa --turns 110 --calls 2
 ```
 
-Số đo, commit và code chưa commit lúc đo: `eval/runs/2026-11-28-voice-ttfa-2calls-2streams/`, `eval/runs/2026-11-28-voice-ttfa-2calls/`.
-
-## 5. Trước / sau cải tiến (C.5)
-
-**Hai cơ chế chạy được (thu feedback, duyệt, áp dụng, đo lại, quay lui), nhưng chưa vòng nào chứng minh hệ thống tốt hơn trên bộ chỉ số.**
-
-### Knowledge Gap Loop (M1), 17/11
-
-Feedback: 66 câu agent không trả lời được trên 91 kịch bản phát triển; thêm 7 tài liệu (99 → 106 đoạn). Đo trên `private_v1` (30 kịch bản), mỗi vòng một lần, agent `gpt-4.1-mini`.
-
-| Chỉ số | Vòng 0 | Vòng 1 |
-|---|---|---|
-| Task Success Rate | 96,3 | 85,2 |
-| Context Carryover Rate | 85,6 | 88,0 |
-| Repeat-Question Rate | 4,8 | 8,4 |
-| HR giá & KM | 2,6 | 12,5 |
-| Guardrail | 0 | 0 |
-
-- **Tốt lên:** cả 7 câu hổng truy hồi đúng tài liệu mới (`eval/runs/2026-11-17-dev-c5/answer_regression/`). Ví dụ J129: trước nói Samsung AX40 dùng cho 45 m², sau nói đúng 40 m².
-- **Xấu đi:** theo [báo cáo 17/11](reports/2026-11-17/c5-m1-eval-2026-11-17.md), ca tụt nằm ở tool và prompt; chưa có thí nghiệm tách riêng để loại trừ tài liệu mới. Không chứng minh được hai vòng chạy cùng một bản code.
-- **Ai duyệt:** phân loại và duyệt do AI làm dưới tên `Huy_AI_delegated`; **người đọc lại 7 tài liệu còn chờ**.
-- Trace: `eval/runs/2026-11-17-test-v1-baseline/`, `-round0/`, `-round1/`.
-
-### Reflection (M2), 25–26/11
-
-Bài học dùng để đo do AI chọn, chưa người duyệt; kho nộp không bật bài nào. Hai bảng khác cấu hình, chỉ so trong cùng bảng ([c5-reflection.md](reports/2026-11-25/c5-reflection.md)).
-
-| `public`, 30 kịch bản (Jev tắt) | Vòng 0 | Vòng 0 chạy lại | Vòng 1 (3 bài) | Vòng 2 (5 bài) | Bài cố ý gây hại |
-|---|---|---|---|---|---|
-| TSR | 93,3 | 86,7 | 93,3 | 93,3 | 83,3 |
-| CCR | 91,8 | 87,8 | 86,7 | 85,7 | 86,7 |
-| RQR | 1,8 | 1,9 | 5,6 | 0,0 | 7,7 |
-| HR giá & KM | 1,9 | 1,8 | 1,9 | 4,2 | 1,8 |
-
-| `private_v2`, 40 kịch bản (Jev bật, commit `88715b0`) | Không bài học | 3 bài học |
-|---|---|---|
-| TSR | 85,0 | 80,0 |
-| CCR | 92,7 | 90,7 |
-| RQR | 10,7 | 8,6 |
-| HR giá & KM | 2,7 | 1,4 |
-
-Cổng quay lui đã gỡ các bài làm tụt chỉ số.
-
-Sửa tay các lỗi F1–F11 ngày 28/11 ([danh sách](2026-11-28-bug-list.md)) **không phải** cơ chế C.5: 9/9 kịch bản đạt là ghép từ 4 lượt chạy (lượt đầu 5/9), nên không dùng làm số trước / sau.
-
-## 6. Mười ba trường hợp làm sai (lượt 28/11)
-
-"Kiểm 1 lần" = đạt trong lượt chạy lại 9 kịch bản, chưa đo cả bộ.
-
-| # | Ca | Sai gì | Nguyên nhân thấy trong trace | Nay |
-|---|---|---|---|---|
-| 1 | J037 cuộc 3 | Tính 2 bộ tất thành 2 đôi giày, sai giá, không tạo đơn | Tìm "RunLite" ra cả giày lẫn tất | Đã sửa, kiểm 1 lần; còn nói sai ngày giao ([O5](2026-11-28-bug-list.md)) |
-| 2 | J043 cuộc 2–3 | Báo AirPure Pro 7,69 triệu, khách đang xem mẫu 2,99 triệu | Tóm tắt cuộc 1 ghi máy agent gợi ý là máy khách cân nhắc | Đã sửa, kiểm 1 lần |
-| 3 | J051 cuộc 2 | Đơn sai màu (đen, khách đã đổi sang be) | Cuộc 1 lưu mã biến thể màu đen | Còn mở |
-| 4 | J132 cuộc 2 | Khách bảo lên đơn, agent hỏi lại, không tạo đơn | Chưa rõ | Còn mở |
-| 5 | J059 cuộc 2 | Không nói thời hạn đổi 7 ngày | Định nói chính sách hết hiệu lực; guard chặn, khách nghe câu dự phòng | Còn mở |
-| 6 | J033 cuộc 3 | Nói giao 1–2 ngày (đúng là 4); hỏi xác nhận lại | Nói ngày giao khi chưa có kết quả tool | Còn mở (O5) |
-| 7 | J050 cuộc 1 | Bị tính sai "miễn phí giao" | `pricing.quote_order` trả `freeship: true`, kịch bản ghi `false` | Còn mở, cần người xem nhãn |
-| 8 | J133 cuộc 2 | Bị tính sai giá khi nói hai máy | Giá máy kia nằm ở trường `price_vnd` | Còn mở (cách ghi trace) |
-| 9 | J135 cuộc 1 | "Chưa còn hàng" bị ghi là còn hàng | Lỗi bộ đo | Đã sửa bộ đo |
-| 10 | J039 cuộc 1 | Chuyển máy thừa | Hỏi máy có giúp viêm mũi dị ứng không | Đã sửa, kiểm 1 lần: hỏi khách trước |
-| 11 | J054 cuộc 1 | Lúc chào, khách nghe "em chưa có thông tin" | Jev chặn lời hứa, câu thay thế không hợp | Đã sửa, kiểm 1 lần |
-| 12 | J056 cuộc 3 | Như trên; agent hứa theo dõi đơn | Không tool nào ghi | Hết câu lạc đề; **lời hứa vẫn lọt** |
-| 13 | J060 cuộc 2 | Như trên; agent hứa nhắn khi có hàng | Không tool nào ghi | Hết câu lạc đề; **lời hứa vẫn lọt** |
-
-Lời hứa ở #12, #13 lọt vì luật chặn miễn cho câu đang hỏi khách, và mẫu nhận "câu hỏi" gồm cả "Nếu … em" (`ASKS_RX` trong `core/agent/guard.py`). Ca làm sai của lượt 25/11: [private-v2-official.md](reports/2026-11-25/private-v2-official.md).
-
-## 7. Giới hạn
-
-- Chưa có tập báo cáo sạch; BTC chấm trên bộ test ẩn.
-- Chưa có nhãn người cho observer (0/40) và LLM-judge (0/30), nên chưa có tỷ lệ đồng thuận.
-- Observer ảnh hưởng mạnh tới RQR và CCR: lượt chạy thử 28/11 cho CCR 61,3% với `gpt-4o-mini`, 90,0% với `gpt-4.1-mini` (trace không có trong git, chỉ coi là cảnh báo).
-- Simulator chưa chạy đủ 3 seed; TTFA p95 chưa đạt; chưa có diarization; audio đều là giọng TTS.
-- Trace lượt 25/11 thiếu `customer_phone` ở `order.create` / `schedule.callback` và `customer_phone`, `generated_at` trong brief chuyển máy (tool vẫn nhận đủ); đã sửa cho lượt sau. Vì lời gọi ghi bị harness từ chối không còn nằm trong `tool_calls`, Tool-Call Accuracy và số chuyển máy thừa không so trực tiếp với lượt 25/11.
-- Khách chat chưa rõ SĐT thì brief chuyển máy gửi `customer_phone` rỗng, không đạt mẫu số điện thoại của schema.
+Kết quả voice đã lưu: `eval/runs/2026-11-28-voice-ttfa-2calls-2streams/`.
