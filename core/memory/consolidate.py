@@ -46,12 +46,12 @@ DECIDER_RX = re.compile(r"(?<!\w)(chồng|vợ|ông xã|bà xã|mẹ|má|bố|ba
                         r"em trai|em gái|người nhà|gia đình|sếp|bạn)(?!\w)", re.IGNORECASE)
 VALID: dict[str, Callable[[str], bool]] = {
     "room_area_m2": lambda v: v.isdigit(),
-    "size": lambda v: len(v) <= 10,
+    "size": lambda v: len(v) <= 10 and not re.search(r"[,/]| và | hoặc ", v),  # one size, not "M, L"
     "budget_vnd": lambda v: v.lstrip("~").isdigit(),
     "has_children": lambda v: v in ("true", "false"),
     "payment": lambda v: v.upper() in ("COD", "BANK", "MOMO", "ZALOPAY"),
     "honorific": lambda v: v.lower() in ("anh", "chị", "cô", "chú", "bác", "em", "ông", "bà"),
-    "color": lambda v: len(v) <= 20,
+    "color": lambda v: len(v) <= 20 and not re.search(r"[,/]| và | hoặc ", v),
     "decision_maker": lambda v: len(v) <= 30 and bool(DECIDER_RX.search(v)),
     "competitor_price_vnd": lambda v: v.isdigit() and int(v) >= 1000,
     "objection": lambda v: v in OBJECTION_TYPES,
@@ -177,12 +177,25 @@ def tool_events(messages: list[BaseMessage], on: str) -> list[Event]:
         for o in result.get("orders") or [] if name == "order__status" else []:
             if o.get("order_id") and isinstance(o.get("price_vnd"), int):
                 unit_price[o["order_id"]] = o["price_vnd"]
-        if name == "inventory__check" and result.get("sku") and result["sku"] not in advised:
+        if name == "inventory__check" and result.get("sku") and result["sku"] not in advised \
+                and not variants.is_accessory(result["sku"]):
             advised.add(result["sku"])  # J145: a variant checked for stock is what the customer is considering
             events.append(Event("product_advised", {"sku": result["sku"]}, turn))
+        if name == "pricing__quote_order":  # a multi-item total: every line is a quoted product (J062)
+            for u in result.get("units") or []:
+                sku = u.get("sku")
+                if not sku or variants.is_accessory(sku):
+                    continue
+                if sku not in advised:
+                    advised.add(sku)
+                    events.append(Event("product_advised", {"sku": sku}, turn))
+                    events.append(Event("price_quoted", {
+                        "sku": sku, "list_price_vnd": u.get("list_price_vnd"), "price_quoted_vnd": u.get("final_price_vnd"),
+                        "promo_codes": [p["promo_code"] for p in u.get("applied_promos", []) if p.get("type") not in NO_OFFER],
+                        "quoted_on": on}, turn))
         if name == "pricing__get_quote" and result.get("sku"):
             sku = result["sku"]
-            if sku not in advised:
+            if sku not in advised and not variants.is_accessory(sku):  # a spare part's price is not the product
                 advised.add(sku)
                 events.append(Event("product_advised", {"sku": sku}, turn))
             promos = [p["promo_code"] for p in result.get("applied_promos", []) if p.get("type") not in NO_OFFER]
@@ -229,6 +242,10 @@ def quoted(messages: list[BaseMessage]) -> list[dict]:
         if name == "pricing__get_quote" and result.get("sku") and not result.get("error"):
             sku = result["sku"]
             out[sku] = {"sku": sku, "name": names.get(sku, sku), "price_quoted_vnd": result.get("final_price_vnd")}
+        if name == "pricing__quote_order" and not result.get("error"):
+            for u in result.get("units") or []:
+                if u.get("sku") and u["sku"] not in out:
+                    out[u["sku"]] = {"sku": u["sku"], "name": names.get(u["sku"], u["sku"]), "price_quoted_vnd": u.get("final_price_vnd")}
     return list(out.values())
 
 
@@ -290,9 +307,12 @@ Return only JSON:
   address only when the customer gave a delivery address (street / ward / district); never a name.
   decision_maker only when ANOTHER person must agree before buying ("chồng", "mẹ", "sếp"); never the customer
   themself, their name, or true/false; leave it out when the customer decides alone.
+  size / color: ONE value, the one the customer settled on last (moved from "M đen" to "L be" → size "L",
+  color "be"); never a list such as "M, L".
   Numbers as plain integers (room_area_m2: 25), booleans as true/false. budget_vnd: integer, or a string
   starting with "~" when the customer gave it loosely ("tầm", "khoảng", "cỡ"): "~5000000".
-- considering: products from `quoted` the customer is still choosing between, most likely first, with a short
+- considering: products from `quoted` the customer is still choosing between (never a spare part or accessory
+  asked about for a product, such as a replacement filter: list the product itself), most likely first, with a short
   Vietnamese reason tied to what the customer said (e.g. "có khóa trẻ em, hợp nhà có bé"). Leave out products
   only mentioned in passing or ruled out. [] when nothing is left to choose (e.g. an order was placed).
 - blockers: reasons the customer gave for not buying yet, short Vietnamese phrases (e.g. "cần hỏi ý chồng",
@@ -370,7 +390,7 @@ def _parse(text: str, config: MemoryConfig, open_ids: set[str], skus: set[str] =
     texts = lambda k: [str(x).strip() for x in data.get(k) or [] if str(x).strip()]  # noqa: E731
     considering, seen = [], set()
     for c in data.get("considering") or []:
-        if isinstance(c, dict) and c.get("sku") in skus and c["sku"] not in seen:
+        if isinstance(c, dict) and c.get("sku") in skus and c["sku"] not in seen and not variants.is_accessory(c["sku"]):
             seen.add(c["sku"])
             considering.append({"sku": c["sku"], "reason": str(c.get("reason") or "").strip()})
     return Extracted(
