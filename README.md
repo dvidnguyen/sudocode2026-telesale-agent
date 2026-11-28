@@ -8,7 +8,17 @@ Mọi lệnh chạy từ thư mục gốc repo.
 
 - macOS Apple Silicon, Linux x86_64 hoặc Windows x86_64 (Windows: chạy mọi lệnh bằng **Git Bash**, không dùng PowerShell / CMD)
 - Python ≥ 3.11 và [uv](https://docs.astral.sh/uv/); Docker đang chạy; Node ≥ 20.12 và pnpm (cho web UI)
-- Ổ đĩa trống khoảng 5 GB, thêm khoảng 2 GB nếu dùng voice
+- Chat và đánh giá: LLM gọi qua API, embedding (BGE-M3) chạy trên máy. Ổ đĩa trống ít nhất 10 GB
+- Gọi thoại / ASR: ASR và TTS chạy trên máy, thêm khoảng 4,5 GB
+
+Dung lượng đo trên macOS (28/11): `.venv` 1,5 GB, `BAAI/bge-m3` 4,3 GB, image Postgres + Qdrant 0,7 GB, `ui/node_modules` 0,6 GB. Voice: model ggml 1,6 GB, Whisper transformers 1,5 GB, VieNeu-TTS 1,3 GB. Linux dùng torch bản CUDA sẽ tốn hơn.
+
+| Phần cứng | |
+|---|---|
+| Máy đã đo | MacBook Pro M1 Pro, RAM 32 GB (mọi số trong `docs/eval/`, trừ khi báo cáo ghi khác) |
+| Tối thiểu cho chat và đánh giá | 4 nhân, RAM 8 GB, không cần GPU. Riêng embedding đo đỉnh 3,9 GB khi index 106 đoạn; con số 8 GB là **ước lượng, chưa thử trên máy 8 GB** |
+| Tối thiểu cho gọi thoại | Apple Silicon hoặc GPU NVIDIA, RAM 16 GB. **Ước lượng** |
+| Lưu ý độ trễ | Máy chỉ có CPU (Windows) chạy BGE-M3 chậm: lượt đo 16/11 vượt ngưỡng TTFT 3 giây |
 
 ## 2. Cài đặt
 
@@ -35,6 +45,17 @@ uv run --no-sync python scripts/check_env.py --ping
 ```
 
 Lệnh Python viết dạng `uv run --no-sync …` nên không cần bật venv.
+
+### Khởi tạo dữ liệu
+
+| Dữ liệu | Lệnh | Ghi chú |
+|---|---|---|
+| Bảng bộ nhớ (Postgres) | `bash scripts/install.sh` | Chạy lại được, không xoá dữ liệu cũ |
+| Tài liệu chính sách → Qdrant | `uv run --no-sync python -m core.knowledge.sparse_colbert.impl.indexer` | Xoá và tạo lại index |
+| Catalog, khuyến mãi, tồn kho, CRM | không cần nạp | Tool đọc thẳng file JSON trong `BTC-Data-Vong1-TEAMS/catalog/` |
+| Audio ASR của đội (tuỳ chọn) | `bash scripts/download_asr_audio.sh` | 202 file WAV từ Hugging Face, không cần đăng nhập |
+
+Bộ dữ liệu hội thoại của đội (`data/dev/`) và cách sinh: [docs/data-simulator/dataset-report.md](docs/data-simulator/dataset-report.md). Agent không cần bộ này để chạy.
 
 ## 3. Chạy
 
@@ -94,6 +115,38 @@ uv run --no-sync ruff check .
 Test C.5 và gọi trên terminal: [docs/commands.md](docs/commands.md).
 
 ## 4. Chạy theo yêu cầu của BTC
+
+Lệnh theo đúng dạng BTC yêu cầu (đã cài xong, Postgres + Qdrant đang chạy; trong `.venv` hoặc thêm `uv run --no-sync` ở đầu):
+
+```bash
+python run_eval.py --scenarios <dir> --config full --out trace.jsonl
+python run_eval.py --scenarios <dir> --config baseline_no_memory --out baseline.jsonl
+python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios <dir> --trace trace.jsonl --baseline baseline.jsonl --asr <asr_dir>
+```
+
+**Một lệnh** (cài đặt, bật Postgres + Qdrant, index chính sách, chạy kịch bản có và không bộ nhớ, chấm):
+
+```bash
+bash scripts/run_btc.sh --scenarios <thư mục kịch bản>     # bỏ --scenarios = 5 kịch bản mẫu của BTC
+```
+
+Cần sẵn: Python, uv, Docker đang chạy. Lần đầu chưa có `.env` thì lệnh tạo file từ `.env.example` rồi dừng: điền `OPENAI_API_KEY` (và `TYPESAFE_API_KEY`), chạy lại. Kết quả nằm ở `runs/btc-<giờ>/`: `trace.jsonl` (nộp chấm), `trace_baseline.jsonl`, `report.md`, `report_btc.json`, `cost.md`. Đã cài rồi thì thêm `--skip-install`; xem trước lệnh sẽ chạy bằng `--dry-run`. ASR trên audio chạy riêng, mục 4.3. Các mục dưới đây là từng bước của lệnh này.
+
+Mọi key và endpoint đọc từ biến môi trường (`.env`, danh sách đầy đủ trong `.env.example`); repo không chứa key.
+
+### Model của từng thành phần
+
+Model gọi qua API (LLM và guard lớp 2) và vai của từng model: bảng ở [mục 4.1](#41-cấu-hình-hệ-thống-khi-đo). Các model còn lại:
+
+| Thành phần | Nhà cung cấp / model | Chạy ở | Cách lấy trọng số |
+|---|---|---|---|
+| Embedding + rerank RAG | `BAAI/bge-m3` (ColBERT), `Qdrant/bm25` (từ khoá) | trên máy | Tự tải từ Hugging Face khi tạo index (`bge-m3` 4,3 GB) |
+| ASR | Whisper large-v3-turbo: `ggml-large-v3-turbo.bin` (whisper.cpp) hoặc `openai/whisper-large-v3-turbo` (transformers) | trên máy | `bash scripts/setup_voice.sh --yes` tải từ Hugging Face |
+| Rút entity ASR | OpenAI `gpt-4.1-mini` | API | — |
+| TTS | VieNeu-TTS v3 Turbo (`pnnbao-ump/VieNeu-TTS-v3-Turbo`, code `pnnbao97/VieNeu-TTS`) | trên máy | `setup_voice.sh` clone code và tải model |
+| VAD, lọc nhiễu (voice) | Silero VAD, DeepFilterNet3 (ONNX) | trên máy | `setup_voice.sh` tải, khoá theo sha256 |
+
+### Chạy từng bước
 
 Đã cài xong (mục 2), Postgres + Qdrant đang chạy (`docker compose up -d --wait`), index chính sách đã tạo. Mỗi kịch bản chạy trên một schema Postgres riêng rồi xoá, nên baseline thật sự không có bộ nhớ.
 

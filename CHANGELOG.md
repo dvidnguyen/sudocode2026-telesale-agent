@@ -16,6 +16,7 @@
 
 ## [Unreleased]
 
+- Submission docs: `scripts/run_btc.sh` runs install, policy index, both configs and scoring in one command; README lists hardware, data initialisation and the model of every component; `.env.example` names the local ASR / TTS variables; `dataset-report.md` regenerated for 360 sessions with audio, noise, industry, quality-gate and PII figures.
 - Agent: the closing turn creates an order only after the customer confirmed the read-back (PB-09); callbacks use a two-week calendar and the switchboard hours, an hour without a day stays on the call date; "xác nhận đơn này" after a read-back keeps the order intent; multi-item totals come from `pricing__quote_order`; the return policy follows the order's `created_on`; expired promos are said when the customer asks for a discount.
 - Memory: size and colour keep one value (the latest choice); spare parts are not the advised product; `pricing__quote_order` lines are remembered as quoted products.
 - Eval: `HARNESS_RUNTIME=config/runtime.json` runs `run_eval.py` with the deployed runtime config (models of every role, Jev modes); README §4 tells BTC how to reproduce it.
