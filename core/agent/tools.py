@@ -31,6 +31,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import BaseTool, tool
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.observability import sent as sent_calls
 from core.btc.mock_tools import load_btc_tools  # noqa: F401 (re-exported for tests)
 from core.agent import pii
 from core.agent.context import CallContext
@@ -751,6 +752,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
                 elif it["price_vnd"] is None:
                     it["price_vnd"] = q.get("final_price_vnd")
         single = len(fresh) == 1 and not lines
+        sent_calls.record(runtime.tool_call_id, {"customer_phone": phone})
         created = await run(
             "order__create", customer_phone=phone, sku=fresh[0]["sku"] if single else None, qty=fresh[0]["qty"] if single else 1,
             price_vnd=fresh[0]["price_vnd"] if single else None, lines=None if single else fresh,
@@ -803,6 +805,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         `fee_vnd` = phí đổi khách trả (lần đổi đầu 0đ); `extra_payment_vnd` = khách trả thêm phần chênh giá (>0 thì
         KHÔNG nói "không phát sinh phí"); `refund_vnd` = tiền shop hoàn; `refund_days` = thời gian HOÀN TIỀN, không
         phải thời gian đổi hay giao lại hàng; `status` pickup_scheduled = shop sẽ đến lấy hàng."""
+        sent_calls.record(runtime.tool_call_id)
         result = await run("order__update", order_id=order_id, action=action, new_variant_sku=_sku(new_variant_sku),
                            reason=reason, on=on_of(runtime))
         if isinstance(result, dict) and not result.get("error"):
@@ -864,6 +867,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         busy = await _busy_slot(callbacks, callback_at, earlier)
         if busy:
             return dump(busy, runtime)
+        sent_calls.record(runtime.tool_call_id, {"customer_phone": phone})
         result = await run("schedule__callback", customer_phone=phone, callback_at=callback_at,
                            note=pii.restore(note, vault_of(runtime)),
                            requested_at=requested if callback_at != requested else None)
@@ -893,8 +897,11 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         payload["customer_id"] = current.get("customer_id") if not current.get("provisional") else None
         payload["customer_name"] = payload.get("customer_name") or current.get("name")
         payload["channel"] = runtime.state.get("channel") or None
+        # BTC's HandoffBrief types these two as plain strings: leave them out rather than send null
+        payload = {k: v for k, v in payload.items() if v is not None or k not in ("channel", "escalation_reason_detail")}
         payload["facts_confirmed"] = dict((runtime.state.get("brief") or {}).get("profile_facts") or {})
         payload["generated_at"] = datetime.now().isoformat(timespec="seconds")
+        sent_calls.record(runtime.tool_call_id, {"brief": payload})
         return await call("handoff__transfer", runtime, brief=payload)
 
     @tool("privacy__delete_data")

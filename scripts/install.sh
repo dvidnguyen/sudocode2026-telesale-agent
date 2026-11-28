@@ -28,7 +28,7 @@ echo "== 1/4 Python venv"
 if command -v uv >/dev/null 2>&1; then
   [ -d .venv ] || uv venv .venv --python ">=3.11"
   PY="$(venv_python)"
-  uv pip install --python "$PY" -e '.[dev]'
+  uv pip install --python "$PY" -e '.[dev,rag]'
 else
   if [ ! -d .venv ]; then
     PYTHON="$(command -v python3 || command -v python)"
@@ -38,7 +38,7 @@ else
   fi
   PY="$(venv_python)"
   "$PY" -m pip install --upgrade pip
-  "$PY" -m pip install -e '.[dev]'
+  "$PY" -m pip install -e '.[dev,rag]'
 fi
 
 echo "== 2/4 .env"
@@ -78,4 +78,4 @@ if [ "$WITH_TEST" = 1 ]; then
   "$PY" -m pytest -q
 fi
 
-echo "Xong."
+echo "Xong. Tiếp theo: điền key vào .env, rồi bash scripts/init_data.sh"

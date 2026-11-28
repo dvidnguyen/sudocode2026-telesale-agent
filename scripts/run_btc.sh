@@ -27,7 +27,7 @@ while [ $# -gt 0 ]; do
 done
 [ -d "$SCENARIOS" ] || { echo "Không thấy thư mục kịch bản: $SCENARIOS" >&2; exit 2; }
 OUT="${OUT:-runs/btc-$(date +%Y%m%d-%H%M%S)}"
-# The measured system (models of every role, Jev modes, RAG, filler). A value already in the shell wins.
+# The evaluation configuration (models of every role, Jev modes, RAG, filler). A value already in the shell wins.
 export HARNESS_RUNTIME="${HARNESS_RUNTIME:-config/runtime.json}"
 
 # Python path: .venv/Scripts on Windows (Git Bash), .venv/bin on macOS/Linux.
@@ -58,7 +58,7 @@ if source.endswith(".json"):
     if missing:
         sys.exit(f"Thiếu trong .env: {', '.join(missing)}. Điền rồi chạy lại.")
     if "judge" in roles and not has_key("typesafe"):
-        print("Cảnh báo: chưa có TYPESAFE_API_KEY, guard lớp 2 (Jev) sẽ không chặn được gì (README mục 4.1).")
+        print("Cảnh báo: chưa có TYPESAFE_API_KEY, guard lớp 2 (Jev) sẽ không chặn được gì (README mục 4).")
 EOF
 }
 
@@ -66,14 +66,8 @@ if [ "$INSTALL" = 1 ]; then
   echo "== 1/4 Cài đặt: .venv, .env, Docker (Postgres + Qdrant), bảng bộ nhớ"
   run bash scripts/install.sh
   check_keys
-  echo "== 2/4 Thư viện RAG và index tài liệu chính sách (lần đầu tải model BAAI/bge-m3)"
-  PY="$(venv_python)"
-  if command -v uv >/dev/null 2>&1; then
-    run uv pip install --python "$PY" "FlagEmbedding>=1.3.5,<2" "qdrant-client>=1.15,<2" fastembed pyvi
-  else
-    run "$PY" -m pip install "FlagEmbedding>=1.3.5,<2" "qdrant-client>=1.15,<2" fastembed pyvi
-  fi
-  run "$PY" -m core.knowledge.sparse_colbert.impl.indexer
+  echo "== 2/4 Dữ liệu ban đầu: bảng bộ nhớ và index tài liệu chính sách (lần đầu tải model BAAI/bge-m3)"
+  run bash scripts/init_data.sh
 else
   echo "== 1-2/4 Bỏ qua cài đặt (--skip-install)"
   check_keys

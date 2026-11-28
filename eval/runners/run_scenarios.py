@@ -9,7 +9,7 @@ Each scenario runs on a fresh memory (throwaway Postgres schema) and fresh mock 
 not see each other and the baseline really has no memory.
 
 `make_agent(scenario, config)` is an async context manager yielding `(CallAgent, LongTermMemory | None)`;
-`production_agents(...)` is the real one (DeepSeek, MCP stdio servers, Postgres). Tests pass a fake.
+`production_agents(...)` is the real one (configured models, MCP stdio servers, Postgres). Tests pass a fake.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 from app import CallAgent
-from core.observability import timing, usage
+from core.observability import sent, timing, usage
 from core.identity import resolve
 from core.agent.nodes import ProviderUnavailable
 from core.agent.observe import turn_messages
@@ -281,12 +281,14 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                 before = _usage(agent, session)
                 t0, first, chunks = time.perf_counter(), None, []
                 timing.start()
+                sent.start()
                 async for chunk in agent.respond_stream(session, text):
                     if first is None:
                         first = time.perf_counter()
                     chunks.append(chunk)
                 total_ms = round((time.perf_counter() - t0) * 1000)
                 tool_ms = timing.drain()
+                sent_calls = sent.drain()
                 # TTFT measured inside the harness when `CallAgent` exposes it; else the first chunk seen here.
                 stats = getattr(agent, "stream_stats", {}).get(session, {})
                 ttft_ms = stats.get("ttft_ms") or round(((first or time.perf_counter()) - t0) * 1000)
@@ -299,7 +301,7 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                 seen = turn_msgs[0].text if turn_msgs and isinstance(turn_msgs[0], HumanMessage) else None
                 row = trace.make_row(
                     run_id=run_id, config=config, scenario_id=sid, call=call_name, turn=i, customer_text=text,
-                    agent_text=reply, notes=notes, tool_calls=trace.tool_rows(messages), ttft_ms=ttft_ms,
+                    agent_text=reply, notes=notes, tool_calls=trace.tool_rows(messages, sent_calls), ttft_ms=ttft_ms,
                     total_ms=total_ms, input_mode=mode,
                     call_brief_latency_ms=brief_ms if (i == 1 and call_name != "call_1") else None,
                     extra={"ttft_content_ms": stats.get("ttft_content_ms"),
@@ -316,6 +318,7 @@ async def run_scenario(scn: dict, config: str, run_id: str, make_agent, log: Log
                            "guard": state.get("guard_events") or None,
                            "judge": notes.get("judge"),
                            "judge_tool": state.get("judge_events") or None,
+                           "guardrail_events": trace.refused_rows(messages, sent_calls) or None,
                            "brief": ({"must_not_ask": brief.get("must_not_ask"), "facts": sorted(brief.get("profile_facts") or {}),
                                       "products": [p.get("sku") for p in brief.get("products_advised") or []],
                                       "blockers": brief.get("open_blockers")} if (i == 1 and brief) else None),

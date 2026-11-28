@@ -515,6 +515,23 @@ def coverage_of_records(out_dir: Path, sessions: list[dict]) -> dict:
     return {"not_indexed": len(ids - indexed), "logged": len(ids & logged)}
 
 
+AUDIO_REPO = "https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio"  # scripts/download_asr_audio.sh
+TEST_SETS = (("public", "đọc từng ca để sửa agent"), ("private_v1", "mốc cũ, đã dùng để sửa"),
+             ("private_v2", "tập của bảng chỉ số, đã dùng để sửa"))
+
+
+def test_set_rows(root: Path) -> tuple[list[str], int]:
+    """Markdown rows of the scenario sets built from the conversations, and how many journeys sit in two or more."""
+    rows, seen = [], collections.Counter()
+    for name, role in TEST_SETS:
+        files = sorted((root / name).glob("J*.json"))
+        if files:
+            calls = sum(len(json.loads(f.read_text(encoding="utf-8"))["calls"]) for f in files)
+            seen.update(f.stem for f in files)
+            rows.append(f"| `eval/testsets/{name}/` | {len(files)} | {calls} | {role} |")
+    return rows, sum(n > 1 for n in seen.values())
+
+
 def submission_stats(source_root: Path, sessions: list[dict], products: list[dict]) -> dict:
     """Counts the brief asks for that need more than the transcripts: audio, noise, industry, PII, catalog."""
     industry = {sku: p["category"].split("/")[0] for p in products
@@ -677,7 +694,7 @@ def write_markdown(report: dict, path: Path) -> None:
         f"| Hội thoại | `{shown}/<chunk>/Sxxx.json` |",
         "| Kế hoạch journey | `data/customer_journey_final.csv` |",
         "| Đáp án ASR, danh sách audio, nhiễu | `data/asr_team/ground_truth.json`, `manifest.jsonl`, `noise.jsonl` |",
-        "| File WAV (không nằm trong git) | `bash scripts/download_asr_audio.sh` (Hugging Face, công khai) |",
+        f"| File WAV (không nằm trong git) | `bash scripts/download_asr_audio.sh`, từ [Hugging Face]({AUDIO_REPO}) (công khai) |",
         "| Dựng lại audio nhiễu | `PYTHONPATH=. python -m simulator.audio.noise` |",
         "",
         f"Số liệu trên chỉ tính `{shown}/`. `data/sim_2026-11-21/` là thư mục làm việc của đợt sinh ngày 21/11, "
@@ -686,6 +703,20 @@ def write_markdown(report: dict, path: Path) -> None:
            "trong `eval/testsets/public`); đếm theo file phiên."] if x["not_indexed"] else []),
         "",
     ]
+    rows, shared = test_set_rows(REPO_ROOT / "eval" / "testsets")
+    if rows:
+        lines += [
+            "## 7. Tập test dựng từ các hội thoại",
+            "",
+            "| Thư mục | Kịch bản | Cuộc | Vai trò |",
+            "|---|---|---|---|",
+            *rows,
+            "",
+            f"Kịch bản theo định dạng BTC, nhãn dựng bằng `python -m eval.testsets.build_from_dev`. {shared} journey nằm ở "
+            "hơn một tập; vai trò từng tập ghi ở `eval/testsets/protocol.json`.",
+            "",
+        ]
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8")
 
 

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import jsonschema
 import time
+from pathlib import Path
 
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
@@ -425,3 +427,16 @@ async def test_reset_returns_crm_customer_to_btc_seed(pool):
     assert (await build_brief(memory, OANH, "2026-10-17", tools, started=time.perf_counter()))["n_previous_sessions"] == 0
     await memory.reset(["C031"])
     assert _stable(await build_brief(memory, OANH, "2026-10-17", tools, started=time.perf_counter())) == pristine
+
+
+async def test_call_brief_matches_btc_schema(pool):
+    """BTC `schemas/call_brief.schema.json` (required fields and types), for a returning and a first-time caller."""
+    schema = json.loads(Path("BTC-Data-Vong1-TEAMS/schemas/call_brief.schema.json").read_text(encoding="utf-8"))
+    memory, tools = LongTermMemory(pool), load_btc_tools().TOOLS
+    await consolidate(memory, extractor(EXTRACTED_1), session_id="S1", customer=OANH, channel="hotline",
+                      on="2026-10-15", messages=CALL_1)
+    newcomer = {**OANH, "customer_id": "C-NEW", "phone": "0900000001", "name": None, "honorific": None}
+    for customer in (OANH, newcomer):
+        brief = await build_brief(memory, customer, "2026-10-17", tools, started=time.perf_counter())
+        errors = jsonschema.Draft202012Validator(schema).iter_errors(brief)
+        assert [f"{list(e.absolute_path)}: {e.message}" for e in errors] == []
