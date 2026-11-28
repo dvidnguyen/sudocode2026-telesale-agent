@@ -21,7 +21,7 @@ Copilot ([thiết kế](../m2/c6-copilot.md)) có sẵn bước kiểm trước 
 - [x] Chuyển `policy.py`, `commitments.py` và test; đổi import
 - [x] Gộp kết quả với `guard.problems` trong `check_reply`; bỏ luật trùng
 - [x] Hiển thị mục chính sách kèm trích đoạn
-- [ ] Đo số câu bắt đúng / báo nhầm trên một bộ câu có nhãn (chưa có; test hiện có hơn 30 câu)
+- [x] Đo trên câu có nhãn (25/11): bộ mù bắt 25 → 59/107 câu sai, báo nhầm 12 → 6/75 ([báo cáo](../../eval/reports/2026-11-25/copilot-alerts.md))
 - [ ] Đếm số lần "Vẫn gửi" theo nhân viên để QA xem
 
 **Xong khi:** gõ "Em giảm thêm 5% và freeship mọi đơn, 22h em gọi lại" thấy ba lỗi kèm mã mục, chưa gửi được nếu chưa xác nhận; có số bắt đúng / báo nhầm.

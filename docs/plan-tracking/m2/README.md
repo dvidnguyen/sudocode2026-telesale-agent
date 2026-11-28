@@ -2,22 +2,23 @@
 
 Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối chiếu với repo ngày 2026-11-22, rà lại 2026-11-25. Điểm cộng để riêng ở [../bonus/README.md](../bonus/README.md). Đề ghi M2 là **khuyến khích, làm khi M1 đã chạy ổn định**. Cột "Hiện trạng" là những gì thấy được trong repo / báo cáo; mục ghi *chưa kiểm* nghĩa là chưa mở code hay số liệu để xác nhận. Cấu trúc giống `../m1/`: khi một mục có việc đáng kể thì tách thành `cN-*.md`.
 
-## Còn lại (cập nhật 2026-11-25)
+## Còn lại để chọn (cập nhật 2026-11-28)
 
-| Ai | Việc |
-|---|---|
-| Vừa xong | Lượt `private_v2`, hai cấu hình, `--parallel 1`, observer OpenAI ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md)): TSR 82,5%, RQR giảm 61%, HR giá 0%, TTFT p95 1,25 s, Total p95 4,64 s; guardrail 2 (chưa đạt 0) |
-| Đóng băng (chốt 25/11) | Không sửa thêm hành vi agent và cơ chế C.5; các lỗi đã biết ghi ở mục 7 của báo cáo |
-| Claude làm được khi được bảo | README "khởi tạo dữ liệu"; `dataset-report.md` (308 phiên); gọn sơ đồ cũ; simulator 3 seed (tốn tiền, cần đồng ý) |
-| Người làm | Nạp DeepSeek; chấm phiếu judge 30 cặp; duyệt 42 bài học ở `/knowledge-gaps`; thử mic thật |
-| Để sau | Video và slide (chưa làm lúc này, chốt 25/11) |
-| Vừa xong (25/11) | Đo ASR sạch / nhiễu và D01–D04 ([asr-noise.md](../../eval/reports/2026-11-25/asr-noise.md)); đo và sửa luật cảnh báo copilot ([copilot-alerts.md](../../eval/reports/2026-11-25/copilot-alerts.md)) |
-| Xem xét sau: copilot | R2–R6 xong 25/11; còn R1, R7–R9 và mục "Còn thiếu và thiếu sót" trong [c6-copilot.md](c6-copilot.md). Chốt 25/11: **giữ luật hiện tại, chưa gắn lớp model**. Việc gần nhất: chạy lại toàn bộ test và đo lại `public` / `dev`, vì R2 đã đổi agent so với bản đo `private_v2` |
-| Xem xét sau: ASR | Giả lập cuộc gọi thật (chỉ lời khách, cắt bằng VAD của `mic.ts`); nghe lại câu giọng Trung (WER 38%); PhoWhisper trên cùng bộ; thu người thật; thêm 15 loại khóa entity BTC chấm (trần hiện 37,9%) |
-| Đợi team ASR | Sửa câu quảng cáo Turbo tự chèn khi đưa cả cuộc; các mục ASR còn lại trong nhóm 8; chạy runner TTFA |
-| Không làm | Sinh thêm SKU (chốt 25/11); A2A |
-    
-Đã commit trên `feat/m2-final`: C.6 `ca74f87`, C.1 `73eaa15`, C.4 `21dfeb1`, C.2 `ae667ba`, C.5 + chặn địa chỉ `5547fb1`.
+M2 làm khi M1 đã chắc ([checklist M1](../m1/README.md)). Cột "Chạy cùng lúc đo được" là chạy song song với lượt đo `private_v2` mà không làm lệch số độ trễ.
+
+| Việc | Hiện trạng | Còn thiếu | Cần gì | Chạy cùng lúc đo được | Ai |
+|---|---|---|---|---|---|
+| Chấm LLM-judge bằng người (đề: ≥ 20 mẫu) | Phiếu 30 cặp, chấm 0/30 | Người chấm; chạy lại judge vì không còn `judge.jsonl` | Judge mặc định dùng DeepSeek, ghi nhận 25/11 là hết tiền | Chấm: được. Chạy judge: không | Người, rồi Claude |
+| Nhãn người cho observer (việc đội tự thêm, không thấy đề đòi) | 0/40 | Chấm; 40 mẫu so `gpt-4.1-mini` với DeepSeek, chưa có `gpt-4o-mini` | Giấu khóa `observers` khi chấm | Chấm: được | Người |
+| Simulator 3 seed | Đã chạy 15/11: 5 kịch bản × 3 seed, TSR 100/100/100 | Chạy lại trên code hiện tại | Tốn API, cần đồng ý | Không | Claude |
+| TTFA p95 ≤ 2,5 s | 27/11: trung vị 2,30–2,56 s, 20 lượt, giọng TTS, `whisper.cpp`, tắt prompt ASR. p95 chưa đo | `run_voice.py` ≥ 100 lượt | Chạy `scripts/run_voice.sh` | Không | Người dùng đo lại |
+| ≥ 2 phiên đồng thời | `run_voice.py --calls 2` có, chưa chạy | Chạy và ghi số | Như trên | Không | Người dùng đo lại |
+| Diarization | Có đáp án `segments.json`, chưa có model | Chọn model, viết code, đo | Model mới | Viết code: được. Chạy model: không | Chưa ai |
+| Streaming ASR | Đang nhận dạng cả câu sau khi khách dừng | Làm mới | Tốn công | Viết code: được | Chưa ai |
+| Thử mic thật, ngắt lời | Code ngắt lời xong, thử với ASR / TTS giả | Gọi thử ở `/call` | Người gọi | Không | Người |
+| C.5 có bài học làm agent tốt hơn, đo ≥ 3 lần mỗi vòng | Chưa bài nào chứng minh có ích | Duyệt bài học, đo lặp | Tốn API | Duyệt: được. Đo: không | Người + Claude |
+| ≥ 100 SKU | 40 sản phẩm / 130 SKU tính biến thể | Không làm (chốt 25/11) | — | — | — |
+| A2A | Chủ ý không làm | Ghi lý do khi bảo vệ | — | — | — |
 
 ## Việc chuyển từ M1 sang
 
@@ -31,10 +32,10 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 | C.1 Dữ liệu | ≥ 250 cuộc; audio ≥ 100 cuộc / 3 giờ; ≥ 20% audio nhiễu; ≥ 60 khách đa phiên (có khách ≥ 3 phiên); ≥ 30 khách đa kênh; 3 ngành, 3 miền; ≥ 100 SKU | Đếm ngày 24/11 (bảng ở nhóm 8): 308 cuộc; 202 cuộc audio / 3,04 giờ, giọng khách Bắc 59, Trung 77, Nam 66; 65 khách đa phiên (50 khách ≥ 3 phiên); 36 khách đa kênh; audio nhiễu 45/202 cuộc (22,3%); 40 sản phẩm / 130 SKU tính cả biến thể | Không còn (catalog giữ nguyên, không sinh thêm SKU) | Xong |
 | C.1 Voice / ASR | WER/CER ≥ 20 file, chuẩn hóa số; diarization; từ điển sửa tên sản phẩm; audio nhiễu; streaming | ASR mặc định **Whisper large-v3-turbo** + prompt theo domain (PR 54). Audio nhiễu xong (25/11). Team ASR đang chỉnh | **ASR đang chỉnh, chưa chạy eval** (chốt 25/11). Sau đó: đo lại Turbo, WER SĐT, diarization, streaming | Đợi ASR |
 | C.1 Memory | Hết hạn theo thời gian, truy vết nguồn mỗi mẩu ký ức, chống đầu độc khi khách khai sai | Xong: TTL quá hạn → xác nhận lại; nguồn từng thông tin; giá chỉ ghi từ tool; chặn lên đơn về địa chỉ cũ chưa xác nhận (25/11); ca J065, J035, J167, J168 ([báo cáo](../../eval/reports/2026-11-24/c1-memory.md)) | J035 dao động (có lần không lên đơn) | Thấp |
-| C.2 Harness | Session Continuity nâng cao: phát hiện KM hết hạn / hàng hết rồi xử lý khéo; barge-in; nén ngữ cảnh; voice gần real-time (Call Brief ≤ 3 s, TTFA p95 ≤ 2,5 s, ≥ 2 phiên đồng thời) | Xong code 25/11: ngắt lời, nén ngữ cảnh, runner TTFA và 2 phiên. Call Brief p95 0,85–1,3 s | Mic thật; chạy runner TTFA (đợi ASR); tách kết quả nhóm KM hết hạn; giảm số lần gọi tool | Trung bình |
+| C.2 Harness | Session Continuity nâng cao: phát hiện KM hết hạn / hàng hết rồi xử lý khéo; barge-in; nén ngữ cảnh; voice gần real-time (Call Brief ≤ 3 s, TTFA p95 ≤ 2,5 s, ≥ 2 phiên đồng thời) | Xong code 25/11: ngắt lời, nén ngữ cảnh, runner TTFA và 2 phiên. Call Brief p95 0,85–1,3 s | Mic thật; chạy runner TTFA và 2 phiên; tách kết quả nhóm KM hết hạn | Trung bình |
 | C.3 MCP | Thêm `mcp-order`, `mcp-knowledge`, phân quyền theo tool | Xong (4 server từ 2026-11-18); LLM chỉ thấy tool đọc của memory, tool ghi có log; docs đã khớp | Không còn | Xong |
 | C.3 A2A | Policy & Compliance Agent, QA/Evaluator Agent | Chủ ý không làm; `guard` + Jev đảm nhận vai policy | Chỉ ghi lý do khi bảo vệ | Bỏ |
-| C.4 Đánh giá | ≥ 40 kịch bản + customer simulator có mức kiên nhẫn giảm dần; thêm Calls-to-Close, Tool-Call Accuracy, Recall@k RAG, p50/p95, chi phí; LLM-judge có rubric, người chấm ≥ 20 mẫu | Calls-to-Close 1,9; Tool-Call Accuracy 91,0%; Recall@5 **94,9%** (25/11); chi phí ≈ 0,012–0,013 USD/cuộc; kiên nhẫn giảm dần chạy thật | Người chấm phiếu judge; simulator 3 seed | Cao |
+| C.4 Đánh giá | ≥ 40 kịch bản + customer simulator có mức kiên nhẫn giảm dần; thêm Calls-to-Close, Tool-Call Accuracy, Recall@k RAG, p50/p95, chi phí; LLM-judge có rubric, người chấm ≥ 20 mẫu | Calls-to-Close 2,18; Tool-Call Accuracy 92,5%; Recall@5 **94,9%**; chi phí 0,0136 USD / cuộc (25/11); kiên nhẫn giảm dần chạy thật | Người chấm phiếu judge; simulator 3 seed trên code hiện tại | Cao |
 | C.5 Cải tiến | Ít nhất 2 cơ chế (thêm Reflection hoặc A/B test); ≥ 3 vòng + phân tích cải tiến gây hại; chống học nhầm "hứa đại", quay lui khi chỉ số tụt | 2 cơ chế: Knowledge Gap Loop, Reflection (25/11) với bước kiểm, người duyệt, cổng quay lui; 3 vòng trên `public` + vòng 0 / 1 trên `private_v2` (26/11: 3 bài học làm TSR 85 → 80, cổng quay lui) ([báo cáo](../../eval/reports/2026-11-25/c5-reflection.md)) | Người duyệt bài học; chưa có bài học nào giúp agent tốt hơn; đo ≥ 3 lần mỗi vòng để qua dao động | Cao |
 | C.6 Sản phẩm | Copilot gợi ý câu trả lời cho nhân viên; cảnh báo khi agent sắp cam kết sai; dashboard chỉ số C.4 | Copilot + cảnh báo trước khi gửi xong 25/11 ([c6-copilot.md](c6-copilot.md)); dashboard có các số C.4 trừ judge κ | Judge κ lên dashboard (chờ người chấm phiếu) | Thấp |
 
@@ -59,17 +60,17 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 ### 2. Đóng M1 chính thức (dùng `private_v2`)
 - [ ] Nạp tiền DeepSeek (25/11 vẫn hết) để đo lại với observer khác họ agent và chạy judge
 - [x] Một lượt đo hai cấu hình, `--parallel 1`: Total p95 4,64 s; tập đã dùng, observer OpenAI ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md))
-- [~] Báo cáo đánh giá tổng để nộp: đã có bảng A.6, so baseline, 12 ca sai ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md)); còn phần trước / sau cải tiến và judge κ
+- [~] Báo cáo đánh giá tổng để nộp: [bao-cao-danh-gia.md](../../eval/bao-cao-danh-gia.md) có bảng chỉ số, baseline, trước / sau, 12 ca sai; còn số của cấu hình 28/11 (đang đo) và judge κ
 - [ ] Video demo 5–8 phút (có kịch bản 2 cuộc gọi mục C.6) + slide ≤ 15 *(để sau, chốt 25/11)*
 
 ### 3. C.4 số đo còn thiếu ([báo cáo 24/11](../../eval/reports/2026-11-24/c4-m2-metrics.md))
 - [x] Recall@k RAG: @3 89,8%, @5 94,9% (25/11, `eval/reports/rag_answers_2026-11-25/`)
 - [x] Tool-Call Accuracy: `eval/runners/tool_accuracy.py`, có trong `score.py` và dashboard; public 22/11: 91,0% vs baseline 85,2%
 - [x] Calls-to-Close: `reference_eval.py` tính, `score.py` in (1,9 cuộc / đơn trên public 22/11)
-- [~] Đồng thuận LLM-judge ↔ người: runner + phiếu 30 cặp xong (`eval/labels/judge_sample.json`); còn **người chấm phiếu** và chạy lại judge có tài liệu shop
+- [~] Đồng thuận LLM-judge ↔ người: runner + phiếu 30 cặp xong (`eval/labels/judge_sample.json`, 28/11 chấm 0/30); còn **người chấm** và chạy lại judge (file `judge.jsonl` không còn)
 - [x] Simulator kiên nhẫn giảm dần: 8 quy tắc spec BTC; baseline 24/11 có 6/11 cuộc bị trừ kiên nhẫn
 - [~] Đưa số vào báo cáo `private_v2`: RQR, TCA 92,5%, Recall@5 94,9%, p95, chi phí có ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md)); thiếu judge κ
-- [ ] Lượt simulator theo spec BTC: 3 seed cho cả hai cấu hình (24/11 mới chạy baseline 1 seed, 5 kịch bản)
+- [~] Lượt simulator theo spec BTC: 15/11 chạy 5 kịch bản × 3 seed cấu hình `full`, TSR 100/100/100 (`eval/runs/2026-11-15-m2/`), code và tập cũ; chưa chạy lại trên code hiện tại
 - [~] Lỗi thấy khi đo: J06 câu chờ xưng "mình" đã sửa; agent tự hẹn lịch (J009, J038) không tái hiện, bản sửa thử làm tệ hơn nên đã gỡ ([báo cáo 25/11](../../eval/reports/2026-11-25/c4-m2.md)); J07 đọc lại đơn thiếu thời gian giao **chưa sửa**
 - [x] Recall restricted 20% → 80%: ghi mã chunk nội bộ đã chặn ([báo cáo 25/11](../../eval/reports/2026-11-25/c4-m2.md))
 
@@ -80,7 +81,7 @@ Nguồn: cột "M2 Nâng cao" trong đề (`SUDO CODE 2026 - Đề Bài`) đối
 - [x] Luật chặn học nhầm "hứa đại" + ngưỡng quay lui khi chỉ số tụt (`reflection.py: check_lesson, tainted, gate`)
 
 ### 5. C.2 Harness
-- [~] Runner đo TTFA p95 ≥ 100 lượt: có `eval/runners/run_voice.py` (25/11), **chưa chạy** vì ASR đang chỉnh
+- [~] Runner đo TTFA p95 ≥ 100 lượt: có `eval/runners/run_voice.py` (25/11), **chưa chạy**. Số gần nhất là trung vị 2,30–2,56 s, 20 lượt ([27/11](../../eval/reports/2026-11-27-voice-latency.md)); người dùng sẽ đo lại
 - [~] Thử 2 phiên đồng thời (B.5): `run_voice --calls 2`, chưa chạy
 - [~] Khách ngắt lời (barge-in): xong code và test với ASR / TTS giả (25/11), chưa thử mic thật ([voice real-time](../bonus/01-voice-realtime.md))
 - [ ] Thử trang `/call` với mic thật (A.13, tài liệu ghi chưa chạy lần nào)

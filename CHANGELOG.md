@@ -16,6 +16,10 @@
 
 ## [Unreleased]
 
+- Guard: Jev verify is `on` (blocking) for a reply that states something risky: unbacked promise, policy number, compatibility or medical opinion; a blocked reply is regenerated once, then replaced by a fixed line and filed as a C.5 ticket. A blocked promise is replaced according to the customer's last line (ask a callback time, say goodbye, or ask what else).
+- Agent: input rules for rule-breaking, off-topic and do-not-contact turns; no policy search on greetings; exchange, repeat-order and variant checks on the order tools; a mild adult health question is asked about before a transfer.
+- Eval: `private_v2` run of 2026-11-28 with blocking verify; the observer no longer counts the customer's sentences or offers as repeated questions, and "not yet in stock" is read as out of stock.
+
 - Submission docs: `scripts/run_btc.sh` runs install, policy index, both configs and scoring in one command; README lists hardware, data initialisation and the model of every component; `.env.example` names the local ASR / TTS variables; `dataset-report.md` regenerated for 360 sessions with audio, noise, industry, quality-gate and PII figures.
 - Trace: `tool_calls[].args` carry the executed arguments (`customer_phone`, the full handoff brief); write calls the harness refused before sending are listed in `_guardrail_events`, not in `tool_calls` (BTC answers 11/2026). A handoff brief no longer sends null `channel` / `escalation_reason_detail`.
 - Eval: `run_eval.py` (and `run_samples`, `run_rag_qa`) stop with exit 5 when a probe search returns no policy documents, instead of running without RAG; `--rag none` is the explicit opt-out.

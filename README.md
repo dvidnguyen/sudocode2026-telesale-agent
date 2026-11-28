@@ -33,14 +33,32 @@ bash scripts/install.sh      # .venv, thư viện, .env, Docker, bảng bộ nh�
 pnpm --dir ui install        # web UI
 ```
 
-Điền `.env` (mỗi biến một dòng; không commit file này). Danh sách đầy đủ ở [`.env.example`](.env.example).
+`install.sh` tạo `.env` từ [`.env.example`](.env.example). Mỗi biến một dòng; không commit file này.
+
+### Chấm bài (BTC)
+
+Chỉ cần điền key; các biến còn lại giữ giá trị có sẵn trong `.env.example`.
+
+| Biến | Việc cần làm |
+|---|---|
+| `OPENAI_API_KEY` | điền |
+| `TYPESAFE_API_KEY` | điền (guard lớp 2, TypeSafe Jev) |
+| `OPENAI_BASE_URL` | chỉ khi dùng endpoint OpenAI riêng |
+| `HARNESS_RUNTIME` | giữ `config/runtime.json`: model từng vai, chế độ guard, RAG |
+| `HARNESS_POSTGRES_URI`, `QDRANT_URL` | giữ nguyên nếu chạy bằng `compose.yaml`; đổi thì ghi vào `.env`, không chỉ `export` |
+
+Muốn đổi model hoặc nhà cung cấp cho lượt chấm: sửa `config/runtime.json`. `HARNESS_PROVIDER` và `OPENAI_MODEL` không đổi model của lượt chấm. Không cần `AUTH_JWT_SECRET`, Node hay phần voice.
+
+### Phát triển và chạy web UI (đội)
 
 | Biến | Dùng cho |
 |---|---|
-| `OPENAI_API_KEY` | các vai LLM |
-| `TYPESAFE_API_KEY` | guard lớp 2 (TypeSafe Jev). Chạy web UI mà không có key thì đặt `HARNESS_JUDGE=off` |
-| `AUTH_JWT_SECRET` | web UI: `uv run --no-sync python -c "import secrets; print(secrets.token_hex(32))"` |
-| `HARNESS_PROVIDER` | `openai`, `deepseek` hoặc `vllm` cho web UI và CLI |
+| `HARNESS_PROVIDER`, `OPENAI_MODEL` / `DEEPSEEK_*` / `VLLM_*` | model của web UI và CLI (`openai`, `deepseek`, `vllm`) |
+| `AUTH_JWT_SECRET` | bắt buộc cho web UI: `uv run --no-sync python -c "import secrets; print(secrets.token_hex(32))"` |
+| `AUTH_REQUIRED` | `true` thì phải đăng nhập (`harness-user add …`) |
+| `HARNESS_JUDGE` | không có key TypeSafe thì đặt `off` |
+| `.env.voice` | cấu hình voice theo máy, `setup_voice.sh` tự ghi |
+| `GOOGLE_*`, `LANGSMITH_*`, `SIM_*` | tuỳ chọn: Calendar / Sheets, tracing, sinh dữ liệu |
 
 Khởi tạo dữ liệu và kiểm tra:
 

@@ -4,6 +4,8 @@ Tiêu chí 5 (13%): thu feedback thật, cải tiến không fine-tune model, ng
 
 Tài liệu liên quan: báo cáo chạy sạch từ đầu [2026-11-17](../../eval/reports/2026-11-17/c5-m1-eval-2026-11-17.md) (trước đó [2026-11-16](../../eval/reports/2026-11-16/c5-m1-eval-2026-11-16.md)); [nghiệp vụ raise và phân loại](c5-nghiep-vu-raise-va-phan-loai.md); [luồng hoạt động và feedback 3 tầng](c5-luong-hoat-dong-va-feedback.md) ([PDF](c5-luong-hoat-dong-va-feedback.pdf)).
 
+**Cập nhật 2026-11-28:** vòng trên `private_v2` đã chạy 26/11 (3 bài học làm TSR 85 → 80, quay lui). Chưa vòng nào chứng minh agent tốt hơn; 7 tài liệu 17/11 chưa có người duyệt lại ([báo cáo nộp mục 3](../../eval/bao-cao-danh-gia.md)).
+
 ## Cơ chế chọn và nguyên tắc
 
 - **Knowledge Gap Loop (chọn cho M1):** khách hỏi câu agent chưa trả lời đáng tin cậy → ghi candidate gắn cuộc gọi → người phụ trách kiểm nguyên nhân, nguồn, PII → chỉ khi thật sự thiếu kiến thức và có nguồn chuẩn được phép mới publish vào `knowledge/approved/` → cập nhật chỉ mục RAG → thêm regression test → đo `Round 0` → `Round 1` trên cùng tập cố định.
