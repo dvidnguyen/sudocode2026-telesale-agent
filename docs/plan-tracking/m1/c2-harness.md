@@ -1,6 +1,6 @@
 # C.2 Harness Agent: tình trạng và việc còn lại
 
-Tiêu chí 2 (22%, nặng nhất): vòng lặp harness có kiểm soát, Session Continuity (bắt buộc), bộ nhớ phân tầng, guardrail và fallback. Cập nhật 2026-11-14 (số đo mới nhất 2026-11-14 trên dev, nhãn v1.1). Thiết kế hiện tại: [../../architecture/pipeline/harness-graph.md](../../architecture/pipeline/harness-graph.md).
+Tiêu chí 2 (22%, nặng nhất): vòng lặp harness có kiểm soát, Session Continuity (bắt buộc), bộ nhớ phân tầng, guardrail và fallback. Cập nhật 2026-11-14 (số đo mới nhất 2026-11-14 trên dev, nhãn v1.1). Thiết kế hiện tại: [../../architecture/harness/harness-graph.md](../../architecture/harness/harness-graph.md).
 
 **Đã có:** graph `perceive → [retrieve] → route → turn → (tools ⇄ agent) → guard`, nhận diện khách (kể cả SĐT dùng chung), Call Brief có kiểm tra tính mới, bộ nhớ ba tầng, guard và fallback, 9 tool BTC qua MCP, router, playbook có version, stream từng câu kèm câu chờ.
 

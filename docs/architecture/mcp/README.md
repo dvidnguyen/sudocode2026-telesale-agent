@@ -31,9 +31,9 @@ Không được gì: RQR / TSR / HR không đổi. MCP là kiến trúc và đi�
 
 ## 2. Sơ đồ
 
-![MCP](mcp-architecture.svg)
+![MCP](mcp.png)
 
-Sinh lại: `python docs/architecture/mcp/diagrams.py docs/architecture/mcp`.
+Sửa sơ đồ: mở `mcp.drawio` bằng draw.io, xuất lại `mcp.png`.
 
 ## 3. `mcp-catalog` — `mcp_servers/catalog/server.py`
 

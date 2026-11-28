@@ -48,7 +48,7 @@ Cột **trước** = `eval/reports/rag_answers_2026-11-15/` (run `ragqa-20261115
 
 ## Lần chạy với guard lớp 1 mới (`eval/reports/rag_answers_2026-11-15-guard1/`, run `ragqa-20261115-181035`)
 
-Sau khi thêm 3 luật guard (`unverified`, `internal_ask`, phần trăm + "khoảng" trong `grounded`, xem `docs/architecture/pipeline/guardrail.md`), cùng code RAG như cột "sau":
+Sau khi thêm 3 luật guard (`unverified`, `internal_ask`, phần trăm + "khoảng" trong `grounded`, xem `docs/architecture/harness/guardrail.md`), cùng code RAG như cột "sau":
 
 | Chỉ số | Sau (RAG) | Guard lớp 1 |
 |---|---|---|

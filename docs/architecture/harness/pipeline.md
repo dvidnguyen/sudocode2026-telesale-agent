@@ -2,7 +2,7 @@
 
 Một cuộc gọi gồm ba lời gọi trên `CallAgent` (`app.py`): `start_call` nhận ra khách và nạp Call Brief, `respond` chạy một lượt khách, `end_call` ghi long-term memory. CLI, runner eval và gateway của web UI chỉ gọi ba hàm này.
 
-![Một cuộc gọi, toàn cảnh](pipeline-overview.svg)
+![Một cuộc gọi, toàn cảnh](../overview/harness-overview.png)
 
 ```mermaid
 flowchart TB
@@ -94,4 +94,4 @@ Chỉ ghi khi khách `known` và không `provisional`. SĐT dùng chung mà chư
 - Gọi thoại bọc hai đầu luồng này: [../voice/voicestream/README.md](../voice/voicestream/README.md)
 - Lỗi còn mở và số đo: [../../plan-tracking/m1/c2-harness.md](../../plan-tracking/m1/c2-harness.md)
 
-Sơ đồ sinh bằng `python docs/architecture/pipeline/diagrams.py docs/architecture/pipeline`.
+Sơ đồ: `../overview/harness-overview.drawio` và `harness-turn.drawio` (draw.io), xuất lại PNG cùng tên.
