@@ -139,8 +139,8 @@ Nguồn: `data/dev/*.jsonl`, `data/asr_team/manifest.jsonl`, `BTC-Data-Vong1-TEA
 
 ### 9. Tài liệu nộp BTC
 - [x] README: cài đặt, chạy, chạy theo BTC
-- [ ] Cập nhật `docs/data-simulator/dataset-report.md` (đang là bản 146 phiên, nay 308)
-- [ ] Gom "khởi tạo dữ liệu" vào README (docker, schema, index Qdrant, tải audio)
+- [x] Cập nhật `docs/data-simulator/dataset-report.md` (28/11: 360 phiên, các bảng đếm 24/11 ghi 308 là trước khi tính S313–S365; còn 17 journey chưa qua gate cứng)
+- [x] Gom "khởi tạo dữ liệu" vào `scripts/init_data.sh` + README mục 2 (28/11; chưa thử trên máy sạch)
 - [~] Dataset: `docs/data-simulator/dataset-report.md` có phân bố, hạn chế, PII; cần một trang gom cách sinh dữ liệu
 - [x] Vòng lặp harness (`pipeline/harness-graph.md`, `pipeline.md`, `guardrail.md`), danh sách tool (`mcp/README.md`)
 - [x] Thiết kế bộ nhớ: [`docs/architecture/memory/README.md`](../../architecture/memory/README.md), 9 chương (chưa có hình)

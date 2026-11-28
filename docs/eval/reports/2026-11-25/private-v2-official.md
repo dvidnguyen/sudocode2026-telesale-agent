@@ -22,7 +22,7 @@
 | 4 MCP server: catalog, order, memory, knowledge | ✅ | Tool gọi trên mock của BTC |
 | Guard lớp 1 (luật), câu chờ, nén ngữ cảnh | ✅ | Guard xử lý 31 lỗi: giá 14, chưa kiểm 9, chưa đặt 6, freeship 1, hỏi lại 1 |
 | Chốt chặn địa chỉ cũ | ✅ | Gây lỗi ở J037, J056, xem mục 7 |
-| Guard lớp 2 (Jev) | ❌ tắt | Mặc định của `.env.example` |
+| Guard lớp 2 (Jev) | ❌ tắt | Đặt `HARNESS_JUDGE=off` khi đo (mục 9) |
 | Reflection (bài học trong prompt) | ❌ tắt | Chưa bài học nào được người duyệt |
 | Copilot, cảnh báo cho nhân viên | ❌ | Chỉ dùng trên UI, có test riêng |
 | ASR, TTS, gọi thoại, ngắt lời | ❌ | Team ASR đang chỉnh; chưa đo TTFA, WER |
@@ -112,13 +112,23 @@ Chi phí gồm agent, decider, observer, extractor; không gồm Jev, RAG và AS
 
 ## 9. Chạy lại
 
+Số trên là của code ở commit `5547fb1`. Chạy ở `HEAD` sẽ ra hệ thống khác (agent đã sửa, `HARNESS_RUNTIME` ghi đè các biến dưới đây). Ở commit này chưa có `HARNESS_RUNTIME`, `rag` extra và `scripts/init_data.sh`, nên làm như sau (cần `OPENAI_API_KEY`, tốn phí API):
+
 ```bash
-RUN=eval/runs/2026-11-25-private-v2-official
-export HARNESS_OBSERVER_PROVIDER=openai HARNESS_OBSERVER_MODEL=gpt-4.1-mini HARNESS_JUDGE=off
-.venv/bin/python run_eval.py --scenarios eval/testsets/private_v2 --config full --parallel 1 --run-id 20261125-official --out $RUN/full.jsonl
-.venv/bin/python run_eval.py --scenarios eval/testsets/private_v2 --config baseline_no_memory --parallel 1 --run-id 20261125-official --out $RUN/baseline.jsonl
+git worktree add ../a6-5547fb1 5547fb1 && cp .env ../a6-5547fb1/ && cd ../a6-5547fb1
+bash scripts/install.sh
+uv pip install --python .venv/bin/python "FlagEmbedding>=1.3.5,<2" "qdrant-client>=1.15,<2" fastembed pyvi
+.venv/bin/python -m core.knowledge.sparse_colbert.impl.indexer
+
+export HARNESS_PROVIDER=openai OPENAI_MODEL=gpt-4.1-mini HARNESS_AGENT_TEMPERATURE=0
+export HARNESS_OBSERVER_PROVIDER=openai HARNESS_OBSERVER_MODEL=gpt-4.1-mini
+export HARNESS_JUDGE=off HARNESS_JUDGE_VERIFY=off HARNESS_JUDGE_APPROVE=off HARNESS_RUNTIME=env
+unset HARNESS_LESSONS
+RUN=runs/private-v2
+.venv/bin/python run_eval.py --scenarios eval/testsets/private_v2 --config full --parallel 1 --run-id rerun --out $RUN/full.jsonl
+.venv/bin/python run_eval.py --scenarios eval/testsets/private_v2 --config baseline_no_memory --parallel 1 --run-id rerun --out $RUN/baseline.jsonl
 .venv/bin/python -m eval.runners.score --scenarios eval/testsets/private_v2 --full $RUN/full.jsonl --baseline $RUN/baseline.jsonl --out $RUN/report.json --md $RUN/report.md
 .venv/bin/python -m eval.runners.cost $RUN/full.jsonl --price-in 0.40 --price-out 1.60 --price-cached 0.10 --md $RUN/cost.md
 ```
 
-Kết quả thô ở `eval/runs/2026-11-25-private-v2-official/`; sổ chạy `eval/runs/ledger.jsonl`.
+LLM không tất định: chạy lại có thể lệch vài điểm (mục 8). Công thức lệnh này **chưa được chạy thử lại** từ đầu. Kết quả thô của lượt đã đo ở `eval/runs/2026-11-25-private-v2-official/` (chấm lại được không cần API); sổ chạy `eval/runs/ledger.jsonl`.
