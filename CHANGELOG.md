@@ -16,6 +16,7 @@
 
 ## [Unreleased]
 
+- UI: public landing page at `/` (was a redirect to `/conversations`; not gated by `proxy.ts`): speaking glass orb with captions over a scroll-driven bowl glow, pinned letter-by-letter statement, dark split with a glass Call Brief, business impact from the final `private_v2` run (orders, handoffs, callbacks, LLM cost) and an estimate calculator with its assumptions stated. Code in `ui/components/landing/`, CSS in `ui/app/landing.css`; `ui/.vercelignore` for hosting the UI on Vercel.
 - Architecture docs: one folder per topic (`overview`, `harness` (was `pipeline`), `memory`, `rag`, `mcp`, `voice`), each with a README describing its draw.io diagram (`.drawio` + exported `.png`); the old SVG/JPG diagrams and their generators are removed (`identity/`, `input/` keep theirs); the root README links the diagrams.
 - Guard: Jev verify is `on` (blocking) for a reply that states something risky: unbacked promise, policy number, compatibility or medical opinion; a blocked reply is regenerated once, then replaced by a fixed line and filed as a C.5 ticket. A blocked promise is replaced according to the customer's last line (ask a callback time, say goodbye, or ask what else).
 - Agent: input rules for rule-breaking, off-topic and do-not-contact turns; no policy search on greetings; exchange, repeat-order and variant checks on the order tools; a mild adult health question is asked about before a transfer.
