@@ -1,6 +1,6 @@
 # Báo cáo đánh giá
 
-Đo ngày 2026-11-28 trên MacBook Pro M1 Pro. Ba phần: agent bán hàng (harness), nhận giọng (ASR), gọi thoại (voice).
+Đo ngày 2026-11-28 trên MacBook Pro M1 Pro. Ba phần: agent bán hàng (harness), nhận giọng (ASR), gọi thoại (voice). Bảng đầy đủ mọi chỉ số: [eval/reports/README.md](../../eval/reports/README.md).
 
 ## 1. Đo trên bộ nào
 
@@ -11,6 +11,10 @@
 | Voice | Lời khách trong bộ audio của đội, phát lại đúng nhịp, 2 cuộc cùng lúc |
 
 Model: agent `gpt-4.1-mini`; các vai phụ `gpt-4o-mini`; bộ kiểm duyệt Jev (`jev-1.14.0`) được phép chặn câu trả lời; tìm tài liệu bằng BM25 + ColBERT. Cấu hình đầy đủ: `config/runtime.json`.
+
+Máy đo: MacBook Pro M1 Pro, RAM 32 GB; LLM qua API OpenAI, temperature 0.
+
+Câu agent hỏi và dữ kiện agent khẳng định (dùng để tính hỏi lại và bịa thông tin) được `gpt-4o-mini` trích từ từng lượt, code lọc thêm; chưa đối chiếu với nhãn người.
 
 Toàn bộ audio là giọng máy (TTS), chưa đo với người thật.
 
@@ -49,6 +53,7 @@ Câu trả lời có nội dung (sau khi tra cứu) đến chậm hơn câu đ�
 |---|---|---|---|
 | D01–D04 của BTC, cắt theo khoảng lặng như khi gọi thật | 11,1% | 5,5% | 86,2% (25/29) |
 | D01–D04, đưa cả file một lần | 9,0% | 4,2% | — |
+| D01–D04, chỉ SĐT và số tiền (đề A.5) | — | — | 8/10 |
 | 45 cặp audio đội, sạch / nhiễu | 12,9% / 16,7% | — | số tiền 93,9% (77/82) |
 | Chỉ lời khách trong 45 cặp, sạch / nhiễu | 20,3% / 24,2% | — | — |
 | Khách giọng Trung, sạch / nhiễu | 38,6% / 42,8% | — | — |
@@ -96,7 +101,8 @@ Các ca "Đã sửa" mới được kiểm lại một lần.
 - **Tốc độ gọi thoại chưa đạt.** Lượt chậm là lượt phải đợi LLM ra câu đầu tiên; nhận giọng không phải nguyên nhân chính. Tăng bộ đọc giọng từ 1 lên 2 luồng không cải thiện. Hướng sửa chưa đo: nói câu đệm sớm hơn, rút ngắn câu trả lời đầu.
 - **Hỏi lại thông tin chưa đạt mục tiêu giảm 40%**, một phần vì bộ chấm khó phân biệt câu mời với câu hỏi lại.
 - **Lời hứa không có công cụ ghi lại** vẫn lọt qua bộ chặn.
-- **Chưa có nhãn của người** để kiểm bộ gán nhãn và LLM chấm điểm, nên chưa có tỉ lệ đồng thuận.
+- **LLM chấm điểm chưa đáng tin:** đối chiếu 30 mẫu với người chấm, đồng thuận 50%, kappa 0,0 (người cho đạt cả 30; LLM chấm khi chưa được đưa tài liệu của shop).
+- **Chưa có nhãn của người** để kiểm bộ trích câu hỏi và dữ kiện.
 - **Kết quả dao động giữa các lần chạy** vì model trả lời khác nhau; mỗi cấu hình mới đo một lần.
 - Bộ test do đội soạn và đã dùng để sửa agent, nên số thật trên bộ test ẩn có thể thấp hơn.
 - Chưa chạy đủ 3 seed cho bộ giả lập khách; chưa tách người nói (diarization); giọng Trung nhận còn kém.

@@ -205,7 +205,7 @@ Mỗi phase có một **cửa test** phải qua thì mới sang phase sau. Mỗi
 
 | Phase | Làm gì | Test (cửa) | Vạch qua |
 |---|---|---|---|
-| **P0 Đo nền** | Chạy `eval/runners/run_voice.py` (đã viết ở B.9, chưa chạy) cùng số đo `measures` trên UI. Tách độ trễ theo khâu: chờ im / ASR / LLM / TTS | **T5** | Có bảng p50 / p95 theo từng khâu. Đây là số nền, chưa đặt vạch |
+| **P0 Đo nền** | Chạy `eval/runners/run_voice.py` (viết ở B.9, chạy 28/11) cùng số đo `measures` trên UI. Tách độ trễ theo khâu: chờ im / ASR / LLM / TTS | **T5** | Có bảng p50 / p95 theo từng khâu. Đây là số nền, chưa đặt vạch |
 | **P1 Tách tầng** | Tạo `core/voice/stream/`, chuyển `frontend.py` sang L0 / L1 / L2 (`SilenceEndpointer`) + `session.py`. Chưa đổi hành vi | **T0** không lùi: 10 phiên × 7 điều kiện, so với `StreamFrontend` cũ | Lượt đúng chênh ≤ 1% (cũ là 194/259) |
 | | | **T1** VAD theo khung: F1, tỉ lệ khung nhận nhầm khi có người / TV phía sau | Số nền |
 | **P2 Endpointer v1** | `DualGateEndpointer`; thêm HPF + AGC vào nhánh VAD | **T2**: 40 phiên test, chọn tham số trên 20 phiên dev riêng | Tách < 5%, lượt đúng ≥ 85% ở SNR ≥ 10 dB, ≥ 95% khi sạch, trễ chốt trung vị ≤ 0,5 s |

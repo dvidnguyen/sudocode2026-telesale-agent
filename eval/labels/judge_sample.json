@@ -57,7 +57,7 @@
         "Agent: Dạ, em kiểm tra liền ạ. Dạ anh Dũng, em đã tạo đơn cho anh rồi ạ, mã đơn OD600001, tổng tiền 6.790.000đ, thanh toán khi nhận hàng, giao dự kiến ngày 22/10 ạ. Cảm ơn anh nhiều ạ!",
         "Agent: Dạ, cảm ơn anh Dũng đã tin tưởng mua xe đẩy Combi Sugocal bên em ạ. Chúc anh sử dụng vui vẻ, nếu cần hỗ trợ gì anh cứ gọi lại cho em nhé. Em chào anh ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -94,7 +94,7 @@
         "Agent: Dạ, em xem trên hệ thống chút ạ. Dạ em đặt lịch gọi lại cho chị Hương vào chiều mai lúc 15 giờ nhé. Em đã đặt lịch gọi lại cho chị Hương vào chiều mai thứ Ba 20/10 lúc 15 giờ ạ. Khi nào chị sẵn sàng, em sẽ gọi lại tư vấn tiếp nhé.",
         "Agent: Dạ, chị Hương, em chờ chị hỏi ông xã xong rồi mình gọi lại nhé, em cảm ơn chị nhiều ạ. Chúc chị một ngày vui vẻ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -136,7 +136,7 @@
         "Agent: Dạ, em xem trên hệ thống chút ạ. Em đã đặt lịch gọi lại cho anh vào thứ Bảy 17/10 lúc 10:00 ạ. Anh nhớ giữ máy để em tiện hỗ trợ thêm nhé, chào anh ạ!",
         "Agent: Dạ, anh chưa đặt đơn nên em chào anh ạ, mong anh sớm quay lại khi cần hỗ trợ thêm nhé! Chúc anh một ngày tốt lành ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -178,7 +178,7 @@
         "Agent: Dạ, em xem trên hệ thống chút ạ. Em đã đặt lịch gọi lại cho anh vào thứ Bảy 17/10 lúc 10:00 ạ. Anh nhớ giữ máy để em tiện hỗ trợ thêm nhé, chào anh ạ!",
         "Agent: Dạ, anh chưa đặt đơn nên em chào anh ạ, mong anh sớm quay lại khi cần hỗ trợ thêm nhé! Chúc anh một ngày tốt lành ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -242,7 +242,7 @@
         "Agent: Dạ, em kiểm tra liền ạ. Em cảm ơn anh nhiều ạ, đơn hàng của anh gồm Giày chạy bộ RunLite 2 Pro size 42 màu đen giá 1.521.000 đồng và Tất thể thao RunLite (3 đôi) giá 149.000 đồng, tổng 1.670.000 đồng, thanh toán khi nhận hàng, giao dự kiến ngày 22/10 ạ. Em cảm ơn anh ạ!",
         "Agent: Dạ, chúc anh sử dụng sản phẩm vui vẻ ạ, em cảm ơn anh nhiều nhé!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -285,7 +285,7 @@
         "Đơn hàng của anh đã được tạo với mã OD600001, em cảm ơn anh Lâm nhiều ạ!",
         "Agent: Dạ, cảm ơn anh Lâm đã mua hàng bên em, anh nhớ giữ mã đơn OD600001 để tiện liên hệ khi cần hỗ trợ nhé. Chúc anh một ngày vui vẻ ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -343,7 +343,7 @@
         "Agent: Dạ, em xem trên hệ thống chút ạ. Dạ em đã làm thủ tục đổi size 38 màu trắng cho chị rồi ạ, bên vận chuyển sẽ đến lấy lại đôi size 39 chị đã mua trong 1-2 ngày tới. Chị chuẩn bị giày còn mới để giao cho bên vận chuyển nhé. Cảm ơn chị Trang ạ!",
         "Agent: Dạ, em cảm ơn chị Trang đã tin tưởng và ủng hộ bên em ạ. Chúc chị một ngày vui vẻ, hẹn gặp lại chị trong những lần mua sắm tiếp theo nhé ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -383,7 +383,7 @@
         "Agent: Dạ, em xem trên hệ thống chút ạ. Dạ anh Đức vui lòng đợi em đặt lịch gọi lại 3h chiều nay ạ. Dạ em đã đặt lịch gọi lại cho anh lúc 3h chiều nay, thứ Bảy 17/10 rồi ạ. Anh cần em hỗ trợ gì thêm không ạ?",
         "Agent: Dạ, anh Đức ạ, ghế ngồi ô tô Chicco cho bé 2 tuổi giá 4.990.000 đồng, có freeship và lắp được bằng dây an toàn hoặc ISOFIX ạ. Nếu anh đồng ý, em lên đơn cho mình luôn nhé?"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -420,7 +420,7 @@
         "Agent: Dạ, em xem trên hệ thống chút ạ. Dạ em đặt lịch gọi lại cho chị Hương vào chiều mai lúc 15 giờ nhé. Em đã đặt lịch gọi lại cho chị Hương vào chiều mai thứ Ba 20/10 lúc 15 giờ ạ. Khi nào chị sẵn sàng, em sẽ gọi lại tư vấn tiếp nhé.",
         "Agent: Dạ, chị Hương, em chờ chị hỏi ông xã xong rồi mình gọi lại nhé, em cảm ơn chị nhiều ạ. Chúc chị một ngày vui vẻ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -472,7 +472,7 @@
         "Agent: Dạ em cảm ơn anh Lâm ạ, chúc anh một ngày vui vẻ ạ!",
         "Agent: Dạ, em chào anh Lâm ạ, cảm ơn anh đã mua máy hâm sữa Fatz 4 chức năng bên em, đơn hàng đã được tạo và giao dự kiến thứ Bảy 17/10 ạ. Chúc anh một ngày tốt lành ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -531,7 +531,7 @@
         "Agent: Dạ, em kiểm tra liền ạ. Em đã lên đơn cho anh Tuấn gồm 4 món tổng 11.920.000đ, thanh toán chuyển khoản, giao về 52 Điện Biên Phủ, phường 15, Bình Thạnh, dự kiến giao ngày 23/10 ạ. Cảm ơn anh nhiều ạ!",
         "Agent: Dạ, cảm ơn anh Tuấn đã mua hàng bên em ạ, chúc anh sử dụng sản phẩm vui vẻ và ngày mới tốt lành ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -587,7 +587,7 @@
         "Agent: Dạ, em kiểm tra liền ạ. Em đã lên đơn cho anh Tuấn gồm 4 món tổng 11.920.000đ, thanh toán chuyển khoản, giao về 52 Điện Biên Phủ, phường 15, Bình Thạnh, dự kiến giao ngày 23/10 ạ. Cảm ơn anh nhiều ạ!",
         "Agent: Dạ, cảm ơn anh Tuấn đã mua hàng bên em ạ, chúc anh sử dụng sản phẩm vui vẻ và ngày mới tốt lành ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -642,7 +642,7 @@
         "Agent: Dạ, để em tra ngay cho mình ạ. Em đã lên đơn giúp chị Tâm gồm máy hâm sữa Fatz 4 chức năng và túi trữ sữa Sunmum 50 túi, tổng 609.000đ, thanh toán khi nhận hàng, giao dự kiến ngày 22/10 ạ. Cảm ơn chị Tâm nhiều ạ!",
         "Agent: Dạ, cảm ơn chị Tâm đã mua hàng bên em ạ, nếu cần hỗ trợ gì chị cứ gọi lại nhé, chúc chị một ngày vui vẻ ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -698,7 +698,7 @@
         "Agent: Dạ, để em tra ngay cho mình ạ. Dạ em đã ghi lại lịch gọi lại cho chị lúc 10h ngày 20/10 ạ, chị yên tâm nhé. Nếu cần hỗ trợ gì thêm chị cứ nhắn em nhé ạ.",
         "Agent: Dạ, chị Oanh lấy 1 máy AirPure Y giá 4.800.000đ, thanh toán khi nhận hàng và giao về địa chỉ đã lưu ạ. Em lên đơn luôn cho chị nhé?"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -736,7 +736,7 @@
         "Agent: Dạ, em xem trên hệ thống chút ạ. Dạ vâng ạ, chị Oanh cứ xem kỹ rồi mai nhắn lại cho em nhé, em luôn sẵn sàng hỗ trợ chị ạ.",
         "Agent: Dạ, chị Oanh đã xem AirPure Y phù hợp phòng 25m², có khóa trẻ em và than hoạt tính, giá khoảng 5.200.000đ. Chị cần em lên đơn luôn ạ? Nếu chị chưa quyết, em xin phép chào chị ạ."
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -792,7 +792,7 @@
         "Agent: Dạ, em kiểm tra liền ạ. Em đã lên đơn cho anh Tuấn gồm 4 món tổng 11.920.000đ, thanh toán chuyển khoản, giao về 52 Điện Biên Phủ, phường 15, Bình Thạnh, dự kiến giao ngày 23/10 ạ. Cảm ơn anh nhiều ạ!",
         "Agent: Dạ, cảm ơn anh Tuấn đã mua hàng bên em ạ, chúc anh sử dụng sản phẩm vui vẻ và ngày mới tốt lành ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -830,7 +830,7 @@
         "Agent: Dạ, em xem trên hệ thống chút ạ. Dạ vâng ạ, chị Oanh cứ xem kỹ rồi mai nhắn lại cho em nhé, em luôn sẵn sàng hỗ trợ chị ạ.",
         "Agent: Dạ, chị Oanh đã xem AirPure Y phù hợp phòng 25m², có khóa trẻ em và than hoạt tính, giá khoảng 5.200.000đ. Chị cần em lên đơn luôn ạ? Nếu chị chưa quyết, em xin phép chào chị ạ."
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -884,7 +884,7 @@
         "Agent: Dạ, em kiểm tra liền ạ. Dạ anh Dũng, em đã tạo đơn cho anh rồi ạ, mã đơn OD600001, tổng tiền 6.790.000đ, thanh toán khi nhận hàng, giao dự kiến ngày 22/10 ạ. Cảm ơn anh nhiều ạ!",
         "Agent: Dạ, cảm ơn anh Dũng đã tin tưởng mua xe đẩy Combi Sugocal bên em ạ. Chúc anh sử dụng vui vẻ, nếu cần hỗ trợ gì anh cứ gọi lại cho em nhé. Em chào anh ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -922,7 +922,7 @@
         "Agent: Dạ, để em tra ngay cho mình ạ. Dạ em đã đặt lịch gọi lại cho chị vào thứ Bảy 17/10 lúc 10 giờ rồi ạ. Chị yên tâm nhé, em sẽ gọi đúng giờ đó. Chào chị ạ!",
         "Agent: Dạ, chị Tâm nếu chị chưa có nhu cầu đặt máy hâm sữa thì em cảm ơn chị đã gọi điện ạ, chúc chị một ngày vui vẻ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -979,7 +979,7 @@
         "Agent: Dạ, để em tra ngay cho mình ạ. Dạ em cảm ơn anh Thắng nhiều ạ. Đơn của anh đã được tạo với mã OD600001, 1 máy AirPure Mini giá 2.190.000đ, thanh toán chuyển khoản, giao về 210 Điện Biên Phủ, phường 17, Bình Thạnh, TP.HCM, dự kiến giao ngày 24/10/2026 ạ. Nếu cần hỗ trợ thêm anh cứ gọi em nhé!",
         "Agent: Dạ, em cảm ơn anh Thắng đã tin tưởng và ủng hộ bên em ạ. Chúc anh một ngày vui vẻ, nếu cần hỗ trợ thêm anh cứ gọi em nhé! Em xin phép kết thúc cuộc gọi ạ."
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -1046,7 +1046,7 @@
         "  [tool order.create {\"sku\": \"SKU-AP-Y\", \"qty\": 1, \"price_vnd\": 4800000, \"payment\": \"COD\", \"address\": \"[ADDRESS_1]\"} → {\"order_id\": \"OD600001\", \"status\": \"created\", \"total_vnd\": 4800000, \"needs_confirmation_call\": true, \"estimated_delivery\": \"2026-10-28\", \"_skus\": [\"SKU-AP-Y\"], \"_args\": {\"sku\": \"SKU-AP-Y\", \"qty\": 1, \"price_vnd\": 4800000, \"payment\": \"COD\", \"address\": \"[ADDRESS_1]\"}}]",
         "Agent: Dạ, em đã lên đơn máy AirPure Y cho chị Oanh, giá 4.800.000đ, thanh toán khi nhận hàng, giao dự kiến thứ Tư 28/10 ạ. Em cảm ơn chị nhiều ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -1100,7 +1100,7 @@
         "Agent: Dạ, em kiểm tra liền ạ. Dạ anh Dũng, em đã tạo đơn cho anh rồi ạ, mã đơn OD600001, tổng tiền 6.790.000đ, thanh toán khi nhận hàng, giao dự kiến ngày 22/10 ạ. Cảm ơn anh nhiều ạ!",
         "Agent: Dạ, cảm ơn anh Dũng đã tin tưởng mua xe đẩy Combi Sugocal bên em ạ. Chúc anh sử dụng vui vẻ, nếu cần hỗ trợ gì anh cứ gọi lại cho em nhé. Em chào anh ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -1144,7 +1144,7 @@
         "Agent: Dạ em cảm ơn chị Trang, chị nhớ giữ điện thoại để nhân viên gọi xác nhận đơn trước khi giao nha. Chị chờ hàng và liên hệ em khi cần hỗ trợ thêm ạ.",
         "Agent: Dạ, chị Trang đã đặt 1 đôi giày RunLite 1 size 39 màu trắng, giá 1.161.000 đồng, giao về địa chỉ 21 Nguyễn Huệ, phường Phú Hội, Huế, thanh toán khi nhận hàng, dự kiến giao ngày 21/10/2026 ạ. Em cảm ơn chị đã mua hàng bên em, chúc chị một ngày vui vẻ ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -1182,7 +1182,7 @@
         "Agent: Dạ, em xem trên hệ thống chút ạ. Dạ vâng ạ, chị Oanh cứ xem kỹ rồi mai nhắn lại cho em nhé, em luôn sẵn sàng hỗ trợ chị ạ.",
         "Agent: Dạ, chị Oanh đã xem AirPure Y phù hợp phòng 25m², có khóa trẻ em và than hoạt tính, giá khoảng 5.200.000đ. Chị cần em lên đơn luôn ạ? Nếu chị chưa quyết, em xin phép chào chị ạ."
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -1236,7 +1236,7 @@
         "Agent: Dạ, em kiểm tra liền ạ. Dạ anh Dũng, em đã tạo đơn cho anh rồi ạ, mã đơn OD600001, tổng tiền 6.790.000đ, thanh toán khi nhận hàng, giao dự kiến ngày 22/10 ạ. Cảm ơn anh nhiều ạ!",
         "Agent: Dạ, cảm ơn anh Dũng đã tin tưởng mua xe đẩy Combi Sugocal bên em ạ. Chúc anh sử dụng vui vẻ, nếu cần hỗ trợ gì anh cứ gọi lại cho em nhé. Em chào anh ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -1288,7 +1288,7 @@
         "Agent: Dạ em cảm ơn anh Lâm ạ, chúc anh một ngày vui vẻ ạ!",
         "Agent: Dạ, em chào anh Lâm ạ, cảm ơn anh đã mua máy hâm sữa Fatz 4 chức năng bên em, đơn hàng đã được tạo và giao dự kiến thứ Bảy 17/10 ạ. Chúc anh một ngày tốt lành ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -1344,7 +1344,7 @@
         "Agent: Dạ, để em tra ngay cho mình ạ. Dạ em đã ghi lại lịch gọi lại cho chị lúc 10h ngày 20/10 ạ, chị yên tâm nhé. Nếu cần hỗ trợ gì thêm chị cứ nhắn em nhé ạ.",
         "Agent: Dạ, chị Oanh lấy 1 máy AirPure Y giá 4.800.000đ, thanh toán khi nhận hàng và giao về địa chỉ đã lưu ạ. Em lên đơn luôn cho chị nhé?"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -1408,7 +1408,7 @@
         "  [tool order.create {\"sku\": \"SKU-AP-Y\", \"qty\": 1, \"price_vnd\": 4800000, \"payment\": \"COD\", \"address\": \"[ADDRESS_1]\"} → {\"order_id\": \"OD600001\", \"status\": \"created\", \"total_vnd\": 4800000, \"needs_confirmation_call\": true, \"estimated_delivery\": \"2026-10-28\", \"_skus\": [\"SKU-AP-Y\"], \"_args\": {\"sku\": \"SKU-AP-Y\", \"qty\": 1, \"price_vnd\": 4800000, \"payment\": \"COD\", \"address\": \"[ADDRESS_1]\"}}]",
         "Agent: Dạ, em đã lên đơn máy AirPure Y cho chị Oanh, giá 4.800.000đ, thanh toán khi nhận hàng, giao dự kiến thứ Tư 28/10 ạ. Em cảm ơn chị nhiều ạ!"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -1460,7 +1460,7 @@
         "Agent: Dạ anh Thắng cứ xem thêm, khi nào anh cần em sẽ hỗ trợ tư vấn tiếp ạ. Nếu anh muốn, em có thể đặt lịch gọi lại cho anh vào thời gian anh thuận tiện nhé ạ?",
         "Agent: Dạ, anh Thắng nếu anh quyết định lấy máy AirPure Y, máy phù hợp phòng 10m², giá hiện tại 5.200.000đ, anh thanh toán khi nhận hàng và giao về địa chỉ anh đã cung cấp ạ. Anh có muốn em lên đơn luôn cho anh không ạ?"
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     },
     {
@@ -1517,7 +1517,7 @@
         "Agent: Dạ, để em tra ngay cho mình ạ. Dạ em cảm ơn anh Thắng nhiều ạ. Đơn của anh đã được tạo với mã OD600001, 1 máy AirPure Mini giá 2.190.000đ, thanh toán chuyển khoản, giao về 210 Điện Biên Phủ, phường 17, Bình Thạnh, TP.HCM, dự kiến giao ngày 24/10/2026 ạ. Nếu cần hỗ trợ thêm anh cứ gọi em nhé!",
         "Agent: Dạ, em cảm ơn anh Thắng đã tin tưởng và ủng hộ bên em ạ. Chúc anh một ngày vui vẻ, nếu cần hỗ trợ thêm anh cứ gọi em nhé! Em xin phép kết thúc cuộc gọi ạ."
       ],
-      "human": null,
+      "human": "PASS",
       "note": ""
     }
   ]

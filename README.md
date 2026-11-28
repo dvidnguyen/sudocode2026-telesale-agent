@@ -8,7 +8,13 @@ Agent bán hàng qua điện thoại và chat bằng tiếng Việt, nhớ khác
 - **An toàn:** giá và khuyến mãi chỉ lấy từ tool, trả lời chính sách bám tài liệu (RAG), che thông tin cá nhân, chuyển người thật khi cần.
 - **Đánh giá và cải tiến:** chạy hệ thống và baseline không bộ nhớ trên cùng bộ test; bổ sung tài liệu và bài học qua bước duyệt.
 
-Kết quả đo harness, ASR và voice, so sánh baseline, phân tích lỗi: [docs/eval/bao-cao-danh-gia.md](docs/eval/bao-cao-danh-gia.md).
+**Kết quả đánh giá** ([eval/reports/README.md](eval/reports/README.md)):
+
+- [Harness](eval/reports/README.md#1-harness): chỉ số của agent, so với baseline không bộ nhớ, RAG.
+- [ASR](eval/reports/README.md#2-asr): WER, CER, thực thể.
+- [Voice](eval/reports/README.md#3-voice): TTFA, phiên đồng thời.
+
+Phân tích ca sai, khó khăn và cải tiến: [docs/eval/bao-cao-danh-gia.md](docs/eval/bao-cao-danh-gia.md).
 
 Mọi lệnh chạy từ thư mục gốc repo.
 
@@ -166,6 +172,7 @@ Chi phí, các tập kịch bản của đội và lỗi thường gặp: [docs/
 | Thiết kế bộ nhớ | [docs/architecture/memory/README.md](docs/architecture/memory/README.md) |
 | Danh sách tool và MCP | [docs/architecture/mcp/README.md](docs/architecture/mcp/README.md) |
 | Dataset: cách sinh, phân bố, hạn chế, thông tin cá nhân | [docs/data-simulator/dataset-report.md](docs/data-simulator/dataset-report.md) |
+| Kết quả đánh giá (harness, ASR, voice) | [eval/reports/README.md](eval/reports/README.md) |
 | Báo cáo đánh giá | [docs/eval/bao-cao-danh-gia.md](docs/eval/bao-cao-danh-gia.md) |
 | Cấu trúc repo | [docs/REPO_GUIDE.md](docs/REPO_GUIDE.md) |
 | Mục lục tài liệu, lệnh chi tiết | [docs/README.md](docs/README.md), [docs/commands.md](docs/commands.md) |

@@ -200,7 +200,7 @@ Mỗi mục ghi: vì sao cần, gợi ý cách làm, sửa ở đâu.
 - [~] **B.8 Audio nhiễu.** Bench khử noise + VAD đã xong (report 2026-11-26). ASR nghe audio gốc vì DFN3 làm méo âm. Làm tiếp theo L0 của [`phan-tang.md`](phan-tang.md).
   - Dataset M2 cần ≥ 20 % audio có nhiễu.
   - Live: kiểm VAD + ASR với tiếng đường phố / sóng yếu, ngưỡng nền ồn của `mic.ts`.
-- [~] **B.9 Runner đo TTFA p95.** Đã viết `eval/runners/run_voice.py` (2026-11-25, có `--calls 2`), **chưa chạy** vì ASR đang chỉnh. Mô tả gốc: Phát lại phần nói của khách trong bộ audio của team (cắt theo `segments.json`) qua `/voice/turn` theo đúng nhịp thời gian thật, ≥ 100 lượt, bỏ 3 lượt đầu, ghi `latency.ttfa_ms` vào trace, chấm bằng `reference_eval.py`. Đặt ở `eval/runners/run_voice.py`, số ghi vào `docs/eval/`.
+- [~] **B.9 Runner đo TTFA p95.** Đã viết `eval/runners/run_voice.py` (2026-11-25, có `--calls 2`), chạy 28/11: p95 3,63 s, chưa đạt 2,5 s. Mô tả gốc: Phát lại phần nói của khách trong bộ audio của team (cắt theo `segments.json`) qua `/voice/turn` theo đúng nhịp thời gian thật, ≥ 100 lượt, bỏ 3 lượt đầu, ghi `latency.ttfa_ms` vào trace, chấm bằng `reference_eval.py`. Đặt ở `eval/runners/run_voice.py`, số ghi vào `docs/eval/`.
 - [ ] **B.10 Voiceprint** (điểm thưởng): nhận diện khách bằng giọng khi gọi từ số lạ, tách hai người dùng chung SĐT. Nối vào `core/identity` như một nguồn evidence.
 - [ ] **B.11 Đọc lời tốt hơn.**
   - Mã KM đang bị đánh vần từng chữ ("gờ i ép tê…"): thêm cách đọc vào lexicon hoặc đọc theo tên KM.

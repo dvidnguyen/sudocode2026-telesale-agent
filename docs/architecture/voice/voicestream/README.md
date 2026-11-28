@@ -62,14 +62,14 @@ Cách đọc cột **Kết luận**:
 - **Một phần**: làm được một phần của yêu cầu.
 - **Chưa làm**: chưa có code.
 
-**Tóm tắt:** đạt 4 / 16 dòng (Call Brief, ASR M1, dataset audio, xử lý ASR rác). Chỉ tiêu chính của voice M2 là TTFA p95 ≤ 2,5 s: **chưa đo** theo cách của BTC (chưa có runner p95).
+**Tóm tắt:** đạt 4 / 16 dòng (Call Brief, ASR M1, dataset audio, xử lý ASR rác). Chỉ tiêu chính của voice M2 là TTFA p95 ≤ 2,5 s: đo 28/11: TTFA p95 3,63 s, **chưa đạt**; 68/108 lượt (63%) trong 2,5 s; 2 cuộc cùng lúc không lỗi ([báo cáo](../../../eval/bao-cao-danh-gia.md)).
 
 ### 2.1 Bắt buộc ở M2 (voice gần real-time)
 
 | # | Yêu cầu của đề | Chỉ tiêu | Hiện tại | Kết luận | Code ở đâu · việc tiếp |
 |---|---|---|---|---|---|
 | 1 | Chế độ voice gần real-time (C.2) | Khách nói, agent đáp bằng tiếng, liên tục trong một cuộc gọi | Chạy end-to-end khi gửi audio thẳng vào API. Trang `/call` chạy tới bước agent bắt máy. **Chưa thử với mic thật** | Một phần | `core/voice/`, `gateway/voice_routes.py`, `ui/app/call/` · A.13 |
-| 2 | TTFA (C.2, `DIEU-CHINH-DE.md`) | p95 ≤ 2,5 s. Tính từ lúc khách ngừng nói tới byte audio đầu tiên, đo ở backend, ≥ 100 lượt, bỏ 3 lượt đầu, ghi `latency.ttfa_ms` | Mỗi lượt đã tính `ttfa_ms` / `ttfa_content_ms` (sự kiện `done`, bảng bên phải trang `/call`). Chưa có runner chạy ≥ 100 lượt để ra p95 | Chưa đo | B.9 runner p95 · B.2–B.4 (cắt câu, ASR) · B.7 (LLM) |
+| 2 | TTFA (C.2, `DIEU-CHINH-DE.md`) | p95 ≤ 2,5 s. Tính từ lúc khách ngừng nói tới byte audio đầu tiên, đo ở backend, ≥ 100 lượt, bỏ 3 lượt đầu, ghi `latency.ttfa_ms` | Mỗi lượt đã tính `ttfa_ms` / `ttfa_content_ms` (sự kiện `done`, bảng bên phải trang `/call`). `eval/runners/run_voice.py` đo 28/11: p95 3,63 s, 108 lượt, 2 cuộc cùng lúc | Chưa đạt | B.9 runner p95 · B.2–B.4 (cắt câu, ASR) · B.7 (LLM) |
 | 3 | Call Brief (C.2) | ≤ 3 s | p95 58–71 ms ở kênh chat (`docs/eval/reports/2026-11-16/c5-m1-eval-2026-11-16.md`, `main-public-sample-2026-11-16.md`). Voice dùng cùng `start_call` | Đạt (số đo ở kênh chat) | `app.py: start_call` · không cần làm thêm |
 | 4 | Số phiên đồng thời khi demo (C.2) | ≥ 2 | Chưa thử 2 cuộc cùng lúc. Dự đoán sẽ chậm: ASR chạy một câu một lúc, TTS CPU 1 luồng | Chưa đo | B.5 |
 | 5 | Xử lý khách ngắt lời / barge-in (C.2 harness) | Khách nói khi agent đang nói → agent dừng, xử lý câu mới | Công tắc "Cho ngắt lời" (mặc định tắt, cần tai nghe): khách nói đè thì agent dừng, câu đã lưu cắt còn phần đã nghe (25/11). Chưa thử mic thật | Một phần | B.1 |

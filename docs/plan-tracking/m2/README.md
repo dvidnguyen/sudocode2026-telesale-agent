@@ -8,11 +8,11 @@ M2 làm khi M1 đã chắc ([checklist M1](../m1/README.md)). Cột "Chạy cùn
 
 | Việc | Hiện trạng | Còn thiếu | Cần gì | Chạy cùng lúc đo được | Ai |
 |---|---|---|---|---|---|
-| Chấm LLM-judge bằng người (đề: ≥ 20 mẫu) | Phiếu 30 cặp, chấm 0/30 | Người chấm; chạy lại judge vì không còn `judge.jsonl` | Judge mặc định dùng DeepSeek, ghi nhận 25/11 là hết tiền | Chấm: được. Chạy judge: không | Người, rồi Claude |
+| Chấm LLM-judge bằng người (đề: ≥ 20 mẫu) | Người chấm 30/30 (28/11); đồng thuận 50%, kappa 0,0 với lượt judge không có tài liệu shop | Chạy lại judge có tài liệu shop rồi tính lại | Judge mặc định dùng DeepSeek, ghi nhận 25/11 là hết tiền | Chạy judge: chưa | Người, rồi Claude |
 | Nhãn người cho observer (việc đội tự thêm, không thấy đề đòi) | 0/40 | Chấm; 40 mẫu so `gpt-4.1-mini` với DeepSeek, chưa có `gpt-4o-mini` | Giấu khóa `observers` khi chấm | Chấm: được | Người |
 | Simulator 3 seed | Đã chạy 15/11: 5 kịch bản × 3 seed, TSR 100/100/100 | Chạy lại trên code hiện tại | Tốn API, cần đồng ý | Không | Claude |
-| TTFA p95 ≤ 2,5 s | 27/11: trung vị 2,30–2,56 s, 20 lượt, giọng TTS, `whisper.cpp`, tắt prompt ASR. p95 chưa đo | `run_voice.py` ≥ 100 lượt | Chạy `scripts/run_voice.sh` | Không | Người dùng đo lại |
-| ≥ 2 phiên đồng thời | `run_voice.py --calls 2` có, chưa chạy | Chạy và ghi số | Như trên | Không | Người dùng đo lại |
+| TTFA p95 ≤ 2,5 s | đo 28/11: TTFA p95 3,63 s, **chưa đạt**; 68/108 lượt (63%) trong 2,5 s; 2 cuộc cùng lúc không lỗi ([báo cáo](../../eval/bao-cao-danh-gia.md)) | Giảm thời gian tới câu đầu tiên; đo lại | Chạy `scripts/run_voice.sh` + `run_voice.py` | Không | Chưa ai |
+| ≥ 2 phiên đồng thời | Xong 28/11: 2 cuộc cùng lúc, không lỗi | — | — | — | — |
 | Diarization | Có đáp án `segments.json`, chưa có model | Chọn model, viết code, đo | Model mới | Viết code: được. Chạy model: không | Chưa ai |
 | Streaming ASR | Đang nhận dạng cả câu sau khi khách dừng | Làm mới | Tốn công | Viết code: được | Chưa ai |
 | Thử mic thật, ngắt lời | Code ngắt lời xong, thử với ASR / TTS giả | Gọi thử ở `/call` | Người gọi | Không | Người |
@@ -32,7 +32,7 @@ M2 làm khi M1 đã chắc ([checklist M1](../m1/README.md)). Cột "Chạy cùn
 | C.1 Dữ liệu | ≥ 250 cuộc; audio ≥ 100 cuộc / 3 giờ; ≥ 20% audio nhiễu; ≥ 60 khách đa phiên (có khách ≥ 3 phiên); ≥ 30 khách đa kênh; 3 ngành, 3 miền; ≥ 100 SKU | Đếm ngày 24/11 (bảng ở nhóm 8): 308 cuộc; 202 cuộc audio / 3,04 giờ, giọng khách Bắc 59, Trung 77, Nam 66; 65 khách đa phiên (50 khách ≥ 3 phiên); 36 khách đa kênh; audio nhiễu 45/202 cuộc (22,3%); 40 sản phẩm / 130 SKU tính cả biến thể | Không còn (catalog giữ nguyên, không sinh thêm SKU) | Xong |
 | C.1 Voice / ASR | WER/CER ≥ 20 file, chuẩn hóa số; diarization; từ điển sửa tên sản phẩm; audio nhiễu; streaming | ASR mặc định **Whisper large-v3-turbo** + prompt theo domain (PR 54). Audio nhiễu xong (25/11). Team ASR đang chỉnh | **ASR đang chỉnh, chưa chạy eval** (chốt 25/11). Sau đó: đo lại Turbo, WER SĐT, diarization, streaming | Đợi ASR |
 | C.1 Memory | Hết hạn theo thời gian, truy vết nguồn mỗi mẩu ký ức, chống đầu độc khi khách khai sai | Xong: TTL quá hạn → xác nhận lại; nguồn từng thông tin; giá chỉ ghi từ tool; chặn lên đơn về địa chỉ cũ chưa xác nhận (25/11); ca J065, J035, J167, J168 ([báo cáo](../../eval/reports/2026-11-24/c1-memory.md)) | J035 dao động (có lần không lên đơn) | Thấp |
-| C.2 Harness | Session Continuity nâng cao: phát hiện KM hết hạn / hàng hết rồi xử lý khéo; barge-in; nén ngữ cảnh; voice gần real-time (Call Brief ≤ 3 s, TTFA p95 ≤ 2,5 s, ≥ 2 phiên đồng thời) | Xong code 25/11: ngắt lời, nén ngữ cảnh, runner TTFA và 2 phiên. Call Brief p95 0,85–1,3 s | Mic thật; chạy runner TTFA và 2 phiên; tách kết quả nhóm KM hết hạn | Trung bình |
+| C.2 Harness | Session Continuity nâng cao: phát hiện KM hết hạn / hàng hết rồi xử lý khéo; barge-in; nén ngữ cảnh; voice gần real-time (Call Brief ≤ 3 s, TTFA p95 ≤ 2,5 s, ≥ 2 phiên đồng thời) | Xong code 25/11: ngắt lời, nén ngữ cảnh, runner TTFA và 2 phiên. Call Brief p95 0,85–1,3 s | Mic thật; TTFA p95 chưa đạt (3,63 s, 28/11); tách kết quả nhóm KM hết hạn | Trung bình |
 | C.3 MCP | Thêm `mcp-order`, `mcp-knowledge`, phân quyền theo tool | Xong (4 server từ 2026-11-18); LLM chỉ thấy tool đọc của memory, tool ghi có log; docs đã khớp | Không còn | Xong |
 | C.3 A2A | Policy & Compliance Agent, QA/Evaluator Agent | Chủ ý không làm; `guard` + Jev đảm nhận vai policy | Chỉ ghi lý do khi bảo vệ | Bỏ |
 | C.4 Đánh giá | ≥ 40 kịch bản + customer simulator có mức kiên nhẫn giảm dần; thêm Calls-to-Close, Tool-Call Accuracy, Recall@k RAG, p50/p95, chi phí; LLM-judge có rubric, người chấm ≥ 20 mẫu | Calls-to-Close 2,18; Tool-Call Accuracy 92,5%; Recall@5 **94,9%**; chi phí 0,0136 USD / cuộc (25/11); kiên nhẫn giảm dần chạy thật | Người chấm phiếu judge; simulator 3 seed trên code hiện tại | Cao |
@@ -60,7 +60,7 @@ M2 làm khi M1 đã chắc ([checklist M1](../m1/README.md)). Cột "Chạy cùn
 ### 2. Đóng M1 chính thức (dùng `private_v2`)
 - [ ] Nạp tiền DeepSeek (25/11 vẫn hết) để đo lại với observer khác họ agent và chạy judge
 - [x] Một lượt đo hai cấu hình, `--parallel 1`: Total p95 4,64 s; tập đã dùng, observer OpenAI ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md))
-- [~] Báo cáo đánh giá tổng để nộp: [bao-cao-danh-gia.md](../../eval/bao-cao-danh-gia.md) có bảng chỉ số, baseline, trước / sau, 12 ca sai; còn số của cấu hình 28/11 (đang đo) và judge κ
+- [~] Báo cáo đánh giá tổng để nộp: [bao-cao-danh-gia.md](../../eval/bao-cao-danh-gia.md) có bảng chỉ số, baseline, trước / sau, 12 ca sai; có số 28/11 (số ghép); judge κ 0,0 với lượt judge không có tài liệu shop
 - [ ] Video demo 5–8 phút (có kịch bản 2 cuộc gọi mục C.6) + slide ≤ 15 *(để sau, chốt 25/11)*
 
 ### 3. C.4 số đo còn thiếu ([báo cáo 24/11](../../eval/reports/2026-11-24/c4-m2-metrics.md))
@@ -81,8 +81,8 @@ M2 làm khi M1 đã chắc ([checklist M1](../m1/README.md)). Cột "Chạy cùn
 - [x] Luật chặn học nhầm "hứa đại" + ngưỡng quay lui khi chỉ số tụt (`reflection.py: check_lesson, tainted, gate`)
 
 ### 5. C.2 Harness
-- [~] Runner đo TTFA p95 ≥ 100 lượt: có `eval/runners/run_voice.py` (25/11), **chưa chạy**. Số gần nhất là trung vị 2,30–2,56 s, 20 lượt ([27/11](../../eval/reports/2026-11-27-voice-latency.md)); người dùng sẽ đo lại
-- [~] Thử 2 phiên đồng thời (B.5): `run_voice --calls 2`, chưa chạy
+- [~] TTFA p95 ≥ 100 lượt: đo 28/11: TTFA p95 3,63 s, **chưa đạt**; 68/108 lượt (63%) trong 2,5 s; 2 cuộc cùng lúc không lỗi (`eval/runs/2026-11-28-voice-ttfa-2calls-2streams/`)
+- [x] Thử 2 phiên đồng thời (B.5): `run_voice --calls 2`, 28/11, 111 lượt không lỗi
 - [~] Khách ngắt lời (barge-in): xong code và test với ASR / TTS giả (25/11), chưa thử mic thật ([voice real-time](../bonus/01-voice-realtime.md))
 - [ ] Thử trang `/call` với mic thật (A.13, tài liệu ghi chưa chạy lần nào)
 - [x] Nén ngữ cảnh: quá 16 lượt khách thì lượt cũ thành text, bỏ kết quả tool, và được nén về khoảng 3.000 ký tự (bỏ câu xã giao trước, giữ số và quyết định; không gọi model): `core/agent/nodes.py: compress` (25/11)
