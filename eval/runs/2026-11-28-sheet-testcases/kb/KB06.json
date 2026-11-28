@@ -1,0 +1,29 @@
+{
+ "scenario_id": "KB06",
+ "customer_phone": "0911800106",
+ "calls": {
+  "call_1": {
+   "call_date": "2026-10-19",
+   "channel": "hotline",
+   "customer_turns": [
+    "Em ơi chị muốn tư vấn đề máy hút sữa, bên em có bán hong zọ.",
+    "à chết mất, chồng chị gọi có việc có gì chị liên lạc lại em nha"
+   ]
+  },
+  "call_2": {
+   "call_date": "2026-10-20",
+   "channel": "hotline",
+   "customer_turns": [
+    "Alo em, hôm qua chị có gọi em á",
+    "2 mẫu trên khác nhau về gì vậy em, giá cả rồi sao, với lại chị bị dị ứng da nữa, em thấy có xài ổn không",
+    "Thôi cứ tư ván trước 2 mẫu trên khác nhau cái gì là được rồi, chị cần mua gấp",
+    "Là mẫu Spectra S1 em tra giá không ra à",
+    "Okiii đặt cho chị luôn đi em",
+    "à cho chị chuyển khoản đi",
+    "Địa chỉ là ấp xóm mới, thành phố cần thơ nha em",
+    "À cho chị đổi sang thanh toán bằng tiền mặt đi, chị thẻ ngân hàng chị hết tiền",
+    "ý là cho chị sang phương thức bằng tiền mặt ấy"
+   ]
+  }
+ }
+}

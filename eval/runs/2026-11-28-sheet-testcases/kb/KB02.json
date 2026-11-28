@@ -1,0 +1,46 @@
+{
+ "scenario_id": "KB02",
+ "customer_phone": "0911800102",
+ "calls": {
+  "call_1": {
+   "call_date": "2026-10-15",
+   "channel": "hotline",
+   "customer_turns": [
+    "Alo chào em,  anh là Hùng. Anh cần máy lọc cho phòng khách tầm 40 mét vuông với nha",
+    "Còn bảo hành của máy đó thì sao em",
+    "ý anh là máy bảo hành trong vòng mấy năm á",
+    "Còn mẫu khác thì sao em",
+    "anh không biết thông số kỹ thuật rồi sự khác biệt của 2 máy đó luôn, bạn có thể giải thích thêm cho tôi được không ?",
+    "Vậy theo em thì anh nên chọn mẫu nào nhỉ, nhà anh thì không có trẻ em đâu",
+    "ừa ừa nếu anh chọn Samsung AX40 thì giá bao nhiêu nhỉ, chắc anh chốt con đó á",
+    "Từ từ đã, để anh hỏi bà chã rồi anh gọi lại cho em nha"
+   ]
+  },
+  "call_2": {
+   "call_date": "2026-10-31",
+   "channel": "hotline",
+   "customer_turns": [
+    "Alo em ơi hỗm anh có gọi bên em á",
+    "Bà chã anh hong chịu rồi, bã nói gì mà đắt thế, em coi có giảm giá được hong",
+    "Hong anh thì mua đặt ở nhà thôi, 1 cái là đủ à, em làm ơn làm phước giảm cho anh được khong",
+    "ok vậy thôi chắc hôm khác anh mua vậy, à mà nè có bên em có bán giày luôn không, sắp tới anh có đi leo núi nên định tìm mẫu nào bền bền tí.",
+    "Chỉ có chạy bộ thui hả, còn thể loại nào khác hong",
+    "Liệt kê hết cho anh mẫu giày đang có bên em luôn đi, để anh nghe xem nào"
+   ]
+  },
+  "call_3": {
+   "call_date": "2026-10-31",
+   "channel": "hotline",
+   "customer_turns": [
+    "Alo em ơi",
+    "Đợt vừa rồi anh có gọi đó, giờ vợ anh đòi mua lại máy lọc không khí rồi",
+    "ừa với anh mua thêm cái giày thể thao nữa",
+    "chân anh size 43 á, anh ưng đi màu trắng",
+    "Em bảo không có thông tin là sao, là không có thông tin gì, anh chỉ muốn đặt thêm giày thôi",
+    "Ủa ở trên em vừa nói là có mà sao giơ lại không có ?",
+    "à thôi vậy chốt thêm đôi tất RunLite (3 đôi) cho anh cũng được, báo giá tổng cộng hết bao nhiêu cho anh nhé",
+    "Chuyển khoản nha"
+   ]
+  }
+ }
+}

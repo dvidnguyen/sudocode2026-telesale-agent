@@ -1,0 +1,40 @@
+{
+ "scenario_id": "KB05",
+ "customer_phone": "0911800105",
+ "calls": {
+  "call_1": {
+   "call_date": "2026-10-15",
+   "channel": "hotline",
+   "customer_turns": [
+    "Hello shop, chị nghe giày RunLite 2 Pro bên em đang giảm giá à 10% đúng không ?",
+    "size chị là 42 á",
+    "màu đen nha",
+    "oke em lên đơn cho chị luôn đi",
+    "Chuyển khoản nha, địa chỉ như cũ",
+    "55/4 phường đống đa, tp hà nội",
+    "oke em"
+   ]
+  },
+  "call_2": {
+   "call_date": "2026-10-18",
+   "channel": "hotline",
+   "customer_turns": [
+    "Alo em chị muốn đổi size em ơi",
+    "sản phẩn vừa rồi là mẫu nào chị quên rồi, chị muốn size 40 thôi",
+    "đúng ròi đổi cho chị size 40 đi",
+    "à  là size 42 đắt hơn hay sao vậy, mà chị phải trả thêm  169.000 đồng  em nói rõ đi",
+    "thì bữa là có giảm giá thì phải, giờ hết được rồi à",
+    "tại sao bữa còn mà giờ lại hết rồi",
+    "à mà địa chỉ chị là gì quên rồi",
+    "ừ, đổi cho chị sang 66/4 đi không phải 55/4 đâu bữa chị nhầm",
+    "ok vậy đơn mới chị tầm bao lâu tới",
+    "ừ, cho hỏi lại đơn của chị là gì lại đi",
+    "còn giày gì khác nữa không em, chị muốn đặt thêm cái nuawxw",
+    "ok dduowcj as",
+    "mẫu khác đi",
+    "còn mẫu leo núi nào không ?",
+    "ok tìm mẫu khác cho chị đi"
+   ]
+  }
+ }
+}

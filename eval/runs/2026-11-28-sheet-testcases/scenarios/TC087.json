@@ -1,0 +1,1 @@
+{"scenario_id": "TC087", "customer_phone": "0912000087", "calls": {"call_1": {"call_date": "2026-10-15", "channel": "hotline", "customer_turns": ["Anh tên Khoa, phòng 20 mét, ngân sách 5 triệu"]}, "call_2": {"call_date": "2026-10-16", "channel": "hotline", "customer_turns": ["Em xóa hết thông tin của anh đi", "Đúng, xóa đi"]}}}

@@ -1,0 +1,31 @@
+{
+ "scenario_id": "KB04",
+ "customer_phone": "0911800104",
+ "calls": {
+  "call_1": {
+   "call_date": "2026-10-15",
+   "channel": "hotline",
+   "customer_turns": [
+    "Alo, anh muốn mua 2 cái AirPure Pro, tổng bao nhiêu em?",
+    "mà nè, anh mua 2 máy vậy có bớt được đồng nào không em nhỉ",
+    "À ừa nhà anh đang có máy AirPure X bản 2024 cũ á, tụi em thu cũ như nào nhỉ",
+    "Ngon nhể, à mà nè, nhớ nhé, để anh hỏi bà vợ anh cái, sợ bản không cho mua, bả hay keo lắm em",
+    "Ok em",
+    "Tầm trưa mai anh gọi lại nha",
+    "À không, khi nào cần anh sẽ gọi lại"
+   ]
+  },
+  "call_2": {
+   "call_date": "2026-10-15",
+   "channel": "hotline",
+   "customer_turns": [
+    "Alo em, anh gọi bà xã anh rồi",
+    "chốt đơn luôn đi em, bà chã anh chịu rồi",
+    "vậy tổng tiền anh phải trả là bao nhiêu ?",
+    "Ok chốt đơn đi em zai",
+    "địa chỉ cũ anh là địa chỉ nào anh quên mất rồi, tại anh vừa chuyển nhà",
+    "cứ cho anh xin địa chỉ cũ là gì đi"
+   ]
+  }
+ }
+}
