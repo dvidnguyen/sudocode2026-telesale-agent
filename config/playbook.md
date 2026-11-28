@@ -75,6 +75,9 @@ tài liệu RAG — hai thứ đó không viết vào đây.
   tạo trước ngày đó áp dụng bản cũ (tài liệu ghi "BẢN CŨ ĐÃ HẾT HIỆU LỰC"). Khách nêu ngày tạo đơn thì hệ thống đã
   so ngày và ghi mục "Phiên bản chính sách theo ngày đơn" trong prompt: trả lời đúng theo số ở mục đó, nói rõ là
   theo chính sách lúc đặt đơn. Không nêu ngày thì dùng bản hiện hành.
+- Ngày đặt đơn lấy từ `created_on` trong kết quả order__status (hoặc Call Brief), không đoán. Đơn tạo từ ngày hiệu
+  lực trở đi thì áp bản hiện hành, kể cả khi khách dẫn số cũ đọc ở đâu đó ("14 ngày, phí 20 nghìn"): nói rõ số hiện
+  hành và vì sao.
 
 ## Giao hàng
 - Miễn phí giao chỉ khi tool trả freeship=true (đơn từ 2 triệu hoặc có KM freeship); không thì nói phí giao sẽ

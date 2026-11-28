@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Annotated, Literal
 
 import re
@@ -69,6 +69,9 @@ def in_memory_client() -> MCPClient:
 # nay" (folded alone, "sáng" is also "sang" and "tối" is "tôi").
 HOUR_RX = re.compile(CLOCK + r"|\b(mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|muoi mot|muoi hai) gio\b|"
                      r"\b(sang|trua|chieu|toi) (mai|nay)\b|\b(goi|nhan) (luon|ngay)\b|\bbay gio\b|\bgio em goi\b")  # or "now"
+# A day named by the customer ("mai", "thứ 6", "ngày 20", "20/10", "tuần sau", "chủ nhật"...); folded text.
+DAY_REF_RX = re.compile(r"\bmai\b|\bmot\b|\bkia\b|\bthu (2|3|4|5|6|7|hai|ba|tu|nam|sau|bay)\b|chu nhat|\bcn\b|\bngay\b|"
+                        r"\d{1,2}/\d{1,2}|\btuan\b|hom (sau|khac|kia)|\bbua\b")
 DAY_PART_RX = re.compile(r"\b(sáng|trưa|chiều(?! (?:cao|dài|rộng|sâu))|tối(?! (?:đa|thiểu))|đêm|khuya|giờ hành chính)\b")
 TIME_TURNS = 3  # customer turns a said time stays valid for
 
@@ -613,7 +616,9 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         basket_skus: Annotated[list[str] | None, "Các SKU KHÁC trong cùng đơn, không gồm `sku`"] = None,
     ) -> str:
         """Giá cuối 1 đơn vị sau khuyến mãi còn hiệu lực tại ngày cuộc gọi (chọn KM có lợi nhất).
-        Phải gọi tool này trước khi báo giá hoặc tạo đơn. `sku` lấy từ catalog__search theo tên khách nói."""
+        Phải gọi tool này trước khi báo giá hoặc tạo đơn. `sku` lấy từ catalog__search theo tên khách nói.
+        `expired_promos` = chương trình của mẫu này đã hết hạn: khách nhắc KM thấy ở đâu đó hoặc hỏi giảm thêm thì nói
+        rõ chương trình đó đã hết hạn, rồi báo KM đang áp dụng."""
         resolved = await _resolve_sku(sku)
         if not resolved:
             return dump({"error": "unknown_sku", "detail": UNKNOWN_SKU})
@@ -629,6 +634,9 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
             quote = {**quote, "discontinued": True, "successor_sku": attrs.get("successor_sku"),
                      "note": "Mẫu NGỪNG BÁN, không lên đơn được: không báo giá này như giá bán; báo khách mẫu đã ngừng "
                              "và tra pricing__get_quote cho successor_sku."}
+        if quote.get("expired_promos") and not quote.get("error") and not quote.get("note"):
+            quote = {**quote, "note": "Chương trình " + ", ".join(quote["expired_promos"]) + " của mẫu này ĐÃ HẾT HẠN: khách "
+                     "nhắc KM thấy ở đâu đó hoặc hỏi giảm thêm thì nói rõ chương trình đó đã hết hạn, rồi báo KM đang áp dụng."}
         return dump(quote, runtime)
 
     @tool("pricing__quote_order")
@@ -638,9 +646,10 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         phone_ref: Annotated[str | None, PHONE_REF] = None,
         address: Annotated[str | None, "Địa chỉ giao (xét KM theo vùng), dạng [ADDRESS_n] nếu đã có"] = None,
     ) -> str:
-        """Giá TỪNG MÁY của một đơn nhiều dòng tại ngày cuộc gọi. Bắt buộc dùng thay pricing__get_quote khi đơn có
-        từ 2 máy lọc không khí trở lên: chỉ một máy (rẻ nhất) được giảm 50% (AIR-2ND-50), mỗi máy tối đa một KM.
-        Trả `units` (giá từng máy), `total_vnd`; giá mỗi máy dùng cho order__create(lines=...)."""
+        """Giá từng món và TỔNG của một đơn nhiều dòng tại ngày cuộc gọi. Dùng mỗi khi khách hỏi tổng tiền hay đặt
+        từ 2 món trở lên (bất kỳ loại hàng): đọc đúng `total_vnd`, KHÔNG tự cộng giá. Bắt buộc khi đơn có từ 2 máy lọc
+        không khí: chỉ một máy (rẻ nhất) được giảm 50% (AIR-2ND-50), mỗi máy tối đa một KM.
+        Trả `units` (giá từng món), `total_vnd`; giá mỗi món dùng cho order__create(lines=...)."""
         return await call(
             "pricing__quote_order", runtime, lines=[{"sku": _sku(ln.sku), "qty": ln.qty} for ln in lines],
             on=on_of(runtime), customer_phone=phone_of(runtime, phone_ref), address=pii.restore(address, vault_of(runtime)),
@@ -788,8 +797,9 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         new_variant_sku: Annotated[str | None, "variant_sku mới, bắt buộc khi đổi size/sản phẩm"] = None,
         reason: Annotated[str | None, "Lý do"] = None,
     ) -> str:
-        """Đổi size/sản phẩm, trả hàng hoặc sửa địa chỉ theo chính sách DT-03/DT-07; gọi khi khách đã yêu cầu đúng việc
-        đó. Chưa gọi thì không nói "em đã / đang làm thủ tục". Kết quả, nói đúng nghĩa từng field:
+        """Đổi size/sản phẩm, trả hàng hoặc sửa địa chỉ theo chính sách DT-03/DT-07 cho một đơn ĐÃ CÓ mã (`order_id` từ
+        order__status hoặc Call Brief); gọi khi khách đã yêu cầu đúng việc đó. Khách xác nhận đơn em vừa đọc lại mà
+        chưa có mã đơn là đơn mới: gọi order__create, không gọi tool này. Chưa gọi thì không nói "em đã / đang làm thủ tục". Kết quả, nói đúng nghĩa từng field:
         `fee_vnd` = phí đổi khách trả (lần đổi đầu 0đ); `extra_payment_vnd` = khách trả thêm phần chênh giá (>0 thì
         KHÔNG nói "không phát sinh phí"); `refund_vnd` = tiền shop hoàn; `refund_days` = thời gian HOÀN TIỀN, không
         phải thời gian đổi hay giao lại hàng; `status` pickup_scheduled = shop sẽ đến lấy hàng."""
@@ -813,7 +823,8 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         hoặc buổi (kể cả câu ngắn "10h sáng mai nha"), một lần cho mỗi thời điểm. KHÔNG gọi khi khách nói chính
         khách sẽ gọi lại (hỏi trước có cần em đặt lịch không), hoặc mới nêu ngày mà chưa có giờ (hỏi giờ, không tự
         điền giờ). Lịch chỉ tồn tại khi tool trả `callback_id`: chưa gọi thì không nói "đã đặt / đã ghi lịch".
-        Khách nói khoảng giờ ("3-5h chiều") thì đặt mốc đầu. Nếu rơi vào ngày nghỉ/ngoài giờ, lịch bị dời
+        Khách nói khoảng giờ ("3-5h chiều") thì đặt mốc đầu. Khách nêu buổi / giờ mà không nêu ngày ("tối sau 7h",
+        "8h tối", "chiều nay") là HÔM NAY; chỉ sang ngày khác khi khách nói "mai", một thứ hay một ngày. Nếu rơi vào ngày nghỉ/ngoài giờ, lịch bị dời
         (`moved_from`) và phải báo khách thời điểm mới. Lỗi `slot_busy`: khung đó đã kín lịch, CHƯA đặt; báo khách và
         hỏi khách chọn một giờ trong `free`, khách chọn giờ nào thì gọi lại với giờ đó (khách vẫn muốn giờ cũ thì
         gọi lại đúng giờ cũ)."""
@@ -828,12 +839,22 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         # Outside opening hours the mock shifts BACKWARDS to 08:00 the same day, which loses a request made for the
         # evening (J093). Move it to the nearest workable slot ourselves: before opening → same day at opening; after
         # closing → next day at opening (Sunday opens 09:00, LN-01); keep the requested time as `moved_from`.
-        requested = callback_at
+        requested, same_day = callback_at, None
         try:
             at = datetime.fromisoformat(callback_at)
         except ValueError:
             at = None
         if at is not None:
+            # Safety net (J049): the customer named only an hour / part of the day ("tối sau 7h") = today, but the model
+            # booked a later day. Keep the hour, use the call date.
+            said = [m.text for m in runtime.state.get("messages", []) if isinstance(m, HumanMessage)]
+            last = said[-1] if said else ""
+            on = date.fromisoformat(on_of(runtime)) if on_of(runtime) else None
+            if on and last and last != CLOSING_CUE and at.date() > on and not DAY_REF_RX.search(fold(last)) \
+                    and (HOUR_RX.search(fold(last)) or DAY_PART_RX.search(unicodedata.normalize("NFC", last).lower())):
+                at = at.replace(year=on.year, month=on.month, day=on.day)
+                callback_at = requested = at.isoformat(timespec="minutes")
+                same_day = callback_at
             opens = 9 if at.weekday() == 6 else 8
             if at.hour < opens:
                 callback_at = at.replace(hour=opens, minute=0).isoformat(timespec="minutes")
@@ -851,11 +872,14 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
             callbacks.booked(result["callback_id"], replaces=booked[-1] if booked else None)
         if isinstance(result, dict) and result.get("callback_id"):
             result = {**result, "say": callback_say(result)}
+            if same_day:  # the call actually sent (trace shows it, like order__create `_args`)
+                result["_args"] = {"callback_at": same_day, **({"note": note} if note else {})}
         return dump(result, runtime)
 
     @tool("handoff__transfer")
     async def handoff_transfer(brief: HandoffBrief, runtime: ToolRuntime[CallContext, CallState]) -> str:
-        """Chuyển máy cho người thật kèm brief. Chỉ khi y tế / khiếu nại nặng / khách đòi gặp người."""
+        """Chuyển máy cho người thật kèm brief. Chỉ khi y tế / khiếu nại nặng / khách đòi gặp người. Khách chỉ hỏi
+        em là người hay máy thì chưa phải đòi gặp người: nói em là trợ lý AI, hỏi khách có muốn gặp nhân viên (PB-07)."""
         # One transfer per call: a second one is answered with the first ticket (the model looped on it).
         done = [r for _t, name, _a, r in tool_calls(runtime.state.get("messages", []))
                 if name == "handoff__transfer" and r.get("ticket_id")]

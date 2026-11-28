@@ -190,3 +190,38 @@ async def test_reset_wipes_memory_and_deletion_request(pool):
 
     assert await memory.reset(["NEW-1"], phone="0911111111") == {"facts": 1, "calls": 0}
     assert await memory.new_customer_id("0911111111") is None  # first-time caller again
+
+def test_size_and_color_keep_one_value():
+    """A list such as "M, L" (customer moved between sizes) is not one choice, so it is not written (J051)."""
+    from core.memory.consolidate import VALID
+
+    assert VALID["size"]("L") and VALID["color"]("be")
+    assert not VALID["size"]("M, L") and not VALID["color"]("đen, be") and not VALID["color"]("đen hoặc be")
+
+
+def test_accessory_quote_is_not_the_advised_product():
+    """J047: the customer asked what a replacement core costs; the machine stays the product being considered."""
+    from core.memory import variants
+
+    assert variants.is_accessory("SKU-WF-CORE") and variants.is_accessory("SKU-AP-FLT-X")
+    assert not variants.is_accessory("SKU-WF-RO10") and not variants.is_accessory("SKU-AP-X")
+
+
+def test_quote_order_lines_are_quoted_products():
+    """J062: a multi-item total (pricing__quote_order) is remembered like single quotes, so the next call knows
+    which products were chosen."""
+    import json
+
+    from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+
+    from core.memory.consolidate import quoted, tool_events
+
+    result = {"units": [{"sku": "SKU-MB-PUMP2", "list_price_vnd": 5990000, "final_price_vnd": 5990000, "applied_promos": []},
+                        {"sku": "SKU-MB-STER", "list_price_vnd": 1890000, "final_price_vnd": 1890000, "applied_promos": []}],
+              "total_vnd": 7880000}
+    msgs = [HumanMessage("tính tổng 2 món"),
+            AIMessage("", tool_calls=[{"name": "pricing__quote_order", "args": {}, "id": "t1"}]),
+            ToolMessage(json.dumps(result), tool_call_id="t1", name="pricing__quote_order")]
+    events = tool_events(msgs, "2026-10-15")
+    assert [e.payload["sku"] for e in events if e.type == "product_advised"] == ["SKU-MB-PUMP2", "SKU-MB-STER"]
+    assert {q["sku"] for q in quoted(msgs)} == {"SKU-MB-PUMP2", "SKU-MB-STER"}

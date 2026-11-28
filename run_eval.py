@@ -97,6 +97,12 @@ async def amain(args: argparse.Namespace) -> int:
         log(f"!! no scenario in {args.scenarios}")
         return 2
     run_id = args.run_id or time.strftime("%Y%m%d-%H%M%S")
+    from eval.runners.run_scenarios import stored_runtime  # noqa: E402
+
+    if (runtime := stored_runtime()) is not None:  # HARNESS_RUNTIME=db: the gateway's saved config, mirrored to env
+        log(f"== runtime={os.environ.get('HARNESS_RUNTIME')} roles={ {k: f'{v.provider}/{v.model}' for k, v in runtime.roles.items()} } "
+            f"judge verify={runtime.judge.verify} approve={runtime.judge.approve} rag={runtime.switches.rag} "
+            f"filler={runtime.switches.filler}")
     log(f"== run_id={run_id} config={args.config} scenarios={len(scenarios)} rag={args.rag} model={model_label()} "
         f"observer={observer_label()} out={args.out}")
     if observer_is_agent():

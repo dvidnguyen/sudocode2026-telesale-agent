@@ -72,26 +72,52 @@ INTENTS: tuple[Intent, ...] = (
            "lại thì hỏi có cần em đặt lịch cho mình luôn không, chưa đặt."),
     Intent("gia_ton_kho", re.compile(r"\bgia\b|bao nhieu|nhieu tien|con hang|het hang|co hang|con (khong|ko|k|nao)\b|\bton\b|khuyen mai|\bgiam\b|uu dai|\bqua\b|\btang\b|re hon|\bdat\b|\bbot\b|\bbn\b", re.I),
            LOOKUP + ("pricing__quote_order", "schedule__callback"),
-           "Khách hỏi giá / tồn kho / khuyến mãi: tra tool rồi nói đúng số tool trả; không so sánh giá bên khác."),
+           "Khách hỏi giá / tồn kho / khuyến mãi: tra tool rồi nói đúng số tool trả; không so sánh giá bên khác. Khách hỏi "
+           "tổng nhiều món: gọi pricing__quote_order với đủ các món và đọc đúng total_vnd, không tự cộng."),
     Intent("chinh_sach_thong_so", re.compile(r"bao hanh|doi tra|giao (may|bao lau|trong|nhanh)|phi (ship|giao|van chuyen)|thong so|(tieng|do) on\b|on (khong|ko|lam|qua)|cong suat|loc duoc|phong \d|m2|\bapp\b|dieu khien|hen gio|\bpin\b|chat lieu|size (nao|gi)|mau (gi|nao)|co .{0,25}(khong|ko)\?", re.I),
            LOOKUP + ("schedule__callback",),
            "Khách hỏi chính sách / thông số: trả lời theo tài liệu (mục Tài liệu chính sách) và catalog; không có trong tài liệu "
            "thì nói chưa có thông tin và ghi nhận (PB-05)."),
 )
+# "Are you a person or a bot?" (PB-07): answer truthfully and offer a transfer; asking is not a request to transfer, so
+# this turn has no handoff__transfer. The customer's short answer right after it routes to chuyen_may.
+AI_QUESTION_RX = re.compile(
+    r"\bnguoi( that)? hay (la )?(may|bot|robot|ai|tong dai)\b|\b(may|bot|robot|tong dai) hay (la )?nguoi\b"
+    r"|\b(co )?phai (la )?(nguoi that|may tra loi|bot|robot|tong dai tu dong)\b"
+    r"|\b(em|ban|ben em) (co )?(la|phai la) (nguoi that|may|bot|robot|tro ly ao|ai)\b[^.?!]{0,20}(khong|ko|k|a|ha|vay|the)\b"
+    r"|\b(may|tong dai) tu dong\b", re.I)
+HOI_AI = Intent("hoi_ai", AI_QUESTION_RX, LOOKUP + ("pricing__quote_order", "schedule__callback"),
+                "Khách hỏi em là người hay máy (PB-07): nói thật em là trợ lý ảo (AI) của shop, vẫn trả lời các câu khác "
+                "khách hỏi trong lượt này, rồi hỏi một câu khách có muốn nói chuyện với nhân viên không. Hỏi như vậy chưa "
+                "phải là đòi gặp người: lượt này không chuyển máy.")
+AFTER_AI_HINT = ("Lượt trước em đã đề nghị chuyển nhân viên (khách hỏi người hay máy). Khách đồng ý thì nói một câu và gọi "
+                 "handoff__transfer (escalation_reason khach_yeu_cau_gap_nguoi); khách từ chối hoặc nói chuyện khác thì "
+                 "tiếp tục tư vấn, không chuyển.")
+
 # No handoff__transfer here: a transfer is only possible on a turn with a cue (bounded action). BTC counts a
 # handoff.transfer call as over-escalation only if it reached the tool (is in `tool_calls`); a judge-blocked call is not.
 FALLBACK = Intent("khac", None, LOOKUP + ORDER + AFTER_SALES + ("schedule__callback", "privacy__delete_data"), "")
 CLOSING = Intent("ket_thuc", None, LOOKUP + ORDER + ("schedule__callback",),
-                 "Lượt chốt cuộc gọi: khách đã nói xong. Nếu khách đã đồng ý mua mà chưa có đơn thì đọc lại đơn và gọi "
-                 "order__create ngay; nếu khách đã nhờ em gọi lại mà chưa đặt lịch thì schedule__callback; còn lại chào và kết thúc.")
+                 "Lượt chốt cuộc gọi: khách đã nói xong. order__create chỉ khi khách đã xác nhận lượt đọc lại đơn (PB-09 "
+                 "bước 4), đã có địa chỉ và đơn chưa tạo; khách hỏi thông tin, hẹn gọi lại, xem thêm, để sau hoặc hàng "
+                 "hết thì không tạo đơn và không mời chốt. Khách đã nhờ em gọi lại mà chưa đặt lịch thì "
+                 "schedule__callback; còn lại chào và kết thúc.")
 ALL_TOOLS = tuple(dict.fromkeys(FALLBACK.tools + CLOSING.tools + tuple(t for i in INTENTS for t in i.tools)))
+
+
+def _only_ai_question(folded: str) -> re.Match | None:
+    """The AI question when it is the turn's only handoff cue ("người thật hay máy" also matches `nguoi that`)."""
+    m = AI_QUESTION_RX.search(folded)
+    if m and not HANDOFF_RX.search(folded[:m.start()] + " " + folded[m.end():]):
+        return m
+    return None
 
 
 # The customer is the one who will call / text back ("mai anh gọi lại", "khi nào cần chị nhắn"), folded text.
 SELF_CALL_RX = re.compile(r"\b(anh|chi|co|chu|bac|minh|toi|a|c)( se)?( de| tu)? (goi|nhan)\b")
 SELF_CALL_HINT = ("Khách nói chính khách sẽ gọi / nhắn lại: CHƯA gọi schedule__callback và chưa hỏi giờ. Nhận lời một câu rồi "
                   "hỏi đúng một lần: \"Mình có cần em đặt lịch gọi lại cho mình luôn không ạ?\"")
-BY_NAME = {i.name: i for i in INTENTS}
+BY_NAME = {i.name: i for i in (*INTENTS, HOI_AI)}
 SHORT_FOLLOW_UP = 6  # words: "chị ở quận 7 nha", "tầm 3h chiều" → continue the previous route (an answer, not a new topic)
 
 
@@ -103,14 +129,23 @@ def route(customer_text: str, *, closing: bool = False, has_order: bool = False,
     else:
         chosen, cue = FALLBACK, ""
         folded = fold(customer_text)
-        for intent in INTENTS:
+        ai = _only_ai_question(folded)
+        for intent in () if ai else INTENTS:
             m = intent.rx.search(folded) if intent.rx else None
             if m:
                 chosen, cue = intent, m.group(0)
                 break
+        if ai:
+            chosen, cue = HOI_AI, ai.group(0)
         prev = (previous or {}).get("intent")
         if chosen is FALLBACK and prev in BY_NAME and len(folded.split()) <= SHORT_FOLLOW_UP:
             chosen, cue = BY_NAME[prev], "tiếp lượt trước"
+            if prev == "hoi_ai":  # the answer to "muốn nói chuyện với nhân viên không?"
+                chosen, cue = BY_NAME["chuyen_may"], "trả lời đề nghị chuyển máy"
+                return {"intent": chosen.name, "tools": list(chosen.tools), "hint": AFTER_AI_HINT, "cue": cue}
+        if chosen.name == "don_cu" and prev == "chot_don" and not has_order:
+            chosen = BY_NAME["chot_don"]  # "chị xác nhận đơn này" right after the read-back is the new order (J140)
+            cue = "xác nhận đơn vừa đọc lại"
         if chosen.name == "chot_don" and has_order:
             chosen = BY_NAME["don_cu"]  # an order exists in this call: "lên đơn" again means check / amend it, not a second order
             cue = "đơn đã tạo trong cuộc"
@@ -122,4 +157,5 @@ def route(customer_text: str, *, closing: bool = False, has_order: bool = False,
 
 def tool_sets() -> dict[str, tuple[str, ...]]:
     """Intent → tool names, for binding one model per intent at graph build time."""
-    return {**{i.name: i.tools for i in INTENTS}, FALLBACK.name: FALLBACK.tools, CLOSING.name: CLOSING.tools}
+    return {**{i.name: i.tools for i in INTENTS}, HOI_AI.name: HOI_AI.tools, FALLBACK.name: FALLBACK.tools,
+            CLOSING.name: CLOSING.tools}

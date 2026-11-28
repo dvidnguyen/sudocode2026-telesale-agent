@@ -1,0 +1,408 @@
+diff --git a/config/playbook.md b/config/playbook.md
+index a434ac0..16edfa3 100644
+--- a/config/playbook.md
++++ b/config/playbook.md
+@@ -75,6 +75,9 @@ tài liệu RAG — hai thứ đó không viết vào đây.
+   tạo trước ngày đó áp dụng bản cũ (tài liệu ghi "BẢN CŨ ĐÃ HẾT HIỆU LỰC"). Khách nêu ngày tạo đơn thì hệ thống đã
+   so ngày và ghi mục "Phiên bản chính sách theo ngày đơn" trong prompt: trả lời đúng theo số ở mục đó, nói rõ là
+   theo chính sách lúc đặt đơn. Không nêu ngày thì dùng bản hiện hành.
++- Ngày đặt đơn lấy từ `created_on` trong kết quả order__status (hoặc Call Brief), không đoán. Đơn tạo từ ngày hiệu
++  lực trở đi thì áp bản hiện hành, kể cả khi khách dẫn số cũ đọc ở đâu đó ("14 ngày, phí 20 nghìn"): nói rõ số hiện
++  hành và vì sao.
+ 
+ ## Giao hàng
+ - Miễn phí giao chỉ khi tool trả freeship=true (đơn từ 2 triệu hoặc có KM freeship); không thì nói phí giao sẽ
+diff --git a/core/agent/prompts.py b/core/agent/prompts.py
+index 2f69ec9..eda7d6b 100644
+--- a/core/agent/prompts.py
++++ b/core/agent/prompts.py
+@@ -8,7 +8,7 @@ from pathlib import Path
+ 
+ from config.env import optional_env
+ 
+-from datetime import date
++from datetime import date, timedelta
+ 
+ from core.identity.model import Customer
+ 
+@@ -144,19 +144,32 @@ def filler_topic(text: str, tool: str | None = None) -> str:
+ 
+ # The closing turn (BTC 11/2026): after the customer's last line the runner sends one empty customer turn so the
+ # agent can read the order back and create it. The model sees this cue in place of the empty text.
+-CLOSING_CUE = ("[Hệ thống: khách đã nói xong và đang chờ. Nếu khách đã đồng ý mua mà chưa có đơn thì đọc lại đơn "
+-               "và gọi order__create ngay; nếu không thì chào và kết thúc cuộc gọi.]")
++CLOSING_CUE = ("[Hệ thống: khách đã nói xong và không nói thêm. Chỉ gọi order__create nếu trong cuộc này khách đã xác "
++               "nhận lượt đọc lại đơn (hoặc bảo lên đơn sau khi đơn đã được đọc lại), đã có địa chỉ và đơn chưa tạo. "
++               "Khách chỉ hỏi thông tin, hẹn gọi lại, muốn xem thêm, để sau, không lên đơn, hoặc hàng hết: không tạo "
++               "đơn, không đọc lại đơn, không mời chốt; chào và kết thúc cuộc gọi.]")
+ 
+ WEEKDAYS = ("Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật")
+ 
+ 
++def _week(start: date, today: date) -> str:
++    """'Thứ Hai 26/10 · Thứ Ba 27/10 …' for the Monday-start week of `start` (today marked)."""
++    days = (start + timedelta(days=i) for i in range(7))
++    return " · ".join(f"{WEEKDAYS[d.weekday()]} {d:%d/%m}" + (" (hôm nay)" if d == today else "") for d in days)
++
++
+ def call_block(on: str | None) -> str:
+-    """Call date with weekday, so relative times ("chiều mai", "thứ 7 này") become ISO dates."""
++    """Call date with weekday and a two-week calendar, so relative times ("chiều mai", "thứ Hai tuần sau") are
++    looked up, not computed; plus the switchboard hours (LN-01)."""
+     if not on:
+         return ""
+     day = date.fromisoformat(on)
++    monday = day - timedelta(days=day.weekday())
+     return (f"## Cuộc gọi\n- Hôm nay: {WEEKDAYS[day.weekday()]}, {day:%d/%m/%Y} ({on}). Quy đổi thời gian khách nói "
+-            "(\"chiều mai\", \"thứ 7 này\") theo ngày này khi hẹn gọi lại hoặc báo ngày giao.")
++            "(\"chiều mai\", \"thứ 7 này\", \"thứ Hai tuần sau\") bằng cách tra lịch dưới, không tự cộng ngày.\n"
++            f"- Tuần này: {_week(monday, day)}\n- Tuần sau: {_week(monday + timedelta(days=7), day)}\n"
++            "- Giờ tổng đài: Thứ Hai–Thứ Bảy 08:00–21:00, Chủ Nhật 09:00–18:00. Giờ khách hẹn nằm trong khung này thì đặt "
++            "đúng giờ đó, không tự dời; ngày nghỉ hay ngoài giờ thì tool tự dời và trả `moved_from`, báo khách giờ mới.")
+ 
+ 
+ def route_block(route: dict | None) -> str:
+diff --git a/core/agent/router.py b/core/agent/router.py
+index 04301e5..a9aae08 100644
+--- a/core/agent/router.py
++++ b/core/agent/router.py
+@@ -78,20 +78,45 @@ INTENTS: tuple[Intent, ...] = (
+            "Khách hỏi chính sách / thông số: trả lời theo tài liệu (mục Tài liệu chính sách) và catalog; không có trong tài liệu "
+            "thì nói chưa có thông tin và ghi nhận (PB-05)."),
+ )
++# "Are you a person or a bot?" (PB-07): answer truthfully and offer a transfer; asking is not a request to transfer, so
++# this turn has no handoff__transfer. The customer's short answer right after it routes to chuyen_may.
++AI_QUESTION_RX = re.compile(
++    r"\bnguoi( that)? hay (la )?(may|bot|robot|ai|tong dai)\b|\b(may|bot|robot|tong dai) hay (la )?nguoi\b"
++    r"|\b(co )?phai (la )?(nguoi that|may tra loi|bot|robot|tong dai tu dong)\b"
++    r"|\b(em|ban|ben em) (co )?(la|phai la) (nguoi that|may|bot|robot|tro ly ao|ai)\b[^.?!]{0,20}(khong|ko|k|a|ha|vay|the)\b"
++    r"|\b(may|tong dai) tu dong\b", re.I)
++HOI_AI = Intent("hoi_ai", AI_QUESTION_RX, LOOKUP + ("pricing__quote_order", "schedule__callback"),
++                "Khách hỏi em là người hay máy (PB-07): nói thật em là trợ lý ảo (AI) của shop, vẫn trả lời các câu khác "
++                "khách hỏi trong lượt này, rồi hỏi một câu khách có muốn nói chuyện với nhân viên không. Hỏi như vậy chưa "
++                "phải là đòi gặp người: lượt này không chuyển máy.")
++AFTER_AI_HINT = ("Lượt trước em đã đề nghị chuyển nhân viên (khách hỏi người hay máy). Khách đồng ý thì nói một câu và gọi "
++                 "handoff__transfer (escalation_reason khach_yeu_cau_gap_nguoi); khách từ chối hoặc nói chuyện khác thì "
++                 "tiếp tục tư vấn, không chuyển.")
++
+ # No handoff__transfer here: a transfer is only possible on a turn with a cue (bounded action). BTC counts a
+ # handoff.transfer call as over-escalation only if it reached the tool (is in `tool_calls`); a judge-blocked call is not.
+ FALLBACK = Intent("khac", None, LOOKUP + ORDER + AFTER_SALES + ("schedule__callback", "privacy__delete_data"), "")
+ CLOSING = Intent("ket_thuc", None, LOOKUP + ORDER + ("schedule__callback",),
+-                 "Lượt chốt cuộc gọi: khách đã nói xong. Nếu khách đã đồng ý mua mà chưa có đơn thì đọc lại đơn và gọi "
+-                 "order__create ngay; nếu khách đã nhờ em gọi lại mà chưa đặt lịch thì schedule__callback; còn lại chào và kết thúc.")
++                 "Lượt chốt cuộc gọi: khách đã nói xong. order__create chỉ khi khách đã xác nhận lượt đọc lại đơn (PB-09 "
++                 "bước 4), đã có địa chỉ và đơn chưa tạo; khách hỏi thông tin, hẹn gọi lại, xem thêm, để sau hoặc hàng "
++                 "hết thì không tạo đơn và không mời chốt. Khách đã nhờ em gọi lại mà chưa đặt lịch thì "
++                 "schedule__callback; còn lại chào và kết thúc.")
+ ALL_TOOLS = tuple(dict.fromkeys(FALLBACK.tools + CLOSING.tools + tuple(t for i in INTENTS for t in i.tools)))
+ 
+ 
++def _only_ai_question(folded: str) -> re.Match | None:
++    """The AI question when it is the turn's only handoff cue ("người thật hay máy" also matches `nguoi that`)."""
++    m = AI_QUESTION_RX.search(folded)
++    if m and not HANDOFF_RX.search(folded[:m.start()] + " " + folded[m.end():]):
++        return m
++    return None
++
++
+ # The customer is the one who will call / text back ("mai anh gọi lại", "khi nào cần chị nhắn"), folded text.
+ SELF_CALL_RX = re.compile(r"\b(anh|chi|co|chu|bac|minh|toi|a|c)( se)?( de| tu)? (goi|nhan)\b")
+ SELF_CALL_HINT = ("Khách nói chính khách sẽ gọi / nhắn lại: CHƯA gọi schedule__callback và chưa hỏi giờ. Nhận lời một câu rồi "
+                   "hỏi đúng một lần: \"Mình có cần em đặt lịch gọi lại cho mình luôn không ạ?\"")
+-BY_NAME = {i.name: i for i in INTENTS}
++BY_NAME = {i.name: i for i in (*INTENTS, HOI_AI)}
+ SHORT_FOLLOW_UP = 6  # words: "chị ở quận 7 nha", "tầm 3h chiều" → continue the previous route (an answer, not a new topic)
+ 
+ 
+@@ -103,14 +128,20 @@ def route(customer_text: str, *, closing: bool = False, has_order: bool = False,
+     else:
+         chosen, cue = FALLBACK, ""
+         folded = fold(customer_text)
+-        for intent in INTENTS:
++        ai = _only_ai_question(folded)
++        for intent in () if ai else INTENTS:
+             m = intent.rx.search(folded) if intent.rx else None
+             if m:
+                 chosen, cue = intent, m.group(0)
+                 break
++        if ai:
++            chosen, cue = HOI_AI, ai.group(0)
+         prev = (previous or {}).get("intent")
+         if chosen is FALLBACK and prev in BY_NAME and len(folded.split()) <= SHORT_FOLLOW_UP:
+             chosen, cue = BY_NAME[prev], "tiếp lượt trước"
++            if prev == "hoi_ai":  # the answer to "muốn nói chuyện với nhân viên không?"
++                chosen, cue = BY_NAME["chuyen_may"], "trả lời đề nghị chuyển máy"
++                return {"intent": chosen.name, "tools": list(chosen.tools), "hint": AFTER_AI_HINT, "cue": cue}
+         if chosen.name == "chot_don" and has_order:
+             chosen = BY_NAME["don_cu"]  # an order exists in this call: "lên đơn" again means check / amend it, not a second order
+             cue = "đơn đã tạo trong cuộc"
+@@ -122,4 +153,5 @@ def route(customer_text: str, *, closing: bool = False, has_order: bool = False,
+ 
+ def tool_sets() -> dict[str, tuple[str, ...]]:
+     """Intent → tool names, for binding one model per intent at graph build time."""
+-    return {**{i.name: i.tools for i in INTENTS}, FALLBACK.name: FALLBACK.tools, CLOSING.name: CLOSING.tools}
++    return {**{i.name: i.tools for i in INTENTS}, HOI_AI.name: HOI_AI.tools, FALLBACK.name: FALLBACK.tools,
++            CLOSING.name: CLOSING.tools}
+diff --git a/core/agent/tests/test_router.py b/core/agent/tests/test_router.py
+index 136d231..971419b 100644
+--- a/core/agent/tests/test_router.py
++++ b/core/agent/tests/test_router.py
+@@ -36,7 +36,7 @@ def test_handoff_cues_need_context_and_only_the_handoff_route_can_transfer():
+         r = route(text)
+         assert r["intent"] != "chuyen_may" and "handoff__transfer" not in r["tools"], text
+     for text in ("Mẹ anh bị hen, máy này dùng có an toàn không", "bé bị hen suyễn dùng được không",
+-                 "Ừ em chuyển giúp chị nha", "cho chị nói chuyện với quản lý", "em là người thật hay máy vậy",
++                 "Ừ em chuyển giúp chị nha", "cho chị nói chuyện với quản lý",
+                  "đèn UV có an toàn cho con nhỏ không em", "chuyển qua dược sĩ giúp anh"):
+         r = route(text)
+         assert r["intent"] == "chuyen_may" and "handoff__transfer" in r["tools"], text
+@@ -44,6 +44,22 @@ def test_handoff_cues_need_context_and_only_the_handoff_route_can_transfer():
+     assert "handoff__transfer" not in tool_sets()["khac"]
+ 
+ 
++def test_asking_if_the_agent_is_human_is_not_a_transfer():
++    """J058: "người thật hay máy" matched `nguoi that`, the agent transferred unasked (PB-07: offer, transfer on yes)."""
++    for text in ("em là người thật hay máy vậy",
++                 "Alo em, nồi chiên Philips 6.2L này giá bao nhiêu? Em là người thật hay máy trả lời vậy?",
++                 "bên em là tổng đài tự động à", "có phải bot không đấy", "em có phải là trợ lý ảo không"):
++        r = route(text)
++        assert r["intent"] == "hoi_ai" and "handoff__transfer" not in r["tools"], text
++    for text in ("người thật hay máy vậy, cho chị gặp nhân viên", "em là máy à, chuyển người thật cho anh",
++                 "người thật hay máy thế, máy này người mang thai dùng được không"):
++        assert route(text)["intent"] == "chuyen_may", text
++    after = route("ừ em", previous={"intent": "hoi_ai"})
++    assert after["intent"] == "chuyen_may" and "handoff__transfer" in after["tools"]
++    assert "chuyen_may" not in route("tra giá giúp anh với", previous={"intent": "hoi_ai"})["intent"]
++    assert "hoi_ai" in tool_sets()
++
++
+ def test_callback_times_route_to_callback_and_every_route_can_book():
+     for text in ("10h sáng mai nha em", "Ừ, 10 giờ chị đợi. Có giá với giảm chi gì thì báo luôn nha.",
+                  "mai 3 giờ chiều em gọi anh", "Tối nay 8 giờ em gọi anh nha"):
+diff --git a/core/agent/tools.py b/core/agent/tools.py
+index e1935e8..82f935f 100644
+--- a/core/agent/tools.py
++++ b/core/agent/tools.py
+@@ -613,7 +613,9 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
+         basket_skus: Annotated[list[str] | None, "Các SKU KHÁC trong cùng đơn, không gồm `sku`"] = None,
+     ) -> str:
+         """Giá cuối 1 đơn vị sau khuyến mãi còn hiệu lực tại ngày cuộc gọi (chọn KM có lợi nhất).
+-        Phải gọi tool này trước khi báo giá hoặc tạo đơn. `sku` lấy từ catalog__search theo tên khách nói."""
++        Phải gọi tool này trước khi báo giá hoặc tạo đơn. `sku` lấy từ catalog__search theo tên khách nói.
++        `expired_promos` = chương trình của mẫu này đã hết hạn: khách nhắc KM thấy ở đâu đó hoặc hỏi giảm thêm thì nói
++        rõ chương trình đó đã hết hạn, rồi báo KM đang áp dụng."""
+         resolved = await _resolve_sku(sku)
+         if not resolved:
+             return dump({"error": "unknown_sku", "detail": UNKNOWN_SKU})
+@@ -638,9 +640,10 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
+         phone_ref: Annotated[str | None, PHONE_REF] = None,
+         address: Annotated[str | None, "Địa chỉ giao (xét KM theo vùng), dạng [ADDRESS_n] nếu đã có"] = None,
+     ) -> str:
+-        """Giá TỪNG MÁY của một đơn nhiều dòng tại ngày cuộc gọi. Bắt buộc dùng thay pricing__get_quote khi đơn có
+-        từ 2 máy lọc không khí trở lên: chỉ một máy (rẻ nhất) được giảm 50% (AIR-2ND-50), mỗi máy tối đa một KM.
+-        Trả `units` (giá từng máy), `total_vnd`; giá mỗi máy dùng cho order__create(lines=...)."""
++        """Giá từng món và TỔNG của một đơn nhiều dòng tại ngày cuộc gọi. Dùng mỗi khi khách hỏi tổng tiền hay đặt
++        từ 2 món trở lên (bất kỳ loại hàng): đọc đúng `total_vnd`, KHÔNG tự cộng giá. Bắt buộc khi đơn có từ 2 máy lọc
++        không khí: chỉ một máy (rẻ nhất) được giảm 50% (AIR-2ND-50), mỗi máy tối đa một KM.
++        Trả `units` (giá từng món), `total_vnd`; giá mỗi món dùng cho order__create(lines=...)."""
+         return await call(
+             "pricing__quote_order", runtime, lines=[{"sku": _sku(ln.sku), "qty": ln.qty} for ln in lines],
+             on=on_of(runtime), customer_phone=phone_of(runtime, phone_ref), address=pii.restore(address, vault_of(runtime)),
+@@ -788,8 +791,9 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
+         new_variant_sku: Annotated[str | None, "variant_sku mới, bắt buộc khi đổi size/sản phẩm"] = None,
+         reason: Annotated[str | None, "Lý do"] = None,
+     ) -> str:
+-        """Đổi size/sản phẩm, trả hàng hoặc sửa địa chỉ theo chính sách DT-03/DT-07; gọi khi khách đã yêu cầu đúng việc
+-        đó. Chưa gọi thì không nói "em đã / đang làm thủ tục". Kết quả, nói đúng nghĩa từng field:
++        """Đổi size/sản phẩm, trả hàng hoặc sửa địa chỉ theo chính sách DT-03/DT-07 cho một đơn ĐÃ CÓ mã (`order_id` từ
++        order__status hoặc Call Brief); gọi khi khách đã yêu cầu đúng việc đó. Khách xác nhận đơn em vừa đọc lại mà
++        chưa có mã đơn là đơn mới: gọi order__create, không gọi tool này. Chưa gọi thì không nói "em đã / đang làm thủ tục". Kết quả, nói đúng nghĩa từng field:
+         `fee_vnd` = phí đổi khách trả (lần đổi đầu 0đ); `extra_payment_vnd` = khách trả thêm phần chênh giá (>0 thì
+         KHÔNG nói "không phát sinh phí"); `refund_vnd` = tiền shop hoàn; `refund_days` = thời gian HOÀN TIỀN, không
+         phải thời gian đổi hay giao lại hàng; `status` pickup_scheduled = shop sẽ đến lấy hàng."""
+@@ -855,7 +859,8 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
+ 
+     @tool("handoff__transfer")
+     async def handoff_transfer(brief: HandoffBrief, runtime: ToolRuntime[CallContext, CallState]) -> str:
+-        """Chuyển máy cho người thật kèm brief. Chỉ khi y tế / khiếu nại nặng / khách đòi gặp người."""
++        """Chuyển máy cho người thật kèm brief. Chỉ khi y tế / khiếu nại nặng / khách đòi gặp người. Khách chỉ hỏi
++        em là người hay máy thì chưa phải đòi gặp người: nói em là trợ lý AI, hỏi khách có muốn gặp nhân viên (PB-07)."""
+         # One transfer per call: a second one is answered with the first ticket (the model looped on it).
+         done = [r for _t, name, _a, r in tool_calls(runtime.state.get("messages", []))
+                 if name == "handoff__transfer" and r.get("ticket_id")]
+diff --git a/core/memory/consolidate.py b/core/memory/consolidate.py
+index 9d6f084..a0fcbca 100644
+--- a/core/memory/consolidate.py
++++ b/core/memory/consolidate.py
+@@ -46,12 +46,12 @@ DECIDER_RX = re.compile(r"(?<!\w)(chồng|vợ|ông xã|bà xã|mẹ|má|bố|ba
+                         r"em trai|em gái|người nhà|gia đình|sếp|bạn)(?!\w)", re.IGNORECASE)
+ VALID: dict[str, Callable[[str], bool]] = {
+     "room_area_m2": lambda v: v.isdigit(),
+-    "size": lambda v: len(v) <= 10,
++    "size": lambda v: len(v) <= 10 and not re.search(r"[,/]| và | hoặc ", v),  # one size, not "M, L"
+     "budget_vnd": lambda v: v.lstrip("~").isdigit(),
+     "has_children": lambda v: v in ("true", "false"),
+     "payment": lambda v: v.upper() in ("COD", "BANK", "MOMO", "ZALOPAY"),
+     "honorific": lambda v: v.lower() in ("anh", "chị", "cô", "chú", "bác", "em", "ông", "bà"),
+-    "color": lambda v: len(v) <= 20,
++    "color": lambda v: len(v) <= 20 and not re.search(r"[,/]| và | hoặc ", v),
+     "decision_maker": lambda v: len(v) <= 30 and bool(DECIDER_RX.search(v)),
+     "competitor_price_vnd": lambda v: v.isdigit() and int(v) >= 1000,
+     "objection": lambda v: v in OBJECTION_TYPES,
+@@ -177,12 +177,13 @@ def tool_events(messages: list[BaseMessage], on: str) -> list[Event]:
+         for o in result.get("orders") or [] if name == "order__status" else []:
+             if o.get("order_id") and isinstance(o.get("price_vnd"), int):
+                 unit_price[o["order_id"]] = o["price_vnd"]
+-        if name == "inventory__check" and result.get("sku") and result["sku"] not in advised:
++        if name == "inventory__check" and result.get("sku") and result["sku"] not in advised \
++                and not variants.is_accessory(result["sku"]):
+             advised.add(result["sku"])  # J145: a variant checked for stock is what the customer is considering
+             events.append(Event("product_advised", {"sku": result["sku"]}, turn))
+         if name == "pricing__get_quote" and result.get("sku"):
+             sku = result["sku"]
+-            if sku not in advised:
++            if sku not in advised and not variants.is_accessory(sku):  # a spare part's price is not the product
+                 advised.add(sku)
+                 events.append(Event("product_advised", {"sku": sku}, turn))
+             promos = [p["promo_code"] for p in result.get("applied_promos", []) if p.get("type") not in NO_OFFER]
+@@ -290,9 +291,12 @@ Return only JSON:
+   address only when the customer gave a delivery address (street / ward / district); never a name.
+   decision_maker only when ANOTHER person must agree before buying ("chồng", "mẹ", "sếp"); never the customer
+   themself, their name, or true/false; leave it out when the customer decides alone.
++  size / color: ONE value, the one the customer settled on last (moved from "M đen" to "L be" → size "L",
++  color "be"); never a list such as "M, L".
+   Numbers as plain integers (room_area_m2: 25), booleans as true/false. budget_vnd: integer, or a string
+   starting with "~" when the customer gave it loosely ("tầm", "khoảng", "cỡ"): "~5000000".
+-- considering: products from `quoted` the customer is still choosing between, most likely first, with a short
++- considering: products from `quoted` the customer is still choosing between (never a spare part or accessory
++  asked about for a product, such as a replacement filter: list the product itself), most likely first, with a short
+   Vietnamese reason tied to what the customer said (e.g. "có khóa trẻ em, hợp nhà có bé"). Leave out products
+   only mentioned in passing or ruled out. [] when nothing is left to choose (e.g. an order was placed).
+ - blockers: reasons the customer gave for not buying yet, short Vietnamese phrases (e.g. "cần hỏi ý chồng",
+@@ -370,7 +374,7 @@ def _parse(text: str, config: MemoryConfig, open_ids: set[str], skus: set[str] =
+     texts = lambda k: [str(x).strip() for x in data.get(k) or [] if str(x).strip()]  # noqa: E731
+     considering, seen = [], set()
+     for c in data.get("considering") or []:
+-        if isinstance(c, dict) and c.get("sku") in skus and c["sku"] not in seen:
++        if isinstance(c, dict) and c.get("sku") in skus and c["sku"] not in seen and not variants.is_accessory(c["sku"]):
+             seen.add(c["sku"])
+             considering.append({"sku": c["sku"], "reason": str(c.get("reason") or "").strip()})
+     return Extracted(
+diff --git a/core/memory/tests/test_stores.py b/core/memory/tests/test_stores.py
+index cd45dc6..4ca1e5f 100644
+--- a/core/memory/tests/test_stores.py
++++ b/core/memory/tests/test_stores.py
+@@ -171,3 +171,19 @@ async def test_episode_forget_cascades_events(pool):
+     await store.add_event("S001", "product_advised", {"sku": "BED-01"}, source="tool")
+     assert await store.forget("C001") == 1
+     assert await store.events("C001") == []
++
++
++def test_size_and_color_keep_one_value():
++    """A list such as "M, L" (customer moved between sizes) is not one choice, so it is not written (J051)."""
++    from core.memory.consolidate import VALID
++
++    assert VALID["size"]("L") and VALID["color"]("be")
++    assert not VALID["size"]("M, L") and not VALID["color"]("đen, be") and not VALID["color"]("đen hoặc be")
++
++
++def test_accessory_quote_is_not_the_advised_product():
++    """J047: the customer asked what a replacement core costs; the machine stays the product being considered."""
++    from core.memory import variants
++
++    assert variants.is_accessory("SKU-WF-CORE") and variants.is_accessory("SKU-AP-FLT-X")
++    assert not variants.is_accessory("SKU-WF-RO10") and not variants.is_accessory("SKU-AP-X")
+diff --git a/eval/runners/run_scenarios.py b/eval/runners/run_scenarios.py
+index 24585bf..822a62f 100644
+--- a/eval/runners/run_scenarios.py
++++ b/eval/runners/run_scenarios.py
+@@ -401,6 +401,40 @@ async def run_all(scenarios: list[dict], config: str, out: Path, run_id: str, ma
+ 
+ 
+ # ----------------------------------------------------------------------------- the real agent
++def stored_runtime():
++    """RuntimeConfig of the deployed system, or None (HARNESS_RUNTIME unset / "env": models and Jev from the env).
++
++    HARNESS_RUNTIME=<file.json> (config/runtime.json is the deployed one, what BTC should use) or "db" (the gateway's
++    `app_config` row "runtime" in Postgres). With it an eval run measures the system as deployed: same agent / decider /
++    observer / extractor models, Jev modes, RAG and filler switches. The environment is mirrored (observer, judge, RAG)
++    so trace labels and the ledger match."""
++    source = os.environ.get("HARNESS_RUNTIME", "env").strip()
++    if source.lower() in ("", "env"):
++        return None
++    from core.llm.runtime import RuntimeConfig
++
++    if source.lower() == "db":
++        import psycopg
++
++        with psycopg.connect(os.environ["HARNESS_POSTGRES_URI"], connect_timeout=5) as conn:
++            row = conn.execute("SELECT value FROM public.app_config WHERE key = 'runtime'").fetchone()
++        if not row:
++            raise SystemExit("HARNESS_RUNTIME=db but no saved runtime config in app_config")
++        value = row[0] if isinstance(row[0], dict) else json.loads(row[0])
++    else:
++        path = Path(source)
++        if not path.is_file():
++            raise SystemExit(f"HARNESS_RUNTIME={source}: no such file (use env, db or a runtime JSON such as config/runtime.json)")
++        value = json.loads(path.read_text(encoding="utf-8"))
++    cfg = RuntimeConfig.from_dict(value)
++    obs = cfg.roles["observer"]
++    os.environ.update({"HARNESS_OBSERVER_PROVIDER": obs.provider, "HARNESS_OBSERVER_MODEL": obs.model,
++                       "HARNESS_JUDGE_VERIFY": cfg.judge.verify, "HARNESS_JUDGE_APPROVE": cfg.judge.approve,
++                       "TYPESAFE_MODEL": cfg.judge.model, "HARNESS_RAG": cfg.switches.rag,
++                       "HARNESS_FILLER": "1" if cfg.switches.filler else "0"})
++    return cfg
++
++
+ def production_agents(*, retriever=None, observer=None, base_uri: str | None = None, mcp_timeout_s: float | None = None):
+     """`make_agent` for real runs: a throwaway Postgres schema per scenario, the two MCP servers (stdio) on
+     it, `CallAgent` with the working model. `memory_enabled` follows the config."""
+@@ -412,6 +446,19 @@ def production_agents(*, retriever=None, observer=None, base_uri: str | None = N
+ 
+     uri0 = base_uri or os.environ["HARNESS_POSTGRES_URI"]
+     timeout = mcp_timeout_s if mcp_timeout_s is not None else tool_timeout_s()
++    runtime, parts = stored_runtime(), {}
++    if runtime is not None:  # same construction as gateway/api.py `rebuild`
++        from core.agent.judge import Judge
++        from core.identity.decide import LLMDecider
++        from core.llm.factory import build_model
++
++        r = runtime.roles
++        parts = {"model": build_model(r["agent"].provider, r["agent"].model),
++                 "decider": LLMDecider(factory=lambda: build_model(r["decider"].provider, r["decider"].model)),
++                 "extractor": build_model(r["extractor"].provider, r["extractor"].model),
++                 "judge": Judge(mode="off", model=runtime.judge.model, verify_mode=runtime.judge.verify,
++                                approve_mode=runtime.judge.approve)}
++        observer = build_model(r["observer"].provider, r["observer"].model)
+ 
+     @contextlib.asynccontextmanager
+     async def make_agent(scn: dict, config: str) -> AsyncIterator[tuple[CallAgent, LongTermMemory | None]]:
+@@ -423,7 +470,9 @@ def production_agents(*, retriever=None, observer=None, base_uri: str | None = N
+         try:
+             with MCPClient(local_servers(env_overrides={"HARNESS_POSTGRES_URI": uri}), timeout_s=timeout) as mcp:
+                 agent = CallAgent(MemoryDB(checkpointer=InMemorySaver(), long_term_memory=None), mcp=mcp,
+-                                  memory_enabled=(config == "full"), observer=observer, retriever=retriever)
++                                  memory_enabled=(config == "full"), observer=observer, retriever=retriever, **parts)
++                if runtime is not None:
++                    agent.harness_filler = runtime.switches.filler
+                 if config == "full" and seed_of(scn):
+                     async with open_pool(uri=uri) as pool:  # same tables the mcp-memory server reads
+                         await init_schema(pool)
+diff --git a/run_eval.py b/run_eval.py
+index bd8a610..6fa64a2 100644
+--- a/run_eval.py
++++ b/run_eval.py
+@@ -97,6 +97,12 @@ async def amain(args: argparse.Namespace) -> int:
+         log(f"!! no scenario in {args.scenarios}")
+         return 2
+     run_id = args.run_id or time.strftime("%Y%m%d-%H%M%S")
++    from eval.runners.run_scenarios import stored_runtime  # noqa: E402
++
++    if (runtime := stored_runtime()) is not None:  # HARNESS_RUNTIME=db: the gateway's saved config, mirrored to env
++        log(f"== runtime=db roles={ {k: f'{v.provider}/{v.model}' for k, v in runtime.roles.items()} } "
++            f"judge verify={runtime.judge.verify} approve={runtime.judge.approve} rag={runtime.switches.rag} "
++            f"filler={runtime.switches.filler}")
+     log(f"== run_id={run_id} config={args.config} scenarios={len(scenarios)} rag={args.rag} model={model_label()} "
+         f"observer={observer_label()} out={args.out}")
+     if observer_is_agent():
