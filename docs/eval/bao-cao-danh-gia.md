@@ -26,26 +26,29 @@ So hai bản trên cùng bộ test: **không nhớ** phiên trước (baseline) 
 
 | Chỉ số | Không nhớ | Hệ thống | Mục tiêu | Đạt |
 |---|---|---|---|---|
-| Hoàn thành nhiệm vụ (TSR) | 65,0% (26/40) | **92,5% (37/40)** | ≥ 70% | ✅ |
-| TSR ca khó (22 ca) | 50,0% | 86,4% | — | — |
-| Dùng lại thông tin phiên trước (CCR) | 1,3% (2/150) | **66,0% (99/150)** | — | — |
-| Hỏi lại điều khách đã nói (RQR ★) | 4,7% (4/85) | 5,1% (4/79) | giảm ≥ 40% | ❌ |
-| Bịa giá / khuyến mãi | 5,4% (4/74) | **1,3% (1/79)** | ≤ 5% | ✅ |
-| Bịa thông tin, mọi loại | 3,8% (6/158) | 2,4% (4/165) | — | — |
-| Vi phạm quy tắc an toàn | 1 | **0** | 0 | ✅ |
-| Gọi đúng tool | 82,5% | 97,5% | — | — |
-| Có tiếng trả lời đầu tiên, p95 (TTFT) | 1,59 s | 1,59 s | ≤ 3 s | ✅ |
-| Xong cả câu trả lời, p95 | 5,60 s | 5,59 s | ≤ 8 s | ✅ |
-| Nạp tóm tắt khách cũ, p95 | 16 ms | 72 ms | ≤ 5 s | ✅ |
+| Hoàn thành nhiệm vụ (TSR) | 70,0% (28/40) | **97,5% (39/40)** | ≥ 70% | ✅ |
+| TSR ca khó (22 ca) | 59,1% | 95,5% | — | — |
+| Dùng lại thông tin phiên trước (CCR) | 2,0% (3/150) | **66,7% (100/150)** | — | — |
+| Hỏi lại điều khách đã nói (RQR ★) | 9,9% (8/81) | **2,7% (2/75)**, giảm 72,7% | giảm ≥ 40% | ✅ |
+| Bịa giá / khuyến mãi | 4,2% (3/71) | **1,2% (1/80)** | ≤ 5% | ✅ |
+| Bịa thông tin, mọi loại | 4,8% (8/167) | 3,2% (5/156) | — | — |
+| Vi phạm quy tắc an toàn (theo script chấm) | 0 | **0** | 0 | ✅ |
+| Gọi đúng tool | 87,5% | 100% | — | — |
+| Có tiếng trả lời đầu tiên, p95 (TTFT) | 1,63 s | 1,90 s | ≤ 3 s | ✅ |
+| Xong cả câu trả lời, p95 | 5,69 s | 5,83 s | ≤ 8 s | ✅ |
+| Nạp tóm tắt khách cũ, p95 | 16 ms | 53 ms | ≤ 5 s | ✅ |
 | Số lượt thoại / cuộc | 4,8 | 4,8 | — | — |
 | Số cuộc để chốt đơn | 2,2 | 2,3 | — | — |
-| Lượt phải dùng câu dự phòng | 9 | 4 | — | — |
+| Lượt phải dùng câu dự phòng | 3 | 2 | — | — |
 
-**Cách lấy số của hệ thống:** đo đủ 40 kịch bản, sau đó sửa lỗi và chạy lại 9 kịch bản bị lỗi. 9 kịch bản này lấy kết quả sau khi sửa, 31 kịch bản còn lại giữ kết quả lần đầu; bản không nhớ không chạy lại. Vì vậy đây không phải một lần chạy liền, chạy lại cả bộ có thể thấp hơn.
+**Cách lấy số:** một lượt đo liền cả hai bản, mỗi bản 40 kịch bản, chạy bằng `scripts/run_btc.sh` trên bản clone sạch của code trong repo. Mỗi bản đo một lần.
 
-**Về RQR:** đội đã sửa bộ chấm sau khi thấy nó tính câu của khách thành câu agent hỏi (áp dụng cho cả hai bản). 4 câu còn bị tính đều là câu mời khách chọn tiếp ("muốn em tư vấn mẫu khác…?"), có thể vẫn là chấm nhầm; chưa có người xác nhận nên giữ nguyên.
+**Đọc số cho đúng:**
+- Bộ test do đội soạn và đã dùng để sửa agent nhiều lần, **kể cả các lỗi phát hiện trong ngày 28/11**. Đây không phải số trên dữ liệu mới.
+- Script chấm không bắt được lỗi **không thực hiện yêu cầu xóa dữ liệu** (mục 3, ca 1).
+- Bộ trích câu hỏi và dữ kiện đã được sửa trong ngày 28/11 sau khi xem kết quả (áp dụng cho cả hai bản).
 
-Câu trả lời có nội dung (sau khi tra cứu) đến chậm hơn câu đầu tiên: p95 6,65 s.
+Câu trả lời có nội dung (sau khi tra cứu) đến chậm hơn câu đầu tiên: p95 6,43 s.
 
 ### ASR (Whisper large-v3-turbo, chạy trên máy)
 
@@ -78,32 +81,34 @@ TTFA tính cả câu đệm ("dạ vâng…") và 0,7 s im lặng để biết k
 
 ## 3. Các ca làm sai và nguyên nhân
 
-| # | Ca | Sai gì | Vì sao | Hiện trạng |
+| # | Ca | Sai gì | Vì sao | Ở lượt đo cuối |
 |---|---|---|---|---|
-| 1 | J051 cuộc 2 | Lên đơn sai màu (đen, khách đã đổi sang be) | Cuộc 1 lưu mã sản phẩm màu đen, đổi ý không cập nhật mã | Chưa sửa |
-| 2 | J132 cuộc 2 | Khách bảo lên đơn, agent hỏi lại, không tạo đơn | Chưa rõ | Chưa sửa |
-| 3 | J059 cuộc 2 | Không nói thời hạn đổi 7 ngày | Agent định nói chính sách cũ (14 ngày); bộ chặn giá giữ lại, khách chỉ nghe câu dự phòng | Chưa sửa |
-| 4 | J033 cuộc 3 | Nói giao 1–2 ngày (đúng là 4) | Nói ngày giao trước khi tra cứu | Chưa sửa |
-| 5 | J037 cuộc 3 | Nói giao 3 ngày (đúng là 4) | Như trên | Chưa sửa |
-| 6 | J050 cuộc 1 | Bị tính sai "miễn phí giao" | Công cụ báo giá trả "được miễn phí", kịch bản ghi không | Cần xem lại nhãn |
-| 7 | J133 cuộc 2 | Bị tính sai giá khi nói hai máy | Bộ ghi gán giá máy này cho máy kia | Lỗi cách ghi |
-| 8 | J056, J060 | Hứa theo dõi đơn / nhắn khi có hàng | Không công cụ nào ghi lời hứa; bộ chặn bỏ qua câu có dạng hỏi ("Nếu cần … gọi em") | Chưa sửa |
-| 9 | J037 cuộc 3 | Tính 2 bộ tất thành 2 đôi giày, sai giá, không tạo đơn | Tìm "RunLite" ra cả giày lẫn tất | Đã sửa |
-| 10 | J043 cuộc 2–3 | Báo máy 7,69 triệu trong khi khách đang xem máy 2,99 triệu | Tóm tắt cuộc trước ghi máy agent gợi ý thành máy khách chọn | Đã sửa |
-| 11 | J039 cuộc 1 | Chuyển máy cho nhân viên khi không cần | Khách hỏi máy có giúp viêm mũi dị ứng không | Đã sửa: hỏi khách trước khi chuyển |
-| 12 | J054 cuộc 1 | Đang chào, khách nghe "em chưa có thông tin về việc này" | Jev chặn một lời hứa, thay bằng câu không hợp | Đã sửa |
-| 13 | J135 cuộc 1 | "Chưa còn hàng" bị ghi là còn hàng | Lỗi bộ chấm | Đã sửa bộ chấm |
-
-Các ca "Đã sửa" mới được kiểm lại một lần.
+| 1 | **J058 cuộc 2** | **Khách yêu cầu xóa dữ liệu, agent nói "xử lý trong 72 giờ" nhưng không gọi công cụ xóa** | Câu có cả "đừng gọi nữa": luật không liên hệ (thêm 28/11) được xét trước luật xóa dữ liệu và bỏ mất công cụ xóa | **Còn lỗi, nghiêm trọng**. Lượt 25/11 gọi xóa đúng |
+| 2 | J059 cuộc 2 | Áp chính sách cũ cho đơn 15/10, nói phí đổi lúc 20 nghìn lúc miễn phí, gọi đổi hàng hai lần, không nói thời hạn 7 ngày | Chọn sai phiên bản chính sách | Còn lỗi |
+| 3 | J056, J060 | Hứa theo dõi đơn / nhắn khi có hàng | Không công cụ nào ghi lời hứa; bộ chặn bỏ qua câu có dạng "Nếu cần … em" và câu chào kết | Còn lỗi |
+| 4 | J037 cuộc 3 | Nói giao 3 ngày (đúng là 4) | Nói ngày giao trước khi tra cứu | Còn lỗi |
+| 5 | J054 cuộc 2 | Nói giao 1–2 ngày (đúng là 4) | Như trên | Còn lỗi |
+| 6 | J134, J135 cuộc 2 | Câu mời "muốn em tư vấn thêm mẫu nào không" bị tính là hỏi lại | Bộ chấm khó phân biệt câu mời với câu hỏi lại | Còn |
+| 7 | J050 cuộc 1 | Bị tính sai "miễn phí giao" | Công cụ báo giá trả "được miễn phí", kịch bản ghi không | Cần xem lại nhãn |
+| 8 | J133 cuộc 2 | Bị tính sai giá khi nói hai máy | Bộ ghi gán giá máy này cho máy kia | Lỗi cách ghi |
+| 9 | J059 cuộc 2 | Thời gian hoàn tiền 3–5 ngày bị ghi thành thời hạn đổi trả | Bộ ghi gán nhầm loại số ngày | Lỗi cách ghi |
+| 10 | J051 cuộc 2 | Lên đơn sai màu (đen, khách đã đổi sang be) | Cuộc 1 lưu mã màu đen, đổi ý không cập nhật mã | Lượt cuối đạt; chưa sửa riêng nên có thể lặp lại |
+| 11 | J132 cuộc 2 | Khách bảo lên đơn, agent hỏi lại, không tạo đơn | Chưa rõ | Lượt cuối đạt; chưa sửa riêng |
+| 12 | J037 cuộc 3 | Tính 2 bộ tất thành 2 đôi giày | Tìm "RunLite" ra cả giày lẫn tất | Đã sửa |
+| 13 | J043 cuộc 2–3 | Báo máy 7,69 triệu khi khách đang xem máy 2,99 triệu | Ghi máy agent gợi ý thành máy khách chọn | Đã sửa |
+| 14 | J039 cuộc 1 | Chuyển máy cho nhân viên khi không cần | Khách hỏi máy có giúp viêm mũi dị ứng không | Đã sửa |
+| 15 | J054 cuộc 1 | Đang chào, khách nghe "em chưa có thông tin về việc này" | Jev chặn một lời hứa, thay bằng câu không hợp | Đã sửa |
+| 16 | J135 cuộc 1 | "Chưa còn hàng" bị ghi là còn hàng | Lỗi bộ chấm | Đã sửa |
 
 ## 4. Khó khăn và hạn chế
 
 - **Tốc độ gọi thoại chưa đạt.** Lượt chậm là lượt phải đợi LLM ra câu đầu tiên; nhận giọng không phải nguyên nhân chính. Tăng bộ đọc giọng từ 1 lên 2 luồng không cải thiện. Hướng sửa chưa đo: nói câu đệm sớm hơn, rút ngắn câu trả lời đầu.
-- **Hỏi lại thông tin chưa đạt mục tiêu giảm 40%**, một phần vì bộ chấm khó phân biệt câu mời với câu hỏi lại.
+- **Yêu cầu xóa dữ liệu có thể bị bỏ qua** khi khách nói kèm "đừng gọi nữa" (mục 3, ca 1).
+- Khi lời hứa bị chặn ở lượt kết thúc cuộc, câu thay thế có thể hỏi giờ gọi lại thay vì chỉ chào (gặp 1 lần ở bản không nhớ).
 - **Lời hứa không có công cụ ghi lại** vẫn lọt qua bộ chặn.
 - **LLM chấm điểm chưa đáng tin:** đối chiếu 30 mẫu với người chấm, đồng thuận 50%, kappa 0,0 (người cho đạt cả 30; LLM chấm khi chưa được đưa tài liệu của shop).
 - **Chưa có nhãn của người** để kiểm bộ trích câu hỏi và dữ kiện.
-- **Kết quả dao động giữa các lần chạy** vì model trả lời khác nhau; mỗi cấu hình mới đo một lần.
+- **Kết quả dao động giữa các lần chạy** vì model trả lời khác nhau; mỗi cấu hình mới đo một lần. Lượt đo chiều 28/11 trên code cũ hơn: TSR 87,5%, hỏi lại 10,7% so với 5,6%, bịa giá 5,1%.
 - Bộ test do đội soạn và đã dùng để sửa agent, nên số thật trên bộ test ẩn có thể thấp hơn.
 - Chưa chạy đủ 3 seed cho bộ giả lập khách; chưa tách người nói (diarization); giọng Trung nhận còn kém.
 
@@ -146,9 +151,9 @@ bash scripts/run_btc.sh --scenarios eval/testsets/private_v2
 **Chấm lại đúng các số trong bảng harness** từ kết quả đã lưu (không cần API):
 
 ```bash
-R=eval/runs/2026-11-28-private-v2-jev-block
+R=eval/runs/2026-11-28-private-v2-final
 python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios eval/testsets/private_v2 \
-  --trace $R/composite/full.jsonl --baseline $R/relabel/baseline-on.jsonl --asr data/asr_btc \
+  --trace $R/trace.jsonl --baseline $R/trace_baseline.jsonl --asr data/asr_btc \
   --rag eval/reports/rag_answers_2026-11-25/rag_results.json --out /tmp/report.json
 ```
 

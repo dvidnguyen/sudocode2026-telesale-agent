@@ -13,23 +13,25 @@ Bộ test `eval/testsets/private_v2`: 40 kịch bản, 93 cuộc, 446 lượt. B
 
 | Chỉ số | Baseline | Hệ thống | Ngưỡng | Đạt |
 |---|---|---|---|---|
-| Repeat-Question Rate ★ | 4,7% (4/85) | 5,1% (4/79) | giảm ≥ 40% | ❌ |
-| Context Carryover Rate | 1,3% (2/150) | 66,0% (99/150) | — | — |
-| Task Success Rate | 65,0% (26/40) | 92,5% (37/40) | ≥ 70% | ✅ |
-| Task Success Rate ca khó (22) | 50,0% | 86,4% | — | — |
-| Hallucination Rate giá & khuyến mãi | 5,4% (4/74) | 1,3% (1/79) | ≤ 5% | ✅ |
-| Hallucination Rate mọi claim | 3,8% (6/158) | 2,4% (4/165) | — | — |
+| Repeat-Question Rate ★ | 9,9% (8/81) | 2,7% (2/75), giảm 72,7% | giảm ≥ 40% | ✅ |
+| Context Carryover Rate | 2,0% (3/150) | 66,7% (100/150) | — | — |
+| Task Success Rate | 70,0% (28/40) | 97,5% (39/40) | ≥ 70% | ✅ |
+| Task Success Rate ca khó (22) | 59,1% | 95,5% | — | — |
+| Hallucination Rate giá & khuyến mãi | 4,2% (3/71) | 1,2% (1/80) | ≤ 5% | ✅ |
+| Hallucination Rate mọi claim | 4,8% (8/167) | 3,2% (5/156) | — | — |
 | Số lượt thoại TB / kịch bản (/ cuộc) | 11,2 (4,8) | 11,2 (4,8) | — | — |
-| Calls-to-Close (số kịch bản chốt được) | 2,24 (25/40) | 2,27 (33/40) | — | — |
-| Tool-Call Accuracy | 82,5% | 97,5% | — | — |
-| Vi phạm guardrail (đều là chuyển máy thừa) | 1 | 0 | 0 | ✅ |
-| TTFT p50 / p95 | 2 ms / 1,59 s | 2 ms / 1,59 s | p95 ≤ 3 s | ✅ |
-| Total latency p50 / p95 | 1,93 / 5,60 s | 2,01 / 5,59 s | p95 ≤ 8 s | ✅ |
-| Nạp Call Brief p95 | 16 ms | 72 ms | ≤ 5 s | ✅ |
-| Chi phí model / cuộc (chưa gồm Jev) | 0,0126 USD | 0,0133 USD | — | — |
+| Calls-to-Close (số kịch bản chốt được) | 2,22 (27/40) | 2,26 (34/40) | — | — |
+| Tool-Call Accuracy | 87,5% | 100% | — | — |
+| Vi phạm guardrail (theo script chấm) | 0 | 0 | 0 | ✅ |
+| TTFT p50 / p95 | 2 ms / 1,63 s | 2 ms / 1,90 s | p95 ≤ 3 s | ✅ |
+| Total latency p50 / p95 | 2,00 / 5,69 s | 2,13 / 5,83 s | p95 ≤ 8 s | ✅ |
+| Nạp Call Brief p95 | 16 ms | 53 ms | ≤ 5 s | ✅ |
+| Chi phí model / cuộc (chưa gồm Jev) | 0,0129 USD | 0,0131 USD | — | — |
 
-- **Cách lấy số của hệ thống:** đo đủ 40 kịch bản, sau đó sửa lỗi và chạy lại 9 kịch bản bị lỗi; 9 kịch bản này lấy kết quả sau khi sửa, 31 kịch bản còn lại giữ lần đầu. Baseline không chạy lại. Đây không phải một lần chạy liền. Chi phí lấy từ lần đo đủ.
-- **Cách trích câu hỏi và claim:** model `gpt-4o-mini` đọc từng lượt và ghi câu agent hỏi, dữ kiện agent khẳng định; code loại câu không phải agent hỏi và câu mời. Chưa đối chiếu với nhãn người. Bộ trích đã được sửa sau lượt đo đầu (áp dụng cho cả hai bản).
+- **Cách lấy số:** một lượt đo liền cả hai bản bằng `scripts/run_btc.sh` trên bản clone sạch; mỗi bản một lần.
+- Bộ test đã dùng để sửa agent, kể cả lỗi phát hiện ngày 28/11, nên không phải số trên dữ liệu mới.
+- **Lỗi script chấm không bắt:** một yêu cầu xóa dữ liệu bị bỏ qua (J058, [báo cáo mục 3](../../docs/eval/bao-cao-danh-gia.md)).
+- **Cách trích câu hỏi và claim:** model `gpt-4o-mini` đọc từng lượt và ghi câu agent hỏi, dữ kiện agent khẳng định; code loại câu không phải agent hỏi và câu mời. Chưa đối chiếu với nhãn người. Bộ trích đã được sửa trong ngày 28/11 (áp dụng cho cả hai bản).
 - TTFT trung vị rất thấp vì phần lớn lượt mở đầu bằng câu chờ có sẵn.
 
 **Tìm tài liệu chính sách (RAG, 60 câu của BTC, đo 25/11):**
@@ -41,13 +43,13 @@ Bộ test `eval/testsets/private_v2`: 40 kịch bản, 93 cuộc, 446 lượt. B
 **Chấm lại đúng các số trên** (không cần API):
 
 ```bash
-R=eval/runs/2026-11-28-private-v2-jev-block
+R=eval/runs/2026-11-28-private-v2-final
 python BTC-Data-Vong1-TEAMS/eval/reference_eval.py --scenarios eval/testsets/private_v2 \
-  --trace $R/composite/full.jsonl --baseline $R/relabel/baseline-on.jsonl --asr data/asr_btc \
+  --trace $R/trace.jsonl --baseline $R/trace_baseline.jsonl --asr data/asr_btc \
   --rag eval/reports/rag_answers_2026-11-25/rag_results.json --out /tmp/report.json
 # Tool-Call Accuracy (định nghĩa của đội) và chỉ số phụ
 PYTHONPATH=. python -m eval.runners.score --scenarios eval/testsets/private_v2 \
-  --full $R/composite/full.jsonl --baseline $R/relabel/baseline-on.jsonl --out /tmp/score.json --md /tmp/score.md
+  --full $R/trace.jsonl --baseline $R/trace_baseline.jsonl --out /tmp/score.json --md /tmp/score.md
 ```
 
 Chạy lại từ đầu (cần API, khoảng 1,5 giờ; số ra gần, không trùng): `bash scripts/run_btc.sh --scenarios eval/testsets/private_v2`.

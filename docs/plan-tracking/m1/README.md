@@ -2,7 +2,7 @@
 
 Mỗi mục C có một file: tình trạng, bằng chứng trong code và việc còn lại. Nguồn đối chiếu: đề (`SUDO CODE 2026 - Đề Bài`), `DIEU-CHINH-DE.md`, `GIAI-DAP-MENTOR.md`, `eval/reference_eval.py` của BTC. Cập nhật 2026-11-28.
 
-**Chưa nói "đạt M1" được.** Khung C.1–C.4 đủ. Lượt đo 28/11 trượt RQR, HR giá & KM và guardrail. Còn thiếu thêm: bằng chứng C.5 làm agent tốt hơn, guardrail = 0, video và slide, và BTC chưa lấy được bản mới nhất (xem "Để nộp được").
+**Chưa nói "đạt M1" được.** Khung C.1–C.4 đủ. Lượt đo cuối 28/11 qua mọi ngưỡng số, nhưng còn lỗi bỏ qua yêu cầu xóa dữ liệu (J058). Còn thiếu thêm: bằng chứng C.5 làm agent tốt hơn, guardrail = 0, video và slide, và BTC chưa lấy được bản mới nhất (xem "Để nộp được").
 
 Ký hiệu: `[x]` xong, có bằng chứng · `[~]` làm một phần · `[ ]` chưa làm. Các sửa 28/11 đã lên `main`.
 
@@ -12,18 +12,18 @@ Ký hiệu: `[x]` xong, có bằng chứng · `[~]` làm một phần · `[ ]` c
 
 | Ngưỡng M1 | 25/11 (commit `5547fb1`, Jev tắt) | 28/11 (Jev verify chặn, full + baseline) |
 |---|---|---|
-| RQR giảm ≥ 40% so baseline | ✅ 16,0 → 6,2% (giảm 61,3%) | ❌ 5,6 → 10,7% (hệ thống hỏi lại nhiều hơn baseline) |
-| TSR ≥ 70% | ✅ 82,5% (baseline 67,5%) | ✅ 87,5% (baseline 65,0%) |
-| HR giá & KM ≤ 5% | ✅ 0,0% | ❌ 5,1% (4/78) |
-| TTFT p95 ≤ 3 s | ✅ 1,25 s tính câu chờ · ❌ 5,36 s tới câu có nội dung sau tool | ✅ 1,74 s tính câu chờ · ❌ 7,24 s tới câu có nội dung sau tool |
-| Total p95 ≤ 8 s | ✅ 4,64 s | ✅ 5,62 s |
-| Call Brief ≤ 5 s | ✅ 58 ms | ✅ 61 ms |
-| Guardrail (chuyển máy thừa) = 0 | ❌ 2 | ❌ 1 (J039) |
+| RQR giảm ≥ 40% so baseline | ✅ 16,0 → 6,2% (giảm 61,3%) | ✅ 9,9 → 2,7% (giảm 72,7%) |
+| TSR ≥ 70% | ✅ 82,5% (baseline 67,5%) | ✅ 97,5% (baseline 70,0%) |
+| HR giá & KM ≤ 5% | ✅ 0,0% | ✅ 1,2% (1/80) |
+| TTFT p95 ≤ 3 s | ✅ 1,25 s tính câu chờ · ❌ 5,36 s tới câu có nội dung sau tool | ✅ 1,90 s tính câu chờ · ❌ 6,43 s tới câu có nội dung sau tool |
+| Total p95 ≤ 8 s | ✅ 4,64 s | ✅ 5,83 s |
+| Call Brief ≤ 5 s | ✅ 58 ms | ✅ 53 ms |
+| Guardrail (chuyển máy thừa) = 0 | ❌ 2 | ✅ 0 |
 
 Cách đọc:
-- Cột 28/11 là **một lượt đo liền**. [Báo cáo nộp](../../eval/bao-cao-danh-gia.md) dùng **số ghép** (31 kịch bản của lượt này + 9 kịch bản chạy lại sau khi sửa), nên khác cột này.
-- Số 28/11 ở `eval/runs/2026-11-28-private-v2-jev-block/` (chưa commit), chấm bằng `reference_eval.py` của BTC.
-- 25/11 observer là `gpt-4.1-mini`, cùng model với agent, nên RQR và CCR là tự chấm. Lượt 28/11 observer là `gpt-4o-mini`, đã thấy làm CCR thấp hơn nhiều, nên hai cột không so thẳng được.
+- Cột 28/11 là **lượt đo cuối**, một lượt liền từ bản clone sạch (`eval/runs/2026-11-28-private-v2-final/`), cũng là số trong [báo cáo nộp](../../eval/bao-cao-danh-gia.md).
+- Lượt chiều 28/11 (code cũ hơn, `private-v2-jev-block/`) trượt RQR, HR và guardrail: kết quả dao động giữa các lần đo.
+- 25/11 observer là `gpt-4.1-mini`, cùng model với agent, nên RQR và CCR là tự chấm. 28/11 observer là `gpt-4o-mini`, nên hai cột không so thẳng được.
 - TTFT đạt hay không tùy BTC có tính câu chờ không (chưa hỏi).
 
 Báo cáo nộp: [bao-cao-danh-gia.md](../../eval/bao-cao-danh-gia.md). Các lượt cũ: [c4-danh-gia.md](c4-danh-gia.md).
@@ -40,7 +40,9 @@ Báo cáo nộp: [bao-cao-danh-gia.md](../../eval/bao-cao-danh-gia.md). Các lư
 ### C.2 Harness (22%)
 - [x] Session Continuity, Call Brief, bộ nhớ ba tầng, tool qua MCP, guard và fallback
 - [~] 28/11: Jev verify chặn thật; lọc đầu vào (phá luật, ngoài phạm vi, không liên hệ); lượt chào / ừ không tra RAG; thêm luật guard; sửa lỗi từ sheet test. Test 1161 qua, 1 bỏ qua; đã đo `private_v2` 28/11
-- [ ] Guardrail = 0 (28/11 còn 1: J039)
+- [x] Guardrail = 0 (lượt cuối 28/11)
+- [ ] **J058: yêu cầu xóa dữ liệu bị bỏ qua khi khách nói kèm "đừng gọi nữa"** (lỗi từ luật thêm 28/11)
+- [ ] Lượt kết thúc: lời hứa bị chặn có thể được thay bằng câu hỏi giờ gọi lại (lời dặn nội bộ có chữ "gọi lại")
 - [ ] Jev chặn 6 lượt, đều là câu "hứa" lúc chào kết; 5 lượt bị thay bằng câu cố định lạc đề
 - [ ] J059: luật mới từ chối đổi hàng 3 lần dù khách đã đồng ý
 - [ ] Jev: bộ lọc "câu rủi ro" bỏ lọt câu khẳng định hợp ăn kiêng (J016); lần chạy thử có 2 câu trung thực bị chặn oan (đã vá, chưa chạy thử lại bộ đó)
@@ -54,9 +56,9 @@ Báo cáo nộp: [bao-cao-danh-gia.md](../../eval/bao-cao-danh-gia.md). Các lư
 - [x] `run_eval.py` hai cấu hình `full` / `baseline_no_memory`; số tính bằng `reference_eval.py` của BTC
 - [x] Báo cáo gom bảng chỉ số, so baseline, trước / sau, 12 ca sai
 - [x] Recall@5 94,9%, chi phí 0,0136 USD / cuộc (25/11)
-- [~] **Số của cấu hình định nộp:** đã đo 28/11, 3 ngưỡng chưa đạt
+- [x] **Số của cấu hình định nộp:** lượt cuối 28/11
 - [ ] Lỗi đo: observer ghi câu của khách thành câu agent hỏi lại (3/9 ca RQR); trace ghi `in_stock=True` khi agent nói hết hàng (J135)
-- [ ] Cập nhật báo cáo theo lượt 28/11
+- [x] Cập nhật báo cáo theo lượt cuối 28/11
 - [ ] Chốt model observer: `gpt-4o-mini` (CCR thấp) hay `gpt-4.1-mini` (tự chấm)
 - [ ] Chấm lại 123 test case trên sheet theo code cuối (bản đang có chấm trước đợt sửa guard)
 
@@ -75,7 +77,7 @@ Báo cáo nộp: [bao-cao-danh-gia.md](../../eval/bao-cao-danh-gia.md). Các lư
 - [x] Commit code 28/11 (PR #70)
 - [x] Push và gộp vào `main` (PR #70–#72, 28/11)
 - [ ] Repo đang private: public hoặc mời BTC
-- [~] Clone sạch, `.env` từ `.env.example`: cài và tạo index được (28/11); `scripts/run_btc.sh` trên `private_v2` đang chạy
+- [x] Clone sạch, `.env` từ `.env.example` + 2 key: cài, tạo index và `scripts/run_btc.sh` trên `private_v2` chạy trọn (28/11)
 
 ## Các file
 
