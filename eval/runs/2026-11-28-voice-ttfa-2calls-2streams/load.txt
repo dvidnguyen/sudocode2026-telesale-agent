@@ -1,0 +1,2 @@
+19:50  up 28 days, 21:36, 3 users, load averages: 2.95 3.25 3.02
+20:04  up 28 days, 21:50, 3 users, load averages: 2.67 3.12 3.21

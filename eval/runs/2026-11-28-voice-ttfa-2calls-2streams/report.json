@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-28T20:04:37",
+  "health": {
+    "asr": {
+      "backend": "whisper_cpp",
+      "model": "openai/whisper-large-v3-turbo",
+      "device": "auto",
+      "loaded": true
+    },
+    "tts": {
+      "url": "http://127.0.0.1:8011",
+      "voice": "Xuân Vĩnh",
+      "ok": true,
+      "status": "ok",
+      "backend": "onnx",
+      "max_streams": 2,
+      "active": 0,
+      "waiting": 0,
+      "sample_rate": 48000
+    }
+  },
+  "lag_ms": 700,
+  "machine": {
+    "system": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "cpu": "arm"
+  },
+  "calls_at_once": 2,
+  "turns": 111,
+  "counted": 108,
+  "with_audio": 108,
+  "unclear": 0,
+  "errors": 0,
+  "ttfa_ms": {
+    "p50": 1735,
+    "p95": 3627
+  },
+  "ttfa_content_ms": {
+    "p50": 4071,
+    "p95": 8667
+  },
+  "asr_ms": {
+    "p50": 861,
+    "p95": 1064
+  },
+  "enough_turns": true,
+  "pass": false
+}

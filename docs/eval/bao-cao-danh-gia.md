@@ -122,6 +122,59 @@ Chấm lại: `reference_eval.py` với `--trace eval/runs/2026-11-28-private-v2
 
 Entity D01–D04 dùng bộ rút luật cộng một lần gọi LLM mỗi hội thoại. Toàn bộ audio là giọng TTS, chưa đo với người thật; chưa có diarization. Điều kiện và phân tích: [asr-whisper-cpp.md](reports/2026-11-28/asr-whisper-cpp.md).
 
+### Voice: TTFA, 2 cuộc cùng lúc (đo 2026-11-28)
+
+**Kết quả: chưa đạt.** TTFA p95 là **3,63 s** (ngưỡng ≤ 2,5 s). **63,0% số lượt (68/108)** có tiếng trong vòng 2,5 s, mức cần là 95%.
+
+TTFA tính từ lúc khách ngừng nói tới byte audio đầu tiên, **kể cả câu đệm** ("dạ vâng…"). Thời gian gồm 0,7 s im lặng để chốt hết lượt, ASR, agent và TTS.
+
+| 2 cuộc cùng lúc | TTS 2 luồng (đủ lượt) | TTS 1 luồng (dừng sớm) |
+|---|---|---|
+| Số lượt tính (đã bỏ 3 lượt khởi động) | 108 | 97 |
+| **Lượt có tiếng ≤ 2,5 s** | **68 (63,0%)** | 61 (62,9%) |
+| TTFA p50 / p95 | **1,74 / 3,63 s** | 1,83 / 4,14 s |
+| Lượt lâu nhất | 4,76 s | 5,20 s |
+| TTFA tới câu có nội dung, p50 / p95 | 4,07 / 8,67 s | không ghi |
+| ASR p50 / p95 | 0,86 / 1,06 s | 0,84 / 1,36 s |
+| Lượt lỗi | 0 | 0 |
+
+Lượt 1 luồng bị dừng ở lượt 100 nên chỉ để so sánh (số ở `partial.json`).
+
+Phân bố TTFA, lượt 2 luồng:
+
+| TTFA | Số lượt | Tỉ lệ | Đợi thêm sau khi ASR xong (trung vị) |
+|---|---|---|---|
+| ≤ 2,0 s | 64 | 59,3% | 0,01 s (câu đệm có sẵn phát ngay) |
+| 2,0–2,5 s | 4 | 3,7% | 0,65 s |
+| 2,5–3,0 s | 13 | 12,0% | 1,25 s |
+| 3,0–3,5 s | 15 | 13,9% | 1,65 s |
+| 3,5–4,0 s | 9 | 8,3% | 2,01 s |
+| > 4,0 s | 3 | 2,8% | 2,41 s |
+
+Phân vị: p10 1,52 · p25 1,59 · p50 1,74 · p75 2,96 · p90 3,54 · p95 3,63 · p99 4,08 s.
+
+- **Chậm ở đâu:** ASR gần như bằng nhau giữa các nhóm. Phần chênh là thời gian đợi âm đầu tiên ở những lượt không có câu đệm phát ngay (đợi LLM ra câu đầu; câu "chờ em chút" mặc định chỉ nói sau 2 s, `VOICE_HOLD_AFTER_S`).
+- **Câu đệm không làm câu trả lời nhanh hơn:** câu có nội dung đến sau p50 4,07 s và p95 8,67 s.
+- **Số luồng TTS:** tăng từ 1 lên 2 luồng không đổi tỉ lệ lượt ≤ 2,5 s. p95 thấp hơn 0,5 s nhưng mỗi cấu hình mới đo một lượt, chưa đủ để kết luận.
+- **Mốc tính khác (chỉ tham khảo):** nếu tính từ lúc hệ thống chốt hết lượt (bỏ 0,7 s) thì p95 là 2,93 s, 90/108 lượt ≤ 2,5 s, vẫn chưa đạt.
+- **2 phiên đồng thời:** chạy hết 111 lượt, không lỗi. ASR xử lý lần lượt từng câu. TTS có 2/181 câu tổng hợp chậm hơn tốc độ phát (rtf cao nhất 1,23).
+- **Giới hạn:** audio khách là giọng TTS trong bộ của đội, chưa đo với người thật; 0,7 s im lặng do bộ chạy mô phỏng, không đo qua trình duyệt; máy MacBook Pro M1 Pro.
+- **Hướng sửa, chưa đo:** nói câu đệm sớm hơn; rút ngắn thời gian tới câu trả lời đầu tiên của agent.
+
+Chạy lại (đã cài theo README mục 2). Trong `.env`: điền `OPENAI_API_KEY`, `TYPESAFE_API_KEY`, `AUTH_JWT_SECRET` (chuỗi từ 32 ký tự, server cần để khởi động); đặt `AUTH_REQUIRED=false`, `C5_SYNTHETIC_AUTHORIZED=false`.
+
+```bash
+bash scripts/init_data.sh                                        # Postgres + Qdrant, bảng, index chính sách
+bash scripts/setup_voice.sh --yes --asr-backend whisper_cpp      # một lần; macOS: brew install whisper-cpp trước
+bash scripts/download_asr_audio.sh                               # audio của đội
+VIENEU_MAX_STREAMS=2 bash scripts/run_voice.sh --no-ui           # terminal 1
+# terminal 2: server voice không tự đọc config/runtime.json, nạp một lần trước khi đo
+curl -X PUT http://127.0.0.1:8000/runtime -H 'content-type: application/json' -d @config/runtime.json
+.venv/bin/python -m eval.runners.run_voice --out runs/voice-ttfa --turns 110 --calls 2
+```
+
+Lượt đo dùng cấu hình `config/runtime.json`, database trống, whisper.cpp large-v3-turbo, VieNeu-TTS v3 Turbo ONNX fp32. Dữ liệu, commit và phần code chưa commit lúc đo: `eval/runs/2026-11-28-voice-ttfa-2calls-2streams/` và `eval/runs/2026-11-28-voice-ttfa-2calls/`.
+
 ## 3. Trước / sau cải tiến (C.5)
 
 **Kết luận: hai cơ chế chạy được (thu feedback, người duyệt, áp dụng, đo lại, quay lui), nhưng chưa vòng nào chứng minh hệ thống tốt hơn trên bộ chỉ số.**
@@ -205,7 +258,7 @@ Các ca làm sai của lượt 25/11: [private-v2-official.md](reports/2026-11-2
 - Chưa có tập báo cáo sạch; BTC chấm trên bộ test ẩn.
 - Observer ảnh hưởng mạnh tới RQR và CCR (lượt 25/11 dùng observer cùng model với agent). Đổi observer làm CCR đổi mạnh: lượt chạy thử 28/11 ghi CCR 61,3% với `gpt-4o-mini` so với 90,0% với `gpt-4.1-mini` (trace hai lượt này không có trong git, chỉ coi là cảnh báo).
 - Chưa có nhãn người cho observer (0/40) và cho LLM-judge (0/30), nên chưa có tỷ lệ đồng thuận.
-- Simulator chưa chạy đủ 3 seed; TTFA chưa đo p95; chưa có diarization.
+- Simulator chưa chạy đủ 3 seed; TTFA p95 chưa đạt (mục "Voice: TTFA"); chưa có diarization.
 - Audio đều là giọng TTS.
 - Trace lượt 25/11 ghi tham số do model viết, thiếu `customer_phone` ở `order.create` / `schedule.callback` và `customer_phone`, `generated_at` trong brief chuyển máy (hệ thống có gửi đủ cho tool). Sửa ngày 28/11 cho các lượt đo sau; không sửa trace cũ. Điểm TSR không đổi vì script chỉ đòi `escalation_reason`, `conversation_summary` trong brief. Từ bản sửa này, lời gọi ghi mà harness từ chối trước khi gửi cũng không còn nằm trong `tool_calls`, nên Tool-Call Accuracy và số chuyển máy thừa của lượt sau không so trực tiếp được với lượt 25/11.
 - Khách chat chưa rõ SĐT thì brief chuyển máy gửi `customer_phone` rỗng (tool của BTC bắt buộc có khoá này), không đạt mẫu số điện thoại của schema.
