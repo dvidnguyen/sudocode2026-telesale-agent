@@ -20,7 +20,7 @@ Trạng thái: **Xong** = có trên `main`; **Ở nhánh** = có code trên `fea
 
 | # | Đề yêu cầu | Trạng thái | Hiện có | Việc còn lại | Ưu tiên | Người làm |
 |---|---|---|---|---|---|---|
-| [1](01-voice-realtime.md) | Voicebot real-time mượt, xử lý khách ngắt lời | Một phần | `/call`: ASR và TTS local; code ngắt lời thử với ASR / TTS giả (25/11); runner `run_voice.py`; trung vị TTFA 2,30–2,56 s (27/11) | Thử mic thật; đo p95 và 2 phiên. Chi tiết: [voicestream](../../architecture/voice/voicestream/README.md) | Thấp, tốn công | |
+| [1](01-voice-realtime.md) | Voicebot real-time mượt, xử lý khách ngắt lời | Một phần | `/call`: ASR và TTS local; code ngắt lời thử với ASR / TTS giả (25/11); runner `run_voice.py`; TTFA p95 3,63 s với 2 cuộc cùng lúc (28/11, chưa đạt 2,5 s) | Thử mic thật; giảm độ trễ. Chi tiết: [voicestream](../../architecture/voice/voicestream/README.md) | Thấp, tốn công | |
 | [2a](02-voiceprint-chung-sdt.md) | Nhận diện khách qua giọng nói (voiceprint) | Chưa làm | Không có code | Nối vào `core/identity` như một nguồn bằng chứng (B.10) | Thấp | |
 | [2b](02-voiceprint-chung-sdt.md) | Hai người dùng chung một SĐT | Một phần | Phân biệt bằng lời khách nói (`core/identity`), có ca J035. Chưa dùng giọng | Sửa lượt J035 chưa xác định được khách; đề gộp ý này với giọng nói nên chưa chắc cách bằng chữ được tính | Trung bình | |
 | [3](03-chay-local.md) | Toàn bộ hệ thống, kể cả LLM, chạy local trên máy phổ thông | Một phần | ASR, TTS, embedding local; có provider `vllm` chạy GPU từ xa | LLM local: 27/11 chốt khả năng cao bỏ | Bỏ | |

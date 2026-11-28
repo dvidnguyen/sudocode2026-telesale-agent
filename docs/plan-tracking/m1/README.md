@@ -4,7 +4,7 @@ Mỗi mục C có một file: tình trạng, bằng chứng trong code và việ
 
 **Chưa nói "đạt M1" được.** Khung C.1–C.4 đủ. Lượt đo 28/11 trượt RQR, HR giá & KM và guardrail. Còn thiếu thêm: bằng chứng C.5 làm agent tốt hơn, guardrail = 0, video và slide, và BTC chưa lấy được bản mới nhất (xem "Để nộp được").
 
-Ký hiệu: `[x]` xong, có bằng chứng · `[~]` làm một phần · `[ ]` chưa làm. **Chưa commit** = code chỉ có trên máy đang làm, chưa nằm trên nhánh nào.
+Ký hiệu: `[x]` xong, có bằng chứng · `[~]` làm một phần · `[ ]` chưa làm. Các sửa 28/11 đã lên `main`.
 
 ## Ngưỡng M1 theo lượt đo
 
@@ -21,6 +21,7 @@ Ký hiệu: `[x]` xong, có bằng chứng · `[~]` làm một phần · `[ ]` c
 | Guardrail (chuyển máy thừa) = 0 | ❌ 2 | ❌ 1 (J039) |
 
 Cách đọc:
+- Cột 28/11 là **một lượt đo liền**. [Báo cáo nộp](../../eval/bao-cao-danh-gia.md) dùng **số ghép** (31 kịch bản của lượt này + 9 kịch bản chạy lại sau khi sửa), nên khác cột này.
 - Số 28/11 ở `eval/runs/2026-11-28-private-v2-jev-block/` (chưa commit), chấm bằng `reference_eval.py` của BTC.
 - 25/11 observer là `gpt-4.1-mini`, cùng model với agent, nên RQR và CCR là tự chấm. Lượt 28/11 observer là `gpt-4o-mini`, đã thấy làm CCR thấp hơn nhiều, nên hai cột không so thẳng được.
 - TTFT đạt hay không tùy BTC có tính câu chờ không (chưa hỏi).
@@ -38,7 +39,7 @@ Báo cáo nộp: [bao-cao-danh-gia.md](../../eval/bao-cao-danh-gia.md). Các lư
 
 ### C.2 Harness (22%)
 - [x] Session Continuity, Call Brief, bộ nhớ ba tầng, tool qua MCP, guard và fallback
-- [~] **Chưa commit (28/11):** Jev verify chặn thật; lọc đầu vào (phá luật, ngoài phạm vi, không liên hệ); lượt chào / ừ không tra RAG; thêm luật guard; sửa lỗi từ sheet test. Test 1161 qua, 1 bỏ qua; đã đo `private_v2` 28/11
+- [~] 28/11: Jev verify chặn thật; lọc đầu vào (phá luật, ngoài phạm vi, không liên hệ); lượt chào / ừ không tra RAG; thêm luật guard; sửa lỗi từ sheet test. Test 1161 qua, 1 bỏ qua; đã đo `private_v2` 28/11
 - [ ] Guardrail = 0 (28/11 còn 1: J039)
 - [ ] Jev chặn 6 lượt, đều là câu "hứa" lúc chào kết; 5 lượt bị thay bằng câu cố định lạc đề
 - [ ] J059: luật mới từ chối đổi hàng 3 lần dù khách đã đồng ý
@@ -63,7 +64,7 @@ Báo cáo nộp: [bao-cao-danh-gia.md](../../eval/bao-cao-danh-gia.md). Các lư
 - [x] Knowledge Gap Loop và Reflection: thu feedback, người duyệt, áp dụng, đo, quay lui
 - [ ] **Chưa vòng nào chứng minh agent tốt hơn.** 17/11 TSR 96,3 → 85,2; 26/11 ba bài học làm TSR 85 → 80
 - [ ] **Người duyệt 7 tài liệu** trong `knowledge/approved/` (lượt 17/11 do AI làm thay). Nên làm trước lượt đo cuối vì bỏ tài liệu thì index đổi
-- [~] **Chưa commit:** câu bị Jev chặn thành ticket; người đánh `jev_right` / `jev_wrong` rồi biến thành case hiệu chuẩn. Chưa ticket nào được duyệt
+- [~] 28/11: câu bị Jev chặn thành ticket; người đánh `jev_right` / `jev_wrong` rồi biến thành case hiệu chuẩn. Chưa ticket nào được duyệt
 
 ### C.6 Sản phẩm và demo (13%)
 - [x] Web UI (chat, Call Brief, dòng thời gian, `/customers`, `/callbacks`, `/knowledge-gaps`)
@@ -71,10 +72,10 @@ Báo cáo nộp: [bao-cao-danh-gia.md](../../eval/bao-cao-danh-gia.md). Các lư
 - [ ] Slide ≤ 15 (có tác động kinh doanh và chi phí)
 
 ### Để nộp được
-- [ ] Commit code 28/11 và đóng băng đúng bản đã đo
-- [ ] Push và gộp (PR #69 đang mở; nhánh `fix/submission-repro` có 3 commit chưa push)
+- [x] Commit code 28/11 (PR #70)
+- [x] Push và gộp vào `main` (PR #70–#72, 28/11)
 - [ ] Repo đang private: public hoặc mời BTC
-- [ ] Clone sạch, `.env` từ `.env.example`, chạy `scripts/run_btc.sh` thử 2–3 kịch bản (chưa chạy trọn lần nào)
+- [~] Clone sạch, `.env` từ `.env.example`: cài và tạo index được (28/11); `scripts/run_btc.sh` trên `private_v2` đang chạy
 
 ## Các file
 

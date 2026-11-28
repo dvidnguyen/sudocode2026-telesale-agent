@@ -5,7 +5,7 @@ Guard là chỗ harness quyết định một câu của model có tới khách 
 | Lớp | Làm gì | Trạng thái |
 |---|---|---|
 | 1. Luật code | Kiểm từng câu và câu cuối, ~1 ms | Chạy, 9 luật |
-| 2. Jev | Verify câu trả lời sau lượt; Approve tool trước khi chạy | Nối cả hai. `HARNESS_JUDGE=off\|shadow\|on`, mặc định `off`; đặt riêng bằng `HARNESS_JUDGE_VERIFY` / `HARNESS_JUDGE_APPROVE` |
+| 2. Jev | Verify câu trả lời sau lượt; Approve tool trước khi chạy | Nối cả hai. `HARNESS_JUDGE=off\|shadow\|on`, mặc định `off`; đặt riêng bằng `HARNESS_JUDGE_VERIFY` / `HARNESS_JUDGE_APPROVE`. Cấu hình đang dùng (`config/runtime.json`): cả hai `on`, verify giữ câu rủi ro lại và chặn hứa không có tool, số chính sách / tương thích không có căn cứ, ý kiến y tế |
 | 3. Đo | Ghi vào trace: `guard`, `judge`, `judge_tool` | Có trace, chưa có dashboard |
 
 Spec từng checkpoint: `docs/specs/guard-route.md`, `guard-approve-tool.md`, `guard-verify.md`.
