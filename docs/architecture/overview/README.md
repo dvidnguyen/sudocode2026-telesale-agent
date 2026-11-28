@@ -2,6 +2,10 @@
 
 Agent telesale tiếng Việt có bộ nhớ dài hạn: hệ thống gồm những phần nào, một cuộc gọi chạy ra sao, và vì sao chọn cách này. Cập nhật 2026-11-24.
 
+![Harness tổng thể](harness-overview.png)
+
+**Sơ đồ.** Kênh vào (Hotline, Zalo, Fanpage, Web UI) → Gateway (FastAPI, ASR/TTS) → Harness. Khung "One turn" là một lượt: chuẩn hóa và che PII → Context → Route → Agent loop (LLM ⇄ tool MCP) → Guard (Jev) → Reply. Long-term memory nạp Call Brief và RAG vào Context; `end_call` trích và ghi lại. LLM Ops (Trace → Eval → Review → Release) đưa playbook và tài liệu đã sửa về bộ nhớ. Sửa: mở `harness-overview.drawio` bằng draw.io, xuất lại PNG.
+
 > **Tóm tắt.** LLM chỉ là một phần. Phần còn lại là **harness**: code quyết định model thấy gì, được gọi tool nào, câu trả lời nào được tới khách, và cuộc gọi được nhớ lại ra sao. Hệ thống nhận cuộc gọi thoại và chat. Mỗi cuộc gọi đi qua ba bước: nhận diện khách và nạp Call Brief, trả lời từng lượt, ghi nhớ lúc kết thúc. Dữ liệu nghiệp vụ, bộ nhớ và tài liệu nằm sau các server MCP. Bên ngoài vòng chạy có một vòng đo và cải tiến không cần fine-tune model.
 
 **Nói đơn giản**
@@ -37,7 +41,7 @@ Agent telesale tiếng Việt có bộ nhớ dài hạn: hệ thống gồm nh�
 2. `respond` / `respond_stream`: một lượt; trả từng câu ngay khi câu đó qua guard.
 3. `end_call`: ghi bộ nhớ, trả về `memory_writes` cho trace BTC.
 
-**Tác dụng.** Số đo trên runner chính là hành vi khách thấy trên web. Chi tiết từng bước: [../pipeline/pipeline.md](../pipeline/pipeline.md).
+**Tác dụng.** Số đo trên runner chính là hành vi khách thấy trên web. Chi tiết từng bước: [../pipeline/pipeline.md](../harness/pipeline.md).
 
 ---
 
@@ -55,7 +59,7 @@ Agent telesale tiếng Việt có bộ nhớ dài hạn: hệ thống gồm nh�
 
 Có một câu chờ ("Dạ em kiểm tra ngay ạ") gửi trước khi gọi tool, để khách không phải đợi trong im lặng.
 
-**Tác dụng.** TTFT p95 2,4 s (ngưỡng 3 s), HR giá & KM 1,3% (ngưỡng 5%), không chuyển máy thừa (lượt public 22/11). Chi tiết: [../pipeline/harness-graph.md](../pipeline/harness-graph.md).
+**Tác dụng.** TTFT p95 2,4 s (ngưỡng 3 s), HR giá & KM 1,3% (ngưỡng 5%), không chuyển máy thừa (lượt public 22/11). Chi tiết: [../pipeline/harness-graph.md](../harness/harness-graph.md).
 
 ---
 
@@ -73,7 +77,7 @@ Có một câu chờ ("Dạ em kiểm tra ngay ạ") gửi trước khi gọi to
 
 Luật nào code kiểm được chính xác (số tiền, đã gọi tool chưa) thì code quyết. Nhận định cần hiểu nghĩa ("đây có phải lời khuyên y tế không") thì hỏi một model chấm riêng, code vẫn quyết cuối.
 
-**Tác dụng.** Lỗi nghiêm trọng bị chặn bằng luật có thể kiểm thử, không phụ thuộc vào việc model "nghe lời". Chi tiết: [../pipeline/guardrail.md](../pipeline/guardrail.md).
+**Tác dụng.** Lỗi nghiêm trọng bị chặn bằng luật có thể kiểm thử, không phụ thuộc vào việc model "nghe lời". Chi tiết: [../pipeline/guardrail.md](../harness/guardrail.md).
 
 ---
 
@@ -119,14 +123,14 @@ Luật nào code kiểm được chính xác (số tiền, đã gọi tool chưa
 
 | Chọn | Thay vì | Vì sao | Bằng chứng |
 |---|---|---|---|
-| Graph cố định (LangGraph) với bước chọn tool bằng luật | Agent tự do gọi tool | Kiểm soát được tool nào có lúc nào; ít vòng lặp thừa | [harness-graph.md](../pipeline/harness-graph.md) |
+| Graph cố định (LangGraph) với bước chọn tool bằng luật | Agent tự do gọi tool | Kiểm soát được tool nào có lúc nào; ít vòng lặp thừa | [harness-graph.md](../harness/harness-graph.md) |
 | MCP | A2A | Chia sẻ dữ liệu, không chia sẻ quyết định; giữ TTFT | [mcp/README.md](../mcp/README.md) |
 | Bộ nhớ có cấu trúc trên Postgres + Call Brief | Nhét cả lịch sử vào prompt / vector DB cho bộ nhớ khách | Cần lọc theo ngày, theo khách, có hạn dùng; prompt ngắn | [memory/README.md](../memory/README.md) |
 | Ghi nhớ bằng code lúc kết thúc cuộc | Cho LLM tool ghi bộ nhớ | Không bị khách dẫn dắt; không làm chậm câu trả lời | [memory/README.md](../memory/README.md) mục 02, 07 |
-| Guard ba chỗ, code quyết, model chỉ chấm | Một prompt "hãy cẩn thận" | Luật kiểm thử được; BTC tính cả lời gọi tool đã bị chặn | [guardrail.md](../pipeline/guardrail.md) |
+| Guard ba chỗ, code quyết, model chỉ chấm | Một prompt "hãy cẩn thận" | Luật kiểm thử được; BTC tính cả lời gọi tool đã bị chặn | [guardrail.md](../harness/guardrail.md) |
 | RAG: BM25 lọc 15 đoạn, ColBERT xếp lại giữ 3 (Qdrant) | Chỉ dense embedding | Bắt đúng từ khóa, số, mã ("COD", "14 ngày") mà vẫn hiểu nghĩa; Recall@5 88% trên 60 câu BTC | [rag/README.md](../rag/README.md) |
 | Che SĐT / địa chỉ bằng token trước khi gửi model | Gửi nguyên văn | Model ngoài không thấy dữ liệu thật; trace không lộ PII | [input-pipeline.md](../input/input-pipeline.md) |
-| Câu chờ trước khi gọi tool | Im lặng tới khi có kết quả | Giữ TTFT ≤ 3 s khi tool chậm | [harness-graph.md](../pipeline/harness-graph.md) |
+| Câu chờ trước khi gọi tool | Im lặng tới khi có kết quả | Giữ TTFT ≤ 3 s khi tool chậm | [harness-graph.md](../harness/harness-graph.md) |
 | Model chấm (observer, judge) khác họ với agent | Cùng model | Tránh agent tự chấm điểm mình | [protocol.md](../../eval/protocol.md) |
 | Knowledge Gap Loop có người duyệt | Fine-tune / tự học | Đề cấm fine-tune; tránh học nhầm câu hứa đại | [c5-cai-tien.md](../../plan-tracking/m1/c5-cai-tien.md) |
 
@@ -134,7 +138,7 @@ Luật nào code kiểm được chính xác (số tiền, đã gọi tool chưa
 
 | Chủ đề | Mở |
 |---|---|
-| Một cuộc gọi, một lượt, guard | [../pipeline/](../pipeline/pipeline.md) |
+| Một cuộc gọi, một lượt, guard | [../harness/](../harness/pipeline.md) |
 | Đầu vào chat và audio | [../input/input-pipeline.md](../input/input-pipeline.md) |
 | Khách là ai | [../identity/README.md](../identity/README.md) |
 | Bộ nhớ | [../memory/README.md](../memory/README.md) |

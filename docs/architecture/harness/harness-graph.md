@@ -11,7 +11,7 @@ Một lượt chạy chuẩn hóa và che PII trong `app.py`, rồi graph `perce
 
 ## Một lượt
 
-![Một lượt respond](pipeline-turn.svg)
+![Một lượt respond](harness-turn.png)
 
 Vòng harness của đề khớp với code như sau:
 

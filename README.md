@@ -167,10 +167,13 @@ Chi phí, các tập kịch bản của đội và lỗi thường gặp: [docs/
 
 | Cần đọc | Mở |
 |---|---|
+| Sơ đồ kiến trúc (tổng thể, harness, bộ nhớ, RAG, MCP, voice) | [docs/architecture/README.md](docs/architecture/README.md) |
 | Kiến trúc tổng thể, quyết định thiết kế | [docs/architecture/overview/README.md](docs/architecture/overview/README.md) |
-| Vòng lặp harness: một cuộc gọi qua những bước nào | [docs/architecture/pipeline/pipeline.md](docs/architecture/pipeline/pipeline.md) |
+| Vòng lặp harness: một lượt, một cuộc gọi | [docs/architecture/harness/README.md](docs/architecture/harness/README.md) |
 | Thiết kế bộ nhớ | [docs/architecture/memory/README.md](docs/architecture/memory/README.md) |
 | Danh sách tool và MCP | [docs/architecture/mcp/README.md](docs/architecture/mcp/README.md) |
+| RAG tài liệu chính sách | [docs/architecture/rag/README.md](docs/architecture/rag/README.md) |
+| Gọi thoại (voice agent) | [docs/architecture/voice/README.md](docs/architecture/voice/README.md) |
 | Dataset: cách sinh, phân bố, hạn chế, thông tin cá nhân | [docs/data-simulator/dataset-report.md](docs/data-simulator/dataset-report.md) |
 | Kết quả đánh giá (harness, ASR, voice) | [eval/reports/README.md](eval/reports/README.md) |
 | Báo cáo đánh giá | [docs/eval/bao-cao-danh-gia.md](docs/eval/bao-cao-danh-gia.md) |

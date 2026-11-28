@@ -1,6 +1,6 @@
 # Cấu trúc repository
 
-Repo có ba nhóm, không trộn lẫn. Mỗi thư mục dưới đây một dòng "để làm gì"; muốn sửa X thì xem bảng "Đi đâu khi muốn sửa gì" bên dưới. Luồng một cuộc gọi: [architecture/pipeline/pipeline.md](architecture/pipeline/pipeline.md). Kế hoạch M1: [plan-tracking/m1/](plan-tracking/m1/README.md).
+Repo có ba nhóm, không trộn lẫn. Mỗi thư mục dưới đây một dòng "để làm gì"; muốn sửa X thì xem bảng "Đi đâu khi muốn sửa gì" bên dưới. Luồng một cuộc gọi: [architecture/harness/pipeline.md](architecture/harness/pipeline.md). Kế hoạch M1: [plan-tracking/m1/](plan-tracking/m1/README.md).
 
 - **Code chạy agent:** `app.py`, `gateway/`, `config/`, `core/`, `mcp_servers/`. Web UI ở `ui/` (Next.js, chỉ gọi gateway).
 - **Data:** `BTC-Data-Vong1-TEAMS/` là gói BTC phát, giữ nguyên như nhận (gói mới thì chép đè). `data/` là data team tự tạo.
@@ -42,7 +42,7 @@ Repo có ba nhóm, không trộn lẫn. Mỗi thư mục dưới đây một dò
 ├── pyproject.toml      Package, entry points (harness-chat, sim-*), pytest, ruff
 ├── .github/workflows/  ci.yml (import entry points, ruff, gitleaks), pr-title.yml (conventional commits)
 ├── docs/               Xem docs/README.md
-│   ├── architecture/   Thiết kế + sơ đồ: pipeline/, input/, identity/, mcp/, rag/, voice/, overview/
+│   ├── architecture/   Thiết kế + sơ đồ: overview/, harness/, memory/, rag/, mcp/, voice/, input/, identity/
 │   ├── data-simulator/ Data BTC + data team, simulator, kế hoạch sinh
 │   ├── eval/           how-to-run.md (cách chạy) + protocol.md + reports/<ngày>/
 │   ├── plan-tracking/  m1/ (kế hoạch + tình trạng), m2/ (theo dõi)
@@ -57,7 +57,7 @@ Repo có ba nhóm, không trộn lẫn. Mỗi thư mục dưới đây một dò
 |---|---|
 | Đổi luật nghiệp vụ của agent | `config/playbook.md` (tăng `version`); khung prompt ở `core/agent/prompts.py` |
 | Sửa tool, cách điền tham số | `core/agent/tools.py`; schema `BTC-Data-Vong1-TEAMS/schemas/tools.schema.json` |
-| Thêm luật chặn câu trả lời | `core/agent/guard.py` + `core/agent/tests/test_guard.py`; Jev ở `core/agent/judge/`; thiết kế ở [guardrail.md](architecture/pipeline/guardrail.md) |
+| Thêm luật chặn câu trả lời | `core/agent/guard.py` + `core/agent/tests/test_guard.py`; Jev ở `core/agent/judge/`; thiết kế ở [guardrail.md](architecture/harness/guardrail.md) |
 | Che thêm loại PII | `core/agent/pii.py`, token trong `core/identity/extract.py` |
 | Chuẩn hóa lời khách | `core/agent/normalize.py`; ITN ở `core/speech/itn.py` |
 | Thêm slot bộ nhớ, đổi TTL | `core/memory/config.py`, `core/agent/prompts.py`, `core/memory/consolidate.py` |

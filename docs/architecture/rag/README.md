@@ -53,7 +53,9 @@ Team chốt bản này ngày 2026-11-03. Thời gian trong báo cáo của Thy (
 
 ## RAG nằm ở đâu
 
-![Toàn cảnh](rag-architecture.svg)
+![RAG: ingest một lần, tìm mỗi lượt](rag.png)
+
+Sửa sơ đồ: mở `rag.drawio` bằng draw.io, xuất lại `rag.png`.
 
 **Chuẩn bị dữ liệu** (chạy một lần, và lại khi file chính sách đổi): `ingest` tách 14 file thành 99 chunk ghi ra `core/knowledge/sparse_colbert/impl/chunks.jsonl`; `indexer` tính vector BM25 và ColBERT rồi nạp vào Qdrant, collection `telesale_policy_sparse_colbert` (~158 s, phần lớn là embedding).
 
@@ -62,8 +64,6 @@ Team chốt bản này ngày 2026-11-03. Thời gian trong báo cáo của Thy (
 **Khi mở CLI** (`gateway/cli.py`): `--rag sparse_colbert` mặc định (`--rag none` để tắt). CLI chạy `warm_up()` (nạp BGE-M3, nối Qdrant, một query mồi, ~10 s). Lỗi thì in `!!! RAG TẮT` và chạy tiếp không có tài liệu.
 
 ## Một lượt
-
-![Bước retrieve trong một lượt](rag-turn.svg)
 
 1. **Tìm bằng câu gì** (`search_query` trong `core/knowledge/retriever.py`). Mọi lượt khách đều được tìm, trừ lượt chốt cuộc. Câu tự mang chủ đề thì query là chính câu đó. Câu dựa vào lượt trước ("thế còn cái kia thì sao", "ừ", "còn phí ship?", nhận ra bằng `FOLLOW_UP_RX` hoặc dưới 4 từ) thì query là câu khách trước đó cộng câu này. Tài liệu lượt trước giữ sau tài liệu mới (`MAX_DOCS_KEPT` = 6), nên "ừ" không làm mất tài liệu đang dùng. Kết quả ghi vào `state.retrieval` = `{query, chunk_ids, ms}` cho trace.
 2. **Agent tự tìm thêm.** Khi RAG bật, graph gắn tool `policy__search(query)`. Agent gọi khi khối tài liệu chưa đủ (câu hai vế, câu nối tiếp ghép sai chủ đề). Tool trả đúng `docs_block` (đã che nội bộ, gắn nhãn bản cũ), nên không lộ NB-* qua tool.
@@ -125,7 +125,7 @@ Trượt 6 câu: Q22, Q29, Q37, Q52, Q53, Q54. Multi-hop có đủ cả hai chun
 | Thêm / bỏ node `retrieve` | `core/agent/graph.py` |
 | Thêm một bản RAG vào CLI | `RETRIEVERS` trong `core/knowledge/retriever.py` |
 | Test không cần Qdrant | `FakeRetriever` trong `core/knowledge/retriever.py`; ví dụ ở `tests/test_app.py` |
-| Vẽ lại sơ đồ | `python docs/architecture/rag/diagrams.py docs/architecture/rag` |
+| Sửa sơ đồ | `rag.drawio` (draw.io), xuất `rag.png`; `rag-variants.svg` là hình tĩnh |
 
 Agent chỉ còn một bản trong `RETRIEVERS`: `sparse_colbert`. Ba bản để so sánh (`rag_dense`, `rag_hybric`, `rag_hybrid_colbert`) nằm ở `experiments/rag/`; từ 2026-11-21 `--rag hybrid_colbert` không còn chọn được vì agent không import `experiments/`. Phần chấm chung của cả 4 bản: `core/knowledge/rag_eval.py`.
 

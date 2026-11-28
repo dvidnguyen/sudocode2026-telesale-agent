@@ -1,14 +1,14 @@
 # Voice stream: kiến trúc, module, checklist
 
-> Tài liệu kỹ thuật cho người làm tiếp. Cách chạy và hiện trạng so với đề: [`README.md`](README.md). Luồng một lượt chat (agent bên trong): `docs/architecture/pipeline/pipeline.md`.
+> Tài liệu kỹ thuật cho người làm tiếp. Cách chạy và hiện trạng so với đề: [`README.md`](README.md). Luồng một lượt chat (agent bên trong): `docs/architecture/harness/pipeline.md`.
 >
 > **Phần VAD, hết lượt, barge-in và audio nhiễu đang được thiết kế lại theo tầng:** [`phan-tang.md`](phan-tang.md) (2026-11-26). Bảng dưới vẫn đúng với code hiện tại. Hướng làm tiếp của B.1, B.2, B.3, B.8 theo `phan-tang.md`.
 
 ## 1. Toàn cảnh
 
-![Gọi thoại — toàn cảnh](voice-overview.svg)
+![Gọi thoại — toàn cảnh](../voice.png)
 
-Sơ đồ sinh bằng `python docs/architecture/voice/voicestream/diagrams.py docs/architecture/voice/voicestream` (cùng kit `docs/architecture/overview/svgkit.py` với `pipeline/`).
+Sơ đồ: `../voice.drawio` (draw.io), xuất lại `../voice.png`. Sơ đồ vẽ đường server mới (tầng L0–L2 ở `phan-tang.md`).
 
 ```
  Trình duyệt (ui/app/call)                Gateway (harness-api :8000)          core/voice (VoiceRuntime)                       Dịch vụ local
@@ -46,8 +46,6 @@ Vì sao từng lựa chọn:
 - **VieNeu-TTS.** Có server stream sẵn, chạy local trên CPU, và cùng giọng với dataset audio. Đặt process riêng để venv của agent không phải cài thêm thư viện của nó.
 
 ## 3. Một lượt thoại
-
-![Một lượt thoại](voice-turn.svg)
 
 ### 3.1 Sự kiện SSE của `POST /calls/{id}/voice/turn`
 
@@ -228,7 +226,7 @@ Mỗi mục ghi: vì sao cần, gợi ý cách làm, sửa ở đâu.
 | Luồng một lượt voice, thứ tự câu, đo latency | `core/voice/runtime.py` |
 | Thêm endpoint voice | `gateway/voice_routes.py` |
 | Giao diện gọi | `ui/components/voice/voice-call-screen.tsx` |
-| Sơ đồ | `docs/architecture/voice/voicestream/diagrams.py` rồi chạy lại lệnh ở mục 1 |
+| Sơ đồ | `docs/architecture/voice/voice.drawio` (draw.io), xuất lại `voice.png` |
 
 ## Nguồn
 

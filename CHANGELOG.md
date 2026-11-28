@@ -16,6 +16,7 @@
 
 ## [Unreleased]
 
+- Architecture docs: one folder per topic (`overview`, `harness` (was `pipeline`), `memory`, `rag`, `mcp`, `voice`), each with a README describing its draw.io diagram (`.drawio` + exported `.png`); the old SVG/JPG diagrams and their generators are removed (`identity/`, `input/` keep theirs); the root README links the diagrams.
 - Guard: Jev verify is `on` (blocking) for a reply that states something risky: unbacked promise, policy number, compatibility or medical opinion; a blocked reply is regenerated once, then replaced by a fixed line and filed as a C.5 ticket. A blocked promise is replaced according to the customer's last line (ask a callback time, say goodbye, or ask what else).
 - Agent: input rules for rule-breaking, off-topic and do-not-contact turns; no policy search on greetings; exchange, repeat-order and variant checks on the order tools; a mild adult health question is asked about before a transfer.
 - Eval: `private_v2` run of 2026-11-28 with blocking verify; the observer no longer counts the customer's sentences or offers as repeated questions, and "not yet in stock" is read as out of stock.

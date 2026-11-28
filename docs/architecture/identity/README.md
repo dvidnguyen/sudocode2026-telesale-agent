@@ -4,7 +4,7 @@ Khi có khách liên hệ, việc đầu tiên là biết người đang nói l�
 
 Hệ thống nhận diện ở hai thời điểm. **Lúc bắt máy** (`start_call`) nó tra định danh của kênh trong CRM bằng code, không gọi LLM. **Mỗi lượt khách nói** bước `identify` đọc câu khách để tìm manh mối mới; phần *hiểu nghĩa* do một bộ phán đoán (`Decider`) làm, phần *quyết định* đổi hồ sơ do code làm.
 
-Trạng thái: bản đang chạy dùng `LLMDecider` (DeepSeek); chưa gắn Jev (`JevDecider` là bước tiếp theo). Từ 2026-11-04 đã bỏ trạng thái "lệch hồ sơ" (`mismatch`): khách đã biết không còn bị hỏi mỗi lượt xem có phải chủ hồ sơ không, vì ca đó không có trong đề lẫn bộ mẫu BTC. Tài liệu này không bàn cách dựng Call Brief ([../pipeline/pipeline.md](../pipeline/pipeline.md)) hay chuẩn hóa câu chữ ([../input/input-pipeline.md](../input/input-pipeline.md)).
+Trạng thái: bản đang chạy dùng `LLMDecider` (DeepSeek); chưa gắn Jev (`JevDecider` là bước tiếp theo). Từ 2026-11-04 đã bỏ trạng thái "lệch hồ sơ" (`mismatch`): khách đã biết không còn bị hỏi mỗi lượt xem có phải chủ hồ sơ không, vì ca đó không có trong đề lẫn bộ mẫu BTC. Tài liệu này không bàn cách dựng Call Brief ([../pipeline/pipeline.md](../harness/pipeline.md)) hay chuẩn hóa câu chữ ([../input/input-pipeline.md](../input/input-pipeline.md)).
 
 ![Toàn cảnh](identity-architecture.svg)
 

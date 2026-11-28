@@ -2,6 +2,10 @@
 
 Agent nhớ khách qua nhiều cuộc gọi: nhớ gì, ghi khi nào, đọc lại thế nào, và giữ cho ký ức không sai. Cập nhật 2026-11-24.
 
+![Bộ nhớ của agent](memory-system.png)
+
+**Sơ đồ.** ① Working memory là prompt mỗi lượt: phần cố định cả cuộc (Playbook, thông tin khách từ CRM, Call Brief) và phần đổi mỗi lượt (đoạn chính sách từ Qdrant, ghi chú guard, 16 lượt gần nhất). ② Episodic và ③ Profile là bảng SQL trên Postgres. `start_call` dựng Call Brief từ hai tầng này; `end_call` chỉ ghi khi đã xác định đúng khách (`identified?`), qua bước Consolidate và bộ lọc allowlist. Sửa: mở `memory-system.drawio` bằng draw.io, xuất lại PNG.
+
 > **Tóm tắt.** Agent có ba tầng bộ nhớ. Trong một cuộc gọi, nó nhớ 16 lượt gần nhất. Giữa các cuộc, nó nhớ chuyện đã xảy ra (đã báo giá gì, đã lên đơn gì) và thông tin về khách (địa chỉ, cách trả tiền, size…). Lúc khách cúp máy, harness ghi lại. Lúc khách gọi lại, harness dựng một **Call Brief** cho agent đọc trước câu chào. Mỗi mẩu ký ức có hạn dùng, có nguồn, và chỉ dữ liệu hệ thống mới ghi đè được sự thật.
 
 **Nói đơn giản**
@@ -11,7 +15,7 @@ Agent nhớ khách qua nhiều cuộc gọi: nhớ gì, ghi khi nào, đọc l�
 - **Profile memory**: thông tin về khách, mỗi loại một dòng (địa chỉ, cách trả tiền, size, ngân sách…).
 - **Call Brief**: bản tóm tắt harness dựng lúc bắt máy, để agent không hỏi lại điều khách đã nói.
 
-Code: `core/memory/` (lưu, đọc, ghi), `core/agent/observe.py` (ghi chú từng lượt), `mcp_servers/memory/` (server). Cuộc gọi đi qua bộ nhớ ở đâu: [../pipeline/pipeline.md](../pipeline/pipeline.md).
+Code: `core/memory/` (lưu, đọc, ghi), `core/agent/observe.py` (ghi chú từng lượt), `mcp_servers/memory/` (server). Cuộc gọi đi qua bộ nhớ ở đâu: [../pipeline/pipeline.md](../harness/pipeline.md).
 
 ---
 
