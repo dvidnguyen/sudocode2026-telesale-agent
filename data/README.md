@@ -10,7 +10,7 @@ nằm riêng ở `BTC-Data-Vong1-TEAMS/` và giữ nguyên như BTC đưa: khi B
 | `journey_drafts.json` | Bản nháp journey ca khó J051–J062 trước khi duyệt | `simulator.journey_drafts`, trang review |
 | `persona_profiles.json` | `customer_goal` và profile cho vai khách | `simulator` |
 | `huong-dan-agent.md` | Hướng dẫn nghiệp vụ cho agent tham chiếu (team soạn từ tài liệu BTC, không phải nguồn BTC) | `simulator` |
-| `dev/` | 146 hội thoại C-A đã sinh: `index.json`, `<chunk>.jsonl`, `<chunk>/Sxxx.json`, `logs/run_log.jsonl` | `eval/testsets`, `simulator.audio` |
+| `dev/` | Hội thoại C-A đã sinh (mô tả và số liệu: [dataset-report.md](../docs/data-simulator/dataset-report.md)): `index.json`, `<chunk>.jsonl`, `<chunk>/Sxxx.json`, `logs/run_log.jsonl` | `eval/testsets`, `simulator.audio` |
 | `asr_team/` | Bộ test ASR của team (cùng format `asr/` của BTC): `ground_truth.json`, `manifest.jsonl`, segments, `runs/`. WAV không vào git: `bash scripts/download_asr_audio.sh` | `eval/runners/run_asr.py`, `score_asr.py` |
 | `EDA_cmr_journey_final.ipynb`, `customer_journey_eda_report_final.md` | EDA và kiểm tra nguồn gốc của journey | tham khảo |
 | `persona_samples_review.*`, `persona_feature_summary_review.csv`, `Scenario_journey_base_on_Persona_ID.csv` | Bảng review persona / kịch bản dùng trong EDA | notebook EDA |
