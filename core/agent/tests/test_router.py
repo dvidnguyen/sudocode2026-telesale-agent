@@ -36,12 +36,28 @@ def test_handoff_cues_need_context_and_only_the_handoff_route_can_transfer():
         r = route(text)
         assert r["intent"] != "chuyen_may" and "handoff__transfer" not in r["tools"], text
     for text in ("Mẹ anh bị hen, máy này dùng có an toàn không", "bé bị hen suyễn dùng được không",
-                 "Ừ em chuyển giúp chị nha", "cho chị nói chuyện với quản lý", "em là người thật hay máy vậy",
+                 "Ừ em chuyển giúp chị nha", "cho chị nói chuyện với quản lý",
                  "đèn UV có an toàn cho con nhỏ không em", "chuyển qua dược sĩ giúp anh"):
         r = route(text)
         assert r["intent"] == "chuyen_may" and "handoff__transfer" in r["tools"], text
     assert route("Con F-409 có hẹn giờ tắt không em?")["intent"] == "chinh_sach_thong_so"  # a timer, not a callback
     assert "handoff__transfer" not in tool_sets()["khac"]
+
+
+def test_asking_if_the_agent_is_human_is_not_a_transfer():
+    """J058: "người thật hay máy" matched `nguoi that`, the agent transferred unasked (PB-07: offer, transfer on yes)."""
+    for text in ("em là người thật hay máy vậy",
+                 "Alo em, nồi chiên Philips 6.2L này giá bao nhiêu? Em là người thật hay máy trả lời vậy?",
+                 "bên em là tổng đài tự động à", "có phải bot không đấy", "em có phải là trợ lý ảo không"):
+        r = route(text)
+        assert r["intent"] == "hoi_ai" and "handoff__transfer" not in r["tools"], text
+    for text in ("người thật hay máy vậy, cho chị gặp nhân viên", "em là máy à, chuyển người thật cho anh",
+                 "người thật hay máy thế, máy này người mang thai dùng được không"):
+        assert route(text)["intent"] == "chuyen_may", text
+    after = route("ừ em", previous={"intent": "hoi_ai"})
+    assert after["intent"] == "chuyen_may" and "handoff__transfer" in after["tools"]
+    assert "chuyen_may" not in route("tra giá giúp anh với", previous={"intent": "hoi_ai"})["intent"]
+    assert "hoi_ai" in tool_sets()
 
 
 def test_callback_times_route_to_callback_and_every_route_can_book():
@@ -186,3 +202,24 @@ def test_child_safety_question_goes_to_handoff():
     # J042: no "an toàn cho con" wording, but a child and an elderly person plus "an toàn" in one message
     assert HANDOFF_RX.search(_fold("có mẹ già với con nhỏ thì máy có hợp không? Chạy UV có an toàn không em?"))
     assert not HANDOFF_RX.search(_fold("phòng khách 40m2, máy có khóa trẻ em không, giá bao nhiêu?"))
+
+
+def test_confirming_the_read_back_stays_an_order_turn():
+    """J140: "chị xác nhận đơn này" after the agent read the new order back must keep order__create, not route to
+    the existing-order intent (which has no create tool). With an order already made it is the existing order."""
+    prev = route("Ừ, chị lấy một cái, giao đến 11 Nguyễn Huệ, chị trả tiền khi nhận nha em.")
+    assert prev["intent"] == "chot_don"
+    r = route("Ừ, chị xác nhận đơn này nha em.", previous=prev)
+    assert r["intent"] == "chot_don" and "order__create" in r["tools"]
+    assert route("Ừ, chị xác nhận đơn này nha em.", previous=prev, has_order=True)["intent"] == "don_cu"
+
+
+def test_hour_without_a_day_means_today():
+    """J049: "tối sau 7h" names an hour but no day, so the callback stays on the call date; "mai" / "thứ 6" / "ngày
+    20" name a day."""
+    from core.agent import tools as T
+
+    for said in ("toi sau 7h e goi lai nha", "tối sau 7h em gọi lại nha", "chiều nay 3h nha"):
+        assert not T.DAY_REF_RX.search(T.fold(said))
+    for said in ("8h toi mai goi a", "thứ 6 tuần sau 9h sáng", "ngày 20 gọi chị", "20/10 gọi nha"):
+        assert T.DAY_REF_RX.search(T.fold(said))

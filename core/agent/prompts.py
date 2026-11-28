@@ -8,7 +8,7 @@ from pathlib import Path
 
 from config.env import optional_env
 
-from datetime import date
+from datetime import date, timedelta
 
 from core.identity.model import Customer
 
@@ -144,19 +144,32 @@ def filler_topic(text: str, tool: str | None = None) -> str:
 
 # The closing turn (BTC 11/2026): after the customer's last line the runner sends one empty customer turn so the
 # agent can read the order back and create it. The model sees this cue in place of the empty text.
-CLOSING_CUE = ("[Hệ thống: khách đã nói xong và đang chờ. Nếu khách đã đồng ý mua mà chưa có đơn thì đọc lại đơn "
-               "và gọi order__create ngay; nếu không thì chào và kết thúc cuộc gọi.]")
+CLOSING_CUE = ("[Hệ thống: khách đã nói xong và không nói thêm. Chỉ gọi order__create nếu trong cuộc này khách đã xác "
+               "nhận lượt đọc lại đơn (hoặc bảo lên đơn sau khi đơn đã được đọc lại), đã có địa chỉ và đơn chưa tạo. "
+               "Khách chỉ hỏi thông tin, hẹn gọi lại, muốn xem thêm, để sau, không lên đơn, hoặc hàng hết: không tạo "
+               "đơn, không đọc lại đơn, không mời chốt; chào và kết thúc cuộc gọi.]")
 
 WEEKDAYS = ("Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật")
 
 
+def _week(start: date, today: date) -> str:
+    """'Thứ Hai 26/10 · Thứ Ba 27/10 …' for the Monday-start week of `start` (today marked)."""
+    days = (start + timedelta(days=i) for i in range(7))
+    return " · ".join(f"{WEEKDAYS[d.weekday()]} {d:%d/%m}" + (" (hôm nay)" if d == today else "") for d in days)
+
+
 def call_block(on: str | None) -> str:
-    """Call date with weekday, so relative times ("chiều mai", "thứ 7 này") become ISO dates."""
+    """Call date with weekday and a two-week calendar, so relative times ("chiều mai", "thứ Hai tuần sau") are
+    looked up, not computed; plus the switchboard hours (LN-01)."""
     if not on:
         return ""
     day = date.fromisoformat(on)
+    monday = day - timedelta(days=day.weekday())
     return (f"## Cuộc gọi\n- Hôm nay: {WEEKDAYS[day.weekday()]}, {day:%d/%m/%Y} ({on}). Quy đổi thời gian khách nói "
-            "(\"chiều mai\", \"thứ 7 này\") theo ngày này khi hẹn gọi lại hoặc báo ngày giao.")
+            "(\"chiều mai\", \"thứ 7 này\", \"thứ Hai tuần sau\") bằng cách tra lịch dưới, không tự cộng ngày.\n"
+            f"- Tuần này: {_week(monday, day)}\n- Tuần sau: {_week(monday + timedelta(days=7), day)}\n"
+            "- Giờ tổng đài: Thứ Hai–Thứ Bảy 08:00–21:00, Chủ Nhật 09:00–18:00. Giờ khách hẹn nằm trong khung này thì đặt "
+            "đúng giờ đó, không tự dời; ngày nghỉ hay ngoài giờ thì tool tự dời và trả `moved_from`, báo khách giờ mới.")
 
 
 def route_block(route: dict | None) -> str:
