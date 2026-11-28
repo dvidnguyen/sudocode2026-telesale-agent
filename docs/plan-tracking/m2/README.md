@@ -60,7 +60,7 @@ M2 làm khi M1 đã chắc ([checklist M1](../m1/README.md)). Cột "Chạy cùn
 ### 2. Đóng M1 chính thức (dùng `private_v2`)
 - [ ] Nạp tiền DeepSeek (25/11 vẫn hết) để đo lại với observer khác họ agent và chạy judge
 - [x] Một lượt đo hai cấu hình, `--parallel 1`: Total p95 4,64 s; tập đã dùng, observer OpenAI ([báo cáo 25/11](../../eval/reports/2026-11-25/private-v2-official.md))
-- [~] Báo cáo đánh giá tổng để nộp: [bao-cao-danh-gia.md](../../eval/bao-cao-danh-gia.md) có bảng chỉ số, baseline, trước / sau, 12 ca sai; có số 28/11 (số ghép); judge κ 0,0 với lượt judge không có tài liệu shop
+- [~] Báo cáo đánh giá tổng để nộp: [bao-cao-danh-gia.md](../../eval/bao-cao-danh-gia.md) có bảng chỉ số, baseline, trước / sau, 16 ca sai; có số lượt đo cuối 28/11; judge κ 0,0 với lượt judge không có tài liệu shop
 - [ ] Video demo 5–8 phút (có kịch bản 2 cuộc gọi mục C.6) + slide ≤ 15 *(để sau, chốt 25/11)*
 
 ### 3. C.4 số đo còn thiếu ([báo cáo 24/11](../../eval/reports/2026-11-24/c4-m2-metrics.md))
