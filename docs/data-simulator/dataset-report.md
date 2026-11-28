@@ -91,8 +91,18 @@ Journey còn lỗi: J004, J012, J013, J018, J032, J036, J048, J056, J062, J064, 
 | Hội thoại | `data/dev/<chunk>/Sxxx.json` |
 | Kế hoạch journey | `data/customer_journey_final.csv` |
 | Đáp án ASR, danh sách audio, nhiễu | `data/asr_team/ground_truth.json`, `manifest.jsonl`, `noise.jsonl` |
-| File WAV (không nằm trong git) | `bash scripts/download_asr_audio.sh` (Hugging Face, công khai) |
+| File WAV (không nằm trong git) | `bash scripts/download_asr_audio.sh`, từ [Hugging Face](https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio) (công khai) |
 | Dựng lại audio nhiễu | `PYTHONPATH=. python -m simulator.audio.noise` |
 
 Số liệu trên chỉ tính `data/dev/`. `data/sim_2026-11-21/` là thư mục làm việc của đợt sinh ngày 21/11, không cộng thêm.
 `data/dev/index.json` chưa liệt kê 52 phiên sinh bổ sung (chúng có file phiên và đã dùng trong `eval/testsets/public`); đếm theo file phiên.
+
+## 7. Tập test dựng từ các hội thoại
+
+| Thư mục | Kịch bản | Cuộc | Vai trò |
+|---|---|---|---|
+| `eval/testsets/public/` | 114 | 244 | đọc từng ca để sửa agent |
+| `eval/testsets/private_v1/` | 30 | 74 | mốc cũ, đã dùng để sửa |
+| `eval/testsets/private_v2/` | 40 | 93 | tập của bảng chỉ số, đã dùng để sửa |
+
+Kịch bản theo định dạng BTC, nhãn dựng bằng `python -m eval.testsets.build_from_dev`. 28 journey nằm ở hơn một tập; vai trò từng tập ghi ở `eval/testsets/protocol.json`.
