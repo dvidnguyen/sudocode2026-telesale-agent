@@ -8,7 +8,7 @@ Agent bán hàng qua điện thoại và chat bằng tiếng Việt, nhớ khác
 - **An toàn:** giá và khuyến mãi chỉ lấy từ tool, trả lời chính sách bám tài liệu (RAG), che thông tin cá nhân, chuyển người thật khi cần.
 - **Đánh giá và cải tiến:** chạy hệ thống và baseline không bộ nhớ trên cùng bộ test; bổ sung tài liệu và bài học qua bước duyệt.
 
-Kết quả đo, so sánh baseline và phân tích lỗi: [docs/eval/bao-cao-danh-gia.md](docs/eval/bao-cao-danh-gia.md).
+Kết quả đo harness, ASR và voice, so sánh baseline, phân tích lỗi: [docs/eval/bao-cao-danh-gia.md](docs/eval/bao-cao-danh-gia.md).
 
 Mọi lệnh chạy từ thư mục gốc repo.
 
@@ -136,7 +136,7 @@ Vai LLM và guard đọc từ [`config/runtime.json`](config/runtime.json). Key 
 |---|---|---|
 | Agent | OpenAI `gpt-4.1-mini` | API |
 | Nhận diện khách, trích câu hỏi / claim cho trace, ghi bộ nhớ | OpenAI `gpt-4o-mini` | API |
-| Guard lớp 2 | TypeSafe `jev-1.14.0`: ghi nhận câu trả lời, chặn thao tác ghi không có căn cứ | API |
+| Guard lớp 2 | TypeSafe `jev-1.14.0`: chặn câu trả lời rủi ro và thao tác ghi không có căn cứ | API |
 | Embedding + rerank | `BAAI/bge-m3` (ColBERT), `Qdrant/bm25` | trên máy, tự tải khi tạo index |
 | ASR | Whisper large-v3-turbo (`whisper.cpp` hoặc `transformers`) | trên máy, `setup_voice.sh` tải |
 | Rút entity ASR | OpenAI `gpt-4.1-mini` | API |
