@@ -143,7 +143,7 @@ def write_outputs(out: Path, questions: list[dict], results: dict[str, dict[str,
 async def amain(args: argparse.Namespace) -> int:
     from core.llm.factory import build_observer, model_label
     from eval.runners.run_scenarios import file_logger, production_agents
-    from run_eval import make_retriever
+    from run_eval import make_retriever, rag_problem
 
     args.out.mkdir(parents=True, exist_ok=True)
     log = file_logger(args.out / "run.log")
@@ -152,6 +152,9 @@ async def amain(args: argparse.Namespace) -> int:
     run_id = time.strftime("ragqa-%Y%m%d-%H%M%S")
     log(f"== run_id={run_id} questions={len(questions)} rag={args.rag} model={model_label()}")
     retriever = make_retriever(args.rag, log)
+    if problem := await rag_problem(retriever):
+        log(f"!! RAG does not work ({args.rag}): {problem}")
+        return 5
     make_agent = production_agents(retriever=retriever, observer=build_observer())
     async with make_agent({"scenario_id": "RAGQA"}, "baseline_no_memory") as (agent, _):
         results = await answer_questions(agent, questions, log, run_id)

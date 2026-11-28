@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import unicodedata
 from dataclasses import asdict, dataclass, field
 
 from langchain_core.language_models import BaseChatModel
@@ -55,7 +56,7 @@ FREESHIP_WORDS = ("miễn phí giao", "miễn phí vận chuyển", "miễn phí
 NO_FREESHIP_RX = re.compile(r"(không|chưa)[^.,?!\n]{0,20}?(miễn phí (giao|vận chuyển|ship)|freeship|free ship|miễn ship)(?! riêng)")
 ITEM_NO_FREESHIP_RX = re.compile(r"(không|chưa)[^.,?!\n]{0,20}?(miễn phí (giao|vận chuyển|ship)|freeship|free ship|miễn ship) riêng")
 IN_STOCK_WORDS = ("còn hàng", "sẵn hàng", "có hàng", "còn sẵn", "có sẵn")
-OUT_OF_STOCK_WORDS = ("hết hàng", "tạm hết", "không còn hàng", "chưa có hàng", "đang hết hàng", "đã hết hàng",
+OUT_OF_STOCK_WORDS = ("hết hàng", "tạm hết", "không còn hàng", "chưa còn hàng", "chưa còn sẵn", "không còn sẵn", "chưa có hàng", "đang hết hàng", "đã hết hàng",
                       "hết rồi", "chưa về hàng", "không có sẵn", "chưa có sẵn", "chưa về", "đang hết,", "đang hết.")
 NOT_DELIVERY_RX = re.compile(r"đổi|trả|hoàn|bảo hành|kể từ", re.I)
 CONDITIONAL_RX = re.compile(r"mới được|nếu|khi (đơn|mua|có)|từ 2 triệu|điều kiện|trường hợp", re.I)  # a policy condition, not a promise
@@ -437,6 +438,26 @@ def _warranty_said(agent_said: str, months: int) -> bool:
     return False
 
 
+# An offer ("cần hỗ trợ gì thêm", "đặt lịch gọi lại không") asks for no slot; an order confirmation names none.
+OFFER_RX = re.compile(r"(?:hỗ trợ|giúp|tư vấn)[^?]{0,15}(?:gì thêm|thêm gì)"
+                      r"|(?:cần|muốn) em[^?]{0,40}(?:đặt lịch|gọi lại)[^?]{0,40}không", re.I)
+ORDER_CONFIRM_RX = re.compile(r"xác nhận[^?]{0,20}để em (?:lên|tạo) đơn", re.I)
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"\w+", unicodedata.normalize("NFKC", text).lower())
+
+
+def asked_by_agent(question: str, agent_said: str) -> bool:
+    """Most words of `question` are in one sentence of the reply (the model sometimes lists the customer's question)."""
+    asked = set(_words(question))
+    if not asked or not agent_said:
+        return True
+    if f" {' '.join(_words(question))} " in f" {' '.join(_words(agent_said))} ":
+        return True  # quoted as written, even across "TP. Vinh"
+    return any(len(asked & set(_words(x))) >= 0.7 * len(asked) for x in re.split(r"(?<=[.!?])\s+|\n+", agent_said))
+
+
 def _parse_note(text: str, note: TurnNote, known: list[str], customer_said: str = "", agent_said: str = "",
                 on: str | None = None) -> TurnNote:
     match = re.search(r"\{.*\}", text, re.S)
@@ -449,9 +470,15 @@ def _parse_note(text: str, note: TurnNote, known: list[str], customer_said: str 
         if isinstance(q, dict) and str(q.get("text", "")).strip() and QUESTION_RX.search(str(q["text"])):
             slot = q.get("slot") if q.get("slot") in SLOTS else "khac"
             kind = "confirm" if q.get("type") == "confirm" else "open"
+            if not asked_by_agent(str(q["text"]), agent_said):
+                continue
+            if OFFER_RX.search(str(q["text"])):
+                slot, kind = "khac", "open"
+            elif ORDER_CONFIRM_RX.search(str(q["text"])):
+                slot = "khac"
             questions.append({"slot": slot, "type": kind, "text": str(q["text"]).strip()})
-    if questions:
-        note.questions = questions
+    if questions or data.get("questions"):
+        note.questions = questions  # all dropped = the reply asked nothing: do not keep the rule's list
     have = {c["field"] for c in note.claims}
     for c in data.get("claims") or []:
         if not isinstance(c, dict) or not c.get("field") or c["field"] in have or str(c["field"]).startswith("price"):

@@ -1,0 +1,18 @@
+{
+  "partial": true,
+  "note": "stopped by the user before 110 turns; from run.stdout, unclear turns not separated",
+  "tts_max_streams": 1,
+  "calls_at_once": 2,
+  "lines": 100,
+  "counted": 97,
+  "ttfa_ms": {
+    "p50": 1827,
+    "p95": 4144,
+    "max": 5202
+  },
+  "asr_ms": {
+    "p50": 839,
+    "p95": 1357
+  },
+  "within_2500": 61
+}

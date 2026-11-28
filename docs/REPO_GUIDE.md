@@ -37,7 +37,7 @@ Repo có ba nhóm, không trộn lẫn. Mỗi thư mục dưới đây một dò
 ├── tools/gpu_vllm/     Dashboard local quản lý GPU và vLLM qua SSH
 ├── ui/                 Web UI Next.js + shadcn: Hội thoại, Trace, Tri thức, Models (ui/CLAUDE.md)
 ├── tests/              Test cấp app; test module nằm trong core/*/tests
-├── scripts/            install.sh, setup_voice.sh / run_voice.sh, check_env.py, smoke_e2e.py, run_pilot.sh
+├── scripts/            install.sh, init_data.sh (dữ liệu ban đầu), run_btc.sh (chạy và chấm), setup_voice.sh / run_voice.sh, check_env.py, smoke_e2e.py, run_pilot.sh
 ├── compose.yaml        Postgres 17 (memory) + Qdrant (RAG): docker compose up -d --wait
 ├── pyproject.toml      Package, entry points (harness-chat, sim-*), pytest, ruff
 ├── .github/workflows/  ci.yml (import entry points, ruff, gitleaks), pr-title.yml (conventional commits)

@@ -163,6 +163,7 @@ def make_perceive():
 FORCEABLE_TOOLS = ("schedule__callback", "order__update")
 JUDGED_KINDS = ("unbooked",)  # layer-1 findings that Jev confirms or clears when the verify checkpoint is "on"
 JUDGE_GUARD_TIMEOUT_S = 1.5  # Jev slower than this: the layer-1 finding stands (fail closed on the rule, not open)
+JUDGE_BLOCK_TIMEOUT_S = 3.0  # blocking check of a risky reply: slower than this and the reply goes out (recorded)
 
 
 def _refused_slot(messages: list, tool: str) -> bool:
@@ -181,7 +182,10 @@ def make_guard(attempts: int = 1, judge: Judge | None = None):
     Layer 1 (rules): long numbers are masked in place; ungrounded amounts, internal data, a human claim... → the
     reply is removed and `agent` regenerates it with a correction note (`attempts` times); still bad → fixed
     fallback reply. Layer 2 (Jev, verify mode "on"): a rule finding in `JUDGED_KINDS` ("em đặt lịch gọi lại…" with
-    no tool) is put to Jev's `promise` question; below `YES` it is cleared, an error or a timeout keeps it.
+    no tool) is put to Jev's `promise` question; below `YES` it is cleared, an error or a timeout keeps it. A reply
+    the rules pass but that states something risky (`guard.risky`) is checked by Jev before it goes out: a finding in
+    `guard.BLOCKING_FINDINGS` blocks it the same way, other findings are recorded; an error or a timeout lets it
+    through (recorded).
     """
 
     async def judged(state: CallState, messages: list, found: dict) -> dict:
@@ -202,6 +206,25 @@ def make_guard(attempts: int = 1, judge: Judge | None = None):
             cleared = [kind for kind in JUDGED_KINDS if found.pop(kind, None) is not None]
         return {"promise": p, "ms": out.get("ms"), "error": out.get("error"), "cleared": cleared}
 
+    async def blocking(state: CallState, messages: list, text: str) -> tuple[list[str], dict]:
+        """Verify findings that block a risky reply, and the record kept for the trace and the C.5 ticket."""
+        if not (judge and judge.verify_mode == "on" and guard.risky(text)):
+            return [], {}
+        _, turn = turn_messages(messages)
+        vstate = verify_state(messages, turn, docs_block(state.get("docs") or []), state.get("version_note") or "",
+                              state.get("brief"))
+        if not vstate:
+            return [], {}
+        try:
+            out = await asyncio.wait_for(judge.verify(vstate), JUDGE_BLOCK_TIMEOUT_S)
+        except asyncio.TimeoutError:
+            return [], {"error": "timeout"}
+        found = (out.get("decision") or {}).get("findings") or []
+        findings = guard.blocking_findings(found, text)
+        record = {k: out.get(k) for k in ("version", "model", "ms", "answers", "error")}
+        return findings, {**record, "findings": findings, "flagged": [f for f in found if f not in findings],
+                          **({"state": vstate} if findings else {})}
+
     async def check(state: CallState) -> dict:
         messages = state["messages"]
         reply = messages[-1]
@@ -212,7 +235,22 @@ def make_guard(attempts: int = 1, judge: Judge | None = None):
         found = guard.problems(text, messages[:-1], extra, (state.get("brief") or {}).get("must_not_ask"))
         if guard.stalled(text):  # "em kiểm tra…" and no tool call: the lookup never happened
             found["stall"] = []
+        if guard.claimed_transfer(text, messages):
+            found["transfer"] = []
+        if guard.PII_ACK_RX.search(text):
+            found["pii_ack"] = []
+        customer = state.get("customer") or {}
+        others = guard.other_person(text, customer.get("candidates") or [],
+                                    [m.text for m in messages if isinstance(m, HumanMessage)])
+        if others:
+            found["other_person"] = others
         jev = await judged(state, messages, found)
+        if not found:
+            blocked, record = await blocking(state, messages, text)
+            if blocked:
+                found["jev"], jev = blocked, record
+            elif record:
+                jev = record
         if not found:
             update: dict = {"guard_note": ""}
             if jev.get("cleared"):  # layer 1 flagged it, Jev said it is not an empty promise: kept, recorded
@@ -223,6 +261,14 @@ def make_guard(attempts: int = 1, judge: Judge | None = None):
             return update
         log.info("guard: %s", found)
         tried = state.get("guard_attempts", 0)
+        if tried >= attempts and set(found) == {"reask"}:
+            # Asking once too often is a small fault; a canned line in place of the answer is a bigger one (KB01, KB05
+            # test calls: "đổi mẫu khác" was answered with "em dùng thông tin mình đã cho lần trước").
+            kept = {"kinds": ["reask"], "removed": "", "action": "kept"}
+            update = {"guard_note": "", "guard_events": [*(state.get("guard_events") or []), kept]}
+            if text != reply.text:
+                update["messages"] = [AIMessage(text, id=reply.id, response_metadata=reply.response_metadata)]
+            return update
         event = {"kinds": sorted(found), "removed": text[:200], "action": "regenerate" if tried < attempts else "fallback"}
         if jev:
             event["judge"] = jev
@@ -234,7 +280,8 @@ def make_guard(attempts: int = 1, judge: Judge | None = None):
             return {"messages": [RemoveMessage(id=reply.id)], "guard_note": guard.note(found),
                     "guard_attempts": tried + 1, "guard_force_tool": force, "guard_events": events}
         meta = {**reply.response_metadata, "fallback": "guard", "guard": sorted(found)}
-        return {"messages": [AIMessage(guard.fallback(found), id=reply.id, response_metadata=meta)], "guard_note": "",
+        said = next((m.text for m in reversed(messages) if isinstance(m, HumanMessage)), "")
+        return {"messages": [AIMessage(guard.fallback(found, said), id=reply.id, response_metadata=meta)], "guard_note": "",
                 "guard_events": events}
 
     return check
@@ -309,8 +356,8 @@ def after_guard(state: CallState) -> str:
 def make_retrieve(retriever: Retriever):
     """Retrieve node: policy docs for the last customer turn → `docs`; what was searched → `retrieval` (trace).
 
-    Every customer turn is searched (`search_query` adds the previous turn when this one leans on it); only the
-    closing turn is not. Docs of earlier turns stay behind the new ones (`MAX_DOCS_KEPT`).
+    A customer turn is searched (`search_query` adds the previous turn when this one leans on it), except a bare
+    greeting / acknowledgement and the closing turn. Docs of earlier turns stay behind the new ones (`MAX_DOCS_KEPT`).
     """
 
     async def retrieve(state: CallState) -> dict:
@@ -346,7 +393,9 @@ def make_route():
         closing = text.startswith("[Hệ thống:")
         has_order = any(name == "order__create" and r.get("order_id") and not r.get("error")
                         for _, name, _, r in tool_calls(messages))
-        return {"route": route_turn(text, closing=closing, has_order=has_order, previous=state.get("route"))}
+        earlier = any(isinstance(m, AIMessage) and "đặt lịch gọi lại" in m.text.lower() for m in messages[-8:])
+        return {"route": route_turn(text, closing=closing, has_order=has_order, previous=state.get("route"),
+                                    offered_callback=earlier)}
 
     return route_node
 

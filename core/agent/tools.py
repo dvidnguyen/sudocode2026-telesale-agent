@@ -31,6 +31,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import BaseTool, tool
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.observability import sent as sent_calls
 from core.btc.mock_tools import load_btc_tools  # noqa: F401 (re-exported for tests)
 from core.agent import pii
 from core.agent.context import CallContext
@@ -56,6 +57,16 @@ class QuoteLine(BaseModel):
 
 class OrderLine(QuoteLine):
     price_vnd: int = Field(description="Giá MỘT máy sau KM (units[].final_price_vnd của pricing__quote_order)")
+
+
+def _mixed_types_note(items: list[dict]) -> str:
+    """Sized goods and unsized ones under one search ("RunLite": shoes and socks): the model must not mix them up."""
+    plain = [x["name"] for x in items if x.get("name") and not x.get("variants")]
+    sized = [x["name"] for x in items if x.get("name") and x.get("variants")]
+    if not plain or not sized:
+        return ""
+    return (f"kết quả gồm nhiều loại hàng: có size / màu: {', '.join(sized)}; không chia size / màu: {', '.join(plain)}. "
+            "Trả lời và lên đơn đúng loại khách nói, không lấy size, chất liệu, giá của loại này cho loại kia")
 
 
 def in_memory_client() -> MCPClient:
@@ -158,6 +169,33 @@ async def _busy_slot(callbacks, callback_at: str, earlier: list) -> dict | None:
 
 UNKNOWN_SKU = ("Mã này không có trong catalog (mã sai, KHÔNG phải hết hàng). Gọi catalog__search theo tên mẫu khách "
                "nói để lấy đúng SKU rồi tra lại; không báo khách là hết hàng.")
+
+
+# "giày thể thao trắng size 43": the catalog matches every word against the product name, so a size or colour in the
+# query finds nothing although the variant exists.
+VARIANT_QUERY_RX = re.compile(r"\b(?:size|cỡ)\s*\d{2}\b|\b(?:màu\s+)?(?:trắng|đen|xám|xanh|hồng)\b|\bmàu\s+\w+", re.I)
+
+
+# Words of a product name that name its kind, not the model: "Máy lọc không khí AirPure Y" is chosen by "AirPure Y".
+KIND_WORDS = frozenset("may loc khong khi nuoc giay chay bo sneaker trekking quat dung thap noi chien hut sua dien doi ao "
+                       "khoac gio xe day binh tat the thao ham tiet trung ghe o to".split())
+
+
+def _model_words(text: str) -> set[str]:
+    """Like `_tokens` but single letters stay: they tell "AirPure X" from "AirPure Y"."""
+    plain = unicodedata.normalize("NFKD", text.lower().replace("đ", "d")).encode("ascii", "ignore").decode()
+    return set(re.findall(r"[a-z]+|\d+", plain))
+
+
+def exchange_confirmed(action: str, name: str, new_variant_sku: str, said: list[str]) -> bool:
+    """Whether the new item of an exchange appears in what the customer said in this call or in the reply they just
+    answered (`said`): the size for `exchange_size`, every model word of the name for `exchange_product`."""
+    if action == "exchange_size":
+        size = re.search(r"-(\d{2}|XXL|XL|S|M|L)(?:-|$)", new_variant_sku or "")
+        wanted = {size.group(1).lower()} if size else set()
+    else:
+        wanted = _model_words(name) - KIND_WORDS
+    return not wanted or any(wanted <= _model_words(text) for text in said)
 
 
 def _sku(value: str | None) -> str | None:
@@ -543,13 +581,23 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         include_discontinued: Annotated[bool, "Lấy cả SKU ngừng bán"] = False,
     ) -> str:
         """Tìm sản phẩm trong catalog. Giá ở đây là giá niêm yết, chưa có khuyến mãi.
+        Khách hỏi shop có những mẫu gì: tìm theo category một lần rồi kể tên, không kiểm tồn từng mẫu. Khách hỏi bảo
+        hành bao lâu: gọi tool này và nói số tháng ở `attributes.warranty_months`, không chỉ nói quy trình bảo hành.
         Khách nêu tên mẫu (kể cả nhiều mẫu): tìm TỪNG mẫu bằng `query` = tên khách nói (vd 'AirPure Pro', 'Pigeon'), rồi
         mới dùng mã trong kết quả cho tool khác; mỗi mẫu một lần tìm, không đoán mã. max_price_vnd lọc cứng: rỗng nghĩa là không có mẫu trong tầm đó, không phải hết hàng. Tối đa 2 lần tìm:
         không ra thì tìm lại cùng category bỏ max_price_vnd, giới thiệu mẫu gần nhất còn hàng kèm chênh giá; vẫn
         không có thì nói hiện bên em hết loại này. Không hỏi khách nâng ngân sách, không tìm lại cùng một kiểu."""
+        variant_note = ""
+        if query and VARIANT_QUERY_RX.search(query):
+            query = " ".join(VARIANT_QUERY_RX.sub(" ", query).split()) or None
+            variant_note = "đã bỏ size / màu khỏi từ khoá; mẫu có size, màu đó hay không thì kiểm bằng inventory__check"
         args = dict(query=query, category=category, sku=_sku(sku), max_price_vnd=max_price_vnd,
                     min_room_area_m2=min_room_area_m2, include_discontinued=include_discontinued)
         result = await run("catalog__search", **args)
+        if variant_note and result.get("items"):
+            result = {**result, "note": variant_note}
+        if note := _mixed_types_note(result.get("items") or []):
+            result = {**result, "note": "; ".join(x for x in (result.get("note"), note) if x)}
         if result.get("items") or result.get("error"):
             return dump(result)
         if sku:  # a made-up code ("AirPure-Y"): the product it names
@@ -649,9 +697,11 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         """Giá từng món và TỔNG của một đơn nhiều dòng tại ngày cuộc gọi. Dùng mỗi khi khách hỏi tổng tiền hay đặt
         từ 2 món trở lên (bất kỳ loại hàng): đọc đúng `total_vnd`, KHÔNG tự cộng giá. Bắt buộc khi đơn có từ 2 máy lọc
         không khí: chỉ một máy (rẻ nhất) được giảm 50% (AIR-2ND-50), mỗi máy tối đa một KM.
-        Trả `units` (giá từng món), `total_vnd`; giá mỗi món dùng cho order__create(lines=...)."""
+        Trả `units` (giá từng món), `total_vnd`; giá mỗi món dùng cho order__create(lines=...). Đơn mới chỉ gồm món khách
+        mua lần này: món đã nằm trong đơn trước (order__status, Call Brief) không tính lại."""
         return await call(
-            "pricing__quote_order", runtime, lines=[{"sku": _sku(ln.sku), "qty": ln.qty} for ln in lines],
+            "pricing__quote_order", runtime,
+            lines=[{"sku": await _resolve_sku(ln.sku) or _sku(ln.sku), "qty": ln.qty} for ln in lines],
             on=on_of(runtime), customer_phone=phone_of(runtime, phone_ref), address=pii.restore(address, vault_of(runtime)),
         )
 
@@ -672,7 +722,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         """Tạo MỘT đơn, sau khi em đã đọc lại đơn ở lượt trước và khách xác nhận (khách vừa nêu mua hay địa chỉ lần đầu thì đọc
         lại, chưa gọi; khách bảo chốt mà không nói cách thanh toán thì COD). sku + qty + price_vnd (một mẫu) hoặc lines (nhiều dòng). Lỗi: missing_address, sku_not_quoted,
         out_of_stock, price_mismatch (kèm expected_units), cod_limit_exceeded (COD > 10tr), address_unconfirmed (địa chỉ cũ
-        chưa xác nhận: hỏi lại khách)."""
+        chưa xác nhận: hỏi lại khách). Khách mua thêm sau một đơn cũ: chỉ lên món mới, không đưa món đã có đơn vào."""
         phone = phone_of(runtime, phone_ref)
         if not phone:
             return dump({"error": "missing_phone", "detail": "Chưa có SĐT khách. Xin khách SĐT nhận hàng rồi truyền "
@@ -735,6 +785,18 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         if not fresh:
             return dump({"error": "duplicate_order", "order_id": existing, "detail": "Đơn cho mẫu này đã tạo trong cuộc "
                          "gọi này rồi. Không tạo lại; đọc lại mã đơn đã có cho khách, cần đổi thì dùng order__update."})
+        # a new basket that also carries a product of an earlier order (test call KB07: shoes ordered together with the
+        # water filter bought the week before, a second filter order). Refused once: after asking, the model may resend.
+        if len({it["sku"] for it in fresh}) > 1:
+            old = {ln.get("sku"): o["order_id"] for o in (await run("order__status", customer_phone=phone)).get("orders", [])
+                   if o.get("status") == "created" for ln in (o.get("lines") or [o])}
+            again = sorted({it["sku"] for it in fresh} & set(old))
+            asked = any(name == "order__create" and r.get("error") == "already_ordered"
+                        for _t, name, _a, r in tool_calls(runtime.state.get("messages", [])))
+            if again and not asked:
+                return dump({"error": "already_ordered", "skus": again, "order_ids": [old[s] for s in again],
+                             "detail": "Mẫu này đã nằm trong đơn trước. Đơn mới chỉ gồm món khách mua lần này: bỏ mẫu đó. "
+                                       "Chỉ giữ khi khách nói muốn mua THÊM một cái nữa (hỏi lại khách)."})
         # a SKU not quoted exactly in this call (the model may know only the parent product from the Call Brief):
         # quote it now and take the price from pricing, so a promotion the brief could not show is not lost (J125)
         quoted = _quoted(runtime.state)
@@ -751,6 +813,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
                 elif it["price_vnd"] is None:
                     it["price_vnd"] = q.get("final_price_vnd")
         single = len(fresh) == 1 and not lines
+        sent_calls.record(runtime.tool_call_id, {"customer_phone": phone})
         created = await run(
             "order__create", customer_phone=phone, sku=fresh[0]["sku"] if single else None, qty=fresh[0]["qty"] if single else 1,
             price_vnd=fresh[0]["price_vnd"] if single else None, lines=None if single else fresh,
@@ -799,17 +862,38 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
     ) -> str:
         """Đổi size/sản phẩm, trả hàng hoặc sửa địa chỉ theo chính sách DT-03/DT-07 cho một đơn ĐÃ CÓ mã (`order_id` từ
         order__status hoặc Call Brief); gọi khi khách đã yêu cầu đúng việc đó. Khách xác nhận đơn em vừa đọc lại mà
-        chưa có mã đơn là đơn mới: gọi order__create, không gọi tool này. Chưa gọi thì không nói "em đã / đang làm thủ tục". Kết quả, nói đúng nghĩa từng field:
+        chưa có mã đơn là đơn mới: gọi order__create, không gọi tool này. Đổi mẫu / đổi size chỉ gọi khi khách đã TỰ NÓI mẫu
+        hoặc size mới trong cuộc này và đồng ý đổi; khách mới hỏi "đổi được không" thì trả lời và hỏi muốn đổi sang gì,
+        không chọn thay. Đơn `status` created = chưa giao: đổi trước khi giao, không đọc điều kiện đổi trả sau khi nhận.
+        `extra_payment_vnd` là giá mẫu mới trừ số khách đã trả cho mẫu cũ: nói đúng như vậy, không đoán lý do là khuyến
+        mãi hết hạn. Tool không đổi được cách thanh toán: khách muốn đổi thì nói chưa đổi được trên hệ thống và đề nghị
+        chuyển nhân viên. Chưa gọi thì không nói "em đã / đang làm thủ tục". Kết quả, nói đúng nghĩa từng field:
         `fee_vnd` = phí đổi khách trả (lần đổi đầu 0đ); `extra_payment_vnd` = khách trả thêm phần chênh giá (>0 thì
         KHÔNG nói "không phát sinh phí"); `refund_vnd` = tiền shop hoàn; `refund_days` = thời gian HOÀN TIỀN, không
         phải thời gian đổi hay giao lại hàng; `status` pickup_scheduled = shop sẽ đến lấy hàng."""
+        if action in ("exchange_size", "exchange_product") and new_variant_sku:
+            # Safety net for consent (test call KB01: the model picked AirPure X itself and exchanged the order).
+            messages = runtime.state.get("messages", [])
+            humans = [i for i, m in enumerate(messages) if isinstance(m, HumanMessage)]
+            said = [messages[i].text for i in humans]
+            if humans:
+                said += [m.text for m in messages[:humans[-1]] if isinstance(m, AIMessage) and m.text][-1:]
+            item = next(iter((await run("catalog__search", sku=_sku(new_variant_sku))).get("items") or []), {})
+            if not exchange_confirmed(action, item.get("name") or "", _sku(new_variant_sku), said):
+                return dump({"error": "target_not_confirmed", "detail": "Khách chưa chọn mẫu / size này trong cuộc. Nói rõ "
+                             "mẫu mới, giá và tiền chênh, hỏi khách đồng ý đổi không; khách đồng ý mới gọi lại."}, runtime)
+        before = next(iter((await run("order__status", order_id=order_id)).get("orders") or []), {})
+        sent_calls.record(runtime.tool_call_id)
         result = await run("order__update", order_id=order_id, action=action, new_variant_sku=_sku(new_variant_sku),
                            reason=reason, on=on_of(runtime))
         if isinstance(result, dict) and not result.get("error"):
             # dev J083 / J091: "lấy lại giày trong 3-5 ngày" — the tool has no pickup date; refund_days filled the gap
             result["note"] = ("Kết quả không có ngày lấy / giao hàng cụ thể: không nêu số ngày cho việc đó. refund_days "
                               "chỉ là thời gian hoàn tiền" + ("; khách trả thêm extra_payment_vnd, không nói 'không phát "
-                              "sinh phí'" if (result.get("extra_payment_vnd") or 0) > 0 else "") + ".")
+                              "sinh phí'; số đó là giá mẫu mới trừ số khách đã trả cho mẫu cũ, không giải thích bằng "
+                              "khuyến mãi hết hạn" if (result.get("extra_payment_vnd") or 0) > 0 else "") + ".")
+        if isinstance(result, dict) and not result.get("error") and before.get("status") == "created":
+            result["note"] = (result.get("note") or "") + " Đơn CHƯA giao: không nói shop đến lấy hàng cũ hay gửi trả hàng."
         return dump(result, runtime)
 
     @tool("schedule__callback")
@@ -864,6 +948,7 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         busy = await _busy_slot(callbacks, callback_at, earlier)
         if busy:
             return dump(busy, runtime)
+        sent_calls.record(runtime.tool_call_id, {"customer_phone": phone})
         result = await run("schedule__callback", customer_phone=phone, callback_at=callback_at,
                            note=pii.restore(note, vault_of(runtime)),
                            requested_at=requested if callback_at != requested else None)
@@ -893,8 +978,11 @@ def build_tools(client: MCPClient | None = None, memory: bool = False, callbacks
         payload["customer_id"] = current.get("customer_id") if not current.get("provisional") else None
         payload["customer_name"] = payload.get("customer_name") or current.get("name")
         payload["channel"] = runtime.state.get("channel") or None
+        # BTC's HandoffBrief types these two as plain strings: leave them out rather than send null
+        payload = {k: v for k, v in payload.items() if v is not None or k not in ("channel", "escalation_reason_detail")}
         payload["facts_confirmed"] = dict((runtime.state.get("brief") or {}).get("profile_facts") or {})
         payload["generated_at"] = datetime.now().isoformat(timespec="seconds")
+        sent_calls.record(runtime.tool_call_id, {"brief": payload})
         return await call("handoff__transfer", runtime, brief=payload)
 
     @tool("privacy__delete_data")

@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import importlib.util
+import json
 import os
 import shutil
 import socket
@@ -203,6 +204,35 @@ def providers(saved_runtime: dict | None, root_env: dict[str, str], do_ping: boo
     return cfg.switches.rag
 
 
+def eval_runtime() -> None:
+    """Keys `run_eval.py` needs when HARNESS_RUNTIME is a file: it overrides the roles above for eval runs."""
+    source = os.environ.get("HARNESS_RUNTIME", "").strip()
+    if source.lower() in ("", "env", "db"):
+        return
+    print(f"Cấu hình đo (run_eval.py, HARNESS_RUNTIME={source})")
+    from core.llm.providers import PROVIDERS, has_key
+    from core.llm.runtime import RuntimeConfig
+
+    path = ROOT / source
+    if not path.is_file():
+        bad(f"không thấy file {source}", "HARNESS_RUNTIME=config/runtime.json")
+        return
+    cfg = RuntimeConfig.from_dict(json.loads(path.read_text(encoding="utf-8")))
+    need: dict[str, list[str]] = {}
+    for role, r in cfg.roles.items():
+        print(f"    {role:<9} {r.label()}")
+        need.setdefault(r.provider, []).append(role)
+    print(f"    judge     typesafe/{cfg.judge.model} verify={cfg.judge.verify} approve={cfg.judge.approve}")
+    if cfg.judge.verify != "off" or cfg.judge.approve != "off":
+        need.setdefault("typesafe", []).append("judge")
+    for name, roles in need.items():
+        if has_key(name):
+            ok(f"{PROVIDERS[name].label}: có key (dùng cho {', '.join(roles)})")
+        else:
+            bad(f"{PROVIDERS[name].label}: thiếu {PROVIDERS[name].key_env}, cần cho {', '.join(roles)}",
+                f"điền {PROVIDERS[name].key_env} vào .env")
+
+
 def rag(choice: str) -> None:
     print("RAG chính sách")
     if choice == "none":
@@ -210,7 +240,7 @@ def rag(choice: str) -> None:
         return
     missing = [m for m in RAG_LIBS if importlib.util.find_spec(m) is None]
     if missing:
-        bad(f"thiếu thư viện RAG: {', '.join(missing)}", "cài thư viện RAG (README mục 2)")
+        bad(f"thiếu thư viện RAG: {', '.join(missing)}", "uv pip install --python .venv/bin/python -e '.[dev,rag]'")
     else:
         ok("thư viện RAG đủ")
     import httpx
@@ -222,9 +252,10 @@ def rag(choice: str) -> None:
         bad(f"không gọi được Qdrant ở {url} ({type(exc).__name__})", "docker compose up -d --wait")
         return
     if r.status_code == 404:
-        bad(f"Qdrant chưa có collection {RAG_COLLECTION}", "chạy indexer (README mục 2)")
+        bad(f"Qdrant chưa có collection {RAG_COLLECTION}", "bash scripts/init_data.sh")
         return
-    points = (r.json().get("result") or {}).get("points_count") or 0
+    c = httpx.post(f"{url}/collections/{RAG_COLLECTION}/points/count", json={"exact": True}, timeout=3)
+    points = (c.json().get("result") or {}).get("count") or 0  # collection info only gives an estimate
     (ok if points else bad)(f"collection {RAG_COLLECTION}: {points} chunk")
     if not (Path.home() / ".cache/huggingface/hub/models--BAAI--bge-m3").is_dir():
         warn("chưa thấy model BAAI/bge-m3 trong cache Hugging Face: lần chạy đầu sẽ tải ~2 GB")
@@ -284,6 +315,7 @@ def main() -> None:
     root = env_files()
     saved, users = postgres()
     choice = providers(saved, root, args.ping)
+    eval_runtime()
     rag(choice)
     accounts(users, os.environ.get("AUTH_REQUIRED", "false").lower() == "true")
     google()

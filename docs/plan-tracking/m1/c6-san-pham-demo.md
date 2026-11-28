@@ -1,7 +1,7 @@
 # C.6 Sản phẩm & demo — tình trạng
 
 > Tiêu chí 6 (13%): giao diện dùng được cho telesale thật · hội thoại tiếng Việt tự nhiên · demo thuyết phục · ước lượng tác động kinh doanh · sáng tạo. Tiêu chí 7 (5%): mở rộng, chi phí / cuộc gọi. Tiêu chí 8 (5%): trình bày.
-> Cập nhật: **2026-11-17** (đối chiếu trực tiếp gói `BTC-Data-Vong1-TEAMS/` sau khi hoàn thiện Web UI + tích hợp C.5 Knowledge Gap Loop).
+> Cập nhật: **2026-11-28** (trang `/customers`, `/callbacks`, đường dẫn báo cáo; phần còn lại rà 17/11).
 
 ## Checklist M1 (yêu cầu đề ↔ đã làm)
 
@@ -11,7 +11,7 @@ Giao diện (mentor Team 5 câu 9: agent tự trả lời khách; copilot là M2
 - [x] Dòng thời gian bộ nhớ của khách (`episodes` + `episode_events` qua `mcp-memory`) — `ui/components/timeline/memory-timeline.tsx`
 - [x] Trang `Trace`, `Tri thức` (nối `kb_chunk_meta` vào `QdrantRetriever`), `Models`, `Cài đặt` & **`Lỗ hổng kiến thức` (`/knowledge-gaps` — tích hợp C.5 + nút 👍/👎 trên hội thoại & đề xuất từ Trace)**
 - [x] CLI `harness-chat` chạy được từng ca (khách quen, có lịch sử, chung SĐT, Zalo / FB, khách mới) — `gateway/cli.py`
-- [ ] Trang `/customers` (hồ sơ CRM + sửa TTL) và `/callbacks` (hàng đợi gọi lại) — đang là placeholder, không chặn M1 nhưng hữu ích khi demo vận hành
+- [x] Trang `/customers` (hồ sơ CRM) và `/callbacks` (hàng đợi gọi lại), xong 22/11
 
 Kịch bản demo (bắt buộc trong video 5–8 phút)
 - [ ] Cuộc 1: liên hệ lần đầu, tư vấn, báo giá + KM, hẹn "để hỏi người nhà" — chạy được trên Web UI & CLI, cần quay video
@@ -27,7 +27,7 @@ Ràng buộc D
 Sản phẩm nộp (F)
 - [x] Tài liệu kiến trúc: `docs/architecture/` (`pipeline/`, `identity/`, `rag/`, `mcp/`)
 - [x] Mô tả dataset — `docs/data-simulator/dataset-report.md`
-- [x] Báo cáo đánh giá & ước tính chi phí / cuộc gọi — `docs/eval/reports/2026-11-12/round0-test-v1.md`, `docs/eval/reports/2026-11-16/c5-m1-eval-2026-11-16.md` (`eval.runners.cost`, ~$0,018–0,019/cuộc với `gpt-4.1-mini`)
+- [x] Báo cáo đánh giá & chi phí / cuộc: `docs/eval/bao-cao-danh-gia.md` (0,0136 USD / cuộc, 25/11)
 - [ ] Video demo (5–8 phút), slide ≤ 15 *(chưa quay/đóng gói bản nộp cuối; đã có slide workflow C.5 `docs/plan-tracking/m1/c5-m1-workflow.pdf`)*
 
 ## Ghi chú cho người làm UI (khi tới lúc)

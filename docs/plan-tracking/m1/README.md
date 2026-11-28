@@ -1,35 +1,93 @@
 # M1: kế hoạch và tình trạng theo mục C của đề
 
-Mỗi mục C có một file: tình trạng hiện tại (đã có gì, thiếu gì, bằng chứng trong code) và việc còn lại để đạt M1. Nguồn: rà repo trên `main` đối chiếu với đề (`SUDO CODE 2026 - Đề Bài`), `DIEU-CHINH-DE.md`, `GIAI-DAP-MENTOR.md` và `eval/reference_eval.py` của BTC. Cập nhật 2026-11-22.
+Mỗi mục C có một file: tình trạng, bằng chứng trong code và việc còn lại. Nguồn đối chiếu: đề (`SUDO CODE 2026 - Đề Bài`), `DIEU-CHINH-DE.md`, `GIAI-DAP-MENTOR.md`, `eval/reference_eval.py` của BTC. Cập nhật 2026-11-28.
 
-**Chưa nói "đạt M1" được.** Khung C.1–C.4 đủ và `run_eval.py` chạy hai cấu hình với mọi số do `reference_eval.py` của BTC tính, nhưng chưa có lượt đo báo cáo chính thức: các lượt đã có chạy trên tập đã dùng để sửa. Lượt chính thức chạy trên `private_v2` (40 kịch bản; đã chạy ở các vòng sửa 15–16/11 nên ghi rõ là tập đã dùng, không phải số độc lập); không sinh `report_v1` (quyết định 2026-11-24, [cách chạy đánh giá](../../eval/how-to-run.md)).
+**Chưa nói "đạt M1" được.** Khung C.1–C.4 đủ. Lượt đo 28/11 trượt RQR, HR giá & KM và guardrail. Còn thiếu thêm: bằng chứng C.5 làm agent tốt hơn, guardrail = 0, video và slide, và BTC chưa lấy được bản mới nhất (xem "Để nộp được").
+
+Ký hiệu: `[x]` xong, có bằng chứng · `[~]` làm một phần · `[ ]` chưa làm. **Chưa commit** = code chỉ có trên máy đang làm, chưa nằm trên nhánh nào.
 
 ## Ngưỡng M1 theo lượt đo
 
-| Ngưỡng M1 | Test v1 (11-12, trước sửa) | Public vòng 1 lượt 2 (11-22) |
-|---|---|---|
-| RQR giảm ≥ 40% so baseline | ✅ 11,5 → 1,3% | ✅ giảm 51,3% |
-| TSR ≥ 70% | ✅ 81,5% | ✅ 86,8% |
-| HR giá & KM ≤ 5% | ❌ 7,4% | ✅ 1,3% |
-| TTFT p95 ≤ 3 s | 2,6 s tới câu chờ / 4,3 s tới nội dung | ✅ 2,4 s (có câu chờ) |
-| Total p95 ≤ 8 s | ✅ 4,5 s | ⚠️ 8,12 s (sát ngưỡng; chạy `--parallel 6`, nhiều khả năng dưới 8 s khi `--parallel` 1–2, chưa đo) |
-| Call Brief ≤ 5 s | ✅ | ✅ |
-| Chuyển máy thừa | 5 | 0 (guardrail 0) |
+`private_v2`, 40 kịch bản. Tập đã dùng để sửa nên không phải số độc lập.
 
-Ngưỡng chưa chắc: **TTFT**, tùy BTC có tính câu chờ không (chưa hỏi). Chi tiết các lượt: [c4-danh-gia.md](c4-danh-gia.md), [c2-harness.md](c2-harness.md).
+| Ngưỡng M1 | 25/11 (commit `5547fb1`, Jev tắt) | 28/11 (Jev verify chặn, full + baseline) |
+|---|---|---|
+| RQR giảm ≥ 40% so baseline | ✅ 16,0 → 6,2% (giảm 61,3%) | ❌ 5,6 → 10,7% (hệ thống hỏi lại nhiều hơn baseline) |
+| TSR ≥ 70% | ✅ 82,5% (baseline 67,5%) | ✅ 87,5% (baseline 65,0%) |
+| HR giá & KM ≤ 5% | ✅ 0,0% | ❌ 5,1% (4/78) |
+| TTFT p95 ≤ 3 s | ✅ 1,25 s tính câu chờ · ❌ 5,36 s tới câu có nội dung sau tool | ✅ 1,74 s tính câu chờ · ❌ 7,24 s tới câu có nội dung sau tool |
+| Total p95 ≤ 8 s | ✅ 4,64 s | ✅ 5,62 s |
+| Call Brief ≤ 5 s | ✅ 58 ms | ✅ 61 ms |
+| Guardrail (chuyển máy thừa) = 0 | ❌ 2 | ❌ 1 (J039) |
+
+Cách đọc:
+- Số 28/11 ở `eval/runs/2026-11-28-private-v2-jev-block/` (chưa commit), chấm bằng `reference_eval.py` của BTC.
+- 25/11 observer là `gpt-4.1-mini`, cùng model với agent, nên RQR và CCR là tự chấm. Lượt 28/11 observer là `gpt-4o-mini`, đã thấy làm CCR thấp hơn nhiều, nên hai cột không so thẳng được.
+- TTFT đạt hay không tùy BTC có tính câu chờ không (chưa hỏi).
+
+Báo cáo nộp: [bao-cao-danh-gia.md](../../eval/bao-cao-danh-gia.md). Các lượt cũ: [c4-danh-gia.md](c4-danh-gia.md).
+
+## Checklist M1
+
+### C.1 Dữ liệu và tiếng Việt (12%)
+- [x] Dataset 360 phiên, 202 phiên có audio (3,04 giờ), 22,3% nhiễu; [mô tả dataset](../../data-simulator/dataset-report.md)
+- [x] ASR local; WER / CER / entity trên D01–D04: 11,1 / 5,5 / 86,2% ([báo cáo](../../eval/reports/2026-11-28/asr-whisper-cpp.md))
+- [x] PII, trích xuất theo lượt, chuẩn hóa text
+- [~] 17 journey chưa qua gate cứng (đã ghi trong mô tả dataset)
+- [ ] File WAV D01–D04 của đội chưa đưa lên Hugging Face (chưa quyết)
+
+### C.2 Harness (22%)
+- [x] Session Continuity, Call Brief, bộ nhớ ba tầng, tool qua MCP, guard và fallback
+- [~] **Chưa commit (28/11):** Jev verify chặn thật; lọc đầu vào (phá luật, ngoài phạm vi, không liên hệ); lượt chào / ừ không tra RAG; thêm luật guard; sửa lỗi từ sheet test. Test 1161 qua, 1 bỏ qua; đã đo `private_v2` 28/11
+- [ ] Guardrail = 0 (28/11 còn 1: J039)
+- [ ] Jev chặn 6 lượt, đều là câu "hứa" lúc chào kết; 5 lượt bị thay bằng câu cố định lạc đề
+- [ ] J059: luật mới từ chối đổi hàng 3 lần dù khách đã đồng ý
+- [ ] Jev: bộ lọc "câu rủi ro" bỏ lọt câu khẳng định hợp ăn kiêng (J016); lần chạy thử có 2 câu trung thực bị chặn oan (đã vá, chưa chạy thử lại bộ đó)
+- [ ] Lỗi còn mở: giải thích sai tiền chênh khi đổi size; "tất" bị hiểu là giày size 43,5; khách xác nhận mà có lúc không tạo đơn; đổi địa chỉ mất phường
+- Ngoài khả năng (tool BTC không có thao tác): đổi số lượng, đổi cách thanh toán, hủy đơn
+
+### C.3 MCP (15%)
+- [x] Server MCP cho catalog, order, memory, knowledge; chọn MCP, không làm A2A
+
+### C.4 Đánh giá (15%)
+- [x] `run_eval.py` hai cấu hình `full` / `baseline_no_memory`; số tính bằng `reference_eval.py` của BTC
+- [x] Báo cáo gom bảng chỉ số, so baseline, trước / sau, 12 ca sai
+- [x] Recall@5 94,9%, chi phí 0,0136 USD / cuộc (25/11)
+- [~] **Số của cấu hình định nộp:** đã đo 28/11, 3 ngưỡng chưa đạt
+- [ ] Lỗi đo: observer ghi câu của khách thành câu agent hỏi lại (3/9 ca RQR); trace ghi `in_stock=True` khi agent nói hết hàng (J135)
+- [ ] Cập nhật báo cáo theo lượt 28/11
+- [ ] Chốt model observer: `gpt-4o-mini` (CCR thấp) hay `gpt-4.1-mini` (tự chấm)
+- [ ] Chấm lại 123 test case trên sheet theo code cuối (bản đang có chấm trước đợt sửa guard)
+
+### C.5 Cải tiến (13%): mục yếu nhất
+- [x] Knowledge Gap Loop và Reflection: thu feedback, người duyệt, áp dụng, đo, quay lui
+- [ ] **Chưa vòng nào chứng minh agent tốt hơn.** 17/11 TSR 96,3 → 85,2; 26/11 ba bài học làm TSR 85 → 80
+- [ ] **Người duyệt 7 tài liệu** trong `knowledge/approved/` (lượt 17/11 do AI làm thay). Nên làm trước lượt đo cuối vì bỏ tài liệu thì index đổi
+- [~] **Chưa commit:** câu bị Jev chặn thành ticket; người đánh `jev_right` / `jev_wrong` rồi biến thành case hiệu chuẩn. Chưa ticket nào được duyệt
+
+### C.6 Sản phẩm và demo (13%)
+- [x] Web UI (chat, Call Brief, dòng thời gian, `/customers`, `/callbacks`, `/knowledge-gaps`)
+- [ ] Video 5–8 phút (2 cuộc gọi demo + script đánh giá chạy trực tiếp)
+- [ ] Slide ≤ 15 (có tác động kinh doanh và chi phí)
+
+### Để nộp được
+- [ ] Commit code 28/11 và đóng băng đúng bản đã đo
+- [ ] Push và gộp (PR #69 đang mở; nhánh `fix/submission-repro` có 3 commit chưa push)
+- [ ] Repo đang private: public hoặc mời BTC
+- [ ] Clone sạch, `.env` từ `.env.example`, chạy `scripts/run_btc.sh` thử 2–3 kịch bản (chưa chạy trọn lần nào)
 
 ## Các file
 
-| Mục đề | File | Trọng số | Ai làm | Tình trạng |
-|---|---|---|---|---|
-| C.1 Dữ liệu và tiếng Việt | [c1-du-lieu-tieng-viet.md](c1-du-lieu-tieng-viet.md) | 12% | PII, trích xuất, transcript, audio / ASR / ITN: Claude; chuẩn hóa text: Thy | Dataset vượt mọi ngưỡng; còn D01–D04, giọng miền Trung, audio nhiễu |
-| C.2 Harness | [c2-harness.md](c2-harness.md) | 22% | Claude, bàn với team | Session Continuity, tool, guardrail, fallback đủ; lỗi E1–E17 phần lớn đã sửa; còn TTFT, CCR, E9, E12 |
-| C.3 MCP | [c3-mcp.md](c3-mcp.md) | 15% | Claude (MCP, không A2A) | Xong M1; M2 xong 18/11 (`mcp-order`, `mcp-knowledge`) |
-| C.4 Đánh giá | [c4-danh-gia.md](c4-danh-gia.md) | 15% | Claude | Giao thức đo, vòng 1A / 1B xong; lượt báo cáo chạy trên `private_v2` |
-| C.5 Cải tiến | [c5-cai-tien.md](c5-cai-tien.md) | 13% | Team | Knowledge Gap Loop xong trên giả lập ([báo cáo](../../eval/reports/2026-11-16/c5-m1-eval-2026-11-16.md)); vòng 0 / 1 chính thức hoãn |
-| C.6 Sản phẩm, demo | [c6-san-pham-demo.md](c6-san-pham-demo.md) | 13% | Team | Web UI xong (kể cả `/customers`, `/callbacks`); còn video, slide |
-| Cách chạy đánh giá | [../../eval/how-to-run.md](../../eval/how-to-run.md) | — | Claude | Các tập `public`, `private_v1`, `private_v2` đã có; lượt báo cáo dùng `private_v2`, không sinh `report_v1` chưa sinh |
-| Rà soát kiến trúc | [review-2026-11-21.md](review-2026-11-21.md) | — | Claude | Đợt dời folder A và P0 xong; P1, P2, P4 chưa |
+| Mục đề | File | Trọng số | Ai làm |
+|---|---|---|---|
+| C.1 Dữ liệu và tiếng Việt | [c1-du-lieu-tieng-viet.md](c1-du-lieu-tieng-viet.md) | 12% | PII, trích xuất, transcript, audio / ASR / ITN: Claude; chuẩn hóa text: Thy |
+| C.2 Harness | [c2-harness.md](c2-harness.md) | 22% | Claude, bàn với team |
+| C.3 MCP | [c3-mcp.md](c3-mcp.md) | 15% | Claude |
+| C.4 Đánh giá | [c4-danh-gia.md](c4-danh-gia.md) | 15% | Claude |
+| C.5 Cải tiến | [c5-cai-tien.md](c5-cai-tien.md) | 13% | Team |
+| C.6 Sản phẩm, demo | [c6-san-pham-demo.md](c6-san-pham-demo.md) | 13% | Team |
+| Cách chạy đánh giá | [../../eval/how-to-run.md](../../eval/how-to-run.md) | — | Claude |
+| Rà soát kiến trúc | [review-2026-11-21.md](review-2026-11-21.md) | — | Claude |
 
 ## Tiến độ
 
@@ -37,7 +95,9 @@ Ngưỡng chưa chắc: **TTFT**, tùy BTC có tính câu chờ không (chưa h�
 - **2026-11-09:** thêm 12 journey ca khó (J051–J062) → 146 phiên; simulator kiểm luật chốt đơn, giá phiên cũ, SKU bằng code → 16/16 gate cứng PASS; `run_eval.py` chạy được lần đầu trên 7 mẫu BTC.
 - **2026-11-12:** PR #31 đo C.4 trên test v1 (bảng A.6, chi phí, 12 ca sai), sửa E1–E4, E6, E8, E13; đo 20 kịch bản: TSR 86,7%, RQR giảm 43,1%, chuyển máy thừa 0. ASR chọn PhoWhisper-small (PR #29, #30).
 - **2026-11-14:** rà soát C.1–C.4 trên `main` 7916b2a; tìm nguyên nhân gốc E11; sửa E5, E7, E10, E11, E14–E17 và bỏ lỡ `schedule.callback`.
-- **2026-11-22:** đóng M1 (vòng sửa lỗi và UI xong, lượt báo cáo chờ `report_v1`): vòng 1A sửa bộ đo (6 lỗi trích claim), vòng 1B sửa agent, hai trang `/customers` và `/callbacks`, giao thức đo siết cho tập `report`; viết 40 journey nháp `report_v1` chờ duyệt.
+- **2026-11-22:** vòng 1A sửa bộ đo (6 lỗi trích claim), vòng 1B sửa agent, hai trang `/customers` và `/callbacks`.
+- **2026-11-25:** lượt `private_v2` hai cấu hình ([báo cáo](../../eval/reports/2026-11-25/private-v2-official.md)); không sinh tập `report_v1`.
+- **2026-11-28:** báo cáo nộp; sửa lỗi từ sheet test; Jev verify chuyển sang chặn thật; đo lại `private_v2` (RQR, HR, guardrail chưa đạt).
 
 ## Quy ước chung cho các plan
 

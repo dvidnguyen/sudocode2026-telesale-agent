@@ -389,3 +389,13 @@ def test_consolidate_keeps_checked_variant_and_the_new_price_of_an_exchange():
     events = {e.type: e.payload for e in tool_events(msgs, "2026-10-16")}
     assert events["product_advised"]["sku"] == "SKU-JK-WND-L-DEN"  # J145
     assert events["order_updated"]["price_quoted_vnd"] == 1290000  # J091
+
+
+def test_customer_question_is_not_an_agent_question():
+    from core.agent.observe import asked_by_agent
+
+    reply = "Giá thấp nhất hiện tại là 5.200.000đ, còn khuyến mãi tặng bộ lọc. Phòng mình rộng bao nhiêu ạ?"
+    assert not asked_by_agent("giá thấp nhất từng báo là bao nhiêu vậy?", reply)
+    assert asked_by_agent("Phòng mình rộng bao nhiêu ạ?", reply)
+    read_back = "Chị lấy 1 nồi, giao về 27 Lý Thường Kiệt, TP. Vinh, Nghệ An, trả tiền khi nhận hàng đúng không ạ?"
+    assert asked_by_agent(read_back, "Dạ để em đọc lại đơn. " + read_back)

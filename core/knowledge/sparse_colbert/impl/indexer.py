@@ -1,6 +1,7 @@
 """Build the sparse BM25 + BGE-M3 ColBERT collection."""
 
 import json
+import sys
 from pathlib import Path
 from time import perf_counter
 from typing import Any
@@ -145,7 +146,6 @@ def reindex_chunks(
         batch_size=1,
         wait=True,
     )
-    info = qdrant.get_collection(COLLECTION_NAME)
     indexing_ms = round((perf_counter() - indexing_started_at) * 1000, 3)
 
     if write_report:
@@ -171,7 +171,7 @@ def reindex_chunks(
         )
     return {
         "collection": COLLECTION_NAME,
-        "points": info.points_count,
+        "points": qdrant.count(COLLECTION_NAME, exact=True).count,  # points_count is approximate
         "bm25_encoder": bm25_encoder,
         "embedding_ms": embedding_ms,
         "indexing_ms": indexing_ms,
@@ -179,7 +179,8 @@ def reindex_chunks(
 
 
 def main() -> None:
-    result = reindex_chunks(write_report=True)
+    # --no-report: leave the tracked timing report in eval/reports untouched (scripts/init_data.sh)
+    result = reindex_chunks(write_report="--no-report" not in sys.argv[1:])
     print(f"Collection: {result['collection']} | Points: {result['points']}")
 
 

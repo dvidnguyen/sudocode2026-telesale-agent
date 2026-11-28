@@ -2,6 +2,8 @@
 
 Tiêu chí 4 (15%): script chạy được và tái lập được, bộ test đa phiên có ca khó, đủ 5 chỉ số M1, baseline không bộ nhớ, phân tích lỗi nghiêm túc. Đề: không có baseline thì mất phần lớn hạng mục 4; số liệu không tái lập bằng code coi như không có.
 
+**Cập nhật 2026-11-28:** đã có lượt `private_v2` hai cấu hình (25/11) và [báo cáo nộp](../../eval/bao-cao-danh-gia.md); đang đo lại cấu hình 28/11. Tình trạng hiện tại xem [checklist M1](README.md); phần dưới là lịch sử.
+
 **Trạng thái (2026-11-22):** đủ khung M1; **chưa có lượt đo báo cáo chính thức**. Vòng 1 trên public (115 journey) đã chạy hai lượt nhưng chưa đóng băng (J093 / J094 còn dao động, Total p95 8,12 s); lượt báo cáo chạy trên `private_v2` (40 kịch bản; đã chạy ở các vòng sửa 15–16/11 nên ghi rõ là tập đã dùng, không phải số độc lập) ([cách chạy đánh giá](../../eval/how-to-run.md)). Chi tiết vòng 1: [../../eval/reports/2026-11-22/round1-public-2026-11-22.md](../../eval/reports/2026-11-22/round1-public-2026-11-22.md).
 
 BTC chỉ cần từ team: `python run_eval.py --scenarios <dir> --config full|baseline_no_memory --out trace.jsonl` và file trace đúng `trace_log.schema.json`; mọi con số do `eval/reference_eval.py` của BTC tính.
@@ -23,7 +25,7 @@ Bộ test
 
 Chỉ số
 - [x] RQR giảm ≥ 40%, CCR, TSR ≥ 70% (+ TSR ca khó), bảng A.6 in từ script (`eval/runners/score.py` → `report.md`), phân tích ≥ 10 ca sai (12 ca)
-- [ ] HR giá & KM ≤ 5%: trượt ở các lượt cũ (7,4% test v1), đã sửa nguyên nhân gốc (E11, [c2-harness.md](c2-harness.md)); cần đo sạch trên tập báo cáo
+- [~] HR giá & KM ≤ 5%: 0,0% ở lượt `private_v2` 25/11 (tập đã dùng để sửa); trượt ở các lượt cũ (7,4% test v1, đã sửa E11, [c2-harness.md](c2-harness.md))
 - [~] WER / CER / entity: xong trên 43 file của team ([../../architecture/voice/asr-benchmark.md](../../architecture/voice/asr-benchmark.md)); chưa chạy `reference_eval.py --asr` trên D01–D04 (chờ audio)
 - [~] Guardrail = 0: 0 sau bản sửa E1–E3 (trước đó 5 chuyển máy thừa)
 - [~] Latency p50 / p95 trên ≥ 100 lượt bỏ 3 lượt warm-up: test v1 452 lượt, `--parallel 1`: TTFT p95 2,6 s tới câu chờ, 4,3 s tới câu có nội dung; total p95 4,5 s; Call Brief p95 50 ms. TTFT đạt hay không tùy BTC có tính câu chờ không (chưa hỏi)

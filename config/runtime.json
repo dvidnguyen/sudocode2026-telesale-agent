@@ -6,7 +6,7 @@
     },
     "judge": {
       "model": "jev-1.14.0",
-      "verify": "shadow",
+      "verify": "on",
       "approve": "on"
     },
     "decider": {

@@ -15,6 +15,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 
+from core.observability.sent import TRACKED
 from core.agent.observe import turn_messages
 
 REPO = Path(__file__).resolve().parents[2]
@@ -33,14 +34,19 @@ def tool_name(name: str) -> str:
     return name.replace("__", ".")
 
 
-def tool_rows(messages: list[BaseMessage]) -> list[dict]:
-    """`tool_calls` of the last turn: [{"name": "order.create", "args", "result"}] in call order."""
+def tool_rows(messages: list[BaseMessage], sent: dict[str, dict] | None = None) -> list[dict]:
+    """`tool_calls` of the last turn: [{"name": "order.create", "args", "result"}] in call order.
+
+    `sent` (`core.observability.sent`): a tracked write call that is not in it never reached the tool and is left out
+    (see `refused_rows`); one that is gets the arguments the harness added. None = nothing was recorded."""
     _, turn = turn_messages(messages)
     results = {m.tool_call_id: m.content for m in turn if isinstance(m, ToolMessage)}
     out = []
     for m in turn:
         if isinstance(m, AIMessage):
             for c in m.tool_calls:
+                if sent is not None and c["name"] in TRACKED and c["id"] not in sent:
+                    continue
                 raw = results.get(c["id"], "{}")
                 try:
                     result = json.loads(raw)
@@ -49,7 +55,26 @@ def tool_rows(messages: list[BaseMessage]) -> list[dict]:
                 # a tool that resolved the model's arguments (order__create: "AF-6L" → SKU-AF-6L) reports what it
                 # actually sent in `_args`; the trace shows that call
                 args = result.get("_args") if isinstance(result, dict) and isinstance(result.get("_args"), dict) else c["args"]
-                out.append({"name": tool_name(c["name"]), "args": args, "result": result})
+                out.append({"name": tool_name(c["name"]), "args": {**args, **((sent or {}).get(c["id"]) or {})},
+                            "result": result})
+    return out
+
+
+def refused_rows(messages: list[BaseMessage], sent: dict[str, dict] | None) -> list[dict]:
+    """Tracked calls the harness answered itself, without sending them: [{"name", "args", "error"}]."""
+    if sent is None:
+        return []
+    _, turn = turn_messages(messages)
+    results = {m.tool_call_id: m.content for m in turn if isinstance(m, ToolMessage)}
+    out = []
+    for m in turn:
+        for c in (m.tool_calls if isinstance(m, AIMessage) else []):
+            if c["name"] in TRACKED and c["id"] not in sent:
+                try:
+                    error = json.loads(results.get(c["id"], "{}")).get("error")
+                except (TypeError, ValueError, AttributeError):
+                    error = None
+                out.append({"name": tool_name(c["name"]), "args": c["args"], "error": error})
     return out
 
 

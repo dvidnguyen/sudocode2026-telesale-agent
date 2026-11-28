@@ -47,7 +47,7 @@ import statistics
 import sys
 from pathlib import Path
 
-from simulator.context_loader import REPO_ROOT, journey_path, load_mock_tools, resolve_source_root
+from simulator.context_loader import REPO_ROOT, TEAM_CUSTOMERS_FILE, journey_path, load_mock_tools, resolve_source_root
 from simulator.dialogue_rules import budget_dead_end, callback_now, loop_reason
 from simulator.order_rules import amounts as amounts_in
 from simulator.order_rules import (HANDOFF_CUES, PRICE_RX, Catalog, amounts_by_product, basket_matches,
@@ -451,7 +451,8 @@ def build_report(source_root: Path, out_dir: Path) -> dict:
     journeys_to_redo = sorted({v["journey_id"] for g in HARD for v in gates.get(g, [])})
     return {"out_dir": str(out_dir), "n_sessions": len(sessions), "counts": counts, "hard_fail": hard_fail,
             "journeys_to_redo": journeys_to_redo, "violations": dict(gates),
-            "distributions": distributions(sessions, plan), "generation": generation_info(out_dir)}
+            "distributions": distributions(sessions, plan), "generation": generation_info(out_dir),
+            "submission": submission_stats(source_root, sessions, products) | coverage_of_records(out_dir, sessions)}
 
 
 def print_table(report: dict) -> None:
@@ -472,64 +473,249 @@ def print_table(report: dict) -> None:
     print("\nRESULT:", "FAIL (hard gate)" if report["hard_fail"] else "PASS")
 
 
+# One line per gate for the submission document (Vietnamese, plain wording).
+GATE_NOTES = {
+    "chot_no_order": "ghi chốt đơn nhưng không tạo đơn",
+    "mua_no_order": "khách quyết mua mà không có đơn",
+    "pb03": "khách hẹn gọi lại mà không đặt lịch",
+    "handoff_thua": "chuyển máy không có lý do",
+    "amount": "agent nói số tiền không có trong kết quả tool hay dữ liệu",
+    "pii": "agent đọc lại CCCD / số tài khoản",
+    "reask": "cuộc sau hỏi lại điều đã biết",
+    "order_unconfirmed": "tạo đơn khi chưa kiểm kho và đọc lại đơn",
+    "stale_price": "đọc giá của cuộc trước khi chưa tra lại",
+    "wrong_product_price": "lấy giá sản phẩm này gán cho sản phẩm khác",
+    "wrong_total": "tổng tiền không khớp",
+    "sku_spoken": "đọc mã SKU nội bộ cho khách",
+    "claimed_before_tool": "nói đã làm xong trước khi tool chạy",
+    "repeat_update": "sửa đơn lặp lại",
+    "duplicate_order": "đặt trùng đơn",
+    "timeout": "hội thoại bị cắt vì quá lâu",
+    "loop": "lặp lại câu đã nói",
+    "amount_words": "đọc số tiền bằng chữ",
+    "duplicate_callback": "đặt cùng một lịch gọi lại hai lần",
+    "list_price": "nói giá niêm yết như giá hôm nay",
+    "budget_dead_end": "không có mẫu trong ngân sách mà không tìm lại khi bỏ trần giá",
+    "callback_now": "diễn luôn cuộc gọi lại ngay trong cuộc hiện tại",
+    "outcome_enum": "kết quả cuộc gọi ngoài danh sách của BTC",
+    "turns": "số lượt ngoài khoảng 3–24",
+    "plan_mismatch": "kết quả khác kế hoạch (khách sim tự quyết)",
+}
+INDUSTRY_NAMES = {"gia-dung": "gia dụng", "thoi-trang": "thời trang", "me-be": "mẹ & bé"}
+
+
+def coverage_of_records(out_dir: Path, sessions: list[dict]) -> dict:
+    """How many sessions the chunk index and the generation log actually list."""
+    ids = {s["session_id"] for s in sessions}
+    index, log = out_dir / "index.json", out_dir / "logs" / "run_log.jsonl"
+    indexed = {i for c in json.loads(index.read_text(encoding="utf-8"))["chunks"] for i in c["session_ids"]} \
+        if index.exists() else set()
+    logged = {json.loads(l)["session_id"] for l in log.read_text(encoding="utf-8").splitlines() if l.strip()} \
+        if log.exists() else set()
+    return {"not_indexed": len(ids - indexed), "logged": len(ids & logged)}
+
+
+AUDIO_REPO = "https://huggingface.co/datasets/dvidnguyen/sudocode2026-asr-audio"  # scripts/download_asr_audio.sh
+TEST_SETS = (("public", "đọc từng ca để sửa agent"), ("private_v1", "mốc cũ, đã dùng để sửa"),
+             ("private_v2", "tập của bảng chỉ số, đã dùng để sửa"))
+
+
+def test_set_rows(root: Path) -> tuple[list[str], int]:
+    """Markdown rows of the scenario sets built from the conversations, and how many journeys sit in two or more."""
+    rows, seen = [], collections.Counter()
+    for name, role in TEST_SETS:
+        files = sorted((root / name).glob("J*.json"))
+        if files:
+            calls = sum(len(json.loads(f.read_text(encoding="utf-8"))["calls"]) for f in files)
+            seen.update(f.stem for f in files)
+            rows.append(f"| `eval/testsets/{name}/` | {len(files)} | {calls} | {role} |")
+    return rows, sum(n > 1 for n in seen.values())
+
+
+def submission_stats(source_root: Path, sessions: list[dict], products: list[dict]) -> dict:
+    """Counts the brief asks for that need more than the transcripts: audio, noise, industry, PII, catalog."""
+    industry = {sku: p["category"].split("/")[0] for p in products
+                for sku in (p["sku"], *(v["variant_sku"] for v in p.get("variants") or []))}
+    channels, per_customer = collections.defaultdict(set), collections.Counter()
+    for s in sessions:
+        channels[s["customer_id"]].add(s["channel"])
+        per_customer[s["customer_id"]] += 1
+    pii_customer = sorted(
+        s["session_id"] for s in sessions
+        if any(not (len(m) == 10 and m.startswith("0"))
+               for t in _texts(s, "C") for rx in PII_RX for m in rx.findall(re.sub(r"(?<=\d)[ .\-](?=\d)", "", t))))
+    new_file = REPO_ROOT / TEAM_CUSTOMERS_FILE
+    new_ids = set()
+    if new_file.exists():
+        data = json.loads(new_file.read_text(encoding="utf-8"))
+        new_ids = {c["customer_id"] for c in (data.get("customers", []) if isinstance(data, dict) else data)}
+    stats = {
+        "customers_three_sessions": sum(n >= 3 for n in per_customer.values()),
+        "customers_call_and_chat": sum("hotline" in c and len(c) > 1 for c in channels.values()),
+        "team_customers": len(new_ids & set(per_customer)),
+        "industry": dict(collections.Counter(
+            INDUSTRY_NAMES.get(industry.get(s["target_sku"]), "khác") for s in sessions).most_common()),
+        "catalog_products": len(products),
+        "catalog_skus": sum(len(p.get("variants") or []) or 1 for p in products),
+        "pii_customer_sessions": pii_customer,
+    }
+    asr = REPO_ROOT / "data" / "asr_team"
+    if (asr / "manifest.jsonl").exists():
+        def rows(name: str) -> list[dict]:
+            return [json.loads(l) for l in (asr / name).read_text(encoding="utf-8").splitlines() if l.strip()]
+
+        manifest, noise = rows("manifest.jsonl"), rows("noise.jsonl") if (asr / "noise.jsonl").exists() else []
+        truth = json.loads((asr / "ground_truth.json").read_text(encoding="utf-8"))["dialogues"]
+        stats["audio"] = {
+            "sessions": len(manifest),
+            "hours": sum(r["duration_sec"] for r in manifest) / 3600,
+            "region": dict(collections.Counter(r["region"] for r in manifest).most_common()),
+            "voices": len({r[side]["voice"] for r in manifest for side in ("agent", "customer")}),
+            "agent_voices": sorted({r["agent"]["voice"] for r in manifest}),
+            "engine": sorted({f"{r['tts']['engine']} {r['tts']['version']}" for r in manifest}),
+            "noisy": len(noise),
+            "noise_kind": dict(collections.Counter(r["kind"] for r in noise).most_common()),
+            "phone_entities": sum("phone" in (t.get("entities") or {}) for d in truth for t in d["turns"]),
+        }
+    return stats
+
+
 def write_markdown(report: dict, path: Path) -> None:
     d, g, c = report["distributions"], report["generation"], report["counts"]
+    x = report["submission"]
+    a = x.get("audio")
+    n = d["sessions"]
+    num = lambda v, digits=1: f"{v:.{digits}f}".replace(".", ",")  # noqa: E731
     fmt = lambda m: ", ".join(f"{k} {v}" for k, v in m.items())  # noqa: E731
+    out_dir = Path(report["out_dir"])
+    shown = out_dir.relative_to(REPO_ROOT).as_posix() if out_dir.is_relative_to(REPO_ROOT) else out_dir.as_posix()
+    regions = {"bac": "Bắc", "trung": "Trung", "nam": "Nam"}
+    by_region = lambda m: ", ".join(f"{regions.get(k, k)} {v}" for k, v in m.items())  # noqa: E731
+    failing = {v["session_id"] for gate in HARD for v in report["violations"].get(gate, [])}
+    kinds = list(d["journey_type"].items())
+    models = sorted({m.split("/", 1)[1] for pair in g.get("providers", {}) for m in pair.split(" / ")})
+    audio_rows = [] if not a else [
+        f"| Cuộc có audio | {a['sessions']} cuộc, {num(a['hours'], 2)} giờ | ≥ 40, ≥ 1 giờ | ≥ 100, ≥ 3 giờ |",
+        f"| Audio có nhiễu | {a['noisy']}/{a['sessions']} ({num(100 * a['noisy'] / a['sessions'])}%) | — | ≥ 20% |",
+    ]
+    audio_how = [] if not a else [
+        f"- **Audio:** TTS chạy local ({', '.join(a['engine'])}), {a['voices']} giọng mẫu, giọng khách theo miền; "
+        f"agent dùng một giọng ({', '.join(a['agent_voices'])}). Trước khi đọc, mỗi lượt được viết lại thành văn nói "
+        "(số, tên sản phẩm đọc thành chữ); bản văn nói đó cũng là đáp án ASR. Cách làm: "
+        "[`docs/architecture/voice/audio.md`](../architecture/voice/audio.md).",
+        f"- **Nhiễu:** tổng hợp bằng code (`simulator/audio/noise.py`), không dùng ghi âm người: "
+        f"{a['noise_kind'].get('duong_pho', 0)} cuộc tiếng đường phố, {a['noise_kind'].get('song_yeu', 0)} cuộc sóng yếu.",
+    ]
+    audio_limits = [] if not a else [
+        f"- Audio chỉ có ở {a['sessions']}/{n} phiên và hoàn toàn là TTS, không có người thật. Miền Trung đọc số như "
+        "miền Nam (giả định của đội, chưa kiểm chứng). Nhiễu là tổng hợp.",
+        f"- Đáp án audio của đội có {a['phone_entities']} lượt chứa số điện thoại, nên bộ này gần như không đo được "
+        "độ chính xác số điện thoại của ASR.",
+    ]
     lines = [
         "# Dataset hội thoại của team — mô tả nộp kèm",
         "",
-        f"> Sinh từ `python -m simulator.quality_report --md` trên `{report['out_dir']}`; số liệu lấy từ file, không chép tay.",
+        f"> Sinh từ `python -m simulator.quality_report --md docs/data-simulator/dataset-report.md` trên `{shown}`; "
+        "số liệu lấy từ file, không chép tay.",
         "",
         "## 1. Cách sinh",
         "",
-        "- Hai LLM đóng vai: C (khách, theo persona BTC + `customer_goal` trong journey sheet) và A (nhân viên tham chiếu, "
-        "gọi tool trên `eval/mock_tools.py` của BTC). C không biết nhãn đích; A chỉ có Call Brief từ CRM và memory phiên trước.",
-        "- Giá, khuyến mãi, tồn kho, SKU, định danh kênh lấy từ `catalog/`, `policy/`, `crm_seed.json` của BTC; "
-        "`simulator.validate_facts` chặn journey có fact lệch nguồn.",
-        f"- Provider / model: {fmt(g.get('providers', {})) or 'không có run_log'}; temperature {', '.join(g.get('temperature', []))}; "
-        f"lần sinh gần nhất {g.get('last_generated_at', '?')}.",
-        "- Pipeline và cách chạy: `docs/data-simulator/generation-plan.md`.",
+        "- **Kịch bản:** mỗi journey là chuỗi phiên của một khách, lên trước trong `data/customer_journey_final.csv`.",
+        "- **Hội thoại:** hai LLM đóng vai. C là khách (persona BTC + mục tiêu trong journey), không biết nhãn đích. "
+        "A là nhân viên tham chiếu, chỉ có Call Brief từ CRM và bộ nhớ phiên trước, gọi tool trên "
+        "`eval/mock_tools.py` của BTC.",
+        "- **Nguồn sự thật:** giá, khuyến mãi, tồn kho, SKU lấy từ `catalog/` và `policy/` của BTC; "
+        "`simulator.validate_facts` chặn journey có dữ kiện lệch nguồn.",
+        f"- **Model sinh:** {', '.join(models) or 'không có log'}, đổi vai khách / agent xen kẽ.",
+        *audio_how,
+        "- Cách chạy: [`generation-plan.md`](generation-plan.md).",
         "",
         "## 2. Phân bố",
         "",
-        "| Chỉ tiêu | Giá trị | Yêu cầu M1 |",
-        "|---|---|---|",
-        f"| Hội thoại | {d['sessions']} session / {d['journeys']} journey / {d['customers']} khách | ≥ 120 |",
-        f"| Khách đa phiên | {d['customers_multi_session']} | ≥ 30 |",
-        f"| Khách đa kênh | {d['customers_multi_channel']} | ≥ 10 |",
-        f"| SKU xuất hiện | {d['skus']} | ≥ 30 |",
-        f"| Kênh | {fmt(d['channel'])} | — |",
-        f"| Miền | {fmt(d['region'])} | ≥ 2 |",
-        f"| Persona | {len(d['persona'])} loại: {fmt(d['persona'])} | ≥ 3 |",
-        f"| Loại journey | {fmt(d['journey_type'])} | — |",
-        f"| Outcome (enum BTC) | {fmt(d['outcome_btc'])} | — |",
-        f"| Lượt / session | TB {d['turns']['mean']}, {d['turns']['min']}–{d['turns']['max']}, tổng {d['turns']['total']} | — |",
-        f"| Session đánh dấu cần audio | {d['audio_required']} | ≥ 40 cuộc có audio (TTS, làm riêng) |",
+        "| Chỉ tiêu (đề C.1) | Giá trị | M1 | M2 |",
+        "|---|---|---|---|",
+        f"| Hội thoại | {n} phiên, {d['journeys']} journey, {d['customers']} khách | ≥ 120 | ≥ 250 |",
+        *audio_rows,
+        f"| Khách đa phiên | {d['customers_multi_session']} ({x['customers_three_sessions']} khách ≥ 3 phiên) "
+        "| ≥ 30 | ≥ 60, có khách ≥ 3 phiên |",
+        f"| Khách có cả cuộc gọi và chat | {x['customers_call_and_chat']} | ≥ 10 | ≥ 30 |",
+        f"| Ngành hàng (số phiên) | {fmt(x['industry'])} | 1 | 3 |",
+        f"| Miền của khách (số phiên) | {by_region(d['region'])} | 2 | 3 |",
+        f"| Catalog (của BTC) | {x['catalog_products']} sản phẩm, {x['catalog_skus']} SKU tính cả biến thể "
+        "| ≥ 30 SKU | ≥ 100 SKU |",
+        f"| Persona | {len(d['persona'])} loại | ≥ 3 | thêm 2 persona M2 |",
         "",
-        "## 3. Chất lượng (gate tự động)",
+        f"- **Kênh:** {fmt(d['channel'])}.",
+        f"- **Persona:** {fmt(d['persona'])}.",
+        f"- **Kết quả cuộc gọi:** {fmt(d['outcome_btc'])}.",
+        f"- **Độ dài:** trung bình {num(d['turns']['mean'])} lượt một phiên "
+        f"({d['turns']['min']}–{d['turns']['max']}), tổng {d['turns']['total']} lượt.",
+        f"- **SKU xuất hiện trong hội thoại:** {d['skus']}.",
+        f"- **Loại journey:** {len(kinds)} loại; nhiều nhất: {fmt(dict(kinds[:8]))} (số phiên).",
+        *([f"- **Audio theo miền khách:** {by_region(a['region'])} cuộc."] if a else []),
         "",
-        "| Gate | Số session | Ý nghĩa |",
-        "|---|---|---|",
-        *[f"| {gate} | {n} | {'hard' if gate in HARD else 'soft'} |" for gate, n in c.items()],
+        "## 3. Chất lượng (kiểm tra tự động bằng code)",
         "",
-        f"Kết quả: **{'FAIL' if report['hard_fail'] else 'PASS'}**. Journey cần sinh lại: "
-        f"{', '.join(report['journeys_to_redo']) or 'không'}.",
+        f"**{len(failing)}/{n} phiên ({num(100 * len(failing) / n)}%) vi phạm ít nhất một kiểm tra bắt buộc**, thuộc "
+        f"{len(report['journeys_to_redo'])} journey. Các phiên này chưa được sinh lại.",
+        "",
+        "| Kiểm tra | Bắt lỗi gì | Loại | Số phiên |",
+        "|---|---|---|---|",
+        *[f"| `{gate}` | {GATE_NOTES.get(gate, '')} | {'bắt buộc' if gate in HARD else 'tham khảo'} | {count} |"
+          for gate, count in c.items()],
+        "",
+        f"Journey còn lỗi: {', '.join(report['journeys_to_redo']) or 'không'}. Xem từng phiên: "
+        "`python -m simulator.quality_report --json <file>`.",
         "",
         "## 4. Hạn chế",
         "",
-        "- Khách là LLM đóng vai: lời thoại gọn và lịch sự hơn khách thật; teencode / nói ngọng chỉ có ở persona chat.",
-        "- Outcome do khách sim tự quyết nên có session lệch kế hoạch (`plan_mismatch`); giữ lại vì phản ánh hành vi tự nhiên.",
-        f"- Nhãn `chua_mua`, `timeout`, `doi_size` là nhãn nội bộ của simulator, đối chiếu BTC thành `khac` ({fmt(d['outcome_raw'])}).",
-        "- Chưa có audio; WER / CER đo trên bộ ASR của BTC cộng file TTS của team (làm riêng).",
+        "- Khách và agent đều là LLM đóng vai: lời gọn và lịch sự hơn người thật; teencode chỉ có ở phiên chat.",
+        f"- Kết quả cuộc gọi do khách sim tự quyết, {c.get('plan_mismatch', 0)} phiên khác kế hoạch; giữ lại.",
+        f"- Phân bố lệch: kênh hotline chiếm {d['channel'].get('hotline', 0)}/{n} phiên; số phiên giữa các ngành "
+        "và persona không đều.",
+        *audio_limits,
+        f"- Log sinh (model, nhiệt độ) chỉ còn cho {x['logged']}/{n} phiên, nên danh sách model ở mục 1 có thể thiếu.",
+        f"- Các phiên còn lỗi ở mục 3 ({len(failing)} phiên) không nên dùng làm mẫu trả lời đúng.",
         "",
         "## 5. Thông tin cá nhân",
         "",
-        "- Tên, SĐT, Zalo / FB ID là dữ liệu seed giả của BTC (`crm_seed.json`); địa chỉ giao hàng do khách sim bịa. "
-        "Không có bản ghi hay dữ liệu khách thật.",
-        "- Gate `pii` kiểm tra bằng regex của BTC (`reference_eval.py: PII_RX`): không còn CCCD / số tài khoản trong transcript.",
-        "- Khi chạy qua harness thật, SĐT / địa chỉ được thay bằng token trước khi gửi model ngoài (`core/agent/pii.py`).",
+        f"- Không có bản ghi hay dữ liệu khách thật. Khách lấy từ `crm_seed.json` của BTC (dữ liệu giả) và "
+        f"{x['team_customers']} khách giả đội tạo thêm (`{TEAM_CUSTOMERS_FILE}`); địa chỉ giao hàng do khách sim bịa.",
+        f"- {len(x['pii_customer_sessions'])} phiên có khách đọc CCCD / số tài khoản **giả** để thử việc che dữ liệu "
+        f"({', '.join(x['pii_customer_sessions']) or 'không có'}). Lời agent đọc lại số này: {c.get('pii', 0)} phiên "
+        "(kiểm bằng regex `PII_RX` như script chấm của BTC).",
+        "- Khi chạy qua harness, SĐT và địa chỉ được thay bằng token, CCCD / số tài khoản chỉ giữ 4 số cuối, "
+        "trước khi gửi model ngoài (`core/agent/pii.py`).",
+        "",
+        "## 6. File và cách lấy",
+        "",
+        "| Nội dung | Ở đâu |",
+        "|---|---|",
+        f"| Hội thoại | `{shown}/<chunk>/Sxxx.json` |",
+        "| Kế hoạch journey | `data/customer_journey_final.csv` |",
+        "| Đáp án ASR, danh sách audio, nhiễu | `data/asr_team/ground_truth.json`, `manifest.jsonl`, `noise.jsonl` |",
+        f"| File WAV (không nằm trong git) | `bash scripts/download_asr_audio.sh`, từ [Hugging Face]({AUDIO_REPO}) (công khai) |",
+        "| Dựng lại audio nhiễu | `PYTHONPATH=. python -m simulator.audio.noise` |",
+        "",
+        f"Số liệu trên chỉ tính `{shown}/`. `data/sim_2026-11-21/` là thư mục làm việc của đợt sinh ngày 21/11, "
+        "không cộng thêm.",
+        *([f"`{shown}/index.json` chưa liệt kê {x['not_indexed']} phiên sinh bổ sung (chúng có file phiên và đã dùng "
+           "trong `eval/testsets/public`); đếm theo file phiên."] if x["not_indexed"] else []),
         "",
     ]
+    rows, shared = test_set_rows(REPO_ROOT / "eval" / "testsets")
+    if rows:
+        lines += [
+            "## 7. Tập test dựng từ các hội thoại",
+            "",
+            "| Thư mục | Kịch bản | Cuộc | Vai trò |",
+            "|---|---|---|---|",
+            *rows,
+            "",
+            f"Kịch bản theo định dạng BTC, nhãn dựng bằng `python -m eval.testsets.build_from_dev`. {shared} journey nằm ở "
+            "hơn một tập; vai trò từng tập ghi ở `eval/testsets/protocol.json`.",
+            "",
+        ]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8")
 

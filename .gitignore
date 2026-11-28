@@ -67,3 +67,6 @@ data/report_v1/
 # Noise recordings for the audio front-end bench (DEMAND, downloaded)
 data/noise/
 data/voice_calls/
+
+# scripts/run_btc.sh results
+/runs/

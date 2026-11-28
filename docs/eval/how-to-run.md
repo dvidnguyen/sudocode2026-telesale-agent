@@ -22,7 +22,7 @@ docker compose up -d --wait                      # Postgres + Qdrant
 .venv/bin/python scripts/check_env.py --ping     # đủ key và dịch vụ chưa
 ```
 
-Số báo cáo đo **hệ thống như khi chạy thật**: `HARNESS_RUNTIME=config/runtime.json` (đã có trong `.env.example`) cho `run_eval.py` dựng agent theo file này, cùng nội dung cấu hình gateway dùng. Agent `openai/gpt-4.1-mini`; decider, observer, extractor `openai/gpt-4o-mini`; Jev verify `shadow`, approve `on` (cần `TYPESAFE_API_KEY`); RAG `sparse_colbert`; câu chờ bật. `HARNESS_RUNTIME=db` đọc thẳng cấu hình gateway đang lưu trong Postgres; `env` dùng các biến `HARNESS_*` như trước. Log đầu lượt in dòng `== runtime=…`: kiểm dòng này trước khi đọc số. RAG `sparse_colbert` phải bật (log không được có `RAG OFF`). Cây làm việc sạch nếu chạy tập `report`.
+Lượt đo mới dùng **hệ thống như khi chạy thật** (bảng A.6 ngày 25/11 đo trước khi có cấu hình này, xem [bao-cao-danh-gia.md](bao-cao-danh-gia.md)): `HARNESS_RUNTIME=config/runtime.json` (đã có trong `.env.example`) cho `run_eval.py` dựng agent theo file này, cùng nội dung cấu hình gateway dùng. Agent `openai/gpt-4.1-mini`; decider, observer, extractor `openai/gpt-4o-mini`; Jev verify `shadow`, approve `on` (cần `TYPESAFE_API_KEY`); RAG `sparse_colbert`; câu chờ bật. `HARNESS_RUNTIME=db` đọc thẳng cấu hình gateway đang lưu trong Postgres; `env` dùng các biến `HARNESS_*` như trước. Log đầu lượt in dòng `== runtime=…`: kiểm dòng này trước khi đọc số. RAG `sparse_colbert` phải bật (log không được có `RAG OFF`). Cây làm việc sạch nếu chạy tập `report`.
 
 ## Chạy và chấm
 
@@ -53,6 +53,28 @@ Mỗi lần chạy ghi vào `eval/runs/ledger.jsonl` (tập, lần chạy thứ 
 | Hiệu chuẩn Jev | `python eval/runners/run_judge_cases.py` |
 | 7 kịch bản mẫu BTC | `python eval/runners/run_samples.py` |
 | ASR: chạy và chấm WER / CER / entity | `python -m eval.runners.run_asr`, `score_asr`, `asr_report` |
+
+## Chi phí
+
+```bash
+python -m eval.runners.cost trace.jsonl --price-in 0.40 --price-out 1.60 --price-cached 0.10 --md cost.md
+```
+
+Giá trên là của `gpt-4.1-mini` (USD / 1M token) và áp cho mọi vai. Vai chạy model khác thì thêm `--role-price <vai>=<vào>,<ra>,<cache>` theo bảng giá của model đó. Chưa gồm phí guard lớp 2; embedding và ASR chạy trên máy.
+
+## Lưu ý khi chạy
+
+- `--parallel 1` để độ trễ hợp lệ. Lượt chốt cuộc của BTC luôn chạy; `--no-closing-turn` để tắt.
+- Dòng log đầu `== runtime=… roles=… judge …` cho biết đang đo cấu hình nào.
+- Chạy vài kịch bản: `--only J093,J094`.
+
+## Lỗi thường gặp
+
+| Thấy gì | Làm gì |
+|---|---|
+| `RAG does not work` rồi dừng (mã thoát 5) | `bash scripts/init_data.sh`; muốn chạy không có tài liệu chính sách thì ghi rõ `--rag none` |
+| Thiếu key | `scripts/check_env.py` liệt kê key cần cho cấu hình trong `HARNESS_RUNTIME` |
+| Thiếu `TYPESAFE_API_KEY` | Vẫn chạy được, guard lớp 2 không chặn được gì nên các ca tạo đơn có thể khác |
 
 ## Đọc kết quả
 

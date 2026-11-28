@@ -5,6 +5,7 @@ import contextlib
 import json
 from pathlib import Path
 
+import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
@@ -179,3 +180,76 @@ def test_trace_records_the_arguments_the_tool_actually_sent():
             AIMessage("Dạ em lên đơn rồi ạ.")]
     rows = trace.tool_rows(msgs)
     assert rows[0]["name"] == "order.create" and rows[0]["args"] == sent
+
+
+# ----------------------------------------------------------------------------- RAG probe before a run
+class _Client:
+    def __init__(self, reply):
+        self.reply = reply
+
+    async def call(self, server, tool, args, timeout_s=None):
+        if isinstance(self.reply, Exception):
+            raise self.reply
+        return self.reply
+
+
+@pytest.mark.parametrize("reply, problem", [
+    ({"docs": [{"chunk_id": "DT-01"}]}, None),
+    ({"docs": []}, "probe search returned no documents"),
+    ({"docs": [], "error": "ConnectError"}, "ConnectError"),
+    (ConnectionError("down"), "ConnectionError"),
+])
+async def test_rag_probe_reports_a_broken_mcp_retriever(reply, problem):
+    from core.mcp.proxies import KnowledgeProxy
+
+    found = await run_eval.rag_problem(KnowledgeProxy(_Client(reply), variant="sparse_colbert"))
+    assert found is None if problem is None else found.startswith(problem)
+
+
+async def test_rag_probe_in_process_and_off():
+    from core.knowledge.retriever import FakeRetriever
+
+    class Ready(FakeRetriever):
+        def warm_up(self):
+            pass
+
+    assert await run_eval.rag_problem(None) is None  # --rag none
+    assert await run_eval.rag_problem(Ready(docs=[{"chunk_id": "DT-01"}])) is None
+    assert (await run_eval.rag_problem(Ready())).startswith("probe search")
+    assert await run_eval.rag_problem(FakeRetriever()) == "AttributeError"  # cannot load: reported, not raised
+
+
+# ----------------------------------------------------------------------------- executed arguments in the trace
+def test_trace_lists_only_sent_write_calls_with_the_harness_arguments():
+    """BTC schemas/tools.schema.json + handoff_brief.schema.json; answers 11/2026: refused calls are not listed."""
+    from langchain_core.messages import HumanMessage, ToolMessage
+
+    calls = [{"id": "q", "name": "pricing__get_quote", "args": {"sku": "SKU-AP-X"}},
+             {"id": "a", "name": "schedule__callback", "args": {"callback_at": "2026-10-16T10:00"}},
+             {"id": "b", "name": "handoff__transfer", "args": {"brief": {"escalation_reason": "khac"}}},
+             {"id": "c", "name": "order__create", "args": {"sku": "SKU-AP-X"}}]
+    replies = {"q": {}, "a": {"callback_id": "CB1"}, "b": {"ticket_id": "HT1"}, "c": {"error": "qty_mismatch"}}
+    msgs = [HumanMessage("alo"), AIMessage("", tool_calls=calls),
+            *[ToolMessage(json.dumps(r), tool_call_id=i) for i, r in replies.items()]]
+    brief = {"escalation_reason": "khac", "customer_phone": "0901234567", "generated_at": "2026-10-15T09:00:00"}
+    sent = {"a": {"customer_phone": "0901234567"}, "b": {"brief": brief}}
+
+    rows = trace.tool_rows(msgs, sent)
+    assert [r["name"] for r in rows] == ["pricing.get_quote", "schedule.callback", "handoff.transfer"]
+    assert rows[1]["args"] == {"callback_at": "2026-10-16T10:00", "customer_phone": "0901234567"}
+    assert rows[2]["args"] == {"brief": brief}
+    assert trace.refused_rows(msgs, sent) == [{"name": "order.create", "args": {"sku": "SKU-AP-X"}, "error": "qty_mismatch"}]
+    assert len(trace.tool_rows(msgs)) == 4 and trace.refused_rows(msgs, None) == []  # not recording: nothing dropped
+
+
+def test_trace_names_the_agent_model_of_the_runtime_file(monkeypatch):
+    """The label must come from HARNESS_RUNTIME, not from the web UI's OPENAI_MODEL default."""
+    from eval.runners.run_scenarios import agent_label
+
+    for name, value in (("HARNESS_PROVIDER", "openai"), ("OPENAI_MODEL", "gpt-4o-mini"),
+                        ("HARNESS_RUNTIME", "config/runtime.json")):
+        monkeypatch.setenv(name, value)
+    for name in ("HARNESS_OBSERVER_PROVIDER", "HARNESS_OBSERVER_MODEL", "HARNESS_JUDGE_VERIFY",
+                 "HARNESS_JUDGE_APPROVE", "TYPESAFE_MODEL", "HARNESS_RAG", "HARNESS_FILLER"):
+        monkeypatch.setenv(name, "")  # stored_runtime mirrors the file into these: restored after the test
+    assert agent_label() == "openai/gpt-4.1-mini"
