@@ -10,10 +10,8 @@ import { CallList } from "@/components/conversations/call-list"
 import { CallPanel } from "@/components/conversations/call-panel"
 import { CopilotCard } from "@/components/copilot/copilot-card"
 import { EndCallSummary } from "@/components/conversations/end-call-summary"
-import { listKnowledgeQueueSessions } from "@/components/conversations/knowledge-queue-sessions"
 import { NewCallDialog } from "@/components/conversations/new-call-dialog"
 import { LiquidGlass } from "@/components/glass/liquid-glass"
-import { TopicSelect } from "@/components/knowledge-gaps/topic-select"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -107,7 +105,6 @@ type DownDraft = {
   note: string
   createGap: boolean
   question: string
-  topic: string | null
 }
 
 // Inbox: calls opened on this gateway (left), the live chat (middle), customer + call facts, Call Brief and
@@ -127,8 +124,6 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
   const params = useSearchParams() // ?session=<id> opens that call, ?new=1 opens the new-call dialog (⌘K palette)
   const wantedSession = params.get("session")
   const [calls, setCalls] = React.useState<CallSummary[] | null>(null)
-  const [knowledgeSessions, setKnowledgeSessions] = React.useState<ReadonlySet<string>>(() => new Set())
-  const [knowledgeReloads, setKnowledgeReloads] = React.useState(0)
   const [active, setActive] = React.useState<Active | null>(null)
   // Timeline of the customer of the active call; `for` says which customer it belongs to (stale while loading).
   const [timeline, setTimeline] = React.useState<{ for: string; data: Timeline } | null>(null)
@@ -171,16 +166,6 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
       cancelled = true
     }
   }, [])
-
-  React.useEffect(() => {
-    let cancelled = false
-    listKnowledgeQueueSessions().then((sessions) => {
-      if (!cancelled) setKnowledgeSessions(sessions)
-    }).catch(() => {
-      // C.5 may be disabled on this gateway. The conversation list is still usable.
-    })
-    return () => { cancelled = true }
-  }, [knowledgeReloads])
 
   React.useEffect(() => {
     if (!wantedSession) return
@@ -349,7 +334,6 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
     try {
       const result = await endCall(active.sessionId)
       setActive((a) => a && { ...a, result, draft: null })
-      setKnowledgeReloads((count) => count + 1)
       await refreshCalls()
     } catch (e) {
       setError(errorText(e))
@@ -405,7 +389,6 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
       note: existing?.note ?? "",
       createGap: !existing?.proposed_case_id && reason === "thieu_kien_thuc",
       question: customerQuestion,
-      topic: null,
     })
   }
 
@@ -419,10 +402,8 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
         note: downDraft.note.trim() || undefined,
         create_gap: downDraft.createGap,
         question: downDraft.createGap ? downDraft.question.trim() || undefined : undefined,
-        topic: downDraft.createGap ? downDraft.topic : undefined,
       })
       applyFeedback(downDraft.turn, res)
-      if (res.proposed_case_id) setKnowledgeReloads((count) => count + 1)
       setDownDraft(null)
       setError(null)
     } catch (e) {
@@ -441,13 +422,9 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
     <div data-slot="panes" className={cn("grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] lg:grid-cols-[340px_minmax(0,1fr)]", panelOpen && "xl:grid-cols-[340px_minmax(0,1fr)_340px]")}>
       <CallList
         calls={calls}
-        knowledgeSessions={knowledgeSessions}
         selectedId={opening ?? active?.sessionId ?? null}
         onSelect={(id) => void open(id)}
-        onRefresh={() => {
-          void refreshCalls()
-          setKnowledgeReloads((count) => count + 1)
-        }}
+        onRefresh={() => void refreshCalls()}
         action={<NewCallDialog onStart={onStart} pending={starting} error={startError} initialOpen={params.get("new") === "1"} />}
       />
 
@@ -627,18 +604,15 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
                 />
               </Field>
               {downDraft.createGap ? (
-                <>
-                  <Field>
-                    <FieldLabel htmlFor="fb-question">Câu hỏi cần bổ sung kiến thức</FieldLabel>
-                    <Textarea
-                      id="fb-question"
-                      rows={2}
-                      value={downDraft.question}
-                      onChange={(e) => setDownDraft((d) => d && { ...d, question: e.target.value })}
-                    />
-                  </Field>
-                  <TopicSelect value={downDraft.topic} onChange={(topic) => setDownDraft((d) => d && { ...d, topic })} />
-                </>
+                <Field>
+                  <FieldLabel htmlFor="fb-question">Câu hỏi cần bổ sung kiến thức</FieldLabel>
+                  <Textarea
+                    id="fb-question"
+                    rows={2}
+                    value={downDraft.question}
+                    onChange={(e) => setDownDraft((d) => d && { ...d, question: e.target.value })}
+                  />
+                </Field>
               ) : null}
             </FieldGroup>
           ) : null}

@@ -17,7 +17,6 @@ CREATE TABLE IF NOT EXISTS gaps (
  question TEXT NOT NULL, category TEXT, rationale TEXT, reviewer TEXT,
  answer TEXT, source TEXT, approved INTEGER NOT NULL DEFAULT 0
 );
-ALTER TABLE gaps ADD COLUMN IF NOT EXISTS topic TEXT;
 CREATE TABLE IF NOT EXISTS c5_calls (
  call_ref TEXT PRIMARY KEY, source TEXT NOT NULL, execution_id TEXT NOT NULL,
  config TEXT NOT NULL, scenario TEXT NOT NULL, call TEXT NOT NULL, session TEXT NOT NULL,

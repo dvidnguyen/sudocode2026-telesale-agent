@@ -111,15 +111,7 @@ async def _invoke(llm: Runnable, prompt: list[BaseMessage]) -> AIMessage:
     last: Exception | None = None
     for attempt in range(MODEL_RETRIES + 1):
         try:
-            reply = await llm.ainvoke(prompt)
-            import re
-            refs = []
-            for message in prompt:
-                if isinstance(message, SystemMessage):
-                    refs.extend({"id": key, "version": int(version)} for key, version in
-                                re.findall(r"^- \[(L-[a-zA-Z0-9-]+) v(\d+)\]", message.text, re.MULTILINE))
-            reply.response_metadata["lesson_versions"] = refs
-            return reply
+            return await llm.ainvoke(prompt)
         except Exception as exc:  # provider error (5xx / 429 / timeout): wait, then try again
             last = exc
             status = getattr(exc, "status_code", None)

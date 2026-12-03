@@ -194,18 +194,14 @@ export function RegressionTab({
   cases,
   onReload,
   onError,
-  initialCaseId = null,
-  onCloseInitialCase,
 }: {
   cases: C5RegressionCase[]
   onReload: () => void
   onError: (msg: string) => void
-  initialCaseId?: string | null
-  onCloseInitialCase?: () => void
 }) {
   const [checking, setChecking] = React.useState(false)
   const [checkResult, setCheckResult] = React.useState<C5RegressionCheckResult | null>(null)
-  const [selectedId, setSelectedId] = React.useState<string | null>(initialCaseId)
+  const [selectedId, setSelectedId] = React.useState<string | null>(null)
   const selected = selectedId ? cases.find((c) => c.case_id === selectedId) ?? null : null
 
   async function runCheck() {
@@ -296,12 +292,7 @@ export function RegressionTab({
         {cases.length === 0 ? <p className="p-4 text-sm text-muted-foreground">Chưa có bài kiểm chứng nào. Hãy bổ sung một tài liệu mới trước.</p> : null}
       </div>
 
-      <Sheet open={selected !== null} onOpenChange={(open) => {
-        if (!open) {
-          setSelectedId(null)
-          if (selectedId === initialCaseId) onCloseInitialCase?.()
-        }
-      }}>
+      <Sheet open={selected !== null} onOpenChange={(o) => !o && setSelectedId(null)}>
         {selected ? <RegressionSheet key={selected.case_id} item={selected} onReload={onReload} onError={onError} /> : null}
       </Sheet>
     </div>
