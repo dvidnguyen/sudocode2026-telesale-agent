@@ -80,26 +80,6 @@ export function pct(value: number | null | undefined): string {
   return typeof value === "number" ? `${value.toFixed(1)}%` : "–"
 }
 
-export const C5_PRIMARY_CATEGORY_LABEL: Record<"knowledge_gap" | "retrieval" | "tool" | "unclear", string> = {
-  knowledge_gap: "TH1: Thiếu thông tin",
-  retrieval: "TH2: Tìm nhầm tài liệu",
-  tool: "TH3: Lỗi công cụ tra cứu",
-  unclear: "TH4: Ngoài phạm vi",
-}
-
-export const C5_CATEGORY_LABEL: Record<string, string> = {
-  ...C5_PRIMARY_CATEGORY_LABEL,
-  handoff: "TH1: Thiếu thông tin",
-}
-
-export const C5_CATEGORY_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
-  knowledge_gap: "default",
-  handoff: "default",
-  retrieval: "outline",
-  tool: "destructive",
-  unclear: "secondary",
-}
-
 export const FEEDBACK_REASON_LABEL: Record<string, string> = {
   thieu_kien_thuc: "Thiếu kiến thức hoặc chính sách",
   sai_gia_km: "Sai giá hoặc khuyến mãi",

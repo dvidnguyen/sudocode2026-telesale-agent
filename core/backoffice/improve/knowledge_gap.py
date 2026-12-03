@@ -10,10 +10,14 @@ from pathlib import Path
 
 from core.backoffice.improve.store import lock_gap_id, mutation_lock
 from core.agent.pii import hide
+from core.backoffice.improve.triage import publish_blocker
 
 ID = re.compile(r'^[A-Za-z0-9]{1,32}$')
 REF = re.compile(r'^[a-f0-9]{64}$')
 CATEGORIES = ('knowledge_gap', 'retrieval', 'tool', 'unclear', 'handoff')
+# Back to "waiting for a person", as if never reviewed.
+REOPEN_SQL = ('UPDATE gaps SET approved=0, category=NULL, rationale=NULL, reviewer=NULL, answer=NULL, source=NULL '
+              'WHERE id=%s')
 
 
 def _text(value: str) -> str:
@@ -82,6 +86,8 @@ async def review(store, case_id, category, rationale, reviewer, answer=None, sou
         row = await lock_case(conn,case_id)
         if row['approved']:
             raise ValueError('Case already reviewed')
+        if category == 'knowledge_gap' and (blocker := publish_blocker(row['question'], answer)):
+            raise ValueError(blocker)
         await conn.execute('UPDATE gaps SET category=%s,rationale=%s,reviewer=%s,answer=%s,source=%s,approved=1 WHERE id=%s',
                            (category,_text(rationale),_text(reviewer),answer,source,case_id))
 

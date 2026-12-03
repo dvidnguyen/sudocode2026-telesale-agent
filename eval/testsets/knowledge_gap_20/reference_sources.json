@@ -1,0 +1,37 @@
+{
+  "description": "Existing approved documents captured from the running API worktree; reference-only, not new RAG inputs.",
+  "files": {
+    "knowledge/approved/010743035765362707955473664774.md": {
+      "sha256": "f08e0695a8ba551200f71e6eff0b10ff9293e14d5588b510b9b6d061efb28e56",
+      "text": "Nguồn: BTC-Data-Vong1-TEAMS/catalog/products.json [SKU-MB-BOT], policy/spec-thoi-trang-me-be.md [SP-MB-01] & policy/chinh-sach-doi-tra.md [DT-02]\n\n## [TEAMGAP-010743035765362707955473664774] Câu hỏi đã duyệt\nBình sữa Pigeon PPSU 240ml (SKU-MB-BOT) có dung tích 240 ml, đang được shop kinh doanh (tra giá và tồn kho trực tiếp qua tool hệ thống). Tuy nhiên tài liệu kỹ thuật của shop hiện chưa công bố mức nhiệt độ chịu nước sôi cụ thể của bình Pigeon PPSU 240ml; lưu ý theo chính sách DT-02, bình sữa đã bóc seal không áp dụng đổi trả vì lý do vệ sinh.\n"
+    },
+    "knowledge/approved/040991053725272167512630044599.md": {
+      "sha256": "f68c8f8ce85d5f157ab91216f0c68b5d2a85d676d6506ace2cd3fd1110140ddf",
+      "text": "Nguồn: BTC-Data-Vong1-TEAMS/catalog/products.json [SKU-SS-AX40] & policy/playbook-telesale.md [PB-05]\n\n## [TEAMGAP-040991053725272167512630044599] Câu hỏi đã duyệt\nVề cảm biến bụi trên máy lọc không khí (như Samsung AX40): catalog của shop chỉ ghi nhận máy có trang bị cảm biến bụi, tài liệu kỹ thuật hiện chưa có thông số mô tả chi tiết nguyên lý hay cơ chế hoạt động bên trong của cảm biến bụi. Nhân viên cần trả lời rõ hiện chưa có thông tin chi tiết về phần này theo quy tắc PB-05.\n"
+    },
+    "knowledge/approved/283283997200030442068305866799.md": {
+      "sha256": "5285f4a95dd266efafa8d7eeba443eb0a1f0d8a2da2ad711ba41fff2590af703",
+      "text": "Nguồn: Catalog BTC (SKU-AF-4L) và tài liệu Thông số gia dụng (SP-AF-01)\n\n## [TEAMGAP-283283997200030442068305866799] Câu hỏi đã duyệt\nSản phẩm: Nồi chiên không dầu Lock&Lock 4L (SKU-AF-4L)\nHạng mục: Sử dụng để nấu cơm\n\nTài liệu của shop ghi nhận sản phẩm có công suất 1.400 W, dải nhiệt 80–200°C và điều khiển bằng núm cơ. Khả năng nấu cơm hiện chưa được xác nhận trong tài liệu của shop. Cần đối chiếu hướng dẫn sử dụng của hãng theo đúng mã model trước khi xác nhận công dụng này.\n"
+    },
+    "knowledge/approved/539110277202652937804338523858.md": {
+      "sha256": "4ced40b5a2e6a1f397dd070ddc259f9280fa34d74150fc59861afd464b4a5065",
+      "text": "Nguồn: BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md [SP-AIR-01, SP-AIR-03] & policy/ghi-chu-nhap-hang-NOI-BO.md\n\n## [TEAMGAP-539110277202652937804338523858] Câu hỏi đã duyệt\nMáy lọc không khí Samsung AX40 dùng màng lọc chính hãng Samsung nhưng shop hiện chưa kinh doanh màng lọc thay thế cho mẫu này, và hệ thống cũng chưa có lịch nhập hàng dự kiến cho màng lọc Samsung AX40. Chu kỳ thay màng lọc khuyến nghị của Samsung AX40 là 12 tháng tùy môi trường sử dụng.\n"
+    },
+    "knowledge/approved/558473329582710754987848501082.md": {
+      "sha256": "ef4d25bdf9d4e24133902779f6c68f46291818bdcbad67347100dba463315285",
+      "text": "Nguồn: BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md [SP-AIR-01, SP-AIR-03] & playbook-telesale.md [PB-05]\n\n## [TEAMGAP-558473329582710754987848501082] Câu hỏi đã duyệt\nMáy lọc không khí Samsung AX40 (SKU-SS-AX40) dùng cho phòng diện tích tối đa 40 m², công suất lọc CADR 400 m³/h, độ ồn 24–50 dB, công suất 45 W, tuổi thọ màng lọc 12 tháng, kích thước 36×26×58 cm, có khóa trẻ em và điều khiển qua app SmartThings. Tài liệu hãng tại shop hiện chưa có thông tin về việc máy có phát ozone hay không hoặc chứng nhận an toàn riêng, nên nhân viên cần nói rõ chưa có thông tin theo PB-05 chứ không tự suy đoán. Màng lọc thay thế chính hãng Samsung shop hiện chưa kinh doanh.\n"
+    },
+    "knowledge/approved/591166242345500627638311951720.md": {
+      "sha256": "44afb00888fe14b369d05d00a93900304f4e0b07e2f2035d94e8c0e316c1f27b",
+      "text": "Nguồn: BTC-Data-Vong1-TEAMS/policy/faq.md [FAQ-01, FAQ-03] & policy/spec-gia-dung.md [SP-AIR-01]\n\n## [TEAMGAP-591166242345500627638311951720] Câu hỏi đã duyệt\nMáy lọc không khí Xiaomi Smart 4 Lite phù hợp phòng tối đa 43 m², CADR 360 m³/h, độ ồn 32–61 dB, sử dụng màng lọc HEPA H13 lọc bụi mịn PM2.5, phấn hoa, lông thú và vi khuẩn bám bụi. Theo FAQ-03, tài liệu của shop hiện không có thông tin về khả năng lọc khí formaldehyde nồng độ công nghiệp, radon hay xuất xứ màng lọc, nên cần trả lời rõ chưa có thông tin.\n"
+    },
+    "knowledge/approved/746574087646591173301399329864.md": {
+      "sha256": "1a46ba9565093dec5a92bc18f20d2d650e520cd4da29c0eac2afcf61b15d9d10",
+      "text": "Nguồn: BTC-Data-Vong1-TEAMS/policy/spec-thoi-trang-me-be.md [SP-MB-02] & policy/faq.md [FAQ-12]\n\n## [TEAMGAP-746574087646591173301399329864] Câu hỏi đã duyệt\nXe đẩy 2 chiều Combi Sugocal nặng 5,2 kg, đẩy được 2 chiều, chịu tải tối đa 15 kg (phù hợp từ sơ sinh đến khoảng 3 tuổi), màu navy và be, ngả 170 độ, bánh xe chống rung và đủ chuẩn hành lý xách tay theo công bố hãng (không đảm bảo với mọi hãng bay). Tài liệu tại shop hiện chưa có số đo kích thước lúc gấp (cm) của Combi Sugocal để đối chiếu riêng với từng hãng bay, nên nhân viên phải trả lời rõ là chưa có kích thước gấp cụ thể.\n"
+    },
+    "knowledge/approved/905219400349102865546617700293.md": {
+      "sha256": "60dc2e5effd9b78348efb08da21243962f1e71753407703c426bc44b3f9b4ef4",
+      "text": "Nguồn: BTC-Data-Vong1-TEAMS/policy/spec-thoi-trang-me-be.md [SP-SN-01, SP-SN-02] & policy/faq.md [FAQ-09]\n\n## [TEAMGAP-905219400349102865546617700293] Câu hỏi đã duyệt\nGiày chạy bộ RunLite 1 có thân upper vải lưới và đế EVA, nặng khoảng 240 g/chiếc (size 41), form giày ôm nên khách nên chọn lớn hơn nửa size so với giày thường. Tài liệu sản phẩm của shop hiện chưa có thông tin về thiết kế chống lật cổ chân hay độ phù hợp riêng cho bàn chân bè đối với mẫu RunLite 1.\n"
+    }
+  }
+}
