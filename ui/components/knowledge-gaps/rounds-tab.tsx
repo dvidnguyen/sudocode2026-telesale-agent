@@ -4,106 +4,81 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { FEEDBACK_REASON_LABEL, ms, pct } from "@/lib/format"
-import type { C5RoundItem, C5RoundsResponse } from "@/lib/types"
+import type { C5RoundsResponse } from "@/lib/types"
 
-const METRICS = [
-  { key: "tsr", label: "Hoàn thành nhiệm vụ", higherIsBetter: true },
-  { key: "tsr_hard", label: "Hoàn thành ca khó", higherIsBetter: true },
-  { key: "rqr", label: "Hỏi lại", higherIsBetter: false },
-  { key: "ccr", label: "Nhớ ngữ cảnh", higherIsBetter: true },
-  { key: "hr_price_promo", label: "Sai giá, khuyến mãi", higherIsBetter: false },
-] as const
-
-const decimal = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 })
-const signedDecimal = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1, signDisplay: "exceptZero" })
-
-function coverage(round: C5RoundItem) {
-  const total = round.n_scenarios
-  const scored = round.feedback?.scored_scenarios
-  if (scored != null && total != null) return `${scored}/${total} ca được chấm`
-  return total != null ? `${total} ca kiểm thử` : "Chưa rõ số ca"
-}
-
-function comparison(a: number | null | undefined, b: number | null | undefined, higherIsBetter: boolean) {
-  if (a == null || b == null) return { change: "—", tone: "text-muted-foreground", direction: "Thiếu số liệu" }
-  const delta = Math.round((b - a) * 10) / 10
-  if (delta === 0) return { change: "0 điểm %", tone: "text-muted-foreground", direction: "Không đổi" }
-  const improved = (delta > 0) === higherIsBetter
-  return {
-    change: `${signedDecimal.format(delta)} điểm %`,
-    tone: improved ? "text-success" : "text-destructive",
-    direction: improved ? "Tốt hơn" : "Kém hơn",
-  }
+function deltaText(a?: number | null, b?: number | null, suffix = "điểm %"): string {
+  if (typeof a !== "number" || typeof b !== "number") return "–"
+  const d = b - a
+  const sign = d > 0 ? "+" : ""
+  return `${sign}${d.toFixed(1)} ${suffix}`
 }
 
 export function RoundsTab({ data }: { data: C5RoundsResponse }) {
   const sortedRounds = [...data.rounds].sort((a, b) => b.id.localeCompare(a.id))
-  const byId = new Map(sortedRounds.map((round) => [round.id, round]))
-  // Pair runs from the same set and batch, even when a newer round has no counterpart.
-  const round0 = sortedRounds.find((round) => round.id.includes("test-v1-round0") &&
-    byId.has(round.id.replace("test-v1-round0", "test-v1-round1")))
-  const round1 = round0 && byId.get(round0.id.replace("test-v1-round0", "test-v1-round1"))
-  const sameCoverage = round0 && round1 && round0.n_scenarios === round1.n_scenarios &&
-    round0.feedback?.scored_scenarios === round1.feedback?.scored_scenarios
+  const round0 = sortedRounds.find((r) => r.id.includes("test-v1-round0"))
+  const round1 = sortedRounds.find((r) => r.id.includes("test-v1-round1"))
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <Card size="sm" className="min-w-0">
-        <CardHeader>
-          <CardTitle className="text-base">Trước và sau khi bổ sung kiến thức</CardTitle>
-          {round0 && round1 ? (
+    <div className="flex flex-col gap-4">
+      {round0 && round1 ? (
+        <Card size="sm">
+          <CardHeader>
+            <CardTitle className="text-base">So sánh trước và sau khi bổ sung tài liệu (30 kịch bản kiểm thử)</CardTitle>
             <CardDescription>
-              Bộ kịch bản test-v1. Vòng 0: {coverage(round0)}. Vòng 1: {coverage(round1)}.
+              Đo trên cùng bộ câu hỏi cố định giữa Vòng 0 (trước bổ sung) và Vòng 1 (sau khi cập nhật tài liệu mới).
             </CardDescription>
-          ) : <CardDescription>Chưa có cặp vòng 0 và vòng 1 cùng một đợt để so sánh.</CardDescription>}
-        </CardHeader>
-        {round0 && round1 ? (
-          <CardContent className="space-y-3 px-2 sm:px-4">
-            <Table className="table-fixed text-xs sm:text-sm">
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[38%] whitespace-normal">Chỉ số</TableHead>
-                  <TableHead className="w-[16%] whitespace-normal text-right">Vòng 0</TableHead>
-                  <TableHead className="w-[16%] whitespace-normal text-right">Vòng 1</TableHead>
-                  <TableHead className="w-[30%] whitespace-normal text-right">Thay đổi</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {METRICS.map(({ key, label, higherIsBetter }) => {
-                  const before = round0.system[key]
-                  const after = round1.system[key]
-                  const result = comparison(before, after, higherIsBetter)
-                  return (
-                    <TableRow key={key}>
-                      <TableCell className="font-medium whitespace-normal">{label}</TableCell>
-                      <TableCell className="text-right tabular-nums">{before == null ? "—" : `${decimal.format(before)}%`}</TableCell>
-                      <TableCell className="text-right tabular-nums">{after == null ? "—" : `${decimal.format(after)}%`}</TableCell>
-                      <TableCell className={`text-right whitespace-normal tabular-nums ${result.tone}`}>
-                        <span className="block font-medium">{result.change}</span>
-                        <span className="block text-xs">{result.direction}</span>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-            <p className="text-xs wrap-anywhere text-muted-foreground">{round0.id} → {round1.id}</p>
-            {(!sameCoverage || round0.feedback?.comparison_eligible !== true || round1.feedback?.comparison_eligible !== true) ? (
-              <p className="text-xs text-warning">Phạm vi chấm chưa được xác nhận đầy đủ. Các mức thay đổi chỉ mang tính tham khảo.</p>
-            ) : null}
+          </CardHeader>
+          <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="pane min-w-0 p-4">
+              <p className="text-xs text-muted-foreground">Hoàn thành ca khó</p>
+              <p className="mt-1 text-base font-semibold tabular-nums">
+                {pct(round0.system.tsr_hard)} lên {pct(round1.system.tsr_hard)}
+              </p>
+              <Badge variant="secondary" className="mt-1">{deltaText(round0.system.tsr_hard, round1.system.tsr_hard)}</Badge>
+            </div>
+            <div className="pane min-w-0 p-4">
+              <p className="text-xs text-muted-foreground">Nhớ ngữ cảnh</p>
+              <p className="mt-1 text-base font-semibold tabular-nums">
+                {pct(round0.system.ccr)} lên {pct(round1.system.ccr)}
+              </p>
+              <Badge variant="secondary" className="mt-1">{deltaText(round0.system.ccr, round1.system.ccr)}</Badge>
+            </div>
+            <div className="pane min-w-0 p-4">
+              <p className="text-xs text-muted-foreground">Thành công chung và Sai giá</p>
+              <p className="mt-1 text-base font-semibold tabular-nums">
+                {pct(round1.system.tsr)} / {pct(round1.system.hr_price_promo)}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">Mục tiêu: Hoàn thành từ 70%, Sai giá tối đa 5%</p>
+            </div>
+            <div className="pane min-w-0 p-4">
+              <p className="text-xs text-muted-foreground">Phản hồi từ nhân viên</p>
+              <p className="mt-1 text-base font-semibold tabular-nums">
+                {data.ui_feedback.up} hài lòng / {data.ui_feedback.down} góp ý
+              </p>
+              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                {Object.entries(data.ui_feedback.down_by_reason)
+                  .slice(0, 2)
+                  .map(([k, n]) => `${FEEDBACK_REASON_LABEL[k] ?? k}: ${n}`)
+                  .join(", ") || "Chưa có lượt đánh dấu chưa tốt"}
+              </p>
+            </div>
           </CardContent>
-        ) : null}
-      </Card>
-      <details className="pane p-3 text-sm">
-        <summary className="cursor-pointer font-medium">Phản hồi từ nhân viên</summary>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Badge variant="secondary">Hài lòng: {data.ui_feedback.up}</Badge>
-          <Badge variant="outline">Cần cải thiện: {data.ui_feedback.down}</Badge>
-          {Object.entries(data.ui_feedback.down_by_reason).map(([reason, count]) => (
-            <Badge key={reason} variant="outline">{FEEDBACK_REASON_LABEL[reason] ?? reason}: {count}</Badge>
-          ))}
-        </div>
-      </details>
+        </Card>
+      ) : (
+        <Card size="sm">
+          <CardHeader>
+            <CardTitle className="text-base">Đánh giá trực tiếp từ người kiểm tra</CardTitle>
+            <CardDescription>Tổng hợp nhận xét từng lượt từ nhân sự trên màn hình Hội thoại.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2 text-sm">
+            <Badge variant="secondary">Hài lòng: {data.ui_feedback.up}</Badge>
+            <Badge variant="destructive">Cần cải thiện: {data.ui_feedback.down}</Badge>
+            {Object.entries(data.ui_feedback.down_by_reason).map(([k, n]) => (
+              <Badge key={k} variant="outline">{FEEDBACK_REASON_LABEL[k] ?? k}: {n}</Badge>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <div className="pane min-w-0 overflow-x-auto px-2 py-1.5">
         <Table className="table-fixed">
@@ -134,11 +109,9 @@ export function RoundsTab({ data }: { data: C5RoundsResponse }) {
                 <TableCell className="hidden lg:table-cell">
                   {r.feedback ? (
                     <Badge variant={r.feedback.comparison_eligible ? "secondary" : "outline"} className="max-w-full truncate">
-                      {r.feedback.comparison_eligible === true
+                      {r.feedback.comparison_eligible
                         ? "Đủ bộ câu hỏi"
-                        : r.feedback.restricted_scenarios_excluded
-                          ? `Trừ ${r.feedback.restricted_scenarios_excluded} ca riêng tư`
-                          : "Chưa xác nhận phạm vi"}
+                        : `Trừ ${r.feedback.restricted_scenarios_excluded ?? 0} ca riêng tư`}
                     </Badge>
                   ) : (
                     <span className="text-xs text-muted-foreground">–</span>

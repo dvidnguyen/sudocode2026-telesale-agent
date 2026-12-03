@@ -108,24 +108,6 @@ class C5Pipeline:
         async with self.connection() as conn, conn.transaction():
             return await self._mark_changed(conn, ref, await self._state(conn, ref, lock=True))
 
-    async def add_found(self, identity, found: list[dict]) -> dict[int, str]:
-        """Record questions the whole-call scan found (`gap_judge.review_call`) on the call's completed revision.
-        Returns index in `found` -> candidate id; nothing is added to a call that is not completed."""
-        ref = self._ref(identity)
-        added: dict[int, str] = {}
-        async with self.connection() as conn, conn.transaction():
-            state = await self._state(conn, ref, lock=True)
-            if state["status"] != "completed":
-                return added
-            for index, item in enumerate(found):
-                try:
-                    _text(hide(item["question"]))
-                except ValueError:
-                    continue
-                added[index] = await self._candidate(conn, identity, ref, state["revision"], f"scan:{item['turn']}",
-                                                     item["turn"], item["question"], "unresolved", None, None)
-        return added
-
     async def candidates(self, identity, revision=None):
         ref = self._ref(identity)
         async with self.connection() as conn, conn.transaction():
@@ -314,7 +296,6 @@ class C5Pipeline:
             raise ValueError("Candidate ID conflicts with another call")
         await conn.execute("INSERT INTO c5_occurrences (candidate_id,source_id,source_type,turn,question_status,answer_turn,evidence) VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
                            (case_id,source_id,source_id.split(':',1)[0],turn,question_status,answer_turn,evidence))
-        return case_id
 
     async def _aggregate(self,conn,ref,revision):
         rows = await (await conn.execute("SELECT id FROM c5_candidates WHERE call_ref=%s AND revision=%s",(ref,revision))).fetchall()

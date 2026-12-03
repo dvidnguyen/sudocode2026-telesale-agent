@@ -12,26 +12,22 @@ import hashlib
 import json
 import logging
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, Field
 
 from config.env import optional_env
 from core.backoffice.improve import C5Pipeline, CallIdentity
 from core.backoffice.improve.answer_regression import adjudicate, record_observation, run_case, write_new
-from core.backoffice.improve.gap_groups import REMOVED, group_queue, same_turn_reports
-from core.backoffice.improve.gap_judge import VERDICTS, review_call, shop_knowledge
-from core.backoffice.improve.raise_rules import NEXT_STEPS, edit_rules, explain, load_rules, recorded_topic, validate_topic, write_rules
-from core.backoffice.improve.knowledge_gap import CATEGORIES, REOPEN_SQL, _text, lock_case, publish, review
+from core.backoffice.improve.knowledge_gap import CATEGORIES, _text, publish, review
 from core.backoffice.improve.store import Store, lock_gap_id, mutation_lock
 from core.knowledge.chunk_meta.chunks import load_chunks
 from core.agent.pii import hide
 from core.knowledge.sparse_colbert.impl.ingest import ingest_chunks, parse_markdown
-from core.backoffice.improve.triage import CODE_RULES, RULE_CODES, needs_official_fact, queue_exclusions, suggest_gap
-from gateway.deps import auth_required, optional_user, supervisor_or_open
+from gateway.deps import optional_user, supervisor_or_open
 from gateway.trace_helpers import find_eval_context, format_ui_turns, sanitize_brief
 
 log = logging.getLogger(__name__)
@@ -125,11 +121,8 @@ async def propose_ui_gap(
     session_id: str,
     question: str,
     turn: int | None = None,
-    topic: str | None = None,
 ) -> dict:
     """Insert a manual Web UI / Trace knowledge-gap candidate into `c5.gaps` with PII masked."""
-    if topic is not None and validate_topic(topic, load_rules()) is None:
-        raise HTTPException(422, {"code": "invalid_topic", "message": "Chủ đề C.5 không hợp lệ."})
     if await _c5_restricted_session(store, session_id):
         raise HTTPException(409, {"code": "restricted", "message": "Cuộc gọi đã xóa dữ liệu theo QT-06."})
     clean = hide(question.strip())
@@ -150,19 +143,14 @@ async def propose_ui_gap(
         await lock_gap_id(conn, case_id)
         if await (await conn.execute("SELECT 1 FROM c5_retired_ids WHERE id=%s", (case_id,))).fetchone():
             raise HTTPException(409, {"code": "retired_id", "message": "Candidate này đã bị xóa theo QT-06."})
-        existing = await (await conn.execute("SELECT id, question, approved, topic FROM gaps WHERE id=%s", (case_id,))).fetchone()
+        existing = await (await conn.execute("SELECT id, question, approved FROM gaps WHERE id=%s", (case_id,))).fetchone()
         if existing is not None:
-            selected = existing["topic"]
-            if selected is None and topic is not None and not existing["approved"]:
-                await conn.execute("UPDATE gaps SET topic=%s WHERE id=%s", (topic, case_id))
-                selected = topic
-            return {"case_id": case_id, "created": False, "question": existing["question"],
-                    "approved": bool(existing["approved"]), "topic": selected}
+            return {"case_id": case_id, "created": False, "question": existing["question"], "approved": bool(existing["approved"])}
         await conn.execute(
-            "INSERT INTO gaps (id, scenario_ref, session_ref, question, topic) VALUES (%s, %s, %s, %s, %s)",
-            (case_id, scenario_ref, session_ref, validated, topic),
+            "INSERT INTO gaps (id, scenario_ref, session_ref, question) VALUES (%s, %s, %s, %s)",
+            (case_id, scenario_ref, session_ref, validated),
         )
-    return {"case_id": case_id, "created": True, "question": validated, "approved": False, "topic": topic}
+    return {"case_id": case_id, "created": True, "question": validated, "approved": False}
 
 
 async def retire_ui_gaps(store: Store, session_id: str) -> int:
@@ -251,7 +239,6 @@ class ProposeBody(BaseModel):
     session_id: str = Field(min_length=1, max_length=120)
     turn: int | None = Field(None, ge=1)
     question: str = Field(min_length=2, max_length=1000)
-    topic: str | None = Field(None, max_length=32)
 
 
 class ReviewBody(BaseModel):
@@ -287,395 +274,6 @@ def _gap_scope_where(scope: Literal["actionable", "all"], published_ids: set[str
     return actionable, (sorted(published_ids),)
 
 
-def _published_at(root: Path, published_ids: set[str]) -> dict[str, datetime]:
-    """When each added document was last written."""
-    folder = root / "knowledge" / "approved"
-    return {i: datetime.fromtimestamp((folder / f"{i}.md").stat().st_mtime, tz=timezone.utc) for i in published_ids}
-
-
-def _call_outcomes(app: Any, rows: list[dict]) -> dict[str, str]:
-    """How the UI call behind each question ended, by candidate id. A question raised with 👎 is not linked to its
-    call row, only to a hash of the session, so the calls known here are matched by that hash."""
-    calls = getattr(app.state, "calls", None) or {}
-    by_ref = {hashlib.sha256(f"ui_session:{sid}".encode()).hexdigest(): sid for sid in calls}
-    found = {}
-    for r in rows:
-        session = r.get("session") or by_ref.get(r.get("session_ref"))
-        outcome = ((calls.get(session) or {}).get("result") or {}).get("outcome")
-        if outcome:
-            found[r["id"]] = outcome
-    return found
-
-
-async def _thumbs_reports(app: Any) -> dict[str, dict]:
-    """Questions raised with 👎, each with what the customer said on that turn."""
-    ui_store = getattr(app.state, "ui_store", None)
-    if ui_store is None:
-        return {}
-    calls = getattr(app.state, "calls", None) or {}
-    reports = await ui_store.gap_reports()
-    for report in reports.values():
-        turns = (calls.get(report["session"]) or {}).get("turns") or []
-        said = next((t.get("customer_text") for t in turns if t.get("turn") == report["turn"]), None)
-        report["said"] = hide(str(said)) if said else None
-    return reports
-
-
-async def _queue_state(request: Request, conn: Any, published_ids: set[str]) -> tuple[dict[str, dict], dict[str, dict]]:
-    """(excluded, groups). `excluded`: actionable candidates left out of the queue, by the rules (`queue_exclusions`),
-    by a stored AI verdict or because they repeat another one; published ones always stay. `groups`: what each
-    queued question stands for (`group_queue`)."""
-    where_sql, where_params = _gap_scope_where("actionable", published_ids)
-    rows = await (
-        await conn.execute(
-            "SELECT g.id, g.question, g.approved, g.category, g.rationale, g.session_ref, c.call_ref, k.started_at, "
-            "k.session "
-            "FROM gaps g "
-            "LEFT JOIN c5_candidates c ON c.id = g.id "
-            "LEFT JOIN c5_calls k ON k.call_ref = c.call_ref AND k.revision = c.revision "
-            f"WHERE {where_sql}",
-            where_params,
-        )
-    ).fetchall()
-    occurrences: dict[str, list[dict]] = {r["id"]: [] for r in rows}
-    if occurrences:
-        found = await (
-            await conn.execute(
-                "SELECT candidate_id, source_type, turn, evidence FROM c5_occurrences WHERE candidate_id = ANY(%s)",
-                (list(occurrences),),
-            )
-        ).fetchall()
-        for o in found:
-            occurrences[o["candidate_id"]].append(o)
-    items = [{**r, "approved": bool(r["approved"]) or r["id"] in published_ids, "occurrences": occurrences[r["id"]]}
-             for r in rows]
-    excluded = queue_exclusions(items)
-    verdicts = await _gap_verdicts(request.app)
-    for item in items:
-        v = verdicts.get(item["id"])
-        if v and v["verdict"] != "knowledge_gap" and not item["approved"] and item["id"] not in excluded:
-            excluded[item["id"]] = {"code": f"ai_{v['verdict']}", "reason": _judgement_text(v)}
-    outcomes = _call_outcomes(request.app, rows)
-    prepared = [{**item, "call": item["call_ref"], "outcome": outcomes.get(item["id"]),
-                 "verdict": verdicts.get(item["id"]), "excluded": (excluded.get(item["id"]) or {}).get("code"),
-                 "health": needs_official_fact(item["question"], (verdicts.get(item["id"]) or {}).get("tags")),
-                 "turns": {o["turn"] for o in item["occurrences"] if o["turn"] is not None}}
-                for item in items]
-    reported = same_turn_reports(prepared, await _thumbs_reports(request.app))
-    grouped = group_queue(prepared, _published_at(_root(request), published_ids), reported)
-    for cid in grouped["show"]:
-        excluded.pop(cid, None)
-    for cid, (code, reason) in grouped["hide"].items():
-        excluded[cid] = {"code": code, "reason": reason}
-    return excluded, grouped["groups"]
-
-
-async def _queue_exclusions(request: Request, conn: Any, published_ids: set[str]) -> dict[str, dict]:
-    return (await _queue_state(request, conn, published_ids))[0]
-
-
-def _judgement_text(v: dict) -> str:
-    source = f" (nguồn: {v['source_ref']})" if v.get("source_ref") else ""
-    return f"AI: {VERDICTS.get(v['verdict'], v['verdict'])}{source}. {v['reason']}".strip()
-
-
-async def _gap_verdicts(app: Any) -> dict[str, dict]:
-    ui_store = getattr(app.state, "ui_store", None)
-    return await ui_store.gap_verdicts() if ui_store is not None else {}
-
-
-def gap_judge_enabled() -> bool:
-    return optional_env("C5_GAP_JUDGE", "true").lower() == "true"
-
-
-def _judge_model(app: Any) -> tuple[Any, str]:
-    """The running agent's `extractor` model (it already reads whole calls); tests set `app.state.gap_judge_model`."""
-    model = getattr(app.state, "gap_judge_model", None) or getattr(getattr(app.state, "agent", None), "_extractor", None)
-    if model is None:
-        from core.llm.factory import build_model
-
-        model = build_model()
-    return model, str(getattr(model, "model_name", None) or type(model).__name__)
-
-
-async def _earlier_questions(app: Any, session_id: str, limit: int = 150) -> list[dict]:
-    """Questions of other calls a new one may repeat: answered by a document, decided by a person, or still open."""
-    published_ids = _approved_ids(getattr(app.state, "c5_root", None) or REPO_ROOT)
-    verdicts = await _gap_verdicts(app)
-    async with app.state.c5_store.connection() as conn:
-        rows = await (
-            await conn.execute(
-                "SELECT g.id, g.question, g.approved, g.rationale FROM gaps g "
-                "LEFT JOIN c5_candidates c ON c.id = g.id "
-                "LEFT JOIN c5_calls k ON k.call_ref = c.call_ref AND k.revision = c.revision "
-                "WHERE (c.id IS NULL OR k.call_ref IS NOT NULL) AND BTRIM(g.question) <> '' "
-                "AND k.session IS DISTINCT FROM %s ORDER BY k.started_at DESC NULLS LAST, g.id",
-                (session_id,),
-            )
-        ).fetchall()
-    answered, others = [], []
-    for r in rows:
-        verdict = (verdicts.get(r["id"]) or {}).get("verdict")
-        if r["id"] in published_ids:
-            answered.append(r)  # listed first: they must not fall off the end
-        elif r["approved"]:
-            if not str(r["rationale"] or "").startswith(REMOVED):
-                others.append(r)
-        elif verdict in (None, "knowledge_gap", "in_data"):
-            others.append(r)
-    return [{"id": r["id"], "question": r["question"]} for r in (answered + others)[:limit]]
-
-
-async def judge_session(app: Any, session_id: str, candidate_ids: list[str]) -> tuple[int, int]:
-    """One model call for a UI call: judge these candidates, and record gaps nothing had picked up. Returns
-    (verdicts stored, questions added)."""
-    ui_store, store = getattr(app.state, "ui_store", None), getattr(app.state, "c5_store", None)
-    info = (getattr(app.state, "calls", None) or {}).get(session_id)
-    if ui_store is None or store is None or not info:
-        return 0, 0
-    async with store.connection() as conn:
-        recorded = await (
-            await conn.execute(
-                "SELECT g.id, g.question FROM gaps g JOIN c5_candidates c ON c.id = g.id "
-                "JOIN c5_calls k ON k.call_ref = c.call_ref AND k.revision = c.revision WHERE k.session = %s",
-                (session_id,),
-            )
-        ).fetchall()
-        rows = await (
-            await conn.execute("SELECT id, question FROM gaps WHERE id = ANY(%s) AND approved=0", (candidate_ids,))
-        ).fetchall()
-    model, label = _judge_model(app)
-    # Everything already recorded for the call goes in, so the scan does not list it again; only `rows` are judged.
-    asked = {r["id"]: dict(r) for r in recorded} | {r["id"]: dict(r) for r in rows}
-    verdicts, found = await review_call(model, format_ui_turns(info), list(asked.values()), shop_knowledge(),
-                                        earlier=await _earlier_questions(app, session_id))
-    wanted = {r["id"] for r in rows}
-    verdicts = {k: v for k, v in verdicts.items() if k in wanted}
-    pipeline = getattr(app.state, "c5", None)
-    added: dict[int, str] = {}
-    if found and pipeline is not None:
-        added = await pipeline.add_found(ui_call_identity(session_id, info.get("model")), found)
-    verdicts |= {case_id: found[index] for index, case_id in added.items()}
-    if verdicts:
-        await ui_store.save_gap_verdicts(session_id, verdicts, label)
-    return len(verdicts) - len(added), len(added)
-
-
-async def judge_after_call(request: Request, session_id: str, candidate_ids: list[str]) -> None:
-    """Background step at the end of a UI call: one model call that judges what was recorded and scans for the rest."""
-    try:
-        store = request.app.state.c5_store
-        async with store.connection() as conn:
-            excluded = await _queue_exclusions(request, conn, _approved_ids(_root(request)))
-        await judge_session(request.app, session_id, [i for i in candidate_ids if i not in excluded])
-    except Exception as exc:
-        log.warning("C5 gap judge failed: %s", type(exc).__name__)
-
-
-_RuleID = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)]
-_RuleTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=180)]
-_RuleExample = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
-_RuleGuidance = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
-
-
-class RuleCaseEdit(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    id: _RuleID
-    title: _RuleTitle
-    example: _RuleExample
-    guidance: _RuleGuidance
-
-
-class RuleTopicEdit(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    id: _RuleID
-    label: _RuleTitle
-    guidance: _RuleGuidance
-    raise_guidance: _RuleGuidance | None = None
-    skip_guidance: _RuleGuidance | None = None
-    example: _RuleExample | None = None
-
-
-class RulesEditBody(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    base_version: int = Field(ge=1)
-    cases: list[RuleCaseEdit] = Field(default_factory=list, max_length=40)
-    topics: list[RuleTopicEdit] = Field(default_factory=list, max_length=16)
-    topic_guidance: list[_RuleGuidance] | None = Field(None, min_length=1, max_length=12)
-
-
-class RulesTrialBody(BaseModel):
-    question: _RuleExample
-    answer: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] = ""
-    draft: RulesEditBody | None = None
-
-
-def _rules_view(rules: dict, *, can_edit: bool) -> dict:
-    return {**rules, "enabled": gap_judge_enabled(), "can_edit": can_edit, "code_rules": CODE_RULES,
-            "actions": [{"id": k, "title": label, "next_step": step} for k, (label, step) in NEXT_STEPS.items()]}
-
-
-def _edited_rules(body: RulesEditBody, current: dict) -> dict:
-    if body.base_version != current["version"]:
-        raise HTTPException(409, {"code": "stale_rules", "message": "Bộ luật đã được cập nhật. Hãy tải lại phiên bản mới."})
-    try:
-        return edit_rules(current, body.model_dump(exclude_none=True))
-    except ValueError as exc:
-        raise HTTPException(422, {"code": "invalid_rules", "message": str(exc)}) from exc
-
-
-@router.get("/rules")
-async def raise_rules(request: Request, user=Depends(optional_user)) -> dict:
-    """The rules the gap judge is given, and who can edit them."""
-    can_edit = (not auth_required() or getattr(user, "role", None) == "supervisor")
-    return _rules_view(load_rules(), can_edit=can_edit and getattr(request.app.state, "c5_store", None) is not None)
-
-
-@router.put("/rules", dependencies=[Depends(supervisor_or_open)])
-async def save_raise_rules(body: RulesEditBody, request: Request) -> dict:
-    store = _store(request)
-    async with store.connection() as conn, conn.transaction():
-        await conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("c5-raise-rules",))
-        current = load_rules()
-        updated = _edited_rules(body, current)
-        if updated != current:
-            try:
-                write_rules(updated)
-            except OSError as exc:
-                log.warning("C5 rules save failed: %s", type(exc).__name__)
-                raise HTTPException(503, {"code": "rules_unwritable", "message": "Gateway chưa ghi được tệp bộ luật C.5."}) from exc
-    return _rules_view(updated, can_edit=True)
-
-
-@router.post("/rules/trial", dependencies=[Depends(supervisor_or_open)])
-async def trial_raise_rules(body: RulesTrialBody, request: Request) -> dict:
-    _store(request)
-    rules = load_rules()
-    if body.draft is not None:
-        rules = _edited_rules(body.draft, rules)
-    question, answer = hide(body.question), hide(body.answer)
-    empty_result = {"rule_id": None, "rule_title": None, "topic": None, "missing": None, "source_ref": None}
-    excluded = queue_exclusions([{"id": "sample", "question": question, "occurrences": [{"source_type": "trial"}]}])
-    if "sample" in excluded:
-        exclusion = excluded["sample"]
-        code_id = {"noise": "CODE-NOISE", "not_understood": "CODE-HEARD", "internal": "CODE-INTERNAL"}.get(exclusion["code"])
-        code_rule = next((rule for rule in CODE_RULES if rule["id"] == code_id), None)
-        return {**empty_result, "raise": False, "reason": exclusion["reason"], "rules_version": rules["version"],
-                "rule_id": code_id, "rule_title": code_rule["title"] if code_rule else None}
-
-    turn = {"turn": 1, "customer_text": question, "agent_text": answer}
-    model, _ = _judge_model(request.app)
-    try:
-        verdicts, _ = await asyncio.wait_for(
-            review_call(model, [turn], [{"id": "sample", "question": question}], shop_knowledge(), rules=rules),
-            timeout=30,
-        )
-        verdict = verdicts["sample"]
-    except Exception as exc:
-        log.warning("C5 trial failed: %s", type(exc).__name__)
-        if getattr(exc, "status_code", None) in (401, 403):
-            raise HTTPException(502, {
-                "code": "rules_model_auth",
-                "message": "Model xét C.5 chưa xác thực được. Kiểm tra cấu hình nhà cung cấp trong trang Models.",
-            }) from exc
-        raise HTTPException(502, {"code": "rules_trial_failed", "message": "Chưa nhận được kết quả xét mẫu. Hãy thử lại."}) from exc
-    rule = next((case for case in rules["cases"] if case["id"] == verdict["rule"]), None)
-    return {"raise": verdict["verdict"] == "knowledge_gap", "reason": _judgement_text(verdict),
-            "rules_version": verdict["rules_version"], "rule_id": verdict["rule"],
-            "rule_title": rule["title"] if rule else None, "topic": verdict["topic"],
-            "missing": verdict["missing"], "source_ref": verdict["source_ref"]}
-
-
-@router.post("/calls/{session_id}/scan", dependencies=[Depends(supervisor_or_open)])
-async def scan_call_api(session_id: str, request: Request) -> dict:
-    """Run the judge and the whole-call scan on one finished UI call (one model call)."""
-    _store(request)
-    try:
-        judged, added = await judge_session(request.app, session_id, [])
-    except Exception as exc:
-        log.warning("C5 scan failed: %s", type(exc).__name__)
-        raise HTTPException(502, {"code": "scan_failed", "message": f"Không rà được ({type(exc).__name__})."}) from exc
-    return {"judged": judged, "added": added}
-
-
-@router.post("/candidates/{case_id}/reopen", dependencies=[Depends(supervisor_or_open)])
-async def reopen_candidate(case_id: str, request: Request) -> dict:
-    """Take back a "no document needed" decision, so the question is waiting again."""
-    if not SAFE_ID.fullmatch(case_id):
-        raise HTTPException(400, {"code": "invalid_value", "message": "case_id không hợp lệ"})
-    store = _store(request)
-    if case_id in _approved_ids(_root(request)):
-        raise HTTPException(409, {"code": "conflict", "message": "Câu này đang có tài liệu: hãy gỡ tài liệu trước."})
-    try:
-        async with store.connection() as conn, conn.transaction():
-            await mutation_lock(conn, store.schema)
-            row = await lock_case(conn, case_id)
-            if not row["approved"]:
-                raise ValueError("Câu này đang chờ xử lý rồi.")
-            await conn.execute(REOPEN_SQL, (case_id,))
-    except ValueError as exc:
-        raise HTTPException(409, {"code": "conflict", "message": str(exc)}) from exc
-    return {"case_id": case_id, "approved": False}
-
-
-@router.post("/candidates/{case_id}/split", dependencies=[Depends(supervisor_or_open)])
-async def split_candidate(case_id: str, request: Request) -> dict:
-    """The AI grouped wrongly: show this question on its own again."""
-    if not SAFE_ID.fullmatch(case_id):
-        raise HTTPException(400, {"code": "invalid_value", "message": "case_id không hợp lệ"})
-    ui_store = getattr(request.app.state, "ui_store", None)
-    if ui_store is None:
-        raise HTTPException(503, {"code": "unavailable", "message": "Chưa có kho dữ liệu giao diện."})
-    await ui_store.split_gap(case_id)
-    return {"case_id": case_id}
-
-
-class JudgeBody(BaseModel):
-    redo: bool = False  # also judge the candidates that already have a verdict
-
-
-@router.post("/judge", dependencies=[Depends(supervisor_or_open)])
-async def judge_queue(body: JudgeBody, request: Request) -> dict:
-    """Run the gap judge on the queued candidates, one model call per phone call. Candidates the rules already leave
-    out cost nothing; a failed call leaves its candidates queued."""
-    store = _store(request)
-    published_ids = _approved_ids(_root(request))
-    where_sql, where_params = _gap_scope_where("actionable", published_ids)
-    async with store.connection() as conn:
-        excluded = await _queue_exclusions(request, conn, published_ids)
-        rows = await (
-            await conn.execute(
-                "SELECT g.id, k.source AS call_source, k.session FROM gaps g "
-                "LEFT JOIN c5_candidates c ON c.id = g.id "
-                "LEFT JOIN c5_calls k ON k.call_ref = c.call_ref AND k.revision = c.revision "
-                f"WHERE {where_sql} AND g.approved=0",
-                where_params,
-            )
-        ).fetchall()
-    judged_before = await _gap_verdicts(request.app)
-    calls = getattr(request.app.state, "calls", None) or {}
-    by_session: dict[str, list[str]] = {}
-    without_trace = 0
-    for r in rows:
-        by_rules = r["id"] in excluded and excluded[r["id"]]["code"] in RULE_CODES
-        if r["id"] in published_ids or by_rules or (r["id"] in judged_before and not body.redo):
-            continue
-        if r["call_source"] != "ui" or r["session"] not in calls:
-            without_trace += 1
-            continue
-        by_session.setdefault(r["session"], []).append(r["id"])
-    judged, failed = 0, 0
-    for session_id, ids in by_session.items():
-        try:
-            done, new = await judge_session(request.app, session_id, ids)
-            judged += done + new
-        except Exception as exc:
-            failed += 1
-            log.warning("C5 gap judge failed: %s", type(exc).__name__)
-    return {"model_calls": len(by_session), "failed_calls": failed, "judged": judged,
-            "skipped_without_trace": without_trace}
-
-
 @router.get("/summary")
 async def c5_summary(request: Request, scope: Literal["actionable", "all"] = "actionable") -> dict:
     store = _store(request)
@@ -692,14 +290,14 @@ async def c5_summary(request: Request, scope: Literal["actionable", "all"] = "ac
 
     async with store.connection() as conn:
         calls_rows = await (await conn.execute(calls_sql)).fetchall()
-        excluded = await _queue_exclusions(request, conn, published_ids)
         gap_rows = await (
             await conn.execute(
-                "SELECT g.id, g.category, g.approved "
+                "SELECT g.category, g.approved, COUNT(*) AS n "
                 "FROM gaps g "
                 "LEFT JOIN c5_candidates c ON c.id = g.id "
                 "LEFT JOIN c5_calls k ON k.call_ref = c.call_ref AND k.revision = c.revision "
-                f"WHERE {where_sql}",
+                f"WHERE {where_sql} "
+                "GROUP BY g.category, g.approved",
                 where_params,
             )
         ).fetchall()
@@ -709,18 +307,14 @@ async def c5_summary(request: Request, scope: Literal["actionable", "all"] = "ac
     reviewed = 0
     by_category: dict[str, int] = {c: 0 for c in CATEGORIES}
     for r in gap_rows:
-        if scope == "actionable" and r["id"] in excluded:
-            continue
+        n = int(r["n"])
         if r["approved"]:
-            reviewed += 1
+            reviewed += n
             cat = r["category"]
             if cat in by_category:
-                by_category[cat] += 1
+                by_category[cat] += n
         else:
-            pending += 1
-    excluded_by_code: dict[str, int] = {}
-    for x in excluded.values():
-        excluded_by_code[x["code"]] = excluded_by_code.get(x["code"], 0) + 1
+            pending += n
 
     reg_passed = 0
     for c in cases:
@@ -740,7 +334,6 @@ async def c5_summary(request: Request, scope: Literal["actionable", "all"] = "ac
             "reviewed": reviewed,
             "published": len(published_ids),
             "by_category": by_category,
-            "excluded": excluded_by_code,
         },
         "regressions": {"total": len(cases), "passed": reg_passed},
         "feedback": feedback_stats,
@@ -761,12 +354,9 @@ async def list_candidates(
     where_sql, where_params = _gap_scope_where(scope, published_ids)
 
     async with store.connection() as conn:
-        excluded, groups = await _queue_state(request, conn, published_ids)
-        verdicts = await _gap_verdicts(request.app)
-        rules = load_rules()
         rows = await (
             await conn.execute(
-                "SELECT g.id, g.scenario_ref, g.session_ref, g.question, g.category, g.rationale, g.topic, "
+                "SELECT g.id, g.scenario_ref, g.session_ref, g.question, g.category, g.rationale, "
                 "g.reviewer, g.answer, g.source AS gap_source, g.approved, "
                 "c.call_ref, c.revision, c.question_status, c.question_missing_reason, "
                 "k.source AS call_source, k.scenario, k.call AS call_name, k.session, k.run_id, "
@@ -802,47 +392,10 @@ async def list_candidates(
                     }
                 )
 
-    asked = {r["id"]: r for r in rows}
-    outcomes = _call_outcomes(request.app, rows)
-    documents = {c["case_id"]: c.get("question") for c in _regression_cases(_root(request))}
-
-    def group_of(cid: str) -> dict | None:
-        group = groups.get(cid)
-        if group is None:
-            return None
-        answered = group["recurrence_of"]
-        return {
-            "priority": group["priority"],
-            "reasons": group["reasons"],
-            "outcomes": group["outcomes"],
-            "ask_count": group["ask_count"],
-            "staff_reported": bool(group.get("reported")),
-            "recurrence_of": None if answered is None else {
-                "case_id": answered,
-                "question": documents.get(answered) or (asked.get(answered) or {}).get("question") or ""},
-            "members": [{"id": m, "question": asked[m]["question"],
-                         "started_at": asked[m]["started_at"].isoformat(timespec="seconds")
-                         if asked[m].get("started_at") else None}
-                        for m in group["members"] if m in asked],
-        }
-
-    def topic_of(cid: str) -> str | None:
-        topic = validate_topic(asked[cid]["topic"], rules) or recorded_topic(verdicts.get(cid) or {}, rules)
-        if topic is not None:
-            return topic
-        staff_topics = {
-            selected
-            for member in (groups.get(cid) or {}).get("reported", [])
-            if (selected := validate_topic((asked.get(member) or {}).get("topic"), rules)) is not None
-        }
-        return next(iter(staff_topics)) if len(staff_topics) == 1 else None
-
     needle = q.strip().casefold()
     items = []
     for r in rows:
         cid = r["id"]
-        if scope == "actionable" and cid in excluded:
-            continue
         is_pub = cid in published_ids
         approved = bool(r["approved"])
         if status == "pending" and approved:
@@ -884,17 +437,6 @@ async def list_candidates(
                 "call_status": call_status,
                 "started_at": r["started_at"].isoformat(timespec="seconds") if r.get("started_at") else None,
                 "occurrences": occ_by_id.get(cid, []),
-                "queue_exclusion": excluded.get(cid),
-                "topic": topic_of(cid),
-                "ai_judgement": _judgement_text(verdicts[cid]) if cid in verdicts else None,
-                "ai_tags": (verdicts.get(cid) or {}).get("tags") or [],
-                "ai_rule": (verdicts.get(cid) or {}).get("rule"),
-                "why": explain(verdicts[cid], rules,
-                               recurred=bool((groups.get(cid) or {}).get("recurrence_of")))
-                if cid in verdicts else None,
-                "group": group_of(cid),
-                "call_outcome": outcomes.get(cid),
-                "needs_official_fact": needs_official_fact(question_text, (verdicts.get(cid) or {}).get("tags")),
             }
         )
         if len(items) >= limit:
@@ -931,7 +473,6 @@ async def candidate_context(case_id: str, request: Request) -> dict:
         ).fetchall()
 
     highlight_turns = sorted({int(o["turn"]) for o in occs if o["turn"] is not None})
-    question = None if row["question_missing_reason"] else row["question"]
     if row["call_status"] == "restricted":
         return {
             "case_id": case_id,
@@ -970,7 +511,6 @@ async def candidate_context(case_id: str, request: Request) -> dict:
             )
         turns = format_ui_turns(ui_info, fb)
         return {
-            "suggestion": suggest_gap(question, turns, highlight_turns),
             "case_id": case_id,
             "available": bool(turns),
             "reason": None if turns else "empty",
@@ -993,7 +533,6 @@ async def candidate_context(case_id: str, request: Request) -> dict:
     )
     if turns:
         return {
-            "suggestion": suggest_gap(question, turns, highlight_turns),
             "case_id": case_id,
             "available": True,
             "reason": None,
@@ -1007,7 +546,6 @@ async def candidate_context(case_id: str, request: Request) -> dict:
         }
 
     return {
-        "suggestion": suggest_gap(question),
         "case_id": case_id,
         "available": False,
         "reason": "not_found",
@@ -1024,7 +562,7 @@ async def candidate_context(case_id: str, request: Request) -> dict:
 @router.post("/propose")
 async def propose_gap(body: ProposeBody, request: Request) -> dict:
     store = _store(request)
-    return await propose_ui_gap(store, session_id=body.session_id, question=body.question, turn=body.turn, topic=body.topic)
+    return await propose_ui_gap(store, session_id=body.session_id, question=body.question, turn=body.turn)
 
 
 @router.post("/candidates/{case_id}/review", dependencies=[Depends(supervisor_or_open)])
@@ -1091,33 +629,35 @@ async def publish_candidate(case_id: str, request: Request) -> dict:
         status_code = 404 if "missing" in msg.lower() else 409 if "completed" in msg.lower() else 400
         raise HTTPException(status_code, {"code": "invalid_value", "message": msg}) from exc
 
+    ingest_stats = None
+    indexed = False
+    points = None
+    if root == REPO_ROOT:
+        ingest_stats = ingest_chunks(write_report=False)
+        load_chunks.cache_clear()
+        kb = getattr(request.app.state, "kb", None)
+        if kb is not None:
+            await kb.seed()
+            request.app.state.kb_meta = await kb.list_meta()
+        retriever = getattr(request.app.state, "retriever", None)
+        info = None
+        if retriever is not None and callable(getattr(retriever, "reindex", None)):  # RAG in mcp-knowledge
+            info = await retriever.reindex()
+        elif retriever is not None and getattr(retriever, "_impl", None) is not None:
+            info = await asyncio.to_thread(_hot_reindex_qdrant, retriever)
+        if info is not None:
+            indexed = True
+            points = info["points"]
+
     return {
         "case_id": case_id,
         "chunk_id": f"TEAMGAP-{case_id}",
         "doc_path": str(doc_path.relative_to(root)),
         "case_path": str(case_path.relative_to(root)),
-        **await refresh_search_index(request),
+        "chunks": ingest_stats["chunks"] if ingest_stats else None,
+        "indexed": indexed,
+        "points": points,
     }
-
-
-async def refresh_search_index(request: Request) -> dict:
-    """Re-chunk the approved documents and rebuild the search collection, so additions, edits and removals apply."""
-    if _root(request) != REPO_ROOT:
-        return {"chunks": None, "indexed": False, "points": None}
-    ingest_stats = ingest_chunks(write_report=False)
-    load_chunks.cache_clear()
-    kb = getattr(request.app.state, "kb", None)
-    if kb is not None:
-        await kb.seed()
-        request.app.state.kb_meta = await kb.list_meta()
-    retriever = getattr(request.app.state, "retriever", None)
-    info = None
-    if retriever is not None and callable(getattr(retriever, "reindex", None)):  # RAG in mcp-knowledge
-        info = await retriever.reindex()
-    elif retriever is not None and getattr(retriever, "_impl", None) is not None:
-        info = await asyncio.to_thread(_hot_reindex_qdrant, retriever)
-    return {"chunks": ingest_stats["chunks"], "indexed": info is not None,
-            "points": info["points"] if info else None}
 
 
 @router.get("/regressions")
@@ -1198,8 +738,7 @@ async def check_regressions_api(request: Request) -> dict:
     return {"passed": all_passed, "cases": results}
 
 
-async def _gateway_regression_turn(request: Request, question: str, *, history: list[dict] | None = None,
-                                   brief: dict | None = None, on: str | None = None, channel: str | None = None) -> dict:
+async def _gateway_regression_turn(request: Request, question: str) -> dict:
     """Run 1 fresh `CallAgent` turn reusing Gateway's warm retriever and runtime LLM."""
     from langgraph.checkpoint.memory import InMemorySaver
 
@@ -1239,20 +778,9 @@ async def _gateway_regression_turn(request: Request, question: str, *, history: 
         retriever=retriever,
     )
     session = "c5reg-" + hashlib.sha256(f"{question}:{datetime.now().isoformat()}".encode()).hexdigest()[:16]
-    on = on or date.today().isoformat()
+    on = date.today().isoformat()
     try:
-        await agent.start_call(session, {}, on, channel=channel)
-        if history or brief:
-            from langchain_core.messages import AIMessage, HumanMessage
-            from core.agent.pii import hide
-
-            messages = []
-            for original in history or []:
-                messages.append(HumanMessage(hide(original["question"])))
-                if original.get("answer"):
-                    messages.append(AIMessage(hide(original["answer"])))
-            await agent.graph.aupdate_state(agent._config(session),
-                                           {"messages": messages, "brief": brief or {}}, as_node="guard")
+        await agent.start_call(session, {}, on)
         answer = "".join([chunk async for chunk in agent.respond_stream(session, question)])
         await agent.end_call(session)
         state = (await agent.graph.aget_state(agent._config(session))).values

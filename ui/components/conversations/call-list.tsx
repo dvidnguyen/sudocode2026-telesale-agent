@@ -1,11 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { BookOpen, Globe, MessageCircle, MessagesSquare, Phone, RefreshCw, Search, type LucideIcon } from "lucide-react"
+import { Globe, MessageCircle, MessagesSquare, Phone, RefreshCw, Search, type LucideIcon } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { GlidePane } from "@/components/glass/glide-pane"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -19,23 +18,11 @@ type Status = "all" | "open" | "ended"
 
 const CHANNEL_ICON: Record<string, LucideIcon> = { hotline: Phone, chat_fanpage: MessagesSquare, zalo_oa: MessageCircle, web_chat: Globe }
 
-function CallRow({ call, hasKnowledgeGap, selected, onSelect }: {
-  call: CallSummary
-  hasKnowledgeGap: boolean
-  selected: boolean
-  onSelect: () => void
-}) {
+function CallRow({ call, selected, onSelect }: { call: CallSummary; selected: boolean; onSelect: () => void }) {
   const status = call.ended ? (call.outcome ? (OUTCOME_LABEL[call.outcome] ?? call.outcome) : STATUS_LABEL.ended) : STATUS_LABEL.open
   const ChannelIcon = CHANNEL_ICON[call.channel] ?? Phone
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      data-slot="call-row"
-      data-selected={selected || undefined}
-      data-knowledge-gap={hasKnowledgeGap || undefined}
-      className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors"
-    >
+    <button type="button" onClick={onSelect} data-slot="call-row" data-selected={selected || undefined} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors">
       <Avatar className="size-10">
         <AvatarFallback>{call.customer?.name ? initials(call.customer.name) : "?"}</AvatarFallback>
       </Avatar>
@@ -45,12 +32,6 @@ function CallRow({ call, hasKnowledgeGap, selected, onSelect }: {
           <span className="shrink-0 text-xs text-muted-foreground md:max-lg:hidden">{relativeTime(call.updated_at)}</span>
         </div>
         <p className="truncate text-muted-foreground">{call.last_text ?? identityLabel(call.identity)}</p>
-        {hasKnowledgeGap ? (
-          <Badge variant="outline" className="h-5 gap-1 border-destructive/25 bg-destructive/5 px-1.5 text-[11px] font-medium text-destructive">
-            <BookOpen aria-hidden="true" />
-            Đã gửi C.5
-          </Badge>
-        ) : null}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1 text-xs">
         <span data-slot="channel-chip" className="flex h-6 items-center gap-1 rounded-full border px-2 md:max-lg:hidden">
@@ -68,14 +49,12 @@ function CallRow({ call, hasKnowledgeGap, selected, onSelect }: {
 // Left column of the inbox: search, status / channel filters, one row per call opened on this gateway.
 export function CallList({
   calls,
-  knowledgeSessions,
   selectedId,
   onSelect,
   onRefresh,
   action,
 }: {
   calls: CallSummary[] | null
-  knowledgeSessions: ReadonlySet<string>
   selectedId: string | null
   onSelect: (sessionId: string) => void
   onRefresh: () => void
@@ -155,10 +134,7 @@ export function CallList({
           ) : shown.length === 0 ? (
             <p className="p-3 text-sm text-muted-foreground">{calls.length ? "Không có cuộc nào khớp bộ lọc." : "Chưa có cuộc nào. Bấm “Cuộc mới”."}</p>
           ) : (
-            shown.map((c) => (
-              <CallRow key={c.session_id} call={c} hasKnowledgeGap={knowledgeSessions.has(c.session_id)}
-                selected={c.session_id === selectedId} onSelect={() => onSelect(c.session_id)} />
-            ))
+            shown.map((c) => <CallRow key={c.session_id} call={c} selected={c.session_id === selectedId} onSelect={() => onSelect(c.session_id)} />)
           )}
         </div>
       </ScrollArea>

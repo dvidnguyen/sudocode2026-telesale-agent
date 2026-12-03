@@ -91,27 +91,6 @@ CREATE TABLE IF NOT EXISTS qa_tickets (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_qa_tickets_status ON qa_tickets (status, severity);
-CREATE TABLE IF NOT EXISTS c5_knowledge_tests (
-    case_id TEXT PRIMARY KEY,
-    result JSONB NOT NULL,
-    tested_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS c5_gap_verdicts (
-    candidate_id TEXT PRIMARY KEY,
-    session_id TEXT NOT NULL,
-    verdict TEXT NOT NULL,
-    reason TEXT NOT NULL DEFAULT '',
-    source_ref TEXT,
-    model TEXT,
-    judged_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-ALTER TABLE c5_gap_verdicts ADD COLUMN IF NOT EXISTS tags JSONB NOT NULL DEFAULT '[]'::jsonb;
-ALTER TABLE c5_gap_verdicts ADD COLUMN IF NOT EXISTS rule TEXT;
-ALTER TABLE c5_gap_verdicts ADD COLUMN IF NOT EXISTS rules_version INTEGER;
-ALTER TABLE c5_gap_verdicts ADD COLUMN IF NOT EXISTS missing TEXT;
-ALTER TABLE c5_gap_verdicts ADD COLUMN IF NOT EXISTS checked TEXT;
-ALTER TABLE c5_gap_verdicts ADD COLUMN IF NOT EXISTS same_as TEXT;
-ALTER TABLE c5_gap_verdicts ADD COLUMN IF NOT EXISTS topic TEXT;
 """
 
 
@@ -203,67 +182,11 @@ class UiStore:
         async with self.pool.connection() as conn:
             await conn.execute("DELETE FROM ui_turn_feedback WHERE session_id=%s", (session_id,))
             await conn.execute("DELETE FROM qa_tickets WHERE session_id=%s", (session_id,))
-            await conn.execute("DELETE FROM c5_gap_verdicts WHERE session_id=%s", (session_id,))
             await conn.execute(
                 "UPDATE ui_calls SET identity='{}'::jsonb, customer=NULL, brief='{}'::jsonb, "
                 "turns='[]'::jsonb, ended=TRUE, c5_summary=%s::jsonb, updated_at=now() WHERE session_id=%s",
                 (_dump(summary), session_id),
             )
-
-    async def knowledge_tests(self) -> dict[str, dict]:
-        """Last test of each added document (core/backoffice/improve/knowledge_check.py) by case id."""
-        async with self.pool.connection() as conn:
-            cur = await conn.execute("SELECT case_id, result, tested_at FROM c5_knowledge_tests")
-            return {r["case_id"]: {**r["result"], "tested_at": r["tested_at"].isoformat(timespec="seconds")}
-                    for r in await cur.fetchall()}
-
-    async def save_knowledge_test(self, case_id: str, result: dict) -> None:
-        async with self.pool.connection() as conn:
-            await conn.execute(
-                "INSERT INTO c5_knowledge_tests (case_id, result) VALUES (%s, %s::jsonb) ON CONFLICT (case_id) "
-                "DO UPDATE SET result=EXCLUDED.result, tested_at=now()", (case_id, _dump(result)))
-
-    async def delete_knowledge_test(self, case_id: str) -> None:
-        async with self.pool.connection() as conn:
-            await conn.execute("DELETE FROM c5_knowledge_tests WHERE case_id=%s", (case_id,))
-
-    async def gap_verdicts(self) -> dict[str, dict]:
-        """C.5 gap judge results (core/backoffice/improve/gap_judge.py) by candidate id."""
-        async with self.pool.connection() as conn:
-            cur = await conn.execute("SELECT candidate_id, verdict, reason, source_ref, model, tags, rule, "
-                                     "rules_version, missing, checked, same_as, topic FROM c5_gap_verdicts")
-            return {r["candidate_id"]: dict(r) for r in await cur.fetchall()}
-
-    async def save_gap_verdicts(self, session_id: str, verdicts: dict[str, dict], model: str) -> None:
-        async with self.pool.connection() as conn:
-            for candidate_id, v in verdicts.items():
-                await conn.execute(
-                    "INSERT INTO c5_gap_verdicts (candidate_id, session_id, verdict, reason, source_ref, model, tags, "
-                    "rule, rules_version, missing, checked, same_as, topic) "
-                    "VALUES (%s, %s, %s, %s, %s, %s, %s::jsonb, %s, %s, %s, %s, %s, %s) "
-                    "ON CONFLICT (candidate_id) DO UPDATE SET verdict=EXCLUDED.verdict, reason=EXCLUDED.reason, "
-                    "source_ref=EXCLUDED.source_ref, model=EXCLUDED.model, tags=EXCLUDED.tags, rule=EXCLUDED.rule, "
-                    "rules_version=EXCLUDED.rules_version, missing=EXCLUDED.missing, checked=EXCLUDED.checked, "
-                    "same_as=EXCLUDED.same_as, topic=EXCLUDED.topic, "
-                    "judged_at=now()",
-                    (candidate_id, session_id, v["verdict"], v["reason"], v["source_ref"], model,
-                     _dump(v.get("tags") or []), v.get("rule"), v.get("rules_version"), v.get("missing"),
-                     v.get("checked"), v.get("same_as"), v.get("topic")),
-                )
-
-    async def gap_reports(self) -> dict[str, dict]:
-        """Questions raised with 👎: case id -> {session, turn}."""
-        async with self.pool.connection() as conn:
-            cur = await conn.execute(
-                "SELECT proposed_case_id, session_id, turn FROM ui_turn_feedback WHERE proposed_case_id IS NOT NULL")
-            return {r["proposed_case_id"]: {"session": r["session_id"], "turn": r["turn"]}
-                    for r in await cur.fetchall()}
-
-    async def split_gap(self, candidate_id: str) -> None:
-        """A reviewer says the AI grouped wrongly: unlink this question from every other one."""
-        async with self.pool.connection() as conn:
-            await conn.execute("UPDATE c5_gap_verdicts SET same_as=NULL WHERE candidate_id=%s OR same_as=%s",
-                               (candidate_id, candidate_id))
 
     async def upsert_feedback(
         self,

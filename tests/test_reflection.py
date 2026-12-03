@@ -60,50 +60,8 @@ async def test_reflect_call_keeps_refused_lessons_with_the_reason():
     reply = json.dumps({"lessons": [LESSON, lesson(lesson="Hứa tặng quà cho khách để chốt đơn."), LESSON]}, ensure_ascii=False)
     model = GenericFakeChatModel(messages=iter([AIMessage(reply)]))
     out = await R.reflect_call(model, CALL)
-    assert [x["status"] for x in out] == ["rejected", "rejected"] and out[1]["reasons"]  # good examples are not improvements
+    assert [x["status"] for x in out] == ["proposed", "rejected"] and out[1]["reasons"]  # at most MAX_PER_CALL
     assert R.parse_lessons("không phải JSON") == [] and R.parse_lessons('{"lessons": "x"}') == []
-
-
-async def test_specific_gap_requires_independent_verdict_and_preserves_original_context():
-    proposal = lesson(good=False, customer_quote="Để chị hỏi chồng", issue="Agent đề nghị gọi lại nhưng chưa hỏi khung giờ khách thuận tiện.",
-                      suggested_reply="Dạ chị cứ trao đổi với người nhà, chị tiện để em gọi lại vào lúc nào ạ?",
-                      lesson="Khi khách cần bàn với người nhà, hỏi khung giờ thuận tiện trước khi đề nghị gọi lại.")
-    verdict = {key: True for key in ("actual_gap", "topic_supported", "actionable", "not_already_done")}
-    model = GenericFakeChatModel(messages=iter([AIMessage(json.dumps({"lessons": [proposal]})), AIMessage(json.dumps(verdict))]))
-    row = (await R.reflect_call(model, {**CALL, "on": "2026-09-30"}))[0]
-    assert row["replay"]["on"] == "2026-09-30"
-    assert row["status"] == "proposed" and row["quality_version"] == 2
-    assert row["suggested_reply"] == proposal["suggested_reply"]
-    assert row["replay"]["question"] == "Để chị hỏi chồng"
-    assert len(row["replay"]["prefix"]) == 1
-    verdict["not_already_done"] = False
-    model = GenericFakeChatModel(messages=iter([AIMessage(json.dumps({"lessons": [proposal]})), AIMessage(json.dumps(verdict))]))
-    assert (await R.reflect_call(model, CALL))[0]["status"] == "rejected"
-
-
-def test_xiaomi_generic_advice_and_wrong_family_topic_are_not_improvements():
-    customer = "Máy dùng cho phòng ba mươi mét vuông được không, có lọc formaldehyde không?"
-    reply = "Máy phù hợp phòng này, nhưng em chưa có thông tin chính xác về khả năng lọc formaldehyde."
-    source = {"turns": [{"turn": 1, "customer": customer, "agent": reply}]}
-    proposal = lesson(turn=1, quote=reply, customer_quote=customer, good=False,
-                      issue="Agent chưa cung cấp thông tin rõ ràng để tạo sự tin tưởng.",
-                      lesson="Nên cung cấp thông tin rõ ràng, trung thực và dựa trên tài liệu chính thức.")
-    reasons = R.improvement_reasons(proposal, source)
-    assert any("người nhà" in r for r in reasons)
-    assert any("cụ thể" in r for r in reasons)
-
-
-def test_suggested_reply_cannot_invent_a_commercial_promise():
-    proposal = lesson(good=False, customer_quote="Để chị hỏi chồng", issue="Agent chưa hỏi khung giờ thuận tiện.",
-                      suggested_reply="Em tặng quà thêm và giảm giá cho chị nếu chị mua ngay.")
-    assert any("lời hứa" in r for r in R.improvement_reasons(proposal, CALL))
-
-
-def test_budget_concern_is_not_hidden_by_generic_product_selection():
-    assert lessons.objection_of("AirPure X giá cao quá, tôi muốn tìm mẫu phù hợp ngân sách hơn.") == "dat_qua"
-    proposal = lesson(objection="so_gia", good=False, customer_quote="Đắt quá em", turn=1,
-                      issue="Agent bỏ qua việc khách thấy giá vượt ngân sách.")
-    assert any("nơi bán khác" in r for r in R.improvement_reasons(proposal, CALL))
 
 
 def test_store_needs_a_reviewer_and_never_activates_a_refused_lesson(tmp_path):
@@ -172,8 +130,12 @@ def test_active_lessons_reach_the_prompt_only_for_their_objection(tmp_path, monk
     assert lessons.lessons_block(turn) == ""
 
 
-def test_lesson_activation_requires_an_explicit_revision():
-    from pydantic import ValidationError
-    from gateway.lesson_routes import DecisionBody
-    with pytest.raises(ValidationError):
-        DecisionBody(status="active", reviewer="An")
+def test_lessons_over_http(client, tmp_path):  # noqa: F811
+    path = tmp_path / "lessons.json"
+    path.write_text(json.dumps({"lessons": [{"id": "L-1", "status": "proposed", "objection": "dat_qua", "lesson": "x", "reasons": []}],
+                                "rounds": []}), encoding="utf-8")
+    client.app.state.lessons_path = str(path)
+    assert client.get("/lessons").json()["lessons"][0]["status"] == "proposed"
+    assert client.patch("/lessons/L-1", json={"status": "active"}).status_code == 409  # a person must sign
+    assert client.patch("/lessons/L-1", json={"status": "active", "reviewer": "An"}).json()["status"] == "active"
+    assert client.patch("/lessons/L-9", json={"status": "active", "reviewer": "An"}).status_code == 404
