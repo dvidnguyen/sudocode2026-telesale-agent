@@ -39,6 +39,7 @@ from core.memory.db import open_pool
 from core.backoffice.ops import OpsStore, init_ops_schema
 from gateway.auth_routes import router as auth_router
 from gateway.c5_routes import close_c5_runtime, open_c5_runtime
+from gateway.c5_knowledge_routes import router as c5_knowledge_router
 from gateway.c5_routes import router as c5_router
 from gateway.call_routes import router as call_router
 from gateway.console_routes import router as console_router
@@ -142,6 +143,8 @@ async def _agent(app: FastAPI, runtime: RuntimeConfig) -> AsyncIterator[None]:
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     load_env_file()
+    from gateway.lesson_routes import ready as ready_lessons
+    await ready_lessons()
     config = AuthConfig()
     config.require_secret()  # fail at start, not at the first login
     async with open_pool() as pool:
@@ -198,6 +201,7 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.include_router(models_router)
     app.include_router(knowledge_router)
     app.include_router(c5_router)
+    app.include_router(c5_knowledge_router)
     app.include_router(qa_router)
     app.include_router(voice_router)
     app.include_router(voice_stream_router)
