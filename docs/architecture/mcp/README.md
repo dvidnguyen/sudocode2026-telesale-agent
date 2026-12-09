@@ -1,6 +1,6 @@
 # MCP: hệ thống nghiệp vụ và bộ nhớ khách thành hai server
 
-> Trạng thái: đã chạy trên nhánh `feat/c1-pii-observe-dataset-quality` (PR #19) · Cập nhật: 2026-11-07
+> Trạng thái: đã chạy trên nhánh `feat/c1-pii-observe-dataset-quality` (PR #19) · Cập nhật: 2026-12-09
 > Tài liệu cho cả team. Phần 1 trả lời "để làm gì", phần 2 là sơ đồ, phần 3–4 liệt kê đúng những gì được đóng gói, phần 5 là chỗ harness giữ lại, phần 6 lỗi, phần 7 số đo, phần 8 cách chạy và sửa.
 
 **Đọc nhanh trong một phút**
@@ -32,6 +32,15 @@ Không được gì: RQR / TSR / HR không đổi. MCP là kiến trúc và đi�
 ## 2. Sơ đồ
 
 ![MCP](mcp.png)
+
+**Nửa trên: tool đi qua đâu.** Agent gọi tool → tool wrapper của harness (điền ngày, SĐT, chặn SKU chưa báo giá) → MCP client → bốn server stdio. `mcp-catalog` và `mcp-order` bọc mock tool của BTC, không sửa logic; `mcp-memory` đọc ghi bộ nhớ khách trên Postgres; `mcp-knowledge` tìm chính sách trên Qdrant.
+
+**Nửa dưới: Agentic RAG trong `mcp-knowledge`.**
+- **Ingest một lần:** 14 file chính sách → 99 chunk → index BM25 + ColBERT → Qdrant.
+- **Mỗi lượt:** câu khách (ghép thêm lượt trước nếu câu ngắn) → BM25 lấy 15 chunk khớp từ khoá (mã, số) → ColBERT xếp lại theo nghĩa, giữ 5 → gắn nhãn (bản cũ có nhãn, đoạn nội bộ không bao giờ đưa ra) → prompt của agent.
+- **Agent tự quyết đủ chưa.** Chưa đủ thì gọi `policy__search` với câu hỏi viết lại, quay về bước tìm. Vẫn không có thì nói "hiện em chưa có thông tin về…" (PB-05 trong `config/playbook.md`), không suy từ hiểu biết chung.
+
+Chi tiết RAG (vì sao BM25 + ColBERT, số đo Recall): [../rag/README.md](../rag/README.md).
 
 Sửa sơ đồ: mở `mcp.drawio` bằng draw.io, xuất lại `mcp.png`.
 
