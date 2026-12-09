@@ -89,7 +89,7 @@ class QdrantRetriever:
     def __init__(
         self,
         factory: Callable[[], object],
-        top_k: int = 4,
+        top_k: int = 5,
         timeout_s: float = 5.0,
         meta_of: Callable[[], dict[str, dict]] | None = None,
     ):

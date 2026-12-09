@@ -128,7 +128,7 @@ Luật nào code kiểm được chính xác (số tiền, đã gọi tool chưa
 | Bộ nhớ có cấu trúc trên Postgres + Call Brief | Nhét cả lịch sử vào prompt / vector DB cho bộ nhớ khách | Cần lọc theo ngày, theo khách, có hạn dùng; prompt ngắn | [memory/README.md](../memory/README.md) |
 | Ghi nhớ bằng code lúc kết thúc cuộc | Cho LLM tool ghi bộ nhớ | Không bị khách dẫn dắt; không làm chậm câu trả lời | [memory/README.md](../memory/README.md) mục 02, 07 |
 | Guard ba chỗ, code quyết, model chỉ chấm | Một prompt "hãy cẩn thận" | Luật kiểm thử được; BTC tính cả lời gọi tool đã bị chặn | [guardrail.md](../harness/guardrail.md) |
-| RAG: BM25 lọc 15 đoạn, ColBERT xếp lại giữ 3 (Qdrant) | Chỉ dense embedding | Bắt đúng từ khóa, số, mã ("COD", "14 ngày") mà vẫn hiểu nghĩa; Recall@5 88% trên 60 câu BTC | [rag/README.md](../rag/README.md) |
+| RAG: BM25 lọc 15 đoạn, ColBERT xếp lại giữ 5 (Qdrant) | Chỉ dense embedding | Bắt đúng từ khóa, số, mã ("COD", "14 ngày") mà vẫn hiểu nghĩa; Recall@5 88% trên 60 câu BTC | [rag/README.md](../rag/README.md) |
 | Che SĐT / địa chỉ bằng token trước khi gửi model | Gửi nguyên văn | Model ngoài không thấy dữ liệu thật; trace không lộ PII | [input-pipeline.md](../input/input-pipeline.md) |
 | Câu chờ trước khi gọi tool | Im lặng tới khi có kết quả | Giữ TTFT ≤ 3 s khi tool chậm | [harness-graph.md](../harness/harness-graph.md) |
 | Model chấm (observer, judge) khác họ với agent | Cùng model | Tránh agent tự chấm điểm mình | [protocol.md](../../eval/protocol.md) |

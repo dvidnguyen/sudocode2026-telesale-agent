@@ -1,6 +1,6 @@
 # RAG: tài liệu chính sách cho agent
 
-Mỗi lượt khách nói, hệ thống tìm 3 đoạn chính sách liên quan nhất trong 99 đoạn và đưa vào prompt của agent. Cách tìm là **Sparse BM25 + ColBERT** (`core/knowledge/sparse_colbert`, Thy làm): BM25 lọc 15 đoạn khớp từ khoá, ColBERT xếp lại để giữ 3 đoạn. CLI bật RAG mặc định. Mỗi lượt tốn khoảng 120 ms; Qdrant lỗi thì agent vẫn trả lời, chỉ là không có tài liệu.
+Mỗi lượt khách nói, hệ thống tìm 5 đoạn chính sách liên quan nhất trong 99 đoạn và đưa vào prompt của agent. Cách tìm là **Sparse BM25 + ColBERT** (`core/knowledge/sparse_colbert`, Thy làm): BM25 lọc 15 đoạn khớp từ khoá, ColBERT xếp lại để giữ 5 đoạn. CLI bật RAG mặc định. Mỗi lượt tốn khoảng 120 ms; Qdrant lỗi thì agent vẫn trả lời, chỉ là không có tài liệu.
 
 ## Ví dụ: SAMPLE-07
 
@@ -67,8 +67,8 @@ Sửa sơ đồ: mở `rag.drawio` bằng draw.io, xuất lại `rag.png`.
 
 1. **Tìm bằng câu gì** (`search_query` trong `core/knowledge/retriever.py`). Mọi lượt khách đều được tìm, trừ lượt chốt cuộc. Câu tự mang chủ đề thì query là chính câu đó. Câu dựa vào lượt trước ("thế còn cái kia thì sao", "ừ", "còn phí ship?", nhận ra bằng `FOLLOW_UP_RX` hoặc dưới 4 từ) thì query là câu khách trước đó cộng câu này. Tài liệu lượt trước giữ sau tài liệu mới (`MAX_DOCS_KEPT` = 6), nên "ừ" không làm mất tài liệu đang dùng. Kết quả ghi vào `state.retrieval` = `{query, chunk_ids, ms}` cho trace.
 2. **Agent tự tìm thêm.** Khi RAG bật, graph gắn tool `policy__search(query)`. Agent gọi khi khối tài liệu chưa đủ (câu hai vế, câu nối tiếp ghép sai chủ đề). Tool trả đúng `docs_block` (đã che nội bộ, gắn nhãn bản cũ), nên không lộ NB-* qua tool.
-3. **Tìm.** `QdrantRetriever.search` chạy trong thread riêng, timeout 5 s: BM25 lọc 15, ColBERT xếp lại và giữ 3. Lỗi hoặc quá giờ thì trả rỗng; lượt đó agent trả lời không có tài liệu.
-4. **Ghi `state.docs`.** 3 chunk mới thay hẳn danh sách cũ.
+3. **Tìm.** `QdrantRetriever.search` chạy trong thread riêng, timeout 5 s: BM25 lọc 15, ColBERT xếp lại; bỏ đoạn nội bộ, bản cũ không được hỏi và đoạn điểm thấp, giữ 5. Lỗi hoặc quá giờ thì trả rỗng; lượt đó agent trả lời không có tài liệu.
+4. **Ghi `state.docs`.** 5 chunk mới thay hẳn danh sách cũ.
 5. **Ghép vào prompt** (`_prompt` trong `core/agent/nodes.py`): `SYSTEM_PROMPT`, khối "Khách hàng", khối "Tài liệu chính sách" (`docs_block(state.docs)`), rồi lịch sử hội thoại.
 
 `docs_block` xử lý ba cái bẫy:
@@ -88,7 +88,7 @@ Chỉ `turn` và `agent` đọc `state.docs`; `identify` và decider thì không
 
 **Sao câu ngắn lại giữ tài liệu cũ?** Bản đầu xoá tài liệu ở câu ngắn. Khách hỏi đổi trả, agent trả lời đúng, khách nói "ừ", agent hết tài liệu và tự rút lại câu trả lời. Giữ tài liệu cũ sửa lỗi này.
 
-**Sao lấy 3 chunk mà không 5?** Prompt ngắn hơn, agent ít lạc. Đổi lại Recall@3 thấp hơn Recall@5 khoảng 5 điểm.
+**Sao lấy 5 chunk?** Recall@5 (94,9%) cao hơn Recall@3 (89,8%) khoảng 5 điểm, và multi-hop đủ chunk tăng từ 58,3% lên 66,7%; prompt dài thêm 2 đoạn. Trước 2026-12-09 agent lấy 4 (mặc định cũ của `QdrantRetriever`).
 
 **Sao `retrieve` là node riêng?** Gộp vào `turn` để chạy song song với `identify` chỉ tiết kiệm tối đa ~120 ms (chưa tới 2% ngân sách Total p95 ≤ 8 s), mà làm `turn` phức tạp và mất node riêng trên trace LangSmith.
 
