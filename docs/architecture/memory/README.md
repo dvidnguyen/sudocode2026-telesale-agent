@@ -15,6 +15,17 @@ Agent nhớ khách qua nhiều cuộc gọi: nhớ gì, ghi khi nào, đọc l�
 - **Profile memory**: thông tin về khách, mỗi loại một dòng (địa chỉ, cách trả tiền, size, ngân sách…).
 - **Call Brief**: bản tóm tắt harness dựng lúc bắt máy, để agent không hỏi lại điều khách đã nói.
 
+### Working memory trong một cuộc gọi
+
+Working memory là context mà agent nhìn thấy ở mỗi lượt. Nó gồm hai nhóm:
+
+- **Giữ ổn định suốt cuộc gọi**: thông tin CRM, Playbook, prompt và rule của agent; có thể thêm brief từ các cuộc gọi trước.
+- **Cập nhật theo lượt**: policy truy xuất từ RAG, phản hồi của guard và 16 lượt hội thoại gần nhất. Lượt cũ hơn được rút gọn.
+
+Khi `end_call`, bước consolidate chọn lọc dữ liệu để ghi vào long-term memory: kết quả tool (giá đã báo, đơn, lịch hẹn), ghi chú sau mỗi lượt của khách và phần LLM trích/tóm tắt cuối cuộc. Bộ lọc cuối chỉ nhận key trong allowlist và giá trị đúng định dạng.
+
+Long-term memory có hai phần: **episodic** lưu các cuộc gọi và sự kiện đã xảy ra; **profile** lưu thông tin tương đối bền về khách. Profile có lịch sử thay đổi, nguồn và hạn dùng theo loại dữ liệu.
+
 Code: `core/memory/` (lưu, đọc, ghi), `core/agent/observe.py` (ghi chú từng lượt), `mcp_servers/memory/` (server). Cuộc gọi đi qua bộ nhớ ở đâu: [../pipeline/pipeline.md](../harness/pipeline.md).
 
 ---

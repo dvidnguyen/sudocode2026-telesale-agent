@@ -7,7 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { initials } from "@/components/user-menu"
-import { CHANNEL_LABEL, identityLabel, timeOfDay, who } from "@/lib/format"
+import { CHANNEL_LABEL, identityLabel, timeOfDay, usd, who } from "@/lib/format"
 import type { CallBrief, CustomerPublic, Identity, Timeline } from "@/lib/types"
 
 // Right column. Three dense lines about the customer and the call (gateway facts), then the part a seller reads
@@ -20,6 +20,7 @@ export function CallPanel({
   startedAt,
   assignee,
   nTurns,
+  costUsd,
   brief,
   timeline,
   customerId,
@@ -31,6 +32,7 @@ export function CallPanel({
   startedAt: string
   assignee: string | null
   nTurns: number
+  costUsd: number | null
   brief: CallBrief
   timeline: Timeline | null
   customerId?: string
@@ -52,6 +54,9 @@ export function CallPanel({
         </p>
         <p className="truncate text-xs text-muted-foreground">
           {assignee ?? "Chưa phân công"} · {timeOfDay(startedAt)} · ngày gọi {on} · {nTurns} lượt
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Chi phí LLM ước tính · {costUsd == null ? "chưa có giá model" : usd(costUsd, 6)}
         </p>
       </div>
 

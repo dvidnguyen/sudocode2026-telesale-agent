@@ -1,7 +1,7 @@
 import Link from "next/link"
 
 import { Badge } from "@/components/ui/badge"
-import { OUTCOME_LABEL } from "@/lib/format"
+import { OUTCOME_LABEL, usd } from "@/lib/format"
 import type { EndCallResult } from "@/lib/types"
 
 function writeText(w: Record<string, unknown>): string {
@@ -17,6 +17,7 @@ export function EndCallSummary({ result }: { result: EndCallResult }) {
     <div className="flex flex-col gap-2 px-4 py-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">Cuộc gọi đã kết thúc</span>
+        {result.cost_usd != null ? <Badge variant="outline">LLM · {usd(result.cost_usd, 6)}</Badge> : null}
         {result.outcome ? <Badge>{OUTCOME_LABEL[result.outcome] ?? result.outcome}</Badge> : null}
         <Badge variant={result.written ? "secondary" : "outline"}>{result.written ? `ghi bộ nhớ · ${result.writes.length} writes` : "không ghi bộ nhớ"}</Badge>
         {result.deleted ? <Badge variant="destructive">đã xoá dữ liệu khách</Badge> : null}

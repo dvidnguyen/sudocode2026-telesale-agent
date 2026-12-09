@@ -11,8 +11,7 @@ from psycopg_pool import AsyncConnectionPool
 from core.llm.providers import PROVIDERS, has_key
 from core.memory.db import new_id
 
-# First fill of the catalog: the models this harness has actually run. Prices stay NULL unless a source is known;
-# gpt-4.1-mini: USD per 1M tokens from eval/runners/cost.py (OpenAI pricing page, read 2026-11-12).
+# First fill of the catalog: the models this harness has actually run. Prices stay NULL unless a source is known.
 SEED: tuple[dict, ...] = (
     {"provider": "deepseek", "model": "deepseek-chat", "kind": "chat", "tool_call": True},
     {"provider": "deepseek", "model": "deepseek-v4-flash", "kind": "chat", "tool_call": True},
@@ -20,7 +19,8 @@ SEED: tuple[dict, ...] = (
     {"provider": "openai", "model": "gpt-5.4", "kind": "chat", "tool_call": True},
     {"provider": "openai", "model": "gpt-4.1-mini", "kind": "chat", "tool_call": True, "price_in": 0.40, "price_out": 1.60,
      "note": "giá OpenAI 2026-11-12 (eval/runners/cost.py)"},
-    {"provider": "openai", "model": "gpt-4o-mini", "kind": "chat", "tool_call": True},
+    {"provider": "openai", "model": "gpt-4o-mini", "kind": "chat", "tool_call": True, "price_in": 0.15, "price_out": 0.60,
+     "note": "giá OpenAI API tiêu chuẩn, USD/1M tokens; xem https://developers.openai.com/api/docs/pricing"},
     {"provider": "vllm", "model": "Qwen/Qwen2.5-14B-Instruct-AWQ", "kind": "chat", "tool_call": True},
     {"provider": "typesafe", "model": "jev-1.14.0", "kind": "judge", "tool_call": False},
     {"provider": "local", "model": "bge-m3", "kind": "embedding", "tool_call": False, "note": "encoder RAG chạy trên máy"},
@@ -75,11 +75,19 @@ class ModelStore:
             return _row(r) if r else None
 
     async def seed(self) -> int:
-        """Insert the seed rows that are missing; a seed row is enabled when its provider has a key. Returns inserts."""
+        """Insert missing seed rows and backfill known prices without replacing manually edited values."""
         n = 0
-        existing = {(m["provider"], m["model"]) for m in await self.list()}
+        existing = {(m["provider"], m["model"]): m for m in await self.list()}
         for row in SEED:
-            if (row["provider"], row["model"]) in existing:
+            key = (row["provider"], row["model"])
+            current = existing.get(key)
+            if current:
+                # Older installations already have the model row, so INSERT-only seeding left its price NULL.
+                # Preserve any explicit catalog price and only fill fields that are still unknown.
+                patch = {k: row[k] for k in ("price_in", "price_out", "note")
+                         if row.get(k) is not None and current.get(k) is None}
+                if patch:
+                    await self.update(current["id"], **patch)
                 continue
             await self.add(row["provider"], row["model"], row["kind"], row.get("tool_call", False), source="seed",
                            enabled=has_key(row["provider"]) and row["provider"] in PROVIDERS,
