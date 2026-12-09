@@ -48,6 +48,7 @@ export type StaffUser = { name: string }
 type Active = {
   sessionId: string
   model: string | null
+  cost_usd: number | null
   identity: Identity
   on: string
   channel: string
@@ -93,7 +94,7 @@ async function loadActive(sessionId: string): Promise<Active> {
   const messages = messagesOf(d.turns)
   if (draft) messages.push({ id: `${d.turns.length + 1}-c`, role: "customer", text: draft.customer_text, turn: d.turns.length + 1 })
   return {
-    sessionId: d.session_id, model: d.model, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
+    sessionId: d.session_id, model: d.model, cost_usd: d.cost_usd, identity: d.identity, on: d.on, channel: d.channel, startedAt: d.started_at, assignee: d.assignee,
     customer: d.customer, brief: d.brief, messages, turns: d.turns, result: d.result, mode: d.mode, draft,
   }
 }
@@ -224,7 +225,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
       setCalls(list)
       const summary = list.find((c) => c.session_id === started.session_id)
       setActive({
-        sessionId: started.session_id, model: summary?.model ?? null, identity, on, channel: summary?.channel ?? "hotline", startedAt: summary?.started_at ?? new Date().toISOString(),
+        sessionId: started.session_id, model: summary?.model ?? null, cost_usd: null, identity, on, channel: summary?.channel ?? "hotline", startedAt: summary?.started_at ?? new Date().toISOString(),
         assignee: null, customer: started.customer, brief: started.brief, messages: [], turns: [], result: null, mode: "auto", draft: null,
       })
       return true
@@ -254,6 +255,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
               a && {
                 ...a,
                 turns: [...a.turns, row],
+                cost_usd: row.call_cost_usd ?? a.cost_usd,
                 customer: row.customer ?? a.customer,
                 brief: row.brief ?? a.brief,
                 messages: a.messages.map((m) => (m.id === `${n}-a` ? { ...m, text: row.agent_text || m.text, at: row.at, pending: false, turn: row.turn, feedback: row.feedback ?? null } : m)),
@@ -333,7 +335,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
     setBusy(true)
     try {
       const result = await endCall(active.sessionId)
-      setActive((a) => a && { ...a, result, draft: null })
+      setActive((a) => a && { ...a, result, cost_usd: result.cost_usd ?? a.cost_usd, draft: null })
       await refreshCalls()
     } catch (e) {
       setError(errorText(e))
@@ -539,6 +541,7 @@ export function ConversationsScreen({ user }: { user: StaffUser | null }) {
               startedAt={active.startedAt}
               assignee={active.assignee}
               nTurns={active.turns.length}
+              costUsd={active.cost_usd}
               brief={active.brief}
               timeline={timeline && timeline.for === customerId ? timeline.data : null}
               customerId={customerId}

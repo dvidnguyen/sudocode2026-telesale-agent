@@ -373,6 +373,7 @@ async def turn(session_id: str, body: TurnBody, request: Request, steps: bool = 
             # Measurements before `done`: the reply is already streamed, and a client that stops reading at `done`
             # cannot cancel the write. A few ms on `done` only.
             await _record_turn(request, agent, session_id, info, row, values)
+            row["call_cost_usd"] = info.get("cost_usd")
             await _save_call(request, info)
             await sync_turn_sources(request, info, row)
             yield f"data: {json.dumps({'done': True, 'turn': row}, ensure_ascii=False)}\n\n"
@@ -475,7 +476,7 @@ async def end_call(session_id: str, request: Request) -> dict:
         agent.forget_usage(session_id)
     out: dict = {
         "written": result.written, "deleted": result.deleted, "outcome": result.outcome, "summary_ok": result.summary_ok,
-        "writes": result.writes, "events": result.events,
+        "writes": result.writes, "events": result.events, "cost_usd": info.get("cost_usd"),
     }
 
     c5_summary = None

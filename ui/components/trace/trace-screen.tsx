@@ -230,7 +230,9 @@ export function TraceScreen() {
                   <TableCell className="text-right tabular-nums">{ms(r.total_ms)}</TableCell>
                   <TableCell className="text-right text-xs tabular-nums">
                     {r.tokens ? `${r.tokens.input}·${r.tokens.output}` : "–"}
-                    <span className="block text-muted-foreground">{usd(r.cost_usd)}</span>
+                    <span className="block text-muted-foreground">
+                      {r.cost_usd != null ? usd(r.cost_usd) : r.tokens ? "chưa có giá model" : "–"}
+                    </span>
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col items-start gap-1">

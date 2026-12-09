@@ -86,6 +86,7 @@ export type TurnRow = {
   at: string
   tokens?: { input: number; output: number } | null
   cost_usd?: number | null
+  call_cost_usd?: number | null
   customer?: CustomerPublic | null
   brief?: CallBrief
   feedback?: TurnFeedback | null
@@ -190,6 +191,7 @@ export type EndCallResult = {
   summary_ok: boolean
   writes: Record<string, unknown>[]
   events: { type: string; payload?: Record<string, unknown>; turn?: number | null; source?: string }[]
+  cost_usd?: number | null
   c5?: C5CallSummary | null
 }
 
