@@ -87,7 +87,8 @@ DATA contradicts. Not hearing the customer, asking back, or honestly having no i
 false.
 - same_as: the id of ONE entry of RECORDED EARLIER, or of another entry of QUESTIONS, that asks for the SAME fact \
 about the same product, kind of product or policy, so that one written answer would settle both. Different wording \
-is the same fact. A different use, property, product or policy is not (cooking rice and cooking soup are two facts). \
+is the same fact, also with other words for the same measure or the same part (size, dimensions, measurements; \
+basket, tray, bowl of one appliance). A different use, property, product or policy is not (cooking rice and cooking soup are two facts). \
 A question that does not say which product it is about ("máy này") is not the same fact as one about a named \
 product. null when unsure.
 - rule: the id of the one RAISE RULE that decides it, or null.
@@ -126,6 +127,12 @@ def _catalog() -> tuple[str, set[str]]:
         parts += [f"{key}: {value}" for key, value in (r.get("attributes") or {}).items()]
         lines.append("; ".join(parts + _variants(r.get("variants") or [])))
     return "\n".join(lines), {r["sku"] for r in rows}
+
+
+def catalog_refs() -> set[str]:
+    """SKUs and promotion codes: answers that come from the lookup tools, not from the document search."""
+    promotions = json.loads((CATALOG / "promotions.json").read_text(encoding="utf-8-sig"))["promotions"]
+    return _catalog()[1] | {p["promo_code"] for p in promotions}
 
 
 def shop_knowledge(*, include_approved: bool = True) -> tuple[str, set[str]]:
@@ -177,15 +184,31 @@ def _stated_by(answer: dict, text: str, known_ids: set[str]) -> str | None:
                  if re.search(rf"(?<![\w-]){re.escape(i)}(?![\w-])", cited)), None)
 
 
+NAME = re.compile(r"[\w&+./-]+")
+
+
+def _names(text: str) -> set[str]:
+    """Product or model names in a text: words with a capital letter or a digit after the first word (AX40, Kia, 2018)."""
+    words = NAME.findall(text or "")[1:]
+    return {w.casefold().strip("./-") for w in words if len(w) > 1 and any(c.isupper() or c.isdigit() for c in w)}
+
+
 def _acknowledged(answer: dict, text: str, known_ids: set[str]) -> str | None:
     """The team document that already records "the shop has no information" about what is missing: it must exist, be
-    one published through C.5, and really contain the quoted sentence, which must itself say there is no information."""
+    one published through C.5, and really contain the quoted sentence, which must itself say there is no information.
+    When the missing fact names a product or model, the document must name one of them too: a note that a Samsung
+    air purifier lacks ozone data says nothing about a car seat fitting a Kia."""
     source = str(answer.get("known_unknown_source") or "")
     quote = _flat(str(answer.get("known_unknown_quote") or ""))
     if not source.startswith("TEAMGAP-") or source not in known_ids or len(quote) < MIN_QUOTE:
         return None
     section = text.split(f"[{source}]", 1)[-1].split("\n\n[", 1)[0]
-    return source if quote in _flat(section) and NO_INFO_RX.search(quote) else None
+    if quote not in _flat(section) or not NO_INFO_RX.search(quote):
+        return None
+    names = _names(str(_missing(answer) or ""))
+    if names and not any(n in _flat(section) for n in names):
+        return None
+    return source
 
 
 def _verdict(answer: dict, text: str, known_ids: set[str]) -> tuple[str, str | None]:

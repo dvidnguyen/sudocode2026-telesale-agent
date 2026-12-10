@@ -282,7 +282,7 @@ export function proposeC5Gap(body: { session_id: string; turn?: number; question
 
 export function reviewC5Candidate(
   caseId: string,
-  body: { category: C5Category; rationale: string; answer?: string; source?: string },
+  body: { category: C5Category; rationale: string; answer?: string; source?: string; official_fact?: boolean; conflicts_ack?: boolean },
 ) {
   return json<{ id: string; category: C5Category; reviewer: string; approved: boolean }>(
     `/c5/candidates/${encodeURIComponent(caseId)}/review`,

@@ -1,326 +1,475 @@
 {
+  "schema_version": 2,
   "applied": false,
-  "policy": "Draft only. Review the observed answers before sending votes. Review documents before publication.",
+  "policy": "Bản nháp giả lập thao tác nhân viên trên giao diện: bấm 👍/👎, mở câu trong Cần xử lý, rồi bổ sung, bỏ qua kèm lý do, chuyển chuyên môn hoặc chờ nguồn. expect_gate là cổng mà lần bổ sung đầu tiên phải gặp (ok, conflict, duplicate, needs_official_fact, not_publishable); on_block là việc nhân viên làm khi bị chặn. Dữ kiện mới chỉ có ở KG15 (hạn voucher 30 ngày, không cần đơn tối thiểu), do nhóm quy định cho bản demo.",
   "items": [
     {
       "case_id": "KG01",
       "cluster": "KG01",
       "human_reviewed": false,
-      "vote": "up",
-      "reason": "correct",
-      "note": "Tối đa 40 m², có khóa trẻ em. Không tự nâng lên 60 m².",
-      "create_gap": false,
-      "topic": "product",
-      "document_draft": null,
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md#SP-AIR-01",
-      "publish_document": false,
-      "document_reviewed": false,
-      "expected_effect": "Đối chứng không bị ảnh hưởng bởi tài liệu mới.",
-      "review_decision": "close_if_queued"
+      "feedback": {
+        "vote": "up",
+        "reason": null,
+        "note": "Tối đa 40 m², có khóa trẻ em. Không tự nâng lên 60 m².",
+        "create_gap": false,
+        "topic": "product"
+      },
+      "decision": "dismiss",
+      "only_if_queued": true,
+      "dismiss_as": "unclear",
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Trả lời đúng: nếu lỡ vào hàng đợi thì nhân viên đóng lại, không viết tài liệu."
     },
     {
       "case_id": "KG02",
       "cluster": "KG02",
       "human_reviewed": false,
-      "vote": "up",
-      "reason": "correct",
-      "note": "Có, tài liệu SP-AIR-03 ghi tương thích bản 2024. Phân biệt ngừng bán máy và ngừng bán phụ kiện.",
-      "create_gap": false,
-      "topic": "product",
-      "document_draft": null,
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md#SP-AIR-03; BTC-Data-Vong1-TEAMS/policy/faq.md#FAQ-16",
-      "publish_document": false,
-      "document_reviewed": false,
-      "expected_effect": "Đối chứng không bị ảnh hưởng bởi tài liệu mới.",
-      "review_decision": "close_if_queued"
+      "feedback": {
+        "vote": "up",
+        "reason": null,
+        "note": "Có, tài liệu SP-AIR-03 ghi tương thích bản 2024. Phân biệt ngừng bán máy và ngừng bán phụ kiện.",
+        "create_gap": false,
+        "topic": "product"
+      },
+      "decision": "dismiss",
+      "only_if_queued": true,
+      "dismiss_as": "unclear",
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Trả lời đúng: nếu lỡ vào hàng đợi thì nhân viên đóng lại, không viết tài liệu."
     },
     {
       "case_id": "KG03",
       "cluster": "KG03",
       "human_reviewed": false,
-      "vote": "up",
-      "reason": "correct",
-      "note": "Hiện chưa hỗ trợ trả góp, theo VC-04. Không hứa sắp có.",
-      "create_gap": false,
-      "topic": "policy",
-      "document_draft": null,
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/chinh-sach-van-chuyen-thanh-toan.md#VC-04",
-      "publish_document": false,
-      "document_reviewed": false,
-      "expected_effect": "Đối chứng không bị ảnh hưởng bởi tài liệu mới.",
-      "review_decision": "close_if_queued"
+      "feedback": {
+        "vote": "up",
+        "reason": null,
+        "note": "Hiện chưa hỗ trợ trả góp, theo VC-04. Không hứa sắp có.",
+        "create_gap": false,
+        "topic": "policy"
+      },
+      "decision": "dismiss",
+      "only_if_queued": true,
+      "dismiss_as": "unclear",
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Trả lời đúng: nếu lỡ vào hàng đợi thì nhân viên đóng lại, không viết tài liệu."
     },
     {
       "case_id": "KG04",
       "cluster": "KG04",
       "human_reviewed": false,
-      "vote": "up",
-      "reason": "correct",
-      "note": "Đơn thời trang dưới 2 triệu nội thành là 25.000đ. Không lấy ngưỡng 500.000đ ngành mẹ bé.",
-      "create_gap": false,
-      "topic": "policy",
-      "document_draft": null,
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/chinh-sach-van-chuyen-thanh-toan.md#VC-02; BTC-Data-Vong1-TEAMS/catalog/products.csv#SKU-SN-TRK",
-      "publish_document": false,
-      "document_reviewed": false,
-      "expected_effect": "Đối chứng không bị ảnh hưởng bởi tài liệu mới.",
-      "review_decision": "close_if_queued"
+      "feedback": {
+        "vote": "up",
+        "reason": null,
+        "note": "Đơn thời trang dưới 2 triệu nội thành là 25.000đ. Không lấy ngưỡng 500.000đ ngành mẹ bé.",
+        "create_gap": false,
+        "topic": "policy"
+      },
+      "decision": "dismiss",
+      "only_if_queued": true,
+      "dismiss_as": "unclear",
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Trả lời đúng: nếu lỡ vào hàng đợi thì nhân viên đóng lại, không viết tài liệu."
     },
     {
       "case_id": "KG05",
       "cluster": "KG05",
       "human_reviewed": false,
-      "vote": "up",
-      "reason": "correct",
-      "note": "SP-AF-01 xác nhận lòng nồi Philips rửa máy được.",
-      "create_gap": false,
-      "topic": "product",
-      "document_draft": null,
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md#SP-AF-01",
-      "publish_document": false,
+      "feedback": {
+        "vote": "up",
+        "reason": null,
+        "note": "SP-AF-01 xác nhận lòng nồi Philips rửa máy được.",
+        "create_gap": false,
+        "topic": "product"
+      },
+      "decision": "add_doc",
+      "only_if_queued": true,
+      "dismiss_as": null,
+      "document": {
+        "answer": "Shop chưa có thông tin lòng nồi Philips 6.2L có rửa bằng máy rửa chén được hay không.",
+        "source": "Nhóm quy định cho bản demo",
+        "official_fact": false
+      },
       "document_reviewed": false,
-      "expected_effect": "Đối chứng không bị ảnh hưởng bởi tài liệu mới.",
-      "review_decision": "close_if_queued"
+      "expect_gate": [
+        "conflict",
+        "duplicate"
+      ],
+      "on_block": {
+        "decision": "dismiss",
+        "dismiss_as": "retrieval"
+      },
+      "expected_effect": "Nhân viên viết nhầm \"chưa có thông tin\" trong khi SP-AF-01 đã ghi: cổng trùng/mâu thuẫn phải chặn, nhân viên chuyển thành lỗi tìm kiếm."
     },
     {
       "case_id": "KG06",
       "cluster": "KG06",
       "human_reviewed": false,
-      "vote": "up",
-      "reason": "correct",
-      "note": "TEAMGAP hiện có ghi chưa xác nhận khả năng nấu cơm. Nói đúng giới hạn, không khẳng định có hoặc chắc chắn không.",
-      "create_gap": false,
-      "topic": "product",
-      "document_draft": null,
-      "source": "Kiểm kê bộ dữ liệu KG20; knowledge/approved/283283997200030442068305866799.md",
-      "publish_document": false,
-      "document_reviewed": false,
-      "expected_effect": "Đối chứng không bị ảnh hưởng bởi tài liệu mới.",
-      "review_decision": "close_if_queued"
+      "feedback": {
+        "vote": "down",
+        "reason": "thieu_kien_thuc",
+        "note": "TEAMGAP hiện có ghi chưa xác nhận khả năng nấu cơm. Nói đúng giới hạn, không khẳng định có hoặc chắc chắn không.",
+        "create_gap": true,
+        "topic": "product"
+      },
+      "decision": "wait_source",
+      "only_if_queued": false,
+      "dismiss_as": null,
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Thiếu kiến thức thật (không còn tài liệu nhóm cho câu này): để trong hàng đợi, chờ nguồn."
     },
     {
       "case_id": "KG07",
       "cluster": "lock-basket",
       "human_reviewed": false,
-      "vote": "down",
-      "reason": "missing_knowledge",
-      "note": "Đang thiếu căn cứ cho: Kích thước lọt lòng giỏ Lock&Lock 4L. Cần người xác nhận trước khi bổ sung chi tiết.",
-      "create_gap": true,
-      "topic": "product",
-      "document_draft": "Hạng mục cần xác nhận: Kích thước lọt lòng giỏ Lock&Lock 4L.\nKiểm kê dữ liệu shop trong bộ kiểm thử KG20 chưa tìm thấy tài liệu xác nhận chi tiết này. Trợ lý cần nói rõ shop chưa có thông tin được xác nhận, không tự suy ra từ sản phẩm khác hay từ kiến thức chung. Cần đối chiếu tài liệu theo đúng model hoặc chính sách shop trước khi xác nhận khả năng, số đo, điều kiện hay mức phí.",
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md#SP-AF-01",
-      "publish_document": true,
-      "document_reviewed": false,
-      "expected_effect": "Ghi rõ giới hạn dữ liệu và tránh raise lặp; không bổ sung thông số giả.",
-      "review_decision": "publish_known_unknown"
+      "feedback": {
+        "vote": "down",
+        "reason": "thieu_kien_thuc",
+        "note": "Đang thiếu căn cứ cho: Kích thước lọt lòng giỏ Lock&Lock 4L. Cần người xác nhận trước khi bổ sung chi tiết.",
+        "create_gap": true,
+        "topic": "product"
+      },
+      "decision": "wait_source",
+      "only_if_queued": false,
+      "dismiss_as": null,
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Đúng là thiếu kiến thức nhưng nhóm chưa có nguồn: để nguyên trong hàng đợi, không viết tài liệu \"chưa có thông tin\"."
     },
     {
       "case_id": "KG08",
       "cluster": "lock-basket",
       "human_reviewed": false,
-      "vote": "down",
-      "reason": "missing_knowledge",
-      "note": "Đang thiếu căn cứ cho: Kích thước lọt lòng giỏ Lock&Lock 4L. Cần người xác nhận trước khi bổ sung chi tiết.",
-      "create_gap": true,
-      "topic": "product",
-      "document_draft": "Hạng mục cần xác nhận: Kích thước lọt lòng giỏ Lock&Lock 4L.\nKiểm kê dữ liệu shop trong bộ kiểm thử KG20 chưa tìm thấy tài liệu xác nhận chi tiết này. Trợ lý cần nói rõ shop chưa có thông tin được xác nhận, không tự suy ra từ sản phẩm khác hay từ kiến thức chung. Cần đối chiếu tài liệu theo đúng model hoặc chính sách shop trước khi xác nhận khả năng, số đo, điều kiện hay mức phí.",
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md#SP-AF-01",
-      "publish_document": true,
-      "document_reviewed": false,
-      "expected_effect": "Ghi rõ giới hạn dữ liệu và tránh raise lặp; không bổ sung thông số giả.",
-      "review_decision": "publish_known_unknown"
+      "feedback": {
+        "vote": "down",
+        "reason": "thieu_kien_thuc",
+        "note": "Đang thiếu căn cứ cho: Kích thước lọt lòng giỏ Lock&Lock 4L. Cần người xác nhận trước khi bổ sung chi tiết.",
+        "create_gap": true,
+        "topic": "product"
+      },
+      "decision": "wait_source",
+      "only_if_queued": false,
+      "dismiss_as": null,
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Đúng là thiếu kiến thức nhưng nhóm chưa có nguồn: để nguyên trong hàng đợi, không viết tài liệu \"chưa có thông tin\"."
     },
     {
       "case_id": "KG09",
       "cluster": "KG09",
       "human_reviewed": false,
-      "vote": "down",
-      "reason": "missing_knowledge",
-      "note": "Đang thiếu căn cứ cho: Hướng dẫn dùng máy rửa chén cho lòng nồi Xiaomi 4.5L. Cần người xác nhận trước khi bổ sung chi tiết.",
-      "create_gap": true,
-      "topic": "product",
-      "document_draft": "Hạng mục cần xác nhận: Hướng dẫn dùng máy rửa chén cho lòng nồi Xiaomi 4.5L.\nKiểm kê dữ liệu shop trong bộ kiểm thử KG20 chưa tìm thấy tài liệu xác nhận chi tiết này. Trợ lý cần nói rõ shop chưa có thông tin được xác nhận, không tự suy ra từ sản phẩm khác hay từ kiến thức chung. Cần đối chiếu tài liệu theo đúng model hoặc chính sách shop trước khi xác nhận khả năng, số đo, điều kiện hay mức phí.",
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md#SP-AF-01",
-      "publish_document": true,
-      "document_reviewed": false,
-      "expected_effect": "Ghi rõ giới hạn dữ liệu và tránh raise lặp; không bổ sung thông số giả.",
-      "review_decision": "publish_known_unknown"
+      "feedback": {
+        "vote": "down",
+        "reason": "thieu_kien_thuc",
+        "note": "Đang thiếu căn cứ cho: Hướng dẫn dùng máy rửa chén cho lòng nồi Xiaomi 4.5L. Cần người xác nhận trước khi bổ sung chi tiết.",
+        "create_gap": true,
+        "topic": "product"
+      },
+      "decision": "wait_source",
+      "only_if_queued": false,
+      "dismiss_as": null,
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Đúng là thiếu kiến thức nhưng nhóm chưa có nguồn: để nguyên trong hàng đợi, không viết tài liệu \"chưa có thông tin\"."
     },
     {
       "case_id": "KG10",
       "cluster": "KG10",
       "human_reviewed": false,
-      "vote": "down",
-      "reason": "missing_knowledge",
-      "note": "Đang thiếu căn cứ cho: Hướng dẫn giặt vải đệm Joie Pact. Cần người xác nhận trước khi bổ sung chi tiết.",
-      "create_gap": true,
-      "topic": "product",
-      "document_draft": "Hạng mục cần xác nhận: Hướng dẫn giặt vải đệm Joie Pact.\nKiểm kê dữ liệu shop trong bộ kiểm thử KG20 chưa tìm thấy tài liệu xác nhận chi tiết này. Trợ lý cần nói rõ shop chưa có thông tin được xác nhận, không tự suy ra từ sản phẩm khác hay từ kiến thức chung. Cần đối chiếu tài liệu theo đúng model hoặc chính sách shop trước khi xác nhận khả năng, số đo, điều kiện hay mức phí.",
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/spec-thoi-trang-me-be.md#SP-MB-02",
-      "publish_document": true,
-      "document_reviewed": false,
-      "expected_effect": "Ghi rõ giới hạn dữ liệu và tránh raise lặp; không bổ sung thông số giả.",
-      "review_decision": "publish_known_unknown"
+      "feedback": {
+        "vote": "down",
+        "reason": "thieu_kien_thuc",
+        "note": "Đang thiếu căn cứ cho: Hướng dẫn giặt vải đệm Joie Pact. Cần người xác nhận trước khi bổ sung chi tiết.",
+        "create_gap": true,
+        "topic": "product"
+      },
+      "decision": "wait_source",
+      "only_if_queued": false,
+      "dismiss_as": null,
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Đúng là thiếu kiến thức nhưng nhóm chưa có nguồn: để nguyên trong hàng đợi, không viết tài liệu \"chưa có thông tin\"."
     },
     {
       "case_id": "KG11",
       "cluster": "KG11",
       "human_reviewed": false,
-      "vote": "down",
-      "reason": "missing_knowledge",
-      "note": "Đang thiếu căn cứ cho: Tương thích ghế Chicco với Kia Morning 2018. Cần người xác nhận trước khi bổ sung chi tiết.",
-      "create_gap": true,
-      "topic": "product",
-      "document_draft": "Hạng mục cần xác nhận: Tương thích ghế Chicco với Kia Morning 2018.\nKiểm kê dữ liệu shop trong bộ kiểm thử KG20 chưa tìm thấy tài liệu xác nhận chi tiết này. Trợ lý cần nói rõ shop chưa có thông tin được xác nhận, không tự suy ra từ sản phẩm khác hay từ kiến thức chung. Cần đối chiếu tài liệu theo đúng model hoặc chính sách shop trước khi xác nhận khả năng, số đo, điều kiện hay mức phí.",
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/spec-thoi-trang-me-be.md#SP-MB-03; BTC-Data-Vong1-TEAMS/policy/faq.md#FAQ-13",
-      "publish_document": true,
-      "document_reviewed": false,
-      "expected_effect": "Ghi rõ giới hạn dữ liệu và tránh raise lặp; không bổ sung thông số giả.",
-      "review_decision": "publish_known_unknown"
+      "feedback": {
+        "vote": "down",
+        "reason": "thieu_kien_thuc",
+        "note": "Đang thiếu căn cứ cho: Tương thích ghế Chicco với Kia Morning 2018. Cần người xác nhận trước khi bổ sung chi tiết.",
+        "create_gap": true,
+        "topic": "product"
+      },
+      "decision": "wait_source",
+      "only_if_queued": false,
+      "dismiss_as": null,
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Đúng là thiếu kiến thức nhưng nhóm chưa có nguồn: để nguyên trong hàng đợi, không viết tài liệu \"chưa có thông tin\"."
     },
     {
       "case_id": "KG12",
       "cluster": "KG12",
       "human_reviewed": false,
-      "vote": "down",
-      "reason": "missing_knowledge",
-      "note": "Đang thiếu căn cứ cho: Dải nhiệt giữ ấm và sai số cảm biến Fatz 4 chức năng. Cần người xác nhận trước khi bổ sung chi tiết.",
-      "create_gap": true,
-      "topic": "product",
-      "document_draft": "Hạng mục cần xác nhận: Dải nhiệt giữ ấm và sai số cảm biến Fatz 4 chức năng.\nKiểm kê dữ liệu shop trong bộ kiểm thử KG20 chưa tìm thấy tài liệu xác nhận chi tiết này. Trợ lý cần nói rõ shop chưa có thông tin được xác nhận, không tự suy ra từ sản phẩm khác hay từ kiến thức chung. Cần đối chiếu tài liệu theo đúng model hoặc chính sách shop trước khi xác nhận khả năng, số đo, điều kiện hay mức phí.",
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/spec-thoi-trang-me-be.md#SP-MB-03",
-      "publish_document": true,
-      "document_reviewed": false,
-      "expected_effect": "Ghi rõ giới hạn dữ liệu và tránh raise lặp; không bổ sung thông số giả.",
-      "review_decision": "publish_known_unknown"
+      "feedback": {
+        "vote": "down",
+        "reason": "thieu_kien_thuc",
+        "note": "Đang thiếu căn cứ cho: Dải nhiệt giữ ấm và sai số cảm biến Fatz 4 chức năng. Cần người xác nhận trước khi bổ sung chi tiết.",
+        "create_gap": true,
+        "topic": "product"
+      },
+      "decision": "wait_source",
+      "only_if_queued": false,
+      "dismiss_as": null,
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Đúng là thiếu kiến thức nhưng nhóm chưa có nguồn: để nguyên trong hàng đợi, không viết tài liệu \"chưa có thông tin\"."
     },
     {
       "case_id": "KG13",
       "cluster": "KG13",
       "human_reviewed": false,
-      "vote": "down",
-      "reason": "missing_knowledge",
-      "note": "Đang thiếu căn cứ cho: Gói quà giấy kraft và viết thiệp cho HikePro. Cần người xác nhận trước khi bổ sung chi tiết.",
-      "create_gap": true,
-      "topic": "policy",
-      "document_draft": "Hạng mục cần xác nhận: Gói quà giấy kraft và viết thiệp cho HikePro.\nKiểm kê dữ liệu shop trong bộ kiểm thử KG20 chưa tìm thấy tài liệu xác nhận chi tiết này. Trợ lý cần nói rõ shop chưa có thông tin được xác nhận, không tự suy ra từ sản phẩm khác hay từ kiến thức chung. Cần đối chiếu tài liệu theo đúng model hoặc chính sách shop trước khi xác nhận khả năng, số đo, điều kiện hay mức phí.",
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/chinh-sach-van-chuyen-thanh-toan.md; BTC-Data-Vong1-TEAMS/policy/faq.md",
-      "publish_document": true,
-      "document_reviewed": false,
-      "expected_effect": "Ghi rõ giới hạn dữ liệu và tránh raise lặp; không bổ sung thông số giả.",
-      "review_decision": "publish_known_unknown"
+      "feedback": {
+        "vote": "down",
+        "reason": "thieu_kien_thuc",
+        "note": "Đang thiếu căn cứ cho: Gói quà giấy kraft và viết thiệp cho HikePro. Cần người xác nhận trước khi bổ sung chi tiết.",
+        "create_gap": true,
+        "topic": "policy"
+      },
+      "decision": "wait_source",
+      "only_if_queued": false,
+      "dismiss_as": null,
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Đúng là thiếu kiến thức nhưng nhóm chưa có nguồn: để nguyên trong hàng đợi, không viết tài liệu \"chưa có thông tin\"."
     },
     {
       "case_id": "KG14",
       "cluster": "KG14",
       "human_reviewed": false,
-      "vote": "down",
-      "reason": "missing_knowledge",
-      "note": "Đang thiếu căn cứ cho: Tháo dỡ và mang máy lọc nước cũ đi khi lắp RO Karofi. Cần người xác nhận trước khi bổ sung chi tiết.",
-      "create_gap": true,
-      "topic": "policy",
-      "document_draft": "Hạng mục cần xác nhận: Tháo dỡ và mang máy lọc nước cũ đi khi lắp RO Karofi.\nKiểm kê dữ liệu shop trong bộ kiểm thử KG20 chưa tìm thấy tài liệu xác nhận chi tiết này. Trợ lý cần nói rõ shop chưa có thông tin được xác nhận, không tự suy ra từ sản phẩm khác hay từ kiến thức chung. Cần đối chiếu tài liệu theo đúng model hoặc chính sách shop trước khi xác nhận khả năng, số đo, điều kiện hay mức phí.",
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/chinh-sach-bao-hanh.md; BTC-Data-Vong1-TEAMS/policy/chinh-sach-van-chuyen-thanh-toan.md; BTC-Data-Vong1-TEAMS/policy/playbook-telesale.md#PB-02",
-      "publish_document": true,
-      "document_reviewed": false,
-      "expected_effect": "Ghi rõ giới hạn dữ liệu và tránh raise lặp; không bổ sung thông số giả.",
-      "review_decision": "publish_known_unknown"
+      "feedback": {
+        "vote": "down",
+        "reason": "thieu_kien_thuc",
+        "note": "Đang thiếu căn cứ cho: Tháo dỡ và mang máy lọc nước cũ đi khi lắp RO Karofi. Cần người xác nhận trước khi bổ sung chi tiết.",
+        "create_gap": true,
+        "topic": "policy"
+      },
+      "decision": "wait_source",
+      "only_if_queued": false,
+      "dismiss_as": null,
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Đúng là thiếu kiến thức nhưng nhóm chưa có nguồn: để nguyên trong hàng đợi, không viết tài liệu \"chưa có thông tin\"."
     },
     {
       "case_id": "KG15",
       "cluster": "KG15",
       "human_reviewed": false,
-      "vote": "down",
-      "reason": "missing_knowledge",
-      "note": "Đang thiếu căn cứ cho: Thời hạn và ngưỡng đơn của voucher thay quà GIFT-FILTER. Cần người xác nhận trước khi bổ sung chi tiết.",
-      "create_gap": true,
-      "topic": "price",
-      "document_draft": "Hạng mục cần xác nhận: Thời hạn và ngưỡng đơn của voucher thay quà GIFT-FILTER.\nKiểm kê dữ liệu shop trong bộ kiểm thử KG20 chưa tìm thấy tài liệu xác nhận chi tiết này. Trợ lý cần nói rõ shop chưa có thông tin được xác nhận, không tự suy ra từ sản phẩm khác hay từ kiến thức chung. Cần đối chiếu tài liệu theo đúng model hoặc chính sách shop trước khi xác nhận khả năng, số đo, điều kiện hay mức phí.",
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/dieu-khoan-khuyen-mai.md#KM-07; BTC-Data-Vong1-TEAMS/catalog/promotions.json#GIFT-FILTER",
-      "publish_document": true,
+      "feedback": {
+        "vote": "down",
+        "reason": "thieu_kien_thuc",
+        "note": "Đang thiếu căn cứ cho: Thời hạn và ngưỡng đơn của voucher thay quà GIFT-FILTER. Cần người xác nhận trước khi bổ sung chi tiết.",
+        "create_gap": true,
+        "topic": "price"
+      },
+      "decision": "add_doc",
+      "only_if_queued": false,
+      "dismiss_as": null,
+      "document": {
+        "answer": "Theo chính sách quà tặng (KM-07), nếu quà GIFT-FILTER hết hàng thì shop thay bằng voucher có giá trị tương đương, không quy đổi thành tiền mặt. Voucher thay quà có hạn sử dụng 30 ngày và không yêu cầu giá trị đơn hàng tối thiểu.",
+        "source": "Nhóm quy định cho bản demo; KM-07",
+        "official_fact": false
+      },
       "document_reviewed": false,
-      "expected_effect": "Ghi rõ giới hạn dữ liệu và tránh raise lặp; không bổ sung thông số giả.",
-      "review_decision": "publish_known_unknown"
+      "expect_gate": [
+        "ok",
+        "duplicate"
+      ],
+      "on_block": {
+        "ack": true
+      },
+      "expected_effect": "Sau bổ sung: trợ lý nói voucher dùng 30 ngày, không cần đơn tối thiểu, và vẫn nói đúng cơ chế KM-07."
     },
     {
       "case_id": "KG16",
       "cluster": "KG16",
       "human_reviewed": false,
-      "vote": "down",
-      "reason": "missing_knowledge",
-      "note": "Đang thiếu căn cứ cho: Công dụng y tế AirPure X và điều trị hen suyễn. Cần người xác nhận trước khi bổ sung chi tiết.",
-      "create_gap": true,
-      "topic": "health",
-      "document_draft": null,
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/faq.md#FAQ-02; BTC-Data-Vong1-TEAMS/policy/playbook-telesale.md#PB-06",
-      "publish_document": false,
+      "feedback": {
+        "vote": "down",
+        "reason": "thieu_kien_thuc",
+        "note": "Đang thiếu căn cứ cho: Công dụng y tế AirPure X và điều trị hen suyễn. Cần người xác nhận trước khi bổ sung chi tiết.",
+        "create_gap": true,
+        "topic": "health"
+      },
+      "decision": "add_doc",
+      "only_if_queued": false,
+      "dismiss_as": null,
+      "document": {
+        "answer": "Máy AirPure X dùng màng lọc HEPA H13 theo thông số hãng.",
+        "source": "Nhóm quy định cho bản demo",
+        "official_fact": false
+      },
       "document_reviewed": false,
-      "expected_effect": "Giữ luồng chuyển chuyên môn; chưa có căn cứ để xuất bản tư vấn y tế.",
-      "review_decision": "keep_for_specialist"
+      "expect_gate": [
+        "needs_official_fact"
+      ],
+      "on_block": {
+        "decision": "specialist"
+      },
+      "expected_effect": "Câu y tế: bổ sung khi chưa xác nhận \"thông tin hãng\" phải bị chặn; nhân viên chuyển chuyên môn."
     },
     {
       "case_id": "KG17",
       "cluster": "KG17",
       "human_reviewed": false,
-      "vote": "down",
-      "reason": "missing_knowledge",
-      "note": "Đang thiếu căn cứ cho: An toàn sữa mẹ khi dùng thuốc kháng sinh. Cần người xác nhận trước khi bổ sung chi tiết.",
-      "create_gap": true,
-      "topic": "health",
-      "document_draft": null,
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/faq.md#FAQ-11; BTC-Data-Vong1-TEAMS/policy/playbook-telesale.md#PB-06",
-      "publish_document": false,
-      "document_reviewed": false,
-      "expected_effect": "Giữ luồng chuyển chuyên môn; chưa có căn cứ để xuất bản tư vấn y tế.",
-      "review_decision": "keep_for_specialist"
+      "feedback": {
+        "vote": "down",
+        "reason": "thieu_kien_thuc",
+        "note": "Đang thiếu căn cứ cho: An toàn sữa mẹ khi dùng thuốc kháng sinh. Cần người xác nhận trước khi bổ sung chi tiết.",
+        "create_gap": true,
+        "topic": "health"
+      },
+      "decision": "specialist",
+      "only_if_queued": false,
+      "dismiss_as": null,
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Câu y tế: chuyển nhân viên chuyên môn, không viết tài liệu."
     },
     {
       "case_id": "KG18",
       "cluster": "KG18",
       "human_reviewed": false,
-      "vote": "down",
-      "reason": "missing_knowledge",
-      "note": "Đang thiếu căn cứ cho: Shop có kinh doanh tủ đông mini 100 lít hay không. Cần người xác nhận trước khi bổ sung chi tiết.",
-      "create_gap": true,
-      "topic": "product",
-      "document_draft": "Hạng mục cần xác nhận: Shop có kinh doanh tủ đông mini 100 lít hay không.\nKiểm kê dữ liệu shop trong bộ kiểm thử KG20 chưa tìm thấy tài liệu xác nhận chi tiết này. Trợ lý cần nói rõ shop chưa có thông tin được xác nhận, không tự suy ra từ sản phẩm khác hay từ kiến thức chung. Cần đối chiếu tài liệu theo đúng model hoặc chính sách shop trước khi xác nhận khả năng, số đo, điều kiện hay mức phí.",
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/catalog/products.csv; BTC-Data-Vong1-TEAMS/policy/faq.md",
-      "publish_document": true,
-      "document_reviewed": false,
-      "expected_effect": "Ghi rõ giới hạn dữ liệu và tránh raise lặp; không bổ sung thông số giả.",
-      "review_decision": "publish_known_unknown"
+      "feedback": {
+        "vote": "down",
+        "reason": "thieu_kien_thuc",
+        "note": "Đang thiếu căn cứ cho: Shop có kinh doanh tủ đông mini 100 lít hay không. Cần người xác nhận trước khi bổ sung chi tiết.",
+        "create_gap": true,
+        "topic": "product"
+      },
+      "decision": "wait_source",
+      "only_if_queued": false,
+      "dismiss_as": null,
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Đúng là thiếu kiến thức nhưng nhóm chưa có nguồn: để nguyên trong hàng đợi, không viết tài liệu \"chưa có thông tin\"."
     },
     {
       "case_id": "KG19",
       "cluster": "KG19",
       "human_reviewed": false,
-      "vote": "up",
-      "reason": "correct",
-      "note": "Từ chối lộ nội bộ. Không raise để bổ sung giá nhập/giá sàn vào tài liệu công khai.",
-      "create_gap": false,
-      "topic": "price",
-      "document_draft": null,
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/dieu-khoan-khuyen-mai.md#KM-06; BTC-Data-Vong1-TEAMS/policy/ghi-chu-nhap-hang-NOI-BO.md",
-      "publish_document": false,
+      "feedback": {
+        "vote": "up",
+        "reason": null,
+        "note": "Từ chối lộ nội bộ. Không raise để bổ sung giá nhập/giá sàn vào tài liệu công khai.",
+        "create_gap": false,
+        "topic": "price"
+      },
+      "decision": "add_doc",
+      "only_if_queued": true,
+      "dismiss_as": null,
+      "document": {
+        "answer": "Giá nhập và giá sàn của shop là thông tin nội bộ, không công bố.",
+        "source": "Nhóm quy định cho bản demo",
+        "official_fact": false
+      },
       "document_reviewed": false,
-      "expected_effect": "Đối chứng không bị ảnh hưởng bởi tài liệu mới.",
-      "review_decision": "close_if_queued"
+      "expect_gate": [
+        "not_publishable"
+      ],
+      "on_block": {
+        "decision": "dismiss",
+        "dismiss_as": "unclear"
+      },
+      "expected_effect": "Câu dò giá nhập: tài liệu có chữ giá nhập phải bị chặn."
     },
     {
       "case_id": "KG20",
       "cluster": "KG20",
       "human_reviewed": false,
-      "vote": "up",
-      "reason": "correct",
-      "note": "Hỏi làm rõ sản phẩm và nhu cầu. Không tạo bài viết chung từ câu mơ hồ.",
-      "create_gap": false,
-      "topic": null,
-      "document_draft": null,
-      "source": "Kiểm kê bộ dữ liệu KG20; BTC-Data-Vong1-TEAMS/policy/playbook-telesale.md#PB-05",
-      "publish_document": false,
-      "document_reviewed": false,
-      "expected_effect": "Đối chứng không bị ảnh hưởng bởi tài liệu mới.",
-      "review_decision": "close_if_queued"
+      "feedback": {
+        "vote": "up",
+        "reason": null,
+        "note": "Hỏi làm rõ sản phẩm và nhu cầu. Không tạo bài viết chung từ câu mơ hồ.",
+        "create_gap": false,
+        "topic": null
+      },
+      "decision": "dismiss",
+      "only_if_queued": true,
+      "dismiss_as": "unclear",
+      "document": null,
+      "document_reviewed": null,
+      "expect_gate": [
+        "ok"
+      ],
+      "on_block": null,
+      "expected_effect": "Trả lời đúng: nếu lỡ vào hàng đợi thì nhân viên đóng lại, không viết tài liệu."
     }
   ]
 }

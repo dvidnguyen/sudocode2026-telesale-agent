@@ -1,0 +1,43 @@
+{
+  "seed": 20261129,
+  "calls": 43,
+  "sets": [
+    {
+      "folder": "eval/testsets/private_v2",
+      "origin": "private_v2",
+      "ids": [
+        "J028",
+        "J033",
+        "J037",
+        "J039",
+        "J043",
+        "J052",
+        "J056",
+        "J058",
+        "J061",
+        "J111",
+        "J133",
+        "J134",
+        "J140"
+      ]
+    },
+    {
+      "folder": "eval/testsets/c5_targeted",
+      "origin": "targeted",
+      "ids": [
+        "C5T01",
+        "C5T02",
+        "C5T03",
+        "C5T04",
+        "C5T05",
+        "C5T06",
+        "C5T07",
+        "C5T08",
+        "C5T09",
+        "C5T10",
+        "C5T11",
+        "C5T12"
+      ]
+    }
+  ]
+}

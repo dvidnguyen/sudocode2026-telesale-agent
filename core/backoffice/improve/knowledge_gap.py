@@ -16,6 +16,9 @@ ID = re.compile(r'^[A-Za-z0-9]{1,32}$')
 REF = re.compile(r'^[a-f0-9]{64}$')
 CATEGORIES = ('knowledge_gap', 'retrieval', 'tool', 'unclear', 'handoff')
 # Back to "waiting for a person", as if never reviewed.
+# A reviewer must be a person: approvals signed by an assistant ("Huy_AI_delegated", "Claude", ...) are refused.
+AI_REVIEWER = re.compile(r'(?i)(?:^|[\W_])(?:ai|claude|codex|gpt|llm|bot|assistant)(?:$|[\W_])|delegated|ủy quyền|uỷ quyền')
+OFFICIAL_MARK = 'Đã xác nhận: thông tin hãng công bố.'
 REOPEN_SQL = ('UPDATE gaps SET approved=0, category=NULL, rationale=NULL, reviewer=NULL, answer=NULL, source=NULL '
               'WHERE id=%s')
 
@@ -25,6 +28,14 @@ def _text(value: str) -> str:
     if not value or hide(value) != value or re.search(r'(?m)^\s*##\s', value):
         raise ValueError('Text must be nonempty, redacted and contain no chunk headers')
     return value
+
+
+def person(reviewer: str) -> str:
+    """The reviewer's name, refused when it names an AI or a delegation instead of a person."""
+    reviewer = _text(reviewer)
+    if AI_REVIEWER.search(reviewer):
+        raise ValueError('Reviewer must be a person, not an AI or a delegation')
+    return reviewer
 
 
 def _id(value: str) -> str:
@@ -89,7 +100,7 @@ async def review(store, case_id, category, rationale, reviewer, answer=None, sou
         if category == 'knowledge_gap' and (blocker := publish_blocker(row['question'], answer)):
             raise ValueError(blocker)
         await conn.execute('UPDATE gaps SET category=%s,rationale=%s,reviewer=%s,answer=%s,source=%s,approved=1 WHERE id=%s',
-                           (category,_text(rationale),_text(reviewer),answer,source,case_id))
+                           (category,_text(rationale),person(reviewer),answer,source,case_id))
 
 
 async def publish(store, case_id, root: Path):

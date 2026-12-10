@@ -416,6 +416,11 @@ export type C5Candidate = {
     reason: string
     checked: string | null
     rule_title: string | null
+    next_step?: string
+    source_ref?: string | null
+    /** Why the agent missed an answer the shop data has: search missed it, agent skipped it, ... */
+    miss_cause?: "rag_missed" | "agent_ignored" | "not_searched" | "tool_data" | null
+    miss_label?: string | null
   } | null
   group?: {
     priority: "P0" | "P1" | "P2"
@@ -603,9 +608,77 @@ export type C5RoundItem = {
   } | null
 }
 
+export type C5RoundComparison = {
+  before: string
+  after: string
+  runs_per_round: number
+  harmful: boolean
+  reasons: string[]
+  /** after − before, in points, by gate metric (tsr, rqr, ccr, hr_price, guardrail, over_escalation) */
+  deltas: Record<string, number>
+  /** how far a metric may move the wrong way before it counts as worse (reflection.gate) */
+  limits: Record<string, number>
+  hr_price_max: number
+  /** measured before the knowledge base last changed: says nothing about the current one */
+  stale?: boolean
+  stale_reason?: string | null
+}
+
+export type C5StaffTurn = { customer: string; agent: string; chunks: string[] }
+
+export type C5StaffCase = {
+  case_id: string
+  title: string
+  decision: "add_doc" | "dismiss" | "specialist" | "wait_source" | null
+  action: string | null
+  vote: "up" | "down" | null
+  expected_queue_after: boolean
+  queue_before: boolean
+  queue_after: boolean
+  gate: string | null
+  gate_expected: string[] | null
+  gate_matches: boolean | null
+  published: boolean
+  expected_effect: string
+  answer_before: string
+  answer_after: string
+  changed: boolean
+  turns_before: C5StaffTurn[]
+  turns_after: C5StaffTurn[]
+}
+
+/** The newest KG20 run: a simulated staff member votes, reviews and adds documents, then the calls run again. */
+export type C5StaffRun = {
+  run: string
+  kind: "illustration"
+  runs_per_stage: number
+  summary?: {
+    /** turns of questions that got a document where the agent said it had no information */
+    added_no_info: { before: number; after: number; total: number }
+    /** questions left waiting for a source where the agent still says it has no information */
+    waiting_abstains: { before: number; after: number; total: number }
+  }
+  queue_matches: { before: number; after: number; total: number }
+  false_positive: string[]
+  missed: string[]
+  gates: { matched: number; total: number }
+  drift: boolean
+  cases: C5StaffCase[]
+}
+
+export type C5Status = {
+  feedback: { call_outcomes: number; thumbs: number; auto_eval_rounds: number }
+  loop: { documents: number; regression_cases: number }
+  review: { login_required: boolean; decisions: number; by_ai: number }
+  gap_measurement: null | Record<string, unknown>
+  staff_run?: C5StaffRun | null
+}
+
 export type C5RoundsResponse = {
   rounds: C5RoundItem[]
   ui_feedback: C5FeedbackSummary
+  comparison?: C5RoundComparison | null
+  status?: C5Status
 }
 
 export type QaTicketStatus = "open" | "triaged" | "approved" | "rejected" | "applied" | "verified"

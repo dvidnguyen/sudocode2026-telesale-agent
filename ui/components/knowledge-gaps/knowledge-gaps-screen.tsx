@@ -179,7 +179,7 @@ export function KnowledgeGapsScreen() {
               <TabsContent value="measurement" className="min-w-0">
                 <Tabs value={measurementView} onValueChange={setMeasurementView} className="min-w-0 gap-3">
                   <TabsList aria-label="Dữ liệu đánh giá" className="h-auto! max-w-full flex-wrap justify-start">
-                    <TabsTrigger value="rounds">So sánh hai vòng</TabsTrigger>
+                    <TabsTrigger value="rounds">C.5 tới đâu</TabsTrigger>
                     <TabsTrigger value="tests">Ca kiểm thử {data.tests.data?.length ?? ""}</TabsTrigger>
                   </TabsList>
                   <TabsContent value="rounds">

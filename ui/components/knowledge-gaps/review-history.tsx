@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react"
 
 import { CandidateReview } from "@/components/knowledge-gaps/candidate-review"
 import { INDEX_STATUS } from "@/components/knowledge-gaps/knowledge-ingest-progress"
-import { isAdviceIssue, questionLabel, testStatus } from "@/components/knowledge-gaps/queue-model"
+import { isAgentIssue, questionLabel, testStatus } from "@/components/knowledge-gaps/queue-model"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -160,13 +160,16 @@ export function ReviewHistory({
     return { id, candidate, test, entry, status: testStatus(test, entry) }
   }).sort((a, b) => a.status.order - b.status.order)
   const skipped = candidates.filter((candidate) => !candidate.published &&
-    (candidate.approved ? candidate.category !== "knowledge_gap" : candidate.queue_exclusion && !isAdviceIssue(candidate)))
+    (candidate.approved ? candidate.category !== "knowledge_gap" : candidate.queue_exclusion && !isAgentIssue(candidate)))
+  const agentIssues = candidates.filter((candidate) => !candidate.approved && isAgentIssue(candidate))
+  const missCount = agentIssues.filter((candidate) => candidate.why?.miss_cause === "rag_missed").length
 
   return (
     <Tabs defaultValue="added" className="min-w-0 gap-3">
       <TabsList aria-label="Loại kết quả xử lý" className="max-w-full gap-1">
         <TabsTrigger value="added">Đã bổ sung <span className="text-xs tabular-nums">{added.length}</span></TabsTrigger>
         <TabsTrigger value="skipped">Không bổ sung <span className="text-xs tabular-nums">{skipped.length}</span></TabsTrigger>
+        <TabsTrigger value="agent">Lỗi trợ lý / tìm kiếm <span className="text-xs tabular-nums">{agentIssues.length}</span></TabsTrigger>
       </TabsList>
       <TabsContent value="added">
         <div className="pane divide-y overflow-hidden">
@@ -219,6 +222,37 @@ export function ReviewHistory({
                 <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${expandedId === candidate.id ? "rotate-180" : ""}`} />
               </button>
               <div id={`c5-history-${candidate.id}`} hidden={expandedId !== candidate.id}>
+                {expandedId === candidate.id ? <CandidateReview candidate={candidate} readOnly /> : null}
+              </div>
+            </div>
+          )) : <p className="p-5 text-muted-foreground">Chưa có mục nào ở đây.</p>}
+        </div>
+      </TabsContent>
+      <TabsContent value="agent">
+        <p className="mb-2 text-sm text-muted-foreground">
+          Dữ liệu shop đã có đáp án nhưng trợ lý vẫn trả lời sai hoặc nói chưa có: sửa trợ lý hoặc tìm kiếm, không viết thêm tài liệu.
+          {missCount ? ` Tìm kiếm bỏ sót: ${missCount}.` : ""}
+        </p>
+        <div className="pane divide-y overflow-hidden">
+          {agentIssues.length ? agentIssues.map((candidate) => (
+            <div key={candidate.id}>
+              <button
+                type="button"
+                aria-expanded={expandedId === candidate.id}
+                aria-controls={`c5-agent-${candidate.id}`}
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-muted/45"
+                onClick={() => setExpandedId((id) => id === candidate.id ? null : candidate.id)}
+              >
+                <span className="min-w-0 wrap-anywhere">
+                  <span className="block font-medium">{questionLabel(candidate)}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {candidate.why?.miss_label || "Trợ lý trả lời sai"}
+                    {candidate.why?.source_ref ? ` · ${candidate.why.source_ref}` : ""}
+                  </span>
+                </span>
+                <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${expandedId === candidate.id ? "rotate-180" : ""}`} />
+              </button>
+              <div id={`c5-agent-${candidate.id}`} hidden={expandedId !== candidate.id}>
                 {expandedId === candidate.id ? <CandidateReview candidate={candidate} readOnly /> : null}
               </div>
             </div>

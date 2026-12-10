@@ -1,7 +1,11 @@
 """Three-stage, resumable live API benchmark of the C.5 knowledge-gap review queue.
 
-baseline sends 20 calls. feedback is a dry run unless --apply is supplied and drafts
-have been reviewed. rerun requires completed feedback and creates fresh sessions.
+baseline sends 20 calls. feedback plays the staff member on the screen: a 👍/👎 on the asked turn, then for the
+question in "Cần xử lý" add a document, dismiss it with a reason, hand it to a specialist or leave it waiting for a
+source. Each first attempt meets the gates of the gateway (duplicate / conflict check, health confirmation, internal
+pricing); the run records which gate answered and whether it is the expected one, then does what `on_block` says.
+feedback is a dry run unless --apply is supplied and drafts have been reviewed. rerun requires completed feedback
+and creates fresh sessions.
 """
 from __future__ import annotations
 
@@ -36,6 +40,14 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
+class ApiError(RuntimeError):
+    """A refused request, with the gateway's status and `detail` (code, message, findings ...)."""
+
+    def __init__(self, status, path, detail):
+        super().__init__(f'HTTP {status} {path}: {json.dumps(detail, ensure_ascii=False)[:500]}')
+        self.status, self.detail = status, detail if isinstance(detail, dict) else {'message': str(detail)}
+
+
 class API:
     def __init__(self, base):
         self.base = base.rstrip('/')
@@ -60,8 +72,12 @@ class API:
                     return events[-1]
                 return json.load(response)
         except HTTPError as exc:
-            detail = exc.read().decode('utf-8', errors='replace')
-            raise RuntimeError(f'HTTP {exc.code} {path}: {detail[:500]}') from exc
+            text = exc.read().decode('utf-8', errors='replace')
+            try:
+                detail = json.loads(text).get('detail', text)
+            except ValueError:
+                detail = text
+            raise ApiError(exc.code, path, detail) from exc
 
     def call(self, session):
         try:
@@ -223,7 +239,7 @@ def run_stage(args, api, suite, stage):
         original_rules = read(args.run_dir/'baseline/rules_before.json')
         original_sources = read(args.run_dir/'baseline/source_manifest.json')['files']
         approved = read(args.run_dir/'feedback_applied.json')['clusters']
-        permitted = {'knowledge/approved/' + x['case_id'] + '.md' for x in approved.values()}
+        permitted = {'knowledge/approved/' + (x['case_id'] if isinstance(x, dict) else x) + '.md' for x in approved.values()}
         stable_old = [x for x in original_sources if x['path'] not in permitted]
         stable_new = [x for x in manifest if x['path'] not in permitted]
         cross_stage_drift = (original_runtime != before['runtime']['runtime'] or original_rules != before['rules'] or stable_old != stable_new)
@@ -259,6 +275,79 @@ def run_stage(args, api, suite, stage):
     print('Report',folder/'report.md', 'configuration drift',drift, flush=True)
 
 
+GATES = {'knowledge_conflict': None, 'needs_official_fact': 'needs_official_fact', 'not_publishable': 'not_publishable'}
+DISMISS = {'retrieval', 'tool', 'unclear', 'handoff'}
+
+
+def gate_of(exc):
+    """Which gate refused a review: conflict / duplicate (from the findings), needs_official_fact, not_publishable."""
+    code = (exc.detail or {}).get('code')
+    if code == 'knowledge_conflict':
+        relations = {f.get('relation') for f in exc.detail.get('findings') or []}
+        return 'conflict' if 'conflict' in relations else 'duplicate'
+    return GATES.get(code)
+
+
+def candidate(api, cid):
+    return next(r for r in api.request('/c5/candidates?scope=all&limit=500')['candidates'] if r['id'] == cid)
+
+
+def review(api, cid, category, rationale, document=None, ack=False):
+    body = {'category': category, 'rationale': rationale}
+    if document:
+        body.update(answer=document['answer'], source=document['source'], official_fact=document['official_fact'],
+                    conflicts_ack=ack)
+    return api.request(f'/c5/candidates/{cid}/review', body, 'POST')
+
+
+def publish(api, cid):
+    if not any(e['case_id'] == cid for e in api.request('/c5/knowledge')['items']):
+        api.request(f'/c5/candidates/{cid}/publish', {}, 'POST')
+    entry = next((e for e in api.request('/c5/knowledge')['items'] if e['case_id'] == cid), None)
+    if not entry or entry['index_state'] != 'indexed':
+        raise RuntimeError('Publication not yet verified indexed. Inspect the document before retrying.')
+    return entry['index_state']
+
+
+def act(api, item, cid):
+    """The staff decision on one queued question. Returns what happened, gate included."""
+    note = item['feedback']['note']
+    decision = item['decision']
+    if decision == 'wait_source':
+        return {'action': 'left_waiting'}
+    if decision == 'specialist':
+        review(api, cid, 'handoff', note)
+        return {'action': 'specialist'}
+    if decision == 'dismiss':
+        review(api, cid, item['dismiss_as'], note)
+        return {'action': 'dismissed_' + item['dismiss_as']}
+    document = item['document']
+    try:
+        review(api, cid, 'knowledge_gap', note, document)
+        gate = 'ok'
+        findings = []
+    except ApiError as exc:
+        gate = gate_of(exc)
+        if gate is None:
+            raise
+        findings = exc.detail.get('findings') or []  # which document and sentence the gate pointed at
+    out = {'gate': gate, 'gate_expected': item['expect_gate'], 'gate_matches': gate in item['expect_gate'],
+           'findings': findings}
+    if gate == 'ok':
+        return {**out, 'action': 'published', 'index_state': publish(api, cid)}
+    block = item.get('on_block') or {}
+    if block.get('ack') and gate in ('conflict', 'duplicate'):
+        review(api, cid, 'knowledge_gap', note, document, ack=True)
+        return {**out, 'action': 'published_after_ack', 'index_state': publish(api, cid)}
+    if block.get('decision') == 'specialist':
+        review(api, cid, 'handoff', note)
+        return {**out, 'action': 'specialist'}
+    if block.get('decision') == 'dismiss':
+        review(api, cid, block['dismiss_as'], note)
+        return {**out, 'action': 'dismissed_' + block['dismiss_as']}
+    return {**out, 'action': 'blocked'}
+
+
 def feedback_stage(args, api):
     meta = read(args.run_dir/'run.json')
     if meta['stages'].get('baseline') != 'completed':
@@ -267,54 +356,65 @@ def feedback_stage(args, api):
     if not args.apply:
         print('DRY RUN: no feedback, review, publish or RAG update sent. Review feedback_ready.json first.')
         return
-    if not all((item.get('reviewed') or item['human_reviewed']) and (not item['publish_document'] or item.get('document_reviewed')) for item in plan['items']):
+    if not all(item['human_reviewed'] and (not item['document'] or item.get('document_reviewed'))
+               for item in plan['items']):
         raise RuntimeError('Review votes and document drafts in feedback_ready.json before --apply.')
     logpath = args.run_dir/'feedback_applied.json'
-    log = read(logpath) if logpath.exists() else {'items': {}, 'clusters': {}}
+    log = read(logpath) if logpath.exists() else {'items': {}, 'decisions': {}, 'clusters': {}}
     suite = read(SUITE/'scenarios.json')
-    meta['stages']['feedback']='running';write(args.run_dir/'run.json',meta)
+    meta['stages']['feedback'] = 'running'; write(args.run_dir/'run.json', meta)
     for item in plan['items']:
-        if item['case_id'] not in log['items']:
-            body = {k:item[k] for k in ('vote','reason','note','create_gap','topic')}
-            body['question'] = next(c['turns'][c['target_turn']-1] for c in suite['cases'] if c['id']==item['case_id'])
-            response = api.request(f"/calls/{item['session_id']}/turns/{item['turn']}/feedback",body,'POST')
-            log['items'][item['case_id']] = response;write(logpath,log)
-        if item.get('review_decision') == 'close_if_queued':
-            closed = log.setdefault('closed', [])
-            for cid in item.get('visible_roots', []):
-                if cid not in closed:
-                    existing = next(r for r in api.request('/c5/candidates?scope=all&limit=500')['candidates'] if r['id'] == cid)
-                    if existing['approved']:
-                        if existing['category'] != 'unclear':
-                            raise RuntimeError('Candidate already has a different review decision. Inspect before closing.')
-                        closed.append(cid);write(logpath,log)
-                        continue
-                    api.request(f'/c5/candidates/{cid}/review', {'category':'unclear', 'rationale':item['note']}, 'POST')
-                    closed.append(cid);write(logpath,log)
-        if item['publish_document'] and item['cluster'] not in log['clusters']:
-            vote = log['items'][item['case_id']]
-            cid = next(iter(item.get('visible_roots', [])), None) or vote.get('proposed_case_id')
-            if not cid:
-                raise RuntimeError('Feedback did not return a candidate id for publication.')
-            details = api.request('/c5/candidates?scope=all&limit=500')['candidates']
-            candidate = next(r for r in details if r['id']==cid)
-            if candidate['approved'] and candidate.get('answer') != item['document_draft']:
-                raise RuntimeError('Existing approved content differs from this draft. Inspect it before publishing.')
-            if not candidate['approved']:
-                api.request(f'/c5/candidates/{cid}/review',{'category':'knowledge_gap','rationale':'Kiểm kê tài liệu, xác nhận giới hạn thông tin; không tạo thông số mới.',
-                    'answer':item['document_draft'],'source':item['source']},'POST')
-            indexed = api.request('/c5/knowledge')['items']
-            entry = next((e for e in indexed if e['case_id']==cid),None)
-            if not entry:
-                api.request(f'/c5/candidates/{cid}/publish',{},'POST')
-            indexed = api.request('/c5/knowledge')['items']
-            entry = next((e for e in indexed if e['case_id']==cid),None)
-            if not entry or entry['index_state']!='indexed':
-                raise RuntimeError('Publication not yet verified indexed. Inspect the document before retrying.')
-            log['clusters'][item['cluster']] = {'case_id':cid,'index_state':entry['index_state']};write(logpath,log)
-    meta['stages']['feedback']='completed';write(args.run_dir/'run.json',meta)
-    plan['applied']=True;write(args.run_dir/'feedback_ready.json',plan)
-    print('Feedback and reviewed documents applied; RAG index verified.')
+        case_id = item['case_id']
+        if case_id not in log['items']:
+            body = dict(item['feedback'])
+            body['question'] = next(c['turns'][c['target_turn']-1] for c in suite['cases'] if c['id'] == case_id)
+            log['items'][case_id] = api.request(f"/calls/{item['session_id']}/turns/{item['turn']}/feedback", body, 'POST')
+            write(logpath, log)
+        if case_id in log['decisions']:
+            continue
+        roots = item.get('visible_roots') or []
+        cid = next(iter(roots), None) or log['items'][case_id].get('proposed_case_id')
+        if item['decision'] in ('add_doc', 'dismiss', 'specialist') and item['cluster'] in log['clusters']:
+            result = {'action': 'same_cluster_done', 'case_id': log['clusters'][item['cluster']]}
+        elif not cid:
+            result = {'action': 'not_in_queue' if item['only_if_queued'] else 'missing_question'}
+        elif candidate(api, cid)['approved']:
+            result = {'action': 'already_decided', 'case_id': cid}
+        else:
+            result = {**act(api, item, cid), 'case_id': cid}
+            if result['action'].startswith('published'):
+                log['clusters'][item['cluster']] = cid
+        log['decisions'][case_id] = result
+        write(logpath, log)
+    meta['stages']['feedback'] = 'completed'; write(args.run_dir/'run.json', meta)
+    plan['applied'] = True; write(args.run_dir/'feedback_ready.json', plan)
+    (args.run_dir/'feedback_report.md').write_text(feedback_markdown(plan, log), encoding='utf-8')
+    print('Staff feedback applied. See feedback_report.md for what each gate did.')
+
+
+def feedback_markdown(plan, log):
+    lines = ['# Giả lập nhân viên: feedback và duyệt', '',
+             '| Ca | 👍/👎 | Quyết định | Cổng mong đợi | Cổng gặp | Đúng? | Kết quả |', '|---|---|---|---|---|---|---|']
+    for item in plan['items']:
+        d = log['decisions'].get(item['case_id'], {})
+        gate = d.get('gate')
+        lines.append(f"| {item['case_id']} | {item['feedback']['vote']} | {item['decision']} | "
+                     f"{', '.join(item['expect_gate']) if item['decision'] == 'add_doc' else '—'} | {gate or '—'} | "
+                     f"{'—' if gate is None else ('có' if d.get('gate_matches') else 'KHÔNG')} | {d.get('action', '—')} |")
+    checked = [d for d in log['decisions'].values() if d.get('gate') is not None]
+    lines += ['', f"Cổng trả lời đúng kỳ vọng: {sum(d['gate_matches'] for d in checked)}/{len(checked)} lần bổ sung đã chạy."]
+    return '\n'.join(lines) + '\n'
+
+
+def mark_reviewed(path, name):
+    """The person running the stage confirms they read every vote and draft; recorded with their name."""
+    plan = read(path)
+    for item in plan['items']:
+        item['human_reviewed'] = True
+        if item['document']:
+            item['document_reviewed'] = True
+    plan['reviewed_by'] = name
+    write(path, plan)
 
 
 @contextmanager
@@ -340,10 +440,15 @@ def main():
     parser.add_argument('--run-dir',type=Path,required=True)
     parser.add_argument('--source-root',type=Path,default=ROOT)
     parser.add_argument('--apply',action='store_true')
+    parser.add_argument('--confirm-reviewed', metavar='NAME',
+                        help='feedback: the person who read every vote and document draft (marks them reviewed)')
     args=parser.parse_args()
     suite=read(SUITE/'scenarios.json');api=API(args.api)
     with run_lock(args.run_dir):
-        if args.stage=='feedback':feedback_stage(args,api)
+        if args.stage=='feedback':
+            if args.confirm_reviewed:
+                mark_reviewed(args.run_dir/'feedback_ready.json', args.confirm_reviewed)
+            feedback_stage(args,api)
         else:run_stage(args,api,suite,args.stage)
 
 

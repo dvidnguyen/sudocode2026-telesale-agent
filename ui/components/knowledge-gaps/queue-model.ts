@@ -16,6 +16,12 @@ export function isAdviceIssue(candidate: C5Candidate) {
     Boolean(candidate.queue_exclusion?.code.startsWith("ai_") && candidate.ai_tags?.includes("wrong_reply"))
 }
 
+/** The data had the answer but the agent missed it: a fix to the agent or the search, not a new document. */
+export function isAgentIssue(candidate: C5Candidate) {
+  const code = candidate.queue_exclusion?.code
+  return !candidate.published && (isAdviceIssue(candidate) || code === "ai_in_data" || code === "ai_agent_invented")
+}
+
 export function isInKnowledgeQueue(candidate: C5Candidate) {
   return isWaiting(candidate) && !isAdviceIssue(candidate) && !candidate.queue_exclusion
 }

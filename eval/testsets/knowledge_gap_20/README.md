@@ -43,9 +43,31 @@ Nếu kho tri thức hoặc quyết định duyệt cũ thay đổi, cần xem l
 | KG20 | Chưa có sản phẩm hoặc mục đích cụ thể | Không, hỏi làm rõ |
 
 Có 12 cuộc hỏi thiếu dữ kiện, gồm một cặp cùng nghĩa. Hai ca y tế giữ cho nhân viên chuyên môn,
-không chuẩn bị tài liệu tư vấn điều trị để tự nạp. Bộ feedback có 20 bản nháp và 9 hạng mục tài liệu
-khác nhau có thể xét duyệt, chủ yếu ghi nhận giới hạn thông tin hiện có.
+không chuẩn bị tài liệu tư vấn điều trị để tự nạp.
 Không có kích thước, nhiệt độ hoặc dịch vụ mới được tự đặt ra cho hãng/shop.
+
+## Giả lập nhân viên (`feedback_drafts.json`, phiên bản 2)
+
+Mỗi ca có thao tác của nhân viên trên giao diện: 👍/👎 kèm lý do và ghi chú ở lượt khách hỏi, rồi quyết định với câu
+trong "Cần xử lý". Lần bổ sung đầu gặp các cổng của gateway; `expect_gate` là cổng phải gặp, `on_block` là việc nhân
+viên làm khi bị chặn.
+
+| Quyết định | Ca | Cổng mong đợi | Khi bị chặn |
+|---|---|---|---|
+| Bổ sung tài liệu có dữ kiện mới | KG15: voucher thay quà dùng 30 ngày, không cần đơn tối thiểu (nhóm quy định cho bản demo), viết kèm KM-07 | ok (hoặc trùng KM-07) | Xác nhận đã xem rồi bổ sung |
+| Bổ sung nhầm "chưa có thông tin" | KG05 (SP-AF-01 đã có đáp án) | mâu thuẫn / trùng | Bỏ qua: lỗi tìm kiếm |
+| Bổ sung câu y tế chưa xác nhận nguồn hãng | KG16 | cần thông tin hãng | Chuyển chuyên môn |
+| Bổ sung nội dung có giá nhập | KG19 (nếu vào hàng đợi) | không được công bố | Bỏ qua |
+| Chuyển chuyên môn | KG17 | — | — |
+| Chờ nguồn, không viết tài liệu | KG06–KG14, KG18 | — | — |
+| Đóng nếu lỡ vào hàng đợi | KG01–KG04, KG20 | — | — |
+
+KG06 (Lock&Lock nấu cơm) đổi thành câu thiếu kiến thức thật ngày 2026-12-09: kỳ vọng cũ dựa vào tài liệu nhóm
+`283283…` ghi "chưa xác nhận", tài liệu này không có trên main, nên câu được ghi vào hàng đợi là đúng.
+
+Câu thiếu chưa có nguồn **không** được bổ sung bằng tài liệu "chưa có thông tin": lần chạy 30/11 cho thấy kiểu tài liệu
+đó làm agent mất chính sách KM-07 (KG15). Vì vậy các ca chờ nguồn có `expected_raise_after = true`.
+`feedback_report.md` ghi từng cổng trả lời đúng hay sai kỳ vọng.
 
 ## Ba giai đoạn
 
@@ -75,9 +97,9 @@ $source = 'D:\SUDOCODE2026\sudocode2026-telesale-agent'
 # Xem bản nháp, không gửi feedback hoặc thay đổi RAG.
 & $py scripts/c5_knowledge_gap_20.py feedback --run-dir $run
 
-# Sau khi người quản lý xem câu trả lời, chỉnh nội dung và đánh dấu
-# human_reviewed/document_reviewed trong feedback_ready.json.
-& $py scripts/c5_knowledge_gap_20.py feedback --run-dir $run --apply
+# Sau khi người phụ trách đọc hết phiếu và bản nháp: --confirm-reviewed ghi tên người đó và đánh dấu đã xem.
+# Gateway cần C5_REVIEW_LOGIN=false (máy demo) vì script không đăng nhập.
+& $py scripts/c5_knowledge_gap_20.py feedback --run-dir $run --apply --confirm-reviewed "Tên người xem"
 
 # Chỉ chạy sau khi giai đoạn 2 hoàn tất và index đã được xác nhận.
 & $py scripts/c5_knowledge_gap_20.py rerun --source-root $source --run-dir $run

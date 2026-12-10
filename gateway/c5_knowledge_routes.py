@@ -14,15 +14,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from core.backoffice.improve.knowledge_check import check_knowledge
-from core.backoffice.improve.knowledge_gap import REOPEN_SQL, _text, lock_case, review
+from core.backoffice.improve.knowledge_gap import OFFICIAL_MARK, REOPEN_SQL, _text, lock_case, review
 from core.backoffice.improve.store import mutation_lock
-from core.backoffice.improve.triage import needs_official_fact, publish_blocker
+from core.backoffice.improve.triage import needs_official_fact
 from core.knowledge.sparse_colbert.config import COLLECTION_NAME
 from core.knowledge.sparse_colbert.impl.ingest import parse_markdown
 from core.knowledge.sparse_colbert.index_status import indexed_texts
-from gateway.c5_routes import (SAFE_ID, _approved_ids, _gap_verdicts, _gateway_regression_turn, _judge_model, candidate_context,
-                               _regression_cases, _root, _store, publish_candidate, refresh_search_index)
-from gateway.deps import optional_user, supervisor_or_open
+from gateway.c5_routes import (SAFE_ID, _approved_ids, _gateway_regression_turn, _judge_model, candidate_context,
+                               _regression_cases, _root, _store, ensure_consistent, ensure_publishable, publish_candidate,
+                               refresh_search_index, reviewer_name)
+from gateway.deps import c5_reviewer, optional_user, supervisor_or_open
 from gateway.knowledge_replay import replay_context
 
 log = logging.getLogger(__name__)
@@ -34,6 +35,7 @@ class AnswerBody(BaseModel):
     answer: str = Field(min_length=2, max_length=4000)
     source: str = Field(min_length=3, max_length=300)  # who or which document confirms the answer
     official_fact: bool = False  # health questions: "this is the maker's published fact, not advice"
+    conflicts_ack: bool = False  # saw the duplicate / conflict warning, adds it anyway
 
 
 def _one_line(text: str) -> str:
@@ -54,16 +56,11 @@ def _check_id(case_id: str) -> None:
         raise HTTPException(400, {"code": "invalid_value", "message": "case_id không hợp lệ"})
 
 
-async def _allow(request: Request, case_id: str, answer: str, official_fact: bool) -> None:
-    async with _store(request).connection() as conn:
-        row = await (await conn.execute("SELECT question FROM gaps WHERE id=%s", (case_id,))).fetchone()
-    question = row["question"] if row else None
-    if blocker := publish_blocker(question, answer):
-        raise HTTPException(400, {"code": "not_publishable", "message": blocker})
-    tags = ((await _gap_verdicts(request.app)).get(case_id) or {}).get("tags")
-    if not official_fact and needs_official_fact(question, tags):
-        raise HTTPException(400, {"code": "needs_official_fact",
-                                  "message": "Câu y tế: hãy xác nhận đây là thông tin hãng công bố, không phải lời tư vấn."})
+_allow = ensure_publishable
+
+
+def _rationale(official_fact: bool) -> str:
+    return f"{RATIONALE} {OFFICIAL_MARK}" if official_fact else RATIONALE
 
 
 async def _row(store, case_id: str) -> dict | None:
@@ -130,8 +127,8 @@ async def list_knowledge(request: Request) -> dict:
     return {"items": items, "collection": COLLECTION_NAME}
 
 
-@router.post("/{case_id}", dependencies=[Depends(supervisor_or_open)])
-async def teach(case_id: str, body: AnswerBody, request: Request, user=Depends(optional_user)) -> dict:
+@router.post("/{case_id}")
+async def teach(case_id: str, body: AnswerBody, request: Request, user=Depends(c5_reviewer)) -> dict:
     """Review as a knowledge gap and publish in one step. Calling it again after a failed publish finishes the job."""
     _check_id(case_id)
     store = _store(request)
@@ -139,17 +136,18 @@ async def teach(case_id: str, body: AnswerBody, request: Request, user=Depends(o
     row = await _row(store, case_id)
     if row is None:
         raise HTTPException(404, {"code": "not_found", "message": "Không tìm thấy câu hỏi."})
-    await _allow(request, case_id, answer, body.official_fact)
+    question = await _allow(request, case_id, answer, body.official_fact)
+    await ensure_consistent(request, case_id, question, answer, body.conflicts_ack)
     try:
         if not row["approved"]:
-            reviewer = getattr(user, "display_name", None) or "supervisor"
-            await review(store, case_id, "knowledge_gap", RATIONALE, reviewer, answer, source)
+            await review(store, case_id, "knowledge_gap", _rationale(body.official_fact), reviewer_name(user), answer,
+                         source)
         elif row["category"] == "knowledge_gap" and case_id not in _approved_ids(_root(request)):
             async with store.connection() as conn, conn.transaction():
                 await mutation_lock(conn, store.schema)
                 await lock_case(conn, case_id)
-                await conn.execute("UPDATE gaps SET answer=%s, source=%s WHERE id=%s",
-                                   (answer, source, case_id))
+                await conn.execute("UPDATE gaps SET answer=%s, source=%s, rationale=%s WHERE id=%s",
+                                   (answer, source, _rationale(body.official_fact), case_id))
         else:
             raise HTTPException(409, {"code": "conflict", "message": "Câu này đã được xử lý rồi."})
     except ValueError as exc:
@@ -238,20 +236,22 @@ async def _published_case(request: Request, case_id: str):
     return store, doc
 
 
-@router.put("/{case_id}", dependencies=[Depends(supervisor_or_open)])
+@router.put("/{case_id}", dependencies=[Depends(c5_reviewer)])
 async def update_knowledge(case_id: str, body: AnswerBody, request: Request) -> dict:
     store, doc = await _published_case(request, case_id)
     answer, source = _clean(body.answer), _clean(_one_line(body.source))
-    await _allow(request, case_id, answer, body.official_fact)
+    question = await _allow(request, case_id, answer, body.official_fact)
+    await ensure_consistent(request, case_id, question, answer, body.conflicts_ack, editing=True)
     async with store.connection() as conn, conn.transaction():
         await mutation_lock(conn, store.schema)
-        await conn.execute("UPDATE gaps SET answer=%s, source=%s WHERE id=%s", (answer, source, case_id))
+        await conn.execute("UPDATE gaps SET answer=%s, source=%s, rationale=%s WHERE id=%s",
+                           (answer, source, _rationale(body.official_fact), case_id))
         doc.write_text(f"Nguồn: {source}\n\n## [TEAMGAP-{case_id}] Câu hỏi đã duyệt\n{answer}\n", encoding="utf-8")
     refreshed = await refresh_search_index(request)
     return {**refreshed, **await _destination(_root(request), case_id)}
 
 
-@router.delete("/{case_id}", dependencies=[Depends(supervisor_or_open)])
+@router.delete("/{case_id}", dependencies=[Depends(c5_reviewer)])
 async def remove_knowledge(case_id: str, request: Request) -> dict:
     """Take the document out of the knowledge base; the question is waiting for an answer again."""
     store, doc = await _published_case(request, case_id)

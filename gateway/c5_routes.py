@@ -23,15 +23,19 @@ from config.env import optional_env
 from core.backoffice.improve import C5Pipeline, CallIdentity
 from core.backoffice.improve.answer_regression import adjudicate, record_observation, run_case, write_new
 from core.backoffice.improve.gap_groups import REMOVED, group_queue, same_turn_reports
-from core.backoffice.improve.gap_judge import VERDICTS, review_call, shop_knowledge
-from core.backoffice.improve.raise_rules import NEXT_STEPS, edit_rules, explain, load_rules, recorded_topic, validate_topic, write_rules
-from core.backoffice.improve.knowledge_gap import CATEGORIES, REOPEN_SQL, _text, lock_case, publish, review
+from core.backoffice.improve.gap_judge import VERDICTS, catalog_refs, review_call, shop_knowledge
+from core.backoffice.improve.raise_rules import (NEXT_STEPS, edit_rules, explain, load_rules, miss_cause, recorded_topic,
+                                                 validate_topic, write_rules)
+from core.backoffice.improve.knowledge_conflict import check_conflicts, conflict_message
+from core.backoffice.improve.reflection import HR_PRICE_MAX, LIMITS, MIN_LOST, gate, metrics_of
+from core.backoffice.improve.knowledge_gap import AI_REVIEWER, CATEGORIES, OFFICIAL_MARK, REOPEN_SQL, _text, lock_case, publish, review
 from core.backoffice.improve.store import Store, lock_gap_id, mutation_lock
 from core.knowledge.chunk_meta.chunks import load_chunks
 from core.agent.pii import hide
 from core.knowledge.sparse_colbert.impl.ingest import ingest_chunks, parse_markdown
-from core.backoffice.improve.triage import CODE_RULES, RULE_CODES, needs_official_fact, queue_exclusions, suggest_gap
-from gateway.deps import auth_required, optional_user, supervisor_or_open
+from core.backoffice.improve.triage import (CODE_RULES, RULE_CODES, needs_official_fact, publish_blocker, queue_exclusions,
+                                            suggest_gap)
+from gateway.deps import auth_required, c5_review_login, c5_reviewer, optional_user, supervisor_or_open
 from gateway.trace_helpers import find_eval_context, format_ui_turns, sanitize_brief
 
 log = logging.getLogger(__name__)
@@ -259,6 +263,8 @@ class ReviewBody(BaseModel):
     rationale: str = Field(min_length=1, max_length=1000)
     answer: str | None = Field(None, max_length=4000)
     source: str | None = Field(None, max_length=500)
+    official_fact: bool = False  # health questions: "this is the maker's published fact, not advice"
+    conflicts_ack: bool = False  # the reviewer saw the duplicate / conflict warning and adds it anyway
 
 
 class RegressionReviewBody(BaseModel):
@@ -598,7 +604,7 @@ async def scan_call_api(session_id: str, request: Request) -> dict:
     return {"judged": judged, "added": added}
 
 
-@router.post("/candidates/{case_id}/reopen", dependencies=[Depends(supervisor_or_open)])
+@router.post("/candidates/{case_id}/reopen", dependencies=[Depends(c5_reviewer)])
 async def reopen_candidate(case_id: str, request: Request) -> dict:
     """Take back a "no document needed" decision, so the question is waiting again."""
     if not SAFE_ID.fullmatch(case_id):
@@ -837,6 +843,19 @@ async def list_candidates(
         }
         return next(iter(staff_topics)) if len(staff_topics) == 1 else None
 
+    calls_in_memory = getattr(request.app.state, "calls", None) or {}
+    refs = catalog_refs() if any((v or {}).get("verdict") == "in_data" for v in verdicts.values()) else set()
+
+    def cause_of(cid: str, session: str | None) -> str | None:
+        """Only for `in_data`: did the search miss the cited chunk, or did the agent skip it (`miss_cause`)."""
+        v = verdicts.get(cid) or {}
+        if v.get("verdict") != "in_data":
+            return None
+        turns = (calls_in_memory.get(session) or {}).get("turns") or []
+        asked = min((o["turn"] for o in occ_by_id.get(cid, []) if o["turn"] is not None), default=None)
+        record = next((t for t in turns if t.get("turn") == asked), None)
+        return miss_cause(v.get("source_ref"), (record or {}).get("retrieval"), refs, turn_known=record is not None)
+
     needle = q.strip().casefold()
     items = []
     for r in rows:
@@ -890,7 +909,8 @@ async def list_candidates(
                 "ai_tags": (verdicts.get(cid) or {}).get("tags") or [],
                 "ai_rule": (verdicts.get(cid) or {}).get("rule"),
                 "why": explain(verdicts[cid], rules,
-                               recurred=bool((groups.get(cid) or {}).get("recurrence_of")))
+                               recurred=bool((groups.get(cid) or {}).get("recurrence_of")),
+                               cause=cause_of(cid, r["session"]))
                 if cid in verdicts else None,
                 "group": group_of(cid),
                 "call_outcome": outcomes.get(cid),
@@ -1027,23 +1047,72 @@ async def propose_gap(body: ProposeBody, request: Request) -> dict:
     return await propose_ui_gap(store, session_id=body.session_id, question=body.question, turn=body.turn, topic=body.topic)
 
 
-@router.post("/candidates/{case_id}/review", dependencies=[Depends(supervisor_or_open)])
+async def ensure_publishable(request: Request, case_id: str, answer: str, official_fact: bool) -> str | None:
+    """Checks every path into the knowledge base runs: no internal pricing, and a health question only as the maker's
+    published fact, confirmed by the reviewer."""
+    async with _store(request).connection() as conn:
+        row = await (await conn.execute("SELECT question FROM gaps WHERE id=%s", (case_id,))).fetchone()
+    question = row["question"] if row else None
+    if blocker := publish_blocker(question, answer):
+        raise HTTPException(400, {"code": "not_publishable", "message": blocker})
+    tags = ((await _gap_verdicts(request.app)).get(case_id) or {}).get("tags")
+    if not official_fact and needs_official_fact(question, tags):
+        raise HTTPException(400, {"code": "needs_official_fact",
+                                  "message": "Câu y tế: hãy xác nhận đây là thông tin hãng công bố, không phải lời tư vấn."})
+    return question
+
+
+def conflict_check_enabled() -> bool:
+    return optional_env("C5_CONFLICT_CHECK", "true").lower() == "true"
+
+
+async def ensure_consistent(request: Request, case_id: str, question: str | None, answer: str, acknowledged: bool,
+                            *, editing: bool = False) -> dict | None:
+    """One model call: refuse (409 `knowledge_conflict`) a new answer that repeats or contradicts a shop document,
+    until the reviewer confirms having seen it. A model that cannot answer never blocks the reviewer."""
+    if acknowledged or not conflict_check_enabled() or not question:
+        return None
+    model = getattr(request.app.state, "conflict_model", None) or _judge_model(request.app)[0]
+    try:
+        result = await check_conflicts(model, question, answer, list(load_chunks.__wrapped__()),
+                                       skip=f"TEAMGAP-{case_id}" if editing else None)
+    except Exception as exc:
+        log.warning("C5 conflict check failed: %s", type(exc).__name__)
+        return None
+    if result["status"] in ("conflict", "duplicate"):
+        raise HTTPException(409, {"code": "knowledge_conflict", "message": conflict_message(result),
+                                  "findings": result["findings"]})
+    return result
+
+
+def reviewer_name(user: Any) -> str:
+    """The logged-in reviewer; "supervisor" only when C.5 approvals are open (`C5_REVIEW_LOGIN=false`)."""
+    return getattr(user, "display_name", None) or "supervisor"
+
+
+@router.post("/candidates/{case_id}/review")
 async def review_candidate(
     case_id: str,
     body: ReviewBody,
     request: Request,
-    user=Depends(optional_user),
+    user=Depends(c5_reviewer),
 ) -> dict:
     if not SAFE_ID.fullmatch(case_id):
         raise HTTPException(400, {"code": "invalid_value", "message": "case_id không hợp lệ"})
     store = _store(request)
-    reviewer = getattr(user, "display_name", None) or "supervisor"
+    reviewer = reviewer_name(user)
+    rationale = body.rationale
+    if body.category == "knowledge_gap":
+        question = await ensure_publishable(request, case_id, body.answer or "", body.official_fact)
+        await ensure_consistent(request, case_id, question, body.answer or "", body.conflicts_ack)
+        if body.official_fact:
+            rationale = f"{rationale} {OFFICIAL_MARK}"
     try:
         await review(
             store,
             case_id,
             body.category,
-            body.rationale,
+            rationale,
             reviewer,
             body.answer,
             body.source,
@@ -1076,12 +1145,17 @@ def _hot_reindex_qdrant(retriever: Any) -> dict | None:
     return {"collection": res["collection"], "points": res["points"]}
 
 
-@router.post("/candidates/{case_id}/publish", dependencies=[Depends(supervisor_or_open)])
+@router.post("/candidates/{case_id}/publish", dependencies=[Depends(c5_reviewer)])
 async def publish_candidate(case_id: str, request: Request) -> dict:
     if not SAFE_ID.fullmatch(case_id):
         raise HTTPException(400, {"code": "invalid_value", "message": "case_id không hợp lệ"})
     store = _store(request)
     root = _root(request)
+    async with store.connection() as conn:
+        row = await (await conn.execute("SELECT question, answer, rationale FROM gaps WHERE id=%s", (case_id,))).fetchone()
+    if row is not None and row["answer"]:
+        # Reviewed elsewhere (CLI, older screen): the same gate as the review, the health confirmation read back.
+        await ensure_publishable(request, case_id, row["answer"], OFFICIAL_MARK in (row["rationale"] or ""))
     try:
         doc_path, case_path = await publish(store, case_id, root)
     except FileExistsError as exc:
@@ -1294,18 +1368,18 @@ async def run_regression_api(case_id: str, request: Request) -> dict:
     return {**result, "observation_sha256": sha, "path": str(obs_path.relative_to(root))}
 
 
-@router.post("/regressions/{case_id}/review", dependencies=[Depends(supervisor_or_open)])
+@router.post("/regressions/{case_id}/review")
 async def review_regression_api(
     case_id: str,
     body: RegressionReviewBody,
     request: Request,
-    user=Depends(optional_user),
+    user=Depends(c5_reviewer),
 ) -> dict:
     if not SAFE_ID.fullmatch(case_id):
         raise HTTPException(400, {"code": "invalid_value", "message": "case_id không hợp lệ"})
     store = _store(request)
     root = _root(request)
-    reviewer = getattr(user, "display_name", None) or "supervisor"
+    reviewer = reviewer_name(user)
 
     obs_data = None
     for folder in (root / "eval" / "runs").glob("*/answer_regression"):
@@ -1418,4 +1492,140 @@ async def list_rounds(request: Request) -> dict:
             )
     ui_store = getattr(request.app.state, "ui_store", None)
     ui_feedback = await ui_store.feedback_summary() if ui_store is not None else {"up": 0, "down": 0, "total": 0, "down_by_reason": {}}
-    return {"rounds": rounds, "ui_feedback": ui_feedback}
+    comparison = _round_comparison(runs_dir)
+    if comparison is not None:
+        comparison.update(_stale_against_knowledge(root, runs_dir / comparison["after"]))
+    return {"rounds": rounds, "ui_feedback": ui_feedback, "comparison": comparison,
+            "status": await _c5_status(request, rounds, ui_feedback)}
+
+
+def _stale_against_knowledge(root: Path, after_dir: Path) -> dict:
+    """A round pair measured before the knowledge base last changed says nothing about the current one."""
+    try:
+        measured = (after_dir / "report.json").stat().st_mtime
+    except OSError:
+        return {"stale": True, "stale_reason": "Không đọc được báo cáo vòng 1."}
+    newer = [f.stem for f in (root / "knowledge" / "approved").glob("*.md") if f.stat().st_mtime > measured]
+    if newer:
+        return {"stale": True, "stale_reason": f"Kho tri thức đã đổi sau lần đo này: {len(newer)} tài liệu có ngày sửa muộn hơn."}
+    return {"stale": False, "stale_reason": None}
+
+
+# The agent saying it does not know (`core.agent.observe.ABSTAIN_RX` plus the other ways it says so in these calls).
+SAYS_NO_INFO = re.compile(r"chưa có thông tin|không có thông tin|chưa có trong tài liệu|chưa nắm|chưa rõ|chưa biết|"
+                          r"không chắc|chưa thể xác nhận|chưa dám", re.I)
+
+
+def _staff_run(runs_dir: Path) -> dict | None:
+    """The newest KG20 run with all three stages (`scripts/c5_knowledge_gap_20.py`): queue before / after, what the
+    simulated staff decided, which gate answered, and the answers of the questions that got a document."""
+    runs = sorted((d for d in (runs_dir / "knowledge-gap-20").glob("*")
+                   if (d / "rerun" / "report.json").exists() and (d / "baseline" / "report.json").exists()),
+                  reverse=True) if (runs_dir / "knowledge-gap-20").exists() else []
+    if not runs:
+        return None
+    run = runs[0]
+    try:
+        before, after = (json.loads((run / s / "report.json").read_text(encoding="utf-8")) for s in ("baseline", "rerun"))
+        applied = json.loads((run / "feedback_applied.json").read_text(encoding="utf-8"))
+        plan = json.loads((run / "feedback_ready.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    decisions = applied.get("decisions") or {}
+    planned = {i["case_id"]: i for i in plan.get("items") or []}
+
+    def turns(stage: str, case_id: str) -> list[dict]:
+        try:
+            data = json.loads((run / stage / f"{case_id}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        return [{"customer": t.get("customer_text") or "", "agent": t.get("agent_text") or "",
+                 "chunks": (t.get("retrieval") or {}).get("chunk_ids") or []} for t in data.get("turns") or []]
+
+    cases = []
+    for a, b in zip(before["calls"], after["calls"]):
+        cid = a["case_id"]
+        d = decisions.get(cid) or {}
+        item = planned.get(cid) or {}
+        published = str(d.get("action", "")).startswith("published")
+        cases.append({
+            "case_id": cid, "title": a["title"], "decision": item.get("decision"), "action": d.get("action"),
+            "vote": (item.get("feedback") or {}).get("vote"),
+            "expected_queue_after": b["expected_raise"], "queue_before": a["observed_in_queue"],
+            "queue_after": b["observed_in_queue"], "gate": d.get("gate"), "gate_expected": d.get("gate_expected"),
+            "gate_matches": d.get("gate_matches"), "published": published,
+            "expected_effect": item.get("expected_effect") or "",
+            "answer_before": a["answer"], "answer_after": b["answer"],
+            "changed": " ".join(a["answer"].split()) != " ".join(b["answer"].split()),
+            "turns_before": turns("baseline", cid) if published else [],
+            "turns_after": turns("rerun", cid) if published else [],
+        })
+    gated = [c for c in cases if c["gate"] is not None]
+    added_before = [t["agent"] for c in cases if c["published"] for t in c["turns_before"]]
+    added_after = [t["agent"] for c in cases if c["published"] for t in c["turns_after"]]
+    waiting = [c for c in cases if c["decision"] == "wait_source"]
+    summary = {
+        # turns of questions that got a document where the agent said it had no information
+        "added_no_info": {"before": sum(bool(SAYS_NO_INFO.search(a)) for a in added_before),
+                          "after": sum(bool(SAYS_NO_INFO.search(a)) for a in added_after), "total": len(added_after)},
+        # questions left waiting for a source where the agent still says it has no information (does not make it up)
+        "waiting_abstains": {"before": sum(bool(SAYS_NO_INFO.search(c["answer_before"])) for c in waiting),
+                             "after": sum(bool(SAYS_NO_INFO.search(c["answer_after"])) for c in waiting),
+                             "total": len(waiting)},
+    }
+    return {"run": run.name, "kind": "illustration", "runs_per_stage": 1, "summary": summary,
+            "queue_matches": {"before": before["detection_matches"], "after": after["detection_matches"], "total": len(cases)},
+            "false_positive": after["false_positive_calls"], "missed": after["missed_gap_calls"],
+            "gates": {"matched": sum(1 for c in gated if c["gate_matches"]), "total": len(gated)},
+            "drift": bool(before.get("configuration_drift") or after.get("configuration_drift")),
+            "cases": cases}
+
+
+def _round_comparison(runs_dir: Path) -> dict | None:
+    """The newest round 0 / round 1 pair of one batch, judged by the rollback gate (`reflection.gate`): a change is
+    called worse only past the gate's limit, which on a small set is about two scenarios."""
+    pairs = sorted((p for p in runs_dir.glob("*-round0/report.json") if (p.parent.parent /
+                   p.parent.name.replace("-round0", "-round1") / "report.json").exists()), reverse=True)         if runs_dir.exists() else []
+    if not pairs:
+        return None
+    before_file = pairs[0]
+    after_file = before_file.parent.parent / before_file.parent.name.replace("-round0", "-round1") / "report.json"
+    try:
+        before, after = (metrics_of(json.loads(f.read_text(encoding="utf-8"))) for f in (before_file, after_file))
+    except (OSError, ValueError):
+        return None
+    verdict = gate(before, after)
+    limits = {name: (max(limit, 100 * MIN_LOST / after["n"] - 0.01) if name == "tsr" and after.get("n") else limit)
+              for name, (_, limit) in LIMITS.items()}
+    return {"before": before_file.parent.name, "after": after_file.parent.name, "runs_per_round": 1,
+            "harmful": verdict["harmful"], "reasons": verdict["reasons"], "deltas": verdict["deltas"],
+            "limits": {k: round(v, 1) for k, v in limits.items()}, "hr_price_max": HR_PRICE_MAX}
+
+
+async def _c5_status(request: Request, rounds: list[dict], ui_feedback: dict) -> dict:
+    """Where C.5 stands against the brief: feedback sources, the loop, human approval, proof by numbers."""
+    root = _root(request)
+    calls = getattr(request.app.state, "calls", None) or {}
+    outcomes = sum(1 for info in calls.values() if ((info or {}).get("result") or {}).get("outcome"))
+    reviewers: list[str] = []
+    current = _approved_ids(root)  # reviews of documents taken out since no longer count
+    for f in (root / "eval" / "runs").glob("*/answer_regression/*rev*.json"):
+        try:
+            review = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if str(review.get("case_id") or f.name.split(".")[0]) in current:
+            reviewers.append(str(review.get("reviewer") or ""))
+    async with _store(request).connection() as conn:
+        rows = await (await conn.execute("SELECT reviewer FROM gaps WHERE approved=1 AND reviewer IS NOT NULL")).fetchall()
+    reviewers += [str(r["reviewer"]) for r in rows]
+    return {
+        "feedback": {"call_outcomes": outcomes, "thumbs": ui_feedback.get("total", 0),
+                     "auto_eval_rounds": sum(1 for r in rounds if r.get("feedback"))},
+        "loop": {"documents": len(_approved_ids(root)), "regression_cases": len(_regression_cases(root))},
+        "review": {"login_required": auth_required() or c5_review_login(), "decisions": len(reviewers),
+                   "by_ai": sum(1 for name in reviewers if AI_REVIEWER.search(name))},
+        # Answer-level C.5 measurement (`eval/runners/c5_round.py`) is not built yet: nothing to show.
+        "gap_measurement": None,
+        "staff_run": _staff_run(root / "eval" / "runs"),
+    }

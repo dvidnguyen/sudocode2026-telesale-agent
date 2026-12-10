@@ -259,3 +259,63 @@ def test_replay_uses_the_recorded_question_and_only_its_prior_dialogue(c5_client
     assert client.get('/c5/knowledge/1/comparison').json()['replay'] is None
     assert client.post('/c5/knowledge/1/test').status_code == 409
     assert len(captured) == 1
+
+
+def _seed_gap(client, app, cid: str, question: str) -> None:
+    async def seed() -> None:
+        async with app.state.c5_store.connection() as conn, conn.transaction():
+            await conn.execute("INSERT INTO gaps (id, scenario_ref, session_ref, question) VALUES (%s, %s, %s, %s)",
+                               (cid, "a" * 64, "b" * 64, question))
+
+    client.portal.call(seed) if hasattr(client, "portal") else asyncio.run(seed())
+
+
+def test_the_candidate_review_path_has_the_same_health_gate(c5_client):  # noqa: F811
+    client, app, root = c5_client
+    cid = "UIGAPhealth000000000000000002"
+    _seed_gap(client, app, cid, "Chị bị hen suyễn dùng máy lọc được không?")
+    body = {"category": "knowledge_gap", "rationale": "Thiếu", "answer": "Máy dùng màng lọc HEPA H13.",
+            "source": "Tài liệu hãng"}
+    refused = client.post(f"/c5/candidates/{cid}/review", json=body)
+    assert refused.status_code == 400 and refused.json()["detail"]["code"] == "needs_official_fact", refused.text
+    assert client.post(f"/c5/candidates/{cid}/review", json={**body, "official_fact": True}).status_code == 200
+    assert client.post(f"/c5/candidates/{cid}/publish").status_code == 200  # the confirmation was recorded
+    assert (root / "knowledge" / "approved" / f"{cid}.md").exists()
+
+
+def test_approvals_need_a_logged_in_supervisor_by_default(c5_client, monkeypatch):  # noqa: F811
+    client, app, _ = c5_client
+    monkeypatch.setenv("C5_REVIEW_LOGIN", "true")
+    cid = "UIGAPlogin0000000000000000001"
+    _seed_gap(client, app, cid, "Shop có gói quà không?")
+    answer = {"answer": "Có gói quà giấy kraft.", "source": "Nhóm quy định cho bản demo"}
+    refused = client.post(f"/c5/knowledge/{cid}", json=answer)
+    assert refused.status_code == 401 and refused.json()["detail"]["code"] == "login_required", refused.text
+    assert client.post(f"/c5/candidates/{cid}/review",
+                       json={"category": "unclear", "rationale": "x"}).status_code == 401
+    assert client.get("/c5/knowledge").status_code == 200  # reading stays open
+
+
+def test_a_conflicting_answer_waits_for_the_reviewer_to_confirm(c5_client, monkeypatch):  # noqa: F811
+    client, app, root = c5_client
+    monkeypatch.setenv("C5_CONFLICT_CHECK", "true")
+    cid = "UIGAPconflict00000000000000001"
+    _seed_gap(client, app, cid, "Quà GIFT-FILTER hết thì được voucher không?")
+
+    class Model:
+        async def ainvoke(self, _messages):
+            return type("Out", (), {"text": json.dumps({"findings": [{
+                "chunk_id": "KM-07", "relation": "conflict", "reason": "Tài liệu có cơ chế voucher",
+                "quote": "nếu quà hết, thay bằng voucher giá trị tương đương"}]})})()
+
+    app.state.conflict_model = Model()
+    monkeypatch.setattr("gateway.c5_routes.load_chunks", type("L", (), {"__wrapped__": staticmethod(lambda: [
+        {"chunk_id": "KM-07", "source_file": "dieu-khoan-khuyen-mai.md", "title": "Quà tặng kèm",
+         "text": "Quà tặng chỉ tặng khi còn hàng; nếu quà hết, thay bằng voucher giá trị tương đương."}])})())
+    body = {"answer": "Shop chưa có thông tin về voucher thay quà.", "source": "Nhóm quy định cho bản demo"}
+    refused = client.post(f"/c5/knowledge/{cid}", json=body)
+    detail = refused.json()["detail"]
+    assert refused.status_code == 409 and detail["code"] == "knowledge_conflict", refused.text
+    assert "KM-07" in detail["message"] and detail["findings"][0]["relation"] == "conflict"
+    assert not (root / "knowledge" / "approved" / f"{cid}.md").exists()
+    assert client.post(f"/c5/knowledge/{cid}", json={**body, "conflicts_ack": True}).status_code == 200

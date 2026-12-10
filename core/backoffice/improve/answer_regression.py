@@ -14,7 +14,7 @@ import uuid
 from datetime import date
 from pathlib import Path
 
-from core.backoffice.improve.knowledge_gap import lock_case, _text
+from core.backoffice.improve.knowledge_gap import lock_case, person, _text
 from core.backoffice.improve.store import mutation_lock
 from core.knowledge.sparse_colbert.impl.ingest import parse_markdown
 
@@ -138,7 +138,7 @@ async def adjudicate(conn, root: Path, result: dict, reviewer: str, rationale: s
     if verdict not in ("pass", "fail") or (verdict == "pass" and not all(checks.values())):
         raise ValueError("A failed observable check cannot be passed")
     return {"schema_version": 1, "observation_sha256": digest,
-            "case_id": result["case_id"], "reviewer": _text(reviewer), "rationale": _text(rationale), "verdict": verdict}
+            "case_id": result["case_id"], "reviewer": person(reviewer), "rationale": _text(rationale), "verdict": verdict}
 
 
 def write_new(path: Path, value: dict) -> None:

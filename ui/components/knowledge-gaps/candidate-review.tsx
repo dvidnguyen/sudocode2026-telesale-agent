@@ -103,6 +103,9 @@ function CandidateEvidence({ candidate }: { candidate: C5Candidate }) {
     <div className="space-y-3">
       {candidate.why ? (
         <div className="space-y-1 text-sm text-muted-foreground">
+          {candidate.why.miss_label ? (
+            <p><span className="font-medium text-foreground">{candidate.why.miss_label}:</span> {candidate.why.next_step}</p>
+          ) : null}
           <p>{candidate.why.reason}</p>
           {candidate.why.checked ? <p>Đã đối chiếu {candidate.why.checked}.</p> : null}
           {candidate.why.rule_title ? <p>Quy tắc: {candidate.why.rule_title}</p> : null}
@@ -157,6 +160,9 @@ export function CandidateReview({
   const [storedLocally, setStoredLocally] = React.useState(false)
   const [observedEntry, setObservedEntry] = React.useState<C5KnowledgeEntry>()
   const [error, setError] = React.useState("")
+  // The server found a duplicate / conflicting document: the reviewer must say they saw it before adding anyway.
+  const [conflict, setConflict] = React.useState("")
+  const [conflictSeen, setConflictSeen] = React.useState(false)
   const requestInFlight = React.useRef(false)
   const id = React.useId()
   const draft = savedDraft ?? localDraft
@@ -192,6 +198,7 @@ export function CandidateReview({
 
   function changeDraft(patch: Partial<ReviewDraft>) {
     const next = { ...draft, ...patch }
+    if (patch.answer !== undefined && patch.answer !== draft.answer) setConflict("")  // new text: check again
     setLocalDraft(next)
     onDraftChange?.(next)
   }
@@ -206,6 +213,8 @@ export function CandidateReview({
       rationale: draft.rationale.trim() || REVIEW_RATIONALE[draft.category],
       answer: needsDocument ? documentText : undefined,
       source: needsDocument ? source : undefined,
+      official_fact: needsDocument && Boolean(candidate.needs_official_fact && draft.officialSource),
+      conflicts_ack: needsDocument && Boolean(conflict) && conflictSeen,
     }
     try {
       const review = await reviewC5Candidate(candidate.id, body)
@@ -219,7 +228,12 @@ export function CandidateReview({
         reviewable: false,
       })
     } catch (error) {
-      setError(error instanceof ApiError ? error.message : "Không thể lưu kết quả duyệt. Hãy thử lại.")
+      if (error instanceof ApiError && error.code === "knowledge_conflict") {
+        setConflict(error.message)
+        setConflictSeen(false)
+      } else {
+        setError(error instanceof ApiError ? error.message : "Không thể lưu kết quả duyệt. Hãy thử lại.")
+      }
     } finally {
       requestInFlight.current = false
       setBusy(false)
@@ -393,10 +407,21 @@ export function CandidateReview({
                       onChange={(event) => changeDraft({ rationale: event.target.value })} />
                   </details>
                 </div>
+                {conflict && needsDocument ? (
+                  <div role="alert" className="space-y-2 rounded-lg border border-warning/50 p-3 text-sm">
+                    <p className="font-medium">Kiểm tra trùng / mâu thuẫn</p>
+                    <p className="wrap-anywhere text-muted-foreground">{conflict}</p>
+                    <label className="flex items-start gap-2">
+                      <input type="checkbox" className="mt-1" checked={conflictSeen} disabled={busy}
+                        onChange={(event) => setConflictSeen(event.target.checked)} />
+                      Tôi đã xem tài liệu đang có, vẫn bổ sung nội dung này.
+                    </label>
+                  </div>
+                ) : null}
                 {error ? <p role="alert" className="text-destructive">{error}</p> : null}
                 <DialogFooter>
                   <DialogClose render={<Button variant="outline" disabled={busy} />}>Quay lại</DialogClose>
-                  <Button disabled={busy || !valid} onClick={() => void saveReview()}>
+                  <Button disabled={busy || !valid || Boolean(conflict && needsDocument && !conflictSeen)} onClick={() => void saveReview()}>
                     {busy ? <Spinner data-icon="inline-start" /> : null}
                     {needsDocument ? "Duyệt tài liệu" : "Lưu quyết định"}
                   </Button>

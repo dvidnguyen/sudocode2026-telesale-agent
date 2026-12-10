@@ -95,12 +95,41 @@ NEXT_STEPS = {
     "known": ("Đã biết: chưa có", "Nhóm đã ghi nhận là chưa có thông tin. Cập nhật tài liệu đó khi có nguồn."),
     "none": ("Không cần bổ sung", "Không phải thiếu tài liệu."),
 }
+# Why the agent missed an answer the data has (`in_data`): it decides who fixes what.
+MISS_CAUSES = {
+    "rag_missed": ("Tìm kiếm bỏ sót",
+                   "Tài liệu {src} có đáp án nhưng tìm kiếm (RAG) không lấy ra ở lượt đó: sửa tìm kiếm, không viết thêm tài liệu."),
+    "agent_ignored": ("Trợ lý bỏ qua tài liệu",
+                      "Tìm kiếm đã lấy ra {src} nhưng trợ lý không dùng: sửa cách trợ lý trả lời."),
+    "not_searched": ("Trợ lý không tra tài liệu",
+                     "Lượt đó trợ lý không tìm trong tài liệu, dù {src} có đáp án: sửa bước chọn có tra tài liệu hay không."),
+    "tool_data": ("Đáp án ở catalog / khuyến mãi",
+                  "Đáp án nằm ở {src}, lấy bằng công cụ tra cứu: sửa cách gọi công cụ."),
+}
+
+
+def miss_cause(source_ref: str | None, retrieval: dict | None, catalog_refs: set[str], *,
+               turn_known: bool) -> str | None:
+    """Where an `in_data` miss happened. `retrieval` is the asked turn's {"query", "chunk_ids"} ({} or None when the
+    turn did not search); `turn_known` False when the call's turns are not at hand (then the cause is unknown)."""
+    if not source_ref:
+        return None
+    if source_ref in catalog_refs or source_ref.startswith("SKU-"):
+        return "tool_data"
+    if not turn_known:
+        return None
+    ids = (retrieval or {}).get("chunk_ids") or []
+    if not ids and not (retrieval or {}).get("query"):
+        return "not_searched"
+    return "agent_ignored" if source_ref in ids else "rag_missed"
+
+
 _ACTION_OF = {"in_data": "fix_agent", "agent_invented": "fix_agent", "live_data": "system_data",
               "known_unknown": "known"}
 HEALTH_KIND = "Y tế, an toàn"
 
 
-def explain(verdict: dict, rules: dict, *, recurred: bool = False) -> dict:
+def explain(verdict: dict, rules: dict, *, recurred: bool = False, cause: str | None = None) -> dict:
     """Why a stored judge verdict raised (or left out) a question, and what to do about it. `recurred`: a document
     was already added for it."""
     tags = verdict.get("tags") or []
@@ -116,7 +145,12 @@ def explain(verdict: dict, rules: dict, *, recurred: bool = False) -> dict:
     if recurred:
         action = "fix_added"
     label, next_step = NEXT_STEPS[action]
+    miss_label = None
+    if cause in MISS_CAUSES and action == "fix_agent":
+        miss_label, text = MISS_CAUSES[cause]
+        next_step = text.format(src=verdict.get("source_ref") or "tài liệu")
     return {"kind": kind, "action": action, "action_label": label, "next_step": next_step,
+            "miss_cause": cause if miss_label else None, "miss_label": miss_label,
             "missing": verdict.get("missing"), "checked": verdict.get("checked"),
             "reason": verdict.get("reason") or "", "source_ref": verdict.get("source_ref"),
             "rule_id": case["id"] if case else None, "rule_title": case["title"] if case else None,

@@ -9,7 +9,8 @@ from config.env import optional_env
 from core.backoffice.improve.lesson_library import LessonLibrary, GROUPS, TOPIC_GROUP, fingerprint, now
 from core.backoffice.improve.lesson_experiments import compare, propose, validate_content
 from core.backoffice.improve.reflection import LessonStore
-from gateway.deps import optional_user, supervisor_or_open
+from core.backoffice.improve.knowledge_gap import person
+from gateway.deps import c5_reviewer, optional_user, supervisor_or_open
 from core.agent.pii import hide
 
 router = APIRouter(tags=["lessons"], dependencies=[Depends(optional_user)])
@@ -91,11 +92,15 @@ async def generate(body: GenerateBody, request: Request, user=Depends(supervisor
 
 
 @router.patch("/lessons/{lesson_id}")
-async def decide(lesson_id: str, body: DecisionBody, request: Request, user=Depends(supervisor_or_open)):
+async def decide(lesson_id: str, body: DecisionBody, request: Request, user=Depends(c5_reviewer)):
     await ready()
     reviewer = getattr(user, "display_name", None) or getattr(user, "name", None) or body.reviewer.strip()
     if not reviewer:
         raise HTTPException(422, detail={"message": "Cần tên người duyệt."})
+    try:
+        reviewer = person(reviewer)
+    except ValueError as exc:
+        raise HTTPException(422, detail={"message": "Người duyệt phải là người thật, không phải AI hay ủy quyền."}) from exc
 
     def update(row):
         state = row["status"]

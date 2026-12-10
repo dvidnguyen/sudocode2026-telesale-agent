@@ -361,3 +361,18 @@ def test_a_question_that_exists_only_because_the_agent_made_something_up_is_the_
 def test_a_question_that_came_back_asks_to_check_the_added_document():
     got = explain({"verdict": "in_data", "tags": []}, load_rules(), recurred=True)
     assert got["action"] == "fix_added"
+
+
+def test_a_known_unknown_note_must_be_about_the_same_product():
+    from core.backoffice.improve.gap_judge import _acknowledged
+    text = ("[TEAMGAP-1] Câu hỏi đã duyệt\nMáy lọc Samsung AX40: hiện chưa có thông tin về việc máy có phát ozone hay không.\n\n"
+            "[TEAMGAP-2] Câu hỏi đã duyệt\nNồi Lock&Lock 4L: hiện chưa có thông tin về việc dùng nấu cơm.")
+    ids = {"TEAMGAP-1", "TEAMGAP-2"}
+    other = {"known_unknown_source": "TEAMGAP-1", "known_unknown_quote": "hiện chưa có thông tin về việc máy có phát ozone",
+             "missing": "Ghế Chicco lắp vừa Kia Morning 2018"}
+    same = {"known_unknown_source": "TEAMGAP-2", "known_unknown_quote": "hiện chưa có thông tin về việc dùng nấu cơm",
+            "missing": "Nồi Lock&Lock 4L có nấu cơm được không"}
+    unnamed = {**same, "missing": "nồi này có nấu cơm được không"}
+    assert _acknowledged(other, text, ids) is None
+    assert _acknowledged(same, text, ids) == "TEAMGAP-2"
+    assert _acknowledged(unnamed, text, ids) == "TEAMGAP-2"  # nothing named: the quote check alone decides

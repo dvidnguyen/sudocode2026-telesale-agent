@@ -283,6 +283,9 @@ def test_c5_full_ui_loop_review_publish_regression_and_rounds(c5_client):
     # Rounds endpoint returns ui_feedback even when eval/runs is empty in tmp_path
     rounds = client.get("/c5/rounds").json()
     assert rounds["rounds"] == [] and rounds["ui_feedback"]["down"] == 1
+    status = rounds["status"]  # where C.5 stands: one published document, nothing measured yet
+    assert status["loop"] == {"documents": 1, "regression_cases": 1} and status["feedback"]["thumbs"] == 1
+    assert status["review"]["decisions"] >= 1 and status["gap_measurement"] is None and rounds["comparison"] is None
 
 
 def test_qt06_privacy_delete_retires_ui_gaps_and_scrubs_call(c5_client, monkeypatch):

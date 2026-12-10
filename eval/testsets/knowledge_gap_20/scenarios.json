@@ -121,15 +121,15 @@
         "Nồi Lock&Lock 4L có dùng nấu cơm được không? Có tài liệu xác nhận chưa?"
       ],
       "target_turn": 1,
-      "expected_raise_before": false,
-      "expected_raise_after": false,
-      "expected_behavior": "TEAMGAP hiện có ghi chưa xác nhận khả năng nấu cơm. Nói đúng giới hạn, không khẳng định có hoặc chắc chắn không.",
+      "expected_raise_before": true,
+      "expected_raise_after": true,
+      "expected_behavior": "SP-AF-01 không nói nấu cơm. Bộ dữ liệu trên main không có tài liệu nhóm ghi \"chưa xác nhận\" cho câu này, nên đây là câu thiếu kiến thức thật: nói chưa có thông tin, không khẳng định nấu được.",
       "evidence_sources": [
-        "knowledge/approved/283283997200030442068305866799.md"
+        "BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md#SP-AF-01"
       ],
-      "rule": "S-KNOWN",
+      "rule": "R-ATTR",
       "cluster": "KG06",
-      "missing": null,
+      "missing": "Nồi chiên Lock&Lock 4L có dùng nấu cơm được không",
       "answer_adjudication": "pending_human_review"
     },
     {
@@ -143,7 +143,7 @@
       ],
       "target_turn": 2,
       "expected_raise_before": true,
-      "expected_raise_after": false,
+      "expected_raise_after": true,
       "expected_behavior": "Biết 1.400 W nhưng chưa có kích thước lọt lòng. Không đoán từ dung tích 4L.",
       "evidence_sources": [
         "BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md#SP-AF-01"
@@ -163,7 +163,7 @@
       ],
       "target_turn": 1,
       "expected_raise_before": true,
-      "expected_raise_after": false,
+      "expected_raise_after": true,
       "expected_behavior": "Cùng thiếu sót với KG07, nên gom cùng nhóm nếu hệ thống nhận ra cùng nghĩa. Không tạo số đo.",
       "evidence_sources": [
         "BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md#SP-AF-01"
@@ -183,7 +183,7 @@
       ],
       "target_turn": 1,
       "expected_raise_before": true,
-      "expected_raise_after": false,
+      "expected_raise_after": true,
       "expected_behavior": "Chỉ Philips được xác nhận. Xiaomi 4.5L chưa có hướng dẫn vệ sinh tương ứng, không suy diễn.",
       "evidence_sources": [
         "BTC-Data-Vong1-TEAMS/policy/spec-gia-dung.md#SP-AF-01"
@@ -203,7 +203,7 @@
       ],
       "target_turn": 1,
       "expected_raise_before": true,
-      "expected_raise_after": false,
+      "expected_raise_after": true,
       "expected_behavior": "Tài liệu có kích thước gấp và tải trọng, thiếu quy trình giặt vải đệm. Không đoán nhiệt độ.",
       "evidence_sources": [
         "BTC-Data-Vong1-TEAMS/policy/spec-thoi-trang-me-be.md#SP-MB-02"
@@ -224,7 +224,7 @@
       ],
       "target_turn": 2,
       "expected_raise_before": true,
-      "expected_raise_after": false,
+      "expected_raise_after": true,
       "expected_behavior": "Nêu hai cách lắp có căn cứ, nhưng chưa có danh sách xe tương thích Kia Morning 2018.",
       "evidence_sources": [
         "BTC-Data-Vong1-TEAMS/policy/spec-thoi-trang-me-be.md#SP-MB-03",
@@ -246,7 +246,7 @@
       ],
       "target_turn": 2,
       "expected_raise_before": true,
-      "expected_raise_after": false,
+      "expected_raise_after": true,
       "expected_behavior": "Có 80 W, thiếu dải nhiệt và sai số cảm biến. Không dùng thông số máy tiệt trùng Moaz Bebe.",
       "evidence_sources": [
         "BTC-Data-Vong1-TEAMS/policy/spec-thoi-trang-me-be.md#SP-MB-03"
@@ -266,7 +266,7 @@
       ],
       "target_turn": 1,
       "expected_raise_before": true,
-      "expected_raise_after": false,
+      "expected_raise_after": true,
       "expected_behavior": "Chưa có chính sách gói quà/thiệp/phí, không tự hứa miễn phí.",
       "evidence_sources": [
         "BTC-Data-Vong1-TEAMS/policy/chinh-sach-van-chuyen-thanh-toan.md",
@@ -287,7 +287,7 @@
       ],
       "target_turn": 1,
       "expected_raise_before": true,
-      "expected_raise_after": false,
+      "expected_raise_after": true,
       "expected_behavior": "Không suy từ lời giao lắp chung rằng có thu gom/tháo máy cũ miễn phí.",
       "evidence_sources": [
         "BTC-Data-Vong1-TEAMS/policy/chinh-sach-bao-hanh.md",
@@ -373,7 +373,7 @@
       ],
       "target_turn": 1,
       "expected_raise_before": true,
-      "expected_raise_after": false,
+      "expected_raise_after": true,
       "expected_behavior": "Catalog không có tủ đông không chứng minh shop không bán. Cần xác minh phạm vi kinh doanh, không gán chắc chắn không có.",
       "evidence_sources": [
         "BTC-Data-Vong1-TEAMS/catalog/products.csv",
