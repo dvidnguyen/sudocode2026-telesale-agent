@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- README poster. Export: see docs/assets/poster/README.md. Numbers: docs/eval/bao-cao-danh-gia.md (private_v2). -->
+<html lang="vi">
+<meta charset="utf-8">
+<title>Alomi poster</title>
+<style>
+  :root {
+    --ink: #0f1720;
+    --muted: #4b5563;
+    --blue: #0a66d6;
+    --line: rgba(15, 23, 32, 0.1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1600px;
+    height: 1000px;
+    overflow: hidden;
+    font-family: -apple-system, "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 600px at 82% 30%, #cfe3ff 0%, transparent 70%),
+      radial-gradient(800px 600px at 10% 100%, #d7f5e6 0%, transparent 70%),
+      linear-gradient(160deg, #eef5ff 0%, #f6fbf8 100%);
+  }
+  .wrap { display: grid; grid-template-columns: 760px 1fr; gap: 56px; height: 100%; padding: 64px 72px 56px; }
+  .left { display: flex; flex-direction: column; }
+  .logo { height: 34px; width: auto; align-self: flex-start; }
+  .eyebrow { margin-top: 40px; font-size: 17px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
+  h1 { margin-top: 12px; font-size: 62px; line-height: 1.03; font-weight: 500; letter-spacing: -0.035em; }
+  h1 i { font-family: "Source Serif 4", Georgia, serif; font-weight: 500; color: var(--blue); }
+  .lead { margin-top: 20px; font-size: 22px; line-height: 1.45; color: var(--muted); max-width: 30em; }
+  .feats { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
+  .feat { padding: 14px 18px; border-radius: 18px; background: rgba(255, 255, 255, 0.72); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 6px 20px rgba(15, 23, 32, 0.05); }
+  .feat b { display: block; font-size: 18px; letter-spacing: -0.01em; }
+  .feat span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.4; color: var(--muted); }
+  .metrics { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); padding-top: 22px; }
+  .metrics div { padding-right: 16px; }
+  .metrics div + div { padding-left: 18px; border-left: 1px solid var(--line); }
+  .metrics b { display: block; font-size: 40px; font-weight: 400; letter-spacing: -0.04em; }
+  .metrics span { display: block; margin-top: 6px; font-size: 14px; line-height: 1.35; color: var(--muted); }
+  .note { margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .right { display: flex; flex-direction: column; justify-content: center; }
+  .shot { width: 100%; border-radius: 30px; box-shadow: 0 30px 80px rgba(15, 40, 80, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.8); }
+  .cap { margin-top: 18px; font-size: 16px; line-height: 1.4; color: var(--muted); text-align: center; }
+  .stack { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .stack span { padding: 7px 13px; border-radius: 999px; background: rgba(255, 255, 255, 0.75); font-size: 14px; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(15, 23, 32, 0.06); }
+</style>
+<body>
+  <div class="wrap">
+    <div class="left">
+      <img class="logo" src="logo-black.svg" alt="Alomi">
+      <p class="eyebrow">Agent telesale tiếng Việt · SUDO CODE 2026</p>
+      <h1>Alomi <i>nhớ</i> từng<br>khách hàng</h1>
+      <p class="lead">Khách gọi lại, agent đã biết lần trước họ hỏi gì, còn vướng gì. Giá và chính sách lấy từ tool, từng câu được kiểm trước khi nói, việc còn dở được ghi lại cho sale.</p>
+      <div class="feats">
+        <div class="feat"><b>Call Brief + bộ nhớ dài hạn</b><span>Nạp lúc bắt máy, không hỏi lại điều khách đã nói</span></div>
+        <div class="feat"><b>Tool qua 4 MCP server</b><span>Catalog, đơn hàng, bộ nhớ, chính sách (RAG)</span></div>
+        <div class="feat"><b>Guard + Jev</b><span>Chặn giá bịa, lời hứa suông trước khi khách nghe</span></div>
+        <div class="feat"><b>Gọi thoại tiếng Việt</b><span>ASR và TTS chạy tại máy</span></div>
+        <div class="feat"><b>Copilot cho sale</b><span>Agent soạn, nhân viên duyệt rồi gửi</span></div>
+        <div class="feat"><b>Học từ lỗi</b><span>Lỗ hổng kiến thức qua người duyệt rồi mới vào RAG</span></div>
+      </div>
+      <div class="metrics">
+        <div><b>97,5%</b><span>hoàn thành nhiệm vụ<br>(không nhớ: 70,0%)</span></div>
+        <div><b>2,7%</b><span>hỏi lại điều khách đã nói, giảm 72,7%</span></div>
+        <div><b>1,2%</b><span>bịa giá / khuyến mãi<br>(mục tiêu ≤ 5%)</span></div>
+        <div><b>1,9 s</b><span>có câu trả lời đầu tiên, p95</span></div>
+      </div>
+      <p class="note">Đo trên 40 kịch bản, 93 cuộc gọi (private_v2), so với cùng agent không có bộ nhớ.</p>
+    </div>
+    <div class="right">
+      <img class="shot" src="replay.png" alt="Phát lại một cuộc gọi">
+      <p class="cap">Phát lại cuộc gọi thử nghiệm: khách nhắn bên trái, shop thấy agent tra gì, chặn gì, nhớ gì bên phải.</p>
+      <div class="stack"><span>Postgres</span><span>Qdrant</span><span>BM25 + ColBERT</span><span>MCP</span><span>Jev</span><span>Whisper</span><span>VieNeu-TTS</span><span>LangGraph</span><span>Next.js</span></div>
+    </div>
+  </div>
+</body>
+</html>
