@@ -21,6 +21,13 @@ def event_loop_policy():
 
 
 @pytest.fixture(autouse=True)
+def c5_open_review(monkeypatch):
+    """Route tests act without an account and without the extra model call; the tests of those gates turn them on."""
+    monkeypatch.setenv("C5_REVIEW_LOGIN", "false")
+    monkeypatch.setenv("C5_CONFLICT_CHECK", "false")
+
+
+@pytest.fixture(autouse=True)
 def c5_test_schema(request, monkeypatch):
     name = request.node.path.name
     if not (name.startswith('test_c5') or name == 'test_knowledge_gap.py'):

@@ -73,6 +73,7 @@ export type TurnRow = {
   customer_text: string
   customer_text_norm?: string | null
   agent_text: string
+  lesson_versions?: { id: string; version: number }[]
   tool_calls: ToolCall[]
   ttft_ms: number | null
   ttft_content_ms: number | null
@@ -95,8 +96,12 @@ export type TurnRow = {
 
 // Reflection lessons (gateway/lesson_routes.py)
 export type Lesson = {
+  suggested_reply?: string | null
+  quality_version?: number | null
+  issue?: string
+  customer_quote?: string
   id: string
-  status: "proposed" | "rejected" | "active" | "retired" | "rolled_back"
+  status: "proposed" | "approved" | "testing" | "rejected" | "active" | "retired" | "rolled_back"
   objection: string
   lesson: string
   avoid: string | null
@@ -105,6 +110,16 @@ export type Lesson = {
   call: string
   reasons: string[]
   reviewer?: string
+  version: number
+  revision: number
+  group: string
+  active_snapshot?: { version: number }
+  evidence: { call: string; turn: number; quote: string; available?: boolean }[]
+  uses: { call: string; turn: number; at: string; version: number }[]
+  trials: LessonTrial[]
+  trial_error?: string
+  versions: { version: number; lesson: string; objection: string; status: string }[]
+  history: { at: string; action: string; reviewer: string; version: number }[]
 }
 
 export type LessonRound = {
@@ -116,7 +131,12 @@ export type LessonRound = {
   verdict: { harmful: boolean; reasons: string[] } | null
 }
 
-export type LessonsView = { lessons: Lesson[]; rounds: LessonRound[]; in_prompt: boolean }
+export type LessonTrial = { mode: string; id: string; version: number; model: string; provider: string; at: string;
+  reviewer?: string; cases: { question: string; before: string; after: string; assessment: boolean | null; observable_ok: boolean; before_trace?: { tools: string[] }; after_trace?: { tools: string[]; lesson_versions: { id: string; version: number }[] }; chunk_ids: string[] }[] }
+export type LessonsView = { lessons: Lesson[]; rounds: LessonRound[]; in_prompt: boolean;
+  groups: Record<string, string>; calls: { id: string; turns: number; label: string }[] }
+export type LessonDecision = { revision: number; status: "approved" | "active" | "rejected" | "retired" | "edit" | "assess";
+  reviewer: string; lesson?: string; objection?: string; assessments?: boolean[]; reason?: string }
 
 // Copilot mode (gateway/copilot_routes.py)
 export type CallMode = "auto" | "copilot"
@@ -326,8 +346,48 @@ export type C5Occurrence = {
   evidence: string | null
 }
 
+export type C5TopicDefinition = { id: string; label: string }
+
+type C5RuleBasis = { id: string; title: string; basis_type: "btc" | "btc_inferred" | "team"; basis: string }
+export type C5RuleCase = C5RuleBasis & {
+  action: "raise" | "skip"
+  example: string
+  guidance: string
+}
+export type C5RuleTopic = C5TopicDefinition & { guidance: string; raise_guidance?: string; skip_guidance?: string; example?: string }
+export type C5Rules = {
+  version: number
+  updated: string
+  enabled: boolean
+  can_edit: boolean
+  goal: string
+  conditions: C5RuleBasis[]
+  cases: C5RuleCase[]
+  topics: C5RuleTopic[]
+  topic_guidance: string[]
+  safety: string[]
+  code_rules: { id: string; title: string; when: string }[]
+}
+export type C5RulesDraft = {
+  base_version: number
+  cases: Pick<C5RuleCase, "id" | "title" | "example" | "guidance">[]
+  topics: C5RuleTopic[]
+  topic_guidance?: string[]
+}
+export type C5RulesTrial = {
+  raise: boolean
+  reason: string
+  rules_version: number
+  rule_id: string | null
+  rule_title: string | null
+  topic: string | null
+  missing: string | null
+  source_ref: string | null
+}
+
 export type C5Candidate = {
   id: string
+  topic?: string | null
   question: string | null
   question_status: string
   question_missing_reason: string | null
@@ -347,6 +407,31 @@ export type C5Candidate = {
   call_status: string | null
   started_at: string | null
   occurrences: C5Occurrence[]
+  call_outcome?: string | null
+  queue_exclusion?: { code: string; reason: string } | null
+  ai_rule?: string | null
+  ai_tags?: string[]
+  needs_official_fact?: boolean
+  why?: {
+    kind: string | null
+    missing: string | null
+    reason: string
+    checked: string | null
+    rule_title: string | null
+    next_step?: string
+    source_ref?: string | null
+    /** Why the agent missed an answer the shop data has: search missed it, agent skipped it, ... */
+    miss_cause?: "rag_missed" | "agent_ignored" | "not_searched" | "tool_data" | null
+    miss_label?: string | null
+  } | null
+  group?: {
+    priority: "P0" | "P1" | "P2"
+    reasons: string[]
+    staff_reported: boolean
+    ask_count: number
+    recurrence_of: { case_id: string; question: string } | null
+    members: { id: string; question: string; started_at: string | null }[]
+  } | null
 }
 
 export type C5ContextToolCall = {
@@ -451,6 +536,41 @@ export type C5RegressionCheckResult = {
   cases: { case_id: string; expected_chunk_id: string; passed: boolean; rank: number | null; retrieved_chunk_ids: string[] }[]
 }
 
+export type C5KnowledgeCheck = {
+  status: "pass" | "wrong_answer" | "not_found" | "fallback" | "unchecked"
+  answer: string
+  reason: string
+  stale: boolean
+  question?: string
+  changed?: boolean | null
+  comparison?: C5KnowledgeReplay | null
+}
+
+export type C5RecordedTurn = { turn: number; question: string; answer: string }
+export type C5KnowledgeReplay = {
+  before: C5RecordedTurn
+  history: C5RecordedTurn[]
+  session_id: string | null
+  source_kind: string
+  fingerprint: string
+}
+export type C5KnowledgeComparison = {
+  replay: C5KnowledgeReplay | null
+  options: { turn: number; question: string }[]
+  reason: string | null
+}
+
+export type C5KnowledgeEntry = {
+  case_id: string
+  question: string
+  answer: string
+  source: string
+  index_state?: C5KnowledgeIndexState
+  test: C5KnowledgeCheck | null
+}
+
+export type C5KnowledgeIndexState = "indexed" | "missing" | "outdated" | "unknown"
+
 export type C5RoundMetrics = {
   tsr?: number | null
   tsr_passed?: number | null
@@ -490,9 +610,77 @@ export type C5RoundItem = {
   } | null
 }
 
+export type C5RoundComparison = {
+  before: string
+  after: string
+  runs_per_round: number
+  harmful: boolean
+  reasons: string[]
+  /** after − before, in points, by gate metric (tsr, rqr, ccr, hr_price, guardrail, over_escalation) */
+  deltas: Record<string, number>
+  /** how far a metric may move the wrong way before it counts as worse (reflection.gate) */
+  limits: Record<string, number>
+  hr_price_max: number
+  /** measured before the knowledge base last changed: says nothing about the current one */
+  stale?: boolean
+  stale_reason?: string | null
+}
+
+export type C5StaffTurn = { customer: string; agent: string; chunks: string[] }
+
+export type C5StaffCase = {
+  case_id: string
+  title: string
+  decision: "add_doc" | "dismiss" | "specialist" | "wait_source" | null
+  action: string | null
+  vote: "up" | "down" | null
+  expected_queue_after: boolean
+  queue_before: boolean
+  queue_after: boolean
+  gate: string | null
+  gate_expected: string[] | null
+  gate_matches: boolean | null
+  published: boolean
+  expected_effect: string
+  answer_before: string
+  answer_after: string
+  changed: boolean
+  turns_before: C5StaffTurn[]
+  turns_after: C5StaffTurn[]
+}
+
+/** The newest KG20 run: a simulated staff member votes, reviews and adds documents, then the calls run again. */
+export type C5StaffRun = {
+  run: string
+  kind: "illustration"
+  runs_per_stage: number
+  summary?: {
+    /** turns of questions that got a document where the agent said it had no information */
+    added_no_info: { before: number; after: number; total: number }
+    /** questions left waiting for a source where the agent still says it has no information */
+    waiting_abstains: { before: number; after: number; total: number }
+  }
+  queue_matches: { before: number; after: number; total: number }
+  false_positive: string[]
+  missed: string[]
+  gates: { matched: number; total: number }
+  drift: boolean
+  cases: C5StaffCase[]
+}
+
+export type C5Status = {
+  feedback: { call_outcomes: number; thumbs: number; auto_eval_rounds: number }
+  loop: { documents: number; regression_cases: number }
+  review: { login_required: boolean; decisions: number; by_ai: number }
+  gap_measurement: null | Record<string, unknown>
+  staff_run?: C5StaffRun | null
+}
+
 export type C5RoundsResponse = {
   rounds: C5RoundItem[]
   ui_feedback: C5FeedbackSummary
+  comparison?: C5RoundComparison | null
+  status?: C5Status
 }
 
 export type QaTicketStatus = "open" | "triaged" | "approved" | "rejected" | "applied" | "verified"

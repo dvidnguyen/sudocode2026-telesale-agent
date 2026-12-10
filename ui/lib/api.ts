@@ -4,12 +4,18 @@ import type {
   C5Candidate,
   C5CandidateContext,
   C5Category,
+  C5KnowledgeCheck,
+  C5KnowledgeComparison,
+  C5KnowledgeEntry,
   C5PublishResult,
   C5RegressionCase,
   C5RegressionCheckResult,
   C5RegressionObservation,
   C5RegressionReview,
   C5RoundsResponse,
+  C5Rules,
+  C5RulesDraft,
+  C5RulesTrial,
   C5Summary,
   CallBrief,
   CallDetail,
@@ -26,6 +32,7 @@ import type {
   KbDocsResponse,
   KbSearch,
   Lesson,
+  LessonDecision,
   LessonsView,
   LlmModel,
   ModelsSummary,
@@ -96,10 +103,10 @@ export function endCall(sessionId: string) {
 
 // Reflection lessons
 export function listLessons() {
-  return json<LessonsView>("/lessons")
+  return json<LessonsView>("/lessons", { cache: "no-store" })
 }
 
-export function decideLesson(id: string, body: { status: "active" | "rejected" | "retired"; reviewer: string }) {
+export function decideLesson(id: string, body: LessonDecision) {
   return json<Lesson>(`/lessons/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) })
 }
 
@@ -221,7 +228,7 @@ export function getCatalog() {
 export function submitTurnFeedback(
   sessionId: string,
   turn: number,
-  body: { vote: "up" | "down"; reason?: string; note?: string; create_gap?: boolean; question?: string },
+  body: { vote: "up" | "down"; reason?: string; note?: string; create_gap?: boolean; question?: string; topic?: string | null },
 ) {
   return json<TurnFeedback & { session_id: string; turn: number }>(
     `/calls/${encodeURIComponent(sessionId)}/turns/${turn}/feedback`,
@@ -231,6 +238,22 @@ export function submitTurnFeedback(
 
 export function getC5Summary(scope: "actionable" | "all" = "actionable") {
   return json<C5Summary>(`/c5/summary?scope=${encodeURIComponent(scope)}`)
+}
+
+export function listC5Topics() {
+  return getC5Rules().then((result) => result.topics ?? [])
+}
+
+export function getC5Rules() {
+  return json<C5Rules>("/c5/rules", { cache: "no-store" })
+}
+
+export function saveC5Rules(draft: C5RulesDraft) {
+  return json<C5Rules>("/c5/rules", { method: "PUT", body: JSON.stringify(draft) })
+}
+
+export function trialC5Rules(body: { question: string; answer: string; draft?: C5RulesDraft }) {
+  return json<C5RulesTrial>("/c5/rules/trial", { method: "POST", body: JSON.stringify(body) })
 }
 
 export function listC5Candidates(
@@ -250,7 +273,7 @@ export function getC5CandidateContext(caseId: string) {
   return json<C5CandidateContext>(`/c5/candidates/${encodeURIComponent(caseId)}/context`)
 }
 
-export function proposeC5Gap(body: { session_id: string; turn?: number; question: string }) {
+export function proposeC5Gap(body: { session_id: string; turn?: number; question: string; topic?: string | null }) {
   return json<{ case_id: string; created: boolean; question: string; approved: boolean }>("/c5/propose", {
     method: "POST",
     body: JSON.stringify(body),
@@ -259,7 +282,7 @@ export function proposeC5Gap(body: { session_id: string; turn?: number; question
 
 export function reviewC5Candidate(
   caseId: string,
-  body: { category: C5Category; rationale: string; answer?: string; source?: string },
+  body: { category: C5Category; rationale: string; answer?: string; source?: string; official_fact?: boolean; conflicts_ack?: boolean },
 ) {
   return json<{ id: string; category: C5Category; reviewer: string; approved: boolean }>(
     `/c5/candidates/${encodeURIComponent(caseId)}/review`,
@@ -273,6 +296,26 @@ export function publishC5Candidate(caseId: string) {
 
 export function listC5Regressions() {
   return json<{ cases: C5RegressionCase[] }>("/c5/regressions").then((r) => r.cases)
+}
+
+export async function listC5KnowledgeChecks() {
+  try {
+    return (await json<{ items: C5KnowledgeEntry[] }>("/c5/knowledge", { cache: "no-store" })).items
+  } catch (error) {
+    // Older gateways expose only the regression cases.
+    if (error instanceof ApiError && error.status === 404) return []
+    throw error
+  }
+}
+
+export function getC5KnowledgeComparison(caseId: string, turn?: number) {
+  return json<C5KnowledgeComparison>(`/c5/knowledge/${encodeURIComponent(caseId)}/comparison${turn ? `?turn=${turn}` : ""}`, { cache: "no-store" })
+}
+
+export function testC5Knowledge(caseId: string, turn?: number) {
+  return json<C5KnowledgeCheck>(`/c5/knowledge/${encodeURIComponent(caseId)}/test`, {
+    method: "POST", body: JSON.stringify(turn ? { turn } : {}),
+  })
 }
 
 export function checkC5Regressions() {
@@ -352,4 +395,11 @@ export function gwSend<T>(path: string, method: string, body?: unknown) {
 
 export function gwDelete<T>(path: string) {
   return json<T>(path, { method: "DELETE" })
+}
+
+export function trialLesson(id: string, revision: number, draft?: { lesson: string; objection: string }) {
+  return json<Lesson>(`/lessons/${encodeURIComponent(id)}/trial`, { method: "POST", body: JSON.stringify({ revision, ...draft }) })
+}
+export function generateLessons(session_id: string) {
+  return json<{ count: number }>("/lessons/generate", { method: "POST", body: JSON.stringify({ session_id }) })
 }

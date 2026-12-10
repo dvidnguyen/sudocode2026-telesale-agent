@@ -1,0 +1,17 @@
+{
+  "scenario_id": "C5T06",
+  "customer_phone": "0900000306",
+  "notes": "C.5 gap-queue scenario written by the AI assistant; carries no labels. Used only to measure the knowledge-gap queue, not for TSR.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_turns": [
+        "Anh muốn mua giày chạy bộ",
+        "Giày bên em có nhận đặt riêng cỡ 48 không?",
+        "Bên shop khác bán rẻ hơn hai trăm, em bớt được không?",
+        "Để anh coi lại"
+      ]
+    }
+  }
+}
