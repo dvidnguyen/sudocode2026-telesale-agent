@@ -2,10 +2,10 @@ import { Source_Serif_4 } from "next/font/google"
 import Link from "next/link"
 import { ArrowRight, BookOpenCheck, BrainCircuit, Mic, RefreshCcw, ShieldCheck, Sparkles } from "lucide-react"
 
+import { CallReplay } from "@/components/landing/call-replay"
 import { ImpactCalculator } from "@/components/landing/impact-calculator"
 import { LandingMotion } from "@/components/landing/landing-motion"
 import { Letters } from "@/components/landing/letters"
-import { OrbScene } from "@/components/landing/orb-scene"
 import { CountOnView, RevealRoot } from "@/components/landing/reveal"
 import { ThemeToggle } from "@/components/theme-toggle"
 
@@ -22,6 +22,9 @@ const METRICS = [
   { v: "1,2%", l: "bịa giá / khuyến mãi" },
   { v: "53 ms", l: "nạp Call Brief, p95" },
 ]
+
+// Hero row: four of the numbers above.
+const HERO_METRICS = [METRICS[0], METRICS[1], METRICS[4], METRICS[6]]
 
 // Business view of the same run (trace.jsonl vs trace_baseline.jsonl, eval/runs/2026-11-28-private-v2-final, cost.md).
 type Viz = { kind: "bars"; base: number; ours: number; max: number; unit: string } | { kind: "dots"; of: number; hit: number; tone: "good" | "staff" }
@@ -244,32 +247,38 @@ export function LandingPage() {
               ))}
             </div>
             <div className="ld-pblur" aria-hidden />
-            <OrbScene className="left-1/2 top-[12%] md:left-[76%] [--orb-size:min(330px,62vw)]" />
 
-            <div className="ld-ticker ld-fade" style={d(0.9)}>
-              <div className="ld-ticker-track">
-                {[...TICKER, ...TICKER, ...TICKER, ...TICKER].map((t, n) => (
-                  <span key={n} className="ld-rim">{t}</span>
+            <div className="ld-hero-copy">
+              <div className="ld-ticker ld-fade" style={d(0.9)}>
+                <div className="ld-ticker-track">
+                  {[...TICKER, ...TICKER, ...TICKER, ...TICKER].map((t, n) => (
+                    <span key={n} className="ld-rim">{t}</span>
+                  ))}
+                </div>
+              </div>
+              <h1 id="ld-h1" className="ld-h1">
+                <Letters lines={[["Gặp Alomi, agent telesale"], [{ text: "nhớ", hl: true, className: "font-serif-it" }, " từng khách hàng"]]} />
+              </h1>
+              <p className="ld-trust ld-fade" style={d(1.15)}>
+                Khách nhắn, Alomi trả lời bằng giá và chính sách tra được. Bên cạnh, shop thấy ngay agent đã tra gì, chặn câu nào, ghi nhớ điều gì,
+                để sale chỉ duyệt những ca cần người.
+              </p>
+              <div className="ld-cta ld-fade" style={d(1.3)}>
+                <DotButton href="/call" className="lg">Gọi thử agent</DotButton>
+                <DotButton href="#so-lieu" className="lg glass ld-rim">Xem số đo</DotButton>
+              </div>
+              <div className="ld-metrics" aria-label="Số đo chính">
+                {HERO_METRICS.map((m, n) => (
+                  <div key={m.l} className="ld-fade" style={d(1.4 + n * 0.07)}>
+                    <b>{m.v}</b>
+                    <span>{m.l}</span>
+                  </div>
                 ))}
               </div>
             </div>
-            <h1 id="ld-h1" className="ld-h1">
-              <Letters lines={[["Gặp Alomi, agent telesale"], [{ text: "nhớ", hl: true, className: "font-serif-it" }, " từng khách hàng"]]} />
-            </h1>
-            <p className="ld-trust ld-fade" style={d(1.15)}>
-              Khách gọi lại, agent đã biết lần trước họ mua gì, còn việc gì dở. Đo trên 40 kịch bản, 93 cuộc gọi.
-            </p>
-            <div className="ld-cta ld-fade" style={d(1.3)}>
-              <DotButton href="/call" className="lg">Gọi thử agent</DotButton>
-              <DotButton href="#so-lieu" className="lg glass ld-rim">Xem số đo</DotButton>
-            </div>
-            <div className="ld-metrics" aria-label="Số đo chính">
-              {METRICS.map((m, n) => (
-                <div key={m.l} className="ld-fade" style={d([1.25, 1.32, 1.39, 1.46, 1.42, 1.49, 1.56, 1.63][n])}>
-                  <b>{m.v}</b>
-                  <span>{m.l}</span>
-                </div>
-              ))}
+
+            <div className="ld-hero-demo ld-fade" style={d(1.1)}>
+              <CallReplay className="h-full" />
             </div>
           </section>
 
