@@ -28,9 +28,11 @@ from app import CallAgent
 from core.agent.observe import turn_messages
 from core.memory.consolidate import channel_of
 from core.observability.usage import cost_usd
-from gateway.c5_routes import propose_ui_gap, retire_ui_gaps, ui_call_identity
+from gateway.c5_routes import gap_judge_enabled, judge_after_call, propose_ui_gap, retire_ui_gaps, ui_call_identity
 from gateway.deps import optional_user
 from gateway.trace_helpers import step_view
+
+_background: set[asyncio.Task] = set()
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["calls"], dependencies=[Depends(optional_user)])
@@ -67,6 +69,7 @@ class TurnFeedbackBody(BaseModel):
     note: str | None = Field(None, max_length=500)
     create_gap: bool = False
     question: str | None = Field(None, max_length=1000)
+    topic: str | None = Field(None, max_length=32)
 
 
 async def _save_call(request: Request, info: dict) -> None:
@@ -219,6 +222,7 @@ async def _turn_row(agent: CallAgent, session_id: str, n: int, text: str, reply:
     seen = turn[0].text if turn and isinstance(turn[0], HumanMessage) else None
     tokens = _tokens(turn)
     return {
+        "lesson_versions": [ref for message in turn if isinstance(message, AIMessage) for ref in message.response_metadata.get("lesson_versions", [])],
         "tokens": tokens, "cost_usd": _cost(tokens, prices),
         "turn": n, "customer_text": text, "customer_text_norm": seen if (text and seen != text) else None, "agent_text": reply,
         "tool_calls": _tool_rows(turn), "ttft_ms": stats.get("ttft_ms"), "ttft_content_ms": stats.get("ttft_content_ms"),
@@ -413,7 +417,7 @@ async def submit_turn_feedback(
             q_text = (body.question or turn_row.get("customer_text") or "").strip()
             if not q_text:
                 raise HTTPException(400, {"code": "invalid_value", "message": "cần câu hỏi khách để tạo candidate C.5"})
-            proposed = await propose_ui_gap(c5_store, session_id=session_id, question=q_text, turn=turn_no)
+            proposed = await propose_ui_gap(c5_store, session_id=session_id, question=q_text, turn=turn_no, topic=body.topic)
             proposed_case_id = proposed["case_id"]
 
     voter = getattr(user, "display_name", None)
@@ -521,6 +525,11 @@ async def end_call(session_id: str, request: Request) -> dict:
     if c5_summary is not None:
         out["c5"] = c5_summary
     info["ended"], info["result"], info["c5_summary"] = True, out, c5_summary
+    # Every completed call is looked at, also one that recorded nothing: that is where a confident answer hides.
+    if first_end and (c5_summary or {}).get("status") == "completed" and not result.deleted and gap_judge_enabled():
+        task = asyncio.create_task(judge_after_call(request, session_id, list(c5_summary.get("candidate_ids") or [])))
+        _background.add(task)  # the loop keeps only a weak reference
+        task.add_done_callback(_background.discard)
     return out
 
 

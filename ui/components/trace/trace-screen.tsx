@@ -17,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ApiError, getTrace, listCalls, proposeC5Gap } from "@/lib/api"
+import { TopicSelect } from "@/components/knowledge-gaps/topic-select"
 import { identityLabel, ms, usd, who } from "@/lib/format"
 import type { CallSummary, GuardEvent, JudgeResult, TraceRow } from "@/lib/types"
 
@@ -84,7 +85,7 @@ export function TraceScreen() {
   const [trace, setTrace] = React.useState<{ for: string; rows: TraceRow[] } | null>(null)
   const [error, setError] = React.useState<string | null>(null)
   const [reloads, setReloads] = React.useState(0)
-  const [proposeTurn, setProposeTurn] = React.useState<{ turn: number; question: string } | null>(null)
+  const [proposeTurn, setProposeTurn] = React.useState<{ turn: number; question: string; topic: string | null } | null>(null)
   const [proposing, setProposing] = React.useState(false)
   const [notice, setNotice] = React.useState<string | null>(null)
 
@@ -129,7 +130,7 @@ export function TraceScreen() {
     if (q.length < 2) return
     setProposing(true)
     try {
-      const res = await proposeC5Gap({ session_id: sessionId, turn: proposeTurn.turn, question: q })
+      const res = await proposeC5Gap({ session_id: sessionId, turn: proposeTurn.turn, question: q, topic: proposeTurn.topic })
       setNotice(res.created ? `Đã thêm candidate ${res.case_id.slice(0, 12)}… vào hàng đợi C.5.` : "Candidate này đã có sẵn trong C.5.")
       setError(null)
       setProposeTurn(null)
@@ -212,6 +213,7 @@ export function TraceScreen() {
                   <TableCell className="min-w-36 max-w-56 whitespace-pre-wrap">{r.customer_text || <span className="text-muted-foreground italic">lượt kết thúc</span>}</TableCell>
                   <TableCell className="min-w-64 max-w-96 whitespace-pre-wrap">
                     {r.agent_text}
+                    {r.lesson_versions?.length ? <p className="mt-2 text-xs text-muted-foreground">Bài học đã dùng · {r.lesson_versions.map(x => `${x.id} v${x.version}`).join(", ")}</p> : null}
                     {r.fallback ? <Badge variant="destructive" className="ml-1">fallback:{r.fallback}</Badge> : null}
                   </TableCell>
                   <TableCell>
@@ -250,7 +252,7 @@ export function TraceScreen() {
                           variant="ghost"
                           size="sm"
                           className="h-7 px-2 text-xs"
-                          onClick={() => setProposeTurn({ turn: r.turn, question: r.customer_text })}
+                          onClick={() => setProposeTurn({ turn: r.turn, question: r.customer_text, topic: null })}
                         >
                           <Lightbulb data-icon="inline-start" />
                           Đề xuất
@@ -281,6 +283,7 @@ export function TraceScreen() {
                   onChange={(e) => setProposeTurn((p) => p && { ...p, question: e.target.value })}
                 />
               </Field>
+              <TopicSelect value={proposeTurn.topic} onChange={(topic) => setProposeTurn((p) => p && { ...p, topic })} />
             </FieldGroup>
           ) : null}
           <DialogFooter>

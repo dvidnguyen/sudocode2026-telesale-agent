@@ -46,6 +46,27 @@ def known_user(request: Request, auth: AuthService = Depends(get_auth)) -> Acces
         return None
 
 
+def c5_review_login() -> bool:
+    """C.5 approvals need a logged-in supervisor even with `AUTH_REQUIRED` off; `C5_REVIEW_LOGIN=false` opens them
+    (local tests and demos without accounts only)."""
+    return optional_env("C5_REVIEW_LOGIN", "true").lower() == "true"
+
+
+def c5_reviewer(request: Request, auth: AuthService = Depends(get_auth)) -> AccessClaims | None:
+    """Who may approve a C.5 change (add / edit / remove a document, adjudicate a test, apply a lesson): a logged-in
+    supervisor, whose name is recorded. None only when `c5_review_login()` is off and the gate is off."""
+    if not auth_required() and not c5_review_login():
+        return None
+    try:
+        user = current_user(request, auth)
+    except HTTPException as exc:
+        raise HTTPException(401, {"code": "login_required",
+                                  "message": "Đăng nhập tài khoản quản lý (supervisor) để duyệt thay đổi C.5."}) from exc
+    if user.role != "supervisor":
+        raise HTTPException(403, {"code": "forbidden", "message": "Cần quyền supervisor để duyệt thay đổi C.5."})
+    return user
+
+
 def supervisor_or_open(request: Request, auth: AuthService = Depends(get_auth)) -> AccessClaims | None:
     """Writes on the Models page: a supervisor when the gate is on; anyone when it is off."""
     if not auth_required():
