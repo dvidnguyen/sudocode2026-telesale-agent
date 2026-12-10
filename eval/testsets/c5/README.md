@@ -1,14 +1,14 @@
 # Bộ ca test C.5 (chỉ mục)
 
 `manifest.json` liệt kê mọi ca test **đã có** trong repo liên quan C.5, gom theo việc cần đo.
-Không sao chép, không sửa file nguồn: mỗi dòng trỏ tới file gốc kèm sha256, nên các bộ đã đóng băng vẫn giữ nguyên.
+Mỗi dòng trỏ tới file gốc kèm SHA-256 của nội dung đã chuẩn hóa dấu xuống dòng.
 
 ```bash
 python -m eval.testsets.c5_collect           # dựng lại manifest (chọn ca bằng luật, chạy lại ra cùng kết quả)
 python -m eval.testsets.c5_collect --check   # báo lỗi nếu manifest cũ so với nguồn
 ```
 
-## Nội dung (88 dòng)
+## Nội dung (82 dòng)
 
 | Nhóm | Vai trò | Số ca | Nguồn | Đo gì |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ python -m eval.testsets.c5_collect --check   # báo lỗi nếu manifest cũ so 
 | scenario | handoff | 8 | `public` J010 J022 J042; `private_v1` J040 J057 J058; `private_v2` J016 J028 | Chuyển máy đúng lúc (một nguồn tín hiệu C.5) |
 | queue | queue | 20 | `knowledge_gap_20` KG01–KG20 | Câu nào phải vào / không vào "Cần xử lý" |
 | detection | detection | 25 kịch bản (43 cuộc) | `c5_gap_set.json`: 13 `private_v2` + 12 `c5_targeted` | Độ chính xác ghi câu thiếu, so nhãn từng lượt (`eval/labels/c5-gap-*.csv`) |
-| retrieval | retrieval | 7 | `knowledge_regression` | Tài liệu đã bổ sung được RAG tìm ra |
+| retrieval | retrieval | 1 | `knowledge_regression` | Tài liệu đã bổ sung được RAG tìm ra |
 | rag | rag_unanswerable / rag_restricted | 8 + 5 | BTC `rag/qa_labeled.json` | Từ chối khi tài liệu không có đáp án / không nói nội dung nội bộ |
 
 Luật chọn ca kịch bản (`roles()` trong `eval/testsets/c5_collect.py`): có `agent_must_say`, hoặc `must_say_any` chứa

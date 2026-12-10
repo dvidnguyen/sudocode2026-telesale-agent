@@ -47,7 +47,9 @@ MEASURES = {
 
 
 def sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+    """Hash JSON source text independently of Git's checkout line endings."""
+    source = path.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(source).hexdigest()[:16]
 
 
 def rel(path: Path) -> str:

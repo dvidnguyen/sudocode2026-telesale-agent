@@ -6,6 +6,16 @@ def _call(**si):
     return {"success_if": si}
 
 
+def test_source_hash_is_stable_across_checkout_line_endings(tmp_path):
+    source = tmp_path / "case.json"
+    source.write_bytes(b'{\n "value": 1\n}\n')
+    expected = c5_collect.sha(source)
+    source.write_bytes(b'{\r\n "value": 1\r\n}\r\n')
+    assert c5_collect.sha(source) == expected
+    source.write_bytes(b'{\n "value": 2\n}\n')
+    assert c5_collect.sha(source) != expected
+
+
 def test_roles_from_labels_not_persona():
     assert c5_collect.roles({"persona": "khach_hoi_ngoai_tai_lieu", "calls": {"call_1": _call()}}) == []
     assert c5_collect.roles({"calls": {"call_1": _call(agent_must_say="không có thông tin")}}) == ["abstain"]
