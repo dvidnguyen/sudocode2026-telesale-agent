@@ -1,5 +1,7 @@
 # Harness Agent Telesale
 
+![Alomi: agent telesale tiếng Việt nhớ từng khách hàng](docs/assets/alomi-poster.png)
+
 Agent bán hàng qua điện thoại và chat bằng tiếng Việt, nhớ khách qua nhiều phiên và nhiều kênh (dự án SUDO CODE 2026, vòng 1). Mọi cuộc gọi đi qua `CallAgent` (`app.py`): `start_call` → `respond` mỗi lượt → `end_call`.
 
 - **Khách gọi lại:** nhận diện qua SĐT / Zalo / Facebook, nạp Call Brief và mở đầu bằng xác nhận tiếp nối.
