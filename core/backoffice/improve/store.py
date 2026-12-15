@@ -67,7 +67,8 @@ class Store:
         if not self.uri:
             raise ValueError("HARNESS_POSTGRES_URI is required")
         self.schema = _schema(schema or os.environ.get("C5_POSTGRES_SCHEMA", "c5"))
-        self.pool = AsyncConnectionPool(self.uri, open=False, max_size=10,
+        from config.cloud import pool_options
+        self.pool = AsyncConnectionPool(self.uri, open=False, **pool_options(self.uri, 10),
             kwargs={"autocommit": True, "row_factory": dict_row})
 
     async def open(self, *, initialize: bool = False) -> None:

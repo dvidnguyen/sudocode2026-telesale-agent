@@ -16,7 +16,7 @@ from mcp import StdioServerParameters
 from config.env import optional_env
 
 ROOT = Path(__file__).resolve().parents[2]
-PASS_ENV = ("HARNESS_POSTGRES_URI", "HARNESS_POSTGRES_POOL_SIZE", "SIM_DATA_ROOT", "MCP_MEMORY_WRITE_LOG", "PATH", "HOME",
+PASS_ENV = ("DEPLOYMENT_MODE", "HARNESS_POSTGRES_URI", "HARNESS_POSTGRES_POOL_SIZE", "SIM_DATA_ROOT", "MCP_MEMORY_WRITE_LOG", "PATH", "HOME",
             "HF_HOME", "HF_HUB_OFFLINE", "HF_ENDPOINT")  # model cache and Hub switches for mcp-knowledge
 
 
