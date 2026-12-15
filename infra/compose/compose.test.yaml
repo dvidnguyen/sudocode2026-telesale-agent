@@ -1,0 +1,15 @@
+name: alomi-test
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: {POSTGRES_PASSWORD: isolated}
+    tmpfs: [/var/lib/postgresql/data]
+    ports: ["127.0.0.1:${TEST_PG_PORT:-55439}:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 15
+  qdrant:
+    image: qdrant/qdrant:v1.15.4
+    ports: ["127.0.0.1:${TEST_QDRANT_PORT:-56333}:6333"]
+    tmpfs: [/qdrant/storage]

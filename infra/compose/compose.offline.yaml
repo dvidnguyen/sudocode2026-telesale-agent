@@ -1,0 +1,19 @@
+# Layer on compose.local.yaml. No developer credentials or tracing are passed through.
+services:
+  agent-runtime:
+    env_file: !reset []
+    environment:
+      HARNESS_PROVIDER: openai
+      OPENAI_API_KEY: offline-test
+      OPENAI_BASE_URL: http://127.0.0.1:1
+      LANGSMITH_TRACING: "false"
+      HARNESS_JUDGE: "off"
+      HARNESS_JUDGE_VERIFY: "off"
+      HARNESS_JUDGE_APPROVE: "off"
+      AUTH_REQUIRED: "false"
+  application-api:
+    environment:
+      AUTH_REQUIRED: "false"
+  web:
+    environment:
+      AUTH_REQUIRED: "false"

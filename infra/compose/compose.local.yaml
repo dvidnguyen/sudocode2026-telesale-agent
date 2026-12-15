@@ -1,0 +1,126 @@
+name: alomi-local
+
+x-db: &db
+  HARNESS_POSTGRES_URI: postgresql://alomi:local-only@postgres:5432/alomi
+  DEPLOYMENT_MODE: docker
+  AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
+  AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-local-development-only-change-me-before-sharing}
+
+x-ready: &ready
+  interval: 5s
+  timeout: 4s
+  retries: 12
+  start_period: 1m
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: alomi
+      POSTGRES_DB: alomi
+      POSTGRES_PASSWORD: local-only
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "pg_isready", "-U", "alomi", "-d", "alomi"]
+
+  qdrant:
+    profiles: [qdrant]
+    image: qdrant/qdrant:v1.15.4
+    volumes: [qdrant:/qdrant/storage]
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/6333"]
+
+  rag:
+    build: {context: ../.., dockerfile: infra/rag/Dockerfile, target: local}
+    environment:
+      VECTOR_STORE_PROVIDER: ${VECTOR_STORE_PROVIDER:-qdrant_local}
+      INDEX_STORAGE_PROVIDER: filesystem
+      INDEX_STORAGE_PATH: /data/indexes
+      QDRANT_URL: http://qdrant:6333
+      OMP_NUM_THREADS: 2
+      TOKENIZERS_PARALLELISM: "false"
+      FASTEMBED_CACHE_PATH: /tmp/hf/fastembed
+    volumes: [indexes:/data, bge:/tmp/hf]
+    depends_on:
+      qdrant: {condition: service_healthy, required: false}
+    healthcheck:
+      <<: *ready
+      start_period: 30m
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8013/health')"]
+
+  asr:
+    build: {context: ../.., dockerfile: infra/asr/Dockerfile, target: local}
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8012/health')"]
+
+  tts:
+    build: {context: ../.., dockerfile: infra/tts/Dockerfile, target: local}
+    volumes: [vieneu:/tmp/hf]
+    healthcheck:
+      <<: *ready
+      start_period: 20m
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8011/health')"]
+
+  application-api:
+    build: {context: ../.., dockerfile: infra/application_api/Dockerfile, target: local}
+    environment: *db
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+
+  agent-runtime:
+    build: {context: ../.., dockerfile: infra/agent_runtime/Dockerfile}
+    env_file:
+      - path: ../../.env
+        required: false
+    environment:
+      <<: *db
+      HARNESS_PROVIDER: ${HARNESS_PROVIDER:-deepseek}
+      HARNESS_RAG_VIA: ${HARNESS_RAG_VIA:-mcp}
+      ASR_TRANSPORT: http
+      ASR_BACKEND: whisper_cpp
+      ASR_CPP_URL: http://asr:8012
+      TTS_TRANSPORT: http
+      VOICE_TTS_URL: http://tts:8011
+      RAG_TRANSPORT: http
+      RAG_SERVICE_URL: http://rag:8013
+      DOCUMENT_STORAGE_PROVIDER: filesystem
+      DOCUMENT_STORAGE_PATH: /data/documents
+      RECORDING_STORAGE_PROVIDER: filesystem
+      RECORDING_STORAGE_PATH: /data/recordings
+    volumes: [runtime:/data]
+    depends_on:
+      application-api: {condition: service_healthy}
+      asr: {condition: service_healthy}
+      tts: {condition: service_healthy}
+      rag: {condition: service_healthy}
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8080/ping')"]
+
+  web:
+    build: {context: ../.., dockerfile: infra/web/Dockerfile}
+    environment:
+      API_URL: http://application-api:8000
+      AGENT_RUNTIME_URL: http://agent-runtime:8080
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-local-development-only-change-me-before-sharing}
+    depends_on:
+      agent-runtime: {condition: service_healthy}
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/gw/health').then(r=>process.exit(r.ok?0:1))"]
+
+volumes:
+  pg:
+  indexes:
+  runtime:
+  bge:
+  vieneu:
+  qdrant:
