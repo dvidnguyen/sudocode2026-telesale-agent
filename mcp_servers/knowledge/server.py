@@ -17,7 +17,6 @@ Run: `python -m mcp_servers.knowledge.server` (stdio).
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import os
 import threading
@@ -27,7 +26,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
 from config.env import load_env_file
-from core.knowledge.retriever import RETRIEVERS, QdrantRetriever
+from core.knowledge.retriever import RETRIEVERS, QdrantRetriever, raw_candidates
 
 load_env_file()  # Qdrant URL / model settings from .env (stdio children get only PASS_ENV)
 logging.basicConfig(level=logging.WARNING)  # stdio: keep stderr quiet
@@ -64,22 +63,6 @@ def pg_meta(uri: str | None) -> Callable[[], dict[str, dict]]:
     return read
 
 
-def reindex(retriever) -> dict:
-    """Re-embed the chunk file into Qdrant with the retriever's loaded model (C.5 publish); same as the gateway's
-    in-process `_hot_reindex_qdrant`."""
-    retriever.warm_up()
-    impl = retriever._impl
-    if not hasattr(impl, "bge_model") or not hasattr(impl, "client"):
-        return {"error": "not_supported"}
-    from core.knowledge.sparse_colbert.impl.indexer import reindex_chunks
-
-    with retriever._lock:
-        res = reindex_chunks(bge_model=impl.bge_model, client=impl.client, write_report=False)
-        if hasattr(impl, "bm25_encoder"):
-            impl.bm25_encoder = res["bm25_encoder"]
-    return {"collection": res["collection"], "points": res["points"]}
-
-
 def build_server(retrievers: dict[str, object] | None = None, meta_of: Callable[[], dict] | None = None) -> FastMCP:
     """FastMCP app; `retrievers` = variant → object with async `search` (tests pass fakes); `meta_of` = chunk metadata
     for retrievers built here (default: `kb_chunk_meta` at `HARNESS_POSTGRES_URI`)."""
@@ -114,12 +97,8 @@ def build_server(retrievers: dict[str, object] | None = None, meta_of: Callable[
         if name not in RETRIEVERS and name not in loaded:
             return {"rows": [], "error": "unknown_variant"}
         retriever = get(name)
-        impl_of = getattr(retriever, "warm_up", None)
         try:
-            if impl_of:
-                await asyncio.to_thread(impl_of)
-            impl = getattr(retriever, "_impl", None)
-            rows = await asyncio.to_thread(impl.retrieve, query, max(1, min(k, 30))) if impl is not None else []
+            rows = await raw_candidates(retriever, query, max(1, min(k, 30)))
         except Exception as exc:
             return {"rows": [], "error": type(exc).__name__}
         keep = ("chunk_id", "source_file", "title", "text", "score", "maxsim_score")
@@ -132,7 +111,7 @@ def build_server(retrievers: dict[str, object] | None = None, meta_of: Callable[
         if name not in RETRIEVERS and name not in loaded:
             return {"error": "unknown_variant"}
         try:
-            return await asyncio.to_thread(reindex, get(name))
+            return await get(name).reindex()
         except Exception as exc:
             return {"error": type(exc).__name__, "detail": str(exc)[:200]}
 

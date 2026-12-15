@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import asyncio
 
-from core.knowledge.retriever import INTERNAL, MIN_SCORE, OLD_POLICY_RX, ORDER_DATE_RX, SUPERSEDED, Retriever
+from core.knowledge.retriever import INTERNAL, MIN_SCORE, OLD_POLICY_RX, ORDER_DATE_RX, SUPERSEDED, Retriever, raw_candidates
 
 CANDIDATES = 12
 
@@ -17,13 +16,7 @@ async def explain(retriever: Retriever, query: str, meta: dict[str, dict]) -> di
     sees where the two disagree before the metadata is wired into the retriever (C2)."""
     kept = await retriever.search(query)
     kept_ids = {d["chunk_id"] for d in kept}
-    impl = getattr(retriever, "_impl", None)
-    if callable(getattr(retriever, "raw", None)):  # mcp-knowledge (core.mcp.proxies.KnowledgeProxy)
-        raw = await retriever.raw(query, CANDIDATES) or list(kept)
-    elif impl is not None and hasattr(impl, "retrieve"):
-        raw = await asyncio.to_thread(impl.retrieve, query, CANDIDATES)
-    else:
-        raw = list(kept)
+    raw = await raw_candidates(retriever, query, CANDIDATES) or list(kept)
     old_wanted = bool(OLD_POLICY_RX.search(query) or ORDER_DATE_RX.search(query))
     candidates = []
     for r in raw:

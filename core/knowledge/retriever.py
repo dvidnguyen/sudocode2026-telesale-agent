@@ -13,7 +13,6 @@
 from __future__ import annotations
 
 import asyncio
-import importlib
 import logging
 import re
 import threading
@@ -27,13 +26,11 @@ from langchain_core.tools import BaseTool, tool
 from typing_extensions import TypedDict
 
 from config.env import optional_env
+from core.knowledge.contracts import RETRIEVERS as RETRIEVERS, SearchBackend
 from core.agent.prompts import CLOSING_CUE
 
 log = logging.getLogger(__name__)
 
-RETRIEVERS = {  # --rag name → (module, class)
-    "sparse_colbert": ("core.knowledge.sparse_colbert.impl.retriever", "SparseColBERT"),
-}
 # A turn that leans on the previous one: anaphora ("cái kia", "nó", "thế còn … thì sao") or just a few words
 # ("ừ", "còn phí ship?"). Such a turn is searched together with the previous customer turn.
 FOLLOW_UP_RX = re.compile(
@@ -83,12 +80,20 @@ class FakeRetriever:
         return list(self.docs)
 
 
+async def raw_candidates(retriever, query: str, k: int):
+    """Support earlier plugins exposing only a synchronous implementation."""
+    if callable(getattr(retriever, "raw", None)):
+        return await retriever.raw(query, k)
+    impl = getattr(retriever, "_impl", None)
+    return await asyncio.to_thread(impl.retrieve, query, k) if hasattr(impl, "retrieve") else []
+
+
 class QdrantRetriever:
     """`core.rag_*` retriever behind `Retriever`. Error or timeout → no docs."""
 
     def __init__(
         self,
-        factory: Callable[[], object],
+        factory: Callable[[], SearchBackend],
         top_k: int = 5,
         timeout_s: float = 5.0,
         meta_of: Callable[[], dict[str, dict]] | None = None,
@@ -101,15 +106,34 @@ class QdrantRetriever:
 
     @classmethod
     def named(cls, name: str, **kwargs) -> QdrantRetriever:
-        module, attr = RETRIEVERS[name]
-        return cls(lambda: getattr(importlib.import_module(module), attr)(), **kwargs)
+        from adapters.factory import rag
+        if name not in RETRIEVERS:
+            raise KeyError(name)
+        return cls(lambda: rag(name), **kwargs)
+
+    async def raw(self, query: str, k: int) -> list[dict]:
+        def run():
+            with self._lock:
+                self.warm_up()
+                return self._impl.retrieve(query, k)
+        return await asyncio.to_thread(run)
+
+    async def reindex(self):
+        from core.knowledge.chunk_meta.chunks import load_chunks
+        def run():
+            with self._lock:
+                self.warm_up()
+                load_chunks.cache_clear()
+                return self._impl.reindex(list(load_chunks()))
+        return await asyncio.to_thread(run)
 
     def warm_up(self) -> None:
         """Load the model and Qdrant client now (seconds) and run one query (first one is ~1s)."""
         with self._lock:
             if self._impl is None:
                 self._impl = self._factory()
-                self._impl.retrieve("warm up", top_k=1)
+                if not getattr(self._impl, "remote", False):
+                    self._impl.retrieve("warm up", top_k=1)
 
     def _search(self, query: str, withheld: list[dict] | None = None) -> list[dict]:
         """Top `top_k` chunks the agent can use: hidden/internal notes never, superseded versions only when the customer

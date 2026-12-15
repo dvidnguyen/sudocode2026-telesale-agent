@@ -1125,26 +1125,6 @@ async def review_candidate(
     return {"id": case_id, "category": body.category, "reviewer": reviewer, "approved": True}
 
 
-def _hot_reindex_qdrant(retriever: Any) -> dict | None:
-    """Re-embed & upsert Qdrant using the already-loaded BGE-M3 + Qdrant client on `app.state.retriever`."""
-    impl = getattr(retriever, "_impl", None)
-    if impl is None or not hasattr(impl, "bge_model") or not hasattr(impl, "client"):
-        return None
-    from core.knowledge.sparse_colbert.impl.indexer import reindex_chunks
-
-    lock = getattr(retriever, "_lock", None)
-    if lock is not None:
-        with lock:
-            res = reindex_chunks(bge_model=impl.bge_model, client=impl.client, write_report=False)
-            if hasattr(impl, "bm25_encoder"):
-                impl.bm25_encoder = res["bm25_encoder"]
-            return {"collection": res["collection"], "points": res["points"]}
-    res = reindex_chunks(bge_model=impl.bge_model, client=impl.client, write_report=False)
-    if hasattr(impl, "bm25_encoder"):
-        impl.bm25_encoder = res["bm25_encoder"]
-    return {"collection": res["collection"], "points": res["points"]}
-
-
 @router.post("/candidates/{case_id}/publish", dependencies=[Depends(c5_reviewer)])
 async def publish_candidate(case_id: str, request: Request) -> dict:
     if not SAFE_ID.fullmatch(case_id):
@@ -1179,6 +1159,9 @@ async def refresh_search_index(request: Request) -> dict:
     if _root(request) != REPO_ROOT:
         return {"chunks": None, "indexed": False, "points": None}
     ingest_stats = ingest_chunks(write_report=False)
+    documents = getattr(request.app.state, "documents", None)
+    if documents is not None:
+        await asyncio.to_thread(documents.save)
     load_chunks.cache_clear()
     kb = getattr(request.app.state, "kb", None)
     if kb is not None:
@@ -1188,8 +1171,6 @@ async def refresh_search_index(request: Request) -> dict:
     info = None
     if retriever is not None and callable(getattr(retriever, "reindex", None)):  # RAG in mcp-knowledge
         info = await retriever.reindex()
-    elif retriever is not None and getattr(retriever, "_impl", None) is not None:
-        info = await asyncio.to_thread(_hot_reindex_qdrant, retriever)
     return {"chunks": ingest_stats["chunks"], "indexed": info is not None,
             "points": info["points"] if info else None}
 

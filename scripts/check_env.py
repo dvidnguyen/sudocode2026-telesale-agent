@@ -238,6 +238,20 @@ def rag(choice: str) -> None:
     if choice == "none":
         warn("RAG tắt (HARNESS_RAG=none hoặc trang Models): agent trả lời không có tài liệu")
         return
+    from config.providers import provider, validate
+    validate()
+    transport = provider("RAG_TRANSPORT")
+    if transport == "http":
+        import httpx
+        try:
+            httpx.get(os.environ["RAG_SERVICE_URL"].rstrip("/") + "/health", timeout=3).raise_for_status()
+            ok("RAG HTTP")
+        except httpx.HTTPError as exc:
+            bad(f"RAG HTTP: {type(exc).__name__}")
+        return
+    if transport == "lambda":
+        ok("RAG Lambda đã cấu hình, chưa gọi AWS")
+        return
     missing = [m for m in RAG_LIBS if importlib.util.find_spec(m) is None]
     if missing:
         bad(f"thiếu thư viện RAG: {', '.join(missing)}", "uv pip install --python .venv/bin/python -e '.[dev,rag]'")
@@ -245,6 +259,14 @@ def rag(choice: str) -> None:
         ok("thư viện RAG đủ")
     import httpx
 
+    if provider("VECTOR_STORE_PROVIDER") == "qdrant_local":
+        from adapters.factory import vector_store
+        try:
+            client, _ = vector_store().current()
+            ok(f"Snapshot: {client.count(RAG_COLLECTION, exact=True).count} chunk")
+        except Exception as exc:
+            bad(f"Snapshot: {type(exc).__name__}")
+        return
     url = os.environ.get("QDRANT_URL", "http://localhost:6333").rstrip("/")
     try:
         r = httpx.get(f"{url}/collections/{RAG_COLLECTION}", timeout=3)

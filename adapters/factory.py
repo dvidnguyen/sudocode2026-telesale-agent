@@ -29,3 +29,22 @@ def vector_store(client=None, **kwargs):
     from adapters.vector.qdrant_server import ServerIndex
 
     return ServerIndex(client, **kwargs)
+
+
+def remote_rag():
+    transport = provider("RAG_TRANSPORT")
+    if transport == "http":
+        from adapters.rag.http import HTTP
+
+        return HTTP(required("RAG_SERVICE_URL"))
+    if transport == "lambda":
+        from adapters.rag.lambda_rag import LambdaRAG
+
+        return LambdaRAG()
+    return None
+
+
+def rag(name):
+    from adapters.rag.inprocess import build
+
+    return remote_rag() or build(name)

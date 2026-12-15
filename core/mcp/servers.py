@@ -44,7 +44,15 @@ def local_servers(memory: bool = True, env_overrides: dict[str, str] | None = No
 
 
 def knowledge_server(env_overrides: dict[str, str] | None = None) -> StdioServerParameters:
-    return _spec("mcp_servers.knowledge.server", env_overrides)
+    keys = ("QDRANT_URL", "QDRANT_TIMEOUT_SECONDS", "HARNESS_KB_CHUNKS", "RAG_TRANSPORT",
+            "RAG_SERVICE_URL", "RAG_LAMBDA_FUNCTION", "INDEXER_LAMBDA_FUNCTION",
+            "VECTOR_STORE_PROVIDER", "INDEX_STORAGE_PROVIDER", "INDEX_STORAGE_PATH",
+            "INDEX_S3_BUCKET", "INDEX_S3_PREFIX", "AWS_REGION", "AWS_DEFAULT_REGION",
+            "AWS_CONTAINER_CREDENTIALS_FULL_URI", "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
+            "AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE", "AWS_WEB_IDENTITY_TOKEN_FILE", "AWS_ROLE_ARN")
+    env = {k: os.environ[k] for k in keys if k in os.environ}
+    env.update(env_overrides or {})
+    return _spec("mcp_servers.knowledge.server", env)
 
 
 def rag_via() -> str:
