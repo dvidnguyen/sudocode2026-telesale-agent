@@ -130,7 +130,7 @@ async def _agent(app: FastAPI, runtime: RuntimeConfig) -> AsyncIterator[None]:
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     load_env_file()
-    from config.providers import validate
+    from config.providers import provider, validate
 
     validate()
     from adapters.storage.documents import open_documents
@@ -158,7 +158,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await app.state.models.seed()
         await app.state.kb.seed()
         app.state.kb_meta = await app.state.kb.list_meta()
-        app.state.calls = await app.state.ui_store.load_calls()
+        # AWS sessions load only their owner's calls on demand.
+        app.state.calls = {} if provider("DEPLOYMENT_MODE") == "aws" else await app.state.ui_store.load_calls()
         await open_c5_runtime(app)
         runtime = await load_runtime(app)
         set_prices(app.state, await app.state.models.list(), runtime)

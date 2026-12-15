@@ -129,13 +129,22 @@ class UiStore:
     def __init__(self, pool: AsyncConnectionPool):
         self.pool = pool
 
-    async def load_calls(self, limit: int = 200) -> dict[str, dict]:
+    async def load_calls(self, limit: int = 200, *, owner: str | None = None, session: str | None = None) -> dict[str, dict]:
+        filters = []
+        args = []
+        if owner is not None:
+            filters.append("session_id IN (SELECT session_id FROM agentcore_calls WHERE owner_id=%s)")
+            args.append(owner)
+        if session is not None:
+            filters.append("session_id=%s")
+            args.append(session)
+        where = " WHERE " + " AND ".join(filters) if filters else ""
         async with self.pool.connection() as conn:
             cur = await conn.execute(
                 "SELECT session_id, identity, call_on, channel, started_at, customer, brief, turns, "
                 "ended, result, assignee, model, cost_usd, c5_summary, mode "
-                "FROM ui_calls ORDER BY updated_at DESC LIMIT %s",
-                (limit,),
+                "FROM ui_calls" + where + " ORDER BY updated_at DESC LIMIT %s",
+                (*args, limit),
             )
             rows = await cur.fetchall()
         out: dict[str, dict] = {}

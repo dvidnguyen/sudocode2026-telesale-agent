@@ -42,6 +42,11 @@ async def voice_stream(ws: WebSocket, session_id: str, sr: int = 16000) -> None:
     if not _authorized(ws):
         await ws.close(code=4401)
         return
+    await stream_authorized(ws, session_id, sr)
+
+
+async def stream_authorized(ws: WebSocket, session_id: str, sr: int) -> None:
+    """PCM loop after cookie auth (Docker) or IAM and active call binding (AgentCore)."""
     try:
         info = _open_call(ws, session_id)
         runtime = voice_runtime(ws)
