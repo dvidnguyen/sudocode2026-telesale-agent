@@ -48,3 +48,24 @@ def rag(name):
     from adapters.rag.inprocess import build
 
     return remote_rag() or build(name)
+
+
+def asr():
+    transport = provider("ASR_TRANSPORT")
+    if transport == "lambda":
+        from adapters.asr.lambda_asr import LambdaASR
+
+        return LambdaASR(required("ASR_LAMBDA_FUNCTION"))
+    from adapters.asr.local import build
+
+    return build(http=transport == "http")
+
+
+def tts(config):
+    if provider("TTS_TRANSPORT") == "lambda":
+        from adapters.tts.lambda_tts import LambdaTTS
+
+        return LambdaTTS(config, required("TTS_LAMBDA_FUNCTION"))
+    from adapters.tts.http import build
+
+    return build(config)

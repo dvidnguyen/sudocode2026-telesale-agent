@@ -20,6 +20,8 @@ from core.asr.config import ASR_MODELS, ASRConfig
 from core.identity import resolve
 from core.voice import VoiceRuntime
 from core.voice.asr import LiveASR
+from adapters import factory
+from config.providers import provider
 from gateway.call_routes import DEFAULT_ON, get_agent, registry
 from gateway.deps import optional_user, supervisor_or_open
 from gateway.voice_routes import _utterance, voice_runtime
@@ -46,6 +48,8 @@ CPP = "whisper_cpp"  # the same model behind a local whisper-server, offered whe
 
 
 def _asr_options(current: str | None = None) -> list[dict]:
+    if provider("ASR_TRANSPORT") != "local":
+        return [{"id": CPP, "model_id": "whisper-server (ggml)"}]
     options = [{"id": k, "model_id": v["model_id"]} for k, v in ASR_MODELS.items()]
     if current == CPP or os.environ.get("ASR_BACKEND") == CPP:
         options.insert(0, {"id": CPP, "model_id": "whisper-server (ggml)"})
@@ -145,7 +149,7 @@ async def put_asr(body: AsrBody, request: Request) -> dict:
     env = {k: v for k, v in os.environ.items() if k not in ("ASR_BACKEND", "ASR_MODEL_NAME")}
     chosen = {"ASR_BACKEND": CPP} if body.model == CPP else {"ASR_MODEL": body.model}
     try:
-        asr = LiveASR(ASRConfig.from_env({**env, **chosen}))
+        asr = factory.asr() if provider("ASR_TRANSPORT") != "local" else LiveASR(ASRConfig.from_env({**env, **chosen}))
     except ValueError as exc:
         raise HTTPException(400, {"code": "invalid_asr_config", "message": str(exc)[:200]}) from exc
     try:

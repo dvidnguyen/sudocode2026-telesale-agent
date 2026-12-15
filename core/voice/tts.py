@@ -29,10 +29,13 @@ class VieneuTTS:
     def sample_rate(self) -> int:
         return self.config.tts_sample_rate
 
+    def speech_body(self, text: str) -> dict:
+        return {"model": "vieneu-v3-turbo", "input": text, "voice": self.config.tts_voice,
+                "response_format": "pcm", "sample_rate": self.config.tts_sample_rate}
+
     async def stream(self, text: str) -> AsyncIterator[bytes]:
         """PCM16 chunks (even length) as the server produces them."""
-        body = {"model": "vieneu-v3-turbo", "input": text, "voice": self.config.tts_voice,
-                "response_format": "pcm", "sample_rate": self.config.tts_sample_rate}
+        body = self.speech_body(text)
         try:
             async with self._client.stream("POST", f"{self.config.tts_url}/v1/audio/speech", json=body) as res:
                 if res.status_code != 200:
