@@ -15,8 +15,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Check Terraform without AWS credentials
+        run: |
+          export TF_PLUGIN_CACHE_DIR="$RUNNER_TEMP/tf-plugins"
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          terraform fmt -recursive -check infra/terraform
+          for root in bootstrap foundation services; do
+            terraform -chdir="infra/terraform/$root" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="infra/terraform/$root" validate
+            terraform -chdir="infra/terraform/$root" test
+          done
+
   ci:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: isolated
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 3s
+          --health-timeout 3s --health-retries 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,7 +60,16 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e . "ruff==0.16.8"
+          pip install -e ".[dev,aws,voice-frontend]" "qdrant-client>=1.15,<2" "ruff==0.16.8"
+
+      - name: Offline contracts
+        env:
+          HARNESS_POSTGRES_URI: postgresql://postgres:isolated@127.0.0.1:5432/postgres
+          HF_HUB_OFFLINE: "1"
+          LANGSMITH_TRACING: "false"
+        run: |
+          python -m pytest -q tests/test_deployment_adapters.py tests/test_gateway_calls.py tests/test_agentcore.py \
+            core/knowledge/tests core/voice/tests/test_voice.py mcp_servers/knowledge
 
       - name: Import entry points
         run: python -c "import simulator.generation.batch_run, simulator.generation.preflight, simulator.generation.sample_run"

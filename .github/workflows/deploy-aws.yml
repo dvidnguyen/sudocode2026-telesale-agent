@@ -1,0 +1,94 @@
+name: AWS Terraform release
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: environment
+        required: true
+      action:
+        type: choice
+        required: true
+        options: [foundation-plan, foundation-apply, publish, services-plan, services-apply, bootstrap-index, verify, verify-session]
+      image_tag:
+        type: string
+        description: Existing 40-character Git SHA for services-plan or services-apply (defaults to current commit)
+
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: alomi-terraform-${{ inputs.environment }}
+  cancel-in-progress: false
+env:
+  STAGE: ${{ inputs.environment }}
+  ACTION: ${{ inputs.action }}
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Prepare optional session test
+        if: inputs.action == 'verify-session'
+        run: |
+          [[ "$STAGE" == staging ]]
+          python -m venv .venv
+          .venv/bin/pip install 'httpx>=0.27,<1' 'websockets>=12,<17'
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - name: Run Terraform or release checks
+        env:
+          PREFIX: ${{ vars.ALOMI_PREFIX }}
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          APP_SECRET_ARN: ${{ vars.APP_SECRET_ARN }}
+          MODEL_SECRET_ARN: ${{ vars.MODEL_SECRET_ARN }}
+          TAG: ${{ inputs.image_tag || github.sha }}
+          SMOKE_LOGIN: ${{ inputs.action == 'verify-session' && secrets.SMOKE_LOGIN || '' }}
+          SMOKE_PASSWORD: ${{ inputs.action == 'verify-session' && secrets.SMOKE_PASSWORD || '' }}
+        run: bash infra/scripts/terraform.sh
+
+  publish:
+    if: inputs.action == 'publish'
+    needs: terraform
+    environment: ${{ inputs.environment }}
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [application_api, agent_runtime, asr, tts, rag]
+    runs-on: ${{ matrix.component == 'agent_runtime' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_PUBLISH_ROLE_ARN || secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Verify publish account
+        env:
+          EXPECTED_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
+        run: '[[ "$(aws sts get-caller-identity --query Account --output text)" == "$EXPECTED_ACCOUNT" ]]'
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - name: Publish commit once per repository
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          PREFIX: ${{ vars.ALOMI_PREFIX }}
+          IMAGE: ${{ matrix.component }}
+          TAG: ${{ github.sha }}
+        run: |
+          target="$REGISTRY/$PREFIX-$IMAGE:$TAG"
+          if ! aws ecr describe-images --repository-name "$PREFIX-$IMAGE" --image-ids imageTag="$TAG" >/dev/null 2>&1; then
+            bash infra/scripts/build-images.sh "$IMAGE"
+            docker tag "alomi-$IMAGE:$TAG" "$target"
+            docker push "$target"
+          fi
+          echo "$target" >> "$GITHUB_STEP_SUMMARY"
+          aws ecr describe-images --repository-name "$PREFIX-$IMAGE" --image-ids imageTag="$TAG" \
+            --query 'imageDetails[0].imageDigest' --output text >> "$GITHUB_STEP_SUMMARY"

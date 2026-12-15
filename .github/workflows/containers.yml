@@ -1,0 +1,45 @@
+name: Container checks
+on:
+  pull_request:
+    paths: ['infra/**', 'adapters/**', 'config/**', 'core/**', 'gateway/**', 'app.py', 'mcp_servers/**', 'ui/**', 'pyproject.toml', 'uv.lock', '.dockerignore', '.github/workflows/containers.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.paths.outputs.services }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - id: paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          services='application-api agent-runtime web'
+          if [[ -n "$BASE" ]]; then
+            files=$(git diff --name-only "$BASE"...HEAD)
+            if ! grep -qv '^ui/' <<< "$files"; then services=web; fi
+            if ! grep -q '^ui/' <<< "$files"; then services='application-api agent-runtime'; fi
+          fi
+          echo "services=$services" >> "$GITHUB_OUTPUT"
+  build:
+    needs: select
+    runs-on: ubuntu-latest
+    env:
+      SERVICES: ${{ needs.select.outputs.services }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check compose and build
+        run: |
+          docker compose -f infra/compose/compose.local.yaml --profile qdrant config --quiet
+          docker compose -f infra/compose/compose.test.yaml config --quiet
+          docker compose -f infra/compose/compose.local.yaml build $SERVICES
+      - name: Full offline startup with models
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          docker compose -f infra/compose/compose.local.yaml -f infra/compose/compose.offline.yaml up -d --wait --build
+          bash infra/scripts/smoke-test.sh
+          docker compose -f infra/compose/compose.local.yaml exec -T agent-runtime python - < infra/scripts/verify_runtime.py
+          docker compose -f infra/compose/compose.local.yaml exec -T agent-runtime python - < infra/scripts/verify_models.py
