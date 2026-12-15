@@ -1,5 +1,6 @@
 // Verify the gateway's access JWT (HS256, shared AUTH_JWT_SECRET). Runs in proxy.ts and server components.
 import { jwtVerify, errors } from "jose"
+import { apiUrl } from "@/lib/auth/gateway"
 
 export type SessionUser = {
   id: string
@@ -24,6 +25,16 @@ function secret() {
 export async function verifyAccessToken(token: string | undefined): Promise<VerifyResult> {
   if (!token) return { status: "invalid" }
   try {
+    if (process.env.AUTH_VERIFY_VIA_API === "true") {
+      const response = await fetch(`${apiUrl()}/auth/session`, {
+        headers: { authorization: `Bearer ${token}` },
+        cache: "no-store",
+        redirect: "error",
+      })
+      const body = await response.json()
+      if (response.ok) return { status: "ok", user: body as SessionUser }
+      return { status: body.detail?.code === "token_expired" ? "expired" : "invalid" }
+    }
     const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] })
     return {
       status: "ok",

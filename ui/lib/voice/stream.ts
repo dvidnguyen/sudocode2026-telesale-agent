@@ -3,6 +3,7 @@
 // noise suppression / gain control: the server's L0 does that (docs/architecture/voice/voicestream/phan-tang.md, Q2).
 
 import type { VoiceEvent } from "@/lib/voice/api"
+import { request } from "@/lib/api"
 
 export type StreamEvent =
   | { type: "speech_start"; at_s: number }
@@ -64,7 +65,20 @@ export class ServerMic {
 
   async start() {
     this.closed = false
-    const ws = new WebSocket(streamUrl(this.sessionId))
+    let socketUrl = streamUrl(this.sessionId)
+    if (process.env.NEXT_PUBLIC_VOICE_TRANSPORT === "agentcore") {
+      const response = await request(`/calls/${encodeURIComponent(this.sessionId)}/voice/ws-url`, {
+        method: "POST", cache: "no-store",
+      })
+      const signed = await response.json()
+      if (typeof signed.url !== "string" || new URL(signed.url).protocol !== "wss:") {
+        throw new Error("URL âm thanh không hợp lệ")
+      }
+      socketUrl = signed.url
+    }
+    if (this.closed) return
+    const ws = new WebSocket(socketUrl)
+    this.ws = ws
     ws.binaryType = "arraybuffer"
     ws.onmessage = (e: MessageEvent<string>) => this.opts.onEvent(JSON.parse(e.data) as StreamEvent)
     ws.onclose = (e) => this.opts.onClose?.(e.code)
@@ -72,7 +86,7 @@ export class ServerMic {
       ws.onopen = () => ok()
       ws.onerror = () => fail(new Error("Không nối được WebSocket voice của gateway"))
     })
-    this.ws = ws
+    if (this.closed) return
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
     })

@@ -1,0 +1,26 @@
+version: 1
+applications:
+  - appRoot: ui
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm use 24 || nvm install 24
+            - npm install -g pnpm@11.22.0
+            - pnpm install --frozen-lockfile
+        build:
+          commands:
+            - |
+              set -eu
+              [[ "$API_URL" =~ ^https://[a-z0-9]+\.execute-api\.[a-z0-9-]+\.amazonaws\.com$ ]]
+              unset AGENT_RUNTIME_URL
+              export AUTH_REQUIRED=true AUTH_VERIFY_VIA_API=true NEXT_PUBLIC_VOICE_TRANSPORT=agentcore
+              printf 'API_URL=%s\nAUTH_REQUIRED=true\nAUTH_VERIFY_VIA_API=true\n' "$API_URL" > .env.production
+              pnpm build
+      artifacts:
+        baseDirectory: .next
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - .next/cache/**/*
