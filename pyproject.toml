@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Telesale agent simulator and generation harness for SUDO CODE 2026."
 requires-python = ">=3.11"
 dependencies = [
+  "filelock>=3.13",
   "openai>=2.0.0",
   "langchain>=1.4.7,<1.5",
   "langchain-core>=1.0,<2",
@@ -30,6 +31,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+aws = ["boto3>=1.36,<2", "mangum>=0.19,<1"]
 dev = ["pytest>=8", "pytest-asyncio>=0.25"]
 # Local ASR (core/asr): Whisper large-v3-turbo via transformers + torch; jiwer for WER / CER.
 asr = ["faster-whisper>=1.1,<2", "av>=12", "transformers>=4.44", "torch>=2.4", "jiwer>=3"]
@@ -52,7 +54,7 @@ py-modules = ["app"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["config", "config.*", "core", "core.*", "eval", "eval.runners", "gateway", "gateway.*", "simulator", "simulator.*"]
+include = ["adapters", "adapters.*", "mcp_servers", "mcp_servers.*", "infra", "infra.*", "config", "config.*", "core", "core.*", "eval", "eval.runners", "gateway", "gateway.*", "simulator", "simulator.*"]
 exclude = ["core.*.tests*","simulator.tests*"]
 
 [tool.setuptools.package-data]
