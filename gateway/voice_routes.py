@@ -18,8 +18,9 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from core.voice import VoiceRuntime
-from gateway.call_routes import _customer_public, _prices, _turn_row, get_agent, registry
+from gateway.call_routes import get_agent, registry
 from gateway.deps import optional_user
+from gateway.calls.voice import make_on_turn as make_on_turn
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["voice"], dependencies=[Depends(optional_user)])
@@ -107,23 +108,6 @@ async def voice_turn(session_id: str, request: Request) -> StreamingResponse:
 
     return _sse(runtime.turn(session_id, wav, customer=info.get("customer"), on_turn=make_on_turn(request, info, agent, session_id),
                              speech_end_lag_ms=max(0, min(lag, 10_000))))
-
-
-def make_on_turn(conn: HTTPConnection, info: dict, agent, session_id: str):
-    """Callback that stores each answered voice turn in the call registry (inbox / Trace see it)."""
-
-    async def on_turn(text: str, reply: str, total_ms: int) -> dict:
-        row = await _turn_row(agent, session_id, len(info["turns"]) + 1, text, reply, total_ms, _prices(conn))
-        row["channel_mode"] = "voice"
-        info["turns"].append(row)
-        values = (await agent.graph.aget_state(agent._config(session_id))).values
-        customer = _customer_public(values.get("customer"))
-        if customer != info.get("customer"):  # identified mid-call: the UI refreshes the brief panel
-            info["customer"], info["brief"] = customer, values.get("brief") or info.get("brief") or {}
-            row["customer"], row["brief"] = customer, info["brief"]
-        return row
-
-    return on_turn
 
 
 class BargeBody(BaseModel):

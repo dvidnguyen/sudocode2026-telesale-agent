@@ -18,6 +18,7 @@ from core.backoffice.customers import CustomerStore
 from gateway.deps import optional_user, supervisor_or_open
 
 router = APIRouter(tags=["customers"], dependencies=[Depends(optional_user)])
+listings = APIRouter(tags=["customers"], dependencies=[Depends(optional_user)])
 
 
 def _pool(request: Request):
@@ -41,7 +42,7 @@ def _callbacks(request: Request) -> CallbackStore:
     return store
 
 
-@router.get("/customers")
+@listings.get("/customers")
 async def list_customers(request: Request, q: str | None = None, on: date | None = None,
                          limit: int = Query(200, ge=1, le=1000)) -> dict:
     """Customers with call count, last call and how many profile facts passed their TTL on `on` (default today)."""
@@ -90,7 +91,7 @@ async def forget_customer(customer_id: str, request: Request, on: date | None = 
     return {"ok": True, "deleted": deleted}
 
 
-@router.get("/callbacks")
+@listings.get("/callbacks")
 async def list_callbacks(request: Request, status: str | None = None, day: date | None = None,
                          now: datetime | None = None) -> dict:
     """Callback queue by time. `status`: upcoming | overdue (against `now`, default the server clock)."""
