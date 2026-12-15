@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from qdrant_client import QdrantClient, models
+from qdrant_client import models
+from adapters.factory import vector_store
 
 from core.knowledge.sparse_colbert.config import (
     BM25_VECTOR_NAME,
     COLLECTION_NAME,
     COLBERT_VECTOR_NAME,
     FINAL_TOP_K,
-    QDRANT_URL,
-    QDRANT_TIMEOUT_SECONDS,
     SPARSE_CANDIDATE_LIMIT,
 )
 from core.knowledge.sparse_colbert.impl.encoders import (
@@ -27,18 +26,38 @@ class SparseColBERT:  # noqa: N801
     def __init__(
         self,
         *,
+        store=None,
+        bge_model=None,
         candidate_limit: int = SPARSE_CANDIDATE_LIMIT,
         final_top_k: int = FINAL_TOP_K,
     ) -> None:
         self.candidate_limit = self._positive(candidate_limit, "candidate_limit")
         self.final_top_k = self._positive(final_top_k, "final_top_k")
-        self.client = QdrantClient(url=QDRANT_URL, timeout=QDRANT_TIMEOUT_SECONDS)
-        self.bm25_encoder = create_bm25_encoder()
-        self.bge_model = load_bge_model()
+        self.store = store if store is not None else vector_store()
+        self.client, avg_len = self.store.current()
+        self.bm25_encoder = create_bm25_encoder(avg_len) if avg_len else create_bm25_encoder()
+        self.bge_model = bge_model if bge_model is not None else load_bge_model()
         if not self.client.collection_exists(COLLECTION_NAME):
             raise RuntimeError(
                 f"Collection '{COLLECTION_NAME}' does not exist. Run the ColBERT indexer first."
             )
+
+    def points_count(self):
+        self.refresh()
+        return self.client.get_collection(COLLECTION_NAME).points_count
+
+    def refresh(self):
+        client, avg_len = self.store.current()
+        if client is not self.client:
+            encoder = create_bm25_encoder(avg_len)
+            self.client, self.bm25_encoder = client, encoder
+
+    def reindex(self, chunks):
+        from .indexer import reindex_chunks
+        result = reindex_chunks(chunks=chunks, store=self.store, bge_model=self.bge_model, write_report=False)
+        self.client = self.store.current()[0]
+        self.bm25_encoder = result["bm25_encoder"]
+        return {k: result[k] for k in ("collection", "points")}
 
     @staticmethod
     def _positive(value: int, name: str) -> int:
@@ -66,6 +85,7 @@ class SparseColBERT:  # noqa: N801
         query = query.strip()
         query_vectors = encode_bge(self.bge_model, [query], batch_size=1)
         colbert_query = query_vectors["colbert_vecs"][0].tolist()
+        self.refresh()
         bm25_query = embed_bm25_query(self.bm25_encoder, query)
         response = self.client.query_points(
             collection_name=COLLECTION_NAME,
@@ -108,6 +128,7 @@ class SparseColBERT:  # noqa: N801
             self.candidate_limit if candidate_limit is None else candidate_limit,
             "candidate_limit",
         )
+        self.refresh()
         bm25_query = embed_bm25_query(self.bm25_encoder, query.strip())
         response = self.client.query_points(
             collection_name=COLLECTION_NAME,

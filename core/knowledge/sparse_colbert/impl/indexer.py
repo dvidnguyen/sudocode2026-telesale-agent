@@ -7,6 +7,7 @@ from time import perf_counter
 from typing import Any
 
 from qdrant_client import QdrantClient, models
+from core.knowledge.contracts import VectorStore
 
 from core.knowledge.sparse_colbert.config import (
     BGE_SPARSE_VECTOR_NAME,
@@ -15,8 +16,6 @@ from core.knowledge.sparse_colbert.config import (
     COLBERT_VECTOR_NAME,
     DENSE_VECTOR_NAME,
     EVALUATION_REPORT_FILE,
-    QDRANT_URL,
-    QDRANT_TIMEOUT_SECONDS,
     BM25_VECTOR_NAME,
 )
 from core.knowledge.sparse_colbert.impl.encoders import (
@@ -52,7 +51,9 @@ def reindex_chunks(
     chunks: list[dict[str, Any]] | None = None,
     bge_model: Any | None = None,
     client: QdrantClient | None = None,
+    store: VectorStore | None = None,
     write_report: bool = True,
+    only_if_missing: bool = False,
 ) -> dict[str, Any]:
     """(Re)build the Qdrant policy collection; reuses `bge_model`/`client` when provided."""
     if chunks is None:
@@ -65,6 +66,12 @@ def reindex_chunks(
     if len(chunk_ids) != len(set(chunk_ids)):
         raise ValueError("Duplicate chunk_id values; fix the input before indexing.")
 
+    from adapters.factory import vector_store
+    if store is None:
+        store = vector_store(client)
+    previous = store.revision()
+    if only_if_missing and previous is not None:
+        return {"initialized": False}
     texts = [
         format_chunk_text(chunk["source_note"], chunk["title"], chunk["text"])
         for chunk in chunks
@@ -72,7 +79,8 @@ def reindex_chunks(
     embedding_started_at = perf_counter()
     model = bge_model if bge_model is not None else load_bge_model()
     bge_vectors = encode_bge(model, texts)
-    bm25_encoder = create_bm25_encoder(average_segmented_length(texts))
+    avg_len = average_segmented_length(texts)
+    bm25_encoder = create_bm25_encoder(avg_len)
     bm25_vectors = embed_bm25_documents(bm25_encoder, texts)
     if any(
         len(bge_vectors[key]) != len(chunks)
@@ -84,35 +92,6 @@ def reindex_chunks(
     embedding_ms = round((perf_counter() - embedding_started_at) * 1000, 3)
 
     indexing_started_at = perf_counter()
-    qdrant = client if client is not None else QdrantClient(url=QDRANT_URL, timeout=QDRANT_TIMEOUT_SECONDS)
-    if qdrant.collection_exists(COLLECTION_NAME):
-        qdrant.delete_collection(COLLECTION_NAME)
-    qdrant.create_collection(
-        collection_name=COLLECTION_NAME,
-        vectors_config={
-            DENSE_VECTOR_NAME: models.VectorParams(
-                size=len(bge_vectors["dense_vecs"][0]),
-                distance=models.Distance.COSINE,
-            ),
-            COLBERT_VECTOR_NAME: models.VectorParams(
-                size=len(bge_vectors["colbert_vecs"][0][0]),
-                distance=models.Distance.COSINE,
-                multivector_config=models.MultiVectorConfig(
-                    comparator=models.MultiVectorComparator.MAX_SIM
-                ),
-            ),
-        },
-        sparse_vectors_config={
-            BM25_VECTOR_NAME: models.SparseVectorParams(
-                index=models.SparseIndexParams(on_disk=False),
-                modifier=models.Modifier.IDF,
-            ),
-            BGE_SPARSE_VECTOR_NAME: models.SparseVectorParams(
-                index=models.SparseIndexParams(on_disk=False)
-            ),
-        },
-    )
-
     points = []
     for index, chunk in enumerate(chunks):
         bm25 = bm25_vectors[index]
@@ -140,12 +119,7 @@ def reindex_chunks(
             )
         )
 
-    qdrant.upload_points(
-        collection_name=COLLECTION_NAME,
-        points=points,
-        batch_size=1,
-        wait=True,
-    )
+    count = store.replace(points, avg_len, previous)
     indexing_ms = round((perf_counter() - indexing_started_at) * 1000, 3)
 
     if write_report:
@@ -171,7 +145,7 @@ def reindex_chunks(
         )
     return {
         "collection": COLLECTION_NAME,
-        "points": qdrant.count(COLLECTION_NAME, exact=True).count,  # points_count is approximate
+        "points": count,  # points_count is approximate
         "bm25_encoder": bm25_encoder,
         "embedding_ms": embedding_ms,
         "indexing_ms": indexing_ms,

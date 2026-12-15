@@ -19,3 +19,13 @@ def storage(name: str) -> ObjectStore:
 
         defaults[name] = str(record_dir())
     return Filesystem(os.getenv(f"{name}_STORAGE_PATH", defaults[name]))
+
+
+def vector_store(client=None, **kwargs):
+    if client is None and provider("VECTOR_STORE_PROVIDER") == "qdrant_local":
+        from adapters.vector.qdrant_local import LocalIndex
+
+        return LocalIndex(storage("INDEX"))
+    from adapters.vector.qdrant_server import ServerIndex
+
+    return ServerIndex(client, **kwargs)
