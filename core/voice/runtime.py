@@ -25,11 +25,13 @@ from dataclasses import dataclass, field, replace
 
 from core.agent.normalize import normalize_text
 from core.agent.prompts import FILLERS
-from core.voice.asr import Heard, LiveASR
+from core.voice.asr import Heard
+from core.voice.contracts import ASR, TTS
+from adapters import factory
 from core.voice.config import VoiceConfig
 from core.voice.phrases import Phrases
 from core.voice.spoken import to_spoken
-from core.voice.tts import TTSUnavailable, VieneuTTS
+from core.voice.tts import TTSUnavailable
 
 OnTurn = Callable[[str, str, int], Awaitable[dict | None]]  # (customer text, reply text, total ms) → trace row
 _FILLERS = {f.strip() for f in FILLERS}
@@ -85,12 +87,12 @@ class _Call:
 
 
 class VoiceRuntime:
-    def __init__(self, agent, config: VoiceConfig | None = None, asr: LiveASR | None = None,
-                 tts: VieneuTTS | None = None) -> None:
+    def __init__(self, agent, config: VoiceConfig | None = None, asr: ASR | None = None,
+                 tts: TTS | None = None) -> None:
         self.agent = agent
         self.config = config or VoiceConfig.from_env()
-        self.asr = asr or LiveASR()
-        self.tts = tts or VieneuTTS(self.config)
+        self.asr = asr or factory.asr()
+        self.tts = tts or factory.tts(self.config)
         self._calls: dict[str, _Call] = {}
 
     def _call(self, session_id: str, customer: dict | None) -> _Call:

@@ -19,7 +19,7 @@ import numpy as np
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 
 from core.voice.stream import MaybeEnd, SpeechStart, StreamConfig, StreamSession, Utterance
-from core.voice.stream.recorder import CallRecorder, record_dir, recording_enabled
+from core.voice.stream.recorder import CallRecorder, recording_enabled
 from gateway.deps import ACCESS_COOKIE, auth_required
 from gateway.voice_routes import _open_call, make_on_turn, voice_runtime
 
@@ -42,6 +42,11 @@ async def voice_stream(ws: WebSocket, session_id: str, sr: int = 16000) -> None:
     if not _authorized(ws):
         await ws.close(code=4401)
         return
+    await stream_authorized(ws, session_id, sr)
+
+
+async def stream_authorized(ws: WebSocket, session_id: str, sr: int) -> None:
+    """PCM loop after cookie auth (Docker) or IAM and active call binding (AgentCore)."""
     try:
         info = _open_call(ws, session_id)
         runtime = voice_runtime(ws)
@@ -157,8 +162,16 @@ def _save(recorder: CallRecorder, session_id: str) -> None:
     from core.voice.stream.metrics import call_metrics
 
     name = f"{time.strftime('%Y%m%d-%H%M%S')}-{session_id[:8]}"
-    wav, _ = recorder.save(record_dir(), name)
+    from tempfile import TemporaryDirectory
+    from pathlib import Path
+    from adapters.factory import storage
+
+    store = storage("RECORDING")
+    with TemporaryDirectory() as tmp:
+        wav, events = recorder.save(Path(tmp), name)
+        for path in (wav, events):
+            store.write_bytes(path.name, path.read_bytes())
     stereo = recorder.stereo()
     m = call_metrics(np.ascontiguousarray(stereo[:, 0]), np.ascontiguousarray(stereo[:, 1]))
-    (record_dir() / f"{name}.metrics.json").write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
-    log.info("voice call recorded: %s", wav)
+    store.write_bytes(f"{name}.metrics.json", json.dumps(m, ensure_ascii=False, indent=1).encode())
+    log.info("voice call recorded: %s", name)

@@ -21,6 +21,7 @@ from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
 from core.memory.config import MemoryConfig
+from config.cloud import pool_options
 
 SCHEMA = """
 -- Profile: durable facts about the customer. New value = new row, old row points superseded_by to it.
@@ -126,7 +127,7 @@ def open_pool(config: MemoryConfig | None = None, uri: str | None = None) -> Asy
         raise RuntimeError("Missing required env var: HARNESS_POSTGRES_URI")
     return AsyncConnectionPool(
         uri,
-        max_size=config.pool_size,
+        **pool_options(uri, config.pool_size),
         open=False,
         kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
     )

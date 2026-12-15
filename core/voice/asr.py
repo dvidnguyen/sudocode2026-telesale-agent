@@ -112,10 +112,14 @@ class LiveASR:
 
     async def warmup(self) -> Heard:
         """Load the model with half a second of silence."""
-        buf = io.BytesIO()
-        with wave.open(buf, "wb") as w:
-            w.setnchannels(1)
-            w.setsampwidth(2)
-            w.setframerate(16_000)
-            w.writeframes(b"\x00\x00" * 8_000)
-        return await self.transcribe(buf.getvalue())
+        return await self.transcribe(warmup_wav())
+
+
+def warmup_wav() -> bytes:
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16_000)
+        w.writeframes(b"\x00\x00" * 8_000)
+    return buf.getvalue()

@@ -67,6 +67,20 @@ data/report_v1/
 # Noise recordings for the audio front-end bench (DEMAND, downloaded)
 data/noise/
 data/voice_calls/
+data/knowledge/indexes/
+infra/env/*.env
+
+# Terraform state, inputs and plans are private. Commit provider checksums.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+*.tfbackend
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
 
 # scripts/run_btc.sh results
 /runs/

@@ -62,6 +62,11 @@ def main():
     sys.path.insert(0,str(root))
     from config.env import load_env_file,optional_env
     load_env_file(root/'.env')
+    from config.providers import provider
+    if (provider("VECTOR_STORE_PROVIDER") != "qdrant_server" or provider("RAG_TRANSPORT") != "inprocess"
+            or provider("DOCUMENT_STORAGE_PROVIDER") != "filesystem"
+            or optional_env("QDRANT_URL", "http://localhost:6333") not in ("http://localhost:6333", "http://127.0.0.1:6333")):
+        parser.error("This reset only supports the original local Qdrant server.")
     from core.knowledge.sparse_colbert.impl.ingest import parse_markdown,ingest_chunks
     original=[]
     for p in sorted((root/'BTC-Data-Vong1-TEAMS/policy').glob('*.md')):

@@ -77,8 +77,7 @@ def main() -> None:
         candidate_limit=args.candidate_limit,
         final_top_k=args.final_top_k,
     )
-    collection_info = retriever.client.get_collection(COLLECTION_NAME)
-    if not collection_info.points_count:
+    if not retriever.points_count():
         raise RuntimeError(
             f"Collection '{COLLECTION_NAME}' is empty. Run the indexer successfully before evaluation."
         )

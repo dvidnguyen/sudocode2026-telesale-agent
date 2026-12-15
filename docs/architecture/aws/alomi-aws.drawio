@@ -1,0 +1,377 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Alomi • AWS Singapore" id="alomi-network">
+    <mxGraphModel grid="1" gridSize="10" page="0" pageWidth="2100" pageHeight="1100" background="#FFFFFF" arrows="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cloud" parent="1" vertex="1" value="AWS Cloud" style="fontFamily=Arial;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud;grIconSize=42;grStroke=1;align=right;spacingRight=28;verticalAlign=top;spacingLeft=48;spacingTop=9;strokeColor=#232F3E;fontColor=#232F3E;fontSize=19;fontStyle=1;strokeWidth=1.8;fillColor=none;dashed=0;dashPattern=4 3;pointerEvents=0;container=1;collapsible=0;recursiveResize=0;">
+          <mxGeometry x="282" y="150" width="1498" height="875" as="geometry" />
+        </mxCell>
+        <mxCell id="region" parent="1" vertex="1" value="Region · Singapore (ap-southeast-1)" style="fontFamily=Arial;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_region;grIconSize=36;grStroke=1;align=right;spacingRight=28;verticalAlign=top;spacingLeft=42;spacingTop=6;strokeColor=#147EBA;fontColor=#147EBA;fontSize=19;fontStyle=1;strokeWidth=1.8;fillColor=none;dashed=1;dashPattern=4 3;pointerEvents=0;container=1;collapsible=0;recursiveResize=0;">
+          <mxGeometry x="307" y="211" width="1448" height="790" as="geometry" />
+        </mxCell>
+        <mxCell id="observe" parent="1" edge="1" source="lambda" target="logs" style="edgeStyle=none;rounded=0;strokeColor=#43546B;strokeWidth=2;endArrow=block;endSize=7;startArrow=none;startSize=7;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="452" y="520" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="invoke" parent="1" edge="1" source="lambda" target="agent" style="edgeStyle=none;rounded=0;strokeColor=#6736BD;strokeWidth=2;endArrow=block;endSize=7;startArrow=block;startSize=7;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.78;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="796" y="520" />
+              <mxPoint x="796" y="355.52" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="agentDB" parent="1" edge="1" source="agent" target="postgres" style="edgeStyle=none;rounded=0;strokeColor=#248814;strokeWidth=2;endArrow=block;endSize=7;startArrow=block;startSize=7;exitX=0.25;exitY=0;exitPerimeter=0;entryX=1;entryY=0.75;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1039" y="270" />
+              <mxPoint x="536" y="270" />
+              <mxPoint x="536" y="746.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="apiDB" parent="1" edge="1" source="lambda" target="postgres" style="edgeStyle=none;rounded=0;strokeColor=#248814;strokeWidth=2;endArrow=block;endSize=7;startArrow=block;startSize=7;exitX=1;exitY=0.85;exitPerimeter=0;entryX=1;entryY=0.35;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="714" y="545.9" />
+              <mxPoint x="714" y="711.4" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e70" edge="1" source="api" target="lambda" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#232F3E;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=block;startSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;dashed=0;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e69" edge="1" source="user" target="agent" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#232F3E;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=block;startSize=7;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;dashed=0;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1060" y="55" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e68" edge="1" source="user" target="api" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#232F3E;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=block;startSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;dashed=0;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="postgres" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=cylinder3;boundedLbl=1;size=15;fillColor=#EBF4FF;strokeColor=#245399;strokeWidth=2;">
+          <mxGeometry x="102" y="682" width="82" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="t14" parent="1" vertex="1" value="Neon Free · PostgreSQL 17" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=18;fontColor=#232F3E;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="14" y="784" width="258" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="t15" parent="1" vertex="1" value="Nghiệp vụ và checkpoint" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=15;fontColor=#43546B;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="14" y="814" width="258" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="t16" parent="1" vertex="1" value="ALOMI" style="fontFamily=Arial;text;strokeColor=none;align=left;verticalAlign=middle;fontSize=32;fontColor=#232F3E;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="32" y="20.0" width="450" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="t17" parent="1" vertex="1" value="Kiến trúc AWS  /  Thoại và chat" style="fontFamily=Arial;text;strokeColor=none;align=left;verticalAlign=middle;fontSize=21;fontColor=#43546B;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="32" y="64.5" width="460" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=mxgraph.aws4.client;fillColor=#232F3E;strokeColor=none;aspect=fixed;pointerEvents=1;">
+          <mxGeometry x="601.0" y="23.0" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="t19" parent="1" vertex="1" value="Trình duyệt" style="fontFamily=Arial;text;strokeColor=none;align=left;verticalAlign=middle;fontSize=21;fontColor=#232F3E;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="693" y="68.5" width="365" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="t20" parent="1" vertex="1" value="Next.js  ·  Mic và loa" style="fontFamily=Arial;text;strokeColor=none;align=left;verticalAlign=middle;fontSize=17;fontColor=#43546B;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="693" y="98.5" width="365" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="amp" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.amplify;strokeColor=#ffffff;fillColor=#C925D1;gradientColor=#F34482;gradientDirection=north;aspect=fixed;pointerEvents=1;">
+          <mxGeometry x="402.0" y="295.0" width="74" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;strokeColor=#ffffff;fillColor=#4527A0;gradientColor=#9164ED;gradientDirection=north;aspect=fixed;pointerEvents=1;">
+          <mxGeometry x="596.0" y="295.0" width="74" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="lambda" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;strokeColor=#ffffff;fillColor=#D86613;gradientColor=#FF9900;gradientDirection=north;aspect=fixed;pointerEvents=1;">
+          <mxGeometry x="596.0" y="483.0" width="74" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="agent" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.bedrock_agentcore;strokeColor=#ffffff;fillColor=#096A78;gradientColor=#29BEA1;gradientDirection=north;aspect=fixed;pointerEvents=1;">
+          <mxGeometry x="1018.0" y="290.0" width="84" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="rag" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;strokeColor=#ffffff;fillColor=#D86613;gradientColor=#FF9900;gradientDirection=north;aspect=fixed;pointerEvents=1;">
+          <mxGeometry x="803.0" y="790.0" width="74" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="indexer" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;strokeColor=#ffffff;fillColor=#D86613;gradientColor=#FF9900;gradientDirection=north;aspect=fixed;pointerEvents=1;">
+          <mxGeometry x="1013.0" y="790.0" width="74" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;strokeColor=#ffffff;fillColor=#19791C;gradientColor=#83C00C;gradientDirection=north;aspect=fixed;pointerEvents=1;">
+          <mxGeometry x="1151.0" y="603.0" width="74" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="logs" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;strokeColor=#ffffff;fillColor=#B0084D;gradientColor=#FF4F8B;gradientDirection=north;aspect=fixed;pointerEvents=1;">
+          <mxGeometry x="415" y="787" width="74" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="t29" parent="1" vertex="1" value="AWS Amplify" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#232F3E;fontStyle=1;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="358" y="379.5" width="162" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="t30" parent="1" vertex="1" value="Hosting Next.js" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="358" y="408.0" width="162" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t31" parent="1" vertex="1" value="API Gateway" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#232F3E;fontStyle=1;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="642" y="379.5" width="135" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="t32" parent="1" vertex="1" value="HTTP API" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="642" y="408.0" width="135" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t33" parent="1" vertex="1" value="AWS Lambda" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#232F3E;fontStyle=1;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="537" y="567.5" width="166" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="t34" parent="1" vertex="1" value="API và điều khiển" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="546" y="596" width="161" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t35" parent="1" vertex="1" value="Amazon CloudWatch" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#232F3E;fontStyle=1;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="324" y="873" width="256" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="t36" parent="1" vertex="1" value="Giám sát API" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="324" y="900" width="256" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t37" parent="1" vertex="1" value="Lambda · RAG" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#232F3E;fontStyle=1;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="748.0" y="874.5" width="184" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="t38" parent="1" vertex="1" value="BGE-M3 · Qdrant RAM" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="748.0" y="903.0" width="184" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t39" parent="1" vertex="1" value="Lambda · Indexer" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#232F3E;fontStyle=1;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="958.0" y="874.5" width="184" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="t40" parent="1" vertex="1" value="Tạo phiên bản index" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="958.0" y="903.0" width="184" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t41" parent="1" vertex="1" value="Amazon S3" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#232F3E;fontStyle=1;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="1119.0" y="687.5" width="138" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="t42" parent="1" vertex="1" value="Index, tài liệu, WAV" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="1119.0" y="716.0" width="138" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t43" parent="1" vertex="1" value="Bedrock AgentCore" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#232F3E;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="843.5" y="390.5" width="291" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="t44" parent="1" vertex="1" value="Runtime  ·  FastAPI" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=17;fontColor=#43546B;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="837.0" y="418.5" width="300" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="t45" parent="1" vertex="1" value="/invocations  ·  /ws" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#232F3E;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="834.0" y="463.5" width="306" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="t46" parent="1" vertex="1" value="VoiceRuntime  ·  VAD" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="866.0" y="495.0" width="242" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t47" parent="1" vertex="1" value="CallAgent  ·  MCP" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="822.0" y="523.0" width="330" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t48" parent="1" vertex="1" value="Bộ nhớ · LangGraph" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="830.0" y="551.0" width="314" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t49" parent="1" vertex="1" value="Dịch vụ bên ngoài" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=21;fontColor=#232F3E;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1845.0" y="203.5" width="250" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="openai" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=image;aspect=fixed;image=data:image/svg+xml,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+T3BlbkFJPC90aXRsZT48cGF0aCBkPSJNMjIuMjgxOSA5LjgyMTFhNS45ODQ3IDUuOTg0NyAwIDAgMC0uNTE1Ny00LjkxMDggNi4wNDYyIDYuMDQ2MiAwIDAgMC02LjUwOTgtMi45QTYuMDY1MSA2LjA2NTEgMCAwIDAgNC45ODA3IDQuMTgxOGE1Ljk4NDcgNS45ODQ3IDAgMCAwLTMuOTk3NyAyLjkgNi4wNDYyIDYuMDQ2MiAwIDAgMCAuNzQyNyA3LjA5NjYgNS45OCA1Ljk4IDAgMCAwIC41MTEgNC45MTA3IDYuMDUxIDYuMDUxIDAgMCAwIDYuNTE0NiAyLjkwMDFBNS45ODQ3IDUuOTg0NyAwIDAgMCAxMy4yNTk5IDI0YTYuMDU1NyA2LjA1NTcgMCAwIDAgNS43NzE4LTQuMjA1OCA1Ljk4OTQgNS45ODk0IDAgMCAwIDMuOTk3Ny0yLjkwMDEgNi4wNTU3IDYuMDU1NyAwIDAgMC0uNzQ3NS03LjA3Mjl6bS05LjAyMiAxMi42MDgxYTQuNDc1NSA0LjQ3NTUgMCAwIDEtMi44NzY0LTEuMDQwOGwuMTQxOS0uMDgwNCA0Ljc3ODMtMi43NTgyYS43OTQ4Ljc5NDggMCAwIDAgLjM5MjctLjY4MTN2LTYuNzM2OWwyLjAyIDEuMTY4NmEuMDcxLjA3MSAwIDAgMSAuMDM4LjA1MnY1LjU4MjZhNC41MDQgNC41MDQgMCAwIDEtNC40OTQ1IDQuNDk0NHptLTkuNjYwNy00LjEyNTRhNC40NzA4IDQuNDcwOCAwIDAgMS0uNTM0Ni0zLjAxMzdsLjE0Mi4wODUyIDQuNzgzIDIuNzU4MmEuNzcxMi43NzEyIDAgMCAwIC43ODA2IDBsNS44NDI4LTMuMzY4NXYyLjMzMjRhLjA4MDQuMDgwNCAwIDAgMS0uMDMzMi4wNjE1TDkuNzQgMTkuOTUwMmE0LjQ5OTIgNC40OTkyIDAgMCAxLTYuMTQwOC0xLjY0NjR6TTIuMzQwOCA3Ljg5NTZhNC40ODUgNC40ODUgMCAwIDEgMi4zNjU1LTEuOTcyOFYxMS42YS43NjY0Ljc2NjQgMCAwIDAgLjM4NzkuNjc2NWw1LjgxNDQgMy4zNTQzLTIuMDIwMSAxLjE2ODVhLjA3NTcuMDc1NyAwIDAgMS0uMDcxIDBsLTQuODMwMy0yLjc4NjVBNC41MDQgNC41MDQgMCAwIDEgMi4zNDA4IDcuODcyem0xNi41OTYzIDMuODU1OEwxMy4xMDM4IDguMzY0IDE1LjExOTIgNy4yYS4wNzU3LjA3NTcgMCAwIDEgLjA3MSAwbDQuODMwMyAyLjc5MTNhNC40OTQ0IDQuNDk0NCAwIDAgMS0uNjc2NSA4LjEwNDJ2LTUuNjc3MmEuNzkuNzkgMCAwIDAtLjQwNy0uNjY3em0yLjAxMDctMy4wMjMxbC0uMTQyLS4wODUyLTQuNzczNS0yLjc4MThhLjc3NTkuNzc1OSAwIDAgMC0uNzg1NCAwTDkuNDA5IDkuMjI5N1Y2Ljg5NzRhLjA2NjIuMDY2MiAwIDAgMSAuMDI4NC0uMDYxNWw0LjgzMDMtMi43ODY2YTQuNDk5MiA0LjQ5OTIgMCAwIDEgNi42ODAyIDQuNjZ6TTguMzA2NSAxMi44NjNsLTIuMDItMS4xNjM4YS4wODA0LjA4MDQgMCAwIDEtLjAzOC0uMDU2N1Y2LjA3NDJhNC40OTkyIDQuNDk5MiAwIDAgMSA3LjM3NTctMy40NTM3bC0uMTQyLjA4MDVMOC43MDQgNS40NTlhLjc5NDguNzk0OCAwIDAgMC0uMzkyNy42ODEzem0xLjA5NzYtMi4zNjU0bDIuNjAyLTEuNDk5OCAyLjYwNjkgMS40OTk4djIuOTk5NGwtMi41OTc0IDEuNDk5Ny0yLjYwNjctMS40OTk3WiIvPjwvc3ZnPg==;">
+          <mxGeometry x="1904.0" y="306.0" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="deepseek" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=image;aspect=fixed;image=data:image/svg+xml,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+RGVlcFNlZWs8L3RpdGxlPjxwYXRoIGZpbGw9IiM0MzZCRjUiIGQ9Ik0yMy43NDggNC42NTFjLS4yNTQtLjEyNC0uMzY0LjExMy0uNTEyLjIzMy0uMDUxLjA0LS4wOTQuMDktLjEzNy4xMzctLjM3Mi4zOTctLjgwNi42NTctMS4zNzMuNjI2LS44MjktLjA0Ni0xLjUzNy4yMTQtMi4xNjMuODQ4LS4xMzMtLjc4Mi0uNTc1LTEuMjQ4LTEuMjQ3LTEuNTQ4LS4zNTItLjE1NS0uNzA4LS4zMTEtLjk1NS0uNjUtLjE3Mi0uMjQtLjIxOS0uNTA5LS4zMDUtLjc3NC0uMDU1LS4xNi0uMTEtLjMyMy0uMjkzLS4zNS0uMi0uMDMxLS4yNzguMTM2LS4zNTYuMjc2LS4zMTMuNTcyLS40MzQgMS4yMDItLjQyMiAxLjg0LjAyNyAxLjQzNi42MzMgMi41OCAxLjgzOCAzLjM5My4xMzcuMDk0LjE3Mi4xODcuMTI5LjMyMy0uMDgyLjI4LS4xOC41NTMtLjI2Ni44MzMtLjA1NS4xNzktLjEzNy4yMTgtLjMyOC4xNGE1LjUgNS41IDAgMCAxLTEuNzM3LTEuMTc5Yy0uODU3LS44MjgtMS42MzEtMS43NDMtMi41OTctMi40NmExMiAxMiAwIDAgMC0uNjg5LS40N2MtLjk4NS0uOTU3LjEzLTEuNzQzLjM4Ny0xLjgzNi4yNy0uMDk4LjA5NC0uNDMzLS43NzgtLjQyOC0uODcyLjAwMy0xLjY3LjI5NS0yLjY4Ny42ODVhMyAzIDAgMCAxLS40NjUuMTM2IDkuNiA5LjYgMCAwIDAtMi44ODMtLjEwMWMtMS44ODUuMjEtMy4zOSAxLjEtNC40OTcgMi42MjJDLjA4MiA4Ljc3Ni0uMjMxIDEwLjg1NC4xNTIgMTMuMDJjLjQwMyAyLjI4NCAxLjU2OCA0LjE3NSAzLjM2IDUuNjUzIDEuODU3IDEuNTMzIDMuOTk3IDIuMjg0IDYuNDM4IDIuMTQgMS40ODItLjA4NSAzLjEzMi0uMjg0IDQuOTk0LTEuODYuNDcuMjM0Ljk2Mi4zMjggMS43OC4zOTguNjI5LjA1OCAxLjIzNS0uMDMxIDEuNzA1LS4xMjkuNzM1LS4xNTUuNjg0LS44MzYuNDE4LS45NjEtMi4xNTUtMS4wMDQtMS42ODItLjU5NS0yLjExMi0uOTI2IDEuMDk1LTEuMjk1IDIuNzY4LTMuNTk4IDMuMjg0LTYuNzMzLjA1LS4zNDYuMTE1LS44MzQuMTA4LTEuMTE0LS4wMDQtLjE3MS4wMzUtLjIzOC4yMy0uMjU3YTQuMiA0LjIgMCAwIDAgMS41NDUtLjQ3NWMxLjM5Ny0uNzYzIDEuOTYtMi4wMTYgMi4wOTMtMy41MTcuMDItLjIzLS4wMDQtLjQ2Ny0uMjQ3LS41ODhNMTEuNTggMTguMTY4Yy0yLjA4OC0xLjY0Mi0zLjEwMS0yLjE4My0zLjUyLTIuMTYtLjM5LjAyNC0uMzIuNDcyLS4yMzQuNzYzLjA5LjI4OC4yMDcuNDg3LjM3MS43NC4xMTQuMTY3LjE5Mi40MTYtLjExMy42MDMtLjY3My40MTYtMS44NDItLjE0LTEuODk3LS4xNjgtMS4zNjEtLjgwMS0yLjUtMS44Ni0zLjMwMS0zLjMwNi0uNzc1LTEuMzkzLTEuMjI1LTIuODg4LTEuMjk5LTQuNDgyLS4wMi0uMzg1LjA5NC0uNTIyLjQ3Ny0uNTkyYTQuNyA0LjcgMCAwIDEgMS41My0uMDM4YzIuMTMxLjMxMSAzLjk0NiAxLjI2NCA1LjQ2NyAyLjc3NC44NjguODYgMS41MjUgMS44ODcgMi4yMDIgMi44OS43MiAxLjA2NiAxLjQ5NCAyLjA4MiAyLjQ4IDIuOTE1LjM0OC4yOTEuNjI2LjUxMy44OTIuNjc3LS44MDIuMDktMi4xNC4xMDktMy4wNTUtLjYxNXptMS4wMDEtNi40NGEuMzA2LjMwNiAwIDAgMSAuNDE1LS4yODcuMy4zIDAgMCAxIC4xMTMuMDc0LjMuMyAwIDAgMSAuMDg2LjIxNGMwIC4xNy0uMTM2LjMwNy0uMzA4LjMwN2EuMzAzLjMwMyAwIDAgMS0uMzA2LS4zMDdtMy4xMSAxLjU5NmMtLjIuMDgxLS40LjE1MS0uNTkxLjE2YTEuMjUgMS4yNSAwIDAgMS0uNzk4LS4yNTRjLS4yNzQtLjIzLS40Ny0uMzU4LS41NTEtLjc1OGExLjcgMS43IDAgMCAxIC4wMTUtLjU4OGMuMDctLjMyNy0uMDA3LS41MzctLjIzOC0uNzI3LS4xODgtLjE1Ni0uNDI2LS4xOTktLjY4OS0uMTk5YS42LjYgMCAwIDEtLjI1NC0uMDc4LjI1My4yNTMgMCAwIDEtLjExNC0uMzU4IDEgMSAwIDAgMSAuMTkyLS4yMWMuMzU2LS4yMDIuNzY3LS4xMzYgMS4xNDYuMDE2LjM1Mi4xNDQuNjE4LjQwOCAxLjAwMS43ODIuMzkyLjQ1MS40NjIuNTc2LjY4NS45MTUuMTc2LjI2NC4zMzYuNTM2LjQ0Ni44NDguMDY2LjE5NC0uMDIuMzUzLS4yNS40NSIvPjwvc3ZnPg==;">
+          <mxGeometry x="1984.0" y="306.0" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="t52" parent="1" vertex="1" value="OpenAI / DeepSeek" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=18;fontColor=#232F3E;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1849.0" y="381.0" width="242" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="typesafe" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=image;aspect=fixed;image=data:image/png,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQCAMAAAC3Ycb+AAAAElBMVEUXFxflUbpAIjfFSKGWO3t3MmNfAP0VAAAACXBIWXMAAAsTAAALEwEAmpwYAAAADnRFWHRTb2Z0d2FyZQBGaWdtYZ6xlmMAAAoySURBVHja7d3rltsoEIVRWqLe/5UnyerMjN1CoqCwOOir34m93NtHViEu6YuaqhJ/AkAoQAChAAGEAgQQChBAKEAoQAChAAGEAgQQChBAKEAoQAChAAGEAgQQChBAKEAoQAChAAGEAgQQChBAKEAoQAChAAGEAgQQChBAKEAoQAChngay2Q7IPJVTSlsGZJLat/Snth2QWeLxXRmQaeKxSkjUQSy9lQEyTTyWCElaKh4LhCStFQ/9kKTV4vEdkh2QWeLxHZIMyDTxkA5JEm8FlwtJWu9qpR2StGg8ZEOSlo2H6B1wWjcemm1iWjkeiiFJa93r6ockLR4PuZCk5eMhFpK0fjy07oDTE+Kh1CYqgOQthZRESARAgjhEQpIWbAWlQ5JW/zFXC0l6UDwkJm+lR8VDoE1M2ve6R9OANuk2MSnHY/s6nJdlyiFJuvH4/Uc9AqlrXAyQ4HhYoUfZfv9/3ZAk4XiUQSpJd0BC43EGUqeaAYmMxzmIaEiSYCtop+NcW6MtIK33uvtXLUjN62VA+uKRr0aCN98FEJC4eNSAXL4qIHHxqAK5ahMBiYtHJch5mwhI80BirnuauPkeAgPS2Qo2gZyEBJDOVrANpBwSQOLi4QIpuQMSFw8nyDE9IHHx8IJ87YB8dU+5Oh9sAuTGgURApmwFAZlppASQqeMByO0jJYDcOOXqCxCJVhCQyVpBQOaNByCTxaPAa4DcFI8Sb/E1AIkeKanlNUA+1grWvd7xKwESPVLiuPoZINPEoziTGpC74lGYSQ3IkHjk5lXpgIQOJLYszX0NCSB/3iFqILFp5fpLSACpAYn+MT95fUAqQGz8xg4GSDXI6Hi8vgsgVyD2qU3MDJAKkM/E43/vBcgpiH12jz8D5BTkk/H4+46AlEFy9GOUqvEAQAog0fGw9ssaIM5fD8dAWNOVDRAXiPMpowEyFMQ/TuwPCSD1IE2PUQyQQSCtj1GcIQGkEqTjKaNra3JAqkD65mPvBkgsSPducPUhAeQaJGLCaXVIALn8awZNOK0MCSAXIIHzsQ2QfpAcOWUoegISIN1bUuvtFasG4v1Cy+0VKwaSxyxKyYA0gbRd77VCogRik8xmBaRTxJTO3dH6DWm52NeP/hog/rss98XexA6nkutDfCHJcmcYC3bqtg+cz3V7SARBqkOSFQ/6VgSp+x43T3e8t03UBKloG7Lo8ayqIBch6ZwNfGNIZEFOX8V0zzAWBimGJGSy/F0hUQYpvFDAWpIb74C1QQ7+aJFHTGdA/DdHbxd7S0n7oG95kJeLffwJ7AZIxx1ROMcNIVkB5DskOY0pA6QlJK1rDGebKaQAsue2v/WPm6bDVbiTPXKXAAn5sf71PS8si55qXooGiHPNR6mnKK1TnykkKiCuNR+ln4HyxgHzhEQGpCsk+XI3oGlCIgTSHJK6/bLyHCFRAmkLSfWOcoHHmjwGpGGsyhx7LlZ4A/IG4rwD3ny7kl5fFAF5B3GFxNz79l6FBJCfINUh2Vp2tr4ICSAHIM2rB+s2MDsNCSCHIBUhOdx1o/KpoAHiBWlbalW9xV/ZG5ASyOnFvjBg7thz0QDxgpxc7HPAGVSFkAByAlIIyRZ0SpsB4gUZfI6hAQIIIIAAAggggAACCCCAAALI00EOR5AMkLtAzDv9BpCRICdPnUpz1AAZCGINc9QAGQZy+VD2MCSAjAJpnO0MyBiQyok9P5/MAjIExJpXjgMyACR3LIoFJBzEvVrNABkJkvtWjgMSC9K4mNMAGQOSu7dXACQQpGut83ebCEgciEVsMAZIFEjAVgC/QwJIEEjItla/QgJICMhWtSi85h8BEnPAfd1tVFuMABkAYh1tCiDhIFvXTgGARINY6znDgIwA+fHMwxsSQEJBct9h3IDEghQWa7pCAkgcSI7YXR+QKJDTzT/r74ABCQLJQcetARICYmFnGAESAFK5VbEB8hkQCz2xHpBOENdO3hmQ0SDOve4v20RAukAaNrq/aBMB6QFp2gj3PCSAdIC0bhWdARkD0rh59+nNFiA9l6ymzbuN35CBd1nuX/WrXgSQ3j7Ed9+70YcM79QdIcl06t1V83TJAkdOdkB6e+vakOTeQXxAIkOy9x9wB4hr1fM+Nh6AuL/fJ23iHnL+IyABWwNUP5mqaDEBiQnJHnWfBkhISCyskwEkICR7XBsDSMDNkkU2+oD0tok59rhzQPraxD36rHNAukISHI/CX/hE9DEgdSGJjkcpcOVnZA8C6TyMu2mGhLlHCJ4EEnBifUg8TkPyLJDevTVy6Hsd6j4NpGd7jS38jTIg7SFxToywxhd9IEhbSGzQWxggLSFxxmNrf+lngnhDYuFDZ8VXfyiI6w448F73+g0eC1LfJo6Nx3ub+FyQypAMj8dbm/hkkJqQ5A/E4yUkjwa5Xhi1f6jn/C8kDwc5D0n+4KjM35A8HeTke/3RePz7FQCk9NXO8XNbap62AOI/x7B9Elfj8D8gTpD6KRRtz8gAcYH4HsO3hAQQB4h7lkpDSACpB2lZsOAOCSC1IK2TuAyQISDt63l8XQsgVSB9cxwNkGCQ3vU8jpAAcg3Suc2cLySAXILELFioDQkgFyBx63kyIAEgket5qtpEQM5AIpe7VbaJgJyAhC9YqAgJIEWQ+PU8NSEBpACyx8ejKiSAHIPk8AUL5ysRATkFGRaP6zs3QA5ARsbjChuQHyA3xgOQAxAbGY9MH+IEiW4F3dkD5AXERl6txjQ2K4PcHo927CVBbo9H/sQfQAZk6AVllngIgdx6r/uxeMiAPCUeKiCPiYcIyI0jJR+6110NZGg8Pne1WgZknXgsAbI1v9c2XTwWAFEfKVkNZJF73VVAlouHOMh68ZAGWWAgcSmQJeOhC7LMSMkiIENbwe3WP4AiyEojJSuALDVSog+ydDwEQfIEJ8ACEvAX2yTiIQay4kjJI0F2mXioXbK2vNxIifqPuv+LLBUPxdteW2ukZIHG0PN1VovHhCCh3bRcPCYE8Z0Eqj9SMj9IWE9tclerWUFCQqIZj0lBmo75XiIe04JU7he+wEiJDEhHSATvdRVAmkOiHI+5QZpCoh2PyUEaxgWzYCuoBOL8wsvHY34QV5to8vFQAKluE+efcrUISGVITP9qJQPSeBiO0L2uGkjziVFq8dAB6T6a0FQ+pwxI1+mEKvGQAukIiQl9SCWQxpAIxUMNpCkkWesTioG4Q6IVD0EQ58LpLPfx9EAcbaJcPDRBqtvErPjZJEGqQmKSn0wU5DokilcraZCLkJjqx9IFObsDlo2HNkixTTTlzyQNchgS5XjIgxyExMQ/kDrIW0jE47ECyMtYStb/NAuA/BsS/XgsAvLdJuYlPsoaIL/axG2ND7IKyDoFCCAUIIBQgABCAQIIBQggFCAUIIBQgABCAQIIBQggFCAUIIBQgABCAQIIBQggFCAUIIBQgABCAQIIBQggFCAUIIBQgABCAQIIBQggFCAUIIBQ1fUPHtAcqiLRulkAAAAASUVORK5CYII=;">
+          <mxGeometry x="1940.0" y="506.0" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t54" parent="1" vertex="1" value="TypeSafe Jev" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=18;fontColor=#232F3E;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1850.0" y="584.0" width="240" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="t55" parent="1" vertex="1" value="Kiểm tra phản hồi" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1843.0" y="611.0" width="254" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="asr" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;strokeColor=#ffffff;fillColor=#D86613;gradientColor=#FF9900;gradientDirection=north;aspect=fixed;pointerEvents=1;">
+          <mxGeometry x="1445.0" y="456.0" width="74" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="t57" parent="1" vertex="1" value="AWS Lambda · ASR" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#232F3E;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1364.5" y="542.5" width="235" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="t58" parent="1" vertex="1" value="whisper.cpp" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=18;fontColor=#232F3E;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1367.0" y="571.0" width="230" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="t59" parent="1" vertex="1" value="Whisper Large V3 Turbo" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1367.0" y="598.0" width="230" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="tts" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;strokeColor=#ffffff;fillColor=#D86613;gradientColor=#FF9900;gradientDirection=north;aspect=fixed;pointerEvents=1;">
+          <mxGeometry x="1445.0" y="780.0" width="74" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="t61" parent="1" vertex="1" value="AWS Lambda · TTS" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#232F3E;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1364.5" y="866.5" width="235" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="t62" parent="1" vertex="1" value="VieNeu-TTS" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=18;fontColor=#232F3E;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1367.0" y="895.0" width="230" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="t63" parent="1" vertex="1" value="ONNX Runtime · CPU" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1367.0" y="922.0" width="230" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="ecr" parent="1" vertex="1" value="" style="fontFamily=Arial;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecr;strokeColor=#ffffff;fillColor=#D86613;gradientColor=#FF9900;gradientDirection=north;aspect=fixed;pointerEvents=1;">
+          <mxGeometry x="1616.0" y="606.0" width="68" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="t65" parent="1" vertex="1" value="Amazon ECR" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=18;fontColor=#232F3E;fontStyle=1;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="1561.0" y="687.0" width="158" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="t66" parent="1" vertex="1" value="Ảnh container" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="1561.0" y="713.0" width="158" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="e67" edge="1" source="user" target="amp" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#232F3E;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=none;startSize=7;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;dashed=0;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="439" y="55" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e73" edge="1" source="agent" target="rag" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#00736C;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=block;startSize=7;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;dashed=0;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="332" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e74" edge="1" source="agent" target="indexer" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#00736C;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=none;startSize=7;exitX=0.75;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;dashed=0;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1081" y="381" />
+              <mxPoint x="1140" y="381" />
+              <mxPoint x="1140" y="595" />
+              <mxPoint x="1050" y="595" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e75" edge="1" source="agent" target="s3" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#232F3E;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=block;startSize=7;exitX=0.75;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;dashed=0;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1081" y="381" />
+              <mxPoint x="1188" y="381" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e76" edge="1" source="s3" target="rag" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#232F3E;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=none;startSize=7;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;dashed=0;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="972" y="640" />
+              <mxPoint x="972" y="827" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e77" edge="1" source="indexer" target="s3" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#232F3E;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=none;startSize=7;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;dashed=0;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="995" y="827" />
+              <mxPoint x="995" y="757" />
+              <mxPoint x="1188" y="757" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e82" edge="1" source="agent" target="openai" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#232F3E;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=block;startSize=7;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;dashed=0;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e83" edge="1" source="agent" target="typesafe" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#232F3E;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=block;startSize=7;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;dashed=0;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1820" y="332" />
+              <mxPoint x="1820" y="536" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e84" edge="1" source="agent" target="asr" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#00736C;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=block;startSize=7;exitX=1;exitY=0.72;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;dashed=0;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1300" y="350.48" />
+              <mxPoint x="1300" y="493" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e85" edge="1" source="agent" target="tts" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#00736C;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=block;startSize=7;exitX=1;exitY=0.91;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;dashed=0;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1260" y="366.44" />
+              <mxPoint x="1260" y="817" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t86" parent="1" vertex="1" value="Gửi WAV" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#00736C;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1294.5" y="456.0" width="143" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t87" parent="1" vertex="1" value="Nhận văn bản" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#00736C;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1294.5" y="507.0" width="143" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t88" parent="1" vertex="1" value="Gửi văn bản" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#00736C;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1294.5" y="779.0" width="143" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t89" parent="1" vertex="1" value="Nhận luồng PCM" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#00736C;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1294.5" y="831.0" width="143" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="e90" edge="1" source="ecr" target="asr" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#43546B;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=none;startSize=7;exitX=0.5;exitY=0;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;dashed=1;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1650" y="493" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e91" edge="1" source="ecr" target="tts" parent="1" style="edgeStyle=none;rounded=0;strokeColor=#43546B;strokeWidth=1.8;endArrow=block;endSize=7;startArrow=none;startSize=7;exitX=1;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;dashed=1;dashPattern=5 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1728" y="640" />
+              <mxPoint x="1728" y="817" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t92" parent="1" vertex="1" value="HTTPS · UI" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#232F3E;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="374" y="171.0" width="130" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t93" parent="1" vertex="1" value="HTTPS · Lệnh gọi và API" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#232F3E;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="512" y="171.0" width="242" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t94" parent="1" vertex="1" value="WSS · PCM và sự kiện âm thanh" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#232F3E;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="906" y="171.0" width="308" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t95" parent="1" vertex="1" value="Gọi hàm" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#232F3E;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="545" y="446" width="80" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t96" parent="1" vertex="1" value="Log và chỉ số" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#232F3E;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="321" y="652" width="120" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t97" parent="1" vertex="1" value="Truy vấn" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#232F3E;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="782" y="591.0" width="116" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t98" parent="1" vertex="1" value="Cập nhật" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#232F3E;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="1041.5" y="584.0" width="107" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t99" parent="1" vertex="1" value="HTTPS · LLM" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#232F3E;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;">
+          <mxGeometry x="1128.0" y="299.0" width="144" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t100" parent="1" vertex="1" value="PostgreSQL qua TLS" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=17;fontColor=#248814;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1822.5" y="833.5" width="275" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="t101" parent="1" vertex="1" value="Nét liền xanh lá" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1815.0" y="864.0" width="290" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t102" parent="1" vertex="1" value="AWS SDK · Lambda" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=17;fontColor=#00736C;fontStyle=1;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1831.0" y="713.5" width="258" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="t103" parent="1" vertex="1" value="Nét liền xanh ngọc" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#43546B;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="1829.0" y="745.0" width="262" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="t104" parent="1" vertex="1" value="Thiết kế demo   /   Một cuộc gọi dùng chung mã phiên AgentCore cho HTTP và WebSocket. Backend xác thực và cấp URL WSS ngắn hạn." style="fontFamily=Arial;text;strokeColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#43546B;fontStyle=0;fillColor=none;spacing=0;connectable=0;">
+          <mxGeometry x="25" y="1050.0" width="2010" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="control" parent="1" vertex="1" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#6736BD;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;" value="InvokeAgentRuntime">
+          <mxGeometry as="geometry" x="701" y="445" width="190" height="24" />
+        </mxCell>
+        <mxCell id="sid" parent="1" vertex="1" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#6736BD;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;" value="runtimeSessionId">
+          <mxGeometry as="geometry" x="701" y="471" width="190" height="24" />
+        </mxCell>
+        <mxCell id="db1" parent="1" vertex="1" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#248814;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;" value="API ↔ Neon">
+          <mxGeometry as="geometry" x="650" y="658" width="128" height="24" />
+        </mxCell>
+        <mxCell id="db2" parent="1" vertex="1" style="fontFamily=Arial;text;strokeColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#248814;fontStyle=0;fillColor=#FFFFFF;spacing=0;connectable=0;" value="Runtime ↔ Neon">
+          <mxGeometry as="geometry" x="460" y="658" width="152" height="24" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

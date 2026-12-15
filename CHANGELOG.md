@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 · Đóng gói Alomi
+
+- Tách API độc lập và runtime một worker, thêm transport voice và RAG, Qdrant Local Mode lưu file hoặc S3, Compose và CI/CD trong `infra/`. Giữ PostgreSQL, Qdrant Server và entrypoint dev.
+
 ## 2026-10-23 — AgentHarness grouping and alternate provider
 
 - Grouped Huy's API/CLI, core modules, contracts, mocks, tests and docs in `AgentHarness/`.

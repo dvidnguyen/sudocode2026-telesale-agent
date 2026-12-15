@@ -7,6 +7,7 @@ Bắt đầu ở **[overview/README.md](overview/README.md)**: toàn hệ thốn
 | Thư mục | Tài liệu | Sơ đồ |
 |---|---|---|
 | `overview/` | [README.md](overview/README.md) (kiến trúc tổng thể + quyết định thiết kế) | `harness-overview` |
+| `aws/` | [Triển khai trên AWS](aws/README.md) (WebSocket, AgentCore Runtime, API nghiệp vụ và nhà cung cấp LLM) | `alomi-aws` |
 | `memory/` | [README.md](memory/README.md) (ba tầng bộ nhớ, ghi, Call Brief, đổi ý, hết hạn, truy vết nguồn, chống đầu độc, xóa dữ liệu) | `memory-system` |
 | `harness/` | [README.md](harness/README.md), [pipeline.md](harness/pipeline.md) (một cuộc gọi), [harness-graph.md](harness/harness-graph.md) (graph một lượt), [guardrail.md](harness/guardrail.md) (guard ba lớp) | `harness-turn` |
 | `input/` | [input-pipeline.md](input/input-pipeline.md) (audio + text vào cùng một đường; phụ lục: cập nhật xử lý đầu vào) | `input-overview.svg`, `input-sentence.svg` (một câu qua normalize_text) |
