@@ -1,5 +1,7 @@
 # CLAUDE.md — callcenter-agent-data (SUDO CODE 2026)
 
+Đóng gói và CI/CD ở `infra/`, adapter ở `adapters/`. Xem `docs/architecture/aws/README.md` trước khi thay đổi triển khai.
+
 Agent telesale tiếng Việt có long-term memory. Đọc `docs/REPO_GUIDE.md` trước khi sửa gì: mỗi thư mục để làm gì, muốn sửa X thì mở file nào. Luồng một cuộc gọi: `docs/architecture/harness/pipeline.md`. Kế hoạch và tiến độ M1: `docs/plan-tracking/m1/`.
 
 ## Ba nhóm, không trộn

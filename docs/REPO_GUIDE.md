@@ -1,5 +1,7 @@
 # Cấu trúc repository
 
+[Hướng dẫn Docker và AWS](../infra/README.md) nằm trong `infra/`. `adapters/` chứa adapter lưu trữ, vector, RAG và voice. `gateway/calls/` xử lý vòng đời, chat và voice dùng chung.
+
 Repo có ba nhóm, không trộn lẫn. Mỗi thư mục dưới đây một dòng "để làm gì"; muốn sửa X thì xem bảng "Đi đâu khi muốn sửa gì" bên dưới. Luồng một cuộc gọi: [architecture/harness/pipeline.md](architecture/harness/pipeline.md). Kế hoạch M1: [plan-tracking/m1/](plan-tracking/m1/README.md).
 
 - **Code chạy agent:** `app.py`, `gateway/`, `config/`, `core/`, `mcp_servers/`. Web UI ở `ui/` (Next.js, chỉ gọi gateway).
