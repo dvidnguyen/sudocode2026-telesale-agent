@@ -31,7 +31,7 @@ DDL = """CREATE TABLE IF NOT EXISTS shop_zalo_links (
   zalo_id text PRIMARY KEY, phone text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())"""
 PHONE_RX = re.compile(r"(?<!\d)0\d(?:[\s.-]?\d){8}(?!\d)")
 END_RX = re.compile(r"^\W*kết thúc\W*$", re.I)
-ASK_PHONE = ("Hiên Nhài chào anh/chị. Em là trợ lý ảo của cửa hàng mẫu này. Cho em xin số điện thoại để em nhận ra mình nếu đã "
+ASK_PHONE = ("Shop chào anh/chị. Em là trợ lý ảo của cửa hàng mẫu này. Cho em xin số điện thoại để em nhận ra mình nếu đã "
              "nhắn trên web nhé, dùng số giả cũng được. Không muốn cho số thì mình nhắn \"bỏ qua\".")
 ONLY_TEXT = "Em chỉ đọc được tin nhắn chữ thôi ạ, mình nhắn chữ giúp em nhé."
 ENDED = "Em đã kết thúc cuộc trò chuyện. Lần sau mình nhắn lại là em tư vấn tiếp ạ."
