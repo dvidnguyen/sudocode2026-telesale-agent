@@ -405,7 +405,7 @@ def test_decision_maker_must_be_another_person():
 
 
 def _stable(brief: dict) -> dict:
-    return {k: v for k, v in brief.items() if k != "latency_ms"}
+    return {k: v for k, v in brief.items() if k not in ("latency_ms", "generated_at")}
 
 
 async def test_reset_returns_crm_customer_to_btc_seed(pool):

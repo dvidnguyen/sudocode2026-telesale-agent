@@ -19,6 +19,7 @@ PRIVATE = ("brief", "trace", "tool_calls", "guard", "retrieval", "customer_text"
 def client(monkeypatch, tmp_path, request):
     (tmp_path / "index.html").write_text("<h1>shop</h1>", encoding="utf-8")
     monkeypatch.setenv("HARNESS_STOREFRONT_DIR", str(tmp_path))
+    monkeypatch.setenv("ZALO_BOT_TOKEN", "")  # a token in .env must not connect the real bot from a test
     return request.getfixturevalue("_calls_client")
 
 
