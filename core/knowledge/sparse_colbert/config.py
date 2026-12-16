@@ -1,15 +1,17 @@
 from pathlib import Path
 import os
 
+from core.btc.shop import index_file, rag_collection
+
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-CHUNKS_FILE = PROJECT_ROOT / "core" / "knowledge" / "sparse_colbert" / "impl" / "chunks.jsonl"
+CHUNKS_FILE = index_file(PROJECT_ROOT / "core" / "knowledge" / "sparse_colbert" / "impl" / "chunks.jsonl")
 EVALUATION_REPORT_FILE = (
     PROJECT_ROOT / "eval" / "reports" / "rag_eval_sparse_colbert_ver_report.json"
 )
 
 QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
 QDRANT_TIMEOUT_SECONDS = int(os.getenv("QDRANT_TIMEOUT_SECONDS", "300"))
-COLLECTION_NAME = "telesale_policy_sparse_colbert"
+COLLECTION_NAME = rag_collection("telesale_policy_sparse_colbert")
 
 BM25_VECTOR_NAME = "bm25"
 DENSE_VECTOR_NAME = "dense"

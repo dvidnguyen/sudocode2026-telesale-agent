@@ -26,6 +26,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 
 from core.agent import guard
 from core.memory import variants
+from core.btc.shop import fact_notes
 from core.memory.config import CALL_FACTS, EPISODE_SLOTS, FACT_TTL_DAYS
 from core.observability.usage import of_message
 
@@ -554,7 +555,7 @@ async def observe_turn(model: BaseChatModel | None, turn_no: int, turn: list[Bas
         "tool_calls": [{"name": n, "args": a, "result_keys": sorted(r)[:12]} for n, a, r in tool_results(turn)],
         "KNOWN": known,
     }
-    system = (OBSERVE_SYSTEM.replace("INTENTS", "|".join(INTENTS)).replace("FACT_KEYS", ", ".join(FACT_KEYS))
+    system = (OBSERVE_SYSTEM.replace("INTENTS", "|".join(INTENTS)).replace("FACT_KEYS", ", ".join(FACT_KEYS) + fact_notes())
               .replace("SLOTS", ", ".join(SLOTS)))
     try:
         import asyncio

@@ -6,11 +6,13 @@ from collections import Counter
 from pathlib import Path
 from time import perf_counter
 
-from core.knowledge.sparse_colbert.config import EVALUATION_REPORT_FILE, PROJECT_ROOT
+from core.btc.mock_tools import btc_dir
+from core.btc.shop import approved_dir as shop_approved_dir
+from core.knowledge.sparse_colbert.config import CHUNKS_FILE, EVALUATION_REPORT_FILE, PROJECT_ROOT
 
-POLICY_DIR = PROJECT_ROOT / "BTC-Data-Vong1-TEAMS" / "policy"
-APPROVED_KNOWLEDGE_DIR = PROJECT_ROOT / "knowledge" / "approved"
-OUTPUT_FILE = PROJECT_ROOT / "core" / "knowledge" / "sparse_colbert" / "impl" / "chunks.jsonl"
+POLICY_DIR = btc_dir() / "policy"
+APPROVED_KNOWLEDGE_DIR = shop_approved_dir(PROJECT_ROOT / "knowledge" / "approved")
+OUTPUT_FILE = CHUNKS_FILE
 CHUNK_HEADER = re.compile(
     r"^##\s+(\[(?:TEAMGAP-[A-Za-z0-9]{1,32}|[A-Za-z0-9]+(?:[-A-Za-z0-9]+)*-\d+)\])(?:\s+(.*))?$"
 )

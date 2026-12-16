@@ -12,12 +12,12 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from core.agent.pii import hide
 from core.backoffice.improve.raise_rules import load_rules, prompt_block, validate_topic
+from core.btc.mock_tools import btc_dir
 from core.knowledge.chunk_meta.chunks import load_chunks
 from core.knowledge.retriever import INTERNAL, RESTRICTED, SUPERSEDED
 
@@ -45,7 +45,7 @@ MIN_QUOTE = 12  # characters: shorter copies prove nothing
 UNCLEAR_RULE = "S-UNCLEAR"
 # Nothing was really asked, or nothing may be written about it: a "wrong reply" there is not worth acting on.
 NO_REPLY_CHECK = ("unclear", "off_topic", "internal")
-CATALOG = Path(__file__).resolve().parents[3] / "BTC-Data-Vong1-TEAMS" / "catalog"
+CATALOG = btc_dir() / "catalog"
 
 SYSTEM = """You review a Vietnamese telesales call to fill a "missing knowledge" queue. A human writes a new \
 shop document for every question in that queue: it holds the clear customer questions about the shop whose answer is \

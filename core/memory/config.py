@@ -5,11 +5,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from config.env import int_env, optional_env
+from core.btc.shop import with_shop_facts
 
 # Allowed profile keys → days valid (None = never expires).
 # Names = BTC slot names (`must_not_ask` / `must_carry_over` in test_set/public_sample): reference_eval.py
 # compares them as strings. Per-call facts (quoted price, advised product, order) are episode_events, not profile.
-FACT_TTL_DAYS: dict[str, int | None] = {
+FACT_TTL_DAYS: dict[str, int | None] = with_shop_facts({
     "honorific": None,  # kept once corrected
     "address": 180,  # re-ask after ~6 months (DIEU-CHINH-DE.md: address TTL case)
     "payment": 180,  # COD / bank / momo / zalopay
@@ -19,7 +20,7 @@ FACT_TTL_DAYS: dict[str, int | None] = {
     "color": 90,  # preferred colour
     "budget_vnd": 30,  # tied to one purchase
     "decision_maker": 180,  # who else decides: "chồng", "vợ", "mẹ"
-}
+})
 
 # Facts the customer states that belong to a call, not to the profile (stored as episode events, carried
 # into the next Call Brief): BTC `must_carry_over` names.
