@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop BTC: gia dụng, mẹ và bé, thời trang</title>
+<meta name="description" content="Đồ gia dụng, mẹ và bé, thời trang.">
+<link rel="icon" href="data:,">
+<link rel="preload" href="font/inter-tight-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Tới nội dung</a>
+<header>
+  <a class="mark" href="#/">SHOP BTC</a>
+  <nav aria-label="Danh mục">
+    <a href="#/nhom/gia-dung">Đồ gia dụng</a><a href="#/nhom/me-be">Mẹ và bé</a><a href="#/nhom/thoi-trang">Thời trang</a>
+  </nav>
+  <div class="tools"><a href="#/don-hang">Đơn của tôi</a><a href="#/gio-hang">Giỏ hàng <span id="count" hidden></span></a></div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer>Cửa hàng mẫu để chạy thử, không bán hàng thật. Ảnh sản phẩm là ảnh minh hoạ, không phải ảnh của hãng. Mẫu giày: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe" rel="noopener">Materials Variants Shoe</a>, © 2021 Shopify, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, đã đổi màu.</footer>
+<button id="open-chat" class="btn" type="button" aria-expanded="false" aria-controls="chat">Nhắn tư vấn</button>
+<section id="chat" hidden aria-label="Tư vấn">
+  <div class="chat-head"><b>Tư vấn Shop BTC</b><span><button type="button" id="end-chat" hidden>Kết thúc</button><button type="button" id="close-chat">Thu nhỏ</button></span></div>
+  <div id="log" role="log" aria-live="polite"></div>
+  <form id="say"><label class="sr" for="text">Tin nhắn</label><input id="text" autocomplete="off" maxlength="300"><button class="btn">Gửi</button></form>
+</section>
+<div id="toast" role="status"></div>
+<script src="shop.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

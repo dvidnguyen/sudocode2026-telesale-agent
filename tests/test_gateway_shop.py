@@ -60,6 +60,15 @@ def test_products_order_and_my_orders(client):
     assert client.post("/shop/orders/search", json={"phone": "0987000112"}).json() == {"orders": []}
 
 
+def test_chosen_products_come_in_order_with_their_variants(client):
+    r = client.get("/shop/products", params={"sku": ["SKU-SN-RUN2", "SKU-AP-X-2024", "SKU-NOPE", "SKU-AP-Y"]}).json()["products"]
+    assert [p["sku"] for p in r] == ["SKU-SN-RUN2", "SKU-AP-Y"]  # discontinued and unknown ones are left out
+    assert {(v["size"], v["color"]) for v in r[0]["variants"]} >= {(38, "den"), (42, "trang")}
+    cost = {v["sku"]: (v["list_price_vnd"], v["price_vnd"]) for v in r[0]["variants"]}
+    assert cost["SKU-SN-RUN2-42-DEN"] == (1690000, 1521000)
+    assert cost["SKU-SN-RUN2-43-DEN"][0] == cost["SKU-SN-RUN2-43-DEN"][1] > 1690000  # surcharge, and no RUN-10
+
+
 @pytest.mark.parametrize("change", [{"phone": "123"}, {"address": "  "}, {"lines": []}, {"lines": [{"sku": "SKU-AP-Y", "qty": 0}]}, {"payment": "card"}])
 def test_bad_orders_are_refused(client, change):
     body = {"lines": [{"sku": "SKU-AP-Y"}], "phone": PHONE, "address": ADDRESS, "total_vnd": 1}

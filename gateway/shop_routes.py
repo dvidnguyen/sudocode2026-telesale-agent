@@ -18,7 +18,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
@@ -82,24 +82,34 @@ def _stock(check: dict) -> dict:
     return {"in_stock": bool(check.get("in_stock")), "qty": check.get("qty", 0), "restock_expected": check.get("restock_expected")}
 
 
+async def _by_sku(request: Request, skus: list[str]) -> list[dict]:
+    """Catalog entries of these product or variant SKUs, unknown ones left out."""
+    found = await asyncio.gather(*(_tool(request, "catalog__search", sku=s, include_discontinued=True) for s in dict.fromkeys(skus)))
+    return [f["items"][0] for f in found if f["items"]]
+
+
 @router.get("/products")
-async def products(request: Request) -> dict:
-    """Every product on sale with today's price and stock. A one-per-customer discount is in the price here and checked
+async def products(request: Request, sku: Annotated[list[str] | None, Query(max_length=60)] = None) -> dict:
+    """Products on sale with today's price and stock: the given `sku`s in that order, or the first page of the catalog
+    (the search tool returns at most 20). A one-per-customer discount is in the price here and checked
     again by `/quote` once the phone is known."""
     on = calls.DEFAULT_ON
 
     async def view(p: dict) -> dict:
-        quote, stock, *variants = await asyncio.gather(
-            _tool(request, "pricing__get_quote", sku=p["sku"], on=on), _tool(request, "inventory__check", sku=p["sku"], on=on),
-            *(_tool(request, "inventory__check", sku=v["variant_sku"], on=on) for v in p["variants"]))
+        async def check(sku: str) -> tuple[dict, dict]:
+            return await asyncio.gather(_tool(request, "pricing__get_quote", sku=sku, on=on), _tool(request, "inventory__check", sku=sku, on=on))
+
+        # A variant has its own price: size 43 of a shoe costs more and is left out of the discount.
+        (quote, stock), *variants = await asyncio.gather(check(p["sku"]), *(check(v["variant_sku"]) for v in p["variants"]))
         return {"sku": p["sku"], "name": p["name"], "category": p["category"], "list_price_vnd": quote["list_price_vnd"],
                 "price_vnd": quote["final_price_vnd"],
                 "gifts": [a["gift_sku"] for a in quote["applied_promos"] if a.get("gift_sku")],
                 "attributes": {k: v for k, v in p["attributes"].items() if k not in HIDDEN}, **_stock(stock),
-                "variants": [{"sku": v["variant_sku"], "color": v["color"], **_stock(s)} for v, s in zip(p["variants"], variants)]}
+                "variants": [{"sku": v["variant_sku"], "size": v["size"], "color": v["color"],
+                              "list_price_vnd": q["list_price_vnd"], "price_vnd": q["final_price_vnd"], **_stock(s)} for v, (q, s) in zip(p["variants"], variants)]}
 
-    found = await _tool(request, "catalog__search")
-    return {"on": on, "products": await asyncio.gather(*(view(p) for p in found["items"]))}
+    items = await _by_sku(request, sku) if sku else (await _tool(request, "catalog__search"))["items"]
+    return {"on": on, "products": await asyncio.gather(*(view(p) for p in items if not p["attributes"].get("discontinued")))}
 
 
 async def _quote(request: Request, lines: list[Line], phone: str | None, address: str | None) -> dict:
@@ -137,9 +147,9 @@ async def create_order(body: OrderBody, request: Request) -> dict:
 @router.post("/orders/search")
 async def my_orders(body: ChatBody, request: Request) -> dict:
     """Orders of one phone, newest first, from the website, the agent and the CRM. POST keeps the phone out of access logs."""
-    found, catalog = await asyncio.gather(_tool(request, "order__status", customer_phone=body.phone),
-                                          _tool(request, "catalog__search", include_discontinued=True))
-    names = {p["sku"]: p["name"] for p in catalog["items"]} | {v["variant_sku"]: p["name"] for p in catalog["items"] for v in p["variants"]}
+    found = await _tool(request, "order__status", customer_phone=body.phone)
+    catalog = await _by_sku(request, [ln["sku"] for o in found["orders"] for ln in o.get("lines") or [{"sku": o["sku"]}]])
+    names = {p["sku"]: p["name"] for p in catalog} | {v["variant_sku"]: p["name"] for p in catalog for v in p["variants"]}
 
     def view(o: dict) -> dict:
         counts: dict[str, int] = {}
