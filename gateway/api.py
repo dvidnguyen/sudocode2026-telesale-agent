@@ -56,7 +56,9 @@ from gateway.models_routes import set_prices
 from gateway.models_routes import router as models_router
 from gateway.qa_routes import router as qa_router
 from gateway.qa_tickets import QaTicketStore
+from gateway.shop_routes import finish_all, mount_shop
 from gateway.ui_store import UiStore, init_ui_schema
+from gateway.zalo_bot import open_zalo
 
 log = logging.getLogger(__name__)
 
@@ -171,7 +173,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await open_integrations(app, pool)  # Google Calendar / Sheets in the background; off without settings
         try:
             async with _agent(app, runtime):
-                yield
+                zalo = await open_zalo(app, pool)  # None without ZALO_BOT_TOKEN
+                try:
+                    yield
+                finally:
+                    if zalo:
+                        await zalo.stop()
+                    await finish_all(app)
         finally:
             await close_integrations(app)
             await close_c5_runtime(app)
@@ -211,6 +219,7 @@ def create_app(agent: CallAgent | None = None) -> FastAPI:
     app.include_router(customer_router)
     app.include_router(console_router)
     app.include_router(integration_router)
+    mount_shop(app)  # `/shop/*` and the website, only with HARNESS_STOREFRONT_DIR
 
     @app.exception_handler(AuthError)
     async def auth_error(_: Request, exc: AuthError) -> JSONResponse:

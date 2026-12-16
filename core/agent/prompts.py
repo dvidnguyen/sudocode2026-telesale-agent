@@ -10,6 +10,7 @@ from config.env import optional_env
 
 from datetime import date, timedelta
 
+from core.btc.shop import fact_labels
 from core.identity.model import Customer
 
 # The system prompt = FRAME (who the agent is, how it speaks, harness mechanics: fillers, PII tokens) + the
@@ -246,7 +247,7 @@ FACT_LABELS = {
     "honorific": "xưng hô", "address": "địa chỉ", "payment": "cách thanh toán", "has_children": "có trẻ nhỏ",
     "size": "size", "room_area_m2": "diện tích phòng (m²)", "color": "màu", "budget_vnd": "ngân sách (đ)",
     "decision_maker": "người cùng quyết định",
-}
+} | fact_labels()
 OBJECTION_LABELS = {"dat_qua": "chê đắt", "so_gia": "đang so giá", "can_hoi_nguoi_nha": "cần hỏi người nhà",
                     "chua_can": "chưa cần ngay", "khong_tin": "chưa tin", "khac": "khác"}
 SLOT_LABELS = {**FACT_LABELS, "competitor_price_vnd": "giá bên khác", "objection": "phản đối", "variant_sku": "biến thể đã chọn", "product_advised": "sản phẩm đã tư vấn", "price_quoted_vnd": "giá đã báo",

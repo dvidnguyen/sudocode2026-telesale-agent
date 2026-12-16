@@ -19,6 +19,7 @@ from itertools import combinations
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 
 from core.agent.normalize import fold
+from core.btc.shop import fact_labels, profile_facts
 
 # 9-14 digits, groups may be split by one space or dash ("079 188 001 234"); dotted prices are not joined.
 LONG_NUMBER_RX = re.compile(r"(?<![\w*])\d(?:[ -]?\d){8,13}(?![\w*])")
@@ -107,7 +108,7 @@ FALLBACK = {
 }
 REASK_LABELS = {"payment": "cách thanh toán", "address": "địa chỉ giao", "room_area_m2": "diện tích phòng", "size": "size",
                 "color": "màu", "budget_vnd": "ngân sách", "has_children": "nhà có trẻ nhỏ", "decision_maker": "người quyết định",
-                "product_advised": "mẫu đã tư vấn"}
+                "product_advised": "mẫu đã tư vấn"} | fact_labels()
 NOTES = {
     "warranty": "Câu trả lời vừa rồi nói bảo hành {amounts} tháng, khác số tháng trong dữ liệu sản phẩm (warranty_months "
                 "của catalog / báo giá). Nói đúng số tháng của mẫu đó, không nói chung chung.",
@@ -280,7 +281,7 @@ REASK_RX = {
     "has_children": re.compile(r"(nhà|gia đình)[^.?!\n]{0,15}có (trẻ|bé|em bé|con nhỏ)", re.I),
     "decision_maker": re.compile(r"(ai|người nào)[^.?!\n]{0,15}quyết", re.I),
     "product_advised": re.compile(r"(mẫu|sản phẩm|máy|loại) nào[^.?!\n]{0,40}\?|quan tâm (mẫu|sản phẩm) (nào|gì)", re.I),
-}
+} | {key: re.compile(fact["reask"], re.I) for key, fact in profile_facts().items() if fact.get("reask")}
 
 
 # The customer reopens a choice ("đổi sang mẫu khác", "còn mẫu nào", "mua thêm"): asking which one is then the answer

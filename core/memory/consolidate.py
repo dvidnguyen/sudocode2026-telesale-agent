@@ -28,6 +28,7 @@ from dataclasses import asdict, dataclass, field
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 
+from core.btc.shop import fact_notes, profile_facts
 from core.observability import usage
 from core.identity.extract import mask
 from core.memory import LongTermMemory
@@ -59,6 +60,9 @@ VALID: dict[str, Callable[[str], bool]] = {
     "address": lambda v: not v.startswith("[PHONE") and not re.fullmatch(r"[\d\s.+()-]+", v) and (v.startswith("[ADDRESS_") or (
         len(v) >= 10 and (any(c.isdigit() for c in v) or any(w in v.lower().split() for w in ADDRESS_WORDS)))),
 }
+
+VALID |= {key: (lambda v, allowed=tuple(fact["values"]): v in allowed)
+          for key, fact in profile_facts().items() if fact.get("values")}
 
 
 @dataclass
@@ -411,7 +415,7 @@ async def extract(model: BaseChatModel, messages: list[BaseMessage], open_items:
                   config: MemoryConfig | None = None) -> Extracted:
     """One model call; any failure → empty `Extracted` with `summary=None`."""
     config = config or MemoryConfig()
-    system = EXTRACT_SYSTEM.replace("KEYS", ", ".join(config.ttl_days)).replace("OUTCOMES", ", ".join(OUTCOMES))
+    system = EXTRACT_SYSTEM.replace("KEYS", ", ".join(config.ttl_days) + fact_notes()).replace("OUTCOMES", ", ".join(OUTCOMES))
     system = system.replace("OBJECTIONS", ", ".join(OBJECTION_TYPES)).replace("SENTIMENTS", ", ".join(SENTIMENTS))
     earlier = [{"id": e["id"], "type": e["type"], "text": e["payload"].get("text")} for e in open_items]
     products = quoted(messages)

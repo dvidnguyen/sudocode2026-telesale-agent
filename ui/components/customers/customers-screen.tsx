@@ -38,6 +38,8 @@ const FACT_LABEL: Record<string, string> = {
   color: "Màu",
   budget_vnd: "Ngân sách (đ)",
   decision_maker: "Người quyết định",
+  skin_type: "Loại da",
+  avoid_fragrance: "Không thích mùi hương",
 }
 
 function who(c: { name: string | null; honorific: string | null; customer_id: string }): string {

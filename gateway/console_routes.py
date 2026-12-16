@@ -11,12 +11,12 @@ import json
 import os
 import secrets
 from functools import lru_cache
-from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from core.asr.config import ASR_MODELS, ASRConfig
+from core.btc.mock_tools import btc_dir
 from core.identity import resolve
 from core.voice import VoiceRuntime
 from core.voice.asr import LiveASR
@@ -25,7 +25,7 @@ from gateway.deps import optional_user, supervisor_or_open
 from gateway.voice_routes import _utterance, voice_runtime
 
 router = APIRouter(tags=["console"], dependencies=[Depends(optional_user)])
-CRM_SEED = Path(__file__).resolve().parents[1] / "BTC-Data-Vong1-TEAMS" / "catalog" / "crm_seed.json"
+CRM_SEED = btc_dir() / "catalog" / "crm_seed.json"
 CHANNELS = [
     {"id": "hotline", "label": "Hotline (SĐT)", "kind": "phone"},
     {"id": "zalo_oa", "label": "Zalo OA", "kind": "zalo_id"},

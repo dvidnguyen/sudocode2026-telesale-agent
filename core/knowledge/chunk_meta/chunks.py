@@ -7,8 +7,9 @@ from functools import lru_cache
 from pathlib import Path
 
 from config.env import optional_env
+from core.btc.shop import index_file
 
-DEFAULT_CHUNKS = Path(__file__).resolve().parents[1] / "sparse_colbert" / "impl" / "chunks.jsonl"
+DEFAULT_CHUNKS = index_file(Path(__file__).resolve().parents[1] / "sparse_colbert" / "impl" / "chunks.jsonl")
 
 
 def chunks_path() -> Path:
