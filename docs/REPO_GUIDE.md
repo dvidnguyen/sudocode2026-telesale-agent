@@ -2,7 +2,7 @@
 
 Repo có ba nhóm, không trộn lẫn. Mỗi thư mục dưới đây một dòng "để làm gì"; muốn sửa X thì xem bảng "Đi đâu khi muốn sửa gì" bên dưới. Luồng một cuộc gọi: [architecture/harness/pipeline.md](architecture/harness/pipeline.md). Kế hoạch M1: [plan-tracking/m1/](plan-tracking/m1/README.md).
 
-- **Code chạy agent:** `app.py`, `gateway/`, `config/`, `core/`, `mcp_servers/`. Web UI ở `ui/` (Next.js, chỉ gọi gateway).
+- **Code chạy agent:** `app.py`, `gateway/`, `config/`, `core/`, `mcp_servers/`. Web UI ở `ui/` (Next.js, chỉ gọi gateway). Web bán hàng cho khách ở `storefront/web/` (trang tĩnh, gateway phục vụ ở `/cua-hang/`), chạy bằng `scripts/run_storefront.sh`; ảnh sản phẩm dựng ở `storefront/photos/`.
 - **Data:** `BTC-Data-Vong1-TEAMS/` là gói BTC phát, giữ nguyên như nhận (gói mới thì chép đè). `data/` là data team tự tạo.
 - **Đo và thử:** `eval/` (runner, bộ kịch bản, kết quả), `simulator/` (sinh hội thoại), `experiments/` (bản đã thử, không chạy trong agent).
 
